@@ -167,6 +167,20 @@ class TerrainStreamer {
   /// True until the first tile has been drawn.
   bool get loading => _render.isEmpty;
 
+  /// Failed fetches of a root tile after which it counts as out of reach.
+  static const int unreachableAfterFailures = 2;
+
+  /// True when nothing is drawn and nothing can be: every root tile holds no
+  /// data or failed [unreachableAfterFailures] times, so the view would stay
+  /// empty while the fetches retry (no connection, a lake whose tiles are
+  /// out of reach). The host can then show terrain of its own.
+  bool get unavailable =>
+      _render.isEmpty &&
+      selector.unreachable(
+        _stateOf,
+        (id) => (_failed[id]?.failures ?? 0) >= unreachableAfterFailures,
+      );
+
   /// Updates the wanted tile set for the camera at [eye] and starts the
   /// fetches it needs. Call once per frame, before [applyReady].
   void update({

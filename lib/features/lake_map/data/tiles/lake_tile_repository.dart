@@ -11,6 +11,10 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 /// Opens a byte source for a remote archive; tests replace it.
 typedef RemoteSourceFactory = RangeSource Function(Uri url);
 
+/// A tile's bytes (null where the archive has none) and the revision
+/// ([LakePackAsset.revision]) of the archive they came from.
+typedef LakeTileRead = ({Uint8List? bytes, String revision});
+
 /// The tiles of the lake pack's waters: from the disk cache, else from an
 /// offline copy of the lake, else over the network (and then cached).
 ///
@@ -32,15 +36,27 @@ class LakeTileRepository {
   /// The tile's bytes (WebP, Terrarium-encoded elevation), or null when the
   /// archive has no tile there. Throws [RangeReadException] or
   /// [PmTilesException] when the archive cannot be read.
-  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async =>
+      (await tileWithRevision(water, z, x, y)).bytes;
+
+  /// [tile], with the revision of the archive the bytes come from: the
+  /// current one for cached and network tiles, an older one where an
+  /// outdated offline copy still serves the lake.
+  Future<LakeTileRead> tileWithRevision(
+    LakeWater water,
+    int z,
+    int x,
+    int y,
+  ) async {
+    // The cache only holds network tiles, which are the current revision.
     final cached = await cache.get(water, z, x, y);
-    if (cached != null) return cached;
+    if (cached != null) return (bytes: cached, revision: water.asset.revision);
     final open = await _reader(water);
     final bytes = await open.reader.tile(z, x, y);
     if (bytes != null && !open.local) {
       await cache.put(water, z, x, y, bytes);
     }
-    return bytes;
+    return (bytes: bytes, revision: open.revision);
   }
 
   /// The archive header of [water] (zoom range, bounds).
@@ -108,7 +124,13 @@ class LakeTileRepository {
         ? FileRangeSource(file)
         : _remote(water.asset.url);
     try {
-      return _Open(await PmTilesReader.open(source), local: file != null);
+      return _Open(
+        await PmTilesReader.open(source),
+        local: file != null,
+        revision:
+            (file == null ? null : LakeOfflineStore.revisionOf(water, file)) ??
+            water.asset.revision,
+      );
     } on Object {
       await source.close(); // its HTTP client, or its file handle
       rethrow;
@@ -117,8 +139,11 @@ class LakeTileRepository {
 }
 
 class _Open {
-  const _Open(this.reader, {required this.local});
+  const _Open(this.reader, {required this.local, required this.revision});
 
   final PmTilesReader reader;
   final bool local;
+
+  /// The revision of the archive read.
+  final String revision;
 }

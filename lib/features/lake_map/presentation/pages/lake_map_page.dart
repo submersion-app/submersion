@@ -41,6 +41,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   final _HomeRequests _home = _HomeRequests();
   LakeViewStatus _status = LakeViewStatus.starting;
 
+  /// Bumped by a retry after no terrain could be loaded: a new view starts.
+  int _attempt = 0;
+
   @override
   void dispose() {
     _home.dispose();
@@ -176,7 +179,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${water.asset.sha256}_$exaggeration',
+            'lakeTerrain_${water.id}_${water.asset.sha256}_${exaggeration}_'
+            '$_attempt',
           ),
           water: water,
           readTile: (z, x, y) => repository.tile(water, z, x, y),
@@ -204,6 +208,16 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           const Center(child: CircularProgressIndicator()),
         if (_status == LakeViewStatus.unsupported)
           LakeMapMessage(text: context.l10n.lakeMap_error_unsupported),
+        // No tile of the lake could be loaded; the view keeps trying, and a
+        // retry starts it over.
+        if (_status == LakeViewStatus.noTerrain)
+          LakeMapMessage(
+            text: context.l10n.lakeMap_error_load,
+            onRetry: () => setState(() {
+              _attempt++;
+              _status = LakeViewStatus.starting;
+            }),
+          ),
         if (_status == LakeViewStatus.ready) ...[
           Positioned(
             right: Spacing.s8,

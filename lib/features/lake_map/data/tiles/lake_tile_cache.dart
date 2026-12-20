@@ -25,16 +25,8 @@ class LakeTileCache {
   int? _total;
   Future<void> _work = Future.value();
 
-  File _file(LakeWater water, int z, int x, int y) => File(
-    p.join(
-      root.path,
-      water.id,
-      water.asset.sha256.substring(0, 12),
-      '$z',
-      '$x',
-      '$y',
-    ),
-  );
+  File _file(LakeWater water, int z, int x, int y) =>
+      File(p.join(root.path, water.id, water.asset.revision, '$z', '$x', '$y'));
 
   /// The cached tile, or null.
   Future<Uint8List?> get(LakeWater water, int z, int x, int y) async {

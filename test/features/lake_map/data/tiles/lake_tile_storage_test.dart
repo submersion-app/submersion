@@ -275,6 +275,38 @@ void main() {
       await repo.close();
     });
 
+    test('tiles name the revision of the archive they came from', () async {
+      final water = _water();
+      // An offline copy of this revision, kept while a newer one is out.
+      final file = File(
+        p.join(
+          temp.path,
+          'offline',
+          '${water.id}-${water.asset.revision}.pmtiles',
+        ),
+      );
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(_archive);
+      final newer = water.copyWith(
+        asset: water.asset.copyWith(
+          sha256: sha256.convert([1, 2, 3]).toString(),
+        ),
+      );
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        offline: LakeOfflineStore(Directory(p.join(temp.path, 'offline'))),
+        remote: (url) => throw StateError('no network'),
+      );
+      final current = await repo.tileWithRevision(water, 1, 1, 0);
+      expect(current.revision, water.asset.revision);
+      // The newer revision is still served from the older copy, and says so.
+      final outdated = await repo.tileWithRevision(newer, 1, 1, 0);
+      expect(String.fromCharCodes(outdated.bytes!), 'tile 1/1/0');
+      expect(outdated.revision, water.asset.revision);
+      expect(outdated.revision, isNot(newer.asset.revision));
+      await repo.close();
+    });
+
     test('a new revision of a lake is not read from the old archive', () async {
       final oldBytes = _archive;
       final server = _Server(oldBytes);

@@ -45,12 +45,8 @@ class LakeOfflineStore {
   final Duration timeout;
   final http.Client _client;
 
-  File _file(LakeWater water) => File(
-    p.join(
-      root.path,
-      '${water.id}-${water.asset.sha256.substring(0, 12)}.pmtiles',
-    ),
-  );
+  File _file(LakeWater water) =>
+      File(p.join(root.path, '${water.id}-${water.asset.revision}.pmtiles'));
 
   /// The verified offline copy of [water]'s current revision, or null.
   Future<File?> fileFor(LakeWater water) async {
@@ -82,8 +78,13 @@ class LakeOfflineStore {
   /// finished ones. The whole name, not a prefix: ch-see must not take
   /// ch-see-ober.
   static RegExp _ours(LakeWater water, {bool finishedOnly = false}) => RegExp(
-    '^${RegExp.escape(water.id)}-[0-9a-f]{12}\\.pmtiles${finishedOnly ? '' : '(\\.part)?'}\$',
+    '^${RegExp.escape(water.id)}-([0-9a-f]{12})\\.pmtiles${finishedOnly ? '' : '(\\.part)?'}\$',
   );
+
+  /// The revision ([LakePackAsset.revision]) of [file], a finished archive
+  /// of [water] in this store; null for a file the store did not name.
+  static String? revisionOf(LakeWater water, File file) =>
+      _ours(water, finishedOnly: true).firstMatch(p.basename(file.path))?[1];
 
   /// Bytes used by every offline lake, finished or partial.
   Future<int> sizeBytes() async {

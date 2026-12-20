@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 
@@ -193,6 +194,63 @@ void main() {
       expect(m!.waters.single.name, 'Zürichsee');
       expect((await later.fetchOutlines(m)).single.waterId, 'ch-zuerichsee');
     });
+
+    // The next release: other outlines, so a manifest naming another file.
+    final newerOutlines = utf8.encode(
+      utf8.decode(_outlines).replaceFirst('"Zürichsee"', '"Zürichsee neu"'),
+    );
+    final newerManifest = _manifest(
+      outlinesSize: newerOutlines.length,
+      outlinesSha: sha256.convert(newerOutlines).toString(),
+    );
+
+    test('a newer manifest whose outlines did not arrive leaves the kept '
+        'pair for offline use', () async {
+      final first = kept(online);
+      await first.fetchOutlines((await first.fetchManifest())!);
+
+      // The next release's manifest arrives, its outlines do not.
+      final flaky = kept(
+        (req) async => req.url == _outlinesUrl
+            ? throw http.ClientException('connection lost')
+            : http.Response.bytes(utf8.encode(newerManifest), 200),
+      );
+      final newer = await flaky.fetchManifest();
+      // The kept outlines still locate the lakes for it.
+      expect((await flaky.fetchOutlines(newer!)).single.name, 'Zürichsee');
+
+      // Offline later: the previous manifest and its outlines, together.
+      final later = kept(offline);
+      final m = await later.fetchManifest();
+      expect(m!.outlines!.sha256, sha256.convert(_outlines).toString());
+      expect((await later.fetchOutlines(m)).single.waterId, 'ch-zuerichsee');
+    });
+
+    test(
+      'once its outlines are kept, a newer manifest replaces the pair',
+      () async {
+        final first = kept(online);
+        await first.fetchOutlines((await first.fetchManifest())!);
+
+        final next = kept(
+          (req) async => req.url == _outlinesUrl
+              ? http.Response.bytes(newerOutlines, 200)
+              : http.Response.bytes(utf8.encode(newerManifest), 200),
+        );
+        await next.fetchOutlines((await next.fetchManifest())!);
+
+        final later = kept(offline);
+        final m = await later.fetchManifest();
+        expect(m!.outlines!.sha256, sha256.convert(newerOutlines).toString());
+        expect((await later.fetchOutlines(m)).single.name, 'Zürichsee neu');
+        // The previous outlines went with the previous manifest.
+        final outlineFiles = [
+          for (final e in temp.listSync())
+            if (p.basename(e.path).startsWith('outlines-')) e,
+        ];
+        expect(outlineFiles, hasLength(1));
+      },
+    );
 
     test('without a connection and nothing kept it still fails', () {
       expect(kept(offline).fetchManifest(), _fails(LakePackFailure.network));

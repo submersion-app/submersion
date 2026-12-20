@@ -31,12 +31,14 @@ class LakePackSource implements BathymetrySource {
   LakePackSource({
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
+    Future<List<LakeBbox>?> Function()? knownWaters,
     this.onManifest,
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
   }) : _locator = locator,
-       _tiles = tiles;
+       _tiles = tiles,
+       _knownWaters = knownWaters;
 
   /// Called once for every manifest this source reads, e.g. to drop cached
   /// grids of revisions no longer published.
@@ -47,11 +49,30 @@ class LakePackSource implements BathymetrySource {
 
   LakePackManifest? _seenManifest;
 
+  /// Extents of the pack's waters read without a network call (the manifest
+  /// kept on disk); null when this device never kept one. See [_mayCover].
+  final Future<List<LakeBbox>?> Function()? _knownWaters;
+  Future<List<LakeBbox>>? _coverage;
+
+  /// Where the published pack's waters lie (Swiss lakes, Woerthersee), for
+  /// a device that never kept a manifest. Wide enough for the release it was
+  /// written for; once a manifest is kept, its own extents decide.
+  static const fallbackCoverage = [
+    LakeBbox(west: 5.8, south: 45.5, east: 15.2, north: 48.0),
+  ];
+
+  /// How far outside a water's extent a point may still be in it: beyond
+  /// the locator's shore tolerance and the resolver's quantized fetch
+  /// centres, which can lie a cache cell away from the site.
+  static const double coverageMarginMeters = 2500;
+
   /// The grid source id of [water]: origin source (for the caption), water
-  /// and archive revision (so grids of an old revision can be dropped).
-  static String gridSourceId(LakeWater water) =>
+  /// and the archive revision its tiles came from ([revision], the current
+  /// one when omitted), so grids of a revision no longer current can be
+  /// dropped.
+  static String gridSourceId(LakeWater water, {String? revision}) =>
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
-      '${water.asset.sha256.substring(0, 12)}';
+      '${revision ?? water.asset.revision}';
 
   /// Every grid source id the [manifest] can produce.
   static Set<String> gridSourceIds(LakePackManifest manifest) => {
@@ -113,8 +134,40 @@ class LakePackSource implements BathymetrySource {
     return locator;
   }
 
+  /// Whether [point] may lie in or next to a pack lake, decided without the
+  /// network: from the manifest already read, else the kept one, else
+  /// [fallbackCoverage]. A point outside never waits on the pack and never
+  /// fails because of it, so the other sources answer, and are cached, as
+  /// they were before the pack (review on #5739).
+  Future<bool> _mayCover(GeoPoint point) async {
+    final seen = _seenManifest;
+    final boxes = seen != null
+        ? [for (final w in seen.waters) w.bbox]
+        : await (_coverage ??= _readCoverage());
+    const margin = coverageMarginMeters / _metresPerDegree;
+    final cosLat = math.cos(point.latitude * math.pi / 180).abs();
+    final lonMargin = cosLat < 0.01 ? 180.0 : margin / cosLat;
+    return boxes.any(
+      (b) => b.contains(
+        point.latitude,
+        point.longitude,
+        marginDegrees: margin,
+        marginLonDegrees: lonMargin,
+      ),
+    );
+  }
+
+  Future<List<LakeBbox>> _readCoverage() async {
+    try {
+      return await _knownWaters?.call() ?? fallbackCoverage;
+    } on Object {
+      return fallbackCoverage;
+    }
+  }
+
   @override
   Future<SourceCapability?> probe(GeoPoint center) async {
+    if (!await _mayCover(center)) return null;
     final locator = await _safeLocator();
     final water = locator?.waterAt(center);
     if (water == null) return null;
@@ -169,13 +222,18 @@ class LakePackSource implements BathymetrySource {
     final y0 = _tileY(north, n), y1 = _tileY(south, n);
 
     final tiles = <int, Uint8List>{};
+    // The revision each tile came from: an outdated offline copy of the
+    // lake serves older ones.
+    final revisions = <String>{};
     try {
       await Future.wait([
         for (var y = y0; y <= y1; y++)
           for (var x = x0; x <= x1; x++)
-            repo.tile(water, zoom, x, y).then((bytes) {
+            repo.tileWithRevision(water, zoom, x, y).then((read) {
+              final bytes = read.bytes;
               if (bytes != null) {
                 tiles[(y - y0) * (x1 - x0 + 1) + (x - x0)] = bytes;
+                revisions.add(read.revision);
               }
             }),
       ]);
@@ -204,6 +262,15 @@ class LakePackSource implements BathymetrySource {
       maxCells: maxCells,
     );
     final grid = await _decode(job);
+    // Cached under the revision that supplied the tiles (review on #5739):
+    // a grid that read an outdated offline copy, even in part, carries that
+    // copy's revision, so the stale sweep drops it once the current archive
+    // is read instead, rather than keeping it as current for good.
+    final current = water.asset.revision;
+    final revision = revisions.firstWhere(
+      (r) => r != current,
+      orElse: () => current,
+    );
     return BathymetryGrid(
       originLat: grid.originLat,
       originLon: grid.originLon,
@@ -212,7 +279,7 @@ class LakePackSource implements BathymetrySource {
       rows: grid.rows,
       cols: grid.cols,
       depthsMeters: grid.depths,
-      sourceId: gridSourceId(water),
+      sourceId: gridSourceId(water, revision: revision),
       resolutionMeters: grid.cellLat * _metresPerDegree,
       fetchedAt: DateTime.now(),
     );

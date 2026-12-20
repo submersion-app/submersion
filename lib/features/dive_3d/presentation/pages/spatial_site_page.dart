@@ -96,7 +96,11 @@ class SpatialSitePage extends ConsumerWidget {
           body: const Center(child: CircularProgressIndicator()),
         );
       }
-      if (lakeAsync.valueOrNull != null) return pane;
+      final lake = lakeAsync.valueOrNull;
+      // A lake whose terrain could not be loaded keeps the rule below too.
+      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
+        return pane;
+      }
     }
     // A site that cannot render terrain (no coordinates, or no bathymetry
     // reachable) would leave SiteTerrainPane showing only a message, with

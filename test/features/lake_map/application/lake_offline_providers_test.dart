@@ -8,9 +8,12 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -39,8 +42,21 @@ LakeWater _water() {
   );
 }
 
+/// Records the sweeps of stale lake grids.
+class _Grids implements BathymetryRepository {
+  final sweeps = <Set<String>>[];
+
+  @override
+  Future<void> clearStaleLakePackRows(Set<String> current) async =>
+      sweeps.add(current);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late Directory temp;
+  late _Grids grids;
   late LakeOfflineStore store;
   late LakeTileCache cache;
   late ProviderContainer container;
@@ -72,9 +88,11 @@ void main() {
       client: MockClient.streaming((req, _) async => serve(req)),
     );
     cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
+    grids = _Grids();
     final water = _water();
     container = ProviderContainer(
       overrides: [
+        bathymetryRepositoryProvider.overrideWithValue(grids),
         lakePackManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [water]),
         ),
@@ -113,6 +131,20 @@ void main() {
     });
     final usage = await container.read(lakeStorageUsageProvider.future);
     expect(usage.offlineBytes, _data.length);
+  });
+
+  test('a download or a removal drops grids of revisions no longer '
+      'current', () async {
+    // A grid read from an older offline copy is cached under that copy's
+    // revision; once the current archive is here, or the copy is gone, it
+    // must not keep serving.
+    final water = _water();
+    final current = LakePackSource.gridSourceIds(lakeManifest(waters: [water]));
+    final downloads = container.read(lakeDownloadsProvider.notifier);
+    expect(await downloads.download(water), isNull);
+    expect(grids.sweeps, [current]);
+    await downloads.remove(water);
+    expect(grids.sweeps, [current, current]);
   });
 
   test('a failed download reports why and leaves the lake online', () async {

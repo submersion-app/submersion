@@ -160,6 +160,14 @@ class TerrainLodSelector {
     return out;
   }
 
+  /// Whether nothing can ever be drawn with the roots as they stand: each
+  /// holds no data, or [failing] says its fetch keeps failing. The roots are
+  /// the coarsest level, and every finer tile waits behind them.
+  bool unreachable(
+    TileState Function(TileId) stateOf,
+    bool Function(TileId) failing,
+  ) => roots.every((id) => stateOf(id) == TileState.empty || failing(id));
+
   /// Whether a coarser tile covering [id] is among [render], so its own
   /// water surface already covers [id].
   bool ancestorShown(TileId id, Set<TileId> render) {

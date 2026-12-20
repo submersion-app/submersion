@@ -19,3 +19,10 @@ final lakeMapOfferedProvider = Provider<bool>((ref) => lakeMapOffered);
 /// GPU): from then on every view that would use the lake renderer keeps its
 /// own, for the rest of the session.
 final lakeRendererUnsupportedProvider = StateProvider<bool>((ref) => false);
+
+/// Set when a lake view could load no terrain of the water with this id
+/// (its tiles out of reach): a view with terrain of its own, the site's
+/// seascape, shows that instead. Kept only while a view watches it, so the
+/// lake is tried again the next time one opens.
+final lakeTerrainUnavailableProvider = StateProvider.autoDispose
+    .family<bool, String>((ref, waterId) => false);

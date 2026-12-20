@@ -70,6 +70,24 @@ void main() {
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
   });
 
+  testWidgets('a lake whose terrain could not be loaded keeps the seascape, '
+      'without the way into the lake map', (tester) async {
+    await tester.pumpWidget(
+      page(
+        readyState(),
+        extraOverrides: [
+          ...await lakeOverrides(inLake: true),
+          lakeTerrainUnavailableProvider.overrideWith((ref, id) => true),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsNothing);
+    expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
+    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+  });
+
   testWidgets('a site in no pack lake keeps the seascape', (tester) async {
     await tester.pumpWidget(
       page(readyState(), extraOverrides: await lakeOverrides(inLake: false)),

@@ -2,10 +2,15 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
+const _log = LoggerService('lakeOffline');
 
 /// How a lake is kept for offline use.
 enum LakeOfflineState {
@@ -95,6 +100,7 @@ class LakeDownloadsNotifier
       // Open the lake from the new copy from now on.
       final repository = await ref.read(lakeTileRepositoryProvider.future);
       await repository?.reopen(water);
+      await _dropStaleGrids();
       return null;
     } on LakeDownloadException catch (e) {
       return e.reason;
@@ -125,9 +131,28 @@ class LakeDownloadsNotifier
     await repository?.reopen(water);
     final store = await ref.read(lakeOfflineStoreProvider.future);
     await store?.remove(water);
+    await _dropStaleGrids();
     ref
       ..invalidate(lakeOfflineLakesProvider)
       ..invalidate(lakeStorageUsageProvider);
+  }
+
+  /// Drops cached bathymetry grids of lake revisions no longer current: a
+  /// grid read from an outdated offline copy is cached under that copy's
+  /// revision, and once the current archive is on the device, or the copy
+  /// is gone, the next view reads the lake afresh (review on #5739). Best
+  /// effort: the sweep on the next manifest catches what this misses.
+  Future<void> _dropStaleGrids() async {
+    try {
+      final manifest = await ref.read(lakePackManifestProvider.future);
+      final grids = ref.read(bathymetryRepositoryProvider);
+      if (manifest == null || grids == null) return;
+      await grids.clearStaleLakePackRows(
+        LakePackSource.gridSourceIds(manifest),
+      );
+    } on Object catch (e) {
+      _log.warning('Could not drop stale lake grids', error: e);
+    }
   }
 
   /// Removes every tile cached while viewing lakes. False when some could

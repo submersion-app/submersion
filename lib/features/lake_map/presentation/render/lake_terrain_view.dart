@@ -55,8 +55,10 @@ class LakeMarker {
   final bool highlighted;
 }
 
-/// Where the view stands: still starting, drawing, or unable to draw.
-enum LakeViewStatus { starting, ready, unsupported }
+/// Where the view stands: still starting (until the first terrain tile is
+/// drawn), drawing, unable to draw at all (no Flutter GPU), or able to draw
+/// with no terrain to show (no tile of the lake could be loaded).
+enum LakeViewStatus { starting, ready, unsupported, noTerrain }
 
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
@@ -304,13 +306,13 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
     );
+    // Ready is reported once a tile is drawn (see _onTick), not now.
     setState(() {
       _scene = scene;
       _terrain = terrain;
       _paths = paths;
       _cameraComponent = cameraComponent;
     });
-    _setStatus(LakeViewStatus.ready);
   }
 
   void _setStatus(LakeViewStatus status) {
@@ -361,6 +363,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       fovY: _projection.fovRadiansY,
     );
     t.applyReady();
+    // Ready once terrain is drawn, not when the scene starts: with no tile
+    // of the lake reachable the host falls back to terrain of its own
+    // (review on #5739). Tiles that arrive later still make it ready.
+    if (_status != LakeViewStatus.ready && !t.loading) {
+      _setStatus(LakeViewStatus.ready);
+    } else if (_status == LakeViewStatus.starting && t.unavailable) {
+      _setStatus(LakeViewStatus.noTerrain);
+    }
     final cameraComponent = _cameraComponent;
     if (cameraComponent != null) {
       _paths?.update(cameraComponent.toCamera(), _viewport);

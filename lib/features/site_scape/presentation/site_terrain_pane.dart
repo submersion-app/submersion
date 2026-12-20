@@ -228,6 +228,10 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
         );
       }
       lake = lakeAsync.value;
+      // A lake whose terrain could not be loaded keeps the seascape.
+      if (lake != null && ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
+        lake = null;
+      }
       if (lake != null && !_chartMode) {
         final activePathRequest = _activePathRequest;
         return _docked(

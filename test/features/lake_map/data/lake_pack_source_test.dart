@@ -38,17 +38,29 @@ Uint8List _tile() {
 }
 
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail}) : super(cache: LakeTileCache(Directory.systemTemp));
+  _Repo({this.fail, this.olderAt})
+    : super(cache: LakeTileCache(Directory.systemTemp));
 
   final Exception? fail;
+
+  /// Tiles an outdated offline copy serves; the rest are current.
+  final bool Function(int x, int y)? olderAt;
   int reads = 0;
   final Uint8List _bytes = _tile();
 
+  static final older = 'b' * 12;
+
   @override
-  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+  Future<LakeTileRead> tileWithRevision(
+    LakeWater water,
+    int z,
+    int x,
+    int y,
+  ) async {
     reads++;
     if (fail != null) throw fail!;
-    return _bytes;
+    final old = olderAt?.call(x, y) ?? false;
+    return (bytes: _bytes, revision: old ? older : water.asset.revision);
   }
 }
 
@@ -122,6 +134,52 @@ void main() {
     expect(cap.cellSizeMeters, lessThan(1.0)); // z17 at 47 N is about 0.8 m
   });
 
+  group('far from every pack lake', () {
+    // A reef site: the pack has nothing to say there.
+    const reef = GeoPoint(-16.9, 145.8);
+
+    test(
+      'the pack is never asked, so an unreachable one costs nothing',
+      () async {
+        var asked = 0;
+        final s = LakePackSource(
+          locator: () async {
+            asked++;
+            throw Exception('offline');
+          },
+          tiles: () async => _Repo(),
+        );
+        // Declines at once, without a failure that would keep the other
+        // sources' grid from being cached.
+        expect(await s.probe(reef), isNull);
+        expect(asked, 0);
+      },
+    );
+
+    test('the kept manifest decides where that is', () async {
+      var asked = 0;
+      final s = LakePackSource(
+        locator: () async {
+          asked++;
+          throw Exception('offline');
+        },
+        tiles: () async => _Repo(),
+        // A kept manifest whose only lake lies elsewhere.
+        knownWaters: () async => const [
+          LakeBbox(west: 10.6, south: 45.6, east: 10.9, north: 45.9),
+        ],
+      );
+      expect(await s.probe(inLake), isNull);
+      expect(asked, 0);
+      // Next to that lake the pack is asked, and its failure counts.
+      await expectLater(
+        s.probe(const GeoPoint(45.7, 10.7)),
+        throwsA(isA<BathymetryFetchException>()),
+      );
+      expect(asked, 1);
+    });
+  });
+
   test('a pack that cannot be reached now is a transient failure', () async {
     // Not "does not cover": the resolver must not cache another source's
     // grid as final for a lake the pack covers.
@@ -166,6 +224,23 @@ void main() {
     expect(depths, {30.0});
     expect(grid.knownFraction, closeTo(0.5, 0.1)); // the shore half is land
     expect(grid.resolutionMeters, lessThan(2000 / 1024 * 1.5));
+  });
+
+  test('a grid read from an outdated offline copy, even in part, carries '
+      'that copy\'s revision', () async {
+    final current = LakePackSource.gridSourceIds(_locator().manifest);
+    // Every tile from the older copy.
+    final old = await source(
+      repo: _Repo(olderAt: (_, _) => true),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(old.sourceId, endsWith(':${_Repo.older}'));
+    // So the stale sweep drops it once the manifest's revision is read.
+    expect(current, isNot(contains(old.sourceId)));
+    // Some tiles cached from the current archive, some from the older copy.
+    final mixed = await source(
+      repo: _Repo(olderAt: (x, _) => x.isOdd),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(mixed.sourceId, old.sourceId);
   });
 
   test('the zoom follows the span', () {

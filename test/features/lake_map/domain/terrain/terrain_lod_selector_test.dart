@@ -165,4 +165,24 @@ void main() {
     expect(s.ancestorShown(child, {child}), isFalse);
     expect(s.ancestorShown(r, {r}), isFalse);
   });
+
+  test('the terrain is unreachable only when every root is out of reach', () {
+    final frame = LocalFrame(8.3, 47.0);
+    final (a, _, _) = frame.tileAt(0, 0, 10);
+    final b = TileId(a.z, a.x + 1, a.y);
+    final s = TerrainLodSelector(frame: frame, roots: [a, b], maxZoom: 17);
+    TileState absent(TileId _) => TileState.absent;
+    // Not asked for yet: nothing is known to fail.
+    expect(s.unreachable(absent, (_) => false), isFalse);
+    // One root failing still leaves the other to draw.
+    expect(s.unreachable(absent, (id) => id == a), isFalse);
+    // Both failing: nothing can be drawn.
+    expect(s.unreachable(absent, (_) => true), isTrue);
+    // A root without data counts as covered, so the other decides.
+    TileState aEmpty(TileId id) => id == a ? TileState.empty : TileState.absent;
+    expect(s.unreachable(aEmpty, (id) => id == b), isTrue);
+    TileState bLoaded(TileId id) =>
+        id == b ? TileState.loaded : TileState.absent;
+    expect(s.unreachable(bLoaded, (id) => id == a), isFalse);
+  });
 }
