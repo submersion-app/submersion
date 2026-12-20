@@ -276,8 +276,11 @@ class _TripListContentState extends ConsumerState<TripListContent> {
   );
 
   /// Marks [id] as the record last opened, as a tap on its row does, so a
-  /// hold that opened it for editing leaves its row marked on return.
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
   void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
     ref.read(highlightedTripIdProvider.notifier).state = id;
     forgetClosedPane(ref, RecordListSection.trips);
   }
@@ -1375,13 +1378,15 @@ class TripListTile extends ConsumerWidget {
                 ),
                 if (showSharedBadge) ...[
                   const SizedBox(width: Spacing.s6),
-                  Tooltip(
-                    message:
-                        context.l10n.accessibility_label_sharedWithProfiles,
-                    child: Icon(
-                      Icons.people_outline,
-                      size: 16,
-                      color: statColor,
+                  HoldToEditExclusion(
+                    child: Tooltip(
+                      message:
+                          context.l10n.accessibility_label_sharedWithProfiles,
+                      child: Icon(
+                        Icons.people_outline,
+                        size: 16,
+                        color: statColor,
+                      ),
                     ),
                   ),
                 ],

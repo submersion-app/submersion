@@ -247,7 +247,10 @@ void main() {
       String? selectedId,
     }) async {
       final overrides = await _buildPhoneOverrides(
-        trips: [_makeTrip(id: 'r1', name: 'Held Trip')],
+        trips: [
+          _makeTrip(id: 'r1', name: 'Held Trip'),
+          _makeTrip(id: 'r2', name: 'Pane Trip'),
+        ],
       );
       final router = GoRouter(
         initialLocation: '/trips',
@@ -310,6 +313,20 @@ void main() {
         tester.element(find.text('trip:r1')),
       );
       expect(container.read(highlightedTripIdProvider), 'r1');
+    });
+
+    testWidgets('with another trip in the pane, a hold marks nothing more', (
+      tester,
+    ) async {
+      await pumpRouted(tester, selectedId: 'r2');
+
+      await holdFull(tester);
+
+      // The pane already marks its trip: a second marked row would be two.
+      final container = ProviderScope.containerOf(
+        tester.element(find.text('trip:r1')),
+      );
+      expect(container.read(highlightedTripIdProvider), isNull);
     });
 
     testWidgets('the trip open in the pane has no hold', (tester) async {

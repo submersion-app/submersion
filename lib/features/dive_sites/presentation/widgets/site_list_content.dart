@@ -872,8 +872,11 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
   }
 
   /// Marks [id] as the record last opened, as a tap on its row does, so a
-  /// hold that opened it for editing leaves its row marked on return.
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
   void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
     ref.read(highlightedSiteIdProvider.notifier).state = id;
     forgetClosedPane(ref, RecordListSection.sites);
   }
