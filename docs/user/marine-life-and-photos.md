@@ -219,7 +219,22 @@ You can add photos by pasting one or more HTTP/HTTPS URLs directly into the pick
 Per-host **credentials** can be saved under **Network sources**: enter a hostname and authentication details once, and the app attaches those credentials to every request to that host.
 
 > [!TIP]
-> **Settings > Data > Photos & videos > Photo library & sources > Network sources** lists all saved hosts, active manifest subscriptions, a cache-size indicator with a clear-cache action, and a **Scan all network media** button that re-verifies every URL-sourced photo in your library.
+> **Settings > Data > Photos & videos > Photo library & sources > Network sources** lists all saved hosts, active manifest subscriptions, a cache-size indicator with a clear-cache action, and a **Scan all network media** button that re-verifies every URL-sourced photo in your library. Shared Synology Photos albums are listed on their own page instead (see below).
+
+### Synology Photos
+
+If your photos live on a Synology NAS, Submersion can link the photos and videos of shared **Synology Photos** albums to your dives. The photos stay on the NAS; the app shows them over the network and keeps each album up to date.
+
+**Share an album.** In Synology Photos, open the album, choose **Share**, turn on the share link and copy it. A password is optional. An album with a tag filter, such as "Diving", picks up every photo you give that tag, so new dive photos arrive without sharing anything again.
+
+**Add it.** Go to **Settings > Data > Photos & videos > Photo library & sources > Synology Photos** and tap **Add album**. Paste the share link and read it. If the album has a password, the app asks for it and keeps it on this device only. The preview shows what the album holds; importing links each photo to the dive it was taken on. Photos without a matching dive are checked again on the next poll, for example once you log the dive.
+
+The **Synology Photos** page lists your shared albums with when each was last read, an error if the last read failed, and **Poll now**, **Edit** and **Delete** in each album's menu.
+
+**Several albums.** You can add as many albums as you like, also albums that share photos, such as a "Diving" tag album next to one album per trip. A photo that several albums hold appears only once in your library. If it leaves the album that holds it, another album that still lists it takes it over, with its tags, species, people and dive. Deleting an album hands its photos to the other albums that list them in the same way.
+
+> [!NOTE]
+> A device that runs an older version of Submersion may still import a photo a second time from an overlapping album. A device with the current version merges the two copies again on its next poll.
 
 ---
 

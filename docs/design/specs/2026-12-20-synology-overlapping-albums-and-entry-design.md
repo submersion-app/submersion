@@ -110,3 +110,6 @@ per-subscription check of #5404 is unchanged.
 | Add flow | host `ManifestModePanel` on a page of its own | new add dialog | the panel already handles share passwords, previews and dedup |
 | Icon | the Synology Photos package icon as PNG | an own drawing | recognisable, as the Immich entry uses Immich's logo |
 | Synology subscriptions on Network sources | hidden there | listed on both pages | each album in one place; older versions still show them there |
+| Deleting an album | poll the other albums of the NAS right away | wait for their next poll | they take its photos over at once, as when a photo leaves an album |
+| Health findings of shared albums | own subject `synology`, marked on the Synology Photos row and on Photo library | keep the `subscriptions` subject | the Network sources row would point at a page that no longer lists the album |
+| Where banner and setup items lead | Synology Photos page for a shared album, Network sources for a feed | always Network sources | the album is no longer listed there |
