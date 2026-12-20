@@ -597,25 +597,53 @@ class DivingLogDiveMapper {
   /// How far back [_ascentRate] looks for the ascent that set a flag.
   static const _ascentLookbackSeconds = 60;
 
-  /// The steepest ascent between two consecutive samples in the minute up
-  /// to [index], in metres per minute; null when there was none.
+  /// The shortest stretch [_ascentRate] measures a rate over, the window
+  /// the app's own ascent rate is smoothed over.
+  static const _ascentSpanSeconds = 15;
+
+  /// The steepest ascent over any stretch of at least a quarter minute in
+  /// the minute up to [index], in metres per minute; null when there was
+  /// none.
   ///
   /// Computers set the flag a little after the fast stretch, by which time
   /// the diver may have levelled off or dropped back, so the rate into the
-  /// flagged sample alone would often be small or negative.
+  /// flagged sample alone would often be small or negative. A rate between
+  /// two neighbouring samples is not used either: on a one-second profile a
+  /// wave surge of a few decimetres reads as tens of metres per minute.
+  /// Each stretch ends at a sample and starts at the latest one at least
+  /// [_ascentSpanSeconds] before it. When the minute holds less data than
+  /// that, the stretch is all of it.
+  ///
+  /// Both ends lie inside the minute: the profile decoder drops unreadable
+  /// samples and keeps the others' timestamps, so a stretch reaching back
+  /// past it can span minutes and was not measured inside the window.
   static double? _ascentRate(List<DivingLogRawSample> samples, int index) {
     final windowStart = samples[index].timeSeconds - _ascentLookbackSeconds;
-    var steepest = 0.0;
-    for (var j = index; j >= 1; j--) {
-      final to = samples[j];
-      if (to.timeSeconds < windowStart) break;
-      final from = samples[j - 1];
-      final seconds = to.timeSeconds - from.timeSeconds;
-      if (seconds <= 0) continue;
-      final rate = (from.depthMeters - to.depthMeters) * 60 / seconds;
-      if (rate > steepest) steepest = rate;
+    var first = index;
+    while (first > 0 && samples[first - 1].timeSeconds >= windowStart) {
+      first--;
     }
-    return steepest > 0 ? steepest : null;
+    double rateBetween(int from, int to) =>
+        (samples[from].depthMeters - samples[to].depthMeters) *
+        60 /
+        (samples[to].timeSeconds - samples[from].timeSeconds);
+
+    double? steepest;
+    var from = first;
+    for (var to = first + 1; to <= index; to++) {
+      final latestStart = samples[to].timeSeconds - _ascentSpanSeconds;
+      if (samples[first].timeSeconds > latestStart) continue;
+      while (from + 1 < to && samples[from + 1].timeSeconds <= latestStart) {
+        from++;
+      }
+      final rate = rateBetween(from, to);
+      if (steepest == null || rate > steepest) steepest = rate;
+    }
+    if (steepest == null &&
+        samples[index].timeSeconds > samples[first].timeSeconds) {
+      steepest = rateBetween(first, index);
+    }
+    return steepest != null && steepest > 0 ? steepest : null;
   }
 
   static Map<String, dynamic> _point(

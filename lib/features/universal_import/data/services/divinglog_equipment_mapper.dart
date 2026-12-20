@@ -128,10 +128,15 @@ class DivingLogEquipmentMapper {
   /// logbook would list the computer twice. Matching the row against these
   /// names is what lets the twin adopt it instead. The logbook naming the
   /// row as the computer outranks anything its name suggests: "Scubapro G2
-  /// Console" reads as an instrument.
+  /// Console" reads as an instrument. DiveMate appends the serial to the
+  /// text and the dive registers the model without it (#5943), so the
+  /// serial is dropped here too.
   static Set<String> _computerNames(DivingLogLogbook book) => {
     for (final dive in book.dives)
-      if (dive.computer?.trim() case final name? when name.isNotEmpty) name,
+      if (dive.computer?.trim() case final name? when name.isNotEmpty)
+        book.isDiveMate
+            ? DiveMateValues.computerIdentity(name)?.model ?? name
+            : name,
   };
 
   /// The model an item's [name] carries once the [manufacturer] it repeats

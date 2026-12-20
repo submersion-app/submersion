@@ -38,4 +38,75 @@ void main() {
       expect(match, isNull);
     });
   });
+
+  group('matchImportedComputer serial written into the model (#5943)', () {
+    // DiveMate imports before #5943 stored "Model SERIAL" as the model with
+    // no serial. A later import splits the two, and must land on that row
+    // rather than register the device a second time.
+    test('adopts a serial-less row whose model ends in this serial', () {
+      final match = matchImportedComputer(
+        model: 'Shearwater Perdix AI',
+        serialNumber: '1A2B3C4D',
+        diverId: 'd1',
+        candidates: const [
+          ImportedComputerCandidate(
+            id: 'legacy',
+            diverId: 'd1',
+            model: 'Shearwater  Perdix AI 1a2b3c4d',
+          ),
+        ],
+      );
+      expect(match?.id, 'legacy');
+    });
+
+    test('adopts it when the row stores the brand on its own', () {
+      final match = matchImportedComputer(
+        model: 'Perdix AI',
+        manufacturer: 'Shearwater',
+        serialNumber: '1A2B3C4D',
+        candidates: const [
+          ImportedComputerCandidate(
+            id: 'legacy',
+            manufacturer: 'Shearwater',
+            model: 'Perdix AI 1A2B3C4D',
+          ),
+        ],
+      );
+      expect(match?.id, 'legacy');
+    });
+
+    test('prefers a row that carries the serial itself', () {
+      final match = matchImportedComputer(
+        model: 'Shearwater Perdix AI',
+        serialNumber: '1A2B3C4D',
+        candidates: const [
+          ImportedComputerCandidate(
+            id: 'legacy',
+            model: 'Shearwater Perdix AI 1A2B3C4D',
+          ),
+          ImportedComputerCandidate(
+            id: 'serial',
+            model: 'Shearwater Perdix AI',
+            serialNumber: '1A2B3C4D',
+          ),
+        ],
+      );
+      expect(match?.id, 'serial');
+    });
+
+    test('leaves a serial-less row with another serial alone', () {
+      final match = matchImportedComputer(
+        model: 'Shearwater Perdix AI',
+        serialNumber: '1A2B3C4D',
+        candidates: const [
+          ImportedComputerCandidate(
+            id: 'other',
+            model: 'Shearwater Perdix AI 99887766',
+          ),
+          ImportedComputerCandidate(id: 'bare', model: 'Shearwater Perdix AI'),
+        ],
+      );
+      expect(match, isNull);
+    });
+  });
 }
