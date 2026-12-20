@@ -55891,6 +55891,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'סרגוס כסוף עם שתי רצועות שחורות רחבות, אחת בעורף ואחת לפני הזנב, השוחה בלהקות מעל שוניות סלעיות בים התיכון ובמזרח האוקיינוס האטלנטי.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'כינורית כדת-ראש';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'בטאה דמוית כריש עם ראש רחב ומעוגל, רכסים קוצניים מעל העיניים ולאורך הגב ונקודות לבנות על רקע אפור, הנחה על החול ליד שוניות במערב האוקיינוס ההודי והשקט.';
+
+  @override
   String get common_action_done => 'סיום';
 
   @override

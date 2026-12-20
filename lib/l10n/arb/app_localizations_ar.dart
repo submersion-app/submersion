@@ -57971,6 +57971,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'سمكة سرغوس فضية بحزامين أسودين عريضين، أحدهما عند القفا والآخر قبل الذيل، تسبح في أسراب فوق الشعاب الصخرية في البحر المتوسط وشرق الأطلسي.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'قيثارة البحر قوسية الفم';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'سمكة شفنين شبيهة بالقرش ذات رأس عريض مستدير، وحواف شوكية فوق العينين وعلى طول الظهر، وبقع بيضاء على خلفية رمادية، ترقد على الرمال قرب الشعاب في غرب المحيطين الهندي والهادئ.';
+
+  @override
   String get common_action_done => 'تم';
 
   @override

@@ -57164,6 +57164,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sarago argenteo con due ampie fasce nere, una sulla nuca e una davanti alla coda, che si muove in branchi sopra le scogliere rocciose del Mediterraneo e dell\'Atlantico orientale.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Pesce chitarra bocca ad arco';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Razza dall\'aspetto di squalo con capo largo e arrotondato, creste spinose sopra gli occhi e lungo il dorso e punti bianchi su fondo grigio, che riposa sulla sabbia vicino alle barriere dell\'Indo-Pacifico occidentale.';
+
+  @override
   String get common_action_done => 'Fatto';
 
   @override
