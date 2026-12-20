@@ -7,6 +7,7 @@ import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_co
 import 'package:submersion/features/cylinder_configs/presentation/widgets/cylinder_config_item_editor.dart';
 import 'package:submersion/features/cylinder_configs/presentation/widgets/cylinder_config_transmitter_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_preset_dropdown.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
@@ -71,5 +72,26 @@ void main() {
     expect(find.byType(TankPresetDropdown), findsOneWidget);
     expect(field('Volume'), findsOneWidget);
     expect(find.byType(CylinderConfigTransmitterField), findsOneWidget);
+  });
+
+  testWidgets('a cylinder item\'s preset can be cleared', (tester) async {
+    await tester.pumpWidget(host(TankRole.pony));
+    await tester.pumpAndSettle();
+    final dropdown = tester.widget<TankPresetDropdown>(
+      find.byType(TankPresetDropdown),
+    );
+    // Choosing no preset clears it; a cylinder pick does nothing here.
+    dropdown.onPresetChanged(null);
+    dropdown.onCylinderChosen(
+      const EquipmentItem(id: 'c', name: 'AL80', type: EquipmentType.tank),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<TankPresetDropdown>(find.byType(TankPresetDropdown))
+          .presetName,
+      isNull,
+    );
   });
 }
