@@ -442,7 +442,7 @@ class SyncData {
   /// People tagged on photos and videos (v326, issue #1745).
   final List<Map<String, dynamic>> mediaPeople;
 
-  /// Found divers not to be asked about (v460, issue #5887).
+  /// Found divers not to be asked about (v462, issue #5887).
   final List<Map<String, dynamic>> mediaDiverDismissals;
 
   /// Marine life results (v381, issue #4876): a run per analysed media, the
@@ -13870,7 +13870,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// Found divers not to be asked about (v460, issue #5887), on their own
+  /// Found divers not to be asked about (v462, issue #5887), on their own
   /// clock.
   Future<List<Map<String, dynamic>>> _exportMediaDiverDismissals(
     String? hlcSince,

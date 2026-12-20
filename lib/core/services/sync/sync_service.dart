@@ -2415,7 +2415,7 @@ class SyncService {
           // After media, buddies and divers (v326, issue #1745). Edited rows,
           // but clock-guarded like media: a moved box never raises a card.
           (type: 'mediaPeople', records: data.mediaPeople, hasUpdatedAt: false),
-          // After media (v460, issue #5887): written once, never edited.
+          // After media (v462, issue #5887): written once, never edited.
           (
             type: 'mediaDiverDismissals',
             records: data.mediaDiverDismissals,
@@ -4263,7 +4263,7 @@ class SyncService {
       (field: 'mediaId', parent: 'media', nullable: false),
       (field: 'buddyId', parent: 'buddies', nullable: true),
     ],
-    // Found divers not to be asked about (v460, issue #5887).
+    // Found divers not to be asked about (v462, issue #5887).
     'mediaDiverDismissals': [
       (field: 'mediaId', parent: 'media', nullable: false),
     ],

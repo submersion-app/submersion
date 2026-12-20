@@ -367,7 +367,8 @@ class SpeciesPackStore {
   /// SHA-256 it lists, [manifest] is adopted, and the model is unpacked
   /// beside the others. A zip that is not the one listed is removed and
   /// refused, and the pack keeps its manifest. A model that does not unpack
-  /// leaves the pack without one, as a repair does.
+  /// throws a [FileSystemException]: the pack keeps the manifest it had, and
+  /// the zip stays for the next try.
   Future<InstalledPack> adoptPeopleModel(
     InstalledPack pack,
     SpeciesPackManifest manifest,
@@ -387,17 +388,26 @@ class SpeciesPackStore {
     }
     final adopted = await adoptManifest(pack, manifest);
     final placed = p.join(pack.directory, entry.name);
-    await zip.rename(placed);
-    // Placed as an older app leaves it: the repair unpacks it, once more.
-    _peopleRepairs.remove(pack.directory);
-    final dir = Directory(pack.directory);
-    final taken = await _withPeopleRepaired(await _read(dir) ?? adopted, dir);
-    // A repair that could not unpack it (a full disk) leaves the zip in
-    // place for the next try, and the pack without the model.
-    if (taken.peopleDetectorPath == null) {
-      throw FileSystemException('the people model would not unpack', placed);
+    try {
+      await zip.rename(placed);
+      // Placed as an older app leaves it: the repair unpacks it, once more.
+      _peopleRepairs.remove(pack.directory);
+      final dir = Directory(pack.directory);
+      final taken = await _withPeopleRepaired(await _read(dir) ?? adopted, dir);
+      // A repair that could not unpack it (a full disk) leaves the pack
+      // without the model.
+      if (taken.peopleDetectorPath == null) {
+        throw FileSystemException('the people model would not unpack', placed);
+      }
+      return taken;
+    } on Object {
+      // The pack goes back to the manifest it had, so it never lists a
+      // model it cannot load and no other change of the republish is
+      // taken; adopting it drops whatever of the new model was unpacked.
+      // The zip stays in the pack for the next try ([peopleModelInPack]).
+      await adoptManifest(adopted, pack.manifest);
+      rethrow;
     }
-    return taken;
   }
 
   /// The people model's zip already in [pack]'s folder, as a take whose

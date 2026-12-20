@@ -365,7 +365,7 @@ to rerun it are in the pack repository's `testdata/people/`.
   the "Who is this?" picker: a person picked is held as a people tag on
   the mark's box, and "Don't ask about this one" holds a dismissal, both
   written on Save.
-- **Dismissals** sync, in `media_diver_dismissals` (schema v460), and go
+- **Dismissals** sync, in `media_diver_dismissals` (schema v462), and go
   with their photo; a duplicate merge carries them to the twin. A device matches one to its own marks by overlap,
   never by id. "Analyse again" does not bring them back.
 - **The diver model in an installed pack**: a same-version republish that

@@ -61,12 +61,12 @@ extension RungsFromV454 on AppDatabase {
     if (from < 459) await _applyVdstCourseListToCurrencyRules();
     if (from < 459) await reportProgress();
 
-    // v460 (issue #5887): media_diver_dismissals, the found divers the
+    // v462 (issue #5887): media_diver_dismissals, the found divers the
     // diver asked not to be asked about. A new synced table, re-asserted in
-    // beforeOpen. The floor does not move. Renumbered from 458 as main
-    // passed it and 459 (#5940, #5735): a database past a rung never runs
-    // it.
-    if (from < 460) await _assertMediaDiverDismissalSchema();
-    if (from < 460) await reportProgress();
+    // beforeOpen. The floor does not move. Renumbered from 458 and then 460
+    // as main passed 458 and 459 (#5940, #5735): a database past a rung
+    // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
+    if (from < 462) await _assertMediaDiverDismissalSchema();
+    if (from < 462) await reportProgress();
   }
 }

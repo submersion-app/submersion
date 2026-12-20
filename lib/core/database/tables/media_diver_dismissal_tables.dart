@@ -11,7 +11,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/tables/media_tables.dart';
 
-/// "Don't ask about this one" on a diver mark (v460): the dismissed mark's
+/// "Don't ask about this one" on a diver mark (v462): the dismissed mark's
 /// box on its photo, normalised 0 to 1 against the full image. Marks are
 /// worked out on each device and the two engines' boxes for one diver
 /// differ slightly, so a device matches a dismissal to its own mark by

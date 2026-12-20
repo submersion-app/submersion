@@ -276,7 +276,11 @@ void main() {
         throwsA(isA<FileSystemException>()),
       );
 
-      expect((await store.installed())!.peopleDetectorPath, isNull);
+      final now = (await store.installed())!;
+      expect(now.peopleDetectorPath, isNull);
+      // The pack keeps the manifest it had: nothing advertises a model it
+      // cannot load, and no other change of the republish is taken.
+      expect(now.manifest, pack.manifest);
       expect(
         File(p.join(pack.directory, 'detector-people.coreml.zip')).existsSync(),
         isTrue,
