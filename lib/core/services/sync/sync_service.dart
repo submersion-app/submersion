@@ -162,6 +162,11 @@ class SyncResult {
   /// cold launch reads as too (issue #3811).
   final bool accessRefused;
 
+  /// The run stopped because the service it ran on was rebuilt under it (see
+  /// [SyncService.retire]): nothing was published, and the caller runs again
+  /// on the current service.
+  final bool superseded;
+
   const SyncResult({
     required this.status,
     this.message,
@@ -179,6 +184,7 @@ class SyncResult {
     this.readFailedPeerNames = const {},
     this.replaceMarker,
     this.accessRefused = false,
+    this.superseded = false,
   });
 
   bool get isSuccess =>
@@ -471,6 +477,30 @@ class SyncService {
   /// Set a callback to receive progress updates during sync
   void setProgressCallback(SyncProgressCallback? callback) {
     _progressCallback = callback;
+  }
+
+  bool _retired = false;
+
+  /// Marks this service replaced: the provider that built it has rebuilt it
+  /// because a dependency changed (encryption turned on or off, a sign-out,
+  /// another backend, credentials settling at launch). A run in flight here
+  /// still holds the old cloud provider, so it stops before it pulls and
+  /// again before it publishes, returning a [SyncResult.superseded] result
+  /// for the caller to run again on the current service (issue #5971).
+  void retire() => _retired = true;
+
+  /// Whether [retire] has run.
+  @visibleForTesting
+  bool get isRetired => _retired;
+
+  /// The result of a run that [retire] stopped [where].
+  SyncResult _superseded(String where) {
+    _log.info('Sync stopped $where: the sync service was replaced');
+    return SyncResult(
+      status: SyncResultStatus.error,
+      message: _l10n.settings_cloudSync_message_syncFailed,
+      superseded: true,
+    );
   }
 
   /// Test seam: apply an in-memory payload through the standard merge. Exposed
@@ -844,6 +874,7 @@ class SyncService {
       }
 
       // ---- Download: pull peers, applying through the existing merge ----
+      if (_retired) return _superseded('before the pull');
       _reportProgress(
         SyncPhase.downloading,
         0.4,
@@ -908,6 +939,9 @@ class SyncService {
       );
       // Every peer's manifest is read now, so its build is known.
       await _sweepPeerTankLabels();
+      // What follows writes to the backend (retirement markers, the publish)
+      // through the provider this run started with.
+      if (_retired) return _superseded('after the pull');
 
       // Acks to publish: the highest HLC applied from each peer, as recorded
       // by the reader (including this very pull).

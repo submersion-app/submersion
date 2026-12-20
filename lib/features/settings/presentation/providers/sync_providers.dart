@@ -694,13 +694,15 @@ final conflictLocalDeviceProvider =
 // call (applyResolutionHints) is a write made inside a callback at merge
 // time, so there is no cached row to go stale.
 final syncServiceProvider = Provider<SyncService>((ref) {
-  // The callbacks read through the container, never through [ref]. A sync
-  // runs on the service it started with, and this provider rebuilds while
-  // one is in flight whenever a dependency changes (the cloud provider
-  // settling at launch does it). A callback reading through the disposed
-  // [ref] then threw, failing the sync after every launch (issue #5971).
+  // A sync runs on the service it started with, and this provider rebuilds
+  // while one is in flight whenever a dependency changes (the cloud provider
+  // settling at launch, encryption turned on, a sign-out). The callbacks read
+  // through the container, never through [ref]: one reading through the
+  // disposed [ref] threw, failing the sync after every launch (issue #5971).
+  // The replaced service is retired, so its run stops before it pulls or
+  // publishes through the old provider and the notifier runs again.
   final container = ref.container;
-  return SyncService(
+  final service = SyncService(
     syncRepository: ref.watch(syncRepositoryProvider),
     serializer: ref.watch(syncDataSerializerProvider),
     cloudProvider: ref.watch(cloudStorageProviderProvider),
@@ -720,6 +722,8 @@ final syncServiceProvider = Provider<SyncService>((ref) {
     onIdentificationsDeleted: (deleted) =>
         container.read(identificationCleanupProvider).onDeletedBySync(deleted),
   );
+  ref.onDispose(service.retire);
+  return service;
 });
 
 /// Sync status enum
@@ -1791,6 +1795,15 @@ class SyncNotifier extends StateNotifier<SyncState> {
       _setupProgressCallback();
       _log.debug('Calling _syncService.performSync()...');
       var result = await _syncService.performSync();
+      // A settings change replaced the sync service under that run, which
+      // stopped before pulling or publishing through the old provider (issue
+      // #5971). Run again on the current one; bounded, in case settings keep
+      // changing.
+      for (var rerun = 0; result.superseded && rerun < 3; rerun++) {
+        if (!mounted) return false;
+        _setupProgressCallback();
+        result = await _syncService.performSync();
+      }
       if (result.status == SyncResultStatus.authError &&
           preCheckCloudError != null) {
         result = SyncResult(

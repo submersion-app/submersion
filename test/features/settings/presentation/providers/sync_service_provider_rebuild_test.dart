@@ -3,10 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+import '../../../../helpers/fake_cloud_storage_provider.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/test_database.dart';
 
 /// Issue #5971: a sync runs on the service it started with, and the provider
@@ -22,7 +26,11 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  tearDown(() => DatabaseService.instance.resetForTesting());
+  tearDown(() async {
+    await SensorSummaryScheduler.instance.idle;
+    applyGlobalTestDefaults();
+    DatabaseService.instance.resetForTesting();
+  });
 
   test('a service keeps resolving its strings after the provider rebuilt '
       'under it', () async {
@@ -51,5 +59,41 @@ void main() {
         container.read(localeProvider),
       ).settings_cloudSync_result_noProvider,
     );
+  });
+
+  test('a sync whose service is replaced mid-run runs again on the new '
+      'service and completes', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        cloudStorageProviderProvider.overrideWithValue(
+          FakeCloudStorageProvider(),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(syncStateProvider.notifier);
+    await notifier.refreshState();
+    final preparing = l10nForLocaleTag(
+      container.read(localeProvider),
+    ).settings_cloudSync_progress_preparing;
+    SyncService? replaced;
+    container.listen<SyncState>(syncStateProvider, (_, next) {
+      if (replaced == null && next.message == preparing) {
+        replaced = container.read(syncServiceProvider);
+        // A settings change lands while the run is preparing.
+        container.invalidate(syncServiceProvider);
+      }
+    });
+
+    await notifier.performSync();
+
+    expect(replaced, isNotNull);
+    expect(replaced!.isRetired, isTrue);
+    expect(container.read(syncServiceProvider), isNot(same(replaced)));
+    // Counted only for a run that succeeded: the superseded first attempt
+    // alone would leave it at zero.
+    expect(container.read(syncRunsProvider), (started: 1, completed: 1));
   });
 }
