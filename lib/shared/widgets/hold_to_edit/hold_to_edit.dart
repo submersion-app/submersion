@@ -182,11 +182,9 @@ class _HoldToEditState extends State<HoldToEdit>
         gestures: onEdit == null
             ? const {}
             : {
-                LongPressGestureRecognizer:
-                    GestureRecognizerFactoryWithHandlers<
-                      LongPressGestureRecognizer
-                    >(
-                      () => LongPressGestureRecognizer(
+                _HoldRecognizer:
+                    GestureRecognizerFactoryWithHandlers<_HoldRecognizer>(
+                      () => _HoldRecognizer(
                         duration: HoldToEdit.holdDelay,
                         supportedDevices: const {
                           PointerDeviceKind.touch,
@@ -205,6 +203,44 @@ class _HoldToEditState extends State<HoldToEdit>
       ),
     );
   }
+}
+
+/// Keeps a control inside a [HoldToEdit] row out of the hold, such as a
+/// row's delete button: a finger that lands on it gives the control its own
+/// long press (a button's tooltip) instead of charging the editor.
+///
+/// A press reaches the innermost widgets first, so this marks the pointer
+/// before the row's recognizer is asked whether it may track it.
+class HoldToEditExclusion extends StatelessWidget {
+  const HoldToEditExclusion({super.key, required this.child});
+
+  final Widget child;
+
+  /// The pointers that landed on an excluded control and are still down.
+  static final Set<int> _pointers = {};
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (event) => _pointers.add(event.pointer),
+    onPointerUp: (event) => _pointers.remove(event.pointer),
+    onPointerCancel: (event) => _pointers.remove(event.pointer),
+    child: child,
+  );
+}
+
+/// The hold's long press, which leaves alone a pointer that landed on a
+/// [HoldToEditExclusion].
+class _HoldRecognizer extends LongPressGestureRecognizer {
+  _HoldRecognizer({
+    required super.duration,
+    required super.supportedDevices,
+    super.debugOwner,
+  });
+
+  @override
+  bool isPointerAllowed(PointerDownEvent event) =>
+      !HoldToEditExclusion._pointers.contains(event.pointer) &&
+      super.isPointerAllowed(event);
 }
 
 /// The charging ring: a wide circle whose edge marks the goal, and a fill
