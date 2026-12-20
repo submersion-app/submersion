@@ -8736,6 +8736,7 @@
   "settings_conflict_field_phone": "Telefoon",
   "settings_conflict_field_photo": "Foto",
   "settings_conflict_field_logo": "Logo",
+  "settings_conflict_field_stampSvg": "Stempel",
   "settings_conflict_field_photoBack": "Achterkant van de kaart",
   "settings_conflict_field_photoBackPath": "Achterkant van de kaart",
   "settings_conflict_field_photoFront": "Voorkant van de kaart",

@@ -28871,6 +28871,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_logo => 'ロゴ';
 
   @override
+  String get settings_conflict_field_stampSvg => 'スタンプ';
+
+  @override
   String get settings_conflict_field_photoBack => 'カードの裏面';
 
   @override

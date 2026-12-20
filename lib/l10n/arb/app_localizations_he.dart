@@ -29463,6 +29463,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_logo => 'לוגו';
 
   @override
+  String get settings_conflict_field_stampSvg => 'חותמת';
+
+  @override
   String get settings_conflict_field_photoBack => 'גב הכרטיס';
 
   @override

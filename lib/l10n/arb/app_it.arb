@@ -8454,6 +8454,7 @@
   "settings_conflict_field_phone": "Telefono",
   "settings_conflict_field_photo": "Foto",
   "settings_conflict_field_logo": "Logo",
+  "settings_conflict_field_stampSvg": "Timbro",
   "settings_conflict_field_photoBack": "Retro della tessera",
   "settings_conflict_field_photoBackPath": "Retro della tessera",
   "settings_conflict_field_photoFront": "Fronte della tessera",

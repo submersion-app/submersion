@@ -30130,6 +30130,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Stempel';
+
+  @override
   String get settings_conflict_field_photoBack => 'Kartenrückseite';
 
   @override

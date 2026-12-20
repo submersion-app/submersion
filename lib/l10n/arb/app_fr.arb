@@ -8454,6 +8454,7 @@
   "settings_conflict_field_phone": "Téléphone",
   "settings_conflict_field_photo": "Photo",
   "settings_conflict_field_logo": "Logo",
+  "settings_conflict_field_stampSvg": "Tampon",
   "settings_conflict_field_photoBack": "Verso de la carte",
   "settings_conflict_field_photoBackPath": "Verso de la carte",
   "settings_conflict_field_photoFront": "Recto de la carte",

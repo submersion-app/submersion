@@ -8736,6 +8736,7 @@
   "settings_conflict_field_phone": "Teléfono",
   "settings_conflict_field_photo": "Foto",
   "settings_conflict_field_logo": "Logotipo",
+  "settings_conflict_field_stampSvg": "Sello",
   "settings_conflict_field_photoBack": "Reverso de la tarjeta",
   "settings_conflict_field_photoBackPath": "Reverso de la tarjeta",
   "settings_conflict_field_photoFront": "Anverso de la tarjeta",

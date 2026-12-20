@@ -28438,6 +28438,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_logo => '徽标';
 
   @override
+  String get settings_conflict_field_stampSvg => '印章';
+
+  @override
   String get settings_conflict_field_photoBack => '证卡背面';
 
   @override

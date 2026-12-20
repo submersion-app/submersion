@@ -8898,6 +8898,7 @@
   "settings_conflict_field_phone": "Telefon",
   "settings_conflict_field_photo": "Foto",
   "settings_conflict_field_logo": "Logo",
+  "settings_conflict_field_stampSvg": "Stempel",
   "settings_conflict_field_photoBack": "Kartenrückseite",
   "settings_conflict_field_photoBackPath": "Kartenrückseite",
   "settings_conflict_field_photoFront": "Kartenvorderseite",

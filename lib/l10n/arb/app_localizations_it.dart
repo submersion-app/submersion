@@ -30200,6 +30200,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Timbro';
+
+  @override
   String get settings_conflict_field_photoBack => 'Retro della tessera';
 
   @override

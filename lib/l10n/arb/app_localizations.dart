@@ -47296,6 +47296,12 @@ abstract class AppLocalizations {
   /// **'Logo'**
   String get settings_conflict_field_logo;
 
+  /// No description provided for @settings_conflict_field_stampSvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp'**
+  String get settings_conflict_field_stampSvg;
+
   /// No description provided for @settings_conflict_field_photoBack.
   ///
   /// In en, this message translates to:

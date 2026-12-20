@@ -8740,6 +8740,7 @@
   "settings_conflict_field_phone": "טלפון",
   "settings_conflict_field_photo": "תמונה",
   "settings_conflict_field_logo": "לוגו",
+  "settings_conflict_field_stampSvg": "חותמת",
   "settings_conflict_field_photoBack": "גב הכרטיס",
   "settings_conflict_field_photoBackPath": "גב הכרטיס",
   "settings_conflict_field_photoFront": "חזית הכרטיס",

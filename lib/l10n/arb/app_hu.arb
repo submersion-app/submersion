@@ -8454,6 +8454,7 @@
   "settings_conflict_field_phone": "Telefon",
   "settings_conflict_field_photo": "Fotó",
   "settings_conflict_field_logo": "Logó",
+  "settings_conflict_field_stampSvg": "Pecsét",
   "settings_conflict_field_photoBack": "Kártya hátoldala",
   "settings_conflict_field_photoBackPath": "Kártya hátoldala",
   "settings_conflict_field_photoFront": "Kártya előlapja",

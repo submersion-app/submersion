@@ -30040,6 +30040,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logó';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Pecsét';
+
+  @override
   String get settings_conflict_field_photoBack => 'Kártya hátoldala';
 
   @override

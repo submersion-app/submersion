@@ -29710,6 +29710,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Stamp';
+
+  @override
   String get settings_conflict_field_photoBack => 'Card back';
 
   @override

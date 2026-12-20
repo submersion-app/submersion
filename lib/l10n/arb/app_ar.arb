@@ -8736,6 +8736,7 @@
   "settings_conflict_field_phone": "الهاتف",
   "settings_conflict_field_photo": "الصورة",
   "settings_conflict_field_logo": "الشعار",
+  "settings_conflict_field_stampSvg": "الختم",
   "settings_conflict_field_photoBack": "ظهر البطاقة",
   "settings_conflict_field_photoBackPath": "ظهر البطاقة",
   "settings_conflict_field_photoFront": "وجه البطاقة",

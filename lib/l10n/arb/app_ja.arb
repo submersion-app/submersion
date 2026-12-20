@@ -8805,6 +8805,7 @@
   "settings_conflict_field_phone": "電話番号",
   "settings_conflict_field_photo": "写真",
   "settings_conflict_field_logo": "ロゴ",
+  "settings_conflict_field_stampSvg": "スタンプ",
   "settings_conflict_field_photoBack": "カードの裏面",
   "settings_conflict_field_photoBackPath": "カードの裏面",
   "settings_conflict_field_photoFront": "カードの表面",

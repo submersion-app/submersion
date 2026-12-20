@@ -30167,6 +30167,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logotipo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Carimbo';
+
+  @override
   String get settings_conflict_field_photoBack => 'Verso do cartão';
 
   @override

@@ -8736,6 +8736,7 @@
   "settings_conflict_field_phone": "Telefone",
   "settings_conflict_field_photo": "Foto",
   "settings_conflict_field_logo": "Logotipo",
+  "settings_conflict_field_stampSvg": "Carimbo",
   "settings_conflict_field_photoBack": "Verso do cartão",
   "settings_conflict_field_photoBackPath": "Verso do cartão",
   "settings_conflict_field_photoFront": "Frente do cartão",

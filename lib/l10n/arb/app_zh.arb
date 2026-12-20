@@ -8888,6 +8888,7 @@
   "settings_conflict_field_phone": "电话",
   "settings_conflict_field_photo": "照片",
   "settings_conflict_field_logo": "徽标",
+  "settings_conflict_field_stampSvg": "印章",
   "settings_conflict_field_photoBack": "证卡背面",
   "settings_conflict_field_photoBackPath": "证卡背面",
   "settings_conflict_field_photoFront": "证卡正面",

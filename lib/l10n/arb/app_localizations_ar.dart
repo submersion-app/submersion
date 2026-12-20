@@ -30596,6 +30596,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_logo => 'الشعار';
 
   @override
+  String get settings_conflict_field_stampSvg => 'الختم';
+
+  @override
   String get settings_conflict_field_photoBack => 'ظهر البطاقة';
 
   @override

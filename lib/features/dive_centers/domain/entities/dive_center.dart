@@ -35,6 +35,12 @@ class DiveCenter extends Equatable {
   /// unchanged: avatar image caching is keyed by its identity.
   final Uint8List? logo;
 
+  /// Stamp (v463, #6013): the center's stamp as a one-colour SVG document
+  /// written by the stamp vectorizer, or null when the diver has none.
+  /// Validate it with `StampSvg.parse` before drawing it: it can arrive by
+  /// sync or restore.
+  final String? stampSvg;
+
   /// When the diver last checked the price list (v414, issue #5286): UTC
   /// midnight of that day, or null when never set.
   final DateTime? pricesAsOf;
@@ -62,6 +68,7 @@ class DiveCenter extends Equatable {
     this.fillClosesAt,
     this.isPermanentlyClosed = false,
     this.logo,
+    this.stampSvg,
     this.pricesAsOf,
     required this.createdAt,
     required this.updatedAt,
@@ -138,6 +145,7 @@ class DiveCenter extends Equatable {
     Object? fillClosesAt = _undefined,
     bool? isPermanentlyClosed,
     Object? logo = _undefined,
+    Object? stampSvg = _undefined,
     Object? pricesAsOf = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -167,6 +175,7 @@ class DiveCenter extends Equatable {
           : fillClosesAt as int?,
       isPermanentlyClosed: isPermanentlyClosed ?? this.isPermanentlyClosed,
       logo: logo == _undefined ? this.logo : logo as Uint8List?,
+      stampSvg: stampSvg == _undefined ? this.stampSvg : stampSvg as String?,
       pricesAsOf: pricesAsOf == _undefined
           ? this.pricesAsOf
           : pricesAsOf as DateTime?,
@@ -203,6 +212,7 @@ class DiveCenter extends Equatable {
     fillClosesAt,
     isPermanentlyClosed,
     logo,
+    stampSvg,
     pricesAsOf,
     createdAt,
     updatedAt,

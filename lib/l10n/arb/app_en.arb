@@ -18383,6 +18383,7 @@
   "settings_conflict_field_phone": "Phone",
   "settings_conflict_field_photo": "Photo",
   "settings_conflict_field_logo": "Logo",
+  "settings_conflict_field_stampSvg": "Stamp",
   "settings_conflict_field_photoBack": "Card back",
   "settings_conflict_field_photoBackPath": "Card back",
   "settings_conflict_field_photoFront": "Card front",
