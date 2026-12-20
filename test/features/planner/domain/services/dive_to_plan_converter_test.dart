@@ -588,7 +588,7 @@ void main() {
       order: 1,
     );
 
-    test('plans the hose\'s gas on a stand-in of the default size', () {
+    test('plans the hose\'s gas on a back gas stand-in', () {
       final result = converter.convert(
         dive: _dive(profile: _squareProfile(), tanks: const [hose]),
         profile: _squareProfile(),
@@ -600,7 +600,8 @@ void main() {
 
       final standIn = result.tanks.single;
       expect(standIn.role, TankRole.backGas);
-      expect(standIn.volume, 11.1);
+      // Sized to the dive, never below a new plan's cylinder.
+      expect(standIn.volume, greaterThanOrEqualTo(11.1));
       expect(standIn.gasMix, const GasMix(o2: 32));
       expect(result.segments.map((s) => s.tankId).toSet(), {standIn.id});
     });
@@ -660,6 +661,51 @@ void main() {
         levels: 2,
         planName: 'What if',
         defaults: open,
+      );
+
+      expect(result.tanks.single.volume, isNot(3));
+      expect(result.tanks.single.volume, greaterThanOrEqualTo(11.1));
+    });
+
+    test('a long hose dive\'s stand-in never runs short', () {
+      // 100 minutes at 8 m: the hose's gas came from the surface, so the
+      // plan must not warn that it runs out. The dive as logged fits in the
+      // stand-in's first third, leaving the reserve and a longer replan.
+      final profile = _squareProfile(
+        descentSeconds: 60,
+        bottomSeconds: 5880,
+        depth: 8,
+        ascentSeconds: 60,
+      );
+      final result = converter.convert(
+        dive: _dive(profile: profile, tanks: const [hose]),
+        profile: profile,
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults().copyWith(sacRate: 18),
+      );
+
+      final standIn = result.tanks.single;
+      final capacity = standIn.volume! * standIn.startPressure!;
+      // 18 L/min at about 1.8 bar for 100 minutes.
+      expect(capacity, greaterThanOrEqualTo(3 * 18 * 1.8 * 100));
+    });
+
+    test('a short shallow hose dive keeps a new plan\'s cylinder', () {
+      final profile = _squareProfile(
+        descentSeconds: 30,
+        bottomSeconds: 600,
+        depth: 5,
+        ascentSeconds: 30,
+      );
+      final result = converter.convert(
+        dive: _dive(profile: profile, tanks: const [hose]),
+        profile: profile,
+        gasSwitches: const [],
+        levels: 2,
+        planName: 'What if',
+        defaults: _defaults().copyWith(sacRate: 15),
       );
 
       expect(result.tanks.single.volume, 11.1);
