@@ -192,6 +192,25 @@ void main() {
     expect(repo.blenderPreferences?.fillOrder, moved);
   });
 
+  testWidgets('a row keeps its height when it moves into or out of the '
+      'first slot (#5880)', (tester) async {
+    // The list sizes the dragged row's gap from the row as it was. A row
+    // whose spacing depended on its slot changed height when it moved, so
+    // the rows jumped once a drag ended.
+    final ref = await _pump(tester);
+    final o2Row = find.byKey(const ValueKey(BlenderGasRole.o2));
+    final firstSlotHeight = tester.getSize(o2Row).height;
+
+    ref.read(blenderFillOrderProvider.notifier).state = const [
+      BlenderGasRole.he,
+      BlenderGasRole.o2,
+      BlenderGasRole.topup,
+    ];
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(o2Row).height, firstSlotHeight);
+  });
+
   testWidgets('the up/down arrows are gone (#5880)', (tester) async {
     await _pump(tester);
 

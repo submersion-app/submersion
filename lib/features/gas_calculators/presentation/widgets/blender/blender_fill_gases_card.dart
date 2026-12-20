@@ -59,7 +59,9 @@ class BlenderFillGasesCard extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        // No bottom inset here: every row carries its own bottom gap, so
+        // the last row's gap stands in for it.
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -81,9 +83,11 @@ class BlenderFillGasesCard extends ConsumerWidget {
                     // Keyed by role, so a row's fields keep their state as
                     // it moves.
                     key: ValueKey(order[position]),
-                    padding: EdgeInsets.only(
-                      top: position > 0 ? Spacing.s16 : 0,
-                    ),
+                    // The same gap on every row: a gap that depended on the
+                    // row's position would change size as the row moved, so
+                    // the rows would jump when a drag into or out of the
+                    // first slot ended.
+                    padding: const EdgeInsets.only(bottom: Spacing.s16),
                     child: _roleRow(
                       context,
                       ref,
