@@ -75,6 +75,10 @@ class LakePackClient {
 
   static const _outlinesPrefix = 'outlines-';
 
+  /// The manifest last fetched from the network, as against one read from
+  /// disk; see [fetchedLive].
+  LakePackManifest? _live;
+
   /// Named by revision: the manifest read from disk names the same file.
   static String _outlinesName(LakePackAsset asset) =>
       '$_outlinesPrefix${asset.revision}.geojson';
@@ -84,27 +88,42 @@ class LakePackClient {
   /// Null when nothing is published (HTTP 404).
   ///
   /// When the fetch fails (no connection, a server error, or a page that is
-  /// no manifest, as a captive portal sends), the last good copy is read
-  /// instead, if one is kept ([keptManifest]); else the failure is thrown.
+  /// no manifest, as a captive portal sends), the newest copy kept is read
+  /// instead: a newer manifest still waiting for its outlines before the
+  /// kept pair, since lakes may have been downloaded from it, and
+  /// [fetchOutlines] locates its lakes with the kept outlines meanwhile.
+  /// Else the failure is thrown.
   Future<LakePackManifest?> fetchManifest() async {
     final LakePackException failure;
     try {
       final bytes = await _get(_url);
       if (bytes == null) return null;
       final manifest = _parseManifest(bytes);
+      _live = manifest;
       // Kept only once it parsed, so a broken file never replaces a good
       // one; with outlines to match, only as the next copy until
       // fetchOutlines has kept them.
-      await _keep(
-        manifest.outlines == null ? _manifestFile : _nextManifestFile,
-        bytes,
-      );
+      if (manifest.outlines == null) {
+        await _keep(_manifestFile, bytes);
+        // A next copy left from an earlier release is older than this one.
+        await _drop(_nextManifestFile);
+      } else {
+        await _keep(_nextManifestFile, bytes);
+      }
       return manifest;
     } on LakePackException catch (e) {
       failure = e;
     }
-    return await keptManifest() ?? (throw failure);
+    return await _readManifest(_nextManifestFile) ??
+        await _readManifest(_manifestFile) ??
+        (throw failure);
   }
+
+  /// Whether [manifest] is the one this client last fetched from the
+  /// network, as against a copy read from disk, which can be older than
+  /// what was read before it went offline.
+  bool fetchedLive(LakePackManifest manifest) =>
+      _live != null && manifest == _live;
 
   /// The manifest kept on disk, read without a network call: the one whose
   /// outlines are kept too, else a newer one fetched without them. Null when
@@ -112,6 +131,14 @@ class LakePackClient {
   Future<LakePackManifest?> keptManifest() async =>
       await _readManifest(_manifestFile) ??
       await _readManifest(_nextManifestFile);
+
+  /// Every manifest kept on disk, read without a network call: the kept
+  /// pair's and a newer one waiting for its outlines. Empty when none is
+  /// kept or readable; never throws.
+  Future<List<LakePackManifest>> keptManifests() async => [
+    ?await _readManifest(_manifestFile),
+    ?await _readManifest(_nextManifestFile),
+  ];
 
   Future<LakePackManifest?> _readManifest(String name) async {
     final bytes = await _read(name);
@@ -251,6 +278,18 @@ class LakePackClient {
       await part.rename(file.path);
     } on Object {
       // Nothing kept this time.
+    }
+  }
+
+  /// Removes the kept copy of [name]. Best effort, never throws.
+  Future<void> _drop(String name) async {
+    try {
+      final dir = await store?.call();
+      if (dir == null) return;
+      final file = File(p.join(dir.path, name));
+      if (await file.exists()) await file.delete();
+    } on Object {
+      // Left for the next fetch.
     }
   }
 

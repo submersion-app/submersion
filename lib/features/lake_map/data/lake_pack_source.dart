@@ -149,13 +149,15 @@ class LakePackSource implements BathymetrySource {
   /// only coordinates it keeps raw) the repository resolves a site's base
   /// square at the centre of its cache cell, which for a site in a lake
   /// such as Woerthersee can lie on the shore, up to the cell's half
-  /// diagonal from the site: there the shore tolerance grows by that much.
-  /// A narrower detail patch, fetched at the site itself, then reads the
-  /// lake on land at most, where the grid comes back dry and is passed on.
+  /// diagonal from the site: at such a centre the shore tolerance grows by
+  /// that much. Anywhere else (a detail patch, resolved at the site itself)
+  /// it stays the locator's, so a site beside a lake keeps its own sources.
   static LakeWater? _waterFor(LakeLocator locator, GeoPoint center) {
     final exact = locator.waterAt(center);
     final quantum = BathymetryRepository.quantumDegFor(center);
-    if (exact != null || quantum <= 0) return exact;
+    if (exact != null || quantum <= 0 || !_isCellCentre(center, quantum)) {
+      return exact;
+    }
     final halfLat = quantum / 2 * _metresPerDegree;
     final halfLon = halfLat * math.cos(center.latitude * math.pi / 180);
     final cellReach = math.sqrt(halfLat * halfLat + halfLon * halfLon);
@@ -163,6 +165,14 @@ class LakePackSource implements BathymetrySource {
       center,
       toleranceMeters: locator.shoreToleranceMeters + cellReach,
     );
+  }
+
+  /// Whether [center] is the centre of its cache cell, where the
+  /// repository fetches a base square ([BathymetryRepository.cellPoint]).
+  static bool _isCellCentre(GeoPoint center, double quantum) {
+    final cell = BathymetryRepository.quantize(center);
+    return (center.latitude - (cell.lat + quantum / 2)).abs() < 1e-9 &&
+        (center.longitude - (cell.lon + quantum / 2)).abs() < 1e-9;
   }
 
   @override

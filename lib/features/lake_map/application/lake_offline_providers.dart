@@ -196,12 +196,15 @@ class LakeDownloadsNotifier
   /// grid read from an outdated offline copy is cached under that copy's
   /// revision, and once the current archive is on the device, or the copy
   /// is gone, the next view reads the lake afresh (review on #5739). Best
-  /// effort: the sweep on the next manifest catches what this misses.
+  /// effort: the sweep on the next manifest catches what this misses. Only
+  /// against a manifest fetched from the network: a copy read from disk
+  /// while offline can be older than the revision the grids carry.
   Future<void> _dropStaleGrids() async {
     try {
       final manifest = await ref.read(lakePackManifestProvider.future);
       final grids = ref.read(bathymetryRepositoryProvider);
       if (manifest == null || grids == null) return;
+      if (!ref.read(lakePackClientProvider).fetchedLive(manifest)) return;
       await grids.clearStaleLakePackRows(
         LakePackSource.gridSourceIds(manifest),
       );

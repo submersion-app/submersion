@@ -204,8 +204,8 @@ void main() {
       outlinesSha: sha256.convert(newerOutlines).toString(),
     );
 
-    test('a newer manifest whose outlines did not arrive leaves the kept '
-        'pair for offline use', () async {
+    test('a newer manifest whose outlines did not arrive is read offline, '
+        'its lakes located with the kept outlines', () async {
       final first = kept(online);
       await first.fetchOutlines((await first.fetchManifest())!);
 
@@ -219,11 +219,49 @@ void main() {
       // The kept outlines still locate the lakes for it.
       expect((await flaky.fetchOutlines(newer!)).single.name, 'Zürichsee');
 
-      // Offline later: the previous manifest and its outlines, together.
+      // Offline later: the newer manifest, since lakes may have been
+      // downloaded from it, still located with the kept outlines.
       final later = kept(offline);
       final m = await later.fetchManifest();
-      expect(m!.outlines!.sha256, sha256.convert(_outlines).toString());
-      expect((await later.fetchOutlines(m)).single.waterId, 'ch-zuerichsee');
+      expect(m!.outlines!.sha256, sha256.convert(newerOutlines).toString());
+      expect((await later.fetchOutlines(m)).single.name, 'Zürichsee');
+      // The kept pair stays the pair.
+      expect(
+        (await later.keptManifest())!.outlines!.sha256,
+        sha256.convert(_outlines).toString(),
+      );
+      expect(await later.keptManifests(), hasLength(2));
+    });
+
+    test('a manifest without outlines drops an older next copy', () async {
+      // A next copy waits for its outlines...
+      await kept(
+        (req) async => req.url == _outlinesUrl
+            ? throw http.ClientException('connection lost')
+            : http.Response.bytes(utf8.encode(newerManifest), 200),
+      ).fetchManifest();
+      // ...and a later release comes without outlines.
+      final plain = jsonEncode(
+        (jsonDecode(_manifest()) as Map<String, Object?>)..remove('outlines'),
+      );
+      await kept(
+        (req) async => http.Response.bytes(utf8.encode(plain), 200),
+      ).fetchManifest();
+
+      final m = await kept(offline).fetchManifest();
+      expect(m!.outlines, isNull);
+      expect(await kept(offline).keptManifests(), hasLength(1));
+    });
+
+    test('only a manifest fetched from the network counts as live', () async {
+      final client = kept(online);
+      final live = await client.fetchManifest();
+      expect(client.fetchedLive(live!), isTrue);
+
+      final down = kept(offline);
+      final fromDisk = await down.fetchManifest();
+      expect(fromDisk, isNotNull);
+      expect(down.fetchedLive(fromDisk!), isFalse);
     });
 
     test(

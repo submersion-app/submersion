@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -244,6 +245,24 @@ void main() {
 
     test('farther than any site of the cell could be, it declines', () async {
       expect(await at().probe(const GeoPoint(46.66, 14.05)), isNull);
+    });
+
+    test('a site beside the lake keeps its own sources', () async {
+      // Its detail patches are resolved at the site itself, not at a cell
+      // centre: there the shore tolerance stays the locator's, so a site
+      // 1 km from the lake does not get the lake's grid.
+      const beside = GeoPoint(46.629, 14.051);
+      expect(await at().probe(beside), isNull);
+      await expectLater(
+        at().fetch(beside, spanMeters: 500),
+        throwsA(isA<BathymetryNoDataException>()),
+      );
+      // The same spot as its cell's centre, where the base square of a
+      // site in the lake can be fetched, still reads the lake.
+      final centre = BathymetryRepository.cellPoint(
+        BathymetryRepository.quantize(beside),
+      );
+      expect(await at().probe(centre), isNotNull);
     });
   });
 

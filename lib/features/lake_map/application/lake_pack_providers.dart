@@ -62,13 +62,18 @@ final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
 });
 
 /// Extents of the waters the pack is known to have, read without the
-/// network: from the manifest kept on disk, else [lakePackFallbackCoverage].
-/// Read once a session; empty on the web, which reads no lake pack.
+/// network: from every manifest kept on disk (a newer one waiting for its
+/// outlines may bring lakes the kept pair lacks), else
+/// [lakePackFallbackCoverage]. Read once a session; empty on the web, which
+/// reads no lake pack.
 final lakeKnownWatersProvider = FutureProvider<List<LakeBbox>>((ref) async {
   if (kIsWeb) return const [];
-  final kept = await ref.watch(lakePackClientProvider).keptManifest();
-  if (kept == null) return lakePackFallbackCoverage;
-  return [for (final w in kept.waters) w.bbox];
+  final kept = await ref.watch(lakePackClientProvider).keptManifests();
+  if (kept.isEmpty) return lakePackFallbackCoverage;
+  return {
+    for (final manifest in kept)
+      for (final w in manifest.waters) w.bbox,
+  }.toList();
 });
 
 /// The lake pack water a point (a dive site) lies in or next to.

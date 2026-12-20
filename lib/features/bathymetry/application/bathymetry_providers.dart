@@ -109,10 +109,15 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
       // all of them never waits on the pack or fails because of it.
       knownWaters: () => ref.read(lakeKnownWatersProvider.future),
       // Grids of lake revisions no longer published go when a manifest is
-      // first seen; cached rows never expire on their own.
-      onManifest: (manifest) => repository.clearStaleLakePackRows(
-        LakePackSource.gridSourceIds(manifest),
-      ),
+      // first seen; cached rows never expire on their own. Only a manifest
+      // fetched from the network decides that: a copy read from disk while
+      // offline can be older than the revision the rows were cached under.
+      onManifest: (manifest) async {
+        if (!ref.read(lakePackClientProvider).fetchedLive(manifest)) return;
+        await repository.clearStaleLakePackRows(
+          LakePackSource.gridSourceIds(manifest),
+        );
+      },
     );
     return repository = BathymetryRepository(
       db: db,
