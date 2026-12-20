@@ -707,6 +707,55 @@ void main() {
       expect((d['events'] as List).single['value'], 12.0);
     });
 
+    test(
+      'gives no rate when the only interval reaches back past the minute',
+      () {
+        // The profile decoder drops unreadable samples and keeps the others'
+        // timestamps, so two neighbours can lie minutes apart. Nothing was
+        // measured inside the minute up to the flag, so there is no rate.
+        final payload = DivingLogDiveMapper.toPayload(
+          book([
+            dive(
+              samples: const [
+                DivingLogRawSample(timeSeconds: 0, depthMeters: 35.0),
+                DivingLogRawSample(
+                  timeSeconds: 120,
+                  depthMeters: 15.0,
+                  ascentWarning: true,
+                ),
+              ],
+            ),
+          ]),
+        );
+        final d = payload.entitiesOf(ImportEntityType.dives).single;
+        final event = (d['events'] as List).single as Map<String, dynamic>;
+        expect(event.containsKey('value'), isFalse);
+      },
+    );
+
+    test('rates a warning only by intervals wholly inside the minute', () {
+      // The window opens at 10 s. The 0 s to 40 s interval (15 m/min) starts
+      // before it and is left out, so the flag takes the 2 m/min that was
+      // measured inside it.
+      final payload = DivingLogDiveMapper.toPayload(
+        book([
+          dive(
+            samples: const [
+              DivingLogRawSample(timeSeconds: 0, depthMeters: 30.0),
+              DivingLogRawSample(timeSeconds: 40, depthMeters: 20.0),
+              DivingLogRawSample(
+                timeSeconds: 70,
+                depthMeters: 19.0,
+                ascentWarning: true,
+              ),
+            ],
+          ),
+        ]),
+      );
+      final d = payload.entitiesOf(ImportEntityType.dives).single;
+      expect((d['events'] as List).single['value'], 2.0);
+    });
+
     test('gives a warning on the first sample no rate', () {
       final payload = DivingLogDiveMapper.toPayload(
         book([

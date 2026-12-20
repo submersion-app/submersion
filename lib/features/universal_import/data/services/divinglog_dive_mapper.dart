@@ -568,19 +568,23 @@ class DivingLogDiveMapper {
   /// How far back [_ascentRate] looks for the ascent that set a flag.
   static const _ascentLookbackSeconds = 60;
 
-  /// The steepest ascent between two consecutive samples in the minute up
-  /// to [index], in metres per minute; null when there was none.
+  /// The steepest ascent between two consecutive samples that both lie in
+  /// the minute up to [index], in metres per minute; null when there was
+  /// none.
   ///
   /// Computers set the flag a little after the fast stretch, by which time
   /// the diver may have levelled off or dropped back, so the rate into the
-  /// flagged sample alone would often be small or negative.
+  /// flagged sample alone would often be small or negative. An interval
+  /// that starts before the minute is left out: the profile decoder drops
+  /// unreadable samples and keeps the others' timestamps, so such an
+  /// interval can span minutes and was not measured inside the window.
   static double? _ascentRate(List<DivingLogRawSample> samples, int index) {
     final windowStart = samples[index].timeSeconds - _ascentLookbackSeconds;
     var steepest = 0.0;
     for (var j = index; j >= 1; j--) {
       final to = samples[j];
-      if (to.timeSeconds < windowStart) break;
       final from = samples[j - 1];
+      if (from.timeSeconds < windowStart) break;
       final seconds = to.timeSeconds - from.timeSeconds;
       if (seconds <= 0) continue;
       final rate = (from.depthMeters - to.depthMeters) * 60 / seconds;
