@@ -18,7 +18,7 @@ import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 const kRefineNoEntryMethodSwitchKey = ValueKey('refine-no-entry-method');
 const kRefineWaterTypeAllChipKey = ValueKey('refine-water-type-all');
 
-/// The Refine panel's Conditions group (#2773): depth, bottom time, deco,
+/// The Refine panel's Conditions group (#2773): depth, altitude, bottom time, deco,
 /// water temperature, visibility, water type and the dives with no entry
 /// method. Bounds are typed in the diver's units and stored metric; a bound
 /// is written only when its field changes, so an untouched one never drifts
@@ -37,6 +37,8 @@ class RefineConditionsGroup extends ConsumerStatefulWidget {
   static const fields = {
     'minDepth',
     'maxDepth',
+    'minAltitude',
+    'maxAltitude',
     'minBottomTimeMinutes',
     'maxBottomTimeMinutes',
     'decoOnly',
@@ -51,6 +53,7 @@ class RefineConditionsGroup extends ConsumerStatefulWidget {
 
   static int activeCount(DiveFilterState f) => [
     f.minDepth != null || f.maxDepth != null,
+    f.minAltitude != null || f.maxAltitude != null,
     f.minBottomTimeMinutes != null || f.maxBottomTimeMinutes != null,
     f.decoOnly != null,
     f.minWaterTemp != null || f.maxWaterTemp != null,
@@ -70,6 +73,8 @@ class RefineConditionsGroup extends ConsumerStatefulWidget {
 class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
   final _minDepth = TextEditingController();
   final _maxDepth = TextEditingController();
+  final _minAltitude = TextEditingController();
+  final _maxAltitude = TextEditingController();
   final _minDuration = TextEditingController();
   final _maxDuration = TextEditingController();
   final _minTemp = TextEditingController();
@@ -92,6 +97,8 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
         v == null ? '' : formatRoundedForInput(convert(v), 0);
     _minDepth.text = shown(d.minDepth, units.convertDepth);
     _maxDepth.text = shown(d.maxDepth, units.convertDepth);
+    _minAltitude.text = shown(d.minAltitude, units.convertAltitude);
+    _maxAltitude.text = shown(d.maxAltitude, units.convertAltitude);
     _minTemp.text = shown(d.minWaterTemp, units.convertTemperature);
     _maxTemp.text = shown(d.maxWaterTemp, units.convertTemperature);
     // Visibility keeps a decimal below 2, so a 0.5 m bound reopens as 0.5
@@ -108,6 +115,8 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
     for (final c in [
       _minDepth,
       _maxDepth,
+      _minAltitude,
+      _maxAltitude,
       _minDuration,
       _maxDuration,
       _minTemp,
@@ -180,7 +189,9 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
   Widget build(BuildContext context) {
     // A unit change while open re-reads the bounds in the new unit.
     ref.listen(
-      settingsProvider.select((s) => (s.depthUnit, s.temperatureUnit)),
+      settingsProvider.select(
+        (s) => (s.depthUnit, s.altitudeUnit, s.temperatureUnit),
+      ),
       (_, _) => _seed(),
     );
     final l10n = context.l10n;
@@ -212,6 +223,27 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
           onMax: (r) {
             final v = _bound(r, d.maxDepth, units.depthToMeters);
             write(d.copyWith(maxDepth: v, clearMaxDepth: v == null));
+          },
+        ),
+        // Typed in the altitude unit, which can differ from the depth unit;
+        // a lake below sea level (the Dead Sea) takes a negative bound.
+        RefineSubLabel(
+          l10n.diveLog_filter_sectionAltitudeRangeUnit(units.altitudeSymbol),
+        ),
+        _pair(
+          keyPrefix: 'refine-altitude',
+          icon: Icons.landscape,
+          suffix: units.altitudeSymbol,
+          min: _minAltitude,
+          max: _maxAltitude,
+          allowNegative: true,
+          onMin: (r) {
+            final v = _bound(r, d.minAltitude, units.altitudeToMeters);
+            write(d.copyWith(minAltitude: v, clearMinAltitude: v == null));
+          },
+          onMax: (r) {
+            final v = _bound(r, d.maxAltitude, units.altitudeToMeters);
+            write(d.copyWith(maxAltitude: v, clearMaxAltitude: v == null));
           },
         ),
         RefineSubLabel(l10n.diveLog_filter_sectionDuration),

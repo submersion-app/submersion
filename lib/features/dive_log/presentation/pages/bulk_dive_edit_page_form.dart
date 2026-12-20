@@ -2,6 +2,13 @@ part of 'bulk_dive_edit_page.dart';
 
 /// Form rows of bulk edit: each row is gated by its own switch, and the sections that hold them.
 extension _BulkDiveEditForm on _BulkDiveEditPageState {
+  /// A gated picker's blank: "Not set" while the edit writes the field,
+  /// nothing while it leaves it alone, as a gated text row reads through
+  /// [BulkFieldGate] (issue #5936).
+  String? _gatePlaceholder(BulkField field) => _bulkEnabled.contains(field)
+      ? context.l10n.common_placeholder_notSet
+      : null;
+
   Widget _gatedRow(BulkField field, Widget child) {
     return BulkFieldGate(
       enabled: _bulkEnabled.contains(field),
@@ -34,7 +41,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
                 FormRow.picker(
                   label: l10n.diveLog_edit_row_site,
                   value: _selectedSite?.name,
-                  placeholder: l10n.diveLog_edit_row_notSet,
+                  placeholder: _gatePlaceholder(BulkField.site),
                   onTap: _showBulkSitePicker,
                   onClear: _selectedSite == null
                       ? null
@@ -46,7 +53,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
                 FormRow.picker(
                   label: l10n.diveLog_edit_row_diveCenter,
                   value: _selectedDiveCenter?.name,
-                  placeholder: l10n.diveLog_edit_row_notSet,
+                  placeholder: _gatePlaceholder(BulkField.diveCenter),
                   onTap: _showDiveCenterPicker,
                   onClear: _selectedDiveCenter == null
                       ? null
@@ -115,7 +122,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
                 FormRow.picker(
                   label: l10n.diveLog_edit_row_trip,
                   value: _selectedTrip?.name,
-                  placeholder: l10n.diveLog_edit_row_notSet,
+                  placeholder: _gatePlaceholder(BulkField.trip),
                   onTap: _showTripPicker,
                   onClear: _selectedTrip == null
                       ? null
@@ -684,7 +691,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
     final l10n = context.l10n;
     return _diverRolesMixed
         ? l10n.diveLog_bulkEdit_buddyRoleMixed
-        : l10n.diveLog_edit_row_notSet;
+        : l10n.common_placeholder_notSet;
   }
 
   Future<void> _showBulkDiverRolePicker() async {

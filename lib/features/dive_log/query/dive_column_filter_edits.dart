@@ -44,6 +44,7 @@ bool _hasAxis(DiveFilterState f, DiveField field) => switch (field) {
   DiveField.tags => f.tagIds.isNotEmpty,
   DiveField.dateTime => f.startDate != null || f.endDate != null,
   DiveField.maxDepth => f.minDepth != null || f.maxDepth != null,
+  DiveField.altitude => f.minAltitude != null || f.maxAltitude != null,
   DiveField.bottomTime =>
     f.minBottomTimeMinutes != null || f.maxBottomTimeMinutes != null,
   DiveField.waterTemp => f.minWaterTemp != null || f.maxWaterTemp != null,
@@ -72,6 +73,10 @@ DiveFilterState _clearAxis(
   DiveField.tags => f.copyWith(clearTagIds: true),
   DiveField.dateTime => f.copyWith(clearStartDate: true, clearEndDate: true),
   DiveField.maxDepth => f.copyWith(clearMinDepth: true, clearMaxDepth: true),
+  DiveField.altitude => f.copyWith(
+    clearMinAltitude: true,
+    clearMaxAltitude: true,
+  ),
   DiveField.bottomTime => f.copyWith(
     clearMinBottomTimeMinutes: true,
     clearMaxBottomTimeMinutes: true,

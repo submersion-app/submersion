@@ -25,6 +25,8 @@ void main() {
       computerId: 'pc1',
       minDepth: 18,
       maxDepth: 30,
+      minAltitude: 800,
+      maxAltitude: 2000,
       gasClass: DiveGasClass.nitrox,
       minRating: 4,
       minBottomTimeMinutes: 20,
@@ -112,6 +114,16 @@ void main() {
           FieldPath(['depth']),
           QueryOp.lte,
           const NumberValue(30, null),
+        ),
+        ConditionNode(
+          FieldPath(['altitude']),
+          QueryOp.gte,
+          const NumberValue(800, null),
+        ),
+        ConditionNode(
+          FieldPath(['altitude']),
+          QueryOp.lte,
+          const NumberValue(2000, null),
         ),
         ConditionNode(
           FieldPath(['gas']),

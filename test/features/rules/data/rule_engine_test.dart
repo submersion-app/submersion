@@ -142,6 +142,38 @@ void main() {
     },
   );
 
+  test(
+    'an altitude condition reaches dives through their site (#5783)',
+    () async {
+      await seedRuleSite(db, 'lake');
+      await seedRuleSite(db, 'reef');
+      await db.customStatement(
+        "UPDATE dive_sites SET altitude = 900 WHERE id = 'lake'",
+      );
+      await db.customStatement(
+        "UPDATE dive_sites SET altitude = 0 WHERE id = 'reef'",
+      );
+      await db.customStatement(
+        "UPDATE dives SET site_id = 'lake' WHERE id = 'd35'",
+      );
+      await db.customStatement(
+        "UPDATE dives SET site_id = 'reef' WHERE id = 'd20'",
+      );
+      await rule(
+        'Cold in mountain lakes',
+        ConditionNode(
+          FieldPath(['altitude']),
+          QueryOp.gte,
+          const NumberValue(800, null),
+        ),
+        tagCold,
+      );
+      await engine.run(request());
+      expect(await tagsOf('d35'), ['cold']);
+      expect(await tagsOf('d20'), isEmpty);
+    },
+  );
+
   test('swapping the order leaves the tag off', () async {
     final first = await rule('Cold when drysuit', gearDrysuit, tagCold);
     final second = await rule('Drysuit when deep', depthOver(30), addDrysuit);

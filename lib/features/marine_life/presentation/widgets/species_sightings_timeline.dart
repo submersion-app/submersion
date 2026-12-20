@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_sighting_record.dart';
@@ -63,7 +64,7 @@ class SpeciesSightingsTimeline extends ConsumerWidget {
         (end - start);
     return Padding(
       key: const ValueKey('species_timeline'),
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(top: Spacing.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

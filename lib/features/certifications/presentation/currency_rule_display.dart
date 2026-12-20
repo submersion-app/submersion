@@ -13,6 +13,7 @@ String? builtInCurrencyRuleName(AppLocalizations l10n, String id) =>
       'generic_refresher' => l10n.currencyRule_generic_refresher_name,
       'tdi_refresher' => l10n.currencyRule_tdi_refresher_name,
       'iart_refresher' => l10n.currencyRule_iart_refresher_name,
+      'vdst_refresher' => l10n.currencyRule_vdst_refresher_name,
       'more_agencies_refresher' =>
         l10n.currencyRule_more_agencies_refresher_name,
       'first_aid_24mo' => l10n.currencyRule_first_aid_24mo_name,
@@ -35,6 +36,7 @@ String? builtInCurrencyRuleAdvisory(AppLocalizations l10n, String id) =>
       'generic_refresher' => l10n.currencyRule_generic_refresher_advisory,
       'tdi_refresher' => l10n.currencyRule_tdi_refresher_advisory,
       'iart_refresher' => l10n.currencyRule_iart_refresher_advisory,
+      'vdst_refresher' => l10n.currencyRule_generic_refresher_advisory,
       'more_agencies_refresher' => l10n.currencyRule_generic_refresher_advisory,
       'first_aid_24mo' => l10n.currencyRule_first_aid_advisory,
       'pro_membership_annual' => l10n.currencyRule_pro_membership_advisory,

@@ -33,11 +33,17 @@ extension DiveFieldExtractor on DiveField {
   /// [gasModel] selects the equation of state behind the RMV and gas consumed
   /// values and is ignored for every other field. Defaults to [GasModel.real]
   /// to match the AppSettings default (issue #828).
+  /// [roleRanks] (`diveRoleRanksProvider`) lists the people of
+  /// [DiveField.buddy] and [DiveField.diveMaster] in the diver's own order
+  /// of dive roles, as the dive detail's Buddies card does (issue #5938);
+  /// on-screen callers pass it, and without it they keep [Dive.buddies]'s
+  /// order.
   dynamic extractFromDive(
     Dive dive, {
     GasModel gasModel = GasModel.real,
     String Function(String id)? diveTypeLabel,
     AppLocalizations? l10n,
+    Map<String, int> roleRanks = const {},
   }) {
     String? gasName(GasMix? mix) => mix == null
         ? null
@@ -156,9 +162,9 @@ extension DiveFieldExtractor on DiveField {
         return dive.setpointDeco;
       // With name suffixes (issue #5795); the exports read the bare names.
       case DiveField.buddy:
-        return dive.resolvedBuddyLabels;
+        return dive.resolvedBuddyLabels(roleRanks: roleRanks);
       case DiveField.diveMaster:
-        return dive.resolvedDiveMasterLabels;
+        return dive.resolvedDiveMasterLabels(roleRanks: roleRanks);
       case DiveField.siteLocation:
         return dive.site?.locationString;
       case DiveField.diveCenterName:

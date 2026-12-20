@@ -687,4 +687,5 @@ const List<String> kBuiltInSpeciesIds = [
   'sp_red_scorpionfish',
   'sp_mediterranean_parrotfish',
   'sp_two_banded_seabream',
+  'sp_bowmouth_guitarfish',
 ];

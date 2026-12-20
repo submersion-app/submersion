@@ -30,6 +30,10 @@ enum EnumOrder {
 
 enum FieldDimension {
   depth,
+
+  /// Height above sea level (#5783). Stored in metres, shown in the diver's
+  /// altitude unit, which can differ from the depth unit.
+  altitude,
   temperature,
   pressure,
 

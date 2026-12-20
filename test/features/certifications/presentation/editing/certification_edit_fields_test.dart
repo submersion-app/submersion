@@ -117,4 +117,192 @@ void main() {
     final session = EditSession(cert())..set(certificationCardNumberField, ' ');
     expect(session.working.cardNumber, isNull);
   });
+  group('credential card numbers (issue #5734)', () {
+    const ssi = CertificationCredential(agency: 'ssi');
+
+    test('a number-only edit is a change of the Details card', () {
+      final session = EditSession(cert())
+        ..set(certificationCredentialCardNumbersField, {'cmas': 'GER-1'});
+      expect(session.isDirty, isTrue);
+      expect(session.changedCardIds, {'details'});
+      expect(session.working.credentialCardNumbers, {'cmas': 'GER-1'});
+    });
+
+    test('a blank number is none, so it leaves the session clean', () {
+      final session = EditSession(cert())
+        ..set(certificationCredentialCardNumbersField, {'cmas': '  '});
+      expect(session.isDirty, isFalse);
+    });
+
+    test('the working map is trimmed and has no blank numbers', () {
+      final session = EditSession(cert())
+        ..set(certificationCredentialCardNumbersField, {
+          'cmas': ' GER-1 ',
+          'ssi': '',
+        });
+      expect(session.working.credentialCardNumbers, {'cmas': 'GER-1'});
+    });
+
+    test('setCredentialCardNumber sets, trims and clears one agency', () {
+      expect(setCredentialCardNumber(const {}, 'cmas', ' 1 '), {'cmas': '1'});
+      expect(
+        setCredentialCardNumber(const {'cmas': '1', 'ssi': '2'}, 'cmas', ''),
+        {'ssi': '2'},
+      );
+      expect(setCredentialCardNumber(const {'cmas': '1'}, 'cmas', null), {});
+    });
+
+    test('only the first extra row of an agency has its own number', () {
+      final rows = [padiOw, cmas, ssi, cmas, padiOw];
+      expect(
+        [
+          for (var i = 0; i < rows.length; i++)
+            credentialRowHasOwnCardNumber(rows, i),
+        ],
+        [false, true, true, false, false],
+      );
+    });
+
+    test('a changed agency takes the row number with it', () {
+      expect(
+        moveCredentialCardNumber(const {'cmas': '1'}, [padiOw, cmas], 1, 'ssi'),
+        {'ssi': '1'},
+      );
+    });
+
+    test('a changed agency leaves a number another row shares', () {
+      expect(
+        moveCredentialCardNumber(
+          const {'cmas': '1'},
+          [padiOw, cmas, cmas],
+          2,
+          'ssi',
+        ),
+        {'cmas': '1'},
+      );
+    });
+
+    test('a changed agency keeps the number the new agency has', () {
+      expect(
+        moveCredentialCardNumber(
+          const {'cmas': '1', 'ssi': '2'},
+          [padiOw, cmas, ssi],
+          1,
+          'ssi',
+        ),
+        {'ssi': '2'},
+      );
+    });
+
+    test('moving to the primary agency drops the extra number', () {
+      expect(
+        moveCredentialCardNumber(
+          const {'cmas': '1'},
+          [padiOw, cmas],
+          1,
+          'padi',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('the primary row keeps its numbers when its agency changes', () {
+      const numbers = {'cmas': '1'};
+      expect(
+        moveCredentialCardNumber(numbers, [padiOw, cmas], 0, 'ssi'),
+        numbers,
+      );
+    });
+
+    test('removing the primary row promotes the next row number', () {
+      final promoted = promoteCredentialCardNumber(
+        [padiOw, cmas, ssi],
+        'PADI-1',
+        const {'cmas': 'GER-1', 'ssi': 'SSI-1'},
+      );
+      expect(promoted.cardNumber, 'GER-1');
+      expect(promoted.numbers, {'ssi': 'SSI-1'});
+    });
+
+    test('a promoted row with no number clears the card number', () {
+      final promoted = promoteCredentialCardNumber(
+        [padiOw, cmas],
+        'PADI-1',
+        const {},
+      );
+      expect(promoted.cardNumber, isNull);
+      expect(promoted.numbers, isEmpty);
+    });
+
+    test('removing the primary row keeps its number for a later row of '
+        'its agency', () {
+      const padiAow = CertificationCredential(agency: 'padi');
+      final promoted = promoteCredentialCardNumber(
+        [padiOw, cmas, padiAow],
+        'PADI-1',
+        const {'cmas': 'GER-1'},
+      );
+      expect(promoted.cardNumber, 'GER-1');
+      expect(promoted.numbers, {'padi': 'PADI-1'});
+    });
+
+    test('a primary agency change takes the new agency number', () {
+      final moved = movePrimaryCardNumber(
+        [padiOw, cmas],
+        'PADI-1',
+        const {'cmas': 'GER-1'},
+        'cmas',
+      );
+      expect(moved.cardNumber, 'GER-1');
+      expect(moved.numbers, isEmpty);
+    });
+
+    test('a primary agency change hands its number to a row of the old '
+        'agency', () {
+      final rows = [padiOw, cmas, padiOw];
+      final moved = movePrimaryCardNumber(rows, 'PADI-1', const {
+        'cmas': 'GER-1',
+      }, 'cmas');
+      expect(moved.cardNumber, 'GER-1');
+      expect(moved.numbers, {'padi': 'PADI-1'});
+      final toSsi = movePrimaryCardNumber(rows, 'PADI-1', const {
+        'cmas': 'GER-1',
+      }, 'ssi');
+      expect(toSsi.cardNumber, isNull);
+      expect(toSsi.numbers, {'cmas': 'GER-1', 'padi': 'PADI-1'});
+    });
+
+    test('a primary agency correction keeps the card number', () {
+      const numbers = {'cmas': 'GER-1'};
+      final moved = movePrimaryCardNumber(
+        [padiOw, cmas],
+        'PADI-1',
+        numbers,
+        'ssi',
+      );
+      expect(moved.cardNumber, 'PADI-1');
+      expect(moved.numbers, numbers);
+    });
+
+    test('a promoted row of the primary agency keeps the card number', () {
+      final promoted = promoteCredentialCardNumber(
+        [padiOw, padiOw],
+        'PADI-1',
+        const {'cmas': '1'},
+      );
+      expect(promoted.cardNumber, 'PADI-1');
+      expect(promoted.numbers, {'cmas': '1'});
+    });
+
+    test('only listed extra agencies keep a number the editor moves', () {
+      expect(
+        listedCredentialCardNumbers(
+          const {'cmas': 'GER-1', 'ssi': 'SSI-9', 'padi': 'P'},
+          [padiOw, cmas],
+        ),
+        {'cmas': 'GER-1'},
+      );
+      expect(listedCredentialCardNumbers(const {'cmas': '1'}, const []), {});
+    });
+  });
 }

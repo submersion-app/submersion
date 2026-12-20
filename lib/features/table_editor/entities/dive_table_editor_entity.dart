@@ -43,12 +43,14 @@ class DiveTableEditorEntity extends TableEditorEntity<Dive, DiveField> {
     GasModel gasModel = GasModel.real,
     String Function(String id)? diveTypeLabel,
     AppLocalizations? l10n,
+    Map<String, int> roleRanks = const {},
   }) : _diveRepo = diveRepo,
        _bulk = bulk,
        adapter = DiveFieldAdapter(
          gasModel: gasModel,
          diveTypeLabel: diveTypeLabel,
          l10n: l10n,
+         roleRanks: roleRanks,
        ),
        columns = diveEditorColumns(
          sites: sites,
