@@ -42,13 +42,19 @@ enum LakePackFailure {
 
   /// A file is longer than the manifest declares or than the app reads.
   tooLarge,
+
+  /// A file the manifest names is not published (HTTP 404).
+  missing,
 }
 
 class LakePackException implements Exception {
-  const LakePackException(this.reason, [this.detail]);
+  const LakePackException(this.reason, [this.detail, this.statusCode]);
 
   final LakePackFailure reason;
   final String? detail;
+
+  /// The HTTP status, for [LakePackFailure.httpStatus].
+  final int? statusCode;
 
   @override
   String toString() =>
@@ -106,7 +112,10 @@ class LakePackClient {
     // there.
     final bytes = await _get(asset.url, maxBytes: asset.size);
     if (bytes == null) {
-      throw const LakePackException(LakePackFailure.httpStatus, 'HTTP 404');
+      throw const LakePackException(
+        LakePackFailure.missing,
+        'outlines: HTTP 404',
+      );
     }
     if (bytes.length != asset.size ||
         sha256.convert(bytes).toString() != asset.sha256) {
@@ -142,7 +151,11 @@ class LakePackClient {
       unawaited(response.stream.listen(null).cancel());
       if (status == 404) return null;
       if (status != 200) {
-        throw LakePackException(LakePackFailure.httpStatus, 'HTTP $status');
+        throw LakePackException(
+          LakePackFailure.httpStatus,
+          'HTTP $status',
+          status,
+        );
       }
       throw LakePackException(LakePackFailure.tooLarge, '$declared bytes');
     }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,6 +11,9 @@ import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
 final _log = LoggerService.forClass(LakePackClient);
 
+/// The longest pause between two tries of a transient failure.
+const kLakePackMaxRetryDelay = Duration(minutes: 1);
+
 final lakePackClientProvider = Provider<LakePackClient>((ref) {
   final client = LakePackClient();
   ref.onDispose(client.close);
@@ -16,35 +21,56 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
 });
 
 /// The published lake pack manifest; null when none is published, its
-/// schema is too new or broken, or on the web (release assets send no CORS
-/// headers, issue #1511). Network failures stay errors, so Riverpod retries
-/// them instead of keeping the pack off until the app restarts.
-final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
-  if (kIsWeb) return null;
+/// schema is too new or the file is unusable, or on the web (release assets
+/// send no CORS headers, issue #1511).
+///
+/// Only a result that will not change on its own is kept once nothing
+/// listens: a manifest, nothing published, or a schema this build does not
+/// know. A network failure stays an error, retried while a screen listens
+/// ([lakePackRetry]); it and an unusable file (a proxy's block page, a wrong
+/// file at the URL) are dropped with the last listener, so the next screen
+/// fetches again instead of finding the pack off until the app restarts.
+final lakePackManifestProvider = FutureProvider.autoDispose<LakePackManifest?>((
+  ref,
+) async {
+  if (kIsWeb) {
+    ref.keepAlive();
+    return null;
+  }
   try {
-    return await ref.watch(lakePackClientProvider).fetchManifest();
+    final manifest = await ref.watch(lakePackClientProvider).fetchManifest();
+    ref.keepAlive();
+    return manifest;
   } on LakePackException catch (e) {
     if (_transient(e)) rethrow;
+    if (e.reason == LakePackFailure.unsupportedFormat) ref.keepAlive();
     _log.warning('Lake pack manifest unusable: $e');
     return null;
   }
-});
+}, retry: lakePackRetry);
 
 /// Finds the lake of a point; null without a manifest or usable outlines.
-final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
+/// Kept, like the manifest, only once the outlines have loaded or there is
+/// no manifest to load them for.
+final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
+  ref,
+) async {
+  final client = ref.watch(lakePackClientProvider);
   final manifest = await ref.watch(lakePackManifestProvider.future);
-  if (manifest == null) return null;
+  if (manifest == null) {
+    ref.keepAlive();
+    return null;
+  }
   try {
-    final outlines = await ref
-        .watch(lakePackClientProvider)
-        .fetchOutlines(manifest);
+    final outlines = await client.fetchOutlines(manifest);
+    ref.keepAlive();
     return LakeLocator(manifest: manifest, outlines: outlines);
   } on LakePackException catch (e) {
     if (_transient(e)) rethrow;
     _log.warning('Lake outlines unusable: $e');
     return null;
   }
-});
+}, retry: lakePackRetry);
 
 /// The lake pack water a point (a dive site) lies in or next to.
 final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
@@ -55,6 +81,27 @@ final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
   return locator?.waterAt(point);
 });
 
-bool _transient(LakePackException e) =>
-    e.reason == LakePackFailure.network ||
-    e.reason == LakePackFailure.httpStatus;
+/// How long to wait before trying a failed lake pack provider again, or
+/// null not to. A transient failure is tried again for as long as a screen
+/// listens, with a pause that doubles up to [kLakePackMaxRetryDelay]:
+/// Riverpod's default gives up after ten tries, which on a diver's patchy
+/// connection is well before the signal comes back. Anything else, a
+/// missing or unusable file included, will not change by asking again.
+@visibleForTesting
+Duration? lakePackRetry(int retryCount, Object error) {
+  if (error is! LakePackException || !_transient(error)) return null;
+  final delay =
+      const Duration(milliseconds: 200) * math.pow(2, math.min(retryCount, 20));
+  return delay > kLakePackMaxRetryDelay ? kLakePackMaxRetryDelay : delay;
+}
+
+/// A failure that may pass by itself: no connection, or a server error or
+/// rate limit. A 4xx such as 403 or 410 will not.
+bool _transient(LakePackException e) => switch (e.reason) {
+  LakePackFailure.network => true,
+  LakePackFailure.httpStatus => switch (e.statusCode) {
+    null || 408 || 429 => true,
+    final code => code >= 500,
+  },
+  _ => false,
+};
