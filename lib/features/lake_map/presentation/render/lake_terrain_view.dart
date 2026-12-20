@@ -13,6 +13,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/lake_map/data/available_memory.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
@@ -133,6 +134,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   late final LocalFrame _frame;
   late final LakeCameraController _camera;
   late final TileBudget _budget;
+
+  /// Memory iOS still allows the app, for [_budget]; read only on iOS.
+  final AvailableMemory _available = AvailableMemory();
+
   TerrainStreamer? _terrain;
   LakePathLayer? _paths;
   CameraComponent? _cameraComponent;
@@ -159,6 +164,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
             memoryCeilingBytes: TileBudget.deviceCeiling(),
           )
         : TileBudget(start: 1200, min: 600, max: 2500);
+    // iOS gives no memory ceiling to read and keeps frames fast until it
+    // ends the app: what it still allows is the budget's brake there.
+    if (HostPlatform.isIOS) _available.start();
     _camera = _startCamera()..scrollZooms = !widget.insideScrollingPage;
     _applyControls();
     _placeMarkers();
@@ -340,6 +348,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
 
   @override
   void dispose() {
+    _available.stop();
     widget.homeRequests?.removeListener(_goHome);
     _paths?.dispose();
     _terrain?.dispose();
@@ -379,6 +388,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,
       limiting: t.limiting,
+      availableBytes: _available.bytes,
     )) {
       t.selector.maxLive = _budget.value;
     }
