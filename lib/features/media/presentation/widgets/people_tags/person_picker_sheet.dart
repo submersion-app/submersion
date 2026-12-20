@@ -224,18 +224,21 @@ class _PersonPickerSheetState extends ConsumerState<_PersonPickerSheet> {
                         ],
                       ),
                     ),
-                  if (widget.allowDismiss)
-                    ListTile(
-                      leading: const CircleAvatar(
-                        child: Icon(Icons.visibility_off_outlined),
-                      ),
-                      title: Text(l10n.media_people_dismissMark),
-                      onTap: () =>
-                          Navigator.of(context).pop(const DismissChoice()),
-                    ),
                 ],
               ),
             ),
+            // Pinned below the list rather than at its end: a diver with
+            // hundreds of buddies reaches it without scrolling past them.
+            if (widget.allowDismiss) ...[
+              const Divider(height: 1),
+              ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.visibility_off_outlined),
+                ),
+                title: Text(l10n.media_people_dismissMark),
+                onTap: () => Navigator.of(context).pop(const DismissChoice()),
+              ),
+            ],
           ],
         ),
       ),

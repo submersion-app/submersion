@@ -82,6 +82,21 @@ void main() {
     expect(result.single, isA<DismissChoice>());
   });
 
+  testWidgets('the dismissal is in reach without scrolling past every buddy', (
+    tester,
+  ) async {
+    // An experienced diver's buddy list, longer than the sheet.
+    for (var i = 0; i < 60; i++) {
+      await insertTestBuddy(id: 'b$i', name: 'Buddy $i', diverId: 'A');
+    }
+    final result = await open(tester, 'd1', allowDismiss: true);
+
+    await tester.tap(find.text("Don't ask about this one"));
+    await tester.pumpAndSettle();
+
+    expect(result.single, isA<DismissChoice>());
+  });
+
   testWidgets('a hand-placed tag offers no dismissal', (tester) async {
     await open(tester, 'd1');
 

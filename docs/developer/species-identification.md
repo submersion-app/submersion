@@ -348,7 +348,8 @@ to rerun it are in the pack repository's `testdata/people/`.
   and a diver call that throws never fails the photo's fish work. Checks
   never sync: each device makes its own. They go with the photo, through
   `IdentificationCleanup`; one whose photo a sync delete took during the
-  call is dropped as it is stored.
+  call is dropped as it is stored, and one whose photo a sync delete took
+  later, fish rows and all, goes in the local cache sweep.
 - **When a photo is checked**: on opening, as fish are, through
   `MediaIdentificationService`. A fish analysis stores its diver boxes as
   the check from the same pass; a photo whose fish run is current but
@@ -358,7 +359,8 @@ to rerun it are in the pack repository's `testdata/people/`.
   photo for its diver check alone, and nothing that counts photos as
   checked changes.
 - **Person dots** (`PhotoDiverLayer`) mark each found diver no people tag
-  covers (a tag sharing more than half of the smaller box) and no
+  covers (a tag sharing more than half of the smaller box, each tag
+  covering only the one mark it overlaps most by IoU) and no
   dismissal matches (IoU 0.5 or more). A person dot hides an unnamed fish
   dot on the same diver, and goes on hiding it once the diver is named; a
   named fish keeps its pill. Tapping one opens

@@ -367,8 +367,9 @@ class SpeciesPackStore {
   /// SHA-256 it lists, [manifest] is adopted, and the model is unpacked
   /// beside the others. A zip that is not the one listed is removed and
   /// refused, and the pack keeps its manifest. A model that does not unpack
-  /// throws a [FileSystemException]: the pack keeps the manifest it had, and
-  /// the zip stays for the next try.
+  /// throws a [FileSystemException]: the pack keeps the manifest and the
+  /// model it had, and the zip waits for the next try
+  /// ([peopleModelInPack]).
   Future<InstalledPack> adoptPeopleModel(
     InstalledPack pack,
     SpeciesPackManifest manifest,
@@ -386,39 +387,78 @@ class SpeciesPackStore {
         'the downloaded people model is not the one listed',
       );
     }
-    final adopted = await adoptManifest(pack, manifest);
+    // The model the pack runs now is set aside rather than deleted until
+    // the new one is in, so a take that fails puts it back.
+    final kept = await _setPeopleAside(pack);
     final placed = p.join(pack.directory, entry.name);
+    InstalledPack? adopted;
+    final InstalledPack taken;
     try {
+      adopted = await adoptManifest(pack, manifest);
       await zip.rename(placed);
       // Placed as an older app leaves it: the repair unpacks it, once more.
       _peopleRepairs.remove(pack.directory);
       final dir = Directory(pack.directory);
-      final taken = await _withPeopleRepaired(await _read(dir) ?? adopted, dir);
+      taken = await _withPeopleRepaired(await _read(dir) ?? adopted, dir);
       // A repair that could not unpack it (a full disk) leaves the pack
       // without the model.
       if (taken.peopleDetectorPath == null) {
         throw FileSystemException('the people model would not unpack', placed);
       }
-      return taken;
     } on Object {
       // The pack goes back to the manifest it had, so it never lists a
       // model it cannot load and no other change of the republish is
       // taken; adopting it drops whatever of the new model was unpacked.
-      // The zip stays in the pack for the next try ([peopleModelInPack]).
-      await adoptManifest(adopted, pack.manifest);
+      if (adopted != null) await adoptManifest(adopted, pack.manifest);
+      // The zip waits where a download leaves it: under the model's own
+      // name it would shadow the model put back ([_withPeopleRepaired]).
+      final left = File(placed);
+      if (await left.exists()) {
+        await left.rename(peopleModelDownloadPath(pack, manifest));
+      }
+      if (kept != null) await kept.aside.rename(kept.home);
       rethrow;
     }
+    // The new model is in: the old one goes, and a failure to delete it
+    // only leaves it for the next take ([_setPeopleAside]).
+    if (kept != null) {
+      try {
+        await kept.aside.delete(recursive: true);
+      } on FileSystemException catch (e) {
+        _log.warning('Could not remove the replaced people model', error: e);
+      }
+    }
+    return taken;
   }
 
-  /// The people model's zip already in [pack]'s folder, as a take whose
-  /// unpack failed leaves it, so a retry need not download it again; null
-  /// when there is none. [adoptPeopleModel] checks it as it would a
-  /// download.
+  /// Moves [pack]'s people model folder aside while a new model is taken,
+  /// replacing one a take cut short left there; null when the pack runs no
+  /// people model.
+  Future<({Directory aside, String home})?> _setPeopleAside(
+    InstalledPack pack,
+  ) async {
+    final people = pack.manifest.peopleDetectorFor(engine);
+    if (people == null || pack.peopleDetectorPath == null) return null;
+    final home = p.join(pack.directory, people.detector.file);
+    final folder = Directory(home);
+    if (!await folder.exists()) return null;
+    final aside = Directory('$home$_keptSuffix');
+    if (await aside.exists()) await aside.delete(recursive: true);
+    return (aside: await folder.rename(aside.path), home: home);
+  }
+
+  static const _keptSuffix = '.kept';
+
+  /// The people model's zip a take whose unpack failed left in [pack]'s
+  /// folder, where a download of it ends, so a retry need not download it
+  /// again; null when there is none, or only part of one (a download cut
+  /// short, which the next download carries on). [adoptPeopleModel] checks
+  /// it as it would a download.
   File? peopleModelInPack(InstalledPack pack, SpeciesPackManifest manifest) {
     final entry = _peopleEntry(manifest);
     if (entry == null) return null;
-    final zip = File(p.join(pack.directory, entry.name));
-    return zip.existsSync() ? zip : null;
+    final zip = File(peopleModelDownloadPath(pack, manifest));
+    return zip.existsSync() && zip.lengthSync() == entry.size ? zip : null;
   }
 
   /// Where a names file for [pack] is downloaded before

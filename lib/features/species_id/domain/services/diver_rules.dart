@@ -29,19 +29,19 @@ const double diverMatchOverlap = 0.5;
 /// under it in floating point.
 const double _slack = 1e-9;
 
-/// The marks still to be asked about: those no people tag covers (a tag
-/// whose box shares more than half of the smaller of the two boxes, so a
-/// face tag inside a diver's box counts) and no dismissal matches.
+/// The marks still to be asked about: those no people tag covers and no
+/// dismissal matches. A tag covers one mark at most ([_namedMarks]).
 List<DetectedBox> visibleDiverMarks(
   List<DetectedBox> marks, {
   required List<FaceBox> tags,
   required List<IdentificationBox> dismissals,
-}) => [
-  for (final mark in marks)
-    if (!tags.any((t) => _covers(_boxOf(t), mark.box)) &&
-        !dismissals.any((d) => d.iou(mark.box) >= diverMatchOverlap - _slack))
-      mark,
-];
+}) {
+  final named = _namedMarks(marks, tags);
+  return [
+    for (final (i, mark) in marks.indexed)
+      if (!named.contains(i) && !_dismissed(mark, dismissals)) mark,
+  ];
+}
 
 /// The marks an unnamed fish dot gives way to: every mark but one only
 /// dismissed. A named mark is a person the diver confirmed, so a fish dot
@@ -51,12 +51,40 @@ List<DetectedBox> fishHidingDiverMarks(
   List<DetectedBox> marks, {
   required List<FaceBox> tags,
   required List<IdentificationBox> dismissals,
-}) => [
-  for (final mark in marks)
-    if (tags.any((t) => _covers(_boxOf(t), mark.box)) ||
-        !dismissals.any((d) => d.iou(mark.box) >= diverMatchOverlap - _slack))
-      mark,
-];
+}) {
+  final named = _namedMarks(marks, tags);
+  return [
+    for (final (i, mark) in marks.indexed)
+      if (named.contains(i) || !_dismissed(mark, dismissals)) mark,
+  ];
+}
+
+/// The indexes of the marks [tags] name. A tag names the one mark it
+/// covers (a box sharing more than half of the smaller of the two, so a
+/// face tag inside a diver's box counts) that it overlaps most by IoU: a
+/// tag on a near diver's whole box leaves a far diver inside it to be
+/// asked about, and a face inside both goes to the box that fits it.
+Set<int> _namedMarks(List<DetectedBox> marks, List<FaceBox> tags) {
+  final named = <int>{};
+  for (final tag in tags) {
+    final box = _boxOf(tag);
+    int? best;
+    var bestOverlap = -1.0;
+    for (final (i, mark) in marks.indexed) {
+      if (!_covers(box, mark.box)) continue;
+      final overlap = box.iou(mark.box);
+      if (overlap > bestOverlap) {
+        best = i;
+        bestOverlap = overlap;
+      }
+    }
+    if (best != null) named.add(best);
+  }
+  return named;
+}
+
+bool _dismissed(DetectedBox mark, List<IdentificationBox> dismissals) =>
+    dismissals.any((d) => d.iou(mark.box) >= diverMatchOverlap - _slack);
 
 /// Whether an unnamed fish's dot at [fish] gives way to a diver mark:
 /// the animal detectors sometimes box a diver, and two dots on one diver

@@ -159,7 +159,9 @@ draws a person dot at each mark that is:
 
 - from the current check,
 - not covered by a people tag on the photo (a tag whose box overlaps the
-  mark by most of the smaller box), and
+  mark by most of the smaller box; a tag covers only the one mark it
+  overlaps most, so naming a near diver leaves a far diver inside their
+  box to be asked about), and
 - not dismissed (section 5).
 
 The dot follows the fish dot's geometry, size and zoom behaviour

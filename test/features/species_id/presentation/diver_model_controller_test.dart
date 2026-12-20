@@ -50,6 +50,9 @@ class _Downloader extends SpeciesPackDownloader {
   Completer<void>? gate;
   final downloaded = <String>[];
 
+  /// Every download begun, finished or not.
+  var started = 0;
+
   @override
   Future<void> downloadFile({
     required Uri url,
@@ -58,6 +61,7 @@ class _Downloader extends SpeciesPackDownloader {
     void Function(int receivedForThisFile)? onProgress,
     bool Function()? isCancelled,
   }) async {
+    started++;
     onProgress?.call(file.size ~/ 2);
     await gate?.future;
     if (isCancelled?.call() ?? false) {
@@ -246,6 +250,22 @@ void main() {
     expect((state as DiverModelDownloading).received, 25000000);
     downloader.gate!.complete();
     await done;
+  });
+
+  test('a second tap before the first download begins starts none', () async {
+    await offer();
+    downloader.gate = Completer<void>();
+    final controller = container.read(diverModelControllerProvider.notifier);
+
+    // Both taps land before the first has read the installed pack.
+    final first = controller.download();
+    final second = controller.download();
+    await Future<void>.delayed(Duration.zero);
+    downloader.gate!.complete();
+    await Future.wait([first, second]);
+
+    expect(downloader.started, 1);
+    expect(store.taken, ['people.download']);
   });
 
   test('a failed download keeps the offer to try again', () async {

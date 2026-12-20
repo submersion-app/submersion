@@ -585,10 +585,17 @@ class MediaIdentificationService {
   /// analysis under way: waits for the one running, holds queued requests,
   /// frees the models, runs [change], then forgets the cached pack and lets
   /// the queue go on. An analysis is never left using files [change]
-  /// deletes, nor started on a pack half replaced.
+  /// deletes, nor started on a pack half replaced. Changes run one after
+  /// another (issue #5887): an install, a removal, a background adoption
+  /// and the diver model's take each write the pack's folder, and none may
+  /// run beside another. No change may call this itself.
   Future<T> changePack<T>(Future<T> Function() change) async {
     _paused++;
+    final before = _changing;
+    final mine = Completer<void>();
+    _changing = mine.future;
     try {
+      await before;
       while (_running != null) {
         await _runningEnded;
       }
@@ -596,11 +603,16 @@ class MediaIdentificationService {
       await _unloadModels();
       return await change();
     } finally {
+      mine.complete();
       _pack = null;
       _paused--;
       _pump();
     }
   }
+
+  /// The last pack change asked for, which the next waits out. It never
+  /// fails: each change's own error goes to its caller.
+  Future<void> _changing = Future<void>.value();
 
   /// The installed pack changed or was removed.
   Future<void> packChanged() => changePack(() async {});

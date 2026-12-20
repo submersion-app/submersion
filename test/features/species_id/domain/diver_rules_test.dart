@@ -91,6 +91,54 @@ void main() {
       );
     });
 
+    group('two divers, one behind the other', () {
+      // A near diver's mark, and a far diver's smaller mark inside it.
+      const near = DetectedBox(
+        box: IdentificationBox(x: 0.2, y: 0.2, width: 0.5, height: 0.6),
+        score: 0.9,
+      );
+      const far = DetectedBox(
+        box: IdentificationBox(x: 0.4, y: 0.3, width: 0.15, height: 0.2),
+        score: 0.7,
+      );
+      // The tag naming the near diver from their dot: on their mark's box.
+      const nearTag = FaceBox(x: 0.2, y: 0.2, width: 0.5, height: 0.6);
+
+      test('naming the near diver leaves the far one to ask about', () {
+        expect(
+          visibleDiverMarks(
+            const [near, far],
+            tags: const [nearTag],
+            dismissals: const [],
+          ),
+          [far],
+        );
+      });
+
+      test('a face tag inside both goes to the box that fits it best', () {
+        const face = FaceBox(x: 0.42, y: 0.32, width: 0.05, height: 0.05);
+        expect(
+          visibleDiverMarks(
+            const [near, far],
+            tags: const [face],
+            dismissals: const [],
+          ),
+          [near],
+        );
+      });
+
+      test('the far diver dismissed brings back the fish dot on them', () {
+        expect(
+          fishHidingDiverMarks(
+            const [near, far],
+            tags: const [nearTag],
+            dismissals: [far.box],
+          ),
+          [near],
+        );
+      });
+    });
+
     test('a dismissal at an IoU of 0.5 hides the mark', () {
       // The same height, shifted right: overlap 2/3 of the width, IoU 0.5.
       const dismissed = IdentificationBox(

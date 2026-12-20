@@ -94,11 +94,22 @@ class DiverModelController extends Notifier<DiverModelState> {
   /// Downloads the offered model, checks it and takes it into the pack.
   Future<void> download() async {
     if (_busy) return;
-    final installed = await ref.read(installedSpeciesPackProvider.future);
-    final offer = _offer(installed);
-    if (installed == null || offer == null) return;
-    final (:published, :entry) = offer;
+    // Claimed before the first wait: a second tap while the pack is read
+    // starts nothing beside this one.
     _busy = true;
+    final InstalledPack? installed;
+    try {
+      installed = await ref.read(installedSpeciesPackProvider.future);
+    } on Object {
+      _busy = false;
+      rethrow;
+    }
+    final offer = _offer(installed);
+    if (installed == null || offer == null) {
+      _busy = false;
+      return;
+    }
+    final (:published, :entry) = offer;
     _cancelled = false;
     state = DiverModelDownloading(0, entry.size);
     final store = ref.read(speciesPackStoreProvider);

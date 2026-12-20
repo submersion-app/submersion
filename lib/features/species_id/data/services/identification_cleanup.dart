@@ -29,7 +29,8 @@ class IdentificationCleanup {
   final IdentificationCropStore _crops;
 
   /// Each photo's check for divers on this device (issue #5887). Every
-  /// checked photo has a fish run, so a purge reaches both.
+  /// checked photo has a fish run, so a purge reaches both; a photo a sync
+  /// delete took, fish rows and all, is left to the local cache sweep.
   final DiverMarkRepository? _divers;
 
   /// This device's sync id, so the sweep knows the results it made itself.
