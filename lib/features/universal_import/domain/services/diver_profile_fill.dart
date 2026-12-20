@@ -1,64 +1,55 @@
-import 'package:submersion/features/divers/domain/entities/diver.dart';
+/// What an imported logbook says about its own diver (#5944), cleaned for a
+/// profile: each value trimmed, and a blank one or one of the wrong type
+/// left out.
+typedef DiverProfileValues = ({
+  String? name,
+  String? email,
+  String? phone,
+  String? bloodType,
+  String? notes,
+  int? birthYear,
+  String? emergencyContactName,
+  String? emergencyContactPhone,
+});
 
-/// Fills the empty fields of a diver profile from what an imported logbook
-/// knows about its diver (#5944).
+/// Reads the diver profile an import carries under
+/// `ImportPayload.diverProfileKey` (#5944).
 ///
-/// A value the profile already holds always stays: the import only adds what
-/// is missing, so importing a logbook can never overwrite something the
-/// diver entered. Profile keys are those of `ImportPayload.diverProfileKey`.
+/// Which of the values reach a profile is decided at write time, one column
+/// at a time, by `ImportedDiverProfileWriter`: a value the profile holds by
+/// then always stays, so importing a logbook never overwrites something the
+/// diver entered or that sync brought in while the import ran.
 abstract final class DiverProfileFill {
-  /// [diver] with each empty field taken from [profile], or null when
-  /// [profile] fills nothing. A value of the wrong type, or a blank one, is
-  /// ignored: the profile comes out of a file someone else wrote.
-  static Diver? fillEmpty(Diver diver, Map<String, dynamic> profile) {
+  /// The values [profile] offers, or null when it offers none. A value of
+  /// the wrong type, or a blank one, is ignored: the profile comes out of a
+  /// file someone else wrote.
+  static DiverProfileValues? valuesOf(Map<String, dynamic> profile) {
     String? text(String key) {
       final value = profile[key];
       return value is String && value.trim().isNotEmpty ? value.trim() : null;
     }
 
-    bool isEmpty(String? value) => value == null || value.trim().isEmpty;
-
-    final name = isEmpty(diver.name) ? text('name') : null;
-    final email = isEmpty(diver.email) ? text('email') : null;
-    final phone = isEmpty(diver.phone) ? text('phone') : null;
-    final bloodType = isEmpty(diver.bloodType) ? text('bloodType') : null;
-    final notes = isEmpty(diver.notes) ? text('notes') : null;
-    final birthYearValue = profile['birthYear'];
-    final birthYear = diver.birthYear == null && birthYearValue is int
-        ? birthYearValue
-        : null;
-
-    final contact = diver.emergencyContact;
-    final contactName = isEmpty(contact.name)
-        ? text('emergencyContactName')
-        : null;
-    final contactPhone = isEmpty(contact.phone)
-        ? text('emergencyContactPhone')
-        : null;
-
-    final changes = [
-      name,
-      email,
-      phone,
-      bloodType,
-      notes,
-      birthYear,
-      contactName,
-      contactPhone,
-    ];
-    if (changes.every((c) => c == null)) return null;
-
-    return diver.copyWith(
-      name: name,
-      email: email ?? diver.email,
-      phone: phone ?? diver.phone,
-      bloodType: bloodType ?? diver.bloodType,
-      notes: notes,
-      birthYear: birthYear ?? diver.birthYear,
-      emergencyContact: contact.copyWith(
-        name: contactName,
-        phone: contactPhone,
-      ),
+    final birthYear = profile['birthYear'];
+    final DiverProfileValues values = (
+      name: text('name'),
+      email: text('email'),
+      phone: text('phone'),
+      bloodType: text('bloodType'),
+      notes: text('notes'),
+      birthYear: birthYear is int ? birthYear : null,
+      emergencyContactName: text('emergencyContactName'),
+      emergencyContactPhone: text('emergencyContactPhone'),
     );
+    final offered = [
+      values.name,
+      values.email,
+      values.phone,
+      values.bloodType,
+      values.notes,
+      values.birthYear,
+      values.emergencyContactName,
+      values.emergencyContactPhone,
+    ];
+    return offered.every((value) => value == null) ? null : values;
   }
 }

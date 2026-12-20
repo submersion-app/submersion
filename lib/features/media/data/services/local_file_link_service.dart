@@ -173,11 +173,18 @@ class LocalFileLinkService {
 
   /// The local paths already linked to [siteId], the dedupe key for
   /// [linkFileForOwner] on a site (#5944).
+  ///
+  /// Bookmark-only iOS rows are invisible here, as for [linkedPathsForDive]:
+  /// fine while the Photos step that feeds [linkFileForOwner] is
+  /// desktop-only (macOS keeps the path beside its bookmark). A mobile
+  /// Photos step needs a bookmark-aware dedupe for dives, sites and gear
+  /// alike before it ships.
   Future<Set<String>> linkedPathsForSite(String siteId) =>
       _mediaRepository.getLinkedLocalPathsForSite(siteId);
 
   /// The local paths already linked to [equipmentId], the dedupe key for
-  /// [linkFileForOwner] on a piece of gear (#5944).
+  /// [linkFileForOwner] on a piece of gear (#5944). The same desktop-only
+  /// condition as [linkedPathsForSite] applies.
   Future<Set<String>> linkedPathsForEquipment(String equipmentId) =>
       _mediaRepository.getLinkedLocalPathsForEquipment(equipmentId);
 

@@ -2186,56 +2186,202 @@ void main() {
       expect(set.equipmentIds.toSet(), hasLength(2));
     });
 
-    test(
-      'reuses a set of the same name instead of a second copy (#5944)',
-      () async {
-        // Importing the same logbook again, say to pick up its photos, must
-        // not add every set a second time.
-        when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
-          (invocation) async =>
-              invocation.positionalArguments[0] as EquipmentItem,
-        );
-        when(
-          mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
-        ).thenAnswer(
-          (_) async => [
-            EquipmentSet(
-              id: 'existing-set',
-              diverId: diverId,
-              name: 'my set',
-              createdAt: DateTime.utc(2025),
-              updatedAt: DateTime.utc(2025),
-            ),
-          ],
-        );
-
-        const data = UddfImportResult(
-          equipment: [
-            {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
-          ],
-          equipmentSets: [
-            {
-              'name': ' My Set ',
-              'uddfId': 'set-1',
-              'equipmentRefs': ['eq-1'],
-            },
-          ],
-        );
-
-        final result = await importer.import(
-          data: data,
-          selections: const UddfImportSelections(
-            equipment: {0},
-            equipmentSets: {0},
-          ),
-          repositories: repos,
-          diverId: diverId,
-        );
-
-        verifyNever(mockEquipmentSetRepo.createSet(any));
-        expect(result.equipmentSets, 0);
-      },
+    EquipmentSet existingSet(
+      String id,
+      String name, {
+      List<String> equipmentIds = const [],
+      List<String> includedSetIds = const [],
+    }) => EquipmentSet(
+      id: id,
+      diverId: diverId,
+      name: name,
+      equipmentIds: equipmentIds,
+      includedSetIds: includedSetIds,
+      createdAt: DateTime.utc(2025),
+      updatedAt: DateTime.utc(2025),
     );
+
+    test('reuses a same-name set holding the same gear instead of a second '
+        'copy (#5944)', () async {
+      // Importing the same logbook again, say to pick up its photos, must
+      // not add every set a second time. Its gear matched the diver's own
+      // items, so the set it names is the one already here.
+      when(
+        mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+      ).thenAnswer(
+        (_) async => [
+          existingSet('existing-set', 'my set', equipmentIds: ['own-reg']),
+        ],
+      );
+
+      const data = UddfImportResult(
+        equipment: [
+          {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+        ],
+        equipmentSets: [
+          {
+            'name': ' My Set ',
+            'uddfId': 'set-1',
+            'equipmentRefs': ['eq-1'],
+          },
+        ],
+      );
+
+      final result = await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipmentSets: {0}),
+        preResolvedEquipmentIds: const {'eq-1': 'own-reg'},
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      verifyNever(mockEquipmentSetRepo.createSet(any));
+      expect(result.equipmentSets, 0);
+    });
+
+    test('imports a same-name set holding other gear as a set of its own '
+        '(#5944)', () async {
+      // A backup's "Travel" set is not the diver's own "Travel" set when
+      // they hold different gear: reusing it would drop the backup's
+      // members and point its dives at gear the set does not hold.
+      when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments[0] as EquipmentItem,
+      );
+      when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as EquipmentSet,
+      );
+      when(
+        mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+      ).thenAnswer(
+        (_) async => [
+          existingSet('own-travel', 'Travel', equipmentIds: ['own-bcd']),
+        ],
+      );
+
+      const data = UddfImportResult(
+        equipment: [
+          {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+        ],
+        equipmentSets: [
+          {
+            'name': 'Travel',
+            'uddfId': 'set-travel',
+            'description': 'from the backup',
+            'equipmentRefs': ['eq-1'],
+          },
+        ],
+      );
+
+      final result = await importer.import(
+        data: data,
+        selections: const UddfImportSelections(
+          equipment: {0},
+          equipmentSets: {0},
+        ),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final created =
+          verify(mockEquipmentSetRepo.createSet(captureAny)).captured.single
+              as EquipmentSet;
+      expect(created.id, isNot('own-travel'));
+      expect(created.description, 'from the backup');
+      expect(created.equipmentIds, hasLength(1));
+      expect(created.equipmentIds, isNot(contains('own-bcd')));
+      expect(result.equipmentSets, 1);
+    });
+
+    test('imports a same-name set that includes other sets as a set of its own '
+        '(#5944)', () async {
+      when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as EquipmentSet,
+      );
+      when(
+        mockEquipmentSetRepo.updateSet(any),
+      ).thenAnswer((_) async => (added: <String>[], removed: <String>[]));
+      when(
+        mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+      ).thenAnswer(
+        (_) async => [
+          existingSet('own-full', 'Full', equipmentIds: ['own-reg']),
+        ],
+      );
+
+      const data = UddfImportResult(
+        equipmentSets: [
+          {
+            'name': 'Full',
+            'uddfId': 'set-full',
+            'equipmentRefs': ['eq-1'],
+            'includedSetRefs': ['set-basic'],
+          },
+          {'name': 'Basic', 'uddfId': 'set-basic', 'equipmentRefs': []},
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipmentSets: {0, 1}),
+        preResolvedEquipmentIds: const {'eq-1': 'own-reg'},
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final created = verify(
+        mockEquipmentSetRepo.createSet(captureAny),
+      ).captured.cast<EquipmentSet>();
+      expect(created.map((s) => s.name), unorderedEquals(['Full', 'Basic']));
+    });
+
+    test('reuses an outer set and the set it includes when both repeat, '
+        'whichever the file lists first (#5944)', () async {
+      when(
+        mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+      ).thenAnswer(
+        (_) async => [
+          existingSet('own-basic', 'Basic', equipmentIds: ['own-fins']),
+          existingSet(
+            'own-full',
+            'Full',
+            equipmentIds: ['own-reg'],
+            includedSetIds: ['own-basic'],
+          ),
+        ],
+      );
+
+      const data = UddfImportResult(
+        equipmentSets: [
+          {
+            'name': 'Full',
+            'uddfId': 'set-full',
+            'equipmentRefs': ['eq-reg'],
+            'includedSetRefs': ['set-basic'],
+          },
+          {
+            'name': 'Basic',
+            'uddfId': 'set-basic',
+            'equipmentRefs': ['eq-fins'],
+          },
+        ],
+      );
+
+      final result = await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipmentSets: {0, 1}),
+        preResolvedEquipmentIds: const {
+          'eq-reg': 'own-reg',
+          'eq-fins': 'own-fins',
+        },
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      verifyNever(mockEquipmentSetRepo.createSet(any));
+      verifyNever(mockEquipmentSetRepo.updateSet(any));
+      expect(result.equipmentSets, 0);
+    });
 
     test('includes a set named twice once (#5944)', () async {
       when(mockEquipmentSetRepo.createSet(any)).thenAnswer(

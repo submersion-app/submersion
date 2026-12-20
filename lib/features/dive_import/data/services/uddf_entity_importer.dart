@@ -33,6 +33,7 @@ import 'package:submersion/features/dive_import/data/services/import_weight_mapp
 import 'package:submersion/features/dive_import/data/services/imported_profile_readers.dart';
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/imported_gas_switches.dart';
+import 'package:submersion/features/dive_import/data/services/repeated_equipment_set.dart';
 import 'package:submersion/features/dive_import/data/services/restored_removed_cylinders.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample_point.dart';
@@ -2489,29 +2490,28 @@ class UddfEntityImporter {
     // The sets a set includes are linked once every set exists, since a
     // file may list an outer set before the one it includes (issue #4525).
     final includedRefs = <({EquipmentSet set, List<String> refs})>[];
-    // The diver's sets by name, case and outer spaces aside: importing the
-    // same logbook again, say to pick up its photos, reuses a set rather
-    // than adding a second copy of it (#5944).
-    final existingByName = {
-      for (final set in await repository.getAllSets(diverId: diverId))
-        set.name.trim().toLowerCase(): set.id,
-    };
+    // Importing the same logbook again, say to pick up its photos, reuses a
+    // set the diver already has rather than adding a second copy, but only
+    // one that repeats it in full (see repeatedEquipmentSet, #5944).
+    final existingSets = await repository.getAllSets(diverId: diverId);
+    List<String> includedRefsOf(Map<String, dynamic> setData) => [
+      if (setData['includedSetRefs'] case final List refs)
+        ...refs.whereType<String>(),
+    ];
+    // Sets that include none come first, so a set that includes others is
+    // compared with what those resolved to, whichever the file lists first.
+    final order = [
+      for (final includesSets in [false, true])
+        for (var i = 0; i < items.length; i++)
+          if (selected.contains(i) &&
+              includedRefsOf(items[i]).isNotEmpty == includesSets)
+            i,
+    ];
 
-    for (var i = 0; i < items.length; i++) {
-      if (!selected.contains(i)) continue;
+    for (final i in order) {
       final setData = items[i];
       final name = setData['name'] as String?;
       if (name == null || name.isEmpty) continue;
-
-      final existingId = existingByName[name.trim().toLowerCase()];
-      if (existingId != null) {
-        if (setData['uddfId'] case final String uddfId) {
-          setIdMapping[uddfId] = existingId;
-        }
-        continue;
-      }
-
-      final newId = _uuid.v4();
 
       // Map equipment item references to new IDs
       final itemRefsValue = setData['equipmentRefs'];
@@ -2528,6 +2528,23 @@ class UddfEntityImporter {
               equipmentIdMapping[oldRef]!,
         },
       ];
+
+      final repeated = repeatedEquipmentSet(
+        existingSets,
+        name: name,
+        equipmentIds: mappedItemIds,
+        includedSetIds: [
+          for (final ref in includedRefsOf(setData)) ?setIdMapping[ref],
+        ],
+      );
+      if (repeated != null) {
+        if (setData['uddfId'] case final String uddfId) {
+          setIdMapping[uddfId] = repeated.id;
+        }
+        continue;
+      }
+
+      final newId = _uuid.v4();
 
       final equipmentSet = EquipmentSet(
         id: newId,

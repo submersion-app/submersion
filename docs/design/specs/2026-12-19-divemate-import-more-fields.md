@@ -32,8 +32,11 @@ logbook with the imported data showed these gaps:
 - **Import.** `UddfEntityImportResult` now returns `siteIdByUddfId` and
   `equipmentIdByUddfId`. After the dive photos, `attachResolvedOwnerMedia`
   links the resolved site and gear files in place through
-  `LocalFileLinkService.linkFileForOwner`. After the import,
-  `DiverProfileFill.fillEmpty` fills the active profile.
+  `LocalFileLinkService.linkFileForOwner`. Once the whole import, photos
+  included, has run without a cancel, `DiverProfileFill.valuesOf` reads the
+  diver profile and `ImportedDiverProfileWriter.fillEmptyFields` writes each
+  value with its own UPDATE that matches only while that column is still
+  empty, so emptiness is judged at write time.
 
 ## Decisions
 
@@ -49,12 +52,14 @@ logbook with the imported data showed these gaps:
    (#1523), which would change the chart of every marked dive. Rejected: a
    dive field, as above.
 3. **The diver profile fills only empty fields.** Question: overwrite, ask, or
-   fill? Chosen: fill only what the active profile has empty, so an import
-   can never overwrite what the diver entered. No review step: the values are
-   few and none is destructive. Only for an import into the active profile
-   alone; a split import has no single diver to fill. The postal address and
-   web page are left out, a profile has no field for them. The emergency
-   message joins the comments in the profile notes.
+   fill? Chosen: fill only what the active profile has empty when the value
+   is written, so an import can never overwrite what the diver entered or
+   what sync brought in while the import ran, and only once the import has
+   completed: a cancelled run leaves the profile alone. No review step: the
+   values are few and none is destructive. Only for an import into the
+   active profile alone; a split import has no single diver to fill. The
+   postal address and web page are left out, a profile has no field for
+   them. The emergency message joins the comments in the profile notes.
 7. **The dive insurance goes into the profile notes.** Question: fill the
    profile's insurance? Submersion keeps insurance as a document of its own
    (`documents`, type `insurance`, since v277); `updateDiver` no longer
@@ -75,13 +80,19 @@ logbook with the imported data showed these gaps:
 6. **Sets keep their members on the dives.** A dive that used a set still
    lists the set's gear (unchanged); the set itself is additionally created,
    so it can be picked for a new dive. A set inside a set becomes an included
-   set (`includedSetRefs`).
+   set (`includedSetRefs`). Importing the same logbook again reuses a set the
+   diver already has only when it repeats the imported one in full: the same
+   name (case and outer spaces aside), the same gear and the same included
+   sets. A same-name set holding other gear, as a backup's "Travel" set may,
+   is imported as a set of its own, in every file format.
 
 ## Tests
 
 Unit tests for each part: reader (through a SQLite fixture in
 `divinglog_sqlite_parser_divemate_test.dart`), payload extras, equipment sets,
-merger, owner media attacher, `linkFileForOwner`, `DiverProfileFill`, and the
+merger, owner media attacher, `linkFileForOwner`, `DiverProfileFill`,
+`ImportedDiverProfileWriter` (against a database), the adapter's fill after
+a completed run and not after a cancel in the Photos phase, and the
 equipment weight and deco tag in the dive fields and mapper tests. End to end:
 import of a real DiveMate logbook on Windows and a field-by-field comparison of
 the stored data with the `.ddb`.
