@@ -552,6 +552,13 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     child: child,
   );
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return.
+  void _markOpenedForEdit(String id) {
+    ref.read(highlightedBuddyIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.buddies);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(certificationCatalogSyncProvider);
@@ -1070,7 +1077,12 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     return HoldToEdit(
       onEdit: _isSelectionMode || buddy.id == widget.selectedId
           ? null
-          : () => openForEdit(context, ref, '/buddies/${buddy.id}'),
+          : () => openForEdit(
+              context,
+              ref,
+              '/buddies/${buddy.id}',
+              onLeave: () => _markOpenedForEdit(buddy.id),
+            ),
       child: tile,
     );
   }

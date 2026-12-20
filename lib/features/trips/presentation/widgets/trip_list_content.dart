@@ -275,6 +275,13 @@ class _TripListContentState extends ConsumerState<TripListContent> {
     child: child,
   );
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return.
+  void _markOpenedForEdit(String id) {
+    ref.read(highlightedTripIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.trips);
+  }
+
   @override
   Widget build(BuildContext context) {
     final filter = ref.watch(tripFilterProvider);
@@ -1061,6 +1068,9 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                                     context,
                                     ref,
                                     '/trips/${tripWithStats.trip.id}',
+                                    onLeave: () => _markOpenedForEdit(
+                                      tripWithStats.trip.id,
+                                    ),
                                   ),
                             child: listRow.isSideTrip
                                 ? SideTripIndent(child: selectableTile)

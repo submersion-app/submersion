@@ -871,6 +871,13 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     );
   }
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return.
+  void _markOpenedForEdit(String id) {
+    ref.read(highlightedSiteIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.sites);
+  }
+
   @override
   Widget build(BuildContext context) {
     final sitesAsync = ref.watch(sortedSitesWithCountsProvider);
@@ -1769,7 +1776,12 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                 // The pane, not the map, holds a sitting for it.
                 (!widget.isMapMode && site.id == widget.selectedId)
             ? null
-            : () => openForEdit(context, ref, '/sites/${site.id}'),
+            : () => openForEdit(
+                context,
+                ref,
+                '/sites/${site.id}',
+                onLeave: () => _markOpenedForEdit(site.id),
+              ),
         child: tile,
       ),
     );

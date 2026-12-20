@@ -299,6 +299,19 @@ void main() {
       );
     });
 
+    testWidgets('a hold marks the trip it opens, as a tap does', (
+      tester,
+    ) async {
+      await pumpRouted(tester);
+
+      await holdFull(tester);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.text('trip:r1')),
+      );
+      expect(container.read(highlightedTripIdProvider), 'r1');
+    });
+
     testWidgets('the trip open in the pane has no hold', (tester) async {
       await pumpRouted(tester, selectedId: 'r1');
 

@@ -386,6 +386,13 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     }
   }
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return.
+  void _markOpenedForEdit(String id) {
+    ref.read(highlightedEquipmentIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.equipment);
+  }
+
   @override
   Widget build(BuildContext context) {
     final sort = ref.watch(equipmentSortProvider);
@@ -1620,7 +1627,12 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
   Widget _holdToEdit(EquipmentItem item, Widget child) => HoldToEdit(
     onEdit: _isSelectionMode || item.id == widget.selectedId
         ? null
-        : () => openForEdit(context, ref, '/equipment/${item.id}'),
+        : () => openForEdit(
+            context,
+            ref,
+            '/equipment/${item.id}',
+            onLeave: () => _markOpenedForEdit(item.id),
+          ),
     child: child,
   );
 
