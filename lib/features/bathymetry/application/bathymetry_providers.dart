@@ -113,6 +113,12 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     );
     return repository = BathymetryRepository(
       db: db,
+      // A cached lake grid is checked against the published pack before it
+      // is served, since serving it runs no resolve (and so no onManifest).
+      cachedSourceCurrent: (sourceId) => LakePackSource.isCurrentGrid(
+        sourceId,
+        () => ref.read(lakePackManifestProvider.future),
+      ),
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as
         // swissBATHY3D and more, read as tiles that are cached and can be

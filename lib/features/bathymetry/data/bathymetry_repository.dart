@@ -81,20 +81,28 @@ class BathymetryRepository {
   final BathymetryResolver _resolver;
   final int _byteBudget;
   final DateTime Function() _now;
+  final Future<bool> Function(String sourceId)? _cachedSourceCurrent;
   final Map<String, Future<BathymetryGrid?>> _inFlight = {};
 
   /// [byteBudget] caps the stored grid bytes (see
   /// [evictBathymetryCacheOverBudget]); [now] is the clock rows are stamped
   /// with. Both are overridable for tests.
+  ///
+  /// [cachedSourceCurrent] is asked before a cached grid is served, with the
+  /// grid's source id: false means its source has replaced that data (a
+  /// lake pack revision no longer published, issue #1511), so the cell is
+  /// resolved again and the old grid only stands in if that fails.
   BathymetryRepository({
     required LocalCacheDatabase db,
     required BathymetryResolver resolver,
     int byteBudget = kBathymetryCacheByteBudget,
     DateTime Function()? now,
+    Future<bool> Function(String sourceId)? cachedSourceCurrent,
   }) : _db = db,
        _resolver = resolver,
        _byteBudget = byteBudget,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _cachedSourceCurrent = cachedSourceCurrent;
 
   /// The cache granularity that applies to [c]: 0 (no quantization, use the
   /// raw coordinate) inside a swissBATHY3D lake, [quantumDeg] everywhere
@@ -387,6 +395,9 @@ class BathymetryRepository {
     final row = await (_db.select(
       _db.bathymetryCache,
     )..where((t) => t.cacheKey.equals(key))).getSingleOrNull();
+    // A cached grid its source has replaced: resolved again below, and
+    // served only when that brings nothing (offline, say).
+    BathymetryGrid? superseded;
     if (row != null) {
       if (row.status != 'ok') {
         return null; // 'empty' / 'unavailable': definitive, no refetch
@@ -396,16 +407,20 @@ class BathymetryRepository {
         json: row.gridJson,
       );
       if (cached != null) {
-        await _recordHit(row, cached);
-        return cached;
+        if (await _isCurrent(row.sourceId)) {
+          await _recordHit(row, cached);
+          return cached;
+        }
+        superseded = cached;
+      } else {
+        // An 'ok' row without a decodable grid is corruption: left in place
+        // it would wedge this cell on synthesized terrain forever AND read
+        // as a definitive answer to the retry logic. Drop it and fall
+        // through to a fresh resolve.
+        await (_db.delete(
+          _db.bathymetryCache,
+        )..where((t) => t.cacheKey.equals(key))).go();
       }
-      // An 'ok' row without a decodable grid is corruption: left in place
-      // it would wedge this cell on synthesized terrain forever AND read
-      // as a definitive answer to the retry logic. Drop it and fall
-      // through to a fresh resolve.
-      await (_db.delete(
-        _db.bathymetryCache,
-      )..where((t) => t.cacheKey.equals(key))).go();
     }
 
     // Fetch centered on the quantized CELL CENTER so every coordinate in
@@ -433,8 +448,9 @@ class BathymetryRepository {
       // A provisional grid won only because a better source failed
       // transiently (issue #1770): show it, but write no row, so the next
       // resolve retries the preferred source instead of the cache pinning
-      // this fallback forever.
-      if (!res.definitive) return grid;
+      // this fallback forever. The preferred source's own superseded grid
+      // beats such a fallback.
+      if (!res.definitive) return superseded ?? grid;
       final blob = BathymetryGridCodec.encode(grid);
       final now = _now().millisecondsSinceEpoch;
       await _db
@@ -472,8 +488,23 @@ class BathymetryRepository {
               fetchedAt: _now().millisecondsSinceEpoch,
             ),
           );
+      return null;
     }
-    return null; // transient: no row, next call retries
+    // Transient: no row, the next call retries; a superseded grid stands in.
+    return superseded;
+  }
+
+  /// Whether a cached grid of [sourceId] may still be served; see the
+  /// constructor's cachedSourceCurrent. A check that fails keeps the grid.
+  Future<bool> _isCurrent(String? sourceId) async {
+    final check = _cachedSourceCurrent;
+    if (check == null || sourceId == null) return true;
+    try {
+      return await check(sourceId);
+    } on Object catch (e) {
+      _log.warning('Cached grid check failed for $sourceId', error: e);
+      return true;
+    }
   }
 
   /// Bookkeeping for a cache hit: a legacy JSON row is rewritten in the

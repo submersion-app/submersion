@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
+
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 /// What the renderer knows about a tile.
@@ -115,22 +117,30 @@ class TerrainLodSelector {
     );
   }
 
-  /// Computes the cut for the camera at [eye] (local metres) and steers
+  /// Computes the cut for the camera at [eye] (local metres), never more
+  /// than [maxLive] tiles (unless the roots alone are more), and steers
   /// [errorScale] towards 80 % of [maxLive]. A plain hysteresis (raise above
   /// 90 %, relax below 70 %) got stuck on a phone: the raised error itself
   /// kept the set between the two marks, so it is a proportional control.
+  /// The control only takes effect from the next call; the cap holds in this
+  /// one, so a renderer never fetches or keeps more than its budget.
   LodSelection select({
     required Vec3 eye,
     required double viewportHeight,
     required double fovY,
     required TileState Function(TileId) stateOf,
   }) {
-    final load = <TileId>{};
-    final render = <TileId>[];
     final halfViewport = viewportHeight / 2;
     final tanHalf = math.tan(fovY / 2);
+    final (:load, :split, :capped) = _refine(
+      eye,
+      halfViewport,
+      tanHalf,
+      stateOf,
+    );
+    final render = <TileId>[];
     for (final root in roots) {
-      _cover(root, eye, halfViewport, tanHalf, stateOf, load, render);
+      _draw(root, split, stateOf, render);
     }
     final fill = load.length / (maxLive * 0.8);
     var limiting = errorScale > 1.0;
@@ -139,7 +149,11 @@ class TerrainLodSelector {
       errorScale = (errorScale * step).clamp(1.0, 32.0);
       limiting = errorScale > 1.0;
     }
-    return LodSelection(load: load, render: render, limiting: limiting);
+    return LodSelection(
+      load: load,
+      render: render,
+      limiting: limiting || capped,
+    );
   }
 
   /// The wanted tiles that are still to fetch, coarse first, nearest first
@@ -171,22 +185,60 @@ class TerrainLodSelector {
     return false;
   }
 
-  bool _cover(
-    TileId node,
+  /// The tiles to keep and the ones to split, within [maxLive]: a tile is
+  /// split while its screen error exceeds the target, the largest error
+  /// first, and only while its four children still fit. With a tight budget
+  /// the detail goes where the error is largest (in front of the camera,
+  /// not at the horizon); [capped] says the budget stopped a wanted split.
+  ({Set<TileId> load, Set<TileId> split, bool capped}) _refine(
     Vec3 eye,
     double halfViewport,
     double tanHalf,
     TileState Function(TileId) stateOf,
-    Set<TileId> load,
+  ) {
+    final load = <TileId>{...roots};
+    final split = <TileId>{};
+    final queue = HeapPriorityQueue<(TileId, double)>(
+      (a, b) => b.$2.compareTo(a.$2),
+    );
+    void consider(TileId tile) {
+      // An empty tile is covered: nothing to draw, no children.
+      if (stateOf(tile) == TileState.empty) return;
+      final error = _screenError(tile, eye, halfViewport, tanHalf);
+      if (error > effectivePixelError) queue.add((tile, error));
+    }
+
+    roots.forEach(consider);
+    var capped = false;
+    while (queue.isNotEmpty) {
+      final (tile, _) = queue.removeFirst();
+      if (load.length + 4 > maxLive) {
+        capped = true;
+        break;
+      }
+      split.add(tile);
+      for (final child in tile.children) {
+        load.add(child);
+        consider(child);
+      }
+    }
+    return (load: load, split: split, capped: capped);
+  }
+
+  /// Draws the cut under [node]: a split tile shows its children once all
+  /// of them are ready, and stands in for them until then.
+  bool _draw(
+    TileId node,
+    Set<TileId> split,
+    TileState Function(TileId) stateOf,
     List<TileId> render,
   ) {
-    load.add(node);
     final state = stateOf(node);
     if (state == TileState.empty) {
       return true; // covered, nothing to draw, no children
     }
     final live = state == TileState.loaded;
-    if (!_shouldSubdivide(node, eye, halfViewport, tanHalf)) {
+    if (!split.contains(node)) {
       if (live) {
         render.add(node);
         return true;
@@ -196,17 +248,7 @@ class TerrainLodSelector {
     final childRender = <TileId>[];
     var allReady = true;
     for (final child in node.children) {
-      if (!_cover(
-        child,
-        eye,
-        halfViewport,
-        tanHalf,
-        stateOf,
-        load,
-        childRender,
-      )) {
-        allReady = false;
-      }
+      if (!_draw(child, split, stateOf, childRender)) allReady = false;
     }
     if (allReady) {
       render.addAll(childRender);
@@ -220,16 +262,12 @@ class TerrainLodSelector {
     return false;
   }
 
-  bool _shouldSubdivide(
-    TileId t,
-    Vec3 eye,
-    double halfViewport,
-    double tanHalf,
-  ) {
-    if (t.z >= detailZoom) return false;
+  /// Screen-space error of [t] in pixels; 0 at the finest level.
+  double _screenError(TileId t, Vec3 eye, double halfViewport, double tanHalf) {
+    if (t.z >= detailZoom) return 0;
     final d = math.max(_dist(t, eye), 1.0);
     final geometricError = frame.tileGroundSize(t.z) / resolution;
-    return geometricError * halfViewport / (d * tanHalf) > effectivePixelError;
+    return geometricError * halfViewport / (d * tanHalf);
   }
 
   /// Distance from the eye to the tile's footprint (closest point in XZ,

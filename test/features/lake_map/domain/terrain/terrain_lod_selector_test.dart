@@ -124,6 +124,38 @@ void main() {
     expect(sel!.limiting, isFalse);
   });
 
+  test('the wanted set never exceeds the live budget, not even once', () {
+    // The camera of the test above: uncapped it wants thousands of tiles on
+    // the first call, and still more than the budget at the largest error
+    // scale, so the renderer would fetch and keep them all.
+    final s = selector(maxLive: 40);
+    const eye = Vec3(0, 30, 0);
+    final known = <TileId, TileState>{};
+    for (var i = 0; i < 80; i++) {
+      final sel = pick(s, eye, known);
+      expect(sel.load.length, lessThanOrEqualTo(40), reason: 'call $i');
+      expect(sel.limiting, isTrue);
+      final missing = s.missing(
+        sel,
+        eye,
+        (id) => known[id] ?? TileState.absent,
+      );
+      expect(missing.length, lessThanOrEqualTo(40));
+      for (final id in sel.load) {
+        known[id] = TileState.loaded;
+      }
+    }
+  });
+
+  test('a tight budget spends its detail under the camera', () {
+    final s = selector(maxLive: 40);
+    final sel = pick(s, const Vec3(0, 30, 0), {});
+    final deepest = sel.load.map((t) => t.z).reduce((a, b) => a > b ? a : b);
+    expect(deepest, greaterThan(s.roots.first.z + 2));
+    final (underEye, _, _) = s.frame.tileAt(0, 0, deepest);
+    expect(sel.load, contains(underEye));
+  });
+
   test('virtual levels are cut from the finest archive tile', () {
     final s = selector();
     const real = TileId(17, 1000, 2000);

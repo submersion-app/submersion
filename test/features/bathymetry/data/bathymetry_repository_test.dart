@@ -677,6 +677,63 @@ void main() {
       },
     );
 
+    group('a cached grid of a superseded revision', () {
+      const old = 'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa';
+      const current = 'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb';
+
+      BathymetryGrid lakeGrid(String sourceId) {
+        final g = wetGrid();
+        return BathymetryGrid(
+          originLat: g.originLat,
+          originLon: g.originLon,
+          cellSizeLatDeg: g.cellSizeLatDeg,
+          cellSizeLonDeg: g.cellSizeLonDeg,
+          rows: g.rows,
+          cols: g.cols,
+          depthsMeters: g.depthsMeters,
+          sourceId: sourceId,
+          resolutionMeters: g.resolutionMeters,
+          fetchedAt: g.fetchedAt,
+        );
+      }
+
+      BathymetryRepository checked(BathymetrySource source) =>
+          BathymetryRepository(
+            db: db,
+            resolver: BathymetryResolver(sources: [source]),
+            cachedSourceCurrent: (id) async => id != old,
+          );
+
+      test('is resolved again before it is served', () async {
+        await withSource(old).getGrid(betlis);
+        final next = ScriptedSource(
+          () => BathymetryResolution.ok(lakeGrid(current)),
+        );
+        final grid = await checked(next).getGrid(betlis);
+        expect(next.calls, 1);
+        expect(grid!.sourceId, current);
+      });
+
+      test('still stands in when the new resolve fails', () async {
+        await withSource(old).getGrid(betlis);
+        final down = ScriptedSource(
+          () => const BathymetryResolution.transientFailure(),
+        );
+        final grid = await checked(down).getGrid(betlis);
+        expect(down.calls, 1);
+        expect(grid!.sourceId, old);
+      });
+
+      test('a current grid is served without a resolve', () async {
+        await withSource(current).getGrid(betlis);
+        final next = ScriptedSource(
+          () => BathymetryResolution.ok(lakeGrid(current)),
+        );
+        await checked(next).getGrid(betlis);
+        expect(next.calls, 0);
+      });
+    });
+
     test('the Swiss reset clears every lake pack row', () async {
       final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
       await pack.getGrid(betlis);
