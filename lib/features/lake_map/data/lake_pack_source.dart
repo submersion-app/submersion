@@ -72,6 +72,14 @@ class LakePackSource implements BathymetrySource {
     for (final w in manifest.waters) gridSourceId(w),
   };
 
+  /// How far from a water a probed point may lie and still get its grid.
+  /// Outside the swissBATHY3D lakes the bathymetry cache resolves a base
+  /// square at its 0.02 degree cell's centre, up to about 1.3 km from the
+  /// dive site, so with the locator's 150 m a Danube site (its centre on
+  /// land) never reached the pack (PR review). A span with too little water
+  /// is still turned down by the resolver's wet-fraction floor.
+  static const cellReachMeters = 1500.0;
+
   /// The resolver id; grids carry `lakepack:<origin source id>` so their
   /// caption names the survey and its licence.
   static const sourceId = 'lakepack';
@@ -153,7 +161,7 @@ class LakePackSource implements BathymetrySource {
       return null;
     }
     final locator = await _safeLocator();
-    final water = locator?.waterAt(center);
+    final water = locator?.waterAt(center, toleranceMeters: cellReachMeters);
     if (water == null) return null;
     final source = locator!.manifest.sourceById(water.sourceId);
     return SourceCapability(
@@ -171,7 +179,7 @@ class LakePackSource implements BathymetrySource {
       throw const BathymetryNoDataException('outside the lake pack waters');
     }
     final locator = await _safeLocator();
-    final water = locator?.waterAt(center);
+    final water = locator?.waterAt(center, toleranceMeters: cellReachMeters);
     if (water == null) {
       throw const BathymetryNoDataException('not in a lake pack lake');
     }

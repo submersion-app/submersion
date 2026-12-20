@@ -19,20 +19,19 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
   return client;
 });
 
-/// The published lake pack manifest; null when its schema is newer than
-/// this build knows, or on the web (release assets send no CORS headers,
-/// issue #1511).
+/// The published lake pack manifest; null when none is published (HTTP
+/// 404: a withdrawn release must not leave every lake region uncached),
+/// when its schema is newer than this build knows, or on the web (release
+/// assets send no CORS headers, issue #1511).
 ///
 /// Every other failure stays an error, at once (a request waiting on the
 /// pack fails fast instead of hanging through retries), and the provider
 /// reads again [lakePackRetryDelay] later, for as long as the app runs
 /// (Riverpod's own retry gives up after 10 tries, which kept the pack off
-/// for the session after a short outage at launch): a network failure,
-/// but also a missing
-/// manifest (HTTP 404, as while a release is re-uploaded) and an unreadable
-/// one (a captive portal's login page). Taking those as "no pack" would turn
-/// the pack off for the session and let other sources' grids be cached as
-/// final for its lakes (PR review).
+/// for the session after a short outage at launch): a network failure, but
+/// also an unreadable manifest (a captive portal's login page). Taking that
+/// as "no pack" would turn the pack off for the session and let other
+/// sources' grids be cached as final for its lakes (PR review).
 final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
   if (kIsWeb) return null;
   final LakePackManifest? manifest;
@@ -45,13 +44,6 @@ final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
     }
     _readAgainLater(ref);
     rethrow;
-  }
-  if (manifest == null) {
-    _readAgainLater(ref);
-    throw const LakePackException(
-      LakePackFailure.httpStatus,
-      'HTTP 404: no manifest published',
-    );
   }
   return manifest;
 }, retry: _noRetry);
@@ -99,26 +91,29 @@ class LakePackExtentsNotifier extends Notifier<LakePackExtents> {
   static const _seenKey = 'lake_pack_waters_seen';
 
   /// Takes the extents of [manifest], for this launch and the next ones,
-  /// and returns those of its waters this device has not seen before: the
+  /// and returns its waters this device has not yet marked seen: the
   /// bathymetry cache drops older answers there once, so the pack serves
   /// them (a cache-wide generation bump would have dropped every grid).
-  List<LakeBbox> remember(LakePackManifest manifest) {
+  List<LakeWater> remember(LakePackManifest manifest) {
     final prefs = ref.read(sharedPreferencesProvider);
     final extents = LakePackExtents.of(manifest);
     state = extents;
     prefs.setString(_key, extents.encode()).ignore();
     final seen = {...?prefs.getStringList(_seenKey)};
-    final fresh = [
+    return [
       for (final w in manifest.waters)
         if (!seen.contains(w.id)) w,
     ];
-    if (fresh.isNotEmpty) {
-      prefs.setStringList(_seenKey, [
-        ...seen,
-        for (final w in fresh) w.id,
-      ]).ignore();
-    }
-    return [for (final w in fresh) w.bbox];
+  }
+
+  /// Records [waters] as seen, once their cleanup has run: marked before, a
+  /// cleanup that failed would never be tried again.
+  void markSeen(Iterable<LakeWater> waters) {
+    if (waters.isEmpty) return;
+    final prefs = ref.read(sharedPreferencesProvider);
+    prefs.setStringList(_seenKey, [
+      ...{...?prefs.getStringList(_seenKey), for (final w in waters) w.id},
+    ]).ignore();
   }
 }
 

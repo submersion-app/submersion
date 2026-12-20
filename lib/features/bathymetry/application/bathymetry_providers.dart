@@ -109,18 +109,26 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
       // request never waits on the pack (issue #1511, PR review).
       mayCover: (point) => ref.read(lakePackExtentsProvider).mayCover(point),
       onManifest: (manifest) async {
-        final fresh = ref
-            .read(lakePackExtentsProvider.notifier)
-            .remember(manifest);
+        final extents = ref.read(lakePackExtentsProvider.notifier);
+        final fresh = extents.remember(manifest);
         // Waters new to this device drop what other sources cached there
         // before the pack covered them, once. Grids of lake revisions no
         // longer published go too; cached rows never expire on their own.
         // Views already showing either re-resolve.
+        final replaced = await repository.clearRowsReplacedByLakePack([
+          for (final w in fresh)
+            (
+              west: w.bbox.west,
+              south: w.bbox.south,
+              east: w.bbox.east,
+              north: w.bbox.north,
+            ),
+        ]);
+        // Only now: a delete that threw is tried again with the next
+        // manifest instead of being taken as done.
+        extents.markSeen(fresh);
         final dropped =
-            await repository.clearRowsReplacedByLakePack([
-              for (final b in fresh)
-                (west: b.west, south: b.south, east: b.east, north: b.north),
-            ]) +
+            replaced +
             await repository.clearStaleLakePackRows(
               LakePackSource.gridSourceIds(manifest),
             );

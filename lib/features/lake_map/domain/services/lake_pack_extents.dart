@@ -18,10 +18,10 @@ class LakePackExtents {
   /// One extent per water.
   final List<LakeBbox> boxes;
 
-  /// Slack around each extent, about 1 km: a dive site counts as in a lake
-  /// within 150 m of its shore (LakeLocator), and a manifest's extent is
-  /// already the whole surveyed bed.
-  static const marginDegrees = 0.01;
+  /// Slack around each extent, about 2 km: a point the bathymetry cache
+  /// resolves may be its cell's centre, up to about 1.3 km from the dive
+  /// site, and LakePackSource takes a water within 1.5 km of it.
+  static const marginDegrees = 0.02;
 
   /// Release v0 holds lakes in Switzerland and Austria, the Austrian Danube
   /// among them. Until a manifest has been read, a point in this envelope

@@ -640,8 +640,9 @@ class BathymetryRepository {
   /// Deletes lake pack rows of archive revisions no longer published:
   /// cached rows never expire, so a corrected lake would otherwise keep
   /// serving its old grids. [current] holds the grid source ids of the
-  /// manifest now published (see LakePackSource.gridSourceId). Returns how
-  /// many rows went, so a caller can refresh grids already on screen.
+  /// manifest now published (see LakePackSource.gridSourceId). Rows a
+  /// downloaded region holds stay: offline, an older grid beats none.
+  /// Returns how many rows went, so a caller can refresh grids on screen.
   Future<int> clearStaleLakePackRows(Set<String> current) async {
     final t = _db.bathymetryCache;
     final ids =
@@ -652,7 +653,9 @@ class BathymetryRepository {
             .get();
     final stale = {for (final id in ids) ?id}.difference(current);
     if (stale.isEmpty) return 0;
-    return (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
+    return (_db.delete(
+      t,
+    )..where((r) => r.sourceId.isIn(stale) & _notPinned(r.cacheKey))).go();
   }
 
   /// Deletes the rows inside [extents] that the lake pack did not write
@@ -660,7 +663,8 @@ class BathymetryRepository {
   /// water re-resolves from the pack instead of keeping an older, coarser
   /// answer forever (#1511: a Woerthersee site kept GMRT). Each extent is
   /// widened by [marginDegrees], a quantized cell, since a row sits at its
-  /// cell's centre. Returns how many rows went.
+  /// cell's centre. Rows a downloaded region holds stay, as in
+  /// [clearStaleLakePackRows]. Returns how many rows went.
   Future<int> clearRowsReplacedByLakePack(
     List<({double west, double south, double east, double north})> extents, {
     double marginDegrees = quantumDeg,
@@ -676,9 +680,17 @@ class BathymetryRepository {
               )
               .reduce((a, b) => a | b);
           return (t.sourceId.isNull() | t.sourceId.like('lakepack:%').not()) &
-              inside;
+              inside &
+              _notPinned(t.cacheKey);
         }))
         .go();
+  }
+
+  /// Not held by a downloaded map region (bathymetry_region_pins): the
+  /// automatic cleanups leave those to the region's own release.
+  Expression<bool> _notPinned(GeneratedColumn<String> key) {
+    final pins = _db.bathymetryRegionPins;
+    return key.isNotInQuery(_db.selectOnly(pins)..addColumns([pins.cacheKey]));
   }
 
   /// Average stored byte size of a cached 'ok' grid across every provider,

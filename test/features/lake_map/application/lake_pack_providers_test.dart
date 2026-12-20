@@ -30,18 +30,15 @@ ProviderContainer _container(Future<http.Response> Function(http.Request) h) {
 }
 
 void main() {
-  // A missing or unreadable manifest is not taken as "no pack": a captive
-  // portal's page or a release being re-uploaded would otherwise turn the
-  // pack off for the session and let other sources' grids be cached as
-  // final for its lakes.
-  test('nothing published is an error, tried again later', () async {
+  test('nothing published (HTTP 404) means no pack', () async {
+    // A withdrawn release must not leave every lake region uncached.
     final c = _container((req) async => http.Response('', 404));
-    await expectLater(
-      c.read(lakePackManifestProvider.future),
-      throwsA(isA<LakePackException>()),
-    );
+    expect(await c.read(lakePackManifestProvider.future), isNull);
   });
 
+  // An unreadable manifest (a captive portal's login page) is not taken as
+  // "no pack": that would turn the pack off for the session and let other
+  // sources' grids be cached as final for its lakes.
   test('a broken manifest (a login page) is an error too', () async {
     final c = _container((req) async => http.Response('<html>', 200));
     await expectLater(
@@ -151,7 +148,14 @@ void main() {
     test('remember names each water only the first time it appears', () async {
       final c = await withPrefs({});
       final notifier = c.read(lakePackExtentsProvider.notifier);
-      expect(notifier.remember(manifest), [walensee]);
+      List<LakeBbox> boxes(List<LakeWater> waters) => [
+        for (final w in waters) w.bbox,
+      ];
+      final first = notifier.remember(manifest);
+      expect(boxes(first), [walensee]);
+      // Not seen until marked: a cleanup that failed comes back next time.
+      expect(boxes(notifier.remember(manifest)), [walensee]);
+      notifier.markSeen(first);
       expect(notifier.remember(manifest), isEmpty);
       const zuerichsee = LakeBbox(
         west: 8.533,
@@ -165,7 +169,7 @@ void main() {
           manifest.waters.first.copyWith(id: 'ch-zuerichsee', bbox: zuerichsee),
         ],
       );
-      expect(notifier.remember(more), [zuerichsee]);
+      expect(boxes(notifier.remember(more)), [zuerichsee]);
     });
 
     test('unreadable stored extents fall back to release v0', () async {

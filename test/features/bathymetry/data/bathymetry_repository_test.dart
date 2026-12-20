@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
@@ -717,6 +718,41 @@ void main() {
       await pack.getGrid(betlis); // served from the cache
       expect(hits, ['lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa']);
     });
+
+    test(
+      'the automatic cleanups keep rows a downloaded region holds',
+      () async {
+        final before = repo(
+          ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+        );
+        final old = withSource(
+          'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa',
+        );
+        const shore = GeoPoint(47.12, 9.2);
+        await before.getGrid(shore);
+        await old.getGrid(betlis);
+        await BathymetryRegionPinStore(db).pin('region-a', [
+          BathymetryRepository.keyFor(shore),
+          BathymetryRepository.keyFor(betlis),
+        ]);
+        const walensee = (
+          west: 9.09914,
+          south: 47.11047,
+          east: 9.30196,
+          north: 47.13974,
+        );
+        // Offline regions keep their grids: an older answer beats none.
+        expect(await before.clearRowsReplacedByLakePack([walensee]), 0);
+        expect(
+          await old.clearStaleLakePackRows({
+            'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb',
+          }),
+          0,
+        );
+        expect(await before.hasCachedAnswer(shore), isTrue);
+        expect(await old.hasCachedAnswer(betlis), isTrue);
+      },
+    );
 
     test('rows a pack water now serves go, once, for that water', () async {
       // A lake grid, a coarse grid from before the pack, and a cached

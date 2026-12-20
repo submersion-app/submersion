@@ -138,6 +138,17 @@ void main() {
     expect(cap.cellSizeMeters, lessThan(1.0)); // z17 at 47 N is about 0.8 m
   });
 
+  test(
+    'a point within a cell of a water counts, one farther off not',
+    () async {
+      // Outside the Swiss lakes the repository resolves at its 0.02 degree
+      // cell's centre, up to about 1.3 km from the dive site: a Danube site's
+      // centre is almost always on land.
+      expect(await source().probe(const GeoPoint(47.05, 9.112)), isNotNull);
+      expect(await source().probe(const GeoPoint(47.05, 9.14)), isNull);
+    },
+  );
+
   test('a pack that cannot be reached now is a transient failure', () async {
     // Not "does not cover": the resolver must not cache another source's
     // grid as final for a lake the pack covers.

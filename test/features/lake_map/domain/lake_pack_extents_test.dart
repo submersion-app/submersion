@@ -40,6 +40,10 @@ void main() {
       expect(extents.mayCover(const GeoPoint(47.1425, 9.2)), isTrue);
     });
 
+    test('a cell centre about 1.5 km off the extent', () {
+      expect(extents.mayCover(const GeoPoint(47.153, 9.2)), isTrue);
+    });
+
     test('a point far from every water', () {
       expect(extents.mayCover(const GeoPoint(12.16, -68.29)), isFalse);
       expect(extents.mayCover(const GeoPoint(47.3, 9.2)), isFalse);
