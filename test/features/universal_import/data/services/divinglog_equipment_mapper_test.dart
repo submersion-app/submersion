@@ -318,6 +318,71 @@ void main() {
         },
       );
 
+      test('splits the serial off a DiveMate computer row named with it', () {
+        // A row named like the computer text, serial included, is matched by
+        // its model as the dive registers it, so the computer's gear twin
+        // adopts it instead of minting a second item.
+        final book = logbook(
+          {
+            1: const DivingLogRawEquipment(
+              id: 1,
+              name: 'My Perdix',
+              object: 'Perdix AI 1A2B3C4D',
+              manufacturer: 'Shearwater',
+            ),
+          },
+          dives: [
+            const DivingLogRawDive(
+              id: 1,
+              computer: 'Shearwater Perdix AI 1A2B3C4D',
+            ),
+          ],
+          isDiveMate: true,
+        );
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['type'], EquipmentType.computer.name);
+        expect(item['model'], 'Perdix AI');
+        expect(item['serialNumber'], '1A2B3C4D');
+      });
+
+      test('keeps a DiveMate computer row its own serial', () {
+        final book = logbook(
+          {
+            1: const DivingLogRawEquipment(
+              id: 1,
+              name: 'My Perdix',
+              object: 'Perdix AI 1A2B3C4D',
+              manufacturer: 'Shearwater',
+              serial: 'SN-1',
+            ),
+          },
+          dives: [
+            const DivingLogRawDive(
+              id: 1,
+              computer: 'Shearwater Perdix AI 1A2B3C4D',
+            ),
+          ],
+          isDiveMate: true,
+        );
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['model'], 'Perdix AI');
+        expect(item['serialNumber'], 'SN-1');
+      });
+
+      test('leaves a serial-like word in other DiveMate gear alone', () {
+        final book = logbook({
+          1: const DivingLogRawEquipment(
+            id: 1,
+            name: 'Left',
+            object: 'Apeks MTX-R 200300',
+            category: 'Regulator',
+          ),
+        }, isDiveMate: true);
+        final item = DivingLogEquipmentMapper.entities(book).values.single;
+        expect(item['model'], 'Apeks MTX-R 200300');
+        expect(item.containsKey('serialNumber'), isFalse);
+      });
+
       test('keeps a Diving Log Computer value whole', () {
         // Only DiveMate appends a serial; a Diving Log model can end in a
         // hex-looking word of its own.
