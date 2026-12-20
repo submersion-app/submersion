@@ -2555,10 +2555,13 @@ class UddfEntityImporter {
     }
 
     for (final (:set, :refs) in includedRefs) {
-      // A set left out of the import, or missing from the file, is dropped.
+      // A set left out of the import, or missing from the file, is dropped,
+      // and a set named twice is included once (#5944).
       final included = [
-        for (final ref in refs)
-          if (setIdMapping[ref] case final id? when id != set.id) id,
+        ...{
+          for (final ref in refs)
+            if (setIdMapping[ref] case final id? when id != set.id) id,
+        },
       ];
       if (included.isEmpty) continue;
       try {

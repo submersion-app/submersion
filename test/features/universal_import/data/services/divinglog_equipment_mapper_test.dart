@@ -170,6 +170,26 @@ void main() {
         ]);
       });
 
+      test('a nested set DiveMate lists twice is included once', () {
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3],
+          ),
+          11: const DivingLogRawEquipment(
+            id: 11,
+            name: 'Full set',
+            setMemberIds: [10, 10],
+          ),
+        });
+        final full = DivingLogEquipmentMapper.sets(
+          book,
+        ).singleWhere((s) => s['name'] == 'Full set');
+        expect(full['includedSetRefs'], ['divinglog_set_10']);
+      });
+
       test('a nameless set is left out', () {
         final book = logbook({
           10: const DivingLogRawEquipment(id: 10, setMemberIds: [3]),

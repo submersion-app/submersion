@@ -2237,6 +2237,39 @@ void main() {
       },
     );
 
+    test('includes a set named twice once (#5944)', () async {
+      when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as EquipmentSet,
+      );
+      when(
+        mockEquipmentSetRepo.updateSet(any),
+      ).thenAnswer((_) async => (added: <String>[], removed: <String>[]));
+
+      const data = UddfImportResult(
+        equipmentSets: [
+          {'name': 'Basic', 'uddfId': 'set-a', 'equipmentRefs': <String>[]},
+          {
+            'name': 'Full',
+            'uddfId': 'set-b',
+            'equipmentRefs': <String>[],
+            'includedSetRefs': ['set-a', 'set-a'],
+          },
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipmentSets: {0, 1}),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final updated =
+          verify(mockEquipmentSetRepo.updateSet(captureAny)).captured.single
+              as EquipmentSet;
+      expect(updated.includedSetIds, hasLength(1));
+    });
+
     test('returns the stored id of each imported item (#5944)', () async {
       when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
         (invocation) async =>

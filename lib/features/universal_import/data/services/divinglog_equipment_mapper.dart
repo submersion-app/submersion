@@ -252,11 +252,14 @@ class DivingLogEquipmentMapper {
           },
   ];
 
+  /// The nested sets among [ids], each once: DiveMate can repeat an id.
   static List<String> _includedSets(DivingLogLogbook book, List<int> ids) => [
-    for (final id in ids)
-      if (book.equipmentById[id]?.setMemberIds != null &&
-          _nameOf(book.equipmentById[id]!) != null)
-        _setUddfId(id),
+    ...{
+      for (final id in ids)
+        if (book.equipmentById[id]?.setMemberIds != null &&
+            _nameOf(book.equipmentById[id]!) != null)
+          _setUddfId(id),
+    },
   ];
 
   /// How many of [dive]'s equipment ids reach no importable row.
