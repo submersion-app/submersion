@@ -235,6 +235,18 @@ void main() {
       expect(input!.tanks.map((t) => t.id), ['b']);
     });
 
+    test('false for a hose alone with no suit (#5753)', () {
+      // A hose is no cylinder: with no suit there is nothing to model, as
+      // for a dive with no tanks.
+      final hose = tank(
+        'h',
+      ).copyWith(role: TankRole.surfaceSupply, presetName: null);
+      expect(
+        BuoyancyTwinAssembler.isModelable(diveWith(tanks: [hose])),
+        isFalse,
+      );
+    });
+
     test('true with an exposure suit and no tank', () {
       expect(
         BuoyancyTwinAssembler.isModelable(diveWith(equipment: [wetsuit])),

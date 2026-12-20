@@ -55,7 +55,9 @@ class BuoyancyTwinAssembler {
   /// on the diver: its dive is modelled, without it.
   static bool isModelable(Dive dive) =>
       !dive.tanks.any((t) => t.role == TankRole.hydrotank) &&
-      (dive.tanks.isNotEmpty || _exposureSuit(dive.equipment) != null);
+      // A hose is no cylinder (issue #5753): it gives nothing to model.
+      (dive.tanks.any((t) => t.role.isCylinder) ||
+          _exposureSuit(dive.equipment) != null);
 
   /// Returns null when there is nothing to model (no tanks and no exposure
   /// suit -- e.g. an apnea dive).

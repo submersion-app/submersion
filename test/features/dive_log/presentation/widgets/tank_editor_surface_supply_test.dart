@@ -20,6 +20,7 @@ void main() {
     WidgetTester tester,
     DiveTank tank, {
     bool showRole = true,
+    bool feedBack = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -46,12 +47,16 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
-              child: TankEditor(
-                tank: tank,
-                tankNumber: 1,
-                onChanged: changes.add,
-                onRemove: () {},
-                showRole: showRole,
+              // With [feedBack], the host stores each reported tank and
+              // hands it back, as the dive editor's rows do.
+              child: StatefulBuilder(
+                builder: (context, setState) => TankEditor(
+                  tank: feedBack && changes.isNotEmpty ? changes.last : tank,
+                  tankNumber: 1,
+                  onChanged: (t) => setState(() => changes.add(t)),
+                  onRemove: () {},
+                  showRole: showRole,
+                ),
               ),
             ),
           ),
@@ -136,6 +141,33 @@ void main() {
     expect(find.widgetWithText(TextField, 'Volume'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'O2'), '32');
     expect(changes.last.volume, 12);
+  });
+
+  testWidgets('a trip-linked tank keeps its fields through a hose switch', (
+    tester,
+  ) async {
+    // The dive editor feeds each reported tank back: a link change it saw
+    // would read as the page filling the row and reload every field.
+    final changes = await pump(
+      tester,
+      const DiveTank(
+        id: 't',
+        volume: 12,
+        startPressure: 200,
+        endPressure: 50,
+        tripCylinderId: 'slot',
+      ),
+      feedBack: true,
+    );
+
+    await pickRole(tester, TankRole.surfaceSupply);
+    expect(changes.last.volume, isNull);
+    await pickRole(tester, TankRole.backGas);
+
+    expect(changes.last.volume, 12);
+    expect(changes.last.startPressure, 200);
+    expect(changes.last.endPressure, 50);
+    expect(changes.last.tripCylinderId, 'slot');
   });
 }
 

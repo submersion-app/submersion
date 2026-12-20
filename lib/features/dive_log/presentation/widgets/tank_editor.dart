@@ -75,6 +75,12 @@ class TankEditor extends ConsumerStatefulWidget {
   /// where a single template role would read as if it still applied.
   final bool showRole;
 
+  /// Whether a Surface Supply role makes this a hose row that hides and
+  /// stops reporting a cylinder's fields (issue #5753). Off for a bulk
+  /// template, whose role applies only when ticked: its size still goes to
+  /// every selected tank, and a hose it does make is cleared on save.
+  final bool hoseAware;
+
   /// Replaces the numbered "Tank N" header with this title and a stacked
   /// icon. Used where the editor is a template written to many tanks, such
   /// as the bulk spec update, where "Tank 1" read as only the first tank
@@ -137,6 +143,7 @@ class TankEditor extends ConsumerStatefulWidget {
     this.canRemove = true,
     this.showPressures = true,
     this.showRole = true,
+    this.hoseAware = true,
     this.headerTitle,
     this.onOwnCylinderUsed,
     this.diveDate,
