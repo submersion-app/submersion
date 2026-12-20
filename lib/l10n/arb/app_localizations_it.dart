@@ -39241,7 +39241,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Usa \"Importa dati\" per la migliore esperienza -- rileva automaticamente il formato del file e l\'app di origine. Le opzioni per i singoli formati qui sotto sono disponibili anche per l\'accesso diretto.';
+      '\"Importa dati\" rileva automaticamente il formato del file e l\'app di origine. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT, oltre ai database dei logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud.';
 
   @override
   String get transfer_import_aboutTitle => 'Informazioni sull\'importazione';
@@ -39252,7 +39252,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Rileva automaticamente CSV, UDDF, FIT e altro';
+      'CSV, UDDF, Subsurface XML, Garmin FIT e logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud';
 
   @override
   String get transfer_import_fileImportTitle => 'Importa dati';
@@ -41485,7 +41485,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Seleziona un file di registro immersioni da importare. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT.';
+      'Seleziona un file di registro immersioni da importare. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT, oltre ai database dei logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41857,6 +41857,55 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Rivedi';
+
+  @override
+  String get universalImport_step_selectFile => 'Seleziona file';
+
+  @override
+  String get universalImport_step_confirmSource => 'Conferma origine';
+
+  @override
+  String get universalImport_step_mapFields => 'Mappa campi';
+
+  @override
+  String get universalImport_step_divers => 'Subacquei';
+
+  @override
+  String get universalImport_step_photos => 'Foto';
+
+  @override
+  String get importWizard_step_scan => 'Cerca';
+
+  @override
+  String get importWizard_step_confirm => 'Conferma';
+
+  @override
+  String get importWizard_step_download => 'Scarica';
+
+  @override
+  String get importWizard_step_signIn => 'Accedi';
+
+  @override
+  String get importWizard_step_fetch => 'Recupera';
+
+  @override
+  String get importWizard_step_permissions => 'Autorizzazioni';
+
+  @override
+  String get importWizard_step_dateRange => 'Intervallo di date';
+
+  @override
+  String get importWizard_step_files => 'File';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'Rilevato file $format';
+  }
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'Rilevato file $format di $app';
+  }
 
   @override
   String get universalImport_title => 'Importa Dati';

@@ -61412,7 +61412,7 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_import_aboutContent.
   ///
   /// In en, this message translates to:
-  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.'**
+  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get transfer_import_aboutContent;
 
   /// No description provided for @transfer_import_aboutTitle.
@@ -61430,7 +61430,7 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_import_fileImportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud'**
+  /// **'CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud'**
   String get transfer_import_fileImportSubtitle;
 
   /// No description provided for @transfer_import_fileImportTitle.
@@ -64434,7 +64434,7 @@ abstract class AppLocalizations {
   /// Description text on the file selection step listing supported formats
   ///
   /// In en, this message translates to:
-  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.'**
+  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get universalImport_description_supportedFormats;
 
   /// Error message shown when the detected file format is not supported
@@ -64958,6 +64958,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review'**
   String get universalImport_step_review;
+
+  /// No description provided for @universalImport_step_selectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select File'**
+  String get universalImport_step_selectFile;
+
+  /// No description provided for @universalImport_step_confirmSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Source'**
+  String get universalImport_step_confirmSource;
+
+  /// No description provided for @universalImport_step_mapFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Map Fields'**
+  String get universalImport_step_mapFields;
+
+  /// No description provided for @universalImport_step_divers.
+  ///
+  /// In en, this message translates to:
+  /// **'Divers'**
+  String get universalImport_step_divers;
+
+  /// No description provided for @universalImport_step_photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get universalImport_step_photos;
+
+  /// No description provided for @importWizard_step_scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get importWizard_step_scan;
+
+  /// No description provided for @importWizard_step_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get importWizard_step_confirm;
+
+  /// No description provided for @importWizard_step_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get importWizard_step_download;
+
+  /// No description provided for @importWizard_step_signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get importWizard_step_signIn;
+
+  /// No description provided for @importWizard_step_fetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch'**
+  String get importWizard_step_fetch;
+
+  /// No description provided for @importWizard_step_permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get importWizard_step_permissions;
+
+  /// No description provided for @importWizard_step_dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get importWizard_step_dateRange;
+
+  /// No description provided for @importWizard_step_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get importWizard_step_files;
+
+  /// Source confirmation step: the detected file format, when no source app is known.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {format} file'**
+  String universalImport_detected_format(String format);
+
+  /// Source confirmation step: the detected source app and file format.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {app} {format} file'**
+  String universalImport_detected_appFormat(String app, String format);
 
   /// Title for the universal import wizard page and file selection heading
   ///

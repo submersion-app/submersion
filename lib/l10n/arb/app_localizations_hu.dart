@@ -39013,7 +39013,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Az \"Adatok importálása\" használata a legjobb élmény -- automatikusan felismeri a fájlformátumot és a forrás alkalmazást. Az egyes formátumok opció alább közvetlenül is elérhetők.';
+      'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
 
   @override
   String get transfer_import_aboutTitle => 'Az importálásról';
@@ -39024,7 +39024,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Automatikusan felismeri a CSV, UDDF, FIT és más formátumokat';
+      'CSV, UDDF, Subsurface XML, Garmin FIT, valamint MacDive, Diving Log, DiveMate és Shearwater Cloud naplók';
 
   @override
   String get transfer_import_fileImportTitle => 'Adatok importálása';
@@ -41241,7 +41241,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott formátumok: CSV, UDDF, Subsurface XML és Garmin FIT.';
+      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41607,6 +41607,55 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Áttekintés';
+
+  @override
+  String get universalImport_step_selectFile => 'Fájl kiválasztása';
+
+  @override
+  String get universalImport_step_confirmSource => 'Forrás megerősítése';
+
+  @override
+  String get universalImport_step_mapFields => 'Mezők hozzárendelése';
+
+  @override
+  String get universalImport_step_divers => 'Búvárok';
+
+  @override
+  String get universalImport_step_photos => 'Fotók';
+
+  @override
+  String get importWizard_step_scan => 'Keresés';
+
+  @override
+  String get importWizard_step_confirm => 'Megerősítés';
+
+  @override
+  String get importWizard_step_download => 'Letöltés';
+
+  @override
+  String get importWizard_step_signIn => 'Bejelentkezés';
+
+  @override
+  String get importWizard_step_fetch => 'Lekérés';
+
+  @override
+  String get importWizard_step_permissions => 'Engedélyek';
+
+  @override
+  String get importWizard_step_dateRange => 'Időszak';
+
+  @override
+  String get importWizard_step_files => 'Fájlok';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format-fájl felismerve';
+  }
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app $format-fájl felismerve';
+  }
 
   @override
   String get universalImport_title => 'Adatok importálása';

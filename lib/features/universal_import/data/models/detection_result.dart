@@ -44,19 +44,25 @@ class DetectionResult extends Equatable {
   /// Whether the detected format has a parser implementation.
   bool get isFormatSupported => format.isSupported;
 
-  /// A human-readable description of the detection result.
+  /// The source app's name to show beside the format, or null when none is
+  /// known or the format's name already starts with it ("MacDive XML"), so
+  /// the app is not named twice.
+  String? get describedSourceApp {
+    final app = sourceApp;
+    if (app == null) return null;
+    final appDisplay = app.displayName;
+    if (format.displayName.toLowerCase().startsWith(appDisplay.toLowerCase())) {
+      return null;
+    }
+    return appDisplay;
+  }
+
+  /// A human-readable description of the detection result, in English for
+  /// logs. Screens show `detectionDescription`, which translates it.
   String get description {
     final formatDisplay = format.displayName;
-    if (sourceApp == null) {
-      return 'Detected $formatDisplay file';
-    }
-    final appDisplay = sourceApp!.displayName;
-    // Some format displayNames already embed the source app name
-    // (e.g. "MacDive XML", "Subsurface XML", "Shearwater Cloud").
-    // Skip the prefix in those cases to avoid "Detected MacDive MacDive XML".
-    if (formatDisplay.toLowerCase().startsWith(appDisplay.toLowerCase())) {
-      return 'Detected $formatDisplay file';
-    }
+    final appDisplay = describedSourceApp;
+    if (appDisplay == null) return 'Detected $formatDisplay file';
     return 'Detected $appDisplay $formatDisplay file';
   }
 

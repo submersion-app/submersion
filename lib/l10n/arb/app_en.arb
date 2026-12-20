@@ -22893,10 +22893,10 @@
   "transfer_export_sectionHeader": "Export Data",
   "transfer_export_uddfSubtitle": "Universal Dive Data Format",
   "transfer_export_uddfTitle": "UDDF Export",
-  "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.",
+  "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
   "transfer_import_aboutTitle": "About Import",
   "transfer_import_fileImportSemanticLabel": "Import dive data from file",
-  "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud",
+  "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud",
   "transfer_import_fileImportTitle": "File Import",
   "transfer_import_sectionHeader": "Import Data",
   "transfer_pdfExport_cancelButton": "Cancel",
@@ -24214,7 +24214,7 @@
   "universalImport_bulk_importAllAsNew": "Import all as new ({count})",
   "universalImport_bulk_skipAll": "Skip all ({count})",
   "universalImport_bulk_replaceSourceAll": "Replace all ({count})",
-  "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.",
+  "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
   "universalImport_error_unsupportedFormat": "This format is not yet supported. Please export as UDDF or CSV.",
   "universalImport_fillDraft_ambiguous": "{count, plural, =1{Another dive fits this draft too. Choose the draft it fills.} other{Fits {count} drafts. Choose the one it fills.}}",
   "@universalImport_fillDraft_ambiguous": {
@@ -24494,6 +24494,43 @@
   "universalImport_snackbar_markedAs": "Marked as {action}",
   "universalImport_step_import": "Import",
   "universalImport_step_review": "Review",
+  "universalImport_step_selectFile": "Select File",
+  "universalImport_step_confirmSource": "Confirm Source",
+  "universalImport_step_mapFields": "Map Fields",
+  "universalImport_step_divers": "Divers",
+  "universalImport_step_photos": "Photos",
+  "importWizard_step_scan": "Scan",
+  "importWizard_step_confirm": "Confirm",
+  "importWizard_step_download": "Download",
+  "importWizard_step_signIn": "Sign In",
+  "importWizard_step_fetch": "Fetch",
+  "importWizard_step_permissions": "Permissions",
+  "importWizard_step_dateRange": "Date Range",
+  "importWizard_step_files": "Files",
+  "universalImport_detected_format": "Detected {format} file",
+  "@universalImport_detected_format": {
+    "description": "Source confirmation step: the detected file format, when no source app is known.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "UDDF"
+      }
+    }
+  },
+  "universalImport_detected_appFormat": "Detected {app} {format} file",
+  "@universalImport_detected_appFormat": {
+    "description": "Source confirmation step: the detected source app and file format.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Shearwater"
+      },
+      "format": {
+        "type": "String",
+        "example": "UDDF"
+      }
+    }
+  },
   "universalImport_title": "File Import",
   "@universalImport_action_deselectAll": {
     "description": "Button label to deselect all items in a tab"
