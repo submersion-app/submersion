@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04",
+  "generated": "2026-12-20",
   "speciesKeys": {
     "2417522": "sp_whale_shark",
     "2420694": "sp_great_white_shark",
@@ -682,7 +682,8 @@
     "5290149": "sp_common_reed",
     "2334574": "sp_red_scorpionfish",
     "2393905": "sp_mediterranean_parrotfish",
-    "5210979": "sp_two_banded_seabream"
+    "5210979": "sp_two_banded_seabream",
+    "5963013": "sp_bowmouth_guitarfish"
   },
   "taxonKeys": [
     370,

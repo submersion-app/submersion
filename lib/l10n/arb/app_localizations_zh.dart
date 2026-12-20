@@ -53628,6 +53628,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '银色的鲷鱼，身上有两条宽阔的黑色横带，一条在颈背，一条在尾柄前，常成群游弋于地中海和东大西洋的岩礁上方。';
 
   @override
+  String get species_bowmouth_guitarfish_name => '圆犁头鳐';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      '外形似鲨的鳐类，头部宽圆，眼上方和背部有带刺的棱脊，灰色体表布满白色斑点，常伏在印度-西太平洋珊瑚礁附近的沙地上。';
+
+  @override
   String get common_action_done => '完成';
 
   @override

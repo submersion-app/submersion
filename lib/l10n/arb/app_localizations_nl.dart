@@ -56784,6 +56784,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zilverige zeebrasem met twee brede zwarte banden, een in de nek en een voor de staart, die in scholen boven rotsriffen in de Middellandse Zee en de oostelijke Atlantische Oceaan zwemt.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Rondbekkegrog';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Haaiachtige rog met een brede, ronde kop, stekelige kammen boven de ogen en over de rug en witte stippen op een grijze ondergrond, die op het zand bij riffen in de westelijke Indo-Pacific rust.';
+
+  @override
   String get common_action_done => 'Gereed';
 
   @override
