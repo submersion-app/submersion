@@ -34,6 +34,12 @@ class DiverModelOfferRow extends ConsumerWidget {
             child: LinearProgressIndicator(
               value: total == 0 ? null : received / total,
             ),
+          )
+        // Past the point Cancel can stop it: no measure, and no button.
+        else if (state is DiverModelInstalling)
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: LinearProgressIndicator(),
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -57,6 +63,7 @@ class DiverModelOfferRow extends ConsumerWidget {
                   l10n.settings_speciesId_download(formatBytes(bytes)),
                 ),
               ),
+              DiverModelInstalling() ||
               DiverModelNotOffered() => const SizedBox.shrink(),
             },
           ),
@@ -71,6 +78,7 @@ class DiverModelOfferRow extends ConsumerWidget {
           l10n.settings_speciesId_downloading(
             total == 0 ? 0 : (received * 100 / total).floor(),
           ),
+        DiverModelInstalling() => l10n.settings_speciesId_installing,
         DiverModelFailed(reason: PackDownloadFailure.storage) =>
           l10n.settings_speciesId_downloadNoSpace,
         DiverModelFailed() => l10n.settings_speciesId_downloadFailed,

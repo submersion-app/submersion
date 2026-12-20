@@ -28,6 +28,18 @@ const _diver = DetectedBox(
   score: 0.8,
 );
 
+/// A cache that cannot take a diver check (a failed write).
+class _UnwritableDivers extends DiverMarkRepository {
+  _UnwritableDivers(LocalCacheDatabase database) : super(database: database);
+
+  @override
+  Future<void> store(
+    String mediaId,
+    String peopleDetectorId,
+    List<DetectedBox> marks,
+  ) async => throw StateError('the cache cannot be written');
+}
+
 /// Photos checked for divers without being scanned for fish again (issue
 /// #5887).
 void main() {
@@ -42,6 +54,27 @@ void main() {
   var generation = 0;
   var ids = 0;
   final reconciled = <String>[];
+
+  MediaIdentificationService serviceWith(DiverMarkRepository checks) =>
+      MediaIdentificationService(
+        engine: engine,
+        loadPack: () async => installed,
+        identifications: identifications,
+        embeddings: IdentificationEmbeddingRepository(database: local),
+        crops: IdentificationCropStore(supportPath: () async => support.path),
+        divers: checks,
+        resolveImage: (item) async =>
+            IdentificationImage.path('/photos/${item.id}.jpeg'),
+        taggedSpecies: (id) async {
+          reconciled.add(id);
+          return const [];
+        },
+        enabled: () => true,
+        databaseGeneration: () => generation,
+        now: () => DateTime.utc(2026, 12, 19),
+        newId: () => 'id-${ids++}',
+        idleUnload: const Duration(minutes: 5),
+      );
 
   setUp(() async {
     library = AppDatabase(
@@ -58,25 +91,7 @@ void main() {
     reconciled.clear();
     diverDetectionEnabled = true;
     addTearDown(resetDiverDetectionEnabled);
-    service = MediaIdentificationService(
-      engine: engine,
-      loadPack: () async => installed,
-      identifications: identifications,
-      embeddings: IdentificationEmbeddingRepository(database: local),
-      crops: IdentificationCropStore(supportPath: () async => support.path),
-      divers: divers,
-      resolveImage: (item) async =>
-          IdentificationImage.path('/photos/${item.id}.jpeg'),
-      taggedSpecies: (id) async {
-        reconciled.add(id);
-        return const [];
-      },
-      enabled: () => true,
-      databaseGeneration: () => generation,
-      now: () => DateTime.utc(2026, 12, 19),
-      newId: () => 'id-${ids++}',
-      idleUnload: const Duration(minutes: 5),
-    );
+    service = serviceWith(divers);
   });
   tearDown(() async {
     await service.dispose();
@@ -122,6 +137,22 @@ void main() {
     expect(engine.peopleChecked, isEmpty);
     expect((await divers.checkFor('m1'))!.marks, [_diver]);
   });
+
+  test(
+    'a diver check that cannot be stored never fails the fish scan',
+    () async {
+      await service.dispose();
+      service = serviceWith(_UnwritableDivers(local));
+      engine.analysisPeople = const [_diver];
+
+      await service.request(photo('m1'));
+
+      // The fish the engine found are named and saved all the same.
+      expect(await identifications.runFor('m1'), isNotNull);
+      expect(await identifications.forMedia('m1'), isNotEmpty);
+      expect(await divers.checkFor('m1'), isNull);
+    },
+  );
 
   test(
     'a failed people result stores no check and is tried after a reload',

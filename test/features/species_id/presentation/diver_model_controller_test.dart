@@ -105,12 +105,16 @@ class _Store extends SpeciesPackStore {
   /// The installed and published manifests each take was given.
   final takenWith = <(SpeciesPackManifest, SpeciesPackManifest)>[];
 
+  /// Holds a take, once begun, until completed.
+  Completer<void>? takeGate;
+
   @override
   Future<InstalledPack> adoptPeopleModel(
     InstalledPack pack,
     SpeciesPackManifest manifest,
     File zip,
   ) async {
+    await takeGate?.future;
     taken.add(p.basename(zip.path));
     takenWith.add((pack.manifest, manifest));
     return current = InstalledPack(
@@ -144,9 +148,13 @@ class _Store extends SpeciesPackStore {
 class _Service extends RecordingIdentificationService {
   var packChanges = 0;
 
+  /// Holds each change, as an analysis under way does, until completed.
+  Completer<void>? gate;
+
   @override
   Future<T> changePack<T>(Future<T> Function() change) async {
     packChanges++;
+    await gate?.future;
     return change();
   }
 }
@@ -373,6 +381,64 @@ void main() {
       isA<DiverModelOffered>(),
     );
     expect(store.taken, isEmpty);
+  });
+
+  test('Cancel while the take waits for analysis takes nothing', () async {
+    await offer();
+    service.gate = Completer<void>();
+    final notifier = container.read(diverModelControllerProvider.notifier);
+
+    final done = notifier.download();
+    await pumpEventQueue();
+    // The transfer is over; the take waits for the photo being analysed.
+    expect(downloader.downloaded, ['detector-people.coreml.zip']);
+    notifier.cancel();
+    service.gate!.complete();
+    await done;
+
+    expect(store.taken, isEmpty);
+    expect(
+      container.read(diverModelControllerProvider),
+      isA<DiverModelOffered>(),
+    );
+  });
+
+  test('Cancel before a model zip already in the pack is taken', () async {
+    await offer();
+    store.leftOver = File(p.join(root.path, 'people.download'))
+      ..writeAsStringSync('x');
+    service.gate = Completer<void>();
+    final notifier = container.read(diverModelControllerProvider.notifier);
+
+    final done = notifier.download();
+    await pumpEventQueue();
+    notifier.cancel();
+    service.gate!.complete();
+    await done;
+
+    expect(store.taken, isEmpty);
+    expect(
+      container.read(diverModelControllerProvider),
+      isA<DiverModelOffered>(),
+    );
+  });
+
+  test('once the take begins it shows installing, with no Cancel', () async {
+    await offer();
+    store.takeGate = Completer<void>();
+    final notifier = container.read(diverModelControllerProvider.notifier);
+
+    final done = notifier.download();
+    await pumpEventQueue();
+
+    expect(
+      container.read(diverModelControllerProvider),
+      isA<DiverModelInstalling>(),
+    );
+    notifier.cancel();
+    store.takeGate!.complete();
+    await done;
+    expect(store.taken, ['people.download']);
   });
 
   test('with diver finding off nothing is offered', () async {

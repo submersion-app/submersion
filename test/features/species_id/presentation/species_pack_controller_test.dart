@@ -109,6 +109,9 @@ class _Store extends SpeciesPackStore {
 
   /// The names file each adoption moved in, null where it had none.
   final adoptedNames = <String?>[];
+
+  /// The installed pack each adoption was given.
+  final adoptedFrom = <InstalledPack>[];
   PackNames names = PackNames.empty;
 
   @override
@@ -135,6 +138,7 @@ class _Store extends SpeciesPackStore {
   }) async {
     adopted++;
     adoptedNames.add(names?.path);
+    adoptedFrom.add(pack);
     return current = InstalledPack(
       manifest: manifest,
       directory: pack.directory,
@@ -835,6 +839,63 @@ void main() {
         final names = await container.read(packNamesProvider.future);
         expect(names.nameFor(2, 'de'), 'Braunes Schwalbenschwanz');
       });
+
+      test(
+        'the pack is read again for the adoption, as it stands then',
+        () async {
+          client.manifest = measured();
+          await controller().refresh();
+          await controller().download();
+          await container.read(installedSpeciesPackProvider.future);
+          client.manifest = _withNames();
+          downloader.gate = Completer<void>();
+
+          final check = controller().refresh();
+          await pumpEventQueue();
+          // The diver model taken while the names download (issue #5887).
+          final before = store.current!;
+          store.current = InstalledPack(
+            manifest: before.manifest,
+            directory: before.directory,
+            detectorPaths: before.detectorPaths,
+            classifierPath: before.classifierPath,
+            peopleDetectorPath: '/pack/detector-people',
+          );
+          downloader.gate!.complete();
+          await check;
+
+          expect(
+            store.adoptedFrom.single.peopleDetectorPath,
+            '/pack/detector-people',
+          );
+        },
+      );
+
+      test(
+        'a pack replaced during the names download is not adopted into',
+        () async {
+          client.manifest = measured();
+          await controller().refresh();
+          await controller().download();
+          await container.read(installedSpeciesPackProvider.future);
+          client.manifest = _withNames();
+          downloader.gate = Completer<void>();
+
+          final check = controller().refresh();
+          await pumpEventQueue();
+          final before = store.current!;
+          store.current = InstalledPack(
+            manifest: before.manifest,
+            directory: '/another-version',
+            detectorPaths: before.detectorPaths,
+            classifierPath: before.classifierPath,
+          );
+          downloader.gate!.complete();
+          await check;
+
+          expect(store.adopted, 0);
+        },
+      );
 
       test('a failed names download leaves the old manifest', () async {
         client.manifest = measured();

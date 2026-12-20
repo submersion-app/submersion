@@ -106,10 +106,12 @@ What is stored:
   folder there).
 
 **People.** When the models carry a people detector, each engine runs it on
-the image or frame the animal detectors already see and returns its boxes
-apart from theirs (`VisionAnalysis.people`, `FrameDetections.people`):
-null means it did not look (none loaded, or it failed), an empty list that
-it looked and found nobody. A query scores the sigmoid of its logit at
+the photo the animal detectors already see and returns its boxes apart from
+theirs (`VisionAnalysis.people`): null means it did not look (none loaded,
+or it failed), an empty list that it looked and found nobody. A video
+frame's people (`FrameDetections.people`) stay null for now: no video
+tracker reads them yet, so neither engine runs the people model over a
+sampled frame. A query scores the sigmoid of its logit at
 `classIndex` alone (the animal reading takes the best class); boxes at or
 over the threshold are clamped, then taken best first, each dropped if it
 overlaps a kept one by `suppressIoU` or more, at most `maxBoxes`. That is

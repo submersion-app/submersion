@@ -29,7 +29,13 @@ class _Fixed extends DiverModelController {
 void main() {
   late _Fixed controller;
 
-  Future<void> pump(WidgetTester tester, DiverModelState state) async {
+  /// [settle] off for a state that animates without end (an indeterminate
+  /// bar), which `pumpAndSettle` would wait on forever.
+  Future<void> pump(
+    WidgetTester tester,
+    DiverModelState state, {
+    bool settle = true,
+  }) async {
     controller = _Fixed(state);
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
@@ -42,7 +48,12 @@ void main() {
         child: const Material(child: DiverModelOfferRow()),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 
   testWidgets('nothing offered shows nothing', (tester) async {
@@ -70,6 +81,21 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     expect(controller.cancels, 1);
+  });
+
+  testWidgets('installing says so, with no Cancel it cannot honour', (
+    tester,
+  ) async {
+    await pump(tester, const DiverModelInstalling(), settle: false);
+
+    expect(find.text('Installing the model...'), findsOneWidget);
+    // Indeterminate: the take has no measure of its own.
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, isNull);
+    expect(find.text('Cancel'), findsNothing);
+    expect(find.byType(FilledButton), findsNothing);
   });
 
   testWidgets('a failure says so and offers it again', (tester) async {

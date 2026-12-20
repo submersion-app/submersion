@@ -135,7 +135,8 @@ void main() {
       expect(opened[2].runs, 0);
     });
 
-    test('a photo and a frame carry the people found', () {
+    test('a photo carries the people found; a video frame runs no people '
+        'model', () {
       final worker = core()..load(_models);
 
       final result = worker.analyze(image);
@@ -144,7 +145,9 @@ void main() {
       expect(result.analysis.people, hasLength(1));
       expect(result.analysis.detections, hasLength(1));
       expect(frame.boxes, hasLength(1));
-      expect(frame.people, hasLength(1));
+      // No video tracker reads a frame's people yet (issue #5887).
+      expect(frame.people, isNull);
+      expect(opened.last.runs, 1);
     });
 
     test('detectPeople runs only the people model', () {

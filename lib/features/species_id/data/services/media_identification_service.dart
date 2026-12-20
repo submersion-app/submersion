@@ -844,7 +844,13 @@ class MediaIdentificationService {
     }
     SpeciesItemTiming.current?.step('analyse');
     _notePeopleOff(analysis.peopleFailure);
-    await _storeDiverCheck(item.id, pack, analysis.people, generation);
+    // The diver check rides along and never costs the fish: one that
+    // cannot be stored leaves the photo to be checked when next opened.
+    try {
+      await _storeDiverCheck(item.id, pack, analysis.people, generation);
+    } on Object catch (e) {
+      _log.debug('Could not store the diver check of ${item.id}', error: e);
+    }
     final results = await nameCrops(pack, [
       for (final d in analysis.detections)
         (

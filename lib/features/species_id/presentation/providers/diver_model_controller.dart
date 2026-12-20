@@ -33,6 +33,12 @@ class DiverModelDownloading extends DiverModelState {
   final int total;
 }
 
+/// The model is being taken into the pack: past the point Cancel can
+/// stop it.
+class DiverModelInstalling extends DiverModelState {
+  const DiverModelInstalling();
+}
+
 /// The download stopped for [reason]; offered again.
 class DiverModelFailed extends DiverModelState {
   const DiverModelFailed(this.reason, this.bytes);
@@ -138,6 +144,12 @@ class DiverModelController extends Notifier<DiverModelState> {
       // which the manifests read before it would undo.
       taken = await ref.read(mediaIdentificationServiceProvider).changePack(
         () async {
+          // Cancel holds until here: through a wait for the photo being
+          // analysed, and for a zip already in the pack, which skips the
+          // transfer. A downloaded zip stays for the next tap.
+          if (_cancelled) {
+            throw const PackDownloadException(PackDownloadFailure.cancelled);
+          }
           final now = await store.installed();
           final offer = _offerFrom(
             now,
@@ -148,6 +160,8 @@ class DiverModelController extends Notifier<DiverModelState> {
               offer.entry.sha256 != entry.sha256) {
             return false;
           }
+          // From here the take runs to its end: the row drops Cancel.
+          state = const DiverModelInstalling();
           await store.adoptPeopleModel(now, offer.published, dest);
           return true;
         },
@@ -191,7 +205,8 @@ class DiverModelController extends Notifier<DiverModelState> {
     }
   }
 
-  /// Stops a download under way; the offer stands.
+  /// Stops a download under way, or a take not yet begun; the offer
+  /// stands.
   void cancel() => _cancelled = true;
 }
 

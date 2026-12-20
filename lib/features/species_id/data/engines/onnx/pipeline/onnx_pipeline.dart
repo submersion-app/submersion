@@ -163,16 +163,13 @@ class OnnxPipeline {
     );
   }
 
-  /// The detectors over a video frame, merged when there are two, and the
-  /// people in it.
+  /// The detectors over a video frame, merged when there are two. The
+  /// people detector does not run (issue #5887): no video tracker reads
+  /// its boxes yet, and each sampled frame would pay for one more
+  /// inference.
   FrameBoxes detectFrame(RgbaImage frame) {
-    final (runs, peopleInput) = _detectEach(frame);
-    final boxes = _combined(runs);
-    return FrameBoxes(
-      boxes: boxes,
-      people: _detectPeople(peopleInput),
-      peopleFailure: _peopleFailure,
-    );
+    final (runs, _) = _detectEach(frame, withPeople: false);
+    return FrameBoxes(boxes: _combined(runs), peopleFailure: _peopleFailure);
   }
 
   /// [box] of a video frame [image] cropped and embedded; null when too
@@ -192,9 +189,15 @@ class OnnxPipeline {
       );
 
   /// Each animal detector's boxes, and the people detector's input when
-  /// it is to run.
-  (List<List<PipelineBox>>, RgbaImage?) _detectEach(RgbaImage image) {
-    final (inputs, peopleInput) = _detectorInputs(image);
+  /// it is to run ([withPeople] and a people detector loaded).
+  (List<List<PipelineBox>>, RgbaImage?) _detectEach(
+    RgbaImage image, {
+    bool withPeople = true,
+  }) {
+    final (inputs, peopleInput) = _detectorInputs(
+      image,
+      withPeople: withPeople,
+    );
     return (
       [
         for (var i = 0; i < _detectors.length; i++)
@@ -208,9 +211,14 @@ class OnnxPipeline {
   /// the square and the letterbox share most of their resampling, and the
   /// shared work is let go before inference. The people detector's square
   /// is drawn too, when it is to run.
-  (List<RgbaImage>, RgbaImage?) _detectorInputs(RgbaImage image) {
+  (List<RgbaImage>, RgbaImage?) _detectorInputs(
+    RgbaImage image, {
+    required bool withPeople,
+  }) {
     final drawer = CanvasDrawer(image);
-    final people = _people == null ? null : models.peopleDetector;
+    final people = !withPeople || _people == null
+        ? null
+        : models.peopleDetector;
     final animals = [
       for (final detector in models.detectors)
         detector.format == DetectorFormat.yolo

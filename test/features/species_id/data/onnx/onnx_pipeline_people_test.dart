@@ -137,11 +137,13 @@ void main() {
       expect(result.peopleFailure, isNull);
     });
 
-    test('people are returned beside the animals for a frame', () {
-      final frame = _pipeline(people: _people(_diverBoxes)).detectFrame(_image);
+    test('a video frame runs no people detector: no tracker reads it yet', () {
+      final people = _people(_diverBoxes);
+      final frame = _pipeline(people: people).detectFrame(_image);
 
       expect(frame.boxes, hasLength(1));
-      expect(frame.people!.single.score, closeTo(0.8, 1e-6));
+      expect(frame.people, isNull);
+      expect(people.shapes, isEmpty);
       expect(frame.peopleFailure, isNull);
     });
 

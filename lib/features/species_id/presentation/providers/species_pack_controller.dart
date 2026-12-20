@@ -267,9 +267,17 @@ class SpeciesPackController extends Notifier<SpeciesPackState> {
         final to = published;
         // With identification paused: a changed diver model listed is
         // deleted first, and an analysis may be using it (issue #5887).
+        // The pack is read again inside the change: the diver model's take
+        // may have changed it while the names downloaded, and adopting from
+        // the copy read before would drop a model just taken. A pack
+        // replaced or removed meanwhile is not adopted into.
         installed = await ref
             .read(mediaIdentificationServiceProvider)
-            .changePack(() => store.adoptManifest(from, to, names: names));
+            .changePack<InstalledPack?>(() async {
+              final now = await store.installed();
+              if (now == null || now.directory != from.directory) return now;
+              return store.adoptManifest(now, to, names: names);
+            });
         ref.invalidate(installedSpeciesPackProvider);
         adopted = true;
         // New names: the species still named in English take them now.
