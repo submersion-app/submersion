@@ -73,8 +73,7 @@ class _UnifiedImportWizardState extends State<UnifiedImportWizard> {
                   // A dive computer download links its new dives to the
                   // nearest own site (issue #5967); files are imported at a
                   // desk, away from the site, and keep the review.
-                  siteLinker:
-                      _adapter.sourceType == ImportSourceType.diveComputer
+                  siteLinker: _adapter is DiveComputerAdapter
                       ? downloadSiteLinkerFor(ref)
                       : null,
                 ),

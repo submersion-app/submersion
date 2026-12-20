@@ -92,7 +92,9 @@ void main() {
 
   test('does not listen when stopped before the stream opened', () async {
     final opened = Completer<Stream<PhoneFix>?>();
-    final controller = StreamController<PhoneFix>();
+    // Broadcast: closing a single-subscription controller nobody listened
+    // to never completes.
+    final controller = StreamController<PhoneFix>.broadcast();
     final capture = DownloadPhoneFixCapture(openStream: () => opened.future);
 
     final starting = capture.start();

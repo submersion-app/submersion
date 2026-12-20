@@ -69,6 +69,7 @@ void main() {
       dives.getDivesNeedingSiteMatch(
         diverId: anyNamed('diverId'),
         limitToIds: anyNamed('limitToIds'),
+        alsoPositioned: anyNamed('alsoPositioned'),
       ),
     ).thenAnswer((_) async => eligible);
     when(dives.setSite(any, any)).thenAnswer((_) async {});
@@ -371,6 +372,7 @@ void main() {
       dives.getDivesNeedingSiteMatch(
         diverId: anyNamed('diverId'),
         limitToIds: anyNamed('limitToIds'),
+        alsoPositioned: anyNamed('alsoPositioned'),
       ),
     ).thenThrow(StateError('boom'));
     await _settle();

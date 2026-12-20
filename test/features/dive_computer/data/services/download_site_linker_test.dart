@@ -127,15 +127,18 @@ void main() {
     expect(sitesReadFor, ['me']);
   });
 
-  test('gives the assigner no phone fix when the phone switch is off', () async {
-    settings = (enabled: true, usePhone: false, radiusMeters: 100);
-    dives['d1'] = recentDive('d1', exit: origin);
+  test(
+    'gives the assigner no phone fix when the phone switch is off',
+    () async {
+      settings = (enabled: true, usePhone: false, radiusMeters: 100);
+      dives['d1'] = recentDive('d1', exit: origin);
 
-    final result = await linker().link(resultOf(['d1']));
+      final result = await linker().link(resultOf(['d1']));
 
-    expect(fixesGiven.single, isNull);
-    expect(result.linked.single.source, AutoSitePointSource.diveComputer);
-  });
+      expect(fixesGiven.single, isNull);
+      expect(result.linked.single.source, AutoSitePointSource.diveComputer);
+    },
+  );
 
   test('links nothing when the switch is off', () async {
     settings = (enabled: false, usePhone: true, radiusMeters: 100);
@@ -177,7 +180,9 @@ void main() {
     final l = linker()..start();
     await Future<void>.delayed(Duration.zero);
     final far = north(3000);
-    positions.add(PhoneFix(point: far, accuracyMeters: 8, takenAtWallClock: now));
+    positions.add(
+      PhoneFix(point: far, accuracyMeters: 8, takenAtWallClock: now),
+    );
     await Future<void>.delayed(Duration.zero);
 
     final result = await l.link(resultOf(['d1']));

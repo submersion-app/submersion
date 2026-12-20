@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/download_site_linker_provider.dart';
 import 'package:submersion/features/dive_sites/domain/matching/site_match_sensitivity.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -50,7 +50,7 @@ class ImportPreferencesGroup extends ConsumerWidget {
           units.formatGeoDistance(level.thresholds.innerRadiusMeters),
         );
     // Only a phone has a receiver worth asking (issue #5967).
-    final phoneAvailable = !HostPlatform.isWeb && HostPlatform.isMobile;
+    final phoneAvailable = ref.watch(phoneLocationAvailableProvider);
     final trimAtSurfacing = ref.watch(
       settingsProvider.select((s) => s.trimTankPressureAtSurfacing),
     );

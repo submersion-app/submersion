@@ -46,6 +46,7 @@ class _AutoSiteAssignmentBoxState extends ConsumerState<AutoSiteAssignmentBox> {
       child: Padding(
         padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(

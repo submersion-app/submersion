@@ -317,7 +317,7 @@ void main() {
           .setSiteMatchSensitivity(SiteMatchSensitivity.relaxed);
       expect(
         container.read(settingsProvider).siteMatchSensitivity,
-        SiteMatchSensitivity.strict,
+        SiteMatchSensitivity.relaxed,
       );
     });
 

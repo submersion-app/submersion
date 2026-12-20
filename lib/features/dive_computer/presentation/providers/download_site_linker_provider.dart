@@ -7,9 +7,15 @@ import 'package:submersion/features/dive_sites/presentation/providers/download_p
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+/// Whether this device has a position receiver worth asking during a
+/// download: Android and iOS. A desktop position comes from Wi-Fi at best
+/// (issue #5967). A provider so tests can stand in for a phone.
+final phoneLocationAvailableProvider = Provider<bool>(
+  (ref) => !HostPlatform.isWeb && HostPlatform.isMobile,
+);
+
 /// A [DownloadSiteLinker] for one dive computer download wizard, over the
-/// app's providers (issue #5967). The phone position is read on Android and
-/// iOS only: a desktop position comes from Wi-Fi at best.
+/// app's providers (issue #5967).
 DownloadSiteLinker downloadSiteLinkerFor(Ref ref) => DownloadSiteLinker(
   settings: () {
     final settings = ref.read(settingsProvider);
@@ -28,5 +34,5 @@ DownloadSiteLinker downloadSiteLinkerFor(Ref ref) => DownloadSiteLinker(
   recordPhonePoints: (points) => ref
       .read(downloadPhonePointsProvider.notifier)
       .update((current) => {...current, ...points}),
-  phoneAvailable: !HostPlatform.isWeb && HostPlatform.isMobile,
+  phoneAvailable: ref.read(phoneLocationAvailableProvider),
 );
