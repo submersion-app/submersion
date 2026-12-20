@@ -69,29 +69,37 @@ void main() {
   });
   tearDown(() => db.close());
 
-  test('cells another source answered in the lakes go once per manifest, '
-      'not at every start', () async {
-    final locator = lakeLocator(lakeManifest());
-    await repository.getGrid(inLake);
-    expect(other.fetches, 1);
-
-    await clearRowsOutdatedByLakePack(
-      repository,
-      locator,
-      preferences: preferences,
-    );
-    expect(await repository.hasCachedAnswer(inLake), isFalse);
-
-    // The pack declined the cell (here it is not even in the resolver), so
-    // the other source answers it again; a later start must keep that.
-    await repository.getGrid(inLake);
-    await clearRowsOutdatedByLakePack(
+  test('cells another source answered in the lakes go in two runs per '
+      'manifest, once in each, not at every start', () async {
+    // Each set stands for one run of the app.
+    Future<void> sweep(Set<String> run) => clearRowsOutdatedByLakePack(
       repository,
       lakeLocator(lakeManifest()),
       preferences: preferences,
+      sweptThisRun: run,
     );
+
+    final first = <String>{};
+    await repository.getGrid(inLake);
+    await sweep(first);
+    expect(await repository.hasCachedAnswer(inLake), isFalse);
+
+    // Written after the first sweep looked (a resolve already under way),
+    // and the published pack is the kept copy's manifest: no second sweep
+    // in the same run.
+    await repository.getGrid(inLake);
+    await sweep(first);
     expect(await repository.hasCachedAnswer(inLake), isTrue);
-    expect(other.fetches, 2);
+
+    // The next run sweeps once more, which takes that row too.
+    await sweep(<String>{});
+    expect(await repository.hasCachedAnswer(inLake), isFalse);
+
+    // From then on a cell the pack declines stays with the other source.
+    await repository.getGrid(inLake);
+    await sweep(<String>{});
+    expect(await repository.hasCachedAnswer(inLake), isTrue);
+    expect(other.fetches, 3);
   });
 
   test('a manifest with a new revision sweeps again', () async {
@@ -117,7 +125,7 @@ void main() {
     expect(await repository.hasCachedAnswer(inLake), isFalse);
   });
 
-  test('without preferences the sweep runs every time', () async {
+  test('without preferences the sweep runs in every run', () async {
     final locator = lakeLocator(lakeManifest());
     await repository.getGrid(inLake);
     await clearRowsOutdatedByLakePack(repository, locator);

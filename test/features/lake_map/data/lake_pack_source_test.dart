@@ -339,14 +339,43 @@ void main() {
     );
   });
 
-  test('a missing or refused archive is "no data", so the source behind it '
-      'can be cached instead of every lookup retrying for good', () async {
+  test('a missing archive is "no data", so the source behind it can be '
+      'cached instead of every lookup retrying for good', () async {
     final s = source(
-      repo: _Repo(fail: const RangeReadException('HTTP 404', transient: false)),
+      repo: _Repo(
+        fail: const RangeReadException(
+          'HTTP 404',
+          transient: false,
+          status: 404,
+        ),
+      ),
     );
     await expectLater(
       s.fetch(inLake, spanMeters: 2000),
       throwsA(isA<BathymetryNoDataException>()),
+    );
+  });
+
+  test('a refused archive stays a failure: a fallback cached for it would '
+      'outlast the refusal', () async {
+    final s = source(
+      repo: _Repo(
+        fail: const RangeReadException(
+          'HTTP 403',
+          transient: false,
+          status: 403,
+        ),
+      ),
+    );
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(
+        isA<BathymetryFetchException>().having(
+          (e) => e is BathymetryNoDataException,
+          'no data',
+          isFalse,
+        ),
+      ),
     );
   });
 

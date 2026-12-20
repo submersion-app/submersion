@@ -155,6 +155,39 @@ void main() {
       expect(await store.fileFor(water), isNotNull);
     });
 
+    test('a folder that cannot be listed fails neither a finished download '
+        'nor a removal', () async {
+      if (Platform.isWindows) {
+        markTestSkipped('no POSIX permissions on Windows');
+        return;
+      }
+      final root = Directory(p.join(temp.path, 'offline'));
+      await root.create(recursive: true);
+      // Files can still be written and renamed in it, but not listed.
+      await Process.run('chmod', ['300', root.path]);
+      try {
+        try {
+          await root.list().toList();
+          markTestSkipped('permissions not enforced for this user');
+          return;
+        } on FileSystemException {
+          // As intended: the cleanups cannot list the folder.
+        }
+        final server = _Server(_archive);
+        final store = LakeOfflineStore(
+          root,
+          client: MockClient.streaming((req, _) => server.handle(req)),
+        );
+        final water = _water();
+        final file = await store.download(water);
+        expect(await file.readAsBytes(), _archive);
+        await store.remove(water);
+        await store.removeOlderRevisions(water);
+      } finally {
+        await Process.run('chmod', ['755', root.path]);
+      }
+    });
+
     test('resumes a cut download', () async {
       final server = _Server(_archive)..failAfterBytes = 100;
       final store = LakeOfflineStore(

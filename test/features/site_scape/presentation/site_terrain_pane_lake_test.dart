@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dar
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -108,6 +110,43 @@ void main() {
       1,
       reason: 'other views and the depth source read through it',
     );
+  });
+
+  testWidgets('a lake whose terrain cannot be read hands over to a seascape '
+      'that has terrain, the lake map one tap away', (tester) async {
+    await tester.pumpWidget(
+      page(readyState(), extraOverrides: await lakeOverrides(inLake: true)),
+    );
+    await tester.pump();
+    await tester.pump();
+    // As the view reports it when no root tile of the archive can be read.
+    tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsNothing);
+    expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
+    expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
+  });
+
+  testWidgets('without seascape terrain a failed lake keeps its own message', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page(
+        const SiteSeascapeNoData(),
+        extraOverrides: await lakeOverrides(inLake: true),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsOneWidget);
   });
 
   testWidgets('a site in no pack lake keeps the seascape', (tester) async {

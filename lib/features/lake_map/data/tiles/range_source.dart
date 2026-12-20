@@ -7,13 +7,21 @@ import 'package:http/http.dart' as http;
 
 /// Why a byte range could not be read.
 class RangeReadException implements Exception {
-  const RangeReadException(this.detail, {this.transient = true});
+  const RangeReadException(this.detail, {this.transient = true, this.status});
 
   final String detail;
 
   /// Worth retrying later (network, timeout, server error), as against a
   /// missing or changed file.
   final bool transient;
+
+  /// The HTTP status of the answer that ended the read, when one did.
+  final int? status;
+
+  /// The file is not there to read (404, 410), or the server ignores range
+  /// requests (200): asking again will not help, as against a refusal (403)
+  /// that may be lifted.
+  bool get unreadable => const {200, 404, 410}.contains(status);
 
   @override
   String toString() => 'RangeReadException($detail)';
@@ -174,12 +182,14 @@ class HttpRangeSource implements RangeSource {
       throw const RangeReadException(
         'range requests not supported',
         transient: false,
+        status: 200,
       );
     }
     if (status == 416) return Uint8List(0); // past the end
     throw RangeReadException(
       'HTTP $status',
       transient: status >= 500 || status == 429,
+      status: status,
     );
   }
 

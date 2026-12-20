@@ -268,10 +268,12 @@ class LakePackSource implements BathymetrySource {
             }),
       ]);
     } on RangeReadException catch (e) {
-      // A missing or refused archive (a moved release) stays so: falling
-      // through without a failure lets the source behind it be cached,
-      // instead of every lookup in the pack's lakes retrying for good.
-      if (!e.transient) {
+      // An archive that is gone (a moved release) stays so: falling through
+      // without a failure lets the source behind it be cached, instead of
+      // every lookup in the pack's lakes retrying for good. A refusal (403)
+      // may be lifted, so it stays a failure and caches nothing: a
+      // fallback cached for it would stay after the archive is back.
+      if (!e.transient && e.unreadable) {
         _log.warning('Lake archive unreachable', error: e);
         throw BathymetryNoDataException('lake archive unreachable: $e');
       }

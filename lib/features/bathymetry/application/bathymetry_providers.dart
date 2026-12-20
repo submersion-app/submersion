@@ -105,6 +105,8 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
   try {
     final db = LocalCacheDatabaseService.instance.database;
     late final BathymetryRepository repository;
+    // The manifests whose claimed cells this run of the app has swept.
+    final sweptThisRun = <String>{};
     final lakePack = LakePackSource(
       locator: () => ref.read(lakeLocatorProvider.future),
       // Decides from the copy kept on disk while the release endpoint is
@@ -120,6 +122,7 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         repository,
         locator,
         preferences: _preferencesOrNull(ref),
+        sweptThisRun: sweptThisRun,
       ),
     );
     // A cached lake pack grid is shown without asking the source, so its

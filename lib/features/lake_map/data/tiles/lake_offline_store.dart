@@ -5,7 +5,10 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
+const _log = LoggerService('lakeOfflineStore');
 
 /// Why a lake could not be downloaded for offline use.
 enum LakeDownloadFailure {
@@ -269,17 +272,24 @@ class LakeOfflineStore {
     }
   }
 
+  /// Best effort, never throws: it runs after a download that already
+  /// succeeded, and a copy left behind goes with a later download or
+  /// removal.
   Future<void> _removeOtherRevisions(LakeWater water, {File? keep}) async {
-    if (!await root.exists()) return;
-    await for (final e in root.list()) {
-      if (e is! File || e.path == keep?.path) continue;
-      if (_ours(water).hasMatch(p.basename(e.path))) {
-        try {
-          await e.delete();
-        } on FileSystemException {
-          // In use: removed on a later call.
+    try {
+      if (!await root.exists()) return;
+      await for (final e in root.list()) {
+        if (e is! File || e.path == keep?.path) continue;
+        if (_ours(water).hasMatch(p.basename(e.path))) {
+          try {
+            await e.delete();
+          } on FileSystemException {
+            // In use: removed on a later call.
+          }
         }
       }
+    } on FileSystemException catch (e) {
+      _log.warning('Could not list the offline lakes', error: e);
     }
   }
 

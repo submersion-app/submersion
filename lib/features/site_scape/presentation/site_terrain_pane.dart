@@ -159,6 +159,13 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   /// threshold, so no patch fetch fires before the diver actually zooms in.
   double _settledZoom = 1.0;
 
+  /// The site and lake (with its revision) whose lake terrain could not be
+  /// read in this pane; see [build].
+  String? _failedLake;
+
+  String _lakeKey(LakeWater lake) =>
+      '${widget.siteId}|${lake.id}|${lake.asset.sha256}';
+
   /// The playback timeline's driver, created only when
   /// [SiteTerrainPane.playbackContext] is set (see [_syncPlayer]); null for
   /// the plain site view, which has no timeline to drive.
@@ -228,8 +235,26 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
         );
       }
       lake = lakeAsync.value;
-      if (lake != null && !_chartMode) {
+      // A lake whose terrain cannot be read (offline, its archive never
+      // fetched) hands over to the seascape when that has terrain (cached
+      // grids, or a region downloaded for offline use); the full-screen
+      // lake map stays one tap away. Without it, the lake's own message and
+      // retry stay.
+      final failedLake = lake != null && _failedLake == _lakeKey(lake);
+      final seascapeStandsIn =
+          failedLake &&
+          ref
+                  .watch(
+                    siteSeascapeProvider((
+                      siteId: widget.siteId,
+                      isolatePaths: _isolatePaths,
+                    )),
+                  )
+                  .valueOrNull
+              is SiteSeascapeReady;
+      if (lake != null && !_chartMode && !seascapeStandsIn) {
         final activePathRequest = _activePathRequest;
+        final key = _lakeKey(lake);
         return _docked(
           SiteLakePaneBody(
             siteId: widget.siteId,
@@ -241,6 +266,11 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
             insideScrollingPage: widget.insideScrollingPage,
             player: _player,
             onNoPath: () => _player?.stop(),
+            onFailed: () {
+              if (mounted && _failedLake != key) {
+                setState(() => _failedLake = key);
+              }
+            },
             chips: (hasLinkedRoute) =>
                 _overlayChips(widget.playbackContext, hasLinkedRoute),
           ),

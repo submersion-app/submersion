@@ -110,6 +110,35 @@ void main() {
     expect(s.assetHits, greaterThan(1));
   });
 
+  test('a refusal carries its status, so callers can tell it from a file '
+      'that is gone', () async {
+    final s = _Server();
+    final source = _source(s);
+    await source.read(0, 10);
+    s.expired = true;
+    await expectLater(
+      source.read(0, 10),
+      throwsA(
+        isA<RangeReadException>()
+            .having((e) => e.status, 'status', 403)
+            .having((e) => e.unreadable, 'unreadable', isFalse),
+      ),
+    );
+    s
+      ..expired = false
+      ..ignoreRange = true;
+    await expectLater(
+      _source(s).read(0, 10),
+      throwsA(
+        isA<RangeReadException>().having(
+          (e) => e.unreadable,
+          'unreadable',
+          isTrue,
+        ),
+      ),
+    );
+  });
+
   test('server errors are retried', () async {
     final s = _Server()..failuresLeft = 2;
     expect(await _source(s).read(0, 4), _file.sublist(0, 4));
