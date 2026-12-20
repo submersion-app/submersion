@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
@@ -239,6 +240,21 @@ void main() {
     final verdictNarrow = tester.getRect(find.text(verdictOf(tester)));
     expect(verdictNarrow.top, greaterThanOrEqualTo(figureNarrow.bottom));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('stacked, fills the card whatever the verdict\'s length '
+      '(#5976)', (tester) async {
+    // Too narrow for the verdict beside the figure, wide enough for it on
+    // one line: the outline must not shrink to the verdict, or it would
+    // change width as the cursor changes the verdict.
+    const width = 300.0;
+    await pump(tester, width: width);
+
+    final figure = tester.getRect(find.byType(TrimFigure));
+    final verdict = tester.getRect(find.text(verdictOf(tester)));
+    expect(verdict.top, greaterThanOrEqualTo(figure.bottom));
+    expect(verdict.width, lessThan(width - 2 * Spacing.s12));
+    expect(tester.getSize(find.byType(TrimPreviewTile)).width, width);
   });
 
   for (final width in [320.0, 1100.0]) {

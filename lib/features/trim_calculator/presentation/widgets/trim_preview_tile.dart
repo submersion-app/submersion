@@ -178,14 +178,20 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
                     context,
                   ).scale(TrimPreviewTile._minTextWidth);
                   if (room < needed) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        figure,
-                        const SizedBox(height: Spacing.s8),
-                        text,
-                      ],
+                    // Full width, as the Row is: a column would shrink to
+                    // a one-line verdict, and the outline change width as
+                    // the cursor changes the verdict.
+                    return SizedBox(
+                      width: constraints.maxWidth,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          figure,
+                          const SizedBox(height: Spacing.s8),
+                          text,
+                        ],
+                      ),
                     );
                   }
                   return Row(
