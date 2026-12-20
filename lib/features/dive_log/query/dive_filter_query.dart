@@ -75,6 +75,12 @@ extension DiveFilterQuery on DiveFilterState {
     if (maxDepth != null) {
       parts.add(c('depth', QueryOp.lte, NumberValue(maxDepth!, null)));
     }
+    if (minAltitude != null) {
+      parts.add(c('altitude', QueryOp.gte, NumberValue(minAltitude!, null)));
+    }
+    if (maxAltitude != null) {
+      parts.add(c('altitude', QueryOp.lte, NumberValue(maxAltitude!, null)));
+    }
     if (gasClass != null) {
       parts.add(c('gas', QueryOp.eq, EnumValue(gasClass!.name)));
     }

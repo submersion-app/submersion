@@ -73,8 +73,8 @@ void main() {
     );
 
     test('the labels carry each suffix, for the dive list', () {
-      expect(dive.resolvedBuddyLabels, 'Test Buddy (Egypt), Ben');
-      expect(dive.resolvedDiveMasterLabels, 'Ahmed (Dahab guide)');
+      expect(dive.resolvedBuddyLabels(), 'Test Buddy (Egypt), Ben');
+      expect(dive.resolvedDiveMasterLabels(), 'Ahmed (Dahab guide)');
     });
 
     test('the names stay bare, for the exports', () {
@@ -89,8 +89,65 @@ void main() {
 
     test('the labels fall back to the legacy text like the names', () {
       final old = legacy(buddy: ' Oldbuddy ', diveMaster: ' ');
-      expect(old.resolvedBuddyLabels, 'Oldbuddy');
-      expect(old.resolvedDiveMasterLabels, isNull);
+      expect(old.resolvedBuddyLabels(), 'Oldbuddy');
+      expect(old.resolvedDiveMasterLabels(), isNull);
+    });
+  });
+
+  group('the diver\'s role order (issue #5938)', () {
+    final epoch = DateTime(2026);
+    BuddyWithRole person(String name, List<String> roleIds) => BuddyWithRole(
+      buddy: Buddy(id: name, name: name, createdAt: epoch, updatedAt: epoch),
+      roles: [for (final id in roleIds) DiveRole.synthetic(id)],
+    );
+    // The repository hands people over sorted by name.
+    final dive = Dive(
+      id: 'd',
+      dateTime: DateTime(2026),
+      buddies: [
+        person('Heidi', [DiveRole.otherDiverId]),
+        person('Jeff', [DiveRole.otherDiverId]),
+        person('Jolene', [DiveRole.buddyId]),
+        person('Marc', [DiveRole.buddyId]),
+        person('Rosa', [DiveRole.diveGuideId]),
+        person('Tom', [DiveRole.diveMasterId]),
+      ],
+    );
+    final ranks = {
+      DiveRole.buddyId: 0,
+      DiveRole.diveMasterId: 1,
+      DiveRole.otherDiverId: 2,
+      DiveRole.diveGuideId: 3,
+    };
+
+    test('the labels list people by role, then by name', () {
+      expect(
+        dive.resolvedBuddyLabels(roleRanks: ranks),
+        'Jolene, Marc, Heidi, Jeff',
+      );
+      expect(dive.resolvedDiveMasterLabels(roleRanks: ranks), 'Tom, Rosa');
+    });
+
+    test('a person is placed by their best-placed role', () {
+      final mixed = Dive(
+        id: 'd',
+        dateTime: DateTime(2026),
+        buddies: [
+          person('Ana', [DiveRole.otherDiverId]),
+          person('Zoe', [DiveRole.otherDiverId, DiveRole.buddyId]),
+        ],
+      );
+      expect(mixed.resolvedBuddyLabels(roleRanks: ranks), 'Zoe, Ana');
+    });
+
+    test('without an order the labels keep the given order', () {
+      expect(dive.resolvedBuddyLabels(), 'Heidi, Jeff, Jolene, Marc');
+      expect(dive.resolvedDiveMasterLabels(), 'Rosa, Tom');
+    });
+
+    test('the export names keep the given order', () {
+      expect(dive.resolvedBuddyNames, 'Heidi, Jeff, Jolene, Marc');
+      expect(dive.resolvedDiveMasterNames, 'Rosa, Tom');
     });
   });
 }

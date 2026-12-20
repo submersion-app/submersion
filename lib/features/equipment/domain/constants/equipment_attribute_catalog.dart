@@ -1,4 +1,4 @@
-import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 
 export 'package:submersion/core/util/web_link.dart' show parseWebLink;
 
@@ -98,6 +98,12 @@ enum AttributeDimension {
 const String kWornAsTwinSet = 'twin_set';
 
 /// Stable attribute keys referenced from more than one file.
+/// The `mount_configuration` choice for a rebreather worn at the diver's
+/// side (issue #5785). Here rather than beside `isSidemountRebreather` so the
+/// SQL copy of that test can read it without the gear entities, which the
+/// web database worker must not load.
+const String kSidemountMountChoice = 'sidemount';
+
 abstract final class EquipmentAttrKeys {
   static const size = 'size';
   static const thicknessMm = 'thickness_mm';
@@ -121,6 +127,9 @@ abstract final class EquipmentAttrKeys {
   // thread (issue #5808).
   static const connection = 'connection';
   static const dinThread = 'din_thread';
+  // How a rebreather is worn (issue #804): back, chest or sidemount. Read by
+  // the diver figure and by the tank configuration count (issue #5785).
+  static const mountConfiguration = 'mount_configuration';
 
   // The item's colour (issue #2326), read by the diver figure.
   static const color = 'color';
@@ -631,7 +640,7 @@ abstract final class EquipmentAttributeCatalog {
         ],
       ),
       EquipmentAttributeDef(
-        key: 'mount_configuration',
+        key: EquipmentAttrKeys.mountConfiguration,
         kind: AttributeKind.choice,
         choiceKeys: ['back', 'chest', 'sidemount'],
       ),

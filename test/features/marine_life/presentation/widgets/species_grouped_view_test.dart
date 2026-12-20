@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/species_grouping.dart';
@@ -20,7 +21,6 @@ Future<void> _pump(
   List<SpeciesGroup> groups, {
   required SpeciesGroupBy by,
   bool grid = true,
-  ValueChanged<SpeciesCategory>? onSeeAll,
   Map<String, SpeciesPicture> pictures = const {},
   String? selectedId,
   double width = 390,
@@ -37,7 +37,6 @@ Future<void> _pump(
       pictures: pictures,
       rarityOf: (_) => null,
       onOpen: (_) {},
-      onSeeAllCategory: onSeeAll ?? (_) {},
       selectedId: selectedId,
     ),
   );
@@ -51,22 +50,17 @@ void main() {
     expect(find.byType(SpeciesCard), findsNWidgets(2));
   });
 
-  testWidgets('shelves per category with See all', (tester) async {
-    SpeciesCategory? opened;
-    await _pump(
-      tester,
-      groupSeenSpecies([
-        _grouper,
-        _snapper,
-        _manta,
-      ], by: SpeciesGroupBy.category),
-      by: SpeciesGroupBy.category,
-      onSeeAll: (c) => opened = c,
-    );
-    expect(find.text('Fish · 2 species'), findsOneWidget);
-    expect(find.text('Ray · 1 species'), findsOneWidget);
-    await tester.tap(find.text('See all').first);
-    expect(opened, SpeciesCategory.fish);
+  testWidgets('one grid scrolling one way: no shelf, no See all', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      SpeciesGroup(key: 'all', entries: [_grouper, _snapper, _manta]),
+    ], by: SpeciesGroupBy.none);
+    expect(find.text('See all'), findsNothing);
+    final horizontal = tester
+        .widgetList<Scrollable>(find.byType(Scrollable))
+        .where((s) => s.axisDirection == AxisDirection.right);
+    expect(horizontal, isEmpty);
   });
 
   testWidgets('trip sections include No trip and collapse', (tester) async {
@@ -140,6 +134,58 @@ void main() {
     );
   });
 
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a long trip name stays in its header at ${scale}x text', (
+      tester,
+    ) async {
+      const name = 'Raja Ampat liveaboard, Misool and the Dampier Strait';
+      final places = SpeciesPlaces(
+        tripsBySpecies: {
+          'Grouper': [
+            SpeciesPlace(id: 't1', name: name, sortDate: DateTime.utc(2025)),
+          ],
+        },
+        sitesBySpecies: const {},
+        firstTripBySpecies: const {'Grouper': 't1'},
+        firstSiteBySpecies: const {},
+      );
+      if (scale != 1) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      }
+      await _pump(
+        tester,
+        groupSeenSpecies([_grouper], by: SpeciesGroupBy.trip, places: places),
+        by: SpeciesGroupBy.trip,
+      );
+      expect(tester.takeException(), isNull);
+      // Shortened to one line; the whole name is still what a screen
+      // reader hears.
+      expect(tester.renderObject<RenderParagraph>(find.text(name)).maxLines, 1);
+    });
+  }
+
+  testWidgets('section tiles grow when the text size changes', (tester) async {
+    final groups = groupSeenSpecies([
+      _grouper,
+      _snapper,
+    ], by: SpeciesGroupBy.firstSeen);
+    await _pump(tester, groups, by: SpeciesGroupBy.firstSeen);
+    final card = find.byType(SpeciesCard).first;
+    final before = tester.getSize(card).height;
+
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pump();
+
+    final size = tester.getSize(card);
+    expect(size.height, greaterThan(before));
+    expect(
+      size.height,
+      SpeciesCard.heightFor(tester.element(card), size.width),
+    );
+  });
+
   testWidgets('list rows show the species picture, not only the newest photo', (
     tester,
   ) async {
@@ -155,18 +201,39 @@ void main() {
     expect(find.byType(IdentificationCrop), findsOneWidget);
   });
 
-  for (final width in [360.0, 440.0]) {
-    testWidgets('grid cells are 4:5 at $width', (tester) async {
+  // A phone, a wide phone, the list pane at its default, least and most.
+  for (final (width, columns) in [
+    (320.0, 3),
+    (390.0, 3),
+    (440.0, 4),
+    (280.0, 2),
+    (700.0, 5),
+  ]) {
+    testWidgets('$columns columns at $width wide', (tester) async {
       await _pump(
         tester,
         [
-          SpeciesGroup(key: 'all', entries: [_grouper, _snapper]),
+          SpeciesGroup(
+            key: 'all',
+            entries: [for (var i = 0; i < 12; i++) seenEntry('Species $i')],
+          ),
         ],
         by: SpeciesGroupBy.none,
         width: width,
       );
-      final size = tester.getSize(find.byType(SpeciesCard).first);
-      expect(size.height, closeTo(size.width / kSpeciesPlateAspect, 0.01));
+      final cards = find.byType(SpeciesCard);
+      final firstRow = tester.getTopLeft(cards.first).dy;
+      final inFirstRow = tester
+          .widgetList(cards)
+          .indexed
+          .where((c) => tester.getTopLeft(cards.at(c.$1)).dy == firstRow)
+          .length;
+      expect(inFirstRow, columns);
+      final size = tester.getSize(cards.first);
+      expect(
+        size.height,
+        SpeciesCard.heightFor(tester.element(cards.first), size.width),
+      );
     });
   }
 
@@ -198,19 +265,5 @@ void main() {
     );
     final tiles = tester.widgetList<ListTile>(find.byType(ListTile)).toList();
     expect(tiles.map((t) => t.selected), [true, false]);
-  });
-
-  testWidgets('shelf cards are plates', (tester) async {
-    await _pump(
-      tester,
-      groupSeenSpecies([_grouper, _manta], by: SpeciesGroupBy.category),
-      by: SpeciesGroupBy.category,
-    );
-    final size = tester.getSize(find.byType(SpeciesCard).first);
-    expect(size.width, kSpeciesShelfCardWidth);
-    expect(
-      size.height,
-      closeTo(kSpeciesShelfCardWidth / kSpeciesPlateAspect, 0.01),
-    );
   });
 }

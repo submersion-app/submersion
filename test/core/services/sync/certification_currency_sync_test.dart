@@ -163,9 +163,10 @@ void main() {
     await serializer.upsertRecord('certificationCurrencyRules', customRule());
     await serializer.deleteAllRecords('certificationCurrencyRules');
     final ids = await serializer.recordIdsFor('certificationCurrencyRules');
-    expect(ids.length, 13);
+    expect(ids.length, 14);
     expect(ids, isNot(contains('custom-1')));
     expect(ids, contains('cave_currency'));
+    expect(ids, contains('vdst_refresher'));
   });
 
   test('prefs and events fetch, batch fetch and delete by id', () async {

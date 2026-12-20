@@ -353,6 +353,30 @@ void main() {
       expect(find.text('Recreational Trimix'), findsOneWidget);
     });
 
+    testWidgets('VDST keeps its DTSA ladder as Progression and groups its '
+        'other courses by category (issue #5735)', (tester) async {
+      tester.view.physicalSize = const Size(800, 6000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await pump(tester, const CertificationAgencyEditPage(agencyId: 'vdst'));
+
+      expect(find.text('Progression'), findsOneWidget);
+      expect(find.text('Gas and tec'), findsOneWidget);
+      expect(find.text('Rebreather'), findsOneWidget);
+      expect(find.text('Specialty courses'), findsOneWidget);
+      expect(find.text('Instructor ratings'), findsOneWidget);
+      expect(find.text('Specialties'), findsNothing);
+
+      expect(find.text('GDL 1★ Sports Diver'), findsOneWidget);
+      expect(find.text('GDL Trimix Diver'), findsOneWidget);
+      expect(find.text('GDL CCR Basic Diver'), findsOneWidget);
+      expect(find.text('GDL Ice Diver'), findsOneWidget);
+      expect(find.text('GDL Medical Instructor'), findsOneWidget);
+      expect(find.text('GDL 2★ Environmental Instructor'), findsOneWidget);
+      // The CMAS stars VDST used to borrow are no longer offered.
+      expect(find.text('1★ Diver'), findsNothing);
+    });
+
     testWidgets('another diver\'s shared agency is read-only', (tester) async {
       final b = await repo.createAgency(
         diverId: 'b',

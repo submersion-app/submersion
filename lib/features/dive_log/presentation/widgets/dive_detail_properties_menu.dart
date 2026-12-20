@@ -69,7 +69,7 @@ class DiveDetailPropertiesMenu extends ConsumerWidget {
       onToggle: (index) => _toggle(ref, sections, offered[index]),
       onReorder: (oldIndex, newIndex) => ref
           .read(settingsProvider.notifier)
-          .setDiveDetailSections(
+          .reorderDiveDetailSections(
             DiveDetailSectionConfig.moveRenderedSection(
               sections,
               [for (final section in offered) section.id],

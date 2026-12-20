@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_log/query/dive_child_query_entities.dar
 import 'package:submersion/features/dive_log/query/dive_exposure_protection_field.dart';
 import 'package:submersion/features/dive_log/query/dive_weather_conditions_field.dart';
 import 'package:submersion/features/dive_log/query/dive_number_query.dart';
+import 'package:submersion/features/dive_log/query/dive_altitude_field.dart';
 import 'package:submersion/features/dive_log/query/dive_time_of_day_field.dart';
 import 'package:submersion/features/dive_log/query/dive_word_meanings.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
@@ -494,6 +495,7 @@ final QueryEntity diveQueryEntity = QueryEntity(
       dimension: FieldDimension.depth,
       sanity: (min: 0, max: 400),
     ),
+    diveAltitudeField(_label('altitude')),
     // The synced water temperature. dive_sensor_summaries.min_temperature
     // is device-local and never synced, so it is not offered.
     _num(

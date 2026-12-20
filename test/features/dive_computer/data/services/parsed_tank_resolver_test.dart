@@ -534,7 +534,7 @@ void main() {
         expect(tanks.firstWhere((t) => t.o2Percent == 21.0).role, 'backGas');
       });
 
-      // The ranking needs a known diluent (issue #1801); a tagged 21/0
+      // The bailout rule needs a known diluent (issue #1801); a tagged 21/0
       // diluent keeps it on without taking part in it.
       pigeon.GasMix diluent(int index) => pigeon.GasMix(
         index: index,
@@ -542,84 +542,29 @@ void main() {
         hePercent: 0.0,
         usage: 2,
       );
-      Iterable<DownloadedTank> bailoutSide(List<DownloadedTank> tanks) =>
-          tanks.where((t) => t.role != 'diluent');
 
-      test(
-        'sensorless CCR: bailout gases with no reported usage are ranked '
-        'against each other (lowest O2 -> bailout, >=41% -> deco, rest -> stage)',
-        () {
-          final parsed = makeParsedDive(
-            diveMode: 'ccr',
-            gasMixes: [
-              pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
-              pigeon.GasMix(index: 1, o2Percent: 50.0, hePercent: 0.0),
-              pigeon.GasMix(index: 2, o2Percent: 32.0, hePercent: 0.0),
-              diluent(3),
-            ],
-          );
-          final tanks = resolveParsedTanks(parsed);
-          expect(tanks.firstWhere((t) => t.o2Percent == 18.0).role, 'bailout');
-          expect(tanks.firstWhere((t) => t.o2Percent == 50.0).role, 'deco');
-          expect(tanks.firstWhere((t) => t.o2Percent == 32.0).role, 'stage');
-        },
-      );
-
-      test('sensorless CCR bailout tie: same lowest O2, higher helium wins '
-          'bailout; the loser falls through to deco/stage instead', () {
+      test('sensorless CCR: every gas with no reported usage is a bailout, '
+          'whatever its O2 (issue #5801)', () {
         final parsed = makeParsedDive(
           diveMode: 'ccr',
           gasMixes: [
             pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
-            pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 50.0),
+            pigeon.GasMix(index: 1, o2Percent: 50.0, hePercent: 0.0),
             pigeon.GasMix(index: 2, o2Percent: 32.0, hePercent: 0.0),
-            diluent(3),
+            pigeon.GasMix(index: 3, o2Percent: 18.0, hePercent: 50.0),
+            diluent(4),
           ],
         );
         final tanks = resolveParsedTanks(parsed);
-        expect(tanks.firstWhere((t) => t.hePercent == 45.0).role, 'stage');
-        expect(tanks.firstWhere((t) => t.hePercent == 50.0).role, 'bailout');
-        expect(tanks.firstWhere((t) => t.o2Percent == 32.0).role, 'stage');
-      });
-
-      test('sensorless CCR bailout tie: same lowest O2 and helium -> both '
-          'gases get the bailout role', () {
-        final parsed = makeParsedDive(
-          diveMode: 'ccr',
-          gasMixes: [
-            pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
-            pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 45.0),
-            diluent(2),
-          ],
+        expect(
+          tanks.where((t) => t.role != 'diluent').map((t) => t.role),
+          everyElement('bailout'),
         );
-        final tanks = resolveParsedTanks(parsed);
-        expect(bailoutSide(tanks).every((t) => t.role == 'bailout'), isTrue);
-      });
-
-      test('sensorless CCR bailout tie: floating-point noise from the native '
-          'fraction * 100.0 conversion does not defeat the tie detection', () {
-        // Each platform converter computes o2/he percent independently from
-        // the native fraction, so two mixes the diver set to the same
-        // nominal percentage can differ by a few ULPs rather than being
-        // bit-identical.
-        final parsed = makeParsedDive(
-          diveMode: 'ccr',
-          gasMixes: [
-            pigeon.GasMix(index: 0, o2Percent: 18.0, hePercent: 45.0),
-            pigeon.GasMix(
-              index: 1,
-              o2Percent: 18.0 + 4e-14,
-              hePercent: 45.0 - 4e-14,
-            ),
-            diluent(2),
-          ],
-        );
-        final tanks = resolveParsedTanks(parsed);
-        expect(bailoutSide(tanks).every((t) => t.role == 'bailout'), isTrue);
+        expect(tanks.where((t) => t.role == 'bailout'), hasLength(4));
       });
 
       test('sensorless SCR keeps the original single-threshold heuristic, '
-          'unaffected by the CCR bailout ranking', () {
+          'unaffected by the CCR bailout rule', () {
         final parsed = makeParsedDive(
           diveMode: 'scr',
           gasMixes: [

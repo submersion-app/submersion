@@ -71,6 +71,7 @@ import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -647,6 +648,9 @@ class DiveListTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
+    // A Buddy or Dive Master slot lists people in the diver's role order,
+    // as the dive detail's Buddies card does (issue #5938).
+    final roleRanks = ref.watch(diveRoleRanksProvider);
     // This dive's entry only: every page load writes the cache once, and
     // watching the whole map re-rendered every card on screen for it (#3506).
     // The merge keeps existing entries' lists, so an unchanged entry selects
@@ -1062,6 +1066,7 @@ class DiveListTile extends ConsumerWidget {
                             field,
                             summary,
                             units,
+                            roleRanks,
                             context,
                             accentColor,
                             secondaryTextColor,
@@ -1100,6 +1105,7 @@ class DiveListTile extends ConsumerWidget {
                                 field,
                                 summary,
                                 units,
+                                roleRanks,
                                 context.l10n,
                               );
                               final formatted = field.formatValue(value, units);
@@ -1231,11 +1237,12 @@ class DiveListTile extends ConsumerWidget {
     DiveField field,
     DiveSummary? summary,
     UnitFormatter units,
+    Map<String, int> roleRanks,
     BuildContext context,
     Color accentColor,
     Color secondaryTextColor,
   ) {
-    final value = _slotValue(field, summary, units, context.l10n);
+    final value = _slotValue(field, summary, units, roleRanks, context.l10n);
     final formatted = field.formatValue(value, units);
     final color = value != null ? accentColor : secondaryTextColor;
     final icon = field.icon;
@@ -1254,11 +1261,13 @@ class DiveListTile extends ConsumerWidget {
   /// Uses the full Dive when available (it has all fields), otherwise the
   /// summary. The constructor params stand in only with neither: [duration]
   /// is either of runtime and bottom time, so it would fill one slot with the
-  /// other (issue #3304).
+  /// other (issue #3304). [roleRanks] lists a Buddy or Dive Master field's
+  /// people in the diver's role order (issue #5938).
   dynamic _slotValue(
     DiveField field,
     DiveSummary? summary,
     UnitFormatter units,
+    Map<String, int> roleRanks,
     AppLocalizations l10n,
   ) {
     if (fullDive case final dive?) {
@@ -1267,6 +1276,7 @@ class DiveListTile extends ConsumerWidget {
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
         l10n: l10n,
+        roleRanks: roleRanks,
       );
     }
     if (summary == null) return _fallbackValue(field);

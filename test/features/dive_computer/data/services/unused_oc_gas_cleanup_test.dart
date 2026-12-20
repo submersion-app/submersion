@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/database/database.dart' show DiveTank;
 import 'package:submersion/features/dive_computer/data/services/unused_oc_gas_cleanup.dart';
@@ -155,6 +157,73 @@ void main() {
           const TankData(index: 2, o2Percent: 100.0, role: 'bailout'),
         ),
         isFalse,
+      );
+    });
+
+    // Issue #5801: a CCR dive with a tagged diluent, a bottom bailout and an
+    // EAN32, which the old ranking made a Stage.
+    final ccrDive = pigeon.ParsedDive(
+      fingerprint: 'fp',
+      dateTimeYear: 2026,
+      dateTimeMonth: 12,
+      dateTimeDay: 16,
+      dateTimeHour: 9,
+      dateTimeMinute: 0,
+      dateTimeSecond: 0,
+      maxDepthMeters: 60.0,
+      avgDepthMeters: 35.0,
+      durationSeconds: 3600,
+      diveMode: 'ccr',
+      samples: const [],
+      tanks: const [],
+      gasMixes: [
+        pigeon.GasMix(index: 0, o2Percent: 17.0, hePercent: 48.0, usage: 2),
+        pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 48.0),
+        pigeon.GasMix(index: 2, o2Percent: 32.0, hePercent: 0.0),
+      ],
+      events: const [],
+    );
+
+    test('the stage role the pre-#5801 ranking gave a CCR bailout is not an '
+        'edit', () {
+      expect(
+        unusedOcGasEditedByDiver(
+          row(role: 'stage', o2: 32.0),
+          const TankData(index: 2, o2Percent: 32.0, role: 'bailout'),
+          dive: ccrDive,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a role the diver marked as set by hand is an edit, even the '
+        'ranking\'s own guess', () {
+      expect(
+        unusedOcGasEditedByDiver(
+          row(
+            role: 'stage',
+            o2: 32.0,
+          ).copyWith(handSetFields: const Value('["role"]')),
+          const TankData(index: 2, o2Percent: 32.0, role: 'bailout'),
+          dive: ccrDive,
+        ),
+        isTrue,
+      );
+    });
+
+    test('a stage role on the gas the ranking made the bailout is an edit', () {
+      expect(
+        unusedOcGasEditedByDiver(
+          row(role: 'stage', o2: 18.0, he: 48.0),
+          const TankData(
+            index: 1,
+            o2Percent: 18.0,
+            hePercent: 48.0,
+            role: 'bailout',
+          ),
+          dive: ccrDive,
+        ),
+        isTrue,
       );
     });
 
