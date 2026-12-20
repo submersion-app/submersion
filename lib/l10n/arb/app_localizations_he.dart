@@ -38263,7 +38263,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'השתמש ב\"ייבוא נתונים\" לחוויה הטובה ביותר -- מזהה אוטומטית את פורמט הקובץ ואפליקציית המקור שלך. אפשרויות הפורמט הבודדות למטה זמינות גם לגישה ישירה.';
+      '\"ייבוא נתונים\" מזהה אוטומטית את פורמט הקובץ ואת אפליקציית המקור. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT, וגם את מסדי נתוני היומן של MacDive, Diving Log, DiveMate ו-Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"ייבוא נתונים\" מזהה אוטומטית את פורמט הקובץ ואת אפליקציית המקור. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'אודות ייבוא';
@@ -38274,7 +38278,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'מזהה אוטומטית CSV, UDDF, FIT ועוד';
+      'CSV, UDDF, Subsurface XML, Garmin FIT ויומנים מ-MacDive, Diving Log, DiveMate ו-Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ייבוא נתונים';
@@ -38360,7 +38368,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get transfer_section_exportTitle => 'ייצוא קובץ';
 
   @override
-  String get transfer_section_importSubtitle => 'קבצי CSV, UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF ויומנים מאפליקציות אחרות';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'קבצי CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'ייבוא קובץ';
@@ -40474,7 +40486,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'בחר קובץ יומן צלילה לייבוא. פורמטים נתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT.';
+      'בחר קובץ יומן צלילה לייבוא. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT, וגם את מסדי נתוני היומן של MacDive, Diving Log, DiveMate ו-Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'בחר קובץ יומן צלילה לייבוא. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -40832,6 +40848,61 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'סקירה';
+
+  @override
+  String get universalImport_step_selectFile => 'בחירת קובץ';
+
+  @override
+  String get universalImport_step_confirmSource => 'אישור המקור';
+
+  @override
+  String get universalImport_step_mapFields => 'מיפוי שדות';
+
+  @override
+  String get universalImport_step_divers => 'צוללים';
+
+  @override
+  String get universalImport_step_photos => 'תמונות';
+
+  @override
+  String get importWizard_step_scan => 'סריקה';
+
+  @override
+  String get importWizard_step_confirm => 'אישור';
+
+  @override
+  String get importWizard_step_download => 'הורדה';
+
+  @override
+  String get importWizard_step_signIn => 'התחברות';
+
+  @override
+  String get importWizard_step_fetch => 'משיכה';
+
+  @override
+  String get importWizard_step_permissions => 'הרשאות';
+
+  @override
+  String get importWizard_step_dateRange => 'טווח תאריכים';
+
+  @override
+  String get importWizard_step_files => 'קבצים';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'זוהה קובץ $format';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'פורמט הקובץ לא זוהה';
+
+  @override
+  String get universalImport_detected_sqlite => 'זוהה מסד נתונים SQLite';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'זוהה קובץ $format של $app';
+  }
 
   @override
   String get universalImport_title => 'ייבא נתונים';
