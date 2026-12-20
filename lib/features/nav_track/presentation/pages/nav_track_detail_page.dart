@@ -28,6 +28,7 @@ import 'package:submersion/features/nav_track/presentation/editing/nav_track_edi
 import 'package:submersion/features/nav_track/presentation/nav_track_file_actions.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_3d_page.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_align_page.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_settings_parser.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_console_settings_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -84,6 +85,11 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
   /// sitting rebuilds the page on every change, and the samples never
   /// change in one.
   ({List<NavTrackPoint> of, NavTrackStats stats})? _stats;
+
+  /// Whether the console's planned course is drawn (#5921, D5): on until
+  /// the diver hides it, for this page only. Kept here rather than in the
+  /// map, which the lazy list disposes once it scrolls far enough away.
+  bool _showPlan = true;
 
   NavTrackStats _statsOf(List<NavTrackPoint> points) {
     final kept = _stats;
@@ -324,14 +330,20 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
         const SizedBox(height: 16),
         _calculated(NavTrackStatsCard(stats: stats, units: units)),
         const SizedBox(height: 16),
-        // The map right under the figures, before the dive link.
+        // The map right under the figures, before the dive link. A plan
+        // with its own start point is drawn even when the route has none.
         SizedBox(
           height: 220,
-          child: shown.anchor == null
+          child: shown.anchor == null && !_hasDrawnPlan(consoleSettings)
               ? Card(child: Center(child: Text(l10n.navTrack_detail_noMapYet)))
               : ClipRRect(
                   borderRadius: BorderRadius.circular(12),
-                  child: _RouteMap(route: shown),
+                  child: _RouteMap(
+                    route: shown,
+                    settings: consoleSettings,
+                    showPlan: _showPlan,
+                    onTogglePlan: () => setState(() => _showPlan = !_showPlan),
+                  ),
                 ),
         ),
         const SizedBox(height: 16),
@@ -379,10 +391,28 @@ class _NavTrackDetailPageState extends ConsumerState<NavTrackDetailPage>
 /// The inline preview of an anchored route. Stateful only to own the map's
 /// controller, which the reset-to-north compass needs: the map rotates, and
 /// without the compass a twisted map had no way back to north.
+/// Whether [settings] hold a plan with a start point and a course to draw.
+bool _hasDrawnPlan(SeacraftEncSettings? settings) {
+  final plan = settings?.plan;
+  return plan != null && navTrackPlanPlacements(plan).length >= 2;
+}
+
 class _RouteMap extends ConsumerStatefulWidget {
-  const _RouteMap({required this.route});
+  const _RouteMap({
+    required this.route,
+    required this.settings,
+    required this.showPlan,
+    required this.onTogglePlan,
+  });
 
   final NavTrack route;
+
+  /// The console's settings and plan (#5921), null for a route without.
+  final SeacraftEncSettings? settings;
+
+  /// Whether the plan is drawn. The page keeps it, so it outlives the map.
+  final bool showPlan;
+  final VoidCallback onTogglePlan;
 
   @override
   ConsumerState<_RouteMap> createState() => _RouteMapState();
@@ -390,18 +420,33 @@ class _RouteMap extends ConsumerStatefulWidget {
 
 class _RouteMapState extends ConsumerState<_RouteMap> {
   final _controller = MapController();
+  late TrackCamera _camera = _cameraFor(widget.route, widget.settings);
 
-  /// Whether the console's planned course is drawn (#5921, D5): on until
-  /// the diver hides it, for this page only.
-  bool _showPlan = true;
-  late TrackCamera _camera = _cameraFor(widget.route);
+  static const _padding = EdgeInsets.all(32);
+  static const double _maxZoom = 17;
 
-  static TrackCamera _cameraFor(NavTrack route) =>
-      navTrackCamera(route, padding: const EdgeInsets.all(32), maxZoom: 17);
+  /// The route's camera or, without a start point, the plan's: the page
+  /// shows the map for a route without one only when its plan is drawn.
+  static TrackCamera _cameraFor(NavTrack route, SeacraftEncSettings? settings) {
+    final plan = settings?.plan;
+    if (route.anchor == null && plan != null) {
+      final planned = TrackCamera.forLatLngs(
+        [
+          for (final placement in navTrackPlanPlacements(plan))
+            placement.latLng,
+        ],
+        padding: _padding,
+        maxZoom: _maxZoom,
+      );
+      if (planned != null) return planned;
+    }
+    return navTrackCamera(route, padding: _padding, maxZoom: _maxZoom);
+  }
 
-  /// What the drawn route's extent depends on. Everything else (a rename,
-  /// a dive link) leaves the diver's own pan and zoom alone.
-  static Object _framingOf(NavTrack route) => (
+  /// What the drawn route's extent depends on and, without a start point,
+  /// the plan it is framed on. Everything else (a rename, a dive link)
+  /// leaves the diver's own pan and zoom alone.
+  static Object _framingOf(NavTrack route, SeacraftEncSettings? settings) => (
     route.anchor,
     route.endMode,
     route.endPoint,
@@ -409,16 +454,20 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
     route.headingOffsetDeg,
     route.scaleFactor,
     route.points.length,
+    route.anchor == null ? settings?.plan : null,
   );
 
   @override
   void didUpdateWidget(covariant _RouteMap oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_framingOf(oldWidget.route) == _framingOf(widget.route)) return;
+    if (_framingOf(oldWidget.route, oldWidget.settings) ==
+        _framingOf(widget.route, widget.settings)) {
+      return;
+    }
     // initialCameraFit is applied once and never again (see
     // TrackCamera.applyTo), so a moved anchor or a new correction has to
     // drive the camera itself, or the redrawn route lands off-screen.
-    final camera = _camera = _cameraFor(widget.route);
+    final camera = _camera = _cameraFor(widget.route, widget.settings);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) camera.applyTo(_controller);
     });
@@ -433,12 +482,10 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
   @override
   Widget build(BuildContext context) {
     final camera = _camera;
-    final anchor = widget.route.anchor!;
-    final settings = widget.route.source == NavTrackSource.seacraftEnc
-        ? ref.watch(navTrackConsoleSettingsProvider(widget.route.id)).value
-        : null;
+    final settings = widget.settings;
     final plan = settings?.plan;
-    final hasPlan = plan != null && navTrackPlanPlacements(plan).length >= 2;
+    final hasPlan = _hasDrawnPlan(settings);
+    final showPlan = hasPlan && widget.showPlan;
     final l10n = context.l10n;
     // Wrapped so a two-finger trackpad gesture zooms it, and given the zoom
     // range and pole stop every other map has (#3664).
@@ -447,8 +494,7 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
       child: FlutterMap(
         mapController: _controller,
         options: MapOptions(
-          initialCenter:
-              camera.center ?? LatLng(anchor.latitude, anchor.longitude),
+          initialCenter: camera.center ?? const LatLng(0, 0),
           initialZoom: camera.zoom ?? 15,
           initialCameraFit: camera.fit,
           minZoom: 2.0,
@@ -458,12 +504,12 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
         ),
         children: [
           const SubmersionMapLayers(overlays: MapOverlayScope.all),
-          if (hasPlan && _showPlan) NavTrackPlanLineLayer(plan: plan),
+          if (showPlan) NavTrackPlanLineLayer(plan: plan!),
           NavTrackPolylineLayer(route: widget.route),
           NavTrackMarkerLayer(route: widget.route),
-          if (hasPlan && _showPlan)
+          if (showPlan)
             NavTrackPlanMarkerLayer(
-              plan: plan,
+              plan: plan!,
               selected: settings!.selectedWaypoint,
             ),
           const MapAttribution(),
@@ -480,13 +526,13 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
                 child: IconButton(
                   key: const ValueKey('nav-track-plan-toggle'),
                   iconSize: 22,
-                  isSelected: _showPlan,
-                  tooltip: _showPlan
+                  isSelected: widget.showPlan,
+                  tooltip: widget.showPlan
                       ? l10n.navTrack_map_hidePlan
                       : l10n.navTrack_map_showPlan,
                   icon: const Icon(Icons.flag_outlined),
                   selectedIcon: const Icon(Icons.flag),
-                  onPressed: () => setState(() => _showPlan = !_showPlan),
+                  onPressed: widget.onTogglePlan,
                 ),
               ),
             ),

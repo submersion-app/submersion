@@ -59,6 +59,8 @@ class NavTrackPlanLineLayer extends StatelessWidget {
       for (final placement in navTrackPlanPlacements(plan)) placement.latLng,
     ];
     if (points.length < 2) return const SizedBox.shrink();
+    // The light edge is dashed like the line, or it fills the gaps.
+    final pattern = StrokePattern.dashed(segments: _dashes);
     return PolylineLayer(
       key: const ValueKey('nav-track-plan-line'),
       polylines: [
@@ -66,12 +68,13 @@ class NavTrackPlanLineLayer extends StatelessWidget {
           [points],
           strokeWidth: _width + MapTrackStyle.edgeWidth * 2,
           darkEdge: false,
+          pattern: pattern,
         ),
         MapTrackStyle.line(
           points: points,
           strokeWidth: _width,
           edge: MapTrackEdge.dark,
-          pattern: StrokePattern.dashed(segments: _dashes),
+          pattern: pattern,
         ),
       ],
     );

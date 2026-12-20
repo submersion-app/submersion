@@ -262,6 +262,95 @@ void main() {
       expect(find.byKey(line), findsOneWidget);
     });
 
+    testWidgets('dashes the plan\'s edge like the line itself', (tester) async {
+      await _pump(
+        tester,
+        route: _route(anchorLatitude: 47.1, anchorLongitude: 8.3),
+        consoleSettings: settings,
+      );
+      final layer = tester.widget<PolylineLayer>(
+        find.byKey(const ValueKey('nav-track-plan-line')),
+      );
+      final patterns = {for (final line in layer.polylines) line.pattern};
+      expect(patterns, hasLength(1));
+      expect(patterns.single, isNot(const StrokePattern.solid()));
+    });
+
+    testWidgets('keeps the plan hidden when the map scrolls out of the list '
+        'and back', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 250));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await _pump(
+        tester,
+        route: _route(anchorLatitude: 47.1, anchorLongitude: 8.3),
+        consoleSettings: settings,
+        locale: const Locale('en'),
+      );
+      // Offstage too: on this short screen the map sits below the fold.
+      final toggle = find.byKey(
+        const ValueKey('nav-track-plan-toggle'),
+        skipOffstage: false,
+      );
+      final line = find.byKey(
+        const ValueKey('nav-track-plan-line'),
+        skipOffstage: false,
+      );
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(line, findsNothing);
+
+      // Far enough down that the map leaves the list's cache extent.
+      final list = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      list.jumpTo(list.maxScrollExtent);
+      await tester.pumpAndSettle();
+      // The lazy list has disposed the map, and with it its own state.
+      expect(toggle, findsNothing);
+
+      list.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(toggle, findsOneWidget);
+      expect(line, findsNothing);
+      expect(
+        find.byTooltip('Show planned course', skipOffstage: false),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('draws the plan on a route without a start point, framed on '
+        'the plan', (tester) async {
+      await _pump(
+        tester,
+        route: _route(),
+        consoleSettings: settings,
+        locale: const Locale('en'),
+      );
+      expect(
+        find.text('Set the start point to see this on a map.'),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('nav-track-plan-line')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('nav-track-plan-toggle')),
+        findsOneWidget,
+      );
+      final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+      expect(map.options.initialCameraFit, isNotNull);
+    });
+
+    testWidgets('keeps the placeholder for a route with neither a start '
+        'point nor a plan to draw', (tester) async {
+      await _pump(tester, route: _route(), locale: const Locale('en'));
+      expect(
+        find.text('Set the start point to see this on a map.'),
+        findsOneWidget,
+      );
+      expect(find.byType(FlutterMap), findsNothing);
+    });
+
     testWidgets('shows no map control for a route without a plan', (
       tester,
     ) async {
