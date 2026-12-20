@@ -209,4 +209,51 @@ void main() {
     expect((await h.one('courses', second))!['certification_id'], card);
     expect((await h.one('courses', first))!['certification_id'], isNull);
   });
+
+  group('cost (#5912)', () {
+    test('a course is created with a cost', () async {
+      final id = await make('courses', {
+        'name': 'Rescue',
+        'start_date': '2024-03-01',
+        'cost': 450.5,
+        'cost_currency': 'eur',
+      });
+      final row = (await h.one('courses', id))!;
+      expect([row['cost'], row['cost_currency']], [450.5, 'EUR']);
+    });
+
+    test('an edit of another field keeps the cost', () async {
+      final id = await make('courses', {
+        'name': 'Rescue',
+        'start_date': '2024-03-01',
+        'cost': 450.5,
+        'cost_currency': 'EUR',
+      });
+      await h.run([
+        updateOp('courses', id, {'location': 'Reef Shop'}),
+      ]);
+      final row = (await h.one('courses', id))!;
+      expect([row['cost'], row['cost_currency']], [450.5, 'EUR']);
+    });
+
+    test('a null cost clears it', () async {
+      final id = await make('courses', {
+        'name': 'Rescue',
+        'start_date': '2024-03-01',
+        'cost': 450.5,
+      });
+      await h.run([
+        updateOp('courses', id, {'cost': null}),
+      ]);
+      expect((await h.one('courses', id))!['cost'], isNull);
+    });
+
+    test('a negative cost is refused', () async {
+      final id = await course();
+      final plan = await h.preview([
+        updateOp('courses', id, {'cost': -1}),
+      ]);
+      expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    });
+  });
 }
