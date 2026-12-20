@@ -6992,6 +6992,7 @@
   "planning_section_tools": "Eszközök",
   "planning_summary_prompt": "Válassz egy eszközt a kezdéshez",
   "planning_summary_savedPlans": "Mentett tervek",
+  "planning_summary_deleteChanged": "Ezek a tervek időközben megváltoztak, ezért semmi sem lett törölve. Ellenőrizd őket, és próbáld újra.",
   "planning_summary_noPlans": "Még nincsenek mentett tervek",
   "settings_about_aboutSubmersion": "A Submersion-ról",
   "settings_about_appName": "Submersion",

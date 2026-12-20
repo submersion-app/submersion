@@ -23426,6 +23426,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planning_summary_savedPlans => '已保存的计划';
 
   @override
+  String get planning_summary_deleteChanged => '这些计划在此期间已更改，因此未删除任何内容。请检查后重试。';
+
+  @override
   String get planning_summary_noPlans => '尚无已保存的计划';
 
   @override

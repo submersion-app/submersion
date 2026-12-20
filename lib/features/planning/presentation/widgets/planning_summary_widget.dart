@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_delete.dart';
@@ -52,7 +53,7 @@ class _PlanningSummaryWidgetState extends ConsumerState<PlanningSummaryWidget> {
       controller: _selection,
       selectableIds: rowIds,
       child: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(Spacing.s24),
         children: [
           Text(
             context.l10n.planning_appBar_title,
@@ -60,14 +61,14 @@ class _PlanningSummaryWidgetState extends ConsumerState<PlanningSummaryWidget> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: Spacing.s4),
           Text(
             context.l10n.planning_summary_prompt,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: Spacing.s24),
           ValueListenableBuilder<SelectionState>(
             valueListenable: _selection,
             builder: (context, selection, _) => selection.isActive
@@ -78,13 +79,12 @@ class _PlanningSummaryWidgetState extends ConsumerState<PlanningSummaryWidget> {
                     shell: SelectionBarShell.pane,
                     onDelete: () => confirmAndDeleteSavedPlans(
                       context,
-                      ref,
                       _selection.value.checkedIds.toList(),
                     ),
                   )
                 : _labelRow(context, theme, hasPlans: rowIds.isNotEmpty),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           SavedPlansList(selection: _selection),
         ],
       ),

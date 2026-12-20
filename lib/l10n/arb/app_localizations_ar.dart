@@ -25156,6 +25156,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planning_summary_savedPlans => 'الخطط المحفوظة';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'تغيّرت هذه الخطط في هذه الأثناء، لذا لم يُحذف شيء. يُرجى التحقق منها والمحاولة مرة أخرى.';
+
+  @override
   String get planning_summary_noPlans => 'لا توجد خطط محفوظة بعد';
 
   @override

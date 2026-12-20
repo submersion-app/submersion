@@ -7274,6 +7274,7 @@
   "planning_section_tools": "أدوات",
   "planning_summary_prompt": "اختر أداة للبدء",
   "planning_summary_savedPlans": "الخطط المحفوظة",
+  "planning_summary_deleteChanged": "تغيّرت هذه الخطط في هذه الأثناء، لذا لم يُحذف شيء. يُرجى التحقق منها والمحاولة مرة أخرى.",
   "planning_summary_noPlans": "لا توجد خطط محفوظة بعد",
   "settings_about_aboutSubmersion": "حول Submersion",
   "settings_about_appName": "Submersion",

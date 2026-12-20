@@ -7436,6 +7436,7 @@
   "planning_section_tools": "Werkzeuge",
   "planning_summary_prompt": "Wähle ein Werkzeug zum Starten",
   "planning_summary_savedPlans": "Gespeicherte Pläne",
+  "planning_summary_deleteChanged": "Diese Pläne haben sich inzwischen geändert, daher wurde nichts gelöscht. Prüfe sie und versuche es erneut.",
   "planning_summary_noPlans": "Noch keine gespeicherten Pläne",
   "settings_about_aboutSubmersion": "Über Submersion",
   "settings_about_appName": "Submersion",

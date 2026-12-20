@@ -115,6 +115,17 @@ void main() {
       expect(find.text('plan b'), findsNothing);
     });
 
+    testWidgets('Shift-click starts a selection with its series', (
+      tester,
+    ) async {
+      final controller = await pumpList(tester);
+
+      await tapWith(tester, LogicalKeyboardKey.shiftLeft, line('b'));
+
+      expect(controller.value.checkedIds, {'a'});
+      expect(find.text('plan b'), findsNothing);
+    });
+
     testWidgets('Shift-click extends the selection to its series', (
       tester,
     ) async {

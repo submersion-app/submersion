@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_delete.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_list.dart';
@@ -44,43 +45,47 @@ class _PlannedDivesPageState extends ConsumerState<PlannedDivesPage> {
     return SelectableListScope(
       controller: _selection,
       selectableIds: rowIds,
-      child: ValueListenableBuilder<SelectionState>(
-        valueListenable: _selection,
-        builder: (context, selection, _) => Scaffold(
-          appBar: selection.isActive
-              ? SelectionAppBar(
-                  controller: _selection,
-                  selectableIds: rowIds,
-                  actions: const [],
-                  shell: SelectionBarShell.appBar,
-                  onDelete: () => confirmAndDeleteSavedPlans(
-                    context,
-                    ref,
-                    _selection.value.checkedIds.toList(),
-                  ),
-                )
-              : AppBar(
-                  title: Text(l10n.planning_summary_savedPlans),
-                  actions: [
-                    IconButton(
-                      icon: const Icon(Icons.sort),
-                      tooltip: l10n.planning_plannedDives_sortTooltip,
-                      onPressed: () => openSavedPlansSortSheet(context, ref),
+      child: Scaffold(
+        // Only the bar follows the selection; the list listens itself, so a
+        // check does not rebuild every row from here.
+        appBar: PreferredSize(
+          preferredSize: const Size.fromHeight(kToolbarHeight),
+          child: ValueListenableBuilder<SelectionState>(
+            valueListenable: _selection,
+            builder: (context, selection, _) => selection.isActive
+                ? SelectionAppBar(
+                    controller: _selection,
+                    selectableIds: rowIds,
+                    actions: const [],
+                    shell: SelectionBarShell.appBar,
+                    onDelete: () => confirmAndDeleteSavedPlans(
+                      context,
+                      _selection.value.checkedIds.toList(),
                     ),
-                    // Nothing to select in an empty list.
-                    if (rowIds.isNotEmpty)
+                  )
+                : AppBar(
+                    title: Text(l10n.planning_summary_savedPlans),
+                    actions: [
                       IconButton(
-                        key: const ValueKey('enter_selection'),
-                        icon: const Icon(Icons.checklist),
-                        tooltip: l10n.common_selection_enterTooltip,
-                        onPressed: _selection.enterExplicit,
+                        icon: const Icon(Icons.sort),
+                        tooltip: l10n.planning_plannedDives_sortTooltip,
+                        onPressed: () => openSavedPlansSortSheet(context, ref),
                       ),
-                  ],
-                ),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [SavedPlansList(selection: _selection)],
+                      // Nothing to select in an empty list.
+                      if (rowIds.isNotEmpty)
+                        IconButton(
+                          key: const ValueKey('enter_selection'),
+                          icon: const Icon(Icons.checklist),
+                          tooltip: l10n.common_selection_enterTooltip,
+                          onPressed: _selection.enterExplicit,
+                        ),
+                    ],
+                  ),
           ),
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(Spacing.s16),
+          children: [SavedPlansList(selection: _selection)],
         ),
       ),
     );

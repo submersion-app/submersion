@@ -66,6 +66,23 @@ The list gets the selection and delete every other list in the app has:
    `failed` so the selection stays, and still lets the planner go of what was
    already deleted. Everything is read through the provider container before
    the first await, so the reset runs even if the host is gone.
+9. **Every tap target selects** (found in review). A series' dive lines and
+   the link badges run the row's selection gestures first, like the row:
+   Ctrl/Cmd-click starts a selection, Shift-click extends it and a tap while
+   selecting toggles the row. Only a plain tap with no selection opens the
+   dive or the logged dive.
+10. **A failed delete keeps unsaved edits** (found in review). After a
+    failure the planner lets go of the plan or series it holds only when it
+    is really gone from the database, so a delete that removed nothing keeps
+    the editor as it was. When even that cannot be read it lets go, since a
+    deleted plan saved back is worse.
+11. **Membership is checked after the confirmation** (found in review). A
+    sync can move a plan into a series, or give a series another dive, while
+    the dialog is open. Membership is read again from plan summaries (no plan
+    is decoded, in chunks for large selections); when any row changed,
+    nothing is deleted and the diver is told the plans changed, with the
+    selection kept. Rejected: deleting the unchanged rows only, which would
+    report a partial delete for a single confirmation.
 
 ## Tests
 
@@ -73,5 +90,13 @@ The list gets the selection and delete every other list in the app has:
 select and delete two plans on the phone page, cancel keeps plans and
 selection, a series is deleted whole, no Select items without plans,
 Ctrl-click and Shift-click on the desktop pane, Escape leaves the selection,
-deleting the plan the planner holds clears the planner, and a failed delete
-reports, keeps the selection and still clears the planner.
+deleting the plan the planner holds clears the planner, a failed delete
+reports, keeps the selection and still clears the planner, a delete that
+fails after or before removing the held plan, a plan that joined a series
+and a series that gained a dive are left alone, a series whose dives cannot
+be opened is still deleted, and Delete works while the list reloads.
+
+`test/features/planner/presentation/widgets/saved_plans_selection_taps_test.dart`:
+Ctrl-click and Shift-click on a dive line select its series, a link badge
+toggles its row while selecting and starts a selection on Ctrl-click, and
+plain taps still open the dive and the logged dive.

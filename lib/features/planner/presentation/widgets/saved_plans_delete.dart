@@ -35,7 +35,6 @@ import 'package:submersion/shared/selection/bulk_action.dart';
 /// keep the selection they built.
 Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
   BuildContext context,
-  WidgetRef ref,
   List<String> rowIds,
 ) async {
   if (rowIds.isEmpty) return BulkActionOutcome.cancelled;
@@ -92,7 +91,7 @@ Future<BulkActionOutcome> confirmAndDeleteSavedPlans(
         SavedPlansList,
       ).warning('Saved plans changed before their delete; nothing deleted');
       messenger.showSnackBar(
-        SnackBar(content: Text(l10n.common_error_tryAgain)),
+        SnackBar(content: Text(l10n.planning_summary_deleteChanged)),
       );
       return BulkActionOutcome.failed;
     }

@@ -6992,6 +6992,7 @@
   "planning_section_tools": "Strumenti",
   "planning_summary_prompt": "Seleziona uno strumento per iniziare",
   "planning_summary_savedPlans": "Piani salvati",
+  "planning_summary_deleteChanged": "Questi piani sono cambiati nel frattempo, quindi non è stato eliminato nulla. Controllali e riprova.",
   "planning_summary_noPlans": "Nessun piano salvato",
   "settings_about_aboutSubmersion": "Informazioni su Submersion",
   "settings_about_appName": "Submersion",

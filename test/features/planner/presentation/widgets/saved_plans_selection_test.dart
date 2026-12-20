@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
@@ -78,9 +77,7 @@ void main() {
     series = DivePlanSeriesRepository(plans: plans);
   });
 
-  tearDown(() {
-    DatabaseService.instance.resetForTesting();
-  });
+  tearDown(tearDownTestDatabase);
 
   /// Three single plans, newest first: Alpha, Bravo, Charlie.
   Future<void> seedPlans(WidgetTester tester) => tester.runAsync(() async {
@@ -399,6 +396,10 @@ void main() {
   });
 
   group('membership changed while the confirmation was open', () {
+    const changed =
+        'These plans changed in the meantime, so nothing was deleted. '
+        'Check them and try again.';
+
     /// Selects the row [name], opens Delete's confirmation, runs [change]
     /// (a sync landing meanwhile), then confirms.
     Future<void> deleteAfter(
@@ -443,7 +444,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Something went wrong. Please try again.'), findsOne);
+      expect(find.text(changed), findsOne);
       final stored = await tester.runAsync(() => series.getSeries('s2'));
       expect([for (final d in stored!.dives) d.plan.id], ['alpha', 'zulu']);
     });
@@ -475,7 +476,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Something went wrong. Please try again.'), findsOne);
+      expect(find.text(changed), findsOne);
       final stored = await tester.runAsync(() => series.getSeries('s1'));
       expect(stored!.dives, hasLength(3));
     });

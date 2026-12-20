@@ -7274,6 +7274,7 @@
   "planning_section_tools": "Gereedschappen",
   "planning_summary_prompt": "Kies een hulpmiddel om te beginnen",
   "planning_summary_savedPlans": "Opgeslagen plannen",
+  "planning_summary_deleteChanged": "Deze plannen zijn intussen gewijzigd, dus er is niets verwijderd. Controleer ze en probeer het opnieuw.",
   "planning_summary_noPlans": "Nog geen opgeslagen plannen",
   "settings_about_aboutSubmersion": "Over Submersion",
   "settings_about_appName": "Submersion",

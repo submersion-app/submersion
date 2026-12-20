@@ -24157,6 +24157,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get planning_summary_savedPlans => 'תוכניות שמורות';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'התוכניות האלה השתנו בינתיים, ולכן שום דבר לא נמחק. יש לבדוק אותן ולנסות שוב.';
+
+  @override
   String get planning_summary_noPlans => 'אין עדיין תוכניות שמורות';
 
   @override

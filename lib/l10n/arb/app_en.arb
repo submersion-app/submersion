@@ -15825,6 +15825,7 @@
   "planning_section_tools": "Tools",
   "planning_summary_prompt": "Select a tool to get started",
   "planning_summary_savedPlans": "Saved plans",
+  "planning_summary_deleteChanged": "These plans changed in the meantime, so nothing was deleted. Check them and try again.",
   "planning_summary_noPlans": "No saved plans yet",
   "settings_about_aboutSubmersion": "About Submersion",
   "settings_about_appName": "Submersion",

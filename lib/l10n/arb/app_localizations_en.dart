@@ -24333,6 +24333,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planning_summary_savedPlans => 'Saved plans';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'These plans changed in the meantime, so nothing was deleted. Check them and try again.';
+
+  @override
   String get planning_summary_noPlans => 'No saved plans yet';
 
   @override
