@@ -199,7 +199,7 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
           onPressed: () => context.go('/sites'),
         ),
         IconButton(
-          icon: const Icon(Icons.zoom_out_map),
+          icon: const Icon(kFitAllIcon),
           tooltip: context.l10n.diveSites_map_tooltip_fitAllSites,
           onPressed: () => _camera.fitAll(
             _sitePoints(sitesAsync.value?.map((s) => s.site) ?? const []),

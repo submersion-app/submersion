@@ -43,6 +43,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_annotationsJson,
     FieldKind.opaque,
   ),
+  // A buddy's name suffix (issue #5795).
+  'nameSuffix': ConflictField(
+    (l) => l.settings_conflict_field_nameSuffix,
+    FieldKind.shortText,
+  ),
   // A plan's overhead (cave) settings (issue #5534): a JSON object, compared
   // as a whole.
   'overheadJson': ConflictField(
@@ -122,6 +127,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'completionDate': ConflictField(
     (l) => CourseField.completionDate.localizedDisplayName(l),
     FieldKind.date,
+  ),
+  'credentialCardNumbers': ConflictField(
+    (l) => l.settings_conflict_field_credentialCardNumbers,
+    FieldKind.opaque,
   ),
   'currentSetsTowardDeg': ConflictField(
     (l) => l.settings_conflict_field_currentSetsTowardDeg,
@@ -314,6 +323,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'intermediateAscentRate': ConflictField(
     (l) => l.settings_conflict_field_intermediateAscentRate,
     FieldKind.ascentRate,
+  ),
+  // A certification kept as a record (issue #5601).
+  'isArchived': ConflictField(
+    (l) => l.settings_conflict_field_isArchived,
+    FieldKind.boolean,
   ),
   // A custom certification level's group (issue #690): a ranked
   // progression rung rather than a specialty.

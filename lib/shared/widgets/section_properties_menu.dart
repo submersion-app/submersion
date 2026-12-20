@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// Width of the section list, and so of the menu: wide enough for the longest
 /// section name beside its checkbox, icon and drag handle.
@@ -133,6 +134,9 @@ class SectionPropertiesMenu extends StatelessWidget {
               math.min(entries.length, _kVisibleSectionRows) *
               _kSectionRowHeight,
           child: ReorderableListView.builder(
+            onReorderStart: AppHaptics.of(context).reorderLifted,
+            onReorderEnd: AppHaptics.of(context).reorderDropped,
+
             // The menu panel's own scroll view holds the primary controller;
             // a second vertical list must not attach to it too.
             primary: false,

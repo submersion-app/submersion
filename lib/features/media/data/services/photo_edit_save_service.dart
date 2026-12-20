@@ -228,12 +228,10 @@ class PhotoEditSaveService {
     final had = {for (final chip in before.species) chip.speciesId: chip};
     final has = {for (final chip in after.species) chip.speciesId: chip};
     for (final speciesId in had.keys.toSet().difference(has.keys.toSet())) {
-      // A tag the app applied takes what it created with it (issue #4727).
-      if (had[speciesId]!.unconfirmed) {
-        await _tagging.rejectTag(mediaId: id, speciesId: speciesId);
-      } else {
-        await _tagging.untagPhoto(mediaId: id, speciesId: speciesId);
-      }
+      // A removed tag takes what was created for it: the sighting it logged
+      // (issue #5845), and a species the app created for an unconfirmed
+      // tag (issue #4727).
+      await _tagging.untagPhoto(mediaId: id, speciesId: speciesId);
     }
     for (final MapEntry(key: speciesId, value: chip) in has.entries) {
       if (!chip.unconfirmed && (had[speciesId]?.unconfirmed ?? false)) {

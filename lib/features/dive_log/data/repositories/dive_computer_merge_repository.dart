@@ -84,9 +84,19 @@ class DiveComputerMergeRepository {
   Future<int> countAffectedDives({
     required String survivorId,
     required List<String> duplicateIds,
+  }) async => (await affectedDiveIds(
+    survivorId: survivorId,
+    duplicateIds: duplicateIds,
+  )).length;
+
+  /// The dives [countAffectedDives] counts, for a caller that adds dives
+  /// moved another way and must count each once (issue #5840).
+  Future<Set<String>> affectedDiveIds({
+    required String survivorId,
+    required List<String> duplicateIds,
   }) async {
     final duplicates = _duplicatesToMerge(survivorId, duplicateIds);
-    if (duplicates.isEmpty) return 0;
+    if (duplicates.isEmpty) return <String>{};
 
     final rows = await (_db.select(
       _db.diveComputers,
@@ -100,7 +110,7 @@ class DiveComputerMergeRepository {
         duplicateTwinIds: {for (final id in duplicates) ?byId[id]?.equipmentId},
       ),
     );
-    return ids.length;
+    return ids;
   }
 
   /// The duplicates a merge actually folds in: [duplicateIds] without the

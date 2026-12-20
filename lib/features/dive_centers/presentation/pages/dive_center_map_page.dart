@@ -129,7 +129,7 @@ class _DiveCenterMapPageState extends ConsumerState<DiveCenterMapPage>
           onPressed: () => context.go('/dive-centers'),
         ),
         IconButton(
-          icon: const Icon(Icons.zoom_out_map),
+          icon: const Icon(kFitAllIcon),
           tooltip: context.l10n.diveCenters_tooltip_fitAllCenters,
           onPressed: () =>
               _camera.fitAll(_centerPoints(centersAsync.value ?? [])),

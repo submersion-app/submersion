@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart';
@@ -102,6 +103,7 @@ class TripOverviewSummaryCard extends ConsumerWidget {
         children: [
           _Row(
             icon: Icons.checklist,
+            accentFeatureId: 'planning',
             label: l10n.trips_detail_tab_checklist,
             summary: checklist == null
                 ? null
@@ -110,12 +112,14 @@ class TripOverviewSummaryCard extends ConsumerWidget {
           ),
           _Row(
             icon: Icons.luggage_outlined,
+            accentFeatureId: 'equipment',
             label: l10n.trips_detail_tab_gear,
             summary: gearSpans,
             onTap: () => _open(context, TripDetailTab.gear),
           ),
           _Row(
             icon: Icons.event_note,
+            accentFeatureId: 'trips',
             label: l10n.trips_detail_tab_itinerary,
             // The days the Itinerary tab lists: a plan-only row outside the
             // trip's dates is left over from a moved trip (#2663).
@@ -199,6 +203,7 @@ class TripOverviewSummaryCard extends ConsumerWidget {
     final slots = TripCardSlotsScope.maybeOf(context);
     final row = _Row(
       icon: Icons.tune,
+      accentFeatureId: 'settings',
       label: l10n.trips_overview_plan,
       summary: [TextSpan(text: _planText(l10n, editsInPlace: slots != null))],
       // Locked it keeps its chevron: a tap still opens the card.
@@ -226,7 +231,14 @@ class _Row extends StatelessWidget {
   /// unlocked.
   final Widget? trailing;
 
+  /// The feature accent its icon wears (issue #5886): the planning,
+  /// equipment, trips or settings colour. Always, not only with list accents
+  /// on: the maintainer wants the planned page's colour for every diver. The
+  /// theme's palette, so it follows light, dark and each preset.
+  final String accentFeatureId;
+
   const _Row({
+    required this.accentFeatureId,
     required this.icon,
     required this.label,
     required this.summary,
@@ -239,7 +251,12 @@ class _Row extends StatelessWidget {
     final theme = Theme.of(context);
     final spans = summary;
     return ListTile(
-      leading: Icon(icon, color: theme.colorScheme.primary),
+      leading: Icon(
+        icon,
+        color:
+            FeatureAccentColors.resolve(theme).of(accentFeatureId) ??
+            theme.colorScheme.primary,
+      ),
       title: Text(label),
       // The summary is the subtitle, never the trailing slot: a trailing
       // widget takes its width before the title is laid out.

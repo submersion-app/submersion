@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _censusFiles = <String>[
   'lib/features/insights/data/repositories/insights_repository.dart',
   'lib/features/insights/data/repositories/insights_repository_focus.dart',
+  'lib/features/insights/data/repositories/insights_repository_map.dart',
   'lib/features/insights/data/repositories/insights_repository_ccr_gas_use.dart',
   'lib/features/dive_log/data/repositories/dive_repository_impl.dart',
   'lib/features/dive_log/data/repositories/gear_template_dive_queries.dart',

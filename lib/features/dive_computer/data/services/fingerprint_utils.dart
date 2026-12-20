@@ -4,7 +4,9 @@ import 'package:submersion/features/dive_computer/domain/entities/downloaded_div
 
 /// Select the fingerprint of the newest dive (by startTime) from a list.
 ///
-/// Only considers dives that have a non-null fingerprint.
+/// Only considers dives that have a non-empty fingerprint: a backend that
+/// hands over none yields "", which must not become the saved marker (issue
+/// #5820).
 /// Returns null if the list is empty or no dives have fingerprints.
 ///
 /// IMPORTANT: Call this with only successfully imported dives,
@@ -13,7 +15,7 @@ String? selectNewestFingerprint(List<DownloadedDive> dives) {
   if (dives.isEmpty) return null;
 
   final divesWithFingerprints = dives
-      .where((d) => d.fingerprint != null)
+      .where((d) => d.fingerprint?.isNotEmpty ?? false)
       .toList();
 
   if (divesWithFingerprints.isEmpty) return null;

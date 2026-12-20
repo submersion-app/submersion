@@ -108,6 +108,13 @@ static void put_transmitter(log_t *log, unsigned char slot) {
     put(log, record, sizeof(record));
 }
 
+/* A transmitter record with its own [id], so it makes a tank of its own. */
+static void put_transmitter_id(log_t *log, unsigned char slot, unsigned int id) {
+    const unsigned char record[] = {ID_GAS_TRANSMITTER, 12, slot, 0, 0x78, 0x0b,
+                                    0x08, 0x07, id & 0xFF, (id >> 8) & 0xFF, 0, 0};
+    put(log, record, sizeof(record));
+}
+
 static void parse(const log_t *log, libdc_parsed_dive_t *dive) {
     char err[256] = {0};
     int rc = libdc_parse_raw_dive("Halcyon", "Symbios Handset", 7, log->data,
@@ -362,6 +369,28 @@ static void test_transmitter_inside_the_list_waits_for_its_slot(void) {
     printf("  PASS: a transmitter inside the list waits for its slot\n");
 }
 
+static void test_second_transmitter_waits_after_a_resolved_one(void) {
+    log_t log = {{0}, 0};
+    put_header(&log, MODE_OC);
+    put_gas(&log, 0, 0x1c, 0, 1);        /* GAS1 28/0 on  */
+    put_transmitter_id(&log, 0, 0x045c); /* resolves GAS1 */
+    put_transmitter_id(&log, 1, 0x0777); /* names GAS2 before its record */
+    put_gas(&log, 1, 0x32, 0, 1);        /* GAS2 50/0 on  */
+    put_transmitter_id(&log, 0, 0x045c); /* GAS1 again */
+    put_depth(&log, 2000);
+
+    libdc_parsed_dive_t dive;
+    parse(&log, &dive);
+
+    assert(dive.gasmix_count == 2);
+    assert(near(dive.gasmixes[1].oxygen, 0.50));
+    assert(dive.tank_count == 2);
+    assert(dive.tanks[0].gasmix == 0);
+    assert(dive.tanks[1].gasmix == 1);
+    release(&dive);
+    printf("  PASS: a second transmitter waits for its slot after a resolved one\n");
+}
+
 static void test_gas_switch_record_does_not_stop_the_fallback(void) {
     log_t log = {{0}, 0};
     put_header(&log, MODE_OC);
@@ -437,6 +466,7 @@ int main(void) {
     test_transmitter_before_any_slot_still_falls_back();
     test_early_transmitter_on_an_off_slot_brings_it_in();
     test_transmitter_inside_the_list_waits_for_its_slot();
+    test_second_transmitter_waits_after_a_resolved_one();
     test_gas_switch_record_does_not_stop_the_fallback();
     test_switch_after_the_fallback_switches();
     test_slot_first_seen_after_depth_lists_without_a_switch();

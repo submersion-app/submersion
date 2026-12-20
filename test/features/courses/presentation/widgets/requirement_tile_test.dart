@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/courses/domain/entities/course_progress.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
@@ -261,6 +262,63 @@ void main() {
       await pumpDerived(tester, progress, actions: _RecordingActions());
       expect(find.byType(RequirementMenuButton), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    });
+  });
+
+  group('tapping a credited dive opens the dive', () {
+    /// Pumps the tile under a router with a stand-in dive page, expands it
+    /// and taps the credited dive, found by its dive number.
+    Future<void> tapCreditedDive(
+      WidgetTester tester, {
+      RequirementActions? actions,
+    }) async {
+      final progress = progressWith(linkedDives: [oldDive]);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Scaffold(
+              body: SingleChildScrollView(
+                child: RequirementTile(
+                  progress: progress,
+                  suggestions: const [],
+                  actions: actions,
+                ),
+              ),
+            ),
+          ),
+          GoRoute(
+            path: '/dives/:diveId',
+            name: 'diveDetail',
+            builder: (context, state) => Scaffold(
+              body: Text('Dive detail ${state.pathParameters['diveId']}'),
+            ),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        testAppRouter(router: router, locale: const Locale('en')),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('#7'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('on a locked page', (tester) async {
+      await tapCreditedDive(tester);
+
+      expect(find.text('Dive detail old'), findsOneWidget);
+    });
+
+    testWidgets('while the card is open', (tester) async {
+      await tapCreditedDive(tester, actions: _RecordingActions());
+
+      expect(find.text('Dive detail old'), findsOneWidget);
     });
   });
 }

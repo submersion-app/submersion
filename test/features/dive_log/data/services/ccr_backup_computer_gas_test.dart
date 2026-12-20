@@ -66,7 +66,7 @@ void main() {
 
   test('the download keeps the logged cylinders and no gas switch', () {
     expect(tanks.map((t) => t.role), [
-      TankRole.stage,
+      TankRole.bailout,
       TankRole.bailout,
       TankRole.diluent,
     ]);

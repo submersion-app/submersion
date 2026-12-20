@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 
 final _now = DateTime(2026, 11, 20);
 
@@ -123,6 +124,85 @@ void main() {
       expect(bars.first.fraction, 1);
       expect(bars.first.status.severity, ServiceClockSeverity.overdue);
     });
+
+    test('tells same-named gear apart and names the service due', () {
+      ({EquipmentItem item, List<ServiceClockStatus> statuses}) tank(
+        String id,
+        String serial,
+      ) => (
+        item: EquipmentItem(
+          id: id,
+          name: 'HP100',
+          type: EquipmentType.tank,
+          serialNumber: serial,
+        ),
+        statuses: [
+          _clock(
+            anchor: DateTime(2025, 11, 1),
+            dueDate: DateTime(2026, 11, 1),
+            severity: ServiceClockSeverity.overdue,
+          ),
+        ],
+      );
+      final bars = gearServiceBars([
+        tank('a', '111'),
+        tank('b', '222'),
+        // A namesake with no schedule still counts as a namesake.
+        (
+          item: const EquipmentItem(
+            id: 'c',
+            name: 'HP100',
+            type: EquipmentType.tank,
+            serialNumber: '333',
+          ),
+          statuses: const <ServiceClockStatus>[],
+        ),
+        _gear('reg', [
+          _clock(
+            anchor: DateTime(2025, 11, 1),
+            dueDate: DateTime(2026, 11, 1),
+            severity: ServiceClockSeverity.overdue,
+          ),
+        ]),
+      ]);
+      final byId = {for (final b in bars) b.itemId: b};
+      expect(byId['a']!.itemName, 'HP100');
+      expect(byId['a']!.marks, [const GearSerialMark('111')]);
+      expect(byId['b']!.marks, [const GearSerialMark('222')]);
+      expect(byId['reg']!.marks, isEmpty);
+      expect(byId['a']!.status.kind.name, 'Annual service');
+    });
+
+    test('a lone item whose namesake is not due still gets its identifier', () {
+      final bars = gearServiceBars([
+        (
+          item: const EquipmentItem(
+            id: 'a',
+            name: 'HP100',
+            type: EquipmentType.tank,
+            serialNumber: '111',
+          ),
+          statuses: [
+            _clock(
+              anchor: DateTime(2025, 11, 1),
+              dueDate: DateTime(2026, 11, 1),
+              severity: ServiceClockSeverity.overdue,
+            ),
+          ],
+        ),
+        (
+          item: const EquipmentItem(
+            id: 'b',
+            name: 'HP100',
+            type: EquipmentType.tank,
+            serialNumber: '222',
+          ),
+          statuses: const <ServiceClockStatus>[],
+        ),
+      ]);
+      expect(bars.single.itemName, 'HP100');
+      expect(bars.single.marks, [const GearSerialMark('111')]);
+    });
   });
 
   group('comingDueItems', () {
@@ -158,7 +238,40 @@ void main() {
         max: 3,
       );
       expect(items.map((i) => i.name), ['Nitrox', 'reg', 'DAN']);
+      expect(items[1].serviceKind, 'Annual service');
+      expect(items.first.serviceKind, isNull);
       expect(items.first.kind, ComingDueKind.certification);
+    });
+
+    test('tells same-named gear apart (#5622)', () {
+      ({EquipmentItem item, List<ServiceClockStatus> statuses}) tank(
+        String id,
+        String serial,
+        DateTime due,
+      ) => (
+        item: EquipmentItem(
+          id: id,
+          name: 'HP100',
+          type: EquipmentType.tank,
+          serialNumber: serial,
+        ),
+        statuses: [_clock(anchor: DateTime(2026), dueDate: due)],
+      );
+      final items = comingDueItems(
+        clocks: [
+          tank('a', '111', DateTime(2026, 12, 11)),
+          tank('b', '222', DateTime(2027, 1, 11)),
+        ],
+        insurance: null,
+        certifications: const [],
+        documents: const [],
+        now: _now,
+      );
+      expect(items.map((i) => i.name), ['HP100', 'HP100']);
+      expect(items.map((i) => i.marks), [
+        [const GearSerialMark('111')],
+        [const GearSerialMark('222')],
+      ]);
     });
 
     test('documents and certifications long expired are left out', () {

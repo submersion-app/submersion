@@ -32,6 +32,7 @@ class AccountGroup {
     required this.rowStatuses,
     this.identifier,
     this.nickname,
+    this.providerAccountId,
   });
 
   /// Stable across rebuilds: kind and server for own servers, kind and row
@@ -52,6 +53,11 @@ class AccountGroup {
 
   /// The account email or similar, where the roster holds one.
   final String? identifier;
+
+  /// The provider's own id for the account (a Dropbox `account_id`), where
+  /// the roster holds one: what a sign-in to it is checked against, since
+  /// [identifier] is an email several accounts can share.
+  final String? providerAccountId;
   final List<ConnectedAccount> rows;
   final AccountStatus status;
   final List<AccountUsage> usages;
@@ -208,6 +214,9 @@ AccountGroup _group(
     label: label,
     identifier: members
         .map((r) => r.accountIdentifier)
+        .firstWhereOrNull((i) => i != null && i.isNotEmpty),
+    providerAccountId: members
+        .map((r) => r.providerAccountId)
         .firstWhereOrNull((i) => i != null && i.isNotEmpty),
     rows: List.unmodifiable(members),
     status: status,

@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_badg
 import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge_row.dart';
+import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/selection_inset.dart';
@@ -151,8 +152,14 @@ class CompactDiveListTile extends ConsumerWidget {
 
   /// Whether a stat slot showing [field] has a value. With no source to
   /// read, only the depth and duration parameters can fill a slot.
-  bool _statHasValue(DiveField field, UnitFormatter units) {
-    if (_hasSlotData) return _extract(field, units) != null;
+  bool _statHasValue(
+    DiveField field,
+    UnitFormatter units,
+    Map<String, int> roleRanks,
+  ) {
+    if (_hasSlotData) {
+      return _extract(field, units, roleRanks: roleRanks) != null;
+    }
     if (field == DiveField.maxDepth) return maxDepth != null;
     if (_isDurationField(field)) return duration != null;
     return false;
@@ -161,17 +168,21 @@ class CompactDiveListTile extends ConsumerWidget {
   /// The raw value of [field] from [fullDive] when there is one, else from
   /// [summary]; null when neither is set. RMV follows the diver's gas model.
   /// [l10n] names a gas field in the app language (issue #5744).
+  /// [roleRanks] lists a Buddy or Dive Master slot's people in the diver's
+  /// role order (issue #5938).
   dynamic _extract(
     DiveField field,
-    UnitFormatter units, [
+    UnitFormatter units, {
     AppLocalizations? l10n,
-  ]) {
+    required Map<String, int> roleRanks,
+  }) {
     if (fullDive case final dive?) {
       return field.extractFromDive(
         dive,
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
         l10n: l10n,
+        roleRanks: roleRanks,
       );
     }
     return summary == null
@@ -197,18 +208,36 @@ class CompactDiveListTile extends ConsumerWidget {
   }
 
   /// Returns the display string for the title slot.
-  String _buildTitleText(UnitFormatter units, BuildContext context) {
+  String _buildTitleText(
+    UnitFormatter units,
+    BuildContext context,
+    Map<String, int> roleRanks,
+  ) {
     if (_hasSlotData && titleField != DiveField.siteName) {
-      final value = _extract(titleField, units, context.l10n);
+      final value = _extract(
+        titleField,
+        units,
+        l10n: context.l10n,
+        roleRanks: roleRanks,
+      );
       return titleField.formatValue(value, units);
     }
     return siteName ?? context.l10n.diveLog_listPage_unknownSite;
   }
 
   /// Returns the display string for the date slot.
-  String _buildDateText(UnitFormatter units, AppLocalizations l10n) {
+  String _buildDateText(
+    UnitFormatter units,
+    AppLocalizations l10n,
+    Map<String, int> roleRanks,
+  ) {
     if (_hasSlotData && dateField != DiveField.dateTime) {
-      final value = _extract(dateField, units, l10n);
+      final value = _extract(
+        dateField,
+        units,
+        l10n: l10n,
+        roleRanks: roleRanks,
+      );
       return dateField.formatValue(value, units);
     }
     return units.formatDateTime(dateTime, l10n: null);
@@ -220,9 +249,10 @@ class CompactDiveListTile extends ConsumerWidget {
     DiveField defaultField,
     UnitFormatter units,
     AppLocalizations l10n,
+    Map<String, int> roleRanks,
   ) {
     if (_hasSlotData && field != defaultField) {
-      final value = _extract(field, units, l10n);
+      final value = _extract(field, units, l10n: l10n, roleRanks: roleRanks);
       return field.formatValue(value, units);
     }
     // Use legacy parameters for default fields
@@ -235,7 +265,7 @@ class CompactDiveListTile extends ConsumerWidget {
       return field.formatValue(duration, units);
     }
     // Fallback for any other field value
-    final value = _extract(field, units, l10n);
+    final value = _extract(field, units, l10n: l10n, roleRanks: roleRanks);
     return field.formatValue(value, units);
   }
 
@@ -333,6 +363,9 @@ class CompactDiveListTile extends ConsumerWidget {
     );
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
+    // A Buddy or Dive Master slot lists people in the diver's role order,
+    // as the dive detail's Buddies card does (issue #5938).
+    final roleRanks = ref.watch(diveRoleRanksProvider);
     // Read here rather than in line 1's LayoutBuilder, whose builder runs
     // during layout, not this widget's build.
     final showSafetyBadge =
@@ -373,7 +406,8 @@ class CompactDiveListTile extends ConsumerWidget {
       effectiveName: summary?.effectiveName,
       siteName: siteName,
     );
-    final titleText = namedTitle?.name ?? _buildTitleText(units, context);
+    final titleText =
+        namedTitle?.name ?? _buildTitleText(units, context, roleRanks);
     // The site's flag sits before a title that names the site (issue
     // #5001), or before a named dive's site line, and the label then names
     // the country the flag stands for, so a site with no country text to
@@ -403,18 +437,20 @@ class CompactDiveListTile extends ConsumerWidget {
     final labelCountry = flagCode != null && !slotSpeaksCountry
         ? siteCountry!.trim()
         : null;
-    final dateText = _buildDateText(units, context.l10n);
+    final dateText = _buildDateText(units, context.l10n, roleRanks);
     final stat1Text = _buildStatText(
       stat1Field,
       DiveField.maxDepth,
       units,
       context.l10n,
+      roleRanks,
     );
     final stat2Text = _buildStatText(
       stat2Field,
       DiveField.runtime,
       units,
       context.l10n,
+      roleRanks,
     );
 
     final statStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -427,8 +463,8 @@ class CompactDiveListTile extends ConsumerWidget {
     );
 
     // Determine if stat values are present (non-null raw values)
-    final stat1HasValue = _statHasValue(stat1Field, units);
-    final stat2HasValue = _statHasValue(stat2Field, units);
+    final stat1HasValue = _statHasValue(stat1Field, units, roleRanks);
+    final stat2HasValue = _statHasValue(stat2Field, units, roleRanks);
 
     final storedTypeIds = summary?.diveTypeIds ?? const <String>[];
     final diveTypeLabels = [

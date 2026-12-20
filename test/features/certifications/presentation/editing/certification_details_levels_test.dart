@@ -396,6 +396,42 @@ void main() {
     },
   );
 
+  testWidgets('VDST keeps Progression for its DTSA ladder and groups its '
+      'other courses by category (issue #5735)', (tester) async {
+    await pumpEditor(tester);
+
+    await selectAgency(tester, 'VDST');
+
+    await tester.ensureVisible(levelDropdown());
+    await tester.pumpAndSettle();
+    await tester.tap(levelDropdown());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Progression'), findsOneWidget);
+    final menuScrollable = find.byType(Scrollable).last;
+    for (final label in const [
+      'Gas and tec',
+      'Rebreather',
+      'Specialty courses',
+      'Instructor ratings',
+    ]) {
+      await tester.scrollUntilVisible(
+        find.text(label),
+        100.0,
+        scrollable: menuScrollable,
+      );
+      expect(find.text(label), findsOneWidget);
+    }
+    // The ratings render under their own header, not as ladder rungs.
+    await tester.scrollUntilVisible(
+      find.text('GDL Trimix Instructor Trainer'),
+      100.0,
+      scrollable: menuScrollable,
+    );
+    expect(find.text('GDL Trimix Instructor Trainer'), findsOneWidget);
+    expect(find.text('Specialties'), findsNothing);
+  });
+
   testWidgets("a diver's own custom level under IART still renders, under a "
       'catch-all Specialties group (issue #3357)', (tester) async {
     final custom = await customRepository.createLevel(

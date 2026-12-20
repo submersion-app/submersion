@@ -12,6 +12,8 @@ import 'package:submersion/features/equipment/data/repositories/equipment_reposi
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
 import 'package:submersion/features/equipment/data/services/equipment_move_flow.dart';
 import 'package:submersion/features/equipment/data/services/gear_item_edit_save_service.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
@@ -237,6 +239,56 @@ void main() {
     );
 
     expect(session.working.status, EquipmentStatus.inService);
+  });
+
+  test('lost gear brought home by a move loses its Lost on date, and gets '
+      'it back when the move no longer sets the status', () async {
+    final lostOn = DateTime(2026, 3, 1);
+    await items.updateEquipment(
+      (await stored('h1')).copyWith(
+        status: EquipmentStatus.lost,
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'h1',
+            key: EquipmentAttrKeys.ownershipEndDate,
+            valueNum: lostOn.millisecondsSinceEpoch.toDouble(),
+          ),
+        ],
+      ),
+    );
+    final session = EditSession(await stored('h1'));
+    addTearDown(session.dispose);
+    Future<EquipmentMovePlan> homePlan({required bool status}) =>
+        EquipmentMoveFlow(
+          moves: moves,
+          askMoveParts: (_) async => false,
+          askStatus: (_, _) async => status,
+          setStatus: (_, _) async {},
+        ).plan(
+          items: [session.stored],
+          targetKind: EquipmentLocationKind.storage,
+          movedAt: DateTime(2026, 6, 2),
+        );
+
+    holdGearItemMove(
+      session,
+      HeldGearItemMove(
+        pick: PlacePick(home),
+        plan: await homePlan(status: true),
+      ),
+    );
+    expect(session.working.status, EquipmentStatus.active);
+    expect(session.working.ownershipEndDate, isNull);
+
+    holdGearItemMove(
+      session,
+      HeldGearItemMove(
+        pick: PlacePick(home),
+        plan: await homePlan(status: false),
+      ),
+    );
+    expect(session.working.status, EquipmentStatus.lost);
+    expect(session.working.ownershipEndDate, lostOn);
   });
 
   test('a past move edited and one deleted are written at Save', () async {

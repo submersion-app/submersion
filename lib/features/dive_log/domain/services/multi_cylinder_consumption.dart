@@ -13,6 +13,12 @@ const Set<TankRole> sidemountRoles = {
   TankRole.sidemountRight,
 };
 
+/// The roles that make a dive a rebreather dive whatever its logged mode: a
+/// rebreather's diluent and its oxygen supply. The cylinder configuration
+/// count and the dive detail's Rebreather Mount row read the same set
+/// (issue #5785).
+const Set<TankRole> rebreatherRoles = {TankRole.diluent, TankRole.oxygenSupply};
+
 /// The roles that mean the primary gas worn on the back: a single cylinder
 /// or a manifolded twin set logged as one (issue #3374), or an Avelo
 /// Hydrotank (issue #4657), which stays the dive's main cylinder even though

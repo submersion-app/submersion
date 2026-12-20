@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/trips/presentation/widgets/maps/trip_plan_map_banner.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
@@ -14,10 +16,10 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
-/// The Overview before departure (#2845): the hero with its countdown, the
-/// line of the trip's type, location, resort and sharing, one summary card
-/// whose rows open the other tabs, and the notes. No map, no
-/// stats, no story: there is nothing to tell yet.
+/// The Overview before departure (#2845): a map of where the trip goes
+/// (issue #5886), the hero with its countdown, the line of the trip's type,
+/// location, resort and sharing, one summary card whose rows open the other
+/// tabs, and the notes. No stats, no story: there is nothing to tell yet.
 class TripPrepareOverview extends StatelessWidget {
   final TripStory story;
   final ValueChanged<TripDetailTab>? onOpenTab;
@@ -26,12 +28,31 @@ class TripPrepareOverview extends StatelessWidget {
   /// [TripOverviewSummaryCard.tabRows].
   final bool tabRows;
 
+  /// Whether the map banner leads the page: not for a new trip, which has
+  /// nothing stored to map.
+  final bool showMap;
+
+  /// Put on the Notes card, so a day's link to the trip's Notes scrolls
+  /// there (issue #5886).
+  final Key? notesKey;
+
   const TripPrepareOverview({
     super.key,
     required this.story,
     this.onOpenTab,
     this.tabRows = true,
+    this.showMap = true,
+    this.notesKey,
   });
+
+  void _openTab(BuildContext context, TripDetailTab tab) {
+    final handler = onOpenTab;
+    if (handler != null) {
+      handler(tab);
+    } else {
+      DefaultTabController.of(context).animateTo(tab.index);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +67,15 @@ class TripPrepareOverview extends StatelessWidget {
       key: const Key('trip-prepare-overview'),
       padding: const EdgeInsets.only(bottom: 24),
       children: [
+        // Edge to edge, first: where the diver is going. With nothing to
+        // pin it invites them to the wish list on the Dives tab.
+        if (showMap)
+          TripPlanMapBanner(
+            trip: trip,
+            onAddSites: tabRows
+                ? () => _openTab(context, TripDetailTab.dives)
+                : null,
+          ),
         Padding(
           padding: const EdgeInsets.all(16),
           child: TripStoryHero(
@@ -72,7 +102,12 @@ class TripPrepareOverview extends StatelessWidget {
         // (issue #4527).
         if (slots != null && trip.isLiveaboard)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s12,
+              0,
+            ),
             child: framed(
               TripCardId.vessel,
               TripVesselSection(tripId: trip.id, session: slots.session),
@@ -80,8 +115,17 @@ class TripPrepareOverview extends StatelessWidget {
           ),
         if (trip.notes.isNotEmpty ||
             (slots?.showsWhileEmpty(TripCardId.notes) ?? false))
+          // Cards keep their own margin of 4, as the frame's open card does, so
+          // 12 at the sides puts them on the Overview's 16 edge and opening one
+          // does not move it (issue #5909).
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            key: notesKey,
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s12,
+              Spacing.s16,
+              Spacing.s12,
+              0,
+            ),
             child: framed(
               TripCardId.notes,
               Card(
@@ -115,8 +159,16 @@ class TripPrepareOverview extends StatelessWidget {
               ),
             ),
           ),
+        // The Documents card keeps its own margin of 4 (other pages share
+        // it), so 12 at the sides puts it on the Overview's 16 edge (issue
+        // #5909).
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.s12,
+            Spacing.s16,
+            Spacing.s12,
+            0,
+          ),
           child: framed(
             TripCardId.documents,
             DocumentsSection(

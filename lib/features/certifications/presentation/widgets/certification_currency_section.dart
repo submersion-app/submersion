@@ -15,6 +15,8 @@ import 'package:submersion/features/certifications/presentation/certification_ti
 import 'package:submersion/features/certifications/presentation/currency_rule_display.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_currency_sitting.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_currency_providers.dart';
+import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/presentation/utils/currency_severity_colors.dart';
 import 'package:submersion/features/certifications/presentation/widgets/currency_event_dialog.dart';
 import 'package:submersion/features/certifications/presentation/widgets/currency_interval_dialog.dart';
@@ -72,6 +74,12 @@ class CertificationCurrencySection extends ConsumerWidget {
   }
 
   Widget _build(BuildContext context, WidgetRef ref) {
+    // An archived or superseded card takes no part in currency (issue
+    // #5601): its rows and its logged history stay out of sight with it.
+    if (watchCertificationActivity(ref, certification) !=
+        CertificationActivity.active) {
+      return const SizedBox.shrink();
+    }
     final groups =
         ref
             .watch(certificationCurrencyGroupsProvider(certification.id))

@@ -575,6 +575,9 @@ class UniversalAdapter implements ImportSourceAdapter {
         type: sourceType,
         displayName: _displayName,
         details: await sourceDetails(),
+        // A Garmin download moves the watch's marker on once imported
+        // (#4223), even with every activity skipped.
+        savesDownloadPosition: notifierState.garminPendingMarker != null,
       ),
       // One profile needs no labels; the counts already say where it goes.
       groups: targets.length > 1

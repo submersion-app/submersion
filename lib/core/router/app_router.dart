@@ -27,6 +27,8 @@ import 'package:submersion/features/import_wizard/presentation/pages/unified_imp
 import 'package:submersion/features/setup_wizard/domain/setup_wizard_models.dart';
 import 'package:submersion/features/setup_wizard/presentation/pages/setup_wizard_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_detail_page.dart';
+import 'package:submersion/features/buddies/presentation/pages/buddy_group_edit_page.dart';
+import 'package:submersion/features/buddies/presentation/pages/buddy_groups_page.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes.dart';
 import 'package:submersion/features/buddies/presentation/pages/buddy_merge_page.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -103,6 +105,7 @@ import 'package:submersion/features/insights/presentation/pages/insights_progres
 import 'package:submersion/features/insights/presentation/pages/insights_conditions_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_social_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_geographic_page.dart';
+import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_marine_life_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_time_patterns_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_equipment_page.dart';
@@ -197,6 +200,7 @@ import 'package:submersion/features/rules/presentation/pages/rule_history_page.d
 import 'package:submersion/features/rules/presentation/pages/rule_run_page.dart';
 import 'package:submersion/features/rules/presentation/pages/rules_page.dart';
 import 'package:submersion/features/tank_presets/presentation/pages/tank_presets_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/weight_presets/presentation/pages/weight_preset_editor_page.dart';
 import 'package:submersion/features/weight_presets/presentation/pages/weight_presets_page.dart';
 import 'package:submersion/features/tank_presets/presentation/pages/tank_preset_edit_page.dart';
@@ -227,6 +231,7 @@ import 'package:submersion/core/router/media_documents_locations.dart';
 import 'package:submersion/core/router/training_locations.dart';
 import 'package:submersion/features/media_documents/presentation/pages/media_documents_page.dart';
 import 'package:submersion/features/training/presentation/pages/training_page.dart';
+import 'package:submersion/features/training/presentation/reference_topics.dart';
 import 'package:submersion/features/tracks/domain/track_kind.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_map_page.dart';
 import 'package:submersion/features/tracks/presentation/pages/tracks_page.dart';
@@ -535,6 +540,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'cns-otu',
                     name: 'cnsOtu',
                     builder: (context, state) => const CnsOtuPage(),
+                  ),
+                  GoRoute(
+                    path: 'unit-converter',
+                    name: 'unitConverter',
+                    builder: (context, state) => const UnitConverterPage(),
                   ),
                   // The GPS logger moved into the Tracks area; keep old deep
                   // links working.
@@ -1019,6 +1029,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   decoded: state.extra! as BuddyCardDecoded,
                 ),
               ),
+              // Buddy groups (issue #5814), before :buddyId so "groups" is
+              // never read as a buddy id.
+              GoRoute(
+                path: 'groups',
+                name: 'buddyGroups',
+                builder: (context, state) => const BuddyGroupsPage(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    name: 'newBuddyGroup',
+                    builder: (context, state) => const BuddyGroupEditPage(),
+                  ),
+                  GoRoute(
+                    path: ':groupId',
+                    name: 'buddyGroup',
+                    builder: (context, state) => BuddyGroupEditPage(
+                      groupId: state.pathParameters['groupId'],
+                    ),
+                  ),
+                ],
+              ),
               GoRoute(
                 path: ':buddyId',
                 name: 'buddyDetail',
@@ -1168,6 +1199,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ],
               ),
             ],
+          ),
+
+          // Training Reference, the reference topics such as hand signals
+          // (#5864). Read-only: no records, so no leave guard. Each topic
+          // opens at its own address under the tab's, as a phone shows it.
+          GoRoute(
+            path: '/reference',
+            name: 'reference',
+            pageBuilder: (context, state) => trainingHostPage(
+              const TrainingPage(tab: TrainingTab.reference),
+            ),
+            routes: [referenceTopicRoute()],
           ),
 
           // Dive Centers
@@ -1327,6 +1370,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'geographic',
                 name: 'insightsGeographic',
                 builder: (context, state) => const InsightsGeographicPage(),
+              ),
+              GoRoute(
+                path: 'map',
+                name: 'insightsMap',
+                builder: (context, state) => const InsightsMapPage(),
               ),
               GoRoute(
                 path: 'marine-life',
