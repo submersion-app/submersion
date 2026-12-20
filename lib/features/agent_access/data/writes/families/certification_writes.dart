@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:submersion/core/constants/certification_enums.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/credential_rules.dart';
@@ -43,7 +45,11 @@ class CertificationWrites extends WritableEntry {
       'agency\'s id; level one of that agency\'s levels. A card needs a name '
       'or a level. buddy_id makes it a buddy\'s card. instructor_id, a buddy, '
       'fills instructor_name and instructor_number from them. is_archived '
-      'keeps a card as a record that no longer warns or counts.';
+      'keeps a card as a record that no longer warns or counts. '
+      'credential_card_numbers holds the card numbers of the extra '
+      'credentials, by agency id, such as {"cmas": "GER/F00-123456"}; it '
+      'replaces them all, and each key must be the agency of one of the '
+      'card\'s additional_credentials. card_number is the primary one\'s.';
 
   @override
   late final Map<String, FieldCodec> fields = {
@@ -52,6 +58,7 @@ class CertificationWrites extends WritableEntry {
     'agency': const FieldCodec.text(maxLength: 100),
     'level': const FieldCodec.text(maxLength: 100, nullable: true),
     'card_number': _nullableText,
+    'credential_card_numbers': const FieldCodec.textMap(),
     'issue_date': const FieldCodec.calendarDate(nullable: true),
     'expiry_date': const FieldCodec.calendarDate(nullable: true),
     'instructor_id': const FieldCodec.reference('buddies', nullable: true),
@@ -100,6 +107,10 @@ class CertificationWrites extends WritableEntry {
         );
       }
     }
+    final numbersProblem =
+        _credentialCardNumbersProblem(check, card) ??
+        _primaryNumberProblem(check);
+    if (numbersProblem != null) return numbersProblem;
     if (!check.values.containsKey('agency') &&
         !check.values.containsKey('level')) {
       return null;
@@ -202,6 +213,55 @@ class CertificationWrites extends WritableEntry {
   Future<void> delete(String id, String? ownerId) =>
       _r.certifications.deleteCertification(id);
 
+  /// A number under a key that is not the agency of one of the card's extra
+  /// credentials: it would be dropped on save, so the write is refused.
+  static PlanBlock? _credentialCardNumbersProblem(
+    WriteCheck check,
+    Map<String, Object?> card,
+  ) {
+    final raw = check.values['credential_card_numbers'];
+    if (raw is! String) return null;
+    final numbers = jsonDecode(raw) as Map<String, dynamic>;
+    final credentials = card['additional_credentials'];
+    final agency = card['agency'];
+    final listed = {
+      if (credentials is List)
+        for (final c in credentials)
+          if (c is Map && c['agency'] is String && c['agency'] != agency)
+            c['agency'] as String,
+    };
+    final stray = [
+      for (final key in numbers.keys)
+        if (!listed.contains(key)) key,
+    ];
+    if (stray.isEmpty) return null;
+    return PlanBlock(
+      BlockReason.invalidValue,
+      'credential_card_numbers: ${stray.join(', ')} is not the agency of '
+      'one of the card\'s additional_credentials.',
+    );
+  }
+
+  /// A new primary agency that holds an extra number: the save keeps no
+  /// extra number for the primary agency, so the number would be lost
+  /// without a word. The agent sends credential_card_numbers with the
+  /// change, and card_number when that number becomes the card's own.
+  static PlanBlock? _primaryNumberProblem(WriteCheck check) {
+    final agency = check.values['agency'];
+    if (agency is! String ||
+        check.values.containsKey('credential_card_numbers')) {
+      return null;
+    }
+    final held = check.document?['credential_card_numbers'];
+    if (held is! Map || !held.containsKey(agency)) return null;
+    return PlanBlock(
+      BlockReason.invalidValue,
+      'agency: credential_card_numbers holds $agency\'s number, which the '
+      'primary agency cannot keep. Send credential_card_numbers without '
+      '$agency, and card_number if that number becomes the card\'s own.',
+    );
+  }
+
   /// The course whose representative card a change to [id] can move.
   Future<Map<String, int>> _courseRefresh(String id) async {
     final card = await _r.certifications.getCertificationById(id);
@@ -227,6 +287,9 @@ class CertificationWrites extends WritableEntry {
       level: kept('level', card.level),
       additionalCredentials: card.additionalCredentials,
       cardNumber: kept('card_number', card.cardNumber),
+      credentialCardNumbers: values.containsKey('credential_card_numbers')
+          ? _decodedNumbers(values['credential_card_numbers'])
+          : card.credentialCardNumbers,
       issueDate: day('issue_date', card.issueDate),
       expiryDate: day('expiry_date', card.expiryDate),
       instructorName: kept('instructor_name', card.instructorName),
@@ -241,4 +304,9 @@ class CertificationWrites extends WritableEntry {
       updatedAt: card.updatedAt,
     );
   }
+
+  /// A parsed `credential_card_numbers` value as a map.
+  static Map<String, String> _decodedNumbers(Object? parsed) => parsed is String
+      ? (jsonDecode(parsed) as Map<String, dynamic>).cast<String, String>()
+      : const {};
 }

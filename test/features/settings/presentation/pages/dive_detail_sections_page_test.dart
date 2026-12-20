@@ -18,6 +18,14 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   ) async => state = state.copyWith(diveDetailSections: sections);
 
   @override
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) async => state = state.copyWith(
+    diveDetailSections: sections,
+    diveDetailOrderCustomised: true,
+  );
+
+  @override
   Future<void> resetDiveDetailSections() async =>
       state = state.copyWith(clearDiveDetailSections: true);
 
@@ -40,6 +48,14 @@ class _MockSettingsNotifierWithSections extends StateNotifier<AppSettings>
   Future<void> setDiveDetailSections(
     List<DiveDetailSectionConfig> sections,
   ) async => state = state.copyWith(diveDetailSections: sections);
+
+  @override
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) async => state = state.copyWith(
+    diveDetailSections: sections,
+    diveDetailOrderCustomised: true,
+  );
 
   @override
   Future<void> resetDiveDetailSections() async =>
@@ -413,6 +429,28 @@ void main() {
       for (final id in DiveDetailSectionId.values) {
         expect(find.text(id.description), findsOneWidget);
       }
+    });
+
+    testWidgets('a drag marks the order as the diver\'s own', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 4000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(_buildTestWidget());
+      await tester.pumpAndSettle();
+
+      tester
+          .widget<ReorderableListView>(find.byType(ReorderableListView))
+          .onReorderItem!(0, 1);
+      await tester.pumpAndSettle();
+
+      final settings = ProviderScope.containerOf(
+        tester.element(find.byType(DiveDetailSectionsPage)),
+      ).read(settingsProvider);
+      expect(settings.diveDetailOrderCustomised, isTrue);
+      expect(
+        settings.diveDetailSections.first.id,
+        DiveDetailSectionId.decoStatus,
+      );
     });
   });
 }

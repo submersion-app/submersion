@@ -10,6 +10,7 @@ import 'package:submersion/features/certification_agencies/presentation/certific
 import 'package:submersion/features/certification_agencies/presentation/iart_course_category.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/tdi_course_category.dart';
+import 'package:submersion/features/certification_agencies/presentation/vdst_course_category.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_plate.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_merge_banner.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
@@ -86,11 +87,14 @@ class CertificationAgencyEditPage extends ConsumerWidget {
           // categories on their own websites, not into a progression/
           // specialties split (issues #3072, #3357). Display-only: the
           // stored value and the ladder/specialty split behind
-          // ladderFor/specialtiesFor are unaffected.
+          // ladderFor/specialtiesFor are unaffected. VDST keeps its ladder
+          // as Progression and groups only its other courses (issue #5735).
           if (agencyId == CertificationAgency.tdi.name)
             ..._tdiLevelSections(l10n, catalog)
           else if (agencyId == CertificationAgency.iart.name)
             ..._iartLevelSections(l10n, catalog)
+          else if (agencyId == CertificationAgency.vdst.name)
+            ..._vdstLevelSections(l10n, catalog)
           else ...[
             _LevelSection(
               title: l10n.certifications_edit_group_progression,
@@ -162,7 +166,37 @@ List<Widget> _iartLevelSections(
   l10n: l10n,
 );
 
-/// Shared shape behind [_tdiLevelSections] and [_iartLevelSections]: one
+/// VDST's ladder as the usual Progression section, then its other courses
+/// grouped by course category instead of one Specialties section (issue
+/// #5735). The ladder stays one reorderable section, so a diver's own VDST
+/// rung can be dragged among the DTSA grades; a custom specialty lands in
+/// the Specialties catch-all of [_levelSectionsByCategory].
+List<Widget> _vdstLevelSections(
+  AppLocalizations l10n,
+  CertificationCatalog catalog,
+) {
+  final agencyId = CertificationAgency.vdst.name;
+  return [
+    _LevelSection(
+      title: l10n.certifications_edit_group_progression,
+      agencyId: agencyId,
+      catalog: catalog,
+      levels: catalog.ladderFor(agencyId),
+      reorderable: true,
+    ),
+    ..._levelSectionsByCategory(
+      categories: VdstCourseCategory.values,
+      grouped: groupVdstSpecialties(catalog),
+      categoryLabel: (c) => c.label(l10n),
+      agencyId: agencyId,
+      catalog: catalog,
+      l10n: l10n,
+    ),
+  ];
+}
+
+/// Shared shape behind [_tdiLevelSections], [_iartLevelSections] and the
+/// specialties of [_vdstLevelSections]: one
 /// section per non-empty category, in order, then a diver's own custom
 /// level under this agency -- which [grouped] never assigns a category,
 /// since the category map keys off entry.builtIn -- split into a

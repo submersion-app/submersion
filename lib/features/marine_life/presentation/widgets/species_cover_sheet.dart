@@ -2,9 +2,12 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/features/marine_life/presentation/widgets/species_crop_strip.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_strip_tiles.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The side of a tile on the sheet: larger than the strip's, since the
+/// sheet is where a cover is chosen.
+const _tileSide = 96.0;
 
 /// What the diver chose in the cover sheet (issue #5771).
 sealed class SpeciesCoverChoice extends Equatable {
@@ -173,7 +176,7 @@ class _SpeciesCoverSheet extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(Radii.r8),
             child: SizedBox.square(
-              dimension: kSpeciesStripTile,
+              dimension: _tileSide,
               child: SpeciesStripThumb(entry: entry),
             ),
           ),

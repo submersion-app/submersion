@@ -23,6 +23,7 @@ import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
+import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
@@ -48,6 +49,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_s
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 part 'diver_settings_incidents_shown.dart';
+part 'diver_settings_dive_detail_order.dart';
 
 class DiverSettingsRepository {
   /// [syncRepository] is for tests that fail a clock stamp.
@@ -184,7 +186,11 @@ class DiverSettingsRepository {
       if (row == null) return null;
       // A list an older build saved has no Near-misses entry; the diver's
       // choice is kept apart for that case (see DiveIncidentsShownStore).
-      return await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row));
+      // Then an order the diver never arranged follows the current default
+      // (issue #5940).
+      return _withResolvedOrder(
+        await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row)),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get settings for diver: $diverId',
@@ -656,6 +662,7 @@ class DiverSettingsRepository {
                 diveDetailSections: Value(
                   DiveDetailSectionConfig.sectionsToJson(s.diveDetailSections),
                 ),
+                diveDetailOrderCustomised: Value(s.diveDetailOrderCustomised),
                 diveDetailLayout: Value(s.diveDetailLayout.name),
                 siteDetailSections: Value(
                   SiteDetailSectionConfig.sectionsToJson(s.siteDetailSections),
@@ -743,20 +750,8 @@ class DiverSettingsRepository {
       await _db.transaction(() async {
         // When the row was last written, read before this write moves it:
         // the honest clock for a row with none (see _markSettingsPending).
-        final lastWrittenAt = (await _rowFor(diverId))?.updatedAt;
-        await (_db.update(
-          _db.diverSettings,
-        )..where((t) => t.diverId.equals(diverId))).write(
-          RawValuesInsertable<DiverSetting>({
-            ...changed,
-            ...DiverSettingsCompanion(
-              updatedAt: Value(now),
-              marineLifeNamingLevelAdopted: choseLevel
-                  ? const Value(false)
-                  : const Value.absent(),
-            ).toColumns(false),
-          }),
-        );
+        final row = await _rowFor(diverId);
+        final lastWrittenAt = row?.updatedAt;
         // A list arrangement change stamps only its own clock (issue #3748):
         // stamping the row clock for a sort would republish this device's
         // copy of every other setting over a peer's newer change. The marine
@@ -766,14 +761,35 @@ class DiverSettingsRepository {
         final synced = changed.keys.where(
           (name) => !isDeviceLocalColumn('diverSettings', name),
         );
+        final rowClock = !synced.every(
+          (name) =>
+              arrangement.containsValue(name) ||
+              namingLevel.containsValue(name),
+        );
+        // A save that stamps the row clock anyway also brings the stored
+        // dive detail order up to the one the page shows (issue #5940),
+        // judged against the row this transaction writes.
+        final catchUp = rowClock
+            ? await _diveDetailOrderCatchUp(diverId, row, settings, columns)
+            : const <String, Expression<Object>>{};
+        await (_db.update(
+          _db.diverSettings,
+        )..where((t) => t.diverId.equals(diverId))).write(
+          RawValuesInsertable<DiverSetting>({
+            ...catchUp,
+            ...changed,
+            ...DiverSettingsCompanion(
+              updatedAt: Value(now),
+              marineLifeNamingLevelAdopted: choseLevel
+                  ? const Value(false)
+                  : const Value.absent(),
+            ).toColumns(false),
+          }),
+        );
         await _markSettingsPending(
           diverId,
           now,
-          rowClock: !synced.every(
-            (name) =>
-                arrangement.containsValue(name) ||
-                namingLevel.containsValue(name),
-          ),
+          rowClock: rowClock,
           arrangementClock: synced.any(arrangement.containsValue),
           namingLevelClock: synced.any(namingLevel.containsValue),
           notify: false,
@@ -1161,6 +1177,7 @@ class DiverSettingsRepository {
       diveDetailSections: Value(
         DiveDetailSectionConfig.sectionsToJson(settings.diveDetailSections),
       ),
+      diveDetailOrderCustomised: Value(settings.diveDetailOrderCustomised),
       diveDetailLayout: Value(settings.diveDetailLayout.name),
       siteDetailSections: Value(
         SiteDetailSectionConfig.sectionsToJson(settings.siteDetailSections),
@@ -1224,6 +1241,23 @@ class DiverSettingsRepository {
   // ============================================================================
 
   static const _defaults = AppSettings();
+
+  /// [settings] with the dive detail order the page shows and the flag that
+  /// order implies (see `resolveDiveDetailOrder`). The next save that
+  /// stamps the row clock writes both (see `_diveDetailOrderCatchUp`), so a
+  /// device still on an older build then shows the same order. A save of a
+  /// fact group alone (a list sort, the naming level) stamps only its own
+  /// clock and leaves them for a later one.
+  static AppSettings _withResolvedOrder(AppSettings settings) {
+    final resolved = resolveDiveDetailOrder(
+      settings.diveDetailSections,
+      flag: settings.diveDetailOrderCustomised,
+    );
+    return settings.copyWith(
+      diveDetailSections: resolved.sections,
+      diveDetailOrderCustomised: resolved.customised,
+    );
+  }
 
   AppSettings _mapRowToAppSettings(DiverSetting row) {
     return AppSettings(
@@ -1480,6 +1514,7 @@ class DiverSettingsRepository {
       diveDetailSections: DiveDetailSectionConfig.sectionsFromJson(
         row.diveDetailSections,
       ),
+      diveDetailOrderCustomised: row.diveDetailOrderCustomised,
       diveDetailLayout: DiveDetailLayout.fromName(row.diveDetailLayout),
       siteDetailSections: SiteDetailSectionConfig.sectionsFromJson(
         row.siteDetailSections,

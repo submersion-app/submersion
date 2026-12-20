@@ -105,27 +105,41 @@ class _SpeciesPageState extends ConsumerState<SpeciesPage> {
             subject: QuerySubject.species,
             root: speciesQueryEntity,
           ),
-          IconButton(
-            key: const ValueKey('species_practice'),
-            icon: const Icon(Icons.quiz_outlined),
-            tooltip: l10n.marineLife_speciesPage_practiceTooltip,
-            onPressed: () => context.push('/species/practice'),
-          ),
-          IconButton(
-            key: const ValueKey('species_map'),
-            icon: const Icon(Icons.map_outlined),
-            tooltip: l10n.speciesMap_openTooltip,
-            onPressed: () => context.push('/species/map'),
-          ),
+          // Practice, the map and the manager, each with its name rather
+          // than an icon alone (issue #5905).
           PopupMenuButton<String>(
             key: const ValueKey('species_more_menu'),
-            onSelected: (_) => context.push('/species/manage'),
+            onSelected: (path) => context.push(path),
             itemBuilder: (context) => [
-              PopupMenuItem(
-                key: const ValueKey('manage_catalog'),
-                value: 'manage',
-                child: Text(l10n.marineLife_speciesPage_manageCatalogTooltip),
-              ),
+              for (final (key, path, icon, label) in [
+                (
+                  'species_practice',
+                  '/species/practice',
+                  Icons.quiz_outlined,
+                  l10n.marineLife_speciesPage_practiceTooltip,
+                ),
+                (
+                  'species_map',
+                  '/species/map',
+                  Icons.map_outlined,
+                  l10n.speciesMap_openTooltip,
+                ),
+                (
+                  'manage_catalog',
+                  '/species/manage',
+                  Icons.library_books_outlined,
+                  l10n.marineLife_speciesPage_manageCatalogTooltip,
+                ),
+              ])
+                PopupMenuItem(
+                  key: ValueKey(key),
+                  value: path,
+                  child: ListTile(
+                    leading: Icon(icon),
+                    title: Text(label),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
             ],
           ),
         ],

@@ -223,16 +223,17 @@ class SidemountStandInSweep {
         final he = t.read<double>('he_percent');
         final role = t.read<String>('tank_role');
         final source = t.read<String?>('role_source');
-        final gasHandSet = HandSetMarks.decode(
-          t.read<String?>('hand_set_fields'),
-        ).contains(CylinderHandSetField.gasMix.name);
+        final marks = HandSetMarks.decode(t.read<String?>('hand_set_fields'));
+        final gasHandSet = marks.contains(CylinderHandSetField.gasMix.name);
         final mixChanges = o2 != change.o2 || he != change.he;
         // As on download and re-parse, the setting outranks a role read
-        // off the transmitter's name.
+        // off the transmitter's name, but never a role the diver marked as
+        // set by hand (issue #5801).
         final roleIsComputers =
-            source == TankRoleSource.sidemountStandIn.name ||
-            source == TankRoleSource.transmitterName.name ||
-            (source == null && role == openCircuitGasRole(o2));
+            !marks.contains(CylinderHandSetField.role.name) &&
+            (source == TankRoleSource.sidemountStandIn.name ||
+                source == TankRoleSource.transmitterName.name ||
+                (source == null && role == openCircuitGasRole(o2)));
         final roleChanges =
             roleIsComputers &&
             (role != change.role.name ||
