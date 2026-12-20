@@ -246,8 +246,14 @@ class PdfSharedComponents {
     );
   }
 
-  /// Build an empty stamp area box for professional template.
-  static pw.Widget buildStampArea({required String label, double size = 100}) {
+  /// The Official Stamp box: empty for a hand stamp, or holding [stampSvg],
+  /// a dive center's stamp already checked with `StampSvg.parse` (issue
+  /// #6013), fitted inside it.
+  static pw.Widget buildStampArea({
+    required String label,
+    double size = 100,
+    String? stampSvg,
+  }) {
     return pw.Container(
       width: size,
       height: size + 16,
@@ -270,15 +276,20 @@ class PdfSharedComponents {
               border: pw.Border.all(color: PdfColors.grey400, width: 1.5),
               borderRadius: pw.BorderRadius.circular(4),
             ),
-            child: pw.Center(
-              child: pw.Text(
-                '',
-                style: const pw.TextStyle(
-                  fontSize: 10,
-                  color: PdfColors.grey300,
-                ),
-              ),
-            ),
+            child: stampSvg == null
+                ? pw.Center(
+                    child: pw.Text(
+                      '',
+                      style: const pw.TextStyle(
+                        fontSize: 10,
+                        color: PdfColors.grey300,
+                      ),
+                    ),
+                  )
+                : pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.SvgImage(svg: stampSvg, fit: pw.BoxFit.contain),
+                  ),
           ),
         ],
       ),

@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:submersion/core/constants/gas_mix_display.dart';
+import 'package:submersion/features/dive_centers/domain/value_objects/stamp_svg.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_list_display.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
@@ -51,6 +52,11 @@ import 'package:submersion/core/services/pdf_templates/pdf_notes_markdown.dart';
 class PdfTemplateDetailed extends PdfTemplateBuilder {
   @override
   PdfTemplate get templateType => PdfTemplate.detailed;
+
+  /// How many stamps this template has parsed, for the test that holds an
+  /// export to one parse per center.
+  @visibleForTesting
+  int debugStampParses = 0;
 
   @override
   Future<List<int>> buildPdf({
@@ -150,6 +156,21 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       );
     }
 
+    // Each center's stamp, checked once per export however many of its dives
+    // there are (issue #6013). A stamp can arrive by sync or restore, so
+    // only one that passes StampSvg.parse is printed.
+    final stamps = <String, String?>{};
+    String? stampFor(Dive dive) {
+      final center = dive.diveCenter;
+      if (center == null || !includeVerificationAreas) return null;
+      return stamps.putIfAbsent(center.id, () {
+        final source = center.stampSvg;
+        if (source == null) return null;
+        debugStampParses++;
+        return StampSvg.parse(source)?.source;
+      });
+    }
+
     // One dive per page. A MultiPage rather than a Page so an unusually long
     // note or a long cylinder list spills onto a continuation sheet instead of
     // being clipped, which is the failure this template is fixing.
@@ -168,6 +189,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
             profile: _seriesFor(dive, profiles),
             signatures: diveSignatures?[dive.id],
             includeVerificationAreas: includeVerificationAreas,
+            stampSvg: stampFor(dive),
             gearArrangement: gearArrangement,
             diveTypesById: diveTypesById,
             diveRolesById: diveRolesById,
@@ -206,6 +228,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     PdfProfileSeries? profile,
     List<Signature>? signatures,
     required bool includeVerificationAreas,
+    String? stampSvg,
     required EquipmentArrangement gearArrangement,
     required Map<String, DiveTypeEntity> diveTypesById,
     required Map<String, DiveRole> diveRolesById,
@@ -260,7 +283,8 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       ..._notesSection(dive, l10n, annotationTimes),
       ..._customFieldsSection(dive, l10n),
       ..._signatureSection(signatures, dates: dates, l10n: l10n),
-      if (includeVerificationAreas) ..._verificationSection(l10n),
+      if (includeVerificationAreas)
+        ..._verificationSection(l10n, stampSvg: stampSvg),
     ];
   }
 
@@ -946,7 +970,10 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     ];
   }
 
-  List<pw.Widget> _verificationSection(AppLocalizations l10n) {
+  List<pw.Widget> _verificationSection(
+    AppLocalizations l10n, {
+    String? stampSvg,
+  }) {
     return [
       _sectionTitle(l10n.pdf_sectionVerification),
       pw.SizedBox(height: 6),
@@ -961,7 +988,10 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
             label: l10n.pdf_buddySignature,
           ),
           pw.SizedBox(width: 24),
-          PdfSharedComponents.buildStampArea(label: l10n.pdf_officialStamp),
+          PdfSharedComponents.buildStampArea(
+            label: l10n.pdf_officialStamp,
+            stampSvg: stampSvg,
+          ),
         ],
       ),
     ];

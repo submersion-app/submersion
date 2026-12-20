@@ -178,6 +178,10 @@ int pdfImageCount(List<int> bytes) {
 String _unescape(String raw) =>
     raw.replaceAll(r'\(', '(').replaceAll(r'\)', ')').replaceAll(r'\\', r'\');
 
+/// The inflated content streams of [bytes], for a test that asserts on what
+/// a page draws rather than on its text, such as a vector image's fill.
+Iterable<String> pdfContentStreams(List<int> bytes) => _streamPayloads(bytes);
+
 /// Inflates every `stream ... endstream` object, skipping the ones that are not
 /// zlib-compressed (images, embedded fonts) rather than failing on them.
 Iterable<String> _streamPayloads(List<int> bytes) sync* {

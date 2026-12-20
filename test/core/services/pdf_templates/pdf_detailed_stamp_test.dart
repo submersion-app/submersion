@@ -1,0 +1,109 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/pdf_templates.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_template_detailed.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../helpers/pdf_text.dart';
+
+/// The detailed logbook prints a dive's center stamp in its Official Stamp
+/// box (issue #6013).
+void main() {
+  const stamp =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+      '<path d="M0 0L20 0L20 20L0 20ZM5 5L5 15L15 15L15 5Z" fill="#2a3f9c" '
+      'fill-rule="evenodd"/></svg>';
+
+  final dates = PdfDateFormatter(
+    dateFormat: DateFormatPreference.ddmmyyyy,
+    timeFormat: TimeFormat.twentyFourHour,
+  );
+  const units = UnitFormatter(AppSettings());
+
+  DiveCenter center(String id, {String? stampSvg}) => DiveCenter(
+    id: id,
+    name: 'Blue Reef',
+    stampSvg: stampSvg,
+    createdAt: DateTime(2020),
+    updatedAt: DateTime(2020),
+  );
+
+  Dive dive(String id, DiveCenter? c) =>
+      Dive(id: id, dateTime: DateTime(2026, 8, 17, 11), diveCenter: c);
+
+  Future<List<int>> render(
+    List<Dive> dives, {
+    bool verification = true,
+    PdfTemplateDetailed? template,
+  }) => (template ?? PdfTemplateDetailed()).buildPdf(
+    dives: dives,
+    pageSize: PdfPageSize.a4,
+    dates: dates,
+    units: units,
+    includeVerificationAreas: verification,
+  );
+
+  /// The even-odd fill operator: only a stamp's paths draw with it.
+  int evenOddFills(List<int> bytes) => pdfContentStreams(bytes)
+      .map((s) => RegExp(r'(^|\s)f\*(\s|$)').allMatches(s).length)
+      .fold(0, (a, b) => a + b);
+
+  test('a dive at a center with a stamp prints it in the box', () async {
+    final bytes = await render([dive('d1', center('c1', stampSvg: stamp))]);
+
+    expect(evenOddFills(bytes), greaterThan(0));
+    expect(pdfVisibleText(bytes), contains('Official Stamp'));
+  });
+
+  test('the stamp is drawn in its own ink', () async {
+    final bytes = await render([dive('d1', center('c1', stampSvg: stamp))]);
+
+    // #2a3f9c as the PDF's 0-1 channels.
+    final ink = RegExp(r'0\.16\d* 0\.24\d* 0\.61\d* rg');
+    expect(pdfContentStreams(bytes).any(ink.hasMatch), isTrue);
+  });
+
+  test('no center, or a center with no stamp, keeps the empty box', () async {
+    final none = await render([dive('d1', null)]);
+    final unstamped = await render([dive('d2', center('c1'))]);
+
+    expect(evenOddFills(none), 0);
+    expect(evenOddFills(unstamped), 0);
+    expect(pdfVisibleText(unstamped), contains('Official Stamp'));
+  });
+
+  test('a stamp that is not a valid stamp document is not printed', () async {
+    const hostile =
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+        '<path d="M0 0L20 0L20 20Z" fill="#2a3f9c" fill-rule="evenodd"/>'
+        '<image href="https://example.invalid/x.png"/></svg>';
+    final bytes = await render([dive('d1', center('c1', stampSvg: hostile))]);
+
+    expect(evenOddFills(bytes), 0);
+  });
+
+  test('without verification areas there is no box and no stamp', () async {
+    final bytes = await render([
+      dive('d1', center('c1', stampSvg: stamp)),
+    ], verification: false);
+
+    expect(evenOddFills(bytes), 0);
+    expect(pdfVisibleText(bytes), isNot(contains('Official Stamp')));
+  });
+
+  test('dives at one center share one parse of its stamp', () async {
+    final shared = center('c1', stampSvg: stamp);
+    final template = PdfTemplateDetailed();
+    final bytes = await render([
+      for (var i = 0; i < 30; i++) dive('d$i', shared),
+      dive('other', center('c2', stampSvg: stamp)),
+    ], template: template);
+
+    expect(template.debugStampParses, 2);
+    expect(evenOddFills(bytes), greaterThanOrEqualTo(31));
+  });
+}
