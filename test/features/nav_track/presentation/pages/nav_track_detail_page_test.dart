@@ -274,6 +274,12 @@ void main() {
       final patterns = {for (final line in layer.polylines) line.pattern};
       expect(patterns, hasLength(1));
       expect(patterns.single, isNot(const StrokePattern.solid()));
+      // Round caps lengthen every dash by its stroke's width in all, so a
+      // gap stays open only when it is wider than the widest stroke.
+      final gap = patterns.single.segments![1];
+      for (final line in layer.polylines) {
+        expect(gap, greaterThan(line.strokeWidth + line.borderStrokeWidth));
+      }
     });
 
     testWidgets('keeps the plan hidden when the map scrolls out of the list '

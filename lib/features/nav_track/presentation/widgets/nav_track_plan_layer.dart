@@ -39,6 +39,17 @@ List<NavTrackPlanPlacement> navTrackPlanPlacements(SeacraftEncPlan plan) {
   ];
 }
 
+/// [plan]'s geometry (start point and waypoint offsets) as a value, for
+/// telling whether a re-read plan moved: the console file is read again on
+/// every change to the route, each time into a new plan object.
+Object navTrackPlanGeometryKey(SeacraftEncPlan plan) => Object.hash(
+  plan.origin,
+  Object.hashAll([
+    for (final waypoint in plan.waypoints)
+      Object.hash(waypoint.north, waypoint.east),
+  ]),
+);
+
 /// The planned course as a dashed line from the start through every
 /// waypoint, in the magenta of a plotted course on a nautical chart
 /// ([MapTrackColors.track]), so it reads apart from the depth-coloured
@@ -50,8 +61,15 @@ class NavTrackPlanLineLayer extends StatelessWidget {
 
   static const double _width = 3;
 
-  /// Dash and gap, in pixels, of the planned course.
-  static const List<double> _dashes = [10, 6];
+  /// The widest stroke drawn with the dashes: the light edge under the
+  /// line and its dark edge.
+  static const double _edgedWidth =
+      _width + (MapTrackStyle.edgeWidth + MapTrackStyle.haloWidth) * 2;
+
+  /// Dash and gap, in pixels, of the planned course. Every dash is stroked
+  /// with round caps, which add half the stroke's width at both ends, so
+  /// the gap is widened by the widest stroke to stay 6 px open.
+  static const List<double> _dashes = [10, 6 + _edgedWidth];
 
   @override
   Widget build(BuildContext context) {

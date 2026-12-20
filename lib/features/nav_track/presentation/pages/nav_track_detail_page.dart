@@ -440,6 +440,11 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
       );
       if (planned != null) return planned;
     }
+    if (route.anchor == null) {
+      // Not reached through the page, which shows a placeholder instead;
+      // a whole-world view rather than a crash if it ever is.
+      return const TrackCamera(center: LatLng(0, 0), zoom: 2);
+    }
     return navTrackCamera(route, padding: _padding, maxZoom: _maxZoom);
   }
 
@@ -454,7 +459,10 @@ class _RouteMapState extends ConsumerState<_RouteMap> {
     route.headingOffsetDeg,
     route.scaleFactor,
     route.points.length,
-    route.anchor == null ? settings?.plan : null,
+    switch (settings?.plan) {
+      final plan? when route.anchor == null => navTrackPlanGeometryKey(plan),
+      _ => null,
+    },
   );
 
   @override
