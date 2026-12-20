@@ -7543,6 +7543,73 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Stempel';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Stempel aanpassen';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Overgetrokken stempel';
+
+  @override
+  String get diveCenters_stamp_ink => 'Inkt';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Lichter';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Vetter';
+
+  @override
+  String get diveCenters_stamp_color => 'Inktkleur';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Zoals gefotografeerd';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Zwart';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Blauw';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rood';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Paars';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Stempel wordt overgetrokken';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Geen stempel gevonden op deze foto. Probeer meer licht, of schuif Inkt richting Vetter.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Deze stempel heeft te veel details om op te slaan. Snijd dichter rond de stempel bij, of schuif Inkt richting Lichter.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Deze foto kan niet worden gelezen. Probeer een andere foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Stempel toevoegen';
+
+  @override
+  String get diveCenters_stamp_replace => 'Stempel vervangen';
+
+  @override
+  String get diveCenters_stamp_remove => 'Stempel verwijderen';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografeer de stempel die dit duikcentrum in je logboek zet. Hij wordt afgedrukt in je PDF-logboek.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Voeg coördinaten toe aan je duikcentra om ze op de kaart te zien';
 

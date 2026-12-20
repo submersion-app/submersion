@@ -167,6 +167,44 @@ void main() {
     expect(background.b, lessThanOrEqualTo(40));
   });
 
+  group('stampSource', () {
+    test('a large photo becomes a 1600x1600 square', () {
+      final result = runImageEncodeRequest(
+        ImageEncodeRequest.fromBytes(
+          bytes: _jpeg(2400, 1800),
+          spec: ImageEncodeSpec.stampSource,
+        ),
+      );
+
+      expect(result.outcome, ImageEncodeOutcome.encoded);
+      final out = _decode(result.bytes!);
+      expect(out.width, 1600);
+      expect(out.height, 1600);
+    });
+
+    test('a white stamp on transparency still lands on white paper', () {
+      final source = img.Image(width: 64, height: 64, numChannels: 4);
+      img.fill(source, color: img.ColorRgba8(0, 0, 0, 0));
+      img.fillCircle(
+        source,
+        x: 32,
+        y: 32,
+        radius: 20,
+        color: img.ColorRgba8(255, 255, 255, 255),
+      );
+
+      final result = runImageEncodeRequest(
+        ImageEncodeRequest.fromBytes(
+          bytes: Uint8List.fromList(img.encodePng(source)),
+          spec: ImageEncodeSpec.stampSource,
+        ),
+      );
+
+      final corner = _decode(result.bytes!).getPixel(0, 0);
+      expect(corner.r, greaterThanOrEqualTo(240));
+    });
+  });
+
   test('a landscape source becomes a 512x512 square', () {
     final result = runImageEncodeRequest(
       ImageEncodeRequest.fromBytes(

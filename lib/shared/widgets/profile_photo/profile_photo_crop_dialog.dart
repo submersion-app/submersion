@@ -38,8 +38,8 @@ const _thumbnailEdge = 128;
   );
 }
 
-/// Shows the pan and zoom crop surface and returns the encoded 512x512 JPEG,
-/// or null if the user cancelled.
+/// Shows the pan and zoom crop surface and returns the JPEG encoded to
+/// [spec] (512x512 for an avatar), or null if the user cancelled.
 ///
 /// [mask] is the outline the viewport is drawn in: the shape the image is
 /// shown in afterwards, so the diver sees while cropping what will show.
@@ -56,6 +56,7 @@ Future<Uint8List?> showProfilePhotoCropDialog({
   required Uint8List sourceBytes,
   String? declaredName,
   ProfilePhotoCropMask mask = ProfilePhotoCropMask.circle,
+  ImageEncodeSpec spec = ImageEncodeSpec.avatar,
 }) {
   return showDialog<Uint8List?>(
     context: context,
@@ -63,6 +64,7 @@ Future<Uint8List?> showProfilePhotoCropDialog({
       sourceBytes: sourceBytes,
       declaredName: declaredName,
       mask: mask,
+      spec: spec,
     ),
   );
 }
@@ -71,12 +73,14 @@ class _ProfilePhotoCropDialog extends StatefulWidget {
   const _ProfilePhotoCropDialog({
     required this.sourceBytes,
     required this.mask,
+    required this.spec,
     this.declaredName,
   });
 
   final Uint8List sourceBytes;
   final String? declaredName;
   final ProfilePhotoCropMask mask;
+  final ImageEncodeSpec spec;
 
   @override
   State<_ProfilePhotoCropDialog> createState() =>
@@ -151,7 +155,11 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     }
     setState(() {
       _decoded = frame.image;
-      _backing = analysis.backing;
+      // Without a contrast backing, transparency is always light: a stamp's
+      // paper, never the dark backing a white logo gets.
+      _backing = widget.spec.contrastBacking || analysis.backing == null
+          ? analysis.backing
+          : lightAvatarBacking;
       _backingAnalysed = analysis.ok;
     });
   }
@@ -283,7 +291,7 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       result = await encodeStoredImage(
         ImageEncodeRequest.fromBytes(
           bytes: widget.sourceBytes,
-          spec: ImageEncodeSpec.avatar,
+          spec: widget.spec,
           cropRect: rect,
           declaredName: widget.declaredName,
           // An image the preview judged opaque is stored on the encoder's own

@@ -7735,6 +7735,73 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_field_logo => 'الشعار';
 
   @override
+  String get diveCenters_field_stamp => 'الختم';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'ضبط الختم';
+
+  @override
+  String get diveCenters_stamp_photo => 'الصورة';
+
+  @override
+  String get diveCenters_stamp_traced => 'الختم المرسوم';
+
+  @override
+  String get diveCenters_stamp_ink => 'الحبر';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'أفتح';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'أغمق';
+
+  @override
+  String get diveCenters_stamp_color => 'لون الحبر';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'كما في الصورة';
+
+  @override
+  String get diveCenters_stamp_color_black => 'أسود';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'أزرق';
+
+  @override
+  String get diveCenters_stamp_color_red => 'أحمر';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'أرجواني';
+
+  @override
+  String get diveCenters_stamp_tracing => 'جارٍ رسم الختم';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'لم يُعثر على ختم في هذه الصورة. جرّب إضاءة أكثر، أو حرّك الحبر نحو أغمق.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'يحتوي هذا الختم على تفاصيل كثيرة جدًا لحفظه. اقتصّ الصورة أقرب إلى الختم، أو حرّك الحبر نحو أفتح.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'تعذّرت قراءة هذه الصورة. جرّب صورة أخرى.';
+
+  @override
+  String get diveCenters_stamp_add => 'إضافة ختم';
+
+  @override
+  String get diveCenters_stamp_replace => 'استبدال الختم';
+
+  @override
+  String get diveCenters_stamp_remove => 'إزالة الختم';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'صوّر الختم الذي يضعه مركز الغوص هذا في سجلك. يُطبع في سجلك بصيغة PDF.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'أضف الإحداثيات إلى مراكز الغوص لرؤيتها على الخريطة';
 

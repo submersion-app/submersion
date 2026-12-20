@@ -7585,6 +7585,73 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Stempel';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Stempel anpassen';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Nachgezeichneter Stempel';
+
+  @override
+  String get diveCenters_stamp_ink => 'Tinte';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Heller';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Kräftiger';
+
+  @override
+  String get diveCenters_stamp_color => 'Tintenfarbe';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Wie fotografiert';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Schwarz';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Blau';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rot';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Lila';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Stempel wird nachgezeichnet';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Auf diesem Foto wurde kein Stempel gefunden. Versuche mehr Licht oder schiebe Tinte in Richtung Kräftiger.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Dieser Stempel hat zu viele Details zum Speichern. Schneide enger um den Stempel zu oder schiebe Tinte in Richtung Heller.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Dieses Foto konnte nicht gelesen werden. Versuche ein anderes Foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Stempel hinzufügen';
+
+  @override
+  String get diveCenters_stamp_replace => 'Stempel ersetzen';
+
+  @override
+  String get diveCenters_stamp_remove => 'Stempel entfernen';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografiere den Stempel, den dieses Tauchcenter in dein Logbuch setzt. Er wird in deinem PDF-Logbuch gedruckt.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Füge deinen Tauchcentern Koordinaten hinzu, um sie auf der Karte zu sehen';
 

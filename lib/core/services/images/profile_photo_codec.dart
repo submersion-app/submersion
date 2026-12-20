@@ -48,6 +48,17 @@ class ImageEncodeSpec {
     contrastBacking: true,
   );
 
+  /// A dive center's stamp, before it is traced into an SVG (issue #6013):
+  /// square like the logo, but larger and finer, so the stamp's small text
+  /// keeps its strokes. No contrast backing: a stamp is ink on paper, so any
+  /// transparency is paper and stays white. Never stored; the vectorizer
+  /// keeps only the SVG.
+  static const stampSource = ImageEncodeSpec(
+    maxDimension: 1600,
+    jpegQuality: 92,
+    square: true,
+  );
+
   /// Certification card face. Card text must stay readable, so the ceiling is
   /// higher and the source aspect ratio is preserved.
   static const certificationCard = ImageEncodeSpec(

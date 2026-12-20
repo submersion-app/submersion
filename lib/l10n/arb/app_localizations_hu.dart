@@ -7568,6 +7568,73 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_field_logo => 'Logó';
 
   @override
+  String get diveCenters_field_stamp => 'Pecsét';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Pecsét igazítása';
+
+  @override
+  String get diveCenters_stamp_photo => 'Fotó';
+
+  @override
+  String get diveCenters_stamp_traced => 'Átrajzolt pecsét';
+
+  @override
+  String get diveCenters_stamp_ink => 'Tinta';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Világosabb';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Erősebb';
+
+  @override
+  String get diveCenters_stamp_color => 'Tintaszín';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Ahogy a fotón';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Fekete';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Kék';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Piros';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Lila';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Pecsét átrajzolása';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Nem található pecsét ezen a fotón. Próbáld több fénnyel, vagy húzd a Tinta csúszkát az Erősebb felé.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Ez a pecsét túl részletes a mentéshez. Vágd szorosabban a pecsét köré, vagy húzd a Tinta csúszkát a Világosabb felé.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Ez a fotó nem olvasható. Próbálj egy másik fotót.';
+
+  @override
+  String get diveCenters_stamp_add => 'Pecsét hozzáadása';
+
+  @override
+  String get diveCenters_stamp_replace => 'Pecsét cseréje';
+
+  @override
+  String get diveCenters_stamp_remove => 'Pecsét eltávolítása';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fényképezd le a pecsétet, amelyet ez a merülőközpont a merülési naplódba tesz. A PDF-naplódba is bekerül.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Add hozzá a koordinátákat a búvárközpontjaidhoz, hogy lásd őket a térképen';
 

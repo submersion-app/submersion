@@ -7589,6 +7589,73 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Timbro';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Regola timbro';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Timbro ricalcato';
+
+  @override
+  String get diveCenters_stamp_ink => 'Inchiostro';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Più chiaro';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Più marcato';
+
+  @override
+  String get diveCenters_stamp_color => 'Colore dell\'inchiostro';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Come nella foto';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Nero';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Blu';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rosso';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Viola';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Ricalco del timbro';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Nessun timbro trovato in questa foto. Prova con più luce o sposta Inchiostro verso Più marcato.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Questo timbro ha troppi dettagli per essere salvato. Ritaglia più vicino al timbro o sposta Inchiostro verso Più chiaro.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Impossibile leggere questa foto. Prova con un\'altra foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Aggiungi timbro';
+
+  @override
+  String get diveCenters_stamp_replace => 'Sostituisci timbro';
+
+  @override
+  String get diveCenters_stamp_remove => 'Rimuovi timbro';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografa il timbro che questo diving mette sul tuo logbook. Viene stampato nel tuo logbook PDF.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Aggiungi coordinate ai tuoi centri immersioni per vederli sulla mappa';
 

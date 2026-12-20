@@ -7590,6 +7590,73 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_field_logo => 'Logotipo';
 
   @override
+  String get diveCenters_field_stamp => 'Carimbo';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Ajustar carimbo';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Carimbo traçado';
+
+  @override
+  String get diveCenters_stamp_ink => 'Tinta';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Mais claro';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Mais forte';
+
+  @override
+  String get diveCenters_stamp_color => 'Cor da tinta';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Como na foto';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Preto';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Azul';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Vermelho';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Roxo';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Traçando o carimbo';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Nenhum carimbo encontrado nesta foto. Tente com mais luz ou mova Tinta para Mais forte.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Este carimbo tem detalhes demais para ser salvo. Recorte mais perto do carimbo ou mova Tinta para Mais claro.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Não foi possível ler esta foto. Tente outra foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Adicionar carimbo';
+
+  @override
+  String get diveCenters_stamp_replace => 'Substituir carimbo';
+
+  @override
+  String get diveCenters_stamp_remove => 'Remover carimbo';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografe o carimbo que este centro de mergulho coloca no seu logbook. Ele é impresso no seu logbook em PDF.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Adicione coordenadas aos seus centros de mergulho para vê-los no mapa';
 

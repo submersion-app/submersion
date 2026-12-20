@@ -7421,6 +7421,73 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_field_logo => 'לוגו';
 
   @override
+  String get diveCenters_field_stamp => 'חותמת';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'התאמת חותמת';
+
+  @override
+  String get diveCenters_stamp_photo => 'תמונה';
+
+  @override
+  String get diveCenters_stamp_traced => 'חותמת משורטטת';
+
+  @override
+  String get diveCenters_stamp_ink => 'דיו';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'בהיר יותר';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'כהה יותר';
+
+  @override
+  String get diveCenters_stamp_color => 'צבע הדיו';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'כמו בתמונה';
+
+  @override
+  String get diveCenters_stamp_color_black => 'שחור';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'כחול';
+
+  @override
+  String get diveCenters_stamp_color_red => 'אדום';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'סגול';
+
+  @override
+  String get diveCenters_stamp_tracing => 'משרטט את החותמת';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'לא נמצאה חותמת בתמונה זו. נסו עם יותר אור, או הזיזו את הדיו לכיוון כהה יותר.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'בחותמת זו יש יותר מדי פרטים לשמירה. חתכו קרוב יותר לחותמת, או הזיזו את הדיו לכיוון בהיר יותר.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'לא ניתן לקרוא את התמונה. נסו תמונה אחרת.';
+
+  @override
+  String get diveCenters_stamp_add => 'הוספת חותמת';
+
+  @override
+  String get diveCenters_stamp_replace => 'החלפת חותמת';
+
+  @override
+  String get diveCenters_stamp_remove => 'הסרת חותמת';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'צלמו את החותמת שמרכז הצלילה הזה מטביע ביומן שלכם. היא מודפסת ביומן ה-PDF שלכם.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'הוסף קואורדינטות למרכזי הצלילה שלך כדי לראות אותם במפה';
 
