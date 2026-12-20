@@ -226,6 +226,21 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('sits beside the verdict with room, and above it without '
+      '(#5976)', (tester) async {
+    await pump(tester, width: 1100);
+    final figureWide = tester.getRect(find.byType(TrimFigure));
+    final verdictWide = tester.getRect(find.text(verdictOf(tester)));
+    expect(verdictWide.left, greaterThan(figureWide.right));
+    expect(verdictWide.top, lessThan(figureWide.bottom));
+
+    await pump(tester, width: 240);
+    final figureNarrow = tester.getRect(find.byType(TrimFigure));
+    final verdictNarrow = tester.getRect(find.text(verdictOf(tester)));
+    expect(verdictNarrow.top, greaterThanOrEqualTo(figureNarrow.bottom));
+    expect(tester.takeException(), isNull);
+  });
+
   for (final width in [320.0, 1100.0]) {
     testWidgets('fits at ${width.round()} px in German', (tester) async {
       await pump(tester, width: width, locale: const Locale('de'));
@@ -234,10 +249,13 @@ void main() {
       final figure = tester.getSize(find.byType(TrimFigure));
       // The figure keeps its small size on a wide card.
       expect(figure.width, lessThanOrEqualTo(TrimPreviewTile.figureWidth));
-      expect(
-        tester.getSize(find.byType(TrimPreviewTile)).height,
-        lessThan(100),
-      );
+      // One row on a wide card; a narrow one stacks the verdict under it.
+      if (width > 1000) {
+        expect(
+          tester.getSize(find.byType(TrimPreviewTile)).height,
+          lessThan(100),
+        );
+      }
     });
   }
 }

@@ -39,13 +39,18 @@ class TrimPreviewTile extends ConsumerStatefulWidget {
   final UnitFormatter units;
   final VoidCallback onPressed;
 
-  /// The figure's width: small enough to keep the tile a single row on a
-  /// phone, large enough to read the tilt. Off the spacing scale, as it
+  /// The figure's width: small enough to sit beside the verdict on most
+  /// phones, large enough to read the tilt. Off the spacing scale, as it
   /// sizes a drawing rather than a gap.
   static const double figureWidth = 112;
 
   /// The chevron after Check trim, a little under the label's line height.
   static const double _chevronSize = 18;
+
+  /// The least room the verdict needs beside the figure, at text scale 1:
+  /// a two-axis verdict in the longest locale (German) in two lines. With
+  /// less, the verdict goes under the figure instead (issue #5976).
+  static const double _minTextWidth = 180;
 
   @override
   ConsumerState<TrimPreviewTile> createState() => _TrimPreviewTileState();
@@ -117,9 +122,12 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
                 horizontal: Spacing.s12,
                 vertical: Spacing.s8,
               ),
-              child: Row(
-                children: [
-                  SizedBox(
+              // Beside the verdict while there is room for it, above it on a
+              // narrow card or with large text; the verdict and Check trim
+              // are never cut short, as the side view cannot show roll.
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final figure = SizedBox(
                     width: TrimPreviewTile.figureWidth,
                     // The verdict beside it says what the figure shows.
                     child: ExcludeSemantics(
@@ -134,42 +142,60 @@ class _TrimPreviewTileState extends ConsumerState<TrimPreviewTile> {
                             TrimFigureGeometry.aspect,
                       ),
                     ),
-                  ),
-                  const SizedBox(width: Spacing.s12),
-                  Expanded(
-                    child: Column(
+                  );
+                  final text = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        trimVerdictLine(result, l10n),
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: Spacing.s2),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              l10n.trim_card_openCalculator,
+                              style: link,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            size: TrimPreviewTile._chevronSize,
+                            color: scheme.primary,
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                  final room =
+                      constraints.maxWidth -
+                      TrimPreviewTile.figureWidth -
+                      Spacing.s12;
+                  final needed = MediaQuery.textScalerOf(
+                    context,
+                  ).scale(TrimPreviewTile._minTextWidth);
+                  if (room < needed) {
+                    return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          trimVerdictLine(result, l10n),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: Spacing.s2),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                l10n.trim_card_openCalculator,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: link,
-                              ),
-                            ),
-                            Icon(
-                              Icons.chevron_right,
-                              size: TrimPreviewTile._chevronSize,
-                              color: scheme.primary,
-                            ),
-                          ],
-                        ),
+                        figure,
+                        const SizedBox(height: Spacing.s8),
+                        text,
                       ],
-                    ),
-                  ),
-                ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      figure,
+                      const SizedBox(width: Spacing.s12),
+                      Expanded(child: text),
+                    ],
+                  );
+                },
               ),
             ),
           ),
