@@ -19190,6 +19190,10 @@
     "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
   },
   "settings_speciesId_model": "Model",
+  "settings_speciesId_diverModel": "Find divers in photos",
+  "@settings_speciesId_diverModel": {"description": "Title of the Marine life page row offering the diver model that a republished pack adds (issue #5887)."},
+  "settings_speciesId_diverModelOffer": "Marks the divers on your photos, so you can say who each one is.",
+  "@settings_speciesId_diverModelOffer": {"description": "What that download does, under its title."},
   "settings_speciesId_modelNotDownloaded": "Not downloaded",
   "settings_speciesId_modelNotAvailable": "Not available yet",
   "settings_speciesId_modelNotForDevice": "Not available for this device",
@@ -22896,10 +22900,12 @@
   "transfer_export_sectionHeader": "Export Data",
   "transfer_export_uddfSubtitle": "Universal Dive Data Format",
   "transfer_export_uddfTitle": "UDDF Export",
-  "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.",
+  "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
+  "transfer_import_aboutContentWeb": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "transfer_import_aboutTitle": "About Import",
   "transfer_import_fileImportSemanticLabel": "Import dive data from file",
-  "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud",
+  "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud",
+  "transfer_import_fileImportSubtitleWeb": "CSV, UDDF, Subsurface XML, Garmin FIT",
   "transfer_import_fileImportTitle": "File Import",
   "transfer_import_sectionHeader": "Import Data",
   "transfer_pdfExport_cancelButton": "Cancel",
@@ -22925,7 +22931,8 @@
   "transfer_section_computersTitle": "Dive Computers",
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF logbook",
   "transfer_section_exportTitle": "File Export",
-  "transfer_section_importSubtitle": "CSV, UDDF files",
+  "transfer_section_importSubtitle": "CSV, UDDF, and logbooks from other apps",
+  "transfer_section_importSubtitleWeb": "CSV, UDDF files",
   "transfer_section_importTitle": "File Import",
   "transfer_summary_description": "Import and export dive data",
   "transfer_summary_selectSection": "Select a section from the list",
@@ -24217,7 +24224,8 @@
   "universalImport_bulk_importAllAsNew": "Import all as new ({count})",
   "universalImport_bulk_skipAll": "Skip all ({count})",
   "universalImport_bulk_replaceSourceAll": "Replace all ({count})",
-  "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.",
+  "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
+  "universalImport_description_supportedFormatsWeb": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "universalImport_error_unsupportedFormat": "This format is not yet supported. Please export as UDDF or CSV.",
   "universalImport_fillDraft_ambiguous": "{count, plural, =1{Another dive fits this draft too. Choose the draft it fills.} other{Fits {count} drafts. Choose the one it fills.}}",
   "@universalImport_fillDraft_ambiguous": {
@@ -24497,6 +24505,45 @@
   "universalImport_snackbar_markedAs": "Marked as {action}",
   "universalImport_step_import": "Import",
   "universalImport_step_review": "Review",
+  "universalImport_step_selectFile": "Select File",
+  "universalImport_step_confirmSource": "Confirm Source",
+  "universalImport_step_mapFields": "Map Fields",
+  "universalImport_step_divers": "Divers",
+  "universalImport_step_photos": "Photos",
+  "importWizard_step_scan": "Scan",
+  "importWizard_step_confirm": "Confirm",
+  "importWizard_step_download": "Download",
+  "importWizard_step_signIn": "Sign In",
+  "importWizard_step_fetch": "Fetch",
+  "importWizard_step_permissions": "Permissions",
+  "importWizard_step_dateRange": "Date Range",
+  "importWizard_step_files": "Files",
+  "universalImport_detected_format": "Detected {format} file",
+  "universalImport_detected_unknown": "File format not recognized",
+  "universalImport_detected_sqlite": "Detected SQLite database",
+  "@universalImport_detected_format": {
+    "description": "Source confirmation step: the detected file format, when no source app is known.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "UDDF"
+      }
+    }
+  },
+  "universalImport_detected_appFormat": "Detected {app} {format} file",
+  "@universalImport_detected_appFormat": {
+    "description": "Source confirmation step: the detected source app and file format.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Shearwater"
+      },
+      "format": {
+        "type": "String",
+        "example": "UDDF"
+      }
+    }
+  },
   "universalImport_title": "File Import",
   "@universalImport_action_deselectAll": {
     "description": "Button label to deselect all items in a tab"
@@ -24632,6 +24679,24 @@
   },
   "@universalImport_description_supportedFormats": {
     "description": "Description text on the file selection step listing supported formats"
+  },
+  "@transfer_import_fileImportSubtitleWeb": {
+    "description": "Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases"
+  },
+  "@transfer_import_aboutContentWeb": {
+    "description": "About File Import text on the Transfer page in the web app, which reads no logbook databases"
+  },
+  "@universalImport_description_supportedFormatsWeb": {
+    "description": "Supported formats on the file selection step in the web app, which reads no logbook databases"
+  },
+  "@transfer_section_importSubtitleWeb": {
+    "description": "Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases"
+  },
+  "@universalImport_detected_unknown": {
+    "description": "Source confirmation step: the file's format was not recognized."
+  },
+  "@universalImport_detected_sqlite": {
+    "description": "Source confirmation step: a SQLite database that is not a logbook this device can read."
   },
   "@universalImport_error_unsupportedFormat": {
     "description": "Error message shown when the detected file format is not supported"
@@ -33473,6 +33538,8 @@
   "species_mediterranean_parrotfish_desc": "Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.",
   "species_two_banded_seabream_name": "Two-banded Seabream",
   "species_two_banded_seabream_desc": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.",
+  "species_bowmouth_guitarfish_name": "Bowmouth Guitarfish",
+  "species_bowmouth_guitarfish_desc": "Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.",
   "common_action_done": "Done",
   "common_action_more": "More",
   "common_label_displayName": "Display name",
@@ -36796,6 +36863,10 @@
   "@media_species_scanProgress": {"placeholders": {"percent": {"type": "String"}}},
   "media_species_unnamedFish": "Unnamed fish, tap to name",
   "media_species_unnamedFishLocked": "Unnamed fish",
+  "media_species_unnamedDiver": "Unnamed diver, tap to name",
+  "@media_species_unnamedDiver": {"description": "Screen reader label of the dot on a diver the app found in a photo and nobody has named yet (issue #5887); tapping it asks who it is."},
+  "media_species_unnamedDiverLocked": "Unnamed diver",
+  "@media_species_unnamedDiverLocked": {"description": "Screen reader label of that dot on a locked photo, where it cannot be tapped."},
   "media_species_moreChips": "{count, plural, =1{{count} more species} other{{count} more species}}",
   "@media_species_moreChips": {"description": "Screen reader label of the chip that counts the species left off the viewer's one line (issue #4825); the chip itself reads +N.", "placeholders": {"count": {"type": "int"}}},
   "media_species_listLocked": "Unlock to add or dismiss",
@@ -37013,6 +37084,8 @@
   "media_people_withoutSpot": "Tag without a spot",
   "media_people_done": "Done",
   "media_people_pickerTitle": "Who is this?",
+  "media_people_dismissMark": "Don't ask about this one",
+  "@media_people_dismissMark": {"description": "Action in the Who is this? picker opened from a diver the app found on a photo (issue #5887): stop asking about this person, on every device."},
   "media_people_searchHint": "Search buddies",
   "media_people_onThisDive": "On this dive",
   "media_people_everyoneElse": "Everyone else",

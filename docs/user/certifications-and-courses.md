@@ -174,7 +174,10 @@ and its training dives.
 
 The Courses list can show **All**, **In Progress** or **Completed** courses.
 A course whose start date is still to come reads **Upcoming** and is listed with
-the courses in progress.
+the courses in progress. Each status has its own icon: a check mark for
+completed, a calendar for upcoming and a cap for in progress. On a phone the
+status word opens the line under the course name, so the name and the date
+keep the room; on a wider screen it sits at the end of the row.
 
 ---
 

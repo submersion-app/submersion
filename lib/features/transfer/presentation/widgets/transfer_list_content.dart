@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/universal_import/presentation/widgets/import_formats_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
@@ -78,15 +79,31 @@ const _deviceSections = {'computers', 'navConsoles'};
 
 /// The sections this device offers: every one natively, and no dive
 /// computers or navigation consoles in a browser, which has no Bluetooth or
-/// USB to reach them.
+/// USB to reach them. A device that cannot open SQLite files names no other
+/// apps' logbooks under Import (issue #5945).
 final transferSectionsProvider = Provider<List<TransferSection>>((ref) {
   final caps = ref.watch(deviceCapabilitiesProvider);
-  if (caps.diveComputerDownload) return transferSections;
   return [
     for (final section in transferSections)
-      if (!_deviceSections.contains(section.id)) section,
+      if (caps.diveComputerDownload || !_deviceSections.contains(section.id))
+        section.id == 'import' && !caps.sqliteImport
+            ? _importSectionWithoutDatabases(section)
+            : section,
   ];
 });
+
+/// [section] with a subtitle that names only files.
+TransferSection _importSectionWithoutDatabases(TransferSection section) =>
+    TransferSection(
+      id: section.id,
+      icon: section.icon,
+      titleBuilder: section.titleBuilder,
+      subtitleBuilder: (context) => ImportFormatsText(
+        context.l10n,
+        readsDatabases: false,
+      ).transferSectionSubtitle,
+      color: section.color,
+    );
 
 /// Content widget for the transfer section list, used in master-detail layout.
 class TransferListContent extends ConsumerWidget {

@@ -32384,6 +32384,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_speciesId_model => 'Modell';
 
   @override
+  String get settings_speciesId_diverModel => 'Taucher in Fotos finden';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Markiert die Taucher auf deinen Fotos, damit du sagen kannst, wer wer ist.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Nicht heruntergeladen';
 
   @override
@@ -39141,7 +39148,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Verwende \"Daten importieren\" für das beste Ergebnis - das Dateiformat und die Quell-App werden automatisch erkannt. Die einzelnen Formatoptionen unten stehen auch für den direkten Zugriff zur Verfügung.';
+      '\"Daten importieren\" erkennt Dateiformat und Quell-App automatisch. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT sowie die Logbuch-Datenbanken von MacDive, Diving Log, DiveMate und Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"Daten importieren\" erkennt Dateiformat und Quell-App automatisch. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Über Import';
@@ -39152,7 +39163,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Erkennt automatisch CSV, UDDF, FIT und mehr';
+      'CSV, UDDF, Subsurface XML, Garmin FIT sowie Logbücher aus MacDive, Diving Log, DiveMate und Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Daten importieren';
@@ -39240,7 +39255,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transfer_section_exportTitle => 'Dateiexport';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV-, UDDF-Dateien';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF und Logbücher anderer Apps';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV-, UDDF-Dateien';
 
   @override
   String get transfer_section_importTitle => 'Dateiimport';
@@ -41384,7 +41403,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Wähle eine Tauchprotokoll-Datei zum Importieren aus. Unterstützte Formate sind CSV, UDDF, Subsurface XML und Garmin FIT.';
+      'Wähle eine Tauchprotokoll-Datei zum Importieren aus. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT sowie die Logbuch-Datenbanken von MacDive, Diving Log, DiveMate und Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Wähle eine Tauchprotokoll-Datei zum Importieren aus. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41756,6 +41779,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Überprüfen';
+
+  @override
+  String get universalImport_step_selectFile => 'Datei wählen';
+
+  @override
+  String get universalImport_step_confirmSource => 'Quelle bestätigen';
+
+  @override
+  String get universalImport_step_mapFields => 'Felder zuordnen';
+
+  @override
+  String get universalImport_step_divers => 'Taucher';
+
+  @override
+  String get universalImport_step_photos => 'Fotos';
+
+  @override
+  String get importWizard_step_scan => 'Suchen';
+
+  @override
+  String get importWizard_step_confirm => 'Bestätigen';
+
+  @override
+  String get importWizard_step_download => 'Herunterladen';
+
+  @override
+  String get importWizard_step_signIn => 'Anmelden';
+
+  @override
+  String get importWizard_step_fetch => 'Abrufen';
+
+  @override
+  String get importWizard_step_permissions => 'Berechtigungen';
+
+  @override
+  String get importWizard_step_dateRange => 'Zeitraum';
+
+  @override
+  String get importWizard_step_files => 'Dateien';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format-Datei erkannt';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'Dateiformat nicht erkannt';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite-Datenbank erkannt';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app-$format-Datei erkannt';
+  }
 
   @override
   String get universalImport_title => 'Daten importieren';
@@ -57036,6 +57114,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Silbrige Brasse mit zwei breiten schwarzen Binden, eine im Nacken und eine vor der Schwanzflosse, die in Schwärmen über Felsriffe im Mittelmeer und Ostatlantik zieht.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Rundkopf-Geigenrochen';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Haiähnlicher Rochen mit breitem, abgerundetem Kopf, dornigen Kämmen über den Augen und auf dem Rücken und weißen Punkten auf grauem Grund, der auf Sand nahe den Riffen des westlichen Indopazifiks ruht.';
+
+  @override
   String get common_action_done => 'Fertig';
 
   @override
@@ -61117,6 +61202,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Unbenannter Fisch';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Unbenannter Taucher, zum Benennen tippen';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Unbenannter Taucher';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61830,6 +61922,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Wer ist das?';
+
+  @override
+  String get media_people_dismissMark => 'Nicht mehr fragen';
 
   @override
   String get media_people_searchHint => 'Tauchpartner suchen';

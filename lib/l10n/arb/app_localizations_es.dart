@@ -32460,6 +32460,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_speciesId_model => 'Modelo';
 
   @override
+  String get settings_speciesId_diverModel =>
+      'Encontrar buceadores en las fotos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marca a los buceadores en tus fotos para que puedas decir quién es cada uno.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Sin descargar';
 
   @override
@@ -39248,7 +39256,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Usa \"Importar datos\" para la mejor experiencia: detecta automáticamente el formato de archivo y la aplicación de origen. Las opciones de formato individuales a continuación también están disponibles para acceso directo.';
+      '\"Importar datos\" detecta automáticamente el formato del archivo y la aplicación de origen. Entre los formatos compatibles están CSV, UDDF, Subsurface XML y Garmin FIT, y las bases de datos de bitácora de MacDive, Diving Log, DiveMate y Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"Importar datos\" detecta automáticamente el formato del archivo y la aplicación de origen. Entre los formatos compatibles están CSV, UDDF, Subsurface XML y Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Acerca de la importación';
@@ -39259,7 +39271,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Detecta automáticamente CSV, UDDF, FIT y más';
+      'CSV, UDDF, Subsurface XML, Garmin FIT y bitácoras de MacDive, Diving Log, DiveMate y Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Importar datos';
@@ -39349,7 +39365,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transfer_section_exportTitle => 'Exportar archivo';
 
   @override
-  String get transfer_section_importSubtitle => 'Archivos CSV, UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF y bitácoras de otras apps';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'Archivos CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'Importar archivo';
@@ -41494,7 +41514,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Selecciona un archivo de registro de inmersiones para importar. Los formatos compatibles incluyen CSV, UDDF, Subsurface XML y Garmin FIT.';
+      'Selecciona un archivo de registro de inmersiones para importar. Entre los formatos compatibles están CSV, UDDF, Subsurface XML y Garmin FIT, y las bases de datos de bitácora de MacDive, Diving Log, DiveMate y Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Selecciona un archivo de registro de inmersiones para importar. Entre los formatos compatibles están CSV, UDDF, Subsurface XML y Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41863,6 +41887,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Revisar';
+
+  @override
+  String get universalImport_step_selectFile => 'Seleccionar archivo';
+
+  @override
+  String get universalImport_step_confirmSource => 'Confirmar origen';
+
+  @override
+  String get universalImport_step_mapFields => 'Asignar campos';
+
+  @override
+  String get universalImport_step_divers => 'Buceadores';
+
+  @override
+  String get universalImport_step_photos => 'Fotos';
+
+  @override
+  String get importWizard_step_scan => 'Buscar';
+
+  @override
+  String get importWizard_step_confirm => 'Confirmar';
+
+  @override
+  String get importWizard_step_download => 'Descargar';
+
+  @override
+  String get importWizard_step_signIn => 'Iniciar sesión';
+
+  @override
+  String get importWizard_step_fetch => 'Obtener';
+
+  @override
+  String get importWizard_step_permissions => 'Permisos';
+
+  @override
+  String get importWizard_step_dateRange => 'Intervalo de fechas';
+
+  @override
+  String get importWizard_step_files => 'Archivos';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'Archivo $format detectado';
+  }
+
+  @override
+  String get universalImport_detected_unknown =>
+      'Formato de archivo no reconocido';
+
+  @override
+  String get universalImport_detected_sqlite =>
+      'Base de datos SQLite detectada';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'Archivo $format de $app detectado';
+  }
 
   @override
   String get universalImport_title => 'Importar Datos';
@@ -57190,6 +57271,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sargo plateado con dos anchas bandas negras, una en la nuca y otra delante de la cola, que forma bancos sobre arrecifes rocosos del Mediterráneo y el Atlántico oriental.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Tiburón raya';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Raya con aspecto de tiburón, de cabeza ancha y redondeada, con crestas espinosas sobre los ojos y el lomo y puntos blancos sobre fondo gris, que reposa en la arena cerca de los arrecifes del Indopacífico occidental.';
+
+  @override
   String get common_action_done => 'Listo';
 
   @override
@@ -61304,6 +61392,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Pez sin nombre';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Buceador sin nombre, toca para nombrarlo';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Buceador sin nombre';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -62020,6 +62115,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => '¿Quién es?';
+
+  @override
+  String get media_people_dismissMark => 'No preguntar por esta persona';
 
   @override
   String get media_people_searchHint => 'Buscar compañeros';

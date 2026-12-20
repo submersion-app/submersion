@@ -146,11 +146,14 @@ class SectionTitleToggle extends StatefulWidget {
     TextStyle style, {
     required List<String> labels,
     required bool withAccentIcon,
+    TextScaler? textScaler,
   }) {
     final names = labels.fold(
       0.0,
       (width, name) =>
-          width + _measure(context, name, style).width + 2 * labelPadding,
+          width +
+          _measure(context, name, style, textScaler: textScaler).width +
+          2 * labelPadding,
     );
     return names + (withAccentIcon ? _accentLead : 0);
   }

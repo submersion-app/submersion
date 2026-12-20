@@ -31928,6 +31928,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_speciesId_model => 'Model';
 
   @override
+  String get settings_speciesId_diverModel => 'Find divers in photos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marks the divers on your photos, so you can say who each one is.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Not downloaded';
 
   @override
@@ -38593,7 +38600,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.';
+      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'About Import';
@@ -38604,7 +38615,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud';
+      'CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'File Import';
@@ -38692,7 +38707,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transfer_section_exportTitle => 'File Export';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV, UDDF files';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF, and logbooks from other apps';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV, UDDF files';
 
   @override
   String get transfer_section_importTitle => 'File Import';
@@ -40808,7 +40827,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.';
+      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41170,6 +41193,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Review';
+
+  @override
+  String get universalImport_step_selectFile => 'Select File';
+
+  @override
+  String get universalImport_step_confirmSource => 'Confirm Source';
+
+  @override
+  String get universalImport_step_mapFields => 'Map Fields';
+
+  @override
+  String get universalImport_step_divers => 'Divers';
+
+  @override
+  String get universalImport_step_photos => 'Photos';
+
+  @override
+  String get importWizard_step_scan => 'Scan';
+
+  @override
+  String get importWizard_step_confirm => 'Confirm';
+
+  @override
+  String get importWizard_step_download => 'Download';
+
+  @override
+  String get importWizard_step_signIn => 'Sign In';
+
+  @override
+  String get importWizard_step_fetch => 'Fetch';
+
+  @override
+  String get importWizard_step_permissions => 'Permissions';
+
+  @override
+  String get importWizard_step_dateRange => 'Date Range';
+
+  @override
+  String get importWizard_step_files => 'Files';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'Detected $format file';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'File format not recognized';
+
+  @override
+  String get universalImport_detected_sqlite => 'Detected SQLite database';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'Detected $app $format file';
+  }
 
   @override
   String get universalImport_title => 'File Import';
@@ -56321,6 +56399,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Bowmouth Guitarfish';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.';
+
+  @override
   String get common_action_done => 'Done';
 
   @override
@@ -60324,6 +60409,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Unnamed fish';
 
   @override
+  String get media_species_unnamedDiver => 'Unnamed diver, tap to name';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Unnamed diver';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61030,6 +61121,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Who is this?';
+
+  @override
+  String get media_people_dismissMark => 'Don\'t ask about this one';
 
   @override
   String get media_people_searchHint => 'Search buddies';

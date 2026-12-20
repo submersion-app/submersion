@@ -59,6 +59,8 @@ void main() {
   });
 
   test('with the flag off the service loads no people detector', () async {
+    diverDetectionEnabled = false;
+
     await service.request(photo('m1'));
 
     expect(engine.loads.single.peopleDetector, isNull);
@@ -78,6 +80,7 @@ void main() {
   });
 
   test('turning the flag on loads the models again', () async {
+    diverDetectionEnabled = false;
     await service.request(photo('m1'));
     diverDetectionEnabled = true;
 

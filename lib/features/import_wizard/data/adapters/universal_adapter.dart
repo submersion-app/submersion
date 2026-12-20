@@ -46,6 +46,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_s
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_tag_providers.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/localized_import_title.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
@@ -228,8 +229,12 @@ final universalAdapterDiverMappingReadyProvider = Provider<bool>((ref) {
 /// Import source adapter for universal file imports (CSV, Subsurface XML,
 /// UDDF, auto-detected formats). Wraps [UniversalImportNotifier] into the
 /// unified import wizard framework.
-class UniversalAdapter implements ImportSourceAdapter {
+class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
   static const _log = LoggerService('UniversalAdapter');
+
+  /// The display name of a plain file import. Stored as the change log label,
+  /// so it stays English; screens show [localizedTitle] instead.
+  static const defaultDisplayName = 'File Import';
 
   /// [ref] belongs to the wizard's route and only lends its container: the
   /// adapter reads every provider through that container, which outlives the
@@ -241,7 +246,7 @@ class UniversalAdapter implements ImportSourceAdapter {
   /// download screen want (issue #4223).
   UniversalAdapter({
     required WidgetRef ref,
-    String displayName = 'File Import',
+    String displayName = defaultDisplayName,
     GarminImportRequest? garminImport,
   }) : _container = ProviderScope.containerOf(ref.context, listen: false),
        _displayName = displayName,
@@ -300,6 +305,14 @@ class UniversalAdapter implements ImportSourceAdapter {
   @override
   String get displayName => _displayName;
 
+  /// The translated "File Import" title for a plain file import; a subclass
+  /// that names its own source (divelogs.de) keeps that name.
+  @override
+  String localizedTitle(AppLocalizations l10n) =>
+      _displayName == defaultDisplayName
+      ? l10n.universalImport_title
+      : _displayName;
+
   @override
   String get defaultTagName {
     final state = readProvider(universalImportNotifierProvider);
@@ -350,6 +363,7 @@ class UniversalAdapter implements ImportSourceAdapter {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Select File',
+      localizedLabel: (l10n) => l10n.universalImport_step_selectFile,
       icon: Icons.file_open,
       builder: (context) => const FileSelectionStep(),
       canAdvance: universalAdapterFileSelectedProvider,
@@ -357,6 +371,7 @@ class UniversalAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Confirm Source',
+      localizedLabel: (l10n) => l10n.universalImport_step_confirmSource,
       icon: Icons.check_circle_outline,
       builder: (context) => const SourceConfirmationOrTriageStep(),
       canAdvance: universalAdapterSourceReadyProvider,
@@ -369,6 +384,7 @@ class UniversalAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Map Fields',
+      localizedLabel: (l10n) => l10n.universalImport_step_mapFields,
       icon: Icons.table_chart_outlined,
       builder: (context) => const FieldMappingStep(),
       canAdvance: universalAdapterMappingReadyProvider,
@@ -395,6 +411,7 @@ class UniversalAdapter implements ImportSourceAdapter {
   List<WizardStepDef> get payloadSteps => [
     WizardStepDef(
       label: 'Divers',
+      localizedLabel: (l10n) => l10n.universalImport_step_divers,
       icon: Icons.people_outline,
       builder: (context) => const DiverMappingStep(),
       canAdvance: universalAdapterDiverMappingReadyProvider,
@@ -414,6 +431,7 @@ class UniversalAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Photos',
+      localizedLabel: (l10n) => l10n.universalImport_step_photos,
       icon: Icons.photo_library_outlined,
       builder: (context) => const PhotoFolderStep(),
       canAdvance: universalAdapterPhotosReadyProvider,
@@ -483,7 +501,7 @@ class UniversalAdapter implements ImportSourceAdapter {
       return const ImportBundle(
         source: ImportSourceInfo(
           type: ImportSourceType.universal,
-          displayName: 'File Import',
+          displayName: defaultDisplayName,
         ),
         groups: {},
       );
