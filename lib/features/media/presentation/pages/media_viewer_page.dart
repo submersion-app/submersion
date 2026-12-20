@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -303,10 +304,7 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
     _pageController = PageController(initialPage: _currentIndex);
 
     // Set immersive mode for full-screen experience
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
+    enterImmersiveSystemUi();
   }
 
   @override
@@ -317,11 +315,7 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
     disposePhotoEditing();
     _pageController.dispose();
     _audio.dispose();
-    // Restore system UI
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
+    leaveImmersiveSystemUi();
     super.dispose();
   }
 

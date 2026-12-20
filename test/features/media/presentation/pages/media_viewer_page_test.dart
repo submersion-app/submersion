@@ -18,6 +18,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/marine_life_id_off.dart';
+import '../../../../helpers/system_ui_calls.dart';
 
 class _UnavailableResolver implements MediaSourceResolver {
   _UnavailableResolver(this.sourceType);
@@ -317,6 +318,40 @@ void main() {
 
     expect(find.byType(MediaViewerPage), findsNothing);
     expect(find.text('Open viewer'), findsOneWidget);
+  });
+
+  testWidgets('closing hands the system bars back, on Android 8 and 9 too', (
+    tester,
+  ) async {
+    final calls = recordSystemUiCalls(tester);
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MediaViewerPage(
+                  mediaList: [item('a'), item('b')],
+                  initialMediaId: 'a',
+                ),
+              ),
+            ),
+            child: const Text('Open viewer'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open viewer'));
+    await tester.pumpAndSettle();
+    expect(calls.last, contains('SystemUiMode.immersiveSticky'));
+
+    final opened = calls.length;
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    // edgeToEdge alone is skipped below Android 10 (#5987).
+    expect(calls.skip(opened), restoreSystemUiCalls);
   });
 
   testWidgets('empty list shows the localized empty message', (tester) async {
