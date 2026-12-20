@@ -54785,6 +54785,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '銀色のタイの仲間で、うなじと尾の付け根の手前に幅広い黒い帯が2本あり、地中海や東大西洋の岩礁の上を群れで泳ぎます。';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'シノノメサカタザメ';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'サメのような体つきのエイの仲間で、幅広く丸い頭、目の上と背中に沿ったとげのある隆起、灰色の地に白い斑点を持ち、インド西太平洋のサンゴ礁近くの砂地で休んでいます。';
+
+  @override
   String get common_action_done => '完了';
 
   @override

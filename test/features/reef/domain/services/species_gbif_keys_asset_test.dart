@@ -38,6 +38,13 @@ void main() {
       expect(speciesKeys['5210979'], 'sp_two_banded_seabream');
     });
 
+    test('maps the bowmouth guitarfish added in catalog version 5', () {
+      // Issue #5974: GBIF accepts Rhina ancylostoma, and the catalog's
+      // ancylostomus has to land on that same species key.
+      final speciesKeys = keys['speciesKeys'] as Map<String, dynamic>;
+      expect(speciesKeys['5963013'], 'sp_bowmouth_guitarfish');
+    });
+
     test('taxon whitelist is non-empty and plausible', () {
       final taxa = (keys['taxonKeys'] as List).cast<int>();
       expect(taxa, isNotEmpty);

@@ -57021,6 +57021,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Silbrige Brasse mit zwei breiten schwarzen Binden, eine im Nacken und eine vor der Schwanzflosse, die in Schwärmen über Felsriffe im Mittelmeer und Ostatlantik zieht.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Rundkopf-Geigenrochen';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Haiähnlicher Rochen mit breitem, abgerundetem Kopf, dornigen Kämmen über den Augen und auf dem Rücken und weißen Punkten auf grauem Grund, der auf Sand nahe den Riffen des westlichen Indopazifiks ruht.';
+
+  @override
   String get common_action_done => 'Fertig';
 
   @override
