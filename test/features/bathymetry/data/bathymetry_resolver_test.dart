@@ -108,6 +108,29 @@ void main() {
   final wet = [for (var i = 0; i < 10; i++) 50.0];
   final dry = [for (var i = 0; i < 10; i++) -5.0];
 
+  test('a grid its source calls provisional wins but is not definitive: '
+      'the lake pack reading an older offline archive', () async {
+    final stale = BathymetryGrid(
+      originLat: 12.14,
+      originLon: -68.31,
+      cellSizeLatDeg: 0.004,
+      cellSizeLonDeg: 0.004,
+      rows: 1,
+      cols: wet.length,
+      depthsMeters: wet,
+      sourceId: 'a',
+      resolutionMeters: 100,
+      fetchedAt: DateTime.utc(2026, 7, 28),
+      provisional: true,
+    );
+    final a = FakeSource('a', result: stale);
+    final b = FakeSource('b', result: gridWith(wet, 'b'));
+    final res = await BathymetryResolver(sources: [a, b]).resolve(p);
+    expect(res.grid, same(stale));
+    expect(res.definitive, isFalse);
+    expect(b.fetchCount, 0);
+  });
+
   test(
     'first covering source with a wet grid wins; later tiers untouched',
     () async {

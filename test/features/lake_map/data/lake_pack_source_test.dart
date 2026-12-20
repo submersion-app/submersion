@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -38,17 +39,29 @@ Uint8List _tile() {
 }
 
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail}) : super(cache: LakeTileCache(Directory.systemTemp));
+  _Repo({this.fail, this.revision})
+    : super(cache: LakeTileCache(Directory.systemTemp));
 
   final Exception? fail;
+
+  /// The archive revision the tiles come from; null for the current one.
+  final String? revision;
   int reads = 0;
   final Uint8List _bytes = _tile();
 
   @override
-  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+  Future<({Uint8List? bytes, String revision})> tileWithRevision(
+    LakeWater water,
+    int z,
+    int x,
+    int y,
+  ) async {
     reads++;
     if (fail != null) throw fail!;
-    return _bytes;
+    return (
+      bytes: _bytes,
+      revision: revision ?? LakeTileRepository.revisionOf(water),
+    );
   }
 }
 
@@ -129,6 +142,79 @@ void main() {
       source(locatorError: Exception('offline')).probe(inLake),
       throwsA(isA<BathymetryFetchException>()),
     );
+  });
+
+  group('never waits for the network', () {
+    // A pack still on its way: the release endpoint has not answered.
+    Future<LakeLocator?> loading() => Completer<LakeLocator?>().future;
+
+    test('a pack still loading fails at once, so the walk goes on', () async {
+      final s = LakePackSource(locator: loading, tiles: () async => _Repo());
+      await expectLater(
+        s.probe(inLake).timeout(const Duration(seconds: 5)),
+        throwsA(isA<BathymetryFetchException>()),
+      );
+    });
+
+    test('a pack still loading decides with the kept copy', () async {
+      final s = LakePackSource(
+        locator: loading,
+        keptLocator: () async => _locator(),
+        tiles: () async => _Repo(),
+      );
+      expect(await s.probe(outside), isNull);
+      expect((await s.probe(inLake))!.detail, 'swissBATHY3D');
+      final grid = await s.fetch(inLake, spanMeters: 2000);
+      expect(grid.sourceId, startsWith('lakepack:swissbathy3d:ch-test:'));
+    });
+
+    test('an unreachable pack decides with the kept copy', () async {
+      final s = LakePackSource(
+        locator: () async => throw Exception('offline'),
+        keptLocator: () async => _locator(),
+        tiles: () async => _Repo(),
+      );
+      expect((await s.probe(inLake))!.detail, 'swissBATHY3D');
+    });
+
+    test('an unreadable kept copy counts as none', () async {
+      final s = LakePackSource(
+        locator: loading,
+        keptLocator: () async => throw const FileSystemException('gone'),
+        tiles: () async => _Repo(),
+      );
+      await expectLater(
+        s.probe(inLake),
+        throwsA(isA<BathymetryFetchException>()),
+      );
+    });
+
+    test('a loaded pack wins over the kept copy', () async {
+      var keptReads = 0;
+      final s = LakePackSource(
+        locator: () async => _locator(),
+        keptLocator: () async {
+          keptReads++;
+          return null;
+        },
+        tiles: () async => _Repo(),
+      );
+      expect(await s.probe(inLake), isNotNull);
+      expect(keptReads, 0);
+    });
+  });
+
+  test('a grid from an older offline archive carries that revision and is '
+      'provisional; from the current one it is final', () async {
+    final stale = await source(
+      repo: _Repo(revision: 'b' * 12),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(stale.sourceId, 'lakepack:swissbathy3d:ch-test:${'b' * 12}');
+    expect(stale.provisional, isTrue);
+
+    final current = await source().fetch(inLake, spanMeters: 2000);
+    expect(current.sourceId, 'lakepack:swissbathy3d:ch-test:${'a' * 12}');
+    expect(current.provisional, isFalse);
   });
 
   test('reports each manifest once and takes its captions', () async {

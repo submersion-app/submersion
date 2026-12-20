@@ -71,6 +71,15 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
   double? _exaggeration;
   Timer? _settle;
 
+  /// Bumped by the retry after a terrain that failed to load: part of the
+  /// view's key, so the view starts over.
+  int _attempt = 0;
+
+  void _retry() => setState(() {
+    _attempt++;
+    _status = LakeViewStatus.starting;
+  });
+
   @override
   void dispose() {
     _settle?.cancel();
@@ -165,7 +174,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey(
-                'siteLake_${water.id}_${water.asset.sha256}_$exaggeration',
+                'siteLake_${water.id}_${water.asset.sha256}_${exaggeration}_'
+                '$_attempt',
               ),
               water: water,
               readTile: (z, x, y) => repository.tile(water, z, x, y),
@@ -205,6 +215,14 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         ),
         if (_status == LakeViewStatus.starting)
           const Center(child: CircularProgressIndicator()),
+        // Over the blank scene, which keeps retrying underneath and takes
+        // the message away when a tile arrives.
+        if (_status == LakeViewStatus.failed)
+          LakeMapMessage(
+            text: l10n.lakeMap_error_load,
+            onRetry: _retry,
+            opaque: true,
+          ),
         if (_status == LakeViewStatus.ready) ...[
           Positioned(
             right: Spacing.s8,

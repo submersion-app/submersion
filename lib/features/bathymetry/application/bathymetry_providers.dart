@@ -104,6 +104,9 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     late final BathymetryRepository repository;
     final lakePack = LakePackSource(
       locator: () => ref.read(lakeLocatorProvider.future),
+      // Decides from the copy kept on disk while the release endpoint is
+      // still answering, so no lookup waits for the network.
+      keptLocator: () => ref.read(lakeKeptLocatorProvider.future),
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
       // Grids of lake revisions no longer published go when a manifest is
       // first seen; cached rows never expire on their own.

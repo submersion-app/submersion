@@ -275,6 +275,52 @@ void main() {
       await repo.close();
     });
 
+    test('an older offline copy answers with its own revision', () async {
+      final water = _water();
+      // The manifest moved on to a revision this device has not downloaded.
+      final next = water.copyWith(
+        asset: water.asset.copyWith(
+          sha256: sha256.convert([1, 2, 3]).toString(),
+        ),
+      );
+      final oldRevision = LakeTileRepository.revisionOf(water);
+      final file = File(
+        p.join(temp.path, 'offline', '${water.id}-$oldRevision.pmtiles'),
+      );
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(_archive);
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        offline: LakeOfflineStore(Directory(p.join(temp.path, 'offline'))),
+        remote: (url) => throw StateError('no network'),
+      );
+      final read = await repo.tileWithRevision(next, 1, 1, 0);
+      expect(String.fromCharCodes(read.bytes!), 'tile 1/1/0');
+      expect(read.revision, oldRevision);
+      expect(read.revision, isNot(LakeTileRepository.revisionOf(next)));
+      await repo.close();
+    });
+
+    test(
+      'a tile from the network or the cache has the current revision',
+      () async {
+        final server = _Server(_archive);
+        final repo = LakeTileRepository(
+          cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+          remote: (url) => HttpRangeSource(
+            url,
+            client: MockClient.streaming((req, _) => server.handle(req)),
+          ),
+        );
+        final water = _water();
+        final current = LakeTileRepository.revisionOf(water);
+        expect((await repo.tileWithRevision(water, 2, 1, 3)).revision, current);
+        // Read again, now from the cache.
+        expect((await repo.tileWithRevision(water, 2, 1, 3)).revision, current);
+        await repo.close();
+      },
+    );
+
     test('a new revision of a lake is not read from the old archive', () async {
       final oldBytes = _archive;
       final server = _Server(oldBytes);

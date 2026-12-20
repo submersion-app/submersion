@@ -227,6 +227,17 @@ class TerrainStreamer {
   /// True until the first tile has been drawn.
   bool get loading => _render.isEmpty;
 
+  /// Nothing has been drawn and nothing is on its way: every root tile has
+  /// no data or failed at its last try (the archive cannot be read, the
+  /// material did not load). The tiles are still retried; this lets the
+  /// view say so instead of showing an empty scene.
+  bool get unavailable => terrainUnavailable(
+    roots: selector.roots,
+    stateOf: _stateOf,
+    failed: _failed.containsKey,
+    drawn: _render.isNotEmpty,
+  );
+
   /// Updates the wanted tile set for the camera at [eye] and starts the
   /// fetches it needs. Call once per frame, before [applyReady].
   void update({
@@ -658,6 +669,25 @@ class TerrainStreamer {
     _imageryTextures.clear();
     _imageryRetryAt.clear();
   }
+}
+
+/// Whether a terrain can draw nothing and has nothing left to wait for:
+/// nothing [drawn], and every root tile either holds no data or [failed] at
+/// its last try (it is retried meanwhile). A root that is loaded, still
+/// loading or not asked for yet keeps the terrain waiting.
+bool terrainUnavailable({
+  required Iterable<TileId> roots,
+  required TileState Function(TileId id) stateOf,
+  required bool Function(TileId id) failed,
+  required bool drawn,
+}) {
+  if (drawn) return false;
+  for (final root in roots) {
+    if (stateOf(root) == TileState.empty) continue;
+    // Loaded (drawn next frame), still loading, or not asked for yet.
+    if (!failed(root)) return false;
+  }
+  return true;
 }
 
 /// The shader's `imagery_mode` for a surface mode (see `lake_terrain.fmat`):

@@ -32,16 +32,32 @@ class LakeTileRepository {
   /// The tile's bytes (WebP, Terrarium-encoded elevation), or null when the
   /// archive has no tile there. Throws [RangeReadException] or
   /// [PmTilesException] when the archive cannot be read.
-  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async =>
+      (await tileWithRevision(water, z, x, y)).bytes;
+
+  /// [tile], with the revision of the archive the answer comes from (see
+  /// [revisionOf]): the manifest's current one, or that of an older offline
+  /// copy still serving the lake (see [_openReader]).
+  Future<({Uint8List? bytes, String revision})> tileWithRevision(
+    LakeWater water,
+    int z,
+    int x,
+    int y,
+  ) async {
     final cached = await cache.get(water, z, x, y);
-    if (cached != null) return cached;
+    if (cached != null) return (bytes: cached, revision: revisionOf(water));
     final open = await _reader(water);
     final bytes = await open.reader.tile(z, x, y);
     if (bytes != null && !open.local) {
       await cache.put(water, z, x, y, bytes);
     }
-    return bytes;
+    return (bytes: bytes, revision: open.revision);
   }
+
+  /// The revision of [water]'s current archive: the start of its SHA-256,
+  /// as the cache folders and offline file names carry it.
+  static String revisionOf(LakeWater water) =>
+      water.asset.sha256.substring(0, 12);
 
   /// The archive header of [water] (zoom range, bounds).
   Future<PmTilesHeader> header(LakeWater water) async =>
@@ -108,7 +124,13 @@ class LakeTileRepository {
         ? FileRangeSource(file)
         : _remote(water.asset.url);
     try {
-      return _Open(await PmTilesReader.open(source), local: file != null);
+      return _Open(
+        await PmTilesReader.open(source),
+        local: file != null,
+        revision:
+            (file == null ? null : LakeOfflineStore.revisionOfFile(file)) ??
+            revisionOf(water),
+      );
     } on Object {
       await source.close(); // its HTTP client, or its file handle
       rethrow;
@@ -117,8 +139,12 @@ class LakeTileRepository {
 }
 
 class _Open {
-  const _Open(this.reader, {required this.local});
+  const _Open(this.reader, {required this.local, required this.revision});
 
   final PmTilesReader reader;
   final bool local;
+
+  /// The revision of the archive [reader] reads (see
+  /// [LakeTileRepository.revisionOf]).
+  final String revision;
 }

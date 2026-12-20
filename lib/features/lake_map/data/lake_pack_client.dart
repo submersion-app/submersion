@@ -118,8 +118,7 @@ class LakePackClient {
   Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
     final asset = manifest.outlines;
     if (asset == null) return const [];
-    // Named by checksum: the manifest read from disk names the same file.
-    final name = 'outlines-${asset.sha256.substring(0, 12)}.geojson';
+    final name = _outlinesName(asset);
     final LakePackException failure;
     try {
       final bytes = await _get(asset.url);
@@ -142,6 +141,46 @@ class LakePackClient {
     }
     throw failure;
   }
+
+  /// Whether a verified copy of [manifest]'s outlines is kept on disk, so a
+  /// lake downloaded for offline use can place the diver's sites without a
+  /// connection. True when the release has no outlines.
+  Future<bool> keepsOutlines(LakePackManifest manifest) async {
+    final asset = manifest.outlines;
+    if (asset == null) return true;
+    final kept = await _read(_outlinesName(asset));
+    if (kept == null) return false;
+    try {
+      _parseOutlines(kept, asset);
+      return true;
+    } on LakePackException {
+      return false;
+    }
+  }
+
+  /// The manifest and outlines kept from the last fetch, read from disk
+  /// only: never touches the network, so a caller that must not wait for
+  /// the release endpoint can decide with them. Null when no usable pair is
+  /// kept.
+  Future<(LakePackManifest, List<LakeOutline>)?> kept() async {
+    final bytes = await _read(_manifestFile);
+    if (bytes == null) return null;
+    try {
+      final manifest = _parseManifest(bytes);
+      final asset = manifest.outlines;
+      if (asset == null) return (manifest, const <LakeOutline>[]);
+      final outlines = await _read(_outlinesName(asset));
+      if (outlines == null) return null;
+      return (manifest, _parseOutlines(outlines, asset));
+    } on LakePackException {
+      return null;
+    }
+  }
+
+  /// The kept outlines file of [asset], named by its checksum: the manifest
+  /// read from disk names the same file.
+  static String _outlinesName(LakePackAsset asset) =>
+      'outlines-${asset.sha256.substring(0, 12)}.geojson';
 
   static List<LakeOutline> _parseOutlines(
     List<int> bytes,

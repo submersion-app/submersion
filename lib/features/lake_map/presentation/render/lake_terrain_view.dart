@@ -68,8 +68,22 @@ class LakeFlyRequests extends ChangeNotifier {
   }
 }
 
-/// Where the view stands: still starting, drawing, or unable to draw.
-enum LakeViewStatus { starting, ready, unsupported }
+/// Where the view stands.
+enum LakeViewStatus {
+  /// Setting up, or waiting for the first terrain tile to be drawn.
+  starting,
+
+  /// Terrain is on screen.
+  ready,
+
+  /// The device cannot draw the view (no Flutter GPU).
+  unsupported,
+
+  /// No terrain could be loaded (the archive cannot be read, for one). The
+  /// view keeps retrying and turns [ready] if a tile arrives; a host can
+  /// offer to start it again.
+  failed,
+}
 
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
@@ -340,13 +354,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
     );
+    // Still starting: the view is ready once terrain is on screen (see
+    // _onTick), not when the scene is.
     setState(() {
       _scene = scene;
       _terrain = terrain;
       _paths = paths;
       _cameraComponent = cameraComponent;
     });
-    _setStatus(LakeViewStatus.ready);
   }
 
   void _setStatus(LakeViewStatus status) {
@@ -404,6 +419,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       fovY: _projection.fovRadiansY,
     );
     t.applyReady();
+    // Ready once terrain is drawn, failed while none can be: an archive that
+    // cannot be read must not leave a blank scene with live controls. Both
+    // follow the streamer, so a retry that succeeds turns the view ready.
+    if (!t.loading) {
+      _setStatus(LakeViewStatus.ready);
+    } else if (t.unavailable) {
+      _setStatus(LakeViewStatus.failed);
+    }
     final cameraComponent = _cameraComponent;
     if (cameraComponent != null) {
       _paths?.update(cameraComponent.toCamera(), _viewport);

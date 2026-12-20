@@ -92,7 +92,9 @@ class BathymetryResolver {
           continue;
         }
         if (grid.wetFraction >= minWetFraction) {
-          return anySourceFailed
+          // A grid its own source calls a stand-in is no more final than
+          // one reached past a failed source.
+          return anySourceFailed || grid.provisional
               ? BathymetryResolution.provisional(grid)
               : BathymetryResolution.ok(grid);
         }

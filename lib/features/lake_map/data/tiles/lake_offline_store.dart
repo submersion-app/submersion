@@ -85,6 +85,13 @@ class LakeOfflineStore {
     '^${RegExp.escape(water.id)}-[0-9a-f]{12}\\.pmtiles${finishedOnly ? '' : '(\\.part)?'}\$',
   );
 
+  /// The archive revision a finished offline copy's name carries (the start
+  /// of its SHA-256), or null for a name this store does not write.
+  static String? revisionOfFile(File file) =>
+      _revisionInName.firstMatch(p.basename(file.path))?.group(1);
+
+  static final _revisionInName = RegExp(r'-([0-9a-f]{12})\.pmtiles$');
+
   /// Bytes used by every offline lake, finished or partial.
   Future<int> sizeBytes() async {
     if (!await root.exists()) return 0;

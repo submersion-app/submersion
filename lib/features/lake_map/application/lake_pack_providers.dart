@@ -54,6 +54,18 @@ final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
   }
 });
 
+/// The lake locator from the manifest and outlines kept on disk by the last
+/// fetch, without the network: what the bathymetry source decides with while
+/// [lakeLocatorProvider] is still waiting for the release endpoint. Null
+/// when nothing usable is kept, and on the web.
+final lakeKeptLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
+  if (kIsWeb) return null;
+  final kept = await ref.watch(lakePackClientProvider).kept();
+  if (kept == null) return null;
+  final (manifest, outlines) = kept;
+  return LakeLocator(manifest: manifest, outlines: outlines);
+});
+
 /// The lake pack water a point (a dive site) lies in or next to.
 final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
   ref,

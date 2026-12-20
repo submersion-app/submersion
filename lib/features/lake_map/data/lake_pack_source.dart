@@ -31,11 +31,13 @@ class LakePackSource implements BathymetrySource {
   LakePackSource({
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
+    Future<LakeLocator?> Function()? keptLocator,
     this.onManifest,
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
   }) : _locator = locator,
+       _keptLocator = keptLocator,
        _tiles = tiles;
 
   /// Called once for every manifest this source reads, e.g. to drop cached
@@ -49,9 +51,11 @@ class LakePackSource implements BathymetrySource {
 
   /// The grid source id of [water]: origin source (for the caption), water
   /// and archive revision (so grids of an old revision can be dropped).
-  static String gridSourceId(LakeWater water) =>
+  /// [revision] is the archive the tiles came from, when that is not the
+  /// manifest's current one (an older offline copy).
+  static String gridSourceId(LakeWater water, {String? revision}) =>
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
-      '${water.asset.sha256.substring(0, 12)}';
+      '${revision ?? LakeTileRepository.revisionOf(water)}';
 
   /// Every grid source id the [manifest] can produce.
   static Set<String> gridSourceIds(LakePackManifest manifest) => {
@@ -66,6 +70,10 @@ class LakePackSource implements BathymetrySource {
   static const gridSourcePrefix = 'lakepack:';
 
   final Future<LakeLocator?> Function() _locator;
+
+  /// The locator built from the copies kept on disk, read without the
+  /// network; null keeps none.
+  final Future<LakeLocator?> Function()? _keptLocator;
   final Future<LakeTileRepository?> Function() _tiles;
 
   /// Cells across the span the zoom level is chosen for.
@@ -86,17 +94,32 @@ class LakePackSource implements BathymetrySource {
   @override
   double get minKnownFraction => 0.0;
 
-  /// The locator, or null when there is no usable pack (none published, a
-  /// newer schema). A pack that cannot be reached right now (network) throws
-  /// [BathymetryFetchException]: the resolver must not cache another
-  /// source's grid as final for a lake the pack covers.
+  /// The locator to decide with right now, or null when there is no usable
+  /// pack (none published, a newer schema).
+  ///
+  /// Never waits for the network: the resolver waits for every probe before
+  /// it fetches from any source, so a slow or silent release endpoint would
+  /// hold up the ocean sources too. The published pack once it has loaded;
+  /// until then (or when it cannot be reached) the copy kept on disk from
+  /// the last fetch. With neither, [BathymetryFetchException]: the walk goes
+  /// on at once, and its result stays provisional (no row written) rather
+  /// than another source's grid being cached as final for a lake the pack
+  /// covers.
   Future<LakeLocator?> _safeLocator() async {
-    final LakeLocator? locator;
-    try {
-      locator = await _locator();
-    } on Object catch (e) {
-      _log.debug('Lake pack unreachable', error: e);
-      throw BathymetryFetchException('lake pack unreachable: $e');
+    final now = await _settledNow(_locator);
+    LakeLocator? locator = now.locator;
+    if (!now.settled || now.error != null) {
+      if (now.error != null) {
+        _log.debug('Lake pack unreachable', error: now.error);
+      }
+      locator = await _keptSafely();
+      if (locator == null) {
+        throw BathymetryFetchException(
+          now.error == null
+              ? 'lake pack still loading'
+              : 'lake pack unreachable: ${now.error}',
+        );
+      }
     }
     if (locator != null && !identical(locator.manifest, _seenManifest)) {
       _seenManifest = locator.manifest;
@@ -111,6 +134,41 @@ class LakePackSource implements BathymetrySource {
       }
     }
     return locator;
+  }
+
+  /// What [load] has settled to by now, without waiting for it: a future
+  /// that has already completed (a provider that has loaded) answers in a
+  /// microtask, before the zero timer fires; one still on its way loses the
+  /// race and goes on in the background.
+  static Future<({bool settled, LakeLocator? locator, Object? error})>
+  _settledNow(Future<LakeLocator?> Function() load) {
+    final Future<LakeLocator?> future;
+    try {
+      future = load();
+    } on Object catch (e) {
+      return Future.value((settled: true, locator: null, error: e));
+    }
+    return Future.any([
+      future.then(
+        (locator) => (settled: true, locator: locator, error: null),
+        onError: (Object e) => (settled: true, locator: null, error: e),
+      ),
+      Future.delayed(
+        Duration.zero,
+        () => (settled: false, locator: null, error: null),
+      ),
+    ]);
+  }
+
+  /// The locator from the copies kept on disk, or null without one. Never
+  /// throws: no kept copy is as good as an unreadable one.
+  Future<LakeLocator?> _keptSafely() async {
+    try {
+      return await _keptLocator?.call();
+    } on Object catch (e) {
+      _log.debug('Kept lake pack unreadable', error: e);
+      return null;
+    }
   }
 
   @override
@@ -169,11 +227,16 @@ class LakePackSource implements BathymetrySource {
     final y0 = _tileY(north, n), y1 = _tileY(south, n);
 
     final tiles = <int, Uint8List>{};
+    // The archive revisions the tiles came from: an older offline copy
+    // still serves a lake whose manifest has moved on.
+    final revisions = <String>{};
     try {
       await Future.wait([
         for (var y = y0; y <= y1; y++)
           for (var x = x0; x <= x1; x++)
-            repo.tile(water, zoom, x, y).then((bytes) {
+            repo.tileWithRevision(water, zoom, x, y).then((read) {
+              revisions.add(read.revision);
+              final bytes = read.bytes;
               if (bytes != null) {
                 tiles[(y - y0) * (x1 - x0 + 1) + (x - x0)] = bytes;
               }
@@ -204,6 +267,12 @@ class LakePackSource implements BathymetrySource {
       maxCells: maxCells,
     );
     final grid = await _decode(job);
+    // A grid read (even in part) from an older archive is named after that
+    // revision and kept provisional: it is drawn, but no row is written, so
+    // once the current archive is there the next resolve reads it instead
+    // of a cached grid from the old one.
+    final current = LakeTileRepository.revisionOf(water);
+    final older = revisions.where((r) => r != current);
     return BathymetryGrid(
       originLat: grid.originLat,
       originLon: grid.originLon,
@@ -212,9 +281,13 @@ class LakePackSource implements BathymetrySource {
       rows: grid.rows,
       cols: grid.cols,
       depthsMeters: grid.depths,
-      sourceId: gridSourceId(water),
+      sourceId: gridSourceId(
+        water,
+        revision: older.isEmpty ? null : older.first,
+      ),
       resolutionMeters: grid.cellLat * _metresPerDegree,
       fetchedAt: DateTime.now(),
+      provisional: older.isNotEmpty,
     );
   }
 

@@ -218,6 +218,36 @@ void main() {
       expect(m, isNotNull);
     });
 
+    test('the kept pair is read from disk alone, never the network', () async {
+      final noNetwork = kept((req) async => fail('asked ${req.url}'));
+      expect(await noNetwork.kept(), isNull, reason: 'nothing kept yet');
+
+      final first = kept(online);
+      final manifest = (await first.fetchManifest())!;
+      // The manifest alone is not enough: the outlines place the sites.
+      expect(await noNetwork.kept(), isNull);
+      expect(await noNetwork.keepsOutlines(manifest), isFalse);
+
+      await first.fetchOutlines(manifest);
+      final pair = await noNetwork.kept();
+      expect(pair!.$1.waters.single.id, 'ch-zuerichsee');
+      expect(pair.$2.single.waterId, 'ch-zuerichsee');
+      expect(await noNetwork.keepsOutlines(manifest), isTrue);
+    });
+
+    test('a damaged kept outlines file does not count as kept', () async {
+      final first = kept(online);
+      final manifest = (await first.fetchManifest())!;
+      await first.fetchOutlines(manifest);
+      final outlines = temp.listSync().whereType<File>().singleWhere(
+        (f) => f.path.endsWith('.geojson'),
+      );
+      await outlines.writeAsString('{}');
+      final noNetwork = kept((req) async => fail('asked ${req.url}'));
+      expect(await noNetwork.keepsOutlines(manifest), isFalse);
+      expect(await noNetwork.kept(), isNull);
+    });
+
     test('a store that cannot be located never fails a fetch', () async {
       final client = LakePackClient(
         client: MockClient(online),
