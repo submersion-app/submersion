@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
@@ -31,6 +32,9 @@ class TripStoryHero extends ConsumerWidget {
     this.showEmptyState = true,
     this.showChecklist = true,
   });
+
+  /// Finds the countdown pill of a trip still to come, for tests.
+  static const countdownKey = Key('trip-story-hero-countdown');
 
   /// The trip whose name, type and dates the hero shows, where it is not
   /// the story's: the sitting's, on the trip page (issue #4527). Null
@@ -81,9 +85,14 @@ class TripStoryHero extends ConsumerWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${units.formatDate(trip.startDate)}'
-          ' - ${units.formatDate(trip.endDate)}'
-          ' (${context.l10n.trips_detail_durationDays(trip.durationDays)})',
+          switch (trip.durationDays) {
+            final days? =>
+              '${units.formatDate(trip.startDate)}'
+                  ' - ${units.formatDate(trip.endDate)}'
+                  ' (${context.l10n.trips_detail_durationDays(days)})',
+            // A trip not dated yet (issue #5287).
+            null => context.l10n.trips_list_datesNotSet,
+          },
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -102,11 +111,39 @@ class TripStoryHero extends ConsumerWidget {
           ),
         ] else if (trip.isUpcoming) ...[
           const SizedBox(height: 8),
-          Text(
-            context.l10n.trips_story_daysUntil(trip.daysUntilStart),
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.bold,
+          // A pill, so a planned trip's page has colour before it has a
+          // story (issue #5886).
+          DecoratedBox(
+            key: countdownKey,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.tertiaryContainer,
+              borderRadius: BorderRadius.circular(Radii.pill),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.s12,
+                vertical: Spacing.s4,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.calendar_today,
+                    size: 16,
+                    color: theme.colorScheme.onTertiaryContainer,
+                  ),
+                  const SizedBox(width: Spacing.s6),
+                  Flexible(
+                    child: Text(
+                      context.l10n.trips_story_daysUntil(trip.daysUntilStart),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: theme.colorScheme.onTertiaryContainer,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

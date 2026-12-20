@@ -120,11 +120,38 @@ void main() {
         'Tagged on 2 of 3',
       );
     });
+
+    group('another species (issue #5854)', () {
+      const lizardfish = NamedSpecies.species(
+        Species(
+          id: 'sp_lizardfish',
+          commonName: 'Lizardfish',
+          category: SpeciesCategory.fish,
+        ),
+      );
+
+      test('reads the species named when every photo is that one', () {
+        final edits = SpeciesReviewEdits.none.nameRow(r, lizardfish);
+        expect(reviewRowResult(l10n, r, edits), 'Tagged as Lizardfish');
+        expect(
+          reviewRowResult(l10n, r, edits, nameOf: (_) => 'Shown name'),
+          'Tagged as Shown name',
+        );
+      });
+
+      test('reads how many when only some photos are another species', () {
+        final edits = SpeciesReviewEdits.none
+            .nameItem(r, r.items.first, lizardfish)
+            .decideRow(r, keep: true);
+        expect(reviewRowResult(l10n, r, edits), 'Another species on 1 of 3');
+      });
+    });
   });
 
   group('SpeciesReviewRowTile', () {
     late List<bool?> rowCalls;
     late List<int> opened;
+    late int anotherCalls;
 
     Future<void> pump(
       WidgetTester tester,
@@ -136,6 +163,7 @@ void main() {
     }) async {
       rowCalls = [];
       opened = [];
+      anotherCalls = 0;
       tester.view.devicePixelRatio = 1.0;
       tester.view.physicalSize = Size(width, 800);
       addTearDown(tester.view.reset);
@@ -155,6 +183,7 @@ void main() {
                     row: r,
                     edits: edits,
                     onRow: rowCalls.add,
+                    onAnother: () => anotherCalls++,
                     onOpen: opened.add,
                   ),
                 ],
@@ -189,6 +218,55 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Auf 12 von 15 Fotos markiert'), findsOne);
       expect(find.byKey(const ValueKey('species_review_undo_s:sp1')), findsOne);
+    });
+
+    testWidgets('Another species sits beside Yes and No and fits a small '
+        'phone in a long language (issue #5854)', (tester) async {
+      await pump(
+        tester,
+        row(3),
+        width: 320,
+        textScale: 1.3,
+        locale: const Locale('de'),
+      );
+      expect(tester.takeException(), isNull);
+      final another = find.byKey(
+        const ValueKey('species_review_another_s:sp1'),
+      );
+      expect(
+        find.descendant(of: another, matching: find.text('Andere Art')),
+        findsOne,
+      );
+
+      await tester.tap(another);
+      expect(anotherCalls, 1);
+      expect(rowCalls, isEmpty);
+    });
+
+    testWidgets('a row named another species reads it, with Undo', (
+      tester,
+    ) async {
+      final r = row(2);
+      await pump(
+        tester,
+        r,
+        edits: SpeciesReviewEdits.none.nameRow(
+          r,
+          const NamedSpecies.species(
+            Species(
+              id: 'sp_lizardfish',
+              commonName: 'Lizardfish',
+              category: SpeciesCategory.fish,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Tagged as Lizardfish'), findsOne);
+      expect(
+        find.byKey(const ValueKey('species_review_another_s:sp1')),
+        findsNothing,
+      );
+      expect(find.byKey(const ValueKey('species_review_badge_m0')), findsOne);
     });
 
     testWidgets('a row of 40 photos on a phone is one line with +36', (

@@ -1,12 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/dive_computer/domain/entities/clock_sync.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A dive computer's own settings shown on its gear item's page: whether it
 /// is the favourite, whether the passive scan skips it, and its clock sync
@@ -112,6 +116,25 @@ class DiveComputerSettingsControl {
 /// whole-record operations (merge, re-parse all): why they are unavailable
 /// now, or null, and the runner that takes them through its sitting.
 typedef DiveComputerOperations = ({String? reason, RecordOperationRunner run});
+
+/// The whole-record operations a gear item page that edits in place offers
+/// [record] (named in the log), or null outside such a page: the reason
+/// they are unavailable now, and the runner that takes them through the
+/// item's sitting.
+DiveComputerOperations? itemPageOperations(
+  BuildContext context, {
+  required String record,
+}) {
+  final controller = RecordEditScope.maybeOf<EquipmentItem>(context);
+  if (controller == null) return null;
+  return (
+    reason: recordOperationReason(
+      context.l10n,
+      recordOperationBlockOf(controller),
+    ),
+    run: recordOperationRunnerOf(controller, record: record),
+  );
+}
 
 /// Runs [operation], named [task] in the log: through [operations] where
 /// the page edits in place, as a whole-record operation; else at once, as

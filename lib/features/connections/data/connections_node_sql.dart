@@ -13,7 +13,11 @@ class KindTable {
 }
 
 KindTable kindTable(ConnectionKind kind) => switch (kind) {
-  ConnectionKind.buddy => const KindTable('buddies', 'name', ['photo']),
+  // The suffix rides along so the node reads `Name (suffix)` (#5795).
+  ConnectionKind.buddy => const KindTable('buddies', 'name', [
+    'photo',
+    'name_suffix',
+  ]),
   ConnectionKind.site => const KindTable('dive_sites', 'name', [
     'region',
     'country',
@@ -145,9 +149,12 @@ class NeighboursOf {
   final where = [...scope.clauses, ...extraWhere];
   final params = [...scope.params, ...extraParams];
   final extra = t.extraColumns.map((c) => ', t.$c AS $c').join();
+  // A buddy is found by its name suffix too (issue #5795).
+  final searchesSuffix = kind == ConnectionKind.buddy;
   final outerWhere = labelLike == null
       ? ''
-      : "\nWHERE search_fold(t.${t.labelColumn}) LIKE ? ESCAPE '\\'";
+      : "\nWHERE (search_fold(t.${t.labelColumn}) LIKE ? ESCAPE '\\'"
+            "${searchesSuffix ? " OR search_fold(t.name_suffix) LIKE ? ESCAPE '\\'" : ''})";
   final innerCut = cutFirst
       ? '\n  ORDER BY dive_count DESC, m.entity_id ASC\n  LIMIT ?'
       : '';
@@ -166,7 +173,13 @@ JOIN ${t.table} t ON t.id = c.entity_id$outerWhere
 ORDER BY c.dive_count DESC, ${byRank ? 't.id' : 'label'} ASC$limitClause''';
   return (
     sql: sql,
-    params: [...params, if (cutFirst) limit, ?labelLike, if (!cutFirst) ?limit],
+    params: [
+      ...params,
+      if (cutFirst) limit,
+      ?labelLike,
+      if (searchesSuffix) ?labelLike,
+      if (!cutFirst) ?limit,
+    ],
   );
 }
 

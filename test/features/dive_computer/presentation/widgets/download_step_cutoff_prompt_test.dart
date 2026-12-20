@@ -111,7 +111,11 @@ void main() {
     mockService = MockDiveComputerService();
     when(mockService.downloadEvents).thenAnswer((_) => const Stream.empty());
     when(
-      mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+      mockService.startDownload(
+        any,
+        fingerprint: anyNamed('fingerprint'),
+        cutoff: anyNamed('cutoff'),
+      ),
     ).thenAnswer((_) async {});
 
     container = _buildContainer(mockService);
@@ -138,10 +142,66 @@ void main() {
         expect(find.text('Download new dives'), findsOneWidget);
         expect(find.text('Download all dives'), findsOneWidget);
         verifyNever(
-          mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+          mockService.startDownload(
+            any,
+            fingerprint: anyNamed('fingerprint'),
+            cutoff: anyNamed('cutoff'),
+          ),
         );
       },
     );
+
+    // Issue #5820: an empty saved marker (a backend that hands over no
+    // fingerprint) is no marker, so the prompt still offers the cutoff.
+    testWidgets('shows the prompt for an empty saved marker', (tester) async {
+      await _pump(
+        tester,
+        container,
+        computer: _computerWithFingerprint.copyWith(lastDiveFingerprint: ''),
+        firstSyncCutoffDefault: DateTime.utc(2026, 6, 12),
+      );
+      await tester.pump();
+
+      expect(find.text('Download new dives'), findsOneWidget);
+      verifyNever(
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
+      );
+    });
+
+    testWidgets('titles a first download as the first', (tester) async {
+      await _pump(
+        tester,
+        container,
+        computer: _computerWithoutFingerprint,
+        firstSyncCutoffDefault: DateTime.utc(2026, 6, 12),
+      );
+      await tester.pump();
+
+      expect(find.text('First download from this computer'), findsOneWidget);
+    });
+
+    // A computer that downloaded before but holds no marker (one that hands
+    // over no fingerprint, or the #5820 diver's) sees the prompt again: it
+    // must not claim this is the first download.
+    testWidgets('does not call a repeat download the first', (tester) async {
+      await _pump(
+        tester,
+        container,
+        computer: _computerWithoutFingerprint.copyWith(
+          lastDownload: DateTime(2026, 12, 1),
+        ),
+        firstSyncCutoffDefault: DateTime.utc(2026, 6, 12),
+      );
+      await tester.pump();
+
+      expect(find.text('First download from this computer'), findsNothing);
+      expect(find.text('Download Dives'), findsOneWidget);
+      expect(find.text('Download new dives'), findsOneWidget);
+    });
 
     testWidgets('auto-starts when a fingerprint exists', (tester) async {
       await _pump(
@@ -153,7 +213,11 @@ void main() {
       await tester.pump();
 
       verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
       ).called(1);
       expect(find.text('Download new dives'), findsNothing);
       expect(find.text('Download all dives'), findsNothing);
@@ -171,7 +235,11 @@ void main() {
       await tester.pump();
 
       verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
       ).called(1);
       expect(find.text('Download new dives'), findsNothing);
     });
@@ -187,7 +255,11 @@ void main() {
       await tester.pump();
 
       verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: anyNamed('cutoff'),
+        ),
       ).called(1);
       expect(find.text('Download new dives'), findsNothing);
     });
@@ -207,9 +279,16 @@ void main() {
       await tester.tap(find.text('Download new dives'));
       await tester.pump();
 
-      verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
-      ).called(1);
+      // The cutoff reaches the native download, which ends a newest-first
+      // transfer there (issue #5820).
+      final sent = verify(
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: captureAnyNamed('cutoff'),
+        ),
+      ).captured;
+      expect(sent, [cutoff]);
       expect(container.read(downloadNotifierProvider).sinceCutoff, cutoff);
     });
 
@@ -226,9 +305,14 @@ void main() {
       await tester.tap(find.text('Download all dives'));
       await tester.pump();
 
-      verify(
-        mockService.startDownload(any, fingerprint: anyNamed('fingerprint')),
-      ).called(1);
+      final sent = verify(
+        mockService.startDownload(
+          any,
+          fingerprint: anyNamed('fingerprint'),
+          cutoff: captureAnyNamed('cutoff'),
+        ),
+      ).captured;
+      expect(sent, [null]);
       final state = container.read(downloadNotifierProvider);
       expect(state.sinceCutoff, isNull);
       // "Download all dives" must not touch newDivesOnly (unlike

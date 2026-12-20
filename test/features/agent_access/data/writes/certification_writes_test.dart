@@ -69,6 +69,28 @@ void main() {
     },
   );
 
+  test('an agent archives and restores a card (#5601)', () async {
+    final id = await make('certifications', {'level': 'openWater'});
+    expect((await h.one('certifications', id))!['is_archived'], false);
+
+    await h.run([
+      updateOp('certifications', id, {'is_archived': true}),
+    ]);
+    expect((await h.one('certifications', id))!['is_archived'], true);
+
+    // An unrelated edit keeps the flag.
+    await h.run([
+      updateOp('certifications', id, {'notes': 'Kept as a record'}),
+    ]);
+    final kept = (await h.one('certifications', id))!;
+    expect([kept['notes'], kept['is_archived']], ['Kept as a record', true]);
+
+    await h.run([
+      updateOp('certifications', id, {'is_archived': false}),
+    ]);
+    expect((await h.one('certifications', id))!['is_archived'], false);
+  });
+
   test('a certification with neither title nor level is refused', () async {
     final plan = await h.preview([
       createOp('certifications', {'name': '  '}),
@@ -122,5 +144,105 @@ void main() {
     ]);
     expect(plan.items.single.block, isNull);
     expect(plan.items.single.diverId, kDiverA);
+  });
+  group('credential_card_numbers (issue #5734)', () {
+    Future<String> dualCard() async {
+      final id = await make('certifications', {
+        'agency': 'ffessm',
+        'level': 'ffessmN1',
+        'card_number': 'FF-1',
+      });
+      await db.customStatement(
+        'UPDATE certifications SET additional_credentials = '
+        '\'[{"agency":"cmas","level":"cmas1StarDiver"}]\' '
+        "WHERE id = '$id'",
+      );
+      return id;
+    }
+
+    test('an agent reads and writes an extra credential number', () async {
+      final id = await dualCard();
+      expect(
+        (await h.one('certifications', id))!['credential_card_numbers'],
+        {},
+      );
+
+      await h.run([
+        updateOp('certifications', id, {
+          'credential_card_numbers': {'cmas': ' GER-1 '},
+        }),
+      ]);
+      expect((await h.one('certifications', id))!['credential_card_numbers'], {
+        'cmas': 'GER-1',
+      });
+
+      // Another field's edit keeps the numbers.
+      await h.run([
+        updateOp('certifications', id, {'notes': 'Checked'}),
+      ]);
+      final card = (await h.one('certifications', id))!;
+      expect(card['credential_card_numbers'], {'cmas': 'GER-1'});
+      expect(card['card_number'], 'FF-1');
+
+      // The object replaces every number, so an empty one clears them.
+      await h.run([
+        updateOp('certifications', id, {
+          'credential_card_numbers': <String, Object?>{},
+        }),
+      ]);
+      expect(
+        (await h.one('certifications', id))!['credential_card_numbers'],
+        {},
+      );
+    });
+
+    test('a number for an agency the card does not list is refused', () async {
+      final id = await dualCard();
+      // One preview per change: a set may name a record only once.
+      Future<PlanBlock?> block(Object? numbers) async => (await h.preview([
+        updateOp('certifications', id, {'credential_card_numbers': numbers}),
+      ])).items.single.block;
+
+      expect((await block({'ssi': 'SSI-1'}))!.reason, BlockReason.invalidValue);
+      // The primary agency's number is card_number, not an extra one.
+      expect(
+        (await block({'ffessm': 'FF-2'}))!.reason,
+        BlockReason.invalidValue,
+      );
+      expect(await block('GER-1'), isNotNull);
+    });
+
+    test('a new primary agency that holds an extra number is refused '
+        'unless the numbers come with it', () async {
+      final id = await dualCard();
+      await h.run([
+        updateOp('certifications', id, {
+          'credential_card_numbers': {'cmas': 'GER-1'},
+        }),
+      ]);
+      Future<PlanBlock?> block(Map<String, Object?> values) async =>
+          (await h.preview([
+            updateOp('certifications', id, values),
+          ])).items.single.block;
+
+      final refused = await block({
+        'agency': 'cmas',
+        'level': 'cmas1StarDiver',
+      });
+      expect(refused!.reason, BlockReason.invalidValue);
+      expect(refused.detail, contains('credential_card_numbers'));
+
+      await h.run([
+        updateOp('certifications', id, {
+          'agency': 'cmas',
+          'level': 'cmas1StarDiver',
+          'card_number': 'GER-1',
+          'credential_card_numbers': <String, Object?>{},
+        }),
+      ]);
+      final card = (await h.one('certifications', id))!;
+      expect(card['card_number'], 'GER-1');
+      expect(card['credential_card_numbers'], {});
+    });
   });
 }

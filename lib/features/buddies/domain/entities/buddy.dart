@@ -4,8 +4,17 @@ import 'package:characters/characters.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/buddies/domain/certification_agency_match.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
+
+/// How a buddy is shown wherever buddies are told apart: the name, then the
+/// suffix in brackets (issue #5795). A null or blank suffix shows the bare
+/// name. The one formatter for every label, so SQL-backed lists match.
+String buddyLabel(String name, String? suffix) {
+  final s = suffix?.trim() ?? '';
+  return s.isEmpty ? name : '$name ($s)';
+}
 
 /// Dive buddy entity
 class Buddy extends Equatable {
@@ -16,6 +25,11 @@ class Buddy extends Equatable {
   /// with no profile on this library. Not the owner: that is [diverId].
   final String? linkedDiverId;
   final String name;
+
+  /// An optional label shown after [name] to tell buddies with the same name
+  /// apart, such as "Egypt" (issue #5795). Never part of the name: initials,
+  /// signatures, certificates, exports and name matching use [name] alone.
+  final String? nameSuffix;
   final String? email;
   final String? phone;
 
@@ -66,6 +80,7 @@ class Buddy extends Equatable {
     this.diverId,
     this.linkedDiverId,
     required this.name,
+    this.nameSuffix,
     this.email,
     this.phone,
     this.country,
@@ -127,15 +142,25 @@ class Buddy extends Equatable {
     if (agency == null || agency == CertificationAgency.other.name) {
       return title;
     }
-    // A stored "Name on the card" often already spells out the agency in its
-    // own casing/spacing ("Padi Rescue Diver", "PADI - Rescue Diver"), so
-    // compare loosely to avoid appending the agency a second time.
-    String loose(String s) =>
-        s.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
-    if (loose(title).contains(loose(agencyName!))) {
+    final stored = certificationTitle;
+    // Hydration fills the title with the level name, else the agency name,
+    // when the card has no name of its own.
+    final derived =
+        stored == null ||
+        stored == (certificationLevel == null ? agencyName : _levelName);
+    if (certificationTitleNamesAgency(title, agencyName!, derived: derived)) {
       return title;
     }
     return '$title · $agencyName';
+  }
+
+  /// The name with its suffix, as lists and pickers show it.
+  String get labelWithSuffix => buddyLabel(name, nameSuffix);
+
+  /// A suffix as stored: trimmed, and null when blank.
+  static String? normalizeNameSuffix(String? raw) {
+    final s = raw?.trim() ?? '';
+    return s.isEmpty ? null : s;
   }
 
   /// Get initials for avatar
@@ -169,6 +194,8 @@ class Buddy extends Equatable {
     String? diverId,
     String? linkedDiverId,
     String? name,
+    String? nameSuffix,
+    bool clearNameSuffix = false,
     String? email,
     String? phone,
     String? country,
@@ -196,6 +223,7 @@ class Buddy extends Equatable {
       diverId: diverId ?? this.diverId,
       linkedDiverId: linkedDiverId ?? this.linkedDiverId,
       name: name ?? this.name,
+      nameSuffix: clearNameSuffix ? null : nameSuffix ?? this.nameSuffix,
       email: email ?? this.email,
       phone: phone ?? this.phone,
       // [clearCountry] removes both: copyWith keeps a field on a null
@@ -233,6 +261,7 @@ class Buddy extends Equatable {
       diverId: diverId,
       linkedDiverId: linkedDiverId,
       name: name,
+      nameSuffix: nameSuffix,
       email: email,
       phone: phone,
       country: country,
@@ -265,6 +294,7 @@ class Buddy extends Equatable {
       diverId: diverId,
       linkedDiverId: null,
       name: name,
+      nameSuffix: nameSuffix,
       email: email,
       phone: phone,
       country: country,
@@ -294,6 +324,7 @@ class Buddy extends Equatable {
     diverId,
     linkedDiverId,
     name,
+    nameSuffix,
     email,
     phone,
     country,

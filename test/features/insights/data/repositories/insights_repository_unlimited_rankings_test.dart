@@ -27,6 +27,7 @@ void main() {
               name: 'Site $i',
               country: Value('Country $i'),
               region: Value('Region $i'),
+              bodyOfWater: Value('Water $i'),
               createdAt: 1,
               updatedAt: 1,
             ),
@@ -37,8 +38,8 @@ void main() {
             TripsCompanion.insert(
               id: 'trip$i',
               name: 'Trip $i',
-              startDate: 1,
-              endDate: 2,
+              startDate: const Value(1),
+              endDate: const Value(2),
               createdAt: 1,
               updatedAt: 1,
             ),
@@ -114,6 +115,7 @@ void main() {
         'top dive centers': (r, limit) => r.getTopDiveCenters(limit: limit),
         'countries visited': (r, limit) => r.getCountriesVisited(limit: limit),
         'regions explored': (r, limit) => r.getRegionsExplored(limit: limit),
+        'bodies of water': (r, limit) => r.getBodiesOfWater(limit: limit),
         'dives per trip': (r, limit) => r.getDivesPerTrip(limit: limit),
         'most common sightings': (r, limit) =>
             r.getMostCommonSightings(limit: limit),

@@ -2016,7 +2016,9 @@ void DiveComputerHostApi::SetUp(
             return;
           }
           const auto& sync_clock_arg = std::get<bool>(encodable_sync_clock_arg);
-          api->StartDownload(device_arg, fingerprint_arg, sync_clock_arg, [reply](std::optional<FlutterError>&& output) {
+          const auto& encodable_cutoff_seconds_arg = args.at(3);
+          const auto* cutoff_seconds_arg = std::get_if<int64_t>(&encodable_cutoff_seconds_arg);
+          api->StartDownload(device_arg, fingerprint_arg, sync_clock_arg, cutoff_seconds_arg, [reply](std::optional<FlutterError>&& output) {
             if (output.has_value()) {
               reply(WrapError(output.value()));
               return;

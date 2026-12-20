@@ -125,12 +125,13 @@ class FeatureAppBarTitle extends ConsumerWidget {
       TitleWithSubtitle(title: _titleText(), subtitle: subtitle);
 
   /// Header icons for sections that kept their own headers but share a nav
-  /// entry with another section: Certifications and Courses are tabs of
-  /// Training (#3437), and Photos/Videos and Documents are tabs of Media
-  /// (#3631).
+  /// entry with another section: Certifications, Courses and Reference are tabs
+  /// of Training (#3437, #5864), and Photos/Videos and Documents are tabs of
+  /// Media (#3631).
   static const Map<String, IconData> _sharedEntrySectionIcons = {
     'certifications': Icons.card_membership,
     'courses': Icons.school,
+    'reference': Icons.menu_book,
     'media': Icons.photo_library,
     'documents': Icons.folder_copy,
   };

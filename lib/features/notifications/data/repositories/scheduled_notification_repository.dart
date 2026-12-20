@@ -64,9 +64,10 @@ class ScheduledNotificationRepository {
   }
 
   /// Whether a usage-clock reminder for [scheduleId] is recorded against
-  /// [anchor]. A usage row stores the clock anchor it was armed against in
-  /// `created_at` (see [recordScheduled]), so one reminder exists per anchor:
-  /// a service record moves the anchor and the scheduler re-arms.
+  /// [anchor], the start of the clock's usage period
+  /// (`ServiceClockStatus.usagePeriodStart`). A usage row stores it in
+  /// `created_at` (see [recordScheduled]), so one reminder exists per period:
+  /// a service record moves it and the scheduler re-arms.
   Future<bool> hasUsageReminder({
     required String scheduleId,
     required DateTime anchor,
@@ -92,8 +93,9 @@ class ScheduledNotificationRepository {
   }
 
   /// Record a scheduled notification. [createdAt] defaults to now; usage
-  /// reminders pass the clock anchor instead, so the row is tied to the
-  /// anchor it was armed against rather than to the wall clock.
+  /// reminders pass the start of the clock's usage period instead, so the
+  /// row is tied to the period it was armed against rather than to the
+  /// wall clock.
   Future<void> recordScheduled({
     required String equipmentId,
     required DateTime scheduledDate,

@@ -318,10 +318,13 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
 
   int rebuildBackendFromThisDeviceCalls = 0;
   @override
-  Future<void> rebuildBackendFromThisDevice({
+  Future<bool> rebuildBackendFromThisDevice({
     SyncCleanupProgress? onProgress,
     void Function()? onPublishStarted,
-  }) async => rebuildBackendFromThisDeviceCalls++;
+  }) async {
+    rebuildBackendFromThisDeviceCalls++;
+    return true;
+  }
 
   @override
   Future<void> signOut() async => signOutCalls++;

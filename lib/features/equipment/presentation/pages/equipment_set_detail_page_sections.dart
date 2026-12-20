@@ -48,8 +48,12 @@ mixin _EquipmentSetDetailPageSections
     // rows' assembly chips load anyway). Until it loads, every part would
     // count as an item of its own and be numbered, then vanish and renumber
     // the rest, so the figure waits for it; if it fails to load, the figure
-    // still shows, treating nothing as a part.
-    final componentsAsync = ref.watch(equipmentComponentsIndexProvider);
+    // still shows, treating nothing as a part. It is the in-service index
+    // the chips read, so a part taken from a retired assembly is numbered
+    // as an item of its own here too (issue #5745).
+    final componentsAsync = ref.watch(
+      equipmentInServiceComponentsIndexProvider,
+    );
     final components = componentsAsync.hasError
         ? ComponentsIndex.empty
         : componentsAsync.value;
@@ -65,21 +69,27 @@ mixin _EquipmentSetDetailPageSections
                     ref.watch(allEquipmentProvider).value,
                   ),
             components: components,
+            every: ref.watch(allEquipmentProvider).value,
             arrangement: ref.watch(equipmentArrangementProvider),
             locale: Localizations.localeOf(context),
           )
         : null;
     // The figure can be hidden per set; without it the list's numbers would
-    // point at nothing, so they go too.
+    // point at nothing, so they go too. A part drawn for a camera tray
+    // wears the tray's number, which the tray's row carries; a row the set
+    // lists for that part keeps no badge, as any part's row (issue #5922).
     final numberById = model == null
         ? const <String, int>{}
-        : {for (final p in model.numbered) p.item.id: p.number};
+        : {
+            for (final p in model.numbered)
+              if (p.item.partOf == null) p.item.id: p.number,
+          };
     // The widest badge the rows will show, at the diver's text size: the
     // highest number takes the most digits.
     final badgeSlot = model == null
         ? null
         : FigureNumberBadge.widthFor(
-            model.itemCount,
+            model.highestNumber,
             24,
             textScaler: MediaQuery.textScalerOf(context),
           );
@@ -125,8 +135,10 @@ mixin _EquipmentSetDetailPageSections
                             title: figureTitle,
                             selectedItemId: selectedFigureItemId,
                             selectionSerial: figureSelectionSerial,
+                            // A part drawn for a camera tray flashes the
+                            // tray's row (issue #5922).
                             onItemTap: (placed) =>
-                                selectFigureItem(placed.item.id),
+                                selectFigureItem(placed.item.listedId),
                           ),
                   ),
                 ),
@@ -427,16 +439,25 @@ mixin _EquipmentSetDetailPageSections
   String _cardTitle(BuildContext context, EquipmentSetCardId id) =>
       equipmentSetEditCards[id]!.title(context);
 
-  /// The composed figure, reused while its inputs are unchanged.
+  /// The composed figure, reused while its inputs are unchanged. [every]
+  /// is the diver's gear, where a camera tray's parts are read from when
+  /// the set lists only the tray (issue #5922).
   FigureModel _composedFigure(
     List<EquipmentItem> ordered, {
     required Object? itemsKey,
     required ComponentsIndex components,
+    required List<EquipmentItem>? every,
     required EquipmentArrangement arrangement,
     required Locale locale,
   }) => _memo.of(
-    (itemsKey, components, arrangement, locale),
-    () => composeFigure(figureInputsFromItems(ordered, components: components)),
+    (itemsKey, components, every, arrangement, locale),
+    () => composeFigure(
+      figureInputsFromItems(
+        ordered,
+        components: components,
+        itemsById: {for (final item in every ?? const []) item.id: item},
+      ),
+    ),
   );
 
   /// One member of the set. [number] is its figure number, shown as the

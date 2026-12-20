@@ -22,9 +22,9 @@ import 'package:submersion/features/documents/domain/entities/document.dart';
 /// (issue #3848).
 const _metadataColumns =
     'id, diver_id, buddy_id, name, agency, level, additional_credentials, '
-    'card_number, issue_date, expiry_date, instructor_name, '
+    'credential_card_numbers, card_number, issue_date, expiry_date, instructor_name, '
     'instructor_number, instructor_id, course_id, card_id, notes, '
-    'created_at, updated_at';
+    'is_archived, created_at, updated_at';
 
 class CertificationRepository {
   AppDatabase get _db => DatabaseService.instance.database;
@@ -127,7 +127,8 @@ class CertificationRepository {
     }
   }
 
-  /// Search certifications by name or agency. Without their card images:
+  /// Search certifications by name, agency or card number, the extra
+  /// credentials' numbers included (issue #5734). Without their card images:
   /// the results are rows, and opening one reads it in full.
   Future<List<domain.Certification>> searchCertifications(
     String query, {
@@ -140,13 +141,20 @@ class CertificationRepository {
       Variable.withString(searchTerm),
       Variable.withString(searchTerm),
       Variable.withString(searchTerm),
+      Variable.withString(searchTerm),
       if (diverId != null) Variable.withString(diverId),
     ];
 
     return _selectMetadata('''
       WHERE (search_fold(name) LIKE ?
          OR search_fold(agency) LIKE ?
-         OR search_fold(card_number) LIKE ?)
+         OR search_fold(card_number) LIKE ?
+         OR EXISTS (
+           SELECT 1 FROM json_each(
+             CASE WHEN json_valid(credential_card_numbers)
+               THEN credential_card_numbers END
+           ) WHERE search_fold(value) LIKE ?
+         ))
       $diverFilter
       ORDER BY issue_date DESC, name ASC
     ''', variables);
@@ -225,6 +233,7 @@ class CertificationRepository {
               additionalCredentials: Value(
                 _encodeCredentials(cert.additionalCredentials),
               ),
+              credentialCardNumbers: Value(_encodeCredentialCardNumbers(cert)),
               cardNumber: Value(cert.cardNumber),
               issueDate: Value(cert.issueDate?.millisecondsSinceEpoch),
               expiryDate: Value(cert.expiryDate?.millisecondsSinceEpoch),
@@ -232,6 +241,7 @@ class CertificationRepository {
               instructorNumber: Value(cert.instructorNumber),
               instructorId: Value(cert.instructorId),
               notes: Value(cert.notes),
+              isArchived: Value(cert.isArchived),
               createdAt: Value(now.millisecondsSinceEpoch),
               updatedAt: Value(now.millisecondsSinceEpoch),
             ),
@@ -257,7 +267,61 @@ class CertificationRepository {
     }
   }
 
-  /// Update an existing certification
+  /// Archives the certification [id], or restores it when [archived] is
+  /// false (issue #5601). The only writer of `is_archived` after creation:
+  /// [updateCertification] leaves it alone, so a save from a stale or
+  /// rebuilt entity (an editor, a buddy card, an agent) never restores an
+  /// archived card by accident.
+  /// Its own History entry, like Delete, so the diver can see and undo it;
+  /// inside an agent write's operation it joins that one instead.
+  Future<void> setArchived(
+    String id, {
+    required bool archived,
+    bool notify = true,
+  }) => ChangeLogScope.bulk(
+    DatabaseService.instance.databaseOrNull,
+    label: archived
+        ? ChangeLogLabels.archiveCertification
+        : ChangeLogLabels.restoreCertification,
+    body: () => _setArchivedInner(id, archived: archived, notify: notify),
+  );
+
+  Future<void> _setArchivedInner(
+    String id, {
+    required bool archived,
+    required bool notify,
+  }) async {
+    try {
+      _log.info('${archived ? 'Archiving' : 'Restoring'} certification: $id');
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final written =
+          await (_db.update(
+            _db.certifications,
+          )..where((t) => t.id.equals(id))).write(
+            CertificationsCompanion(
+              isArchived: Value(archived),
+              updatedAt: Value(now),
+            ),
+          );
+      if (written == 0) return;
+      await _syncRepository.markRecordPending(
+        entityType: 'certifications',
+        recordId: id,
+        localUpdatedAt: now,
+      );
+      if (notify) SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to set archived on certification: $id',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Update an existing certification. Leaves `is_archived` as stored: only
+  /// [setArchived] changes it.
   Future<void> updateCertification(
     domain.Certification cert, {
     bool notify = true,
@@ -276,6 +340,7 @@ class CertificationRepository {
           additionalCredentials: Value(
             _encodeCredentials(cert.additionalCredentials),
           ),
+          credentialCardNumbers: Value(_encodeCredentialCardNumbers(cert)),
           cardNumber: Value(cert.cardNumber),
           issueDate: Value(cert.issueDate?.millisecondsSinceEpoch),
           expiryDate: Value(cert.expiryDate?.millisecondsSinceEpoch),
@@ -433,6 +498,7 @@ class CertificationRepository {
       WHERE expiry_date IS NOT NULL
         AND expiry_date > ?
         AND expiry_date <= ?
+        AND is_archived = 0
         $diverFilter
       ORDER BY expiry_date ASC
     ''', variables: variables).get();
@@ -456,6 +522,7 @@ class CertificationRepository {
       SELECT * FROM certifications
       WHERE expiry_date IS NOT NULL
         AND expiry_date <= ?
+        AND is_archived = 0
         $diverFilter
       ORDER BY expiry_date DESC
     ''', variables: variables).get();
@@ -506,6 +573,9 @@ class CertificationRepository {
       additionalCredentials: _decodeCredentials(
         row.data['additional_credentials'] as String?,
       ),
+      credentialCardNumbers: _decodeCredentialCardNumbers(
+        row.data['credential_card_numbers'] as String?,
+      ),
       cardNumber: row.data['card_number'] as String?,
       issueDate: _parseDateTime(row.data['issue_date'] as int?),
       expiryDate: _parseDateTime(row.data['expiry_date'] as int?),
@@ -515,6 +585,7 @@ class CertificationRepository {
       courseId: row.data['course_id'] as String?,
       cardId: row.data['card_id'] as String?,
       notes: (row.data['notes'] as String?) ?? '',
+      isArchived: _readBool(row.data['is_archived']),
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row.data['created_at'] as int,
       ),
@@ -603,6 +674,9 @@ class CertificationRepository {
       agency: row.agency,
       level: row.level,
       additionalCredentials: _decodeCredentials(row.additionalCredentials),
+      credentialCardNumbers: _decodeCredentialCardNumbers(
+        row.credentialCardNumbers,
+      ),
       cardNumber: row.cardNumber,
       issueDate: _parseDateTime(row.issueDate),
       expiryDate: _parseDateTime(row.expiryDate),
@@ -612,10 +686,19 @@ class CertificationRepository {
       courseId: row.courseId,
       cardId: row.cardId,
       notes: row.notes,
+      isArchived: row.isArchived,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
     );
   }
+
+  /// A raw boolean column: SQLite answers an int, and a row from before the
+  /// column existed answers nothing.
+  bool _readBool(Object? value) => switch (value) {
+    final bool b => b,
+    final int i => i != 0,
+    _ => false,
+  };
 
   DateTime? _parseDateTime(int? timestamp) {
     return timestamp != null
@@ -643,4 +726,39 @@ class CertificationRepository {
     if (creds.isEmpty) return null;
     return jsonEncode(creds.map((c) => c.toJson()).toList());
   }
+}
+
+/// Decode the `credential_card_numbers` JSON object (issue #5734). Tolerant
+/// of null, an empty string and malformed rows, which read as no numbers;
+/// an entry whose value is not a string is skipped.
+Map<String, String> _decodeCredentialCardNumbers(String? json) {
+  if (json == null || json.trim().isEmpty) return const {};
+  try {
+    final decoded = jsonDecode(json);
+    if (decoded is! Map<String, dynamic>) return const {};
+    return {
+      for (final e in decoded.entries)
+        if (e.value is String) e.key: e.value as String,
+    };
+  } catch (_) {
+    return const {};
+  }
+}
+
+/// Encode the extra credentials' card numbers of [cert]. Keeps only the
+/// agencies the card still lists beyond its primary one, and only numbers
+/// with text, so a save drops a number left behind by a removed credential.
+/// Null when nothing is left.
+String? _encodeCredentialCardNumbers(domain.Certification cert) {
+  final listed = {
+    for (final c in cert.additionalCredentials)
+      if (c.agency != cert.agency) c.agency,
+  };
+  final kept = {
+    for (final e in cert.credentialCardNumbers.entries)
+      if (listed.contains(e.key) && e.value.trim().isNotEmpty)
+        e.key: e.value.trim(),
+  };
+  if (kept.isEmpty) return null;
+  return jsonEncode(kept);
 }

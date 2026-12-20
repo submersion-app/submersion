@@ -372,6 +372,27 @@ const List<DiverDeleteStep> diverLibrarySteps = [
     entityType: 'certifications',
     where: 'buddy_id IN (SELECT id FROM buddies WHERE diver_id = ?1)',
   ),
+  // Buddy groups and their members (v451, issue #5814), before the buddies
+  // the members point at: the members of this diver's groups, and this
+  // diver's buddies wherever they are members, which the buddies' cascade
+  // would otherwise drop without a tombstone.
+  (
+    table: 'buddy_group_members',
+    entityType: 'buddyGroupMembers',
+    where:
+        'group_id IN (SELECT id FROM buddy_groups WHERE diver_id = ?1) '
+        'OR buddy_id IN (SELECT id FROM buddies WHERE diver_id = ?1)',
+  ),
+  (table: 'buddy_groups', entityType: 'buddyGroups', where: 'diver_id = ?1'),
+  (
+    table: 'buddy_tags',
+    entityType: 'buddyTags',
+    // The diver's buddies' links, and the links of the diver's own tags on
+    // any buddy, which the tags' cascade would drop untombstoned.
+    where:
+        'buddy_id IN (SELECT id FROM buddies WHERE diver_id = ?1) '
+        'OR tag_id IN (SELECT id FROM tags WHERE diver_id = ?1)',
+  ),
   (table: 'buddies', entityType: 'buddies', where: 'diver_id = ?1'),
   (
     table: 'certifications',

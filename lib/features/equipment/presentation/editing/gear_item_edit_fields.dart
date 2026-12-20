@@ -395,13 +395,10 @@ bool gearIsActive(EquipmentStatus status) =>
 
 /// The status the item is shown with: a legacy row out of the kit with a
 /// status that does not say so shows as Retired, so saving it does not
-/// bring it back (#636). Sold and wanted keep their own.
-EquipmentStatus gearShownStatus(EquipmentItem item) =>
-    !item.isActive &&
-        item.status != EquipmentStatus.sold &&
-        item.status != EquipmentStatus.wanted
-    ? EquipmentStatus.retired
-    : item.status;
+/// bring it back (#636). Sold, lost and wanted keep their own, as on the
+/// item page ([EquipmentItem.effectiveStatus]), so an inactive Lost row's
+/// date reads Lost on in both places (issue #5588).
+EquipmentStatus gearShownStatus(EquipmentItem item) => item.effectiveStatus;
 
 /// The parent to keep once the type is [type]: [parentId] only when it
 /// names one of [candidates], the active items, whose type can hold [type].

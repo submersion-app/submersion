@@ -350,7 +350,7 @@ void main() {
 
     expect(find.textContaining('Walhai'), findsOneWidget);
     expect(find.textContaining('Weißer Hai'), findsOneWidget);
-    expect(find.textContaining('Ammenhai'), findsOneWidget);
+    expect(find.textContaining('Atlantischer Ammenhai'), findsOneWidget);
     expect(find.textContaining('Whale Shark'), findsNothing);
     expect(find.textContaining('Nurse Shark'), findsNothing);
     await _close(tester);

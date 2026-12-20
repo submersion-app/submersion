@@ -11,7 +11,9 @@ import 'package:submersion/features/documents/domain/document_expiry.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/equipment_service_navigation.dart';
+import 'package:submersion/features/equipment/presentation/utils/gear_alert_marks.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync_now_action.dart';
@@ -115,9 +117,20 @@ List<HomeStatusLight> buildHomeStatusLights(
     final days = worst.status.daysUntilDue ?? 0;
     final String label;
     if (group.count == 1) {
+      // A chip has one line, cut from its end, so it names only the
+      // diver's own Identifier after the item (issue #5622): a serial or a
+      // date would push "overdue" out of sight. The chip opens the item.
+      final name = gearAlertNameText(
+        l10n,
+        units,
+        GearAlertName(worst.itemName, [
+          for (final mark in worst.marks)
+            if (mark is GearIdentifierMark) mark,
+        ]),
+      );
       label = overdue
-          ? l10n.dashboard_gauges_gearOverdue(worst.itemName)
-          : l10n.dashboard_gauges_gearDueIn(worst.itemName, days);
+          ? l10n.dashboard_gauges_gearOverdue(name)
+          : l10n.dashboard_gauges_gearDueIn(name, days);
     } else {
       label = overdue
           ? l10n.dashboard_gauges_gearOverdueCount(group.count)

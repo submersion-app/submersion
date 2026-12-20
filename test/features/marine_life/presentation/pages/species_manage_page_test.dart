@@ -77,7 +77,7 @@ void main() {
     await tester.pumpAndSettle();
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Ammenhai'), lessThan(top('Walhai')));
+    expect(top('Atlantischer Ammenhai'), lessThan(top('Walhai')));
     expect(top('Walhai'), lessThan(top('Weißer Hai')));
   });
 

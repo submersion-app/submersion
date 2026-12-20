@@ -105,6 +105,7 @@ void main() {
     required Map<String, EquipmentLocation> current,
     List<EquipmentLocation>? places,
     EditSession<Buddy>? editing,
+    Buddy? buddy,
   }) async {
     final moves = _FakeMoves();
     final byId = {
@@ -116,7 +117,7 @@ void main() {
           path: '/',
           builder: (context, state) => Scaffold(
             body: SingleChildScrollView(
-              child: BuddyGearSection(buddy: anna, editing: editing),
+              child: BuddyGearSection(buddy: buddy ?? anna, editing: editing),
             ),
           ),
         ),
@@ -170,6 +171,19 @@ void main() {
 
   final title = find.text('Gear with Anna Lindqvist');
   final allReturned = find.text('All returned');
+
+  testWidgets('the heading names the buddy with its suffix (issue #5795)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      items: [item('a', 'Wetsuit')],
+      current: {'a': hers},
+      buddy: anna.copyWith(nameSuffix: 'Egypt'),
+    );
+
+    expect(find.text('Gear with Anna Lindqvist (Egypt)'), findsOneWidget);
+  });
 
   testWidgets('builds nothing when the buddy holds no gear', (tester) async {
     await pump(

@@ -19,8 +19,10 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_documents.dart';
+import 'package:submersion/features/change_log/data/services/change_log_restored_dive_starts.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_starting_switches.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_tank_names.dart';
+import 'package:submersion/features/change_log/data/services/change_log_reverted_incidents_shown.dart';
 import 'package:submersion/features/change_log/data/services/change_log_reverted_reviews.dart';
 import 'package:submersion/features/change_log/data/services/change_log_shared_documents.dart';
 import 'package:submersion/features/change_log/domain/change_log_entities.dart';
@@ -102,13 +104,15 @@ class ChangeLogRevertService {
     // Every save to this field in the entry, not just this one: a Revert
     // goes back to what the entry found.
     final events = await _repository.getEvents(event.operationId);
+    final only = changeLogColumnsRevertedWith(event.table, column);
+    bool mine(ChangeLogEvent e) =>
+        e.table == event.table && e.recordId == event.recordId;
     final items = await _planEdits(
       [
         for (final other in events)
-          if (other.table == event.table && other.recordId == event.recordId)
-            other,
+          if (mine(other)) other,
       ],
-      only: column,
+      only: only,
       dependencies: await ChangeLogDependencyIndex.load(_db),
     );
     final operation = await _repository.getOperation(event.operationId);
@@ -118,7 +122,9 @@ class ChangeLogRevertService {
       wholeOperation:
           operation?.eventCount == events.length &&
           events.every((other) => other.action == ChangeLogAction.update) &&
-          netFieldChanges(events).length == 1,
+          netFieldChanges(
+            events,
+          ).every((c) => mine(c.event) && only.contains(c.field.column)),
     );
   }
 
@@ -292,14 +298,14 @@ class ChangeLogRevertService {
   /// row, so its edits still apply.
   Future<List<ChangeLogRevertItem>> _planEdits(
     List<ChangeLogEvent> events, {
-    String? only,
+    Set<String>? only,
     required ChangeLogDependencyIndex dependencies,
     Set<String> restoring = const {},
   }) async {
     final items = <ChangeLogRevertItem>[];
     for (final (:event, :field) in netFieldChanges(events)) {
       final column = field.column;
-      if (only != null && column != only) continue;
+      if (only != null && !only.contains(column)) continue;
       final logged = field.newValue;
       // A rung that reshaped the column (v358's ratings, issue #4415) means
       // the value goes back as it reads now, not as it was logged.
@@ -461,9 +467,14 @@ class ChangeLogRevertService {
           await _repairRestoredSources(applying);
           await clearRestoredTankLabels(_db, applying);
           await removeRestoredStartingSwitches(_db, _sync, applying);
+          // Raw SQL, which Drift's streams do not see.
+          if (await repairRestoredDiveStarts(_db, applying) > 0) {
+            _db.notifyUpdates({TableUpdate.onTable(_db.dives)});
+          }
           await clearRevertedReviews(_db, _sync, applying);
         });
         await _evictTrackGeometryOf(applying);
+        await recordRevertedIncidentsShown(_db, applying);
         await _documents.afterRevert(applying, removedDocuments);
         await _repairRestoredMedia(applying);
         return ChangeLogScope.currentOperationId;

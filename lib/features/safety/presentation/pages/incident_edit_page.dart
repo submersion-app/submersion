@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -23,6 +24,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 import 'package:submersion/shared/widgets/record_editing/record_editor_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
+
+part 'incident_edit_page_gear.dart';
 
 /// Create/edit form for a near-miss report. Non-punitive framing: what
 /// happened, what contributed, what would help next time.
@@ -138,9 +141,7 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
         openEditor(from: _blank);
       }
     } else {
-      ref
-          .read(incidentRepositoryProvider)
-          .getIncidentById(widget.incidentId!)
+      _loadOwnReport(widget.incidentId!)
           .then((incident) {
             if (!mounted) return;
             setState(() {
@@ -172,6 +173,27 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
             });
           });
     }
+  }
+
+  /// Report [id] when it is this diver's or nobody's. Another profile's
+  /// reads as missing, as the lists that link here leave it out: the page
+  /// opens no editor for it, so it can be neither seen nor changed. Owners
+  /// compare as in [incidentsProvider].
+  Future<Incident?> _loadOwnReport(String id) async {
+    final incident = await ref
+        .read(incidentRepositoryProvider)
+        .getIncidentById(id);
+    // Nobody's is every diver's: no diver to work out.
+    if (incident?.diverId == null) return incident;
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+    return _isOwnReport(incident!, diverId) ? incident : null;
+  }
+
+  /// Whether [incident] is [diverId]'s to see and change: theirs, or
+  /// nobody's. With no diver set up, every report is.
+  static bool _isOwnReport(Incident incident, String? diverId) {
+    final owner = incident.diverId;
+    return owner == null || diverId == null || owner == diverId;
   }
 
   /// Fills the new form from check-in [id]. One deleted since the row was
@@ -314,7 +336,16 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
       start: start!,
       linkable: linkable,
     );
-    if (stored == null || !await repo.applyIncidentChanges(recordId, changes)) {
+    // Owned as the page loaded it, but read again: one another diver's now
+    // (taken over by a sync meanwhile) is left as it is, as a missing one.
+    // The owner just checked is checked again by the write itself.
+    if (stored == null ||
+        !_isOwnReport(stored, diverId) ||
+        !await repo.applyIncidentChanges(
+          recordId,
+          changes,
+          whileOwnedBy: (diverId: stored.diverId),
+        )) {
       throw RecordSittingRefusal((l10n) => l10n.incidents_notFound);
     }
     // The incident rule reads each item's incidents, and a moved incident
@@ -696,56 +727,47 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
         ],
       ),
     );
-    if (confirmed != true || !mounted) return false;
+    // Another diver made active while the dialog asked ends the sitting:
+    // the report is not theirs to delete.
+    if (confirmed != true || !mounted || !editorOpen) return false;
     final repo = ref.read(incidentRepositoryProvider);
     final id = editorRecordId;
     final stored = await repo.getIncidentById(id);
-    await repo.deleteIncident(id);
+    // One another diver's now is kept, and the diver told as Save tells it.
+    bool kept() {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.incidents_notFound)));
+      }
+      return false;
+    }
+
+    // Gone already: nothing to delete, so the page leaves as after a delete.
+    // No delete runs either: one by id alone would remove whatever a sync
+    // brought back under it meanwhile, unchecked.
+    if (stored != null) {
+      // Read again, as Save does: the diver as it is now, the owner as
+      // stored.
+      if (stored.diverId != null) {
+        final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+        if (!mounted) return false;
+        if (!_isOwnReport(stored, diverId)) return kept();
+      }
+      // The owner just checked is checked again by the delete itself: a sync
+      // can give the report to another diver in between. One a sync deleted
+      // in between is gone either way, so the page leaves as after a delete.
+      if (!await repo.deleteIncident(
+            id,
+            whileOwnedBy: (diverId: stored.diverId),
+          ) &&
+          await repo.getIncidentById(id) != null) {
+        return kept();
+      }
+    }
     if ((stored ?? _existing)?.equipmentId case final item?) {
       scheduleConditionFindingsRefresh([item]);
     }
     return true;
-  }
-}
-
-/// A dialog result that can carry "none" (null id) as a real choice, which
-/// a bare nullable String could not tell apart from a dismissed dialog.
-class _EquipmentChoice {
-  final String? equipmentId;
-  const _EquipmentChoice(this.equipmentId);
-}
-
-/// One row of the gear picker: the item's name with its service status, so
-/// a diver linking an incident sees whether that gear is also overdue.
-class _GearOption extends StatelessWidget {
-  final EquipmentItem item;
-  const _GearOption({required this.item});
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Flexible(child: Text(item.name)),
-      const SizedBox(width: 8),
-      ServiceStatusIndicatorFor(
-        equipmentId: item.id,
-        density: ServiceIndicatorDensity.dot,
-      ),
-    ],
-  );
-}
-
-/// The chosen item's name, or [none]; resolves the name through the item
-/// provider so the form never blocks on it.
-class _EquipmentName extends ConsumerWidget {
-  final String? equipmentId;
-  final String none;
-  const _EquipmentName({required this.equipmentId, required this.none});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final id = equipmentId;
-    if (id == null) return Text(none);
-    final item = ref.watch(equipmentItemProvider(id)).value;
-    return Text(item?.name ?? id);
   }
 }

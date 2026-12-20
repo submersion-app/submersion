@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
@@ -19,7 +20,8 @@ import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 const double focusTableNarrowWidth = 600;
 
 /// The group against its baseline, factor by factor: headed columns,
-/// standouts first in each group, and rows that say nothing folded away.
+/// standouts first in each group, rules between the header, the groups and
+/// the rows, and rows that say nothing folded away.
 class FocusFactorsTable extends ConsumerStatefulWidget {
   const FocusFactorsTable({
     super.key,
@@ -75,6 +77,17 @@ class _FocusFactorsTableState extends ConsumerState<FocusFactorsTable> {
       for (final f in report.factors)
         if (_showQuiet || !quiet.contains(f.id)) f,
     ];
+    // Each group with a row to show, in display order, holding its rows in
+    // the order they render, so a row knows whether another follows it.
+    final groups = <FocusFactorGroup, List<FocusFactor>>{
+      for (final group in FocusFactorGroup.values)
+        if (visible.any((f) => f.id.group == group))
+          group: _ordered(visible.where((f) => f.id.group == group)),
+    };
+    // Boundaries (under the header, between groups) take the outline role,
+    // the hairlines between rows the quieter outlineVariant (issue #5891).
+    final boundary = theme.colorScheme.outline;
+    final hairline = theme.colorScheme.outlineVariant;
 
     return StatSectionCard(
       title: l10n.insights_focus_comparison_title,
@@ -91,7 +104,7 @@ class _FocusFactorsTableState extends ConsumerState<FocusFactorsTable> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (visible.isNotEmpty)
+          if (visible.isNotEmpty) ...[
             _Columns(
               narrow: narrow,
               label: const SizedBox.shrink(),
@@ -103,30 +116,49 @@ class _FocusFactorsTableState extends ConsumerState<FocusFactorsTable> {
                   ? const SizedBox.shrink()
                   : Text(l10n.insights_focus_column_difference, style: muted),
             ),
-          for (final group in FocusFactorGroup.values)
-            if (visible.any((f) => f.id.group == group)) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 12, bottom: 4),
-                child: Text(
-                  focusFactorGroupName(group, l10n),
-                  style: theme.textTheme.titleSmall,
-                ),
+            _Rule(
+              key: const ValueKey('focus-factors-header-rule'),
+              color: boundary,
+            ),
+          ],
+          for (final MapEntry(key: group, value: rows) in groups.entries) ...[
+            // The header rule already sits above the first group.
+            if (group != groups.keys.first)
+              _Rule(
+                key: ValueKey('focus-factors-group-rule-${group.name}'),
+                color: boundary,
               ),
-              for (final f in _ordered(
-                visible.where((f) => f.id.group == group),
-              ))
-                _FactorRow(
-                  factor: f,
-                  units: units,
-                  percent: percent,
-                  typesById: typesById,
-                  narrow: narrow,
-                  difference: differences[f.id],
+            Padding(
+              padding: const EdgeInsets.only(
+                top: Spacing.s12,
+                bottom: Spacing.s4,
+              ),
+              child: Text(
+                focusFactorGroupName(group, l10n),
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+            for (final (i, f) in rows.indexed) ...[
+              _FactorRow(
+                factor: f,
+                units: units,
+                percent: percent,
+                typesById: typesById,
+                narrow: narrow,
+                difference: differences[f.id],
+              ),
+              // The last row meets the next group's rule, the Show more
+              // button or the card's end instead.
+              if (i < rows.length - 1)
+                _Rule(
+                  key: ValueKey('focus-factors-row-rule-${f.id.name}'),
+                  color: hairline,
                 ),
             ],
+          ],
           if (quiet.isNotEmpty && !_showQuiet)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: Spacing.s8),
               child: TextButton(
                 key: const ValueKey('focus-factors-show-more'),
                 onPressed: () => setState(() => _showQuiet = true),
@@ -145,6 +177,18 @@ class _FocusFactorsTableState extends ConsumerState<FocusFactorsTable> {
     ...factors.where((f) => f.standsOut),
     ...factors.where((f) => !f.standsOut),
   ];
+}
+
+/// A one-pixel rule across the table that takes only the pixel it draws:
+/// the rows' own padding spaces it.
+class _Rule extends StatelessWidget {
+  const _Rule({super.key, required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      Divider(height: 1, thickness: 1, color: color);
 }
 
 /// One row's four cells; on a narrow screen the difference moves under the
@@ -166,12 +210,12 @@ class _Columns extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
+    padding: const EdgeInsets.symmetric(vertical: Spacing.s6),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(flex: 3, child: label),
-        const SizedBox(width: 8),
+        const SizedBox(width: Spacing.s8),
         Expanded(
           flex: 3,
           child: narrow
@@ -181,10 +225,10 @@ class _Columns extends StatelessWidget {
                 )
               : these,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: Spacing.s8),
         Expanded(flex: 3, child: all),
         if (!narrow) ...[
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           Expanded(flex: 2, child: difference),
         ],
       ],
@@ -227,7 +271,7 @@ class _FactorRow extends StatelessWidget {
           children: [
             if (factor.standsOut)
               Padding(
-                padding: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.only(right: Spacing.s6),
                 child: Semantics(
                   label: l10n.insights_focus_factors_standsOut,
                   child: Container(

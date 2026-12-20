@@ -13,6 +13,7 @@ import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 
 import '../../../../helpers/glyph_contrast.dart';
 import '../../../../helpers/mock_providers.dart';
@@ -99,7 +100,7 @@ void main() {
     expect(find.byType(FlutterMap), findsOneWidget);
     // The fit-all-sites and Show my location controls are part of the
     // rendered map overlay.
-    expect(find.byIcon(Icons.zoom_out_map), findsOneWidget);
+    expect(find.byIcon(kFitAllIcon), findsOneWidget);
     expect(find.byType(MyLocationButton), findsOneWidget);
 
     // Tapping empty map (a corner, away from the centered marker) clears the
@@ -273,7 +274,7 @@ void main() {
       await tester.pump();
       expect(_camera(tester).center.latitude, closeTo(45.0, 1e-6));
 
-      await tester.tap(find.byIcon(Icons.zoom_out_map));
+      await tester.tap(find.byIcon(kFitAllIcon));
       await tester.pump();
 
       // Back to the framing the map opened with, which shows both sites.

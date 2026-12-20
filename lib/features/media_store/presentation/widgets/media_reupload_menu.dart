@@ -10,9 +10,18 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Whether a per-item re-upload can be offered: only when a media store is
 /// connected on this device, since otherwise there is nothing to re-upload
-/// to.
-bool mediaReuploadAvailable(WidgetRef ref) =>
-    ref.watch(mediaStoreResolverProvider) != null;
+/// to, and, with [item], only for one whose original the store can take.
+/// A thumbnail-only row (a connector video, a photo of an account outside
+/// [lightroomAccountIds], an Immich one) keeps only its thumbnail there
+/// whatever level is picked.
+bool mediaReuploadAvailable(
+  WidgetRef ref, {
+  MediaItem? item,
+  Set<String> lightroomAccountIds = const {},
+}) =>
+    ref.watch(mediaStoreResolverProvider) != null &&
+    (item == null ||
+        !isThumbOnlyMedia(item, lightroomAccountIds: lightroomAccountIds));
 
 String _qualityLabel(
   AppLocalizations l10n,

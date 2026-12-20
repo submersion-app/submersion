@@ -194,6 +194,16 @@ Nesting is a pass over the already arranged rows, so `arrangeEquipment`
 
 ### Assembly row
 
+> **Revised by issue #5869.** In the detailed and compact views an assembly
+> and its parts are now one card: the assembly's own card carries a fold
+> strip along its bottom ("3 parts" with the parts' names while folded, the
+> whole strip the tap target), and opening it lists the parts as slim rows
+> inside that card, a sub-assembly's parts indented under a chevron of its
+> own. No row reserves a chevron gutter, so gear with no parts keeps the
+> full width, and the strip replaces the parts-count chip. The dense view
+> keeps the gutter and chevron column described below. The row model is
+> unchanged: grouping into cards happens only when the list draws.
+
 - The assembly's row is the existing item tile plus a fold chevron before
   the leading content (open or folded). Tapping the chevron toggles the
   fold. Tapping the rest of the row opens the item, as today.

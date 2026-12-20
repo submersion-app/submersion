@@ -86,6 +86,9 @@ const String kDivePlannerToolId = 'dive-planner';
 /// Id of the gas calculators hub, which owns a second level of tools.
 const String kGasCalculatorsToolId = 'gas-calculators';
 
+/// Id of the unit converter (issue #5863).
+const String kUnitConverterToolId = 'unit-converter';
+
 /// Id of the full planned-dives list.
 ///
 /// Like the planner, it is a full-page push: it carries its own sort and
@@ -152,6 +155,13 @@ List<PlanningTool> planningToolsOf(BuildContext context) {
       color: colorScheme.secondary,
       title: context.l10n.safetySettings_cnsOtuHeader,
       subtitle: context.l10n.planning_card_cnsOtu_subtitle,
+    ),
+    PlanningTool(
+      id: kUnitConverterToolId,
+      icon: Icons.swap_horiz,
+      color: colorScheme.primary,
+      title: context.l10n.planning_card_unitConverter_title,
+      subtitle: context.l10n.planning_card_unitConverter_subtitle,
     ),
   ];
 }

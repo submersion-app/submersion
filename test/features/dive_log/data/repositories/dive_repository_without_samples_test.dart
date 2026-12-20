@@ -121,8 +121,8 @@ void main() {
           TripsCompanion.insert(
             id: 'trip-1',
             name: 'Bonaire',
-            startDate: now,
-            endDate: now,
+            startDate: const Value(now),
+            endDate: const Value(now),
             createdAt: now,
             updatedAt: now,
           ),

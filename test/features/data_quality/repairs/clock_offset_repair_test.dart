@@ -322,8 +322,8 @@ void main() {
             TripsCompanion.insert(
               id: 't1',
               name: 'Trip',
-              startDate: day,
-              endDate: day,
+              startDate: Value(day),
+              endDate: Value(day),
               createdAt: 1,
               updatedAt: 1,
             ),

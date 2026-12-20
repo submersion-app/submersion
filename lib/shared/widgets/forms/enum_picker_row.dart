@@ -26,12 +26,13 @@ class EnumPickerRow<T> extends StatelessWidget {
   final List<T> values;
   final String Function(T value) displayName;
 
-  /// Called with the picked value, or null when "Not specified" is chosen.
+  /// Called with the picked value, or null when "Not set" is chosen.
   final ValueChanged<T?> onChanged;
   final bool allowClear;
 
   /// What the resting row shows, and the sheet's clear option is called,
-  /// while nothing is picked. Defaults to "Not specified".
+  /// while nothing is picked. Defaults to "Not set", as a blank text row
+  /// reads (issue #5936).
   final String? placeholder;
 
   /// What the resting row shows instead of [placeholder] while nothing is
@@ -66,7 +67,7 @@ class EnumPickerRow<T> extends StatelessWidget {
                         : Icons.radio_button_off,
                   ),
                   title: Text(
-                    placeholder ?? sheetContext.l10n.diveLog_edit_notSpecified,
+                    placeholder ?? sheetContext.l10n.common_placeholder_notSet,
                   ),
                   onTap: () =>
                       Navigator.of(sheetContext).pop(_EnumChoice<T>(null)),
@@ -95,7 +96,7 @@ class EnumPickerRow<T> extends StatelessWidget {
       label: label,
       value: value == null ? null : displayName(value as T),
       placeholder:
-          hint ?? placeholder ?? context.l10n.diveLog_edit_notSpecified,
+          hint ?? placeholder ?? context.l10n.common_placeholder_notSet,
       onTap: () => _openSheet(context),
     );
   }

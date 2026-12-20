@@ -448,6 +448,15 @@ void main() {
         );
       });
 
+      test('an altitude filter follows site edits (#5783)', () {
+        // A dive reads its site's altitude, so raising a site to 900 m must
+        // refresh a list filtered on 800 m and over.
+        expect(
+          diveFilterTablesTouched(const DiveFilterState(minAltitude: 800)),
+          contains('dive_sites'),
+        );
+      });
+
       test('two filters differing only in an explore axis are unequal', () {
         // The id-set family is keyed on filter equality, so a missing field
         // here would serve one filter's cached dives for another.
@@ -560,6 +569,34 @@ void main() {
       );
     });
 
+    test('an altitude pair counts once, apart from depth (#5783)', () {
+      expect(
+        const DiveFilterState(
+          minAltitude: 800,
+          maxAltitude: 2000,
+        ).activeAxisCount,
+        1,
+      );
+      expect(
+        const DiveFilterState(minDepth: 10, minAltitude: 800).activeAxisCount,
+        2,
+      );
+    });
+
+    test('altitude bounds copy, clear and compare (#5783)', () {
+      const base = DiveFilterState(minAltitude: 800, maxAltitude: 2000);
+      expect(base.copyWith(minDepth: 5).minAltitude, 800);
+      final cleared = base.copyWith(clearMinAltitude: true);
+      expect((cleared.minAltitude, cleared.maxAltitude), (null, 2000.0));
+      expect(base.copyWith(clearMaxAltitude: true).maxAltitude, isNull);
+      expect(base, isNot(equals(base.copyWith(maxAltitude: 2100))));
+      expect(
+        base,
+        equals(const DiveFilterState(minAltitude: 800, maxAltitude: 2000)),
+      );
+      expect(base.hashCode, isNot(const DiveFilterState().hashCode));
+    });
+
     test('an explore bound pair counts once, like depth', () {
       expect(
         const DiveFilterState(
@@ -588,6 +625,8 @@ void main() {
         const DiveFilterState(diveCenterId: 'c'),
         const DiveFilterState(minDepth: 1),
         const DiveFilterState(maxDepth: 1),
+        const DiveFilterState(minAltitude: 1),
+        const DiveFilterState(maxAltitude: 1),
         const DiveFilterState(favoritesOnly: true),
         const DiveFilterState(excludedFromStatsOnly: true),
         const DiveFilterState(decoOnly: false),

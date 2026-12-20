@@ -49,7 +49,7 @@ void main() {
 
     double left(String text) => tester.getTopLeft(find.textContaining(text)).dx;
     expect(left('Walhai'), lessThan(left('Weißer Hai')));
-    // Ammenhai sorts first, but its dive comes second.
-    expect(left('Weißer Hai'), lessThan(left('Ammenhai')));
+    // Atlantischer Ammenhai sorts first, but its dive comes second.
+    expect(left('Weißer Hai'), lessThan(left('Atlantischer Ammenhai')));
   });
 }

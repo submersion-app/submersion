@@ -8,6 +8,9 @@ import 'package:submersion/features/certifications/presentation/widgets/certific
 import 'package:submersion/features/certifications/presentation/widgets/certification_ecard_front.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A credit card-style widget displaying a certification with agency branding.
 ///
@@ -53,7 +56,11 @@ class CertificationEcard extends ConsumerWidget {
     final issueDateStr = certification.issueDate != null
         ? ', issued ${units.formatDate(certification.issueDate)}'
         : '';
-    final statusStr = certification.isExpired
+    final activity = watchCertificationActivity(ref, certification);
+    final inactiveStr = certificationActivityLabel(context.l10n, activity);
+    final statusStr = inactiveStr != null
+        ? ', $inactiveStr'
+        : certification.isExpired
         ? ', Expired'
         : certification.expiresWithin(90)
         ? ', Expiring soon'
@@ -78,6 +85,7 @@ class CertificationEcard extends ConsumerWidget {
                     certification: certification,
                   )
                 : CertificationEcardFront(
+                    activity: activity,
                     key: const ValueKey('front'),
                     certification: certification,
                     diverName: diverName,

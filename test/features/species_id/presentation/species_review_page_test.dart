@@ -616,6 +616,39 @@ void main() {
     expect(saver.saved.single.decisionFor('s:sp1', 'a'), isNull);
   });
 
+  testWidgets('a row named another species from its possible matches '
+      'reads it and reaches Save (issue #5854)', (tester) async {
+    await pump(tester, taggedRows: [tagRow], suggestedRows: [suggestedRow]);
+
+    await tester.tap(find.byKey(const ValueKey('species_review_another_g:1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('species_review_match_5')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tagged as Stoplight Parrotfish'), findsOne);
+    expect(tester.widget<AppBarTextAction>(save()).onPressed, isNotNull);
+    await tester.tap(save());
+    await tester.pumpAndSettle();
+    final edits = saver.saved.single;
+    expect(edits.decisionFor('g:1', 'b'), ReviewDecision.another);
+    expect(edits.namedFor('g:1', 'b')!.candidate!.gbifKey, 5);
+    expect(edits.decisionFor('s:sp1', 'a'), isNull);
+  });
+
+  testWidgets('a tagged row with no matches on this device offers the '
+      'search alone', (tester) async {
+    await pump(tester, taggedRows: [tagRow]);
+
+    await tester.tap(
+      find.byKey(const ValueKey('species_review_another_s:sp1')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('What is it?'), findsOne);
+    expect(find.text('Possible matches'), findsNothing);
+    expect(find.byKey(const ValueKey('species_review_search_all')), findsOne);
+  });
+
   testWidgets('a save that fails says so and keeps the decisions', (
     tester,
   ) async {

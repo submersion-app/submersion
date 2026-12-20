@@ -18,6 +18,10 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_anal
 /// Phase and gas breakdowns follow the data source in view, as the time chart
 /// does. `dive.profile` interleaves every computer's samples.
 class _FakeTankPressures implements TankPressureRepository {
+  _FakeTankPressures([this.byComputer = const {}]);
+
+  /// Each computer's own series, by tank id.
+  final Map<String, Map<String, List<TankPressurePoint>>> byComputer;
   final List<(String?, String?)> scopedCalls = [];
 
   @override
@@ -27,7 +31,7 @@ class _FakeTankPressures implements TankPressureRepository {
     String? sourceId,
   }) async {
     scopedCalls.add((computerId, sourceId));
-    return const {};
+    return byComputer[computerId] ?? const {};
   }
 
   @override
@@ -38,8 +42,8 @@ void main() {
   const diveId = 'dive-1';
   final now = DateTime(2026, 5, 6);
 
-  List<DiveProfilePoint> samples(int seconds) => [
-    for (var t = 0; t <= seconds; t += 10)
+  List<DiveProfilePoint> samples(int seconds, {int start = 0}) => [
+    for (var t = start; t <= seconds; t += 10)
       DiveProfilePoint(timestamp: t, depth: 20),
   ];
 
@@ -74,13 +78,17 @@ void main() {
     createdAt: now,
   );
 
-  SourceProfile bucket(String id, String computer, int seconds) =>
-      SourceProfile(
-        sourceId: id,
-        computerId: computer,
-        isEdited: false,
-        points: samples(seconds),
-      );
+  SourceProfile bucket(
+    String id,
+    String computer,
+    int seconds, {
+    int start = 0,
+  }) => SourceProfile(
+    sourceId: id,
+    computerId: computer,
+    isEdited: false,
+    points: samples(seconds, start: start),
+  );
 
   GasSwitchWithTank switchTo(DiveTank tank, int timestamp, String computer) =>
       GasSwitchWithTank(
@@ -106,11 +114,13 @@ void main() {
     WaterType? waterType,
     ProfileAnalysis? analysis,
     List<DiveProfilePoint>? profile,
+    List<DiveTank> tanks = const [shared, theirs],
+    Map<String, List<TankPressurePoint>> mergedPressures = const {},
   }) {
     final dive = Dive(
       id: diveId,
       dateTime: now,
-      tanks: const [shared, theirs],
+      tanks: tanks,
       profile: profile ?? samples(3600),
       altitude: altitude,
       waterType: waterType,
@@ -121,9 +131,9 @@ void main() {
         diveDataSourcesProvider(diveId).overrideWith((ref) async => sources),
         sourceProfilesProvider(diveId).overrideWith((ref) async => profiles),
         gasSwitchesProvider(diveId).overrideWith((ref) async => switches),
-        tankPressuresProvider(diveId).overrideWith(
-          (ref) async => const <String, List<TankPressurePoint>>{},
-        ),
+        tankPressuresProvider(
+          diveId,
+        ).overrideWith((ref) async => mergedPressures),
         tankPressureRepositoryProvider.overrideWithValue(
           pressures ?? _FakeTankPressures(),
         ),
@@ -344,17 +354,209 @@ void main() {
   });
 
   test('gas rows ignore another computer\'s switches', () async {
+    // Both cylinders are the second computer's to say: it logged a switch to
+    // the stage too, so the primary's switch to it is left out.
+    const mine = DiveTank(
+      id: 'mine',
+      name: 'Mine',
+      role: TankRole.stage,
+      sharedComputerIds: ['second-dc'],
+      computerId: 'primary-dc',
+      startPressure: 200,
+      endPressure: 150,
+      gasMix: GasMix(o2: 50, he: 0),
+    );
+    final segments = await container(
+      sources: twoComputers,
+      profiles: twoProfiles,
+      tanks: const [shared, mine],
+      switches: [
+        switchTo(mine, 300, 'second-dc'),
+        switchTo(shared, 600, 'primary-dc'),
+      ],
+    ).read(gasSwitchSegmentsProvider((diveId: diveId, sourceId: 'b')).future);
+
+    final stage = segments!.singleWhere((s) => s.tankId == 'mine');
+    expect(stage.startTimestamp, 300);
+    expect(stage.endTimestamp, greaterThan(600));
+    expect(segments.last.endTimestamp, lessThanOrEqualTo(1200));
+  });
+
+  test('a cylinder only another computer logged keeps its switches '
+      '(#5810)', () async {
+    // The second computer never saw the stage: the primary's switches say
+    // when it was breathed, the one back to the shared cylinder included.
     final segments = await container(
       sources: twoComputers,
       profiles: twoProfiles,
       switches: [
-        switchTo(shared, 300, 'second-dc'),
-        switchTo(theirs, 600, 'primary-dc'),
+        switchTo(theirs, 300, 'primary-dc'),
+        switchTo(shared, 600, 'primary-dc'),
       ],
     ).read(gasSwitchSegmentsProvider((diveId: diveId, sourceId: 'b')).future);
 
-    expect(segments!.map((s) => s.tankId).toSet(), {'shared'});
+    final stage = segments!.where((s) => s.tankId == 'theirs').toList();
+    expect(stage, hasLength(1));
+    expect(stage.single.startTimestamp, 300);
+    expect(stage.single.endTimestamp, 600);
     expect(segments.last.endTimestamp, lessThanOrEqualTo(1200));
+  });
+
+  test('same-mix cylinders with different logged pressures both contribute '
+      'to the selected source', () async {
+    final first = shared.copyWith(
+      id: 'first',
+      computerId: 'primary-dc',
+      volume: 12,
+    );
+    final second = shared.copyWith(
+      id: 'second',
+      computerId: 'second-dc',
+      volume: 12,
+      endPressure: 50,
+    );
+    final reader = container(
+      sources: twoComputers,
+      profiles: twoProfiles,
+      switches: const [],
+      tanks: [first, second],
+    );
+    final segments = (await reader.read(
+      timeSegmentsProvider((diveId: diveId, sourceId: 'a')).future,
+    ))!;
+    final total = segments.fold<double>(0, (sum, s) => sum + s.gasLiters!);
+
+    final singleCylinder = (await container(
+      sources: twoComputers,
+      profiles: twoProfiles,
+      switches: const [],
+      tanks: [first],
+    ).read(timeSegmentsProvider((diveId: diveId, sourceId: 'a')).future))!;
+    final firstTotal = singleCylinder.fold<double>(
+      0,
+      (sum, s) => sum + s.gasLiters!,
+    );
+    expect(total, greaterThan(2 * firstTotal));
+  });
+
+  group('a sidemount pair, one cylinder on each computer (#5810)', () {
+    // Each computer logged one side: the primary the right cylinder from
+    // its transmitter, the second the left one, whose pressures were
+    // entered by hand.
+    const right = DiveTank(
+      id: 'right',
+      name: 'Right',
+      role: TankRole.sidemountRight,
+      computerId: 'primary-dc',
+      volume: 11.1,
+      startPressure: 205,
+      endPressure: 74,
+      gasMix: GasMix(o2: 33, he: 0),
+    );
+    const left = DiveTank(
+      id: 'left',
+      name: 'Left',
+      role: TankRole.sidemountLeft,
+      computerId: 'second-dc',
+      volume: 11.1,
+      startPressure: 205,
+      endPressure: 95,
+      gasMix: GasMix(o2: 33, he: 0),
+    );
+    final rightSeries = [
+      for (var t = 0; t <= 1800; t += 60)
+        TankPressurePoint(
+          tankId: 'right',
+          timestamp: t,
+          pressure: 205 - 131 * t / 1800,
+        ),
+    ];
+    final sameProfiles = {
+      'a': bucket('a', 'primary-dc', 1800),
+      'b': bucket('b', 'second-dc', 1800),
+    };
+
+    Future<double> gasUsed({
+      required List<DiveDataSource> sources,
+      required String? viewed,
+    }) async {
+      final segments = await container(
+        sources: sources,
+        profiles: sameProfiles,
+        switches: const [],
+        tanks: const [right, left],
+        profile: samples(1800),
+        mergedPressures: {'right': rightSeries},
+        pressures: _FakeTankPressures({
+          'primary-dc': {'right': rightSeries},
+        }),
+      ).read(timeSegmentsProvider((diveId: diveId, sourceId: viewed)).future);
+      return segments!.fold<double>(0, (sum, s) => sum + s.gasLiters!);
+    }
+
+    test('each computer naming its own side at the start does not split '
+        'the pair\'s breathing time', () async {
+      final segments = await container(
+        sources: twoComputers,
+        profiles: {
+          ...sameProfiles,
+          'b': bucket('b', 'second-dc', 1800, start: 5),
+        },
+        switches: [
+          switchTo(right, 0, 'primary-dc'),
+          switchTo(left, 5, 'second-dc'),
+        ],
+        tanks: const [right, left],
+        profile: samples(1800),
+        mergedPressures: {'right': rightSeries},
+        pressures: _FakeTankPressures({
+          'primary-dc': {'right': rightSeries},
+        }),
+      ).read(timeSegmentsProvider((diveId: diveId, sourceId: 'a')).future);
+
+      // Six 5-minute columns of a steady breather: the first holds about a
+      // sixth of the gas, not the right side's whole drop.
+      final total = segments!.fold<double>(0, (sum, s) => sum + s.gasLiters!);
+      expect(segments.first.gasLiters!, lessThan(total / 4));
+    });
+
+    test(
+      'the first gas event can be a real switch onto the other side',
+      () async {
+        final segments =
+            await container(
+              sources: twoComputers,
+              profiles: sameProfiles,
+              switches: [
+                switchTo(left, 600, 'second-dc'),
+                switchTo(right, 900, 'primary-dc'),
+              ],
+              tanks: const [right, left],
+              profile: samples(1800),
+            ).read(
+              gasSwitchSegmentsProvider((diveId: diveId, sourceId: 'a')).future,
+            );
+
+        final leftSegment = segments!.singleWhere((s) => s.tankId == 'left');
+        expect(leftSegment.startTimestamp, 600);
+        expect(leftSegment.endTimestamp, 900);
+      },
+    );
+
+    for (final viewed in ['a', 'b']) {
+      test('the time columns in source $viewed carry both cylinders', () async {
+        // One source reads the dive whole: every cylinder, every series.
+        final whole = await gasUsed(
+          sources: [source('a', 'primary-dc', isPrimary: true)],
+          viewed: null,
+        );
+        final inView = await gasUsed(sources: twoComputers, viewed: viewed);
+
+        // About 2,700 L between the two cylinders, not the right's 1,450 L.
+        expect(whole, greaterThan(2500));
+        expect(inView, closeTo(whole, 1e-6));
+      });
+    }
   });
 
   group('in the dive\'s environment (issue #3958)', () {

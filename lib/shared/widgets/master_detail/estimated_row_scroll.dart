@@ -12,20 +12,27 @@ const double _kListTrailingSpace = 80;
 /// after this frame lays the list out. [jump] moves straight there, for a
 /// list being restored when the diver returns to it (#3301), where an
 /// animation would show the list travelling from the top.
+///
+/// [leadingExtent] is the height of what sits above the first row and is not
+/// a row (the Trips list's world map, issue #5886), read once the list is
+/// laid out. It is left out of the estimate, so the rows are not spread over
+/// it.
 void scrollToEstimatedRow(
   ScrollController controller, {
   required int index,
   required int rowCount,
   bool jump = false,
+  double Function()? leadingExtent,
 }) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!controller.hasClients || rowCount == 0) return;
     final position = controller.position;
     final maxScroll = position.maxScrollExtent;
     final viewportHeight = position.viewportDimension;
+    final leading = leadingExtent?.call() ?? 0;
     final rowHeight =
-        (maxScroll + viewportHeight - _kListTrailingSpace) / rowCount;
-    final offset = (index * rowHeight - viewportHeight / 3).clamp(
+        (maxScroll + viewportHeight - _kListTrailingSpace - leading) / rowCount;
+    final offset = (leading + index * rowHeight - viewportHeight / 3).clamp(
       0.0,
       maxScroll,
     );
