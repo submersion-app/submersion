@@ -29,13 +29,14 @@ class LakeLocator {
   /// Every outline of a water in the manifest, for drawing on a map.
   Iterable<LakeOutline> get outlines => _outlines.values;
 
-  /// The water [point] lies in or next to, or null. With overlapping
-  /// candidates (never in practice) the one containing the point wins, then
-  /// the nearest shore.
-  LakeWater? waterAt(GeoPoint point) {
+  /// The water [point] lies in or within [toleranceMeters] of (by default
+  /// [shoreToleranceMeters]), or null. With overlapping candidates (never in
+  /// practice) the one containing the point wins, then the nearest shore.
+  LakeWater? waterAt(GeoPoint point, {double? toleranceMeters}) {
+    final tolerance = toleranceMeters ?? shoreToleranceMeters;
     // Twice the tolerance as slack; a degree of longitude shrinks with the
     // latitude, so its margin is wider.
-    final margin = shoreToleranceMeters / 111195 * 2;
+    final margin = tolerance / 111195 * 2;
     final cosLat = math.cos(point.latitude * math.pi / 180).abs();
     final lonMargin = cosLat < 0.01 ? 180.0 : margin / cosLat;
     LakeWater? nearest;
@@ -53,7 +54,7 @@ class LakeLocator {
       }
       if (outline.contains(point)) return water;
       final d = outline.distanceToEdgeMeters(point);
-      if (d <= shoreToleranceMeters && d < nearestDistance) {
+      if (d <= tolerance && d < nearestDistance) {
         nearest = water;
         nearestDistance = d;
       }

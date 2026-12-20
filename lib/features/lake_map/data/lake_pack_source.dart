@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
@@ -144,11 +145,31 @@ class LakePackSource implements BathymetrySource {
     }
   }
 
+  /// The water a resolve at [center] is for. Outside the Swiss lakes (the
+  /// only coordinates it keeps raw) the repository resolves a site's base
+  /// square at the centre of its cache cell, which for a site in a lake
+  /// such as Woerthersee can lie on the shore, up to the cell's half
+  /// diagonal from the site: there the shore tolerance grows by that much.
+  /// A narrower detail patch, fetched at the site itself, then reads the
+  /// lake on land at most, where the grid comes back dry and is passed on.
+  static LakeWater? _waterFor(LakeLocator locator, GeoPoint center) {
+    final exact = locator.waterAt(center);
+    final quantum = BathymetryRepository.quantumDegFor(center);
+    if (exact != null || quantum <= 0) return exact;
+    final halfLat = quantum / 2 * _metresPerDegree;
+    final halfLon = halfLat * math.cos(center.latitude * math.pi / 180);
+    final cellReach = math.sqrt(halfLat * halfLat + halfLon * halfLon);
+    return locator.waterAt(
+      center,
+      toleranceMeters: locator.shoreToleranceMeters + cellReach,
+    );
+  }
+
   @override
   Future<SourceCapability?> probe(GeoPoint center) async {
     if (!await _mayCover(center)) return null;
     final locator = await _safeLocator();
-    final water = locator?.waterAt(center);
+    final water = locator == null ? null : _waterFor(locator, center);
     if (water == null) return null;
     final source = locator!.manifest.sourceById(water.sourceId);
     return SourceCapability(
@@ -163,7 +184,7 @@ class LakePackSource implements BathymetrySource {
     required double spanMeters,
   }) async {
     final locator = await _safeLocator();
-    final water = locator?.waterAt(center);
+    final water = locator == null ? null : _waterFor(locator, center);
     if (water == null) {
       throw const BathymetryNoDataException('not in a lake pack lake');
     }

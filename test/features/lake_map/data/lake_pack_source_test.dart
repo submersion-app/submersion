@@ -180,6 +180,73 @@ void main() {
     });
   });
 
+  group('a lake outside the unquantized Swiss lakes', () {
+    // Shaped like Woerthersee: the repository resolves the base square of
+    // a site there at the centre of its 0.02 degree cache cell, which can
+    // lie on the shore, up to about 1.35 km from the site.
+    final water = LakeWater(
+      id: 'at-woerthersee',
+      name: 'Wörthersee',
+      country: 'AT',
+      sourceId: 'swissbathy3d',
+      bbox: const LakeBbox(west: 14.0, south: 46.60, east: 14.1, north: 46.62),
+      waterLevelM: _level,
+      minZoom: 10,
+      maxZoom: 17,
+      asset: LakePackAsset(
+        url: Uri.parse('https://example.org/at.pmtiles'),
+        size: 1,
+        sha256: 'e' * 64,
+      ),
+    );
+    final locator = LakeLocator(
+      manifest: LakePackManifest(
+        schemaVersion: 0,
+        release: 'v0',
+        prototype: true,
+        sources: _locator().manifest.sources,
+        waters: [water],
+      ),
+      outlines: [
+        LakeOutline(
+          waterId: water.id,
+          name: water.name,
+          polygons: [
+            LakePolygon(
+              outer: const [
+                GeoPoint(46.60, 14.0),
+                GeoPoint(46.60, 14.1),
+                GeoPoint(46.62, 14.1),
+                GeoPoint(46.62, 14.0),
+                GeoPoint(46.60, 14.0),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    LakePackSource at() => LakePackSource(
+      locator: () async => locator,
+      tiles: () async => _Repo(),
+    );
+
+    test('a cell centre on the shore still reads the lake', () async {
+      // About 1.1 km north of the shore: a site in the lake can have its
+      // cell centre here.
+      const cellCentre = GeoPoint(46.63, 14.05);
+      expect((await at().probe(cellCentre))?.detail, 'swissBATHY3D');
+      final grid = await at().fetch(cellCentre, spanMeters: 8000);
+      expect(
+        grid.sourceId,
+        startsWith('lakepack:swissbathy3d:at-woerthersee:'),
+      );
+    });
+
+    test('farther than any site of the cell could be, it declines', () async {
+      expect(await at().probe(const GeoPoint(46.66, 14.05)), isNull);
+    });
+  });
+
   test('a pack that cannot be reached now is a transient failure', () async {
     // Not "does not cover": the resolver must not cache another source's
     // grid as final for a lake the pack covers.
