@@ -33,6 +33,7 @@ import 'package:submersion/features/dive_import/data/services/import_weight_mapp
 import 'package:submersion/features/dive_import/data/services/imported_profile_readers.dart';
 import 'package:submersion/features/dive_import/data/services/parsed_profile_event_mapper.dart';
 import 'package:submersion/features/dive_import/data/services/imported_gas_switches.dart';
+import 'package:submersion/features/dive_import/data/services/equipment_set_import_order.dart';
 import 'package:submersion/features/dive_import/data/services/repeated_equipment_set.dart';
 import 'package:submersion/features/dive_import/data/services/restored_removed_cylinders.dart';
 import 'package:submersion/features/dive_import/data/services/restored_source_attribution.dart';
@@ -2487,26 +2488,35 @@ class UddfEntityImporter {
     if (selected.isEmpty) return 0;
     onProgress?.call(ImportPhase.equipmentSets, 0, selected.length);
     var count = 0;
-    // The sets a set includes are linked once every set exists, since a
-    // file may list an outer set before the one it includes (issue #4525).
-    final includedRefs = <({EquipmentSet set, List<String> refs})>[];
+    // The sets a set includes are linked once every set exists (issue
+    // #4525).
+    final includedSets = <({EquipmentSet set, List<String> ids})>[];
     // Importing the same logbook again, say to pick up its photos, reuses a
     // set the diver already has rather than adding a second copy, but only
     // one that repeats it in full (see repeatedEquipmentSet, #5944).
     final existingSets = await repository.getAllSets(diverId: diverId);
+    final existingById = {for (final set in existingSets) set.id: set};
     List<String> includedRefsOf(Map<String, dynamic> setData) => [
       if (setData['includedSetRefs'] case final List refs)
         ...refs.whereType<String>(),
     ];
-    // Sets that include none come first, so a set that includes others is
-    // compared with what those resolved to, whichever the file lists first.
-    final order = [
-      for (final includesSets in [false, true])
-        for (var i = 0; i < items.length; i++)
-          if (selected.contains(i) &&
-              includedRefsOf(items[i]).isNotEmpty == includesSets)
-            i,
-    ];
+    // The sets each handled set includes, by its uddfId.
+    final includesByRef = <String, List<String>>{};
+    // The app holds one level of nesting: a set that includes others cannot
+    // be included itself. Dropping such a ref up front, rather than letting
+    // the repository refuse the whole list, makes the stored includes the
+    // same whatever order the file lists its sets in, so a re-import can
+    // recognise them (#5944).
+    bool includesNone(String ref, String id) =>
+        (includesByRef[ref] ?? existingById[id]?.includedSetIds ?? const [])
+            .isEmpty;
+    // Each set after the sets it includes, so it is linked to and compared
+    // with what those resolved to.
+    final order = equipmentSetImportOrder(
+      items,
+      selected,
+      includedRefsOf: includedRefsOf,
+    );
 
     for (final i in order) {
       final setData = items[i];
@@ -2529,17 +2539,28 @@ class UddfEntityImporter {
         },
       ];
 
+      // A set left out of the import, or missing from the file, is dropped,
+      // and a set named twice is included once (#5944).
+      final includedIds = <String>[
+        ...{
+          for (final ref in includedRefsOf(setData))
+            if (setIdMapping[ref] case final id? when includesNone(ref, id)) id,
+        },
+      ];
+      final uddfId = setData['uddfId'] is String
+          ? setData['uddfId'] as String
+          : null;
+
       final repeated = repeatedEquipmentSet(
         existingSets,
         name: name,
         equipmentIds: mappedItemIds,
-        includedSetIds: [
-          for (final ref in includedRefsOf(setData)) ?setIdMapping[ref],
-        ],
+        includedSetIds: includedIds,
       );
       if (repeated != null) {
-        if (setData['uddfId'] case final String uddfId) {
+        if (uddfId != null) {
           setIdMapping[uddfId] = repeated.id;
+          includesByRef[uddfId] = includedIds;
         }
         continue;
       }
@@ -2558,34 +2579,29 @@ class UddfEntityImporter {
 
       final created = await repository.createSet(equipmentSet);
       // Gear links on dives name the set they came from (issue #1487).
-      if (setData['uddfId'] case final String uddfId) {
+      if (uddfId != null) {
         setIdMapping[uddfId] = newId;
+        includesByRef[uddfId] = includedIds;
       }
-      if (setData['includedSetRefs'] case final List refs) {
-        includedRefs.add((
-          set: created,
-          refs: refs.whereType<String>().toList(),
-        ));
+      if (includedIds.isNotEmpty) {
+        includedSets.add((set: created, ids: includedIds));
       }
       count++;
       onProgress?.call(ImportPhase.equipmentSets, count, selected.length);
     }
 
-    for (final (:set, :refs) in includedRefs) {
-      // A set left out of the import, or missing from the file, is dropped,
-      // and a set named twice is included once (#5944).
+    for (final (:set, :ids) in includedSets) {
       final included = [
-        ...{
-          for (final ref in refs)
-            if (setIdMapping[ref] case final id? when id != set.id) id,
-        },
+        for (final id in ids)
+          if (id != set.id) id,
       ];
       if (included.isEmpty) continue;
       try {
         await repository.updateSet(set.copyWith(includedSetIds: included));
       } on ArgumentError catch (e) {
-        // Untrusted input: a file may nest sets deeper than the one level
-        // the app allows. The set still lands, without those includes.
+        // Untrusted input: refs that nest deeper than the one level the app
+        // allows were dropped above, but the repository can still refuse a
+        // list. The set still lands, without those includes.
         _log.warning('Set "${set.name}": included sets not restored ($e)');
       }
     }

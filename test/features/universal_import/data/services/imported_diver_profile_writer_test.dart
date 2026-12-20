@@ -38,6 +38,7 @@ void main() {
     String notes = '',
     int? birthYear,
     String? contactName,
+    String? contactRelation,
   }) => DiversCompanion.insert(
     id: 'd1',
     name: name,
@@ -45,6 +46,7 @@ void main() {
     notes: Value(notes),
     birthYear: Value(birthYear),
     emergencyContactName: Value(contactName),
+    emergencyContactRelation: Value(contactRelation),
     createdAt: 1,
     updatedAt: 1,
   );
@@ -102,11 +104,47 @@ void main() {
       expect(row.notes, 'my notes');
       expect(row.birthYear, 1990);
       expect(row.emergencyContactName, 'Kim');
+      // Kim's number is not the logbook contact's: a contact the profile
+      // names at all takes nothing from the logbook.
+      expect(row.emergencyContactPhone, isNull);
       // Only the empty fields are written.
-      expect(written, 3);
+      expect(written, 2);
       expect(row.phone, '+41 00 000 00 00');
       expect(row.bloodType, 'A+');
-      expect(row.emergencyContactPhone, '+41 11 111 11 11');
+    });
+
+    test('fills the emergency contact only when the profile has none at '
+        'all', () async {
+      // A relation alone still marks a contact the diver began entering;
+      // the logbook's person must not be written into it.
+      await insertDiver(diver(name: 'Testtaucher', contactRelation: 'Parent'));
+
+      await ImportedDiverProfileWriter().fillEmptyFields('d1', _values);
+
+      final row = await stored();
+      expect(row.emergencyContactName, isNull);
+      expect(row.emergencyContactPhone, isNull);
+      expect(row.emergencyContactRelation, 'Parent');
+    });
+
+    test('writes a contact the logbook names only in part', () async {
+      await insertDiver(diver(name: 'Testtaucher'));
+
+      final written = await ImportedDiverProfileWriter().fillEmptyFields('d1', (
+        name: null,
+        email: null,
+        phone: null,
+        bloodType: null,
+        notes: null,
+        birthYear: null,
+        emergencyContactName: 'Sam Example',
+        emergencyContactPhone: null,
+      ));
+
+      final row = await stored();
+      expect(written, 1);
+      expect(row.emergencyContactName, 'Sam Example');
+      expect(row.emergencyContactPhone, isNull);
     });
 
     test('treats a blank stored value as empty', () async {

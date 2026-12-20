@@ -2383,6 +2383,119 @@ void main() {
       expect(result.equipmentSets, 0);
     });
 
+    // A chain three sets deep: Trip includes Cold water (which includes
+    // Drysuit kit) and Fins. The app holds one level of nesting, so Trip
+    // can include only the sets that include nothing themselves.
+    const chain = [
+      {
+        'name': 'Trip',
+        'uddfId': 'set-trip',
+        'equipmentRefs': ['eq-c'],
+        'includedSetRefs': ['set-cold', 'set-fins'],
+      },
+      {
+        'name': 'Cold water',
+        'uddfId': 'set-cold',
+        'equipmentRefs': ['eq-b'],
+        'includedSetRefs': ['set-dry'],
+      },
+      {
+        'name': 'Drysuit kit',
+        'uddfId': 'set-dry',
+        'equipmentRefs': ['eq-a'],
+      },
+      {
+        'name': 'Fins',
+        'uddfId': 'set-fins',
+        'equipmentRefs': ['eq-d'],
+      },
+    ];
+    const chainGear = {
+      'eq-a': 'own-a',
+      'eq-b': 'own-b',
+      'eq-c': 'own-c',
+      'eq-d': 'own-d',
+    };
+
+    for (final reversed in [false, true]) {
+      final order = reversed ? 'innermost first' : 'outermost first';
+      test('links a three-level chain the way the app holds it, '
+          '$order (#5944)', () async {
+        when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+          (invocation) async =>
+              invocation.positionalArguments[0] as EquipmentSet,
+        );
+        when(
+          mockEquipmentSetRepo.updateSet(any),
+        ).thenAnswer((_) async => (added: <String>[], removed: <String>[]));
+
+        await importer.import(
+          data: UddfImportResult(
+            equipmentSets: reversed ? chain.reversed.toList() : chain,
+          ),
+          selections: const UddfImportSelections(equipmentSets: {0, 1, 2, 3}),
+          preResolvedEquipmentIds: chainGear,
+          repositories: repos,
+          diverId: diverId,
+        );
+
+        final idByName = {
+          for (final set in verify(
+            mockEquipmentSetRepo.createSet(captureAny),
+          ).captured.cast<EquipmentSet>())
+            set.name: set.id,
+        };
+        final includesByName = {
+          for (final set in verify(
+            mockEquipmentSetRepo.updateSet(captureAny),
+          ).captured.cast<EquipmentSet>())
+            set.name: set.includedSetIds,
+        };
+        expect(includesByName, {
+          'Cold water': [idByName['Drysuit kit']],
+          'Trip': [idByName['Fins']],
+        });
+      });
+
+      test('reuses every set of a three-level chain on re-import, '
+          '$order (#5944)', () async {
+        when(
+          mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+        ).thenAnswer(
+          (_) async => [
+            existingSet('own-dry', 'Drysuit kit', equipmentIds: ['own-a']),
+            existingSet(
+              'own-cold',
+              'Cold water',
+              equipmentIds: ['own-b'],
+              includedSetIds: ['own-dry'],
+            ),
+            existingSet('own-fins', 'Fins', equipmentIds: ['own-d']),
+            existingSet(
+              'own-trip',
+              'Trip',
+              equipmentIds: ['own-c'],
+              includedSetIds: ['own-fins'],
+            ),
+          ],
+        );
+
+        final result = await importer.import(
+          data: UddfImportResult(
+            equipmentSets: reversed ? chain.reversed.toList() : chain,
+          ),
+          selections: const UddfImportSelections(equipmentSets: {0, 1, 2, 3}),
+          preResolvedEquipmentIds: chainGear,
+          repositories: repos,
+          diverId: diverId,
+        );
+
+        verifyNever(mockEquipmentSetRepo.createSet(any));
+        verifyNever(mockEquipmentSetRepo.updateSet(any));
+        expect(result.equipmentSets, 0);
+      });
+    }
+
     test('includes a set named twice once (#5944)', () async {
       when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
         (invocation) async => invocation.positionalArguments[0] as EquipmentSet,

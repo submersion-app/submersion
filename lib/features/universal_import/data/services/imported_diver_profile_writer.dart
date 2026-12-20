@@ -14,7 +14,9 @@ import 'package:submersion/features/universal_import/domain/services/diver_profi
 /// stored value is still empty, so emptiness is judged at write time rather
 /// than against a copy read when the import began: a value the diver
 /// entered, or that sync brought in while a long import ran, always stays,
-/// and no other column of the profile is written.
+/// and no other column of the profile is written. The emergency contact is
+/// the one exception to field by field: its name and phone go in together,
+/// and only when the profile has no contact at all.
 class ImportedDiverProfileWriter {
   ImportedDiverProfileWriter({SyncRepository? syncRepository})
     : _syncRepository = syncRepository ?? SyncRepository();
@@ -22,6 +24,14 @@ class ImportedDiverProfileWriter {
   final SyncRepository _syncRepository;
 
   AppDatabase get _db => DatabaseService.instance.database;
+
+  /// The columns that make up the profile's emergency contact; it counts as
+  /// empty only when every one of them is.
+  static const _contactColumns = [
+    'emergency_contact_name',
+    'emergency_contact_phone',
+    'emergency_contact_relation',
+  ];
 
   /// Fills [diverId]'s empty fields from [values] and returns how many it
   /// wrote. The profile is marked for sync only when one was written.
@@ -35,9 +45,19 @@ class ImportedDiverProfileWriter {
       'phone': values.phone,
       'blood_type': values.bloodType,
       'notes': values.notes,
-      'emergency_contact_name': values.emergencyContactName,
-      'emergency_contact_phone': values.emergencyContactPhone,
     };
+    // The emergency contact is one person, so its name and phone are written
+    // together, and only into a profile that names no contact at all: a
+    // name from the logbook must never sit beside a number the diver
+    // entered for someone else.
+    final contact = <String, String>{
+      'emergency_contact_name': ?values.emergencyContactName,
+      'emergency_contact_phone': ?values.emergencyContactPhone,
+    };
+    final noContact = [
+      for (final column in _contactColumns)
+        "($column IS NULL OR trim($column) = '')",
+    ].join(' AND ');
 
     final written = await _db.transaction(() async {
       var count = 0;
@@ -54,6 +74,23 @@ class ImportedDiverProfileWriter {
           updates: {_db.divers},
           updateKind: UpdateKind.update,
         );
+      }
+      if (contact.isNotEmpty) {
+        final assignments = [
+          for (final column in contact.keys) '$column = ?',
+        ].join(', ');
+        final rows = await _db.customUpdate(
+          'UPDATE divers SET $assignments, updated_at = ? '
+          'WHERE id = ? AND $noContact',
+          variables: [
+            for (final value in contact.values) Variable.withString(value),
+            Variable.withInt(now),
+            Variable.withString(diverId),
+          ],
+          updates: {_db.divers},
+          updateKind: UpdateKind.update,
+        );
+        count += rows * contact.length;
       }
       if (values.birthYear case final year?) {
         count += await _db.customUpdate(

@@ -60,6 +60,10 @@ logbook with the imported data showed these gaps:
    active profile alone; a split import has no single diver to fill. The
    postal address and web page are left out, a profile has no field for
    them. The emergency message joins the comments in the profile notes.
+   The emergency contact is one person, so its name and phone are filled
+   together and only into a profile with no contact at all (name, phone and
+   relation all empty): a logbook name must never sit beside a number the
+   diver entered for someone else.
 7. **The dive insurance goes into the profile notes.** Question: fill the
    profile's insurance? Submersion keeps insurance as a document of its own
    (`documents`, type `insurance`, since v277); `updateDiver` no longer
@@ -87,7 +91,11 @@ logbook with the imported data showed these gaps:
    diver already has only when it repeats the imported one in full: the same
    name (case and outer spaces aside), the same gear and the same included
    sets. A same-name set holding other gear, as a backup's "Travel" set may,
-   is imported as a set of its own, in every file format.
+   is imported as a set of its own, in every file format. The app holds one
+   level of nesting, so a set is handled after the sets it includes, and an
+   include of a set that itself includes others is dropped before linking.
+   The stored includes are then the same whatever order the file lists its
+   sets in, and a re-import of a set nested three deep still finds them.
 
 ## Tests
 
