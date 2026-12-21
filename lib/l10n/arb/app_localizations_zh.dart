@@ -6207,6 +6207,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courses_field_linkCertificationsHint => '关联此课程获得的证书';
 
   @override
+  String get courses_field_cost => '费用';
+
+  @override
+  String get courses_field_costCurrency => '币种';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency（默认）';
+  }
+
+  @override
   String get courses_field_location => '位置';
 
   @override
@@ -6229,6 +6240,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => '教练 #';
+
+  @override
+  String get courses_label_cost => '费用';
 
   @override
   String get courses_label_location => '位置';
@@ -49253,6 +49267,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_courseField_instructorNumber => '教练编号';
 
   @override
+  String get enum_courseField_cost => '费用';
+
+  @override
   String get enum_courseField_location => '位置';
 
   @override
@@ -49281,6 +49298,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => '教练号';
+
+  @override
+  String get enum_courseField_cost_short => '费用';
 
   @override
   String get enum_courseField_location_short => '位置';

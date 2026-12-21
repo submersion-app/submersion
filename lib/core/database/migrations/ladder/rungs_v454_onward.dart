@@ -61,6 +61,12 @@ extension RungsFromV454 on AppDatabase {
     if (from < 459) await _applyVdstCourseListToCurrencyRules();
     if (from < 459) await reportProgress();
 
+    // v460 (issue #5912): courses.cost and courses.cost_currency, what the
+    // diver paid for a course. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 460) await _assertCourseCostColumns();
+    if (from < 460) await reportProgress();
+
     // v462 (issue #5887): media_diver_dismissals, the found divers the
     // diver asked not to be asked about. A new synced table, re-asserted in
     // beforeOpen. The floor does not move. Renumbered from 458 and then 460

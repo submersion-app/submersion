@@ -6560,6 +6560,17 @@ class AppLocalizationsHu extends AppLocalizations {
       'Csatold a tanfolyamból szerzett képesítéseket';
 
   @override
+  String get courses_field_cost => 'Költség';
+
+  @override
+  String get courses_field_costCurrency => 'Pénznem';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (alapértelmezett)';
+  }
+
+  @override
   String get courses_field_location => 'Helyszín';
 
   @override
@@ -6582,6 +6593,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'Oktató sz.';
+
+  @override
+  String get courses_label_cost => 'Költség';
 
   @override
   String get courses_label_location => 'Helyszín';
@@ -52021,6 +52035,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Oktató száma';
 
   @override
+  String get enum_courseField_cost => 'Költség';
+
+  @override
   String get enum_courseField_location => 'Helyszín';
 
   @override
@@ -52049,6 +52066,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'Oktató #';
+
+  @override
+  String get enum_courseField_cost_short => 'Költség';
 
   @override
   String get enum_courseField_location_short => 'Hely';

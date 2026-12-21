@@ -112,6 +112,19 @@ extension _CourseDetailSections on _CourseDetailContent {
                   course.location!,
                   Icons.place,
                 ),
+              if (course.cost case final cost?)
+                _buildDetailRow(
+                  context,
+                  context.l10n.courses_label_cost,
+                  formatMoney(
+                    cost,
+                    normalizeCurrencyCode(
+                      course.costCurrency ?? '',
+                      fallback: formatter.settings.defaultCurrency,
+                    ),
+                  ),
+                  Icons.payments_outlined,
+                ),
             ],
           ),
         ),

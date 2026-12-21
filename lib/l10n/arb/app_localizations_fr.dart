@@ -6588,6 +6588,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Associer les certifications obtenues lors de ce cours';
 
   @override
+  String get courses_field_cost => 'Coût';
+
+  @override
+  String get courses_field_costCurrency => 'Devise';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (par défaut)';
+  }
+
+  @override
   String get courses_field_location => 'Lieu';
 
   @override
@@ -6610,6 +6621,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'N° instructeur';
+
+  @override
+  String get courses_label_cost => 'Coût';
 
   @override
   String get courses_label_location => 'Lieu';
@@ -52435,6 +52449,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Numéro d\'instructeur';
 
   @override
+  String get enum_courseField_cost => 'Coût';
+
+  @override
   String get enum_courseField_location => 'Lieu';
 
   @override
@@ -52463,6 +52480,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'N° instr.';
+
+  @override
+  String get enum_courseField_cost_short => 'Coût';
 
   @override
   String get enum_courseField_location_short => 'Lieu';

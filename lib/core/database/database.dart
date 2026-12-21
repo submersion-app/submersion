@@ -2193,6 +2193,9 @@ class AppDatabase extends _$AppDatabase {
     // passed them (#5844, #5850, #5940): a database past a rung never runs
     // it.
     459,
+    // v460: courses.cost and courses.cost_currency (issue #5912). Nullable
+    // columns an older peer omits, so the floor does not move.
+    460,
     // v462: media_diver_dismissals, found divers not to be asked about
     // (issue #5887). A new synced table; the floor does not move.
     // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,

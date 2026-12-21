@@ -6696,6 +6696,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'ربط الاعتمادات المكتسبة من هذه الدورة';
 
   @override
+  String get courses_field_cost => 'التكلفة';
+
+  @override
+  String get courses_field_costCurrency => 'العملة';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (الافتراضية)';
+  }
+
+  @override
   String get courses_field_location => 'الموقع';
 
   @override
@@ -6718,6 +6729,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'رقم المدرب';
+
+  @override
+  String get courses_label_cost => 'التكلفة';
 
   @override
   String get courses_label_location => 'الموقع';
@@ -53142,6 +53156,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'رقم المدرب';
 
   @override
+  String get enum_courseField_cost => 'التكلفة';
+
+  @override
   String get enum_courseField_location => 'الموقع';
 
   @override
@@ -53170,6 +53187,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'المدرب #';
+
+  @override
+  String get enum_courseField_cost_short => 'التكلفة';
 
   @override
   String get enum_courseField_location_short => 'الموقع';

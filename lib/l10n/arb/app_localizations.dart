@@ -10213,6 +10213,24 @@ abstract class AppLocalizations {
   /// **'Link the certifications earned from this course'**
   String get courses_field_linkCertificationsHint;
 
+  /// No description provided for @courses_field_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get courses_field_cost;
+
+  /// No description provided for @courses_field_costCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get courses_field_costCurrency;
+
+  /// The course cost's currency field when none is chosen: the diver's default currency code, marked as the default
+  ///
+  /// In en, this message translates to:
+  /// **'{currency} (default)'**
+  String courses_field_costCurrencyDefault(String currency);
+
   /// No description provided for @courses_field_location.
   ///
   /// In en, this message translates to:
@@ -10260,6 +10278,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instructor #'**
   String get courses_label_instructorNumber;
+
+  /// No description provided for @courses_label_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get courses_label_cost;
 
   /// No description provided for @courses_label_location.
   ///
@@ -81516,6 +81540,12 @@ abstract class AppLocalizations {
   /// **'Instructor Number'**
   String get enum_courseField_instructorNumber;
 
+  /// No description provided for @enum_courseField_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get enum_courseField_cost;
+
   /// No description provided for @enum_courseField_location.
   ///
   /// In en, this message translates to:
@@ -81575,6 +81605,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instr. #'**
   String get enum_courseField_instructorNumber_short;
+
+  /// No description provided for @enum_courseField_cost_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get enum_courseField_cost_short;
 
   /// No description provided for @enum_courseField_location_short.
   ///

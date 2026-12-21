@@ -2602,6 +2602,8 @@ class UddfEntityImporter {
         instructorName: courseData['instructorName'] as String?,
         instructorNumber: courseData['instructorNumber'] as String?,
         location: courseData['location'] as String?,
+        cost: asDoubleOrNull(courseData['cost']),
+        costCurrency: courseData['costCurrency'] as String?,
         notes: courseData['notes'] as String? ?? '',
         createdAt: now,
         updatedAt: now,
