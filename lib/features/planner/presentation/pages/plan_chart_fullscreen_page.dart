@@ -11,7 +11,7 @@ import 'package:submersion/shared/widgets/shell_chrome_scope.dart';
 ///
 /// Full screen means the chart owns the display (#5966): while the page is
 /// settled on top, and no page covers it, the shell hides its navigation (the hide request the media
-/// viewer uses, #1087), and while it is open the system bars go immersive, as
+/// viewer uses, #1087), and while it shows, the system bars go immersive, as
 /// on the dive log's full-screen profile (#811). In landscape, where height
 /// is what a deco schedule runs short of, the app bar goes too and a back
 /// button sits in a narrow column beside the chart rather than over its depth
@@ -35,19 +35,13 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
 
   /// False while a page pushed above the planner on an outer navigator (the
   /// import wizard a shared file opens, say) covers the chart: its route
-  /// stays settled, but that page needs the shell's navigation and insets.
+  /// stays settled, but that page needs the shell's navigation and insets,
+  /// and the system bars.
   bool _onstage = true;
 
-  @override
-  void initState() {
-    super.initState();
-    // A no-op on desktop platforms; the page is only reached from the phone
-    // layout anyway.
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
-  }
+  /// Whether this page last put the system bars into immersive mode, so that
+  /// only a change of [_onstage] sends a call, never a rebuild.
+  bool _immersive = false;
 
   @override
   void didChangeDependencies() {
@@ -65,7 +59,37 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
     // An overlay builds a covered route with tickers off, through every
     // navigator above this one.
     _onstage = TickerMode.valuesOf(context).enabled;
+    _syncSystemBars();
     _syncShellChrome(_routeAnimation?.status ?? AnimationStatus.completed);
+  }
+
+  /// Immersive from the moment the page opens, but not while another page
+  /// covers it: that page runs with the bars it expects.
+  void _syncSystemBars() {
+    if (_immersive == _onstage) return;
+    _immersive = _onstage;
+    if (_immersive) {
+      // A no-op on desktop platforms; the page is only reached from the
+      // phone layout anyway.
+      SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.immersiveSticky,
+        overlays: [],
+      );
+    } else {
+      _restoreSystemBars();
+    }
+  }
+
+  /// edgeToEdge alone does nothing below Android 10 (API 29), which would
+  /// leave Android 8 and 9 in sticky immersive mode for the rest of the app.
+  /// Showing both overlays first brings their bars back, and edgeToEdge then
+  /// has the last word wherever it is supported.
+  static void _restoreSystemBars() {
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: SystemUiOverlay.values,
+    );
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
 
   /// Hides the shell's chrome once the push has landed, and gives it back as
@@ -87,15 +111,8 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
   void dispose() {
     _routeAnimation?.removeStatusListener(_syncShellChrome);
     _shellChrome?.releaseHidden(this);
-    // edgeToEdge alone does nothing below Android 10 (API 29), which would
-    // leave Android 8 and 9 in sticky immersive mode for the rest of the
-    // app. Showing both overlays first brings their bars back, and
-    // edgeToEdge then has the last word wherever it is supported.
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values,
-    );
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    // Covered, the page has given the bars back already.
+    if (_immersive) _restoreSystemBars();
     super.dispose();
   }
 

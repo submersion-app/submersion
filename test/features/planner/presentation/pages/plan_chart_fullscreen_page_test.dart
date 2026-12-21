@@ -197,6 +197,43 @@ void main() {
       expect(chrome.isHidden, isTrue);
     });
 
+    testWidgets('gives the system bars back while a page covers the chart', (
+      tester,
+    ) async {
+      // The covering page, such as the import wizard, is a page of its own:
+      // it must not run without a status or navigation bar because the
+      // chart beneath it went immersive.
+      await openChart(tester, landscape);
+      final opened = platformCalls.length;
+
+      final navigator = Navigator.of(
+        tester.element(find.byType(PlanChartFullscreenPage)),
+        rootNavigator: true,
+      );
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const Scaffold(body: Text('Covering page')),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final covered = [
+        for (final call in platformCalls.skip(opened))
+          if (call.method.startsWith('SystemChrome.setEnabledSystemUI'))
+            '${call.method} ${call.arguments}',
+      ];
+      expect(covered, [
+        'SystemChrome.setEnabledSystemUIOverlays '
+            '[SystemUiOverlay.top, SystemUiOverlay.bottom]',
+        'SystemChrome.setEnabledSystemUIMode SystemUiMode.edgeToEdge',
+      ]);
+
+      navigator.pop();
+      await tester.pumpAndSettle();
+      expect(lastUiMode(), 'SystemUiMode.immersiveSticky');
+    });
+
     testWidgets('hides the system bars while open, and gives them back', (
       tester,
     ) async {
