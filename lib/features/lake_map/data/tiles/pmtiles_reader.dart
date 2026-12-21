@@ -93,8 +93,8 @@ class _Entry {
 /// Reads tiles from a PMTiles v3 archive through a [RangeSource]
 /// (https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md).
 ///
-/// Only what the lake pack needs: clustered archives, gzip or no internal
-/// compression, tiles stored uncompressed or gzip-compressed. Leaf
+/// Only what the lake pack needs: clustered archives of WebP tiles, gzip or
+/// no internal compression, tiles stored uncompressed or gzip-compressed. Leaf
 /// directories are cached in memory, a few dozen at most.
 class PmTilesReader {
   PmTilesReader._(this._source, this.header, this._root);
@@ -108,11 +108,19 @@ class PmTilesReader {
   final Map<int, Future<List<_Entry>>> _leaves = {};
   static const _maxLeaves = 64;
 
+  /// The header's tile type for WebP, the only one this reader opens.
+  static const webpTileType = 4;
+
   static Future<PmTilesReader> open(RangeSource source) async {
     final head = await source.read(0, PmTilesHeader.headerAndRootMax);
     final header = PmTilesHeader.parse(head);
     if (!header.clustered) {
       throw const PmTilesException('unclustered archive');
+    }
+    // The lake pack's tiles are WebP images; other tiles would reach the
+    // renderer as if they were.
+    if (header.tileType != webpTileType) {
+      throw PmTilesException('tile type ${header.tileType}');
     }
     if (header.rootOffset + header.rootLength > head.length) {
       throw const PmTilesException('root directory out of range');

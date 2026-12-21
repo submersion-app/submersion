@@ -74,6 +74,18 @@ void main() {
       }
     });
 
+    test('an archive of other tiles than WebP is refused', () async {
+      for (final type in [0, 1, 2, 3, 5]) {
+        final bytes = Uint8List.fromList(_fixture('tiny.pmtiles'));
+        bytes[99] = type;
+        await expectLater(
+          PmTilesReader.open(_MemorySource(bytes)),
+          throwsA(isA<PmTilesException>()),
+          reason: 'tile type $type',
+        );
+      }
+    });
+
     test('a tile the archive does not have is null', () async {
       final reader = await PmTilesReader.open(
         _MemorySource(_fixture('tiny.pmtiles')),
