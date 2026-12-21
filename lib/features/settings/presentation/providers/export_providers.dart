@@ -33,6 +33,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_template_factory.dart
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/dive_sightings_hydration.dart';
+import 'package:submersion/features/dive_log/data/services/dive_surface_interval_hydration.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
@@ -653,12 +654,19 @@ class ExportNotifier extends StateNotifier<ExportState>
   }) async {
     // The detailed logbook prints marine life, which the dive list does not
     // load (issue #4337 follow-up).
-    final exported = exportOptions.template == PdfTemplate.detailed
+    final withSightings = exportOptions.template == PdfTemplate.detailed
         ? await hydrateMarineSightings(
             dives,
             repository: _ref.read(speciesRepositoryProvider),
           )
         : dives;
+    // A dive carries only a stored surface interval; the templates that
+    // print one show the gap the dive page shows (issue #5999 follow-up).
+    // Read from the database itself, as the dive-list export does: the gap
+    // is measured across the whole log, not the dives handed in.
+    final exported = exportOptions.template.printsSurfaceInterval
+        ? await hydrateSurfaceIntervals(withSightings)
+        : withSightings;
     // Load signatures for all dives
     state = state.copyWith(
       message: _l10n.settings_export_progress_loadingSignatures,
