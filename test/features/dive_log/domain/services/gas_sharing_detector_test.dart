@@ -145,6 +145,29 @@ void main() {
     expect(periods.single.endTimestamp, closeTo(1320, 10));
   });
 
+  // Review of #5711: window centres fall every 10 s, so a share that starts
+  // between two of them must measure the same as one that starts on one.
+  for (final donor in [6.0, 4.8]) {
+    for (final from in [1200, 1203, 1205, 1208]) {
+      test('a two-minute share from $from s at $donor bar/min, read every '
+          'second, is reported at its length', () {
+        final periods = detector.detect(
+          own: series(
+            pressures(inPeriod: 0, from: from, to: from + 120, step: 1),
+          ),
+          buddy: series(
+            pressures(inPeriod: donor, from: from, to: from + 120, step: 1),
+          ),
+          buddyStartOffsetSeconds: 0,
+        );
+
+        expect(periods, hasLength(1));
+        expect(periods.single.startTimestamp, closeTo(from, 2));
+        expect(periods.single.endTimestamp, closeTo(from + 120, 2));
+      });
+    }
+  }
+
   test('a share of 90 s is not reported', () {
     expect(
       detector.detect(

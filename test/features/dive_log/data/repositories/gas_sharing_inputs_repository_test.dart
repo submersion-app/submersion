@@ -46,12 +46,17 @@ void main() {
     String mode = 'oc',
     bool planned = false,
     bool draft = false,
+    String? siteId,
+    (double, double)? entryFix,
   }) => db
       .into(db.dives)
       .insert(
         DivesCompanion(
           id: Value(id),
           diverId: Value(diverId),
+          siteId: Value(siteId),
+          entryLatitude: Value(entryFix?.$1),
+          entryLongitude: Value(entryFix?.$2),
           diveDateTime: Value(start + offsetMs),
           entryTime: Value(start + offsetMs),
           diveMode: Value(mode),
@@ -59,6 +64,19 @@ void main() {
           isDraft: Value(draft),
           createdAt: const Value(start),
           updatedAt: const Value(start),
+        ),
+      );
+
+  Future<void> insertSite(String id, double lat, double lon) => db
+      .into(db.diveSites)
+      .insert(
+        DiveSitesCompanion.insert(
+          id: id,
+          name: 'Site $id',
+          latitude: Value(lat),
+          longitude: Value(lon),
+          createdAt: start,
+          updatedAt: start,
         ),
       );
 
@@ -216,6 +234,39 @@ void main() {
       await stamp('deco-tank', '001750000000000:000002:node');
 
       expect((await repo.findCompanions('own')).revision, isNot(before));
+    });
+
+    // Review of #5711: two unrelated dives at one depth can show matching
+    // pressure patterns, so a dive known to be elsewhere is not a buddy's.
+    test('leaves out a dive whose recorded position is far away', () async {
+      // About 11 km apart, and 300 m apart.
+      await insertSite('reef', 25.0, -80.0);
+      await insertSite('wreck', 25.1, -80.0);
+      await insertSite('reef-north', 25.0027, -80.0);
+      await insertDive('own', diverId: 'a', siteId: 'reef');
+      await insertDive('far', diverId: 'b', siteId: 'wreck');
+      await insertDive('near', diverId: 'c', siteId: 'reef-north');
+      await insertDiver('d');
+      await insertDive('unknown', diverId: 'd', offsetMs: 1000);
+
+      final found = await repo.findCompanions('own');
+
+      expect(found.companions.map((c) => c.diveId), ['near', 'unknown']);
+    });
+
+    test('the entry fix a computer logged outweighs the site', () async {
+      await insertSite('reef', 25.0, -80.0);
+      await insertDive('own', diverId: 'a', siteId: 'reef');
+      // Filed under the same site, but the computer fixed its entry 11 km
+      // away.
+      await insertDive(
+        'buddy',
+        diverId: 'b',
+        siteId: 'reef',
+        entryFix: (25.1, -80.0),
+      );
+
+      expect((await repo.findCompanions('own')).companions, isEmpty);
     });
 
     test('the revision moves when a companion comes or goes', () async {

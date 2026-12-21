@@ -40,27 +40,55 @@ class _FakeRepo extends SafetyFindingsRepository {
   }
 }
 
-/// Gas sharing inputs with one companion, whose dives read as unreadable
-/// when [unreadable] is set and as not judgeable otherwise.
+/// Gas sharing inputs for dive d1 with the companions [buddies]. A dive
+/// reads as unreadable when [allUnreadable] is set or it is in
+/// [unreadableIds], as its entry in [series] otherwise, and as not
+/// judgeable when it has none.
 class _CompanionInputs extends Fake implements GasSharingInputsRepository {
-  _CompanionInputs({required this.unreadable});
+  _CompanionInputs({
+    this.allUnreadable = false,
+    this.buddies = const ['buddy'],
+    this.unreadableIds = const {},
+    this.series = const {},
+  });
 
-  final bool unreadable;
+  final bool allUnreadable;
+  final List<String> buddies;
+  final Set<String> unreadableIds;
+  final Map<String, GasSharingSeries> series;
 
   @override
   Future<GasSharingCompanions> findCompanions(String diveId) async =>
-      const GasSharingCompanions(
+      GasSharingCompanions(
         companions: [
-          GasSharingCompanion(diveId: 'buddy', startOffsetSeconds: 0),
+          for (final b in buddies)
+            GasSharingCompanion(diveId: b, startOffsetSeconds: 0),
         ],
-        revision: 'buddy@1/1',
+        revision: '${[for (final b in buddies) '$b@1'].join(',')}/1',
       );
 
   @override
   Future<GasSharingSeries?> loadSeries(String diveId) async {
-    if (unreadable) throw GasSharingInputsUnreadable(diveId);
-    return null;
+    if (allUnreadable || unreadableIds.contains(diveId)) {
+      throw GasSharingInputsUnreadable(diveId);
+    }
+    return series[diveId];
   }
+}
+
+/// A square dive at 20 m whose cylinder drops 3 bar a minute, and
+/// [inPeriod] bar a minute from 1200 to 1680 s.
+GasSharingSeries _sharingSeries({required double inPeriod}) {
+  final pressures = <GasSharingSample>[];
+  var bar = 200.0;
+  for (var t = 0; t <= 3000; t += 10) {
+    pressures.add((t: t, value: bar));
+    bar -= (t >= 1200 && t < 1680 ? inPeriod : 3) * 10 / 60;
+  }
+  return GasSharingSeries(
+    depths: [for (var t = 0; t <= 3000; t += 10) (t: t, value: 20.0)],
+    pressures: pressures,
+  );
 }
 
 /// A settings notifier whose latest load failed: [state] is not the active
@@ -435,7 +463,7 @@ void main() {
   // So the stored periods are carried into a review that is saved.
   group('a gas sharing input', () {
     Future<_FakeRepo> review({
-      required bool unreadable,
+      required _CompanionInputs inputs,
       SafetyReview? Function(ProfileAnalysis analysis)? stored,
     }) async {
       final profile = rapidAscentProfile();
@@ -450,9 +478,7 @@ void main() {
           safetyFindingsRepositoryProvider.overrideWithValue(repo),
           safetyReviewEnabledProvider.overrideWithValue(true),
           profileAnalysisProvider('d1').overrideWith((ref) async => analysis),
-          gasSharingInputsRepositoryProvider.overrideWithValue(
-            _CompanionInputs(unreadable: unreadable),
-          ),
+          gasSharingInputsRepositoryProvider.overrideWithValue(inputs),
         ],
       );
       addTearDown(container.dispose);
@@ -468,7 +494,7 @@ void main() {
     test('that cannot be read keeps the stored periods, ids and all', () async {
       late SafetyFinding kept;
       final repo = await review(
-        unreadable: true,
+        inputs: _CompanionInputs(allUnreadable: true),
         stored: (analysis) {
           // The engine's own finding, so its id is the deterministic one a
           // saved review must reproduce for its dismissal to carry over.
@@ -507,20 +533,65 @@ void main() {
       expect(carried.startTimestamp, 600);
       expect(carried.endTimestamp, 840);
       expect(carried.value, 0.05);
-      expect(repo.saved!.inputsHash, endsWith(';buddy=buddy@1/1'));
+      expect(
+        repo.saved!.inputsHash,
+        endsWith(';buddy=buddy@1/1;partial'),
+        reason: 'a partial result never reads as current, so it is retried',
+      );
     });
 
     test('that cannot be read on a dive never reviewed still saves a '
         'review', () async {
-      final repo = await review(unreadable: true);
+      final repo = await review(inputs: _CompanionInputs(allUnreadable: true));
 
       expect(repo.saved, isNotNull);
       expect(gasSharingOf(repo.saved!), isEmpty);
     });
 
+    // Review of #5711: one buddy's broken recording must not hide a share
+    // with another.
+    _CompanionInputs teamWithABrokenRecording() => _CompanionInputs(
+      buddies: const ['broken', 'buddy'],
+      unreadableIds: const {'broken'},
+      series: {
+        'd1': _sharingSeries(inPeriod: 0),
+        'buddy': _sharingSeries(inPeriod: 6),
+      },
+    );
+
+    test(
+      'that cannot be read does not stop the next buddy being read',
+      () async {
+        final repo = await review(inputs: teamWithABrokenRecording());
+
+        expect(repo.saved, isNotNull);
+        final found = gasSharingOf(repo.saved!);
+        expect(found, hasLength(1));
+        expect(found.single.value, lessThan(0.75), reason: 'd1 received');
+        expect(repo.saved!.inputsHash, endsWith(';partial'));
+      },
+    );
+
+    test('a partial result read again unchanged is not saved again', () async {
+      final first = await review(inputs: teamWithABrokenRecording());
+
+      final again = await review(
+        inputs: teamWithABrokenRecording(),
+        stored: (_) => first.saved,
+      );
+
+      expect(
+        again.saves,
+        0,
+        reason:
+            'a save ticks the stream the review rebuilds on, so saving the '
+            'same partial result again would loop',
+      );
+    });
+
     test('that cannot be judged is passed over and the review saved', () async {
       final repo = await review(
-        unreadable: false,
+        inputs: _CompanionInputs(),
         stored: (_) => storedReview(
           SafetyReviewService.engineVersion - 1,
           inputsHash: defaultFingerprint(),

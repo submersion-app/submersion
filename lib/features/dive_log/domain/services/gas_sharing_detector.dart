@@ -172,6 +172,40 @@ class GasSharingDetector {
       }
     }
 
+    // Where between the grid centres [inner], which judged a share of
+    // [role], and [outer], which did not, the centre stopped judging it: the
+    // ratio tests change about linearly between neighbouring centres, so
+    // the first of them to fail going outward is interpolated. The grid
+    // centre itself where [outer] has no rates, or failed on depth alone.
+    double crossing(int inner, int outer, int role) {
+      final at = times[inner].toDouble();
+      if (outer < 0 || outer >= times.length) return at;
+      final ownOut = ownRates[outer];
+      final buddyOut = buddyRates[outer];
+      if (ownOut == null || buddyOut == null) return at;
+      final ownIn = ownRates[inner]! / ownBase;
+      final buddyIn = buddyRates[inner]! / buddyBase;
+      final donorIn = role == 1 ? ownIn : buddyIn;
+      final receiverIn = role == 1 ? buddyIn : ownIn;
+      final donorOut = role == 1 ? ownOut / ownBase : buddyOut / buddyBase;
+      final receiverOut = role == 1 ? buddyOut / buddyBase : ownOut / ownBase;
+      var fraction = 1.0;
+      if (donorOut < donorRatio && donorIn > donorOut) {
+        fraction = math.min(
+          fraction,
+          (donorIn - donorRatio) / (donorIn - donorOut),
+        );
+      }
+      if (receiverOut > flatRatio && receiverOut > receiverIn) {
+        fraction = math.min(
+          fraction,
+          (flatRatio - receiverIn) / (receiverOut - receiverIn),
+        );
+      }
+      if (fraction >= 1.0) return at;
+      return at + (times[outer] - times[inner]) * math.max(0.0, fraction);
+    }
+
     final periods = <GasSharingPeriod>[];
     for (final run in _runs(times, roles)) {
       // The donor's highest and the receiver's lowest ratio among the
@@ -190,13 +224,24 @@ class GasSharingDetector {
         );
       }
       final edge = _edgeSeconds(donorIn: donorIn, receiverIn: receiverIn);
-      // The share's edges, estimated from the run of window centres, kept
-      // inside the judged timeline and clear of the period before.
+      // The share's edges: where the window centre started and stopped
+      // judging it, found between grid centres so the estimate does not
+      // depend on where the 10 s grid falls, then the edge allowance. Kept
+      // inside the judged timeline and clear of the period before, and
+      // rounded outward so rounding alone never drops a two-minute share.
+      final first = (run.start - times.first) ~/ _stepSeconds;
+      final last = (run.end - times.first) ~/ _stepSeconds;
       final startT = math.max(
-        math.max(times.first, run.start - edge),
+        math.max(
+          times.first,
+          (crossing(first, first - 1, run.role) - edge).floor(),
+        ),
         periods.isEmpty ? times.first : periods.last.endTimestamp + 1,
       );
-      final endT = math.min(times.last, run.end + edge);
+      final endT = math.min(
+        times.last,
+        (crossing(last, last + 1, run.role) + edge).ceil(),
+      );
       if (endT - startT < minPeriodSeconds) continue;
       final flat = run.role == 1 ? buddyPressures : own.pressures;
       if (_rise(flat, startT, endT) > maxPressureRiseBar) continue;
@@ -230,13 +275,16 @@ class GasSharingDetector {
   /// ratio is at most [flatRatio], and the donor's as fast once its ratio
   /// is at least [donorRatio]. [receiverIn] and [donorIn] are their ratios
   /// inside the share. Whichever test needs more of the window inside sets
-  /// the edge: 22.5 s of a 90 s window for a donor at twice its usual rate
-  /// and a receiver at none, more for a lighter share. Without it a
-  /// two-minute share measures 80 s and is lost.
-  int _edgeSeconds({required double donorIn, required double receiverIn}) {
-    // A window with a share f inside reads (1 - f) + f * ratio-inside, so
-    // the receiver passes once f >= (1 - flatRatio) / (1 - receiverIn), and
-    // the donor once f >= (donorRatio - 1) / (donorIn - 1).
+  /// the edge: about 15.6 s of a 90 s window for a donor at twice its usual
+  /// rate and a receiver at none, more for a lighter share. Without it a
+  /// two-minute share measures under 90 s and is lost.
+  double _edgeSeconds({required double donorIn, required double receiverIn}) {
+    // A least-squares slope weighs a window's middle over its ends: its
+    // weight falls off as T^2/4 - t^2 across a window of width T. So "the
+    // share inside" is a share of that weight, not of the width. A window
+    // with weight w inside reads (1 - w) + w * ratio-inside, so the receiver
+    // passes once w >= (1 - flatRatio) / (1 - receiverIn), and the donor
+    // once w >= (donorRatio - 1) / (donorIn - 1).
     final q = math.min(math.max(receiverIn, 0.0), flatRatio);
     final receiverInside = (1 - flatRatio) / (1 - q);
     final donorInside = donorIn > 1 ? (donorRatio - 1) / (donorIn - 1) : 1.0;
@@ -244,7 +292,20 @@ class GasSharingDetector {
       1.0,
       math.max(0.5, math.max(receiverInside, donorInside)),
     );
-    return ((inside - 0.5) * rateWindowSeconds).round();
+    // The weight outside a stretch x of the width at one end is
+    // 3x^2 - 2x^3; solve it for the stretch the window may leave outside.
+    final outside = 1 - inside;
+    var lo = 0.0;
+    var hi = 0.5;
+    for (var k = 0; k < 40; k++) {
+      final mid = (lo + hi) / 2;
+      if (3 * mid * mid - 2 * mid * mid * mid < outside) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return (0.5 - lo) * rateWindowSeconds;
   }
 
   /// [startOffset] corrected to the shift at which the two depth profiles
