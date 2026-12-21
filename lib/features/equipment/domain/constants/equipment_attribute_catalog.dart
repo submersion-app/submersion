@@ -1,4 +1,4 @@
-import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/app_enums.dart';
 
 export 'package:submersion/core/util/web_link.dart' show parseWebLink;
 
@@ -98,6 +98,12 @@ enum AttributeDimension {
 const String kWornAsTwinSet = 'twin_set';
 
 /// Stable attribute keys referenced from more than one file.
+/// The `mount_configuration` choice for a rebreather worn at the diver's
+/// side (issue #5785). Here rather than beside `isSidemountRebreather` so the
+/// SQL copy of that test can read it without the gear entities, which the
+/// web database worker must not load.
+const String kSidemountMountChoice = 'sidemount';
+
 abstract final class EquipmentAttrKeys {
   static const size = 'size';
   static const thicknessMm = 'thickness_mm';
@@ -117,6 +123,13 @@ abstract final class EquipmentAttrKeys {
   // Whether a vest has its hood attached (issue #3108), read by the buoyancy
   // prior and the diver figure.
   static const hooded = 'hooded';
+  // A regulator's or first stage's yoke or DIN fitting, and for DIN which
+  // thread (issue #5808).
+  static const connection = 'connection';
+  static const dinThread = 'din_thread';
+  // How a rebreather is worn (issue #804): back, chest or sidemount. Read by
+  // the diver figure and by the tank configuration count (issue #5785).
+  static const mountConfiguration = 'mount_configuration';
 
   // The item's colour (issue #2326), read by the diver figure.
   static const color = 'color';
@@ -193,6 +206,20 @@ abstract final class EquipmentAttrKeys {
   static const towBurnFactor = 'tow_burn_factor';
 }
 
+/// A curated attribute that only means something while another curated
+/// attribute holds one value: a DIN thread while the connection is DIN
+/// (issue #5808). The editor and the detail page hide it otherwise, and a
+/// save drops it (`dropUnmetDependents`).
+class AttributeDependency {
+  /// The attribute this one depends on.
+  final String key;
+
+  /// The stored choice key [key] must hold.
+  final String value;
+
+  const AttributeDependency({required this.key, required this.value});
+}
+
 class EquipmentAttributeDef {
   /// Stable key, never translated ('thickness_mm'). L10n resolves labels via
   /// `attrLabel_<key>` and choice options via `attrChoice_<key>_<option>`.
@@ -213,6 +240,10 @@ class EquipmentAttributeDef {
   /// both units at once (issue #4534).
   final bool dualScale;
 
+  /// Shown and kept only while this holds; null for an attribute that
+  /// stands on its own.
+  final AttributeDependency? shownWhen;
+
   const EquipmentAttributeDef({
     required this.key,
     required this.kind,
@@ -221,6 +252,7 @@ class EquipmentAttributeDef {
     this.group = AttributeGroup.spec,
     this.metricOnly = false,
     this.dualScale = false,
+    this.shownWhen,
   });
 }
 
@@ -419,9 +451,23 @@ abstract final class EquipmentAttributeCatalog {
   // regulator's connection, a wing the BCD's lift, a housing the camera's
   // depth rating.
   static const _connection = EquipmentAttributeDef(
-    key: 'connection',
+    key: EquipmentAttrKeys.connection,
     kind: AttributeKind.choice,
     choiceKeys: ['din', 'yoke'],
+  );
+  // Which DIN thread (EN 144-3, issue #5808): G 5/8" for air at 200 bar
+  // (5 threads) or 300 bar (7 threads), or M26x2 for nitrox and oxygen above
+  // 21% O2. The threads do not fit each other, so this is what decides the
+  // cylinder a first stage fits. Shared by a set and its first stage like
+  // [_connection], and meaningless on a yoke fitting.
+  static const _dinThread = EquipmentAttributeDef(
+    key: EquipmentAttrKeys.dinThread,
+    kind: AttributeKind.choice,
+    choiceKeys: ['g58_200', 'g58_300', 'm26x2'],
+    shownWhen: AttributeDependency(
+      key: EquipmentAttrKeys.connection,
+      value: 'din',
+    ),
   );
   static const _coldWaterRated = EquipmentAttributeDef(
     key: 'cold_water_rated',
@@ -594,7 +640,7 @@ abstract final class EquipmentAttributeCatalog {
         ],
       ),
       EquipmentAttributeDef(
-        key: 'mount_configuration',
+        key: EquipmentAttrKeys.mountConfiguration,
         kind: AttributeKind.choice,
         choiceKeys: ['back', 'chest', 'sidemount'],
       ),
@@ -632,6 +678,7 @@ abstract final class EquipmentAttributeCatalog {
     ],
     EquipmentType.regulator: [
       _connection,
+      _dinThread,
       _coldWaterRated,
       _environmentallySealed,
       _lpPorts,
@@ -639,6 +686,7 @@ abstract final class EquipmentAttributeCatalog {
     ],
     EquipmentType.firstStage: [
       _connection,
+      _dinThread,
       _coldWaterRated,
       _environmentallySealed,
       _lpPorts,

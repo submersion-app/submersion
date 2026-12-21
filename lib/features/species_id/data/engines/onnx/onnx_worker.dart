@@ -8,7 +8,6 @@ import 'package:submersion/features/species_id/data/engines/onnx/device_crash_gu
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_worker_core.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/ort_model_runner.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/colour_profile.dart';
-import 'package:submersion/features/species_id/data/engines/onnx/pipeline/detector_reading.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/onnx_pipeline.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/pixels.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -24,7 +23,8 @@ abstract interface class OnnxWorkerHandle {
   /// Opens [models]; answers the device they opened on, for the debug log.
   Future<String?> load(VisionModels models);
   Future<PipelineResult> analyze(RgbaImage image);
-  Future<List<PipelineBox>> detect(RgbaImage frame);
+  Future<FrameBoxes> detect(RgbaImage frame);
+  Future<PeopleAnalysis> detectPeople(RgbaImage image);
   Future<VisionMomentCrop?> cropAndEmbed(
     RgbaImage frame,
     IdentificationBox box,
@@ -128,8 +128,12 @@ class OnnxWorker implements OnnxWorkerHandle {
       await _call('analyze', _send(image)) as PipelineResult;
 
   @override
-  Future<List<PipelineBox>> detect(RgbaImage frame) async =>
-      (await _call('detect', _send(frame)) as List).cast<PipelineBox>();
+  Future<FrameBoxes> detect(RgbaImage frame) async =>
+      await _call('detect', _send(frame)) as FrameBoxes;
+
+  @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) async =>
+      await _call('people', _send(image)) as PeopleAnalysis;
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(
@@ -285,6 +289,7 @@ void _workerMain(
         }(),
         'analyze' => core.analyze(_receive(payload! as _Image)),
         'detect' => core.detect(_receive(payload! as _Image)),
+        'people' => core.detectPeople(_receive(payload! as _Image)),
         'crop' => switch (payload! as (_Image, IdentificationBox)) {
           (final image, final box) => core.cropAndEmbed(_receive(image), box),
         },

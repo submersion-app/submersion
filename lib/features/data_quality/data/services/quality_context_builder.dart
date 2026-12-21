@@ -223,8 +223,15 @@ class QualityContextBuilder {
       allSeries,
       preferredSourceId: primarySourceId,
     );
+    // A surface supply hose has no pressure (issue #5753): a series kept
+    // from the cylinder it was converted from reaches no check.
+    final hoses = {
+      for (final tank in dive.tanks)
+        if (!tank.role.isCylinder) tank.id,
+    };
     final byTank = <String, List<series.TankPressureSeries>>{};
     for (final s in tankSeries) {
+      if (hoses.contains(s.tankId)) continue;
       byTank.putIfAbsent(s.tankId, () => []).add(s);
     }
     for (final entry in byTank.entries) {
@@ -242,6 +249,7 @@ class QualityContextBuilder {
     // series, so it needs no copy of its own.
     final ownComputerPressures = <String, List<QualityPressureSample>>{};
     for (final tank in dive.tanks) {
+      if (hoses.contains(tank.id)) continue;
       final ownedLoopTank =
           tank.computerId != null && isLoopTankRole(tank.role.name);
       if (tank.roleSource != TankRoleSource.transmitterName && !ownedLoopTank) {

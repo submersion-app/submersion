@@ -175,3 +175,32 @@ const bool marineLifeOnnxPlatforms = bool.fromEnvironment(
 const bool marineLifeIgnoreFloor = bool.fromEnvironment(
   'MARINE_LIFE_ID_IGNORE_FLOOR',
 );
+
+/// Whether the app runs the model pack's people detector (issue #5887),
+/// which finds divers in photos and videos beside the animals.
+///
+/// On since the memory was measured with the extra model loaded (the
+/// phone memory findings in docs/design/findings/): it runs on every
+/// device above the engine's memory floor. A build passing
+/// `--dart-define=DIVER_DETECTION=false` turns it off; then the people
+/// model is never loaded, so memory use and scan time do not change.
+/// Tests may set it; a test that does must call
+/// [resetDiverDetectionEnabled] in `tearDown` or `addTearDown`, and
+/// `applyGlobalTestDefaults` resets it before every test file.
+bool get diverDetectionEnabled =>
+    _diverDetectionOverride ?? _diverDetectionDefine;
+
+/// Overrides the build's choice, for tests.
+@visibleForTesting
+set diverDetectionEnabled(bool value) => _diverDetectionOverride = value;
+
+/// Drops a test's override, so [diverDetectionEnabled] follows the build.
+@visibleForTesting
+void resetDiverDetectionEnabled() => _diverDetectionOverride = null;
+
+bool? _diverDetectionOverride;
+
+const _diverDetectionDefine = bool.fromEnvironment(
+  'DIVER_DETECTION',
+  defaultValue: true,
+);

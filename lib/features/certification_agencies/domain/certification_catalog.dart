@@ -289,7 +289,13 @@ class CertificationCatalog {
     if (levelId == null) return -1;
     final builtIn = _builtInLadder(agencyId);
     final builtInLevel = CertificationLevel.fromId(levelId);
-    if (builtInLevel != null) return builtIn.indexOf(builtInLevel);
+    if (builtInLevel != null) {
+      if (_isCustomAgency(agencyId)) return -1;
+      return CertificationLevelCatalog.ladderRank(
+        CertificationAgency.fromId(agencyId),
+        builtInLevel,
+      );
+    }
     if (agencyId == null) return -1;
     final rungs = _customRungs(agencyId, visibleOnly: false);
     final i = rungs.indexWhere((l) => l.id == levelId);

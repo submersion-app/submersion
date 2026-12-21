@@ -23,13 +23,13 @@ import 'package:submersion/features/change_log/data/services/change_log_restored
 import 'package:submersion/features/change_log/data/services/change_log_restored_starting_switches.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_tank_names.dart';
 import 'package:submersion/features/change_log/data/services/change_log_reverted_incidents_shown.dart';
+import 'package:submersion/features/change_log/data/services/change_log_reverted_media.dart';
 import 'package:submersion/features/change_log/data/services/change_log_reverted_reviews.dart';
 import 'package:submersion/features/change_log/data/services/change_log_shared_documents.dart';
 import 'package:submersion/features/change_log/domain/change_log_entities.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
-import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -104,13 +104,15 @@ class ChangeLogRevertService {
     // Every save to this field in the entry, not just this one: a Revert
     // goes back to what the entry found.
     final events = await _repository.getEvents(event.operationId);
+    final only = changeLogColumnsRevertedWith(event.table, column);
+    bool mine(ChangeLogEvent e) =>
+        e.table == event.table && e.recordId == event.recordId;
     final items = await _planEdits(
       [
         for (final other in events)
-          if (other.table == event.table && other.recordId == event.recordId)
-            other,
+          if (mine(other)) other,
       ],
-      only: column,
+      only: only,
       dependencies: await ChangeLogDependencyIndex.load(_db),
     );
     final operation = await _repository.getOperation(event.operationId);
@@ -120,7 +122,9 @@ class ChangeLogRevertService {
       wholeOperation:
           operation?.eventCount == events.length &&
           events.every((other) => other.action == ChangeLogAction.update) &&
-          netFieldChanges(events).length == 1,
+          netFieldChanges(
+            events,
+          ).every((c) => mine(c.event) && only.contains(c.field.column)),
     );
   }
 
@@ -294,14 +298,14 @@ class ChangeLogRevertService {
   /// row, so its edits still apply.
   Future<List<ChangeLogRevertItem>> _planEdits(
     List<ChangeLogEvent> events, {
-    String? only,
+    Set<String>? only,
     required ChangeLogDependencyIndex dependencies,
     Set<String> restoring = const {},
   }) async {
     final items = <ChangeLogRevertItem>[];
     for (final (:event, :field) in netFieldChanges(events)) {
       final column = field.column;
-      if (only != null && column != only) continue;
+      if (only != null && !only.contains(column)) continue;
       final logged = field.newValue;
       // A rung that reshaped the column (v358's ratings, issue #4415) means
       // the value goes back as it reads now, not as it was logged.
@@ -472,7 +476,7 @@ class ChangeLogRevertService {
         await _evictTrackGeometryOf(applying);
         await recordRevertedIncidentsShown(_db, applying);
         await _documents.afterRevert(applying, removedDocuments);
-        await _repairRestoredMedia(applying);
+        await repairRevertedMedia(_db, _media, applying);
         return ChangeLogScope.currentOperationId;
       },
     );
@@ -593,24 +597,6 @@ class ChangeLogRevertService {
     if (diveIds.isEmpty) return;
     await repairSourceBottomTimeDurations(_db, diveIds: diveIds);
     await repairLoneDownloadSources(_db, diveIds: diveIds);
-  }
-
-  /// What the delete queued may already have taken the media's blobs, so
-  /// restored rows cannot go on claiming they are uploaded (issue #2718).
-  Future<void> _repairRestoredMedia(List<ChangeLogRevertItem> applied) async {
-    final ids = [
-      for (final item in applied)
-        if (item.restoresRecord && item.event.table == 'media')
-          item.event.recordId,
-    ];
-    if (ids.isEmpty) return;
-    final rows = [
-      for (final chunk in seriesIdChunks(ids))
-        ...await (_db.select(
-          _db.media,
-        )..where((media) => media.id.isIn(chunk))).get(),
-    ];
-    await _media.repairRestoredMedia(rows);
   }
 
   /// Newest first, so a child goes before its parent. Dives go through

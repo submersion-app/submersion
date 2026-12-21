@@ -58,6 +58,12 @@ void main() {
     expect(depth.field.path, ['maxDepth']);
     expect(depth.field.dimension, FieldDimension.depth);
 
+    // A site's own altitude (#5783), not its dives'.
+    final altitude = exploreFieldFor(ParsedSubject.sites, 'altitude')!;
+    expect(altitude.viaDives, isFalse);
+    expect(altitude.field.path, ['altitude']);
+    expect(altitude.field.dimension, FieldDimension.altitude);
+
     final water = exploreFieldFor(ParsedSubject.sites, 'waterTemp')!;
     expect(water.viaDives, isTrue);
     expect(water.field.root, QuerySubject.dives);

@@ -289,6 +289,62 @@ void main() {
     }
   });
 
+  // A record page with a menu, at phone width, 200% text and a long Save
+  // (issue #5916): Cancel and Save shrink their words before the bar runs
+  // off its edge, and both stay whole on screen.
+  testWidgets('the bar fits a 320-wide phone at 200% text with an action', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      _host(
+        textScale: 2,
+        locale: const Locale('fr'),
+        actions: [
+          IconButton(icon: const Icon(Icons.more_vert), onPressed: () {}),
+        ],
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    final bar = tester.getRect(find.byType(AppBar));
+    final l10n = lookupAppLocalizations(const Locale('fr'));
+    for (final label in [l10n.forms_cancel, l10n.forms_save]) {
+      final button = tester.getRect(
+        find.byWidgetPredicate(
+          (w) => w is RecordEditAction && w.label == label,
+        ),
+      );
+      expect(button.left, greaterThanOrEqualTo(bar.left), reason: label);
+      expect(button.right, lessThanOrEqualTo(bar.right), reason: label);
+    }
+    expect(
+      tester.getRect(find.byIcon(Icons.more_vert)).right,
+      lessThanOrEqualTo(bar.right),
+    );
+  });
+
+  testWidgets('labels keep their full size when the bar has room', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(textScale: 2));
+
+    for (final label in ['Cancel', 'Save']) {
+      final text = find.descendant(
+        of: find.byWidgetPredicate(
+          (w) => w is RecordEditAction && w.label == label,
+        ),
+        matching: find.text(label),
+      );
+      final box = tester.renderObject<RenderBox>(text);
+      final shown = tester.getRect(text);
+      expect(shown.width, closeTo(box.size.width, 0.01), reason: label);
+    }
+  });
+
   // A sitting that ends otherwise (a reader's Send, issue #4527) names its
   // own Save.
   testWidgets('a save label replaces Save', (tester) async {

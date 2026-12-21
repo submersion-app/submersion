@@ -78,6 +78,24 @@ final Map<String, ConflictField> speciesIdOverrides = {
     (l) => l.settings_conflict_field_mediaIdentifications_boxHeight,
     FieldKind.fraction,
   ),
+  // A dismissed diver mark's box (issue #5887), labelled as the
+  // identifications' boxes are.
+  'mediaDiverDismissals.boxX': ConflictField(
+    (l) => l.settings_conflict_field_mediaIdentifications_boxX,
+    FieldKind.fraction,
+  ),
+  'mediaDiverDismissals.boxY': ConflictField(
+    (l) => l.settings_conflict_field_mediaIdentifications_boxY,
+    FieldKind.fraction,
+  ),
+  'mediaDiverDismissals.boxWidth': ConflictField(
+    (l) => l.settings_conflict_field_mediaIdentifications_boxWidth,
+    FieldKind.fraction,
+  ),
+  'mediaDiverDismissals.boxHeight': ConflictField(
+    (l) => l.settings_conflict_field_mediaIdentifications_boxHeight,
+    FieldKind.fraction,
+  ),
   'mediaIdentifications.boxPixelWidth': ConflictField(
     (l) => l.settings_conflict_field_mediaIdentifications_boxPixelWidth,
     FieldKind.number,

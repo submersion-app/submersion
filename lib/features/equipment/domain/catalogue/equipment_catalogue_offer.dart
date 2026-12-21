@@ -5,6 +5,7 @@ import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_ma
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -48,6 +49,20 @@ class CatalogueOfferRow {
 
   /// Whether the row is a catalogue update to a value the diver holds.
   bool get isUpdate => previousValue != null;
+
+  /// The attribute key, for an attribute row.
+  String? get attributeKey =>
+      kind == CatalogueOfferFieldKind.attribute ? fieldName : null;
+
+  /// This row starting ticked or not.
+  CatalogueOfferRow withStartTicked(bool ticked) => CatalogueOfferRow(
+    kind: kind,
+    fieldName: fieldName,
+    itemValue: itemValue,
+    recordValue: recordValue,
+    startTicked: ticked,
+    previousValue: previousValue,
+  );
 }
 
 /// What linking an item to [record] would add: the link, and a row per
@@ -202,9 +217,53 @@ CatalogueOffer offerFor(
   return CatalogueOffer(
     record: record,
     addsLink: working.catalogueId != record.id,
-    rows: rows,
+    rows: _withDependentStartTicks(
+      rows,
+      (key) => _attributeValue(working, key),
+    ),
     catalogueDate: catalogueDate,
   );
+}
+
+/// [rows] kept consistent with what a dependent row, such as a DIN thread
+/// (issue #5808), depends on; the save would drop it otherwise.
+///
+/// A dependent row no tick can satisfy is left out: neither the item's own
+/// value, from [itemValueOf], nor an offered row of the record's meets it.
+/// One that only a row left unticked would satisfy starts unticked.
+List<CatalogueOfferRow> _withDependentStartTicks(
+  List<CatalogueOfferRow> rows,
+  Object? Function(String key) itemValueOf,
+) {
+  CatalogueOfferRow? parentRow(String key) =>
+      rows.where((r) => r.fieldName == key).firstOrNull;
+  AttributeDependency? dependencyOf(CatalogueOfferRow row) =>
+      switch (row.attributeKey) {
+        final key? => EquipmentAttributeCatalog.defFor(key)?.shownWhen,
+        null => null,
+      };
+  bool canBeMet(AttributeDependency dependency) =>
+      switch (parentRow(dependency.key)) {
+        final parent? =>
+          parent.recordValue == dependency.value ||
+              parent.itemValue == dependency.value,
+        null => itemValueOf(dependency.key) == dependency.value,
+      };
+  Object? valueAfterStart(String key) => switch (parentRow(key)) {
+    final parent? => parent.startTicked ? parent.recordValue : parent.itemValue,
+    null => itemValueOf(key),
+  };
+
+  return [
+    for (final row in rows)
+      if (dependencyOf(row) case final dependency?) ...[
+        if (canBeMet(dependency))
+          row.startTicked && valueAfterStart(dependency.key) != dependency.value
+              ? row.withStartTicked(false)
+              : row,
+      ] else
+        row,
+  ];
 }
 
 /// A row; with [previous], an update that starts ticked when the diver's

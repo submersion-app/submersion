@@ -23,6 +23,7 @@ import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
+import 'package:submersion/core/constants/dive_detail_section_defaults.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
@@ -40,6 +41,7 @@ import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
@@ -47,10 +49,15 @@ import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_s
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 part 'diver_settings_incidents_shown.dart';
+part 'diver_settings_dive_detail_order.dart';
 
 class DiverSettingsRepository {
+  /// [syncRepository] is for tests that fail a clock stamp.
+  DiverSettingsRepository({SyncRepository? syncRepository})
+    : _syncRepository = syncRepository ?? SyncRepository();
+
   AppDatabase get _db => DatabaseService.instance.database;
-  final SyncRepository _syncRepository = SyncRepository();
+  final SyncRepository _syncRepository;
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(DiverSettingsRepository);
   final _incidentsShown = DiveIncidentsShownStore();
@@ -107,10 +114,48 @@ class DiverSettingsRepository {
   /// so a duplicate left in place costs nothing but this retry next load.
   Future<void> _dropDuplicateRows(String diverId) async {
     try {
-      final rows = await _rowsNewestFirst(diverId).get();
-      if (rows.length < 2) return;
-      final duplicateIds = [for (final row in rows.skip(1)) row.id];
+      // Read inside the transaction, so the level carried is the one the
+      // rows hold as they are dropped.
+      String? kept;
+      var duplicateIds = const <String>[];
       await _db.transaction(() async {
+        final rows = await _rowsNewestFirst(diverId).get();
+        if (rows.length < 2) return;
+        kept = rows.first.id;
+        duplicateIds = [for (final row in rows.skip(1)) row.id];
+        // The row kept is the one with the newest row clock, but the naming
+        // level merges by its own clock (issue #5844): a twin may hold the
+        // only level, or one that outranks the kept row's. It moves to the
+        // kept row with the clock it was chosen under, so a later choice
+        // made elsewhere still wins over it, and the row is queued without a
+        // new clock: the export takes pending rows too.
+        const level = SyncFactGroups.diverSettingsNamingLevel;
+        final best = winningFactCopy([
+          for (final row in rows) row.toJson(),
+        ], level);
+        if (best != null && best['id'] != kept) {
+          await (_db.update(
+            _db.diverSettings,
+          )..where((t) => t.id.equals(kept!))).write(
+            DiverSettingsCompanion(
+              marineLifeNamingLevel: Value(
+                best['marineLifeNamingLevel'] as String?,
+              ),
+              marineLifeNamingLevelAdopted: Value(
+                best['marineLifeNamingLevelAdopted'] as bool?,
+              ),
+              marineLifeNamingLevelHlc: Value(
+                best['marineLifeNamingLevelHlc'] as String?,
+              ),
+            ),
+          );
+          await _syncRepository.markRecordPending(
+            entityType: 'diverSettings',
+            recordId: kept!,
+            localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+            stampClock: false,
+          );
+        }
         await (_db.delete(
           _db.diverSettings,
         )..where((t) => t.id.isIn(duplicateIds))).go();
@@ -119,10 +164,11 @@ class DiverSettingsRepository {
           recordIds: duplicateIds,
         );
       });
+      if (kept == null) return;
       SyncEventBus.notifyLocalChange();
       _log.warning(
         'Dropped ${duplicateIds.length} duplicate settings row(s) for diver '
-        '$diverId, keeping ${rows.first.id}',
+        '$diverId, keeping $kept',
       );
     } catch (e, stackTrace) {
       _log.error(
@@ -140,7 +186,11 @@ class DiverSettingsRepository {
       if (row == null) return null;
       // A list an older build saved has no Near-misses entry; the diver's
       // choice is kept apart for that case (see DiveIncidentsShownStore).
-      return await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row));
+      // Then an order the diver never arranged follows the current default
+      // (issue #5940).
+      return _withResolvedOrder(
+        await _withIncidentsShown(diverId, row, _mapRowToAppSettings(row)),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get settings for diver: $diverId',
@@ -168,6 +218,7 @@ class DiverSettingsRepository {
       bool pscrRatio,
       bool profileMetricsFollowViewport,
       bool profileZoomTimeOnly,
+      bool marineLifeNamingLevel,
     })
   >
   unsetAdoptableColumns(String diverId) async {
@@ -176,6 +227,7 @@ class DiverSettingsRepository {
       pscrRatio: row?.pscrRatio == null,
       profileMetricsFollowViewport: row?.profileMetricsFollowViewport == null,
       profileZoomTimeOnly: row?.profileZoomTimeOnly == null,
+      marineLifeNamingLevel: row?.marineLifeNamingLevel == null,
     );
   }
 
@@ -185,16 +237,19 @@ class DiverSettingsRepository {
   /// caller probed always wins. The diff in [updateSettingsForDiver] cannot
   /// do this: a null column reads as the default, so a default-valued pref
   /// would look like no change. Returns whether any column was written;
-  /// only then is the row queued for sync.
+  /// only then is the row queued for sync. The marine life naming level
+  /// moves only its own clock (issue #5844), the others the row clock.
   Future<bool> adoptDeviceLocalValues(
     String diverId, {
     double? pscrRatio,
     bool? profileMetricsFollowViewport,
     bool? profileZoomTimeOnly,
+    String? marineLifeNamingLevel,
   }) async {
     if (pscrRatio == null &&
         profileMetricsFollowViewport == null &&
-        profileZoomTimeOnly == null) {
+        profileZoomTimeOnly == null &&
+        marineLifeNamingLevel == null) {
       return false;
     }
     try {
@@ -205,6 +260,9 @@ class DiverSettingsRepository {
       // the table-updates stream fires once.
       final adopted = await _db.transaction(() async {
         final now = DateTime.now().millisecondsSinceEpoch;
+        // When the row was last written, read before the writes below move
+        // it: the honest clock for a row with none.
+        final lastWrittenAt = (await _rowFor(diverId))?.updatedAt;
         var written = 0;
         if (pscrRatio != null) {
           written +=
@@ -248,8 +306,38 @@ class DiverSettingsRepository {
                     ),
                   );
         }
-        if (written == 0) return false;
-        await _markSettingsPending(diverId, now, notify: false);
+        // The naming level stamps only its own clock (issue #5844), so
+        // adopting it never makes this device's copy of the other settings
+        // the newest row. A row with no row clock (from before the HLC
+        // rollout) gets an honest one, from when it was last written before
+        // this adoption (see _markSettingsPending).
+        var levelWritten = 0;
+        if (marineLifeNamingLevel != null) {
+          levelWritten =
+              await (_db.update(_db.diverSettings)..where(
+                    (t) =>
+                        t.diverId.equals(diverId) &
+                        t.marineLifeNamingLevel.isNull(),
+                  ))
+                  .write(
+                    DiverSettingsCompanion(
+                      marineLifeNamingLevel: Value(marineLifeNamingLevel),
+                      // Carried over, not chosen: any level the diver
+                      // chooses outranks it (issue #5844).
+                      marineLifeNamingLevelAdopted: const Value(true),
+                      updatedAt: Value(now),
+                    ),
+                  );
+        }
+        if (written == 0 && levelWritten == 0) return false;
+        await _markSettingsPending(
+          diverId,
+          now,
+          notify: false,
+          rowClock: written > 0,
+          namingLevelClock: levelWritten > 0,
+          lastWrittenAt: lastWrittenAt,
+        );
         return true;
       });
       if (adopted) {
@@ -574,6 +662,7 @@ class DiverSettingsRepository {
                 diveDetailSections: Value(
                   DiveDetailSectionConfig.sectionsToJson(s.diveDetailSections),
                 ),
+                diveDetailOrderCustomised: Value(s.diveDetailOrderCustomised),
                 diveDetailLayout: Value(s.diveDetailLayout.name),
                 siteDetailSections: Value(
                   SiteDetailSectionConfig.sectionsToJson(s.siteDetailSections),
@@ -653,28 +742,62 @@ class DiverSettingsRepository {
         return;
       }
       final now = DateTime.now().millisecondsSinceEpoch;
-
-      await (_db.update(
-        _db.diverSettings,
-      )..where((t) => t.diverId.equals(diverId))).write(
-        RawValuesInsertable<DiverSetting>({
-          ...changed,
-          ...DiverSettingsCompanion(updatedAt: Value(now)).toColumns(false),
-        }),
-      );
-      // A list arrangement change stamps only its own clock (issue #3748):
-      // stamping the row clock for a sort would republish this device's
-      // copy of every other setting over a peer's newer change.
-      final arrangement = SyncFactGroups.diverSettingsListArrangement.columns;
-      final synced = changed.keys.where(
-        (name) => !isDeviceLocalColumn('diverSettings', name),
-      );
-      await _markSettingsPending(
-        diverId,
-        now,
-        rowClock: !synced.every(arrangement.containsValue),
-        arrangementClock: synced.any(arrangement.containsValue),
-      );
+      // A level saved here is the diver's choice, which outranks one
+      // carried over from an old preference (issue #5844).
+      final choseLevel = changed.containsKey('marine_life_naming_level');
+      // The value and its clocks land in one transaction (issue #5844): a
+      // sync applying a peer's value between them would take the new clock.
+      await _db.transaction(() async {
+        // When the row was last written, read before this write moves it:
+        // the honest clock for a row with none (see _markSettingsPending).
+        final row = await _rowFor(diverId);
+        final lastWrittenAt = row?.updatedAt;
+        // A list arrangement change stamps only its own clock (issue #3748):
+        // stamping the row clock for a sort would republish this device's
+        // copy of every other setting over a peer's newer change. The marine
+        // life naming level does the same (issue #5844).
+        final arrangement = SyncFactGroups.diverSettingsListArrangement.columns;
+        final namingLevel = SyncFactGroups.diverSettingsNamingLevel.columns;
+        final synced = changed.keys.where(
+          (name) => !isDeviceLocalColumn('diverSettings', name),
+        );
+        final rowClock = !synced.every(
+          (name) =>
+              arrangement.containsValue(name) ||
+              namingLevel.containsValue(name),
+        );
+        // A save that stamps the row clock anyway also brings the stored
+        // dive detail order up to the one the page shows (issue #5940),
+        // judged against the row this transaction writes.
+        final catchUp = rowClock
+            ? await _diveDetailOrderCatchUp(diverId, row, settings, columns)
+            : const <String, Expression<Object>>{};
+        await (_db.update(
+          _db.diverSettings,
+        )..where((t) => t.diverId.equals(diverId))).write(
+          RawValuesInsertable<DiverSetting>({
+            ...catchUp,
+            ...changed,
+            ...DiverSettingsCompanion(
+              updatedAt: Value(now),
+              marineLifeNamingLevelAdopted: choseLevel
+                  ? const Value(false)
+                  : const Value.absent(),
+            ).toColumns(false),
+          }),
+        );
+        await _markSettingsPending(
+          diverId,
+          now,
+          rowClock: rowClock,
+          arrangementClock: synced.any(arrangement.containsValue),
+          namingLevelClock: synced.any(namingLevel.containsValue),
+          notify: false,
+          lastWrittenAt: lastWrittenAt,
+        );
+      });
+      // After the commit, so a sync it starts sees the write.
+      SyncEventBus.notifyLocalChange();
       if (changed.containsKey('dive_detail_sections')) {
         await _recordIncidentsShown(diverId, settings.diveDetailSections);
       }
@@ -693,36 +816,67 @@ class DiverSettingsRepository {
   /// unless [notify] is false (a caller inside a transaction notifies after
   /// its commit) tells the sync scheduler.
   ///
-  /// [rowClock] and [arrangementClock] say which clocks the write moves: the
-  /// row clock for any setting outside the list arrangement group, the
-  /// group's own clock for a list arrangement (issue #3748).
+  /// [rowClock], [arrangementClock] and [namingLevelClock] say which clocks
+  /// the write moves: the row clock for any setting outside the groups, a
+  /// group's own clock for a list arrangement (issue #3748) or the marine
+  /// life naming level (issue #5844).
+  ///
+  /// A row with no row clock (from before the HLC rollout) takes one: a
+  /// fresh one when [rowClock] is set, else, given [lastWrittenAt], an
+  /// honest one from when the row was last written, so a group-only write
+  /// never makes the row's stale settings the newest while its group still
+  /// orders against a peer's (issue #5844). Without [lastWrittenAt] it takes
+  /// a fresh one, as before.
   Future<void> _markSettingsPending(
     String diverId,
     int now, {
     bool notify = true,
     bool rowClock = true,
     bool arrangementClock = false,
+    bool namingLevelClock = false,
+    int? lastWrittenAt,
   }) async {
     final row = await _rowFor(diverId);
     if (row == null) return;
-    const group = SyncFactGroups.diverSettingsListArrangement;
+    final groups = [
+      if (arrangementClock) SyncFactGroups.diverSettingsListArrangement,
+      if (namingLevelClock) SyncFactGroups.diverSettingsNamingLevel,
+    ];
     // A row with no row clock (from before the HLC rollout, never edited
     // since) cannot be ordered against a peer, whose updatedAt fallback would
     // then take this whole row, stale settings included. Give it one now.
-    if (rowClock || row.hlc == null) {
+    final honestClock = !rowClock && row.hlc == null && lastWrittenAt != null;
+    if (honestClock) {
+      await (_db.update(
+        _db.diverSettings,
+      )..where((t) => t.id.equals(row.id) & t.hlc.isNull())).write(
+        DiverSettingsCompanion(
+          hlc: Value(
+            Hlc(
+              lastWrittenAt,
+              0,
+              await _syncRepository.getDeviceId(),
+            ).toString(),
+          ),
+        ),
+      );
+    }
+    if (rowClock || (row.hlc == null && !honestClock)) {
       await _syncRepository.markRecordPending(
         entityType: 'diverSettings',
         recordId: row.id,
         localUpdatedAt: now,
-        alsoStamp: [if (arrangementClock) group],
+        alsoStamp: groups,
       );
     } else {
-      await _syncRepository.markFactsPending(
-        entityType: 'diverSettings',
-        recordId: row.id,
-        localUpdatedAt: now,
-        group: group,
-      );
+      for (final group in groups) {
+        await _syncRepository.markFactsPending(
+          entityType: 'diverSettings',
+          recordId: row.id,
+          localUpdatedAt: now,
+          group: group,
+        );
+      }
     }
     if (notify) SyncEventBus.notifyLocalChange();
   }
@@ -894,6 +1048,7 @@ class DiverSettingsRepository {
         settings.profileMetricsFollowViewport,
       ),
       profileZoomTimeOnly: Value(settings.profileZoomTimeOnly),
+      marineLifeNamingLevel: Value(settings.marineLifeNamingLevel),
       mapStyle: Value(settings.mapStyle.name),
       mapSeamarks: Value(settings.mapSeamarks),
       mapNoaaCharts: Value(settings.mapNoaaCharts),
@@ -1022,6 +1177,7 @@ class DiverSettingsRepository {
       diveDetailSections: Value(
         DiveDetailSectionConfig.sectionsToJson(settings.diveDetailSections),
       ),
+      diveDetailOrderCustomised: Value(settings.diveDetailOrderCustomised),
       diveDetailLayout: Value(settings.diveDetailLayout.name),
       siteDetailSections: Value(
         SiteDetailSectionConfig.sectionsToJson(settings.siteDetailSections),
@@ -1085,6 +1241,23 @@ class DiverSettingsRepository {
   // ============================================================================
 
   static const _defaults = AppSettings();
+
+  /// [settings] with the dive detail order the page shows and the flag that
+  /// order implies (see `resolveDiveDetailOrder`). The next save that
+  /// stamps the row clock writes both (see `_diveDetailOrderCatchUp`), so a
+  /// device still on an older build then shows the same order. A save of a
+  /// fact group alone (a list sort, the naming level) stamps only its own
+  /// clock and leaves them for a later one.
+  static AppSettings _withResolvedOrder(AppSettings settings) {
+    final resolved = resolveDiveDetailOrder(
+      settings.diveDetailSections,
+      flag: settings.diveDetailOrderCustomised,
+    );
+    return settings.copyWith(
+      diveDetailSections: resolved.sections,
+      diveDetailOrderCustomised: resolved.customised,
+    );
+  }
 
   AppSettings _mapRowToAppSettings(DiverSetting row) {
     return AppSettings(
@@ -1228,6 +1401,8 @@ class DiverSettingsRepository {
           _defaults.profileMetricsFollowViewport,
       profileZoomTimeOnly:
           row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
+      // Null: never chosen (v456); the species id feature reads the default.
+      marineLifeNamingLevel: row.marineLifeNamingLevel,
       mapStyle: MapStyle.fromName(row.mapStyle),
       mapSeamarks: row.mapSeamarks,
       mapNoaaCharts: row.mapNoaaCharts,
@@ -1339,6 +1514,7 @@ class DiverSettingsRepository {
       diveDetailSections: DiveDetailSectionConfig.sectionsFromJson(
         row.diveDetailSections,
       ),
+      diveDetailOrderCustomised: row.diveDetailOrderCustomised,
       diveDetailLayout: DiveDetailLayout.fromName(row.diveDetailLayout),
       siteDetailSections: SiteDetailSectionConfig.sectionsFromJson(
         row.siteDetailSections,

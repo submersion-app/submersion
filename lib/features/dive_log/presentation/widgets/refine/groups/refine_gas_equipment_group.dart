@@ -35,7 +35,10 @@ const _tankConfigurationOptions = [
   TankBaseConfiguration.singleBackmount,
   TankBaseConfiguration.twinBackmount,
   TankBaseConfiguration.sidemount,
+  // Beside Sidemount, so all sidemount dives are two adjacent chips (#5785).
+  TankBaseConfiguration.sidemountRebreather,
   TankBaseConfiguration.rebreather,
+  TankBaseConfiguration.surfaceSupply,
   TankBaseConfiguration.other,
   TankBaseConfiguration.noTanks,
 ];

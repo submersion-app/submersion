@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -19,6 +21,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_bundle.da
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_phase.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 @GenerateNiceMocks([
   MockSpec<DiveImportService>(),
@@ -93,6 +96,9 @@ void main() {
       mockImportService.unmatchedTransmitterSerials,
     ).thenReturn(const <String>[]);
     mockComputerRepo = MockDiveComputerRepository();
+    // The Review step reads the stored record again; none unless a test
+    // says otherwise.
+    when(mockComputerRepo.getComputerById(any)).thenAnswer((_) async => null);
     mockDiveRepo = MockDiveRepository();
     mockConsolidationService = MockDiveConsolidationService();
     computer = makeComputer();
@@ -344,6 +350,66 @@ void main() {
           );
 
           expect(details.model, 'Cressi Cartesio');
+        });
+
+        // Issue #5877: the download step matches a Shearwater serial in
+        // either of its forms, so the Review step must too.
+        test('relabels a Shearwater whose stored serial is decimal', () async {
+          final perdix = DiveComputerAdapter(
+            importService: mockImportService,
+            computerRepository: mockComputerRepo,
+            diveRepository: mockDiveRepo,
+            consolidationService: mockConsolidationService,
+            diverId: diverId,
+            knownComputer: makeComputer(
+              name: 'Shearwater Perdix',
+              serialNumber: '12345678',
+            ),
+          );
+          await perdix.ensureComputer(
+            device: DiscoveredDevice(
+              id: 'device-1',
+              name: 'Perdix',
+              connectionType: DeviceConnectionType.ble,
+              address: 'AA:BB:CC:DD:EE:FF',
+              recognizedModel: const DeviceModel(
+                id: 'shearwater_perdix',
+                manufacturer: 'Shearwater',
+                model: 'Perdix',
+                connectionTypes: [DeviceConnectionType.ble],
+              ),
+              discoveredAt: DateTime(2026, 3, 20),
+            ),
+            serialNumber: '00BC614E',
+            reportedProduct: 'Perdix AI',
+            reportedModel: 6,
+          );
+          perdix.setDownloadedDives([]);
+
+          final details = (await perdix.buildBundle()).source.details;
+
+          expect(details.model, 'Shearwater Perdix AI');
+        });
+
+        // The download step saves the computer once it completes, keeping a
+        // name the diver gave while it ran; the adapter's copy predates both.
+        test('shows the computer as it is stored now', () async {
+          when(mockComputerRepo.getComputerById('computer-1')).thenAnswer(
+            (_) async => makeComputer(
+              name: "Dad's computer",
+              manufacturer: 'Cressi',
+              model: 'Donatello',
+              serialNumber: 'SN-1',
+            ),
+          );
+
+          final details = await detailsAfter(
+            adapter: cartesioAdapter(),
+            serial: 'SN-1',
+          );
+
+          expect(details.title, "Dad's computer");
+          expect(details.model, 'Cressi Donatello');
         });
       });
 
@@ -1595,6 +1661,11 @@ void main() {
       expect(adapter.acquisitionSteps, hasLength(1));
       expect(adapter.acquisitionSteps.first.label, equals('Download'));
       expect(adapter.acquisitionSteps.first.autoAdvance, isTrue);
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(
+        adapter.acquisitionSteps.first.labelFor(de),
+        de.importWizard_step_download,
+      );
     });
 
     test('discovery adapter has three acquisition steps', () {
@@ -1614,6 +1685,12 @@ void main() {
       expect(discoveryAdapter.acquisitionSteps[1].hideBottomBar, isTrue);
       expect(discoveryAdapter.acquisitionSteps[2].label, equals('Download'));
       expect(discoveryAdapter.acquisitionSteps[2].autoAdvance, isTrue);
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(discoveryAdapter.acquisitionSteps.map((s) => s.labelFor(de)), [
+        de.importWizard_step_scan,
+        de.importWizard_step_confirm,
+        de.importWizard_step_download,
+      ]);
     });
 
     test('isKnownComputer returns true when knownComputer is provided', () {

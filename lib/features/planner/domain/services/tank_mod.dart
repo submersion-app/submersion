@@ -74,7 +74,8 @@ bool usesDecoLimit(TankRole role, GasMix gas) => switch (role) {
   TankRole.sidemountRight ||
   TankRole.pony ||
   TankRole.diluent ||
-  TankRole.suitInflation => false,
+  TankRole.suitInflation ||
+  TankRole.surfaceSupply => false,
 };
 
 /// Whether [role] with [gas]'s MOD is [decoPpO2]'s explicit O2 depth

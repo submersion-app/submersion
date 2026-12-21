@@ -20,6 +20,16 @@ class AppColors {
   /// for white, so a theme surface or the agency gradient would hide them.
   static const Color logoPlate = Color(0xFFFFFFFF);
 
+  /// The plate flag and shape artwork sits on in Training's Reference tab.
+  /// White in every theme on purpose: a white flag (Victor, half of Alpha)
+  /// drawn on a dark card would lose its edge, and a flag's colours are
+  /// fixed by its standard, not by the theme.
+  static const Color artworkPlate = Color(0xFFFFFFFF);
+
+  /// The plate for artwork seen at night, such as a dive boat's red, white,
+  /// red lights. Dark in every theme, as the lights are against a night sky.
+  static const Color nightArtworkPlate = Color(0xFF101418);
+
   // Dive-specific colors
   static const Color nitrox = Color(0xFF22C55E);
   static const Color trimix = Color(0xFFA855F7);

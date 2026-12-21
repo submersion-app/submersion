@@ -455,6 +455,34 @@ class SpeciesRepository {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Points the sighting [id] at [speciesId], leaving its amount, time and
+  /// notes as they are (issue #5884). The row and the dive are marked for
+  /// sync like any edit, so the new species reaches other devices. No row,
+  /// or a sighting already of that species, is left alone.
+  Future<void> setSightingSpecies(String id, String speciesId) async {
+    final existing = await (_db.select(
+      _db.sightings,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (existing == null || existing.speciesId == speciesId) return;
+    await (_db.update(_db.sightings)..where((t) => t.id.equals(id))).write(
+      SightingsCompanion(speciesId: Value(speciesId)),
+    );
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _syncRepository.markRecordPending(
+      entityType: 'sightings',
+      recordId: id,
+      localUpdatedAt: now,
+    );
+    await (_db.update(_db.dives)..where((t) => t.id.equals(existing.diveId)))
+        .write(DivesCompanion(updatedAt: Value(now)));
+    await _syncRepository.markRecordPending(
+      entityType: 'dives',
+      recordId: existing.diveId,
+      localUpdatedAt: now,
+    );
+    SyncEventBus.notifyLocalChange();
+  }
+
   /// Delete sighting
   Future<void> deleteSighting(String id) async {
     final existing = await (_db.select(

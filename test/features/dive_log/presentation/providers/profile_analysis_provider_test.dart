@@ -470,6 +470,21 @@ void main() {
       expect(segments.single.fHe, closeTo(0.0, 0.000001));
     });
 
+    test('a hose listed after a bailout seeds the schedule (#5753)', () {
+      final dive = Dive(
+        id: 'dive-hose',
+        dateTime: DateTime.utc(2026, 3, 31),
+        tanks: const [
+          DiveTank(id: 'bail', gasMix: GasMix(o2: 32), role: TankRole.bailout),
+          DiveTank(id: 'hose', order: 1, role: TankRole.surfaceSupply),
+        ],
+      );
+
+      final segments = buildProfileGasSegments(dive, const []);
+
+      expect(segments.single.fN2, closeTo(airN2Fraction, 0.000001));
+    });
+
     test('returns primary tank gas when there are no switches', () {
       final dive = Dive(
         id: 'dive-1',

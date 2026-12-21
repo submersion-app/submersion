@@ -459,6 +459,27 @@ class DiverSettings extends Table {
   /// value, adopted from this device's pref like the pair above. Null reads
   /// as off.
   BoolColumn get profileZoomTimeOnly => boolean().nullable()();
+
+  /// v456 (issue #5844): how readily marine life identification suggests a
+  /// species, a NamingLevel id. It was a per-device preference, so two
+  /// synced devices named, and counted to review, different species.
+  /// Nullable ON PURPOSE, like the columns above: null marks a row that has
+  /// never held a value, which adopts this device's pref. Null reads as the
+  /// default level.
+  TextColumn get marineLifeNamingLevel => text().nullable()();
+
+  /// v456 (issue #5844): the clock [marineLifeNamingLevel] syncs under, its
+  /// own rather than the row's (SyncFactGroups.diverSettingsNamingLevel), so
+  /// a device whose row is newer for another setting still takes a level
+  /// chosen elsewhere. Null while the level has never been chosen.
+  TextColumn get marineLifeNamingLevelHlc => text().nullable()();
+
+  /// v456 (issue #5844): true when [marineLifeNamingLevel] was carried over
+  /// from this device's old preference rather than chosen. A chosen level
+  /// outranks a carried-over one whatever the clocks say, so a device that
+  /// upgrades late never lets its old preference beat a level picked on
+  /// another device. Syncs with the level, under its clock.
+  BoolColumn get marineLifeNamingLevelAdopted => boolean().nullable()();
   // Map style (v67)
   TextColumn get mapStyle =>
       text().withDefault(const Constant('openStreetMap'))();
@@ -636,6 +657,14 @@ class DiverSettings extends Table {
   // Dive detail page layout: detailed | list (v185). A stored "compact",
   // from before that layout was dropped, reads back as detailed.
   TextColumn get diveDetailLayout => text().nullable()();
+
+  /// v458 (issue #5940): whether the diver arranged the Dive Details cards
+  /// themselves. Set by a drag that changes the order, cleared by Reset to
+  /// default. False also covers a diver from before the column, whose saved
+  /// order counts as arranged unless it is one of the shipped defaults;
+  /// untouched, the page follows the current default order.
+  BoolColumn get diveDetailOrderCustomised =>
+      boolean().withDefault(const Constant(false))();
   // Site detail page card order, visibility and fold state (v218): JSON
   // array in the dive_detail_sections format. Null reads as the defaults.
   TextColumn get siteDetailSections => text().nullable()();

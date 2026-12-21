@@ -27,6 +27,8 @@ Future<void> _pump(
   List<Species> searchResults = const [],
   void Function(Species, SightingAmount, String)? onSpeciesSelected,
   Locale? locale,
+  bool askDetails = true,
+  String? title,
 }) async {
   tester.view.physicalSize = const Size(900, 1800);
   tester.view.devicePixelRatio = 1.0;
@@ -48,6 +50,8 @@ Future<void> _pump(
           body: SpeciesPickerSheet(
             scrollController: ScrollController(),
             onSpeciesSelected: onSpeciesSelected ?? (_, _, _) {},
+            askDetails: askDetails,
+            title: title,
           ),
         ),
       ),
@@ -83,7 +87,7 @@ void main() {
   group('in the order of the shown names', () {
     void expectGermanOrder(WidgetTester tester) {
       double top(String text) => tester.getTopLeft(find.text(text)).dy;
-      expect(top('Ammenhai'), lessThan(top('Walhai')));
+      expect(top('Atlantischer Ammenhai'), lessThan(top('Walhai')));
       expect(top('Walhai'), lessThan(top('Weißer Hai')));
     }
 
@@ -137,6 +141,30 @@ void main() {
     await tester.tap(find.byIcon(Icons.clear));
     await tester.pumpAndSettle();
     expect(find.text('Green Turtle'), findsOneWidget);
+  });
+
+  testWidgets('without details a tap picks the species at once (#5884)', (
+    tester,
+  ) async {
+    final picked = <(Species, SightingAmount, String)>[];
+    await _pump(
+      tester,
+      askDetails: false,
+      title: 'Change species',
+      onSpeciesSelected: (species, amount, notes) =>
+          picked.add((species, amount, notes)),
+    );
+
+    expect(find.text('Change species'), findsOneWidget);
+    expect(find.text('Add Species'), findsNothing);
+    await tester.tap(find.text('Eagle Ray'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(picked, hasLength(1));
+    expect(picked.single.$1, _ray);
+    expect(picked.single.$2, (abundance: SightingAbundance.seen, count: 1));
+    expect(picked.single.$3, isEmpty);
   });
 
   testWidgets('the dialog starts at Seen with no number shown', (tester) async {

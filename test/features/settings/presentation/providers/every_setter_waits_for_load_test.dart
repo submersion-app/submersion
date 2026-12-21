@@ -275,6 +275,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setAutoColorCorrection(!d.autoColorCorrection),
     n.acceptPlanningDisclaimer(),
     n.setShowProfilePanelInTableView(!d.showProfilePanelInTableView),
+    n.reorderDiveDetailSections(d.diveDetailSections.reversed.toList()),
     n.setDiveDetailSections(d.diveDetailSections.reversed.toList()),
     n.setDiveDetailLayout(DiveDetailLayout.values.last),
     n.setDiveDetailSectionExpanded(
@@ -290,6 +291,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     ),
     n.setProfileMetricsFollowViewport(!d.profileMetricsFollowViewport),
     n.setProfileZoomMode(ProfileZoomMode.timeOnly),
+    n.setMarineLifeNamingLevel('surer'),
     n.setO2CellUnit(O2CellUnit.values.last),
     n.setCounterdiffusionShowAll(!d.counterdiffusionShowAll),
     n.setHapticFeedbackEnabled(!d.hapticFeedbackEnabled),

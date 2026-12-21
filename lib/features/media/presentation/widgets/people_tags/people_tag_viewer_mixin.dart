@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/features/media/presentation/providers/media_people_pr
 import 'package:submersion/features/media/presentation/widgets/people_tags/add_to_dive_offer.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/people_tag_hint.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/person_picker_sheet.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// Whether a face box can be placed on [item] here (issue #1745). A photo
@@ -54,6 +56,10 @@ class PeopleTagSession {
   final void Function(MediaPersonTag tag) onSelect;
   final void Function(MediaPersonTag tag, FaceBox box) onMove;
 
+  /// A diver the app found at [box] on a photo was tapped (issue #5887):
+  /// asks who it is, or holds a dismissal.
+  final void Function(MediaItem item, FaceBox box)? onNameDiver;
+
   /// The photo's sitting (issue #4527): the boxes and chips show its held
   /// tags. Null while the photo is locked.
   final EditSession<PhotoRecord>? sitting;
@@ -68,6 +74,7 @@ class PeopleTagSession {
     required this.onPlace,
     required this.onSelect,
     required this.onMove,
+    this.onNameDiver,
     this.sitting,
   });
 }
@@ -116,6 +123,30 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
     PersonTagEdits Function(PersonTagEdits edits) change,
   ) => session.set(photoPeopleField, change(session.valueOf(photoPeopleField)));
 
+  /// Holds "don't ask about this one" for the found diver at [box] (issue
+  /// #5887), under an id Save keeps.
+  void _holdDismissal(
+    EditSession<PhotoRecord> session,
+    MediaItem item,
+    FaceBox box,
+  ) => session.set(
+    photoDiverDismissalsField,
+    session
+        .valueOf(photoDiverDismissalsField)
+        .add(
+          DiverDismissal(
+            id: const Uuid().v4(),
+            mediaId: item.id,
+            box: IdentificationBox(
+              x: box.x,
+              y: box.y,
+              width: box.width,
+              height: box.height,
+            ),
+          ),
+        ),
+  );
+
   /// Decoded image sizes, which win over a row's unrotated dimensions.
   final Map<String, Size> _decodedSizes = {};
 
@@ -141,6 +172,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
     },
     onSelect: selectPeopleTag,
     onMove: (tag, box) => unawaited(movePeopleTag(tag, box)),
+    onNameDiver: (item, box) => unawaited(nameDiverMark(item, box)),
     sitting: peopleSitting,
   );
 
@@ -225,7 +257,18 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
   /// Tags someone on [item] without a spot.
   Future<void> tagWithoutSpot(MediaItem item) => _tagWith(item);
 
-  Future<void> _tagWith(MediaItem item, {FaceBox? box, Duration? at}) async {
+  /// A diver the app found at [box] on [item] (issue #5887): asks who it
+  /// is and holds the tag on that spot, as a placed box is, or holds a
+  /// dismissal when the diver is not to be asked about again.
+  Future<void> nameDiverMark(MediaItem item, FaceBox box) =>
+      _tagWith(item, box: box, allowDismiss: true);
+
+  Future<void> _tagWith(
+    MediaItem item, {
+    FaceBox? box,
+    Duration? at,
+    bool allowDismiss = false,
+  }) async {
     // Captured first: a sitting that ends while the picker is open takes
     // nothing.
     final session = peopleSitting;
@@ -239,7 +282,11 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
     }
     final PersonChoice? choice;
     try {
-      choice = await showPersonPickerSheet(context, diveId: item.diveId);
+      choice = await showPersonPickerSheet(
+        context,
+        diveId: item.diveId,
+        allowDismiss: allowDismiss,
+      );
     } finally {
       if (mounted && box != null) {
         setState(() {
@@ -249,6 +296,10 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
       }
     }
     if (choice == null || !_stillOpen(session, item.id)) return;
+    if (choice is DismissChoice) {
+      if (box != null) _holdDismissal(session, item, box);
+      return;
+    }
     final now = DateTime.now();
     final chip = MediaPersonChip(
       tag: MediaPersonTag(

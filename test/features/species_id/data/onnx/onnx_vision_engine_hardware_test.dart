@@ -10,7 +10,6 @@ import 'package:submersion/features/species_id/data/engines/onnx/device_crash_gu
 import 'package:submersion/features/species_id/data/engines/onnx/hardware_engines.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_vision_engine.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/onnx_worker.dart';
-import 'package:submersion/features/species_id/data/engines/onnx/pipeline/detector_reading.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/onnx_pipeline.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/pipeline/pixels.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -59,6 +58,10 @@ class FakeHardware implements HardwareEngines {
 /// describes it.
 class QuietWorker implements OnnxWorkerHandle {
   @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) =>
+      throw UnimplementedError();
+
+  @override
   Future<String?> load(VisionModels models) async =>
       'hardware: TestExecutionProvider on gpu 10de:2684';
 
@@ -72,8 +75,7 @@ class QuietWorker implements OnnxWorkerHandle {
   );
 
   @override
-  Future<List<PipelineBox>> detect(RgbaImage frame) =>
-      throw UnimplementedError();
+  Future<FrameBoxes> detect(RgbaImage frame) => throw UnimplementedError();
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(

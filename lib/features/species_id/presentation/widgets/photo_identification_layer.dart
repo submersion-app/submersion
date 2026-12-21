@@ -8,19 +8,21 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
-import 'package:submersion/features/media/presentation/helpers/face_box_geometry.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
+import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
+import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_labels.dart';
+import 'package:submersion/features/species_id/presentation/widgets/photo_label_zoom.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
-/// How far a photo is zoomed in (1 shows it whole) and moved, as PhotoView
-/// has it: moved by [position], then zoomed about the middle.
-typedef PhotoZoom = ({double scale, Offset position});
+export 'package:submersion/features/species_id/presentation/widgets/photo_label_zoom.dart'
+    show PhotoZoom;
 
 /// Name pills and dots over a photo (issue #4825), as a paused video has
 /// them: the same painter, the same rules, by the labels mode.
@@ -94,19 +96,30 @@ class PhotoIdentificationLayer extends ConsumerWidget {
         ref.watch(mediaTagChipsProvider(item.id)).hasValue;
     final shown = tagsKnown
         ? decisionsAsShown(
-            found,
+            decisionsRenamedAsHeld(ref, item.id, sitting, found),
             shownTaggedSpecies(ref, item.id, sitting),
             now: DateTime.now().toUtc(),
           )
         : found;
-    final labels = photoLabels(
-      shown,
-      mode: mode,
-      unconfirmedSpeciesIds: {
-        for (final chip in speciesChipsShown(ref, item.id, sitting))
-          if (chip.unconfirmed) chip.speciesId,
-      },
-    );
+    // A person dot takes the place of an unnamed fish's dot on the same
+    // diver (issue #5887): the animal detectors sometimes box a diver. Once
+    // the diver is named, the fish dot stays hidden.
+    final divers = diverDetectionEnabled
+        ? diverMarksHidingFish(ref, item.id, sitting)
+        : const <DetectedBox>[];
+    final labels = [
+      for (final label in photoLabels(
+        shown,
+        mode: mode,
+        unconfirmedSpeciesIds: {
+          for (final chip in speciesChipsShown(ref, item.id, sitting))
+            if (chip.unconfirmed) chip.speciesId,
+        },
+      ))
+        if (label.kind != TrackLabelKind.dot ||
+            !fishDotHiddenBy(label.box, divers))
+          label,
+    ];
     if (labels.isEmpty) return const SizedBox.shrink();
     final byId = {for (final i in shown) i.id: i};
     final species = {
@@ -117,47 +130,20 @@ class PhotoIdentificationLayer extends ConsumerWidget {
     final holdIn = editable && session != null && !session.isDisposed
         ? session
         : null;
-    return ValueListenableBuilder<PhotoZoom>(
-      valueListenable: zoom,
-      builder: (context, zoomed, _) => LayoutBuilder(
-        builder: (context, box) {
-          final z = zoomed.scale > 0 ? zoomed.scale : 1.0;
-          // The controls' edge on screen, in the zoomed layout's terms: a
-          // point q there lands on screen at middle + move + q - middle * z.
-          final middle = box.maxHeight / 2;
-          final floor = bottomInset > 0
-              ? middle * z +
-                    (box.maxHeight - bottomInset) -
-                    middle -
-                    zoomed.position.dy
-              : null;
-          // Laid out as if the photo were drawn z times as large, then
-          // shrunk back into place: positions land where the zoom puts
-          // them, and every part keeps its own size on screen.
-          final large = box.biggest * z;
-          return OverflowBox(
-            alignment: Alignment.topLeft,
-            minWidth: large.width,
-            maxWidth: large.width,
-            minHeight: large.height,
-            maxHeight: large.height,
-            child: Transform.scale(
-              scale: 1 / z,
-              alignment: Alignment.topLeft,
-              child: IdentificationLabels(
-                labels: labels,
-                byId: byId,
-                species: species,
-                item: item,
-                picture: containedImageRect(size, large),
-                floor: floor,
-                holdIn: holdIn,
-                keyPrefix: 'photo_label',
-                tapsByMarker: true,
-              ),
-            ),
-          );
-        },
+    return PhotoLabelZoom(
+      zoom: zoom,
+      imageSize: size,
+      bottomInset: bottomInset,
+      builder: (context, picture, floor) => IdentificationLabels(
+        labels: labels,
+        byId: byId,
+        species: species,
+        item: item,
+        picture: picture,
+        floor: floor,
+        holdIn: holdIn,
+        keyPrefix: 'photo_label',
+        tapsByMarker: true,
       ),
     );
   }

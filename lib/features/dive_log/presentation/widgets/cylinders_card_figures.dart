@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -153,8 +154,10 @@ CylinderFigureLabels cylinderFigureLabels(
 }) {
   final (start, end) = resolvedTankPressures(tank, series);
   final used = start != null && end != null ? start - end : null;
-  // An Avelo Hydrotank's drop is water pumped in, not gas used (#4657).
-  final waterDriven = tank.role.isUnmeasuredBreathingGas;
+  // An Avelo Hydrotank's drop is water pumped in, not gas used (#4657); a
+  // surface supply hose has no gas used either (#5753), but no water.
+  final unmeasured = tank.role.isUnmeasuredBreathingGas;
+  final waterDriven = tank.role == TankRole.hydrotank;
   final preset = tank.presetName != null
       ? TankPresets.byName(tank.presetName!)
       : null;
@@ -180,7 +183,7 @@ CylinderFigureLabels cylinderFigureLabels(
     ratedPressure: positive(tank.workingPressure) ?? preset?.workingPressureBar,
     start: l10n.diveLog_cylinders_figureStart(units.formatPressure(start)),
     end: l10n.diveLog_cylinders_figureEnd(units.formatPressure(end)),
-    used: !waterDriven && used != null && used >= 0
+    used: !unmeasured && used != null && used >= 0
         ? l10n.diveLog_cylinders_figureUsed(units.formatPressure(used))
         : null,
     nowReserve: cursorPressureLabel(l10n, units, cursorLine, cursorLine?.peak),

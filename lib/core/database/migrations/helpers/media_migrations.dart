@@ -41,7 +41,8 @@ extension MediaMigrations on AppDatabase {
       'updated_at INTEGER NOT NULL, '
       'hlc TEXT, '
       'location TEXT, '
-      'nickname TEXT)',
+      'nickname TEXT, '
+      'provider_account_id TEXT)',
     );
     // v293: connected_accounts.location (issue #3482); a table created
     // before v293 gains it here.
@@ -49,6 +50,13 @@ extension MediaMigrations on AppDatabase {
     // v295: connected_accounts.nickname (issue #3522); a table created
     // before v295 gains it here.
     await _addColumnIfMissing('connected_accounts', 'nickname', 'TEXT');
+    // v457: connected_accounts.provider_account_id; a table created before
+    // v457 gains it here.
+    await _addColumnIfMissing(
+      'connected_accounts',
+      'provider_account_id',
+      'TEXT',
+    );
     final metaCols = await customSelect(
       "PRAGMA table_info('sync_metadata')",
     ).get();

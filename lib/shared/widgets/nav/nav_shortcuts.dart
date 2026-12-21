@@ -177,6 +177,12 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     (l10n) => l10n.navShortcut_noFly,
   ),
   _planningTool('cns-otu', Icons.air, (l10n) => l10n.navShortcut_cnsOtu),
+  _planningTool(
+    'unit-converter',
+    Icons.swap_horiz,
+    (l10n) => l10n.planning_card_unitConverter_title,
+    navLabel: (l10n) => l10n.navShortcut_short_unitConverter,
+  ),
   _gasCalculator(
     'mod',
     Icons.arrow_downward,
@@ -250,6 +256,11 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     'geographic',
     Icons.public,
     (l10n) => l10n.insights_category_geographic_title,
+  ),
+  _insightsPage(
+    'map',
+    Icons.map_outlined,
+    (l10n) => l10n.insights_category_map_title,
   ),
   _insightsPage(
     'marine-life',

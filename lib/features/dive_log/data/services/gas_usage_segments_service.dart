@@ -154,7 +154,11 @@ DiveTank _startingTankOf(List<DiveTank> tanks, {bool onLoop = true}) {
   final diluent = onLoop
       ? byOrder.firstWhereOrNull((t) => t.role == TankRole.diluent)
       : null;
-  return diluent ?? sacReferenceTankOf(byOrder)!;
+  // A surface supply hose next (issue #5753): a bailout listed before it
+  // is carried, not the gas the dive started on.
+  return diluent ??
+      surfaceSupplyTankOf(byOrder) ??
+      sacReferenceTankOf(byOrder)!;
 }
 
 /// Index into [sorted] of the switch that declares the dive's starting gas, or

@@ -248,4 +248,45 @@ void main() {
       expect(readSeacraftEncBundle(zip).dat, List<int>.filled(36, 0xFF));
     });
   });
+
+  group('seacraftEncBundleRouteNumber', () {
+    test('reads the route from the ZIP directory, under any name', () {
+      final bundle = SeacraftEncBundle(
+        routeNumber: '013',
+        dat: Uint8List(72),
+      ).encode();
+      expect(seacraftEncBundleRouteNumber(bundle), '013');
+      expect(
+        seacraftEncBundleRouteNumber(
+          _zip({
+            'trip/014.dat': List<int>.filled(36, 0),
+            'trip/014.T': utf8.encode('MODE:M-P'),
+          }),
+        ),
+        '014',
+      );
+    });
+
+    test('is null without exactly one recording or a readable ZIP', () {
+      expect(
+        seacraftEncBundleRouteNumber(
+          _zip({
+            '013.DAT': List<int>.filled(36, 0),
+            '014.DAT': List<int>.filled(36, 0),
+          }),
+        ),
+        isNull,
+      );
+      expect(
+        seacraftEncBundleRouteNumber(_zip({'013.T': utf8.encode('MODE')})),
+        isNull,
+      );
+      expect(
+        seacraftEncBundleRouteNumber(
+          Uint8List.fromList([0x50, 0x4B, 0x03, 0x04, 1, 2, 3]),
+        ),
+        isNull,
+      );
+    });
+  });
 }

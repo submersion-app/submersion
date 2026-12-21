@@ -13,6 +13,7 @@ import 'package:submersion/core/services/accounts/adapters/immich_account_adapte
 import 'package:submersion/core/services/accounts/adapters/lightroom_account_adapter.dart';
 import 'package:submersion/core/services/accounts/adapters/s3_account_adapter.dart';
 import 'package:submersion/core/services/accounts/adapters/webdav_account_adapter.dart';
+import 'package:submersion/core/services/accounts/dropbox_account_id_backfill.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_provider_instances.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_credentials_store.dart';
 import 'package:submersion/core/services/cloud_storage/s3/s3_credentials_store.dart';
@@ -32,6 +33,15 @@ final connectedAccountsRepositoryProvider =
     Provider<ConnectedAccountsRepository>(
       (ref) => ConnectedAccountsRepository(),
     );
+
+/// Records the Dropbox account id on roster rows that have none; the sync
+/// notifier runs it after every completed sync. One instance per app run, so
+/// its retry wait holds across syncs.
+final dropboxAccountIdBackfillProvider = Provider<DropboxAccountIdBackfill>(
+  (ref) => DropboxAccountIdBackfill(
+    accounts: ref.watch(connectedAccountsRepositoryProvider),
+  ),
+);
 
 /// The name the account [id] is shown under (issue #3522): the diver's
 /// nickname, else its label with a well-known service's host named. Null

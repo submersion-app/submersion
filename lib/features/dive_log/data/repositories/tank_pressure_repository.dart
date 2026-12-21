@@ -261,6 +261,11 @@ class TankPressureRepository {
   /// of their own, and a writer that stamps the dive only when it changed a
   /// value on it (a resync, #5529) must not have a fresh clock beat another
   /// device's newer edit of the dive.
+  ///
+  /// [retired] also clears, in the same transaction, what its source
+  /// recorded on its tanks that [series] does not name: a reparse that
+  /// places a reading on another cylinder must not leave the old copy behind
+  /// (issue #5931). Every other source's series on those tanks stays.
   Future<void> replaceTankSeriesForTanks(
     String diveId,
     List<
@@ -273,11 +278,20 @@ class TankPressureRepository {
     >
     series, {
     bool touchDive = true,
+    ({String sourceId, Set<String> tankIds})? retired,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
+    final replaced = {for (final s in series) s.tankId};
     await _db.transaction(() async {
-      for (final tankId in {for (final s in series) s.tankId}) {
+      for (final tankId in replaced) {
         await _tankSeries.deleteForTank(diveId, tankId);
+      }
+      if (retired != null) {
+        await _tankSeries.deleteForTanksFromSource(
+          diveId,
+          retired.tankIds.difference(replaced),
+          retired.sourceId,
+        );
       }
       await insertTankSeries(diveId, series, touchDive: touchDive);
       if (touchDive) await _touchDive(diveId, now);

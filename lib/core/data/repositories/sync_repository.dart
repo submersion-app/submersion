@@ -186,6 +186,7 @@ class SyncRepository {
     'mediaEnrichment': (table: 'media_enrichment', pk: 'id'),
     'mediaSpecies': (table: 'media_species', pk: 'id'),
     'mediaPeople': (table: 'media_people', pk: 'id'),
+    'mediaDiverDismissals': (table: 'media_diver_dismissals', pk: 'id'),
     // Marine life results (v381, issue #4876). A run is one per media.
     'mediaIdentificationRuns': (
       table: 'media_identification_runs',

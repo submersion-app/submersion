@@ -8,6 +8,7 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_ar
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_chip_layout.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_paths.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_level_line.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_piece_data.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_space.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_palette.dart';
@@ -60,6 +61,10 @@ Map<String, Offset> trimStackOffsets(List<TrimElement> elements) {
 
 /// Paints the posed, tilted side-view diver and its chips (issue #5028).
 ///
+/// A dashed level line runs across the canvas through the float point, the
+/// one point the tilt never moves, so the tip reads against it (issue
+/// #5902). It is painted first and untilted, under the diver and the chips.
+///
 /// The far (right) arm and leg are painted first, shaded and set back, with
 /// the gear they carry; then the torso with its gear (gear on the right of
 /// the torso behind it), then the near shin, foot and arm, so the arm lies
@@ -73,6 +78,7 @@ class TrimFigurePainter extends CustomPainter {
     required this.chipTexts,
     required this.chipStyles,
     required this.leaderColor,
+    required this.levelColor,
     this.textDirection = TextDirection.ltr,
     this.selectedElementId,
     this.selectedColor,
@@ -89,6 +95,9 @@ class TrimFigurePainter extends CustomPainter {
   final Map<String, String> chipTexts;
   final Map<String, TrimChipStyle> chipStyles;
   final Color leaderColor;
+
+  /// The level line's colour.
+  final Color levelColor;
   final TextDirection textDirection;
   final String? selectedElementId;
   final Color? selectedColor;
@@ -104,6 +113,13 @@ class TrimFigurePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    paintTrimLevelLine(
+      canvas,
+      y: geometry.toCanvas(geometry.floatPoint).dy,
+      fromX: 0,
+      toX: size.width,
+      color: levelColor,
+    );
     canvas.save();
     geometry.enter(canvas);
     _paintFigure(canvas);
@@ -318,6 +334,7 @@ class TrimFigurePainter extends CustomPainter {
       old.geometry.pose != geometry.pose ||
       old.geometry.scale != geometry.scale ||
       old.palette != palette ||
+      old.levelColor != levelColor ||
       !identical(old.chips, chips) ||
       old.selectedElementId != selectedElementId ||
       old.dragTarget != dragTarget ||

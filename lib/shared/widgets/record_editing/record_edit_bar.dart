@@ -50,9 +50,16 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _bar(context, constraints),
+  );
+
+  Widget _bar(BuildContext context, BoxConstraints constraints) {
     final style = unlockedRecordBarStyle(Theme.of(context).colorScheme);
     final l10n = context.l10n;
+    // Measured from the bar, not the window: a pane beside a list is
+    // narrower than the window it sits in.
+    final actionMaxWidth = constraints.maxWidth * kRecordEditActionMaxShare;
     return AppBar(
       automaticallyImplyLeading: false,
       titleSpacing: 4,
@@ -64,10 +71,13 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
       // translation takes the width it needs instead of a fixed slot.
       title: Row(
         children: [
-          RecordEditAction(
-            label: l10n.forms_cancel,
-            onPressed: isSaving || isBusy ? null : onCancel,
-            style: RecordEditActionStyle.ring,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: actionMaxWidth),
+            child: RecordEditAction(
+              label: l10n.forms_cancel,
+              onPressed: isSaving || isBusy ? null : onCancel,
+              style: RecordEditActionStyle.ring,
+            ),
           ),
           const SizedBox(width: Spacing.s8),
           Expanded(
@@ -77,10 +87,13 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         ...actions,
-        RecordEditAction(
-          label: saveLabel ?? l10n.forms_save,
-          onPressed: canSave && !isSaving && !isBusy ? onSave : null,
-          busy: isSaving,
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: actionMaxWidth),
+          child: RecordEditAction(
+            label: saveLabel ?? l10n.forms_save,
+            onPressed: canSave && !isSaving && !isBusy ? onSave : null,
+            busy: isSaving,
+          ),
         ),
         const SizedBox(width: Spacing.s4),
       ],

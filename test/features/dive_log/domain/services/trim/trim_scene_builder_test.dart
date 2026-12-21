@@ -255,6 +255,71 @@ void main() {
     expect(byId['arm']!.lateral, byId['cam']!.lateral);
   });
 
+  test('a camera tray assembly sits where its housing is held (#5922)', () {
+    final tray = item('tray', EquipmentType.trayHandle);
+    final housing = item('housing', EquipmentType.housing);
+    final light = item('light', EquipmentType.videoLight);
+    final loose = item('cam', EquipmentType.camera);
+    final rig = build(
+      Dive(
+        id: 'd1',
+        dateTime: when,
+        gear: [
+          GearLink(item: tray),
+          GearLink(item: housing, viaEquipmentId: 'tray'),
+          GearLink(item: light, viaEquipmentId: 'tray'),
+        ],
+      ),
+    );
+    final held = build(
+      Dive(
+        id: 'd2',
+        dateTime: when,
+        gear: [GearLink(item: loose)],
+      ),
+    );
+    final trayElement = rig.elements.singleWhere((e) => e.itemId == 'tray');
+    final camElement = held.elements.singleWhere((e) => e.itemId == 'cam');
+    expect(trayElement.spot, camElement.spot);
+    expect(trayElement.lateral, camElement.lateral);
+  });
+
+  test('a camera tray follows its own housing, not another camera', () {
+    // A second camera held in the left hand sorts ahead of the housing, so
+    // the tray must still anchor to the housing it holds, in the right hand.
+    final spare = item(
+      'spare',
+      EquipmentType.camera,
+      choices: {EquipmentAttrKeys.figurePosition: 'hand_left'},
+    );
+    final tray = item('tray', EquipmentType.trayHandle);
+    final housing = item('housing', EquipmentType.housing);
+    final rig = build(
+      Dive(
+        id: 'd1',
+        dateTime: when,
+        gear: [
+          GearLink(item: spare),
+          GearLink(item: tray),
+          GearLink(item: housing, viaEquipmentId: 'tray'),
+        ],
+      ),
+    );
+    final held = build(
+      Dive(
+        id: 'd2',
+        dateTime: when,
+        gear: [GearLink(item: item('loose', EquipmentType.housing))],
+      ),
+    );
+    final trayElement = rig.elements.singleWhere((e) => e.itemId == 'tray');
+    final spareElement = rig.elements.singleWhere((e) => e.itemId == 'spare');
+    final housingHeld = held.elements.singleWhere((e) => e.itemId == 'loose');
+    expect(trayElement.spot, housingHeld.spot);
+    expect(trayElement.lateral, housingHeld.lateral);
+    expect(spareElement.lateral, isNot(housingHeld.lateral));
+  });
+
   test("an assembly's parts weigh as one element at its spot", () {
     final reg = item('reg', EquipmentType.regulator);
     final second = item('second', EquipmentType.secondStage);
@@ -306,6 +371,30 @@ void main() {
       lessThan(only(start, TrimElementKind.tank).sinkKg),
     );
     expect(only(start, TrimElementKind.tank).spot, TrimSpot.backTank);
+  });
+
+  test('a hose row adds no trim element (#5753)', () {
+    // Even with a stale size in the twin's input, a surface supply hose is
+    // no cylinder on the diver.
+    const hose = TwinTankInput(
+      id: 'h',
+      label: 'hose',
+      volumeL: 11.1,
+      workingPressureBar: 207,
+      material: TankMaterial.aluminum,
+      startPressureBar: 200,
+      endPressureBar: 50,
+    );
+    final dive = Dive(
+      id: 'd1',
+      dateTime: when,
+      tanks: const [DiveTank(id: 'h', role: TankRole.surfaceSupply)],
+    );
+    final scene = build(dive, tanks: const [hose], timestamp: 0);
+    expect(
+      scene.elements.where((e) => e.kind == TrimElementKind.tank),
+      isEmpty,
+    );
   });
 
   test('the model net follows the timestamp, the anchor without one', () {

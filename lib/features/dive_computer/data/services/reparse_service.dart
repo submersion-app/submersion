@@ -12,6 +12,7 @@ import 'package:submersion/core/constants/surface_pressure_limits.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hose_row_values.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
@@ -1840,6 +1841,11 @@ class ReparseService {
     // diver's registry, or from the configuration its dive fits, even when
     // it agrees with the O2 guess. A transmitter on configurations none of
     // which fits this dive (issue #5323) set nothing up, so it is not.
+    //
+    // The same holds for the role an older import guessed for an
+    // open-circuit gas of a CCR dive (issue #5801): every such gas is now a
+    // bailout, and a stored role either older importer gave that gas
+    // follows it.
     final computerRoles = {for (final t in resolvedTanks) t.index: t.role};
     final registrySetUp = transmitterRegistryReach(
       computerTanks,
@@ -1860,22 +1866,31 @@ class ReparseService {
       for (final t in parsedTanks)
         if (t.roleSource == TankRoleSource.sidemountStandIn.name) t.index: t,
     };
+    //
+    // A role the diver set by hand (issue #5801) is never the computer's,
+    // whichever rule would otherwise match it.
     bool roleIsComputers(DiveTank existing, int index) =>
-        TankRoleSource.fromName(existing.roleSource) ==
-            TankRoleSource.transmitterName ||
-        TankRoleSource.fromName(existing.roleSource) ==
-            TankRoleSource.sidemountStandIn ||
-        (standInByIndex[index] != null &&
-            roleGuessedForStandIn(existing, standInByIndex[index]!)) ||
-        (existing.roleSource == null &&
-            existing.tankRole == nameDerivedRoles[index]) ||
-        upgradesToHydrotank(
-          storedRole: existing.tankRole,
-          storedRoleSource: existing.roleSource,
-          parsedRole: computerRoles[index],
-        ) ||
-        (parsedByIndex[index] != null &&
-            roleGuessedForCorrectedGas(existing, parsedByIndex[index]!));
+        !roleSetByHand(existing) &&
+        (TankRoleSource.fromName(existing.roleSource) ==
+                TankRoleSource.transmitterName ||
+            TankRoleSource.fromName(existing.roleSource) ==
+                TankRoleSource.sidemountStandIn ||
+            (standInByIndex[index] != null &&
+                roleGuessedForStandIn(existing, standInByIndex[index]!)) ||
+            (existing.roleSource == null &&
+                existing.tankRole == nameDerivedRoles[index]) ||
+            upgradesToHydrotank(
+              storedRole: existing.tankRole,
+              storedRoleSource: existing.roleSource,
+              parsedRole: computerRoles[index],
+            ) ||
+            (parsedByIndex[index] != null &&
+                (roleGuessedForCorrectedGas(existing, parsedByIndex[index]!) ||
+                    roleGuessedBeforeCcrBailout(
+                      existing,
+                      parsedByIndex[index]!,
+                      parsed,
+                    ))));
 
     // With the diver's switch on, sort the stored rows of unused open-circuit
     // gases before the claim (issue #3668), judged against this parse rather
@@ -1890,6 +1905,7 @@ class ReparseService {
             parsedTanks,
             matches,
             defaultPreset: await _loadCleanupTankPreset(),
+            dive: parsed,
           )
         : (edited: const <int>{}, importers: const <int>{});
 
@@ -1949,7 +1965,8 @@ class ReparseService {
           if (matches[tank.index] case final row?)
             // A regulator, trip cylinder or passport link is the diver's
             // too, whether or not the unused-gas switch below looks at it.
-            if ((_isDiverEdited(row, tank) || _carriesDiverOnlyData(row)) &&
+            if ((_isDiverEdited(row, tank, dive: parsed) ||
+                    _carriesDiverOnlyData(row)) &&
                 !unusedRows.importers.contains(tank.index))
               tank.index,
         // The wider unused-gas test: a hand-entered pressure, regulator, trip
@@ -2034,12 +2051,18 @@ class ReparseService {
           replace: replaceCylinders,
         );
         kept.addAll(guarded.kept);
-        if (changedColumns(guarded.companion, existing).isEmpty) continue;
+        // A row the diver made a hose stores no cylinder data, whatever
+        // size or pressures the computer reports for it (issue #5753).
+        final values = withHoseRowRule(
+          guarded.companion,
+          storedRole: existing.tankRole,
+        );
+        if (changedColumns(values, existing).isEmpty) continue;
         written.add(existing.id);
         await (db.update(
           db.diveTanks,
         )..where((t) => t.id.equals(existing.id))).write(
-          guarded.companion.copyWith(
+          values.copyWith(
             // A fresh clock, so a peer's newer copy cannot take the cleared
             // serial back, nor this write's values (#2644).
             hlc: Value(await _sync.issueRowClock()),
@@ -2208,15 +2231,22 @@ class ReparseService {
 
   /// A stored cylinder that carries something only the diver adds, or a mix
   /// or role that differs from what this parse reads for it (the diver
-  /// corrected the analysis or the role).
-  static bool _isDiverEdited(DiveTank row, TankData parsed) =>
+  /// corrected the analysis or the role). A role an older import guessed for
+  /// an open-circuit gas of the CCR [dive] is no correction (issue #5801):
+  /// this parse makes that gas a bailout.
+  static bool _isDiverEdited(
+    DiveTank row,
+    TankData parsed, {
+    required pigeon.ParsedDive dive,
+  }) =>
       (row.volume ?? 0) > 0 ||
       row.tankName != null ||
       row.equipmentId != null ||
       row.presetName != null ||
       (row.o2Percent - parsed.o2Percent).abs() > 0.5 ||
       (row.hePercent - parsed.hePercent).abs() > 0.5 ||
-      row.tankRole != (parsed.role ?? TankRole.backGas.name);
+      (row.tankRole != (parsed.role ?? TankRole.backGas.name) &&
+          !roleGuessedBeforeCcrBailout(row, parsed, dive));
 
   /// Re-inserts per-tank pressure time-series from parsed samples, and backfills
   /// each tank's start/end pressure from the profile when the parsed tank
@@ -2309,7 +2339,11 @@ class ReparseService {
         replace: replaceCylinders,
       );
       kept.addAll(guarded.kept);
-      final write = guarded.companion;
+      // No pressures on a hose row (issue #5753).
+      final write = withHoseRowRule(
+        guarded.companion,
+        storedRole: row.tankRole,
+      );
       if (changedColumns(write, row).isEmpty) continue;
       written.add(tankId);
       await (db.update(db.diveTanks)..where((t) => t.id.equals(tankId))).write(

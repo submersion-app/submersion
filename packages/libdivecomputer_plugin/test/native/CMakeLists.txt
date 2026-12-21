@@ -588,6 +588,69 @@ if(WIN32)
     target_link_libraries(test_ratio_ix3m2_record_type PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
+# Issue #5879: the Mares Icon HD family waits for its ACK one byte at a time.
+# A port that keeps sending other bytes must not keep that wait going forever,
+# must not log a warning per byte, and a cancel must end it. Drives the real
+# mares_iconhd.c through the wrapper over a scripted serial iostream.
+add_executable(test_mares_iconhd_ack_wait
+    test_mares_iconhd_ack_wait.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_mares_iconhd_ack_wait PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_mares_iconhd_ack_wait PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_mares_iconhd_ack_wait PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_mares_iconhd_ack_wait PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #5879: the Mares set-time command has no reply payload, so the clock
+# sync after a download reads zero bytes into a NULL buffer. The bridge must
+# not hand that NULL to a platform callback (the Darwin ones force-unwrap it).
+add_executable(test_mares_iconhd_clock_sync
+    test_mares_iconhd_clock_sync.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_mares_iconhd_clock_sync PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_mares_iconhd_clock_sync PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_mares_iconhd_clock_sync PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_mares_iconhd_clock_sync PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #5879: the bridge completes zero-length reads and writes itself. No
+# driver writes zero bytes, so the test #includes libdc_download.c to call the
+# static bridge functions directly (and does not link it a second time).
+add_executable(test_bridge_zero_length_io
+    test_bridge_zero_length_io.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_bridge_zero_length_io PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_bridge_zero_length_io PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_bridge_zero_length_io PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_bridge_zero_length_io PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
 # PR #342: the Cressi Leonardo logs a deco obligation in bit 11 of each sample
 # word and grades its ascent rate 0-3, of which only level 3 sounds the alarm.
 # Goes through the wrapper, because what the parser may leave unreported
@@ -697,3 +760,6 @@ add_test(NAME test_cressi_leonardo_deco COMMAND test_cressi_leonardo_deco)
 add_test(NAME test_ble_connect_failure COMMAND test_ble_connect_failure)
 add_test(NAME test_bluetooth_route_policy COMMAND test_bluetooth_route_policy)
 add_test(NAME test_ble_services_wait COMMAND test_ble_services_wait)
+add_test(NAME test_mares_iconhd_ack_wait COMMAND test_mares_iconhd_ack_wait)
+add_test(NAME test_mares_iconhd_clock_sync COMMAND test_mares_iconhd_clock_sync)
+add_test(NAME test_bridge_zero_length_io COMMAND test_bridge_zero_length_io)

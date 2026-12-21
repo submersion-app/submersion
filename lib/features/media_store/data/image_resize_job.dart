@@ -37,7 +37,8 @@ class ImageResizeRequest {
     required this.jpegQuality,
     this.declaredName,
     this.skipWhenUnderCeiling = false,
-    this.keepJpegMetadata = false,
+    this.keepMetadata = false,
+    this.probeUnknownExtensions = true,
   }) : sourceBytes = null;
 
   /// For callers that already hold the bytes and have no file to point at
@@ -50,7 +51,8 @@ class ImageResizeRequest {
     required this.jpegQuality,
     this.declaredName,
     this.skipWhenUnderCeiling = false,
-    this.keepJpegMetadata = false,
+    this.keepMetadata = false,
+    this.probeUnknownExtensions = true,
   }) : sourcePath = null,
        sourceBytes = bytes;
 
@@ -68,7 +70,8 @@ class ImageResizeRequest {
 
   /// Filename whose extension picks the decoder. Decoding by declared
   /// extension matters: package:image's generic probe tries every format and
-  /// the permissive ones (TGA) accept arbitrary bytes.
+  /// the permissive ones (TGA) accept arbitrary bytes. An extension it does
+  /// not know goes to the probe only when [probeUnknownExtensions] allows.
   final String? declaredName;
 
   /// When true, a source already within [maxDimension] reports
@@ -78,12 +81,24 @@ class ImageResizeRequest {
   /// the point is to strip EXIF, not to shrink.
   final bool skipWhenUnderCeiling;
 
-  /// Whether a JPEG source's EXIF (capture time, location, camera) goes into
+  /// Whether the source's EXIF (capture time, location, camera) goes into
   /// the output, less its orientation, which the decode has applied to the
   /// pixels. package:image's re-encode always kept it; the engine's decode
-  /// keeps it only when asked (issue #4699). An upload rendition wants it; a
-  /// thumbnail must not carry it.
-  final bool keepJpegMetadata;
+  /// keeps it only when asked (issue #4699), and reads it from a JPEG or a
+  /// HEIC (issue #5985). An upload rendition wants it; a thumbnail must not
+  /// carry it.
+  final bool keepMetadata;
+
+  /// Whether a [declaredName] whose extension package:image does not know
+  /// (HEIC, camera RAW) still goes to its generic probe.
+  ///
+  /// A thumbnail wants the probe: where the engine has no RAW codec, a RAW
+  /// built on TIFF (DNG, NEF, CR2) gives up the preview it opens with. A
+  /// compressed upload must not guess, since its rendition stands in for the
+  /// original and the probe can read a RAW or a HEIC as garbage (issue
+  /// #5985); the source then reports [ImageResizeOutcome.undecodable] and the
+  /// original uploads.
+  final bool probeUnknownExtensions;
 }
 
 /// What [resizeToJpegFile] did.
@@ -137,9 +152,23 @@ ImageResizeResult runImageResizeRequest(ImageResizeRequest request) {
   final name = request.declaredName;
   final img.Image? decoded;
   try {
-    decoded = name != null && name.contains('.')
-        ? img.decodeNamedImage(name, bytes)
-        : img.decodeImage(bytes);
+    final named = name != null && name.contains('.')
+        ? _decoderForName(name)
+        : null;
+    if (named != null) {
+      decoded = named.decode(bytes);
+    } else if (name == null ||
+        !name.contains('.') ||
+        request.probeUnknownExtensions) {
+      // What img.decodeNamedImage does for a name it does not know. For a
+      // thumbnail it finds the preview a RAW built on TIFF opens with.
+      decoded = img.decodeImage(bytes);
+    } else {
+      // A compressed upload: the probe can read a camera RAW or a HEIC as
+      // garbage, which would then be stored instead of the original
+      // (issue #5985).
+      decoded = null;
+    }
   } on Exception catch (e) {
     // A malformed source of a known extension throws instead of returning
     // null. Left to escape, it would cross the isolate boundary and reach the
@@ -173,4 +202,17 @@ ImageResizeResult runImageResizeRequest(ImageResizeRequest request) {
   final jpeg = img.encodeJpg(resized, quality: request.jpegQuality);
   File(request.destinationPath).writeAsBytesSync(jpeg, flush: true);
   return ImageResizeResult(ImageResizeOutcome.written, sizeBytes: jpeg.length);
+}
+
+/// Extensions that name a JPEG but that package:image, which knows only
+/// `.jpg` and `.jpeg`, does not recognise. The generic probe used to find
+/// the JPEG behind them; the named lookup needs telling.
+const _jpegAliases = ['.jfif', '.jpe', '.jif'];
+
+/// package:image's decoder for the format [name]'s extension declares, or
+/// null for one it does not know.
+img.Decoder? _decoderForName(String name) {
+  final lower = name.toLowerCase();
+  if (_jpegAliases.any(lower.endsWith)) return img.JpegDecoder();
+  return img.findDecoderForNamedImage(name);
 }

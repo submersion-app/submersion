@@ -324,6 +324,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: diveDetailLayoutLabeler,
   ),
+  'diveDetailOrderCustomised': ConflictField(
+    (l) => l.settings_conflict_field_diveDetailOrderCustomised,
+    FieldKind.boolean,
+  ),
   'diveDetailSections': ConflictField(
     (l) => l.settings_conflict_field_diveDetailSections,
     FieldKind.opaque,
@@ -389,6 +393,20 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_divePlanListSort,
     FieldKind.enumValue,
     enumLabel: divePlanListSortLabeler,
+  ),
+  'marineLifeNamingLevel': ConflictField(
+    (l) => l.settings_speciesId_levelTitle,
+    FieldKind.enumValue,
+    enumLabel: namingLevelLabeler,
+  ),
+  // The clock the level syncs under (issue #5844).
+  'marineLifeNamingLevelHlc': ConflictField(
+    (l) => l.settings_conflict_field_marineLifeNamingLevelHlc,
+    FieldKind.opaque,
+  ),
+  'marineLifeNamingLevelAdopted': ConflictField(
+    (l) => l.settings_conflict_field_marineLifeNamingLevelAdopted,
+    FieldKind.boolean,
   ),
   'suggestRegulatorFromLastDive': ConflictField(
     (l) => l.settings_conflict_field_suggestRegulatorFromLastDive,

@@ -61,6 +61,9 @@ Map<String, Object?> certificationDocument(Certification c) => {
     for (final credential in c.additionalCredentials) credential.toJson(),
   ],
   'card_number': c.cardNumber,
+  'credential_card_numbers': {
+    for (final extra in c.additionalCardNumbers) extra.agency: extra.number,
+  },
   'issue_date': calendarDate(c.issueDate),
   'expiry_date': calendarDate(c.expiryDate),
   'instructor_name': c.instructorName,
@@ -148,6 +151,8 @@ Map<String, Object?> courseDocument(Course c) => {
   'instructor_number': c.instructorNumber,
   'certification_id': c.certificationId,
   'location': c.location,
+  'cost': c.cost,
+  'cost_currency': c.costCurrency,
   'notes': c.notes,
 };
 

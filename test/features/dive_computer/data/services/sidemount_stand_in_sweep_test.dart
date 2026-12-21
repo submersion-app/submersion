@@ -135,6 +135,20 @@ void main() {
     expect(await row('sm2'), (23.0, 'sidemountRight', 'sidemountStandIn'));
   });
 
+  test(
+    'a role marked as set by hand stays, even back gas (issue #5801)',
+    () async {
+      await dive('sm');
+      await tank('sm1', 'sm', 0, 21, handSet: '["role"]');
+      await tank('sm2', 'sm', 1, 22);
+
+      await SidemountStandInSweep(db: db).apply('g2hud', setting);
+
+      expect(await row('sm1'), (21.0, 'backGas', null));
+      expect(await row('sm2'), (21.0, 'sidemountRight', 'sidemountStandIn'));
+    },
+  );
+
   test('writes the pair onto the cylinders it read, not a row sharing their '
       'slot', () async {
     // A cylinder the diver added and moved to the top, on a dive whose rows

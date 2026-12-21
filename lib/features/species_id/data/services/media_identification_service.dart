@@ -5,12 +5,14 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/background_holds.dart';
@@ -25,7 +27,9 @@ import 'package:submersion/features/species_id/domain/entities/naming_bars.dart'
 import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
+import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/region_grid.dart';
@@ -38,6 +42,7 @@ import 'package:submersion/features/species_id/domain/services/vision_engine.dar
 
 part 'media_identification_carry_on.dart';
 part 'media_identification_decision_writes.dart';
+part 'media_identification_divers.dart';
 part 'media_identification_fresh.dart';
 part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
@@ -74,6 +79,7 @@ class MediaIdentificationService {
     required MediaIdentificationRepository identifications,
     required IdentificationEmbeddingRepository embeddings,
     required IdentificationCropStore crops,
+    DiverMarkRepository? divers,
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
@@ -97,6 +103,7 @@ class MediaIdentificationService {
     String Function()? newRunId,
     int? Function()? boxLimit,
   }) : _engine = engine,
+       _divers = divers,
        _loadPack = loadPack,
        _identifications = identifications,
        _embeddings = embeddings,
@@ -132,6 +139,9 @@ class MediaIdentificationService {
   final MediaIdentificationRepository _identifications;
   final IdentificationEmbeddingRepository _embeddings;
   final IdentificationCropStore _crops;
+
+  /// Each photo's check for divers (issue #5887); null checks none.
+  final DiverMarkRepository? _divers;
   final Future<IdentificationImage?> Function(MediaItem) _resolveImage;
 
   /// The file the player opened for a video, or null (issue #4675).
@@ -266,6 +276,15 @@ class MediaIdentificationService {
 
   LoadedPack? _pack;
   String? _loadedModels;
+
+  /// Counts the engine's loads, so a reload of the same models is told
+  /// apart from the load before it.
+  int _loads = 0;
+
+  /// The load whose people detector failed (issue #5887): the engines turn
+  /// it off until the models load again, so no photo is read for a diver
+  /// check meanwhile.
+  int? _peopleOffAt;
 
   /// What each engine holds, by the key a service loaded it under. The
   /// app's service and the Identify viewer's share one engine, so each
@@ -516,6 +535,23 @@ class MediaIdentificationService {
     }
   }
 
+  /// The diver changed a tag added in the open sitting from [fromSpeciesId]
+  /// to [toSpeciesId] (issue #5884): the animals on [mediaId] claimed for
+  /// the old species are claimed for the new one, written at once as the
+  /// claim was. Runs after any reconcile of the same item under way. Never
+  /// throws.
+  Future<void> moveClaims(
+    String mediaId,
+    String fromSpeciesId,
+    String toSpeciesId,
+  ) => _decisionWrites.run(mediaId, () async {
+    try {
+      await _identifications.moveClaims(mediaId, fromSpeciesId, toSpeciesId);
+    } on Object catch (e) {
+      _log.debug('Could not move the claims on $mediaId', error: e);
+    }
+  });
+
   /// The diver said the animals accepted as [fromSpeciesId] on [mediaId]
   /// are [toSpeciesId] (issue #5854): they are claimed for it, to be
   /// accepted as it once its tag is written. Runs after any reconcile of
@@ -566,10 +602,17 @@ class MediaIdentificationService {
   /// analysis under way: waits for the one running, holds queued requests,
   /// frees the models, runs [change], then forgets the cached pack and lets
   /// the queue go on. An analysis is never left using files [change]
-  /// deletes, nor started on a pack half replaced.
+  /// deletes, nor started on a pack half replaced. Changes run one after
+  /// another (issue #5887): an install, a removal, a background adoption
+  /// and the diver model's take each write the pack's folder, and none may
+  /// run beside another. No change may call this itself.
   Future<T> changePack<T>(Future<T> Function() change) async {
     _paused++;
+    final before = _changing;
+    final mine = Completer<void>();
+    _changing = mine.future;
     try {
+      await before;
       while (_running != null) {
         await _runningEnded;
       }
@@ -577,11 +620,16 @@ class MediaIdentificationService {
       await _unloadModels();
       return await change();
     } finally {
+      mine.complete();
       _pack = null;
       _paused--;
       _pump();
     }
   }
+
+  /// The last pack change asked for, which the next waits out. It never
+  /// fails: each change's own error goes to its caller.
+  Future<void> _changing = Future<void>.value();
 
   /// The installed pack changed or was removed.
   Future<void> packChanged() => changePack(() async {});
@@ -767,6 +815,10 @@ class MediaIdentificationService {
             await _analyse(pack, job, stored, cell, generation);
             job.freshStarted();
         }
+        // An analysis stored its own diver check from the same pass.
+        if (action != RefreshAction.analyse) {
+          await _checkDivers(job, pack, generation);
+        }
       }
       if (_databaseGeneration() != generation) return false;
       await reconcile(item.id);
@@ -808,6 +860,14 @@ class MediaIdentificationService {
       _armIdleUnload();
     }
     SpeciesItemTiming.current?.step('analyse');
+    _notePeopleOff(analysis.peopleFailure);
+    // The diver check rides along and never costs the fish: one that
+    // cannot be stored leaves the photo to be checked when next opened.
+    try {
+      await _storeDiverCheck(item.id, pack, analysis.people, generation);
+    } on Object catch (e) {
+      _log.debug('Could not store the diver check of ${item.id}', error: e);
+    }
     final results = await nameCrops(pack, [
       for (final d in analysis.detections)
         (
@@ -1014,9 +1074,11 @@ class MediaIdentificationService {
     // The limit is read at every load check, so a new one is loaded before
     // the next photo or frame is looked at.
     final limit = _boxLimit();
+    // The people detector runs only behind its flag (issue #5887).
+    final people = diverDetectionEnabled ? pack.pack.peopleDetectorPath : null;
     final key =
         '${pack.pack.directory}|${pack.pack.manifest.packVersion}|'
-        '${limit ?? ''}';
+        '${limit ?? ''}|${people ?? ''}';
     if (_loadedModels == key && _engineHolds[_engine] == key) return;
     // Unknown until the load ends, which may leave the engine empty.
     _engineHolds[_engine] = null;
@@ -1025,10 +1087,12 @@ class MediaIdentificationService {
         pack.pack.manifest,
         detectorPaths: pack.pack.detectorPaths,
         classifierPath: pack.pack.classifierPath,
+        peopleDetectorPath: people,
       ).withBoxLimit(limit),
     );
     _loadedModels = key;
     _engineHolds[_engine] = key;
+    _loads++;
     _memoryReadout?.recordLater(() => 'load');
   }
 

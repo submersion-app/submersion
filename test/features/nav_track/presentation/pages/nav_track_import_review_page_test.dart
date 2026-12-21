@@ -360,6 +360,7 @@ class _RecordingImportService implements NavTrackImportService {
 
   String? lastUpdatedRouteId;
   Uint8List? lastUpdatedSourceFile;
+  String? lastUpdatedSourceRef;
   Uint8List? lastCommittedSourceFile;
   int updateCount = 0;
 
@@ -372,6 +373,7 @@ class _RecordingImportService implements NavTrackImportService {
   }) async {
     lastUpdatedRouteId = routeId;
     lastUpdatedSourceFile = sourceFile;
+    lastUpdatedSourceRef = sourceRef;
     updateCount++;
     return updateResult;
   }
@@ -1240,6 +1242,8 @@ void main() {
     expect(service.updateCount, 1);
     expect(service.lastUpdatedRouteId, 'existing-route');
     expect(service.lastUpdatedSourceFile, isNotNull);
+    // Named after the file it now comes from (#5920).
+    expect(service.lastUpdatedSourceRef, '005.DAT.csv');
     expect(service.commitCount, 0);
     expect(find.text('ROUTE_DETAIL_PAGE'), findsOneWidget);
   });
@@ -1435,6 +1439,7 @@ void main() {
       // its own Save, so a cancelled edit keeps the stored track.
       expect(results.single!.routeId, 'existing-route');
       expect(results.single!.update!.points, hasLength(greaterThan(1)));
+      expect(results.single!.update!.sourceRef, '005.DAT.csv');
       expect(service.updateCount, 0);
       expect(service.commitCount, 0);
     });

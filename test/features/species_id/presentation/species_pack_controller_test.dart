@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_downloader.dart';
@@ -84,6 +85,9 @@ class _Store extends SpeciesPackStore {
 
   Object? installedFailure;
 
+  /// The diver model's path in each pack installed, null for none.
+  String? peoplePath;
+
   @override
   Future<InstalledPack?> installed() async {
     if (installedFailure != null) throw installedFailure!;
@@ -99,11 +103,15 @@ class _Store extends SpeciesPackStore {
       directory: '/pack',
       detectorPaths: const ['/pack/d'],
       classifierPath: '/pack/c',
+      peopleDetectorPath: peoplePath,
     );
   }
 
   /// The names file each adoption moved in, null where it had none.
   final adoptedNames = <String?>[];
+
+  /// The installed pack each adoption was given.
+  final adoptedFrom = <InstalledPack>[];
   PackNames names = PackNames.empty;
 
   @override
@@ -130,6 +138,7 @@ class _Store extends SpeciesPackStore {
   }) async {
     adopted++;
     adoptedNames.add(names?.path);
+    adoptedFrom.add(pack);
     return current = InstalledPack(
       manifest: manifest,
       directory: pack.directory,
@@ -442,6 +451,32 @@ void main() {
     expect(state(), isA<PackInstalled>());
   });
 
+  group('installing a pack with a diver model', () {
+    setUp(() {
+      addTearDown(resetDiverDetectionEnabled);
+      client.manifest = SpeciesPackManifest.parse(
+        manifestJson(addPeopleDetector),
+      );
+      store.peoplePath = '/pack/people';
+    });
+
+    test('prepares the diver model too when diver detection is on', () async {
+      diverDetectionEnabled = true;
+      await controller().refresh();
+      await controller().download();
+      expect(engine.loads.single.peopleDetector?.detector.path, '/pack/people');
+      expect(state(), isA<PackInstalled>());
+    });
+
+    test('leaves the diver model out when diver detection is off', () async {
+      diverDetectionEnabled = false;
+      await controller().refresh();
+      await controller().download();
+      expect(engine.loads.single.peopleDetector, isNull);
+      expect(state(), isA<PackInstalled>());
+    });
+  });
+
   group('a device whose engine can fetch a hardware engine (Windows ML)', () {
     test('fetches it as part of installing, before the models load', () async {
       final hardware = useHardwareEngine();
@@ -739,9 +774,14 @@ void main() {
       client.manifest = withLevels();
       store.sizeReads = 0;
 
+      final changes = service.packChanges;
+
       await controller().refresh();
 
       expect(store.adopted, 1);
+      // Taken with identification paused: it may delete a diver model an
+      // analysis is using (issue #5887).
+      expect(service.packChanges, changes + 1);
       // Once to show the pack, once more after its manifest was rewritten.
       expect(store.sizeReads, 2);
       expect(downloader.calls, downloads);
@@ -799,6 +839,63 @@ void main() {
         final names = await container.read(packNamesProvider.future);
         expect(names.nameFor(2, 'de'), 'Braunes Schwalbenschwanz');
       });
+
+      test(
+        'the pack is read again for the adoption, as it stands then',
+        () async {
+          client.manifest = measured();
+          await controller().refresh();
+          await controller().download();
+          await container.read(installedSpeciesPackProvider.future);
+          client.manifest = _withNames();
+          downloader.gate = Completer<void>();
+
+          final check = controller().refresh();
+          await pumpEventQueue();
+          // The diver model taken while the names download (issue #5887).
+          final before = store.current!;
+          store.current = InstalledPack(
+            manifest: before.manifest,
+            directory: before.directory,
+            detectorPaths: before.detectorPaths,
+            classifierPath: before.classifierPath,
+            peopleDetectorPath: '/pack/detector-people',
+          );
+          downloader.gate!.complete();
+          await check;
+
+          expect(
+            store.adoptedFrom.single.peopleDetectorPath,
+            '/pack/detector-people',
+          );
+        },
+      );
+
+      test(
+        'a pack replaced during the names download is not adopted into',
+        () async {
+          client.manifest = measured();
+          await controller().refresh();
+          await controller().download();
+          await container.read(installedSpeciesPackProvider.future);
+          client.manifest = _withNames();
+          downloader.gate = Completer<void>();
+
+          final check = controller().refresh();
+          await pumpEventQueue();
+          final before = store.current!;
+          store.current = InstalledPack(
+            manifest: before.manifest,
+            directory: '/another-version',
+            detectorPaths: before.detectorPaths,
+            classifierPath: before.classifierPath,
+          );
+          downloader.gate!.complete();
+          await check;
+
+          expect(store.adopted, 0);
+        },
+      );
 
       test('a failed names download leaves the old manifest', () async {
         client.manifest = measured();

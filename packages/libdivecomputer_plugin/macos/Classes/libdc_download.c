@@ -822,10 +822,18 @@ static dc_status_t bridge_set_timeout(void *userdata, int timeout) {
     return (dc_status_t)cbs->set_timeout(cbs->userdata, timeout);
 }
 
+// A zero-length read or write is complete before it starts, and drivers may
+// pass a NULL buffer for one: the Mares set-time command reads its empty reply
+// into NULL. The platform callbacks are never asked to handle it, because the
+// Darwin ones force-unwrap the buffer and trap on NULL (issue #5879).
 static dc_status_t bridge_read(void *userdata, void *data, size_t size,
                                 size_t *actual) {
     libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
     if (cbs->read == NULL) return DC_STATUS_UNSUPPORTED;
+    if (size == 0) {
+        if (actual != NULL) *actual = 0;
+        return DC_STATUS_SUCCESS;
+    }
     return (dc_status_t)cbs->read(cbs->userdata, data, size, actual);
 }
 
@@ -833,6 +841,10 @@ static dc_status_t bridge_write(void *userdata, const void *data, size_t size,
                                  size_t *actual) {
     libdc_io_callbacks_t *cbs = (libdc_io_callbacks_t *)userdata;
     if (cbs->write == NULL) return DC_STATUS_UNSUPPORTED;
+    if (size == 0) {
+        if (actual != NULL) *actual = 0;
+        return DC_STATUS_SUCCESS;
+    }
     return (dc_status_t)cbs->write(cbs->userdata, data, size, actual);
 }
 

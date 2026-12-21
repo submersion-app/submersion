@@ -40,14 +40,89 @@ void main() {
     DiveMode mode = DiveMode.oc,
     List<({String tankId, int timestamp})> switches = const [],
     bool hasProfile = true,
+    bool sidemountRebreather = false,
   }) => classifyTankConfiguration(
     TankConfigurationDive(
       diveMode: mode,
       tanks: tanks,
       gasSwitches: switches,
       hasProfile: hasProfile,
+      hasSidemountRebreather: sidemountRebreather,
     ),
   );
+
+  // Issue #5753: a hose is the gas the dive starts on, wherever it is
+  // listed, so a downloaded bailout listed first is carried, not breathed.
+  test('a bailout listed before the hose adds no gas', () {
+    final r = classify([
+      tank(TankRole.bailout, o2: 32, computerId: 'c1', sourceTankIndex: 0),
+      tank(TankRole.surfaceSupply),
+    ]);
+    expect(r.base, TankBaseConfiguration.surfaceSupply);
+    expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+  });
+
+  // Issue #5785: a rebreather dive whose rebreather item is worn in
+  // sidemount has its own base, so every dive still has exactly one.
+  group('sidemount rebreather (issue #5785)', () {
+    test('ccr with a sidemount rebreather item', () {
+      final r = classify(
+        [tank(TankRole.diluent), tank(TankRole.oxygenSupply, o2: 100)],
+        mode: DiveMode.ccr,
+        sidemountRebreather: true,
+      );
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('scr with a sidemount rebreather item', () {
+      final r = classify(
+        [tank(TankRole.backGas, o2: 32)],
+        mode: DiveMode.scr,
+        sidemountRebreather: true,
+      );
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('oc with a diluent cylinder and the item', () {
+      final r = classify([tank(TankRole.diluent)], sidemountRebreather: true);
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('ccr without the item', () {
+      final r = classify([tank(TankRole.diluent)], mode: DiveMode.ccr);
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('oc single back gas with the item', () {
+      final r = classify([tank(TankRole.backGas)], sidemountRebreather: true);
+      expect(r.base, TankBaseConfiguration.singleBackmount);
+    });
+
+    test('oc sidemount pair with the item', () {
+      final r = classify([
+        tank(TankRole.sidemountLeft),
+        tank(TankRole.sidemountRight),
+      ], sidemountRebreather: true);
+      expect(r.base, TankBaseConfiguration.sidemount);
+    });
+
+    test('extras are unchanged', () {
+      final tanks = [
+        tank(TankRole.diluent),
+        tank(TankRole.oxygenSupply, o2: 100),
+        tank(TankRole.stage, o2: 50),
+      ];
+      final without = classify(tanks, mode: DiveMode.ccr, hasProfile: false);
+      final withItem = classify(
+        tanks,
+        mode: DiveMode.ccr,
+        hasProfile: false,
+        sidemountRebreather: true,
+      );
+      expect(without.extras, contains(TankConfigurationExtra.stages));
+      expect(withItem.extras, without.extras);
+    });
+  });
 
   group('base configuration', () {
     test('no tanks', () {
@@ -58,6 +133,35 @@ void main() {
 
     test('ccr mode with untagged tanks is a rebreather', () {
       final r = classify([tank(TankRole.backGas)], mode: DiveMode.ccr);
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('hose only is surface supply (#5753)', () {
+      final r = classify([tank(TankRole.surfaceSupply)]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, isEmpty);
+    });
+
+    test('hose plus bailout is surface supply with no extras', () {
+      final r = classify([
+        tank(TankRole.surfaceSupply),
+        tank(TankRole.bailout, volume: 5.7),
+      ]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, isEmpty);
+    });
+
+    test('hose plus deco cylinder adds decoGas', () {
+      final r = classify([
+        tank(TankRole.surfaceSupply),
+        tank(TankRole.deco, o2: 50, volume: 5.7),
+      ]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, contains(TankConfigurationExtra.decoGas));
+    });
+
+    test('a CCR dive with a hose row stays rebreather', () {
+      final r = classify([tank(TankRole.surfaceSupply)], mode: DiveMode.ccr);
       expect(r.base, TankBaseConfiguration.rebreather);
     });
 

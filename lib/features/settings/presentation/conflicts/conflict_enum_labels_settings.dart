@@ -28,6 +28,7 @@ import 'package:submersion/features/media/presentation/widgets/media_info_panel.
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
+import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
 import 'package:submersion/features/settings/presentation/first_day_of_week_labels.dart';
 import 'package:submersion/features/settings/presentation/format_enum_display.dart';
 import 'package:submersion/features/settings/presentation/widgets/coordinate_format_picker.dart';
@@ -283,3 +284,15 @@ String? equipmentDefaultStatusesLabeler(AppLocalizations l10n, String stored) {
       ? null
       : equipmentDefaultStatusesLabel(statuses, l10n);
 }
+
+/// How readily marine life identification suggests a species (issue #5844),
+/// by the level names the setting shows.
+final ConflictEnumLabeler namingLevelLabeler = enumLabeler(
+  NamingLevel.values,
+  (l, v) => switch (v) {
+    NamingLevel.surer => l.settings_speciesId_levelSurer,
+    NamingLevel.balanced => l.settings_speciesId_levelBalanced,
+    NamingLevel.eager => l.settings_speciesId_levelEager,
+  },
+  storedAs: (v) => v.id,
+);

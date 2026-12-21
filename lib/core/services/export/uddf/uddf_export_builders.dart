@@ -1654,6 +1654,17 @@ class UddfExportBuilders {
                         if (course.location != null) {
                           builder.element('location', nest: course.location);
                         }
+                        // What the course cost (#5912); no currency is the
+                        // diver's default.
+                        if (course.cost != null) {
+                          builder.element('cost', nest: course.cost.toString());
+                          if (course.costCurrency != null) {
+                            builder.element(
+                              'currency',
+                              nest: course.costCurrency,
+                            );
+                          }
+                        }
                         if (course.notes.isNotEmpty) {
                           builder.element('notes', nest: course.notes);
                         }

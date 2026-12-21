@@ -442,6 +442,9 @@ class SyncData {
   /// People tagged on photos and videos (v326, issue #1745).
   final List<Map<String, dynamic>> mediaPeople;
 
+  /// Found divers not to be asked about (v462, issue #5887).
+  final List<Map<String, dynamic>> mediaDiverDismissals;
+
   /// Marine life results (v381, issue #4876): a run per analysed media, the
   /// animals it found with the diver's decisions, and the crops of named
   /// ones.
@@ -602,6 +605,7 @@ class SyncData {
     this.librarySiteNotes = const [],
     this.mediaSpecies = const [],
     this.mediaPeople = const [],
+    this.mediaDiverDismissals = const [],
     this.mediaIdentificationRuns = const [],
     this.mediaIdentifications = const [],
     this.mediaIdentificationCrops = const [],
@@ -758,6 +762,7 @@ class SyncData {
     'librarySiteNotes': librarySiteNotes,
     'mediaSpecies': mediaSpecies,
     'mediaPeople': mediaPeople,
+    'mediaDiverDismissals': mediaDiverDismissals,
     'mediaIdentificationRuns': mediaIdentificationRuns,
     'mediaIdentifications': mediaIdentifications,
     'mediaIdentificationCrops': mediaIdentificationCrops,
@@ -933,6 +938,7 @@ class SyncData {
       librarySiteNotes: _parseList(json['librarySiteNotes']),
       mediaSpecies: _parseList(json['mediaSpecies']),
       mediaPeople: _parseList(json['mediaPeople']),
+      mediaDiverDismissals: _parseList(json['mediaDiverDismissals']),
       mediaIdentificationRuns: _parseList(json['mediaIdentificationRuns']),
       mediaIdentifications: _parseList(json['mediaIdentifications']),
       mediaIdentificationCrops: _parseList(json['mediaIdentificationCrops']),
@@ -1741,6 +1747,12 @@ class SyncDataSerializer {
     (key: 'mediaSpecies', table: _db.mediaSpecies, blob: false, full: null),
     (key: 'mediaPeople', table: _db.mediaPeople, blob: false, full: null),
     (
+      key: 'mediaDiverDismissals',
+      table: _db.mediaDiverDismissals,
+      blob: false,
+      full: null,
+    ),
+    (
       // PK is media_id, not id, so the keyset pager can't stream it; a run
       // is small (its scanned stretches at most), one per analysed media.
       key: 'mediaIdentificationRuns',
@@ -2306,6 +2318,7 @@ class SyncDataSerializer {
     'mediaEnrichment',
     'mediaSpecies',
     'mediaPeople',
+    'mediaDiverDismissals',
     'mediaIdentificationRuns',
     'mediaIdentifications',
     'mediaIdentificationCrops',
@@ -3612,6 +3625,10 @@ class SyncDataSerializer {
         'mediaPeople',
         () => _exportMediaPeople(hlcSince),
       ),
+      mediaDiverDismissals: await _safeExport(
+        'mediaDiverDismissals',
+        () => _exportMediaDiverDismissals(hlcSince),
+      ),
       mediaIdentificationRuns: await _safeExport(
         'mediaIdentificationRuns',
         () => _exportMediaIdentificationRuns(hlcSince),
@@ -4783,6 +4800,11 @@ class SyncDataSerializer {
           _db.mediaPeople,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'mediaDiverDismissals':
+        final row = await (_db.select(
+          _db.mediaDiverDismissals,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'mediaIdentificationRuns':
         final row = await (_db.select(
           _db.mediaIdentificationRuns,
@@ -4953,6 +4975,11 @@ class SyncDataSerializer {
       case 'mediaPeople':
         final rows = await (_db.select(
           _db.mediaPeople,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'mediaDiverDismissals':
+        final rows = await (_db.select(
+          _db.mediaDiverDismissals,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'mediaIdentificationRuns':
@@ -7626,6 +7653,13 @@ class SyncDataSerializer {
               MediaPeopleData.fromJson(_withTimestampDefaults(data)),
             );
         return;
+      case 'mediaDiverDismissals':
+        await _db
+            .into(_db.mediaDiverDismissals)
+            .insertOnConflictUpdate(
+              MediaDiverDismissal.fromJson(_withTimestampDefaults(data)),
+            );
+        return;
       case 'mediaIdentificationRuns':
         await _db
             .into(_db.mediaIdentificationRuns)
@@ -9568,6 +9602,14 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'mediaDiverDismissals':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(_db.mediaDiverDismissals, [
+            for (final r in records)
+              MediaDiverDismissal.fromJson(_withTimestampDefaults(r)),
+          ]),
+        );
+        return;
       case 'mediaIdentificationRuns':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(_db.mediaIdentificationRuns, [
@@ -10047,6 +10089,8 @@ class SyncDataSerializer {
         return plain(_db.mediaSpecies, _db.mediaSpecies.id);
       case 'mediaPeople':
         return plain(_db.mediaPeople, _db.mediaPeople.id);
+      case 'mediaDiverDismissals':
+        return plain(_db.mediaDiverDismissals, _db.mediaDiverDismissals.id);
       case 'mediaIdentificationRuns':
         return plain(
           _db.mediaIdentificationRuns,
@@ -10628,6 +10672,8 @@ class SyncDataSerializer {
         return _db.mediaSpecies;
       case 'mediaPeople':
         return _db.mediaPeople;
+      case 'mediaDiverDismissals':
+        return _db.mediaDiverDismissals;
       case 'mediaIdentificationRuns':
         return _db.mediaIdentificationRuns;
       case 'mediaIdentifications':
@@ -11478,6 +11524,11 @@ class SyncDataSerializer {
           _db.mediaPeople,
         )..where((t) => t.id.equals(recordId))).go();
         return;
+      case 'mediaDiverDismissals':
+        await (_db.delete(
+          _db.mediaDiverDismissals,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
       case 'mediaIdentificationRuns':
         await (_db.delete(
           _db.mediaIdentificationRuns,
@@ -11550,12 +11601,26 @@ class SyncDataSerializer {
     final query = _db.select(_db.diverSettings);
     if (hlcSince != null) {
       // A list arrangement change stamps its own clock, not the row clock
-      // (issue #3748), so a row is due when either has moved past the
+      // (issue #3748), and so does the marine life naming level (issue
+      // #5844), so a row is due when any of them has moved past the
       // watermark.
+      // A row queued with no new clock is due too: twin rows collapsing
+      // move the naming level to the row kept under the clock it was chosen
+      // under, which may predate the watermark (issue #5844).
+      final pending =
+          await (_db.select(_db.syncRecords)..where(
+                (r) =>
+                    r.entityType.equals('diverSettings') &
+                    r.syncStatus.equals('pending'),
+              ))
+              .map((r) => r.recordId)
+              .get();
       query.where(
         (t) =>
             t.hlc.isBiggerThanValue(hlcSince) |
-            t.listArrangementHlc.isBiggerThanValue(hlcSince),
+            t.listArrangementHlc.isBiggerThanValue(hlcSince) |
+            t.marineLifeNamingLevelHlc.isBiggerThanValue(hlcSince) |
+            t.id.isIn(pending),
       );
     }
     final rows = await query.get();
@@ -13090,16 +13155,19 @@ class SyncDataSerializer {
   /// column. A peer that has none carries no choice, so its null must not
   /// clear the value this device holds. An account's location (v293, issue
   /// #3482) is never cleared once written: a peer that has none yet has
-  /// simply not seen it.
+  /// simply not seen it. Nor is the account id it signed in to (v457): a
+  /// peer that has none has simply not recorded it.
   static const Map<String, Set<String>> _nullMeansUnsetKeys = {
     // profileZoomTimeOnly (v389, issue #5069) pairs with the viewport
-    // choice and follows the same rule.
+    // choice and follows the same rule, as does the marine life naming level
+    // (v456, issue #5844).
     'diverSettings': {
       'pscrRatio',
       'profileMetricsFollowViewport',
       'profileZoomTimeOnly',
+      'marineLifeNamingLevel',
     },
-    'connectedAccounts': {'location'},
+    'connectedAccounts': {'location', 'providerAccountId'},
     'mediaStores': {'accountId'},
   };
 
@@ -13802,6 +13870,19 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// Found divers not to be asked about (v462, issue #5887), on their own
+  /// clock.
+  Future<List<Map<String, dynamic>>> _exportMediaDiverDismissals(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.mediaDiverDismissals);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
   /// Marine life runs (v381, issue #4876), on their own clock.
   Future<List<Map<String, dynamic>>> _exportMediaIdentificationRuns(
     String? hlcSince,
@@ -14350,6 +14431,8 @@ class SyncDataSerializer {
       'showMaxDepthMarker': true,
       'showPressureThresholdMarkers': false,
       'pinProfileOnScroll': true,
+      // v458: whether the diver arranged the Dive Details cards.
+      'diveDetailOrderCustomised': false,
       // List view modes
       'diveListViewMode': 'detailed',
       'siteListViewMode': 'detailed',

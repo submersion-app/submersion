@@ -607,6 +607,7 @@ class DiveComputerAdapter
       return [
         WizardStepDef(
           label: 'Download',
+          localizedLabel: (l10n) => l10n.importWizard_step_download,
           icon: Icons.download,
           builder: (context) => DcAdapterDownloadStep(
             adapter: this,
@@ -621,6 +622,7 @@ class DiveComputerAdapter
     return [
       WizardStepDef(
         label: 'Scan',
+        localizedLabel: (l10n) => l10n.importWizard_step_scan,
         icon: Icons.bluetooth_searching,
         builder: (context) => DcAdapterScanStep(adapter: this),
         canAdvance: dcAdapterScanCanAdvanceProvider,
@@ -628,6 +630,7 @@ class DiveComputerAdapter
       ),
       WizardStepDef(
         label: 'Confirm',
+        localizedLabel: (l10n) => l10n.importWizard_step_confirm,
         icon: Icons.check_circle,
         builder: (context) =>
             DcConfirmDeviceStep(adapter: this, onGoBack: goBackFromConfirm),
@@ -637,6 +640,7 @@ class DiveComputerAdapter
       ),
       WizardStepDef(
         label: 'Download',
+        localizedLabel: (l10n) => l10n.importWizard_step_download,
         icon: Icons.download,
         builder: (context) => DcAdapterDownloadStep(adapter: this),
         canAdvance: dcAdapterDownloadCanAdvanceProvider,
@@ -695,6 +699,24 @@ class DiveComputerAdapter
     }
   }
 
+  /// [known] as it is stored now (issue #5877). The download step saves a
+  /// known computer once its download completes, relabeled and keeping a
+  /// name the diver gave while it ran, and this adapter's own copy predates
+  /// both. A failed read only costs the Review step that refresh.
+  Future<DiveComputer?> _storedNow(DiveComputer? known) async {
+    if (known == null) return null;
+    try {
+      return await _computerRepository.getComputerById(known.id) ?? known;
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not read ${known.displayName} again for the Review step',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return known;
+    }
+  }
+
   @override
   Future<ImportBundle> buildBundle() async {
     // Resolve the computer before the bundle records its id: duplicate
@@ -721,7 +743,7 @@ class DiveComputerAdapter
         savesDownloadPosition: true,
         details: diveComputerSourceDetails(
           customName: _customDeviceName,
-          stored: computer,
+          stored: await _storedNow(computer),
           device: _pendingComputerSave?.device,
           serialNumber: _pendingComputerSave?.serialNumber,
           firmwareVersion: _pendingComputerSave?.firmwareVersion,

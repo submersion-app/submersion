@@ -18,11 +18,20 @@ enum RuleUnit { none, depth, altitude, windSpeed, millibar, seconds }
 /// Every bulk-editable dive field a rule can set (#3513). The diver's own
 /// role rides a separate lane, notes are appended rather than set, and the
 /// site rides SiteOp, whose per-dive snap a rule's column write lacks (#3657).
+/// Air and water temperature are per-dive readings that one fixed rule value
+/// cannot fit, so they stay bulk-edit only (#5888).
 final List<BulkField> kRuleSettableDiveFields = [
   for (final f in BulkField.values)
-    if (f != BulkField.diverRole && f != BulkField.notes && f != BulkField.site)
-      f,
+    if (!_notRuleFields.contains(f)) f,
 ];
+
+const _notRuleFields = {
+  BulkField.diverRole,
+  BulkField.notes,
+  BulkField.site,
+  BulkField.airTemp,
+  BulkField.waterTemp,
+};
 
 /// The [BulkScalarInputs] members [field] writes, which key a
 /// [SetDiveFieldAction]'s values.
