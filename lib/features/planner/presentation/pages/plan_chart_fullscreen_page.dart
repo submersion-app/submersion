@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_rmv_legend.dart';
@@ -39,8 +39,8 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
   /// and the system bars.
   bool _onstage = true;
 
-  /// Whether this page last put the system bars into immersive mode, so that
-  /// only a change of [_onstage] sends a call, never a rebuild.
+  /// Whether this page holds the system bars hidden, so that only a change of
+  /// [_onstage] reaches the helper, never a rebuild.
   bool _immersive = false;
 
   @override
@@ -64,32 +64,19 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
   }
 
   /// Immersive from the moment the page opens, but not while another page
-  /// covers it: that page runs with the bars it expects.
+  /// covers it: that page runs with the bars it expects. Held through the
+  /// shared helper, so a covered chart never brings the bars back while
+  /// another page (a second chart, a media viewer) still holds them hidden.
+  /// Desktop and web engines ignore the requests; the page is only reached
+  /// from the phone layout anyway.
   void _syncSystemBars() {
     if (_immersive == _onstage) return;
     _immersive = _onstage;
     if (_immersive) {
-      // A no-op on desktop platforms; the page is only reached from the
-      // phone layout anyway.
-      SystemChrome.setEnabledSystemUIMode(
-        SystemUiMode.immersiveSticky,
-        overlays: [],
-      );
+      enterImmersiveSystemUi(this);
     } else {
-      _restoreSystemBars();
+      leaveImmersiveSystemUi(this);
     }
-  }
-
-  /// edgeToEdge alone does nothing below Android 10 (API 29), which would
-  /// leave Android 8 and 9 in sticky immersive mode for the rest of the app.
-  /// Showing both overlays first brings their bars back, and edgeToEdge then
-  /// has the last word wherever it is supported.
-  static void _restoreSystemBars() {
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.manual,
-      overlays: SystemUiOverlay.values,
-    );
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
 
   /// Hides the shell's chrome once the push has landed, and gives it back as
@@ -109,10 +96,11 @@ class _PlanChartFullscreenPageState extends State<PlanChartFullscreenPage> {
 
   @override
   void dispose() {
+    // First, so that a failing step after it cannot keep the bars hidden. A
+    // no-op when the page let go of them while covered.
+    leaveImmersiveSystemUi(this);
     _routeAnimation?.removeStatusListener(_syncShellChrome);
     _shellChrome?.releaseHidden(this);
-    // Covered, the page has given the bars back already.
-    if (_immersive) _restoreSystemBars();
     super.dispose();
   }
 

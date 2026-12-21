@@ -234,6 +234,29 @@ void main() {
       expect(lastUiMode(), 'SystemUiMode.immersiveSticky');
     });
 
+    testWidgets('keeps the bars hidden for a chart opened over another', (
+      tester,
+    ) async {
+      // A quick double tap on the expand button pushes the chart twice. The
+      // covered one must not hand the bars back while the other still shows.
+      await openChart(tester, landscape);
+      final first = tester.element(find.byType(PlanChartFullscreenPage));
+      unawaited(
+        Navigator.of(first).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const PlanChartFullscreenPage(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(lastUiMode(), 'SystemUiMode.immersiveSticky');
+
+      Navigator.of(first).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(PlanChartFullscreenPage), findsOneWidget);
+      expect(lastUiMode(), 'SystemUiMode.immersiveSticky');
+    });
+
     testWidgets('hides the system bars while open, and gives them back', (
       tester,
     ) async {
