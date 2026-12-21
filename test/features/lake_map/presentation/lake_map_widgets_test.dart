@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_list_folds_provider.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
@@ -129,24 +130,76 @@ void main() {
   });
 
   group('LakeListPage', () {
-    testWidgets('lists the lakes by name', (tester) async {
+    Future<SharedPreferences> pumpList(
+      WidgetTester tester, {
+      Map<String, Object> stored = const {},
+    }) async {
+      SharedPreferences.setMockInitialValues(stored);
+      final prefs = await SharedPreferences.getInstance();
       await tester.pumpWidget(
         testApp(
           locale: english,
           overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
             lakePackManifestProvider.overrideWith(
-              (ref) async => lakeManifest(),
+              (ref) async => lakeManifest(
+                waters: [
+                  lakeWater(shoreSourceId: 'shore'),
+                  lakeWater(id: 'at-zeller', name: 'Zeller See', country: 'AT'),
+                  lakeWater(id: 'ch-alpha', name: 'Alphasee'),
+                ],
+              ),
             ),
           ],
           child: const LakeListPage(),
         ),
       );
       await tester.pumpAndSettle();
-      final names = tester
-          .widgetList<ListTile>(find.byType(ListTile))
-          .map((t) => (t.title! as Text).data)
-          .toList();
-      expect(names, ['Alphasee', 'Testsee']);
+      return prefs;
+    }
+
+    List<String?> shownLakes(WidgetTester tester) => tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((t) => (t.title! as Text).data)
+        .toList();
+
+    testWidgets('groups the lakes by country, every country folded', (
+      tester,
+    ) async {
+      await pumpList(tester);
+      expect(
+        tester.getTopLeft(find.text('Austria')).dy,
+        lessThan(tester.getTopLeft(find.text('Switzerland')).dy),
+      );
+      expect(find.text('2 lakes'), findsOneWidget);
+      expect(find.text('1 lake'), findsOneWidget);
+      expect(shownLakes(tester), isEmpty);
+    });
+
+    testWidgets('an opened country shows its lakes by name and stays open', (
+      tester,
+    ) async {
+      final prefs = await pumpList(tester);
+      await tester.tap(find.text('Switzerland'));
+      await tester.pumpAndSettle();
+      expect(shownLakes(tester), ['Alphasee', 'Testsee']);
+      expect(prefs.getStringList(LakeListOpenCountriesNotifier.storageKey), [
+        'CH',
+      ]);
+
+      await tester.tap(find.text('Switzerland'));
+      await tester.pumpAndSettle();
+      expect(shownLakes(tester), isEmpty);
+    });
+
+    testWidgets('a country opened before shows open', (tester) async {
+      await pumpList(
+        tester,
+        stored: {
+          LakeListOpenCountriesNotifier.storageKey: ['AT'],
+        },
+      );
+      expect(shownLakes(tester), ['Zeller See']);
     });
 
     testWidgets('says so when no pack is published', (tester) async {

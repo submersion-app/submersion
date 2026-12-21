@@ -73386,6 +73386,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_lakes_title => 'אגמים בתלת־ממד';
 
   @override
+  String lakeMap_lakes_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count אגמים',
+      one: 'אגם אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lakeMap_action_home => 'חזרה לתצוגת הפתיחה';
 
   @override

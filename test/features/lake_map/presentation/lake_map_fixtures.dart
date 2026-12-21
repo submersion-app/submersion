@@ -7,11 +7,12 @@ import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 LakeWater lakeWater({
   String id = 'ch-test',
   String name = 'Testsee',
+  String country = 'CH',
   String? shoreSourceId,
 }) => LakeWater(
   id: id,
   name: name,
-  country: 'CH',
+  country: country,
   sourceId: 'bathy',
   shoreSourceId: shoreSourceId,
   bbox: const LakeBbox(west: 9.0, south: 47.0, east: 9.1, north: 47.1),

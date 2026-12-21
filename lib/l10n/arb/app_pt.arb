@@ -21410,6 +21410,7 @@
   "lakeMap_title": "Mapa 3D do lago",
   "lakeMap_action_open": "Mapa 3D do lago",
   "lakeMap_lakes_title": "Lagos em 3D",
+  "lakeMap_lakes_count": "{count, plural, =1{1 lago} other{{count} lagos}}",
   "lakeMap_action_home": "Voltar à vista inicial",
   "lakeMap_controls_title": "Controlos",
   "lakeMap_controls_help": "Um dedo olha à volta, o gesto de pinça aproxima em direção aos dedos, dois dedos arrastam o mapa e rodar dois dedos roda-o. Com o rato, o botão esquerdo olha à volta, a roda aproxima e o botão do meio arrasta o mapa; W, A, S, D, Q e E voam.",

@@ -21410,6 +21410,7 @@
   "lakeMap_title": "3D湖泊地图",
   "lakeMap_action_open": "3D湖泊地图",
   "lakeMap_lakes_title": "3D湖泊",
+  "lakeMap_lakes_count": "{count, plural, other{{count} 个湖泊}}",
   "lakeMap_action_home": "返回初始视图",
   "lakeMap_controls_title": "操作",
   "lakeMap_controls_help": "单指环顾四周，双指捏合向手指方向缩放，双指拖动地图，双指旋转可旋转地图。使用鼠标时，左键环顾四周，滚轮缩放，中键拖动地图；W、A、S、D、Q 和 E 用于飞行。",

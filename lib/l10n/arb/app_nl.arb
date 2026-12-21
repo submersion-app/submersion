@@ -21410,6 +21410,7 @@
   "lakeMap_title": "3D-meerkaart",
   "lakeMap_action_open": "3D-meerkaart",
   "lakeMap_lakes_title": "Meren in 3D",
+  "lakeMap_lakes_count": "{count, plural, =1{1 meer} other{{count} meren}}",
   "lakeMap_action_home": "Terug naar het startbeeld",
   "lakeMap_controls_title": "Bediening",
   "lakeMap_controls_help": "Eén vinger kijkt rond, knijpen zoomt naar de vingers toe, twee vingers slepen de kaart en twee vingers draaien draait hem. Met een muis kijkt de linkerknop rond, zoomt het wiel en sleept de middelste knop de kaart; W, A, S, D, Q en E vliegen.",

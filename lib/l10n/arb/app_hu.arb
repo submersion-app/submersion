@@ -21410,6 +21410,7 @@
   "lakeMap_title": "3D tótérkép",
   "lakeMap_action_open": "3D tótérkép",
   "lakeMap_lakes_title": "Tavak 3D-ben",
+  "lakeMap_lakes_count": "{count, plural, =1{1 tó} other{{count} tó}}",
   "lakeMap_action_home": "Vissza a kezdő nézethez",
   "lakeMap_controls_title": "Vezérlés",
   "lakeMap_controls_help": "Egy ujj körbenéz, a csippentés az ujjak felé nagyít, két ujj húzza a térképet, két ujj elforgatása elforgatja. Egérrel a bal gomb körbenéz, a görgő nagyít, a középső gomb húzza a térképet; a W, A, S, D, Q és E repül.",
