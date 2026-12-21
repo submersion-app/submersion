@@ -110,8 +110,12 @@ class _LakeSourceEntryState extends ConsumerState<_LakeSourceEntry> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final licence = LakeSourceLicence.parse(source.license);
-    // The link the pack names, else the first web address of the licence text.
-    final licenceUrl = source.licenseUrl ?? licence.url;
+    // The link the pack names, else the first web address of the licence text
+    // (https only, like every link of the pack).
+    final textUrl = licence.url;
+    final licenceUrl =
+        source.licenseUrl ??
+        (textUrl != null && textUrl.isScheme('https') ? textUrl : null);
     final changes = licence.changes;
     return Column(
       key: ValueKey('lakeSource_${source.id}'),

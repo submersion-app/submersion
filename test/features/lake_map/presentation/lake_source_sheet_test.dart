@@ -135,6 +135,18 @@ void main() {
       expect(opened, [Uri.parse('https://example.org/official-text')]);
     });
 
+    testWidgets('a web address in the licence text opens only when it is '
+        'https', (tester) async {
+      final source = _ogd.copyWith(
+        license: 'CC BY, http://example.org/licence; modified',
+      );
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [source])));
+      final licence = tester.widget<ListTile>(
+        find.byKey(const ValueKey('lakeSourceLicence_ogd')),
+      );
+      expect(licence.onTap, isNull);
+    });
+
     testWidgets('says so inside the sheet when no app takes a link, and '
         'takes it back once one does', (tester) async {
       launchWorks = false;

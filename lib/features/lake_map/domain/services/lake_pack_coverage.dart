@@ -58,10 +58,7 @@ abstract final class LakePackCoverage {
     final water = parts.length > 2 ? manifest.waterById(parts[2]) : null;
     final ids = {
       origin,
-      if (water != null && water.sourceId == origin) ...[
-        water.sourceId,
-        ?water.shoreSourceId,
-      ],
+      if (water != null && water.sourceId == origin) ?water.shoreSourceId,
     };
     return [for (final id in ids) ?manifest.sourceById(id)];
   }
