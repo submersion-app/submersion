@@ -79,4 +79,35 @@ void main() {
     expect(serializer.seriesBatches.fold<int>(0, (a, b) => a + b), 40);
     expect(serializer.seriesBatches.every((n) => n <= 4), isTrue);
   });
+
+  test('the inline fallback bounds its merge batches by bytes too', () async {
+    // Three rows of about 1.5 MB: one batch by the 500-row count alone,
+    // but two fit in the 4 MB bound and a third would not.
+    final blob = 'A' * 1500000;
+    final file = File(p.join(tmp.path, 'base.json'))
+      ..writeAsStringSync(
+        jsonEncode({
+          'version': 1,
+          'exportedAt': 1,
+          'deviceId': 'peer',
+          'deletions': <String, dynamic>{},
+          'data': {
+            'diveProfileSeries': [
+              for (var i = 0; i < 3; i++)
+                {'id': 's$i', 'diveId': 'd$i', 'samples': blob},
+            ],
+          },
+        }),
+      );
+    final serializer = _RecordingSerializer();
+    final service =
+        SyncService(syncRepository: SyncRepository(), serializer: serializer)
+          // The worker fails to start, so the apply falls back to inline.
+          ..baseParseClientSpawn = (path, {gzipped = false}) =>
+              Future.error(StateError('no worker'));
+
+    await service.debugApplyBaseFile(file.path);
+
+    expect(serializer.seriesBatches, [2, 1]);
+  });
 }

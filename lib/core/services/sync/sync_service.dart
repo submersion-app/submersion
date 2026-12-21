@@ -331,6 +331,17 @@ class SyncService {
   final Future<void> Function(List<DeletedIdentification> deleted)?
   _onIdentificationsDeleted;
 
+  /// Test seam: the callbacks this service was built with, so a test can
+  /// call them on a service whose provider has since rebuilt (issue #5971).
+  @visibleForTesting
+  Future<void> Function(MediaResolutionHints hints)?
+  get debugOnMediaResolutionHints => _onMediaResolutionHints;
+
+  /// Test seam: see [debugOnMediaResolutionHints].
+  @visibleForTesting
+  Future<void> Function(List<DeletedIdentification> deleted)?
+  get debugOnIdentificationsDeleted => _onIdentificationsDeleted;
+
   /// What the running apply has deleted for [_onIdentificationsDeleted].
   final List<DeletedIdentification> _deletedIdentifications = [];
 

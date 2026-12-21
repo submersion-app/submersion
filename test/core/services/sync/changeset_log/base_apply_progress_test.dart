@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_apply_progress.dart';
 
 void main() {
@@ -92,5 +94,31 @@ void main() {
     for (final v in seen.sublist(0, seen.length - 1)) {
       expect(v, lessThan(1.0));
     }
+  });
+
+  test('a pass 3 table that takes the slow-table time or longer is logged '
+      'with its time; a quick one is not (issue #5971)', () async {
+    var now = Duration.zero;
+    final p = BaseApplyProgress(1000, null, elapsed: () => now);
+    final info = <String>[];
+    final sub = LoggerService.logStream.listen((e) {
+      if (e.level == LogLevel.info && e.message.contains('Peer base merged')) {
+        info.add(e.message);
+      }
+    });
+    addTearDown(sub.cancel);
+
+    p.beginPass(2);
+    p.tableStarted('dives');
+    now += const Duration(seconds: 2);
+    p.tableMerged('dives', 30);
+    p.tableStarted('diveProfileSeries');
+    now += BaseApplyProgress.slowTable + const Duration(seconds: 2);
+    p.tableMerged('diveProfileSeries', 40);
+    await pumpEventQueue();
+
+    expect(info, hasLength(1));
+    expect(info.single, contains('40 diveProfileSeries rows in 12s'));
+    expect(info.single, contains('(14s total)'));
   });
 }

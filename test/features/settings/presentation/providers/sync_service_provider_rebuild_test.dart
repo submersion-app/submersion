@@ -3,12 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/media_resolution_hints.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
+import 'package:submersion/features/media/data/repositories/local_asset_cache_repository.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
+import 'package:submersion/features/species_id/data/services/identification_cleanup.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 import '../../../../helpers/changeset_test_helpers.dart';
@@ -16,6 +21,22 @@ import '../../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
+
+class _RecordingAssetCache extends Fake implements LocalAssetCacheRepository {
+  final List<MediaResolutionHints> applied = [];
+
+  @override
+  Future<void> applyResolutionHints(MediaResolutionHints hints) async =>
+      applied.add(hints);
+}
+
+class _RecordingCleanup extends Fake implements IdentificationCleanup {
+  final List<List<DeletedIdentification>> handed = [];
+
+  @override
+  Future<void> onDeletedBySync(List<DeletedIdentification> deleted) async =>
+      handed.add(deleted);
+}
 
 /// Issue #5971: a sync runs on the service it started with, and the provider
 /// rebuilds under it whenever a dependency changes (the cloud provider
@@ -63,6 +84,36 @@ void main() {
         container.read(localeProvider),
       ).settings_cloudSync_result_noProvider,
     );
+  });
+
+  test('a service keeps handing media hints and deleted identifications on '
+      'after the provider rebuilt under it', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final cache = _RecordingAssetCache();
+    final cleanup = _RecordingCleanup();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        cloudStorageProviderProvider.overrideWithValue(null),
+        localAssetCacheRepositoryProvider.overrideWithValue(cache),
+        identificationCleanupProvider.overrideWithValue(cleanup),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final started = container.read(syncServiceProvider);
+    container.invalidate(syncServiceProvider);
+    expect(container.read(syncServiceProvider), isNot(same(started)));
+
+    // A run already under way on the old service merges a peer's changes,
+    // which hand these on through the callbacks of the disposed provider.
+    const hints = MediaResolutionHints(retry: {'m1'}, remap: {});
+    const deleted = [(mediaId: 'm1', id: 'i1')];
+    await started.debugOnMediaResolutionHints!(hints);
+    await started.debugOnIdentificationsDeleted!(deleted);
+
+    expect(cache.applied, [same(hints)]);
+    expect(cleanup.handed, [deleted]);
   });
 
   test('a sync whose service is replaced mid-run runs again on the new '

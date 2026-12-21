@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:submersion/core/services/logger_service.dart';
 
 /// Maps the three file passes of a peer base apply onto one 0.0 to 1.0
@@ -9,7 +11,13 @@ import 'package:submersion/core/services/logger_service.dart';
 /// and the caller falls back to the inline apply, [restart] folds the three
 /// inline passes into whatever share of the bar is still unspent.
 class BaseApplyProgress {
-  BaseApplyProgress(this._totalBytes, this._onProgress);
+  /// [elapsed] reads the time since the apply began; a test passes its own
+  /// to make a table slow without waiting.
+  BaseApplyProgress(
+    this._totalBytes,
+    this._onProgress, {
+    @visibleForTesting Duration Function()? elapsed,
+  }) : _elapsedOverride = elapsed;
 
   static const int _passes = 3;
 
@@ -20,6 +28,8 @@ class BaseApplyProgress {
   final void Function(double fraction)? _onProgress;
   final LoggerService _log = LoggerService.forClass(BaseApplyProgress);
   final Stopwatch _stopwatch = Stopwatch()..start();
+  final Duration Function()? _elapsedOverride;
+  Duration get _elapsed => _elapsedOverride?.call() ?? _stopwatch.elapsed;
   Duration _passStarted = Duration.zero;
   Duration _tableStarted = Duration.zero;
   int _pass = 0;
@@ -30,7 +40,7 @@ class BaseApplyProgress {
   void beginPass(int pass) {
     _logPassDone();
     _pass = pass;
-    _tableStarted = _stopwatch.elapsed;
+    _tableStarted = _elapsed;
     _emit(_pass / _passes);
   }
 
@@ -39,14 +49,14 @@ class BaseApplyProgress {
   /// table it stalled in (issue #5971). Debug level: a base has well over a
   /// hundred tables.
   void tableStarted(String table) {
-    _tableStarted = _stopwatch.elapsed;
+    _tableStarted = _elapsed;
     _log.debug('Peer base merging $table');
   }
 
   /// Pass 3 has merged its [rows] rows of [table] and moves on. A table that
   /// took [slowTable] or longer is logged with its time (issue #5971).
   void tableMerged(String table, int rows) {
-    final now = _stopwatch.elapsed;
+    final now = _elapsed;
     final took = now - _tableStarted;
     _tableStarted = now;
     if (took < slowTable) return;
@@ -59,7 +69,7 @@ class BaseApplyProgress {
   /// Pass 3 has merged every row; the repairs and the commit remain. Logged
   /// so a debug log tells a slow merge from a slow finish (issue #5971).
   void rowsMerged() {
-    final now = _stopwatch.elapsed;
+    final now = _elapsed;
     _log.info(
       'Peer base rows merged in ${(now - _passStarted).inSeconds}s '
       '(${now.inSeconds}s total); repairing',
@@ -81,11 +91,11 @@ class BaseApplyProgress {
   void restart() {
     _log.info(
       'Peer base apply restarting from pass 1 after '
-      '${_stopwatch.elapsed.inSeconds}s',
+      '${_elapsed.inSeconds}s',
     );
     _floor = _last;
     _pass = 0;
-    _passStarted = _stopwatch.elapsed;
+    _passStarted = _elapsed;
     _tableStarted = _passStarted;
   }
 
@@ -97,7 +107,7 @@ class BaseApplyProgress {
   /// Logs the pass that just ended with its own duration and the running
   /// total, then starts timing the next one.
   void _logPassDone() {
-    final now = _stopwatch.elapsed;
+    final now = _elapsed;
     _log.info(
       'Peer base pass ${_pass + 1}/$_passes done in '
       '${(now - _passStarted).inSeconds}s (${now.inSeconds}s total)',
