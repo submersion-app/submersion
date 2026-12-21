@@ -129,6 +129,22 @@ void main() {
     });
   }
 
+  // A donor whose rate rises only to 1.6 times its usual one (a light
+  // breather on a heavy breather's cylinder) passes its test later in each
+  // window than the receiver passes its own, so the edges lie further out.
+  test('a light two-minute share is reported at its length', () {
+    final periods = detector.detect(
+      own: series(pressures(inPeriod: 4.8, to: 1320)),
+      buddy: series(pressures(inPeriod: 0, to: 1320)),
+      buddyStartOffsetSeconds: 0,
+    );
+
+    expect(periods, hasLength(1));
+    expect(periods.single.isDonor, isTrue);
+    expect(periods.single.startTimestamp, closeTo(1200, 10));
+    expect(periods.single.endTimestamp, closeTo(1320, 10));
+  });
+
   test('a share of 90 s is not reported', () {
     expect(
       detector.detect(
