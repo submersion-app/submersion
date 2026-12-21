@@ -21188,6 +21188,8 @@
   "settings_offline_removeAction": "Verwijderen",
   "settings_offline_theCloud": "de cloud",
   "settings_storageUsage_category_offlineCopies": "Offline kopieën",
+  "settings_storageUsage_category_lakeTiles": "Meerdieptetegels",
+  "settings_storageUsage_category_offlineLakes": "Offline meren",
   "diveLog_edit_siteWeatherReplace_title": "Weer voor de nieuwe duikstek?",
   "diveLog_edit_siteWeatherReplace_body": "Deze duik heeft al weergegevens. Vervangen door het weer bij {site}? Luchttemperatuur en luchtdruk aan het oppervlak blijven behouden.",
   "diveLog_edit_siteWeatherReplace_keep": "Behouden",

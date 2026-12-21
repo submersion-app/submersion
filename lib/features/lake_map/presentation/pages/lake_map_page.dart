@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
@@ -47,7 +46,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     final l10n = context.l10n;
     final water = ref.watch(lakeWaterProvider(widget.waterId));
     final repository = ref.watch(lakeTileRepositoryProvider);
-    final manifest = ref.watch(lakePackManifestProvider).value;
+    final manifest = ref.watch(lakeScreenManifestProvider).value;
     final title = water.value?.name ?? l10n.lakeMap_title;
     return Scaffold(
       appBar: AppBar(
@@ -99,7 +98,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           // Reload what failed, down to its source: the repository waits on
           // the cache and the offline store, and an error there would come
           // back unchanged otherwise.
-          if (water.hasError) ref.invalidate(lakePackManifestProvider);
+          if (water.hasError) ref.invalidate(lakeScreenManifestProvider);
           if (repository.hasError) {
             ref
               ..invalidate(lakeTileCacheProvider)

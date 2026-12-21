@@ -25,13 +25,59 @@ void main() {
     });
   });
 
-  group('lakeWaterProvider', () {
-    test('shows a network failure the manifest keeps retrying', () async {
-      // The manifest's future stays pending through its retries: waiting on
-      // it alone left the lake map on a spinner for as long as the diver
-      // was offline.
+  group('lakeScreenManifestProvider', () {
+    test('answers from the coverage known on the device', () async {
+      final container = ProviderContainer(
+        overrides: [lakeCoverage(lakeManifest())],
+      );
+      addTearDown(container.dispose);
+      final manifest = await container.read(lakeScreenManifestProvider.future);
+      expect(
+        manifest?.waters.map((w) => w.id),
+        unorderedEquals(['ch-alpha', 'ch-test']),
+      );
+    });
+
+    test('with none known, an unreachable pack is an error', () async {
+      var requests = 0;
       final container = ProviderContainer(
         overrides: [
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          lakePackClientProvider.overrideWithValue(
+            LakePackClient(
+              client: MockClient((_) async {
+                requests++;
+                throw http.ClientException('offline');
+              }),
+              url: Uri.parse('https://example.org/manifest.json'),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await expectLater(
+        container.read(lakeScreenManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      // A retry asks the pack again at once, not after the background
+      // resolver's wait.
+      final before = requests;
+      container.invalidate(lakeScreenManifestProvider);
+      await expectLater(
+        container.read(lakeScreenManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      expect(requests, greaterThan(before));
+    });
+  });
+
+  group('lakeWaterProvider', () {
+    test('shows a network failure at once', () async {
+      // Not retried in the background: a retried failure stays loading,
+      // which left the lake map on a spinner while the diver was offline.
+      final container = ProviderContainer(
+        overrides: [
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
           lakePackClientProvider.overrideWithValue(
             LakePackClient(
               client: MockClient(
@@ -57,7 +103,9 @@ void main() {
     test('finds a water by id, null for an unknown one or no pack', () async {
       final container = ProviderContainer(
         overrides: [
-          lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+          lakeScreenManifestProvider.overrideWith(
+            (ref) async => lakeManifest(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -66,7 +114,9 @@ void main() {
       expect(await container.read(lakeWaterProvider('ch-gone').future), isNull);
 
       final empty = ProviderContainer(
-        overrides: [lakePackManifestProvider.overrideWith((ref) async => null)],
+        overrides: [
+          lakeScreenManifestProvider.overrideWith((ref) async => null),
+        ],
       );
       addTearDown(empty.dispose);
       expect(await empty.read(lakeWaterProvider('ch-test').future), isNull);
@@ -80,9 +130,7 @@ void main() {
         final manifest = lakeManifest();
         final container = ProviderContainer(
           overrides: [
-            lakeLocatorProvider.overrideWith(
-              (ref) async => lakeLocator(manifest),
-            ),
+            lakeCoverage(manifest),
             sitesProvider.overrideWith(
               (ref) async => const [
                 DiveSite(id: 'in', name: 'In', location: GeoPoint(47.05, 9.05)),
@@ -99,9 +147,7 @@ void main() {
     );
 
     test('without a locator there are no sites', () async {
-      final container = ProviderContainer(
-        overrides: [lakeLocatorProvider.overrideWith((ref) async => null)],
-      );
+      final container = ProviderContainer(overrides: [lakeCoverage(null)]);
       addTearDown(container.dispose);
       expect(
         await container.read(lakeSitesProvider('ch-test').future),

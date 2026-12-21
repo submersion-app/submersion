@@ -114869,6 +114869,18 @@ abstract class AppLocalizations {
   /// **'Offline copies'**
   String get settings_storageUsage_category_offlineCopies;
 
+  /// Storage usage category: lake depth tiles fetched for the lake map and the lake seascapes, kept as a cache
+  ///
+  /// In en, this message translates to:
+  /// **'Lake depth tiles'**
+  String get settings_storageUsage_category_lakeTiles;
+
+  /// Storage usage category: whole lakes downloaded to use their depth data with no connection
+  ///
+  /// In en, this message translates to:
+  /// **'Offline lakes'**
+  String get settings_storageUsage_category_offlineLakes;
+
   /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
   ///
   /// In en, this message translates to:

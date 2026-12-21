@@ -21187,6 +21187,8 @@
   "settings_offline_removeAction": "削除",
   "settings_offline_theCloud": "クラウド",
   "settings_storageUsage_category_offlineCopies": "オフラインのコピー",
+  "settings_storageUsage_category_lakeTiles": "湖の水深タイル",
+  "settings_storageUsage_category_offlineLakes": "オフラインの湖",
   "diveLog_edit_siteWeatherReplace_title": "新しいダイブサイトの天気にしますか？",
   "diveLog_edit_siteWeatherReplace_body": "このダイブにはすでに天気データがあります。{site}の天気に置き換えますか？気温と地表気圧はそのまま残ります。",
   "diveLog_edit_siteWeatherReplace_keep": "保持",

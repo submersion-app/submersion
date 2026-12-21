@@ -74038,6 +74038,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'Copie offline';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'Tasselli di profondità dei laghi';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Laghi offline';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';
 
   @override

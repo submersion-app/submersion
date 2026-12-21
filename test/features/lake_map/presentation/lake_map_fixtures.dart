@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
@@ -70,3 +72,26 @@ LakeLocator lakeLocator(LakePackManifest manifest) => LakeLocator(
     ),
   ],
 );
+
+/// Lake pack coverage fixed for a test: [locator] (null for none known),
+/// and no fetch of the published release, so no request leaves the test.
+class FixedLakeCoverage extends LakeCoverageNotifier {
+  FixedLakeCoverage(this.locator);
+
+  final LakeLocator? locator;
+
+  @override
+  Future<LakeLocator?> build() async => locator;
+
+  @override
+  void refreshIfDue({bool retryNow = false}) {}
+
+  @override
+  Future<void> refresh({bool retryNow = false}) async {}
+}
+
+/// Coverage of [manifest] known on the device, or none for null.
+Override lakeCoverage(LakePackManifest? manifest) =>
+    lakeLocatorProvider.overrideWith(
+      () => FixedLakeCoverage(manifest == null ? null : lakeLocator(manifest)),
+    );

@@ -70934,6 +70934,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'オフラインのコピー';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => '湖の水深タイル';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'オフラインの湖';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';
 
   @override

@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -22,10 +21,10 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
-      lakePackManifestProvider.overrideWith(
+      lakeScreenManifestProvider.overrideWith(
         (ref) async => pack ? lakeManifest() : null,
       ),
-      lakeLocatorProvider.overrideWith((ref) async => null),
+      lakeCoverage(null),
       lakeTileRepositoryProvider.overrideWith(
         (ref) async =>
             LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),

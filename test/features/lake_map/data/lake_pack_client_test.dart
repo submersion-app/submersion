@@ -146,6 +146,74 @@ void main() {
     expect(outlines.single.name, 'Zürichsee');
   });
 
+  test('fetches a release with the bytes to keep', () async {
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      return http.Response.bytes(utf8.encode(_manifest()), 200);
+    });
+    final release = await client.fetchRelease();
+    expect(release!.manifest.waters.single.id, 'ch-zuerichsee');
+    expect(release.outlines.single.waterId, 'ch-zuerichsee');
+    expect(release.manifestSource, _manifest());
+    expect(release.outlinesSource, _outlines);
+  });
+
+  test('nothing published is no release', () async {
+    final client = _client((req) async => http.Response('', 404));
+    expect(await client.fetchRelease(), isNull);
+  });
+
+  test('a release reads a manifest replaced under it once more', () async {
+    // The pack re-uploads its release in place: the outlines were replaced
+    // after the first manifest was read, which still names the old ones.
+    var manifests = 0;
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      manifests++;
+      return http.Response.bytes(
+        utf8.encode(
+          manifests == 1 ? _manifest(outlinesSha: 'f' * 64) : _manifest(),
+        ),
+        200,
+      );
+    });
+    final release = await client.fetchRelease();
+    expect(release!.outlines.single.waterId, 'ch-zuerichsee');
+    expect(release.manifestSource, _manifest());
+    expect(manifests, 2);
+  });
+
+  test('longer outlines than declared also read the manifest again', () async {
+    // The replaced outlines are longer than the old manifest declares.
+    var manifests = 0;
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+      manifests++;
+      return http.Response.bytes(
+        utf8.encode(
+          manifests == 1
+              ? _manifest(outlinesSize: _outlines.length - 1)
+              : _manifest(),
+        ),
+        200,
+      );
+    });
+    final release = await client.fetchRelease();
+    expect(release!.outlines.single.waterId, 'ch-zuerichsee');
+    expect(manifests, 2);
+  });
+
+  test('a release whose manifest is unchanged keeps the failure', () async {
+    var manifests = 0;
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response('', 404);
+      manifests++;
+      return http.Response.bytes(utf8.encode(_manifest()), 200);
+    });
+    await expectLater(client.fetchRelease(), _fails(LakePackFailure.missing));
+    expect(manifests, 2);
+  });
+
   test('outlines that do not match the manifest are rejected', () async {
     final client = _client((req) async {
       if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
@@ -221,7 +289,7 @@ void main() {
       final m = await client.fetchManifest();
       await expectLater(
         client.fetchOutlines(m!),
-        _fails(LakePackFailure.tooLarge),
+        _fails(LakePackFailure.checksumMismatch),
       );
       // Five chunks of 1 KiB pass the 4096 bytes declared.
       expect(chunks, lessThan(8));
@@ -236,7 +304,7 @@ void main() {
       final m = await client.fetchManifest();
       await expectLater(
         client.fetchOutlines(m!),
-        _fails(LakePackFailure.tooLarge),
+        _fails(LakePackFailure.checksumMismatch),
       );
     });
 

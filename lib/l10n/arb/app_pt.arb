@@ -21188,6 +21188,8 @@
   "settings_offline_removeAction": "Remover",
   "settings_offline_theCloud": "a nuvem",
   "settings_storageUsage_category_offlineCopies": "Cópias offline",
+  "settings_storageUsage_category_lakeTiles": "Blocos de profundidade de lagos",
+  "settings_storageUsage_category_offlineLakes": "Lagos offline",
   "diveLog_edit_siteWeatherReplace_title": "Tempo do novo local?",
   "diveLog_edit_siteWeatherReplace_body": "Este mergulho já tem dados meteorológicos. Substituí-los pelo tempo em {site}? A temperatura do ar e a pressão à superfície são mantidas.",
   "diveLog_edit_siteWeatherReplace_keep": "Manter",

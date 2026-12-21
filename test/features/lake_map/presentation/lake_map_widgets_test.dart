@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
@@ -105,7 +104,7 @@ void main() {
         testApp(
           locale: english,
           overrides: [
-            lakePackManifestProvider.overrideWith(
+            lakeScreenManifestProvider.overrideWith(
               (ref) async => lakeManifest(),
             ),
           ],
@@ -125,7 +124,7 @@ void main() {
         testApp(
           locale: english,
           overrides: [
-            lakePackManifestProvider.overrideWith((ref) async => null),
+            lakeScreenManifestProvider.overrideWith((ref) async => null),
           ],
           child: const LakeListPage(),
         ),
@@ -134,14 +133,14 @@ void main() {
       expect(find.text('No lake data is available.'), findsOneWidget);
     });
 
-    testWidgets('shows a network failure while it is retried', (tester) async {
-      // A retried failure is loading with its error: a plain when() showed
-      // a spinner for as long as the diver was offline.
+    testWidgets('shows a network failure at once', (tester) async {
+      // Not retried in the background: a retried failure is loading with
+      // its error, and when() showed a spinner while the diver was offline.
       await tester.pumpWidget(
         testApp(
           locale: english,
           overrides: [
-            lakePackManifestProvider.overrideWith(
+            lakeScreenManifestProvider.overrideWith(
               (ref) async =>
                   throw const LakePackException(LakePackFailure.network),
             ),
@@ -160,7 +159,7 @@ void main() {
         testApp(
           locale: english,
           overrides: [
-            lakePackManifestProvider.overrideWith((ref) async {
+            lakeScreenManifestProvider.overrideWith((ref) async {
               calls++;
               throw Exception('offline');
             }),

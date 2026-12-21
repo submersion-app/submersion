@@ -1,6 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
@@ -8,12 +11,13 @@ import 'package:submersion/features/bathymetry/application/bathymetry_reset_prov
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/swiss_bathy_tile_cache_repository.dart';
-import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
+import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
@@ -29,6 +33,105 @@ BathymetryGrid _gridFor(String sourceId) => BathymetryGrid(
   resolutionMeters: 2,
   fetchedAt: DateTime.utc(2026, 1, 1),
 );
+
+/// A swissBATHY3D source that only counts how often its lakes are warmed.
+class _CountingSwiss extends SwissBathy3dSource {
+  _CountingSwiss(LocalCacheDatabase db)
+    : super(tileCache: SwissBathyTileCacheRepository(db));
+
+  /// The known sites the warm-up would warm, of [sites].
+  final warmed = <GeoPoint>[];
+
+  static const sites = [GeoPoint(47.135503, 9.144546)]; // on the Walensee
+
+  @override
+  Future<void> warmKnownSites({
+    bool Function()? isCancelled,
+    void Function(String lakeName, int index, int total)? onLakeStart,
+    bool Function(GeoPoint site)? skipSite,
+  }) async {
+    for (final site in sites) {
+      if (!(skipSite?.call(site) ?? false)) warmed.add(site);
+    }
+  }
+}
+
+/// A lake pack host answering every request with [response].
+Override _packHost(http.Response Function() response) =>
+    lakePackClientProvider.overrideWithValue(
+      LakePackClient(
+        client: MockClient((req) async => response()),
+        url: Uri.parse('https://example.org/manifest.json'),
+      ),
+    );
+
+/// A host with nothing published.
+final _noPack = _packHost(() => http.Response('', 404));
+
+/// Lake pack coverage that is known on the device from the start.
+class _KnownCoverage extends LakeCoverageNotifier {
+  @override
+  Future<LakeLocator?> build() async {
+    const box = LakeBbox(west: 9.10, south: 47.12, east: 9.20, north: 47.15);
+    return LakeLocator(
+      manifest: LakePackManifest(
+        schemaVersion: 0,
+        release: 'v0',
+        prototype: true,
+        sources: const [],
+        waters: [
+          LakeWater(
+            id: 'ch-walensee',
+            name: 'Walensee',
+            country: 'CH',
+            sourceId: 'swissbathy3d',
+            bbox: box,
+            waterLevelM: 419,
+            minZoom: 10,
+            maxZoom: 17,
+            asset: LakePackAsset(
+              url: Uri.parse('https://example.org/ch-walensee.pmtiles'),
+              size: 1,
+              sha256: 'a' * 64,
+            ),
+          ),
+        ],
+      ),
+      outlines: [
+        LakeOutline(
+          waterId: 'ch-walensee',
+          name: 'Walensee',
+          polygons: [
+            LakePolygon(
+              outer: [
+                GeoPoint(box.south, box.west),
+                GeoPoint(box.south, box.east),
+                GeoPoint(box.north, box.east),
+                GeoPoint(box.north, box.west),
+                GeoPoint(box.south, box.west),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Coverage of a release with no waters in it.
+class _EmptyCoverage extends LakeCoverageNotifier {
+  @override
+  Future<LakeLocator?> build() async => LakeLocator(
+    manifest: LakePackManifest(
+      schemaVersion: 0,
+      release: 'v0',
+      prototype: true,
+      sources: const [],
+      waters: const [],
+    ),
+    outlines: const [],
+  );
+}
 
 /// A resolver double whose fetch() always returns a grid tagged [sourceId],
 /// and counts calls so a test can tell whether a reload actually re-fetched.
@@ -77,9 +180,10 @@ void main() {
         swissBathyTileCacheRepositoryProvider.overrideWithValue(
           SwissBathyTileCacheRepository(db),
         ),
-        // No lake pack: the reload warms the swisstopo zips as before.
-        lakeLocatorProvider.overrideWith((ref) async => null),
         knownDiveSiteLocationsProvider.overrideWith((ref) async => sites),
+        // No lake pack coverage kept on this device (issue #1511).
+        lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+        _noPack,
       ],
     );
     addTearDown(container.dispose);
@@ -197,43 +301,71 @@ void main() {
     },
   );
 
-  group('swissBathyWarmKnownSitesProvider', () {
-    Future<int> warmsWith(Future<LakeLocator?> Function() locator) async {
-      final swiss = _CountingSwissSource();
+  group('swissBathyWarmKnownSitesProvider (#1511)', () {
+    Future<List<GeoPoint>> warmsWith(List<Override> coverage) async {
+      final swiss = _CountingSwiss(db);
       final container = ProviderContainer(
         overrides: [
           swissBathy3dSourceProvider.overrideWithValue(swiss),
-          lakeLocatorProvider.overrideWith((ref) => locator()),
+          ...coverage,
         ],
       );
       addTearDown(container.dispose);
       await container.read(swissBathyWarmKnownSitesProvider)(
         isCancelled: () => false,
       );
-      return swiss.warms;
+      return swiss.warmed;
     }
 
-    test('skips the swisstopo zips when the lake pack can be read, even '
-        'if nothing read it before', () async {
-      final locator = LakeLocator(
-        manifest: LakePackManifest(
-          schemaVersion: 0,
-          release: 'v0',
-          prototype: true,
-          sources: const [],
-          waters: const [],
-        ),
-        outlines: const [],
+    test('skips the sites the kept lake pack coverage serves, even offline '
+        'and before anything else read it', () async {
+      expect(
+        await warmsWith([
+          lakeLocatorProvider.overrideWith(_KnownCoverage.new),
+          _packHost(() => throw http.ClientException('offline')),
+        ]),
+        isEmpty,
       );
-      expect(await warmsWith(() async => locator), 0);
     });
 
-    test('warms them when the lake pack cannot be read', () async {
+    test('warms the sites a coverage without their lake leaves to '
+        'swisstopo', () async {
       expect(
-        await warmsWith(
-          () async => throw const LakePackException(LakePackFailure.network),
-        ),
-        1,
+        await warmsWith([
+          lakeLocatorProvider.overrideWith(_EmptyCoverage.new),
+          _packHost(() => throw http.ClientException('offline')),
+        ]),
+        _CountingSwiss.sites,
+      );
+    });
+
+    test('waits for a due release check first', () async {
+      var requests = 0;
+      expect(
+        await warmsWith([
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          _packHost(() {
+            requests++;
+            return http.Response(
+              '{"schemaVersion": 0, "release": "v0", "sources": [], '
+              '"waters": []}',
+              200,
+            );
+          }),
+        ]),
+        // The release covers no lake: every site is still warmed.
+        _CountingSwiss.sites,
+      );
+      expect(requests, 1);
+    });
+
+    test('warms them while no coverage is known', () async {
+      expect(
+        await warmsWith([
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          _noPack,
+        ]),
+        _CountingSwiss.sites,
       );
     });
   });
@@ -246,11 +378,11 @@ void main() {
         overrides: [
           bathymetryRepositoryProvider.overrideWithValue(null),
           swissBathyTileCacheRepositoryProvider.overrideWithValue(null),
-          // No lake pack: the reload warms the swisstopo zips as before.
-          lakeLocatorProvider.overrideWith((ref) async => null),
           knownDiveSiteLocationsProvider.overrideWith(
             (ref) async => const [betlis, bonaire],
           ),
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          _noPack,
         ],
       );
       addTearDown(container.dispose);
@@ -281,11 +413,11 @@ void main() {
           swissBathyTileCacheRepositoryProvider.overrideWithValue(
             SwissBathyTileCacheRepository(db),
           ),
-          // No lake pack: the reload warms the swisstopo zips as before.
-          lakeLocatorProvider.overrideWith((ref) async => null),
           knownDiveSiteLocationsProvider.overrideWith(
             (ref) async => List<GeoPoint>.of(sites),
           ),
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          _noPack,
         ],
       );
       addTearDown(container.dispose);
@@ -410,14 +542,4 @@ void main() {
     expect(estimate.estimatedBytes, isNull);
     expect(estimate.formattedEstimatedSize, isNull);
   });
-}
-
-class _CountingSwissSource extends Fake implements SwissBathy3dSource {
-  int warms = 0;
-
-  @override
-  Future<void> warmKnownSites({
-    bool Function()? isCancelled,
-    void Function(String lakeName, int index, int total)? onLakeStart,
-  }) async => warms++;
 }
