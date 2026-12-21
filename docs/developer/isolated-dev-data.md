@@ -22,6 +22,31 @@ $env:SUBMERSION_DATA_DIR = "$HOME\submersion-dev\my-branch"
 flutter run -d windows
 ```
 
+A sandboxed macOS build can only write inside its container, so give it a
+folder there, such as
+`~/Library/Containers/app.submersion/Data/tmp/my-branch`.
+
+If a dev build cannot set up its folder, it stops at startup with a
+`DataIsolationException` in the console. It never falls back to the release
+app's data.
+
+## Your real dives, safely
+
+`SUBMERSION_SEED_FROM_LIVE=1` copies the release app's library into a dev
+folder that has none yet, from its documents folder or the custom folder it
+chose. Set it to a path instead to copy that database file. Later runs leave
+the copy alone; delete it to copy again.
+
+- A plain library is copied consistently, even while the release app is open.
+- An encrypted library is copied as it is, with its key file, and asks for
+  its passphrase once, like a new device. Quit the release app first so the
+  copy is not taken mid-write.
+- Nothing else comes across: no settings, no keychain entries, no sync
+  accounts. The copy cannot reach your sync store unless you connect it.
+
+`SUBMERSION_LIVE_DATA=1` runs on the release data itself, with everything
+shared. Prefer the copy.
+
 ## What moves
 
 | Storage | Isolated location |
@@ -29,15 +54,26 @@ flutter run -d windows
 | `path_provider` support, documents, temp, cache, library | `support/`, `documents/`, `temp/`, `cache/`, `library/` |
 | Database, backups, logs, caches | follow the folders above |
 | Shared preferences | `shared_preferences.json` |
-| Secure storage (keychain, Secret Service) | same store, keys prefixed `submersion-dev.` |
-| MCP agent access | default port 47832, not 47831 |
+| Secure storage (keychain, Secret Service, the Windows encrypted file) | every key prefixed `submersion-dev.`, so the release app's keys cannot be read, listed or deleted; the Windows file also moves with `support/` |
+| MCP agent access | a port of the folder's own, 47832 to 48831, stored in its preferences |
+| Google sign-in on macOS | not used: Drive signs in through the browser when the build has `GOOGLE_DRIVE_CLIENT_SECRET`, and otherwise says how |
 
-The Windows app-data migration does not run. `SUBMERSION_DB_PATH` still
-overrides the database file.
+Each redirect replaces the plugin's platform instance at startup, so no
+caller changes and new code is covered without knowing. The Windows app-data
+migration does not run. `SUBMERSION_DB_PATH` still overrides the database
+file.
 
 ## What does not move
 
-- The macOS Google sign-in keychain item (`google_sign_in` sets the key).
-- OS registrations by application ID: URL scheme, notifications, login item.
+- OS registrations by application ID. A cylinder passport link opens
+  whichever copy the OS picks; no data crosses. Notifications are scheduled
+  on phones only.
 - A sync store or backup folder you connect the dev build to. Never connect
   it to your real logbook's.
+
+## Checks
+
+`integration_test/data_isolation_test.dart` checks every row of the table
+with the real plugins: on Linux in CI's Integration Test job on every pull
+request, on macOS in its macOS job, and on Windows in
+`data-isolation-windows.yml`.
