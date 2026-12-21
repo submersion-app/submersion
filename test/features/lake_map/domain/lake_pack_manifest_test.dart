@@ -95,13 +95,25 @@ void main() {
     });
 
     group('the link to a source\'s licence text', () {
-      Map<String, Object?> sourceOf(Map<String, Object?> json, int i) =>
-          (json['sources'] as List<Object?>)[i] as Map<String, Object?>;
+      // Sets licenseUrl on source [i]: the literal lists and maps are typed by
+      // their values, so the whole list is replaced by one that holds any.
+      void setLicenseUrl(Map<String, Object?> json, int i, Object? value) {
+        final sources = json['sources'] as List<Object?>;
+        json['sources'] = <Object?>[
+          for (var k = 0; k < sources.length; k++)
+            if (k == i)
+              <String, Object?>{
+                ...(sources[k] as Map<String, Object?>),
+                'licenseUrl': value,
+              }
+            else
+              sources[k],
+        ];
+      }
 
       test('is read when the pack names one', () {
         final json = _manifest();
-        sourceOf(json, 0)['licenseUrl'] =
-            'https://creativecommons.org/licenses/by/4.0/';
+        setLicenseUrl(json, 0, 'https://creativecommons.org/licenses/by/4.0/');
         final m = _parse(json);
         expect(
           m.sources.first.licenseUrl,
@@ -118,7 +130,7 @@ void main() {
           42,
         ]) {
           final json = _manifest();
-          sourceOf(json, 0)['licenseUrl'] = bad;
+          setLicenseUrl(json, 0, bad);
           expect(_parse(json).sources.first.licenseUrl, isNull, reason: '$bad');
         }
       });
