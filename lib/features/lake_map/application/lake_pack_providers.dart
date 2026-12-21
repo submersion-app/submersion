@@ -65,6 +65,10 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   /// Whether the last check found the release absent or half replaced.
   bool _absent = false;
 
+  /// Whether the last check was refused (an HTTP status that says nothing
+  /// about the pack, a proxy's 403 say), with no release answering since.
+  bool _refused = false;
+
   /// What this notifier last made the process-wide coverage.
   LakeLocator? _published;
 
@@ -78,15 +82,16 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   bool isFetched(LakePackManifest manifest) =>
       identical(manifest, _fetched?.manifest);
 
-  /// Whether the last check of the published release could not reach it
-  /// and none answered since: a screen with no coverage to show offers to
-  /// try again. A release found absent is no failure: it shows as nothing
-  /// published.
+  /// Whether the last check of the published release could not reach it,
+  /// or was refused, and no release answered since: a screen with no
+  /// coverage to show offers to try again. A release found absent is no
+  /// failure: it shows as nothing published.
   bool get lastCheckFailed {
+    if (_absent) return false;
+    if (_refused) return true;
     final failedAt = _failedAt;
     final answeredAt = _answeredAt;
-    return !_absent &&
-        failedAt != null &&
+    return failedAt != null &&
         (answeredAt == null || failedAt.isAfter(answeredAt));
   }
 
@@ -134,11 +139,12 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
     _running = _refresh().whenComplete(() => _running = null);
   }
 
-  /// Fetches the published release now, whatever the interval since a
-  /// failed fetch: a diver's own retry. Returns the fetch to wait on.
+  /// Fetches the published release now, whatever the intervals since the
+  /// last failed, refused or answered fetch: a diver's own retry. Returns
+  /// the fetch to wait on (the one running, if any).
   Future<void> retry() {
-    _failedAt = null;
-    return refresh();
+    if (kIsWeb) return Future<void>.value();
+    return _running ??= _refresh().whenComplete(() => _running = null);
   }
 
   /// [refreshIfDue], and the fetch it started (or the one running) to wait
@@ -159,6 +165,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
       }
       _answeredAt = DateTime.now();
       _absent = false;
+      _refused = false;
       final locator = _locatorOf(release);
       _fetched = locator;
       _publish(locator);
@@ -187,6 +194,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
         // pack: the known coverage stays, and asking again waits for the
         // next recheck.
         _log.warning('Lake pack refused: $e');
+        _refused = true;
         return;
       }
       await _forget('unusable: $e');
@@ -216,6 +224,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   /// The pack is gone or unusable: no coverage, here or on the device.
   Future<void> _forget(String why) async {
     _log.warning('Lake pack $why');
+    _refused = false;
     _fetched = null;
     _publish(null);
     try {

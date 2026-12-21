@@ -90,6 +90,10 @@ class FixedLakeCoverage extends LakeCoverageNotifier {
   @override
   void refreshIfDue() {}
 
+  /// A diver's retry fetches without the intervals, so it is stubbed too.
+  @override
+  Future<void> retry() => Future<void>.value();
+
   @override
   bool isFetched(LakePackManifest manifest) => fetched;
 

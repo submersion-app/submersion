@@ -213,7 +213,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     );
     final center = focus?.center;
     final imagery = ref.watch(lakeImageryClientProvider);
-    // A revision downloaded for offline use still opens the lake offline.
+    // A revision downloaded for offline use still opens the lake offline,
+    // drawn with its own box, zoom range and reference level.
     final read = lakeWaterToRead(water, ref.watch(offlineLakesProvider).value);
     return Stack(
       fit: StackFit.expand,
@@ -223,7 +224,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             'lakeTerrain_${water.id}_${read.asset.sha256}_${exaggeration}_'
             '$_attempt',
           ),
-          water: water,
+          water: read,
           readTile: (z, x, y) => repository.tile(read, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
           controls: controls,

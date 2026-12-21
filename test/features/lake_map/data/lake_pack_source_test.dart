@@ -50,10 +50,14 @@ class _Repo extends LakeTileRepository {
   /// The archive revisions the tiles were read from.
   final Set<String> readFrom = {};
 
+  /// The zoom levels the tiles were read at.
+  final Set<int> zooms = {};
+
   @override
   Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
     reads++;
     readFrom.add(water.asset.sha256);
+    zooms.add(z);
     if (fail != null) throw fail!;
     return _bytes;
   }
@@ -290,6 +294,19 @@ void main() {
     final current = await source().fetch(inLake, spanMeters: 2000);
     expect(current.sourceId, LakePackSource.gridSourceId(_water()));
     expect(current.provisional, isFalse);
+  });
+
+  test('an older offline archive is read within its own zoom range', () async {
+    // The published revision goes to zoom 17, the downloaded one to 12: a
+    // fine span must not ask the old archive for zooms it does not have.
+    final older = _water(sha: 'b').copyWith(maxZoom: 12);
+    final repo = _Repo();
+    await source(
+      repo: repo,
+      offline: () async => _locator().manifest.copyWith(waters: [older]),
+    ).fetch(inLake, spanMeters: 200);
+    expect(repo.readFrom, {'b' * 64});
+    expect(repo.zooms, {12});
   });
 
   test('a folder of offline lakes that cannot be read leaves the lake to the '

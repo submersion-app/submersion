@@ -9,6 +9,16 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_l
 import '../../../helpers/test_app.dart';
 import 'lake_map_fixtures.dart';
 
+/// [FixedLakeCoverage] counting the due checks asked for.
+class _CountingCoverage extends FixedLakeCoverage {
+  _CountingCoverage();
+
+  int checks = 0;
+
+  @override
+  void refreshIfDue() => checks++;
+}
+
 void main() {
   /// Pumps a map over the fixture lake; returns the lakes opened and the
   /// taps the map itself received.
@@ -16,6 +26,7 @@ void main() {
     WidgetTester tester,
     double zoom, {
     LatLng center = const LatLng(47.05, 9.05), // inside the fixture lake
+    FixedLakeCoverage? coverage,
   }) async {
     final opened = <String>[];
     final mapTaps = <LatLng>[];
@@ -24,7 +35,7 @@ void main() {
       testApp(
         overrides: [
           lakeLocatorProvider.overrideWith(
-            () => FixedLakeCoverage(lakeLocator(manifest)),
+            () => coverage ?? FixedLakeCoverage(lakeLocator(manifest)),
           ),
         ],
         child: SizedBox(
@@ -73,6 +84,19 @@ void main() {
     await tester.tapAt(map.center - const Offset(100, 0)); // on land
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('lakeOutlineOpen')), findsNothing);
+  });
+
+  testWidgets('a map that marks the lakes starts a due check of the pack', (
+    tester,
+  ) async {
+    // Nothing known yet, as on a new install: only a check brings the lakes.
+    final coverage = _CountingCoverage();
+    await pumpMap(tester, 11, coverage: coverage);
+    expect(coverage.checks, 1);
+    expect(find.byType(PolygonLayer<String>), findsNothing);
+    coverage.publish(lakeLocator(lakeManifest()));
+    await tester.pumpAndSettle();
+    expect(find.byType(PolygonLayer<String>), findsNWidgets(2));
   });
 
   testWidgets('zoomed out, the lakes are not marked', (tester) async {

@@ -47,6 +47,15 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
   _built;
 
   @override
+  void initState() {
+    super.initState();
+    // The coverage never fetches on its own: a map that marks the lakes
+    // starts a due check, so a new install finds them and a kept copy is
+    // brought up to date.
+    ref.read(lakeLocatorProvider.notifier).refreshIfDue();
+  }
+
+  @override
   void dispose() {
     _hit.dispose();
     super.dispose();

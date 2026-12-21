@@ -147,6 +147,10 @@ class LakePackSource implements BathymetrySource {
     if (repo == null) {
       throw const BathymetryFetchException('lake tiles unavailable');
     }
+    // A revision downloaded for offline use still serves a lake whose
+    // manifest has moved on. Its own zoom range and reference level go with
+    // its tiles: a newer revision may cover other zooms.
+    final read = lakeWaterToRead(water, await _offlineSafely());
     final half = spanMeters / 2;
     // The span in degrees, and the tile range covering it.
     final dLat = half / _metresPerDegree;
@@ -154,14 +158,14 @@ class LakePackSource implements BathymetrySource {
         half / (_metresPerDegree * math.cos(center.latitude * math.pi / 180));
     final south = center.latitude - dLat, north = center.latitude + dLat;
     final west = center.longitude - dLon, east = center.longitude + dLon;
-    var zoom = zoomFor(spanMeters, center.latitude, water);
+    var zoom = zoomFor(spanMeters, center.latitude, read);
     int count(int z) {
       final n = 1 << z;
       return (_tileX(east, n) - _tileX(west, n) + 1) *
           (_tileY(south, n) - _tileY(north, n) + 1);
     }
 
-    while (zoom > water.minZoom && count(zoom) > maxTiles) {
+    while (zoom > read.minZoom && count(zoom) > maxTiles) {
       zoom--;
     }
     if (count(zoom) > maxTiles) {
@@ -171,9 +175,6 @@ class LakePackSource implements BathymetrySource {
     final x0 = _tileX(west, n), x1 = _tileX(east, n);
     final y0 = _tileY(north, n), y1 = _tileY(south, n);
 
-    // A revision downloaded for offline use still serves a lake whose
-    // manifest has moved on.
-    final read = lakeWaterToRead(water, await _offlineSafely());
     final tiles = <int, Uint8List>{};
     try {
       await Future.wait([

@@ -119,6 +119,9 @@ class LakeTerrainView extends StatefulWidget {
     this.insideScrollingPage = false,
   });
 
+  /// The water as the archive [readTile] reads describes it (its box, zoom
+  /// range and reference level): an older offline download, not the
+  /// published entry, when the tiles come from one.
   final LakeWater water;
   final TileBytesReader readTile;
 

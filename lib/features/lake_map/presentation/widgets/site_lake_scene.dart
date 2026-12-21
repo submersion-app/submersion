@@ -176,7 +176,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
-    // A revision downloaded for offline use still opens the lake offline.
+    // A revision downloaded for offline use still opens the lake offline,
+    // drawn with its own box, zoom range and reference level.
     final read = lakeWaterToRead(water, ref.watch(offlineLakesProvider).value);
     final staticMarkers = _markers(overlay);
     final imagery = ref.watch(lakeImageryClientProvider);
@@ -193,7 +194,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
                 'siteLake_${water.id}_${read.asset.sha256}_${exaggeration}_'
                 '$_attempt',
               ),
-              water: water,
+              water: read,
               readTile: (z, x, y) => repository.tile(read, z, x, y),
               pool: ref.read(lakeMeshPoolProvider.future),
               controls: ref.watch(lakeMapControlsNotifierProvider),

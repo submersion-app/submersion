@@ -411,6 +411,9 @@ void main() {
       final screen = c.listen(lakePackManifestProvider, (_, _) {});
       addTearDown(screen.close);
       expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      // The release is shown before it is kept: let the save finish before
+      // the folder goes (Windows does not delete a file still open).
+      await c.read(lakeLocatorProvider.notifier).refresh();
     });
 
     test('with nothing known, a failed check is an error a retry clears at '
@@ -436,9 +439,37 @@ void main() {
       );
       expect(calls, 1);
       // What the retry button does.
-      unawaited(c.read(lakeLocatorProvider.notifier).retry());
+      final retried = c.read(lakeLocatorProvider.notifier).retry();
       c.invalidate(lakePackManifestProvider);
       expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      // The release is shown before it is kept: let the save finish before
+      // the folder goes (Windows does not delete a file still open).
+      await retried;
+    });
+
+    test('with nothing known, a refused check is an error a retry asks '
+        'again at once', () async {
+      var calls = 0;
+      final publishing = _publishing('ch-a');
+      final c = container((req) async {
+        if (calls++ == 0) return http.Response('', 403);
+        return publishing(req);
+      });
+      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      await expectLater(
+        c.read(lakePackManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isTrue);
+      // A refusal counts as an answer for the daily recheck, so only the
+      // diver's own retry asks again today.
+      final retried = c.read(lakeLocatorProvider.notifier).retry();
+      c.invalidate(lakePackManifestProvider);
+      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      await retried;
+      expect(calls, greaterThan(1));
+      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isFalse);
     });
 
     test('nothing published is no error', () async {
