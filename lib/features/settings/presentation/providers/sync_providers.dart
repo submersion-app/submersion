@@ -1728,6 +1728,50 @@ class SyncNotifier extends StateNotifier<SyncState> {
     await _recordSyncFailure(SyncFailureKind.auth, result.message ?? '');
   }
 
+  /// Runs a sync on the current service, and again, up to three times, while
+  /// a settings change replaces the service under the run: a replaced run
+  /// stops before pulling or publishing through the old provider (issue
+  /// #5971). Null when it stopped instead, with the state set: the notifier
+  /// was disposed, or the current backend needs first-contact confirmation.
+  ///
+  /// [adoptedFromProviderId] is the backend this device has just adopted its
+  /// whole library from. Re-running into that backend combines nothing, so
+  /// it skips the first-contact check, which would otherwise ask about the
+  /// adopted library: an adopt records no sync time.
+  Future<SyncResult?> _syncRerunningSuperseded({
+    String? adoptedFromProviderId,
+  }) async {
+    _setupProgressCallback();
+    var result = await _syncService.performSync();
+    for (var rerun = 0; result.superseded && rerun < 3; rerun++) {
+      if (!mounted) return null;
+      // Consent to a first, library-combining sync covered the backend that
+      // run started on, and the change may have put another in its place:
+      // never re-run into one that still needs that confirmation.
+      final current = _ref.read(cloudStorageProviderProvider)?.providerId;
+      final adoptedHere =
+          adoptedFromProviderId != null && current == adoptedFromProviderId;
+      if (!adoptedHere && await firstSyncMergeInfo() != null) {
+        if (!mounted) return null;
+        _log.info(
+          'Not re-running a superseded sync: first contact with the '
+          'current backend needs confirmation',
+        );
+        state = state.copyWith(
+          status: SyncStatus.idle,
+          firstSyncAwaitingConfirmation: true,
+          message: _l10n.settings_cloudSync_message_firstSyncNeedsConfirm,
+          progress: null,
+        );
+        return null;
+      }
+      if (!mounted) return null;
+      _setupProgressCallback();
+      result = await _syncService.performSync();
+    }
+    return result;
+  }
+
   /// One sync, run inside [performSync]'s single flight. True when it
   /// completed successfully (with or without conflicts).
   Future<bool> _runSyncOnce({required bool auto}) async {
@@ -1792,36 +1836,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
       // and a throw before the catch would leave the status on syncing, which
       // refreshState no longer resets (issue #5812), so every later run would
       // be refused as already syncing.
-      _setupProgressCallback();
       _log.debug('Calling _syncService.performSync()...');
-      var result = await _syncService.performSync();
-      // A settings change replaced the sync service under that run, which
-      // stopped before pulling or publishing through the old provider (issue
-      // #5971). Run again on the current one; bounded, in case settings keep
-      // changing.
-      for (var rerun = 0; result.superseded && rerun < 3; rerun++) {
-        if (!mounted) return false;
-        // Consent to a first, library-combining sync covered the backend
-        // that run started on, and the change may have put another in its
-        // place: never re-run into one that still needs that confirmation.
-        if (await firstSyncMergeInfo() != null) {
-          if (!mounted) return false;
-          _log.info(
-            'Not re-running a superseded sync: first contact with the '
-            'current backend needs confirmation',
-          );
-          state = state.copyWith(
-            status: SyncStatus.idle,
-            firstSyncAwaitingConfirmation: true,
-            message: _l10n.settings_cloudSync_message_firstSyncNeedsConfirm,
-            progress: null,
-          );
-          return false;
-        }
-        if (!mounted) return false;
-        _setupProgressCallback();
-        result = await _syncService.performSync();
-      }
+      final first = await _syncRerunningSuperseded();
+      if (first == null) return false;
+      var result = first;
       if (result.status == SyncResultStatus.authError &&
           preCheckCloudError != null) {
         result = SyncResult(
@@ -1846,12 +1864,19 @@ class SyncNotifier extends StateNotifier<SyncState> {
         if (diveCount == 0) {
           // Nothing local to lose: adopt silently, like an empty device
           // joining sync, then run the normal sync to upload our file.
+          final adoptedFrom = _ref
+              .read(cloudStorageProviderProvider)
+              ?.providerId;
           final adopt = await _syncService.adoptReplacedLibrary();
           if (adopt.isSuccess) {
             await realignActiveDiverAfterDataReplace(
               _ref.read(sharedPreferencesProvider),
             );
-            result = await _syncService.performSync();
+            final followUp = await _syncRerunningSuperseded(
+              adoptedFromProviderId: adoptedFrom,
+            );
+            if (followUp == null) return false;
+            result = followUp;
           } else {
             result = adopt;
           }

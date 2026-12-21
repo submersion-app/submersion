@@ -1,8 +1,14 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart'
+    show SyncRepository;
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/media_resolution_hints.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -197,5 +203,57 @@ void main() {
       uploadsBefore,
       reason: 'nothing may be merged into the other library unconfirmed',
     );
+  });
+
+  test('the sync after a silent adopt runs again when its service is '
+      'replaced, without asking about the library it adopted', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final cloud = FakeCloudStorageProvider();
+    // The replacer's library, stamped e1; seedPeerLog leaves this device
+    // empty, so it adopts silently.
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'restored-dive'),
+    );
+    await seedPeerLog(cloud, 'replacer-device', epochId: 'e1');
+    const marker = LibraryEpochMarker(
+      epochId: 'e1',
+      replacedAt: 1764000000000,
+      deviceId: 'replacer-device',
+    );
+    cloud.seedFile(
+      libraryEpochFileName,
+      Uint8List.fromList(utf8.encode(jsonEncode(marker.toJson()))),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        cloudStorageProviderProvider.overrideWithValue(cloud),
+      ],
+    );
+    addTearDown(container.dispose);
+    final notifier = container.read(syncStateProvider.notifier);
+    await notifier.refreshState();
+    final preparing = l10nForLocaleTag(
+      container.read(localeProvider),
+    ).settings_cloudSync_progress_preparing;
+    var runs = 0;
+    // Each run reports preparing once; the halted first run and the sync
+    // after the adopt report it back to back.
+    container.listen<SyncState>(syncStateProvider, (_, next) {
+      if (next.message != preparing) return;
+      runs++;
+      // The second run is the sync after the adopt: a settings change lands.
+      if (runs == 2) container.invalidate(syncServiceProvider);
+    });
+
+    await notifier.performSync();
+
+    // The halted first run, the superseded follow-up and its rerun.
+    expect(runs, 3);
+    final state = container.read(syncStateProvider);
+    expect(state.replaceAwaitingAdoption, isFalse);
+    expect(state.firstSyncAwaitingConfirmation, isFalse);
+    expect(container.read(syncRunsProvider), (started: 1, completed: 1));
+    expect(await SyncRepository().getLastAcceptedEpochId(), 'e1');
   });
 }

@@ -1,6 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
+import 'package:submersion/core/services/sync/library_epoch.dart';
+import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -8,6 +14,22 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import '../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
+
+/// Calls [onBasePart] after each base part lands.
+class _PartWatchingCloud extends FakeCloudStorageProvider {
+  void Function()? onBasePart;
+
+  @override
+  Future<UploadResult> uploadFile(
+    Uint8List data,
+    String filename, {
+    String? folderId,
+  }) async {
+    final result = await super.uploadFile(data, filename, folderId: folderId);
+    if (filename.contains('.base.')) onBasePart?.call();
+    return result;
+  }
+}
 
 /// Issue #5971: a settings change (encryption turned on, a sign-out, another
 /// backend) rebuilds the sync service while a run is in flight. The stale run
@@ -99,4 +121,89 @@ void main() {
     // The part landed; the manifest that would publish it did not.
     expect(cloud.uploadAttempts, 1);
   });
+
+  group(
+    'a pending library replace (minted by turning encryption on or off)',
+    () {
+      const marker = LibraryEpochMarker(
+        epochId: 'e-new',
+        replacedAt: 1764000000000,
+        deviceId: 'this-device',
+      );
+
+      Future<LibraryEpochStore> armedStore() async {
+        final store = LibraryEpochStore(await SharedPreferences.getInstance());
+        await store.setPendingReplace(marker);
+        return store;
+      }
+
+      test('is not run by a service retired before the epoch gate', () async {
+        final store = await armedStore();
+        final stale = SyncService(
+          syncRepository: SyncRepository(),
+          serializer: SyncDataSerializer(),
+          cloudProvider: cloud,
+          epochStore: store,
+        );
+        stale.setProgressCallback((progress) {
+          // The toggle replaces the provider while the run prepares.
+          if (progress.phase == SyncPhase.preparing) stale.retire();
+        });
+
+        final result = await stale.performSync();
+
+        expect(result.superseded, isTrue);
+        expect(cloud.uploadAttempts, 0);
+        expect(store.pendingReplace?.epochId, 'e-new');
+      });
+
+      test('a service retired before the epoch gate does not re-write a '
+          'missing epoch marker either', () async {
+        // On this epoch, but its cloud marker is gone: the gate writes it back
+        // from the local copy.
+        final store = LibraryEpochStore(await SharedPreferences.getInstance());
+        await store.setLastAccepted(marker);
+        final stale = SyncService(
+          syncRepository: SyncRepository(),
+          serializer: SyncDataSerializer(),
+          cloudProvider: cloud,
+          epochStore: store,
+        );
+        stale.setProgressCallback((progress) {
+          if (progress.phase == SyncPhase.preparing) stale.retire();
+        });
+
+        final result = await stale.performSync();
+
+        expect(result.superseded, isTrue);
+        expect(cloud.uploadAttempts, 0);
+      });
+
+      test('stops between base parts when the service is retired mid-replace, '
+          'keeping the intent', () async {
+        final store = await armedStore();
+        final watching = _PartWatchingCloud();
+        final stale = SyncService(
+          syncRepository: SyncRepository(),
+          serializer: SyncDataSerializer(),
+          cloudProvider: watching,
+          epochStore: store,
+        );
+        watching.onBasePart = stale.retire;
+
+        final result = await stale.performSync();
+
+        expect(result.superseded, isTrue);
+        expect(store.pendingReplace?.epochId, 'e-new');
+        final manifest = ChangesetLogLayout.manifestName(
+          await SyncRepository().getDeviceId(),
+        );
+        expect(
+          watching.operationLog,
+          isNot(contains('upload:$manifest')),
+          reason: 'the replaced library must not be committed',
+        );
+      });
+    },
+  );
 }

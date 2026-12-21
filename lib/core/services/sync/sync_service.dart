@@ -495,9 +495,10 @@ class SyncService {
   /// Marks this service replaced: the provider that built it has rebuilt it
   /// because a dependency changed (encryption turned on or off, a sign-out,
   /// another backend, credentials settling at launch). A run in flight here
-  /// still holds the old cloud provider, so it stops before it pulls and
-  /// again before it publishes, returning a [SyncResult.superseded] result
-  /// for the caller to run again on the current service (issue #5971).
+  /// still holds the old cloud provider, so it stops before the library
+  /// epoch gate (which can run a pending library replace), before it pulls
+  /// and before it publishes, returning a [SyncResult.superseded] result for
+  /// the caller to run again on the current service (issue #5971).
   void retire() => _retired = true;
 
   /// Whether [retire] has run.
@@ -834,6 +835,12 @@ class SyncService {
       // ---- Library epoch gate (restore Replace mode) ----
       // A pending replace runs INSTEAD of a merge, and a marker from an
       // unaccepted epoch halts everything until the user adopts.
+      // The gate can run a pending library replace, which wipes the backend
+      // and uploads the whole library: never through a replaced provider.
+      // Enabling or disabling encryption mints that replace and then
+      // replaces the provider, so the old one would upload it in the wrong
+      // form and use the replace up.
+      if (_retired) return _superseded('before the library epoch gate');
       final gate = await _runEpochGate(provider);
       if (gate.terminal != null) return gate.terminal!;
       final currentEpochId = gate.currentEpochId;
@@ -5806,6 +5813,10 @@ class SyncService {
       final deviceId = await _syncRepository.getDeviceId();
       await _syncRepository.ensureSyncClockConfigured();
 
+      // A replaced service stops before it writes anything, and again before
+      // the upload and between its parts, keeping the intent for the run on
+      // the current service (issue #5971).
+      if (_retired) return _superseded('before the library replace');
       await writeLibraryEpochMarker(provider, marker);
       await deleteAllSyncFiles(provider);
 
@@ -5819,6 +5830,7 @@ class SyncService {
       await PeerCursorStore(db).resetForProvider(provider.providerId);
 
       final deletions = await _syncRepository.getAllDeletions();
+      if (_retired) return _superseded('before the library replace upload');
       // Publish the new library as a fresh epoch-stamped base. Peers on the old
       // epoch halt for adoption; adopters rebuild from this base.
       await _changesetWriter.publish(
@@ -5831,6 +5843,9 @@ class SyncService {
         onManifestNonce: (nonce) =>
             _recordUploadNonce(nonce, provider.providerId),
         deviceName: await _deviceNameForManifest(),
+        onBasePartUploaded: (_, _) {
+          if (_retired) throw const _RunSuperseded();
+        },
       );
 
       final now = DateTime.now();
@@ -5848,6 +5863,8 @@ class SyncService {
         message: _l10n.settings_cloudSync_result_libraryReplaced,
         lastSyncTime: now,
       );
+    } on _RunSuperseded {
+      return _superseded('during the library replace');
     } catch (e, stackTrace) {
       _log.error(
         'Library replace failed; pending intent kept for retry',
@@ -7114,8 +7131,8 @@ class _MergeResult {
 typedef _ParentStamp = ({int? updatedAt, Hlc? clock});
 
 /// Thrown from inside a publish to stop a run [SyncService.retire] marked
-/// superseded; [SyncService._performSyncRun] turns it into a superseded
-/// result.
+/// superseded; [SyncService._performSyncRun] and the library replace turn it
+/// into a superseded result.
 class _RunSuperseded implements Exception {
   const _RunSuperseded();
 }
