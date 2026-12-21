@@ -93,7 +93,16 @@ class LakePackClient {
   /// disk, so the kept manifest always names outlines that are kept too.
   ({LakePackManifest manifest, List<int> bytes})? _pending;
 
+  /// The manifests [fetchManifest] answered with from disk, not the network.
+  final Expando<bool> _keptAnswers = Expando('lakePackKeptAnswer');
+
   void close() => _client.close();
+
+  /// Whether [manifest] is a copy [fetchManifest] read from disk because the
+  /// fetch failed, rather than what the release publishes now: a caller
+  /// keeps such an answer only while it is used, so the pack is fetched
+  /// again once the connection is back.
+  bool isKeptCopy(LakePackManifest manifest) => _keptAnswers[manifest] ?? false;
 
   /// Null when nothing is published (HTTP 404) and nothing is kept.
   ///
@@ -123,23 +132,20 @@ class LakePackClient {
     } on LakePackException catch (e) {
       failure = e;
     }
-    final kept = await _read(_manifestFile);
-    if (kept != null) {
-      try {
-        return _parseManifest(kept);
-      } on LakePackException {
-        // The kept copy is no use either: report the fetch's failure.
-      }
-    }
+    final kept = await _keptManifest();
+    if (kept != null) return kept;
     throw failure;
   }
 
-  /// The kept manifest, or null when none is kept or it no longer parses.
+  /// The kept manifest, marked as such ([isKeptCopy]), or null when none is
+  /// kept or it no longer parses.
   Future<LakePackManifest?> _keptManifest() async {
     final kept = await _read(_manifestFile);
     if (kept == null) return null;
     try {
-      return _parseManifest(kept);
+      final manifest = _parseManifest(kept);
+      _keptAnswers[manifest] = true;
+      return manifest;
     } on LakePackException {
       return null;
     }
@@ -161,9 +167,13 @@ class LakePackClient {
   }
 
   /// The outlines of [manifest], verified against its size and checksum;
-  /// empty when the release has none. Falls back to the kept copy as
-  /// [fetchManifest] does. With the outlines on disk, a [manifest] just
-  /// fetched is kept too, and only then are older outlines files removed.
+  /// empty when the release has none. A failure that may pass (no
+  /// connection, a server error) falls back to the kept copy, as
+  /// [fetchManifest] does. A file that is gone, or no longer matches, is
+  /// reported: it may mean the release moved on, which the caller checks
+  /// before reading the kept copy with [keptOutlines]. With the outlines on
+  /// disk, a [manifest] just fetched is kept too, and only then are older
+  /// outlines files removed.
   Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
     final asset = manifest.outlines;
     if (asset == null) return const [];
@@ -191,17 +201,38 @@ class LakePackClient {
     } on LakePackException catch (e) {
       failure = e;
     }
-    final kept = await _read(name);
-    if (kept != null) {
-      try {
-        final outlines = _parseOutlines(kept, asset);
-        await _keepPending(manifest, name);
-        return outlines;
-      } on LakePackException {
-        // The kept copy is no use either: report the fetch's failure.
-      }
+    if (!replacedOrGone(failure)) {
+      final kept = await keptOutlines(manifest);
+      if (kept != null) return kept;
     }
     throw failure;
+  }
+
+  /// Whether [e] says the file at the URL is gone or is not the one the
+  /// manifest names (a body longer than declared included).
+  static bool replacedOrGone(LakePackException e) => switch (e.reason) {
+    LakePackFailure.missing ||
+    LakePackFailure.checksumMismatch ||
+    LakePackFailure.tooLarge => true,
+    _ => false,
+  };
+
+  /// The verified outlines of [manifest] kept on disk, without the network;
+  /// null when none are kept or they do not match. A [manifest] just
+  /// fetched is kept with them, as [fetchOutlines] does.
+  Future<List<LakeOutline>?> keptOutlines(LakePackManifest manifest) async {
+    final asset = manifest.outlines;
+    if (asset == null) return const [];
+    final name = _outlinesName(asset);
+    final kept = await _read(name);
+    if (kept == null) return null;
+    try {
+      final outlines = _parseOutlines(kept, asset);
+      await _keepPending(manifest, name);
+      return outlines;
+    } on LakePackException {
+      return null;
+    }
   }
 
   /// Keeps [manifest] if it is the one [fetchManifest] last fetched, now

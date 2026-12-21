@@ -117,6 +117,14 @@ void main() {
     expect(usage.offlineBytes, _data.length);
   });
 
+  test('the offline lakes let the manifest go with the last screen', () async {
+    final sub = container.listen(lakeOfflineLakesProvider, (_, _) {});
+    expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
+    sub.close();
+    await container.pump();
+    expect(container.exists(lakeOfflineLakesProvider), isFalse);
+  });
+
   test('a failed download reports why and leaves the lake online', () async {
     failNext = true;
     final water = _water();
@@ -342,6 +350,25 @@ void main() {
           .read(lakeDownloadsProvider.notifier)
           .download(_water());
       expect(failure, LakeDownloadFailure.checksumMismatch);
+    });
+
+    test('outlines gone at the URL still let the download go on when a '
+        'verified copy for the manifest is kept', () async {
+      final water = _water();
+      final (container: _, :client) = withOutlines(
+        (req) async => req.url == outlinesUrl
+            ? http.Response.bytes(outlines, 200)
+            : http.Response('', 404),
+      );
+      // A first, online fetch keeps the outlines on disk.
+      await client.fetchOutlines(manifestWithOutlines(water));
+      final (container: later, client: _) = withOutlines(
+        (req) async => http.Response('', 404),
+      );
+      final failure = await later
+          .read(lakeDownloadsProvider.notifier)
+          .download(water);
+      expect(failure, isNull);
     });
 
     test('outlines the release no longer has fail as an HTTP error, not '

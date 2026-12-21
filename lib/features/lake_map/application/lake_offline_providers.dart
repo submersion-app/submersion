@@ -22,34 +22,34 @@ enum LakeOfflineState {
 }
 
 /// The lakes kept for offline use, by id; lakes without a copy are absent.
-/// Empty without a manifest or an offline store.
-final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
-  ref,
-) async {
-  final manifest = await ref.watch(lakePackManifestProvider.future);
-  final store = await ref.watch(lakeOfflineStoreProvider.future);
-  if (manifest == null || store == null) return const {};
-  // Copies of waters the manifest renamed or dropped can be neither opened
-  // nor listed here, so nothing else would ever remove them. Best effort:
-  // the list must not fail because the sweep did.
-  try {
-    await store.removeOrphans({for (final w in manifest.waters) w.id});
-  } on FileSystemException catch (e) {
-    _log.warning(
-      'Could not remove offline lakes no longer published',
-      error: e,
-    );
-  }
-  final states = <String, LakeOfflineState>{};
-  for (final water in manifest.waters) {
-    if (await store.fileFor(water) != null) {
-      states[water.id] = LakeOfflineState.current;
-    } else if (await store.anyFileFor(water) != null) {
-      states[water.id] = LakeOfflineState.outdated;
-    }
-  }
-  return states;
-});
+/// Empty without a manifest or an offline store. Held only while a screen
+/// shows it, so it does not hold the manifest for the rest of the session.
+final lakeOfflineLakesProvider =
+    FutureProvider.autoDispose<Map<String, LakeOfflineState>>((ref) async {
+      final manifest = await ref.watch(lakePackManifestProvider.future);
+      final store = await ref.watch(lakeOfflineStoreProvider.future);
+      if (manifest == null || store == null) return const {};
+      // Copies of waters the manifest renamed or dropped can be neither opened
+      // nor listed here, so nothing else would ever remove them. Best effort:
+      // the list must not fail because the sweep did.
+      try {
+        await store.removeOrphans({for (final w in manifest.waters) w.id});
+      } on FileSystemException catch (e) {
+        _log.warning(
+          'Could not remove offline lakes no longer published',
+          error: e,
+        );
+      }
+      final states = <String, LakeOfflineState>{};
+      for (final water in manifest.waters) {
+        if (await store.fileFor(water) != null) {
+          states[water.id] = LakeOfflineState.current;
+        } else if (await store.anyFileFor(water) != null) {
+          states[water.id] = LakeOfflineState.outdated;
+        }
+      }
+      return states;
+    });
 
 /// Bytes the lake map keeps on this device: tiles cached while viewing, and
 /// whole lakes downloaded for offline use (partial downloads included).
@@ -153,6 +153,12 @@ class LakeDownloadsNotifier
     try {
       await client.fetchOutlines(manifest);
     } on LakePackException catch (e) {
+      // Gone or replaced at the URL, while a verified copy for this manifest
+      // is on disk: that copy places the sites offline as well.
+      if (LakePackClient.replacedOrGone(e) &&
+          await client.keepsOutlines(manifest)) {
+        return null;
+      }
       return switch (e.reason) {
         LakePackFailure.network => LakeDownloadFailure.network,
         LakePackFailure.httpStatus ||

@@ -39,9 +39,12 @@ class LakePackSource implements BathymetrySource {
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
+    this.liveRecheck = const Duration(seconds: 30),
+    DateTime Function()? clock,
   }) : _locator = locator,
        _keptLocator = keptLocator,
-       _tiles = tiles;
+       _tiles = tiles,
+       _clock = clock ?? DateTime.now;
 
   /// Called once for every manifest this source decides with, with its
   /// locator: to drop cached grids of revisions no longer published, and
@@ -53,6 +56,29 @@ class LakePackSource implements BathymetrySource {
 
   /// The last locator decided with, still used while the pack reloads.
   LakeLocator? _seen;
+
+  /// How long the source waits before asking the published pack again. A
+  /// pack that is not held (nothing published, an unusable file, the copy
+  /// read offline) is fetched again by every ask, so asking at every lookup
+  /// would download the manifest once per cell.
+  final Duration liveRecheck;
+  final DateTime Function() _clock;
+
+  /// When the published pack was last asked.
+  DateTime? _liveAskedAt;
+
+  /// The published pack's last answer that landed (its locator, null for
+  /// none); null itself while none has, or after the last ask failed.
+  ({LakeLocator? locator})? _live;
+
+  /// The last locator the published pack gave: newer than the kept copy,
+  /// which was read at start.
+  LakeLocator? _lastLive;
+
+  /// Asks so far, and the latest one whose answer landed: an older answer
+  /// that lands late does not replace a newer one.
+  int _asks = 0;
+  int _answered = 0;
 
   /// How far from a lake's shore a point still reaches it, metres: half the
   /// diagonal of a 0.02 degree base cell, so a cell whose centre falls on
@@ -134,20 +160,24 @@ class LakePackSource implements BathymetrySource {
   /// every probe before it fetches from any source, and marks every answer
   /// provisional once one probe failed, so a slow or unreachable release
   /// endpoint would otherwise hold up or uncache every lookup in the world.
-  /// The published pack once it has loaded; else the copy kept on disk from
-  /// the last fetch; else the locator this source last decided with. With
-  /// none known, the point counts as outside the pack: once a locator
-  /// arrives, [onLocator] drops the cells cached meanwhile that the pack
-  /// covers, so they are resolved again from it.
+  /// The published pack's last answer; while it has none (still loading,
+  /// or failing), the locator it last gave, else the copy kept on disk from
+  /// the last fetch, else the locator this source last decided with. The
+  /// pack is asked at most once per [liveRecheck]. With none known, the
+  /// point counts as outside the pack: once a locator arrives, [onLocator]
+  /// drops the cells cached meanwhile that the pack covers, so they are
+  /// resolved again from it.
   Future<LakeLocator?> _safeLocator() async {
-    final now = await _settledNow(_locator);
-    var locator = now.locator;
-    if (!now.settled || now.error != null) {
-      if (now.error != null) {
-        _log.debug('Lake pack unreachable', error: now.error);
-      }
-      locator = await _keptSafely() ?? _seen;
+    final now = _clock();
+    final askedAt = _liveAskedAt;
+    if (askedAt == null || now.difference(askedAt) >= liveRecheck) {
+      _liveAskedAt = now;
+      await _askLive();
     }
+    final live = _live;
+    final locator = live != null
+        ? live.locator
+        : _lastLive ?? await _keptSafely() ?? _seen;
     if (locator != null && !identical(locator.manifest, _seen?.manifest)) {
       rememberLakePackCaptions(locator.manifest);
       final callback = onLocator;
@@ -161,28 +191,36 @@ class LakePackSource implements BathymetrySource {
     return locator;
   }
 
-  /// What [load] has settled to by now, without waiting for it: a future
-  /// that has already completed (a provider that has loaded) answers in a
-  /// microtask, before the zero timer fires; one still on its way loses the
-  /// race and goes on in the background.
-  static Future<({bool settled, LakeLocator? locator, Object? error})>
-  _settledNow(Future<LakeLocator?> Function() load) {
+  /// Asks the published pack, waiting only for an answer it already has: a
+  /// future that has already completed (a provider that has loaded) lands
+  /// in a microtask, before the zero timer fires; one still on its way goes
+  /// on in the background and is taken when it lands.
+  Future<void> _askLive() {
+    final ask = ++_asks;
     final Future<LakeLocator?> future;
     try {
-      future = load();
+      future = _locator();
     } on Object catch (e) {
-      return Future.value((settled: true, locator: null, error: e));
+      _landed(ask, error: e);
+      return Future.value();
     }
-    return Future.any([
-      future.then(
-        (locator) => (settled: true, locator: locator, error: null),
-        onError: (Object e) => (settled: true, locator: null, error: e),
-      ),
-      Future.delayed(
-        Duration.zero,
-        () => (settled: false, locator: null, error: null),
-      ),
-    ]);
+    final landed = future.then<void>(
+      (locator) => _landed(ask, locator: locator),
+      onError: (Object e) => _landed(ask, error: e),
+    );
+    return Future.any([landed, Future<void>.delayed(Duration.zero)]);
+  }
+
+  void _landed(int ask, {LakeLocator? locator, Object? error}) {
+    if (ask < _answered) return;
+    _answered = ask;
+    if (error != null) {
+      _log.debug('Lake pack unreachable', error: error);
+      _live = null;
+      return;
+    }
+    _live = (locator: locator);
+    if (locator != null) _lastLive = locator;
   }
 
   /// The locator from the copies kept on disk, or null without one. Never

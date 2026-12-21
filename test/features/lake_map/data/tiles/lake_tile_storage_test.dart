@@ -155,8 +155,8 @@ void main() {
       expect(await store.fileFor(water), isNotNull);
     });
 
-    test('a folder that cannot be listed fails neither a finished download '
-        'nor a removal', () async {
+    test('a folder that cannot be listed fails neither a finished download, '
+        'a removal nor the look for an older copy', () async {
       if (Platform.isWindows) {
         markTestSkipped('no POSIX permissions on Windows');
         return;
@@ -179,6 +179,8 @@ void main() {
           client: MockClient.streaming((req, _) => server.handle(req)),
         );
         final water = _water();
+        // No current copy, and the older ones cannot be looked for: none.
+        expect(await store.anyFileFor(water), isNull);
         final file = await store.download(water);
         expect(await file.readAsBytes(), _archive);
         await store.remove(water);

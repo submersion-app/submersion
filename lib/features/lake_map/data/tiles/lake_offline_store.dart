@@ -67,16 +67,21 @@ class LakeOfflineStore {
   /// A verified offline copy of [water] in any revision: the current one if
   /// it is there, else an older one, which still serves the lake offline
   /// until the diver updates it. Only verified archives carry the final
-  /// name, so any of them is complete.
+  /// name, so any of them is complete. A folder that cannot be listed has
+  /// no older copy to offer: the lake is then read over the network.
   Future<File?> anyFileFor(LakeWater water) async {
     final current = await fileFor(water);
     if (current != null) return current;
-    if (!await root.exists()) return null;
-    await for (final e in root.list()) {
-      if (e is File &&
-          _ours(water, finishedOnly: true).hasMatch(p.basename(e.path))) {
-        return e;
+    try {
+      if (!await root.exists()) return null;
+      await for (final e in root.list()) {
+        if (e is File &&
+            _ours(water, finishedOnly: true).hasMatch(p.basename(e.path))) {
+          return e;
+        }
       }
+    } on FileSystemException catch (e) {
+      _log.warning('Could not list the offline lakes', error: e);
     }
     return null;
   }

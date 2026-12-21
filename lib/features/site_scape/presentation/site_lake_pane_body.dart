@@ -36,6 +36,7 @@ class SiteLakePaneBody extends ConsumerWidget {
     this.player,
     this.onNoPath,
     this.onFailed,
+    this.onRecovered,
     this.insideScrollingPage = false,
   });
 
@@ -58,6 +59,10 @@ class SiteLakePaneBody extends ConsumerWidget {
   /// Called when the lake's terrain cannot be read (offline, the archive
   /// never fetched): the pane may hand over to its seascape.
   final VoidCallback? onFailed;
+
+  /// Called when the lake's terrain is on screen, after a failure too (the
+  /// view keeps retrying, or the diver retried): the pane then keeps it.
+  final VoidCallback? onRecovered;
   final bool insideScrollingPage;
 
   @override
@@ -93,6 +98,8 @@ class SiteLakePaneBody extends ConsumerWidget {
                         true;
                   } else if (status == LakeViewStatus.failed) {
                     onFailed?.call();
+                  } else if (status == LakeViewStatus.ready) {
+                    onRecovered?.call();
                   }
                 },
               ),

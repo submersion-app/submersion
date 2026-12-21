@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:fake_async/fake_async.dart';
@@ -11,6 +12,8 @@ import 'package:http/testing.dart';
 
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
@@ -477,5 +480,132 @@ void main() {
       lakePackSourceCaptions['test-captions'],
       'Testsee survey (Test office (CC BY))',
     );
+  });
+  test('the locator to decide with now holds the pack only while it is '
+      'used, so nothing published is asked again later', () async {
+    final c = _container((req) async => http.Response('', 404));
+    final sub = c.listen(lakeLocatorNowProvider, (_, _) {});
+    expect(await c.read(lakePackManifestProvider.future), isNull);
+    await c.pump();
+    sub.close();
+    await c.pump();
+    expect(c.exists(lakeLocatorProvider), isFalse);
+    expect(c.exists(lakePackManifestProvider), isFalse);
+  });
+
+  test('the locator to decide with now falls back to the kept copy when the '
+      'published pack gives none', () async {
+    final kept = LakeLocator(
+      manifest: LakePackManifest.parse(_manifest),
+      outlines: LakeOutline.parseCollection(utf8.decode(_outlines)),
+    );
+    final c = ProviderContainer(
+      overrides: [
+        lakeLocatorProvider.overrideWith((ref) async => null),
+        lakeKeptLocatorProvider.overrideWith((ref) async => kept),
+      ],
+    );
+    addTearDown(c.dispose);
+    final sub = c.listen(lakeLocatorNowProvider, (_, _) {});
+    addTearDown(sub.close);
+    expect(await c.read(lakeLocatorProvider.future), isNull);
+    await c.pump();
+    expect(await c.read(lakeLocatorNowProvider.future), same(kept));
+  });
+
+  group('with copies kept on disk', () {
+    late Directory store;
+
+    setUp(() async {
+      store = await Directory.systemTemp.createTemp('lake_pack_providers_');
+    });
+
+    tearDown(() async {
+      if (await store.exists()) await store.delete(recursive: true);
+    });
+
+    ProviderContainer withStore(
+      Future<http.Response> Function(http.Request) h,
+    ) {
+      final c = ProviderContainer(
+        overrides: [
+          lakePackClientProvider.overrideWithValue(
+            LakePackClient(
+              client: MockClient(h),
+              url: Uri.parse('https://example.org/manifest.json'),
+              store: () async => store,
+            ),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    /// A session online, which keeps the manifest and its outlines.
+    Future<void> keepPair() async {
+      final c = withStore(
+        (req) async => req.url == _outlinesUrl
+            ? http.Response.bytes(_outlines, 200)
+            : http.Response(_manifest, 200),
+      );
+      expect(await _readOnce(c, lakeLocatorProvider.future), isNotNull);
+    }
+
+    test('the copy read offline is used, not kept: back online the next '
+        'screen gets the published pack', () async {
+      await keepPair();
+      var connected = false;
+      final c = withStore((req) async {
+        if (!connected) throw http.ClientException('offline');
+        if (req.url == _outlinesUrlB) {
+          return http.Response.bytes(_outlines, 200);
+        }
+        return http.Response(_manifestB, 200);
+      });
+      final offline = await _readOnce(c, lakeLocatorProvider.future);
+      expect(offline!.manifest.outlines!.url, _outlinesUrl);
+      connected = true;
+      final online = await _readOnce(c, lakeLocatorProvider.future);
+      expect(online!.manifest.outlines!.url, _outlinesUrlB);
+    });
+
+    test('outlines replaced in place fetch the newer manifest, not the old '
+        'kept outlines', () async {
+      await keepPair();
+      var manifestRequests = 0;
+      final c = withStore((req) async {
+        if (req.url == _outlinesUrl) {
+          return http.Response(
+            '{"type":"FeatureCollection","features":[]}',
+            200,
+          );
+        }
+        if (req.url == _outlinesUrlB) {
+          return http.Response.bytes(_outlines, 200);
+        }
+        manifestRequests++;
+        return http.Response(
+          manifestRequests == 1 ? _manifest : _manifestB,
+          200,
+        );
+      });
+      final sub = c.listen(lakeLocatorProvider, (_, _) {});
+      addTearDown(sub.close);
+      final locator = await _firstLocator(c);
+      expect(locator.manifest.outlines!.url, _outlinesUrlB);
+    });
+
+    test('outlines moved while the manifest stays the same are read from '
+        'the kept copy', () async {
+      await keepPair();
+      final c = withStore(
+        (req) async => req.url == _outlinesUrl
+            ? http.Response('', 404)
+            : http.Response(_manifest, 200),
+      );
+      final locator = await _readOnce(c, lakeLocatorProvider.future);
+      expect(locator!.outlines.single.waterId, 'ch-a');
+    });
   });
 }

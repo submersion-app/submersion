@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
@@ -17,6 +19,8 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_site_pr
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../lake_map/presentation/lake_map_fixtures.dart';
 import 'site_terrain_pane_test_support.dart';
@@ -128,6 +132,41 @@ void main() {
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
     expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
+  });
+
+  testWidgets('a lake that draws again before the handover is kept, and the '
+      'host hears both', (tester) async {
+    final reports = <bool>[];
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => TestSettingsNotifier(const AppSettings()),
+          ),
+          siteSeascapeProvider.overrideWith((ref, id) async => readyState()),
+          siteFeaturesProvider('site-1').overrideWith((ref) async => []),
+          ...await lakeOverrides(inLake: true),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SiteTerrainPane(siteId: 'site-1', onLakeFailed: reports.add),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
+    // The view keeps retrying: a tile arrives before the pane rebuilds.
+    scene.onStatus!(LakeViewStatus.failed);
+    scene.onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+    expect(find.byType(Dive3dInteractiveViewport), findsNothing);
+    expect(reports, [true, false]);
   });
 
   testWidgets('without seascape terrain a failed lake keeps its own message', (

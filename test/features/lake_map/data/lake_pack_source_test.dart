@@ -265,6 +265,71 @@ void main() {
       expect(await s.probe(inLake), isNotNull);
       expect(keptReads, 0);
     });
+
+    test('a pack that gives no locator is asked again only after a pause, '
+        'not at every lookup', () async {
+      var now = DateTime(2026, 12, 21);
+      var asks = 0;
+      final s = LakePackSource(
+        locator: () async {
+          asks++;
+          return null;
+        },
+        tiles: () async => _Repo(),
+        clock: () => now,
+      );
+      for (var i = 0; i < 5; i++) {
+        expect(await s.probe(inLake), isNull);
+      }
+      expect(asks, 1);
+      now = now.add(s.liveRecheck);
+      await s.probe(inLake);
+      expect(asks, 2);
+    });
+
+    test(
+      'a load on its way is taken when it lands, without asking again',
+      () async {
+        final load = Completer<LakeLocator?>();
+        var asks = 0;
+        final s = LakePackSource(
+          locator: () {
+            asks++;
+            return load.future;
+          },
+          tiles: () async => _Repo(),
+        );
+        expect(await s.probe(inLake), isNull);
+        load.complete(_locator());
+        await Future<void>.delayed(Duration.zero);
+        expect(await s.probe(inLake), isNotNull);
+        expect(asks, 1);
+      },
+    );
+
+    test('while the pack reloads or fails, the locator it last gave wins '
+        'over an older kept copy', () async {
+      var now = DateTime(2026, 12, 21);
+      final published = _locator();
+      final older = _locator();
+      Future<LakeLocator?> Function() next = () async => published;
+      final decided = <LakeLocator>[];
+      final s = LakePackSource(
+        locator: () => next(),
+        keptLocator: () async => older,
+        tiles: () async => _Repo(),
+        onLocator: (l) async => decided.add(l),
+        clock: () => now,
+      );
+      expect(await s.probe(inLake), isNotNull);
+      next = () => Completer<LakeLocator?>().future; // reloading
+      now = now.add(s.liveRecheck);
+      expect(await s.probe(inLake), isNotNull);
+      next = () async => throw Exception('offline');
+      now = now.add(s.liveRecheck);
+      expect(await s.probe(inLake), isNotNull);
+      expect(decided, [same(published)]);
+    });
   });
 
   test('a grid from an older offline archive carries that revision and is '

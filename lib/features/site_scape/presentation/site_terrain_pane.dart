@@ -70,12 +70,18 @@ class SiteTerrainPane extends ConsumerStatefulWidget {
   /// See [Dive3dInteractiveViewport.insideScrollingPage].
   final bool insideScrollingPage;
 
+  /// Called when the site's lake terrain cannot be read, and again (with
+  /// false) once it is drawn: a host with a view of its own for a site
+  /// without terrain can take over when the seascape has none either.
+  final ValueChanged<bool>? onLakeFailed;
+
   const SiteTerrainPane({
     super.key,
     required this.siteId,
     this.leadingActions = const [],
     this.playbackContext,
     this.insideScrollingPage = false,
+    this.onLakeFailed,
   });
 
   @override
@@ -270,6 +276,15 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
               if (mounted && _failedLake != key) {
                 setState(() => _failedLake = key);
               }
+              widget.onLakeFailed?.call(true);
+            },
+            // A lake that draws again (the view retries on its own) is kept,
+            // even if the seascape becomes ready later.
+            onRecovered: () {
+              if (mounted && _failedLake == key) {
+                setState(() => _failedLake = null);
+              }
+              widget.onLakeFailed?.call(false);
             },
             chips: (hasLinkedRoute) =>
                 _overlayChips(widget.playbackContext, hasLinkedRoute),

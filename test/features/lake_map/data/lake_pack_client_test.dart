@@ -316,6 +316,44 @@ void main() {
       );
       expect(down.fetchManifest(), _fails(LakePackFailure.network));
     });
+
+    test('an answer read from disk is marked as the kept copy', () async {
+      await keepPair();
+      final live = kept(online);
+      expect(live.isKeptCopy((await live.fetchManifest())!), isFalse);
+      final down = kept(offline);
+      expect(down.isKeptCopy((await down.fetchManifest())!), isTrue);
+      final gone = kept((req) async => http.Response('', 404));
+      expect(gone.isKeptCopy((await gone.fetchManifest())!), isTrue);
+    });
+
+    test('outlines replaced or gone at the URL are reported, not hidden by '
+        'the kept copy, which stays readable on its own', () async {
+      await keepPair();
+      for (final (answer, reason) in [
+        (
+          http.Response('{"type":"FeatureCollection","features":[]}', 200),
+          LakePackFailure.checksumMismatch,
+        ),
+        (http.Response('', 404), LakePackFailure.missing),
+      ]) {
+        final client = kept(
+          (req) async => req.url == _outlinesUrl
+              ? answer
+              : http.Response.bytes(utf8.encode(_manifest()), 200),
+        );
+        final manifest = (await client.fetchManifest())!;
+        await expectLater(client.fetchOutlines(manifest), _fails(reason));
+        final outlines = await client.keptOutlines(manifest);
+        expect(outlines!.single.waterId, 'ch-zuerichsee');
+      }
+    });
+
+    test('kept outlines are null when none match the manifest', () async {
+      final client = kept(online);
+      final manifest = (await client.fetchManifest())!;
+      expect(await client.keptOutlines(manifest), isNull);
+    });
   });
 
   test('a missing outlines file is missing, not a status error', () async {
