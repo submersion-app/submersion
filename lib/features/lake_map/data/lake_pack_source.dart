@@ -132,9 +132,9 @@ class LakePackSource implements BathymetrySource {
   static const _coverageMarginDegrees = 0.01;
 
   /// The locator, or null when no pack is published. A pack that cannot
-  /// be read right now (network) or is published but unusable (a newer
-  /// schema, a broken manifest) throws [BathymetryFetchException] for a
-  /// point near its waters: the resolver must not cache another source's
+  /// be read right now (network), is not published right now, or is
+  /// published but unusable (a newer schema, a broken manifest) throws
+  /// [BathymetryFetchException] for a point near its waters: the resolver must not cache another source's
   /// grid as final for a lake the pack covers, after at most [nearWait].
   /// Anywhere else it declines, after at most [farWait], as
   /// [BathymetrySource.probe] asks: failing
@@ -150,6 +150,13 @@ class LakePackSource implements BathymetrySource {
       if (!near) return null;
       _log.debug('Lake pack unavailable', error: e);
       throw BathymetryFetchException('lake pack unavailable: $e');
+    }
+    if (locator == null && near) {
+      // Nothing published right now, which a release being re-uploaded also
+      // answers for a moment: declined, another source's grid (or "empty")
+      // would be cached as final for a lake the pack covers, and kept once
+      // the pack is back.
+      throw const BathymetryFetchException('no lake pack published');
     }
     if (locator != null && !identical(locator.manifest, _seenManifest)) {
       _seenManifest = locator.manifest;

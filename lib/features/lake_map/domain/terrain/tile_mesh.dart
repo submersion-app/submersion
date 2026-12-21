@@ -118,7 +118,11 @@ TileMeshData buildTileMesh(TileMeshJob job) {
   final rgba = job.rgba;
   for (var i = 0; i < n * n; i++) {
     final o = i * 4;
-    heights[i] = terrariumElevation(rgba[o], rgba[o + 1], rgba[o + 2]);
+    // A fully transparent pixel is no data whatever its colour, as for the
+    // bathymetry grid read from the same archive.
+    heights[i] = rgba[o + 3] == 0
+        ? double.nan
+        : terrariumElevation(rgba[o], rgba[o + 1], rgba[o + 2]);
   }
 
   final pad = job.pad;

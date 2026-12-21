@@ -161,6 +161,32 @@ void main() {
     );
   });
 
+  test('no pack published near its waters is a transient failure', () async {
+    // A release being re-uploaded answers 404 for a moment: taken as "no
+    // pack", another source's grid (or "empty") was cached as final for a
+    // lake the pack covers, and kept once the pack was back.
+    final s = LakePackSource(
+      locator: () async => null,
+      tiles: () async => _Repo(),
+    );
+    await expectLater(
+      s.probe(inLake),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+  });
+
+  test('no pack published declines away from its waters', () async {
+    final s = LakePackSource(
+      locator: () async => null,
+      tiles: () async => _Repo(),
+    );
+    expect(await s.probe(const GeoPoint(12.16, -68.29)), isNull);
+  });
+
   test('an unreachable pack declines away from its waters', () async {
     // At sea: "could not ask" must not keep this site from caching its grid
     // for as long as the pack cannot be reached.

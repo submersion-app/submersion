@@ -132,7 +132,10 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         // and is never fetched), then global GMRT, then the coarse
         // public-domain fallback.
         sources: [
-          lakePack,
+          // Not on the web: it reads no pack there (release assets send no
+          // CORS headers), and near its lakes "no pack" fails as transient,
+          // which would keep every grid there from being cached.
+          if (!kIsWeb) lakePack,
           swissSource,
           NoaaDemSource(),
           EmodnetSource(),

@@ -97,6 +97,17 @@ void main() {
     expect(tile.maxY, 0);
   });
 
+  test('a transparent pixel is no data, whatever its colour', () {
+    // The bathymetry grid skips such pixels of the same archive; meshed,
+    // they became opaque ground and drew a water surface over it.
+    final rgba = flat(16, -10);
+    for (var i = 3; i < rgba.length; i += 4) {
+      rgba[i] = 0;
+    }
+    final tile = build(rgba, 16);
+    expect(tile.isEmpty, isTrue);
+  });
+
   test('a lake bed gets a water surface, dry land does not', () {
     final lake = buildTileMesh(job(flat(16, -20), 16, resolution: 8));
     expect(lake.waterIndices, isNotEmpty);

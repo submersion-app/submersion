@@ -27,16 +27,19 @@ class ArchiveChangedException extends RangeReadException {
 }
 
 /// What a 206 answer says it holds, from `Content-Range: bytes a-b/total`:
-/// the first byte and the file's size (null when the server sends `*`).
-/// Null when [header] is missing or in another form.
-({int start, int? total})? parseContentRange(String? header) {
+/// the first and last byte and the file's size (null when the server sends
+/// `*`). Null when [header] is missing or in another form.
+({int start, int end, int? total})? parseContentRange(String? header) {
   if (header == null) return null;
-  final m = RegExp(r'^\s*bytes\s+(\d+)-\d+/(\d+|\*)\s*$').firstMatch(header);
+  final m = RegExp(r'^\s*bytes\s+(\d+)-(\d+)/(\d+|\*)\s*$').firstMatch(header);
   if (m == null) return null;
   final start = int.tryParse(m[1]!);
-  final total = m[2] == '*' ? null : int.tryParse(m[2]!);
-  if (start == null || (m[2] != '*' && total == null)) return null;
-  return (start: start, total: total);
+  final end = int.tryParse(m[2]!);
+  final total = m[3] == '*' ? null : int.tryParse(m[3]!);
+  if (start == null || end == null || (m[3] != '*' && total == null)) {
+    return null;
+  }
+  return (start: start, end: end, total: total);
 }
 
 /// Random access to the bytes of one file, local or remote.
@@ -201,8 +204,15 @@ class HttpRangeSource implements RangeSource {
       }
       final status = response.statusCode;
       if (status == 206) {
-        _checkRange(response, offset);
-        return await _body(response, length, abort);
+        final expected = _checkRange(response, offset, length);
+        final bytes = await _body(response, length, abort);
+        if (expected != null && bytes.length != expected) {
+          // Cut on the way: what arrived is not the range the answer named.
+          throw RangeReadException(
+            'got ${bytes.length} bytes of a $expected-byte range',
+          );
+        }
+        return bytes;
       }
       // Every other answer is dropped unread: release its connection.
       await _discard(response);
@@ -225,23 +235,36 @@ class HttpRangeSource implements RangeSource {
   }
 
   /// Refuses an answer for another range, or one from a file of another
-  /// size than the first answer's. A server that sends no Content-Range is
-  /// taken at its word.
-  void _checkRange(http.StreamedResponse response, int offset) {
+  /// size than the first answer's, and returns the bytes its range holds.
+  /// Its bytes would be cached under the tile asked for, so the range must
+  /// start at [offset] and end within the [length] asked; it may end early
+  /// only at the end of the file (else it was cut short, for now). A server
+  /// that sends no Content-Range is taken at its word.
+  int? _checkRange(http.StreamedResponse response, int offset, int length) {
     final header = response.headers['content-range'];
     final range = parseContentRange(header);
-    if (range == null) return;
+    if (range == null) return null;
     final known = _size;
     final total = range.total;
     if (known != null && total != null && total != known) {
       unawaited(_discard(response));
       throw ArchiveChangedException('size $total, was $known');
     }
-    if (range.start != offset) {
+    final last = offset + length - 1;
+    if (range.start != offset || range.end < range.start || range.end > last) {
       unawaited(_discard(response));
-      throw RangeReadException('got $header for $offset', transient: false);
+      throw RangeReadException(
+        'got $header for $offset-$last',
+        transient: false,
+      );
+    }
+    final size = total ?? known;
+    if (range.end < last && (size == null || range.end != size - 1)) {
+      unawaited(_discard(response));
+      throw RangeReadException('got $header for $offset-$last: cut short');
     }
     _size ??= total;
+    return range.end - range.start + 1;
   }
 
   Future<http.StreamedResponse> _send(
