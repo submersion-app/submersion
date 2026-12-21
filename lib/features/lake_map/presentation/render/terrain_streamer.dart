@@ -54,10 +54,25 @@ class _Live {
     this.size = 0,
     this.water,
     this.material,
-  ]);
+  ]) : sparse = false;
 
-  /// Null for a tile without data.
+  /// A tile without a mesh: no data there, or none that a mesh at its level
+  /// catches.
+  _Live.empty({this.sparse = false})
+    : node = null,
+      vertices = 0,
+      triangles = 0,
+      heights = null,
+      size = 0,
+      water = null,
+      material = null;
+
+  /// Null for a tile without a mesh.
   final Node? node;
+
+  /// True when the tile has data but too little for a mesh at its level, so
+  /// its finer tiles are still worth asking for.
+  final bool sparse;
 
   /// The map imagery is set on [material]; until then the tile draws its
   /// depth colours whatever the surface mode.
@@ -285,7 +300,8 @@ class TerrainStreamer {
   TileState _stateOf(TileId id) {
     final live = _live[id];
     if (live == null) return TileState.absent;
-    return live.node == null ? TileState.empty : TileState.loaded;
+    if (live.node != null) return TileState.loaded;
+    return live.sparse ? TileState.sparse : TileState.empty;
   }
 
   /// A live tile at the water zoom carries the surface unless a coarser
@@ -479,7 +495,8 @@ class TerrainStreamer {
       final decoded = await _decode(source.archiveTile);
       if (_disposed) return;
       if (decoded == null) {
-        _live[id] = _Live(null, 0, 0);
+        _failed.remove(id);
+        _live[id] = _Live.empty();
         return;
       }
       var rgba = decoded.rgba;
@@ -505,7 +522,11 @@ class TerrainStreamer {
       if (_disposed) return;
       stats.fetched++;
       if (mesh.isEmpty) {
-        _live[id] = _Live(null, 0, 0);
+        // A tile with data whose mesh caught none of it, a pond a few
+        // pixels wide in a coarse tile, is sparse: its finer tiles may draw
+        // it. A tile without any data is empty and not looked into.
+        _failed.remove(id);
+        _live[id] = _Live.empty(sparse: terrariumHasData(rgba));
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
