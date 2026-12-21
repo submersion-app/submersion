@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -10,65 +12,125 @@ import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.
 
 final _log = LoggerService.forClass(LakePackClient);
 
+/// The longest pause between two tries of a transient failure.
+const kLakePackMaxRetryDelay = Duration(minutes: 1);
+
 final lakePackClientProvider = Provider<LakePackClient>((ref) {
   final client = LakePackClient();
   ref.onDispose(client.close);
   return client;
 });
 
-/// The published lake pack manifest; null when none is published (HTTP 404)
-/// or on the web (release assets send no CORS headers, issue #1511).
-/// Reading it takes the captions of the pack's sources, so a cached lake
-/// grid names its survey without waiting for a resolve.
+/// The published lake pack manifest; null when none is published (also
+/// answered while the pack re-uploads manifest.json to its release) or on
+/// the web (release assets send no CORS headers, issue #1511). Reading it
+/// takes the captions of the pack's sources, so a cached lake grid names its
+/// survey without waiting for a resolve.
 ///
-/// A failure stays an error: a network failure is retried, so the pack is
-/// not off until the app restarts; a pack that is published but unusable
-/// (a schema newer than this build, a broken manifest) is not retried, and
-/// the lake pack source then keeps the resolver from caching another
-/// source's grid as final for a lake the pack covers. Taken as "no pack",
-/// such a grid stayed cached after the pack worked again.
-final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
-  if (kIsWeb) return null;
+/// A failure stays an error, so the lake pack source keeps the resolver from
+/// caching another source's grid as final for a lake the pack covers: taken
+/// as "no pack", such a grid stayed cached after the pack worked again. A
+/// network failure is retried while a screen listens ([lakePackRetry]); a
+/// pack that is published but unusable (a proxy's block page, a wrong file
+/// at the URL) is not.
+///
+/// Only a manifest, or a schema this build does not know, is kept once
+/// nothing listens. Any other failure, and nothing published, is dropped
+/// with the last listener, so the next screen fetches again instead of
+/// finding the pack off until the app restarts. A kept manifest is fetched
+/// again when its outlines turn out replaced ([lakeLocatorProvider]).
+///
+/// A fetch that is running is kept until it ends, so a screen closed during
+/// a slow download does not throw the download away.
+final lakePackManifestProvider = FutureProvider.autoDispose<LakePackManifest?>((
+  ref,
+) async {
+  if (kIsWeb) {
+    ref.keepAlive();
+    return null;
+  }
+  final link = ref.keepAlive();
+  var keep = false;
   try {
     final manifest = await ref.watch(lakePackClientProvider).fetchManifest();
+    keep = manifest != null;
     if (manifest != null) registerLakePackCaptions(manifest);
     return manifest;
   } on LakePackException catch (e) {
-    if (!_transient(e)) _log.warning('Lake pack manifest unusable: $e');
+    if (!_transient(e)) {
+      keep = e.reason == LakePackFailure.unsupportedFormat;
+      _log.warning('Lake pack manifest unusable: $e');
+    }
     rethrow;
+  } finally {
+    if (!keep) link.close();
   }
 }, retry: lakePackRetry);
 
 /// Finds the lake of a point; null without a manifest. Unusable outlines
 /// (a checksum or format failure) are an error that is not retried, as for
-/// the manifest.
-final lakeLocatorProvider = FutureProvider<LakeLocator?>((ref) async {
+/// the manifest. Kept only once the outlines have loaded.
+///
+/// Like the manifest, a download of the outlines that is running is kept
+/// until it ends. The wait for the manifest is not: the manifest keeps its
+/// own fetch.
+///
+/// The pack updates its release in place, so outlines that are missing or
+/// do not match may mean the kept manifest is out of date: the manifest is
+/// fetched once more, and when the pack now publishes a different one, the
+/// kept one is replaced and the locator built again from it. An unchanged
+/// manifest is left as it is, so a file that is really missing costs one
+/// request more, not a loop.
+final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
+  ref,
+) async {
+  final client = ref.watch(lakePackClientProvider);
   final manifest = await ref.watch(lakePackManifestProvider.future);
-  if (manifest == null) return null;
+  if (manifest == null || !ref.mounted) return null;
+  final link = ref.keepAlive();
+  var keep = false;
   try {
-    final outlines = await ref
-        .watch(lakePackClientProvider)
-        .fetchOutlines(manifest);
+    final outlines = await client.fetchOutlines(manifest);
+    keep = true;
     return LakeLocator(manifest: manifest, outlines: outlines);
   } on LakePackException catch (e) {
-    if (!_transient(e)) _log.warning('Lake outlines unusable: $e');
+    if (_transient(e)) rethrow;
+    if ((e.reason == LakePackFailure.missing ||
+            e.reason == LakePackFailure.checksumMismatch) &&
+        await _publishedManifestDiffers(client, manifest) &&
+        ref.mounted) {
+      _log.info('Lake pack manifest changed; fetching it again');
+      ref.invalidate(lakePackManifestProvider);
+    } else {
+      _log.warning('Lake outlines unusable: $e');
+    }
     rethrow;
+  } finally {
+    if (!keep) link.close();
   }
 }, retry: lakePackRetry);
 
-/// Riverpod's retry for the lake pack providers: a network failure is
-/// retried as usual, an unusable pack is not (it would fail the same way,
-/// downloading the outlines again each time).
-Duration? lakePackRetry(int retryCount, Object error) =>
-    error is LakePackException && !_transient(error)
-    ? null
-    : ProviderContainer.defaultRetry(retryCount, error);
+/// Whether the pack now publishes a manifest other than [kept]. A network
+/// failure is rethrown, to be retried; an unusable answer is no reason to
+/// drop the manifest that works.
+Future<bool> _publishedManifestDiffers(
+  LakePackClient client,
+  LakePackManifest kept,
+) async {
+  try {
+    return await client.fetchManifest() != kept;
+  } on LakePackException catch (e) {
+    if (_transient(e)) rethrow;
+    return e.reason == LakePackFailure.unsupportedFormat;
+  }
+}
 
 /// [provider]'s value for a resolve, without waiting out a failure: the
 /// value it holds, else at once the error it holds, else its first fetch.
-/// While a retry is pending the provider's future does not settle, so
-/// awaiting it held every resolve near the pack's lakes (and every cached
-/// lake grid) until the last retry failed, which offline takes minutes.
+/// While a retry is pending the provider's future does not settle, and a
+/// network failure is retried for as long as anything listens, so awaiting
+/// it held every resolve near the pack's lakes (and every cached lake grid)
+/// until the connection came back.
 Future<T> readSettled<T>(Ref ref, FutureProvider<T> provider) {
   final state = ref.read(provider);
   if (state.hasValue) return Future.value(state.value as T);
@@ -95,6 +157,27 @@ final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
   return locator?.waterAt(point);
 });
 
-bool _transient(LakePackException e) =>
-    e.reason == LakePackFailure.network ||
-    e.reason == LakePackFailure.httpStatus;
+/// How long to wait before trying a failed lake pack provider again, or
+/// null not to. A transient failure is tried again for as long as a screen
+/// listens, with a pause that doubles up to [kLakePackMaxRetryDelay]:
+/// Riverpod's default gives up after ten tries, which on a diver's patchy
+/// connection is well before the signal comes back. Anything else, a
+/// missing or unusable file included, will not change by asking again.
+@visibleForTesting
+Duration? lakePackRetry(int retryCount, Object error) {
+  if (error is! LakePackException || !_transient(error)) return null;
+  final delay =
+      const Duration(milliseconds: 200) * math.pow(2, math.min(retryCount, 20));
+  return delay > kLakePackMaxRetryDelay ? kLakePackMaxRetryDelay : delay;
+}
+
+/// A failure that may pass by itself: no connection, or a server error or
+/// rate limit. A 4xx such as 403 or 410 will not.
+bool _transient(LakePackException e) => switch (e.reason) {
+  LakePackFailure.network => true,
+  LakePackFailure.httpStatus => switch (e.statusCode) {
+    null || 408 || 429 => true,
+    final code => code >= 500,
+  },
+  _ => false,
+};
