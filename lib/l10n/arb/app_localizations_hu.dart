@@ -8737,6 +8737,36 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_editSighting_save => 'Változások mentése';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'Faj módosítása';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Módosítod a fajt?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return '$from módosítása erre: $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'Ennél a merülésnél már szerepel: $to. Mentéskor a két észlelés összevonásra kerül: a darabszámok összeadódnak, a jegyzetek egyesülnek, a korábbi időpont marad.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotócímke is',
+      one: '$count fotócímke is',
+    );
+    return '$_temp0 módosul erre: $to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Módosítás';
+
+  @override
   String get diveLog_edit_add => 'Hozzáadás';
 
   @override
@@ -25097,6 +25127,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get planning_summary_savedPlans => 'Mentett tervek';
+
+  @override
+  String get planning_summary_deleteChanged =>
+      'Ezek a tervek időközben megváltoztak, ezért semmi sem lett törölve. Ellenőrizd őket, és próbáld újra.';
 
   @override
   String get planning_summary_noPlans => 'Még nincsenek mentett tervek';
@@ -60955,6 +60989,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'Más fajok...';
+
+  @override
+  String get media_species_changeSpecies => 'Faj módosítása';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return '$name fajának módosítása';
+  }
 
   @override
   String get media_species_noDiveHint =>

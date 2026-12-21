@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -123,21 +124,15 @@ class _SiteMediaViewerPageState extends ConsumerState<SiteMediaViewerPage>
     _pageController = PageController();
 
     // Set immersive mode for full-screen experience
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
+    enterImmersiveSystemUi(this);
   }
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     disposePhotoEditing();
     _pageController.dispose();
-    // Restore system UI
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
     super.dispose();
   }
 

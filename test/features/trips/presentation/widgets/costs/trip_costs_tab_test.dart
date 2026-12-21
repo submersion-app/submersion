@@ -44,6 +44,7 @@ TripCost _line(
   double quantity = 1,
   TripCostStatus status = TripCostStatus.paid,
   String currency = 'EUR',
+  DateTime? paidOn,
 }) => TripCost(
   id: id,
   tripId: 't1',
@@ -55,7 +56,9 @@ TripCost _line(
   unitAmount: amount,
   currency: currency,
   status: status,
-  paidOn: status == TripCostStatus.paid ? DateTime.utc(2026, 11, 2) : null,
+  paidOn:
+      paidOn ??
+      (status == TripCostStatus.paid ? DateTime.utc(2026, 11, 2) : null),
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
 );
@@ -156,6 +159,21 @@ void main() {
     expect(find.textContaining(RegExp(r'^Paid .*300\.00$')), findsOneWidget);
     // Read only here: no editing scope, so the buttons do nothing.
     expect(find.text('Mark paid'), findsNothing);
+  });
+
+  testWidgets('rows show planned first, then newest paid', (tester) async {
+    await pump(
+      tester,
+      TripCostsTab(trip: _trip),
+      lines: [
+        _line('deposit', 'Deposit', 300),
+        _line('nitrox', 'Nitrox', 8, status: TripCostStatus.planned),
+        _line('park', 'Park fee', 25, paidOn: DateTime.utc(2026, 11, 5)),
+      ],
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Nitrox'), lessThan(top('Park fee')));
+    expect(top('Park fee'), lessThan(top('Deposit')));
   });
 
   testWidgets('an empty trip explains the tab', (tester) async {

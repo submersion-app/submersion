@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/features/media/data/services/carried_exif.dart';
+import 'package:submersion/features/media/data/services/local_exif_loader.dart';
 import 'package:submersion/features/media_store/data/image_resize_job.dart';
 
 /// A source decoded and scaled by [NativeImageDecoder], as straight RGBA.
@@ -75,8 +77,8 @@ Future<ImageResizeResult> resizeToJpegFileNative(
       maxDimension: request.maxDimension,
       jpegQuality: request.jpegQuality,
       destinationPath: request.destinationPath,
-      exifPath: request.keepJpegMetadata ? request.sourcePath : null,
-      exifBytes: request.keepJpegMetadata ? _head(request.sourceBytes) : null,
+      exifPath: request.keepMetadata ? request.sourcePath : null,
+      exifBytes: request.keepMetadata ? _head(request.sourceBytes) : null,
     ),
   );
   return ImageResizeResult(ImageResizeOutcome.written, sizeBytes: sizeBytes);
@@ -165,12 +167,19 @@ Uint8List? _head(Uint8List? bytes) => bytes == null
     ? null
     : Uint8List.sublistView(bytes, 0, min(bytes.length, _exifHeadBytes));
 
-/// [job]'s source EXIF less its orientation, or null when it has none to
-/// carry: not asked for, not a JPEG, or unreadable.
+/// [job]'s source EXIF, made safe for the rendition by [carriedExif], or
+/// null when it has none to carry: not asked for, neither a JPEG nor a
+/// HEIC, or unreadable.
+///
+/// The format is told from the bytes, not the name, which can be wrong. A
+/// JPEG's EXIF sits in its head; a HEIC's is an item the `meta` box points
+/// at, so [readLocalExif] walks the file for it (issue #5985). A source
+/// handed over as bytes is only read as a JPEG: the compressed upload, the
+/// one caller that keeps metadata, always hands over a path.
 img.ExifData? _sourceExif(_RgbaEncodeJob job) {
   try {
-    var head = job.exifBytes;
     final path = job.exifPath;
+    var head = job.exifBytes;
     if (head == null && path != null) {
       final file = File(path).openSync();
       try {
@@ -180,17 +189,33 @@ img.ExifData? _sourceExif(_RgbaEncodeJob job) {
       }
     }
     if (head == null) return null;
-    final exif = img.decodeJpgExif(head);
-    if (exif == null || exif.isEmpty) return null;
-    // The engine turned the pixels upright as it decoded them.
-    exif.imageIfd['Orientation'] = null;
-    return exif;
+    final img.ExifData? exif;
+    if (_isJpeg(head)) {
+      exif = img.decodeJpgExif(head);
+    } else if (path != null && _isIsoBmff(head)) {
+      exif = readLocalExif(File(path), 'image/heic');
+    } else {
+      return null;
+    }
+    return carriedExif(exif);
   } on Object {
     // Metadata is a nicety: a source whose head cannot be parsed still
     // gets its rendition, without it.
     return null;
   }
 }
+
+/// A JPEG opens with its SOI marker.
+bool _isJpeg(Uint8List head) =>
+    head.length >= 2 && head[0] == 0xff && head[1] == 0xd8;
+
+/// An ISO-BMFF file (HEIC, HEIF, AVIF) opens with its `ftyp` box.
+bool _isIsoBmff(Uint8List head) =>
+    head.length >= 8 &&
+    head[4] == 0x66 && // f
+    head[5] == 0x74 && // t
+    head[6] == 0x79 && // y
+    head[7] == 0x70; // p
 
 /// The isolate body: JPEG-encodes already-small pixels and writes the file.
 /// Returns the file's length.

@@ -336,6 +336,14 @@ menu, and on the Planning list) lets you open, rename, duplicate, share, import
 and delete plans. A deleted plan can be restored with **Undo** for a few
 seconds.
 
+To delete several plans at once, use the **Saved plans** list under
+**Planning** (its own page on a phone, the right-hand pane on a tablet or
+computer). Tap **Select items** (the checklist button), tap the plans to check
+them, then choose **Delete** from the selection bar's menu and confirm. On a
+computer, Ctrl-click (Cmd-click on a Mac) also starts a selection and
+Shift-click selects a range. Selecting a series deletes the whole series. A
+delete from this list cannot be undone.
+
 A plan of several dives saves as one series: saving keeps every dive, and
 opening any of them opens the whole series on that dive. In **Saved plans** a
 series is one row, with its number of dives (and how many you have dived,
