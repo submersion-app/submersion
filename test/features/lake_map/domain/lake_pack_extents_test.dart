@@ -97,6 +97,14 @@ void main() {
     expect(v0.mayCover(const GeoPoint(47.125, 9.2)), isTrue); // Walensee
     expect(v0.mayCover(const GeoPoint(46.62, 14.15)), isTrue); // Woerthersee
     expect(v0.mayCover(const GeoPoint(48.2, 16.4)), isTrue); // Danube, Vienna
+    // The release also holds lakes in Germany and Finland, far north of
+    // the Alps: declined before any manifest was read, they kept another
+    // source's grid.
+    expect(v0.mayCover(const GeoPoint(52.437, 14.455)), isTrue); // Aalkasten
+    expect(v0.mayCover(const GeoPoint(53.105, 11.51)), isTrue); // Rudower See
+    expect(v0.mayCover(const GeoPoint(69.59, 28.9)), isTrue); // Kirakkajarvi
+    expect(v0.mayCover(const GeoPoint(62.57, 31.19)), isTrue); // Valkiajarvi
+    expect(v0.mayCover(const GeoPoint(59.33, 18.07)), isFalse); // Stockholm
     expect(v0.mayCover(const GeoPoint(12.16, -68.29)), isFalse); // Bonaire
     expect(v0.mayCover(const GeoPoint(27.9, 34.3)), isFalse); // Red Sea
   });

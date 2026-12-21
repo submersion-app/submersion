@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -21,6 +26,34 @@ void main() {
   });
 
   group('lakeWaterProvider', () {
+    test('shows a network failure the manifest keeps retrying', () async {
+      // The manifest's future stays pending through its retries: waiting on
+      // it alone left the lake map on a spinner for as long as the diver
+      // was offline.
+      final container = ProviderContainer(
+        overrides: [
+          lakePackClientProvider.overrideWithValue(
+            LakePackClient(
+              client: MockClient(
+                (_) async => throw http.ClientException('offline'),
+              ),
+              url: Uri.parse('https://example.org/manifest.json'),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final error = Completer<Object>();
+      final sub = container.listen(lakeWaterProvider('ch-alpha'), (_, next) {
+        if (next.hasError && !error.isCompleted) error.complete(next.error!);
+      }, fireImmediately: true);
+      addTearDown(sub.close);
+      expect(
+        await error.future.timeout(const Duration(seconds: 5)),
+        isA<LakePackException>(),
+      );
+    });
+
     test('finds a water by id, null for an unknown one or no pack', () async {
       final container = ProviderContainer(
         overrides: [

@@ -49,7 +49,7 @@ class LakePackSource implements BathymetrySource {
   /// that cannot be reached does not keep its grid from being cached.
   final bool Function(GeoPoint point) _mayCover;
 
-  /// A background read of the manifest is under way or has succeeded.
+  /// A background read of the manifest is under way or has found a pack.
   bool _checking = false;
 
   /// Called once for every manifest this source reads, e.g. to drop cached
@@ -135,16 +135,21 @@ class LakePackSource implements BathymetrySource {
       }
       final callback = onManifest;
       if (callback != null) {
-        callback(locator.manifest).catchError((Object e) {
+        final manifest = locator.manifest;
+        callback(manifest).catchError((Object e) {
           _log.warning('Could not drop stale lake grids', error: e);
+          // Reported again on the next read, so the cleanup is tried again
+          // in this session (PR review).
+          if (identical(_seenManifest, manifest)) _seenManifest = null;
         }).ignore();
       }
     }
     return locator;
   }
 
-  /// Reads the manifest in the background, at most once per source while
-  /// it succeeds: a newly published revision then drops its stale grids
+  /// Reads the manifest in the background, once per source after it has
+  /// found a pack (a failure or no usable pack is read again on the next
+  /// call): a newly published revision then drops its stale grids
   /// and new waters widen the known extents (through [onManifest]) without
   /// any request waiting on it. Called for points outside the known waters
   /// and on a cache hit of a lake grid, which never reaches [probe].
@@ -153,7 +158,11 @@ class LakePackSource implements BathymetrySource {
     _checking = true;
     unawaited(
       _safeLocator().then<void>(
-        (_) {},
+        (locator) {
+          // No usable pack yet (none published, or an unusable answer such
+          // as a captive portal's page): look again on the next call.
+          if (locator == null) _checking = false;
+        },
         onError: (Object _) {
           _checking = false; // tried again on the next call
         },

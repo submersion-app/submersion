@@ -13,8 +13,23 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 
 /// A lake pack water by its id; null when the manifest has no such water
 /// (renamed or dropped in a newer release) or no pack is published.
+///
+/// A failure of the manifest is shown even while the manifest retries it:
+/// its future stays pending through the retries, so waiting on it alone
+/// left the lake map on a spinner for as long as the diver was offline.
+/// The manifest retries; this does not.
 final lakeWaterProvider = FutureProvider.autoDispose.family<LakeWater?, String>(
   (ref, id) async {
+    // Only the failure is watched: a manifest that arrives must not
+    // rebuild this mid-load.
+    final failure = ref.watch(
+      lakePackManifestProvider.select(
+        (s) => s.hasError && !s.hasValue ? (s.error!, s.stackTrace!) : null,
+      ),
+    );
+    if (failure case (final error, final stack)) {
+      Error.throwWithStackTrace(error, stack);
+    }
     final manifest = await ref.watch(lakePackManifestProvider.future);
     if (manifest == null) return null;
     for (final water in manifest.waters) {
@@ -22,6 +37,7 @@ final lakeWaterProvider = FutureProvider.autoDispose.family<LakeWater?, String>(
     }
     return null;
   },
+  retry: (_, _) => null,
 );
 
 /// The diver's own dive sites in a water: inside its outline or within the
@@ -93,12 +109,16 @@ class LakeMapControlsNotifier extends Notifier<LakeMapControls> {
     );
   }
 
+  /// Issues all three writes at once, in call order: awaited one by one,
+  /// a quick second toggle could interleave with the first (PR review).
   Future<void> update(LakeMapControls controls) async {
     state = controls;
     final prefs = _prefs;
-    await prefs.setBool(_invertX, controls.invertX);
-    await prefs.setBool(_invertY, controls.invertY);
-    await prefs.setBool(_invertGrab, controls.invertGrab);
+    await Future.wait([
+      prefs.setBool(_invertX, controls.invertX),
+      prefs.setBool(_invertY, controls.invertY),
+      prefs.setBool(_invertGrab, controls.invertGrab),
+    ]);
   }
 }
 

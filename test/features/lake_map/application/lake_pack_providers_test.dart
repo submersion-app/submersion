@@ -464,6 +464,67 @@ void main() {
     });
   });
 
+  group('readLakeLocator, for a caller no screen holds', () {
+    // The bathymetry source reads the locator without listening. A bare
+    // ref.read let the autoDispose locator go while it waited for the
+    // manifest, and it then answered null: "no pack" on every launch.
+    Future<LakeLocator?> read(
+      ProviderContainer c, {
+      Duration wait = const Duration(seconds: 20),
+    }) => c.read(
+      Provider<Future<LakeLocator?> Function()>(
+        (ref) =>
+            () => readLakeLocator(ref, wait: wait),
+      ),
+    )();
+
+    test('gives the locator on the first read', () async {
+      final c = _container((req) async {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+        return http.Response(_manifest, 200);
+      });
+      expect(await read(c), isNotNull);
+    });
+
+    test('waits for the locator built from a replaced manifest', () async {
+      var manifestRequests = 0;
+      final c = _container((req) async {
+        if (req.url == _outlinesUrl) return http.Response('', 404);
+        if (req.url == _outlinesUrlB) {
+          return http.Response.bytes(_outlines, 200);
+        }
+        manifestRequests++;
+        return http.Response(
+          manifestRequests == 1 ? _manifest : _manifestB,
+          200,
+        );
+      });
+      final locator = await read(c);
+      expect(locator?.manifest.outlines!.url, _outlinesUrlB);
+    });
+
+    test('gives up after the wait and leaves nothing retrying', () {
+      fakeAsync((async) {
+        var calls = 0;
+        final c = _container((req) async {
+          calls++;
+          throw http.ClientException('offline');
+        });
+        Object? failure;
+        read(
+          c,
+          wait: const Duration(seconds: 5),
+        ).then<void>((_) {}, onError: (Object e) => failure = e);
+        async.elapse(const Duration(seconds: 6));
+        expect(failure, isA<TimeoutException>());
+        final before = calls;
+        async.elapse(const Duration(minutes: 10));
+        expect(calls, before);
+      });
+    });
+  });
+
   group('lake pack extents', () {
     Future<ProviderContainer> withPrefs(Map<String, Object> stored) async {
       SharedPreferences.setMockInitialValues(stored);

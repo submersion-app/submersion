@@ -94,7 +94,7 @@ Future<bool> _lakePackReadable(
   Duration timeout = const Duration(seconds: 30),
 }) async {
   try {
-    return await ref.read(lakeLocatorProvider.future).timeout(timeout) != null;
+    return await readLakeLocator(ref, wait: timeout) != null;
   } on Object {
     return false;
   }

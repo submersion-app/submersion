@@ -247,6 +247,47 @@ void main() {
     expect(reads, 2);
   });
 
+  test('a background check that found no pack is tried again', () async {
+    // An unusable manifest (a captive portal's page) answers null, like no
+    // pack published; the check must not stop for the rest of the session.
+    var reads = 0;
+    final s = LakePackSource(
+      locator: () async {
+        reads++;
+        return reads == 1 ? null : _locator();
+      },
+      tiles: () async => _Repo(),
+    );
+    s.checkForUpdates();
+    await pumpEventQueue();
+    s.checkForUpdates();
+    await pumpEventQueue();
+    s.checkForUpdates();
+    await pumpEventQueue();
+    expect(reads, 2);
+  });
+
+  test('a manifest whose callback failed is reported again', () async {
+    // The cleanup it drives (stale grids, waters new to the device) must be
+    // tried again in this session, not only after a relaunch.
+    var calls = 0;
+    final locator = _locator();
+    final s = LakePackSource(
+      locator: () async => locator,
+      tiles: () async => _Repo(),
+      onManifest: (m) async {
+        calls++;
+        if (calls == 1) throw Exception('database busy');
+      },
+    );
+    await s.probe(inLake);
+    await pumpEventQueue();
+    await s.probe(inLake);
+    await pumpEventQueue();
+    await s.probe(inLake);
+    expect(calls, 2);
+  });
+
   test('reports each manifest once and takes its captions', () async {
     var calls = 0;
     final locator = _locator();

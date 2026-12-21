@@ -23,11 +23,16 @@ class LakePackExtents {
   /// site, and LakePackSource takes a water within 1.5 km of it.
   static const marginDegrees = 0.02;
 
-  /// Release v0 holds lakes in Switzerland and Austria, the Austrian Danube
-  /// among them. Until a manifest has been read, a point in this envelope
-  /// may be in a pack water.
+  /// Release v0, which the pack updates in place, holds lakes in
+  /// Switzerland and Austria (the Austrian Danube among them), north-east
+  /// Germany and Finland: one envelope per region. Until a manifest has
+  /// been read, a point in them may be in a pack water. A water outside
+  /// them is declined until then, and its first grid may come from another
+  /// source and stay cached, so a region the pack adds belongs here too.
   static const releaseV0 = LakePackExtents([
     LakeBbox(west: 5.9, south: 45.8, east: 17.2, north: 48.9),
+    LakeBbox(west: 11.4, south: 51.3, east: 14.7, north: 53.6),
+    LakeBbox(west: 22.7, south: 59.8, east: 31.4, north: 69.7),
   ]);
 
   /// Whether [point] may lie in or next to a pack water.

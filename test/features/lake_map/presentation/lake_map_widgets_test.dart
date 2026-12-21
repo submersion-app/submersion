@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
@@ -131,6 +132,26 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('No lake data is available.'), findsOneWidget);
+    });
+
+    testWidgets('shows a network failure while it is retried', (tester) async {
+      // A retried failure is loading with its error: a plain when() showed
+      // a spinner for as long as the diver was offline.
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            lakePackManifestProvider.overrideWith(
+              (ref) async =>
+                  throw const LakePackException(LakePackFailure.network),
+            ),
+          ],
+          child: const LakeListPage(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Retry'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('offers a retry when the manifest fails', (tester) async {

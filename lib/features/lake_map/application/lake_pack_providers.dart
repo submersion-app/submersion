@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -103,6 +104,32 @@ final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
     if (!keep) link.close();
   }
 }, retry: lakePackRetry);
+
+/// The locator, for a caller no screen holds, such as the bathymetry
+/// source: listens while it reads. A bare `ref.read` lets the autoDispose
+/// locator go while it waits for the manifest, and it then answers null,
+/// which a caller takes as "no pack". A locator that found its outlines
+/// replaced answers null while it fetches the manifest again; the one built
+/// again is waited for.
+///
+/// While the network is down the providers keep retrying and their future
+/// stays pending: past [wait] this throws a [TimeoutException], and the
+/// listener is let go, so nothing goes on retrying for the caller.
+Future<LakeLocator?> readLakeLocator(
+  Ref ref, {
+  Duration wait = const Duration(seconds: 20),
+}) async {
+  final sub = ref.listen(lakeLocatorProvider.future, (_, _) {});
+  try {
+    final first = sub.read();
+    final locator = await first.timeout(wait);
+    if (locator != null) return locator;
+    final again = sub.read();
+    return identical(again, first) ? null : await again.timeout(wait);
+  } finally {
+    sub.close();
+  }
+}
 
 /// Whether the pack now publishes a manifest other than [kept]. A network
 /// failure is rethrown, to be retried; an unusable answer is no reason to

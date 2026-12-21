@@ -432,7 +432,11 @@ class TerrainStreamer {
 
   void _attach(TileId id, _Live live) {
     _live[id] = live;
-    if (live.water != null) scene.add(live.water!);
+    if (live.water != null) {
+      // The stand-in that hid it may be gone (PR review).
+      live.water!.visible = _waterVisible(id);
+      scene.add(live.water!);
+    }
     if (live.node != null) {
       live.node!.visible = _render.contains(id);
       scene.add(live.node!);

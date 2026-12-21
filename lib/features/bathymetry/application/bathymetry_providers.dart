@@ -103,7 +103,9 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     final db = LocalCacheDatabaseService.instance.database;
     late final BathymetryRepository repository;
     final lakePack = LakePackSource(
-      locator: () => ref.read(lakeLocatorProvider.future),
+      // Read while listening: no screen holds the locator here, and a bare
+      // read answered "no pack" while the manifest was still on its way.
+      locator: () => readLakeLocator(ref, wait: LakePackSource.locatorWait),
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
       // Outside the waters known from the last manifest (or release v0) a
       // request never waits on the pack (issue #1511, PR review).
