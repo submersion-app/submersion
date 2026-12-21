@@ -57459,6 +57459,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get media_cache_cardTitle => 'Gestión de la caché';
 
   @override
+  String get media_cache_cardDescription =>
+      'Imágenes cargadas desde URL, feeds de manifiesto y recursos compartidos de Synology. Las entradas antiguas se eliminan solas con el tiempo, por eso aquí no hay un tamaño que ajustar.';
+
+  @override
   String get media_cache_clearAction => 'Borrar caché';
 
   @override
@@ -62613,14 +62617,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Imágenes decodificadas que se conservan en memoria para las galerías y el visor a pantalla completa. Se aplica de inmediato y solo en este dispositivo.';
+      'Imágenes decodificadas que se conservan en memoria para las galerías y el visor a pantalla completa. Se aplica de inmediato y solo en este dispositivo. Se vacía al cerrar la aplicación.';
 
   @override
   String get settings_mediaCache_disk_title => 'Caché de miniaturas en disco';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Miniaturas guardadas en este dispositivo. Los originales y las copias comprimidas no se cuentan.';
+      'Miniaturas guardadas en este dispositivo. Los originales, las copias comprimidas y las imágenes de fuentes de red como Synology no se cuentan; las imágenes de red tienen su propia caché en Fuentes de red.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Vaciar caché';
@@ -62631,6 +62635,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'No se pudo vaciar la caché de miniaturas';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'En uso: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Caché de miniaturas vaciada, $size liberados';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Ver todo el uso de almacenamiento';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originales, copias comprimidas, imágenes de red y todo lo demás en este dispositivo';
 
   @override
   String get media_status_transferFailed => 'Falló la subida';

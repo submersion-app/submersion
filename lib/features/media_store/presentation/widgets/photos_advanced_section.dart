@@ -144,6 +144,16 @@ class _PhotosAdvancedSectionState extends ConsumerState<PhotosAdvancedSection> {
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: MediaCacheSettingsCard(),
         ),
+        // The pools the card does not govern (originals, compressed copies,
+        // network images) are on Storage usage (issue #6008).
+        ListTile(
+          key: const Key('media-storage-usage'),
+          leading: const Icon(Icons.pie_chart_outline),
+          title: Text(l10n.settings_mediaCache_storageUsage_title),
+          subtitle: Text(l10n.settings_mediaCache_storageUsage_subtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.pushSettingsPage('/settings/storage-usage'),
+        ),
         Builder(
           builder: (tileContext) => ListTile(
             key: const Key('media-export-report'),

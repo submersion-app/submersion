@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -30,6 +31,20 @@ class NetworkCacheCard extends ConsumerWidget {
             child: Text(
               context.l10n.media_cache_cardTitle,
               style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          // What this cache holds, and why it has no size to set: the
+          // network image cache has no byte budget (issue #1375, #6008).
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              0,
+              Spacing.s16,
+              Spacing.s8,
+            ),
+            child: Text(
+              context.l10n.media_cache_cardDescription,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
           ListTile(

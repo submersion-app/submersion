@@ -242,7 +242,7 @@ You can add photos by pasting one or more HTTP/HTTPS URLs directly into the pick
 Per-host **credentials** can be saved under **Network sources**: enter a hostname and authentication details once, and the app attaches those credentials to every request to that host.
 
 > [!TIP]
-> **Settings > Data > Photos & videos > Photo library & sources > Network sources** lists all saved hosts, active manifest subscriptions, a cache-size indicator with a clear-cache action, and a **Scan all network media** button that re-verifies every URL-sourced photo in your library.
+> **Settings > Data > Photos & videos > Photo library & sources > Network sources** lists all saved hosts, active manifest subscriptions, a cache-size indicator with a clear-cache action, and a **Scan all network media** button that re-verifies every URL-sourced photo in your library. Images from URLs, manifest feeds and Synology shares have this cache of their own: it has no size to set, since old entries are removed on their own after a while, and the thumbnail cache under **Photos & videos > Advanced > Cache** does not include them.
 
 ---
 

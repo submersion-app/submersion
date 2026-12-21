@@ -41,6 +41,20 @@ Widget _wrap(_StubDiag diag) => ProviderScope(
 );
 
 void main() {
+  testWidgets('says what the cache holds and why it has no size to set '
+      '(issue #6008)', (tester) async {
+    await tester.pumpWidget(_wrap(_StubDiag(initialSize: 0)));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Images loaded from URLs, manifest feeds and Synology shares. Old '
+        'entries are removed on their own after a while, so there is no size '
+        'to set here.',
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows the human-formatted cache size', (tester) async {
     await tester.pumpWidget(_wrap(_StubDiag(initialSize: 1024 * 1024 * 5)));
     await tester.pumpAndSettle();

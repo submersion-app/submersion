@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
 import 'package:submersion/features/settings/presentation/providers/data_health_providers.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/media_store/presentation/widgets/photos_adva
 import 'package:submersion/features/settings/presentation/widgets/media_cache_settings_card.dart';
 import 'package:submersion/features/settings/presentation/providers/media_badge_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/media_cache_usage_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -67,6 +69,15 @@ void main() {
   /// What the stand-in clear does; a test swaps in one that fails.
   late Future<void> Function() emptyDiskCache;
 
+  /// Decoded image bytes the card reports in memory (issue #6008).
+  late int memoryInUse;
+
+  /// Thumbnail pool bytes the card reports, null for unmeasured.
+  late int? diskInUse;
+
+  /// How often the card measured the thumbnail pool.
+  late int diskMeasured;
+
   setUp(() async {
     await setUpTestDatabase();
     SharedPreferences.setMockInitialValues({});
@@ -74,6 +85,9 @@ void main() {
     appliedMemoryBytes = [];
     emptied = 0;
     emptyDiskCache = () async => emptied++;
+    memoryInUse = 0;
+    diskInUse = null;
+    diskMeasured = 0;
   });
 
   tearDown(() => tearDownTestDatabase());
@@ -88,6 +102,11 @@ void main() {
           onEmptyDiskCache: () => emptyDiskCache(),
         ),
       ),
+      imageCacheUsageProvider.overrideWith((ref) => memoryInUse),
+      thumbnailCacheUsageProvider.overrideWith((ref) async {
+        diskMeasured++;
+        return diskInUse;
+      }),
       accountProviderRegistryProvider.overrideWithValue(
         AccountProviderRegistry([
           _FixedStatusAdapter(AccountKind.s3, AccountStatus.needsSignIn),
@@ -203,6 +222,68 @@ void main() {
     await tester.pump();
     expect(tester.widget<SwitchListTile>(tile).value, isFalse);
     expect(prefs.getBool(SettingsKeys.mediaTagBadges), isFalse);
+  });
+
+  testWidgets('the cache settings lead to the full storage usage '
+      '(issue #6008)', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(
+            body: SingleChildScrollView(
+              child: PhotosAdvancedSection(attached: false),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/settings/storage-usage',
+          builder: (context, state) =>
+              const Scaffold(body: Text('storage usage page')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          settingsProvider.overrideWith((ref) => _ColorSettingsNotifier()),
+          mediaCacheSettingsProvider.overrideWith(
+            (ref) => MediaCacheSettingsNotifier(
+              prefs,
+              applyMemoryCap: appliedMemoryBytes.add,
+              onEmptyDiskCache: () => emptyDiskCache(),
+            ),
+          ),
+          imageCacheUsageProvider.overrideWith((ref) => 0),
+          thumbnailCacheUsageProvider.overrideWith((ref) async => null),
+          accountProviderRegistryProvider.overrideWithValue(
+            AccountProviderRegistry(const []),
+          ),
+          mediaHealthProvider.overrideWithValue(
+            pickHealth(DataFeature.media, const []),
+          ),
+        ],
+        child: MaterialApp.router(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final tile = find.byKey(const Key('media-storage-usage'));
+    await tester.scrollUntilVisible(tile, 200);
+    expect(
+      find.descendant(of: tile, matching: find.text('Show full storage usage')),
+      findsOneWidget,
+    );
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('storage usage page'), findsOneWidget);
   });
 
   testWidgets('connected accounts page lists an account with status', (
@@ -386,6 +467,122 @@ void main() {
       await tester.pump();
 
       expect(find.text('Could not empty the thumbnail cache'), findsOneWidget);
+    });
+  });
+
+  // Issue #6008.
+  group('cache usage', () {
+    const mb = 1024 * 1024;
+    final button = find.byKey(const ValueKey('media_disk_cache_empty_button'));
+    final memoryUsage = find.byKey(const ValueKey('media_memory_cache_usage'));
+    final diskUsage = find.byKey(const ValueKey('media_disk_cache_usage'));
+
+    Future<void> pumpHub(WidgetTester tester) async {
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(app(const _CacheHost()));
+      await tester.pump();
+    }
+
+    testWidgets('each slider says what its cache holds now', (tester) async {
+      memoryInUse = 45 * mb;
+      diskInUse = 180 * mb;
+      await pumpHub(tester);
+
+      expect(tester.widget<Text>(memoryUsage).data, 'In use: 45 MB');
+      expect(tester.widget<Text>(diskUsage).data, 'In use: 180 MB');
+      // The size each may grow to stays where it was.
+      expect(find.text('128 MB'), findsOneWidget);
+      expect(find.text('512 MB'), findsOneWidget);
+    });
+
+    testWidgets('leaves the disk line out while it cannot be measured', (
+      tester,
+    ) async {
+      await pumpHub(tester);
+
+      expect(memoryUsage, findsOneWidget);
+      expect(diskUsage, findsNothing);
+    });
+
+    testWidgets('the subtitles say what each cache leaves out', (tester) async {
+      await pumpHub(tester);
+
+      expect(
+        find.textContaining('Emptied when the app closes.'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('images from network sources such as Synology'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('emptying says how much was freed and measures again', (
+      tester,
+    ) async {
+      diskInUse = 180 * mb;
+      emptyDiskCache = () async {
+        emptied++;
+        diskInUse = 0;
+      };
+      await pumpHub(tester);
+      expect(diskMeasured, 1);
+
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.text('Thumbnail cache emptied, 180 MB freed'),
+        findsOneWidget,
+      );
+      expect(diskMeasured, 2);
+      expect(tester.widget<Text>(diskUsage).data, 'In use: 0 B');
+    });
+
+    testWidgets('an empty pool is emptied without a freed size', (
+      tester,
+    ) async {
+      diskInUse = 0;
+      await pumpHub(tester);
+
+      await tester.tap(button);
+      await tester.pump();
+
+      expect(find.text('Thumbnail cache emptied'), findsOneWidget);
+    });
+
+    testWidgets('a failed empty measures nothing again', (tester) async {
+      diskInUse = 180 * mb;
+      emptyDiskCache = () async => throw StateError('no cache database');
+      await pumpHub(tester);
+
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Could not empty the thumbnail cache'), findsOneWidget);
+      expect(diskMeasured, 1);
+    });
+
+    testWidgets('a new disk size measures the pool again', (tester) async {
+      diskInUse = 600 * mb;
+      await pumpHub(tester);
+
+      diskInUse = 256 * mb;
+      final slider = tester.widget<Slider>(
+        find.byKey(const ValueKey('media_disk_cache_slider')),
+      );
+      final value = kDiskCacheStepsMb.indexOf(256).toDouble();
+      slider.onChanged!(value);
+      slider.onChangeEnd!(value);
+      await tester.pump();
+      await tester.pump();
+
+      expect(diskMeasured, 2);
+      expect(tester.widget<Text>(diskUsage).data, 'In use: 256 MB');
     });
   });
 }

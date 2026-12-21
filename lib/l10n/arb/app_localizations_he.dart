@@ -56185,6 +56185,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_cache_cardTitle => 'ניהול מטמון';
 
   @override
+  String get media_cache_cardDescription =>
+      'תמונות שנטענו מכתובות URL, מעדכוני מניפסט ומשיתופי Synology. רשומות ישנות נמחקות מעצמן לאחר זמן מה, ולכן אין כאן גודל להגדרה.';
+
+  @override
   String get media_cache_clearAction => 'ניקוי מטמון';
 
   @override
@@ -61253,14 +61257,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'תמונות מפוענחות שנשמרות בזיכרון עבור הגלריות והצגת מסך מלא. חל מיד, במכשיר זה בלבד.';
+      'תמונות מפוענחות שנשמרות בזיכרון עבור הגלריות והצגת מסך מלא. חל מיד, במכשיר זה בלבד. מתרוקן כשהאפליקציה נסגרת.';
 
   @override
   String get settings_mediaCache_disk_title => 'מטמון תמונות ממוזערות בדיסק';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'תמונות ממוזערות שנשמרות במכשיר זה. קובצי מקור ועותקים דחוסים אינם נספרים.';
+      'תמונות ממוזערות שנשמרות במכשיר זה. קובצי מקור, עותקים דחוסים ותמונות ממקורות רשת כמו Synology אינם נספרים; לתמונות רשת יש מטמון משלהן תחת מקורות רשת.';
 
   @override
   String get settings_mediaCache_disk_empty => 'ריקון המטמון';
@@ -61271,6 +61275,23 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'לא ניתן היה לרוקן את מטמון התמונות הממוזערות';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'בשימוש: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'מטמון התמונות הממוזערות רוקן, $size שוחררו';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title => 'הצגת כל השימוש באחסון';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'קובצי מקור, עותקים דחוסים, תמונות רשת וכל השאר במכשיר זה';
 
   @override
   String get media_status_transferFailed => 'ההעלאה נכשלה';

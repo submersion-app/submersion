@@ -90120,6 +90120,12 @@ abstract class AppLocalizations {
   /// **'Cache management'**
   String get media_cache_cardTitle;
 
+  /// No description provided for @media_cache_cardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Images loaded from URLs, manifest feeds and Synology shares. Old entries are removed on their own after a while, so there is no size to set here.'**
+  String get media_cache_cardDescription;
+
   /// Network Sources: clear the network image cache action
   ///
   /// In en, this message translates to:
@@ -97360,7 +97366,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaCache_memory_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only.'**
+  /// **'Decoded images kept in memory for the galleries and the full-screen viewer. Applies immediately, on this device only. Emptied when the app closes.'**
   String get settings_mediaCache_memory_subtitle;
 
   /// No description provided for @settings_mediaCache_disk_title.
@@ -97372,7 +97378,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaCache_disk_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Thumbnails kept on this device. Originals and compressed copies are not counted.'**
+  /// **'Thumbnails kept on this device. Originals, compressed copies and images from network sources such as Synology are not counted; network images have their own cache under Network sources.'**
   String get settings_mediaCache_disk_subtitle;
 
   /// No description provided for @settings_mediaCache_disk_empty.
@@ -97392,6 +97398,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not empty the thumbnail cache'**
   String get settings_mediaCache_disk_emptyFailed;
+
+  /// No description provided for @settings_mediaCache_inUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use: {size}'**
+  String settings_mediaCache_inUse(String size);
+
+  /// No description provided for @settings_mediaCache_disk_emptiedFreed.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail cache emptied, {size} freed'**
+  String settings_mediaCache_disk_emptiedFreed(String size);
+
+  /// No description provided for @settings_mediaCache_storageUsage_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show full storage usage'**
+  String get settings_mediaCache_storageUsage_title;
+
+  /// No description provided for @settings_mediaCache_storageUsage_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Originals, compressed copies, network images and everything else on this device'**
+  String get settings_mediaCache_storageUsage_subtitle;
 
   /// No description provided for @media_status_transferFailed.
   ///

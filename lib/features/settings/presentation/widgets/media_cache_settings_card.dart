@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/media_cache_usage_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 
@@ -24,6 +27,9 @@ class MediaCacheSettingsCard extends ConsumerWidget {
     final l10n = context.l10n;
     final settings = ref.watch(mediaCacheSettingsProvider);
     final notifier = ref.read(mediaCacheSettingsProvider.notifier);
+    // What each cache holds now, beside the size it may grow to (#6008).
+    final memoryUsed = ref.watch(imageCacheUsageProvider);
+    final diskUsed = ref.watch(thumbnailCacheUsageProvider).value;
 
     // The same style as Test Connection on the network settings page.
     Widget emptyButton({Key? key, VoidCallback? onPressed}) =>
@@ -42,6 +48,8 @@ class MediaCacheSettingsCard extends ConsumerWidget {
             icon: Icons.memory_outlined,
             title: l10n.settings_mediaCache_memory_title,
             subtitle: l10n.settings_mediaCache_memory_subtitle,
+            usage: l10n.settings_mediaCache_inUse(formatBytes(memoryUsed)),
+            usageKey: const ValueKey('media_memory_cache_usage'),
             steps: kMemoryCacheStepsMb,
             valueMb: settings.memoryCacheMb,
             onChanged: notifier.setMemoryCacheMb,
@@ -64,22 +72,40 @@ class MediaCacheSettingsCard extends ConsumerWidget {
             icon: Icons.sd_storage_outlined,
             title: l10n.settings_mediaCache_disk_title,
             subtitle: l10n.settings_mediaCache_disk_subtitle,
+            // Left out until measured, and where it cannot be.
+            usage: diskUsed == null
+                ? null
+                : l10n.settings_mediaCache_inUse(formatBytes(diskUsed)),
+            usageKey: const ValueKey('media_disk_cache_usage'),
             steps: kDiskCacheStepsMb,
             valueMb: settings.diskCacheMb,
-            onChanged: notifier.setDiskCacheMb,
+            onChanged: (mb) async {
+              await notifier.setDiskCacheMb(mb);
+              // A smaller size trims the pool at once.
+              if (context.mounted) refreshThumbnailCacheUsage(ref);
+            },
             trailing: emptyButton(
               key: const ValueKey('media_disk_cache_empty_button'),
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 final emptied = await notifier.emptyDiskCache();
+                if (emptied && context.mounted) {
+                  // Emptying clears the decoded images in memory as well.
+                  refreshThumbnailCacheUsage(ref);
+                  ref.invalidate(imageCacheUsageProvider);
+                }
                 messenger
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
                     SnackBar(
                       content: Text(
-                        emptied
-                            ? l10n.settings_mediaCache_disk_emptied
-                            : l10n.settings_mediaCache_disk_emptyFailed,
+                        !emptied
+                            ? l10n.settings_mediaCache_disk_emptyFailed
+                            : diskUsed != null && diskUsed > 0
+                            ? l10n.settings_mediaCache_disk_emptiedFreed(
+                                formatBytes(diskUsed),
+                              )
+                            : l10n.settings_mediaCache_disk_emptied,
                       ),
                     ),
                   );
@@ -101,6 +127,8 @@ class _CacheSizeSlider extends StatefulWidget {
     required this.steps,
     required this.valueMb,
     required this.onChanged,
+    this.usage,
+    this.usageKey,
     this.trailing,
   });
 
@@ -108,6 +136,10 @@ class _CacheSizeSlider extends StatefulWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+
+  /// What the cache holds now, under the subtitle; left out when null.
+  final String? usage;
+  final Key? usageKey;
   final List<int> steps;
   final int valueMb;
   final Future<void> Function(int mb) onChanged;
@@ -146,7 +178,17 @@ class _CacheSizeSliderState extends State<_CacheSizeSlider> {
           ListTile(
             leading: Icon(widget.icon),
             title: Text(widget.title),
-            subtitle: Text(widget.subtitle),
+            subtitle: switch (widget.usage) {
+              null => Text(widget.subtitle),
+              final usage => Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.subtitle),
+                  const SizedBox(height: Spacing.s4),
+                  Text(usage, key: widget.usageKey),
+                ],
+              ),
+            },
             trailing: Text(size, style: theme.textTheme.titleMedium),
           ),
           Padding(
