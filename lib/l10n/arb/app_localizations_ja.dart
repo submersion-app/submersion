@@ -6310,6 +6310,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courses_field_linkCertificationsHint => 'このコースで取得した認定をリンク';
 
   @override
+  String get courses_field_cost => '費用';
+
+  @override
+  String get courses_field_costCurrency => '通貨';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency（デフォルト）';
+  }
+
+  @override
   String get courses_field_location => '場所';
 
   @override
@@ -6332,6 +6343,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'インストラクター番号';
+
+  @override
+  String get courses_label_cost => '費用';
 
   @override
   String get courses_label_location => '場所';
@@ -30998,6 +31012,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_speciesId_model => 'モデル';
 
   @override
+  String get settings_speciesId_diverModel => '写真のダイバーを見つける';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      '写真のダイバーに印を付け、それぞれが誰かを指定できるようにします。';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => '未ダウンロード';
 
   @override
@@ -37434,7 +37455,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。対応形式はCSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloudデータベースなどです。';
+      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get transfer_import_aboutTitle => 'インポートについて';
@@ -37444,7 +37469,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'CSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloud';
+      'CSV、UDDF、Subsurface XML、Garmin FIT、および MacDive・Diving Log・DiveMate・Shearwater Cloud のログブック';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ファイルインポート';
@@ -37528,7 +37557,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transfer_section_exportTitle => 'ファイルエクスポート';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV、UDDFファイル';
+  String get transfer_section_importSubtitle => 'CSV、UDDF、他のアプリのログブック';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV、UDDFファイル';
 
   @override
   String get transfer_section_importTitle => 'ファイルインポート';
@@ -39611,7 +39643,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloudのデータベースなどに対応しています。';
+      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -39965,6 +40001,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_step_review => '確認';
+
+  @override
+  String get universalImport_step_selectFile => 'ファイル選択';
+
+  @override
+  String get universalImport_step_confirmSource => 'ソース確認';
+
+  @override
+  String get universalImport_step_mapFields => 'フィールド対応付け';
+
+  @override
+  String get universalImport_step_divers => 'ダイバー';
+
+  @override
+  String get universalImport_step_photos => '写真';
+
+  @override
+  String get importWizard_step_scan => '検索';
+
+  @override
+  String get importWizard_step_confirm => '確認';
+
+  @override
+  String get importWizard_step_download => 'ダウンロード';
+
+  @override
+  String get importWizard_step_signIn => 'サインイン';
+
+  @override
+  String get importWizard_step_fetch => '取得';
+
+  @override
+  String get importWizard_step_permissions => '権限';
+
+  @override
+  String get importWizard_step_dateRange => '期間';
+
+  @override
+  String get importWizard_step_files => 'ファイル';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format ファイルを検出しました';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'ファイル形式を認識できませんでした';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite データベースを検出しました';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app の $format ファイルを検出しました';
+  }
 
   @override
   String get universalImport_title => 'ファイルのインポート';
@@ -50010,6 +50101,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'インストラクター番号';
 
   @override
+  String get enum_courseField_cost => '費用';
+
+  @override
   String get enum_courseField_location => '場所';
 
   @override
@@ -50038,6 +50132,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'イントラ番号';
+
+  @override
+  String get enum_courseField_cost_short => '費用';
 
   @override
   String get enum_courseField_location_short => '場所';
@@ -54794,6 +54891,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '銀色のタイの仲間で、うなじと尾の付け根の手前に幅広い黒い帯が2本あり、地中海や東大西洋の岩礁の上を群れで泳ぎます。';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'シノノメサカタザメ';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'サメのような体つきのエイの仲間で、幅広く丸い頭、目の上と背中に沿ったとげのある隆起、灰色の地に白い斑点を持ち、インド西太平洋のサンゴ礁近くの砂地で休んでいます。';
+
+  @override
   String get common_action_done => '完了';
 
   @override
@@ -58671,6 +58775,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_unnamedFishLocked => '名前のない魚';
 
   @override
+  String get media_species_unnamedDiver => '名前のないダイバー、タップして名前を付ける';
+
+  @override
+  String get media_species_unnamedDiverLocked => '名前のないダイバー';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59360,6 +59470,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'この人は誰ですか？';
+
+  @override
+  String get media_people_dismissMark => 'この人については尋ねない';
 
   @override
   String get media_people_searchHint => 'バディを検索';
@@ -62296,6 +62409,80 @@ class AppLocalizationsJa extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'バッテリー：$start V → $end V（$change V）';
   }
+
+  @override
+  String get navTrack_console_title => 'コンソール設定';
+
+  @override
+  String get navTrack_console_planLoaded => '計画の読み込み';
+
+  @override
+  String get navTrack_console_mode => 'モード';
+
+  @override
+  String get navTrack_console_calibration => 'コンパス較正';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return '経過 $age・品質 $quality %・$field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => '偏角';
+
+  @override
+  String get navTrack_console_deviation => '自差';
+
+  @override
+  String get navTrack_console_distanceLog => '距離の計測';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return '外部センサー、100 mあたり$pulsesパルス';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return '一定速度、$speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => '取り付け角度';
+
+  @override
+  String get navTrack_console_selectedTarget => '選択中の目標';
+
+  @override
+  String get navTrack_console_plan => '計画';
+
+  @override
+  String get navTrack_console_planUnnamed => '名前のない計画';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'ウェイポイント $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance、方位 $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin => 'この計画には開始点がないため、地図には描画されません。';
+
+  @override
+  String get navTrack_console_planStart => '開始';
+
+  @override
+  String get navTrack_map_showPlan => '計画コースを表示';
+
+  @override
+  String get navTrack_map_hidePlan => '計画コースを非表示';
 
   @override
   String get navTrack_detail_noDiveLinked => 'リンクされたダイブなし';

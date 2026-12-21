@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_plans_list.dart';
@@ -69,6 +70,53 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No saved plans yet'), findsOneWidget);
+  });
+
+  testWidgets('the empty state opens the planner on a new plan', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/plans',
+      routes: [
+        GoRoute(
+          path: '/plans',
+          builder: (_, _) => const Scaffold(
+            body: SingleChildScrollView(child: SavedPlansList()),
+          ),
+        ),
+        GoRoute(
+          path: '/planning/dive-planner',
+          builder: (_, _) => const Text('PLANNER'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          divePlanSummariesProvider.overrideWith((ref) async => const []),
+        ],
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(SavedPlansList)),
+    );
+    final before = c.read(divePlanNotifierProvider).id;
+
+    await tester.tap(find.text('No saved plans yet'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('PLANNER'), findsOneWidget);
+    // A blank plan held nothing to lose, so a new one replaced it (#5872).
+    expect(c.read(divePlanNotifierProvider).id, isNot(before));
   });
 
   testWidgets("a single plan's link badge opens its dive in the log", (

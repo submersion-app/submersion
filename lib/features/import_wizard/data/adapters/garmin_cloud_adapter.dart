@@ -208,6 +208,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Sign In',
+      localizedLabel: (l10n) => l10n.importWizard_step_signIn,
       icon: Icons.login,
       builder: (context) => GarminCloudSignInStep(
         onSignedIn: setClient,
@@ -218,6 +219,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Fetch',
+      localizedLabel: (l10n) => l10n.importWizard_step_fetch,
       icon: Icons.cloud_download,
       builder: (context) =>
           GarminCloudFetchStep(client: _client, onDivesFetched: setParsedDives),

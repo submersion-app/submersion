@@ -6207,6 +6207,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courses_field_linkCertificationsHint => '关联此课程获得的证书';
 
   @override
+  String get courses_field_cost => '费用';
+
+  @override
+  String get courses_field_costCurrency => '币种';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency（默认）';
+  }
+
+  @override
   String get courses_field_location => '位置';
 
   @override
@@ -6229,6 +6240,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => '教练 #';
+
+  @override
+  String get courses_label_cost => '费用';
 
   @override
   String get courses_label_location => '位置';
@@ -30538,6 +30552,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_model => '模型';
 
   @override
+  String get settings_speciesId_diverModel => '在照片中查找潜水员';
+
+  @override
+  String get settings_speciesId_diverModelOffer => '在你的照片中标出潜水员，以便你指明每个人是谁。';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => '未下载';
 
   @override
@@ -36861,7 +36881,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      '使用「导入数据」以获得最佳体验——它会自动检测您的文件格式和来源应用。下方的各格式选项也可直接使用。';
+      '文件导入会自动检测文件格式和来源应用。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志数据库。';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '文件导入会自动检测文件格式和来源应用。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
 
   @override
   String get transfer_import_aboutTitle => '关于导入';
@@ -36870,7 +36894,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_import_fileImportSemanticLabel => '从文件导入潜水数据';
 
   @override
-  String get transfer_import_fileImportSubtitle => 'UDDF、Subsurface、CSV、FIT 等';
+  String get transfer_import_fileImportSubtitle =>
+      'CSV、UDDF、Subsurface XML、Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => '文件导入';
@@ -36951,7 +36980,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_section_exportTitle => '文件导出';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV、UDDF 文件';
+  String get transfer_section_importSubtitle => 'CSV、UDDF 及其他应用的日志';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV、UDDF 文件';
 
   @override
   String get transfer_section_importTitle => '文件导入';
@@ -38935,6 +38967,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
+      '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志数据库。';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
       '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
 
   @override
@@ -39275,6 +39311,61 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get universalImport_step_review => '审查';
+
+  @override
+  String get universalImport_step_selectFile => '选择文件';
+
+  @override
+  String get universalImport_step_confirmSource => '确认来源';
+
+  @override
+  String get universalImport_step_mapFields => '映射字段';
+
+  @override
+  String get universalImport_step_divers => '潜水员';
+
+  @override
+  String get universalImport_step_photos => '照片';
+
+  @override
+  String get importWizard_step_scan => '扫描';
+
+  @override
+  String get importWizard_step_confirm => '确认';
+
+  @override
+  String get importWizard_step_download => '下载';
+
+  @override
+  String get importWizard_step_signIn => '登录';
+
+  @override
+  String get importWizard_step_fetch => '获取';
+
+  @override
+  String get importWizard_step_permissions => '权限';
+
+  @override
+  String get importWizard_step_dateRange => '日期范围';
+
+  @override
+  String get importWizard_step_files => '文件';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '检测到 $format 文件';
+  }
+
+  @override
+  String get universalImport_detected_unknown => '无法识别文件格式';
+
+  @override
+  String get universalImport_detected_sqlite => '检测到 SQLite 数据库';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '检测到 $app $format 文件';
+  }
 
   @override
   String get universalImport_title => '导入数据';
@@ -49185,6 +49276,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_courseField_instructorNumber => '教练编号';
 
   @override
+  String get enum_courseField_cost => '费用';
+
+  @override
   String get enum_courseField_location => '位置';
 
   @override
@@ -49213,6 +49307,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => '教练号';
+
+  @override
+  String get enum_courseField_cost_short => '费用';
 
   @override
   String get enum_courseField_location_short => '位置';
@@ -53637,6 +53734,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '银色的鲷鱼，身上有两条宽阔的黑色横带，一条在颈背，一条在尾柄前，常成群游弋于地中海和东大西洋的岩礁上方。';
 
   @override
+  String get species_bowmouth_guitarfish_name => '圆犁头鳐';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      '外形似鲨的鳐类，头部宽圆，眼上方和背部有带刺的棱脊，灰色体表布满白色斑点，常伏在印度-西太平洋珊瑚礁附近的沙地上。';
+
+  @override
   String get common_action_done => '完成';
 
   @override
@@ -57397,6 +57501,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_unnamedFishLocked => '未命名的鱼';
 
   @override
+  String get media_species_unnamedDiver => '未命名的潜水员，点按以命名';
+
+  @override
+  String get media_species_unnamedDiverLocked => '未命名的潜水员';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -58079,6 +58189,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => '这是谁？';
+
+  @override
+  String get media_people_dismissMark => '不再询问此人';
 
   @override
   String get media_people_searchHint => '搜索潜伴';
@@ -60983,6 +61096,80 @@ class AppLocalizationsZh extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return '电池：$start V → $end V（$change V）';
   }
+
+  @override
+  String get navTrack_console_title => '控制台设置';
+
+  @override
+  String get navTrack_console_planLoaded => '计划载入时间';
+
+  @override
+  String get navTrack_console_mode => '模式';
+
+  @override
+  String get navTrack_console_calibration => '罗盘校准';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return '已过 $age · 质量 $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => '磁偏角';
+
+  @override
+  String get navTrack_console_deviation => '自差';
+
+  @override
+  String get navTrack_console_distanceLog => '距离测量';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return '外部传感器，每 100 m $pulses 个脉冲';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return '恒定速度，$speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => '安装角度';
+
+  @override
+  String get navTrack_console_selectedTarget => '已选目标';
+
+  @override
+  String get navTrack_console_plan => '计划';
+
+  @override
+  String get navTrack_console_planUnnamed => '未命名计划';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return '航点 $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance，方位 $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin => '此计划没有起点，因此不会在地图上绘制。';
+
+  @override
+  String get navTrack_console_planStart => '起点';
+
+  @override
+  String get navTrack_map_showPlan => '显示计划航线';
+
+  @override
+  String get navTrack_map_hidePlan => '隐藏计划航线';
 
   @override
   String get navTrack_detail_noDiveLinked => '未关联潜水记录';

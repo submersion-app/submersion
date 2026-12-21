@@ -511,18 +511,11 @@ int? _resolveTankGasIndex(
   // out as the diluent (issue #2318). Its usage tag decides.
   switch (tank.usage) {
     case 1: // DC_USAGE_OXYGEN
-      // The computer's own link, else a gas mix it tagged as oxygen (some
-      // computers report one without index-linking the tank, caught in review
-      // on #1972). Otherwise left gasless so the caller applies the 100% O2
-      // default (#726): Shearwater never links it and never tags a gas oxygen.
-      if (linked != null) return linked;
-      final oxygenGasIndex = gasMixes.indexWhere((g) => g.usage == 1);
-      return oxygenGasIndex >= 0 ? oxygenGasIndex : null;
+      return taggedSupplyGasIndex(tank, samples, gasMixes);
     case 2: // DC_USAGE_DILUENT
-      // The computer's own link, else the diluent actually breathed. Only
-      // when no gas is a diluent, tagged by the computer or inferred (issue
-      // #1801), do the generic rules below apply.
-      final diluent = linked ?? _breathedDiluentIndex(samples, gasMixes);
+      // Only when no gas is a diluent, tagged by the computer or inferred
+      // (issue #1801), do the generic rules below apply.
+      final diluent = taggedSupplyGasIndex(tank, samples, gasMixes);
       if (diluent != null) return diluent;
   }
   // 1. The computer's own tank->gas link, when it set one (non-Shearwater).
@@ -648,6 +641,39 @@ int Function(int timeSeconds) _activeGasCursor(List<BreathedGas> timeline) {
   };
 }
 
+/// The gas mix a CCR supply cylinder holds by its usage tag (issue #2318), as
+/// an index into [gasMixes], or null when the tag settles none.
+///
+/// * Oxygen (`usage == 1`): the computer's own link, else a gas mix it tagged
+///   as oxygen (some computers report one without index-linking the tank,
+///   caught in review on #1972). Otherwise null, and the caller applies the
+///   100% O2 default (#726): Shearwater never links it and never tags a gas
+///   oxygen.
+/// * Diluent (`usage == 2`): the computer's own link, else the diluent
+///   actually breathed ([_breathedDiluentIndex]).
+/// * Any other usage: null.
+///
+/// Shared with the Shearwater Cloud file import, whose export gives every
+/// cylinder the dive's first gas profile (issue #5933).
+int? taggedSupplyGasIndex(
+  pigeon.TankInfo tank,
+  List<pigeon.ProfileSample> samples,
+  List<pigeon.GasMix> gasMixes,
+) {
+  final linked = tank.gasMixIndex >= 0 && tank.gasMixIndex < gasMixes.length
+      ? tank.gasMixIndex
+      : null;
+  switch (tank.usage) {
+    case 1: // DC_USAGE_OXYGEN
+      if (linked != null) return linked;
+      final oxygenGasIndex = gasMixes.indexWhere((g) => g.usage == 1);
+      return oxygenGasIndex >= 0 ? oxygenGasIndex : null;
+    case 2: // DC_USAGE_DILUENT
+      return linked ?? _breathedDiluentIndex(samples, gasMixes);
+  }
+  return null;
+}
+
 /// The diluent-tagged gas mix (`usage == 2`) breathed in the most samples, or
 /// the first diluent-tagged one when none was breathed. Null when the computer
 /// tagged no gas mix as a diluent.
@@ -725,7 +751,10 @@ int _firstFreeIndex(pigeon.ParsedDive parsed) {
 /// `tankPressuresBar` is the complete record; the pair remains the fallback
 /// for sources that never report more than one tank per sample, the same rule
 /// `groupPressuresByTank` applies to the stored pressure series.
-Map<int, double> _sampleTankReadings(pigeon.ProfileSample sample) {
+///
+/// Shared with the file importers that parse raw device bytes
+/// (`ParsedDiveProfileMapper.samples`), which had the same gap (issue #5931).
+Map<int, double> sampleTankReadings(pigeon.ProfileSample sample) {
   final perTank = sample.tankPressuresBar;
   if (perTank != null) {
     return {
@@ -745,6 +774,6 @@ List<SurfacingProfilePoint> _surfacingPoints(List<pigeon.ProfileSample> s) => [
     SurfacingProfilePoint(
       timeSeconds: sample.timeSeconds,
       depthMeters: sample.depthMeters,
-      tankPressuresBar: _sampleTankReadings(sample),
+      tankPressuresBar: sampleTankReadings(sample),
     ),
 ];

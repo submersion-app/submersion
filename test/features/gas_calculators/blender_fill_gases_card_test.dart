@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -161,35 +162,322 @@ void main() {
     );
   });
 
-  testWidgets('the up/down arrows reorder the fill roles, not drag', (
+  testWidgets('dragging a row by its handle reorders and saves the fill '
+      'order (#5880)', (tester) async {
+    final repo = FakeAppSettingsRepository();
+    final ref = await _pump(
+      tester,
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
+    );
+    expect(ref.read(blenderFillOrderProvider), kDefaultBlenderFillOrder);
+
+    // Oxygen's handle, dragged past the helium row's middle.
+    final handle = find.byKey(const Key('blender-gas-drag-o2'));
+    final below = tester.getCenter(
+      find.byKey(const Key('blender-gas-price-he')),
+    );
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(
+        Offset(0, (below.dy - tester.getCenter(handle).dy + 40) / 10),
+      );
+      await tester.pump();
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    const moved = [BlenderGasRole.he, BlenderGasRole.o2, BlenderGasRole.topup];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+  });
+
+  testWidgets('a row keeps its height when it moves into or out of the '
+      'first slot (#5880)', (tester) async {
+    // The list sizes the dragged row's gap from the row as it was. A row
+    // whose spacing depended on its slot changed height when it moved, so
+    // the rows jumped once a drag ended.
+    final ref = await _pump(tester);
+    final o2Row = find.byKey(const ValueKey(BlenderGasRole.o2));
+    final firstSlotHeight = tester.getSize(o2Row).height;
+
+    ref.read(blenderFillOrderProvider.notifier).state = const [
+      BlenderGasRole.he,
+      BlenderGasRole.o2,
+      BlenderGasRole.topup,
+    ];
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(o2Row).height, firstSlotHeight);
+  });
+
+  testWidgets('the up/down arrows are gone (#5880)', (tester) async {
+    await _pump(tester);
+
+    expect(find.byIcon(Icons.arrow_upward), findsNothing);
+    expect(find.byIcon(Icons.arrow_downward), findsNothing);
+    expect(find.byIcon(Icons.drag_handle), findsNWidgets(3));
+  });
+
+  testWidgets('dragging a row elsewhere than its handle does not reorder', (
     tester,
   ) async {
+    final ref = await _pump(tester);
+
+    await tester.drag(find.text('O₂'), const Offset(0, 300));
+    await tester.pumpAndSettle();
+
+    expect(ref.read(blenderFillOrderProvider), kDefaultBlenderFillOrder);
+  });
+
+  testWidgets('a screen reader moves a row with the handle\'s actions '
+      '(#5880)', (tester) async {
     final repo = FakeAppSettingsRepository();
     final ref = await _pump(
       tester,
       overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
     );
 
-    expect(ref.read(blenderFillOrderProvider), kDefaultBlenderFillOrder);
-    // The default order is oxygen first, so its up arrow is disabled.
-    final o2Up = tester.widget<IconButton>(
-      find.byKey(const Key('blender-gas-move-up-o2')),
-    );
-    expect(o2Up.onPressed, isNull);
+    /// The screen reader actions on the handle of [role], by label.
+    Map<String, VoidCallback> actionsOf(String role) => {
+      for (final entry
+          in tester
+              .widget<Semantics>(find.byKey(Key('blender-gas-drag-$role')))
+              .properties
+              .customSemanticsActions!
+              .entries)
+        entry.key.label!: entry.value,
+    };
 
-    await tester.tap(find.byKey(const Key('blender-gas-move-down-o2')));
+    // The first row has no "up", the last no "down".
+    expect(actionsOf('o2').keys, ['Move O₂ down']);
+    expect(actionsOf('topup').keys, ['Move Topup up']);
+
+    actionsOf('o2')['Move O₂ down']!();
     await tester.pumpAndSettle();
-
     expect(ref.read(blenderFillOrderProvider), [
       BlenderGasRole.he,
       BlenderGasRole.o2,
       BlenderGasRole.topup,
     ]);
-    expect(repo.blenderPreferences?.fillOrder, [
+
+    actionsOf('topup')['Move Topup up']!();
+    await tester.pumpAndSettle();
+    const moved = [BlenderGasRole.he, BlenderGasRole.topup, BlenderGasRole.o2];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+  });
+
+  testWidgets('a focused handle moves its row with Alt+Up and Alt+Down '
+      '(#5880)', (tester) async {
+    final repo = FakeAppSettingsRepository();
+    final ref = await _pump(
+      tester,
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
+    );
+
+    Future<void> focusHandle(String role) async {
+      Focus.of(
+        tester.element(
+          find.descendant(
+            of: find.byKey(Key('blender-gas-drag-$role')),
+            matching: find.byIcon(Icons.drag_handle),
+          ),
+        ),
+      ).requestFocus();
+      await tester.pump();
+    }
+
+    Future<void> altPress(LogicalKeyboardKey key) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(key);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await tester.pumpAndSettle();
+    }
+
+    await focusHandle('o2');
+    // The first row has nowhere up to go.
+    await altPress(LogicalKeyboardKey.arrowUp);
+    expect(ref.read(blenderFillOrderProvider), kDefaultBlenderFillOrder);
+
+    await altPress(LogicalKeyboardKey.arrowDown);
+    const moved = [BlenderGasRole.he, BlenderGasRole.o2, BlenderGasRole.topup];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+
+    // The handle keeps focus as its row moves, so a second press goes on.
+    await altPress(LogicalKeyboardKey.arrowDown);
+    expect(ref.read(blenderFillOrderProvider), [
       BlenderGasRole.he,
-      BlenderGasRole.o2,
       BlenderGasRole.topup,
+      BlenderGasRole.o2,
     ]);
+  });
+
+  testWidgets('tapping the handle offers the moves as a menu (#5880)', (
+    tester,
+  ) async {
+    // Flutter web does not pass custom screen reader actions to the
+    // browser, so the handle is also a plain button that opens its moves.
+    final repo = FakeAppSettingsRepository();
+    final ref = await _pump(
+      tester,
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
+    );
+
+    await tester.tap(find.byKey(const Key('blender-gas-drag-o2')));
+    await tester.pumpAndSettle();
+
+    // The first row has nowhere up to go.
+    final up = tester.widget<MenuItemButton>(
+      find.widgetWithText(MenuItemButton, 'Move O₂ up'),
+    );
+    expect(up.onPressed, isNull);
+
+    await tester.tap(find.widgetWithText(MenuItemButton, 'Move O₂ down'));
+    await tester.pumpAndSettle();
+
+    const moved = [BlenderGasRole.he, BlenderGasRole.o2, BlenderGasRole.topup];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+    expect(find.widgetWithText(MenuItemButton, 'Move O₂ down'), findsNothing);
+  });
+
+  testWidgets('the handle reads as a button a screen reader can press '
+      '(#5880)', (tester) async {
+    // Flutter checks for live handles before tear-down runs, so this one is
+    // disposed in the body.
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+
+    expect(
+      tester.getSemantics(find.byKey(const Key('blender-gas-drag-he'))),
+      isSemantics(label: 'Helium', isButton: true, hasTapAction: true),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('Enter on a focused handle opens its menu with focus inside, '
+      'so the keyboard can pick a move (#5880)', (tester) async {
+    final repo = FakeAppSettingsRepository();
+    final ref = await _pump(
+      tester,
+      overrides: [appSettingsRepositoryProvider.overrideWithValue(repo)],
+    );
+    Focus.of(
+      tester.element(
+        find.descendant(
+          of: find.byKey(const Key('blender-gas-drag-he')),
+          matching: find.byIcon(Icons.drag_handle),
+        ),
+      ),
+    ).requestFocus();
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(MenuItemButton, 'Move Helium up'), findsOne);
+    expect(find.widgetWithText(MenuItemButton, 'Move Helium down'), findsOne);
+    // Focus left on the handle would go on to the price field below, so
+    // the first move holds it, and the arrow keys walk the menu.
+    FocusNode focusOf(String text) => Focus.of(tester.element(find.text(text)));
+    expect(focusOf('Move Helium up').hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(focusOf('Move Helium down').hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    const moved = [BlenderGasRole.o2, BlenderGasRole.topup, BlenderGasRole.he];
+    expect(ref.read(blenderFillOrderProvider), moved);
+    expect(repo.blenderPreferences?.fillOrder, moved);
+  });
+
+  testWidgets('a menu opened on the first row focuses its only move, down '
+      '(#5880)', (tester) async {
+    await _pump(tester);
+    Focus.of(
+      tester.element(
+        find.descendant(
+          of: find.byKey(const Key('blender-gas-drag-o2')),
+          matching: find.byIcon(Icons.drag_handle),
+        ),
+      ),
+    ).requestFocus();
+    await tester.pump();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    expect(
+      Focus.of(tester.element(find.text('Move O₂ down'))).hasPrimaryFocus,
+      isTrue,
+    );
+  });
+
+  testWidgets('tabbing onto a handle below the fold scrolls it into view '
+      '(#5880)', (tester) async {
+    // The rows sit in a viewport of their own inside the page, and focus
+    // traversal asks the viewport nearest the focused widget how far to
+    // scroll the page.
+    tester.view.physicalSize = const Size(800, 260);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+
+    final handle = find.descendant(
+      of: find.byKey(const Key('blender-gas-drag-topup')),
+      matching: find.byIcon(Icons.drag_handle),
+    );
+    expect(tester.getRect(handle).bottom, greaterThan(260));
+
+    // What Tab does with the next widget in line: focus it, and keep it
+    // visible at the bottom of the page.
+    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+      Focus.of(tester.element(handle)),
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(handle).bottom, lessThanOrEqualTo(260));
+  });
+
+  testWidgets('dragging a row toward the screen edge scrolls the settings '
+      'page (#5880)', (tester) async {
+    // A short window, so the page has room to scroll.
+    tester.view.physicalSize = const Size(800, 500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester);
+
+    final page = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(page.position.pixels, 0);
+
+    final handle = find.byKey(const Key('blender-gas-drag-o2'));
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    final start = tester.getCenter(handle);
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(Offset(0, (495 - start.dy) / 10));
+      await tester.pump();
+    }
+    // Held at the bottom edge, the list scrolls the page under the row.
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(page.position.pixels, greaterThan(0));
+
+    await gesture.up();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a role keeps its own price after being reordered', (

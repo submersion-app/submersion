@@ -119,6 +119,20 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
             ],
           ),
         ),
+        // Under the chart, not on it: what the bailout line's colours mean.
+        if (logged == null)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
+              Spacing.s16,
+              0,
+              Spacing.s16,
+              Spacing.s4,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PlanRmvLegend(),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: logged == null
@@ -191,6 +205,20 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
                 : _phonePlanChart(),
           ),
         ),
+        // Below the chart: its bottom edge holds the contingency and
+        // Bailout chips, its top corners the readouts.
+        if (logged == null)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                Spacing.s16,
+                Spacing.s4,
+                Spacing.s16,
+                0,
+              ),
+              child: PlanRmvLegend(),
+            ),
+          ),
         const SliverToBoxAdapter(child: SizedBox(height: 8)),
         SliverToBoxAdapter(
           child: Padding(

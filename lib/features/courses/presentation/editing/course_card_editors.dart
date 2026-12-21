@@ -6,6 +6,7 @@ import 'package:submersion/features/certification_agencies/presentation/widgets/
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/course_status_colors.dart';
 import 'package:submersion/features/courses/presentation/course_status_text.dart';
+import 'package:submersion/features/courses/presentation/editing/course_cost_row.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -254,6 +255,8 @@ class _CourseDetailsCardEditorState
                 prefixIcon: const Icon(Icons.place),
               ),
             ),
+            const SizedBox(height: 16),
+            CourseCostRow(session: _session),
           ],
         );
       },
