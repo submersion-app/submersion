@@ -77,3 +77,86 @@ const String kCreateDiverMarksSql = '''
 const String kCreateDiverMarksIndexSql =
     'CREATE INDEX IF NOT EXISTS idx_diver_marks_media '
     'ON diver_marks (media_id)';
+
+/// Each video's check for divers (issue #5887): which diver model and
+/// tracker looked, and the stretches they covered. Local-only, like
+/// [DiverChecks]: never synced, never backed up.
+@DataClassName('DiverVideoCheckRow')
+class DiverVideoChecks extends Table {
+  @override
+  String get tableName => 'diver_video_checks';
+
+  /// The video in the main database.
+  TextColumn get mediaId => text()();
+
+  /// The `peopleDetector` block's id the check was made with.
+  TextColumn get peopleDetectorId => text()();
+
+  /// The diver tracker's version the check was made with.
+  IntColumn get trackerVersion => integer()();
+
+  /// The video's length when it was checked, in milliseconds.
+  IntColumn get durationMs => integer()();
+
+  /// The stretches scanned for divers, in the fish run's encoding
+  /// (`encodeScannedRanges`).
+  BlobColumn get scannedRanges => blob()();
+
+  /// Milliseconds since the epoch, UTC.
+  IntColumn get checkedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {mediaId};
+}
+
+/// The divers a video's check followed: one row per track, its path in
+/// the fish tracks' encoding (`encodeTrackPath`).
+@DataClassName('DiverTrackRow')
+class DiverTracks extends Table {
+  @override
+  String get tableName => 'diver_tracks';
+
+  TextColumn get id => text()();
+  TextColumn get mediaId => text()();
+  IntColumn get startMs => integer()();
+  IntColumn get endMs => integer()();
+
+  /// The detector's best score along the track.
+  RealColumn get score => real()();
+  BlobColumn get trackPath => blob()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The v30 tables as [DiverVideoChecks] and [DiverTracks] declare them,
+/// for the open backstop that heals a database a colliding branch stamped
+/// at v30 first. Keep the columns in step with the classes.
+const String kCreateDiverVideoChecksSql = '''
+  CREATE TABLE IF NOT EXISTS diver_video_checks (
+    media_id TEXT NOT NULL,
+    people_detector_id TEXT NOT NULL,
+    tracker_version INTEGER NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    scanned_ranges BLOB NOT NULL,
+    checked_at INTEGER NOT NULL,
+    PRIMARY KEY (media_id)
+  )
+''';
+
+const String kCreateDiverTracksSql = '''
+  CREATE TABLE IF NOT EXISTS diver_tracks (
+    id TEXT NOT NULL,
+    media_id TEXT NOT NULL,
+    start_ms INTEGER NOT NULL,
+    end_ms INTEGER NOT NULL,
+    score REAL NOT NULL,
+    track_path BLOB NOT NULL,
+    PRIMARY KEY (id)
+  )
+''';
+
+/// The tracks are read and removed by video; run on every open.
+const String kCreateDiverTracksIndexSql =
+    'CREATE INDEX IF NOT EXISTS idx_diver_tracks_media '
+    'ON diver_tracks (media_id)';

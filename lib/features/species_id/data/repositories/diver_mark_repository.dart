@@ -75,8 +75,9 @@ class DiverMarkRepository {
     });
   }
 
-  /// Removes the checks and marks of [mediaIds], in slices: a sweep can
-  /// name more ids than SQLite takes at once.
+  /// Removes the checks and marks of [mediaIds], and a video's check and
+  /// diver tracks (issue #5887), in slices: a sweep can name more ids than
+  /// SQLite takes at once.
   Future<void> deleteForMedia(List<String> mediaIds) async {
     for (final slice in mediaIds.slices(_slice)) {
       await _db.transaction(() async {
@@ -85,6 +86,12 @@ class DiverMarkRepository {
         )..where((r) => r.mediaId.isIn(slice))).go();
         await (_db.delete(
           _db.diverChecks,
+        )..where((r) => r.mediaId.isIn(slice))).go();
+        await (_db.delete(
+          _db.diverTracks,
+        )..where((r) => r.mediaId.isIn(slice))).go();
+        await (_db.delete(
+          _db.diverVideoChecks,
         )..where((r) => r.mediaId.isIn(slice))).go();
       });
     }
