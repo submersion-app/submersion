@@ -196,12 +196,23 @@ void main() {
       ]);
       // Let the remembered file's read fail, as it does once the crop has
       // moved to the logbook.
-      for (var i = 0; i < 5; i++) {
+      // Until its error has drawn the fallback: real file IO, so waited on
+      // rather than timed, which a loaded runner can outlast.
+      for (
+        var i = 0;
+        i < 200 && find.byType(Visibility).evaluate().isEmpty;
+        i++
+      ) {
         await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
         );
         await tester.pump();
       }
+      expect(
+        find.byType(Visibility),
+        findsOneWidget,
+        reason: 'the remembered file never failed to load',
+      );
 
       expect(
         find.byIcon(Icons.image_not_supported_outlined).hitTestable(),
