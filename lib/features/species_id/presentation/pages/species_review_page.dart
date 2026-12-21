@@ -32,6 +32,9 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 /// #5996): past this a card's photos, name and buttons drift apart.
 const double kReviewMaxWidth = 720;
 
+/// A photo of a review row: the row's key and the photo's media id.
+typedef _Photo = (String rowKey, String mediaId);
+
 class SpeciesReviewPage extends ConsumerStatefulWidget {
   const SpeciesReviewPage({super.key, required this.scope});
 
@@ -245,60 +248,80 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
 
   /// [group]'s answers at once, each held until Save like any decision:
   /// Yes to the app's tags, Yes or No to its suggestions (issues #5127 and
-  /// #5762). No only dismisses; a row already answered keeps its answer.
+  /// #5762). No only dismisses; a photo already answered keeps its answer.
   /// Those with nothing left to answer are left out.
   List<ReviewAnswerAll> _answers(AppLocalizations l10n, ReviewGroup group) {
     final id = reviewGroupId(group);
-    final tagsLeft = !group.tagged.every(_edits.value.isRowSettled);
-    final suggestionsLeft = !group.suggested.every(_edits.value.isRowSettled);
+    final tags = _open([group], tags: true);
+    final suggestions = _open([group], tags: false);
     return [
-      if (tagsLeft)
+      if (tags.isNotEmpty)
         ReviewAnswerAll(
           key: ValueKey('species_review_confirm_all_$id'),
           label: l10n.speciesReview_yesToTags,
-          onSelected: () => _decide(group.tagged, keep: true, groupId: id),
+          onSelected: () => _decide(tags, tags: true, keep: true, groupId: id),
         ),
-      if (suggestionsLeft) ...[
+      if (suggestions.isNotEmpty) ...[
         ReviewAnswerAll(
           key: ValueKey('species_review_add_all_$id'),
           label: l10n.speciesReview_yesToSuggestions,
-          onSelected: () => _decide(group.suggested, keep: true, groupId: id),
+          onSelected: () =>
+              _decide(suggestions, tags: false, keep: true, groupId: id),
         ),
         ReviewAnswerAll(
           key: ValueKey('species_review_dismiss_all_$id'),
           label: l10n.speciesReview_noToSuggestions,
-          onSelected: () => _decide(group.suggested, keep: false, groupId: id),
+          onSelected: () =>
+              _decide(suggestions, tags: false, keep: false, groupId: id),
         ),
       ],
     ];
   }
 
-  /// Says Yes ([keep]) or No to every photo of [rows] not yet answered,
-  /// held until Save like any decision, on the dive [groupId] names, or on
-  /// every dive when null. A menu answers what it was opened over, so only
-  /// the photos still listed there now are answered: a reload while it was
-  /// open can take a row away, or move a photo to another dive, and staged
-  /// there it would turn Save on with nothing of this dive's to write, or
-  /// answer the other dive through this one's menu. And nothing is answered
-  /// while a save runs, which would clear it unwritten.
+  /// The photos of [groups] not yet answered that the app tagged ([tags])
+  /// or only suggests. Counted by photo, not by row: a species tagged on
+  /// some photos and only suggested on others is one row, under the tags,
+  /// and an answer to the tags must leave its suggested photos alone.
+  Set<_Photo> _open(Iterable<ReviewGroup> groups, {required bool tags}) => {
+    for (final group in groups)
+      for (final row in [...group.tagged, ...group.suggested])
+        for (final item in row.items)
+          if (item.isTagged == tags &&
+              _edits.value.decisionFor(row.key, item.media.id) == null)
+            (row.key, item.media.id),
+  };
+
+  /// Says Yes ([keep]) or No to the [offered] photos, those the app tagged
+  /// ([tags]) or only suggests, held until Save like any decision: on the
+  /// group [groupId] names, or on every dive when null. A menu answers
+  /// what it was opened over, so only those still listed there now, and
+  /// still of that kind, are answered: a reload while it was open can take
+  /// a row away, move a photo to another dive, or turn a suggestion into
+  /// the app's tag, and answered anyway it would turn Save on with nothing
+  /// to write, answer another dive through this one's menu, or remove a
+  /// tag through No to suggestions. And nothing is answered while a save
+  /// runs, which would clear it unwritten.
   void _decide(
-    Iterable<ReviewRow> rows, {
+    Set<_Photo> offered, {
+    required bool tags,
     required bool keep,
     String? groupId,
   }) {
     if (_saving) return;
-    final offered = {
-      for (final row in rows)
-        for (final item in row.items) (row.key, item.media.id),
-    };
     final listed = ref.read(speciesReviewProvider(widget.scope)).value;
     var edits = _edits.value;
     for (final group in listed ?? const <ReviewGroup>[]) {
-      if (groupId != null && reviewGroupId(group) != groupId) continue;
+      if (groupId == null
+          ? group.kind != ReviewGroupKind.dive
+          : reviewGroupId(group) != groupId) {
+        continue;
+      }
       for (final row in [...group.tagged, ...group.suggested]) {
         final items = [
           for (final item in row.items)
-            if (offered.contains((row.key, item.media.id))) item,
+            if (item.isTagged == tags &&
+                offered.contains((row.key, item.media.id)))
+              item,
         ];
         if (items.isEmpty) continue;
         edits = edits.decideRow(row.copyWith(items: items), keep: keep);
@@ -309,40 +332,45 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
 
   /// One answer over every dive, in the app bar, where the app tagged or
   /// suggests species in more than one dive (issue #5762). Each dive keeps
-  /// its own on its heading.
+  /// its own on its heading, and so do the photos outside any dive: "every
+  /// dive" leaves them out.
   List<ReviewAnswerAll> _acrossDives(
     AppLocalizations l10n,
     List<ReviewGroup> groups,
   ) {
-    List<ReviewRow> left(List<ReviewRow> Function(ReviewGroup) rowsOf) {
-      final dives = [
-        for (final group in groups)
-          if (rowsOf(group).isNotEmpty) group,
-      ];
-      if (dives.length < 2) return const [];
-      final rows = [for (final group in dives) ...rowsOf(group)];
-      return rows.every(_edits.value.isRowSettled) ? const [] : rows;
+    final dives = [
+      for (final group in groups)
+        if (group.kind == ReviewGroupKind.dive) group,
+    ];
+    Set<_Photo> left({required bool tags}) {
+      final among = dives.where(
+        (group) => [
+          ...group.tagged,
+          ...group.suggested,
+        ].any((row) => row.items.any((item) => item.isTagged == tags)),
+      );
+      return among.length < 2 ? const {} : _open(among, tags: tags);
     }
 
-    final tags = left((group) => group.tagged);
-    final suggestions = left((group) => group.suggested);
+    final tags = left(tags: true);
+    final suggestions = left(tags: false);
     return [
       if (tags.isNotEmpty)
         ReviewAnswerAll(
           key: const ValueKey('species_review_confirm_all_dives'),
           label: l10n.speciesReview_yesToTagsAllDives,
-          onSelected: () => _decide(tags, keep: true),
+          onSelected: () => _decide(tags, tags: true, keep: true),
         ),
       if (suggestions.isNotEmpty) ...[
         ReviewAnswerAll(
           key: const ValueKey('species_review_add_all_dives'),
           label: l10n.speciesReview_yesToSuggestionsAllDives,
-          onSelected: () => _decide(suggestions, keep: true),
+          onSelected: () => _decide(suggestions, tags: false, keep: true),
         ),
         ReviewAnswerAll(
           key: const ValueKey('species_review_dismiss_all_dives'),
           label: l10n.speciesReview_noToSuggestionsAllDives,
-          onSelected: () => _decide(suggestions, keep: false),
+          onSelected: () => _decide(suggestions, tags: false, keep: false),
         ),
       ],
     ];

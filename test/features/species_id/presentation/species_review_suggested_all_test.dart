@@ -387,4 +387,96 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('a species tagged on some photos and only suggested on others', () {
+    // One card: the rules make it one tagged row (issue #5996).
+    final mixed = tagRow.copyWith(
+      items: [
+        ...tagRow.items,
+        ReviewItem(
+          media: testMediaItem(id: 'm', diveId: 'd1'),
+          suggestion: suggestion,
+          score: 0.71,
+        ),
+      ],
+    );
+
+    testWidgets('Yes to all the app\'s tags answers its tagged photos only', (
+      tester,
+    ) async {
+      await pump(tester, taggedRows: [mixed], suggested: const []);
+      await choose(tester, appBarMenu, 'species_review_confirm_all_d1');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final edits = saver.saved.single;
+      expect(edits.decisionFor('s:sp1', 'a'), ReviewDecision.confirm);
+      expect(edits.decisionFor('s:sp1', 'm'), isNull);
+    });
+
+    testWidgets('No to all suggestions is offered for its suggested photo, '
+        'and dismisses that one only', (tester) async {
+      await pump(tester, taggedRows: [mixed], suggested: const []);
+      await choose(tester, appBarMenu, 'species_review_dismiss_all_d1');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final edits = saver.saved.single;
+      expect(edits.decisionFor('s:sp1', 'm'), ReviewDecision.dismiss);
+      expect(edits.decisionFor('s:sp1', 'a'), isNull);
+    });
+  });
+
+  group('every dive means dives, not photos outside one', () {
+    final sitePhotos = ReviewGroup(
+      kind: ReviewGroupKind.sitePhotos,
+      suggested: [
+        ReviewRow(
+          key: 'g:9',
+          candidate: suggestion.top.candidate,
+          items: [
+            ReviewItem(
+              media: testMediaItem(id: 'p', siteId: 's1'),
+              suggestion: suggestion,
+              score: 0.71,
+            ),
+          ],
+        ),
+      ],
+      tagged: const [],
+    );
+
+    testWidgets('one dive and site photos offer nothing for every dive', (
+      tester,
+    ) async {
+      await pumpLog(tester, [
+        diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
+        sitePhotos,
+      ]);
+      expect(
+        find.descendant(
+          of: appBarMenu,
+          matching: find.byType(PopupMenuButton<ReviewAnswerAll>),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('No to suggestions on every dive leaves the site photos to '
+        'answer', (tester) async {
+      await pumpLog(tester, [
+        diveOf('d1', 1, suggested: [rowIn('d1', 'g:1', 'b')]),
+        diveOf('d2', 2, suggested: [rowIn('d2', 'g:2', 'c')]),
+        sitePhotos,
+      ]);
+      await choose(tester, appBarMenu, 'species_review_dismiss_all_dives');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final edits = saver.saved.single;
+      expect(edits.decisionFor('g:1', 'b'), ReviewDecision.dismiss);
+      expect(edits.decisionFor('g:2', 'c'), ReviewDecision.dismiss);
+      expect(edits.decisionFor('g:9', 'p'), isNull);
+    });
+  });
 }
