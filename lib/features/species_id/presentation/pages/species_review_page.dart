@@ -219,10 +219,14 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
       padding: const EdgeInsets.only(bottom: Spacing.s8),
       // Nothing is answered while a save runs: the answers are cleared
       // once it is over, so one given meanwhile would be lost unwritten.
-      // The list still scrolls.
-      child: IgnorePointer(
-        ignoring: _saving,
-        child: _row(group, row, tagged: tagged),
+      // Neither a tap nor the keyboard reaches a card, and [_row] guards
+      // its answers too; the list still scrolls.
+      child: ExcludeFocus(
+        excluding: _saving,
+        child: IgnorePointer(
+          ignoring: _saving,
+          child: _row(group, row, tagged: tagged),
+        ),
       ),
     );
     return [
@@ -252,36 +256,55 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
         ReviewAnswerAll(
           key: ValueKey('species_review_confirm_all_$id'),
           label: l10n.speciesReview_yesToTags,
-          onSelected: () => _decide(group.tagged, keep: true),
+          onSelected: () => _decide(group.tagged, keep: true, groupId: id),
         ),
       if (suggestionsLeft) ...[
         ReviewAnswerAll(
           key: ValueKey('species_review_add_all_$id'),
           label: l10n.speciesReview_yesToSuggestions,
-          onSelected: () => _decide(group.suggested, keep: true),
+          onSelected: () => _decide(group.suggested, keep: true, groupId: id),
         ),
         ReviewAnswerAll(
           key: ValueKey('species_review_dismiss_all_$id'),
           label: l10n.speciesReview_noToSuggestions,
-          onSelected: () => _decide(group.suggested, keep: false),
+          onSelected: () => _decide(group.suggested, keep: false, groupId: id),
         ),
       ],
     ];
   }
 
-  /// Says Yes ([keep]) or No to every row in [rows] not yet answered, held
-  /// until Save like any decision. A menu answers the rows it was opened
-  /// over, so those a reload took away meanwhile are left out: staged, they
-  /// would ask to be discarded, or turn Save on, with nothing to write. And
-  /// nothing is answered while a save runs, which would clear it unwritten.
-  void _decide(Iterable<ReviewRow> rows, {required bool keep}) {
+  /// Says Yes ([keep]) or No to every photo of [rows] not yet answered,
+  /// held until Save like any decision, on the dive [groupId] names, or on
+  /// every dive when null. A menu answers what it was opened over, so only
+  /// the photos still listed there now are answered: a reload while it was
+  /// open can take a row away, or move a photo to another dive, and staged
+  /// there it would turn Save on with nothing of this dive's to write, or
+  /// answer the other dive through this one's menu. And nothing is answered
+  /// while a save runs, which would clear it unwritten.
+  void _decide(
+    Iterable<ReviewRow> rows, {
+    required bool keep,
+    String? groupId,
+  }) {
     if (_saving) return;
-    var edits = _edits.value;
-    for (final row in rows) {
-      edits = edits.decideRow(row, keep: keep);
-    }
+    final offered = {
+      for (final row in rows)
+        for (final item in row.items) (row.key, item.media.id),
+    };
     final listed = ref.read(speciesReviewProvider(widget.scope)).value;
-    _edits.value = listed == null ? edits : edits.prunedTo(listed);
+    var edits = _edits.value;
+    for (final group in listed ?? const <ReviewGroup>[]) {
+      if (groupId != null && reviewGroupId(group) != groupId) continue;
+      for (final row in [...group.tagged, ...group.suggested]) {
+        final items = [
+          for (final item in row.items)
+            if (offered.contains((row.key, item.media.id))) item,
+        ];
+        if (items.isEmpty) continue;
+        edits = edits.decideRow(row.copyWith(items: items), keep: keep);
+      }
+    }
+    _edits.value = edits;
   }
 
   /// One answer over every dive, in the app bar, where the app tagged or
@@ -330,20 +353,29 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
         row: row,
         tagged: tagged,
         edits: _edits.value,
-        onRow: (keep) => _edits.value = keep == null
-            ? _edits.value.undoRow(row)
-            : _edits.value.decideRow(row, keep: keep),
-        onAnother: () => _nameRow(row),
-        // Looking closer keeps every decision: the preview holds the same ones.
-        onOpen: (index) => openSpeciesReviewPreview(
-          context,
-          scope: widget.scope,
-          groupId: reviewGroupId(group),
-          rowKey: row.key,
-          initialMediaId: reviewOrder(row)[index].media.id,
-          where: _heading(context.l10n, group),
-          edits: _edits,
-        ),
+        onRow: (keep) {
+          if (_saving) return;
+          _edits.value = keep == null
+              ? _edits.value.undoRow(row)
+              : _edits.value.decideRow(row, keep: keep);
+        },
+        onAnother: () {
+          if (!_saving) _nameRow(row);
+        },
+        // Looking closer keeps every decision: the preview holds the same
+        // ones, so it is not opened while a save runs either.
+        onOpen: (index) {
+          if (_saving) return;
+          openSpeciesReviewPreview(
+            context,
+            scope: widget.scope,
+            groupId: reviewGroupId(group),
+            rowKey: row.key,
+            initialMediaId: reviewOrder(row)[index].media.id,
+            where: _heading(context.l10n, group),
+            edits: _edits,
+          );
+        },
       );
 
   /// The row's Another species (issue #5854): what the diver names is held
@@ -355,7 +387,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
       row: row,
       items: row.items,
     );
-    if (named == null || !mounted) return;
+    if (named == null || !mounted || _saving) return;
     _edits.value = _edits.value.nameRow(row, named);
   }
 

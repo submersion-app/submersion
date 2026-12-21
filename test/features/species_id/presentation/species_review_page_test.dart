@@ -793,6 +793,18 @@ void main() {
       await tester.pump();
       expect(find.text('Answered 1 of 2'), findsOneWidget);
 
+      // Nor from the keyboard: the card's buttons take no focus, and one
+      // activated anyway (Enter on a button focused before Save) does
+      // nothing.
+      final button = find.descendant(
+        of: keepSuggestion,
+        matching: find.byType(Focus),
+      );
+      expect(Focus.of(tester.element(button.first)).canRequestFocus, isFalse);
+      tester.widget<FilledButton>(keepSuggestion).onPressed!();
+      await tester.pump();
+      expect(find.text('Answered 1 of 2'), findsOneWidget);
+
       hold.complete();
       reload.complete(const []);
       await tester.pumpAndSettle();
@@ -1012,6 +1024,75 @@ void main() {
     );
 
     final appBarMenu = find.byKey(const ValueKey('species_review_answer_menu'));
+
+    testWidgets('a dive\'s menu opened before a photo moved to another dive '
+        'answers nothing on that other dive', (tester) async {
+      saver = _Saver();
+      ReviewRow suggestionOn(String diveId) => ReviewRow(
+        key: suggestedRow.key,
+        candidate: suggestedRow.candidate,
+        items: [
+          ReviewItem(
+            media: testMediaItem(id: 'b', diveId: diveId),
+            suggestion: suggestedRow.items.single.suggestion,
+            score: 0.71,
+          ),
+        ],
+      );
+      var moved = false;
+      await tester.pumpWidget(
+        await mediaTestApp(
+          overrides: [
+            speciesReviewProvider(const LogReviewScope()).overrideWith(
+              (ref) async => [
+                ReviewGroup(
+                  kind: ReviewGroupKind.dive,
+                  diveId: 'd1',
+                  diveNumber: 1,
+                  tagged: [tagRowOf('d1', 'sp1', 'a')],
+                  suggested: moved ? const [] : [suggestionOn('d1')],
+                ),
+                ReviewGroup(
+                  kind: ReviewGroupKind.dive,
+                  diveId: 'd2',
+                  diveNumber: 2,
+                  tagged: [tagRowOf('d2', 'sp2', 'c')],
+                  suggested: moved ? [suggestionOn('d2')] : const [],
+                ),
+              ],
+            ),
+            speciesReviewSaverProvider.overrideWithValue(saver),
+            recordedNearbyListProvider.overrideWith(
+              (ref, request) async => null,
+            ),
+          ],
+          home: const SpeciesReviewPage(scope: LogReviewScope()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('species_review_dive_d1')),
+          matching: find.byType(PopupMenuButton<ReviewAnswerAll>),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // A sync moves photo b, with its suggestion, to dive 2 meanwhile.
+      moved = true;
+      ProviderScope.containerOf(
+        tester.element(find.byType(SpeciesReviewPage)),
+      ).invalidate(speciesReviewProvider(const LogReviewScope()));
+      await tester.pump();
+      await tester.pump();
+      await tester.tap(
+        find.byKey(const ValueKey('species_review_dismiss_all_d1')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<AppBarTextAction>(save()).onPressed, isNull);
+      expect(find.text('Answered 0 of 3'), findsOneWidget);
+    });
 
     Future<void> choose(WidgetTester tester, Finder menu, String key) async {
       await tester.tap(menu);
