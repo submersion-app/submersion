@@ -106,13 +106,13 @@ void main() {
       expect(await storage.read(key: 'data_isolation_probe'), isNull);
       expect(
         await storage.read(
-          key: '${kIsolatedSecureKeyPrefix}data_isolation_probe',
+          key: '${isolation.secureKeyPrefix}data_isolation_probe',
         ),
         'dev',
       );
     } finally {
       FlutterSecureStoragePlatform.instance = PrefixedSecureStorage(
-        prefix: kIsolatedSecureKeyPrefix,
+        prefix: isolation.secureKeyPrefix,
         delegate: releaseSecure,
       );
     }

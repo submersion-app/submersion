@@ -3,10 +3,22 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_seed_io.dart';
 import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
+
+const _freshIdentity = 'flutter.sync_fresh_identity_pending';
+
+/// Keeps nothing, as a store whose folder cannot be written.
+class _UnwritableStore extends InMemorySharedPreferencesStore {
+  _UnwritableStore() : super.empty();
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async =>
+      false;
+}
 
 /// A plain library with one dive in it.
 void _writeLibrary(String path, {String site = 'Blue Hole'}) {
@@ -31,10 +43,12 @@ void main() {
   late Directory temp;
   late DataIsolation isolation;
   late String releaseDocuments;
+  late SharedPreferencesStorePlatform isolatedPrefs;
 
   setUp(() {
     temp = Directory.systemTemp.createTempSync('seed_test');
     isolation = DataIsolation(p.join(temp.path, 'dev'));
+    isolatedPrefs = InMemorySharedPreferencesStore.empty();
     releaseDocuments = p.join(temp.path, 'release-documents');
   });
   tearDown(() => temp.deleteSync(recursive: true));
@@ -49,6 +63,7 @@ void main() {
   }) => seedLibrary(
     seed: value,
     isolation: isolation,
+    isolatedPrefs: isolatedPrefs,
     environment: environment,
     releasePrefs: () async => releasePrefs,
     releaseDocuments: () async => documents ?? releaseDocuments,
@@ -62,6 +77,7 @@ void main() {
     final target = isolatedDatabasePath(isolation);
     expect(_siteIn(target), 'Blue Hole');
     expect(note, contains(target));
+    expect(await isolatedPrefs.getAll(), {_freshIdentity: true});
     expect(File('$target.partial').existsSync(), isFalse);
   });
 
@@ -91,6 +107,7 @@ void main() {
     _writeLibrary(source, site: 'Wreck');
     await seed(source);
     expect(_siteIn(isolatedDatabasePath(isolation)), 'Wreck');
+    expect(await isolatedPrefs.getAll(), {_freshIdentity: true});
   });
 
   test('an existing dev library is never replaced', () async {
@@ -100,6 +117,7 @@ void main() {
     final note = await seed('1');
     expect(_siteIn(target), 'Dev work');
     expect(note, contains('exists'));
+    expect(await isolatedPrefs.getAll(), isEmpty);
   });
 
   test('a moved custom folder is found through its bookmark', () async {
@@ -214,6 +232,7 @@ void main() {
       seedLibrary(
         seed: '1',
         isolation: isolation,
+        isolatedPrefs: isolatedPrefs,
         environment: const {},
         releasePrefs: () async => const {},
         releaseDocuments: () async => null,
@@ -238,6 +257,46 @@ void main() {
       File(p.join(p.dirname(target), 'submersion.keys')).readAsStringSync(),
       'k',
     );
+  });
+
+  test('nothing is copied when the identity note cannot be saved', () async {
+    _writeLibrary(p.join(releaseDocuments, 'Submersion', 'submersion.db'));
+    isolatedPrefs = _UnwritableStore();
+    await expectLater(seed('1'), throwsA(isA<DataIsolationException>()));
+    expect(File(isolatedDatabasePath(isolation)).existsSync(), isFalse);
+  });
+
+  test('an unreadable library that is not known to be encrypted is never '
+      'copied file by file', () async {
+    final source = p.join(releaseDocuments, 'Submersion', 'submersion.db');
+    Directory(p.dirname(source)).createSync(recursive: true);
+    final keys = File(p.join(p.dirname(source), 'submersion.keys'));
+    final damaged = [
+      ...ascii.encode('SQLite format 3'),
+      0,
+      ...List.filled(4080, 7),
+    ];
+    // A plain header over garbage beside a key file, then garbage alone.
+    for (final (bytes, withKeys) in [
+      (damaged, true),
+      (List.filled(4096, 7), false),
+    ]) {
+      File(source).writeAsBytesSync(bytes);
+      withKeys ? keys.writeAsStringSync('k') : keys.deleteSync();
+      await expectLater(
+        seed('1'),
+        throwsA(
+          isA<DataIsolationException>().having(
+            (e) => e.message,
+            'message',
+            contains('Could not copy'),
+          ),
+        ),
+      );
+      final target = isolatedDatabasePath(isolation);
+      expect(File(target).existsSync(), isFalse);
+      expect(File('$target.partial').existsSync(), isFalse);
+    }
   });
 
   group('releaseFolderBookmark', () {

@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
+import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/data_isolation/isolated_agent_port.dart';
 import 'package:submersion/features/agent_access/domain/agent_access_settings.dart';
 
@@ -14,6 +15,15 @@ Future<Object?> _storedPort(InMemorySharedPreferencesStore prefs) async =>
     (await prefs.getAllWithParameters(
       GetAllParameters(filter: PreferencesFilter(prefix: _key)),
     ))[_key];
+
+/// Keeps nothing, as a store whose folder cannot be written.
+class _UnwritableStore extends InMemorySharedPreferencesStore {
+  _UnwritableStore() : super.empty();
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async =>
+      false;
+}
 
 void main() {
   final root = p.join(p.rootPrefix(p.current), 'data', 'submersion-dev');
@@ -66,6 +76,13 @@ void main() {
       final note = await seedAgentPort(prefs, root, isFree: (_) async => true);
       expect(await _storedPort(prefs), 50000);
       expect(note, contains('50000'));
+    });
+
+    test('a port that cannot be saved stops startup', () {
+      expect(
+        seedAgentPort(_UnwritableStore(), root, isFree: (_) async => true),
+        throwsA(isA<DataIsolationException>()),
+      );
     });
 
     test('stores the first candidate when every one is taken, never the '

@@ -10,7 +10,7 @@ import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/peer_device_name_store.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart'
-    show syncLastProviderPrefsKey;
+    show syncFreshIdentityPendingPrefsKey, syncLastProviderPrefsKey;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -139,6 +139,9 @@ class SyncInitializer {
   ///   preserve through the re-baseline.
   ///
   /// Outcomes:
+  /// - The library was copied from another install
+  ///   ([syncFreshIdentityPendingPrefsKey]): reset sync and mint an identity,
+  ///   so the two never upload as one device ([DeviceIdentityStatus.copied]).
   /// - No anchors yet: establish them ([DeviceIdentityStatus.seeded]). A restore
   ///   predating the anchors cannot be detected and needs a one-time manual
   ///   Reset Sync State to recover.
@@ -154,6 +157,16 @@ class SyncInitializer {
     // describe; comparing them would read as a restore (issue #3708).
     if (DemoModeGate.instance.isActive) return DeviceIdentityStatus.demoMode;
     try {
+      if (_prefs.getBool(syncFreshIdentityPendingPrefsKey) ?? false) {
+        // As the user-facing Reset Sync State does: tombstones are data
+        // history and stay, the other install's transport position goes.
+        await _syncRepository.resetSyncState(clearDeletionLog: false);
+        await adoptFreshIdentity();
+        // Last, so a failure above tries again on the next launch.
+        await _prefs.remove(syncFreshIdentityPendingPrefsKey);
+        return DeviceIdentityStatus.copied;
+      }
+
       final deviceId = await _syncRepository.getDeviceId();
       final dbToken = await _syncRepository.getInstanceToken();
       final mirroredToken = _prefs.getString(_dbInstanceTokenKey);
@@ -636,6 +649,10 @@ enum DeviceIdentityStatus {
   /// or a changed device id: a restore replaced the database. Sync was
   /// re-baselined and the live identity restored.
   rebaselined,
+
+  /// The library is a copy of another install's. Sync was reset and a fresh
+  /// identity adopted, so the copy syncs as a device of its own.
+  copied,
 
   /// Demo mode is on, so the open database is the sample logbook and nothing
   /// was compared, seeded or rotated (issue #3708).

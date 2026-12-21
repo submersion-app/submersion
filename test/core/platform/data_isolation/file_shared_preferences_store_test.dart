@@ -132,6 +132,44 @@ void main() {
     expect(File('$path.tmp').existsSync(), isFalse);
   });
 
+  test("two stores on one file keep each other's changes", () async {
+    // Two engines, or two processes, each with a store of its own.
+    final a = await FileSharedPreferencesStore.open(path);
+    final b = await FileSharedPreferencesStore.open(path);
+    final results = await Future.wait([
+      for (var i = 0; i < 15; i++) ...[
+        a.setValue('Int', 'flutter.a$i', i),
+        b.setValue('Int', 'flutter.b$i', i),
+      ],
+    ]);
+    expect(results, everyElement(isTrue));
+    final expected = {
+      for (var i = 0; i < 15; i++) ...{'flutter.a$i': i, 'flutter.b$i': i},
+    };
+    expect(await a.getAll(), expected);
+    expect(await b.getAll(), expected);
+    expect(File('$path.lock').existsSync(), isFalse);
+  });
+
+  test('a lock left behind by a crash is taken over', () async {
+    final lock = File('$path.lock');
+    await lock.create(recursive: true);
+    await lock.setLastModified(
+      DateTime.now().subtract(const Duration(minutes: 1)),
+    );
+    final store = await FileSharedPreferencesStore.open(path);
+    expect(await store.setValue('Int', 'flutter.i', 1), isTrue);
+    expect(lock.existsSync(), isFalse);
+  });
+
+  test('a folder that cannot be made stops the open', () async {
+    await File(p.dirname(path)).writeAsString('a file, not a folder');
+    expect(
+      FileSharedPreferencesStore.open(path),
+      throwsA(isA<FileSystemException>()),
+    );
+  });
+
   test('a value JSON cannot hold reports false instead of throwing', () async {
     final store = await FileSharedPreferencesStore.open(path);
     expect(await store.setValue('Double', 'flutter.d', double.nan), isFalse);
@@ -140,6 +178,7 @@ void main() {
   test('a write that cannot reach the disk reports false', () async {
     final store = await FileSharedPreferencesStore.open(path);
     // A file where the store's folder should be, made after the open.
+    await Directory(p.dirname(path)).delete(recursive: true);
     await File(p.dirname(path)).writeAsString('a file, not a folder');
     expect(await store.setValue('String', 'flutter.s', 'v'), isFalse);
   });

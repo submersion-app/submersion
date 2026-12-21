@@ -51,11 +51,14 @@ Set it to a path instead to copy that database file; `0`, `false`, `no` or
 and the copy clears the old library's journal and key files first.
 
 - A plain library is copied consistently, even while the release app is open.
+  If it cannot be read, startup stops rather than copying a mixed state.
 - An encrypted library is copied as it is, with its key file, and asks for
   its passphrase once, like a new device. Quit the release app first so the
   copy is not taken mid-write.
 - Nothing else comes across: no settings, no keychain entries, no sync
   accounts. The copy cannot reach your sync store unless you connect it.
+- The copy gets a sync identity of its own on its first launch, so it never
+  uploads as the release device.
 
 `SUBMERSION_LIVE_DATA=1` runs on the release data itself, with everything
 shared. Prefer the copy.
@@ -66,8 +69,8 @@ shared. Prefer the copy.
 | --- | --- |
 | `path_provider` support, documents, temp, cache, library | `support/`, `documents/`, `temp/`, `cache/`, `library/`; startup removes temp entries unchanged for 3 days, as the OS would |
 | Database, backups, logs, caches | follow the folders above |
-| Shared preferences | `shared_preferences.json` |
-| Secure storage (keychain, Secret Service, the Windows encrypted file) | every key prefixed `submersion-dev.`, so the release app's keys cannot be read, listed or deleted; the Windows file also moves with `support/` |
+| Shared preferences | `shared_preferences.json`; a lock file keeps two runs on one folder from losing each other's changes |
+| Secure storage (keychain, Secret Service, the Windows encrypted file) | every key prefixed `submersion-dev.` and a hash of the folder, so neither the release app's keys nor another folder's can be read, listed or deleted; the Windows file also moves with `support/` |
 | MCP agent access | a port of the folder's own, 47832 to 48831, stored in its preferences |
 | Google sign-in on macOS | not used: Drive signs in through the browser when the build has `GOOGLE_DRIVE_CLIENT_SECRET`, and otherwise says how |
 

@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 /// Moves all app-owned data of a debug or profile run under one folder.
@@ -16,8 +19,8 @@ const String dataDirDefine = String.fromEnvironment(kDataDirVariable);
 const String liveDataDefine = String.fromEnvironment(kLiveDataVariable);
 const String seedFromLiveDefine = String.fromEnvironment(kSeedFromLiveVariable);
 
-/// Prefix for every secure-storage key of an isolated run. The keychain and
-/// the Secret Service are one store per user, so a folder alone is not enough.
+/// Start of every secure-storage key of an isolated run; see
+/// [DataIsolation.secureKeyPrefix].
 const kIsolatedSecureKeyPrefix = 'submersion-dev.';
 
 /// The folder an isolated run keeps all its data in.
@@ -32,6 +35,13 @@ class DataIsolation {
   String get cachePath => p.join(root, 'cache');
   String get libraryPath => p.join(root, 'library');
   String get sharedPreferencesPath => p.join(root, 'shared_preferences.json');
+
+  /// Prefix for this folder's secure-storage keys. The keychain and the
+  /// Secret Service are one store per user, so the folder is part of the key:
+  /// signing out in one worktree must not revoke another's credentials.
+  late final String secureKeyPrefix =
+      '$kIsolatedSecureKeyPrefix'
+      '${sha256.convert(utf8.encode(root)).toString().substring(0, 16)}.';
 }
 
 /// What `installDataIsolation` set up, and the lines to log about it once

@@ -78,12 +78,16 @@ Future<DataIsolationReport?> installDataIsolation() async {
 
   final List<String> notes;
   try {
+    final prefs = await FileSharedPreferencesStore.open(
+      isolation.sharedPreferencesPath,
+    );
     // Before the swap below: the copy reads the release app's locations.
     final seedNote = isOff(seed)
         ? null
         : await seedLibrary(
             seed: seed,
             isolation: isolation,
+            isolatedPrefs: prefs,
             environment: environment,
             releasePrefs: () =>
                 SharedPreferencesStorePlatform.instance.getAllWithParameters(
@@ -101,9 +105,6 @@ Future<DataIsolationReport?> installDataIsolation() async {
             closeBookmark: SecurityScopedBookmarkService
                 .stopAccessingSecurityScopedResource,
           );
-    final prefs = await FileSharedPreferencesStore.open(
-      isolation.sharedPreferencesPath,
-    );
     final portNote = await seedAgentPort(prefs, isolation.root);
     pruneStaleTemp(isolation.tempPath);
     notes = ['Using isolated data at ${isolation.root}', ?seedNote, portNote];
@@ -114,7 +115,7 @@ Future<DataIsolationReport?> installDataIsolation() async {
     );
     SharedPreferencesStorePlatform.instance = prefs;
     FlutterSecureStoragePlatform.instance = PrefixedSecureStorage(
-      prefix: kIsolatedSecureKeyPrefix,
+      prefix: isolation.secureKeyPrefix,
       delegate: FlutterSecureStoragePlatform.instance,
     );
     if (HostPlatform.isMacOS) {

@@ -67,6 +67,33 @@ void main() {
       },
     );
 
+    test('gives a library copied from another install its own identity and '
+        'a clean transport position', () async {
+      await repository.getOrCreateMetadata();
+      await repository.updateLastSyncTime(
+        DateTime.fromMillisecondsSinceEpoch(5000),
+      );
+      final copied = await repository.getDeviceId();
+      await prefs.setBool('sync_fresh_identity_pending', true);
+
+      expect(
+        await initializer.reconcileDeviceIdentity(),
+        DeviceIdentityStatus.copied,
+      );
+
+      final own = await repository.getDeviceId();
+      expect(own, isNot(copied));
+      expect(await repository.getLastSyncTime(), isNull);
+      expect(prefs.containsKey('sync_fresh_identity_pending'), isFalse);
+
+      // Once only: the next launch keeps the identity.
+      expect(
+        await initializer.reconcileDeviceIdentity(),
+        DeviceIdentityStatus.unchanged,
+      );
+      expect(await repository.getDeviceId(), own);
+    });
+
     test(
       'seeds the sentinel on first run without touching the baseline',
       () async {

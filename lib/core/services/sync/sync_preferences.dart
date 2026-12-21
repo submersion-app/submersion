@@ -4,6 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// with SyncInitializer (single definition).
 const String syncLastProviderPrefsKey = 'sync_last_provider';
 
+/// SharedPreferences key set when this install's library was copied from
+/// another install's, whose sync device id it still carries. The next
+/// `SyncInitializer.reconcileDeviceIdentity` gives it one of its own.
+const String syncFreshIdentityPendingPrefsKey = 'sync_fresh_identity_pending';
+
 /// Prefs-only core of "turn cloud sync off before wiping or replacing the
 /// database", callable before any ProviderScope exists (the startup
 /// escape hatch runs pre-providers). The running-app path is

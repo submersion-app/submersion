@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:sqlite3/common.dart' show OpenMode, SqliteException;
 
 import 'package:submersion/core/constants/app_directories.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/core/platform/data_isolation/data_isolation_config.da
 import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/security/database_security_sidecar.dart';
+import 'package:submersion/core/services/sync/sync_preferences.dart';
 
 const _databaseFile = DatabaseLocationService.databaseFilename;
 
@@ -17,6 +19,8 @@ const _databaseFile = DatabaseLocationService.databaseFilename;
 const _modeKey = 'flutter.${DatabaseLocationService.modeKey}';
 const _customPathKey = 'flutter.${DatabaseLocationService.customPathKey}';
 const _bookmarkKey = 'flutter.${DatabaseLocationService.bookmarkDataKey}';
+
+const _freshIdentityKey = 'flutter.$syncFreshIdentityPendingPrefsKey';
 
 /// Copies a library into [isolation] for [kSeedFromLiveVariable] set to
 /// [seed], and returns what it did, for the log.
@@ -28,9 +32,15 @@ const _bookmarkKey = 'flutter.${DatabaseLocationService.bookmarkDataKey}';
 /// release app; any other value is the database file to copy.
 /// [openBookmark] grants the access a macOS custom folder needs and returns
 /// the folder it resolves to (null when it cannot); [closeBookmark] ends it.
+///
+/// The copy carries the release app's sync device id, so [isolatedPrefs]
+/// first gets a note that makes the launch replace it: two installs that
+/// sync under one id overwrite each other's uploads. A note rather than an
+/// edit of the copy, because an encrypted one cannot be edited here.
 Future<String> seedLibrary({
   required String seed,
   required DataIsolation isolation,
+  required SharedPreferencesStorePlatform isolatedPrefs,
   required Map<String, String> environment,
   required Future<Map<String, Object>> Function() releasePrefs,
   required Future<String?> Function() releaseDocuments,
@@ -54,6 +64,7 @@ Future<String> seedLibrary({
         '$kSeedFromLiveVariable names $source, which does not exist.',
       );
     }
+    await _requestFreshIdentity(isolatedPrefs);
     await copyLibrary(source: source, target: target);
     return 'Copied the library at $source to $target';
   }
@@ -91,11 +102,22 @@ Future<String> seedLibrary({
         'database file instead.',
       );
     }
+    await _requestFreshIdentity(isolatedPrefs);
     await copyLibrary(source: source, target: target);
   } finally {
     if (openedFolder != null) await closeBookmark?.call();
   }
   return "Copied the release app's library at $source to $target";
+}
+
+/// Before the copy, so a crash in between cannot leave a copy without it.
+Future<void> _requestFreshIdentity(SharedPreferencesStorePlatform prefs) async {
+  if (!await prefs.setValue('Bool', _freshIdentityKey, true)) {
+    throw const DataIsolationException(
+      "Could not save the isolated folder's preferences, so no library was "
+      'copied.',
+    );
+  }
 }
 
 /// Where an isolated run's library lives when nothing overrides it.
@@ -135,6 +157,9 @@ List<int>? releaseFolderBookmark(Map<String, Object> releasePrefs) {
 /// An encrypted one cannot be read without its key, so its files are copied
 /// as they are, with the key file beside it: the copy then asks for the
 /// library's passphrase once, like a new device. No keychain entry is read.
+/// Only a file with no SQLite header and a key file beside it counts as
+/// encrypted. Any other library that cannot be read (busy, damaged) throws:
+/// copying its files one by one could mix two states of it.
 ///
 /// Files a deleted library left behind (its journal, WAL or key file) are
 /// removed first: SQLite would replay a stale WAL onto the new copy.
@@ -156,13 +181,21 @@ Future<void> copyLibrary({
   ]) {
     _deleteIfPresent(leftover);
   }
-  try {
-    _vacuumInto(source, partial);
-  } on SqliteException {
-    _deleteIfPresent(partial);
+  if (isEncryptedDatabaseFile(source) &&
+      DatabaseSecuritySidecar.existsFor(source)) {
     await File(source).copy(partial);
     final wal = File('$source-wal');
     if (wal.existsSync()) await wal.copy('$target-wal');
+  } else {
+    try {
+      _vacuumInto(source, partial);
+    } on SqliteException catch (e) {
+      _deleteIfPresent(partial);
+      throw DataIsolationException(
+        'Could not copy the library at $source: ${e.message}. If the release '
+        'app is using it, quit that app and start again.',
+      );
+    }
   }
   final sidecar = File(DatabaseSecuritySidecar.pathFor(source));
   if (sidecar.existsSync()) {
@@ -174,9 +207,8 @@ Future<void> copyLibrary({
 void _vacuumInto(String source, String target) {
   final db = RawSqlite.open(source, mode: OpenMode.readOnly);
   try {
-    // Reading the schema fails at once on an encrypted file, before any
-    // half-written copy exists.
-    db.select('SELECT count(*) FROM sqlite_master');
+    // Wait out a short write by the release app.
+    db.execute('PRAGMA busy_timeout = 5000');
     db.execute("VACUUM INTO '${target.replaceAll("'", "''")}'");
   } finally {
     db.close();

@@ -4,70 +4,66 @@ import 'dart:io';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
-/// The in-memory store, saved to one JSON file after each change.
+/// Preferences kept in one JSON file.
 ///
 /// Needed because the platform stores cannot move: Windows and Linux resolve
 /// their own file path, and macOS uses `NSUserDefaults`.
-class FileSharedPreferencesStore extends InMemorySharedPreferencesStore {
-  FileSharedPreferencesStore._(this._file, super.data) : super.withData();
+///
+/// The file is the only truth. Every engine and process on the same folder
+/// opens its own store, so each change takes a lock file, reads the file
+/// again, applies itself and replaces the file: a change made elsewhere is
+/// kept, and nobody shares the temporary file.
+class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
+  FileSharedPreferencesStore._(this._file);
 
   /// A missing file starts empty. A broken one is moved aside to
-  /// `<path>.broken` and the store starts over; any other read error is
-  /// thrown, so the run fails closed instead of overwriting the file.
+  /// `<path>.broken` and the store starts over; any other error, a folder
+  /// that cannot be written included, is thrown, so the run fails closed.
   static Future<FileSharedPreferencesStore> open(String path) async {
-    final file = File(path);
-    final String text;
-    try {
-      text = await file.readAsString();
-    } on PathNotFoundException {
-      return FileSharedPreferencesStore._(file, const {});
-    }
-    try {
-      final json = jsonDecode(text);
-      if (json is Map<String, dynamic>) {
-        return FileSharedPreferencesStore._(file, _restore(json));
-      }
-    } on FormatException {
-      // Falls through to keep the broken copy below.
-    }
-    await file.rename('$path.broken');
-    return FileSharedPreferencesStore._(file, const {});
+    final store = FileSharedPreferencesStore._(File(path));
+    await store._exclusive(store._read);
+    return store;
   }
+
+  /// How old a lock file is before it counts as left behind by a crash. A
+  /// change holds it for milliseconds.
+  static const _staleLock = Duration(seconds: 10);
+  static const _lockRetry = Duration(milliseconds: 5);
 
   final File _file;
 
   @override
-  Future<bool> setValue(String valueType, String key, Object value) async =>
-      await super.setValue(valueType, key, value) && await _save();
+  Future<bool> setValue(String valueType, String key, Object value) =>
+      _change((all) => all.setValue(valueType, key, value));
 
   @override
-  Future<bool> remove(String key) async =>
-      await super.remove(key) && await _save();
+  Future<bool> remove(String key) => _change((all) => all.remove(key));
 
   @override
-  Future<bool> clearWithParameters(ClearParameters parameters) async =>
-      await super.clearWithParameters(parameters) && await _save();
+  Future<bool> clear() => _change((all) => all.clear());
 
-  /// The last queued write; each waits for the one before it.
-  Future<bool> _lastWrite = Future.value(true);
+  @override
+  Future<bool> clearWithParameters(ClearParameters parameters) =>
+      _change((all) => all.clearWithParameters(parameters));
 
-  /// Queues a write of the whole map. Writes never overlap, so two saves
-  /// cannot share the temporary file or land out of order, and each writes
-  /// the map as it is when its turn comes.
-  Future<bool> _save() =>
-      _lastWrite = _lastWrite.then((_) => _write(), onError: (_) => _write());
+  @override
+  Future<Map<String, Object>> getAll() async =>
+      (await _exclusive(_read)).getAll();
 
-  /// Writes a temporary file and renames it, so a crash keeps the last copy.
-  Future<bool> _write() async {
-    final all = await getAllWithParameters(
-      GetAllParameters(filter: PreferencesFilter(prefix: '')),
-    );
+  @override
+  Future<Map<String, Object>> getAllWithParameters(
+    GetAllParameters parameters,
+  ) async => (await _exclusive(_read)).getAllWithParameters(parameters);
+
+  /// Applies [change] to the values as they are on disk now.
+  Future<bool> _change(
+    Future<bool> Function(InMemorySharedPreferencesStore all) change,
+  ) async {
     try {
-      await _file.parent.create(recursive: true);
-      final temp = File('${_file.path}.tmp');
-      await temp.writeAsString(jsonEncode(all), flush: true);
-      await temp.rename(_file.path);
-      return true;
+      return await _exclusive(() async {
+        final all = await _read();
+        return await change(all) && await _write(all);
+      });
     } on FileSystemException {
       return false;
     } on JsonUnsupportedObjectError {
@@ -75,6 +71,84 @@ class FileSharedPreferencesStore extends InMemorySharedPreferencesStore {
       // cannot, so the change is reported as not saved.
       return false;
     }
+  }
+
+  /// The last action queued on this store; each waits for the one before it.
+  Future<void> _last = Future.value();
+
+  /// Runs [action] with no other action on this file, in this store or in
+  /// another engine or process.
+  Future<T> _exclusive<T>(Future<T> Function() action) {
+    final result = _last.then((_) async {
+      final lock = await _takeLock();
+      try {
+        return await action();
+      } finally {
+        await _release(lock);
+      }
+    });
+    _last = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  /// Creates the lock file, waiting while someone else has it. Not
+  /// `RandomAccessFile.lock`, which on macOS and Linux belongs to the whole
+  /// process and so does not keep two of its engines apart.
+  Future<File> _takeLock() async {
+    await _file.parent.create(recursive: true);
+    final lock = File('${_file.path}.lock');
+    while (true) {
+      try {
+        await lock.create(exclusive: true);
+        return lock;
+      } on PathExistsException {
+        final stat = await lock.stat();
+        if (stat.type != FileSystemEntityType.notFound &&
+            DateTime.now().difference(stat.modified) > _staleLock) {
+          await _release(lock);
+        } else {
+          await Future<void>.delayed(_lockRetry);
+        }
+      }
+    }
+  }
+
+  static Future<void> _release(File lock) async {
+    try {
+      await lock.delete();
+    } on PathNotFoundException {
+      // Already taken away as stale.
+    }
+  }
+
+  Future<InMemorySharedPreferencesStore> _read() async {
+    final String text;
+    try {
+      text = await _file.readAsString();
+    } on PathNotFoundException {
+      return InMemorySharedPreferencesStore.empty();
+    }
+    try {
+      final json = jsonDecode(text);
+      if (json is Map<String, dynamic>) {
+        return InMemorySharedPreferencesStore.withData(_restore(json));
+      }
+    } on FormatException {
+      // Falls through to keep the broken copy below.
+    }
+    await _file.rename('${_file.path}.broken');
+    return InMemorySharedPreferencesStore.empty();
+  }
+
+  /// Writes a temporary file and renames it, so a crash keeps the last copy.
+  Future<bool> _write(InMemorySharedPreferencesStore store) async {
+    final all = await store.getAllWithParameters(
+      GetAllParameters(filter: PreferencesFilter(prefix: '')),
+    );
+    final temp = File('${_file.path}.tmp');
+    await temp.writeAsString(jsonEncode(all), flush: true);
+    await temp.rename(_file.path);
+    return true;
   }
 
   /// Keeps the types `SharedPreferences` writes; JSON keeps int and double apart.

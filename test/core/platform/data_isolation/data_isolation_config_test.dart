@@ -144,6 +144,16 @@ void main() {
     });
   });
 
+  test('secure keys are apart per folder and the same from run to run', () {
+    final a = DataIsolation(p.join(_base, 'a')).secureKeyPrefix;
+    expect(a, startsWith(kIsolatedSecureKeyPrefix));
+    expect(DataIsolation(p.join(_base, 'x', '..', 'a')).secureKeyPrefix, a);
+    expect(
+      DataIsolation(p.join(_base, 'b')).secureKeyPrefix,
+      isNot(startsWith(a)),
+    );
+  });
+
   test('a report starts with no notes', () {
     expect(DataIsolationReport(DataIsolation(chosen)).notes, isEmpty);
   });

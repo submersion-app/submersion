@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
+import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/features/agent_access/data/agent_access_preferences.dart';
 import 'package:submersion/features/agent_access/domain/agent_access_settings.dart';
 
@@ -40,6 +41,9 @@ int _stableHash(String value) {
 /// log. A port already stored, by this step or by the diver in Settings, is
 /// kept. When every candidate is taken the first is stored anyway: the
 /// status card then says the port is in use, as it would for any other.
+///
+/// Throws [DataIsolationException] when the port cannot be saved: settings
+/// that vanish on restart are not an isolated folder.
 Future<String> seedAgentPort(
   SharedPreferencesStorePlatform prefs,
   String root, {
@@ -59,7 +63,11 @@ Future<String> seedAgentPort(
       break;
     }
   }
-  await prefs.setValue('Int', key, port);
+  if (!await prefs.setValue('Int', key, port)) {
+    throw const DataIsolationException(
+      "Could not save the isolated folder's preferences.",
+    );
+  }
   return 'Agent access port: $port (new for this folder)';
 }
 
