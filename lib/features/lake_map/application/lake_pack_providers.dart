@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -118,6 +119,49 @@ final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
     if (!keep) link.close();
   }
 }, retry: lakePackRetry);
+
+/// The lake locator for a caller that does not watch it, such as the
+/// bathymetry resolver. [lakeLocatorProvider] disposes itself once nothing
+/// listens, and one disposed while it waits for the manifest answers null,
+/// which the resolver would take as no pack and cache another source's grid
+/// as final: a listener holds it here until it settles.
+///
+/// An error whose retry is pending is thrown at once, the manifest's too
+/// (the locator waits on the manifest's future, which stays pending while
+/// the manifest retries), so a lookup fails as unreachable instead of
+/// waiting out retries that run for as long as someone listens.
+Future<LakeLocator?> readLakeLocator(ProviderContainer container) {
+  final settled = Completer<LakeLocator?>();
+  void fail(AsyncValue<Object?> value) {
+    if (!settled.isCompleted) {
+      settled.completeError(value.error!, value.stackTrace);
+    }
+  }
+
+  final manifest = container.listen<AsyncValue<LakePackManifest?>>(
+    lakePackManifestProvider,
+    (_, next) {
+      if (next.hasError && (next.retrying || !next.isLoading)) fail(next);
+    },
+    fireImmediately: true,
+  );
+  final locator = container.listen<AsyncValue<LakeLocator?>>(
+    lakeLocatorProvider,
+    (_, next) {
+      if (settled.isCompleted || (next.isLoading && !next.retrying)) return;
+      if (next.hasError) {
+        fail(next);
+      } else {
+        settled.complete(next.value);
+      }
+    },
+    fireImmediately: true,
+  );
+  return settled.future.whenComplete(() {
+    locator.close();
+    manifest.close();
+  });
+}
 
 /// Whether the pack now publishes a manifest other than [kept]. A network
 /// failure is rethrown, to be retried; an unusable answer is no reason to

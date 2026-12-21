@@ -36,8 +36,7 @@ class AvailableMemory {
   }
 
   Future<void> _poll() async {
-    // A reading still on its way (the plugin answers on its own queue) is
-    // not asked for twice.
+    // A reading still on its way is not asked for twice.
     if (_reading) return;
     _reading = true;
     try {
@@ -50,7 +49,10 @@ class AvailableMemory {
   }
 
   static Future<int?> _readPlatform() async {
-    final reading = await SubmersionVision.memory();
+    // Taken at once, not behind the vision work the plugin queues: a video
+    // scan would hold a queued reading for minutes, the budget acting on
+    // the last one meanwhile.
+    final reading = await SubmersionVision.memoryNow();
     final available = reading?['available'];
     return available is int ? available : null;
   }

@@ -103,7 +103,9 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     final db = LocalCacheDatabaseService.instance.database;
     late final BathymetryRepository repository;
     final lakePack = LakePackSource(
-      locator: () => ref.read(lakeLocatorProvider.future),
+      // Held by a listener until it settles: read unlistened, the locator
+      // disposes itself during its first load and answers null.
+      locator: () => readLakeLocator(ref.container),
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
       // Where the pack's lakes lie, without the network: a site far from
       // all of them never waits on the pack or fails because of it.

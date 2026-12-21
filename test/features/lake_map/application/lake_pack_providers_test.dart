@@ -397,6 +397,44 @@ void main() {
     },
   );
 
+  group('a lookup that does not watch the locator', () {
+    test('gets it once a slow manifest arrives', () async {
+      // The bathymetry resolver reads the locator with no screen open:
+      // unheld, it would be disposed while the manifest downloads and
+      // answer null, which reads as no pack.
+      final manifest = Completer<void>();
+      final c = _container((req) async {
+        if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
+        await manifest.future;
+        return http.Response(_manifest, 200);
+      });
+      final lookup = readLakeLocator(c);
+      // Long enough for Riverpod to dispose what nothing listens to.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      manifest.complete();
+      expect((await lookup)!.outlines.single.waterId, 'ch-a');
+    });
+
+    test('fails at once while the network is down', () async {
+      // Retried while someone listens, the manifest's future stays pending:
+      // the lookup must not wait for the signal to come back.
+      final c = _container((req) async {
+        throw http.ClientException('offline');
+      });
+      await expectLater(
+        readLakeLocator(c).timeout(const Duration(seconds: 5)),
+        throwsA(_isNetwork),
+      );
+    });
+
+    test('gets null for a manifest of a newer schema', () async {
+      final c = _container(
+        (req) async => http.Response('{"schemaVersion": 99}', 200),
+      );
+      expect(await readLakeLocator(c), isNull);
+    });
+  });
+
   test('outlines that load give a locator', () async {
     final c = _container((req) async {
       if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
