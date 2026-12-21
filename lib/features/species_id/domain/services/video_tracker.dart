@@ -323,7 +323,9 @@ class VideoTracker {
     this.lostLink = const LostTrackLink(),
     this.maxGapSamples = defaultMaxGapSamples,
     this.maxLostSamples = defaultMaxLostSamples,
-  }) : assert(maxLostSamples >= maxGapSamples);
+    this.unsureMargin,
+  }) : assert(maxLostSamples >= maxGapSamples),
+       assert(unsureMargin == null || unsureMargin >= 0);
 
   /// How many frames in a row a track may be missed in and still go on
   /// by [link]. A video's labels ride over the gaps this leaves
@@ -341,6 +343,14 @@ class VideoTracker {
   final LostTrackLink lostLink;
   final int maxGapSamples;
   final int maxLostSamples;
+
+  /// When set, a link is taken only if no other link from its track, or
+  /// to its box, scores within this much of it (issue #5887). Where one
+  /// does, the tracker cannot tell which box continues which track (two
+  /// divers crossing, or two boxes merging), so every track in doubt ends
+  /// there and each box starts a new one. Null, as for fish, links as
+  /// before.
+  final double? unsureMargin;
 
   final _open = <_Open>[];
 
@@ -401,9 +411,11 @@ class VideoTracker {
           ? lostLink.score(last(t), frame.boxes[b].box)
           : null,
     );
-    final matchedTracks = <int>{};
+    final ending = _unsure(pairs, frame, isLost, last);
+    final matchedTracks = <int>{...ending};
     final matchedBoxes = <int>{};
     for (final pair in pairs) {
+      if (ending.contains(pair.from)) continue;
       matchedTracks.add(pair.from);
       matchedBoxes.add(pair.to);
       _open[pair.from]
@@ -414,6 +426,10 @@ class VideoTracker {
     final still = <_Open>[];
     for (var t = 0; t < _open.length; t++) {
       final open = _open[t];
+      if (ending.contains(t)) {
+        if (open.animal.points.length > 1) closed.add(open.animal);
+        continue;
+      }
       if (matchedTracks.contains(t) || ++open.missed <= maxGapSamples) {
         still.add(open);
       } else if (open.animal.points.length < 2) {
@@ -434,6 +450,43 @@ class VideoTracker {
       );
     }
     return closed;
+  }
+
+  /// The open tracks in doubt in [frame] ([unsureMargin]): those whose
+  /// link, or a rival's for the same box, has a rival link scoring within
+  /// the margin. Empty without a margin.
+  Set<int> _unsure(
+    List<({int from, int to})> pairs,
+    FrameDetections frame,
+    bool Function(int t) isLost,
+    IdentificationBox Function(int t) last,
+  ) {
+    final margin = unsureMargin;
+    if (margin == null) return const {};
+    double? live(int t, int b) =>
+        isLost(t) ? null : link.score(last(t), frame.boxes[b].box);
+    final ending = <int>{};
+    for (final pair in pairs) {
+      final taken = live(pair.from, pair.to);
+      if (taken == null) continue;
+      final rivals = <int>{};
+      var doubt = false;
+      for (var b = 0; b < frame.boxes.length; b++) {
+        if (b == pair.to) continue;
+        final other = live(pair.from, b);
+        if (other != null && taken - other <= margin) doubt = true;
+      }
+      for (var t = 0; t < _open.length; t++) {
+        if (t == pair.from) continue;
+        final other = live(t, pair.to);
+        if (other != null && taken - other <= margin) {
+          doubt = true;
+          rivals.add(t);
+        }
+      }
+      if (doubt) ending.addAll({pair.from, ...rivals});
+    }
+    return ending;
   }
 
   /// Continues [animal] as an open track, last matched [missed] frames ago:
