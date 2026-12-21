@@ -60,11 +60,13 @@ class FileRangeSource implements RangeSource {
 
   @override
   Future<Uint8List> read(int offset, int length) {
+    // A read asked for after close must not open the file again: nothing
+    // would close that handle, and on Windows it keeps the file locked.
+    // One asked for before still runs: close waits for it, then closes.
+    final refused = _closed;
     // RandomAccessFile allows one operation at a time: serialize.
     final result = _queue.then((_) async {
-      // A read queued after close must not open the file again: nothing
-      // would close that handle, and on Windows it keeps the file locked.
-      if (_closed) throw const RangeReadException('source closed');
+      if (refused) throw const RangeReadException('source closed');
       try {
         final raf = _raf ??= await file.open();
         await raf.setPosition(offset);
