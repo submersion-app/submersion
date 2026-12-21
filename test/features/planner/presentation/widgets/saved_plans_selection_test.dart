@@ -297,6 +297,42 @@ void main() {
       expect(find.text('1 selected'), findsNothing);
       expect(await savedNames(tester), hasLength(3));
     });
+
+    testWidgets('the selection bar stays in reach down a long list', (
+      tester,
+    ) async {
+      // More plans than the pane shows, oldest last: Plan 0 at the bottom.
+      await tester.runAsync(() async {
+        for (var i = 0; i < 24; i++) {
+          await plans.savePlan(
+            divePlanFromState(
+              seriesDiveState(id: 'p$i').copyWith(
+                name: 'Plan $i',
+                createdAt: DateTime(2026, 7, 1, i),
+                updatedAt: DateTime(2026, 7, 1, i),
+              ),
+            ),
+          );
+        }
+      });
+      await pumpPane(tester);
+
+      await tester.tap(find.byTooltip('Select items'));
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -1500));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Plan 0'));
+      await tester.pumpAndSettle();
+
+      // Scrolled well past where the bar sits, it is still at the top.
+      expect(find.text('1 selected').hitTestable(), findsOneWidget);
+      await deleteFromBar(tester);
+      await confirm(tester);
+
+      final names = await savedNames(tester);
+      expect(names, hasLength(23));
+      expect(names, isNot(contains('Plan 0')));
+    });
   });
 
   testWidgets('a failed delete says so, keeps the selection and deletes '

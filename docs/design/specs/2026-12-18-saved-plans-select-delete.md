@@ -16,7 +16,9 @@ The list gets the selection and delete every other list in the app has:
   Shift-click selects a range, as in the dive, buddy and site lists.
 - The shared selection bar replaces the app bar (phone page) or the section's
   label row (desktop pane): count, select all, deselect all, close, and
-  **Delete** at the bottom of its overflow menu.
+  **Delete** at the bottom of its overflow menu. On the pane the bar stays
+  pinned at the top while the list scrolls under it, as the other panes keep
+  theirs above their lists, so a long list never takes Delete out of reach.
 - Delete asks with the number of rows, deletes, and reports how many went.
 - A series is one row and is deleted as a whole.
 - Escape, Android back and the close button leave the selection.
@@ -92,6 +94,7 @@ The list gets the selection and delete every other list in the app has:
 select and delete two plans on the phone page, cancel keeps plans and
 selection, a series is deleted whole, no Select items without plans,
 Ctrl-click and Shift-click on the desktop pane, Escape leaves the selection,
+the pane's bar stays in reach scrolled down a long list,
 deleting the plan the planner holds clears the planner, a failed delete
 reports, keeps the selection and deletes nothing, a delete that fails after
 or before removing the held plan keeps the planner, a plan that joined a

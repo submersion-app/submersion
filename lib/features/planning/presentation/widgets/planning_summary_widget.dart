@@ -24,7 +24,8 @@ import 'package:submersion/shared/selection/selection_state.dart';
 ///
 /// The saved plans are selected and deleted as in the app's other lists
 /// (issue #5874): Ctrl/Cmd-click or Select items starts a selection, whose bar
-/// takes the place of the section's label row.
+/// takes the place of the section's label row and stays pinned at the top of
+/// the pane while the list scrolls under it.
 class PlanningSummaryWidget extends ConsumerStatefulWidget {
   const PlanningSummaryWidget({super.key});
 
@@ -52,40 +53,74 @@ class _PlanningSummaryWidgetState extends ConsumerState<PlanningSummaryWidget> {
     return SelectableListScope(
       controller: _selection,
       selectableIds: rowIds,
-      child: ListView(
-        padding: const EdgeInsets.all(Spacing.s24),
-        children: [
-          Text(
-            context.l10n.planning_appBar_title,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              fontWeight: FontWeight.w600,
+      child: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.all(Spacing.s24),
+            sliver: SliverList.list(
+              children: [
+                Text(
+                  context.l10n.planning_appBar_title,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: Spacing.s4),
+                Text(
+                  context.l10n.planning_summary_prompt,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: Spacing.s4),
-          Text(
-            context.l10n.planning_summary_prompt,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: Spacing.s24),
           ValueListenableBuilder<SelectionState>(
             valueListenable: _selection,
             builder: (context, selection, _) => selection.isActive
-                ? SelectionAppBar(
-                    controller: _selection,
-                    selectableIds: rowIds,
-                    actions: const [],
-                    shell: SelectionBarShell.pane,
-                    onDelete: () => confirmAndDeleteSavedPlans(
-                      context,
-                      _selection.value.checkedIds.toList(),
+                // Pinned, so the count and Delete stay at the top of the
+                // pane however far down a long list the diver has scrolled.
+                ? PinnedHeaderSliver(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Spacing.s24,
+                      ),
+                      child: SelectionAppBar(
+                        controller: _selection,
+                        selectableIds: rowIds,
+                        actions: const [],
+                        shell: SelectionBarShell.pane,
+                        onDelete: () => confirmAndDeleteSavedPlans(
+                          context,
+                          _selection.value.checkedIds.toList(),
+                        ),
+                      ),
                     ),
                   )
-                : _labelRow(context, theme, hasPlans: rowIds.isNotEmpty),
+                : SliverPadding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Spacing.s24,
+                    ),
+                    sliver: SliverToBoxAdapter(
+                      child: _labelRow(
+                        context,
+                        theme,
+                        hasPlans: rowIds.isNotEmpty,
+                      ),
+                    ),
+                  ),
           ),
-          const SizedBox(height: Spacing.s8),
-          SavedPlansList(selection: _selection),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s24,
+              Spacing.s8,
+              Spacing.s24,
+              Spacing.s24,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: SavedPlansList(selection: _selection),
+            ),
+          ),
         ],
       ),
     );
