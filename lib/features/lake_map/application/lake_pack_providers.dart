@@ -1,200 +1,224 @@
 import 'dart:async';
-import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_coverage_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_coverage.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 
 final _log = LoggerService.forClass(LakePackClient);
 
-/// The longest pause between two tries of a transient failure.
-const kLakePackMaxRetryDelay = Duration(minutes: 1);
-
 final lakePackClientProvider = Provider<LakePackClient>((ref) {
-  // Kept beside the offline lakes, which need them without a connection.
-  final client = LakePackClient(
-    store: () async =>
-        Directory(p.join((await cacheLocation()).lakeOffline.path, 'pack')),
-  );
+  final client = LakePackClient();
   ref.onDispose(client.close);
   return client;
 });
 
-/// The published lake pack manifest; null when its schema is too new, or on
-/// the web (release assets send no CORS headers, issue #1511).
-///
-/// Every other failure stays an error, never null: a null manifest turns
-/// the pack off, and the pack off would let other sources' grids be cached
-/// as final for its lakes. A network failure is retried while a screen
-/// listens ([lakePackRetry]); it, nothing published with no copy kept (a
-/// 404 also comes while the pack re-uploads manifest.json) and an unusable file
-/// (a captive portal's or a proxy's page, a wrong file at the URL) are
-/// dropped with the last listener, so the next screen or lookup fetches
-/// again instead of finding the pack off until the app restarts. Only a
-/// manifest, or a schema this build does not know, is kept once nothing
-/// listens. A kept manifest is fetched again when its outlines turn out
-/// replaced ([lakeLocatorProvider]).
-///
-/// A fetch that is running is kept until it ends, so a screen closed during
-/// a slow download does not throw the download away.
-final lakePackManifestProvider = FutureProvider.autoDispose<LakePackManifest?>((
+/// Where the lake pack's coverage is kept between launches; null on the
+/// web, which reads no lake pack (release assets send no CORS headers).
+final lakePackCoverageStoreProvider = FutureProvider<LakePackCoverageStore?>((
   ref,
 ) async {
-  if (kIsWeb) {
-    ref.keepAlive();
-    return null;
-  }
-  final link = ref.keepAlive();
-  var keep = false;
-  try {
-    final manifest = await ref.watch(lakePackClientProvider).fetchManifest();
-    keep = manifest != null;
-    return manifest;
-  } on LakePackException catch (e) {
-    keep = e.reason == LakePackFailure.unsupportedFormat;
-    if (!keep) rethrow;
-    _log.warning('Lake pack manifest unusable: $e');
-    return null;
-  } finally {
-    if (!keep) link.close();
-  }
-}, retry: lakePackRetry);
+  if (kIsWeb) return null;
+  return LakePackCoverageStore((await cacheLocation()).lakePack);
+});
 
-/// Finds the lake of a point; null without a manifest or usable outlines.
-/// Outlines that match the manifest's checksum but do not parse are broken
-/// for good (null); every other failure, a portal's page among them (it
-/// fails the checksum), stays an error, for the reason the manifest's does.
-/// Kept only once the outlines have loaded. Without a manifest it is not:
-/// watching the manifest, a kept locator would keep an unusable one too,
-/// and building it again from a kept manifest costs nothing.
-///
-/// Like the manifest, a download of the outlines that is running is kept
-/// until it ends. The wait for the manifest is not: the manifest keeps its
-/// own fetch.
-///
-/// The pack updates its release in place, so outlines that are missing or
-/// do not match may mean the kept manifest is out of date: the manifest is
-/// fetched once more, and when the pack now publishes a different one, the
-/// kept one is replaced and the locator built again from it. An unchanged
-/// manifest is left as it is, so a file that is really missing costs one
-/// request more, not a loop.
-final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
-  ref,
-) async {
-  final client = ref.watch(lakePackClientProvider);
-  final manifest = await ref.watch(lakePackManifestProvider.future);
-  if (manifest == null || !ref.mounted) return null;
-  final link = ref.keepAlive();
-  var keep = false;
-  try {
-    final outlines = await client.fetchOutlines(manifest);
-    keep = true;
-    return LakeLocator(manifest: manifest, outlines: outlines);
-  } on LakePackException catch (e) {
-    if (_transient(e)) rethrow;
-    if ((e.reason == LakePackFailure.missing ||
-            e.reason == LakePackFailure.checksumMismatch) &&
-        await _publishedManifestDiffers(client, manifest) &&
-        ref.mounted) {
-      _log.info('Lake pack manifest changed; fetching it again');
-      ref.invalidate(lakePackManifestProvider);
-      // Still an error, not null, until the locator is built again from the
-      // new manifest: null would let other grids be cached as final.
-      rethrow;
-    }
-    if (e.reason != LakePackFailure.malformed) rethrow;
-    _log.warning('Lake outlines unusable: $e');
-    return null;
-  } finally {
-    if (!keep) link.close();
-  }
-}, retry: lakePackRetry);
+/// How long after a failed fetch of the published release the next one may
+/// start.
+final lakePackRetryIntervalProvider = Provider<Duration>(
+  (ref) => const Duration(minutes: 10),
+);
 
-/// The lake locator for a caller that does not watch it, such as the
-/// bathymetry resolver. [lakeLocatorProvider] disposes itself once nothing
-/// listens, and one disposed while it waits for the manifest answers null,
-/// which the resolver would take as no pack and cache another source's grid
-/// as final: a listener holds it here until it settles.
-///
-/// An error whose retry is pending is thrown at once, the manifest's too
-/// (the locator waits on the manifest's future, which stays pending while
-/// the manifest retries), so a lookup fails as unreachable instead of
-/// waiting out retries that run for as long as someone listens.
-Future<LakeLocator?> readLakeLocator(ProviderContainer container) {
-  final settled = Completer<LakeLocator?>();
-  void fail(AsyncValue<Object?> value) {
-    if (!settled.isCompleted) {
-      settled.completeError(value.error!, value.stackTrace);
-    }
-  }
+/// How long a fetch that answered (a release, or none published) stands
+/// before the release is asked for again, so an app left open for days still
+/// picks up a corrected lake.
+final lakePackRecheckIntervalProvider = Provider<Duration>(
+  (ref) => const Duration(days: 1),
+);
 
-  final manifest = container.listen<AsyncValue<LakePackManifest?>>(
-    lakePackManifestProvider,
-    (_, next) {
-      if (next.hasError && (next.retrying || !next.isLoading)) fail(next);
-    },
-    fireImmediately: true,
-  );
-  final locator = container.listen<AsyncValue<LakeLocator?>>(
-    lakeLocatorProvider,
-    (_, next) {
-      if (settled.isCompleted || (next.isLoading && !next.retrying)) return;
-      if (next.hasError) {
-        fail(next);
-      } else {
-        settled.complete(next.value);
+/// The lake pack coverage known on this device (issue #1511): the copy kept
+/// from an earlier fetch at once, then the published release once a
+/// background fetch brings it. Never an error, and never waits on the pack
+/// host: null while no coverage is known (none kept and none fetched yet,
+/// nothing published, a schema this build does not know, or the web).
+///
+/// Nothing here fetches on its own; [LakeCoverageNotifier.refreshIfDue] does,
+/// called where bathymetry is in use, so a diver who never opens terrain
+/// sends no request.
+final lakeLocatorProvider =
+    AsyncNotifierProvider<LakeCoverageNotifier, LakeLocator?>(
+      LakeCoverageNotifier.new,
+    );
+
+class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
+  /// When the published release last answered.
+  DateTime? _answeredAt;
+  DateTime? _failedAt;
+  Future<void>? _running;
+
+  /// Whether the last check found the release absent or half replaced.
+  bool _absent = false;
+
+  /// What this notifier last made the process-wide coverage.
+  LakeLocator? _published;
+
+  @override
+  Future<LakeLocator?> build() async {
+    if (kIsWeb) return null;
+    // A disposed container must not leave its coverage behind for the next
+    // one (tests bundle many in one isolate).
+    ref.onDispose(() {
+      if (identical(LakePackCoverage.locator, _published)) {
+        LakePackCoverage.locator = null;
       }
-    },
-    fireImmediately: true,
-  );
-  return settled.future.whenComplete(() {
-    locator.close();
-    manifest.close();
-  });
-}
-
-/// Whether the pack now publishes a manifest other than [kept]. A network
-/// failure is rethrown, to be retried; an unusable answer is no reason to
-/// drop the manifest that works.
-Future<bool> _publishedManifestDiffers(
-  LakePackClient client,
-  LakePackManifest kept,
-) async {
-  try {
-    return await client.fetchManifest() != kept;
-  } on LakePackException catch (e) {
-    if (_transient(e)) rethrow;
-    return e.reason == LakePackFailure.unsupportedFormat;
+    });
+    LakePackRelease? kept;
+    try {
+      kept = await (await ref.read(
+        lakePackCoverageStoreProvider.future,
+      ))?.load();
+    } on Object catch (e) {
+      // No kept coverage on this device: the next fetch brings it.
+      _log.warning('Kept lake pack coverage unavailable', error: e);
+    }
+    final locator = kept == null ? null : _locatorOf(kept);
+    LakePackCoverage.locator = _published = locator;
+    return locator;
   }
+
+  /// Fetches the published release in the background, unless it answered
+  /// within [lakePackRecheckIntervalProvider] or a failed fetch is more
+  /// recent than [lakePackRetryIntervalProvider]. Returns at once.
+  void refreshIfDue() {
+    if (kIsWeb || _running != null) return;
+    final now = DateTime.now();
+    final answeredAt = _answeredAt;
+    if (answeredAt != null &&
+        now.difference(answeredAt) <
+            ref.read(lakePackRecheckIntervalProvider)) {
+      return;
+    }
+    final failedAt = _failedAt;
+    if (failedAt != null &&
+        now.difference(failedAt) < ref.read(lakePackRetryIntervalProvider)) {
+      return;
+    }
+    _running = _refresh().whenComplete(() => _running = null);
+  }
+
+  /// [refreshIfDue], and the fetch it started (or the one running) to wait
+  /// on.
+  Future<void> refresh() {
+    refreshIfDue();
+    return _running ?? Future<void>.value();
+  }
+
+  Future<void> _refresh() async {
+    // The kept copy first, so it never replaces a fetched release.
+    await future;
+    try {
+      final release = await ref.read(lakePackClientProvider).fetchRelease();
+      if (release == null) {
+        await _absentOnce('nothing published');
+        return;
+      }
+      _answeredAt = DateTime.now();
+      _absent = false;
+      final locator = _locatorOf(release);
+      _publish(locator);
+      try {
+        await (await ref.read(
+          lakePackCoverageStoreProvider.future,
+        ))?.save(release);
+      } on Object catch (e) {
+        _log.warning('Could not keep the lake pack coverage', error: e);
+      }
+    } on LakePackException catch (e) {
+      if (_transient(e)) {
+        // The known coverage stays; a later use tries again.
+        _failedAt = DateTime.now();
+        _log.debug('Lake pack unreachable', error: e);
+        return;
+      }
+      if (e.reason == LakePackFailure.missing ||
+          e.reason == LakePackFailure.checksumMismatch) {
+        await _absentOnce('outlines unusable: $e');
+        return;
+      }
+      _answeredAt = DateTime.now();
+      if (e.reason == LakePackFailure.httpStatus) {
+        // Refused (a 403 from a proxy, say), which says nothing about the
+        // pack: the known coverage stays, and asking again waits for the
+        // next recheck.
+        _log.warning('Lake pack refused: $e');
+        return;
+      }
+      await _forget('unusable: $e');
+    } on Object catch (e) {
+      _failedAt = DateTime.now();
+      _log.warning('Lake pack fetch failed', error: e);
+    }
+  }
+
+  /// The release is absent, or its outlines are missing or do not match:
+  /// what a release answers for a few minutes while the pack re-uploads it
+  /// in place. The first time, the known coverage stays and the release is
+  /// asked for again after [lakePackRetryIntervalProvider]; when the next
+  /// check answers the same, the pack is gone and is forgotten.
+  Future<void> _absentOnce(String why) async {
+    if (!_absent) {
+      _absent = true;
+      _failedAt = DateTime.now();
+      _log.info('Lake pack $why; asking again later');
+      return;
+    }
+    _absent = false;
+    _answeredAt = DateTime.now();
+    await _forget(why);
+  }
+
+  /// The pack is gone or unusable: no coverage, here or on the device.
+  Future<void> _forget(String why) async {
+    _log.warning('Lake pack $why');
+    _publish(null);
+    try {
+      await (await ref.read(lakePackCoverageStoreProvider.future))?.clear();
+    } on Object catch (e) {
+      _log.warning('Could not forget the lake pack coverage', error: e);
+    }
+  }
+
+  void _publish(LakeLocator? locator) {
+    if (!ref.mounted) return;
+    LakePackCoverage.locator = _published = locator;
+    state = AsyncData(locator);
+  }
+
+  static LakeLocator _locatorOf(LakePackRelease release) =>
+      LakeLocator(manifest: release.manifest, outlines: release.outlines);
 }
 
-/// Extents of the waters the pack is known to have, read without the
-/// network: from every manifest kept on disk (a newer one waiting for its
-/// outlines may bring lakes the kept pair lacks), else
-/// [lakePackFallbackCoverage]. Read again whenever a new manifest arrives
-/// from the network, so a lake a release adds outside the old extents is
-/// reached from its sites at once; it never fetches one itself. Empty on the
-/// web, which reads no lake pack.
-final lakeKnownWatersProvider = FutureProvider<List<LakeBbox>>((ref) async {
-  if (kIsWeb) return const [];
-  final client = ref.watch(lakePackClientProvider);
-  final sub = client.liveManifests.listen((_) => ref.invalidateSelf());
-  ref.onDispose(sub.cancel);
-  final kept = await client.keptManifests();
-  if (kept.isEmpty) return lakePackFallbackCoverage;
-  return {
-    for (final manifest in kept)
-      for (final w in manifest.waters) w.bbox,
-  }.toList();
+/// The lake pack manifest this device knows, for the lake screens and the
+/// offline lakes: the coverage's manifest. While no coverage is known yet
+/// (a first launch) it waits for a fetch of the published release, so a
+/// screen shows its loading state rather than no lakes; null when nothing is
+/// published, the release cannot be reached, or on the web.
+final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
+  final coverage = ref.read(lakeLocatorProvider.notifier);
+  if (await ref.read(lakeLocatorProvider.future) == null) {
+    await coverage.refresh();
+  } else {
+    coverage.refreshIfDue();
+  }
+  // Watched only now: watched before, the fetch this waits on would rebuild
+  // it mid-load as it changes the coverage, and that load never completes.
+  return (await ref.watch(lakeLocatorProvider.future))?.manifest;
 });
 
 /// The lake pack water a point (a dive site) lies in or next to.
@@ -205,20 +229,6 @@ final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
   final locator = await ref.watch(lakeLocatorProvider.future);
   return locator?.waterAt(point);
 });
-
-/// How long to wait before trying a failed lake pack provider again, or
-/// null not to. A transient failure is tried again for as long as a screen
-/// listens, with a pause that doubles up to [kLakePackMaxRetryDelay]:
-/// Riverpod's default gives up after ten tries, which on a diver's patchy
-/// connection is well before the signal comes back. Anything else, a
-/// missing or unusable file included, will not change by asking again.
-@visibleForTesting
-Duration? lakePackRetry(int retryCount, Object error) {
-  if (error is! LakePackException || !_transient(error)) return null;
-  final delay =
-      const Duration(milliseconds: 200) * math.pow(2, math.min(retryCount, 20));
-  return delay > kLakePackMaxRetryDelay ? kLakePackMaxRetryDelay : delay;
-}
 
 /// A failure that may pass by itself: no connection, or a server error or
 /// rate limit. A 4xx such as 403 or 410 will not.

@@ -69379,6 +69379,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => '离线副本';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => '湖泊水深瓦片';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => '离线湖泊';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';
 
   @override

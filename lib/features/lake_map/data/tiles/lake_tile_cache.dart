@@ -13,7 +13,8 @@ const _log = LoggerService('lakeTileCache');
 ///
 /// One file per tile under `<waterId>/<revision>/<z>/<x>/<y>`, the revision
 /// being the start of the archive's SHA-256: a new release of a lake leaves
-/// its old tiles unread until they are evicted. When the files exceed
+/// its old tiles unread until they are evicted. An empty file records a
+/// tile that revision's archive does not have. When the files exceed
 /// [budgetBytes], the least recently used ones go first (read time is kept
 /// as the file's modification time).
 class LakeTileCache {

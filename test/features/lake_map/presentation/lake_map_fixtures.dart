@@ -1,4 +1,5 @@
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
@@ -70,3 +71,21 @@ LakeLocator lakeLocator(LakePackManifest manifest) => LakeLocator(
     ),
   ],
 );
+
+/// Lake pack coverage fixed at [locator] (null: none known), for
+/// `lakeLocatorProvider.overrideWith`: it never fetches the published
+/// release and leaves the process-wide coverage alone.
+class FixedLakeCoverage extends LakeCoverageNotifier {
+  FixedLakeCoverage(this.locator);
+
+  final LakeLocator? locator;
+
+  @override
+  Future<LakeLocator?> build() async => locator;
+
+  @override
+  void refreshIfDue() {}
+
+  @override
+  Future<void> refresh() async {}
+}

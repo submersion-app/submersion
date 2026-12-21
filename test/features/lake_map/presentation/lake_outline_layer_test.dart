@@ -26,7 +26,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           lakeLocatorProvider.overrideWith(
-            (ref) async => lakeLocator(manifest),
+            () => FixedLakeCoverage(lakeLocator(manifest)),
           ),
         ],
         child: SizedBox(

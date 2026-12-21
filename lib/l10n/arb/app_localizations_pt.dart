@@ -73999,6 +73999,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'Cópias offline';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'Blocos de profundidade de lagos';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Lagos offline';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Tempo do novo local?';
 
   @override

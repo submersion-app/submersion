@@ -21188,6 +21188,8 @@
   "settings_offline_removeAction": "إزالة",
   "settings_offline_theCloud": "السحابة",
   "settings_storageUsage_category_offlineCopies": "نسخ بلا اتصال",
+  "settings_storageUsage_category_lakeTiles": "مربعات أعماق البحيرات",
+  "settings_storageUsage_category_offlineLakes": "بحيرات بلا اتصال",
   "diveLog_edit_siteWeatherReplace_title": "الطقس في موقع الغوص الجديد؟",
   "diveLog_edit_siteWeatherReplace_body": "تحتوي هذه الغطسة على بيانات طقس بالفعل. هل تريد استبدالها بالطقس في {site}؟ يتم الاحتفاظ بدرجة حرارة الهواء والضغط السطحي.",
   "diveLog_edit_siteWeatherReplace_keep": "الاحتفاظ",

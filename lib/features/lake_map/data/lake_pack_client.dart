@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
-import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
@@ -45,7 +43,7 @@ enum LakePackFailure {
   /// A file is longer than the manifest declares or than the app reads.
   tooLarge,
 
-  /// The manifest, or a file it names, is not published (HTTP 404).
+  /// A file the manifest names is not published (HTTP 404).
   missing,
 }
 
@@ -63,17 +61,32 @@ class LakePackException implements Exception {
       'LakePackException(${reason.name}${detail == null ? '' : ': $detail'})';
 }
 
+/// A release of the lake pack as fetched: the manifest, its outlines, and
+/// the bytes both were read from.
+class LakePackRelease {
+  const LakePackRelease({
+    required this.manifest,
+    required this.outlines,
+    required this.manifestSource,
+    required this.outlinesSource,
+  });
+
+  final LakePackManifest manifest;
+  final List<LakeOutline> outlines;
+
+  /// The manifest as published (UTF-8 text).
+  final String manifestSource;
+
+  /// The outlines file as published; empty when the release has none.
+  final List<int> outlinesSource;
+}
+
 /// Fetches the lake pack's manifest and the outlines file it links.
-///
-/// With a [store], the last manifest and outlines fetched are kept on disk
-/// and read from there when the network fails, so lakes downloaded for
-/// offline use still open without a connection.
 class LakePackClient {
   LakePackClient({
     http.Client? client,
     Uri? url,
     this.timeout = const Duration(seconds: 30),
-    this.store,
   }) : _client = client ?? http.Client(),
        _url = url ?? Uri.parse(kLakePackManifestUrl);
 
@@ -84,120 +97,69 @@ class LakePackClient {
   /// body: a slow download that keeps arriving is not cut off.
   final Duration timeout;
 
-  /// Where the last fetched files are kept; null keeps nothing.
-  final Future<Directory?> Function()? store;
+  void close() => _client.close();
 
-  /// The kept manifest: its outlines are kept too.
-  static const _manifestFile = 'manifest.json';
-
-  /// A newer manifest whose outlines are not kept yet. It replaces
-  /// [_manifestFile] once they are, so a connection lost in between leaves
-  /// the previous manifest and outlines usable together.
-  static const _nextManifestFile = 'manifest.next.json';
-
-  static const _outlinesPrefix = 'outlines-';
-
-  /// The manifest last fetched from the network, as against one read from
-  /// disk; see [fetchedLive].
-  LakePackManifest? _live;
-
-  final StreamController<LakePackManifest> _liveManifests =
-      StreamController.broadcast();
-
-  /// Each manifest fetched from the network that differs from the one
-  /// before, once it is kept on disk: what was cached or derived from an
-  /// earlier release can be refreshed then, whichever screen fetched it.
-  Stream<LakePackManifest> get liveManifests => _liveManifests.stream;
-
-  /// Named by revision: the manifest read from disk names the same file.
-  static String _outlinesName(LakePackAsset asset) =>
-      '$_outlinesPrefix${asset.revision}.geojson';
-
-  void close() {
-    _client.close();
-    unawaited(_liveManifests.close());
-  }
-
-  /// The published manifest. When the fetch fails (no connection, a server
-  /// error, a page that is no manifest, as a captive portal sends, or HTTP
-  /// 404, which the release also answers while the pack re-uploads
-  /// manifest.json), the newest copy kept is read
-  /// instead: a newer manifest still waiting for its outlines before the
-  /// kept pair, since lakes may have been downloaded from it, and
-  /// [fetchOutlines] locates its lakes with the kept outlines meanwhile.
-  /// Else the failure is thrown, a 404 as [LakePackFailure.missing]: never
-  /// null, which would read as no pack, and let other sources' grids be
-  /// cached as final for its lakes during the re-upload.
+  /// Null when nothing is published (HTTP 404).
   Future<LakePackManifest?> fetchManifest() async {
-    final LakePackException failure;
-    try {
-      final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
-      if (bytes == null) {
-        throw const LakePackException(
-          LakePackFailure.missing,
-          'manifest: HTTP 404',
-        );
-      }
-      final manifest = _parseManifest(bytes);
-      final changed = manifest != _live;
-      _live = manifest;
-      // Kept only once it parsed, so a broken file never replaces a good
-      // one; with outlines to match, only as the next copy until
-      // fetchOutlines has kept them.
-      if (manifest.outlines == null) {
-        await _keep(_manifestFile, bytes);
-        // A next copy left from an earlier release is older than this one.
-        await _drop(_nextManifestFile);
-      } else {
-        await _keep(_nextManifestFile, bytes);
-      }
-      // Once kept, so a listener reading the kept manifests finds it.
-      if (changed) _liveManifests.add(manifest);
-      return manifest;
-    } on LakePackException catch (e) {
-      failure = e;
-    }
-    return await _readManifest(_nextManifestFile) ??
-        await _readManifest(_manifestFile) ??
-        (throw failure);
-  }
-
-  /// Whether [manifest] is the one this client last fetched from the
-  /// network, as against a copy read from disk, which can be older than
-  /// what was read before it went offline.
-  bool fetchedLive(LakePackManifest manifest) =>
-      _live != null && manifest == _live;
-
-  /// The manifest kept on disk, read without a network call: the one whose
-  /// outlines are kept too, else a newer one fetched without them. Null when
-  /// none is kept or readable; never throws.
-  Future<LakePackManifest?> keptManifest() async =>
-      await _readManifest(_manifestFile) ??
-      await _readManifest(_nextManifestFile);
-
-  /// Every manifest kept on disk, read without a network call: the kept
-  /// pair's and a newer one waiting for its outlines. Empty when none is
-  /// kept or readable; never throws.
-  Future<List<LakePackManifest>> keptManifests() async => [
-    ?await _readManifest(_manifestFile),
-    ?await _readManifest(_nextManifestFile),
-  ];
-
-  Future<LakePackManifest?> _readManifest(String name) async {
-    final bytes = await _read(name);
+    final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
     if (bytes == null) return null;
-    try {
-      return _parseManifest(bytes);
-    } on LakePackException {
-      return null;
-    }
+    return _parseManifest(_manifestText(bytes));
   }
 
-  static LakePackManifest _parseManifest(List<int> bytes) {
+  /// The outlines of [manifest], verified against its size and checksum;
+  /// empty when the release has none.
+  Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
+    final bytes = await _outlinesBytes(manifest);
+    return bytes == null ? const [] : _parseOutlines(bytes);
+  }
+
+  /// The published release: the manifest and its verified outlines, with the
+  /// bytes they were read from, so they can be kept on the device. Null when
+  /// nothing is published (HTTP 404).
+  ///
+  /// The pack updates its release in place, so outlines that are missing or
+  /// do not match may mean the manifest was replaced after it was read: it
+  /// is read once more, and when it changed, the outlines it now names are
+  /// fetched. An unchanged manifest means the file really is wrong, which
+  /// costs one request more, not a loop.
+  Future<LakePackRelease?> fetchRelease() async {
+    final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
+    if (bytes == null) return null;
+    var source = _manifestText(bytes);
+    var manifest = _parseManifest(source);
+    List<int>? outlines;
     try {
-      // Always UTF-8: release assets come without a charset, and
-      // `response.body` would then read lake names as Latin-1.
-      return LakePackManifest.parse(utf8.decode(bytes, allowMalformed: true));
+      outlines = await _outlinesBytes(manifest);
+    } on LakePackException catch (e) {
+      if (e.reason != LakePackFailure.missing &&
+          e.reason != LakePackFailure.checksumMismatch) {
+        rethrow;
+      }
+      final again = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
+      if (again == null) return null;
+      final againSource = _manifestText(again);
+      final replaced = _parseManifest(againSource);
+      if (replaced == manifest) rethrow;
+      source = againSource;
+      manifest = replaced;
+      outlines = await _outlinesBytes(manifest);
+    }
+    return LakePackRelease(
+      manifest: manifest,
+      outlines: outlines == null ? const [] : _parseOutlines(outlines),
+      manifestSource: source,
+      outlinesSource: outlines ?? const [],
+    );
+  }
+
+  // Always UTF-8: release assets come without a charset, and
+  // `response.body` would then read lake names as Latin-1.
+  static String _manifestText(List<int> bytes) =>
+      utf8.decode(bytes, allowMalformed: true);
+
+  static LakePackManifest _parseManifest(String source) {
+    try {
+      return LakePackManifest.parse(source);
     } on LakePackManifestException catch (e) {
       throw LakePackException(
         e.reason == LakePackManifestFailure.unsupportedFormat
@@ -208,88 +170,35 @@ class LakePackClient {
     }
   }
 
-  /// The outlines of [manifest], verified against its size and checksum;
-  /// empty when the release has none. Once they are kept, [manifest]
-  /// becomes the kept manifest.
-  ///
-  /// When the fetch fails, the kept copy of these outlines is read, else
-  /// those of the kept manifest: water ids are stable across releases, so
-  /// an older revision still locates the lakes. Else the failure is thrown.
-  Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
+  /// The verified bytes of [manifest]'s outlines, or null when it has none.
+  Future<List<int>?> _outlinesBytes(LakePackManifest manifest) async {
     final asset = manifest.outlines;
-    if (asset == null) return const [];
-    final name = _outlinesName(asset);
-    final LakePackException failure;
+    if (asset == null) return null;
+    if (asset.size > kLakePackOutlinesMaxBytes) {
+      throw LakePackException(
+        LakePackFailure.tooLarge,
+        'outlines: ${asset.size} bytes declared',
+      );
+    }
+    // A body longer than declared cannot match the checksum: reading stops
+    // there, and it is a mismatch like any other (outlines replaced under
+    // the manifest), not a file too large to read.
+    final Uint8List? bytes;
     try {
-      if (asset.size > kLakePackOutlinesMaxBytes) {
-        throw LakePackException(
-          LakePackFailure.tooLarge,
-          'outlines: ${asset.size} bytes declared',
-        );
-      }
-      // A body longer than declared cannot match the checksum: reading stops
-      // there.
-      final bytes = await _get(asset.url, maxBytes: asset.size);
-      if (bytes == null) {
-        throw const LakePackException(
-          LakePackFailure.missing,
-          'outlines: HTTP 404',
-        );
-      }
-      final outlines = _parseOutlines(bytes, asset);
-      await _keep(name, bytes);
-      await _promote(manifest, outlines: name);
-      return outlines;
+      bytes = await _get(asset.url, maxBytes: asset.size);
     } on LakePackException catch (e) {
-      failure = e;
+      if (e.reason != LakePackFailure.tooLarge) rethrow;
+      throw LakePackException(
+        LakePackFailure.checksumMismatch,
+        'outlines: longer than the ${asset.size} bytes declared',
+      );
     }
-    final keptAsset = (await keptManifest())?.outlines;
-    for (final candidate in <LakePackAsset>{asset, ?keptAsset}) {
-      final kept = await _read(_outlinesName(candidate));
-      if (kept == null) continue;
-      try {
-        return _parseOutlines(kept, candidate);
-      } on LakePackException {
-        // This copy is no use either: try the next one.
-      }
+    if (bytes == null) {
+      throw const LakePackException(
+        LakePackFailure.missing,
+        'outlines: HTTP 404',
+      );
     }
-    throw failure;
-  }
-
-  /// Makes [manifest] the kept manifest when it is the next copy waiting
-  /// for its [outlines], then removes the outlines no kept manifest names
-  /// any more. Best effort, never throws: the previous pair then stays.
-  Future<void> _promote(
-    LakePackManifest manifest, {
-    required String outlines,
-  }) async {
-    try {
-      final dir = await store?.call();
-      if (dir == null) return;
-      if (await _readManifest(_nextManifestFile) == manifest) {
-        await File(
-          p.join(dir.path, _nextManifestFile),
-        ).rename(p.join(dir.path, _manifestFile));
-      }
-      final keptAsset = (await keptManifest())?.outlines;
-      final keep = {outlines, if (keptAsset != null) _outlinesName(keptAsset)};
-      await for (final e in dir.list()) {
-        final base = p.basename(e.path);
-        if (e is File &&
-            base.startsWith(_outlinesPrefix) &&
-            !keep.contains(base)) {
-          await e.delete();
-        }
-      }
-    } on Object {
-      // Nothing changed this time.
-    }
-  }
-
-  static List<LakeOutline> _parseOutlines(
-    List<int> bytes,
-    LakePackAsset asset,
-  ) {
     if (bytes.length != asset.size ||
         sha256.convert(bytes).toString() != asset.sha256) {
       throw LakePackException(
@@ -297,53 +206,16 @@ class LakePackClient {
         'outlines: ${bytes.length} bytes',
       );
     }
+    return bytes;
+  }
+
+  static List<LakeOutline> _parseOutlines(List<int> bytes) {
     try {
       return LakeOutline.parseCollection(utf8.decode(bytes));
     } on LakeOutlineException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.detail);
     } on FormatException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.message);
-    }
-  }
-
-  /// The kept copy of [name], or null. Never throws: no copy is as good as
-  /// an unreadable one.
-  Future<List<int>?> _read(String name) async {
-    try {
-      final dir = await store?.call();
-      if (dir == null) return null;
-      final file = File(p.join(dir.path, name));
-      return await file.exists() ? await file.readAsBytes() : null;
-    } on Object {
-      return null;
-    }
-  }
-
-  /// Keeps [bytes] as [name]. Best effort, never throws: a failure only
-  /// means no copy for the next time offline.
-  Future<void> _keep(String name, List<int> bytes) async {
-    try {
-      final dir = await store?.call();
-      if (dir == null) return;
-      await dir.create(recursive: true);
-      final file = File(p.join(dir.path, name));
-      final part = File('${file.path}.part');
-      await part.writeAsBytes(bytes, flush: true);
-      await part.rename(file.path);
-    } on Object {
-      // Nothing kept this time.
-    }
-  }
-
-  /// Removes the kept copy of [name]. Best effort, never throws.
-  Future<void> _drop(String name) async {
-    try {
-      final dir = await store?.call();
-      if (dir == null) return;
-      final file = File(p.join(dir.path, name));
-      if (await file.exists()) await file.delete();
-    } on Object {
-      // Left for the next fetch.
     }
   }
 

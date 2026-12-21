@@ -48,7 +48,7 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             lakeLocatorProvider.overrideWith(
-              (ref) async => lakeLocator(manifest),
+              () => FixedLakeCoverage(lakeLocator(manifest)),
             ),
             sitesProvider.overrideWith(
               (ref) async => const [
@@ -67,7 +67,9 @@ void main() {
 
     test('without a locator there are no sites', () async {
       final container = ProviderContainer(
-        overrides: [lakeLocatorProvider.overrideWith((ref) async => null)],
+        overrides: [
+          lakeLocatorProvider.overrideWith(() => FixedLakeCoverage(null)),
+        ],
       );
       addTearDown(container.dispose);
       expect(

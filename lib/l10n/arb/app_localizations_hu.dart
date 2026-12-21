@@ -73580,6 +73580,12 @@ class AppLocalizationsHu extends AppLocalizations {
       'Offline másolatok';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => 'Tómélység-csempék';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Offline tavak';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Időjárás az új merülőhelyhez?';
 

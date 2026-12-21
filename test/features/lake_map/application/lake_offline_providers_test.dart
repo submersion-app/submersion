@@ -13,7 +13,6 @@ import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
-import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
@@ -55,17 +54,6 @@ class _Grids implements BathymetryRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// A client that says whether the manifest came from the network.
-class _Client extends LakePackClient {
-  _Client() : super(client: MockClient((req) async => http.Response('', 500)));
-
-  /// Whether the manifest in use was fetched from the network.
-  bool live = true;
-
-  @override
-  bool fetchedLive(LakePackManifest manifest) => live;
-}
-
 /// A store whose folder cannot be read: no LakeDownloadException, just
 /// the file system's own error.
 class _Unreadable extends LakeOfflineStore {
@@ -86,7 +74,6 @@ void main() {
   late LakeOfflineStore store;
   late LakeTileCache cache;
   late ProviderContainer container;
-  late _Client client;
   var failNext = false;
 
   http.StreamedResponse serve(http.BaseRequest req) {
@@ -116,12 +103,10 @@ void main() {
     );
     cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
     grids = _Grids();
-    client = _Client();
     final water = _water();
     container = ProviderContainer(
       overrides: [
         bathymetryRepositoryProvider.overrideWithValue(grids),
-        lakePackClientProvider.overrideWithValue(client),
         lakePackManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [water]),
         ),
@@ -180,17 +165,6 @@ void main() {
     expect(grids.sweeps, [current]);
     await downloads.remove(water);
     expect(grids.sweeps, [current, current]);
-  });
-
-  test('a manifest read from disk while offline sweeps no grids', () async {
-    // It can be older than the revision the cached grids carry, which
-    // would then look stale and be dropped while they cannot be read again.
-    client.live = false;
-    final water = _water();
-    final downloads = container.read(lakeDownloadsProvider.notifier);
-    expect(await downloads.download(water), isNull);
-    await downloads.remove(water);
-    expect(grids.sweeps, isEmpty);
   });
 
   test(

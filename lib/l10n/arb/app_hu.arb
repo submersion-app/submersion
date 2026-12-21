@@ -21188,6 +21188,8 @@
   "settings_offline_removeAction": "Eltávolítás",
   "settings_offline_theCloud": "felhő",
   "settings_storageUsage_category_offlineCopies": "Offline másolatok",
+  "settings_storageUsage_category_lakeTiles": "Tómélység-csempék",
+  "settings_storageUsage_category_offlineLakes": "Offline tavak",
   "diveLog_edit_siteWeatherReplace_title": "Időjárás az új merülőhelyhez?",
   "diveLog_edit_siteWeatherReplace_body": "Ehhez a merüléshez már vannak időjárási adatok. Lecseréled őket a(z) {site} időjárására? A levegő hőmérséklete és a felszíni légnyomás megmarad.",
   "diveLog_edit_siteWeatherReplace_keep": "Megtartás",

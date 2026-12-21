@@ -80,14 +80,29 @@ class LakeOfflineStore {
   File _metadataFile(LakeWater water) => File('${_stem(water)}.json');
 
   /// The verified offline copy of [water]'s current revision, or null.
+  ///
+  /// Its SHA-256 is checked once per session (an archive can run to
+  /// hundreds of MB): a copy damaged since its download is deleted, so the
+  /// lake is read over the network and can be downloaded again.
   Future<File?> fileFor(LakeWater water) async {
     final file = _file(water);
     try {
-      return await file.length() == water.asset.size ? file : null;
+      if (await file.length() != water.asset.size) return null;
+      if (_verified.contains(file.path)) return file;
+      final digest = await sha256.bind(file.openRead()).first;
+      if (digest.toString() != water.asset.sha256) {
+        await file.delete();
+        return null;
+      }
     } on FileSystemException {
       return null; // not there, or removed meanwhile
     }
+    _verified.add(file.path);
+    return file;
   }
+
+  /// Copies whose SHA-256 matched in this session.
+  final Set<String> _verified = {};
 
   /// A verified offline copy of [water] in any revision: the current one if
   /// it is there, else an older one, which still serves the lake offline
@@ -308,6 +323,7 @@ class LakeOfflineStore {
       // The entry first: an archive under its final name always has one.
       await _writeMetadata(water, manifest);
       await part.rename(target.path);
+      _verified.add(target.path);
     } on FileSystemException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
     }
