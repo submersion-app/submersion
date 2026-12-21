@@ -2,7 +2,7 @@
 
 **Goal:** A dive center holds one stamp, taken from a photo and stored as a one-colour SVG, shown on the center's detail page and printed in the detailed PDF logbook's Official Stamp box (#6013).
 
-**Architecture:** A nullable `dive_centers.stamp_svg` TEXT column (v460) carries the SVG through the entity, repositories, sync and conflicts. A pure Dart `StampVectorizer` turns a cropped photo into the SVG off the UI isolate; `StampSvg.parse` validates every document before it is saved or drawn. The photo comes through the shared `pickProfilePhoto` flow with a larger encode spec.
+**Architecture:** A nullable `dive_centers.stamp_svg` TEXT column (v460) carries the SVG through the entity, repositories, sync and conflicts. A pure Dart `StampVectorizer` turns a cropped photo into the SVG off the UI isolate, measuring ink against the paper's colour and leaving out lines printed on the paper; `StampSvg.parse` validates every document before it is saved or drawn. The photo comes through the shared `pickProfilePhoto` flow with a larger encode spec.
 
 **Tech Stack:** Flutter, Riverpod, Drift (SQLite), `image`, `jovial_svg`, `pdf`.
 
@@ -21,8 +21,8 @@
 
 Three PRs, each linked to the issue (`Refs #6013`, the last one `Closes #6013`):
 
-1. **Storage and vectorizer** (Tasks 1 to 4): no visible change.
-2. **Screens** (Tasks 5 to 7): screenshots before and after, light and dark, phone and desktop.
+1. **Storage and vectorizer** (Tasks 1 to 4, with Task 3b): no visible change.
+2. **Screens** (Tasks 5 to 7, with the paper lines switch): screenshots before and after, light and dark, phone and desktop.
 3. **PDF** (Task 8).
 
 ## Review Focus
@@ -32,6 +32,8 @@ Three PRs, each linked to the issue (`Refs #6013`, the last one `Closes #6013`):
 3. Letters with holes (o, a, e, 8) keep their holes (Task 3, even-odd ring test).
 4. A very detailed stamp stays under 64 KB or is refused with a message (Task 3).
 5. Logo callers of `pickProfilePhoto` get byte-identical output after the `encodeSpec` parameter is added (Task 5).
+6. A stroke of the stamp that crosses or runs along a paper line is never cut; a stamp's own frame or a single line in its ink's tint is never taken for paper (Task 3b).
+7. A light ink washed out by glare, and paper darkening towards an edge, still read right: the ink found, the paper left as paper (Task 3b).
 
 ---
 
@@ -72,6 +74,26 @@ Three PRs, each linked to the issue (`Refs #6013`, the last one `Closes #6013`):
 - [ ] Implement; expose `Future<StampVectorOutcome> vectorizeStamp(Uint8List jpeg, {double inkAdjust, Color? ink})` running in `compute`.
 - [ ] Commit `feat(dive-centers): turn a stamp photo into a one-colour SVG`.
 
+### Task 3b: Paper colour and paper lines
+
+A photo of a light blue stamp on a ruled logbook page showed three faults: the black rules were traced as ink, glare washed parts of the light ink out to nearly the paper's brightness, and paper darkening towards one edge was read as ink. Design: spec, "Vectorizing" steps 2 to 7 and "Paper lines".
+
+**Files:**
+- Create: `lib/features/dive_centers/domain/services/stamp_paper.dart` (`StampChannels`, `paperColour`, `paperLikeness`)
+- Create: `.../stamp_paper_lines.dart` (`findPaperLines`, `PaperLines`)
+- Modify: `.../stamp_threshold.dart` (measure against `paperLikeness`; `readInk(removePaperLines:)`; `StampInk.paperLines`; ink colour per channel against the paper, skipping line bands; `_minContrast` 0.12)
+- Modify: `.../stamp_vectorizer.dart` (`removePaperLines` through `vectorizeStamp` and `vectorizeStampSync`; `StampVectorized.paperLines`)
+- Create: `test/fixtures/stamps/ruled_paper_wing.jpg` (480 px crop of a real stamp on a ruled page, without the center's name)
+- Test: `test/features/dive_centers/domain/services/stamp_paper_lines_test.dart`, additions to `stamp_threshold_test.dart` and `stamp_vectorizer_test.dart`
+
+- [ ] Threshold tests: a faint tinted ink is found by its colour, not its brightness; glare on the paper is not ink; paper darkening steeply towards an edge stays paper. The existing threshold tests, among them a solid grey bar wider than a block, still pass.
+- [ ] Paper line tests, with the ring drawn before the lines so they run on through its middle as on real paper: ruled lines go and the ring stays whole where they cross it; tilted lines are found; lines in the ink's colour go when at least three run the full width; the ink colour is read from the stamp, not the lines; a grid loses both directions; a margin line in another colour goes; a printed frame in another colour goes; a stamp's own frame in its ink stays; a single full-width line in the ink's colour stays; thick bars stay; with removal off the lines stay and are still counted; plain paper has none; on the fixture the three rules go, the strokes crossing them and the bar under the top rule stay, and the ink reads blue.
+- [ ] Vectorizer test: lines are taken out and counted, or kept and counted with `removePaperLines: false` (the `viewBox` hugs the ring, or spans the lines).
+- [ ] Implement paper colour: block paper from the 85th to 97th brightness percentile; a block much darker than the brighter quarter of its neighbours, or leaning another tint, takes their paper, spreading inward; extrapolate past the outer block centres.
+- [ ] Implement lines: thin runs and in-ink streaks as candidates, Hough vote over slopes up to 10 degrees, trace with a smoothed bow, decide by tint and the three-line rule, clear by the half-band rule, drop stubs left beside a cleared band.
+- [ ] Check speed on the 1600 px fixture photo; sample the provisional ink colour rather than sorting every ink pixel.
+- [ ] Commit `feat(dive-centers): leave paper lines out of a traced stamp`.
+
 ### Task 4: Open PR 1
 
 - [ ] `dart format .`, `flutter analyze`, the task test files, `python3 scripts/checks/check_docs_links.py`.
@@ -96,6 +118,7 @@ Three PRs, each linked to the issue (`Refs #6013`, the last one `Closes #6013`):
 - Modify: the 12 ARB files
 
 - [ ] Widget tests: shows photo and vector; slider re-traces after the debounce; colour choice changes the fill; Save returns the SVG; `noInk` and `tooComplex` show their messages and disable Save; side by side at desktop width, stacked at phone width; light and dark.
+- [ ] Paper lines switch (`diveCenters_stamp_paperLines`, `diveCenters_stamp_paperLinesHint` in all 12 locales): hidden when the trace found no lines; on when it did; turning it off re-traces with `removePaperLines: false` and keeps the switch showing; the ink slider keeps the choice; the German labels fit at phone width.
 - [ ] Implement; commit `feat(dive-centers): a sheet to tune a stamp before saving it`.
 
 ### Task 7: Stamp section on the detail page
@@ -103,7 +126,7 @@ Three PRs, each linked to the issue (`Refs #6013`, the last one `Closes #6013`):
 **Files:**
 - Create: `lib/features/dive_centers/presentation/widgets/dive_center_stamp_section.dart` and `stamp_view.dart` (draws a validated `StampSvg` with `jovial_svg` on the paper surface)
 - Modify: `presentation/pages/dive_center_detail_page_body.dart` and the editing flow, so Add, Replace and Remove go through the edit session like the logo
-- Modify: `docs/user/buddies-and-dive-centers.md`
+- Modify: `docs/user/buddies-and-dive-centers.md` (including when Remove paper lines shows and when to turn it off)
 
 - [ ] Widget tests: empty state with Add stamp; filled state draws the stamp; an invalid stored SVG draws the empty state; Remove clears it; long locale labels do not overflow at phone width.
 - [ ] Implement; capture screenshots (light, dark, phone, desktop, empty and filled) for the PR gist.
