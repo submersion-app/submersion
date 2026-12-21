@@ -24,12 +24,14 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
 /// schema is too new or the file is unusable, or on the web (release assets
 /// send no CORS headers, issue #1511).
 ///
-/// Only a result that will not change on its own is kept once nothing
-/// listens: a manifest, nothing published, or a schema this build does not
-/// know. A network failure stays an error, retried while a screen listens
-/// ([lakePackRetry]); it and an unusable file (a proxy's block page, a wrong
-/// file at the URL) are dropped with the last listener, so the next screen
-/// fetches again instead of finding the pack off until the app restarts.
+/// Only a manifest, or a schema this build does not know, is kept once
+/// nothing listens. A network failure stays an error, retried while a
+/// screen listens ([lakePackRetry]); it, nothing published (also answered
+/// while the pack re-uploads manifest.json to its release) and an unusable
+/// file (a proxy's block page, a wrong file at the URL) are dropped with the
+/// last listener, so the next screen fetches again instead of finding the
+/// pack off until the app restarts. A kept manifest is fetched again when
+/// its outlines turn out replaced ([lakeLocatorProvider]).
 ///
 /// A fetch that is running is kept until it ends, so a screen closed during
 /// a slow download does not throw the download away.
@@ -44,7 +46,7 @@ final lakePackManifestProvider = FutureProvider.autoDispose<LakePackManifest?>((
   var keep = false;
   try {
     final manifest = await ref.watch(lakePackClientProvider).fetchManifest();
-    keep = true;
+    keep = manifest != null;
     return manifest;
   } on LakePackException catch (e) {
     if (_transient(e)) rethrow;
@@ -64,6 +66,13 @@ final lakePackManifestProvider = FutureProvider.autoDispose<LakePackManifest?>((
 /// Like the manifest, a download of the outlines that is running is kept
 /// until it ends. The wait for the manifest is not: the manifest keeps its
 /// own fetch.
+///
+/// The pack updates its release in place, so outlines that are missing or
+/// do not match may mean the kept manifest is out of date: the manifest is
+/// fetched once more, and when the pack now publishes a different one, the
+/// kept one is replaced and the locator built again from it. An unchanged
+/// manifest is left as it is, so a file that is really missing costs one
+/// request more, not a loop.
 final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
   ref,
 ) async {
@@ -78,12 +87,35 @@ final lakeLocatorProvider = FutureProvider.autoDispose<LakeLocator?>((
     return LakeLocator(manifest: manifest, outlines: outlines);
   } on LakePackException catch (e) {
     if (_transient(e)) rethrow;
+    if ((e.reason == LakePackFailure.missing ||
+            e.reason == LakePackFailure.checksumMismatch) &&
+        await _publishedManifestDiffers(client, manifest) &&
+        ref.mounted) {
+      _log.info('Lake pack manifest changed; fetching it again');
+      ref.invalidate(lakePackManifestProvider);
+      return null;
+    }
     _log.warning('Lake outlines unusable: $e');
     return null;
   } finally {
     if (!keep) link.close();
   }
 }, retry: lakePackRetry);
+
+/// Whether the pack now publishes a manifest other than [kept]. A network
+/// failure is rethrown, to be retried; an unusable answer is no reason to
+/// drop the manifest that works.
+Future<bool> _publishedManifestDiffers(
+  LakePackClient client,
+  LakePackManifest kept,
+) async {
+  try {
+    return await client.fetchManifest() != kept;
+  } on LakePackException catch (e) {
+    if (_transient(e)) rethrow;
+    return e.reason == LakePackFailure.unsupportedFormat;
+  }
+}
 
 /// The lake pack water a point (a dive site) lies in or next to.
 final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((

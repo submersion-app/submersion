@@ -151,6 +151,8 @@ Map<String, Object?> courseDocument(Course c) => {
   'instructor_number': c.instructorNumber,
   'certification_id': c.certificationId,
   'location': c.location,
+  'cost': c.cost,
+  'cost_currency': c.costCurrency,
   'notes': c.notes,
 };
 

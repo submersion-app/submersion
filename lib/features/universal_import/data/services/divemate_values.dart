@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/database/imported_computer_identity.dart';
 import 'package:submersion/features/universal_import/data/services/macdive_value_mapper.dart';
 
 /// What DiveMate's free-text visibility column said: a level, a distance,
@@ -213,5 +214,23 @@ abstract final class DiveMateValues {
     }
     if (lower.contains('lycra')) return EquipmentType.rashGuard;
     return null;
+  }
+
+  /// The model and serial in `Logbook.Computer`, which DiveMate writes as
+  /// one text, model then serial (#5943).
+  ///
+  /// The model name of one device changed between DiveMate versions, so
+  /// the serial is what tells devices apart; left in the model it made one
+  /// computer several. Null when the text ends in no serial, or is the
+  /// serial alone, so the caller keeps the text as the model.
+  static ({String model, String serial})? computerIdentity(String? raw) {
+    final words = raw?.trim().split(RegExp(r'\s+')) ?? const <String>[];
+    if (words.length < 2 || !isTrailingComputerSerial(words.last)) {
+      return null;
+    }
+    return (
+      model: words.sublist(0, words.length - 1).join(' '),
+      serial: words.last,
+    );
   }
 }

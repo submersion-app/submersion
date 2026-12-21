@@ -388,6 +388,29 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
             editable: widget.identificationsEditable,
             bottomInset: widget.controlsInset,
           ),
+        // Person dots on the divers found (issue #5887), under the same
+        // conditions, while diver finding is on.
+        if (diverDetectionEnabled &&
+            widget.isCurrent &&
+            !people.active &&
+            !widget.hideIdentifications)
+          PhotoDiverLayer(
+            item: item,
+            imageSize: imageSize,
+            zoom: _zoom,
+            sitting: people.sitting,
+            editable: widget.identificationsEditable,
+            bottomInset: widget.controlsInset,
+            onTapMark: (mark, _) => people.onNameDiver?.call(
+              item,
+              FaceBox(
+                x: mark.box.x,
+                y: mark.box.y,
+                width: mark.box.width,
+                height: mark.box.height,
+              ),
+            ),
+          ),
       ],
     );
   }

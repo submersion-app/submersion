@@ -61,6 +61,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'agency': 'CertificationAgency enum',
     'certification_id': 'Link to earned certification (bidirectional, no FK to avoid circular ref)',
     'completion_date': 'null = in progress',
+    'cost': 'what the diver paid for the course, in costCurrency',
+    'cost_currency': 'ISO 4217 code of cost',
     'instructor_name': 'Text fallback',
     'instructor_number': 'Instructor cert number',
     'location': 'Dive center/shop',

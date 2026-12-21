@@ -61,6 +61,14 @@ Submersion keeps the console's files exactly as they came, with the route. On th
 
 The time on the console is world time (UTC). Submersion converts it to the time of your dives, using your logged dives where it can and the device's time zone otherwise.
 
+The route keeps the name of the file it last came from: the ZIP's name for a ZIP, `013.DAT` for a download or a `.dat` file, the CSV's name for a CSV. Updating a route from another file, from the import or from **Update from file**, gives it that file's name. Submersion still recognises a renamed ZIP of the console's files as the same route: it reads the route number from the files inside. Only a ZIP whose name carries another route's number, such as `014.zip` holding route 013, is renamed after the route it holds (`013.zip`).
+
+## The console's settings and plan
+
+When the route came with the console's settings file (`.T`), the route's page shows a **Console settings** card: when the plan was loaded, the compass calibration, declination and deviation, how the console measured distance, its mounting angle and the selected target. Below them it lists the dive plan with each waypoint's distance and bearing from the plan's start; the selected target is highlighted.
+
+The route's map draws the planned course as a dashed magenta line from the plan's start through its waypoints, next to the route you actually drove. The flag button at the map's top left hides and shows it. The plan is drawn from its own start point: moving or correcting the route does not move the plan. A plan without a start point is listed on the card but not drawn.
+
 ## Something went wrong
 
 - **The console does not appear**: check that it is on and that the Seacraft app is closed, also on other phones. Switch the console off and on, then tap **Search again**.

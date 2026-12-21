@@ -60,6 +60,11 @@ final exempt = <String, String>{
       'crops the on-device model cut from media; derived by the app',
   'lib/features/species_id/data/repositories/identification_embedding_repository.dart:*':
       'a cache',
+  'lib/features/species_id/data/repositories/diver_mark_repository.dart:*':
+      'a cache',
+  'lib/features/media/data/repositories/media_diver_dismissal_repository.dart:*':
+      'which found divers not to ask about: the state of marks the app '
+      'derives on a device with the model, which an agent never sees',
   'lib/features/marine_life/data/repositories/species_cover_repository.dart:*':
       'which picture stands for a species on the Species pages: screen state',
   'lib/features/marine_life/data/repositories/species_practice_repository.dart:*':
@@ -446,6 +451,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteByIds',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForDive',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForTank',
+    'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForTanksFromSource',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteOwnedByComputer',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:insertSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:reassignTank',

@@ -11,6 +11,7 @@ import 'package:http/testing.dart';
 
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 
 final _outlinesUrl = Uri.parse('https://example.org/outlines.geojson');
 
@@ -74,6 +75,13 @@ final _manifest = jsonEncode({
   ],
 });
 
+/// The manifest of a later release, whose outlines live at another URL.
+final _outlinesUrlB = Uri.parse('https://example.org/outlines-b.geojson');
+final _manifestB = _manifest.replaceAll(
+  _outlinesUrl.toString(),
+  _outlinesUrlB.toString(),
+);
+
 ProviderContainer _container(Future<http.Response> Function(http.Request) h) {
   final container = ProviderContainer(
     overrides: [
@@ -119,6 +127,16 @@ Future<Object?> _firstManifestError(ProviderContainer c) async {
   }
 }
 
+/// The first locator [lakeLocatorProvider] gives a listening screen.
+Future<LakeLocator> _firstLocator(ProviderContainer c) {
+  final found = Completer<LakeLocator>();
+  final sub = c.listen(lakeLocatorProvider, (_, next) {
+    final locator = next.value;
+    if (locator != null && !found.isCompleted) found.complete(locator);
+  }, fireImmediately: true);
+  return found.future.whenComplete(sub.close);
+}
+
 final _isNetwork = isA<LakePackException>().having(
   (e) => e.reason,
   'reason',
@@ -129,6 +147,77 @@ void main() {
   test('nothing published means no pack', () async {
     final c = _container((req) async => http.Response('', 404));
     expect(await _readOnce(c, lakePackManifestProvider.future), isNull);
+  });
+
+  test('nothing published is asked again by the next screen', () async {
+    // A 404 also comes back while the pack re-uploads manifest.json to
+    // its release; kept, it would keep the pack off for the session.
+    var requests = 0;
+    final c = _container((req) async {
+      requests++;
+      if (requests == 1) return http.Response('', 404);
+      return http.Response(_manifest, 200);
+    });
+    expect(await _readOnce(c, lakePackManifestProvider.future), isNull);
+    expect(await _readOnce(c, lakePackManifestProvider.future), isNotNull);
+    expect(requests, 2);
+  });
+
+  group('a kept manifest whose outlines are gone', () {
+    test('is fetched again when the pack has a newer one', () async {
+      // The pack updates its release in place: the kept manifest names an
+      // outlines file that was replaced.
+      var manifestRequests = 0;
+      var oldOutlineRequests = 0;
+      final c = _container((req) async {
+        if (req.url == _outlinesUrl) {
+          oldOutlineRequests++;
+          return http.Response('', 404);
+        }
+        if (req.url == _outlinesUrlB) {
+          return http.Response.bytes(_outlines, 200);
+        }
+        manifestRequests++;
+        return http.Response(
+          manifestRequests == 1 ? _manifest : _manifestB,
+          200,
+        );
+      });
+      final sub = c.listen(lakeLocatorProvider, (_, _) {});
+      addTearDown(sub.close);
+      final locator = await _firstLocator(c);
+      expect(locator.manifest.outlines!.url, _outlinesUrlB);
+      expect(oldOutlineRequests, 1);
+    });
+
+    test('is not fetched again and again when nothing changed', () async {
+      var manifestRequests = 0;
+      var outlineRequests = 0;
+      final c = _container((req) async {
+        if (req.url == _outlinesUrl) {
+          outlineRequests++;
+          return http.Response('', 404);
+        }
+        manifestRequests++;
+        return http.Response(_manifest, 200);
+      });
+      expect(await _readOnce(c, lakeLocatorProvider.future), isNull);
+      await c.pump();
+      // The manifest once, and once more to see whether it changed.
+      expect(manifestRequests, 2);
+      expect(outlineRequests, 1);
+    });
+
+    test('a mismatching outlines file also checks the manifest', () async {
+      var manifestRequests = 0;
+      final c = _container((req) async {
+        if (req.url == _outlinesUrl) return http.Response.bytes([1, 2], 200);
+        manifestRequests++;
+        return http.Response(_manifest, 200);
+      });
+      expect(await _readOnce(c, lakeLocatorProvider.future), isNull);
+      expect(manifestRequests, 2);
+    });
   });
 
   test('a broken manifest means no pack, not an error', () async {

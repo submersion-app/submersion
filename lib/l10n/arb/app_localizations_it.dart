@@ -6578,6 +6578,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Collega le certificazioni ottenute da questo corso';
 
   @override
+  String get courses_field_cost => 'Costo';
+
+  @override
+  String get courses_field_costCurrency => 'Valuta';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (predefinita)';
+  }
+
+  @override
   String get courses_field_location => 'Località';
 
   @override
@@ -6600,6 +6611,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'N. Istruttore';
+
+  @override
+  String get courses_label_cost => 'Costo';
 
   @override
   String get courses_label_location => 'Località';
@@ -32463,6 +32477,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_speciesId_model => 'Modello';
 
   @override
+  String get settings_speciesId_diverModel => 'Trova i subacquei nelle foto';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Segna i subacquei nelle tue foto, così puoi dire chi è ciascuno.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Non scaricato';
 
   @override
@@ -39241,7 +39262,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Usa \"Importa dati\" per la migliore esperienza -- rileva automaticamente il formato del file e l\'app di origine. Le opzioni per i singoli formati qui sotto sono disponibili anche per l\'accesso diretto.';
+      '\"Importa dati\" rileva automaticamente il formato del file e l\'app di origine. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT, oltre ai database dei logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"Importa dati\" rileva automaticamente il formato del file e l\'app di origine. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Informazioni sull\'importazione';
@@ -39252,7 +39277,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Rileva automaticamente CSV, UDDF, FIT e altro';
+      'CSV, UDDF, Subsurface XML, Garmin FIT e logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Importa dati';
@@ -39340,7 +39369,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get transfer_section_exportTitle => 'Esporta file';
 
   @override
-  String get transfer_section_importSubtitle => 'File CSV, UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF e logbook di altre app';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'File CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'Importa file';
@@ -41485,6 +41518,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
+      'Seleziona un file di registro immersioni da importare. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT, oltre ai database dei logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
       'Seleziona un file di registro immersioni da importare. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT.';
 
   @override
@@ -41857,6 +41894,62 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Rivedi';
+
+  @override
+  String get universalImport_step_selectFile => 'Seleziona file';
+
+  @override
+  String get universalImport_step_confirmSource => 'Conferma origine';
+
+  @override
+  String get universalImport_step_mapFields => 'Mappa campi';
+
+  @override
+  String get universalImport_step_divers => 'Subacquei';
+
+  @override
+  String get universalImport_step_photos => 'Foto';
+
+  @override
+  String get importWizard_step_scan => 'Cerca';
+
+  @override
+  String get importWizard_step_confirm => 'Conferma';
+
+  @override
+  String get importWizard_step_download => 'Scarica';
+
+  @override
+  String get importWizard_step_signIn => 'Accedi';
+
+  @override
+  String get importWizard_step_fetch => 'Recupera';
+
+  @override
+  String get importWizard_step_permissions => 'Autorizzazioni';
+
+  @override
+  String get importWizard_step_dateRange => 'Intervallo di date';
+
+  @override
+  String get importWizard_step_files => 'File';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'Rilevato file $format';
+  }
+
+  @override
+  String get universalImport_detected_unknown =>
+      'Formato file non riconosciuto';
+
+  @override
+  String get universalImport_detected_sqlite => 'Rilevato database SQLite';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'Rilevato file $format di $app';
+  }
 
   @override
   String get universalImport_title => 'Importa Dati';
@@ -52245,6 +52338,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Numero istruttore';
 
   @override
+  String get enum_courseField_cost => 'Costo';
+
+  @override
   String get enum_courseField_location => 'Località';
 
   @override
@@ -52273,6 +52369,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'N. istr.';
+
+  @override
+  String get enum_courseField_cost_short => 'Costo';
 
   @override
   String get enum_courseField_location_short => 'Località';
@@ -61253,6 +61352,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Pesce senza nome';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Subacqueo senza nome, tocca per dargli un nome';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Subacqueo senza nome';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61970,6 +62076,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Chi è?';
+
+  @override
+  String get media_people_dismissMark => 'Non chiedere di questa persona';
 
   @override
   String get media_people_searchHint => 'Cerca compagni';
@@ -65070,6 +65179,81 @@ class AppLocalizationsIt extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'Batteria: $start V → $end V ($change V)';
   }
+
+  @override
+  String get navTrack_console_title => 'Impostazioni della console';
+
+  @override
+  String get navTrack_console_planLoaded => 'Piano caricato';
+
+  @override
+  String get navTrack_console_mode => 'Modalità';
+
+  @override
+  String get navTrack_console_calibration => 'Calibrazione della bussola';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Età $age · qualità $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declinazione';
+
+  @override
+  String get navTrack_console_deviation => 'Deviazione';
+
+  @override
+  String get navTrack_console_distanceLog => 'Misura della distanza';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Sensore esterno, $pulses impulsi ogni 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Velocità costante, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Angolo di montaggio';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Obiettivo selezionato';
+
+  @override
+  String get navTrack_console_plan => 'Piano';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Piano senza nome';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Waypoint $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance a $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Questo piano non ha un punto di partenza, quindi non viene disegnato sulla mappa.';
+
+  @override
+  String get navTrack_console_planStart => 'Partenza';
+
+  @override
+  String get navTrack_map_showPlan => 'Mostra la rotta pianificata';
+
+  @override
+  String get navTrack_map_hidePlan => 'Nascondi la rotta pianificata';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Nessuna immersione collegata';
