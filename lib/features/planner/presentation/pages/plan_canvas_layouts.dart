@@ -119,6 +119,20 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
             ],
           ),
         ),
+        // Under the chart, not on it: what the bailout line's colours mean.
+        if (logged == null)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
+              Spacing.s16,
+              0,
+              Spacing.s16,
+              Spacing.s4,
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: PlanRmvLegend(),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: logged == null
@@ -169,8 +183,12 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
     final shownTab = tabEnabled(tab) ? tab : 0;
     // A single CustomScrollView so the chart and tab selector scroll away
     // with the rest of the page instead of staying pinned and eating the
-    // viewport (#1428).
+    // viewport (#1428). It claims the page's primary controller, which
+    // brings the offset back when the canvas passes through the wide layout
+    // and returns (#5966), lets keyboard scrolling from the planner's own
+    // focus reach the deck, and keeps lists nested in the deck off it.
     return CustomScrollView(
+      primary: true,
       slivers: [
         const SliverToBoxAdapter(child: PlanSeriesNavigator()),
         const SliverToBoxAdapter(
@@ -191,6 +209,20 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
                 : _phonePlanChart(),
           ),
         ),
+        // Below the chart: its bottom edge holds the contingency and
+        // Bailout chips, its top corners the readouts.
+        if (logged == null)
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                Spacing.s16,
+                Spacing.s4,
+                Spacing.s16,
+                0,
+              ),
+              child: PlanRmvLegend(),
+            ),
+          ),
         const SliverToBoxAdapter(child: SizedBox(height: 8)),
         SliverToBoxAdapter(
           child: Padding(
@@ -352,5 +384,28 @@ mixin _PlanCanvasLayouts on ConsumerState<PlanCanvasPage> {
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOut,
     );
+  }
+}
+
+/// A scroll controller that starts a new scroll view where the last one it
+/// drove stopped.
+///
+/// Anything that widens the canvas past the planner's breakpoint and back
+/// (rotating, resizing a window) tears the phone layout down for the wide
+/// one and builds it again (#5966). A PageStorageKey cannot carry the offset
+/// across, because every unkeyed scrollable and expansion tile in the deck
+/// would then read and write the same storage slot.
+class _OffsetKeepingScrollController extends ScrollController {
+  _OffsetKeepingScrollController() : super(keepScrollOffset: false);
+
+  double _lastOffset = 0;
+
+  @override
+  double get initialScrollOffset => _lastOffset;
+
+  @override
+  void detach(ScrollPosition position) {
+    if (position.hasPixels) _lastOffset = position.pixels;
+    super.detach(position);
   }
 }

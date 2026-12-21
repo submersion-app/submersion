@@ -155,7 +155,8 @@ class LakeDownloadsNotifier
     } on LakePackException catch (e) {
       return switch (e.reason) {
         LakePackFailure.network => LakeDownloadFailure.network,
-        LakePackFailure.httpStatus => LakeDownloadFailure.httpStatus,
+        LakePackFailure.httpStatus ||
+        LakePackFailure.missing => LakeDownloadFailure.httpStatus,
         _ => LakeDownloadFailure.checksumMismatch,
       };
     }

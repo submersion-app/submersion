@@ -1991,6 +1991,31 @@ class MediaRepository {
     }
   }
 
+  /// Equipment counterpart of [getLinkedLocalPathsForDive]: file-import
+  /// dedupe for pictures and documents attached to gear (issue #5944).
+  Future<Set<String>> getLinkedLocalPathsForEquipment(
+    String equipmentId,
+  ) async {
+    try {
+      final result = await _db
+          .customSelect(
+            'SELECT local_path FROM media '
+            'WHERE ${MediaOwnerLinkRepository.ownedBySql(MediaOwnerKind.equipment)} '
+            'AND local_path IS NOT NULL',
+            variables: [Variable.withString(equipmentId)],
+          )
+          .get();
+      return result.map((row) => row.data['local_path'] as String).toSet();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get linked local paths for equipment: $equipmentId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   /// Local paths of the rows kept with no dive, site, gear (issue #5122) or
   /// trip (issue #1746).
   Future<Set<String>> getLinkedLocalPathsUnplaced() async {

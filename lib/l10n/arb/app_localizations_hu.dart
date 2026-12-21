@@ -6560,6 +6560,17 @@ class AppLocalizationsHu extends AppLocalizations {
       'Csatold a tanfolyamból szerzett képesítéseket';
 
   @override
+  String get courses_field_cost => 'Költség';
+
+  @override
+  String get courses_field_costCurrency => 'Pénznem';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (alapértelmezett)';
+  }
+
+  @override
   String get courses_field_location => 'Helyszín';
 
   @override
@@ -6582,6 +6593,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'Oktató sz.';
+
+  @override
+  String get courses_label_cost => 'Költség';
 
   @override
   String get courses_label_location => 'Helyszín';
@@ -32277,6 +32291,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_speciesId_model => 'Modell';
 
   @override
+  String get settings_speciesId_diverModel => 'Búvárok keresése a fotókon';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Megjelöli a búvárokat a fotóidon, hogy megmondhasd, ki kicsoda.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Nincs letöltve';
 
   @override
@@ -39013,7 +39034,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Az \"Adatok importálása\" használata a legjobb élmény -- automatikusan felismeri a fájlformátumot és a forrás alkalmazást. Az egyes formátumok opció alább közvetlenül is elérhetők.';
+      'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Az importálásról';
@@ -39024,7 +39049,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Automatikusan felismeri a CSV, UDDF, FIT és más formátumokat';
+      'CSV, UDDF, Subsurface XML, Garmin FIT, valamint MacDive, Diving Log, DiveMate és Shearwater Cloud naplók';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Adatok importálása';
@@ -39112,7 +39141,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get transfer_section_exportTitle => 'Fájlexportálás';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV, UDDF fájlok';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF és más alkalmazások naplói';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV, UDDF fájlok';
 
   @override
   String get transfer_section_importTitle => 'Fájlimportálás';
@@ -41241,7 +41274,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott formátumok: CSV, UDDF, Subsurface XML és Garmin FIT.';
+      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41607,6 +41644,61 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Áttekintés';
+
+  @override
+  String get universalImport_step_selectFile => 'Fájl kiválasztása';
+
+  @override
+  String get universalImport_step_confirmSource => 'Forrás megerősítése';
+
+  @override
+  String get universalImport_step_mapFields => 'Mezők hozzárendelése';
+
+  @override
+  String get universalImport_step_divers => 'Búvárok';
+
+  @override
+  String get universalImport_step_photos => 'Fotók';
+
+  @override
+  String get importWizard_step_scan => 'Keresés';
+
+  @override
+  String get importWizard_step_confirm => 'Megerősítés';
+
+  @override
+  String get importWizard_step_download => 'Letöltés';
+
+  @override
+  String get importWizard_step_signIn => 'Bejelentkezés';
+
+  @override
+  String get importWizard_step_fetch => 'Lekérés';
+
+  @override
+  String get importWizard_step_permissions => 'Engedélyek';
+
+  @override
+  String get importWizard_step_dateRange => 'Időszak';
+
+  @override
+  String get importWizard_step_files => 'Fájlok';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format-fájl felismerve';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'Ismeretlen fájlformátum';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite-adatbázis felismerve';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app $format-fájl felismerve';
+  }
 
   @override
   String get universalImport_title => 'Adatok importálása';
@@ -51943,6 +52035,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Oktató száma';
 
   @override
+  String get enum_courseField_cost => 'Költség';
+
+  @override
   String get enum_courseField_location => 'Helyszín';
 
   @override
@@ -51971,6 +52066,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'Oktató #';
+
+  @override
+  String get enum_courseField_cost_short => 'Költség';
 
   @override
   String get enum_courseField_location_short => 'Hely';
@@ -60906,6 +61004,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Névtelen hal';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Névtelen búvár, koppints az elnevezéshez';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Névtelen búvár';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61610,6 +61715,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Ki ez?';
+
+  @override
+  String get media_people_dismissMark => 'Ne kérdezz rá többé';
 
   @override
   String get media_people_searchHint => 'Búvártársak keresése';
@@ -64691,6 +64799,81 @@ class AppLocalizationsHu extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'Akkumulátor: $start V → $end V ($change V)';
   }
+
+  @override
+  String get navTrack_console_title => 'Konzolbeállítások';
+
+  @override
+  String get navTrack_console_planLoaded => 'Terv betöltve';
+
+  @override
+  String get navTrack_console_mode => 'Mód';
+
+  @override
+  String get navTrack_console_calibration => 'Iránytű-kalibrálás';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Kor $age · minőség $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Deklináció';
+
+  @override
+  String get navTrack_console_deviation => 'Deviáció';
+
+  @override
+  String get navTrack_console_distanceLog => 'Távolságmérés';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Külső érzékelő, $pulses impulzus 100 méterenként';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Állandó sebesség, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Szerelési szög';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Kiválasztott cél';
+
+  @override
+  String get navTrack_console_plan => 'Terv';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Névtelen terv';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return '$number. útpont';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance, $bearing° irányban';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Ennek a tervnek nincs kiindulópontja, ezért nem jelenik meg a térképen.';
+
+  @override
+  String get navTrack_console_planStart => 'Indulás';
+
+  @override
+  String get navTrack_map_showPlan => 'Terv megjelenítése a térképen';
+
+  @override
+  String get navTrack_map_hidePlan => 'Terv elrejtése a térképen';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Nincs társított merülés';

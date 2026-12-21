@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
@@ -19,6 +20,15 @@ const String kLakePackManifestUrl = String.fromEnvironment(
       'https://github.com/submersion-app/submersion-bathymetry-pack/releases/download/v0/manifest.json',
 );
 
+/// The most bytes the app reads for a manifest; the v0 manifest has 27 KB.
+const int kLakePackManifestMaxBytes = 1024 * 1024;
+
+/// The most bytes the app reads for an outlines file, whatever the manifest
+/// declares; outlines-r3 has 1.1 MB. A wrong file at the URL (a lake's
+/// PMTiles archive runs to hundreds of MB) is cut off there, or at the size
+/// the manifest declares, before it fills memory.
+const int kLakePackOutlinesMaxBytes = 32 * 1024 * 1024;
+
 enum LakePackFailure {
   network,
   httpStatus,
@@ -31,13 +41,22 @@ enum LakePackFailure {
 
   /// A file does not match the size or checksum the manifest gives.
   checksumMismatch,
+
+  /// A file is longer than the manifest declares or than the app reads.
+  tooLarge,
+
+  /// A file the manifest names is not published (HTTP 404).
+  missing,
 }
 
 class LakePackException implements Exception {
-  const LakePackException(this.reason, [this.detail]);
+  const LakePackException(this.reason, [this.detail, this.statusCode]);
 
   final LakePackFailure reason;
   final String? detail;
+
+  /// The HTTP status, for [LakePackFailure.httpStatus].
+  final int? statusCode;
 
   @override
   String toString() =>
@@ -60,6 +79,9 @@ class LakePackClient {
 
   final http.Client _client;
   final Uri _url;
+
+  /// The longest wait for a response to start and between two chunks of its
+  /// body: a slow download that keeps arriving is not cut off.
   final Duration timeout;
 
   /// Where the last fetched files are kept; null keeps nothing.
@@ -84,7 +106,7 @@ class LakePackClient {
   Future<LakePackManifest?> fetchManifest() async {
     final LakePackException failure;
     try {
-      final bytes = await _get(_url);
+      final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
       if (bytes == null) return await _keptManifest();
       final manifest = _parseManifest(bytes);
       // Kept only once it parsed, so a broken file never replaces a good
@@ -145,12 +167,23 @@ class LakePackClient {
   Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
     final asset = manifest.outlines;
     if (asset == null) return const [];
+    if (asset.size > kLakePackOutlinesMaxBytes) {
+      throw LakePackException(
+        LakePackFailure.tooLarge,
+        'outlines: ${asset.size} bytes declared',
+      );
+    }
     final name = _outlinesName(asset);
     final LakePackException failure;
     try {
-      final bytes = await _get(asset.url);
+      // A body longer than declared cannot match the checksum: reading
+      // stops there.
+      final bytes = await _get(asset.url, maxBytes: asset.size);
       if (bytes == null) {
-        throw const LakePackException(LakePackFailure.httpStatus, 'HTTP 404');
+        throw const LakePackException(
+          LakePackFailure.missing,
+          'outlines: HTTP 404',
+        );
       }
       final outlines = _parseOutlines(bytes, asset);
       if (await _keep(name, bytes)) await _keepPending(manifest, name);
@@ -293,23 +326,50 @@ class LakePackClient {
     }
   }
 
-  /// The body, or null on HTTP 404.
-  Future<List<int>?> _get(Uri url) async {
-    final http.Response response;
+  /// The body, or null on HTTP 404. A body over [maxBytes] is refused by its
+  /// Content-Length or as it streams in, never held in memory whole.
+  Future<Uint8List?> _get(Uri url, {required int maxBytes}) async {
+    final http.StreamedResponse response;
     try {
-      response = await _client.get(url).timeout(timeout);
+      response = await _client.send(http.Request('GET', url)).timeout(timeout);
     } on TimeoutException {
       throw const LakePackException(LakePackFailure.network, 'timeout');
     } on Exception catch (e) {
       throw LakePackException(LakePackFailure.network, '$e');
     }
-    if (response.statusCode == 404) return null;
-    if (response.statusCode != 200) {
-      throw LakePackException(
-        LakePackFailure.httpStatus,
-        'HTTP ${response.statusCode}',
-      );
+    final status = response.statusCode;
+    final declared = response.contentLength;
+    if (status != 200 || (declared != null && declared > maxBytes)) {
+      // Lets the connection go without reading the body.
+      unawaited(response.stream.listen(null).cancel());
+      if (status == 404) return null;
+      if (status != 200) {
+        throw LakePackException(
+          LakePackFailure.httpStatus,
+          'HTTP $status',
+          status,
+        );
+      }
+      throw LakePackException(LakePackFailure.tooLarge, '$declared bytes');
     }
-    return response.bodyBytes;
+    final body = BytesBuilder(copy: false);
+    try {
+      await for (final chunk in response.stream.timeout(timeout)) {
+        body.add(chunk);
+        if (body.length > maxBytes) {
+          throw LakePackException(
+            LakePackFailure.tooLarge,
+            'over $maxBytes bytes',
+          );
+        }
+      }
+    } on LakePackException {
+      rethrow;
+    } on TimeoutException {
+      throw const LakePackException(LakePackFailure.network, 'timeout');
+    } on Exception catch (e) {
+      throw LakePackException(LakePackFailure.network, '$e');
+    }
+    return body.takeBytes();
   }
 }

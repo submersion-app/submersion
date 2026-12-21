@@ -131,4 +131,208 @@ void main() {
       expect(meta.containsKey('transmitterSerial'), isFalse);
     });
   });
+
+  group('readingsOnListedTanks (issue #5931)', () {
+    Map<String, dynamic> point(int t, Map<int, double> readings) => {
+      'timestamp': t,
+      'allTankPressures': [
+        for (final r in readings.entries)
+          {'pressure': r.value, 'tankIndex': r.key},
+      ],
+    };
+
+    Map<int, double> readingsOf(Map<String, dynamic> point) => {
+      for (final r in point['allTankPressures'] as List<Map<String, dynamic>>)
+        r['tankIndex'] as int: r['pressure'] as double,
+    };
+
+    test('moves a reading to the listed tank its transmitter pairs with', () {
+      // T1 is switched on but never read: libdivecomputer numbers T2 as 0.
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 190.0, 1: 150.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'transmitterSerial': '111'},
+          {'name': 'T3', 'transmitterSerial': '222'},
+        ],
+        [_parsed(0, 190.0, 111), _parsed(1, 150.0, 222)],
+      );
+
+      expect(readingsOf(profile.single), {1: 190.0, 2: 150.0});
+    });
+
+    test('keeps a sample with no transmitter readings as it is once tanks '
+        'moved', () {
+      final bare = {'timestamp': 20, 'depth': 12.0};
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 190.0}),
+          bare,
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'transmitterSerial': '111'},
+        ],
+        [_parsed(0, 190.0, 111)],
+      );
+
+      expect(readingsOf(profile.first), {1: 190.0});
+      expect(profile.last, same(bare));
+    });
+
+    test('drops a reading no listed tank can take once tanks moved', () {
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 190.0, 1: 150.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'transmitterSerial': '111'},
+        ],
+        [_parsed(0, 190.0, 111), _parsed(1, 150.0, 333)],
+      );
+
+      expect(readingsOf(profile.single), {1: 190.0});
+    });
+
+    test('an unpaired transmitter\'s readings go to the listed tank its start '
+        'pressure names, not to a free switched-on slot', () {
+      // T1 is switched on but never read, T2 has no serial to pair by, and
+      // T3 pairs: libdivecomputer numbers T2 as 0 and T3 as 1.
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 150.0, 1: 190.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'startPressure': 150.0},
+          {'name': 'T3', 'startPressure': 190.0, 'transmitterSerial': '222'},
+        ],
+        [_parsed(0, 150.0, null), _parsed(1, 190.0, 222)],
+      );
+
+      expect(readingsOf(profile.single), {1: 150.0, 2: 190.0});
+    });
+
+    test('drops an unpaired transmitter\'s readings when no open tank\'s '
+        'start pressure agrees', () {
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 150.0, 1: 190.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'startPressure': 120.0},
+          {'name': 'T3', 'startPressure': 190.0, 'transmitterSerial': '222'},
+        ],
+        [_parsed(0, 150.0, null), _parsed(1, 190.0, 222)],
+      );
+
+      expect(readingsOf(profile.single), {2: 190.0});
+    });
+
+    test('drops the readings of transmitters whose start pressures name the '
+        'same open tanks', () {
+      final profile = readingsOnListedTanks(
+        [
+          point(10, {0: 150.0, 1: 151.0, 2: 190.0}),
+        ],
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'startPressure': 150.0},
+          {'name': 'T3', 'startPressure': 150.0},
+          {'name': 'T4', 'startPressure': 190.0, 'transmitterSerial': '222'},
+        ],
+        [
+          _parsed(0, 150.0, null),
+          _parsed(1, 151.0, null),
+          _parsed(2, 190.0, 222),
+        ],
+      );
+
+      expect(readingsOf(profile.single), {3: 190.0});
+    });
+
+    test('leaves the profile alone when every tank is where it is listed', () {
+      final points = [
+        point(10, {0: 190.0, 1: 150.0}),
+      ];
+      final profile = readingsOnListedTanks(
+        points,
+        [
+          {'name': 'D1', 'transmitterSerial': '111'},
+          {'name': 'O2', 'transmitterSerial': '222'},
+        ],
+        [_parsed(0, 190.0, 111), _parsed(1, 150.0, 222)],
+      );
+
+      expect(profile, same(points));
+    });
+
+    test('leaves the profile alone when no tank carries a serial', () {
+      final points = [
+        point(10, {0: 190.0}),
+      ];
+      final profile = readingsOnListedTanks(
+        points,
+        [
+          {'name': 'T1'},
+        ],
+        [_parsed(0, 190.0, null)],
+      );
+
+      expect(profile, same(points));
+    });
+  });
+
+  group('withReadingsMovedOff (issue #5931)', () {
+    bool marked(Map<String, dynamic> tank) => tank[readingsMovedOffKey] == true;
+
+    test('marks the tank whose position another transmitter\'s readings '
+        'leave', () {
+      // T1 is switched on but never read, so libdivecomputer numbered T2 as
+      // 0 and an older import stored T2's readings on T1.
+      final tanks = withReadingsMovedOff(
+        [
+          {'name': 'T1'},
+          {'name': 'T2', 'transmitterSerial': '111'},
+        ],
+        [_parsed(0, 190.0, 111)],
+      );
+
+      expect(tanks.map(marked), [true, false]);
+    });
+
+    test('leaves unmarked a tank whose readings are dropped as uncertain', () {
+      // C has no serial and no start pressure to place its readings by; B's
+      // readings leave position 1 for B's own position.
+      final tanks = withReadingsMovedOff(
+        [
+          {'name': 'C'},
+          {'name': 'A'},
+          {'name': 'B', 'startPressure': 190.0, 'transmitterSerial': '111'},
+        ],
+        [_parsed(0, 150.0, null), _parsed(1, 190.0, 111)],
+      );
+
+      expect(tanks.map(marked), [false, true, false]);
+    });
+
+    test('returns the tanks themselves when no reading moves', () {
+      final meta = [
+        {'name': 'D1', 'transmitterSerial': '111'},
+        {'name': 'O2', 'transmitterSerial': '222'},
+      ];
+
+      expect(
+        withReadingsMovedOff(meta, [
+          _parsed(0, 190.0, 111),
+          _parsed(1, 150.0, 222),
+        ]),
+        same(meta),
+      );
+    });
+  });
 }

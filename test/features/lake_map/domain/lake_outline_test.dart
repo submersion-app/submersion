@@ -171,6 +171,173 @@ void main() {
     });
   });
 
+  group('a ring that encloses no area', () {
+    // Its edges would count as a shore, so a dive site within the tolerance
+    // of it would be put in a lake with no water. It is left out, and the
+    // rest of the file, the other lakes included, still loads.
+    final good = {
+      'type': 'Feature',
+      'id': 'ch-good',
+      'properties': {'name': 'Good'},
+      'geometry': {
+        'type': 'Polygon',
+        'coordinates': [
+          [
+            [8.0, 46.0],
+            [8.1, 46.0],
+            [8.1, 46.1],
+            [8.0, 46.0],
+          ],
+        ],
+      },
+    };
+
+    String collection(Map<String, Object?> geometry) => jsonEncode({
+      'type': 'FeatureCollection',
+      'features': [
+        {
+          'type': 'Feature',
+          'id': 'ch-flat',
+          'properties': {'name': 'Flat'},
+          'geometry': geometry,
+        },
+        good,
+      ],
+    });
+
+    String polygon(List<List<double>> ring) => collection({
+      'type': 'Polygon',
+      'coordinates': [ring],
+    });
+
+    List<String> ids(String json) => [
+      for (final o in LakeOutline.parseCollection(json)) o.waterId,
+    ];
+
+    test('one point repeated', () {
+      final json = polygon([
+        [9.0, 47.0],
+        [9.0, 47.0],
+        [9.0, 47.0],
+        [9.0, 47.0],
+      ]);
+      expect(ids(json), ['ch-good']);
+    });
+
+    test('two points back and forth', () {
+      final json = polygon([
+        [9.0, 47.0],
+        [9.1, 47.0],
+        [9.0, 47.0],
+        [9.1, 47.0],
+      ]);
+      expect(ids(json), ['ch-good']);
+    });
+
+    test('points along a parallel', () {
+      final json = polygon([
+        [9.0, 47.0],
+        [9.1, 47.0],
+        [9.2, 47.0],
+        [9.0, 47.0],
+      ]);
+      expect(ids(json), ['ch-good']);
+    });
+
+    test('points along a diagonal, despite rounding', () {
+      // 9.1 - 9.0 and 47.2 - 47.0 are not exact in binary, so the cross
+      // product of these collinear points is not exactly zero.
+      final json = polygon([
+        [9.0, 47.0],
+        [9.1, 47.1],
+        [9.2, 47.2],
+        [9.0, 47.0],
+      ]);
+      expect(ids(json), ['ch-good']);
+    });
+
+    test('a hole is left out, its lake kept', () {
+      final json = collection({
+        'type': 'Polygon',
+        'coordinates': [
+          [
+            [9.0, 47.0],
+            [9.1, 47.0],
+            [9.1, 47.1],
+            [9.0, 47.0],
+          ],
+          [
+            [9.05, 47.02],
+            [9.05, 47.02],
+            [9.05, 47.02],
+            [9.05, 47.02],
+          ],
+        ],
+      });
+      final flat = LakeOutline.parseCollection(json).first;
+      expect(flat.waterId, 'ch-flat');
+      expect(flat.polygons.single.holes, isEmpty);
+      // The flat island is not a shore: a point next to it is far from one.
+      expect(
+        flat.distanceToEdgeMeters(const GeoPoint(47.0201, 9.05)),
+        greaterThan(1000),
+      );
+    });
+
+    test('a polygon of a MultiPolygon is left out, the others kept', () {
+      final json = collection({
+        'type': 'MultiPolygon',
+        'coordinates': [
+          [
+            [
+              [9.0, 47.0],
+              [9.1, 47.0],
+              [9.0, 47.0],
+              [9.1, 47.0],
+            ],
+          ],
+          [
+            [
+              [9.2, 47.0],
+              [9.3, 47.0],
+              [9.3, 47.1],
+              [9.2, 47.0],
+            ],
+          ],
+        ],
+      });
+      final flat = LakeOutline.parseCollection(json).first;
+      expect(flat.waterId, 'ch-flat');
+      expect(flat.polygons, hasLength(1));
+      expect(flat.bounds.west, 9.2);
+    });
+
+    test('a bad coordinate in such a ring is still malformed', () {
+      final json = polygon([
+        [9.0, 47.0],
+        [9.0, 95.0],
+        [9.0, 47.0],
+        [9.0, 47.0],
+      ]);
+      expect(
+        () => LakeOutline.parseCollection(json),
+        throwsA(isA<LakeOutlineException>()),
+      );
+    });
+
+    test('a thin but real lake still parses', () {
+      // 10 m wide and 10 km long: a narrow lake, not a line.
+      final json = polygon([
+        [9.0, 47.0],
+        [9.13, 47.0],
+        [9.13, 47.00009],
+        [9.0, 47.00009],
+        [9.0, 47.0],
+      ]);
+      expect(ids(json), ['ch-flat', 'ch-good']);
+    });
+  });
+
   test('a ring that is not closed is closed', () {
     final json = jsonEncode({
       'type': 'FeatureCollection',

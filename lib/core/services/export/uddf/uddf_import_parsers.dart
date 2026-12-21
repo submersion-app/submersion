@@ -936,6 +936,15 @@ class UddfImportParsers {
       'instructornumber',
     );
     course['location'] = getElementText(courseElement, 'location');
+    final cost = getElementText(courseElement, 'cost');
+    if (cost != null) {
+      // Below zero is no cost, as the editor and the agent refuse one.
+      course['cost'] = switch (parseUddfDouble(cost)) {
+        final value? when value >= 0 => value,
+        _ => null,
+      };
+      course['costCurrency'] = getElementText(courseElement, 'currency');
+    }
     course['notes'] = getElementText(courseElement, 'notes') ?? '';
 
     // Parse link refs for the earned certifications (one link each since

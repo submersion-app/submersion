@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 
 SpeciesTagChip _species(String id) => SpeciesTagChip(
@@ -271,6 +273,31 @@ void main() {
       expect(pruned.removed, isEmpty);
       expect(pruned.changed, isEmpty);
       expect(pruned.added.map((c) => c.tag.id), ['new']);
+    });
+  });
+
+  group('DiverDismissalEdits (issue #5887)', () {
+    const box = IdentificationBox(x: 0.1, y: 0.2, width: 0.2, height: 0.5);
+    const stored = DiverDismissal(id: 's1', mediaId: 'p1', box: box);
+    const held = DiverDismissal(id: 'h1', mediaId: 'p1', box: box);
+
+    test('none leaves the stored dismissals as they are', () {
+      expect(DiverDismissalEdits.none.applyTo(const [stored]), [stored]);
+      expect(DiverDismissalEdits.none.isEmpty, isTrue);
+    });
+
+    test('a held dismissal is added after the stored ones', () {
+      final edits = DiverDismissalEdits.none.add(held);
+
+      expect(edits.applyTo(const [stored]), [stored, held]);
+      expect(edits.isEmpty, isFalse);
+    });
+
+    test('one the store now holds is pruned', () {
+      final edits = DiverDismissalEdits.none.add(held);
+
+      expect(edits.prunedTo(const [stored, held]), DiverDismissalEdits.none);
+      expect(edits.prunedTo(const [stored]), edits);
     });
   });
 

@@ -145,6 +145,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v326 backstop: the media_people table and its indexes (idempotent).
     await _assertMediaPeopleSchema();
 
+    // v462 backstop: found divers not to be asked about (synced,
+    // idempotent, issue #5887).
+    await _assertMediaDiverDismissalSchema();
+
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
     // issue #3356).

@@ -343,6 +343,17 @@ void main() {
           .download(_water());
       expect(failure, LakeDownloadFailure.checksumMismatch);
     });
+
+    test('outlines the release no longer has fail as an HTTP error, not '
+        'as a damaged file', () async {
+      final (:container, client: _) = withOutlines(
+        (req) async => http.Response('', 404),
+      );
+      final failure = await container
+          .read(lakeDownloadsProvider.notifier)
+          .download(_water());
+      expect(failure, LakeDownloadFailure.httpStatus);
+    });
   });
 
   test('a cache that cannot be cleared reports it', () async {

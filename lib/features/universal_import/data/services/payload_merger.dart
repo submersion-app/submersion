@@ -90,6 +90,13 @@ class PayloadMerger {
   /// attaches a record only through its equipment's id, drops the record.
   static final _serviceRecordRefFields = serviceRecordRefTypes.keys.toList();
 
+  /// Equipment set fields naming the gear and the sets a set holds.
+  static const _equipmentSetRefFields = ['equipmentRefs', 'includedSetRefs'];
+
+  /// Media fields naming the site or the gear a picture belongs to, where a
+  /// dive picture names its dive by `_diveIndex` (#5944).
+  static const _mediaOwnerRefFields = ['_siteRef', '_equipmentRef'];
+
   /// Rewrites the string reference [fields] of every map in [item]'s
   /// [key] list through [rewrite], copying rather than mutating the
   /// nested maps. A null reference stays null; a map without the list is
@@ -156,8 +163,15 @@ class PayloadMerger {
     // The species catalogue (issue #4578). Kept whole from every file: the
     // importer matches each species by name, so a repeat links to the first.
     final species = <Map<String, dynamic>>[];
+    // The logbook's own diver (#5944), from the first file that names one:
+    // one import fills one profile.
+    Map<String, dynamic>? diverProfile;
 
     for (final input in inputs) {
+      if (input.payload.metadata[ImportPayload.diverProfileKey]
+          case final Map<String, dynamic> profile when diverProfile == null) {
+        diverProfile = profile;
+      }
       warnings.addAll(input.payload.warnings);
       for (final original in input.payload.sourceDivers) {
         final diver = original.copyWith(
@@ -303,6 +317,7 @@ class PayloadMerger {
         if (currencyEvents.isNotEmpty)
           ImportPayload.currencyEventsKey: currencyEvents,
         if (species.isNotEmpty) ImportPayload.speciesKey: species,
+        ImportPayload.diverProfileKey: ?diverProfile,
       },
     );
   }
@@ -415,13 +430,22 @@ class PayloadMerger {
       }
     }
 
+    if (type == ImportEntityType.media) {
+      for (final field in _mediaOwnerRefFields) {
+        final ref = item[field];
+        if (ref is String && ref.isNotEmpty) item[field] = '$fileId:$ref';
+      }
+    }
+
     if (type == ImportEntityType.equipmentSets) {
-      final refs = item['equipmentRefs'];
-      if (refs is List) {
-        item['equipmentRefs'] = [
-          for (final ref in refs)
-            if (ref is String && ref.isNotEmpty) '$fileId:$ref' else ref,
-        ];
+      for (final field in _equipmentSetRefFields) {
+        final refs = item[field];
+        if (refs is List) {
+          item[field] = [
+            for (final ref in refs)
+              if (ref is String && ref.isNotEmpty) '$fileId:$ref' else ref,
+          ];
+        }
       }
     }
 
@@ -764,12 +788,23 @@ class PayloadMerger {
     }
 
     for (final set in entities[ImportEntityType.equipmentSets] ?? const []) {
-      final refs = set['equipmentRefs'];
-      if (refs is List) {
-        set['equipmentRefs'] = [
-          for (final ref in refs)
-            if (ref is String) resolve(ref) else ref,
-        ];
+      for (final field in _equipmentSetRefFields) {
+        final refs = set[field];
+        if (refs is List) {
+          set[field] = [
+            for (final ref in refs)
+              if (ref is String) resolve(ref) else ref,
+          ];
+        }
+      }
+    }
+
+    // A picture of a site or a piece of gear follows its owner when that
+    // folds (#5944).
+    for (final picture in entities[ImportEntityType.media] ?? const []) {
+      for (final field in _mediaOwnerRefFields) {
+        final ref = picture[field];
+        if (ref is String) picture[field] = resolve(ref);
       }
     }
 
