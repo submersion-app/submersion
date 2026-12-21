@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -131,20 +132,66 @@ Future<bool> _publishedManifestDiffers(
 /// network failure is retried for as long as anything listens, so awaiting
 /// it held every resolve near the pack's lakes (and every cached lake grid)
 /// until the connection came back.
+///
+/// A resolve reads without listening, so a failure, or no pack published,
+/// is not kept by the provider once its fetch ends. Such an outcome is the
+/// answer to [ref]'s reads for [kLakePackMaxRetryDelay], as often as a
+/// listening screen asks again: fetched afresh by every read, broken
+/// outlines were downloaded twice per resolve (for probe and fetch).
 Future<T> readSettled<T>(Ref ref, FutureProvider<T> provider) {
+  final reads = _lastReads[ref] ??= {};
+  // Asked before reading: reading a provider that is gone builds it, and
+  // building it starts the fetch.
+  final last = reads[provider];
+  if (last != null &&
+      !ref.exists(provider) &&
+      clock.now().difference(last.at) < kLakePackMaxRetryDelay) {
+    final error = last.error;
+    return error == null
+        ? Future.value(null as T)
+        : Future.error(error, last.stackTrace);
+  }
   final state = ref.read(provider);
   if (state.hasValue) return Future.value(state.value as T);
   if (state.hasError) {
     return Future.error(state.error!, state.stackTrace);
   }
-  return ref.read(provider.future);
+  return ref
+      .read(provider.future)
+      .then(
+        (value) {
+          if (value == null) {
+            reads[provider] = _LastRead(null, null);
+          } else {
+            reads.remove(provider);
+          }
+          return value;
+        },
+        onError: (Object e, StackTrace st) {
+          reads[provider] = _LastRead(e, st);
+          Error.throwWithStackTrace(e, st);
+        },
+      );
+}
+
+/// The outcomes [readSettled] repeats, per reading [Ref] and provider.
+final _lastReads = Expando<Map<Object, _LastRead>>('lake pack reads');
+
+/// A failure (or, without [error], no pack) a read settled on.
+class _LastRead {
+  _LastRead(this.error, this.stackTrace) : at = clock.now();
+
+  final Object? error;
+  final StackTrace? stackTrace;
+  final DateTime at;
 }
 
 /// The lake locator for a resolve, see [readSettled]. The manifest is read
 /// first: while it is being retried the locator, which waits for it, is
-/// only loading and holds no error of its own.
+/// only loading and holds no error of its own. With no pack published the
+/// locator is not built, as it would only fetch the manifest again.
 Future<LakeLocator?> readLakeLocator(Ref ref) async {
-  await readSettled(ref, lakePackManifestProvider);
+  if (await readSettled(ref, lakePackManifestProvider) == null) return null;
   return readSettled(ref, lakeLocatorProvider);
 }
 

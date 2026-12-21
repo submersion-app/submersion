@@ -116,6 +116,31 @@ void main() {
       );
     });
 
+    test('a header read cut short is refused, not taken as broken', () async {
+      // Taken as an unreadable archive, the lake would answer "no data" and
+      // another source's grid would be cached as final for it.
+      final archive = _fixture('tiny.pmtiles');
+      // Inside the header, and inside the root directory (127 + 31 bytes)
+      // of an archive whose header says it goes on to byte 404.
+      for (final cut in [100, 150]) {
+        await expectLater(
+          PmTilesReader.open(_MemorySource(archive.sublist(0, cut))),
+          throwsA(isA<RangeReadException>()),
+          reason: 'cut at $cut',
+        );
+      }
+    });
+
+    test('an archive that ends where it says stays unreadable', () async {
+      // The root directory runs past the end the header itself gives.
+      final archive = Uint8List.fromList(_fixture('tiny.pmtiles'));
+      ByteData.sublistView(archive).setUint32(16, 1000, Endian.little);
+      await expectLater(
+        PmTilesReader.open(_MemorySource(archive)),
+        throwsA(isA<PmTilesException>()),
+      );
+    });
+
     test('something else is rejected', () async {
       expect(
         PmTilesReader.open(

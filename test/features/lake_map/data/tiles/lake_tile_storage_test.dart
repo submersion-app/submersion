@@ -344,6 +344,39 @@ void main() {
       expect(root.listSync(), isEmpty);
     });
 
+    test('a lake removed after its last chunk is not handed out', () async {
+      // Removal is seen between chunks only: a download already hashing
+      // its last bytes finished and gave its callers a file that the
+      // removal deleted a moment later.
+      final root = Directory(p.join(temp.path, 'offline'));
+      final store = LakeOfflineStore(
+        root,
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(Stream.value(_archive), 206),
+        ),
+      );
+      final water = _water();
+      Future<void>? removing;
+      final download = store.download(
+        water,
+        onProgress: (received, total) {
+          if (received == total) removing = store.remove(water);
+        },
+      );
+      await expectLater(
+        download,
+        throwsA(
+          isA<LakeDownloadException>().having(
+            (e) => e.reason,
+            'reason',
+            LakeDownloadFailure.cancelled,
+          ),
+        ),
+      );
+      await removing;
+      expect(root.listSync(), isEmpty);
+    });
+
     test('the download stops once every joined caller cancels', () async {
       final server = _Server(_archive);
       final store = LakeOfflineStore(

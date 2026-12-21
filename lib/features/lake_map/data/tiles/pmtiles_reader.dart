@@ -106,11 +106,22 @@ class PmTilesReader {
 
   static Future<PmTilesReader> open(RangeSource source) async {
     final head = await source.read(0, PmTilesHeader.headerAndRootMax);
+    // Fewer bytes than asked mean the file ends there, or the read was cut
+    // short. Cut short is refused as transient: taken as an unreadable
+    // archive, the lake would answer "no data" and another source's grid
+    // would be cached as final for it.
+    if (head.length < PmTilesHeader.length && _magicPrefix(head)) {
+      throw RangeReadException('header cut short at ${head.length} bytes');
+    }
     final header = PmTilesHeader.parse(head);
     if (!header.clustered) {
       throw const PmTilesException('unclustered archive');
     }
     if (header.rootOffset + header.rootLength > head.length) {
+      // The header says the file goes on past what arrived.
+      if (header.tileDataOffset + header.tileDataLength > head.length) {
+        throw RangeReadException('read cut short at ${head.length} bytes');
+      }
       throw const PmTilesException('root directory out of range');
     }
     final root = _directory(
@@ -143,6 +154,15 @@ class PmTilesReader {
   }
 
   Future<void> close() => _source.close();
+
+  /// Whether [bytes] start like a PMTiles v3 archive, as far as they go.
+  static bool _magicPrefix(Uint8List bytes) {
+    const magic = [0x50, 0x4d, 0x54, 0x69, 0x6c, 0x65, 0x73, 3]; // PMTiles 3
+    for (var i = 0; i < bytes.length && i < magic.length; i++) {
+      if (bytes[i] != magic[i]) return false;
+    }
+    return true;
+  }
 
   /// Exactly [length] bytes: a range source may return fewer at the end of
   /// a file, and inside the archive that means the read was cut short. It

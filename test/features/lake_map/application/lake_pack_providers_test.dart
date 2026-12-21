@@ -299,6 +299,95 @@ void main() {
     expect(lakePackSourceCaptions['test-survey'], 'Test survey (Test office)');
   });
 
+  group('reads for a resolve with no screen open', () {
+    // The repository reads without listening, so a failure or a missing
+    // pack is not kept by the provider: asked again at once, every resolve
+    // downloaded the pack again (the outlines twice, for probe and fetch).
+    test('a failure is the answer for a while, then asked again', () {
+      fakeAsync((async) {
+        var calls = 0;
+        final c = _container((req) async {
+          calls++;
+          throw http.ClientException('offline');
+        });
+        final read = Provider(
+          (ref) =>
+              () => readSettled(ref, lakePackManifestProvider),
+        );
+        Object? failure;
+        void readOnce() {
+          failure = null;
+          c
+              .read(read)()
+              .then(
+                (_) {},
+                onError: (Object e) {
+                  failure = e;
+                },
+              );
+          // As between two resolves: the read settles and a provider that
+          // keeps nothing is disposed.
+          async.elapse(const Duration(milliseconds: 10));
+        }
+
+        readOnce();
+        expect(failure, isNotNull);
+        expect(calls, 1);
+        readOnce();
+        expect(failure, isNotNull);
+        expect(calls, 1);
+        async.elapse(kLakePackMaxRetryDelay + const Duration(seconds: 1));
+        readOnce();
+        expect(calls, 2);
+      });
+    });
+
+    test('broken outlines are not downloaded by every resolve', () async {
+      var manifestRequests = 0;
+      var outlineRequests = 0;
+      final c = _container((req) async {
+        if (req.url == _outlinesUrl) {
+          outlineRequests++;
+          return http.Response.bytes([1, 2], 200);
+        }
+        manifestRequests++;
+        return http.Response(_manifest, 200);
+      });
+      final read = Provider(
+        (ref) =>
+            () => readLakeLocator(ref),
+      );
+      for (var i = 0; i < 3; i++) {
+        await expectLater(
+          c.read(read)(),
+          _fails(LakePackFailure.checksumMismatch),
+        );
+        await c.pump(); // as between two resolves
+      }
+      expect(outlineRequests, 1);
+      // Once, and once more to see whether it changed.
+      expect(manifestRequests, 2);
+    });
+
+    test('with no pack published no locator is built', () async {
+      var requests = 0;
+      final c = _container((req) async {
+        requests++;
+        return http.Response('', 404);
+      });
+      final read = Provider(
+        (ref) =>
+            () => readLakeLocator(ref),
+      );
+      expect(await c.read(read)(), isNull);
+      await c.pump();
+      expect(await c.read(read)(), isNull);
+      await c.pump();
+      expect(requests, 1);
+      expect(c.exists(lakeLocatorProvider), isFalse);
+    });
+  });
+
   group('read for a resolve', () {
     // Waiting for the provider's future while a retry is pending held a
     // resolve (and every cached lake grid) until the last retry failed.

@@ -124,7 +124,15 @@ class LakeOfflineStore {
       (file) {
         _inFlight.remove(key);
         for (final s in seats) {
-          s.result.complete(file);
+          // Removed after its last chunk (removal is seen between chunks):
+          // the file is about to go, so it is not handed out.
+          if (job.removed) {
+            s.result.completeError(
+              const LakeDownloadException(LakeDownloadFailure.cancelled),
+            );
+          } else {
+            s.result.complete(file);
+          }
         }
         job.finished.complete();
       },
