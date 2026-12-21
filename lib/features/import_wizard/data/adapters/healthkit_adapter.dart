@@ -191,6 +191,7 @@ class HealthKitAdapter implements ImportSourceAdapter {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Permissions',
+      localizedLabel: (l10n) => l10n.importWizard_step_permissions,
       icon: Icons.health_and_safety,
       builder: (context) =>
           HealthKitPermissionsStep(healthService: _healthService),
@@ -199,6 +200,7 @@ class HealthKitAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Date Range',
+      localizedLabel: (l10n) => l10n.importWizard_step_dateRange,
       icon: Icons.date_range,
       builder: (context) => const HealthKitDateRangeStep(),
       canAdvance: healthKitDateRangeSelectedProvider,
@@ -206,6 +208,7 @@ class HealthKitAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Fetch',
+      localizedLabel: (l10n) => l10n.importWizard_step_fetch,
       icon: Icons.download,
       builder: (context) => HealthKitFetchStep(
         healthService: _healthService,

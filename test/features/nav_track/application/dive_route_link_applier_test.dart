@@ -136,6 +136,7 @@ void main() {
     sourceFile: Uint8List.fromList([1, 2]),
     anchor: null,
     sourceMetadata: null,
+    sourceRef: null,
   );
 
   test('writes a staged update before linking the route', () async {
@@ -222,6 +223,7 @@ void main() {
           sourceFile: file,
           anchor: null,
           sourceMetadata: null,
+          sourceRef: 'second.zip',
         )),
       );
 
@@ -230,6 +232,8 @@ void main() {
       expect(after.diveId, dive.id);
       expect(after.isPrimary, isTrue);
       expect(await routes.getSourceFile(routeId), file);
+      // Named after the file it now comes from (#5920).
+      expect(after.sourceRef, 'second.zip');
     });
 
     /// Two routes on one dive and one on another, and a draft making the

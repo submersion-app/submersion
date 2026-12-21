@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/export/models/uddf_export_options.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ import 'package:submersion/features/transfer/presentation/widgets/inventory_repo
 import 'package:submersion/features/transfer/presentation/widgets/pdf_export_dialog.dart';
 import 'package:submersion/features/transfer/presentation/widgets/service_report_sheet.dart';
 import 'package:submersion/features/transfer/presentation/widgets/transfer_list_content.dart';
+import 'package:submersion/features/universal_import/presentation/widgets/import_formats_text.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 
 /// Main transfer page with master-detail layout on desktop.
@@ -229,6 +231,10 @@ class _ImportSectionContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
+    final formats = ImportFormatsText(
+      context.l10n,
+      readsDatabases: ref.watch(deviceCapabilitiesProvider).sqliteImport,
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -276,7 +282,7 @@ class _ImportSectionContent extends ConsumerWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              context.l10n.transfer_import_fileImportSubtitle,
+                              formats.transferSubtitle,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
@@ -299,7 +305,7 @@ class _ImportSectionContent extends ConsumerWidget {
           _buildInfoCard(
             context,
             context.l10n.transfer_import_aboutTitle,
-            context.l10n.transfer_import_aboutContent,
+            formats.transferAbout,
           ),
         ],
       ),

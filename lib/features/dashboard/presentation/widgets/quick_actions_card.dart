@@ -6,6 +6,7 @@ import 'package:submersion/features/buddies/presentation/widgets/swap/swap_with_
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
+import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The original Home card of quick action buttons for common tasks, back as
@@ -68,7 +69,8 @@ class QuickActionsCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.tonalIcon(
-                onPressed: () => context.push('/planning/dive-planner'),
+                // A fresh start, like the hub's Dive Planner row (#5872).
+                onPressed: () => openNewDivePlan(context),
                 icon: const Icon(Icons.edit_calendar),
                 label: Text(context.l10n.planning_card_divePlanner_title),
               ),

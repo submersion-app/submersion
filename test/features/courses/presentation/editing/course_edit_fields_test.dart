@@ -103,4 +103,41 @@ void main() {
     expect(courseInstructorField.cardId, 'instructor');
     expect(courseNotesField.cardId, 'notes');
   });
+
+  group('cost (#5912)', () {
+    final costed = course.copyWith(cost: 450.5, costCurrency: 'EUR');
+
+    test('clearing the cost stores none', () {
+      final after = courseCostField.write(costed, null);
+      expect(after.cost, isNull);
+      expect(after.costCurrency, 'EUR');
+      expect(after.location, 'Reef Shop');
+      expect(after.completionDate, DateTime(2026, 3, 9));
+    });
+
+    test('writing the cost keeps the currency', () {
+      final after = courseCostField.write(costed, 99);
+      expect(after.cost, 99);
+      expect(after.costCurrency, 'EUR');
+    });
+
+    test('a currency write keeps the cost', () {
+      final after = courseCostCurrencyField.write(costed, 'GBP');
+      expect(after.cost, 450.5);
+      expect(after.costCurrency, 'GBP');
+    });
+
+    test('a location write keeps the cost', () {
+      final after = courseLocationField.write(costed, 'Blue Hole');
+      expect(after.cost, 450.5);
+      expect(after.costCurrency, 'EUR');
+    });
+
+    test('both are Details values', () {
+      expect(courseCostField.cardId, 'details');
+      expect(courseCostCurrencyField.cardId, 'details');
+      expect(courseCostField.read(costed), 450.5);
+      expect(courseCostCurrencyField.read(costed), 'EUR');
+    });
+  });
 }

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
@@ -34,8 +35,9 @@ class NavTrackImportPreview {
   /// [candidateDives] is not, and never pre-selected.
   final List<Dive> nearbyDives;
 
-  /// An existing route already stored from the same file (same [sourceRef],
-  /// recorded within [NavTrackImportService.duplicateWindow] of this one),
+  /// An existing route already stored from the same file (the same key,
+  /// [navTrackFileKey], recorded within
+  /// [NavTrackImportService.duplicateWindow] of this one),
   /// or null when this looks like a fresh import. The review page asks
   /// whether to update that route or import a new one (issue #4231).
   final String? duplicateOfRouteId;
@@ -101,6 +103,54 @@ String navTrackSourceKey(String sourceRef) {
   return match == null ? sourceRef : 'enc:${match.group(1)}';
 }
 
+/// The key a file read for import ([NavTrackFileRead]) matches stored
+/// routes by: for the console's files, the route they hold (`enc:013` for
+/// `reef-trip.zip` holding `013.DAT`), else [navTrackSourceKey] of its name.
+/// The name a bundle is kept under is the diver's own and may carry no
+/// route number (design spec
+/// 2026-12-19-seacraft-enc-plan-and-source-names-design.md, D15).
+String navTrackFileKey({
+  required Uint8List sourceFile,
+  required String sourceRef,
+}) {
+  if (isSeacraftEncBundleBytes(sourceFile)) {
+    final number = seacraftEncBundleRouteNumber(sourceFile);
+    if (number != null) return 'enc:$number';
+  }
+  return navTrackSourceKey(sourceRef);
+}
+
+/// The key stored [route] matches files by, or null when it keeps no name:
+/// [navTrackSourceKey] of its name, or, for a Seacraft ENC route whose name
+/// carries no route number (a bundle kept under the name it was picked
+/// under, D15), the route its stored bundle holds. Only those routes cost a
+/// read of their file; a file that cannot be read keys by the name.
+Future<String?> navTrackStoredSourceKey(
+  NavTrackRepository repository,
+  NavTrack route,
+) async {
+  final ref = route.sourceRef;
+  if (ref == null) return null;
+  final byName = navTrackSourceKey(ref);
+  if (byName.startsWith('enc:') || route.source != NavTrackSource.seacraftEnc) {
+    return byName;
+  }
+  try {
+    final file = await repository.getSourceFile(route.id);
+    if (file == null) return byName;
+    return navTrackFileKey(sourceFile: file, sourceRef: ref);
+  } catch (e, stackTrace) {
+    _log.warning(
+      'Source file of route ${route.id} cannot be read for its key',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return byName;
+  }
+}
+
+const _log = LoggerService('NavTrackImportService');
+
 final _encRouteName = RegExp(
   r'(?:^|\D)(\d{3})\.(?:dat(?:\.csv)?|zip)$',
   caseSensitive: false,
@@ -153,8 +203,11 @@ class NavTrackImportService {
   /// (D3), and kept as a bundle that records that offset. Without [dives],
   /// the active diver's are read.
   ///
-  /// The route is kept under [fileName], except a bundle whose name does not
-  /// carry its route number: that one becomes `<nnn>.zip`.
+  /// The route is kept under [fileName], the diver's own name for it, also
+  /// when it carries no route number (`reef-trip.zip`): matching reads the
+  /// route from the bundle ([navTrackFileKey], D15). Only a bundle whose
+  /// name names another route (`014.zip` holding `013.DAT`) becomes
+  /// `<nnn>.zip`, since a stored name with a number is matched by it.
   ///
   /// Throws [NavTrackParseException] when [bytes] are not a route.
   Future<NavTrackFileRead> readFile(
@@ -163,12 +216,15 @@ class NavTrackImportService {
     List<Dive>? dives,
   }) async {
     final SeacraftEncBundle picked;
-    // A bundle can be saved under any name; the route it holds names it, so
-    // its downloads and updates find it by `enc:<nnn>` (navTrackSourceKey).
     var sourceRef = fileName ?? 'import.csv';
     if (isSeacraftEncBundleBytes(bytes)) {
       picked = readSeacraftEncBundleForImport(bytes);
-      if (navTrackSourceKey(sourceRef) != 'enc:${picked.routeNumber}') {
+      // A bundle keeps the name it was picked under (D15 of the plan and
+      // source names spec); a name with no route number is matched through
+      // the bundle. A name that names another route would be matched as
+      // that route, so the route the bundle holds names it instead.
+      final key = navTrackSourceKey(sourceRef);
+      if (key.startsWith('enc:') && key != 'enc:${picked.routeNumber}') {
         sourceRef = '${picked.routeNumber}.zip';
       }
     } else if (fileName != null && fileName.toLowerCase().endsWith('.dat')) {
@@ -231,9 +287,10 @@ class NavTrackImportService {
     );
     final counts = <String, Set<int>>{};
     for (final route in routes) {
-      final ref = route.sourceRef;
-      if (route.source != NavTrackSource.seacraftEnc || ref == null) continue;
-      (counts[navTrackSourceKey(ref)] ??= {}).add(route.pointCount);
+      if (route.source != NavTrackSource.seacraftEnc) continue;
+      final key = await navTrackStoredSourceKey(_routeRepository, route);
+      if (key == null) continue;
+      (counts[key] ??= {}).add(route.pointCount);
     }
     return counts;
   }
@@ -272,7 +329,7 @@ class NavTrackImportService {
 
     final sourceRef = read.sourceRef;
     final duplicate = await _findDuplicate(
-      sourceRef,
+      navTrackFileKey(sourceFile: read.sourceFile, sourceRef: sourceRef),
       parsed.points,
       diverId: diverId,
     );
@@ -463,18 +520,18 @@ class NavTrackImportService {
   /// clock set a few hours off and a dive spanning midnight.
   static const Duration duplicateWindow = Duration(days: 7);
 
-  /// An existing route from the same source file recorded within
-  /// [duplicateWindow] of this one, or null, preferring one whose recording
-  /// overlaps this one ([sameRecording]). A cheap linear scan over every
-  /// stored route: import happens rarely enough (one file at a time, by
-  /// hand) that this need not be indexed.
+  /// An existing route from the same source file (its key,
+  /// [navTrackStoredSourceKey], is [key]) recorded within [duplicateWindow]
+  /// of this one, or null, preferring one whose recording overlaps this one
+  /// ([sameRecording]). A cheap linear scan over every stored route: import
+  /// happens rarely enough (one file at a time, by hand) that this need not
+  /// be indexed.
   Future<({String id, bool sameRecording})?> _findDuplicate(
-    String sourceRef,
+    String key,
     List<NavTrackPoint> points, {
     String? diverId,
   }) async {
     final windowMs = duplicateWindow.inMilliseconds;
-    final key = navTrackSourceKey(sourceRef);
     final startMs = points.first.timestamp * 1000;
     final endMs = points.last.timestamp * 1000;
     // Only routes [diverId] can see: updating overwrites the duplicate's
@@ -486,8 +543,9 @@ class NavTrackImportService {
       // Only an ENC route can be updated from an ENC file: a route of
       // another source with the same file name keeps its own data.
       if (route.source != NavTrackSource.seacraftEnc) continue;
-      final ref = route.sourceRef;
-      if (ref == null || navTrackSourceKey(ref) != key) continue;
+      if (await navTrackStoredSourceKey(_routeRepository, route) != key) {
+        continue;
+      }
       if (_overlaps(route, startMs, endMs)) {
         return (id: route.id, sameRecording: true);
       }

@@ -607,6 +607,7 @@ class DiveComputerAdapter
       return [
         WizardStepDef(
           label: 'Download',
+          localizedLabel: (l10n) => l10n.importWizard_step_download,
           icon: Icons.download,
           builder: (context) => DcAdapterDownloadStep(
             adapter: this,
@@ -621,6 +622,7 @@ class DiveComputerAdapter
     return [
       WizardStepDef(
         label: 'Scan',
+        localizedLabel: (l10n) => l10n.importWizard_step_scan,
         icon: Icons.bluetooth_searching,
         builder: (context) => DcAdapterScanStep(adapter: this),
         canAdvance: dcAdapterScanCanAdvanceProvider,
@@ -628,6 +630,7 @@ class DiveComputerAdapter
       ),
       WizardStepDef(
         label: 'Confirm',
+        localizedLabel: (l10n) => l10n.importWizard_step_confirm,
         icon: Icons.check_circle,
         builder: (context) =>
             DcConfirmDeviceStep(adapter: this, onGoBack: goBackFromConfirm),
@@ -637,6 +640,7 @@ class DiveComputerAdapter
       ),
       WizardStepDef(
         label: 'Download',
+        localizedLabel: (l10n) => l10n.importWizard_step_download,
         icon: Icons.download,
         builder: (context) => DcAdapterDownloadStep(adapter: this),
         canAdvance: dcAdapterDownloadCanAdvanceProvider,

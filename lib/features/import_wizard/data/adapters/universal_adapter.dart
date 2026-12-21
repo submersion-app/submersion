@@ -46,6 +46,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_s
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_tag_providers.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/localized_import_title.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
@@ -85,6 +86,9 @@ import 'package:submersion/features/trips/presentation/providers/trip_providers.
 import 'package:submersion/features/universal_import/data/models/import_enums.dart'
     as ui;
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
+import 'package:submersion/features/universal_import/data/services/imported_diver_profile_writer.dart';
+import 'package:submersion/features/universal_import/domain/services/diver_profile_fill.dart';
+import 'package:submersion/features/import_wizard/data/adapters/owner_media_attacher.dart';
 import 'package:submersion/features/universal_import/data/models/picked_import_file.dart';
 import 'package:submersion/features/universal_import/data/services/import_duplicate_checker.dart';
 import 'package:submersion/features/universal_import/presentation/providers/import_consolidation_service.dart'
@@ -228,8 +232,12 @@ final universalAdapterDiverMappingReadyProvider = Provider<bool>((ref) {
 /// Import source adapter for universal file imports (CSV, Subsurface XML,
 /// UDDF, auto-detected formats). Wraps [UniversalImportNotifier] into the
 /// unified import wizard framework.
-class UniversalAdapter implements ImportSourceAdapter {
+class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
   static const _log = LoggerService('UniversalAdapter');
+
+  /// The display name of a plain file import. Stored as the change log label,
+  /// so it stays English; screens show [localizedTitle] instead.
+  static const defaultDisplayName = 'File Import';
 
   /// [ref] belongs to the wizard's route and only lends its container: the
   /// adapter reads every provider through that container, which outlives the
@@ -241,7 +249,7 @@ class UniversalAdapter implements ImportSourceAdapter {
   /// download screen want (issue #4223).
   UniversalAdapter({
     required WidgetRef ref,
-    String displayName = 'File Import',
+    String displayName = defaultDisplayName,
     GarminImportRequest? garminImport,
   }) : _container = ProviderScope.containerOf(ref.context, listen: false),
        _displayName = displayName,
@@ -300,6 +308,14 @@ class UniversalAdapter implements ImportSourceAdapter {
   @override
   String get displayName => _displayName;
 
+  /// The translated "File Import" title for a plain file import; a subclass
+  /// that names its own source (divelogs.de) keeps that name.
+  @override
+  String localizedTitle(AppLocalizations l10n) =>
+      _displayName == defaultDisplayName
+      ? l10n.universalImport_title
+      : _displayName;
+
   @override
   String get defaultTagName {
     final state = readProvider(universalImportNotifierProvider);
@@ -350,6 +366,7 @@ class UniversalAdapter implements ImportSourceAdapter {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Select File',
+      localizedLabel: (l10n) => l10n.universalImport_step_selectFile,
       icon: Icons.file_open,
       builder: (context) => const FileSelectionStep(),
       canAdvance: universalAdapterFileSelectedProvider,
@@ -357,6 +374,7 @@ class UniversalAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Confirm Source',
+      localizedLabel: (l10n) => l10n.universalImport_step_confirmSource,
       icon: Icons.check_circle_outline,
       builder: (context) => const SourceConfirmationOrTriageStep(),
       canAdvance: universalAdapterSourceReadyProvider,
@@ -369,6 +387,7 @@ class UniversalAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Map Fields',
+      localizedLabel: (l10n) => l10n.universalImport_step_mapFields,
       icon: Icons.table_chart_outlined,
       builder: (context) => const FieldMappingStep(),
       canAdvance: universalAdapterMappingReadyProvider,
@@ -395,6 +414,7 @@ class UniversalAdapter implements ImportSourceAdapter {
   List<WizardStepDef> get payloadSteps => [
     WizardStepDef(
       label: 'Divers',
+      localizedLabel: (l10n) => l10n.universalImport_step_divers,
       icon: Icons.people_outline,
       builder: (context) => const DiverMappingStep(),
       canAdvance: universalAdapterDiverMappingReadyProvider,
@@ -414,6 +434,7 @@ class UniversalAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Photos',
+      localizedLabel: (l10n) => l10n.universalImport_step_photos,
       icon: Icons.photo_library_outlined,
       builder: (context) => const PhotoFolderStep(),
       canAdvance: universalAdapterPhotosReadyProvider,
@@ -483,7 +504,7 @@ class UniversalAdapter implements ImportSourceAdapter {
       return const ImportBundle(
         source: ImportSourceInfo(
           type: ImportSourceType.universal,
-          displayName: 'File Import',
+          displayName: defaultDisplayName,
         ),
         groups: {},
       );
@@ -1085,6 +1106,29 @@ class UniversalAdapter implements ImportSourceAdapter {
       ) ||
       _resolveSiteOverrides(review.duplicateActions, review.bundle).isNotEmpty;
 
+  /// Fills [diverId]'s empty fields from the payload's diver profile (#5944).
+  /// Each field is written only while it is still empty, judged at write
+  /// time, so a value the diver entered or sync brought in during the import
+  /// stays. A failure is logged and swallowed: the dives are imported, and
+  /// the profile is a detail of it.
+  Future<void> _fillDiverProfile(ImportPayload payload, String diverId) async {
+    final profile = payload.metadata[ImportPayload.diverProfileKey];
+    if (profile is! Map<String, dynamic>) return;
+    final values = DiverProfileFill.valuesOf(profile);
+    if (values == null) return;
+    try {
+      await readProvider(
+        importedDiverProfileWriterProvider,
+      ).fillEmptyFields(diverId, values);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Could not fill the diver profile from the import',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   /// Creates the profile a new-profile target asked for, seeded from what
   /// the source logbook knows about the diver.
   Future<String> _createProfile(SourceDiver source) async {
@@ -1326,9 +1370,21 @@ class UniversalAdapter implements ImportSourceAdapter {
         cancelToken: cancelToken,
         onProgress: reportPhotos,
       );
+      // Pictures and documents the logbook attached to a site or a piece of
+      // gear rather than a dive (#5944), linked through the same linker so
+      // its already-linked count covers both.
+      final ownerAttached = await attachResolvedOwnerMedia(
+        media: payload.entitiesOf(ui.ImportEntityType.media),
+        resolvedPathByIndex: resolution.resolvedPathByIndex,
+        siteIdByUddfId: result.siteIdByUddfId,
+        equipmentIdByUddfId: result.equipmentIdByUddfId,
+        selectedIndices: selections[wizard.ImportEntityType.media],
+        attach: linker.linkResolvedOwner,
+        cancelToken: cancelToken,
+      );
       // Already-linked photos are successful no-ops to the attach loop;
       // keep them out of the summary's attached count.
-      resolvedPhotos = attached - linker.alreadyLinked;
+      resolvedPhotos = attached + ownerAttached - linker.alreadyLinked;
     }
 
     // Photos a remote source listed, downloaded now into the same folder
@@ -1344,6 +1400,18 @@ class UniversalAdapter implements ImportSourceAdapter {
         cancelToken: cancelToken,
         onProgress: onProgress,
       );
+    }
+
+    // What the logbook knows about its own diver fills the empty fields of
+    // the profile the dives went to (#5944), once the whole import, photos
+    // included, has run: a run cancelled at any point, or one with every
+    // dive deselected, leaves the profile alone. Only for an import into the
+    // active profile alone, a split import having no single diver to fill.
+    if (slices.length == 1 &&
+        slices.single.targetKey == null &&
+        result.dives > 0 &&
+        !(cancelToken?.isCancelled ?? false)) {
+      await _fillDiverProfile(payload, currentDiver.id);
     }
 
     // `importer.import` counted folded/removed dives as imported; subtract only

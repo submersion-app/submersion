@@ -116,4 +116,43 @@ void main() {
       expect(c.durationDays, 3);
     });
   });
+
+  group('Course cost (#5912)', () {
+    Course costed() => Course(
+      id: 'c1',
+      diverId: 'd1',
+      name: 'Open Water',
+      agency: CertificationAgency.padi.name,
+      startDate: DateTime(2026, 3, 3),
+      completionDate: DateTime(2026, 3, 6),
+      cost: 450.5,
+      costCurrency: 'EUR',
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+    );
+
+    test('copyWith keeps the cost', () {
+      final c = costed().copyWith(name: 'Rescue');
+      expect(c.cost, 450.5);
+      expect(c.costCurrency, 'EUR');
+    });
+
+    test('copyWith sets a new cost', () {
+      final c = costed().copyWith(cost: 99, costCurrency: 'USD');
+      expect(c.cost, 99);
+      expect(c.costCurrency, 'USD');
+    });
+
+    test('clearCompletionDate keeps the cost', () {
+      final c = costed().clearCompletionDate();
+      expect(c.completionDate, isNull);
+      expect(c.cost, 450.5);
+      expect(c.costCurrency, 'EUR');
+    });
+
+    test('courses differing only in cost are not equal', () {
+      expect(costed(), isNot(costed().copyWith(cost: 451)));
+      expect(costed(), isNot(costed().copyWith(costCurrency: 'GBP')));
+    });
+  });
 }
