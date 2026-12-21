@@ -335,6 +335,7 @@ class VideoIdentificationScan {
     }
     _kinds = kinds;
     final from = chunk.startMs;
+    final pass1 = Stopwatch()..start();
     final detections = await _call(
       (path) => _engine.detectVideo(
         path: path,
@@ -353,6 +354,11 @@ class VideoIdentificationScan {
     final to = math.min(chunk.endMs, duration);
     String range() => '(${_clock(from)} to ${_clock(to)})';
     _memoryReadout?.recordLater(() => 'pass 1 ${range()}');
+    _memoryReadout?.note(
+      () =>
+          'Pass 1 ${range()}: ${pass1.elapsedMilliseconds} ms, '
+          '${[if (kinds.animals) 'fish', if (kinds.people) 'divers'].join(' and ')}',
+    );
     _durationMs = duration;
     if (to <= from && duration > 0) {
       // Past the end (a report beyond a length not known yet): nothing
