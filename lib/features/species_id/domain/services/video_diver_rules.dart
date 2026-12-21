@@ -2,7 +2,13 @@
 /// how its diver tracks are followed.
 library;
 
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
+import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
+import 'package:submersion/features/species_id/domain/entities/diver_track.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_diver_check.dart';
+import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
+import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 
 /// The version of how a video's diver tracks are linked, stored in its
 /// check so a video checked by an earlier version is checked again. Apart
@@ -30,3 +36,75 @@ bool needsVideoDiverScan({
       check.trackerVersion != diverTrackerVersion ||
       !check.scanned.isComplete(check.durationMs);
 }
+
+/// The tags among [tags] that name each of [tracks], by track id (issue
+/// #5887). A tag with a box and a moment names the one track it covers
+/// there ([tagCoversDiver]: more than half of the smaller box), the one it
+/// overlaps most by IoU; the track's box at the moment is worked out
+/// between its samples ([pathBoxAt]). A track not in view then, and a tag
+/// with no box or no moment, name nothing.
+Map<String, List<MediaPersonTag>> tagsNamingTracks(
+  List<DiverTrack> tracks,
+  List<MediaPersonTag> tags,
+) {
+  final named = <String, List<MediaPersonTag>>{};
+  for (final tag in tags) {
+    final face = tag.box;
+    final at = tag.videoPosition;
+    if (face == null || at == null) continue;
+    final box = IdentificationBox(
+      x: face.x,
+      y: face.y,
+      width: face.width,
+      height: face.height,
+    );
+    String? best;
+    var bestOverlap = -1.0;
+    for (final track in tracks) {
+      final there = pathBoxAt(track.path, at.inMilliseconds);
+      if (there == null || !tagCoversDiver(box, there)) continue;
+      final overlap = box.iou(there);
+      if (overlap > bestOverlap) {
+        best = track.id;
+        bestOverlap = overlap;
+      }
+    }
+    if (best != null) (named[best] ??= []).add(tag);
+  }
+  return named;
+}
+
+/// The tag of [trackTags] whose moment is nearest [ms], the earlier on a
+/// tie; null with none.
+MediaPersonTag? nameAt(List<MediaPersonTag> trackTags, int ms) {
+  MediaPersonTag? best;
+  int? bestGap;
+  for (final tag in trackTags) {
+    final at = tag.videoPosition?.inMilliseconds;
+    if (at == null) continue;
+    final gap = (at - ms).abs();
+    final earlier = best?.videoPosition?.inMilliseconds;
+    if (bestGap == null ||
+        gap < bestGap ||
+        (gap == bestGap && earlier != null && at < earlier)) {
+      best = tag;
+      bestGap = gap;
+    }
+  }
+  return best;
+}
+
+/// The ids of [tracks] a dismissal hides (issue #5887): one made at a
+/// moment of the video hides the track whose box there overlaps it at an
+/// IoU of [diverMatchOverlap] or more. A photo's dismissal (no moment)
+/// hides no track.
+Set<String> dismissedTracks(
+  List<DiverTrack> tracks,
+  List<DiverDismissal> dismissals,
+) => {
+  for (final d in dismissals)
+    if (d.videoPosition case final at?)
+      for (final track in tracks)
+        if (pathBoxAt(track.path, at.inMilliseconds) case final there?)
+          if (there.iou(d.box) >= diverMatchOverlap - 1e-9) track.id,
+};

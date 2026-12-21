@@ -92,6 +92,12 @@ bool _dismissed(DetectedBox mark, List<IdentificationBox> dismissals) =>
 bool fishDotHiddenBy(IdentificationBox fish, List<DetectedBox> marks) =>
     marks.any((m) => m.box.iou(fish) >= diverMatchOverlap - _slack);
 
+/// Whether a tag's box covers a diver's (issue #5887): they share more than
+/// half of the smaller of the two, so a face tag inside a diver's box
+/// counts.
+bool tagCoversDiver(IdentificationBox tag, IdentificationBox mark) =>
+    _covers(tag, mark);
+
 bool _covers(IdentificationBox tag, IdentificationBox mark) {
   final smaller = tag.area < mark.area ? tag.area : mark.area;
   return smaller > 0 && tag.intersection(mark) > smaller * 0.5;
