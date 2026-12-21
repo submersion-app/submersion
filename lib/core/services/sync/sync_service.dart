@@ -829,18 +829,14 @@ class SyncService {
   /// One sync run. Whatever happens inside, deferred writes are pushed
   /// before it returns (see [_flushAfterRun]).
   ///
-  /// [keepSyncRecords] is for a rerun after a superseded attempt that
-  /// recorded conflicts (issue #5971): a run that finds none clears the
-  /// sync records, which are where those unresolved conflicts are kept.
-  ///
   /// A run that fails on a replaced service (see [retire]) is reported as
   /// superseded, not as its failure: it failed against the old provider, so
   /// an expired sign-in or old credentials say nothing about the current
   /// one, and the caller runs it again there.
-  Future<SyncResult> performSync({bool keepSyncRecords = false}) async {
+  Future<SyncResult> performSync() async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
     try {
-      final result = await _performSyncRun(keepSyncRecords: keepSyncRecords);
+      final result = await _performSyncRun();
       if (_retired && !result.isSuccess && !result.superseded) {
         return _superseded('after it failed (${result.status.name})');
       }
@@ -850,7 +846,7 @@ class SyncService {
     }
   }
 
-  Future<SyncResult> _performSyncRun({required bool keepSyncRecords}) async {
+  Future<SyncResult> _performSyncRun() async {
     _runPull = null;
     final provider = _cloudProvider;
     if (provider == null) {
@@ -1255,8 +1251,13 @@ class SyncService {
       final snapshotAt = publishSnapshotAt;
       if (publishAttempted && snapshotAt != null) {
         await _syncRepository.clearPendingRecords(markedBefore: snapshotAt);
-        if (conflictsFound == 0 && !keepSyncRecords) {
-          await _syncRepository.clearAllSyncRecords(markedBefore: snapshotAt);
+        // Unresolved conflicts stay, from this sync or an earlier one (a
+        // superseded attempt's included), until the diver resolves them.
+        if (conflictsFound == 0) {
+          await _syncRepository.clearAllSyncRecords(
+            markedBefore: snapshotAt,
+            keepConflicts: true,
+          );
         }
       }
 

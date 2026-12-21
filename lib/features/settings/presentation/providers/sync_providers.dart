@@ -1757,8 +1757,9 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// adopted library itself (an adopt records no sync time). A rerun into
   /// any other backend or account is checked.
   ///
-  /// What the superseded attempts pulled is added to the final result, and
-  /// their conflicts kept: the rerun finds those rows already merged.
+  /// What the superseded attempts pulled is added to the final result: the
+  /// rerun finds those rows already merged. Their conflicts stay recorded,
+  /// as every unresolved conflict does.
   Future<SyncResult?> _syncRerunningSuperseded({
     required String? coveredBackend,
   }) async {
@@ -1788,9 +1789,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       }
       if (!mounted) return null;
       _setupProgressCallback(floor: state.progress ?? 0.0);
-      result = await _syncService.performSync(
-        keepSyncRecords: earlierConflicts > 0,
-      );
+      result = await _syncService.performSync();
     }
     return result.withEarlierPulls(
       recordsSynced: earlierRecords,

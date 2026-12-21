@@ -24,7 +24,7 @@ class _RefusedSyncService extends Fake implements SyncService {
   Future<bool> isSyncAvailable() async => true;
 
   @override
-  Future<SyncResult> performSync({bool keepSyncRecords = false}) async =>
+  Future<SyncResult> performSync() async =>
       throw const CloudAccessRefusedException('refused');
 
   static const _refused = SyncResult(

@@ -147,26 +147,23 @@ void main() {
     expect(result.status, SyncResultStatus.error);
   });
 
-  test(
-    'keepSyncRecords keeps the conflicts an earlier attempt recorded',
-    () async {
-      Future<void> markConflict() => SyncRepository().markRecordConflict(
-        entityType: 'dives',
-        recordId: 'd1',
-        conflictDataJson: '{}',
-        localUpdatedAt: 0,
-      );
+  test('a sync that finds no conflicts keeps the unresolved ones an earlier '
+      'attempt or sync recorded', () async {
+    // Recorded by a superseded attempt, or by any earlier sync, and not yet
+    // resolved.
+    await SyncRepository().markRecordConflict(
+      entityType: 'dives',
+      recordId: 'd1',
+      conflictDataJson: '{}',
+      localUpdatedAt: 0,
+    );
 
-      // Control: a run that finds no conflicts of its own clears them.
-      await markConflict();
-      await service().performSync();
-      expect(await SyncRepository().getConflictCount(), 0);
+    final result = await service().performSync();
 
-      await markConflict();
-      await service().performSync(keepSyncRecords: true);
-      expect(await SyncRepository().getConflictCount(), 1);
-    },
-  );
+    expect(result.isSuccess, isTrue);
+    expect(result.conflictsFound, 0);
+    expect(await SyncRepository().getConflictCount(), 1);
+  });
 
   group('withEarlierPulls', () {
     test('adds the counts and marks a clean success as having conflicts', () {

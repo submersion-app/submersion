@@ -136,7 +136,7 @@ class _RotatingSyncService extends SyncService {
   final SyncRepository _repo;
 
   @override
-  Future<SyncResult> performSync({bool keepSyncRecords = false}) async {
+  Future<SyncResult> performSync() async {
     await _repo.setDeviceId('twin-split-id');
     return const SyncResult(status: SyncResultStatus.success);
   }
