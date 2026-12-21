@@ -8571,6 +8571,36 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_editSighting_save => 'שמירת שינויים';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'שינוי המין';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'לשנות את המין?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'לשנות את $from ל-$to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'בצלילה זו כבר יש $to. בשמירה שתי הצפיות ימוזגו: הכמויות יחוברו, ההערות יאוחדו והשעה המוקדמת יותר תישמר.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תגיות תמונה ישתנו',
+      one: 'תגית תמונה אחת תשתנה',
+    );
+    return '$_temp0 גם ל-$to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'שנה';
+
+  @override
   String get diveLog_edit_add => 'הוספה';
 
   @override
@@ -60025,6 +60055,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'מינים אחרים...';
+
+  @override
+  String get media_species_changeSpecies => 'שינוי המין';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'שינוי המין של $name';
+  }
 
   @override
   String get media_species_noDiveHint =>

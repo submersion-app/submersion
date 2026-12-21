@@ -8710,6 +8710,36 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_editSighting_save => 'Wijzigingen opslaan';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'Soort wijzigen';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Soort wijzigen?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return '$from wijzigen in $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'Deze duik heeft al $to. Bij het opslaan worden de twee waarnemingen samengevoegd: aantallen worden opgeteld, notities samengevoegd en de vroegere tijd blijft behouden.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fototags worden',
+      one: '$count fototag wordt',
+    );
+    return '$_temp0 ook gewijzigd in $to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Wijzigen';
+
+  @override
   String get diveLog_edit_add => 'Toevoegen';
 
   @override
@@ -60920,6 +60950,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'Andere soorten...';
+
+  @override
+  String get media_species_changeSpecies => 'Soort wijzigen';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Soort van $name wijzigen';
+  }
 
   @override
   String get media_species_noDiveHint =>

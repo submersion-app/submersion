@@ -8299,6 +8299,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_editSighting_save => '保存更改';
 
   @override
+  String get diveLog_editSighting_changeSpecies => '更改物种';
+
+  @override
+  String get diveLog_editSighting_changeTitle => '更改物种？';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return '将$from更改为$to？';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return '本次潜水已有$to。保存时将合并这两条观察记录：数量相加，备注合并，保留较早的时间。';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个照片标签',
+      one: '$count 个照片标签',
+    );
+    return '$_temp0也将更改为$to。';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => '更改';
+
+  @override
   String get diveLog_edit_add => '添加';
 
   @override
@@ -57448,6 +57478,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => '其他物种...';
+
+  @override
+  String get media_species_changeSpecies => '更改物种';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return '更改$name的物种';
+  }
 
   @override
   String get media_species_noDiveHint => '这张照片未关联到潜水记录。搜索物种以添加标签。';
