@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:image/image.dart' as img;
 
 import 'package:submersion/features/dive_centers/domain/services/stamp_mask.dart';
+import 'package:submersion/features/dive_centers/domain/services/stamp_paper.dart';
+import 'package:submersion/features/dive_centers/domain/services/stamp_paper_lines.dart';
 
 /// How far the diver's ink setting moves the threshold at either end, in
 /// paper-relative brightness.
@@ -12,7 +14,7 @@ const double _adjustSpan = 0.15;
 
 /// Ink and paper must differ by at least this much, in paper-relative
 /// brightness, for a photo to hold a stamp at all.
-const double _minContrast = 0.25;
+const double _minContrast = 0.12;
 
 /// Ink covering less than this share of the photo is noise, more than
 /// [_maxInkShare] is a photo of something other than a stamp on paper.
@@ -21,7 +23,11 @@ const double _maxInkShare = 0.6;
 
 /// The ink found in a stamp photo.
 class StampInk {
-  const StampInk({required this.mask, required this.colour});
+  const StampInk({
+    required this.mask,
+    required this.colour,
+    this.paperLines = 0,
+  });
 
   /// Which pixels are ink.
   final StampMask mask;
@@ -29,21 +35,32 @@ class StampInk {
   /// The ink's colour as an opaque ARGB value, as it would look on evenly lit
   /// white paper.
   final int colour;
+
+  /// How many lines printed on the paper were found under the stamp
+  /// ([findPaperLines]), whether or not they were taken out.
+  final int paperLines;
 }
 
 /// The ink in [image], or null when it holds no stamp.
 ///
-/// The paper's brightness is estimated per block (its light end, then the
-/// brightest of the neighbouring blocks, so a block inside a thick stroke
-/// still sees paper) and each pixel is measured against it, which takes out
-/// uneven light. A light one-pixel blur then takes out the photo's grain, so
-/// the outline follows the ink rather than sensor noise. Otsu's method splits
-/// ink from paper; [inkAdjust], from -1 (lighter) to 1 (bolder), moves that
-/// split. Specks smaller than the area limit are dropped and pinholes of that
-/// size filled.
-StampInk? readInk(img.Image image, {double inkAdjust = 0}) {
+/// Each pixel is measured against the paper's colour around it
+/// ([paperColour], [paperLikeness]), which takes out uneven and tinted
+/// light and finds a light ink by its colour as well as its darkness. A
+/// light one-pixel blur then takes out the photo's grain, so the outline
+/// follows the ink rather than sensor noise. Otsu's method splits ink from
+/// paper; [inkAdjust], from -1 (lighter) to 1 (bolder), moves that split.
+/// Lines printed on the paper are found, and taken out unless
+/// [removePaperLines] is off. Specks smaller than the area limit are then
+/// dropped and pinholes of that size filled.
+StampInk? readInk(
+  img.Image image, {
+  double inkAdjust = 0,
+  bool removePaperLines = true,
+}) {
   final w = image.width, h = image.height;
-  final (:norm, :paper) = _againstPaper(_luminance(image), w, h);
+  final photo = StampChannels.of(image);
+  final paper = paperColour(photo);
+  final norm = paperLikeness(photo, paper);
   final smooth = _blur121(norm, w, h);
 
   final histogram = List<int>.filled(256, 0);
@@ -79,28 +96,56 @@ StampInk? readInk(img.Image image, {double inkAdjust = 0}) {
       if (smooth[y * w + x] < level) mask.set(x, y);
     }
   }
+  final lines = findPaperLines(
+    mask,
+    photo: photo,
+    paper: paper,
+    norm: norm,
+    remove: removePaperLines,
+  );
   _despeckle(mask, math.max(6, w * h ~/ 50000));
   if (mask.inkCount == 0) return null;
   return StampInk(
     mask: mask,
-    colour: _inkColour(image, mask, norm: norm, paper: paper),
+    colour: _inkColour(
+      photo,
+      mask,
+      norm: norm,
+      paper: paper,
+      skip: lines.bands,
+    ),
+    paperLines: lines.count,
   );
 }
 
-/// The median colour of the ink's core: the darker half of the ink pixels,
-/// so the soft edge where ink thins into paper does not wash it out. Each
-/// pixel is first divided by the paper's brightness around it, so dim or
-/// uneven light does not darken the ink.
+/// The median colour of the ink's core: the stronger half of the ink
+/// pixels, so the soft edge where ink thins into paper does not wash it out.
+/// Each channel is first divided by the paper's under it, so dim, uneven or
+/// tinted light does not change the ink. Pixels on paper lines ([skip])
+/// are left out, unless the stamp is nothing but them.
 int _inkColour(
-  img.Image image,
+  StampChannels photo,
   StampMask mask, {
   required Float32List norm,
-  required Float32List paper,
+  required PaperColour paper,
+  StampMask? skip,
 }) {
   final w = mask.width;
+  bool counts(int i) {
+    final x = i % w, y = i ~/ w;
+    return mask.at(x, y) && !(skip?.at(x, y) ?? false);
+  }
+
+  var any = false;
+  for (var i = 0; i < norm.length && !any; i++) {
+    any = counts(i);
+  }
+  if (!any && skip != null) {
+    return _inkColour(photo, mask, norm: norm, paper: paper);
+  }
   final inkLevels = <double>[];
   for (var i = 0; i < norm.length; i++) {
-    if (mask.at(i % w, i ~/ w)) inkLevels.add(norm[i]);
+    if (counts(i)) inkLevels.add(norm[i]);
   }
   if (inkLevels.isEmpty) return 0xFF000000;
   final core = (inkLevels..sort())[inkLevels.length ~/ 2];
@@ -109,13 +154,12 @@ int _inkColour(
   final stride = math.max(1, (inkLevels.length / 100000).ceil());
   var seen = 0;
   for (var i = 0; i < norm.length; i++) {
-    final x = i % w, y = i ~/ w;
-    if (!mask.at(x, y) || norm[i] > core || seen++ % stride != 0) continue;
-    final p = image.getPixel(x, y);
-    final light = math.max(paper[i], 0.02);
-    r.add((p.r / light).round().clamp(0, 255));
-    g.add((p.g / light).round().clamp(0, 255));
-    b.add((p.b / light).round().clamp(0, 255));
+    if (!counts(i) || norm[i] > core || seen++ % stride != 0) {
+      continue;
+    }
+    r.add((photo.r[i] / paper.r[i]).round().clamp(0, 255));
+    g.add((photo.g[i] / paper.g[i]).round().clamp(0, 255));
+    b.add((photo.b[i] / paper.b[i]).round().clamp(0, 255));
   }
   int median(List<int> v) => (v..sort())[v.length ~/ 2];
   return 0xFF000000 | median(r) << 16 | median(g) << 8 | median(b);
@@ -140,87 +184,6 @@ Float32List _blur121(Float32List values, int w, int h) {
     }
   }
   return out;
-}
-
-Float32List _luminance(img.Image image) {
-  final out = Float32List(image.width * image.height);
-  var i = 0;
-  for (final p in image) {
-    out[i++] = img.getLuminanceRgb(p.r, p.g, p.b) / 255;
-  }
-  return out;
-}
-
-/// Each pixel's brightness as a share of the paper's around it, 0 to 1, and
-/// the paper's brightness at each pixel.
-({Float32List norm, Float32List paper}) _againstPaper(
-  Float32List lum,
-  int w,
-  int h,
-) {
-  final block = math.max(16, (math.max(w, h) / 8).ceil());
-  final cols = (w / block).ceil(), rows = (h / block).ceil();
-
-  final light = Float32List(cols * rows);
-  for (var by = 0; by < rows; by++) {
-    for (var bx = 0; bx < cols; bx++) {
-      final hist = List<int>.filled(256, 0);
-      var n = 0;
-      for (var y = by * block; y < math.min(h, (by + 1) * block); y++) {
-        for (var x = bx * block; x < math.min(w, (bx + 1) * block); x++) {
-          hist[(lum[y * w + x] * 255).round()]++;
-          n++;
-        }
-      }
-      var acc = 0, bin = 255;
-      for (var i = 0; i < 256; i++) {
-        acc += hist[i];
-        if (acc >= n * 0.9) {
-          bin = i;
-          break;
-        }
-      }
-      light[by * cols + bx] = bin / 255;
-    }
-  }
-
-  final paper = Float32List(cols * rows);
-  for (var by = 0; by < rows; by++) {
-    for (var bx = 0; bx < cols; bx++) {
-      var best = 0.0;
-      for (var dy = -1; dy <= 1; dy++) {
-        for (var dx = -1; dx <= 1; dx++) {
-          final x = bx + dx, y = by + dy;
-          if (x < 0 || y < 0 || x >= cols || y >= rows) continue;
-          best = math.max(best, light[y * cols + x]);
-        }
-      }
-      paper[by * cols + bx] = best;
-    }
-  }
-
-  double paperAt(int x, int y) {
-    final fx = ((x + 0.5) / block - 0.5).clamp(0.0, cols - 1.0);
-    final fy = ((y + 0.5) / block - 0.5).clamp(0.0, rows - 1.0);
-    final x0 = fx.floor(), y0 = fy.floor();
-    final x1 = math.min(x0 + 1, cols - 1), y1 = math.min(y0 + 1, rows - 1);
-    final tx = fx - x0, ty = fy - y0;
-    final top = paper[y0 * cols + x0] * (1 - tx) + paper[y0 * cols + x1] * tx;
-    final bottom =
-        paper[y1 * cols + x0] * (1 - tx) + paper[y1 * cols + x1] * tx;
-    return top * (1 - ty) + bottom * ty;
-  }
-
-  final norm = Float32List(w * h);
-  final paperOut = Float32List(w * h);
-  for (var y = 0; y < h; y++) {
-    for (var x = 0; x < w; x++) {
-      final p = math.max(paperAt(x, y), 0.02);
-      paperOut[y * w + x] = p;
-      norm[y * w + x] = (lum[y * w + x] / p).clamp(0.0, 1.0);
-    }
-  }
-  return (norm: norm, paper: paperOut);
 }
 
 /// The bin at and below which Otsu's method puts the dark class, or null

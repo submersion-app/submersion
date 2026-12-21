@@ -2296,6 +2296,8 @@
   "diveCenters_stamp_ink": "Tinta",
   "diveCenters_stamp_inkLighter": "Mais claro",
   "diveCenters_stamp_inkBolder": "Mais forte",
+  "diveCenters_stamp_paperLines": "Remover linhas do papel",
+  "diveCenters_stamp_paperLinesHint": "Deixa de fora do carimbo linhas, quadrículas e molduras impressas.",
   "diveCenters_stamp_color": "Cor da tinta",
   "diveCenters_stamp_color_photo": "Como na foto",
   "diveCenters_stamp_color_black": "Preto",

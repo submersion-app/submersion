@@ -184,4 +184,80 @@ void main() {
     // Paper-relative, the ink is what 30, 60, 160 is on 245 paper.
     expectColour(readInk(image)!.colour, 30, 60, 160, tolerance: 20);
   });
+
+  test('a faint tinted ink is found by its colour, not its brightness', () {
+    // Glare washes a light blue stamp out to nearly the paper's brightness;
+    // its red is a little darker, its blue a little lighter than the paper.
+    final image = paper(300, level: 215);
+    ring(image, ink: img.ColorRgb8(185, 210, 240), r: 100);
+    img.fillRect(
+      image,
+      x1: 120,
+      y1: 140,
+      x2: 180,
+      y2: 160,
+      color: img.ColorRgb8(90, 145, 200),
+    );
+
+    final ink = readInk(image)!;
+
+    for (final (x, y) in [(150, 60), (150, 240), (60, 150), (240, 150)]) {
+      expect(ink.mask.at(x, y), isTrue, reason: 'faint ring at $x, $y');
+    }
+    expect(ink.mask.at(150, 150), isTrue, reason: 'the stronger bar');
+    expect(ink.mask.at(150, 110), isFalse, reason: 'inside the ring');
+    expect(ink.mask.at(5, 5), isFalse, reason: 'the paper');
+  });
+
+  test('glare on the paper is not ink', () {
+    final image = paper(300, level: 200);
+    img.fillCircle(
+      image,
+      x: 70,
+      y: 70,
+      radius: 40,
+      color: img.ColorRgb8(255, 255, 255),
+    );
+    ring(image, ink: img.ColorRgb8(30, 60, 160), r: 60);
+
+    final mask = readInk(image)!.mask;
+
+    expect(mask.at(70, 70), isFalse, reason: 'the glare');
+    expect(mask.at(150, 150 - 50), isTrue, reason: 'the ring');
+  });
+
+  test('paper darkening steeply towards an edge stays paper', () {
+    // Paper curving away from the light: flat, then falling off fast.
+    final image = paper(400, level: 210);
+    for (var x = 280; x < 400; x++) {
+      final level = 210 - (100 * (x - 280) ~/ 120);
+      img.drawLine(
+        image,
+        x1: x,
+        y1: 0,
+        x2: x,
+        y2: 399,
+        color: img.ColorRgb8(level, level, level),
+      );
+    }
+    // A light stamp, so the split between ink and paper sits high.
+    final c = img.ColorRgb8(110, 160, 210);
+    img.fillCircle(image, x: 150, y: 200, radius: 80, color: c);
+    img.fillCircle(
+      image,
+      x: 150,
+      y: 200,
+      radius: 60,
+      color: img.ColorRgb8(210, 210, 210),
+    );
+
+    final mask = readInk(image)!.mask;
+
+    for (var x = 280; x < 400; x += 10) {
+      for (final y in [20, 200, 380]) {
+        expect(mask.at(x, y), isFalse, reason: 'paper at $x, $y');
+      }
+    }
+    expect(mask.at(150, 200 - 70), isTrue, reason: 'the ring');
+  });
 }

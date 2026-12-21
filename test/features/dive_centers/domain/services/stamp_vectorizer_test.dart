@@ -132,4 +132,30 @@ void main() {
 
     expect(stamp.viewBox.width, lessThanOrEqualTo(stampMaxDimension));
   });
+
+  test('paper lines are taken out and counted, or kept when asked', () {
+    final image = paper(400);
+    ring(image, 200, 200, 100, img.ColorRgb8(30, 60, 160));
+    for (var y = 25; y < 400; y += 50) {
+      img.drawLine(
+        image,
+        x1: 0,
+        y1: y,
+        x2: 399,
+        y2: y,
+        color: img.ColorRgb8(60, 60, 60),
+        thickness: 3,
+      );
+    }
+
+    final removed = vectorizeStampSync(png(image)) as StampVectorized;
+    final kept =
+        vectorizeStampSync(png(image), removePaperLines: false)
+            as StampVectorized;
+
+    expect(removed.paperLines, 8);
+    expect(kept.paperLines, 8);
+    expect(removed.stamp.viewBox.width, inInclusiveRange(200, 220));
+    expect(kept.stamp.viewBox.width, greaterThan(390));
+  });
 }

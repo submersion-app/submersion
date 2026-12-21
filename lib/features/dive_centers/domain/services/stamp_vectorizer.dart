@@ -25,10 +25,18 @@ sealed class StampVectorOutcome {
 /// A stamp, drawn in [StampSvg.inkColor], and the ink colour read from the
 /// photo, which the diver may have overridden.
 class StampVectorized extends StampVectorOutcome {
-  const StampVectorized({required this.stamp, required this.detectedInk});
+  const StampVectorized({
+    required this.stamp,
+    required this.detectedInk,
+    this.paperLines = 0,
+  });
 
   final StampSvg stamp;
   final int detectedInk;
+
+  /// How many lines printed on the paper the photo shows under the stamp,
+  /// whether or not they were taken out.
+  final int paperLines;
 }
 
 /// The photo shows no ink on paper.
@@ -51,29 +59,35 @@ Future<StampVectorOutcome> vectorizeStamp(
   Uint8List photo, {
   double inkAdjust = 0,
   int? inkOverride,
+  bool removePaperLines = true,
 }) => compute(_vectorizeRequest, (
   photo: photo,
   inkAdjust: inkAdjust,
   inkOverride: inkOverride,
+  removePaperLines: removePaperLines,
 ));
 
 StampVectorOutcome _vectorizeRequest(
-  ({Uint8List photo, double inkAdjust, int? inkOverride}) r,
+  ({Uint8List photo, double inkAdjust, int? inkOverride, bool removePaperLines})
+  r,
 ) => vectorizeStampSync(
   r.photo,
   inkAdjust: r.inkAdjust,
   inkOverride: r.inkOverride,
+  removePaperLines: r.removePaperLines,
 );
 
 /// Turns a photo of a stamp into a one-colour SVG.
 ///
 /// [inkAdjust] runs from -1 (lighter, less counts as ink) to 1 (bolder).
 /// [inkOverride], an opaque ARGB value, replaces the ink colour read from
-/// the photo.
+/// the photo. Lines printed on the paper under the stamp are left out
+/// unless [removePaperLines] is off.
 StampVectorOutcome vectorizeStampSync(
   Uint8List photo, {
   double inkAdjust = 0,
   int? inkOverride,
+  bool removePaperLines = true,
 }) {
   img.Image? decoded;
   try {
@@ -94,7 +108,11 @@ StampVectorOutcome vectorizeStampSync(
     );
   }
 
-  final found = readInk(image, inkAdjust: inkAdjust);
+  final found = readInk(
+    image,
+    inkAdjust: inkAdjust,
+    removePaperLines: removePaperLines,
+  );
   if (found == null) return const StampNoInk();
   final mask = found.mask;
   final detectedInk = found.colour;
@@ -132,7 +150,11 @@ StampVectorOutcome vectorizeStampSync(
     if (utf8.encode(source).length > StampSvg.maxBytes) continue;
     final stamp = StampSvg.parse(source);
     if (stamp != null) {
-      return StampVectorized(stamp: stamp, detectedInk: detectedInk);
+      return StampVectorized(
+        stamp: stamp,
+        detectedInk: detectedInk,
+        paperLines: found.paperLines,
+      );
     }
   }
   return const StampTooComplex();

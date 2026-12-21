@@ -21,15 +21,25 @@ final Uint8List _photo = Uint8List.fromList(
 class _FakeTracer {
   StampVectorOutcome? outcome;
   final adjusts = <double>[];
+  final removes = <bool>[];
+
+  /// Paper lines the traced photo is said to hold.
+  int paperLines = 0;
 
   Future<StampVectorOutcome> call(
     Uint8List photo, {
     double inkAdjust = 0,
     int? inkOverride,
+    bool removePaperLines = true,
   }) async {
     adjusts.add(inkAdjust);
+    removes.add(removePaperLines);
     return outcome ??
-        StampVectorized(stamp: StampSvg.parse(_svg)!, detectedInk: 0xFF2A3F9C);
+        StampVectorized(
+          stamp: StampSvg.parse(_svg)!,
+          detectedInk: 0xFF2A3F9C,
+          paperLines: paperLines,
+        );
   }
 }
 
@@ -106,6 +116,54 @@ void main() {
     expect(tracer.adjusts, hasLength(2));
     expect(tester.widget<Slider>(slider).value, 0.75);
     expect(tracer.adjusts.last, 0.75);
+  });
+
+  testWidgets('a photo without paper lines has no paper lines switch', (
+    tester,
+  ) async {
+    await open(tester);
+
+    expect(find.byKey(StampEditorDialog.paperLinesKey), findsNothing);
+    expect(tracer.removes, [true]);
+  });
+
+  testWidgets('paper lines: the switch is on, turning it off keeps them', (
+    tester,
+  ) async {
+    tracer.paperLines = 6;
+    await open(tester);
+
+    final toggle = find.byKey(StampEditorDialog.paperLinesKey);
+    expect(toggle, findsOneWidget);
+    expect(find.text('Remove paper lines'), findsOneWidget);
+    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(tracer.removes, [true, false]);
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+
+    expect(tracer.removes, [true, false, true]);
+  });
+
+  testWidgets('the ink slider keeps the paper lines choice', (tester) async {
+    tracer.paperLines = 3;
+    await open(tester);
+    await tester.tap(find.byKey(StampEditorDialog.paperLinesKey));
+    await tester.pumpAndSettle();
+
+    tester
+        .widget<Slider>(find.byKey(StampEditorDialog.inkSliderKey))
+        .onChanged!(0.5);
+    await tester.pump(StampEditorDialog.traceDelay);
+    await tester.pumpAndSettle();
+
+    expect(tracer.removes.last, isFalse);
+    expect(tracer.adjusts.last, 0.5);
   });
 
   testWidgets('Save returns the stamp in the chosen ink, without a re-trace', (
@@ -205,6 +263,7 @@ void main() {
   });
 
   testWidgets('long German labels fit at phone width', (tester) async {
+    tracer.paperLines = 4;
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -229,6 +288,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Nachgezeichneter Stempel'), findsOneWidget);
+    expect(find.byKey(StampEditorDialog.paperLinesKey), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

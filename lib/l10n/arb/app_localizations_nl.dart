@@ -7564,6 +7564,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'Vetter';
 
   @override
+  String get diveCenters_stamp_paperLines => 'Papierlijnen verwijderen';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Laat lijnen, ruitjes en gedrukte kaders weg uit de stempel.';
+
+  @override
   String get diveCenters_stamp_color => 'Inktkleur';
 
   @override

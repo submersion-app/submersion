@@ -1,0 +1,298 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
+import 'package:submersion/features/dive_centers/domain/services/stamp_threshold.dart';
+
+final _paperColour = img.ColorRgb8(245, 245, 245);
+final _blueInk = img.ColorRgb8(30, 60, 160);
+final _printGrey = img.ColorRgb8(60, 60, 60);
+
+img.Image paper(int size) {
+  final image = img.Image(width: size, height: size);
+  img.fill(image, color: _paperColour);
+  return image;
+}
+
+/// A ring of ink 20 px wide around the centre. Drawn before any paper
+/// lines, so the lines run on through its middle as on real paper.
+void ring(img.Image image, {img.Color? ink, int r = 100}) {
+  final c = image.width ~/ 2;
+  img.fillCircle(image, x: c, y: c, radius: r, color: ink ?? _blueInk);
+  img.fillCircle(image, x: c, y: c, radius: r - 20, color: _paperColour);
+}
+
+/// Lines [spacing] apart across the whole photo, tilted by [degrees].
+void ruled(
+  img.Image image, {
+  required img.Color colour,
+  int spacing = 50,
+  double degrees = 0,
+  int thickness = 3,
+  bool vertical = false,
+}) {
+  final size = image.width;
+  final slope = math.tan(degrees * math.pi / 180);
+  for (var at = spacing ~/ 2; at < size; at += spacing) {
+    final drift = (slope * size).round();
+    if (vertical) {
+      img.drawLine(
+        image,
+        x1: at,
+        y1: 0,
+        x2: at + drift,
+        y2: size - 1,
+        color: colour,
+        thickness: thickness,
+      );
+    } else {
+      img.drawLine(
+        image,
+        x1: 0,
+        y1: at,
+        x2: size - 1,
+        y2: at + drift,
+        color: colour,
+        thickness: thickness,
+      );
+    }
+  }
+}
+
+/// The outline of a rectangle, [thickness] px wide.
+void frame(
+  img.Image image, {
+  required int inset,
+  required img.Color colour,
+  int thickness = 3,
+}) {
+  final far = image.width - 1 - inset;
+  img.fillRect(
+    image,
+    x1: inset,
+    y1: inset,
+    x2: far,
+    y2: inset + thickness - 1,
+    color: colour,
+  );
+  img.fillRect(
+    image,
+    x1: inset,
+    y1: far - thickness + 1,
+    x2: far,
+    y2: far,
+    color: colour,
+  );
+  img.fillRect(
+    image,
+    x1: inset,
+    y1: inset,
+    x2: inset + thickness - 1,
+    y2: far,
+    color: colour,
+  );
+  img.fillRect(
+    image,
+    x1: far - thickness + 1,
+    y1: inset,
+    x2: far,
+    y2: far,
+    color: colour,
+  );
+}
+
+int channel(int colour, int shift) => (colour >> shift) & 0xFF;
+
+void main() {
+  group('ruled paper', () {
+    test('the lines go, the stamp stays whole where they cross it', () {
+      final image = paper(400);
+      ring(image);
+      ruled(image, colour: _printGrey);
+
+      final ink = readInk(image)!;
+
+      expect(ink.paperLines, greaterThanOrEqualTo(8));
+      // Line at y = 125, far from the ring, and at y = 225, inside it.
+      expect(ink.mask.at(20, 125), isFalse, reason: 'line on bare paper');
+      expect(ink.mask.at(200, 225), isFalse, reason: 'line inside the ring');
+      // Where the line at y = 125 crosses the ring's top (y 100 to 120 is
+      // ring, 125 is just under it) and the one at y = 175 crosses its side.
+      expect(ink.mask.at(110, 175), isTrue, reason: 'ring under a line');
+      expect(ink.mask.at(200, 110), isTrue, reason: 'ring next to a line');
+      expect(ink.mask.at(105, 200), isTrue, reason: 'ring between lines');
+    });
+
+    test('lines in a tilted photo are found too', () {
+      final image = paper(400);
+      ring(image);
+      ruled(image, colour: _printGrey, degrees: 5);
+
+      final ink = readInk(image)!;
+
+      expect(ink.paperLines, greaterThanOrEqualTo(6));
+      // The line that starts at y = 25 is at y = 25 + 380 * tan 5° there.
+      final y = 25 + (380 * math.tan(5 * math.pi / 180)).round();
+      expect(ink.mask.at(380, y), isFalse);
+      expect(ink.mask.at(20, 27), isFalse);
+      expect(ink.mask.at(110, 200), isTrue, reason: 'the ring');
+    });
+
+    test('lines in the ink colour go when they repeat as on ruled paper', () {
+      final image = paper(400);
+      ring(image);
+      ruled(image, colour: _blueInk);
+
+      final ink = readInk(image)!;
+
+      expect(ink.paperLines, greaterThanOrEqualTo(6));
+      expect(ink.mask.at(20, 125), isFalse);
+      expect(ink.mask.at(105, 200), isTrue, reason: 'the ring');
+    });
+
+    test('the ink colour is read from the stamp, not from the lines', () {
+      final image = paper(400);
+      ring(image);
+      ruled(image, colour: img.ColorRgb8(10, 10, 10), spacing: 25);
+
+      final colour = readInk(image)!.colour;
+
+      expect(channel(colour, 0), greaterThan(channel(colour, 16) + 60));
+    });
+  });
+
+  test('grid paper loses both its across and its down lines', () {
+    final image = paper(400);
+    final gridBlue = img.ColorRgb8(70, 90, 170);
+    ring(image, ink: img.ColorRgb8(25, 25, 25));
+    ruled(image, colour: gridBlue, spacing: 40);
+    ruled(image, colour: gridBlue, spacing: 40, vertical: true);
+
+    final ink = readInk(image)!;
+
+    expect(ink.paperLines, greaterThanOrEqualTo(12));
+    expect(ink.mask.at(20, 100), isFalse, reason: 'across');
+    expect(ink.mask.at(100, 20), isFalse, reason: 'down');
+    expect(ink.mask.at(200, 110), isTrue, reason: 'the ring');
+  });
+
+  test('a margin line in another colour goes', () {
+    final image = paper(400);
+    img.drawLine(
+      image,
+      x1: 40,
+      y1: 0,
+      x2: 40,
+      y2: 399,
+      color: img.ColorRgb8(210, 50, 50),
+      thickness: 3,
+    );
+    ring(image);
+
+    final ink = readInk(image)!;
+
+    expect(ink.paperLines, 1);
+    expect(ink.mask.at(40, 200), isFalse);
+    expect(ink.mask.at(105, 200), isTrue);
+  });
+
+  test('a printed frame in another colour goes', () {
+    final image = paper(400);
+    frame(image, inset: 30, colour: _printGrey);
+    ring(image);
+
+    final ink = readInk(image)!;
+
+    expect(ink.paperLines, 4);
+    expect(ink.mask.at(31, 200), isFalse, reason: 'left side');
+    expect(ink.mask.at(200, 31), isFalse, reason: 'top side');
+    expect(ink.mask.at(105, 200), isTrue);
+  });
+
+  test("a stamp's own frame, in its ink, stays", () {
+    final image = paper(400);
+    frame(image, inset: 50, colour: _blueInk, thickness: 4);
+    ring(image, r: 90);
+
+    final ink = readInk(image)!;
+
+    expect(ink.paperLines, 0);
+    expect(ink.mask.at(51, 200), isTrue);
+    expect(ink.mask.at(200, 51), isTrue);
+  });
+
+  test('a single line across the photo in the ink colour stays', () {
+    final image = paper(400);
+    img.drawLine(
+      image,
+      x1: 0,
+      y1: 330,
+      x2: 399,
+      y2: 330,
+      color: _blueInk,
+      thickness: 3,
+    );
+    ring(image);
+
+    final ink = readInk(image)!;
+
+    expect(ink.paperLines, 0);
+    expect(ink.mask.at(20, 330), isTrue);
+  });
+
+  test('thick bars are part of the stamp, not paper lines', () {
+    final image = paper(400);
+    img.fillRect(image, x1: 20, y1: 40, x2: 380, y2: 60, color: _blueInk);
+    img.fillRect(image, x1: 20, y1: 40, x2: 40, y2: 380, color: _blueInk);
+    ruled(image, colour: _printGrey, spacing: 100);
+
+    final ink = readInk(image)!;
+
+    expect(ink.mask.at(200, 50), isTrue);
+    expect(ink.mask.at(30, 200), isTrue);
+    expect(ink.mask.at(200, 150), isFalse, reason: 'a paper line');
+  });
+
+  test('with removal off the lines stay, and are still counted', () {
+    final image = paper(400);
+    ring(image);
+    ruled(image, colour: _printGrey);
+
+    final ink = readInk(image, removePaperLines: false)!;
+
+    expect(ink.paperLines, greaterThanOrEqualTo(8));
+    expect(ink.mask.at(20, 125), isTrue);
+  });
+
+  test('plain paper has no paper lines', () {
+    final image = paper(400);
+    ring(image);
+
+    expect(readInk(image)!.paperLines, 0);
+  });
+
+  test('a photographed stamp on ruled paper', () {
+    // A crop of a real light blue stamp on a logbook page with black lines,
+    // slightly tilted, one of them running along the stamp's top bar.
+    final photo = img.decodeJpg(
+      File(
+        p.join('test', 'fixtures', 'stamps', 'ruled_paper_wing.jpg'),
+      ).readAsBytesSync(),
+    )!;
+
+    final ink = readInk(photo)!;
+
+    expect(ink.paperLines, 3);
+    for (final (x, y) in [(470, 77), (470, 215), (470, 354), (10, 86)]) {
+      expect(ink.mask.at(x, y), isFalse, reason: 'line at $x, $y');
+    }
+    for (final (x, y) in [(50, 224), (350, 217), (90, 361), (240, 358)]) {
+      expect(ink.mask.at(x, y), isTrue, reason: 'stamp across line at $x, $y');
+    }
+    expect(ink.mask.at(100, 93), isTrue, reason: "the stamp's top bar");
+    expect(ink.mask.at(300, 178), isTrue, reason: 'a feather');
+    expect(channel(ink.colour, 0), greaterThan(channel(ink.colour, 16) + 60));
+  });
+}

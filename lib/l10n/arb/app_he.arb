@@ -2296,6 +2296,8 @@
   "diveCenters_stamp_ink": "דיו",
   "diveCenters_stamp_inkLighter": "בהיר יותר",
   "diveCenters_stamp_inkBolder": "כהה יותר",
+  "diveCenters_stamp_paperLines": "הסרת קווי הנייר",
+  "diveCenters_stamp_paperLinesHint": "משאיר מחוץ לחותמת שורות, משבצות ומסגרות מודפסות.",
   "diveCenters_stamp_color": "צבע הדיו",
   "diveCenters_stamp_color_photo": "כמו בתמונה",
   "diveCenters_stamp_color_black": "שחור",

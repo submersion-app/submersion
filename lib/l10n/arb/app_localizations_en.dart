@@ -7495,6 +7495,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'Bolder';
 
   @override
+  String get diveCenters_stamp_paperLines => 'Remove paper lines';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Leaves ruled lines, grids and printed frames out of the stamp.';
+
+  @override
   String get diveCenters_stamp_color => 'Ink color';
 
   @override

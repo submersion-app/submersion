@@ -2296,6 +2296,8 @@
   "diveCenters_stamp_ink": "الحبر",
   "diveCenters_stamp_inkLighter": "أفتح",
   "diveCenters_stamp_inkBolder": "أغمق",
+  "diveCenters_stamp_paperLines": "إزالة خطوط الورق",
+  "diveCenters_stamp_paperLinesHint": "يستبعد الأسطر المسطرة والشبكات والإطارات المطبوعة من الختم.",
   "diveCenters_stamp_color": "لون الحبر",
   "diveCenters_stamp_color_photo": "كما في الصورة",
   "diveCenters_stamp_color_black": "أسود",

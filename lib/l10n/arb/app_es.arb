@@ -2296,6 +2296,8 @@
   "diveCenters_stamp_ink": "Tinta",
   "diveCenters_stamp_inkLighter": "Más claro",
   "diveCenters_stamp_inkBolder": "Más intenso",
+  "diveCenters_stamp_paperLines": "Quitar líneas del papel",
+  "diveCenters_stamp_paperLinesHint": "Deja fuera del sello las líneas, cuadrículas y marcos impresos.",
   "diveCenters_stamp_color": "Color de la tinta",
   "diveCenters_stamp_color_photo": "Como en la foto",
   "diveCenters_stamp_color_black": "Negro",

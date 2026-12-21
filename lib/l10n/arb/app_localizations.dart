@@ -11790,6 +11790,18 @@ abstract class AppLocalizations {
   /// **'Bolder'**
   String get diveCenters_stamp_inkBolder;
 
+  /// Stamp editor switch: take the lines printed on the logbook page (ruled lines, a grid, a margin, a printed frame) out of the traced stamp
+  ///
+  /// In en, this message translates to:
+  /// **'Remove paper lines'**
+  String get diveCenters_stamp_paperLines;
+
+  /// No description provided for @diveCenters_stamp_paperLinesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves ruled lines, grids and printed frames out of the stamp.'**
+  String get diveCenters_stamp_paperLinesHint;
+
   /// No description provided for @diveCenters_stamp_color.
   ///
   /// In en, this message translates to:

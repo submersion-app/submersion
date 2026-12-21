@@ -18,6 +18,7 @@ typedef StampTracer =
       Uint8List photo, {
       double inkAdjust,
       int? inkOverride,
+      bool removePaperLines,
     });
 
 /// Shows the stamp editor for a cropped [photo] and returns the stamp's SVG
@@ -59,6 +60,8 @@ class StampEditorDialog extends StatefulWidget {
   static const tracedKey = ValueKey('stamp-editor-traced');
   @visibleForTesting
   static const tracedPaperKey = ValueKey('stamp-editor-traced-paper');
+  @visibleForTesting
+  static const paperLinesKey = ValueKey('stamp-editor-paper-lines');
 
   /// How long the ink slider rests before the stamp is traced again, so a
   /// drag traces once rather than at every step.
@@ -83,6 +86,7 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
   static const _photoDecodeWidth = 800;
 
   double _inkAdjust = 0;
+  bool _removePaperLines = true;
   StampInkChoice _ink = StampInkChoice.photo;
   StampVectorOutcome? _outcome;
   ScalableImage? _drawing;
@@ -108,7 +112,11 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
     if (!_busy) setState(() => _busy = true);
     StampVectorOutcome outcome;
     try {
-      outcome = await widget.vectorize(widget.photo, inkAdjust: _inkAdjust);
+      outcome = await widget.vectorize(
+        widget.photo,
+        inkAdjust: _inkAdjust,
+        removePaperLines: _removePaperLines,
+      );
     } on Object {
       outcome = const StampUnreadable();
     }
@@ -124,6 +132,12 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
     setState(() => _inkAdjust = value);
     _debounce?.cancel();
     _debounce = Timer(StampEditorDialog.traceDelay, _trace);
+  }
+
+  void _onRemovePaperLines(bool value) {
+    _debounce?.cancel();
+    setState(() => _removePaperLines = value);
+    _trace();
   }
 
   void _onInkChoice(StampInkChoice choice) {
@@ -196,6 +210,7 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
                   );
                   final controls = [
                     _inkSlider(context),
+                    ..._paperLinesSwitch(context),
                     const SizedBox(height: Spacing.s16),
                     _inkChoices(context),
                   ];
@@ -323,6 +338,26 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
         ),
       ],
     );
+  }
+
+  /// The paper lines switch, shown only for a photo with lines on its paper.
+  /// The count comes from every trace, removed or not, so the switch stays
+  /// while the lines are kept.
+  List<Widget> _paperLinesSwitch(BuildContext context) {
+    final outcome = _outcome;
+    if (outcome is! StampVectorized || outcome.paperLines == 0) return const [];
+    final l10n = context.l10n;
+    return [
+      const SizedBox(height: Spacing.s8),
+      SwitchListTile(
+        key: StampEditorDialog.paperLinesKey,
+        contentPadding: EdgeInsets.zero,
+        title: Text(l10n.diveCenters_stamp_paperLines),
+        subtitle: Text(l10n.diveCenters_stamp_paperLinesHint),
+        value: _removePaperLines,
+        onChanged: _busy ? null : _onRemovePaperLines,
+      ),
+    ];
   }
 
   Widget _inkChoices(BuildContext context) {

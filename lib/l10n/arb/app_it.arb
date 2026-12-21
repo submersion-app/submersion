@@ -2296,6 +2296,8 @@
   "diveCenters_stamp_ink": "Inchiostro",
   "diveCenters_stamp_inkLighter": "Più chiaro",
   "diveCenters_stamp_inkBolder": "Più marcato",
+  "diveCenters_stamp_paperLines": "Rimuovi le righe del foglio",
+  "diveCenters_stamp_paperLinesHint": "Esclude dal timbro righe, quadretti e cornici stampate.",
   "diveCenters_stamp_color": "Colore dell'inchiostro",
   "diveCenters_stamp_color_photo": "Come nella foto",
   "diveCenters_stamp_color_black": "Nero",

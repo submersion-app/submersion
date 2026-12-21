@@ -2296,6 +2296,8 @@
   "diveCenters_stamp_ink": "Inkt",
   "diveCenters_stamp_inkLighter": "Lichter",
   "diveCenters_stamp_inkBolder": "Vetter",
+  "diveCenters_stamp_paperLines": "Papierlijnen verwijderen",
+  "diveCenters_stamp_paperLinesHint": "Laat lijnen, ruitjes en gedrukte kaders weg uit de stempel.",
   "diveCenters_stamp_color": "Inktkleur",
   "diveCenters_stamp_color_photo": "Zoals gefotografeerd",
   "diveCenters_stamp_color_black": "Zwart",

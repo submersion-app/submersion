@@ -7197,6 +7197,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => '更深';
 
   @override
+  String get diveCenters_stamp_paperLines => '去除纸张线条';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint => '从印章中去除横线、方格和印刷的边框。';
+
+  @override
   String get diveCenters_stamp_color => '墨水颜色';
 
   @override

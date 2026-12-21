@@ -7308,6 +7308,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => '濃く';
 
   @override
+  String get diveCenters_stamp_paperLines => '用紙の罫線を除去';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint => '罫線、方眼、印刷された枠をスタンプから除きます。';
+
+  @override
   String get diveCenters_stamp_color => 'インクの色';
 
   @override

@@ -7611,6 +7611,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'Mais forte';
 
   @override
+  String get diveCenters_stamp_paperLines => 'Remover linhas do papel';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Deixa de fora do carimbo linhas, quadrículas e molduras impressas.';
+
+  @override
   String get diveCenters_stamp_color => 'Cor da tinta';
 
   @override

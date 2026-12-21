@@ -2376,6 +2376,8 @@
   "diveCenters_stamp_ink": "墨水",
   "diveCenters_stamp_inkLighter": "更浅",
   "diveCenters_stamp_inkBolder": "更深",
+  "diveCenters_stamp_paperLines": "去除纸张线条",
+  "diveCenters_stamp_paperLinesHint": "从印章中去除横线、方格和印刷的边框。",
   "diveCenters_stamp_color": "墨水颜色",
   "diveCenters_stamp_color_photo": "照片原色",
   "diveCenters_stamp_color_black": "黑色",

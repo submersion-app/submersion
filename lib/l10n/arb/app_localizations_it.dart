@@ -7610,6 +7610,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'Più marcato';
 
   @override
+  String get diveCenters_stamp_paperLines => 'Rimuovi le righe del foglio';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Esclude dal timbro righe, quadretti e cornici stampate.';
+
+  @override
   String get diveCenters_stamp_color => 'Colore dell\'inchiostro';
 
   @override

@@ -7589,6 +7589,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'Erősebb';
 
   @override
+  String get diveCenters_stamp_paperLines => 'Papírvonalak eltávolítása';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'A vonalakat, rácsokat és nyomtatott kereteket kihagyja a bélyegzőből.';
+
+  @override
   String get diveCenters_stamp_color => 'Tintaszín';
 
   @override

@@ -2296,6 +2296,8 @@
   "diveCenters_stamp_ink": "Tinta",
   "diveCenters_stamp_inkLighter": "Világosabb",
   "diveCenters_stamp_inkBolder": "Erősebb",
+  "diveCenters_stamp_paperLines": "Papírvonalak eltávolítása",
+  "diveCenters_stamp_paperLinesHint": "A vonalakat, rácsokat és nyomtatott kereteket kihagyja a bélyegzőből.",
   "diveCenters_stamp_color": "Tintaszín",
   "diveCenters_stamp_color_photo": "Ahogy a fotón",
   "diveCenters_stamp_color_black": "Fekete",

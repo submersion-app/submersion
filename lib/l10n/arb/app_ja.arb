@@ -2298,6 +2298,8 @@
   "diveCenters_stamp_ink": "インク",
   "diveCenters_stamp_inkLighter": "薄く",
   "diveCenters_stamp_inkBolder": "濃く",
+  "diveCenters_stamp_paperLines": "用紙の罫線を除去",
+  "diveCenters_stamp_paperLinesHint": "罫線、方眼、印刷された枠をスタンプから除きます。",
   "diveCenters_stamp_color": "インクの色",
   "diveCenters_stamp_color_photo": "写真のまま",
   "diveCenters_stamp_color_black": "黒",

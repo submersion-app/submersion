@@ -7622,6 +7622,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'Plus marqué';
 
   @override
+  String get diveCenters_stamp_paperLines => 'Retirer les lignes du papier';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Exclut du tampon les lignes, quadrillages et cadres imprimés.';
+
+  @override
   String get diveCenters_stamp_color => 'Couleur de l\'encre';
 
   @override

@@ -7442,6 +7442,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'כהה יותר';
 
   @override
+  String get diveCenters_stamp_paperLines => 'הסרת קווי הנייר';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'משאיר מחוץ לחותמת שורות, משבצות ומסגרות מודפסות.';
+
+  @override
   String get diveCenters_stamp_color => 'צבע הדיו';
 
   @override

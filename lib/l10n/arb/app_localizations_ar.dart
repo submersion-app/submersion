@@ -7756,6 +7756,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'أغمق';
 
   @override
+  String get diveCenters_stamp_paperLines => 'إزالة خطوط الورق';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'يستبعد الأسطر المسطرة والشبكات والإطارات المطبوعة من الختم.';
+
+  @override
   String get diveCenters_stamp_color => 'لون الحبر';
 
   @override

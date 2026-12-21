@@ -2296,6 +2296,8 @@
   "diveCenters_stamp_ink": "Encre",
   "diveCenters_stamp_inkLighter": "Plus clair",
   "diveCenters_stamp_inkBolder": "Plus marqué",
+  "diveCenters_stamp_paperLines": "Retirer les lignes du papier",
+  "diveCenters_stamp_paperLinesHint": "Exclut du tampon les lignes, quadrillages et cadres imprimés.",
   "diveCenters_stamp_color": "Couleur de l'encre",
   "diveCenters_stamp_color_photo": "Comme sur la photo",
   "diveCenters_stamp_color_black": "Noir",

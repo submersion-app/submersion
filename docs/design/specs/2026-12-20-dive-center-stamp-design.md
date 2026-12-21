@@ -84,14 +84,26 @@ demo seal and the camera permission message are already there), with:
 `lib/features/dive_centers/domain/services/stamp_vectorizer.dart`, pure Dart
 on the `image` package, run through `compute`:
 
-1. Decode, convert to luminance.
-2. Flatten uneven lighting: divide by a heavily blurred copy (the paper).
-3. Threshold with Otsu's method; the diver's adjustment shifts it.
-4. Remove specks smaller than a set area (connected components).
-5. Ink colour: the median RGB of the ink pixels in the original photo.
-6. Trace closed outlines with marching squares on a one-pixel padded mask, and
+1. Decode; scale down to at most 1600 px.
+2. Estimate the paper's colour per block (`stamp_paper.dart`): the mean of
+   each block's pixels between the 85th and 97th brightness percentile. A
+   block much darker than the brighter quarter of its neighbours, or leaning
+   another way in tint, is covered by ink and takes its neighbours' paper,
+   which spreads inward across solid areas wider than a block. A block only
+   a little darker keeps its own, so paper falling off towards an edge is
+   followed; past the outermost block centres the colour is extrapolated.
+3. Measure each pixel against that paper per channel: how much darker it
+   is, and how far its tint leans from the paper's. A light ink washed out by
+   glare to nearly the paper's brightness still leans its own way; glare,
+   lighter and grey, does not count.
+4. Threshold with Otsu's method; the diver's adjustment shifts it.
+5. Find and remove paper lines (see below).
+6. Remove specks smaller than a set area (connected components).
+7. Ink colour: the median RGB of the stronger half of the ink pixels, each
+   channel divided by the paper's, leaving out pixels on paper lines.
+8. Trace closed outlines with marching squares on a one-pixel padded mask, and
    simplify them with Ramer-Douglas-Peucker.
-7. Emit one `<path fill="#rrggbb" fill-rule="evenodd">` in an `<svg>` whose
+9. Emit one `<path fill="#rrggbb" fill-rule="evenodd">` in an `<svg>` whose
    `viewBox` is the ink's bounding box plus a margin. Coordinates are rounded
    to one decimal.
 
@@ -101,6 +113,39 @@ failure: no ink found, or too complex for the size cap.
 The dive 3D contour builder (`marchGrid`) traces open isobaths and skips
 cells at or below zero; a stamp needs closed rings for even-odd fill, so the
 tracer is its own small function rather than a dependency on `dive_3d`.
+
+### Paper lines
+
+Stamps sit on logbook pages: ruled lines, squared paper, a margin line, a
+printed box. Traced as ink, they would cross the stamp.
+`stamp_paper_lines.dart` finds them in the ink mask, across and down:
+
+- **Candidates:** runs of ink no thicker than 8 px or 1.2 % of the shorter
+  side, and thin streaks darker than the ink on both sides inside wider ink,
+  where a dark rule shows through a lighter stamp.
+- **Detection:** a Hough vote over the candidates for slopes up to 10
+  degrees finds the strongest straight line; it is then followed column by
+  column with a smoothed offset, so a gentle bow in the paper is kept. A
+  line needs candidates on a fifth of the photo's length and on 30 % of its
+  own stretch. Bare-paper gaps longer than 4 % of the length end a stretch;
+  ink hiding the line, at the ends too, does not.
+- **Whose line:** the paper's when its tint is not the ink's (a black rule
+  under a blue stamp, a red margin, a grey box round a coloured stamp), or,
+  in the ink's own tint, when at least three run the full width side by side.
+  A lighter or darker shade of the ink is the same tint, so a single line or
+  a frame in the ink's tint is taken for the stamp's own.
+- **Removal:** per column the ink is followed out of the line's band. Ink
+  running on 2 px or more on both sides is a stroke crossing the line and
+  stays; on one side, the band's paper half goes and the half against the
+  stroke stays, so no stroke is cut; otherwise the line and its soft edge
+  go. Ink areas left almost entirely beside the cleared band are dropped.
+
+The editor shows a **Remove paper lines** switch, on by default, whenever
+lines were found; the count comes back from every trace, removed or not, so
+the switch stays while the diver keeps them. Known limits: a printed box in
+the same tint as the stamp (black on black) is kept, and a stamp's own
+frame in a tint other than its core ink would be removed; the switch undoes
+that.
 
 ### Validation
 
@@ -116,9 +161,9 @@ absent and logs a warning.
   paper surface, and Add, Replace and Remove actions. Empty state: a short
   explanation and Add stamp.
 - **Stamp editor sheet** (after the crop): photo and vector side by side
-  (stacked on a phone), an "Ink" slider (lighter to bolder), a colour choice
-  (the detected ink, black, blue, red, purple), Save and Cancel. Live re-trace
-  is debounced.
+  (stacked on a phone), an "Ink" slider (lighter to bolder), the Remove paper
+  lines switch when the photo has them, a colour choice (the detected ink,
+  black, blue, red, purple), Save and Cancel. Live re-trace is debounced.
 - Colours: the paper surface is a fixed light colour, declared as a data colour
   in `AppColors` with a comment on why it ignores the theme; the preset ink
   colours likewise. Everything else uses theme roles, `Spacing` and `Radii`.
@@ -137,8 +182,10 @@ after the same validation. No stamp keeps the empty box.
 - 0, 1 and hundreds of dive centers; a PDF of 15,000 dives where most share a
   few centers: the SVG is parsed once per center per export, not per dive.
 - Stamps: a small round club stamp, a wide rectangular shop stamp with fine
-  text, a faint or smudged stamp, a photo in uneven light, a photo with no
-  stamp in it.
+  text, a faint or smudged stamp, a light coloured stamp washed out by glare,
+  a photo in uneven light or falling off towards an edge, a photo with no
+  stamp in it; on blank, ruled or squared paper, beside a margin, inside a
+  printed box.
 - Phone and desktop widths, light and dark mode, all 12 locales (long labels in
   de and hu).
 
@@ -146,7 +193,13 @@ after the same validation. No stamp keeps the empty box.
 
 - Vectorizer: synthetic images (a ring, letters with holes, a stamp on a
   gradient, speckle noise, blank paper, a nearly black photo, a huge detailed
-  pattern hitting the size cap).
+  pattern hitting the size cap, a faint tinted ink, glare, paper darkening
+  steeply towards an edge).
+- Paper lines: ruled lines straight and tilted, in another colour and in
+  the ink's, a grid, a margin line, a printed frame, a stamp's own frame and
+  a single line in the ink's colour (both kept), thick bars (kept), the
+  switch off, and a crop of a real light blue stamp on a ruled logbook page
+  (`test/fixtures/stamps/ruled_paper_wing.jpg`).
 - `StampSvg.parse`: accepts vectorizer output, rejects scripts, `href`,
   foreign elements, malformed numbers, oversize documents.
 - Migration rung and `before_open`, repository round trip, sync round trip,

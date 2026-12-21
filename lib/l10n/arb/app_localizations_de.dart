@@ -7606,6 +7606,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_stamp_inkBolder => 'Kräftiger';
 
   @override
+  String get diveCenters_stamp_paperLines => 'Papierlinien entfernen';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Lässt Linien, Kästchen und gedruckte Rahmen aus dem Stempel weg.';
+
+  @override
   String get diveCenters_stamp_color => 'Tintenfarbe';
 
   @override
