@@ -75319,4 +75319,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'EE. UU.';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Cambio de setpoint a $setpoint bar';
+  }
 }

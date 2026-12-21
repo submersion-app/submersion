@@ -76524,4 +76524,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'تغيير نقطة الضبط إلى $setpoint bar';
+  }
 }

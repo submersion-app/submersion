@@ -21533,5 +21533,7 @@
   "training_flags_beachChequered_where": "Egyesült Királyság és más országok",
   "training_flags_beachPurple_name": "Lila",
   "training_flags_beachPurple_means": "Veszélyes tengeri élőlények, például medúzák vagy ráják; nem cápák jelzésére szolgál",
-  "training_flags_beachPurple_where": "USA"
+  "training_flags_beachPurple_where": "USA",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpoint-váltás erre: {setpoint} bar"
 }

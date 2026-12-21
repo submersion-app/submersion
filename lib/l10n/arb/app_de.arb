@@ -21658,5 +21658,7 @@
   "training_flags_beachChequered_where": "Großbritannien und andere",
   "training_flags_beachPurple_name": "Violett",
   "training_flags_beachPurple_means": "Gefährliche Meerestiere wie Quallen oder Stachelrochen; nicht als Haiwarnung gedacht",
-  "training_flags_beachPurple_where": "USA"
+  "training_flags_beachPurple_where": "USA",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpointwechsel zu {setpoint} bar"
 }

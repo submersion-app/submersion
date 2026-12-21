@@ -21533,5 +21533,7 @@
   "training_flags_beachChequered_where": "VK en andere landen",
   "training_flags_beachPurple_name": "Paars",
   "training_flags_beachPurple_means": "Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen; niet bedoeld als haaienwaarschuwing",
-  "training_flags_beachPurple_where": "VS"
+  "training_flags_beachPurple_where": "VS",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpointwissel naar {setpoint} bar"
 }

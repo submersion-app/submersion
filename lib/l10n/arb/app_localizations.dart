@@ -116842,6 +116842,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// Label of a chart flag and table mark where a CCR loop changes setpoint
+  ///
+  /// In en, this message translates to:
+  /// **'SP {setpoint}'**
+  String plannerCanvas_setpointFlag(String setpoint);
+
+  /// No description provided for @divePlanner_segmentList_setpointChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint change to {setpoint} bar'**
+  String divePlanner_segmentList_setpointChange(String setpoint);
 }
 
 class _AppLocalizationsDelegate

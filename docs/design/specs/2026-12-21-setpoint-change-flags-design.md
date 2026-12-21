@@ -1,0 +1,64 @@
+# Planner: setpoint changes shown like gas switches (#6017)
+
+## Intent
+
+On a CCR plan the setpoint changes during the dive: at the switch depth on
+the way down and on the way up, and where a leg sets its own setpoint. The
+planner flags a gas switch on the chart, highlights it in the runtime table
+and names it in the segment list, but showed a setpoint change nowhere. A
+diver checking the plan against the dive they will fly had to work the
+changes out from the ppO2 column.
+
+## Goals and non-goals
+
+- Show each setpoint change where the planner shows a gas switch, in the same
+  visual language: chart flag, runtime table line, segment list.
+- The switch by depth, down and up, counts, and so does a leg's own setpoint.
+- Not here: a continuous setpoint line on the chart (#3716); open-circuit
+  bailout, which has no setpoint and shows none; the ascent setpoint stages of
+  #5923, which plug into the same mechanism once both are merged (each stage
+  depth is one more cut depth).
+
+## Approaches
+
+1. **Changes computed once in the engine, read by every view** (chosen). The
+   engine walks the authored legs and the computed ascent and records each
+   change with its run time, depth and new setpoint
+   (`PlanOutcome.setpointChanges`). The chart draws them, the runtime table
+   maps them to the line whose run time they fall in, and the segment list
+   runs the same walk over its own legs. One source, so the views agree.
+2. **A setpoint per schedule row**, with changes read off row to row. Simple
+   for the table, but a row's setpoint is read at one depth: the descent from
+   the surface would never show its switch from low to high, and the chart
+   would still need the crossing time.
+3. **Each view works it out on its own.** Three copies of the same logic,
+   free to drift apart.
+
+## Behaviour
+
+- **Where a change is.** A piece of the dive (an authored leg, a computed
+  travel or stop) changes setpoint where it starts on a different setpoint
+  from the one before, or where it crosses the switch depth. The setpoint is
+  read between cuts, never on one, so the boundary rule of the switch
+  (deeper than the switch depth is high) decides. The setpoint the dive
+  starts on is not a change. A stretch off the loop has no setpoint and does
+  not end the one in force, so coming back on another setpoint is a change.
+- **Chart.** A flag like a gas flag: a dashed stem from the surface to the
+  change and a pill reading "SP 1.3". Gas and setpoint flags are laid out
+  together in time order (`gasFlagPills`), so neither prints over the other,
+  and stop tags keep clear of both. On the way up between stops the flag
+  sits where the line crosses the switch depth. A previewed contingency
+  flags its own changes, as with its gas switches; the bailout picture has
+  none.
+- **Runtime table.** The line a change falls in carries "SP 1.3" after the
+  gas in the gas colour, and its ppO2 is highlighted. When two changes fall
+  in one line, it names the later one, the setpoint held on that line.
+- **Segment list.** A leg on which the setpoint changes adds "Setpoint change
+  to 1.3 bar" to its subtitle, as a gas switch adds "Gas switch to EAN50".
+- **Format.** A setpoint prints to the tenth, or to the hundredth when it is
+  set that finely. It is in bar and needs no unit conversion.
+
+## Left to the builder
+
+The flag colour: setpoint flags share the gas flag's colour and differ by
+their text, so the two read as one family and status is never colour alone.

@@ -9,7 +9,9 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/presentation/widgets/setpoint_label.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
@@ -76,6 +78,11 @@ class PlanRuntimeTable extends ConsumerWidget {
     Widget glyph(String text) =>
         SizedBox(width: 20, child: Text(text, style: glyphStyle));
     final marks = _routeMarks(lines);
+    // The setpoint a line changes to, on a CCR loop (#6017).
+    final setpoints = setpointChangesByRow(
+      outcome.schedule,
+      outcome.setpointChanges,
+    );
 
     return Column(
       children: [
@@ -117,6 +124,7 @@ class PlanRuntimeTable extends ConsumerWidget {
                 cell,
                 glyph,
                 switchStyle,
+                setpoint: setpoints[i],
               ),
             ),
           ),
@@ -243,8 +251,9 @@ class PlanRuntimeTable extends ConsumerWidget {
     Map<int, int> stopMinimums,
     Widget Function(String, {TextStyle? style, int flex}) cell,
     Widget Function(String) glyph,
-    TextStyle? switchStyle,
-  ) {
+    TextStyle? switchStyle, {
+    double? setpoint,
+  }) {
     final isStop = line.row.kind == PlanScheduleRowKind.stop;
     final stopDepth = line.row.depthMeters.round();
     final hasMinimum = isStop && (stopMinimums[stopDepth] ?? 0) > 0;
@@ -270,15 +279,34 @@ class PlanRuntimeTable extends ConsumerWidget {
               padding: EdgeInsets.only(right: 4),
               child: Icon(Icons.push_pin, size: 14),
             ),
-          cell(
-            GasMix(
-              o2: line.row.gasFO2 * 100,
-              he: line.row.gasFHe * 100,
-            ).localizedName(context.l10n),
-            style: line.row.gasSwitch ? switchStyle : null,
+          Expanded(
             flex: 2,
+            child: Text.rich(
+              TextSpan(
+                style: theme.textTheme.bodyMedium,
+                children: [
+                  TextSpan(
+                    text: GasMix(
+                      o2: line.row.gasFO2 * 100,
+                      he: line.row.gasFHe * 100,
+                    ).localizedName(context.l10n),
+                    style: line.row.gasSwitch ? switchStyle : null,
+                  ),
+                  // A setpoint change is marked as a gas switch is, with
+                  // the setpoint it changes to.
+                  if (setpoint != null)
+                    TextSpan(
+                      text: '  ${setpointFlagLabel(context.l10n, setpoint)}',
+                      style: switchStyle,
+                    ),
+                ],
+              ),
+            ),
           ),
-          cell(line.row.ppO2.toStringAsFixed(2)),
+          cell(
+            line.row.ppO2.toStringAsFixed(2),
+            style: setpoint != null ? switchStyle : null,
+          ),
           cell(units.formatDepth(line.row.endMeters, decimals: 0)),
         ],
       ),

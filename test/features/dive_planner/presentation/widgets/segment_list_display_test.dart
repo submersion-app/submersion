@@ -405,6 +405,29 @@ void main() {
       },
     );
 
+    testWidgets('a leg crossing the setpoint switch says so', (tester) async {
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      container.read(divePlanNotifierProvider.notifier)
+        ..updateMode(PlanMode.ccr)
+        ..updateSetpoints(low: 0.7, high: 1.3, switchDepth: 10);
+      addSegment(container, id: 'down', depth: 30, minutes: 2);
+      addSegment(container, id: 'bottom', depth: 30, minutes: 20);
+      await tester.pumpAndSettle();
+
+      expect(subtitleAt(tester, 0), contains('Setpoint change to 1.3 bar'));
+      expect(subtitleAt(tester, 1), isNot(contains('Setpoint change')));
+    });
+
+    testWidgets('open circuit names no setpoint', (tester) async {
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      addSegment(container, id: 'down', depth: 30, minutes: 2);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Setpoint change'), findsNothing);
+    });
+
     testWidgets('staying on the same tank is not a gas switch', (tester) async {
       await tester.pumpWidget(harness());
       final container = containerOf(tester);

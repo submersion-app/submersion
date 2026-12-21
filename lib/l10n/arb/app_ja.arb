@@ -21532,5 +21532,7 @@
   "training_flags_beachChequered_where": "イギリスなど",
   "training_flags_beachPurple_name": "紫",
   "training_flags_beachPurple_means": "クラゲやエイなど危険な海洋生物（サメの警告用ではない）",
-  "training_flags_beachPurple_where": "アメリカ"
+  "training_flags_beachPurple_where": "アメリカ",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "セットポイントを{setpoint} barに変更"
 }

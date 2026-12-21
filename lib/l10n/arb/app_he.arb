@@ -21533,5 +21533,7 @@
   "training_flags_beachChequered_where": "בריטניה ומדינות נוספות",
   "training_flags_beachPurple_name": "סגול",
   "training_flags_beachPurple_means": "בעלי חיים ימיים מסוכנים כמו מדוזות או טריגונים; לא נועד להתריע על כרישים",
-  "training_flags_beachPurple_where": "ארה״ב"
+  "training_flags_beachPurple_where": "ארה״ב",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "שינוי נקודת כיוון ל-{setpoint} bar"
 }

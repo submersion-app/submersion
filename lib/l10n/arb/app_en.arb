@@ -43432,5 +43432,9 @@
   "training_flags_beachPurple_means": "Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks",
   "@training_flags_beachPurple_means": {"description": "What the beachPurple entry means, from its named source"},
   "training_flags_beachPurple_where": "US",
-  "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"}
+  "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"},
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "@plannerCanvas_setpointFlag": {"description": "Label of a chart flag and table mark where a CCR loop changes setpoint", "placeholders": {"setpoint": {"type": "String"}}},
+  "divePlanner_segmentList_setpointChange": "Setpoint change to {setpoint} bar",
+  "@divePlanner_segmentList_setpointChange": {"placeholders": {"setpoint": {"type": "String"}}}
 }
