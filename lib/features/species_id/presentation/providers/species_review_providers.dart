@@ -130,6 +130,31 @@ final diveSpeciesCheckedProvider = FutureProvider.autoDispose
     });
 
 /// Whether marine life identification looks at [item]: photos and videos.
+/// Whether some photo or video of [diveId] still needs finding divers
+/// (issue #5887), though its species may all be found: the dive's panel
+/// then offers a Find species run, not Check again. False with no diver
+/// model installed.
+final diveDiversNeededProvider = FutureProvider.autoDispose
+    .family<bool, String>((ref, diveId) async {
+      ref.invalidateSelfWhen(
+        ref.watch(diverMarkRepositoryProvider).watchChanges(),
+      );
+      ref.invalidateSelfWhen(
+        ref.watch(diverTrackRepositoryProvider).watchChanges(),
+      );
+      if (await ref.watch(installedSpeciesPackProvider.future) == null) {
+        return false;
+      }
+      final media = [
+        for (final m in await ref.watch(mediaForDiveProvider(diveId).future))
+          if (_looksAt(m)) m,
+      ];
+      final needed = await ref
+          .watch(mediaIdentificationServiceProvider)
+          .diversNeeded(media);
+      return needed.isNotEmpty;
+    });
+
 bool _looksAt(MediaItem item) =>
     item.mediaType == MediaType.photo || item.mediaType == MediaType.video;
 

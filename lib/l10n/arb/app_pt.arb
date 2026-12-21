@@ -17896,6 +17896,7 @@
   "speciesBatch_nothingToDo": "Todas as fotos e vídeos destes mergulhos já foram verificados.",
   "speciesBatch_noMedia": "Nenhum destes mergulhos tem fotos ou vídeos.",
   "speciesBatch_notOnDevice": "{count, plural, =1{{count} deles não está neste dispositivo.} other{{count} deles não estão neste dispositivo.}}",
+  "speciesBatch_diversOnly": "{count, plural, =1{{count} deles só é verificado quanto a mergulhadores.} other{{count} deles só são verificados quanto a mergulhadores.}}",
   "speciesBatch_downloadThem": "Baixar e examinar",
   "speciesBatch_downloadAndDiscard": "Transferir, verificar e voltar a apagar",
   "speciesBatch_downloadAndDiscardNote": "Cada cópia transferida é apagada assim que a foto ou o vídeo é verificado. As cópias que já estavam aqui ficam. Os originais da fototeca são geridos pelo sistema.",

@@ -91,10 +91,10 @@ extension Readiness on MediaIdentificationService {
   /// ([needsDiverCheck]), a video whose divers are not current
   /// ([needsVideoDiverScan]). Empty with no diver model installed. Apart
   /// from [upToDate], which says nothing of divers.
-  Future<Set<String>> diversNeeded(
-    List<MediaItem> items, {
-    required LoadedPack pack,
-  }) async {
+  Future<Set<String>> diversNeeded(List<MediaItem> items) async {
+    if (items.isEmpty) return const {};
+    final pack = _pack ??= await _loadPack();
+    if (pack == null) return const {};
     final id = _peopleDetectorId(pack);
     final marks = _divers;
     final tracks = _diverTracks;

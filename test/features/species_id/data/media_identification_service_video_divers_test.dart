@@ -207,10 +207,7 @@ void main() {
       await service.request(photo('m1'));
       await fishOnly();
 
-      expect(
-        await service.diversNeeded([photo('m1'), video()], pack: installed),
-        {'m1', 'v1'},
-      );
+      expect(await service.diversNeeded([photo('m1'), video()]), {'m1', 'v1'});
 
       engine.peopleReply = const PeopleAnalysis(
         imageWidth: 4000,
@@ -219,20 +216,14 @@ void main() {
       );
       await service.request(photo('m1'));
       await service.request(video());
-      expect(
-        await service.diversNeeded([photo('m1'), video()], pack: installed),
-        isEmpty,
-      );
+      expect(await service.diversNeeded([photo('m1'), video()]), isEmpty);
     });
 
     test('is empty without a detector', () async {
       await fishOnly();
       diverDetectionEnabled = false;
 
-      expect(
-        await service.diversNeeded([photo('m1'), video()], pack: installed),
-        isEmpty,
-      );
+      expect(await service.diversNeeded([photo('m1'), video()]), isEmpty);
     });
   });
 }

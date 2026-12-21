@@ -61778,6 +61778,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count davon werden nur nach Tauchern durchsucht.',
+      one: '1 davon wird nur nach Tauchern durchsucht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => 'Herunterladen und untersuchen';
 
   @override
