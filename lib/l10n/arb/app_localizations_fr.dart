@@ -65295,6 +65295,81 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Réglages de la console';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan chargé';
+
+  @override
+  String get navTrack_console_mode => 'Mode';
+
+  @override
+  String get navTrack_console_calibration => 'Étalonnage du compas';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Âge $age · qualité $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Déclinaison';
+
+  @override
+  String get navTrack_console_deviation => 'Déviation';
+
+  @override
+  String get navTrack_console_distanceLog => 'Mesure de distance';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Capteur externe, $pulses impulsions par 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Vitesse constante, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Angle de montage';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Cible sélectionnée';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Plan sans nom';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Point de passage $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance au cap $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Ce plan n’a pas de point de départ, il n’est donc pas dessiné sur la carte.';
+
+  @override
+  String get navTrack_console_planStart => 'Départ';
+
+  @override
+  String get navTrack_map_showPlan => 'Afficher le plan de navigation';
+
+  @override
+  String get navTrack_map_hidePlan => 'Masquer le plan de navigation';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'Aucune plongée liée';
 
   @override

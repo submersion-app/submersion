@@ -63792,6 +63792,81 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'הגדרות הקונסולה';
+
+  @override
+  String get navTrack_console_planLoaded => 'התוכנית נטענה';
+
+  @override
+  String get navTrack_console_mode => 'מצב';
+
+  @override
+  String get navTrack_console_calibration => 'כיול המצפן';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'גיל $age · איכות $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'סטייה מגנטית';
+
+  @override
+  String get navTrack_console_deviation => 'סטייה';
+
+  @override
+  String get navTrack_console_distanceLog => 'מדידת מרחק';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'חיישן חיצוני, $pulses פולסים ל-100 מ׳';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'מהירות קבועה, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'זווית התקנה';
+
+  @override
+  String get navTrack_console_selectedTarget => 'היעד שנבחר';
+
+  @override
+  String get navTrack_console_plan => 'תוכנית';
+
+  @override
+  String get navTrack_console_planUnnamed => 'תוכנית ללא שם';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'נקודת ציון $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance בכיוון $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'לתוכנית זו אין נקודת התחלה, ולכן היא לא מצוירת על המפה.';
+
+  @override
+  String get navTrack_console_planStart => 'התחלה';
+
+  @override
+  String get navTrack_map_showPlan => 'הצגת המסלול המתוכנן';
+
+  @override
+  String get navTrack_map_hidePlan => 'הסתרת המסלול המתוכנן';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'אין צלילה מקושרת';
 
   @override

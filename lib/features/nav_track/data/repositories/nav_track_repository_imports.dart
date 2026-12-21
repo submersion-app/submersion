@@ -181,8 +181,8 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
   /// coordinates leaves them empty and the file's anchor fills them. A
   /// non-null [sourceMetadata] replaces the stored one.
   ///
-  /// When the console's files replace a CSV and no [sourceRef] is given,
-  /// the route's name drops the `.csv` ([_bundleRefFor]).
+  /// A non-null [sourceRef] renames the route after the file it now comes
+  /// from (issue #5920); null keeps its name.
   Future<bool> updateImportedData(
     String routeId, {
     required List<NavTrackPoint> points,
@@ -204,15 +204,14 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
       // One transaction: the samples and the file's anchor land together or
       // not at all, so a failed save never leaves half an update behind.
       final updated = await _db.transaction(() async {
-        final newRef = sourceRef ?? await _bundleRefFor(routeId, sourceFile);
         final rowsAffected =
             await (_db.update(
               _db.navTracks,
             )..where((t) => t.id.equals(routeId))).write(
               NavTracksCompanion(
-                sourceRef: newRef == null
+                sourceRef: sourceRef == null
                     ? const Value.absent()
-                    : Value(newRef),
+                    : Value(sourceRef),
                 startTime: Value(points.first.timestamp * 1000),
                 endTime: Value(points.last.timestamp * 1000),
                 pointCount: Value(points.length),
@@ -257,24 +256,6 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
       );
       rethrow;
     }
-  }
-
-  /// The name a route imported from the official app's CSV takes once the
-  /// console's own files replace that CSV: the CSV's name without `.csv`
-  /// (`... 013.DAT.csv` -> `... 013.DAT`), so the route keeps its key and
-  /// its export is the bundle. Null when nothing changes.
-  Future<String?> _bundleRefFor(String routeId, Uint8List sourceFile) async {
-    if (!isSeacraftEncBundleBytes(sourceFile)) return null;
-    final table = _db.navTracks;
-    final row =
-        await (_db.selectOnly(table)
-              ..addColumns([table.sourceRef])
-              ..where(table.id.equals(routeId)))
-            .getSingleOrNull();
-    final ref = row?.read(table.sourceRef);
-    if (ref == null || !ref.toLowerCase().endsWith('.csv')) return null;
-    final stem = ref.substring(0, ref.length - 4);
-    return stem.isEmpty ? null : stem;
   }
 
   /// The original file [routeId] was imported from (issue #4231), or null

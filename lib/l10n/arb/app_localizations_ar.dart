@@ -66218,6 +66218,81 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'إعدادات وحدة التحكم';
+
+  @override
+  String get navTrack_console_planLoaded => 'تحميل الخطة';
+
+  @override
+  String get navTrack_console_mode => 'الوضع';
+
+  @override
+  String get navTrack_console_calibration => 'معايرة البوصلة';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'العمر $age · الجودة $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'الانحراف المغناطيسي';
+
+  @override
+  String get navTrack_console_deviation => 'الانحراف';
+
+  @override
+  String get navTrack_console_distanceLog => 'قياس المسافة';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'مستشعر خارجي، $pulses نبضة لكل 100 م';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'سرعة ثابتة، $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'زاوية التركيب';
+
+  @override
+  String get navTrack_console_selectedTarget => 'الهدف المحدد';
+
+  @override
+  String get navTrack_console_plan => 'الخطة';
+
+  @override
+  String get navTrack_console_planUnnamed => 'خطة بلا اسم';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'نقطة الطريق $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance باتجاه $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'لا تحتوي هذه الخطة على نقطة بداية، لذلك لا تُرسم على الخريطة.';
+
+  @override
+  String get navTrack_console_planStart => 'البداية';
+
+  @override
+  String get navTrack_map_showPlan => 'إظهار المسار المخطط';
+
+  @override
+  String get navTrack_map_hidePlan => 'إخفاء المسار المخطط';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'لا توجد غطسة مرتبطة';
 
   @override

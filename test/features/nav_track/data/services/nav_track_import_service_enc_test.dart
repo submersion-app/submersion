@@ -88,6 +88,32 @@ void main() {
     });
   });
 
+  group('navTrackFileKey', () {
+    test('keys the console files by the route they hold, under any name', () {
+      final bundle = SeacraftEncBundle(
+        routeNumber: '013',
+        dat: _dat(),
+        utcOffsetMinutes: 60,
+      ).encode();
+      expect(
+        navTrackFileKey(sourceFile: bundle, sourceRef: 'reef-trip.zip'),
+        'enc:013',
+      );
+    });
+
+    test('keys any other file by its name', () {
+      final csv = Uint8List.fromList('Date,Time\n'.codeUnits);
+      expect(
+        navTrackFileKey(sourceFile: csv, sourceRef: 'Route 013.DAT.csv'),
+        'enc:013',
+      );
+      expect(
+        navTrackFileKey(sourceFile: csv, sourceRef: 'track.csv'),
+        'track.csv',
+      );
+    });
+  });
+
   group('a .dat file', () {
     test('takes the time zone a stored dive implies', () async {
       // The dive's wall clock runs two hours ahead of the console's UTC.
@@ -186,19 +212,81 @@ void main() {
       expect(preview.parsed.points.first.timestamp, _t0 + 3 * 3600);
     });
 
-    test('names a bundle saved under any name after its route', () async {
+    test('keeps the name a bundle was picked under and keys it by its '
+        'route (#5920)', () async {
       final renamed = await service.prepare(
         bundle(offset: 180),
-        fileName: 'logs.zip',
+        fileName: 'reef-trip.zip',
       );
       final named = await service.prepare(
         bundle(offset: 180),
         fileName: 'Route 013.zip',
       );
 
-      expect(renamed.sourceRef, '013.zip');
-      expect(navTrackSourceKey(renamed.sourceRef), 'enc:013');
+      expect(renamed.sourceRef, 'reef-trip.zip');
+      expect(
+        navTrackFileKey(
+          sourceFile: renamed.sourceFile,
+          sourceRef: renamed.sourceRef,
+        ),
+        'enc:013',
+      );
       expect(named.sourceRef, 'Route 013.zip');
+    });
+
+    test('names a bundle after its route when its name names another '
+        'one', () async {
+      // Kept as `014.zip`, route 013 would key as route 014.
+      final misnamed = await service.prepare(
+        bundle(offset: 180),
+        fileName: '014.zip',
+      );
+
+      expect(misnamed.sourceRef, '013.zip');
+    });
+
+    Future<String> storeAs(String sourceRef) async {
+      final picked = await service.prepare(
+        bundle(offset: 60),
+        fileName: '013.zip',
+      );
+      return service.commit(
+        parsed: picked.parsed,
+        sourceRef: sourceRef,
+        diverId: null,
+        sourceFile: picked.sourceFile,
+      );
+    }
+
+    test('finds a stored route kept under a name without its route '
+        'number', () async {
+      final id = await storeAs('reef-trip.zip');
+
+      final download = await service.prepare(_dat(), fileName: '013.DAT');
+
+      expect(download.duplicateOfRouteId, id);
+      expect(download.duplicateIsSameRecording, isTrue);
+    });
+
+    test('matches a bundle picked under a name without its route number to '
+        'the route it holds', () async {
+      final id = await storeAs('013.DAT');
+
+      final picked = await service.prepare(
+        bundle(offset: 60),
+        fileName: 'reef-trip.zip',
+      );
+
+      expect(picked.duplicateOfRouteId, id);
+    });
+
+    test('lists a route kept under a name without its route number by the '
+        'route it holds', () async {
+      await storeAs('reef-trip.zip');
+
+      final counts = await service.storedEncPointCounts();
+
+      expect(counts.keys, ['enc:013']);
     });
 
     test('stores the anchor from the console GPS and the settings', () async {
@@ -410,13 +498,53 @@ void main() {
       expect(route.anchorLongitude, 6);
     });
 
-    test('a route from the CSV drops the .csv once the console files '
-        'replace it', () async {
+    test('takes the name of the file it was updated from (#5920)', () async {
+      final id = await insertRoute(sourceRef: 'Route 2026.11.03 013.DAT.csv');
+      final read = await service.readFile(
+        SeacraftEncBundle(
+          routeNumber: '013',
+          dat: _dat(),
+          utcOffsetMinutes: 60,
+        ).encode(),
+        fileName: '013.zip',
+      );
+      await service.updateFromFile(
+        routeId: id,
+        parsed: read.parsed,
+        sourceFile: read.sourceFile,
+        sourceRef: read.sourceRef,
+      );
+      final route = (await routeRepo.getById(id))!;
+      expect(route.sourceRef, '013.zip');
+      expect(navTrackSourceKey(route.sourceRef!), 'enc:013');
+    });
+
+    test('takes the name a bundle was picked under, without its route '
+        'number (#5920)', () async {
+      final id = await insertRoute(sourceRef: 'Route 2026.11.03 013.DAT.csv');
+      final read = await service.readFile(
+        SeacraftEncBundle(
+          routeNumber: '013',
+          dat: _dat(),
+          utcOffsetMinutes: 60,
+        ).encode(),
+        fileName: 'reef-trip.zip',
+      );
+      await service.updateFromFile(
+        routeId: id,
+        parsed: read.parsed,
+        sourceFile: read.sourceFile,
+        sourceRef: read.sourceRef,
+      );
+      final route = (await routeRepo.getById(id))!;
+      expect(route.sourceRef, 'reef-trip.zip');
+    });
+
+    test('keeps its name when the update names no file', () async {
       final id = await insertRoute(sourceRef: 'Route 2026.11.03 013.DAT.csv');
       await update(id);
       final route = (await routeRepo.getById(id))!;
-      expect(route.sourceRef, 'Route 2026.11.03 013.DAT');
-      expect(navTrackSourceKey(route.sourceRef!), 'enc:013');
+      expect(route.sourceRef, 'Route 2026.11.03 013.DAT.csv');
     });
   });
 }

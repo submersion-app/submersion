@@ -64761,6 +64761,81 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Console-instellingen';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan geladen';
+
+  @override
+  String get navTrack_console_mode => 'Modus';
+
+  @override
+  String get navTrack_console_calibration => 'Kompaskalibratie';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Leeftijd $age · kwaliteit $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declinatie';
+
+  @override
+  String get navTrack_console_deviation => 'Deviatie';
+
+  @override
+  String get navTrack_console_distanceLog => 'Afstandsmeting';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Externe sensor, $pulses pulsen per 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Constante snelheid, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Montagehoek';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Geselecteerd doel';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Naamloos plan';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Waypoint $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance op $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Dit plan heeft geen startpunt en wordt daarom niet op de kaart getekend.';
+
+  @override
+  String get navTrack_console_planStart => 'Start';
+
+  @override
+  String get navTrack_map_showPlan => 'Geplande koers tonen';
+
+  @override
+  String get navTrack_map_hidePlan => 'Geplande koers verbergen';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'Geen duik gekoppeld';
 
   @override
