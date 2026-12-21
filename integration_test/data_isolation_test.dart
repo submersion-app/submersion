@@ -17,6 +17,7 @@ import 'package:submersion/core/platform/data_isolation/isolated_google_sign_in.
 import 'package:submersion/core/platform/data_isolation/prefixed_secure_storage.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/secure_storage/fallback_secure_storage.dart';
 import 'package:submersion/features/agent_access/data/agent_access_preferences.dart';
 import 'package:submersion/features/agent_access/domain/agent_access_settings.dart';
 
@@ -94,8 +95,10 @@ void main() {
       isTrue,
     );
 
-    // 3. Secure storage: the key lands prefixed in the shared store.
-    const storage = FlutterSecureStorage();
+    // 3. Secure storage: the key lands prefixed in the shared store. Through
+    //    FallbackSecureStorage, as the app writes: CI's unsigned macOS build
+    //    has no data-protection keychain and takes the legacy one.
+    final storage = FallbackSecureStorage(const FlutterSecureStorage());
     await storage.write(key: 'data_isolation_probe', value: 'dev');
     addTearDown(() => storage.delete(key: 'data_isolation_probe'));
     FlutterSecureStoragePlatform.instance = releaseSecure;

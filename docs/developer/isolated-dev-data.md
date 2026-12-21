@@ -24,18 +24,24 @@ flutter run -d windows
 
 A sandboxed macOS build can only write inside its container, so give it a
 folder there, such as
-`~/Library/Containers/app.submersion/Data/tmp/my-branch`.
+`~/Library/Containers/app.submersion/Data/tmp/my-branch`. A leading `~` is
+expanded, also inside a `--dart-define`.
 
-If a dev build cannot set up its folder, it stops at startup with a
-`DataIsolationException` in the console. It never falls back to the release
-app's data.
+`SUBMERSION_LIVE_DATA` is on only for `1`, `true`, `yes` or `on`; any other
+value keeps the dev folder.
+
+If a dev build cannot set up its folder, it stops at startup and shows the
+`DataIsolationException` in its window and the console. It never falls back
+to the release app's data.
 
 ## Your real dives, safely
 
 `SUBMERSION_SEED_FROM_LIVE=1` copies the release app's library into a dev
 folder that has none yet, from its documents folder or the custom folder it
-chose. Set it to a path instead to copy that database file. Later runs leave
-the copy alone; delete it to copy again.
+chose (through its bookmark on macOS, so a moved folder is still found).
+Set it to a path instead to copy that database file; `0`, `false`, `no` or
+`off` turn it off. Later runs leave the copy alone; delete it to copy again,
+and the copy clears the old library's journal and key files first.
 
 - A plain library is copied consistently, even while the release app is open.
 - An encrypted library is copied as it is, with its key file, and asks for
@@ -51,7 +57,7 @@ shared. Prefer the copy.
 
 | Storage | Isolated location |
 | --- | --- |
-| `path_provider` support, documents, temp, cache, library | `support/`, `documents/`, `temp/`, `cache/`, `library/` |
+| `path_provider` support, documents, temp, cache, library | `support/`, `documents/`, `temp/`, `cache/`, `library/`; startup removes temp entries unchanged for 3 days, as the OS would |
 | Database, backups, logs, caches | follow the folders above |
 | Shared preferences | `shared_preferences.json` |
 | Secure storage (keychain, Secret Service, the Windows encrypted file) | every key prefixed `submersion-dev.`, so the release app's keys cannot be read, listed or deleted; the Windows file also moves with `support/` |
@@ -59,11 +65,18 @@ shared. Prefer the copy.
 | Google sign-in on macOS | not used: Drive signs in through the browser when the build has `GOOGLE_DRIVE_CLIENT_SECRET`, and otherwise says how |
 
 Each redirect replaces the plugin's platform instance at startup, so no
-caller changes and new code is covered without knowing. The Windows app-data
+Dart caller changes and new Dart code is covered without knowing. Native
+code that finds its own folders or preferences is not (see below). The Windows app-data
 migration does not run. `SUBMERSION_DB_PATH` still overrides the database
 file.
 
 ## What does not move
+
+- Native code that keeps its own storage. On macOS the dive computer
+  plugin stores BLE access codes in `NSUserDefaults` (`BleIoStream.swift`),
+  shared with the release app; they belong to the dive computer, not the
+  logbook. New native storage must take its location from Dart to be
+  isolated.
 
 - OS registrations by application ID. A cylinder passport link opens
   whichever copy the OS picks; no data crosses. Notifications are scheduled

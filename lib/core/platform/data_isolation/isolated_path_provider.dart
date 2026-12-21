@@ -49,3 +49,30 @@ class IsolatedPathProvider extends PathProviderPlatform {
     return path;
   }
 }
+
+/// How long a temporary file outlives its last change in an isolated run,
+/// roughly what macOS gives its own temporary folder.
+const kIsolatedTempMaxAge = Duration(days: 3);
+
+/// Removes entries of [tempPath] unchanged for [maxAge]. The operating
+/// system never cleans an isolated run's temporary folder, which lives in
+/// its data folder, so startup does it instead. Best effort: an entry that
+/// cannot be read or removed is left for the next start.
+void pruneStaleTemp(
+  String tempPath, {
+  Duration maxAge = kIsolatedTempMaxAge,
+  DateTime? now,
+}) {
+  final dir = Directory(tempPath);
+  if (!dir.existsSync()) return;
+  final cutoff = (now ?? DateTime.now()).subtract(maxAge);
+  for (final entry in dir.listSync(followLinks: false)) {
+    try {
+      if (entry.statSync().modified.isBefore(cutoff)) {
+        entry.deleteSync(recursive: true);
+      }
+    } on FileSystemException {
+      // Left for the next start.
+    }
+  }
+}

@@ -55,10 +55,22 @@ void main() {
       expect(root(liveDataDefine: '1'), isNull);
     });
 
-    test('live data set to 0, false or blank keeps the dev folder', () {
-      for (final v in ['0', 'false', 'FALSE', '', ' ']) {
+    test('live data set to anything but an explicit yes keeps the dev '
+        'folder', () {
+      for (final v in ['0', 'false', 'FALSE', '', ' ', 'no', 'off', 'nope']) {
         expect(root(env: {kLiveDataVariable: v}), devRoot, reason: v);
       }
+      for (final v in ['1', 'true', 'YES', 'on']) {
+        expect(root(env: {kLiveDataVariable: v}), isNull, reason: v);
+      }
+    });
+
+    test('a leading ~ in the folder is the home folder', () {
+      final home = p.join(_base, 'home');
+      expect(
+        root(env: {'HOME': home}, define: '~/dev-data'),
+        p.join(home, 'dev-data'),
+      );
     });
 
     test('a dev desktop build with no dev folder fails closed', () {
@@ -128,5 +140,27 @@ void main() {
     final dev = devDefaultDataRoot('$release${p.separator}');
     expect(dev, p.join(_base, 'Submersion', 'submersion-dev'));
     expect(p.isWithin(release, dev), isFalse);
+  });
+
+  group('switch values', () {
+    test('isOff is only blank, 0, false, no or off', () {
+      for (final v in ['', ' ', '0', 'false', 'No', 'OFF']) {
+        expect(isOff(v), isTrue, reason: v);
+      }
+      for (final v in ['1', 'yes', '/data/submersion.db']) {
+        expect(isOff(v), isFalse, reason: v);
+      }
+    });
+
+    test('expandHome', () {
+      final home = p.join(_base, 'home');
+      final env = {'HOME': home};
+      expect(expandHome('~', env), home);
+      expect(expandHome('~/a/b.db', env), p.join(home, 'a/b.db'));
+      expect(expandHome(r'~\a', {'USERPROFILE': home}), p.join(home, 'a'));
+      expect(expandHome('~other/a', env), '~other/a');
+      expect(expandHome('/abs/~/a', env), '/abs/~/a');
+      expect(expandHome('~/a', const {}), '~/a');
+    });
   });
 }

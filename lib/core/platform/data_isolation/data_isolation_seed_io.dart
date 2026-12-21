@@ -18,28 +18,28 @@ const _modeKey = 'flutter.${DatabaseLocationService.modeKey}';
 const _customPathKey = 'flutter.${DatabaseLocationService.customPathKey}';
 const _bookmarkKey = 'flutter.${DatabaseLocationService.bookmarkDataKey}';
 
-const _findFlags = {'1', 'true', 'yes', 'on'};
-
 /// Copies a library into [isolation] for [kSeedFromLiveVariable] set to
 /// [seed], and returns what it did, for the log.
 ///
 /// Skips when the folder already has a library (the variable stays set from
 /// run to run) or when `SUBMERSION_DB_PATH` names the database anyway. A
-/// [seed] of `1` finds the release app's library through [releasePrefs] and
-/// [releaseDocuments], which must still answer for the release app; any
-/// other value is the database file to copy. [openBookmark] and
-/// [closeBookmark] grant the access a macOS custom folder needs.
+/// [seed] that is on (`1`, `true`) finds the release app's library through
+/// [releasePrefs] and [releaseDocuments], which must still answer for the
+/// release app; any other value is the database file to copy.
+/// [openBookmark] grants the access a macOS custom folder needs and returns
+/// the folder it resolves to (null when it cannot); [closeBookmark] ends it.
 Future<String> seedLibrary({
   required String seed,
   required DataIsolation isolation,
   required Map<String, String> environment,
   required Future<Map<String, Object>> Function() releasePrefs,
   required Future<String?> Function() releaseDocuments,
-  Future<bool> Function(List<int> bookmark)? openBookmark,
+  Future<String?> Function(List<int> bookmark)? openBookmark,
   Future<void> Function()? closeBookmark,
 }) async {
-  // DatabaseLocationService.getDatabasePath reads the same variable.
-  if (firstSetting(environment['SUBMERSION_DB_PATH']).isNotEmpty) {
+  // The same test as DatabaseLocationService.getDatabasePath.
+  final dbPathOverride = environment['SUBMERSION_DB_PATH'];
+  if (dbPathOverride != null && dbPathOverride.isNotEmpty) {
     return 'Not copying a library: SUBMERSION_DB_PATH names the database.';
   }
   final target = isolatedDatabasePath(isolation);
@@ -47,9 +47,15 @@ Future<String> seedLibrary({
     return 'Not copying a library: $target exists. Delete it to copy again.';
   }
 
-  if (!_findFlags.contains(seed.toLowerCase())) {
-    await copyLibrary(source: seed, target: target);
-    return 'Copied the library at $seed to $target';
+  if (!isOn(seed)) {
+    final source = expandHome(seed, environment);
+    if (!File(source).existsSync()) {
+      throw DataIsolationException(
+        '$kSeedFromLiveVariable names $source, which does not exist.',
+      );
+    }
+    await copyLibrary(source: source, target: target);
+    return 'Copied the library at $source to $target';
   }
 
   final prefs = await releasePrefs();
@@ -60,17 +66,34 @@ Future<String> seedLibrary({
       'library from.',
     );
   }
-  final source = releaseDatabasePath(
-    releasePrefs: prefs,
-    releaseDocumentsPath: documents,
-  );
   final bookmark = releaseFolderBookmark(prefs);
-  final opened =
-      bookmark != null && openBookmark != null && await openBookmark(bookmark);
+  final openedFolder = bookmark == null || openBookmark == null
+      ? null
+      : await openBookmark(bookmark);
+  if (bookmark != null && openBookmark != null && openedFolder == null) {
+    throw DataIsolationException(
+      "Could not open the release app's library folder "
+      '${prefs[_customPathKey]} through its bookmark. Set '
+      '$kSeedFromLiveVariable to the database file instead.',
+    );
+  }
+  // A moved folder's bookmark still resolves; the stored path does not.
+  final source = openedFolder == null
+      ? releaseDatabasePath(
+          releasePrefs: prefs,
+          releaseDocumentsPath: documents,
+        )
+      : p.join(openedFolder, _databaseFile);
   try {
+    if (!File(source).existsSync()) {
+      throw DataIsolationException(
+        "No library at $source to copy. Set $kSeedFromLiveVariable to the "
+        'database file instead.',
+      );
+    }
     await copyLibrary(source: source, target: target);
   } finally {
-    if (opened) await closeBookmark?.call();
+    if (openedFolder != null) await closeBookmark?.call();
   }
   return "Copied the release app's library at $source to $target";
 }
@@ -112,19 +135,27 @@ List<int>? releaseFolderBookmark(Map<String, Object> releasePrefs) {
 /// An encrypted one cannot be read without its key, so its files are copied
 /// as they are, with the key file beside it: the copy then asks for the
 /// library's passphrase once, like a new device. No keychain entry is read.
+///
+/// Files a deleted library left behind (its journal, WAL or key file) are
+/// removed first: SQLite would replay a stale WAL onto the new copy.
 Future<void> copyLibrary({
   required String source,
   required String target,
 }) async {
   if (!File(source).existsSync()) {
-    throw DataIsolationException(
-      'No library at $source to copy. Set $kSeedFromLiveVariable to the '
-      'database file instead.',
-    );
+    throw DataIsolationException('No library at $source to copy.');
   }
   await Directory(p.dirname(target)).create(recursive: true);
   final partial = '$target.partial';
-  _deleteIfPresent(partial);
+  for (final leftover in [
+    partial,
+    '$target-wal',
+    '$target-shm',
+    '$target-journal',
+    DatabaseSecuritySidecar.pathFor(target),
+  ]) {
+    _deleteIfPresent(leftover);
+  }
   try {
     _vacuumInto(source, partial);
   } on SqliteException {

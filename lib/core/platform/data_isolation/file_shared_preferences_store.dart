@@ -11,19 +11,27 @@ import 'package:shared_preferences_platform_interface/types.dart';
 class FileSharedPreferencesStore extends InMemorySharedPreferencesStore {
   FileSharedPreferencesStore._(this._file, super.data) : super.withData();
 
-  /// A missing or broken file starts empty.
+  /// A missing file starts empty. A broken one is moved aside to
+  /// `<path>.broken` and the store starts over; any other read error is
+  /// thrown, so the run fails closed instead of overwriting the file.
   static Future<FileSharedPreferencesStore> open(String path) async {
     final file = File(path);
-    var data = <String, Object>{};
+    final String text;
     try {
-      final json = jsonDecode(await file.readAsString());
-      if (json is Map<String, dynamic>) data = _restore(json);
-    } on FileSystemException {
-      // No file yet.
-    } on FormatException {
-      // Broken file: start over.
+      text = await file.readAsString();
+    } on PathNotFoundException {
+      return FileSharedPreferencesStore._(file, const {});
     }
-    return FileSharedPreferencesStore._(file, data);
+    try {
+      final json = jsonDecode(text);
+      if (json is Map<String, dynamic>) {
+        return FileSharedPreferencesStore._(file, _restore(json));
+      }
+    } on FormatException {
+      // Falls through to keep the broken copy below.
+    }
+    await file.rename('$path.broken');
+    return FileSharedPreferencesStore._(file, const {});
   }
 
   final File _file;
@@ -40,8 +48,17 @@ class FileSharedPreferencesStore extends InMemorySharedPreferencesStore {
   Future<bool> clearWithParameters(ClearParameters parameters) async =>
       await super.clearWithParameters(parameters) && await _save();
 
+  /// The last queued write; each waits for the one before it.
+  Future<bool> _lastWrite = Future.value(true);
+
+  /// Queues a write of the whole map. Writes never overlap, so two saves
+  /// cannot share the temporary file or land out of order, and each writes
+  /// the map as it is when its turn comes.
+  Future<bool> _save() =>
+      _lastWrite = _lastWrite.then((_) => _write(), onError: (_) => _write());
+
   /// Writes a temporary file and renames it, so a crash keeps the last copy.
-  Future<bool> _save() async {
+  Future<bool> _write() async {
     final all = await getAllWithParameters(
       GetAllParameters(filter: PreferencesFilter(prefix: '')),
     );
@@ -52,6 +69,10 @@ class FileSharedPreferencesStore extends InMemorySharedPreferencesStore {
       await temp.rename(_file.path);
       return true;
     } on FileSystemException {
+      return false;
+    } on JsonUnsupportedObjectError {
+      // NaN or an infinite double: the platform stores keep them, JSON
+      // cannot, so the change is reported as not saved.
       return false;
     }
   }

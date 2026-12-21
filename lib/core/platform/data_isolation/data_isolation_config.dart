@@ -56,7 +56,9 @@ DataIsolation? resolveDataIsolation({
   required String? devDefaultRoot,
 }) {
   final explicit = firstSetting(environment[kDataDirVariable], define);
-  if (explicit.isNotEmpty) return DataIsolation(explicit);
+  if (explicit.isNotEmpty) {
+    return DataIsolation(expandHome(explicit, environment));
+  }
 
   if (releaseMode || !desktop) return null;
   if (isOn(firstSetting(environment[kLiveDataVariable], liveDataDefine))) {
@@ -85,10 +87,28 @@ String firstSetting(String? first, [String? second]) => [
   second,
 ].map((v) => v?.trim() ?? '').firstWhere((v) => v.isNotEmpty, orElse: () => '');
 
-/// True for any value other than blank, `0` or `false`.
-bool isOn(String value) {
-  final v = value.trim().toLowerCase();
-  return v.isNotEmpty && v != '0' && v != 'false';
+const _onValues = {'1', 'true', 'yes', 'on'};
+const _offValues = {'', '0', 'false', 'no', 'off'};
+
+/// True only for `1`, `true`, `yes` or `on`, in any case. Anything else is
+/// off, so a mistyped value keeps a dev build on its own data.
+bool isOn(String value) => _onValues.contains(value.trim().toLowerCase());
+
+/// True for blank, `0`, `false`, `no` or `off`: a switch that also takes a
+/// path ([kSeedFromLiveVariable]) is off only for these.
+bool isOff(String value) => _offValues.contains(value.trim().toLowerCase());
+
+/// [path] with a leading `~` replaced by the home folder from [environment]
+/// (`HOME`, or `USERPROFILE` on Windows). A shell expands `~` in a variable
+/// it sets, but not inside a `--dart-define`, which would otherwise make a
+/// folder literally named `~`.
+String expandHome(String path, Map<String, String> environment) {
+  final home = environment['HOME'] ?? environment['USERPROFILE'];
+  if (home == null || !path.startsWith('~')) return path;
+  if (path == '~') return home;
+  final rest = path.substring(1);
+  if (!rest.startsWith('/') && !rest.startsWith(r'\')) return path;
+  return p.join(home, rest.substring(1));
 }
 
 DataIsolation? _active;

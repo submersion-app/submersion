@@ -6,7 +6,7 @@
 # keys and agent port are its own. CI's Integration Test jobs run the
 # same test on Linux (every pull request) and macOS (when this code changes);
 # Windows has no per-PR integration job, so this one runs when the isolation
-# code, its test or this file changes.
+# code, its test, the locked plugin versions or this file changes.
 
 name: Data Isolation (Windows)
 
@@ -19,6 +19,9 @@ on:
       - 'integration_test/data_isolation_test.dart'
       - 'lib/core/platform/data_isolation/**'
       - 'lib/main.dart'
+      # A bump of path_provider, shared_preferences or flutter_secure_storage
+      # can move where Windows keeps data.
+      - 'pubspec.lock'
 
 permissions:
   contents: read

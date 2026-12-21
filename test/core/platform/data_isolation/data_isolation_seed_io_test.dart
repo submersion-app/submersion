@@ -44,7 +44,7 @@ void main() {
     Map<String, String> environment = const {},
     Map<String, Object> releasePrefs = const {},
     String? documents,
-    Future<bool> Function(List<int>)? openBookmark,
+    Future<String?> Function(List<int>)? openBookmark,
     Future<void> Function()? closeBookmark,
   }) => seedLibrary(
     seed: value,
@@ -78,7 +78,7 @@ void main() {
       },
       openBookmark: (bookmark) async {
         calls.add('open $bookmark');
-        return true;
+        return custom;
       },
       closeBookmark: () async => calls.add('close'),
     );
@@ -100,6 +100,91 @@ void main() {
     final note = await seed('1');
     expect(_siteIn(target), 'Dev work');
     expect(note, contains('exists'));
+  });
+
+  test('a moved custom folder is found through its bookmark', () async {
+    final moved = p.join(temp.path, 'moved');
+    _writeLibrary(p.join(moved, 'submersion.db'), site: 'Moved');
+    await seed(
+      '1',
+      releasePrefs: {
+        'flutter.db_storage_mode': 'customFolder',
+        'flutter.db_custom_path': p.join(temp.path, 'old-name'),
+        'flutter.db_security_bookmark': base64Encode([1]),
+      },
+      openBookmark: (_) async => moved,
+      closeBookmark: () async {},
+    );
+    expect(_siteIn(isolatedDatabasePath(isolation)), 'Moved');
+  });
+
+  test('a bookmark that will not open stops startup and says so', () {
+    expect(
+      seed(
+        '1',
+        releasePrefs: {
+          'flutter.db_storage_mode': 'customFolder',
+          'flutter.db_custom_path': p.join(temp.path, 'custom'),
+          'flutter.db_security_bookmark': base64Encode([1]),
+        },
+        openBookmark: (_) async => null,
+      ),
+      throwsA(
+        isA<DataIsolationException>().having(
+          (e) => e.message,
+          'message',
+          contains('bookmark'),
+        ),
+      ),
+    );
+  });
+
+  test("a deleted library's leftovers are cleared before the copy", () async {
+    _writeLibrary(p.join(releaseDocuments, 'Submersion', 'submersion.db'));
+    final target = isolatedDatabasePath(isolation);
+    Directory(p.dirname(target)).createSync(recursive: true);
+    for (final leftover in ['-wal', '-shm', '-journal']) {
+      File('$target$leftover').writeAsStringSync('stale');
+    }
+    File(p.join(p.dirname(target), 'submersion.keys')).writeAsStringSync('k');
+
+    await seed('1');
+
+    // Checked before opening the copy, which could make its own.
+    for (final leftover in ['-wal', '-shm', '-journal']) {
+      expect(File('$target$leftover').existsSync(), isFalse, reason: leftover);
+    }
+    expect(
+      File(p.join(p.dirname(target), 'submersion.keys')).existsSync(),
+      isFalse,
+    );
+    expect(_siteIn(target), 'Blue Hole');
+  });
+
+  test('a named file that does not exist says so', () {
+    expect(
+      seed(p.join(temp.path, 'typo.db')),
+      throwsA(
+        isA<DataIsolationException>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('typo.db'), contains('does not exist')),
+        ),
+      ),
+    );
+  });
+
+  test('a leading ~ in a named file is the home folder', () async {
+    final home = p.join(temp.path, 'home');
+    _writeLibrary(p.join(home, 'mine.db'), site: 'Home');
+    await seed('~/mine.db', environment: {'HOME': home});
+    expect(_siteIn(isolatedDatabasePath(isolation)), 'Home');
+  });
+
+  test('a blank but set SUBMERSION_DB_PATH skips the copy, as the app '
+      'reads it', () async {
+    final note = await seed('1', environment: {'SUBMERSION_DB_PATH': ' '});
+    expect(note, contains('SUBMERSION_DB_PATH'));
   });
 
   test('SUBMERSION_DB_PATH skips the copy', () async {

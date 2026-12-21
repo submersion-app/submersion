@@ -57,7 +57,7 @@ Future<DataIsolationReport?> installDataIsolation() async {
     seedFromLiveDefine,
   );
   if (isolation == null) {
-    if (isOn(seed)) {
+    if (!isOff(seed)) {
       debugPrint(
         '$kSeedFromLiveVariable ignored: this run uses the release '
         "app's data.",
@@ -66,34 +66,37 @@ Future<DataIsolationReport?> installDataIsolation() async {
     return null;
   }
 
-  final notes = ['Using isolated data at ${isolation.root}'];
+  final List<String> notes;
   try {
     // Before the swap below: the copy reads the release app's locations.
-    if (isOn(seed)) {
-      notes.add(
-        await seedLibrary(
-          seed: seed,
-          isolation: isolation,
-          environment: environment,
-          releasePrefs: () =>
-              SharedPreferencesStorePlatform.instance.getAllWithParameters(
-                GetAllParameters(filter: PreferencesFilter(prefix: 'flutter.')),
-              ),
-          releaseDocuments: paths.getApplicationDocumentsPath,
-          openBookmark: (bookmark) async =>
-              await SecurityScopedBookmarkService.resolveBookmark(
-                Uint8List.fromList(bookmark),
-              ) !=
-              null,
-          closeBookmark:
-              SecurityScopedBookmarkService.stopAccessingSecurityScopedResource,
-        ),
-      );
-    }
+    final seedNote = isOff(seed)
+        ? null
+        : await seedLibrary(
+            seed: seed,
+            isolation: isolation,
+            environment: environment,
+            releasePrefs: () =>
+                SharedPreferencesStorePlatform.instance.getAllWithParameters(
+                  GetAllParameters(
+                    filter: PreferencesFilter(prefix: 'flutter.'),
+                  ),
+                ),
+            releaseDocuments: paths.getApplicationDocumentsPath,
+            openBookmark: SecurityScopedBookmarkService.isSupported
+                ? (bookmark) async =>
+                      (await SecurityScopedBookmarkService.resolveBookmark(
+                        Uint8List.fromList(bookmark),
+                      ))?.path
+                : null,
+            closeBookmark: SecurityScopedBookmarkService
+                .stopAccessingSecurityScopedResource,
+          );
     final prefs = await FileSharedPreferencesStore.open(
       isolation.sharedPreferencesPath,
     );
-    notes.add(await seedAgentPort(prefs, isolation.root));
+    final portNote = await seedAgentPort(prefs, isolation.root);
+    pruneStaleTemp(isolation.tempPath);
+    notes = ['Using isolated data at ${isolation.root}', ?seedNote, portNote];
 
     PathProviderPlatform.instance = IsolatedPathProvider(
       isolation: isolation,

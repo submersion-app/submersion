@@ -98,4 +98,42 @@ void main() {
       [p.join(releaseRoot, 'external-pictures')],
     );
   });
+
+  group('pruneStaleTemp', () {
+    late Directory temp;
+
+    setUp(() {
+      temp = Directory(isolation.tempPath)..createSync(recursive: true);
+    });
+
+    test('removes files unchanged for longer than the limit, keeps the '
+        'rest', () {
+      final old = File(p.join(temp.path, 'old.bin'))..writeAsStringSync('o');
+      final fresh = File(p.join(temp.path, 'fresh.bin'))
+        ..writeAsStringSync('f');
+      old.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 4)));
+
+      pruneStaleTemp(temp.path);
+
+      expect(old.existsSync(), isFalse);
+      expect(fresh.existsSync(), isTrue);
+    });
+
+    test('removes a stale folder with what is in it', () {
+      final folder = Directory(p.join(temp.path, 'transcode'))..createSync();
+      File(p.join(folder.path, 'part.mp4')).writeAsStringSync('x');
+
+      // A folder's own time cannot be set from Dart: look from four days on.
+      pruneStaleTemp(
+        temp.path,
+        now: DateTime.now().add(const Duration(days: 4)),
+      );
+
+      expect(folder.existsSync(), isFalse);
+    });
+
+    test('a missing folder is left alone', () {
+      pruneStaleTemp(p.join(temp.path, 'missing'));
+    });
+  });
 }

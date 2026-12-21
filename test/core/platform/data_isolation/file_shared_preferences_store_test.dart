@@ -98,22 +98,49 @@ void main() {
     expect(await store.getAll(), {'flutter.b': 2});
   });
 
-  test('an unreadable file starts empty instead of failing', () async {
+  test('a broken file is kept aside and the store starts over', () async {
     await File(path).create(recursive: true);
     await File(path).writeAsString('{not json');
     final store = await FileSharedPreferencesStore.open(path);
     expect(await store.getAll(), isEmpty);
+    expect(File('$path.broken').readAsStringSync(), '{not json');
 
     await store.setValue('String', 'flutter.s', 'fresh');
     expect(jsonDecode(await File(path).readAsString()), {'flutter.s': 'fresh'});
   });
 
-  test('a write that cannot reach the disk reports false', () async {
-    final blocker = File(p.join(sandbox.path, 'blocker'));
-    await blocker.writeAsString('a file, not a folder');
-    final store = await FileSharedPreferencesStore.open(
-      p.join(blocker.path, 'shared_preferences.json'),
+  test('a file that exists but cannot be read stops the open', () async {
+    // A folder where the file should be: reading fails, but not as
+    // "not found", so starting empty would overwrite what is there.
+    await Directory(path).create(recursive: true);
+    expect(
+      FileSharedPreferencesStore.open(path),
+      throwsA(isA<FileSystemException>()),
     );
+  });
+
+  test('overlapping writes all reach the file', () async {
+    final store = await FileSharedPreferencesStore.open(path);
+    final results = await Future.wait([
+      for (var i = 0; i < 25; i++) store.setValue('Int', 'flutter.k$i', i),
+    ]);
+    expect(results, everyElement(isTrue));
+    final reopened = await FileSharedPreferencesStore.open(path);
+    expect(await reopened.getAll(), {
+      for (var i = 0; i < 25; i++) 'flutter.k$i': i,
+    });
+    expect(File('$path.tmp').existsSync(), isFalse);
+  });
+
+  test('a value JSON cannot hold reports false instead of throwing', () async {
+    final store = await FileSharedPreferencesStore.open(path);
+    expect(await store.setValue('Double', 'flutter.d', double.nan), isFalse);
+  });
+
+  test('a write that cannot reach the disk reports false', () async {
+    final store = await FileSharedPreferencesStore.open(path);
+    // A file where the store's folder should be, made after the open.
+    await File(p.dirname(path)).writeAsString('a file, not a folder');
     expect(await store.setValue('String', 'flutter.s', 'v'), isFalse);
   });
 

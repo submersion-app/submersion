@@ -151,6 +151,8 @@ jobs:
               lib/core/platform/data_isolation/*) macos_native=true ;;
               integration_test/darwin_transcode_test.dart|integration_test/db_security_test.dart) macos_native=true ;;
               integration_test/data_isolation_test.dart) macos_native=true ;;
+              # A plugin bump can move where macOS keeps data (data_isolation_test).
+              pubspec.lock) macos_native=true ;;
             esac
             # What the fastlane bundle install check can see change: each
             # platform's bundle and the lanes it loads.
