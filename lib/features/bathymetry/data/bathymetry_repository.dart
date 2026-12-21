@@ -233,7 +233,9 @@ class BathymetryRepository {
   /// `@near:<water>:<revision>` when a pack lake crosses the [span] square
   /// around [center], else empty.
   static String _nearSuffix(GeoPoint center, int span) {
-    final water = LakePackCoverage.waterNear(center, span / 2);
+    // The same choice the pack's fetch makes, so the key names the water
+    // the grid is read from.
+    final water = LakePackCoverage.waterFor(center, span / 2);
     if (water == null) return '';
     return '@$nearKeyTag${water.id}:${LakePackCoverage.revisionOf(water)}';
   }
@@ -306,23 +308,27 @@ class BathymetryRepository {
   /// see [getGridForSpan]). False means a null from [getGrid]/
   /// [getGridForSpan] was transient (network failure, broken cache) and
   /// worth retrying later.
-  Future<bool> hasCachedAnswer(GeoPoint center, {double? spanMeters}) async {
+  Future<bool> hasCachedAnswer(GeoPoint center, {double? spanMeters}) =>
+      _hasRow(keyFor(center, spanMeters: spanMeters));
+
+  Future<bool> _hasRow(String key) async {
     try {
-      final row =
-          await (_db.select(_db.bathymetryCache)..where(
-                (t) =>
-                    t.cacheKey.equals(keyFor(center, spanMeters: spanMeters)),
-              ))
-              .getSingleOrNull();
+      final row = await (_db.select(
+        _db.bathymetryCache,
+      )..where((t) => t.cacheKey.equals(key))).getSingleOrNull();
       return row != null;
     } catch (_) {
       return false;
     }
   }
 
-  Future<BathymetryGrid?> getGrid(GeoPoint center) {
+  /// The base square's grid around [center]. [key], when given, is the row
+  /// read and written in place of [keyFor]'s: a region download pins its
+  /// keys before it fetches, and the lake pack's coverage can change in
+  /// between (issue #1511), so the grid must land under the key it pinned.
+  Future<BathymetryGrid?> getGrid(GeoPoint center, {String? key}) {
     _onRead?.call();
-    final key = keyFor(center);
+    key ??= keyFor(center);
     return _inFlight[key] ??= _guardedLoad(
       key,
       center,
@@ -388,7 +394,7 @@ class BathymetryRepository {
       if (grid != null) return grid;
       // No grid and no definitive answer cached: a transient failure, which
       // offline is every fetch.
-      if (await hasCachedAnswer(center, spanMeters: spanMeters)) return null;
+      if (await _hasRow(key)) return null;
       return await _pinnedFallback(key);
     } catch (e, stackTrace) {
       _log.warning(
@@ -442,7 +448,13 @@ class BathymetryRepository {
 
     var row = await _newestPinned('${parts[0]}@$span');
     if (row == null && lakeKey) {
-      row = await _nearestPinnedOfWater(lat, lon, '@${parts[1]}@${parts[2]}');
+      // The water and revision named by a square keyed on the lake, or by
+      // one the lake crosses away from its centre.
+      final water = parts[2].substring(lakeKeyTag.length);
+      row = await _nearestPinnedOfWater(lat, lon, [
+        '@${parts[1]}@$lakeKeyTag$water',
+        '@${parts[1]}@$nearKeyTag$water',
+      ]);
     }
     if (row == null && lakeKey) {
       double q(double v) => (v / quantumDeg).floorToDouble() * quantumDeg;
@@ -472,20 +484,23 @@ class BathymetryRepository {
         .getSingleOrNull();
   }
 
-  /// The pinned 'ok' row whose key ends with [suffix] (the span, generation,
-  /// water and revision of a lake key) and whose centre lies nearest
+  /// The pinned 'ok' row whose key ends with one of [suffixes] (the span,
+  /// generation, water and revision of a lake or near key) and whose centre
+  /// lies nearest
   /// [lat], [lon], no further than one cell away: its grid, a base square
   /// several cells wide, then covers the point.
   Future<BathymetryCacheData?> _nearestPinnedOfWater(
     double lat,
     double lon,
-    String suffix,
+    List<String> suffixes,
   ) async {
     final cache = _db.bathymetryCache;
     final rows =
         await (_db.select(cache)..where(
               (c) =>
-                  c.cacheKey.like('%$suffix') &
+                  suffixes
+                      .map((suffix) => c.cacheKey.like('%$suffix'))
+                      .reduce((a, b) => a | b) &
                   c.status.equals('ok') &
                   c.centerLat.isBetweenValues(
                     lat - quantumDeg,

@@ -186,6 +186,67 @@ void main() {
     expect(two.waterNear(const GeoPoint(47.3, 9.3), 4000)?.id, 'ch-small');
   });
 
+  test('a request reads the water its centre lies in before any other', () {
+    // ch-big's water fills most of the square; ch-small sits at its centre.
+    final big = _square('ch-big', 9.0);
+    final small = LakeOutline(
+      waterId: 'ch-small',
+      name: 'small',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.149, 9.149),
+            GeoPoint(47.149, 9.151),
+            GeoPoint(47.151, 9.151),
+            GeoPoint(47.151, 9.149),
+            GeoPoint(47.149, 9.149),
+          ],
+        ),
+      ],
+    );
+    final two = LakeLocator(
+      manifest: _manifest(['ch-big', 'ch-small']),
+      outlines: [big, small],
+    );
+    const center = GeoPoint(47.15, 9.15);
+    expect(two.waterNear(center, 8000)?.id, 'ch-big');
+    expect(two.waterFor(center, 8000)?.id, 'ch-small');
+    // Off every water, the crossing one.
+    expect(two.waterFor(const GeoPoint(47.05, 9.15), 8000)?.id, 'ch-big');
+  });
+
+  test('a shore clipping one corner of the square counts', () {
+    // The 8 km square around (47.05, 9.35) reaches 47.086 N, 9.403 E at its
+    // north-east corner. The shore from (47.075, 9.41) to (47.095, 9.395)
+    // cuts that corner with both ends outside the square, over 5 km from
+    // its centre.
+    final corner = LakeLocator(
+      manifest: _manifest(['ch-corner']),
+      outlines: [
+        LakeOutline(
+          waterId: 'ch-corner',
+          name: 'corner',
+          polygons: [
+            LakePolygon(
+              outer: const [
+                GeoPoint(47.075, 9.41),
+                GeoPoint(47.095, 9.395),
+                GeoPoint(47.12, 9.45),
+                GeoPoint(47.075, 9.41),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(
+      corner.waterNear(const GeoPoint(47.05, 9.35), 4000)?.id,
+      'ch-corner',
+    );
+    // A square further south-west misses the shore.
+    expect(corner.waterNear(const GeoPoint(47.04, 9.34), 4000), isNull);
+  });
+
   test('a shore site east of a lake far north still matches', () {
     // At 63 N a degree of longitude is about 50 km; 140 m east of the shore
     // is 0.0028 degree, more than the latitude-based margin alone.

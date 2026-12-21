@@ -2,6 +2,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/swissbathy3d_source.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
@@ -79,9 +80,10 @@ final swissBathyWarmKnownSitesProvider =
       })
     >((ref) {
       return ({required isCancelled, onLakeStart}) async {
-        // With the lake pack's coverage known, the per-site loop takes Swiss
-        // lake grids from it (issue #1511): warming the swisstopo zips would
-        // only download what is not used. A due check for the published
+        // A site the lake pack serves takes its grid from the pack in the
+        // per-site loop (issue #1511): warming its swisstopo zip would only
+        // download what is not read, so only the other sites are warmed (all
+        // of them while no coverage is known). A due check for the published
         // release is waited for first (bounded by the client's timeouts): a
         // reload is about to read every site anyway, and coverage arriving
         // half way through the loop would key the later sites differently
@@ -93,11 +95,18 @@ final swissBathyWarmKnownSitesProvider =
         } on Object {
           coverage = null;
         }
-        if (coverage != null) return;
         final source = ref.read(swissBathy3dSourceProvider);
         await source?.warmKnownSites(
           isCancelled: isCancelled,
           onLakeStart: onLakeStart,
+          skipSite: coverage == null
+              ? null
+              : (site) =>
+                    coverage!.waterFor(
+                      site,
+                      BathymetryResolver.defaultSpanMeters / 2,
+                    ) !=
+                    null,
         );
       };
     });

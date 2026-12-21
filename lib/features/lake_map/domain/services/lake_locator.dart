@@ -83,7 +83,7 @@ class LakeLocator {
       final width = math.min(east, b.east) - math.max(west, b.west);
       final height = math.min(north, b.north) - math.max(south, b.south);
       if (width <= 0 || height <= 0) continue;
-      if (_reaches(outline, center, halfSpanMeters, south, north, west, east)) {
+      if (_reaches(outline, center, south, north, west, east)) {
         reaching.add((water, outline, width * height));
       }
     }
@@ -113,33 +113,80 @@ class LakeLocator {
     return best!.$1;
   }
 
+  /// The water a request around [center] reads: the one [center] lies in
+  /// or next to, else the one crossing most of the square [halfSpanMeters]
+  /// around it. The cache key and the fetch both ask this, so a grid is
+  /// always keyed by the water it was read from (issue #1511).
+  LakeWater? waterFor(GeoPoint center, double halfSpanMeters) =>
+      waterAt(center) ?? waterNear(center, halfSpanMeters);
+
   /// Points per side of the grid [waterNear] measures water on.
   static const _samples = 12;
 
   /// Whether [outline] itself reaches the box from [south] to [north] and
-  /// [west] to [east] around [center]: a shore point inside the box, the
-  /// centre on the water, or the shore within [halfSpanMeters] of the
-  /// centre (an edge crossing the box between two points outside it).
+  /// [west] to [east] around [center]: a shore segment (outer or island)
+  /// that enters the box, even clipping one corner, or the whole box on the
+  /// water ([center] inside the outline, no shore in the box).
   static bool _reaches(
     LakeOutline outline,
     GeoPoint center,
-    double halfSpanMeters,
     double south,
     double north,
     double west,
     double east,
   ) {
     for (final polygon in outline.polygons) {
-      for (final p in polygon.outer) {
-        if (p.latitude >= south &&
-            p.latitude <= north &&
-            p.longitude >= west &&
-            p.longitude <= east) {
-          return true;
+      for (final ring in [polygon.outer, ...polygon.holes]) {
+        for (var i = 0; i + 1 < ring.length; i++) {
+          if (_segmentEntersBox(
+            ring[i],
+            ring[i + 1],
+            south,
+            north,
+            west,
+            east,
+          )) {
+            return true;
+          }
         }
       }
     }
-    return outline.contains(center) ||
-        outline.distanceToEdgeMeters(center) <= halfSpanMeters;
+    return outline.contains(center);
+  }
+
+  /// Whether the segment from [a] to [b] has a point inside the box, by
+  /// clipping it to the box (Liang-Barsky) in longitude and latitude.
+  static bool _segmentEntersBox(
+    GeoPoint a,
+    GeoPoint b,
+    double south,
+    double north,
+    double west,
+    double east,
+  ) {
+    final dx = b.longitude - a.longitude;
+    final dy = b.latitude - a.latitude;
+    var t0 = 0.0, t1 = 1.0;
+    // Each edge of the box as p * t <= q along the segment.
+    for (final (p, q) in [
+      (-dx, a.longitude - west),
+      (dx, east - a.longitude),
+      (-dy, a.latitude - south),
+      (dy, north - a.latitude),
+    ]) {
+      if (p == 0) {
+        if (q < 0) return false; // parallel to this edge and outside it
+        continue;
+      }
+      final t = q / p;
+      if (p < 0) {
+        if (t > t1) return false;
+        if (t > t0) t0 = t;
+      } else {
+        if (t < t0) return false;
+        if (t < t1) t1 = t;
+      }
+    }
+    return t0 <= t1;
   }
 }

@@ -943,6 +943,27 @@ void main() {
       expect(await offline.getGrid(site), isNull);
     });
 
+    test('offline, a lake site takes a square the lake crosses off its '
+        'centre, pinned in the next cell', () async {
+      // Cell 46.60/14.06: its centre lies 500 m south of the shore, so the
+      // region keyed the square by the lake crossing it.
+      final square = BathymetryRepository.cellPoint((lat: 46.60, lon: 14.06));
+      final squareKey = BathymetryRepository.keyFor(square);
+      expect(squareKey, startsWith('46.60,14.06@8000v6@near:at-test:'));
+      await repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      ).getGrid(square);
+      await BathymetryRegionPinStore(db).pin('region', [squareKey]);
+      // A lake site in the cell north, never viewed, its corner prefix
+      // pinned by nothing.
+      const site = GeoPoint(46.621, 14.075);
+      expect(BathymetryRepository.keyFor(site), contains('@lake:at-test:'));
+      final offline = repo(
+        ScriptedSource(() => const BathymetryResolution.transientFailure()),
+      );
+      expect(await offline.getGrid(site), isNotNull);
+    });
+
     test('every grid request runs onRead, cache hits included', () async {
       var reads = 0;
       final r = BathymetryRepository(

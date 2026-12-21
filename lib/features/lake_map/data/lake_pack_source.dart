@@ -110,8 +110,7 @@ class LakePackSource implements BathymetrySource {
     final locator = await _knownLocator();
     // On the water, or with a lake crossing the square around it (a map
     // square centred off a narrow lake, issue #1511).
-    final water =
-        locator?.waterAt(center) ?? locator?.waterNear(center, reachMeters);
+    final water = locator?.waterFor(center, reachMeters);
     if (water == null) return null;
     final source = locator!.manifest.sourceById(water.sourceId);
     return SourceCapability(
@@ -126,8 +125,7 @@ class LakePackSource implements BathymetrySource {
     required double spanMeters,
   }) async {
     final locator = await _knownLocator();
-    final water =
-        locator?.waterAt(center) ?? locator?.waterNear(center, spanMeters / 2);
+    final water = locator?.waterFor(center, spanMeters / 2);
     if (water == null) {
       throw const BathymetryNoDataException('no lake pack lake in the span');
     }

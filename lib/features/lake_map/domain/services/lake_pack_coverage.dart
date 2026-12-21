@@ -23,6 +23,11 @@ abstract final class LakePackCoverage {
   static LakeWater? waterNear(GeoPoint center, double halfSpanMeters) =>
       locator?.waterNear(center, halfSpanMeters);
 
+  /// The water a request around [center] reads; null without coverage
+  /// (see [LakeLocator.waterFor]).
+  static LakeWater? waterFor(GeoPoint center, double halfSpanMeters) =>
+      locator?.waterFor(center, halfSpanMeters);
+
   /// What a grid of [water] depends on besides the place: the archive (the
   /// start of its SHA-256) and the reference level depths are measured from.
   /// A new value means the cached grids of the water are out of date, so it
