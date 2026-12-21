@@ -270,13 +270,18 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
   }
 
   /// Says Yes ([keep]) or No to every row in [rows] not yet answered, held
-  /// until Save like any decision.
+  /// until Save like any decision. A menu answers the rows it was opened
+  /// over, so those a reload took away meanwhile are left out: staged, they
+  /// would ask to be discarded, or turn Save on, with nothing to write. And
+  /// nothing is answered while a save runs, which would clear it unwritten.
   void _decide(Iterable<ReviewRow> rows, {required bool keep}) {
+    if (_saving) return;
     var edits = _edits.value;
     for (final row in rows) {
       edits = edits.decideRow(row, keep: keep);
     }
-    _edits.value = edits;
+    final listed = ref.read(speciesReviewProvider(widget.scope)).value;
+    _edits.value = listed == null ? edits : edits.prunedTo(listed);
   }
 
   /// One answer over every dive, in the app bar, where the app tagged or

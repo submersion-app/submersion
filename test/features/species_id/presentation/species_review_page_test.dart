@@ -800,6 +800,47 @@ void main() {
     });
   });
 
+  testWidgets('an answer chosen from a menu opened before a reload stages '
+      'nothing for rows the reload took away (issue #5996)', (tester) async {
+    saver = _Saver();
+    var suggested = [suggestedRow];
+    await tester.pumpWidget(
+      await mediaTestApp(
+        overrides: [
+          speciesReviewProvider(scope).overrideWith(
+            (ref) async => [
+              ReviewGroup(
+                kind: ReviewGroupKind.dive,
+                diveId: 'd1',
+                tagged: [tagRow],
+                suggested: suggested,
+              ),
+            ],
+          ),
+          speciesReviewSaverProvider.overrideWithValue(saver),
+          recordedNearbyListProvider.overrideWith((ref, request) async => null),
+        ],
+        home: const SpeciesReviewPage(scope: scope),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('species_review_answer_menu')));
+    await tester.pumpAndSettle();
+
+    // A sync settles the dive's suggestions while the menu is open.
+    suggested = const [];
+    ProviderScope.containerOf(
+      tester.element(find.byType(SpeciesReviewPage)),
+    ).invalidate(speciesReviewProvider(scope));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('species_review_add_all_d1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Answered 0 of 1'), findsOneWidget);
+    expect(tester.widget<AppBarTextAction>(save()).onPressed, isNull);
+  });
+
   testWidgets('a decision whose row a reload replaced is dropped: nothing '
       'is left to save', (tester) async {
     saver = _Saver();
