@@ -4070,6 +4070,9 @@ class UddfEntityImporter {
           gasMix: t['gasMix'] as GasMix? ?? const GasMix(),
           material: material,
           role: role,
+          // A role the parser read off a transmitter's name, which the
+          // registry and the bailout check may still correct (#2595, #5933).
+          roleSource: TankRoleSource.fromName(t['roleSource'] as String?),
           // The file's own order, else its position, as resync stores it
           // (issue #4347): every cylinder at 0 left their order arbitrary.
           order: t['order'] as int? ?? index,
