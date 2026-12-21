@@ -136,6 +136,56 @@ void main() {
     expect(river.waterNear(const GeoPoint(47.05, 9.45), 4000)?.id, 'ch-a');
   });
 
+  test('of two lakes reaching a square, the one with more water wins', () {
+    // A big lake whose extent covers the whole square, but whose water
+    // crosses it only as a thin arm along its southern edge.
+    final big = LakeOutline(
+      waterId: 'ch-big',
+      name: 'big',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.263, 9.0),
+            GeoPoint(47.263, 9.6),
+            GeoPoint(47.266, 9.6),
+            GeoPoint(47.266, 9.0),
+            GeoPoint(47.263, 9.0),
+          ],
+        ),
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.5, 9.0),
+            GeoPoint(47.5, 9.6),
+            GeoPoint(47.6, 9.6),
+            GeoPoint(47.6, 9.0),
+            GeoPoint(47.5, 9.0),
+          ],
+        ),
+      ],
+    );
+    // A small lake filling a good part of the square.
+    final small = LakeOutline(
+      waterId: 'ch-small',
+      name: 'small',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.29, 9.27),
+            GeoPoint(47.29, 9.33),
+            GeoPoint(47.33, 9.33),
+            GeoPoint(47.33, 9.27),
+            GeoPoint(47.29, 9.27),
+          ],
+        ),
+      ],
+    );
+    final two = LakeLocator(
+      manifest: _manifest(['ch-big', 'ch-small']),
+      outlines: [big, small],
+    );
+    expect(two.waterNear(const GeoPoint(47.3, 9.3), 4000)?.id, 'ch-small');
+  });
+
   test('a shore site east of a lake far north still matches', () {
     // At 63 N a degree of longitude is about 50 km; 140 m east of the shore
     // is 0.0028 degree, more than the latitude-based margin alone.

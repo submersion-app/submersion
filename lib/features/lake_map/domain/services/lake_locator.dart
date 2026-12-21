@@ -64,18 +64,18 @@ class LakeLocator {
   /// The water whose outline crosses most of the square [halfSpanMeters]
   /// around [center], or null when none does. Only an outline that reaches
   /// the square counts (an extent can span tens of kilometres of land, as a
-  /// diagonal river reach does); among those, the larger overlap of the
-  /// extents wins. For a request whose centre lies off the water: an 8 km
-  /// map square that a narrow lake crosses away from its middle (issue
-  /// #1511).
+  /// diagonal river reach does). Of several, the one whose water covers
+  /// more of the square wins, measured on a grid of points across it, then
+  /// the larger overlap of the extents (two thin reaches the grid misses).
+  /// For a request whose centre lies off the water: an 8 km map square that
+  /// a narrow lake crosses away from its middle (issue #1511).
   LakeWater? waterNear(GeoPoint center, double halfSpanMeters) {
     final dLat = halfSpanMeters / 111195;
     final cosLat = math.cos(center.latitude * math.pi / 180).abs();
     final dLon = cosLat < 0.01 ? 180.0 : dLat / cosLat;
     final south = center.latitude - dLat, north = center.latitude + dLat;
     final west = center.longitude - dLon, east = center.longitude + dLon;
-    LakeWater? best;
-    var bestArea = 0.0;
+    final reaching = <(LakeWater, LakeOutline, double)>[];
     for (final water in manifest.waters) {
       final outline = _outlines[water.id];
       if (outline == null) continue;
@@ -83,24 +83,38 @@ class LakeLocator {
       final width = math.min(east, b.east) - math.max(west, b.west);
       final height = math.min(north, b.north) - math.max(south, b.south);
       if (width <= 0 || height <= 0) continue;
-      final area = width * height;
-      if (area <= bestArea) continue;
-      if (!_reaches(
-        outline,
-        center,
-        halfSpanMeters,
-        south,
-        north,
-        west,
-        east,
-      )) {
-        continue;
+      if (_reaches(outline, center, halfSpanMeters, south, north, west, east)) {
+        reaching.add((water, outline, width * height));
       }
-      best = water;
-      bestArea = area;
     }
-    return best;
+    if (reaching.length < 2) return reaching.firstOrNull?.$1;
+    // Rare (two lakes in one square), so the grid is only sampled then.
+    int covered(LakeOutline outline) {
+      var inside = 0;
+      for (var i = 0; i < _samples; i++) {
+        final lat = south + (i + 0.5) * (north - south) / _samples;
+        for (var j = 0; j < _samples; j++) {
+          final lon = west + (j + 0.5) * (east - west) / _samples;
+          if (outline.contains(GeoPoint(lat, lon))) inside++;
+        }
+      }
+      return inside;
+    }
+
+    (LakeWater, int, double)? best;
+    for (final (water, outline, area) in reaching) {
+      final score = covered(outline);
+      if (best == null ||
+          score > best.$2 ||
+          (score == best.$2 && area > best.$3)) {
+        best = (water, score, area);
+      }
+    }
+    return best!.$1;
   }
+
+  /// Points per side of the grid [waterNear] measures water on.
+  static const _samples = 12;
 
   /// Whether [outline] itself reaches the box from [south] to [north] and
   /// [west] to [east] around [center]: a shore point inside the box, the

@@ -34,12 +34,13 @@ class LakeTileRepository {
   /// [PmTilesException] when the archive cannot be read.
   Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
     final cached = await cache.get(water, z, x, y);
-    if (cached != null) return cached;
+    // An empty entry: the archive has no tile there.
+    if (cached != null) return cached.isEmpty ? null : cached;
     final open = await _reader(water);
     final bytes = await open.reader.tile(z, x, y);
-    if (bytes != null && !open.local) {
-      await cache.put(water, z, x, y, bytes);
-    }
+    // A tile the archive lacks is kept too (as an empty entry), so a later
+    // read, offline included, does not ask the archive again.
+    if (!open.local) await cache.put(water, z, x, y, bytes ?? Uint8List(0));
     return bytes;
   }
 

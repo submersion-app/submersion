@@ -299,6 +299,39 @@ void main() {
       await repo.close();
     });
 
+    test(
+      'a tile the archive does not have is remembered, offline too',
+      () async {
+        final cache = Directory(p.join(temp.path, 'cache'));
+        final server = _Server(_archive);
+        LakeTileRepository open(
+          Future<http.StreamedResponse> Function(http.BaseRequest) handle,
+        ) => LakeTileRepository(
+          cache: LakeTileCache(cache),
+          remote: (url) => HttpRangeSource(
+            url,
+            client: MockClient.streaming((req, _) => handle(req)),
+          ),
+        );
+        final water = _water();
+        final online = open(server.handle);
+        expect(await online.tile(water, 2, 1, 3), isNotNull);
+        expect(await online.tile(water, 3, 0, 0), isNull);
+        await online.close();
+        // The next session, without the network: the tile it has and the
+        // tile the archive lacks both answer from the cache.
+        final offline = open(
+          (req) async => throw http.ClientException('offline'),
+        );
+        expect(
+          String.fromCharCodes((await offline.tile(water, 2, 1, 3))!),
+          'tile 2/1/3',
+        );
+        expect(await offline.tile(water, 3, 0, 0), isNull);
+        await offline.close();
+      },
+    );
+
     test('an offline copy is read without the network', () async {
       final offline = LakeOfflineStore(Directory(p.join(temp.path, 'offline')));
       final water = _water();

@@ -17,7 +17,15 @@ import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.
 /// A narrow lake pack lake, 46.615 to 46.625 N and 14.0 to 14.2 E, like the
 /// Wörthersee: about 1.1 km across, so the centre of a 0.02 degree cell can
 /// lie half a kilometre off its shore.
-LakeLocator _narrowLake({double level = 439.0}) => LakeLocator(
+LakeLocator _narrowLake({
+  double level = 439.0,
+  LakeBbox box = const LakeBbox(
+    west: 14.0,
+    south: 46.615,
+    east: 14.2,
+    north: 46.625,
+  ),
+}) => LakeLocator(
   manifest: LakePackManifest(
     schemaVersion: 0,
     release: 'v0',
@@ -37,12 +45,7 @@ LakeLocator _narrowLake({double level = 439.0}) => LakeLocator(
         name: 'Testsee',
         country: 'AT',
         sourceId: 'ktn-test',
-        bbox: const LakeBbox(
-          west: 14.0,
-          south: 46.615,
-          east: 14.2,
-          north: 46.625,
-        ),
+        bbox: box,
         waterLevelM: level,
         minZoom: 10,
         maxZoom: 17,
@@ -60,12 +63,12 @@ LakeLocator _narrowLake({double level = 439.0}) => LakeLocator(
       name: 'Testsee',
       polygons: [
         LakePolygon(
-          outer: const [
-            GeoPoint(46.615, 14.0),
-            GeoPoint(46.615, 14.2),
-            GeoPoint(46.625, 14.2),
-            GeoPoint(46.625, 14.0),
-            GeoPoint(46.615, 14.0),
+          outer: [
+            GeoPoint(box.south, box.west),
+            GeoPoint(box.south, box.east),
+            GeoPoint(box.north, box.east),
+            GeoPoint(box.north, box.west),
+            GeoPoint(box.south, box.west),
           ],
         ),
       ],
@@ -787,6 +790,31 @@ void main() {
       expect(await pack.hasCachedAnswer(betlis), isTrue);
       expect(await other.hasCachedAnswer(bonaire), isFalse);
     });
+  });
+
+  test('a Swiss lake key names a pack water that reaches its square', () {
+    // On the Walensee, 1.6 km south of a pack water: past its shore
+    // tolerance, inside the 8 km square.
+    const site = GeoPoint(47.135503, 9.144546);
+    final previous = LakePackCoverage.locator;
+    addTearDown(() => LakePackCoverage.locator = previous);
+    const box = LakeBbox(west: 9.10, south: 47.15, east: 9.20, north: 47.155);
+    LakePackCoverage.locator = _narrowLake(box: box);
+    expect(LakePackCoverage.waterAt(site), isNull);
+    final key = BathymetryRepository.keyFor(site);
+    expect(key, contains('@near:at-test:'));
+    expect(key.split('@'), hasLength(4));
+    expect(BathymetryRepository.isCurrentKey(key), isTrue);
+    // The key cached before the pack could serve the square is stale.
+    final plain = key.substring(0, key.lastIndexOf('@near:'));
+    expect(BathymetryRepository.isCurrentKey(plain), isFalse);
+    // Without coverage nothing is judged; under another revision it is
+    // stale.
+    LakePackCoverage.locator = null;
+    expect(BathymetryRepository.isCurrentKey(key), isTrue);
+    expect(BathymetryRepository.keyFor(site), plain);
+    LakePackCoverage.locator = _narrowLake(box: box, level: 439.3);
+    expect(BathymetryRepository.isCurrentKey(key), isFalse);
   });
 
   group('BathymetryRepository keys in lake pack lakes (#1511)', () {

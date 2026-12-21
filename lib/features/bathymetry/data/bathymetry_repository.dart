@@ -197,7 +197,11 @@ class BathymetryRepository {
       // that is deferred to issue #1511.
       return '${c.latitude.toStringAsFixed(6)},'
           '${c.longitude.toStringAsFixed(6)}@$span$selectionGeneration'
-          '@${lake.meanLevelMeters}';
+          '@${lake.meanLevelMeters}'
+          // A pack lake that reaches the square (the same lake, when the
+          // site lies past the pack's shore tolerance): the pack serves it,
+          // so a row cached before the pack could must be missed.
+          '${_nearSuffix(c, span)}';
     }
     if (_isPatchSpan(spanMeters)) {
       // Same reasoning as the lake branch above, for a different reason: a
@@ -251,7 +255,9 @@ class BathymetryRepository {
   /// raw-coordinate key at a span that never keys by the raw coordinate.
   static bool isCurrentKey(String key) {
     final parts = key.split('@');
-    if (parts.length < 2 || parts.length > 3) return false;
+    // A Swiss lake key can carry a fourth part, the pack water near it.
+    if (parts.length < 2 || parts.length > 4) return false;
+    if (parts.length == 4 && !parts[3].startsWith(nearKeyTag)) return false;
     final spanGeneration = _currentSpanGeneration.firstMatch(parts[1]);
     if (spanGeneration == null) return false;
     final span = double.parse(spanGeneration.group(1)!);
@@ -271,8 +277,10 @@ class BathymetryRepository {
     // A lake pack key can only be judged against the coverage that built it.
     // The sweep may run before any coverage is read; such a key stays.
     final names =
-        parts.length == 3 &&
-        (parts[2].startsWith(lakeKeyTag) || parts[2].startsWith(nearKeyTag));
+        parts.length == 4 ||
+        (parts.length == 3 &&
+            (parts[2].startsWith(lakeKeyTag) ||
+                parts[2].startsWith(nearKeyTag)));
     if (names && LakePackCoverage.locator == null) return true;
     if (coordinate.every(_hasTwoDecimals) &&
         (parts.length == 2 || (names && parts[2].startsWith(nearKeyTag)))) {
