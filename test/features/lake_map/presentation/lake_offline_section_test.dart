@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_offline_section.dart';
 
 import '../../../helpers/test_app.dart';
@@ -14,7 +16,9 @@ void main() {
   List<Object> overrides({
     Map<String, LakeOfflineState> offline = const {},
     Map<String, int> partial = const {},
+    _Downloads? downloads,
   }) => [
+    if (downloads != null) lakeDownloadsProvider.overrideWith(() => downloads),
     lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
     lakeOfflineLakesProvider.overrideWith((ref) async => offline),
     lakePartialDownloadsProvider.overrideWith((ref) async => partial),
@@ -94,4 +98,143 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No lake data is available.'), findsOneWidget);
   });
+
+  testWidgets('clearing the cache reports whether every tile went', (
+    tester,
+  ) async {
+    final downloads = _Downloads();
+    await tester.pumpWidget(page(overrides(downloads: downloads)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineClearCache')));
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['clear']);
+    expect(find.text('Viewed lake tiles deleted'), findsOneWidget);
+  });
+
+  testWidgets('a cache in use says some tiles stayed', (tester) async {
+    await tester.pumpWidget(
+      page(overrides(downloads: _Downloads(clearOk: false))),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineClearCache')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Some lake tiles are in use'), findsOneWidget);
+  });
+
+  testWidgets('a running download shows its progress and can be stopped', (
+    tester,
+  ) async {
+    final downloads = _Downloads(
+      initial: {'ch-test': const LakeDownloadProgress(256, 1024)},
+    );
+    await tester.pumpWidget(page(overrides(downloads: downloads)));
+    await tester.pumpAndSettle();
+    expect(find.text('256 B of 1.0 KB'), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.byType(LinearProgressIndicator),
+    );
+    expect(bar.value, 0.25);
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineCancel_ch-test')));
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['cancel ch-test']);
+  });
+
+  testWidgets('a failed download says so', (tester) async {
+    final downloads = _Downloads(failure: LakeDownloadFailure.network);
+    await tester.pumpWidget(page(overrides(downloads: downloads)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')));
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['download ch-test']);
+    expect(find.textContaining('Testsee could not be downloaded'), findsOne);
+  });
+
+  testWidgets('a download stopped on purpose is no failure', (tester) async {
+    final downloads = _Downloads(failure: LakeDownloadFailure.cancelled);
+    await tester.pumpWidget(page(overrides(downloads: downloads)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')));
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['download ch-test']);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('a stopped download resumes from its button', (tester) async {
+    final downloads = _Downloads();
+    await tester.pumpWidget(
+      page(overrides(partial: {'ch-test': 512}, downloads: downloads)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')));
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['download ch-test']);
+    expect(find.byType(SnackBar), findsNothing, reason: 'it finished');
+  });
+
+  testWidgets('an outdated lake updates from its button', (tester) async {
+    final downloads = _Downloads();
+    await tester.pumpWidget(
+      page(
+        overrides(
+          offline: {'ch-test': LakeOfflineState.outdated},
+          downloads: downloads,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineUpdate_ch-test')));
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['download ch-test']);
+  });
+
+  testWidgets('a confirmed removal removes the offline copy', (tester) async {
+    final downloads = _Downloads();
+    await tester.pumpWidget(
+      page(
+        overrides(
+          offline: {'ch-test': LakeOfflineState.current},
+          downloads: downloads,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove offline copy'));
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['remove ch-test']);
+    expect(find.text('Remove Testsee?'), findsNothing);
+  });
+}
+
+/// Downloads that record each action and answer as told, so the section's
+/// buttons and messages can be checked without a store or a network.
+class _Downloads extends LakeDownloadsNotifier {
+  _Downloads({this.initial = const {}, this.failure, this.clearOk = true});
+
+  final Map<String, LakeDownloadProgress> initial;
+  final LakeDownloadFailure? failure;
+  final bool clearOk;
+  final List<String> calls = [];
+
+  @override
+  Map<String, LakeDownloadProgress> build() => initial;
+
+  @override
+  Future<LakeDownloadFailure?> download(LakeWater water) async {
+    calls.add('download ${water.id}');
+    return failure;
+  }
+
+  @override
+  void cancel(String waterId) => calls.add('cancel $waterId');
+
+  @override
+  Future<void> remove(LakeWater water) async => calls.add('remove ${water.id}');
+
+  @override
+  Future<bool> clearCache() async {
+    calls.add('clear');
+    return clearOk;
+  }
 }
