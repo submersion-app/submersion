@@ -52,7 +52,11 @@ class MediaCacheSettingsCard extends ConsumerWidget {
             usageKey: const ValueKey('media_memory_cache_usage'),
             steps: kMemoryCacheStepsMb,
             valueMb: settings.memoryCacheMb,
-            onChanged: notifier.setMemoryCacheMb,
+            onChanged: (mb) async {
+              await notifier.setMemoryCacheMb(mb);
+              // A smaller size evicts down to it at once.
+              if (context.mounted) ref.invalidate(imageCacheUsageProvider);
+            },
             // Nothing to empty here, but the two sliders should be the same
             // width. An unseen copy of the disk row's button holds exactly
             // its space, whatever the label's length in this language.

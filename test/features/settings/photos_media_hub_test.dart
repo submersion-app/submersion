@@ -567,6 +567,27 @@ void main() {
       expect(diskMeasured, 1);
     });
 
+    testWidgets('a new memory size reads the image cache again', (
+      tester,
+    ) async {
+      memoryInUse = 120 * mb;
+      await pumpHub(tester);
+      expect(tester.widget<Text>(memoryUsage).data, 'In use: 120 MB');
+
+      // Lowering the size evicts down to it at once.
+      memoryInUse = 60 * mb;
+      final slider = tester.widget<Slider>(
+        find.byKey(const ValueKey('media_memory_cache_slider')),
+      );
+      final value = kMemoryCacheStepsMb.indexOf(64).toDouble();
+      slider.onChanged!(value);
+      slider.onChangeEnd!(value);
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.widget<Text>(memoryUsage).data, 'In use: 60 MB');
+    });
+
     testWidgets('a new disk size measures the pool again', (tester) async {
       diskInUse = 600 * mb;
       await pumpHub(tester);
