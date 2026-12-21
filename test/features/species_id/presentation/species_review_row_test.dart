@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
@@ -514,6 +515,70 @@ void main() {
           matching: find.byType(IdentificationCrop),
         ),
         findsOne,
+      );
+    });
+  });
+
+  group('reviewCropLabel without nameOf (issue #5996)', () {
+    Future<String> labelOf(WidgetTester tester, NamedSpecies named) async {
+      final r = row(1);
+      late String label;
+      await tester.pumpWidget(
+        await mediaTestApp(
+          home: Builder(
+            builder: (context) {
+              label = reviewCropLabel(
+                context,
+                row: r,
+                name: 'Rock Beauty',
+                edits: SpeciesReviewEdits.none.nameRow(r, named),
+                index: 0,
+              );
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      return label;
+    }
+
+    String answered(String species) => l10n.speciesReview_photoAnswered(
+      l10n.speciesReview_photoOf('Rock Beauty', 1, 1),
+      l10n.speciesReview_resultNamedAs(species),
+    );
+
+    testWidgets('reads a species named by its own name', (tester) async {
+      expect(
+        await labelOf(
+          tester,
+          const NamedSpecies.species(
+            Species(
+              id: 'sp_lizardfish',
+              commonName: 'Lizardfish',
+              category: SpeciesCategory.fish,
+            ),
+          ),
+        ),
+        answered('Lizardfish'),
+      );
+    });
+
+    testWidgets('reads a pack candidate named by its common name', (
+      tester,
+    ) async {
+      expect(
+        await labelOf(
+          tester,
+          const NamedSpecies.candidate(
+            PackCandidate(
+              gbifKey: 9,
+              scientificName: 'Synodus intermedius',
+              commonName: 'Sand Diver',
+              category: SpeciesCategory.fish,
+            ),
+          ),
+        ),
+        answered('Sand Diver'),
       );
     });
   });
