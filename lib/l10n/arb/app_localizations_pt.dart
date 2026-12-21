@@ -25618,6 +25618,31 @@ class AppLocalizationsPt extends AppLocalizations {
       'Uma troca de gás violou a regra dos quintos';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Partilha de gás';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Deu gás a um companheiro durante $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Respirou o gás de um companheiro durante $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x consumo normal';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'garrafa não usada';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Dois mergulhadores respiram de uma só garrafa, por exemplo num exercício de falta de gás ou para igualar o gás da equipa. A análise deteta-o quando dois perfis de mergulhador registaram o mesmo mergulho com pressão da garrafa: uma garrafa deixa de descer enquanto a outra desce muito mais depressa do que o habitual, e os dois mergulhadores estão à mesma profundidade.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'Fator de gradiente alto ao emergir';
 
@@ -73997,6 +74022,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineCopies => 'Cópias offline';
+
+  @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'Blocos de profundidade de lagos';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Lagos offline';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => 'Tempo do novo local?';

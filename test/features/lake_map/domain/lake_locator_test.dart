@@ -90,6 +90,163 @@ void main() {
     expect(noOutline.waterAt(const GeoPoint(47.05, 9.05)), isNull);
   });
 
+  test('a square a lake crosses away from its centre finds that lake', () {
+    // 4 km east of ch-b's east shore (9.3), its 8 km square reaches back
+    // over the lake; a 500 m square does not.
+    const offShore = GeoPoint(47.05, 9.35);
+    expect(locator.waterAt(offShore), isNull);
+    expect(locator.waterNear(offShore, 4000)?.id, 'ch-b');
+    expect(locator.waterNear(offShore, 250), isNull);
+  });
+
+  test('of two lakes in one square the larger overlap wins', () {
+    // Between ch-a (9.0-9.1) and ch-b (9.2-9.3), nearer ch-b.
+    expect(locator.waterNear(const GeoPoint(47.05, 9.17), 4000)?.id, 'ch-b');
+  });
+
+  test('a diagonal reach counts only where its water reaches the square', () {
+    // A river reach running from the south-west to the north-east corner
+    // of a 0.4 degree box, a few hundred metres wide.
+    final reach = LakeOutline(
+      waterId: 'at-reach',
+      name: 'reach',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.0, 9.0),
+            GeoPoint(47.4, 9.4),
+            GeoPoint(47.404, 9.4),
+            GeoPoint(47.004, 9.0),
+            GeoPoint(47.0, 9.0),
+          ],
+        ),
+      ],
+    );
+    final river = LakeLocator(
+      manifest: _manifest(['at-reach', 'ch-a']),
+      outlines: [reach, _square('ch-a', 9.5)],
+    );
+    // Inside the reach's extent, 0.2 degree (over 15 km) off the water.
+    expect(river.waterNear(const GeoPoint(47.3, 9.1), 4000), isNull);
+    // Across the water half way along, with no shore point in the square:
+    // the edges cross it.
+    expect(river.waterNear(const GeoPoint(47.2, 9.21), 1000)?.id, 'at-reach');
+    // A lake that reaches the square wins over an extent that only
+    // overlaps it: ch-a (9.5-9.6), east of the reach's south end.
+    expect(river.waterNear(const GeoPoint(47.05, 9.45), 4000)?.id, 'ch-a');
+  });
+
+  test('of two lakes reaching a square, the one with more water wins', () {
+    // A big lake whose extent covers the whole square, but whose water
+    // crosses it only as a thin arm along its southern edge.
+    final big = LakeOutline(
+      waterId: 'ch-big',
+      name: 'big',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.263, 9.0),
+            GeoPoint(47.263, 9.6),
+            GeoPoint(47.266, 9.6),
+            GeoPoint(47.266, 9.0),
+            GeoPoint(47.263, 9.0),
+          ],
+        ),
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.5, 9.0),
+            GeoPoint(47.5, 9.6),
+            GeoPoint(47.6, 9.6),
+            GeoPoint(47.6, 9.0),
+            GeoPoint(47.5, 9.0),
+          ],
+        ),
+      ],
+    );
+    // A small lake filling a good part of the square.
+    final small = LakeOutline(
+      waterId: 'ch-small',
+      name: 'small',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.29, 9.27),
+            GeoPoint(47.29, 9.33),
+            GeoPoint(47.33, 9.33),
+            GeoPoint(47.33, 9.27),
+            GeoPoint(47.29, 9.27),
+          ],
+        ),
+      ],
+    );
+    final two = LakeLocator(
+      manifest: _manifest(['ch-big', 'ch-small']),
+      outlines: [big, small],
+    );
+    expect(two.waterNear(const GeoPoint(47.3, 9.3), 4000)?.id, 'ch-small');
+  });
+
+  test('a request reads the water its centre lies in before any other', () {
+    // ch-big's water fills most of the square; ch-small sits at its centre.
+    final big = _square('ch-big', 9.0);
+    final small = LakeOutline(
+      waterId: 'ch-small',
+      name: 'small',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.149, 9.149),
+            GeoPoint(47.149, 9.151),
+            GeoPoint(47.151, 9.151),
+            GeoPoint(47.151, 9.149),
+            GeoPoint(47.149, 9.149),
+          ],
+        ),
+      ],
+    );
+    final two = LakeLocator(
+      manifest: _manifest(['ch-big', 'ch-small']),
+      outlines: [big, small],
+    );
+    const center = GeoPoint(47.15, 9.15);
+    expect(two.waterNear(center, 8000)?.id, 'ch-big');
+    expect(two.waterFor(center, 8000)?.id, 'ch-small');
+    // Off every water, the crossing one.
+    expect(two.waterFor(const GeoPoint(47.05, 9.15), 8000)?.id, 'ch-big');
+  });
+
+  test('a shore clipping one corner of the square counts', () {
+    // The 8 km square around (47.05, 9.35) reaches 47.086 N, 9.403 E at its
+    // north-east corner. The shore from (47.075, 9.41) to (47.095, 9.395)
+    // cuts that corner with both ends outside the square, over 5 km from
+    // its centre.
+    final corner = LakeLocator(
+      manifest: _manifest(['ch-corner']),
+      outlines: [
+        LakeOutline(
+          waterId: 'ch-corner',
+          name: 'corner',
+          polygons: [
+            LakePolygon(
+              outer: const [
+                GeoPoint(47.075, 9.41),
+                GeoPoint(47.095, 9.395),
+                GeoPoint(47.12, 9.45),
+                GeoPoint(47.075, 9.41),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(
+      corner.waterNear(const GeoPoint(47.05, 9.35), 4000)?.id,
+      'ch-corner',
+    );
+    // A square further south-west misses the shore.
+    expect(corner.waterNear(const GeoPoint(47.04, 9.34), 4000), isNull);
+  });
+
   test('a shore site east of a lake far north still matches', () {
     // At 63 N a degree of longitude is about 50 km; 140 m east of the shore
     // is 0.0028 degree, more than the latitude-based margin alone.

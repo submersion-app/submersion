@@ -1,22 +1,19 @@
-import 'dart:convert';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
 
 import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/data/tiles/pmtiles_reader.dart';
 import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 
 const _log = LoggerService('lakePackSource');
@@ -31,94 +28,41 @@ const _log = LoggerService('lakePackSource');
 /// detail patches), decoded on a background isolate. Depth is the lake's
 /// fixed reference level minus the elevation; shore cells (at or above the
 /// level) are left unknown, as land.
+///
+/// It answers from the coverage known on the device and never waits on the
+/// pack host: without coverage it declines, as it does outside its lakes.
+/// That is safe because the cache key of a point in a pack lake carries its
+/// water and revision (BathymetryRepository.keyFor), so a fallback cached
+/// before the coverage was known is never served for it afterwards.
 class LakePackSource implements BathymetrySource {
   LakePackSource({
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
-    Future<LakeLocator?> Function()? keptLocator,
     Future<LakePackManifest?> Function()? offline,
-    this.onLocator,
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
-    this.liveRecheck = const Duration(seconds: 30),
-    DateTime Function()? clock,
+    this.reachMeters = 4000,
   }) : _locator = locator,
-       _keptLocator = keptLocator,
-       _offline = offline,
        _tiles = tiles,
-       _clock = clock ?? DateTime.now;
-
-  /// Called once for every manifest this source decides with or is told of
-  /// ([notice]), with its locator: to drop cached grids of revisions no
-  /// longer published, and cells cached from another source before the
-  /// pack was known.
-  final Future<void> Function(LakeLocator locator)? onLocator;
+       _offline = offline;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
 
-  /// The last locator decided with, still used while the pack reloads.
-  LakeLocator? _seen;
-
-  /// How long the source waits before asking the published pack again. A
-  /// pack that is not held (nothing published, an unusable file, the copy
-  /// read offline) is fetched again by every ask, so asking at every lookup
-  /// would download the manifest once per cell.
-  final Duration liveRecheck;
-  final DateTime Function() _clock;
-
-  /// When the published pack was last asked.
-  DateTime? _liveAskedAt;
-
-  /// The published pack's last answer that landed (its locator, null for
-  /// none); null itself while none has, or after the last ask failed.
-  ({LakeLocator? locator})? _live;
-
-  /// The last locator the published pack gave: newer than the kept copy,
-  /// which was read at start.
-  LakeLocator? _lastLive;
-
-  /// Asks so far, and the latest one whose answer landed: an older answer
-  /// that lands late does not replace a newer one.
-  int _asks = 0;
-  int _answered = 0;
-
-  /// How far from a lake's shore a point still reaches it, metres: half the
-  /// diagonal of a 0.02 degree base cell, so a cell whose centre falls on
-  /// the land beside a lake (as the repository quantizes every lake outside
-  /// Switzerland) is still drawn from the pack.
-  static const double reachMeters = 1600;
-
-  /// The water [point] reaches in [locator], or null. Only a point the
-  /// repository quantizes stands for a cell around it and gets [reachMeters];
-  /// a raw one (inside a swissBATHY3D lake, see
-  /// [BathymetryRepository.quantumDegFor]) keeps the shore tolerance, so a
-  /// neighbouring lake is not claimed for it.
-  static LakeWater? waterFor(LakeLocator locator, GeoPoint point) =>
-      locator.waterAt(
-        point,
-        toleranceMeters: BathymetryRepository.quantumDegFor(point) > 0
-            ? math.max(reachMeters, locator.shoreToleranceMeters)
-            : locator.shoreToleranceMeters,
-      );
-
-  /// Identifies what decides which cells [manifest] claims: its outlines and
-  /// the archive revisions of its waters. A new key means the cells other
-  /// sources answered inside its lakes are swept again.
-  static String claimSweepKey(LakePackManifest manifest) {
-    final ids = gridSourceIds(manifest).toList()..sort();
-    final parts = [manifest.outlines?.sha256 ?? '', ...ids];
-    return sha256.convert(utf8.encode(parts.join('\n'))).toString();
-  }
+  /// Half the widest span requested (the 8 km base square): the probe claims
+  /// a point whose square a pack lake may cross, and the fetch then decides
+  /// with its own span.
+  final double reachMeters;
 
   /// The grid source id of [water]: origin source (for the caption), water
-  /// and archive revision (so grids of an old revision can be dropped).
-  /// [revision] is the archive the tiles came from, when that is not the
-  /// manifest's current one (an older offline copy).
-  static String gridSourceId(LakeWater water, {String? revision}) =>
+  /// and revision (archive and reference level, so grids of an old revision
+  /// can be dropped; see [LakePackCoverage.revisionOf]). [read] is the copy
+  /// the tiles came from, when that is not [water] itself (an older offline
+  /// download, see [lakeWaterToRead]).
+  static String gridSourceId(LakeWater water, {LakeWater? read}) =>
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
-      '${revision ?? lakeRevisionOf(water)}';
+      '${LakePackCoverage.revisionOf(read ?? water)}';
 
   /// Every grid source id the [manifest] can produce.
   static Set<String> gridSourceIds(LakePackManifest manifest) => {
@@ -133,10 +77,6 @@ class LakePackSource implements BathymetrySource {
   static const gridSourcePrefix = 'lakepack:';
 
   final Future<LakeLocator?> Function() _locator;
-
-  /// The locator built from the copies kept on disk, read without the
-  /// network; null keeps none.
-  final Future<LakeLocator?> Function()? _keptLocator;
   final Future<LakeTileRepository?> Function() _tiles;
 
   /// The entries of the lakes downloaded for offline use (see
@@ -155,122 +95,31 @@ class LakePackSource implements BathymetrySource {
   @override
   bool get global => false;
 
-  /// 0 for the same reason as swissBATHY3D: a point reaches this source
-  /// only inside a pack lake's outline, and a cell left unknown in the span
-  /// is land around it, not a survey gap.
+  /// 0 for the same reason as swissBATHY3D: a request reaches this source
+  /// only where a pack lake lies in its span, and a cell left unknown there
+  /// is land around the lake, not a survey gap.
   @override
   double get minKnownFraction => 0.0;
 
-  /// The locator to decide with right now, or null when there is no usable
-  /// pack (none published, a newer schema) or none is known yet.
-  ///
-  /// Never waits for the network and never fails: the resolver waits for
-  /// every probe before it fetches from any source, and marks every answer
-  /// provisional once one probe failed, so a slow or unreachable release
-  /// endpoint would otherwise hold up or uncache every lookup in the world.
-  /// The published pack's last answer; while it has none (still loading,
-  /// or failing), the locator it last gave, else the copy kept on disk from
-  /// the last fetch, else the locator this source last decided with. The
-  /// pack is asked at most once per [liveRecheck]. With none known, the
-  /// point counts as outside the pack: once a locator arrives, [onLocator]
-  /// drops the cells cached meanwhile that the pack covers, so they are
-  /// resolved again from it.
-  Future<LakeLocator?> _safeLocator() async {
-    final now = _clock();
-    final askedAt = _liveAskedAt;
-    if (askedAt == null || now.difference(askedAt) >= liveRecheck) {
-      _liveAskedAt = now;
-      await _askLive();
-    }
-    final live = _live;
-    final published = live?.locator ?? _lastLive;
-    final locator = live != null
-        ? live.locator
-        : published ?? await _keptSafely() ?? _seen;
-    if (locator != null) {
-      notice(locator, published: identical(locator, published));
-      _seen = locator;
-    }
-    return locator;
-  }
-
-  /// The manifest [onLocator] last ran for.
-  LakePackManifest? _noticed;
-
-  /// Whether a locator of the published pack has been noticed.
-  bool _publishedNoticed = false;
-
-  /// Takes note of [locator], from the published pack or, without
-  /// [published], the copy kept on disk: runs [onLocator] once for each new
-  /// manifest and records its captions. Called by the source when it
-  /// decides, and by its owner when the pack loads or changes elsewhere: a
-  /// cached grid is served without asking the source, so a site whose
-  /// lookups are all cache hits would otherwise keep a grid the pack
-  /// outdates. A kept copy noticed after the published pack is ignored: it
-  /// is older, and deciding with it would drop the newer grids.
-  void notice(LakeLocator locator, {bool published = true}) {
-    if (published) {
-      _publishedNoticed = true;
-    } else if (_publishedNoticed) {
-      return;
-    }
-    if (identical(locator.manifest, _noticed)) return;
-    _noticed = locator.manifest;
-    rememberLakePackCaptions(locator.manifest);
-    final callback = onLocator;
-    if (callback == null) return;
-    callback(locator).catchError((Object e) {
-      _log.warning('Could not drop stale lake grids', error: e);
-    }).ignore();
-  }
-
-  /// Asks the published pack, waiting only for an answer it already has: a
-  /// future that has already completed (a provider that has loaded) lands
-  /// in a microtask, before the zero timer fires; one still on its way goes
-  /// on in the background and is taken when it lands.
-  Future<void> _askLive() {
-    final ask = ++_asks;
-    final Future<LakeLocator?> future;
+  /// The coverage known on this device, or null. Never throws: a coverage
+  /// that cannot be read counts as none, so the resolver goes on to the next
+  /// source and caches its answer as usual (see the class doc for why that
+  /// cannot outlive the coverage).
+  Future<LakeLocator?> _knownLocator() async {
     try {
-      future = _locator();
+      return await _locator();
     } on Object catch (e) {
-      _landed(ask, error: e);
-      return Future.value();
-    }
-    final landed = future.then<void>(
-      (locator) => _landed(ask, locator: locator),
-      onError: (Object e) => _landed(ask, error: e),
-    );
-    return Future.any([landed, Future<void>.delayed(Duration.zero)]);
-  }
-
-  void _landed(int ask, {LakeLocator? locator, Object? error}) {
-    if (ask < _answered) return;
-    _answered = ask;
-    if (error != null) {
-      _log.debug('Lake pack unreachable', error: error);
-      _live = null;
-      return;
-    }
-    _live = (locator: locator);
-    if (locator != null) _lastLive = locator;
-  }
-
-  /// The locator from the copies kept on disk, or null without one. Never
-  /// throws: no kept copy is as good as an unreadable one.
-  Future<LakeLocator?> _keptSafely() async {
-    try {
-      return await _keptLocator?.call();
-    } on Object catch (e) {
-      _log.debug('Kept lake pack unreadable', error: e);
+      _log.debug('Lake pack coverage unavailable', error: e);
       return null;
     }
   }
 
   @override
   Future<SourceCapability?> probe(GeoPoint center) async {
-    final locator = await _safeLocator();
-    final water = locator == null ? null : waterFor(locator, center);
+    final locator = await _knownLocator();
+    // On the water, or with a lake crossing the square around it (a map
+    // square centred off a narrow lake, issue #1511).
+    final water = locator?.waterFor(center, reachMeters);
     if (water == null) return null;
     final source = locator!.manifest.sourceById(water.sourceId);
     return SourceCapability(
@@ -284,10 +133,10 @@ class LakePackSource implements BathymetrySource {
     GeoPoint center, {
     required double spanMeters,
   }) async {
-    final locator = await _safeLocator();
-    final water = locator == null ? null : waterFor(locator, center);
+    final locator = await _knownLocator();
+    final water = locator?.waterFor(center, spanMeters / 2);
     if (water == null) {
-      throw const BathymetryNoDataException('not in a lake pack lake');
+      throw const BathymetryNoDataException('no lake pack lake in the span');
     }
     final LakeTileRepository? repo;
     try {
@@ -383,10 +232,7 @@ class LakePackSource implements BathymetrySource {
       rows: grid.rows,
       cols: grid.cols,
       depthsMeters: grid.depths,
-      sourceId: gridSourceId(
-        water,
-        revision: older ? lakeRevisionOf(read) : null,
-      ),
+      sourceId: gridSourceId(water, read: older ? read : null),
       resolutionMeters: grid.cellLat * _metresPerDegree,
       fetchedAt: DateTime.now(),
       provisional: older,

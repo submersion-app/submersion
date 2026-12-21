@@ -7340,6 +7340,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "ガススイッチが5分の1ルールに反しています",
+  "safetySettings_rule_gasSharing": "ガスシェア",
+  "safetyReview_gasSharing_donor_title": "バディにガスを{duration}供給",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "バディのガスを{duration}呼吸",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "通常の{ratio}倍",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "シリンダー未使用",
+  "info_term_gasSharing_body": "2人のダイバーが1本のシリンダーから呼吸することで、ガス切れの練習やチームのガスをそろえる場合などに行います。2つのダイバープロファイルが同じダイビングをシリンダー圧付きで記録していて、一方のシリンダーの圧力が下がらなくなり、もう一方が通常よりずっと速く下がり、2人が同じ深度にいる場合に、レビューがこれを検出します。",
   "safetySettings_rule_highSurfaceGf": "浮上時の高いグラディエントファクター",
   "safetySettings_analyzeAll": "すべてのダイブを解析",
   "safetySettings_analyzeAll_subtitle": "まだ解析していない、プロファイルのあるすべてのダイブに安全レビューを実行します",
@@ -21187,6 +21214,8 @@
   "settings_offline_removeAction": "削除",
   "settings_offline_theCloud": "クラウド",
   "settings_storageUsage_category_offlineCopies": "オフラインのコピー",
+  "settings_storageUsage_category_lakeTiles": "湖の水深タイル",
+  "settings_storageUsage_category_offlineLakes": "オフラインの湖",
   "diveLog_edit_siteWeatherReplace_title": "新しいダイブサイトの天気にしますか？",
   "diveLog_edit_siteWeatherReplace_body": "このダイブにはすでに天気データがあります。{site}の天気に置き換えますか？気温と地表気圧はそのまま残ります。",
   "diveLog_edit_siteWeatherReplace_keep": "保持",

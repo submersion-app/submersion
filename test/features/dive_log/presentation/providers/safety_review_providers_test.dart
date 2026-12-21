@@ -6,8 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/gas_sharing_inputs_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
+import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/gas_sharing_detector.dart';
 import 'package:submersion/features/dive_log/domain/services/safety_review_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/analysis_settings_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -35,6 +38,57 @@ class _FakeRepo extends SafetyFindingsRepository {
     saves++;
     return saved = review;
   }
+}
+
+/// Gas sharing inputs for dive d1 with the companions [buddies]. A dive
+/// reads as unreadable when [allUnreadable] is set or it is in
+/// [unreadableIds], as its entry in [series] otherwise, and as not
+/// judgeable when it has none.
+class _CompanionInputs extends Fake implements GasSharingInputsRepository {
+  _CompanionInputs({
+    this.allUnreadable = false,
+    this.buddies = const ['buddy'],
+    this.unreadableIds = const {},
+    this.series = const {},
+  });
+
+  final bool allUnreadable;
+  final List<String> buddies;
+  final Set<String> unreadableIds;
+  final Map<String, GasSharingSeries> series;
+
+  @override
+  Future<GasSharingCompanions> findCompanions(String diveId) async =>
+      GasSharingCompanions(
+        companions: [
+          for (final b in buddies)
+            GasSharingCompanion(diveId: b, startOffsetSeconds: 0),
+        ],
+        revision: '${[for (final b in buddies) '$b@1'].join(',')}/1',
+      );
+
+  @override
+  Future<GasSharingSeries?> loadSeries(String diveId) async {
+    if (allUnreadable || unreadableIds.contains(diveId)) {
+      throw GasSharingInputsUnreadable(diveId);
+    }
+    return series[diveId];
+  }
+}
+
+/// A square dive at 20 m whose cylinder drops 3 bar a minute, and
+/// [inPeriod] bar a minute from 1200 to 1680 s.
+GasSharingSeries _sharingSeries({required double inPeriod}) {
+  final pressures = <GasSharingSample>[];
+  var bar = 200.0;
+  for (var t = 0; t <= 3000; t += 10) {
+    pressures.add((t: t, value: bar));
+    bar -= (t >= 1200 && t < 1680 ? inPeriod : 3) * 10 / 60;
+  }
+  return GasSharingSeries(
+    depths: [for (var t = 0; t <= 3000; t += 10) (t: t, value: 20.0)],
+    pressures: pressures,
+  );
 }
 
 /// A settings notifier whose latest load failed: [state] is not the active
@@ -400,6 +454,185 @@ void main() {
     final result = await container.read(safetyReviewProvider('d1').future);
     expect(repo.saved, isNull);
     expect(result, stored, reason: 'the stored review is shown instead');
+  });
+
+  // Issue #5709 review: getDiveProfile reads a failure as an empty profile.
+  // Saving the review without the rule's findings would drop them under
+  // inputs that read as current, and returning the stored review instead
+  // would let one buddy's broken recording stop this dive's review for good.
+  // So the stored periods are carried into a review that is saved.
+  group('a gas sharing input', () {
+    Future<_FakeRepo> review({
+      required _CompanionInputs inputs,
+      SafetyReview? Function(ProfileAnalysis analysis)? stored,
+    }) async {
+      final profile = rapidAscentProfile();
+      final analysis = analyzeFixture(
+        depths: profile.depths,
+        timestamps: profile.timestamps,
+      ).copyWith(inputsFingerprint: defaultFingerprint());
+      final repo = _FakeRepo(stored: stored?.call(analysis));
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          safetyFindingsRepositoryProvider.overrideWithValue(repo),
+          safetyReviewEnabledProvider.overrideWithValue(true),
+          profileAnalysisProvider('d1').overrideWith((ref) async => analysis),
+          gasSharingInputsRepositoryProvider.overrideWithValue(inputs),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(safetyReviewProvider('d1').future);
+      return repo;
+    }
+
+    List<SafetyFinding> gasSharingOf(SafetyReview review) => [
+      for (final f in review.findings)
+        if (f.ruleId == SafetyRuleId.gasSharing) f,
+    ];
+
+    test('that cannot be read keeps the stored periods, ids and all', () async {
+      late SafetyFinding kept;
+      final repo = await review(
+        inputs: _CompanionInputs(allUnreadable: true),
+        stored: (analysis) {
+          // The engine's own finding, so its id is the deterministic one a
+          // saved review must reproduce for its dismissal to carry over.
+          kept = gasSharingOf(
+            SafetyReview(
+              diveId: 'd1',
+              engineVersion: SafetyReviewService.engineVersion,
+              reviewedAt: now,
+              findings: const SafetyReviewService().review(
+                diveId: 'd1',
+                analysis: analysis,
+                now: now,
+                gasSharing: const [
+                  GasSharingPeriod(
+                    startTimestamp: 600,
+                    endTimestamp: 840,
+                    rateRatio: 0.05,
+                  ),
+                ],
+              ),
+            ),
+          ).single.copyWith(dismissedAt: now);
+          return SafetyReview(
+            diveId: 'd1',
+            engineVersion: SafetyReviewService.engineVersion - 1,
+            reviewedAt: now,
+            inputsHash: defaultFingerprint(),
+            findings: [kept],
+          );
+        },
+      );
+
+      expect(repo.saved, isNotNull, reason: 'the rest of the review is graded');
+      final carried = gasSharingOf(repo.saved!).single;
+      expect(carried.id, kept.id);
+      expect(carried.startTimestamp, 600);
+      expect(carried.endTimestamp, 840);
+      expect(carried.value, 0.05);
+      expect(
+        repo.saved!.inputsHash,
+        endsWith(';buddy=buddy@1/1;partial'),
+        reason: 'a partial result never reads as current, so it is retried',
+      );
+    });
+
+    test('that cannot be read on a dive never reviewed still saves a '
+        'review', () async {
+      final repo = await review(inputs: _CompanionInputs(allUnreadable: true));
+
+      expect(repo.saved, isNotNull);
+      expect(gasSharingOf(repo.saved!), isEmpty);
+    });
+
+    // Review of #5711: one buddy's broken recording must not hide a share
+    // with another.
+    _CompanionInputs teamWithABrokenRecording() => _CompanionInputs(
+      buddies: const ['broken', 'buddy'],
+      unreadableIds: const {'broken'},
+      series: {
+        'd1': _sharingSeries(inPeriod: 0),
+        'buddy': _sharingSeries(inPeriod: 6),
+      },
+    );
+
+    test(
+      'that cannot be read does not stop the next buddy being read',
+      () async {
+        final repo = await review(inputs: teamWithABrokenRecording());
+
+        expect(repo.saved, isNotNull);
+        final found = gasSharingOf(repo.saved!);
+        expect(found, hasLength(1));
+        expect(found.single.value, lessThan(0.75), reason: 'd1 received');
+        expect(repo.saved!.inputsHash, endsWith(';partial'));
+      },
+    );
+
+    test('a partial result read again unchanged is not saved again', () async {
+      final first = await review(inputs: teamWithABrokenRecording());
+
+      final again = await review(
+        inputs: teamWithABrokenRecording(),
+        stored: (_) => first.saved,
+      );
+
+      expect(
+        again.saves,
+        0,
+        reason:
+            'a save ticks the stream the review rebuilds on, so saving the '
+            'same partial result again would loop',
+      );
+    });
+
+    // Review of #5711: a review synced from a peer can differ in the last
+    // bit of a value computed with math.exp or math.pow. Compared by value,
+    // it would never match and the two devices would rewrite it in turn.
+    test('a partial review from a peer with a value off in the last bit is '
+        'not saved again', () async {
+      final first = await review(inputs: teamWithABrokenRecording());
+      final saved = first.saved!;
+      final fromPeer = SafetyReview(
+        diveId: saved.diveId,
+        engineVersion: saved.engineVersion,
+        reviewedAt: saved.reviewedAt,
+        inputsHash: saved.inputsHash,
+        findings: [
+          for (final f in saved.findings)
+            f.copyWith(value: f.value == null ? null : f.value! + 1e-12),
+        ],
+      );
+
+      final again = await review(
+        inputs: teamWithABrokenRecording(),
+        stored: (_) => fromPeer,
+      );
+
+      expect(again.saves, 0);
+    });
+
+    test('that cannot be judged is passed over and the review saved', () async {
+      final repo = await review(
+        inputs: _CompanionInputs(),
+        stored: (_) => storedReview(
+          SafetyReviewService.engineVersion - 1,
+          inputsHash: defaultFingerprint(),
+        ),
+      );
+
+      expect(
+        repo.saved,
+        isNotNull,
+        reason:
+            'a dive with no series is simply not judged, and the rest of the '
+            'review is saved',
+      );
+      expect(repo.saved!.inputsHash, endsWith(';buddy=buddy@1/1'));
+    });
   });
 
   // Copilot review on #2748: when the active diver's settings fail to load,

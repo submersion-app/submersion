@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
-import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
@@ -31,14 +30,15 @@ enum LakeOfflineState {
 ///
 /// Copies of waters the published manifest renamed or dropped are removed:
 /// the lake map opens the published lakes only, so nothing else would ever
-/// remove them. Only against a manifest from the network, never the copy
-/// read from disk, and best effort: the list must not fail because the
-/// sweep did.
+/// remove them. Only against a release fetched in this run of the app
+/// ([LakeCoverageNotifier.isFetched]), never the coverage kept from an
+/// earlier one, and best effort: the list must not fail because the sweep
+/// did.
 final lakeOfflineLakesProvider =
     FutureProvider.autoDispose<Map<String, LakeOfflineState>>((ref) async {
       // Taken before the first await: a list read once may be disposed
       // before it finishes, and its ref is unusable then.
-      final client = ref.watch(lakePackClientProvider);
+      final coverage = ref.read(lakeLocatorProvider.notifier);
       final repositoryLater = ref.read(lakeTileRepositoryProvider.future)
         ..ignore();
       final manifest = await ref.watch(lakePackManifestProvider.future);
@@ -67,7 +67,7 @@ final lakeOfflineLakesProvider =
               : LakeOfflineState.outdated;
         }
       }
-      if (orphans.isNotEmpty && !client.isKeptCopy(manifest)) {
+      if (orphans.isNotEmpty && coverage.isFetched(manifest)) {
         final repository = await repositoryLater;
         for (final orphan in orphans) {
           try {
@@ -138,14 +138,9 @@ class LakeDownloadsNotifier
         return LakeDownloadFailure.network;
       }
       // The lake is downloaded with its manifest entry, which a published
-      // manifest has.
+      // manifest has. Its outlines, which place the diver's sites in the
+      // lake offline, are kept with the coverage (LakePackCoverageStore).
       if (manifest == null) return LakeDownloadFailure.network;
-      // The outlines place the diver's sites in the lake: without a kept
-      // copy, a lake opened offline has its terrain but no site markers and
-      // no site list. Kept and verified first, so a lake never shows as
-      // offline without them.
-      final outlinesFailure = await _keepOutlines(manifest);
-      if (outlinesFailure != null) return outlinesFailure;
       // Reading moves over to the copy, and older revisions go.
       await repository.downloadOffline(
         water,
@@ -171,40 +166,6 @@ class LakeDownloadsNotifier
       };
       _invalidateOffline();
     }
-  }
-
-  /// Fetches [manifest]'s outlines and makes sure a verified copy is kept
-  /// on disk for use offline. Returns null when it is, or why not.
-  Future<LakeDownloadFailure?> _keepOutlines(LakePackManifest manifest) async {
-    final client = ref.read(lakePackClientProvider);
-    try {
-      await client.fetchOutlines(manifest);
-    } on LakePackException catch (e) {
-      // Gone or replaced at the URL, while a verified copy for this manifest
-      // is on disk: that copy places the sites offline as well.
-      if (LakePackClient.replacedOrGone(e) &&
-          await client.keepsOutlines(manifest)) {
-        return null;
-      }
-      return switch (e.reason) {
-        LakePackFailure.network => LakeDownloadFailure.network,
-        LakePackFailure.httpStatus ||
-        LakePackFailure.missing => LakeDownloadFailure.httpStatus,
-        _ => LakeDownloadFailure.checksumMismatch,
-      };
-    }
-    // Keeping is best effort in the client; offline it has to be there.
-    if (!await client.keepsOutlines(manifest)) {
-      return LakeDownloadFailure.storage;
-    }
-    // A locator that could not read the outlines before can place the
-    // diver's sites now. One nobody has read yet is left alone.
-    for (final locator in [lakeLocatorProvider, lakeKeptLocatorProvider]) {
-      if (ref.exists(locator) && ref.read(locator).value == null) {
-        ref.invalidate(locator);
-      }
-    }
-    return null;
   }
 
   /// Stops the download of lake [waterId] at its next chunk; what is on disk

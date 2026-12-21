@@ -1,8 +1,8 @@
-import 'dart:convert';
-
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
@@ -13,11 +13,7 @@ import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
-
-import '../../lake_map/presentation/lake_map_fixtures.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 
 void main() {
   tearDown(() => LocalCacheDatabaseService.instance.resetForTesting());
@@ -28,18 +24,36 @@ void main() {
     expect(container.read(bathymetryRepositoryProvider), isNull);
   });
 
-  test('repository provider builds once the cache DB exists', () {
+  test('repository provider builds once the cache DB exists', () async {
     final db = LocalCacheDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
     addTearDown(db.close);
     LocalCacheDatabaseService.instance.setTestDatabase(db);
-    final container = ProviderContainer();
+    var requests = 0;
+    final container = ProviderContainer(
+      overrides: [
+        // Building the repository starts a due fetch of the lake pack
+        // (issue #1511); here the host has nothing published.
+        lakePackClientProvider.overrideWithValue(
+          LakePackClient(
+            client: MockClient((req) async {
+              requests++;
+              return http.Response('', 404);
+            }),
+            url: Uri.parse('https://example.org/manifest.json'),
+          ),
+        ),
+        lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+      ],
+    );
     addTearDown(container.dispose);
     expect(
       container.read(bathymetryRepositoryProvider),
       isA<BathymetryRepository>(),
     );
+    await container.read(lakeLocatorProvider.notifier).refresh();
+    expect(requests, 1);
   });
 
   test(
@@ -263,100 +277,6 @@ void main() {
       expect(await container.read(bathymetryGridProvider(cell).future), isNull);
       expect(calls, 1); // definitive answer cached, not re-fetched
     });
-  });
-
-  test('the lake pack sweep runs when anything loads the pack, without a '
-      'lookup, and never loads it itself', () async {
-    final db = LocalCacheDatabase(
-      NativeDatabase.memory(setup: registerAppSqlFunctions),
-    );
-    addTearDown(db.close);
-    LocalCacheDatabaseService.instance.setTestDatabase(db);
-    final captions = Map.of(lakePackSourceCaptions);
-    addTearDown(
-      () => lakePackSourceCaptions
-        ..clear()
-        ..addAll(captions),
-    );
-    // A cell in the lake, answered by another source before the pack was
-    // known: later lookups are cache hits that never ask the pack.
-    const inLake = GeoPoint(47.05, 9.05);
-    await BathymetryRepository(
-      db: db,
-      resolver: BathymetryResolver(
-        sources: [
-          FlakySource(
-            () => BathymetryGrid(
-              originLat: 47.04,
-              originLon: 9.04,
-              cellSizeLatDeg: 0.004,
-              cellSizeLonDeg: 0.004,
-              rows: 2,
-              cols: 2,
-              depthsMeters: const [10, 20, 30, 40],
-              sourceId: 'gmrt',
-              resolutionMeters: 61,
-              fetchedAt: DateTime.utc(2026, 7, 28),
-            ),
-          ),
-        ],
-      ),
-    ).getGrid(inLake);
-    Future<int> rows() async =>
-        (await db.select(db.bathymetryCache).get()).length;
-    expect(await rows(), 1);
-
-    final locator = LakeLocator(
-      manifest: lakeManifest(),
-      outlines: LakeOutline.parseCollection(
-        jsonEncode({
-          'type': 'FeatureCollection',
-          'features': [
-            {
-              'type': 'Feature',
-              'id': 'ch-test',
-              'properties': {'name': 'Testsee'},
-              'geometry': {
-                'type': 'Polygon',
-                'coordinates': [
-                  [
-                    [9.0, 47.0],
-                    [9.1, 47.0],
-                    [9.1, 47.1],
-                    [9.0, 47.1],
-                    [9.0, 47.0],
-                  ],
-                ],
-              },
-            },
-          ],
-        }),
-      ),
-    );
-    var loads = 0;
-    final container = ProviderContainer(
-      overrides: [
-        lakeLocatorProvider.overrideWith((ref) async {
-          loads++;
-          return locator;
-        }),
-        lakeKeptLocatorProvider.overrideWith((ref) async => null),
-      ],
-    );
-    addTearDown(container.dispose);
-    container.read(bathymetryRepositoryProvider);
-    await pumpEventQueue();
-    expect(loads, 0, reason: 'the sweep never loads the pack');
-    expect(await rows(), 1);
-
-    // A screen loads the pack.
-    final screen = container.listen(lakeLocatorProvider, (_, _) {});
-    addTearDown(screen.close);
-    await container.read(lakeLocatorProvider.future);
-    for (var i = 0; i < 100 && await rows() > 0; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-    expect(await rows(), 0);
   });
 }
 

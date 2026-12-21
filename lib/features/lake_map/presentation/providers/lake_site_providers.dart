@@ -18,9 +18,9 @@ import 'package:submersion/features/nav_track/domain/nav_track_georef.dart';
 /// site's seascape then keeps its own terrain.
 ///
 /// Never waits for the network, since every site's 3D view waits for this
-/// answer: while the published pack is still loading (or cannot be reached)
-/// it answers from the copy kept on disk, or null without one, and answers
-/// again once the pack has loaded.
+/// answer: it decides with the coverage known on the device
+/// ([lakeLocatorProvider]), the copy kept from an earlier run until a check
+/// brings the published release, and answers again when that changes it.
 final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   ref,
   siteId,
@@ -28,7 +28,7 @@ final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   final site = await ref.watch(siteProvider(siteId).future);
   final location = site?.location;
   if (location == null) return null;
-  final locator = await ref.watch(lakeLocatorNowProvider.future);
+  final locator = await ref.watch(lakeLocatorProvider.future);
   return locator?.waterAt(location);
 });
 

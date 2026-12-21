@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -12,7 +11,6 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
-import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -81,6 +79,7 @@ void main() {
         lakePackManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [water]),
         ),
+        lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
         lakeOfflineStoreProvider.overrideWith((ref) async => store),
         lakeTileCacheProvider.overrideWith((ref) async => cache),
         lakeTileRepositoryProvider.overrideWith(
@@ -184,6 +183,28 @@ void main() {
     expect(await store.fileFor(renamed), isNull);
   });
 
+  test('only a release fetched in this run removes a copy: the coverage kept '
+      'from an earlier one may be older than the copy', () async {
+    final renamed = _water().copyWith(id: 'ch-renamed');
+    await store.download(renamed, manifest: lakeManifest(waters: [renamed]));
+    final kept = ProviderContainer(
+      overrides: [
+        lakePackManifestProvider.overrideWith(
+          (ref) async => lakeManifest(waters: [_water()]),
+        ),
+        lakeLocatorProvider.overrideWith(() => FixedLakeCoverage(null, false)),
+        lakeOfflineStoreProvider.overrideWith((ref) async => store),
+        lakeTileCacheProvider.overrideWith((ref) async => cache),
+        lakeTileRepositoryProvider.overrideWith(
+          (ref) async => LakeTileRepository(cache: cache, offline: store),
+        ),
+      ],
+    );
+    addTearDown(kept.dispose);
+    expect(await kept.read(lakeOfflineLakesProvider.future), isEmpty);
+    expect(await store.fileFor(renamed), isNotNull);
+  });
+
   test('an offline folder that cannot be listed fails neither the download '
       'nor the list of offline lakes', () async {
     final water = _water();
@@ -196,6 +217,7 @@ void main() {
         lakePackManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [water]),
         ),
+        lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
         lakeOfflineStoreProvider.overrideWith((ref) async => unlistable),
         lakeTileCacheProvider.overrideWith((ref) async => cache),
         lakeTileRepositoryProvider.overrideWith(
@@ -230,6 +252,7 @@ void main() {
           lakePackManifestProvider.overrideWith(
             (ref) async => lakeManifest(waters: [current]),
           ),
+          lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
           lakeOfflineStoreProvider.overrideWith((ref) async => store),
           lakeTileCacheProvider.overrideWith((ref) async => cache),
           lakeTileRepositoryProvider.overrideWith(
@@ -246,139 +269,6 @@ void main() {
       expect(read.asset.sha256, older.asset.sha256);
     },
   );
-
-  group('outlines', () {
-    final outlines = utf8.encode(
-      jsonEncode({
-        'type': 'FeatureCollection',
-        'features': [
-          {
-            'type': 'Feature',
-            'id': 'ch-test',
-            'properties': {'name': 'Testsee'},
-            'geometry': {
-              'type': 'Polygon',
-              'coordinates': [
-                [
-                  [9.0, 47.0],
-                  [9.1, 47.0],
-                  [9.1, 47.1],
-                  [9.0, 47.0],
-                ],
-              ],
-            },
-          },
-        ],
-      }),
-    );
-    final outlinesUrl = Uri.parse('https://example.org/outlines.geojson');
-
-    LakePackManifest manifestWithOutlines(LakeWater water) =>
-        lakeManifest(waters: [water]).copyWith(
-          outlines: LakePackAsset(
-            url: outlinesUrl,
-            size: outlines.length,
-            sha256: sha256.convert(outlines).toString(),
-          ),
-        );
-
-    ({ProviderContainer container, LakePackClient client}) withOutlines(
-      Future<http.Response> Function(http.Request) handler,
-    ) {
-      final water = _water();
-      final client = LakePackClient(
-        client: MockClient(handler),
-        url: Uri.parse('https://example.org/manifest.json'),
-        store: () async => Directory(p.join(temp.path, 'pack')),
-      );
-      final c = ProviderContainer(
-        overrides: [
-          lakePackManifestProvider.overrideWith(
-            (ref) async => manifestWithOutlines(water),
-          ),
-          lakePackClientProvider.overrideWithValue(client),
-          lakeOfflineStoreProvider.overrideWith((ref) async => store),
-          lakeTileCacheProvider.overrideWith((ref) async => cache),
-          lakeTileRepositoryProvider.overrideWith(
-            (ref) async => LakeTileRepository(cache: cache, offline: store),
-          ),
-        ],
-      );
-      addTearDown(c.dispose);
-      return (container: c, client: client);
-    }
-
-    test('a download keeps the lake outlines for use offline', () async {
-      final (:container, :client) = withOutlines(
-        (req) async => req.url == outlinesUrl
-            ? http.Response.bytes(outlines, 200)
-            : http.Response('', 404),
-      );
-      final water = _water();
-      final failure = await container
-          .read(lakeDownloadsProvider.notifier)
-          .download(water);
-      expect(failure, isNull);
-      expect(await client.keepsOutlines(manifestWithOutlines(water)), isTrue);
-      expect(await container.read(lakeOfflineLakesProvider.future), {
-        water.id: LakeOfflineState.current,
-      });
-    });
-
-    test('without the outlines the download fails and the lake stays '
-        'online', () async {
-      final (:container, client: _) = withOutlines(
-        (req) async => throw http.ClientException('offline'),
-      );
-      final water = _water();
-      final failure = await container
-          .read(lakeDownloadsProvider.notifier)
-          .download(water);
-      expect(failure, LakeDownloadFailure.network);
-      expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
-      expect(await store.fileFor(water), isNull);
-    });
-
-    test('outlines that do not match the manifest fail the download', () async {
-      final (:container, client: _) = withOutlines(
-        (req) async => http.Response('{"type":"FeatureCollection"}', 200),
-      );
-      final failure = await container
-          .read(lakeDownloadsProvider.notifier)
-          .download(_water());
-      expect(failure, LakeDownloadFailure.checksumMismatch);
-    });
-
-    test('outlines gone at the URL still let the download go on when a '
-        'verified copy for the manifest is kept', () async {
-      final water = _water();
-      final (container: _, :client) = withOutlines(
-        (req) async => req.url == outlinesUrl
-            ? http.Response.bytes(outlines, 200)
-            : http.Response('', 404),
-      );
-      // A first, online fetch keeps the outlines on disk.
-      await client.fetchOutlines(manifestWithOutlines(water));
-      final (container: later, client: _) = withOutlines(
-        (req) async => http.Response('', 404),
-      );
-      final failure = await later
-          .read(lakeDownloadsProvider.notifier)
-          .download(water);
-      expect(failure, isNull);
-    });
-
-    test('outlines the release no longer has fail as an HTTP error, not '
-        'as a damaged file', () async {
-      final (:container, client: _) = withOutlines(
-        (req) async => http.Response('', 404),
-      );
-      final failure = await container
-          .read(lakeDownloadsProvider.notifier)
-          .download(_water());
-      expect(failure, LakeDownloadFailure.httpStatus);
-    });
-  });
 
   test('a cache that cannot be cleared reports it', () async {
     final failing = ProviderContainer(

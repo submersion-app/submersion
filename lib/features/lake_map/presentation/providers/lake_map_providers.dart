@@ -28,11 +28,12 @@ final lakeWaterProvider = FutureProvider.autoDispose.family<LakeWater?, String>(
 );
 
 /// The diver's own dive sites in a water: inside its outline or within the
-/// shore tolerance. Decided like the site's own lake ([lakeLocatorNowProvider]),
-/// so a site's lake view never waits for the network for them.
+/// shore tolerance. Decided from the coverage known on the device
+/// ([lakeLocatorProvider]), like the site's own lake, so a site's lake view
+/// never waits for the network for them.
 final lakeSitesProvider = FutureProvider.autoDispose
     .family<List<DiveSite>, String>((ref, waterId) async {
-      final locator = await ref.watch(lakeLocatorNowProvider.future);
+      final locator = await ref.watch(lakeLocatorProvider.future);
       if (locator == null) return const [];
       final sites = await ref.watch(sitesProvider.future);
       return [

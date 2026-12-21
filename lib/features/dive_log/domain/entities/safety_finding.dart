@@ -8,7 +8,8 @@ enum SafetyRuleId {
   sawtoothProfile,
   highSurfaceGf,
   lateGasSwitch,
-  isobaricCounterdiffusion;
+  isobaricCounterdiffusion,
+  gasSharing;
 
   String get dbValue => name;
 
@@ -54,7 +55,9 @@ class SafetyFinding extends Equatable {
   final int? endTimestamp;
 
   /// Rule-specific value: peak ascent rate (m/min), max ceiling excess (m),
-  /// remaining safety-stop seconds, sawtooth cycle count, or surface GF (%).
+  /// remaining safety-stop seconds, sawtooth cycle count, surface GF (%), or
+  /// for gas sharing the diver's consumption in the period over their usual
+  /// consumption (about 2 for the donor, about 0 on the buddy's gas).
   final double? value;
 
   final int engineVersion;

@@ -13,7 +13,3 @@ LakeWater lakeWaterToRead(LakeWater water, LakePackManifest? offline) {
   }
   return water;
 }
-
-/// The revision of [water]'s archive: the start of its SHA-256, as the tile
-/// cache folders and the offline file names carry it.
-String lakeRevisionOf(LakeWater water) => water.asset.sha256.substring(0, 12);
