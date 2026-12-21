@@ -40,33 +40,25 @@ Uint8List _tile() {
 }
 
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail, this.revision})
-    : super(cache: LakeTileCache(Directory.systemTemp));
+  _Repo({this.fail}) : super(cache: LakeTileCache(Directory.systemTemp));
 
   final Exception? fail;
-
-  /// The archive revision the tiles come from; null for the current one.
-  final String? revision;
   int reads = 0;
+
+  /// The archive revisions the tiles were read from.
+  final Set<String> readFrom = {};
   final Uint8List _bytes = _tile();
 
   @override
-  Future<({Uint8List? bytes, String revision})> tileWithRevision(
-    LakeWater water,
-    int z,
-    int x,
-    int y,
-  ) async {
+  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
     reads++;
+    readFrom.add(water.asset.sha256);
     if (fail != null) throw fail!;
-    return (
-      bytes: _bytes,
-      revision: revision ?? LakeTileRepository.revisionOf(water),
-    );
+    return _bytes;
   }
 }
 
-LakeWater _water() => LakeWater(
+LakeWater _water({String sha = 'a'}) => LakeWater(
   id: 'ch-test',
   name: 'Testsee',
   country: 'CH',
@@ -78,7 +70,7 @@ LakeWater _water() => LakeWater(
   asset: LakePackAsset(
     url: Uri.parse('https://example.org/a.pmtiles'),
     size: 1,
-    sha256: 'a' * 64,
+    sha256: sha * 64,
   ),
 );
 
@@ -121,12 +113,17 @@ void main() {
   const inLake = GeoPoint(47.05, 9.05);
   const outside = GeoPoint(46.5, 8.0);
 
-  LakePackSource source({_Repo? repo, Object? locatorError}) => LakePackSource(
+  LakePackSource source({
+    _Repo? repo,
+    Object? locatorError,
+    Future<LakePackManifest?> Function()? offline,
+  }) => LakePackSource(
     locator: () async {
       if (locatorError != null) throw locatorError;
       return _locator();
     },
     tiles: () async => repo ?? _Repo(),
+    offline: offline,
   );
 
   test('declines outside its lakes, names the survey inside', () async {
@@ -334,15 +331,30 @@ void main() {
 
   test('a grid from an older offline archive carries that revision and is '
       'provisional; from the current one it is final', () async {
+    final older = _water(sha: 'b');
+    final repo = _Repo();
     final stale = await source(
-      repo: _Repo(revision: 'b' * 12),
+      repo: repo,
+      offline: () async => _locator().manifest.copyWith(waters: [older]),
     ).fetch(inLake, spanMeters: 2000);
+    expect(repo.readFrom, {'b' * 64}, reason: 'read from the downloaded copy');
     expect(stale.sourceId, 'lakepack:swissbathy3d:ch-test:${'b' * 12}');
     expect(stale.provisional, isTrue);
 
     final current = await source().fetch(inLake, spanMeters: 2000);
     expect(current.sourceId, 'lakepack:swissbathy3d:ch-test:${'a' * 12}');
     expect(current.provisional, isFalse);
+  });
+
+  test('a folder of offline lakes that cannot be read leaves the lake to the '
+      'network', () async {
+    final repo = _Repo();
+    final grid = await source(
+      repo: repo,
+      offline: () async => throw const FileSystemException('denied'),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(repo.readFrom, {'a' * 64});
+    expect(grid.provisional, isFalse);
   });
 
   test('reports each manifest once and takes its captions', () async {

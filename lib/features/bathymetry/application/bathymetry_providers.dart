@@ -113,6 +113,10 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
       // still answering, so no lookup waits for the network.
       keptLocator: () => ref.read(lakeKeptLocatorProvider.future),
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
+      // From the store itself: offlineLakesProvider retries a folder that
+      // cannot be listed, and a depth lookup must not wait for that.
+      offline: () async =>
+          (await ref.read(lakeOfflineStoreProvider.future))?.offlineManifest(),
       // Cached rows never expire on their own, so when a manifest is first
       // seen: grids of lake revisions no longer published go, and so do the
       // cells another source answered before the pack was known (issue

@@ -7,6 +7,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
@@ -212,16 +213,18 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     );
     final center = focus?.center;
     final imagery = ref.watch(lakeImageryClientProvider);
+    // A revision downloaded for offline use still opens the lake offline.
+    final read = lakeWaterToRead(water, ref.watch(offlineLakesProvider).value);
     return Stack(
       fit: StackFit.expand,
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${water.asset.sha256}_${exaggeration}_'
+            'lakeTerrain_${water.id}_${read.asset.sha256}_${exaggeration}_'
             '$_attempt',
           ),
           water: water,
-          readTile: (z, x, y) => repository.tile(water, z, x, y),
+          readTile: (z, x, y) => repository.tile(read, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
           controls: controls,
           markers: markers,

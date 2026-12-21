@@ -554,4 +554,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Argon'), findsNothing);
   });
+
+  testWidgets('a saved hose is not offered (#5753)', (tester) async {
+    final withHose = _saved.copyWith(
+      items: [
+        ..._saved.items,
+        _item('i3', 'Hookah', role: TankRole.surfaceSupply),
+      ],
+    );
+    await tester.pumpWidget(_harness([withHose]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved cylinders (2)'), findsOneWidget);
+    await tester.tap(find.text('Saved cylinders (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hookah'), findsNothing);
+  });
 }

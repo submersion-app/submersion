@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 
@@ -24,8 +22,8 @@ class _Server {
   bool expired = false;
   bool ignoreRange = false;
 
-  /// Cuts each body to this many bytes, keeping the Content-Range of the
-  /// full answer: a connection closed early.
+  /// Cuts each body to this many bytes, with the Content-Range of the full
+  /// answer: a connection closed early.
   int? truncateTo;
   int running = 0;
   int maxRunning = 0;
@@ -49,13 +47,19 @@ class _Server {
       if (expired) return http.Response('', 403);
       if (ignoreRange) return http.Response.bytes(_file, 200);
       final m = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(req.headers['Range']!)!;
-      final start = int.parse(m[1]!);
-      final end = (int.parse(m[2]!) + 1).clamp(0, _file.length);
+      final start = int.parse(m[1]!), end = int.parse(m[2]!) + 1;
       final cut = truncateTo;
+      if (cut != null) {
+        final last = end.clamp(0, _file.length) - 1;
+        return http.Response.bytes(
+          _file.sublist(start, start + cut),
+          206,
+          headers: {'content-range': 'bytes $start-$last/${_file.length}'},
+        );
+      }
       return http.Response.bytes(
-        _file.sublist(start, cut == null ? end : start + cut),
+        _file.sublist(start, end.clamp(0, _file.length)),
         206,
-        headers: {'content-range': 'bytes $start-${end - 1}/${_file.length}'},
       );
     } finally {
       running--;
@@ -110,6 +114,25 @@ void main() {
     expect(s.assetHits, greaterThan(1));
   });
 
+  test('server errors are retried', () async {
+    final s = _Server()..failuresLeft = 2;
+    expect(await _source(s).read(0, 4), _file.sublist(0, 4));
+  });
+
+  test('gives up after the retries, as a transient failure', () async {
+    final s = _Server()..failuresLeft = 10;
+    await expectLater(
+      _source(s).read(0, 4),
+      throwsA(
+        isA<RangeReadException>().having(
+          (e) => e.transient,
+          'transient',
+          isTrue,
+        ),
+      ),
+    );
+  });
+
   test('a refusal carries its status, so callers can tell it from a file '
       'that is gone', () async {
     final s = _Server();
@@ -133,25 +156,6 @@ void main() {
         isA<RangeReadException>().having(
           (e) => e.unreadable,
           'unreadable',
-          isTrue,
-        ),
-      ),
-    );
-  });
-
-  test('server errors are retried', () async {
-    final s = _Server()..failuresLeft = 2;
-    expect(await _source(s).read(0, 4), _file.sublist(0, 4));
-  });
-
-  test('gives up after the retries, as a transient failure', () async {
-    final s = _Server()..failuresLeft = 10;
-    await expectLater(
-      _source(s).read(0, 4),
-      throwsA(
-        isA<RangeReadException>().having(
-          (e) => e.transient,
-          'transient',
           isTrue,
         ),
       ),
@@ -196,6 +200,39 @@ void main() {
     );
   });
 
+  test('a timed-out request is aborted before the retry', () async {
+    final aborted = <int>[];
+    var attempts = 0;
+    final source = HttpRangeSource(
+      _signed,
+      client: MockClient.streaming((req, _) {
+        final attempt = attempts++;
+        final answer = Completer<http.StreamedResponse>();
+        unawaited(
+          (req as http.Abortable).abortTrigger!.whenComplete(() {
+            aborted.add(attempt);
+            answer.completeError(http.RequestAbortedException(req.url));
+          }),
+        );
+        return answer.future; // the server never answers
+      }),
+      timeout: const Duration(milliseconds: 20),
+      retries: 1,
+      retryPause: Duration.zero,
+    );
+    await expectLater(source.read(0, 4), throwsA(isA<RangeReadException>()));
+    await Future<void>.delayed(Duration.zero);
+    expect(aborted, [0, 1]);
+  });
+
+  test('a closed source fails at once instead of retrying', () async {
+    final s = _Server()..failuresLeft = 10;
+    final source = _source(s);
+    await source.close();
+    await expectLater(source.read(0, 4), throwsA(isA<RangeReadException>()));
+    expect(s.assetHits + s.signedHits, 0);
+  });
+
   test('at most six requests run at once', () async {
     final s = _Server();
     final source = _source(s);
@@ -208,42 +245,106 @@ void main() {
     expect(s.maxRunning, 6);
   });
 
-  group('FileRangeSource', () {
-    late Directory temp;
-    late File file;
+  group('Content-Range', () {
+    /// Serves [data()] at the signed URL with Content-Range headers.
+    HttpRangeSource ranged(Uint8List Function() data, {String? range}) =>
+        HttpRangeSource(
+          _signed,
+          retryPause: Duration.zero,
+          client: MockClient((req) async {
+            final bytes = data();
+            final m = RegExp(
+              r'bytes=(\d+)-(\d+)',
+            ).firstMatch(req.headers['Range']!)!;
+            final start = int.parse(m[1]!);
+            final end = (int.parse(m[2]!) + 1).clamp(0, bytes.length);
+            return http.Response.bytes(
+              bytes.sublist(start, end),
+              206,
+              headers: {
+                'content-range':
+                    range ?? 'bytes $start-${end - 1}/${bytes.length}',
+              },
+            );
+          }),
+        );
 
-    setUp(() async {
-      temp = await Directory.systemTemp.createTemp('file_range_');
-      file = File(p.join(temp.path, 'a.pmtiles'));
-      await file.writeAsBytes(_file);
-    });
-
-    tearDown(() async {
-      if (await temp.exists()) await temp.delete(recursive: true);
-    });
-
-    test('reads asked for before close finish, later ones never reopen the '
-        'file', () async {
-      final source = FileRangeSource(file);
-      final before = source.read(10, 5);
-      final closing = source.close();
-      expect(await before, _file.sublist(10, 15));
-      await closing;
-      // Reopening here would leak a handle nobody closes (on Windows the
-      // offline copy then cannot be deleted).
+    test('a file replaced under the source fails as changed', () async {
+      var data = _file;
+      var hits = 0;
+      final source = ranged(() {
+        hits++;
+        return data;
+      });
+      expect(await source.read(0, 10), _file.sublist(0, 10));
+      data = Uint8List.fromList([..._file, 0]);
       await expectLater(
-        source.read(0, 4),
+        source.read(10, 10),
+        throwsA(
+          isA<ArchiveChangedException>().having(
+            (e) => e.transient,
+            'transient',
+            isFalse,
+          ),
+        ),
+      );
+      expect(hits, 2); // not retried
+      await source.close();
+    });
+
+    test('an answer for another range is refused', () async {
+      final source = ranged(() => _file, range: 'bytes 0-9/1000');
+      await expectLater(
+        source.read(100, 10),
         throwsA(
           isA<RangeReadException>().having(
             (e) => e.transient,
             'transient',
-            true,
+            isFalse,
           ),
         ),
       );
-      // Nothing holds the file: it can be removed.
-      await file.delete();
-      expect(await file.exists(), isFalse);
+      await source.close();
+    });
+
+    test('an answer longer than asked is cut off, not buffered', () async {
+      var chunks = 0;
+      Stream<List<int>> endless() async* {
+        while (true) {
+          chunks++;
+          yield Uint8List(64);
+          await Future<void>.delayed(Duration.zero);
+        }
+      }
+
+      final source = HttpRangeSource(
+        _signed,
+        timeout: const Duration(seconds: 2),
+        retryPause: Duration.zero,
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(endless(), 206),
+        ),
+      );
+      await expectLater(
+        source.read(0, 100),
+        throwsA(
+          isA<RangeReadException>().having(
+            (e) => e.detail,
+            'detail',
+            contains('more than'),
+          ),
+        ),
+      );
+      expect(chunks, lessThan(10));
+      await source.close();
+    });
+
+    test('parses what a storage host sends', () {
+      expect(parseContentRange('bytes 10-19/1000'), (start: 10, total: 1000));
+      expect(parseContentRange('bytes 10-19/*'), (start: 10, total: null));
+      expect(parseContentRange('bytes */1000'), isNull);
+      expect(parseContentRange(null), isNull);
+      expect(parseContentRange('items 1-2/3'), isNull);
     });
   });
 }

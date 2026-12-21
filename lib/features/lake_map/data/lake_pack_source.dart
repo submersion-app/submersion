@@ -17,6 +17,7 @@ import 'package:submersion/features/lake_map/data/tiles/pmtiles_reader.dart';
 import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 
 const _log = LoggerService('lakePackSource');
 
@@ -35,6 +36,7 @@ class LakePackSource implements BathymetrySource {
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
     Future<LakeLocator?> Function()? keptLocator,
+    Future<LakePackManifest?> Function()? offline,
     this.onLocator,
     this.targetCells = 1024,
     this.maxCells = 2048,
@@ -43,6 +45,7 @@ class LakePackSource implements BathymetrySource {
     DateTime Function()? clock,
   }) : _locator = locator,
        _keptLocator = keptLocator,
+       _offline = offline,
        _tiles = tiles,
        _clock = clock ?? DateTime.now;
 
@@ -114,7 +117,7 @@ class LakePackSource implements BathymetrySource {
   /// manifest's current one (an older offline copy).
   static String gridSourceId(LakeWater water, {String? revision}) =>
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
-      '${revision ?? LakeTileRepository.revisionOf(water)}';
+      '${revision ?? lakeRevisionOf(water)}';
 
   /// Every grid source id the [manifest] can produce.
   static Set<String> gridSourceIds(LakePackManifest manifest) => {
@@ -134,6 +137,10 @@ class LakePackSource implements BathymetrySource {
   /// network; null keeps none.
   final Future<LakeLocator?> Function()? _keptLocator;
   final Future<LakeTileRepository?> Function() _tiles;
+
+  /// The entries of the lakes downloaded for offline use (see
+  /// [lakeWaterToRead]); null keeps none.
+  final Future<LakePackManifest?> Function()? _offline;
 
   /// Cells across the span the zoom level is chosen for.
   final int targetCells;
@@ -289,17 +296,15 @@ class LakePackSource implements BathymetrySource {
     final x0 = _tileX(west, n), x1 = _tileX(east, n);
     final y0 = _tileY(north, n), y1 = _tileY(south, n);
 
+    // A revision downloaded for offline use still serves a lake whose
+    // manifest has moved on.
+    final read = lakeWaterToRead(water, await _offlineSafely());
     final tiles = <int, Uint8List>{};
-    // The archive revisions the tiles came from: an older offline copy
-    // still serves a lake whose manifest has moved on.
-    final revisions = <String>{};
     try {
       await Future.wait([
         for (var y = y0; y <= y1; y++)
           for (var x = x0; x <= x1; x++)
-            repo.tileWithRevision(water, zoom, x, y).then((read) {
-              revisions.add(read.revision);
-              final bytes = read.bytes;
+            repo.tile(read, zoom, x, y).then((bytes) {
               if (bytes != null) {
                 tiles[(y - y0) * (x1 - x0 + 1) + (x - x0)] = bytes;
               }
@@ -335,16 +340,15 @@ class LakePackSource implements BathymetrySource {
       north: north,
       west: west,
       east: east,
-      waterLevelM: water.waterLevelM,
+      waterLevelM: read.waterLevelM,
       maxCells: maxCells,
     );
     final grid = await _decode(job);
-    // A grid read (even in part) from an older archive is named after that
-    // revision and kept provisional: it is drawn, but no row is written, so
-    // once the current archive is there the next resolve reads it instead
-    // of a cached grid from the old one.
-    final current = LakeTileRepository.revisionOf(water);
-    final older = revisions.where((r) => r != current);
+    // A grid read from an older archive is named after that revision and
+    // kept provisional: it is drawn, but no row is written, so once the
+    // current archive is there the next resolve reads it instead of a
+    // cached grid from the old one.
+    final older = read.asset.sha256 != water.asset.sha256;
     return BathymetryGrid(
       originLat: grid.originLat,
       originLon: grid.originLon,
@@ -355,12 +359,24 @@ class LakePackSource implements BathymetrySource {
       depthsMeters: grid.depths,
       sourceId: gridSourceId(
         water,
-        revision: older.isEmpty ? null : older.first,
+        revision: older ? lakeRevisionOf(read) : null,
       ),
       resolutionMeters: grid.cellLat * _metresPerDegree,
       fetchedAt: DateTime.now(),
-      provisional: older.isNotEmpty,
+      provisional: older,
     );
+  }
+
+  /// The entries of the lakes downloaded for offline use, or null. Never
+  /// throws: a folder that cannot be listed offers no downloaded copy, and
+  /// the lake is read over the network.
+  Future<LakePackManifest?> _offlineSafely() async {
+    try {
+      return await _offline?.call();
+    } on Object catch (e) {
+      _log.debug('Offline lakes unreadable', error: e);
+      return null;
+    }
   }
 
   /// Decodes on a background isolate. Static, so the closure sent there

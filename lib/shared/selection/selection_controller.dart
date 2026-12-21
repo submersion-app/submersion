@@ -284,7 +284,12 @@ class SelectionController extends ValueNotifier<SelectionState> {
   }
 
   /// Leave selection mode and discard the selection.
+  ///
+  /// Does nothing once disposed: the selection bar exits after an awaited
+  /// action, and the surface that owned the controller can be gone by then,
+  /// as a pane is when the window narrows past the master-detail breakpoint.
   void exit() {
+    if (_disposed) return;
     _edits++;
     value = SelectionState.inactive;
   }

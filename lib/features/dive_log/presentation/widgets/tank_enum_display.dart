@@ -30,6 +30,7 @@ extension TankRoleDisplay on TankRole {
     TankRole.diluent => l10n.enum_tankRole_diluent,
     TankRole.oxygenSupply => l10n.enum_tankRole_oxygenSupply,
     TankRole.suitInflation => l10n.enum_tankRole_suitInflation,
+    TankRole.surfaceSupply => l10n.enum_tankRole_surfaceSupply,
   };
 
   /// The glyph for how this cylinder is carried (issue #2901). Roles carried
@@ -48,6 +49,8 @@ extension TankRoleDisplay on TankRole {
     TankRole.bailout => SubmersionIcons.tankSlung,
     TankRole.pony || TankRole.suitInflation => SubmersionIcons.tankPony,
     TankRole.diluent || TankRole.oxygenSupply => SubmersionIcons.tankRebreather,
+    // A hose from the surface, not a cylinder on the diver (issue #5753).
+    TankRole.surfaceSupply => SubmersionIcons.tankSurfaceSupply,
   };
 }
 

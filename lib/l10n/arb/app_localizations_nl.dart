@@ -8710,6 +8710,36 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_editSighting_save => 'Wijzigingen opslaan';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'Soort wijzigen';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Soort wijzigen?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return '$from wijzigen in $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'Deze duik heeft al $to. Bij het opslaan worden de twee waarnemingen samengevoegd: aantallen worden opgeteld, notities samengevoegd en de vroegere tijd blijft behouden.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fototags worden',
+      one: '$count fototag wordt',
+    );
+    return '$_temp0 ook gewijzigd in $to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Wijzigen';
+
+  @override
   String get diveLog_edit_add => 'Toevoegen';
 
   @override
@@ -11772,6 +11802,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveLog_cylinders_hydrotankNote =>
       'De druk van de Hydrotank meet het verbruikte gas niet';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Vanaf het oppervlak gevoed, dus zonder gasverbruik.';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -16012,6 +16046,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Droogpakfles';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Oppervlaktevoorziening';
 
   @override
   String get enum_tankRole_twinSet => 'Dubbelset';
@@ -25050,6 +25087,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get planning_summary_savedPlans => 'Opgeslagen plannen';
+
+  @override
+  String get planning_summary_deleteChanged =>
+      'Deze plannen zijn intussen gewijzigd, dus er is niets verwijderd. Controleer ze en probeer het opnieuw.';
 
   @override
   String get planning_summary_noPlans => 'Nog geen opgeslagen plannen';
@@ -35863,6 +35904,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Oppervlaktevoorziening';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
@@ -60916,6 +60960,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'Andere soorten...';
+
+  @override
+  String get media_species_changeSpecies => 'Soort wijzigen';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Soort van $name wijzigen';
+  }
 
   @override
   String get media_species_noDiveHint =>
