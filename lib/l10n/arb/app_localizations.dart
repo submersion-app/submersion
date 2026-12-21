@@ -40015,6 +40015,42 @@ abstract class AppLocalizations {
   /// **'A gas switch broke the rule of fifths'**
   String get safetyReview_isobaricCounterdiffusion_switch_title;
 
+  /// No description provided for @safetySettings_rule_gasSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas sharing'**
+  String get safetySettings_rule_gasSharing;
+
+  /// No description provided for @safetyReview_gasSharing_donor_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gave gas to a buddy for {duration}'**
+  String safetyReview_gasSharing_donor_title(String duration);
+
+  /// No description provided for @safetyReview_gasSharing_receiver_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathed a buddy\'s gas for {duration}'**
+  String safetyReview_gasSharing_receiver_title(String duration);
+
+  /// No description provided for @diveLog_tooltip_gasSharing_donor.
+  ///
+  /// In en, this message translates to:
+  /// **'{ratio}x usual gas use'**
+  String diveLog_tooltip_gasSharing_donor(String ratio);
+
+  /// No description provided for @diveLog_tooltip_gasSharing_receiver.
+  ///
+  /// In en, this message translates to:
+  /// **'cylinder not used'**
+  String get diveLog_tooltip_gasSharing_receiver;
+
+  /// No description provided for @info_term_gasSharing_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team\'s gas. The review finds it when two diver profiles logged the same dive with cylinder pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth.'**
+  String get info_term_gasSharing_body;
+
   /// No description provided for @safetySettings_rule_highSurfaceGf.
   ///
   /// In en, this message translates to:
@@ -114868,6 +114904,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline copies'**
   String get settings_storageUsage_category_offlineCopies;
+
+  /// Storage usage category: lake depth tiles fetched for the lake map and the lake seascapes, kept as a cache
+  ///
+  /// In en, this message translates to:
+  /// **'Lake depth tiles'**
+  String get settings_storageUsage_category_lakeTiles;
+
+  /// Storage usage category: whole lakes downloaded to use their depth data with no connection
+  ///
+  /// In en, this message translates to:
+  /// **'Offline lakes'**
+  String get settings_storageUsage_category_offlineLakes;
 
   /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
   ///

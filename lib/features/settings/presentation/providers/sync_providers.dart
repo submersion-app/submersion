@@ -694,25 +694,36 @@ final conflictLocalDeviceProvider =
 // call (applyResolutionHints) is a write made inside a callback at merge
 // time, so there is no cached row to go stale.
 final syncServiceProvider = Provider<SyncService>((ref) {
-  return SyncService(
+  // A sync runs on the service it started with, and this provider rebuilds
+  // while one is in flight whenever a dependency changes (the cloud provider
+  // settling at launch, encryption turned on, a sign-out). The callbacks read
+  // through the container, never through [ref]: one reading through the
+  // disposed [ref] threw, failing the sync after every launch (issue #5971).
+  // The replaced service is retired, so its run stops before it pulls or
+  // publishes through the old provider and the notifier runs again.
+  final container = ref.container;
+  final service = SyncService(
     syncRepository: ref.watch(syncRepositoryProvider),
     serializer: ref.watch(syncDataSerializerProvider),
     cloudProvider: ref.watch(cloudStorageProviderProvider),
     syncInitializer: ref.watch(syncInitializerProvider),
     epochStore: ref.watch(libraryEpochStoreProvider),
     encryptionService: ref.watch(syncEncryptionServiceProvider),
-    localizations: () => l10nForLocaleTag(ref.read(localeProvider)),
+    localizations: () => l10nForLocaleTag(container.read(localeProvider)),
     peerNames: ref.watch(peerDeviceNameStoreProvider),
     peerSnapshots: PeerSyncSnapshotStore(ref.watch(sharedPreferencesProvider)),
     // A synced cloud id or upload lifts a gallery search's backoff, and a
     // relink drops the old photo's mapping (spec 6.2).
-    onMediaResolutionHints: (hints) =>
-        ref.read(localAssetCacheRepositoryProvider).applyResolutionHints(hints),
+    onMediaResolutionHints: (hints) => container
+        .read(localAssetCacheRepositoryProvider)
+        .applyResolutionHints(hints),
     // A peer's re-analysis deletes this device's identifications; their
     // crop files and embeddings go with them (issue #4890).
     onIdentificationsDeleted: (deleted) =>
-        ref.read(identificationCleanupProvider).onDeletedBySync(deleted),
+        container.read(identificationCleanupProvider).onDeletedBySync(deleted),
   );
+  ref.onDispose(service.retire);
+  return service;
 });
 
 /// Sync status enum
@@ -1154,13 +1165,15 @@ class SyncNotifier extends StateNotifier<SyncState> {
     });
   }
 
-  void _setupProgressCallback() {
+  /// [floor] is the share of the bar a superseded attempt already filled
+  /// (issue #5971): its rerun fills the rest, so the bar never goes back.
+  void _setupProgressCallback({double floor = 0.0}) {
     _syncService.setProgressCallback((progress) {
       // A launch-triggered sync can outlive this notifier (container torn
       // down mid-upload); progress ticks must not touch a disposed notifier.
       if (!mounted) return;
       state = state.copyWith(
-        progress: progress.progress,
+        progress: floor + (1.0 - floor) * progress.progress,
         message: progress.message,
       );
     });
@@ -1717,6 +1730,73 @@ class SyncNotifier extends StateNotifier<SyncState> {
     await _recordSyncFailure(SyncFailureKind.auth, result.message ?? '');
   }
 
+  /// The backend and account a sync runs against, as far as the notifier
+  /// can tell: a rerun into the same one needs no fresh consent. An account
+  /// still loading counts as unknown, as in [cloudStorageProviderProvider]:
+  /// while it reloads it still reports the previous account, so a switch to
+  /// another account of the same kind would read as no change.
+  String? _currentBackendKey() {
+    final provider = _ref.read(cloudStorageProviderProvider);
+    if (provider == null) return null;
+    final accountAsync = _ref.read(selectedSyncAccountProvider);
+    final account = accountAsync.isLoading ? null : accountAsync.value;
+    return '${provider.providerId}/${account?.id}';
+  }
+
+  /// Runs a sync on the current service, and again, up to three times, while
+  /// a settings change replaces the service under the run: a replaced run
+  /// stops before pulling or publishing through the old provider (issue
+  /// #5971). Null when it stopped instead, with the state set: the notifier
+  /// was disposed, or the current backend needs first-contact confirmation.
+  ///
+  /// [coveredBackend] is the backend and account (see [_currentBackendKey])
+  /// the run already has the diver's go-ahead for: the one a manual sync
+  /// was confirmed against, or the one this device has just adopted its
+  /// whole library from. A rerun into it skips the first-contact check,
+  /// which would ask again about a merge already agreed to, or about the
+  /// adopted library itself (an adopt records no sync time). A rerun into
+  /// any other backend or account is checked.
+  ///
+  /// What the superseded attempts pulled is added to the final result: the
+  /// rerun finds those rows already merged. Their conflicts stay recorded,
+  /// as every unresolved conflict does.
+  Future<SyncResult?> _syncRerunningSuperseded({
+    required String? coveredBackend,
+  }) async {
+    _setupProgressCallback();
+    var result = await _syncService.performSync();
+    var earlierRecords = 0;
+    var earlierConflicts = 0;
+    for (var rerun = 0; result.superseded && rerun < 3; rerun++) {
+      if (!mounted) return null;
+      earlierRecords += result.recordsSynced;
+      earlierConflicts += result.conflictsFound;
+      final covered =
+          coveredBackend != null && _currentBackendKey() == coveredBackend;
+      if (!covered && await firstSyncMergeInfo() != null) {
+        if (!mounted) return null;
+        _log.info(
+          'Not re-running a superseded sync: first contact with the '
+          'current backend needs confirmation',
+        );
+        state = state.copyWith(
+          status: SyncStatus.idle,
+          firstSyncAwaitingConfirmation: true,
+          message: _l10n.settings_cloudSync_message_firstSyncNeedsConfirm,
+          progress: null,
+        );
+        return null;
+      }
+      if (!mounted) return null;
+      _setupProgressCallback(floor: state.progress ?? 0.0);
+      result = await _syncService.performSync();
+    }
+    return result.withEarlierPulls(
+      recordsSynced: earlierRecords,
+      conflictsFound: earlierConflicts,
+    );
+  }
+
   /// One sync, run inside [performSync]'s single flight. True when it
   /// completed successfully (with or without conflicts).
   Future<bool> _runSyncOnce({required bool auto}) async {
@@ -1781,9 +1861,12 @@ class SyncNotifier extends StateNotifier<SyncState> {
       // and a throw before the catch would leave the status on syncing, which
       // refreshState no longer resets (issue #5812), so every later run would
       // be refused as already syncing.
-      _setupProgressCallback();
       _log.debug('Calling _syncService.performSync()...');
-      var result = await _syncService.performSync();
+      final first = await _syncRerunningSuperseded(
+        coveredBackend: _currentBackendKey(),
+      );
+      if (first == null) return false;
+      var result = first;
       if (result.status == SyncResultStatus.authError &&
           preCheckCloudError != null) {
         result = SyncResult(
@@ -1808,12 +1891,17 @@ class SyncNotifier extends StateNotifier<SyncState> {
         if (diveCount == 0) {
           // Nothing local to lose: adopt silently, like an empty device
           // joining sync, then run the normal sync to upload our file.
+          final adoptedFrom = _currentBackendKey();
           final adopt = await _syncService.adoptReplacedLibrary();
           if (adopt.isSuccess) {
             await realignActiveDiverAfterDataReplace(
               _ref.read(sharedPreferencesProvider),
             );
-            result = await _syncService.performSync();
+            final followUp = await _syncRerunningSuperseded(
+              coveredBackend: adoptedFrom,
+            );
+            if (followUp == null) return false;
+            result = followUp;
           } else {
             result = adopt;
           }
@@ -2342,10 +2430,14 @@ final conflictsProvider = FutureProvider.autoDispose<List<SyncConflict>>((
 /// Sync initializer provider
 final syncInitializerProvider = Provider<SyncInitializer>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);
+  // Through the container, as in syncServiceProvider: a sync in flight keeps
+  // the initializer it started with after this provider rebuilds (issue
+  // #5971).
+  final container = ref.container;
   return SyncInitializer(
     syncRepository: ref.watch(syncRepositoryProvider),
     prefs: prefs,
-    localizations: () => l10nForLocaleTag(ref.read(localeProvider)),
+    localizations: () => l10nForLocaleTag(container.read(localeProvider)),
     peerNames: ref.watch(peerDeviceNameStoreProvider),
   );
 });

@@ -24277,6 +24277,31 @@ class AppLocalizationsZh extends AppLocalizations {
       '一次换气违反了五分之一规则';
 
   @override
+  String get safetySettings_rule_gasSharing => '共享气体';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return '向潜伴供气 $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return '呼吸潜伴的气体 $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '平时的 $ratio 倍';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => '气瓶未使用';
+
+  @override
+  String get info_term_gasSharing_body =>
+      '两名潜水员从同一个气瓶呼吸，例如在缺气练习中，或为了平衡队伍的气量。当两个潜水员档案都记录了同一次潜水并带有气瓶压力时，审查会发现它：一个气瓶的压力不再下降，另一个下降得比平时快得多，并且两名潜水员处于相同深度。';
+
+  @override
   String get safetySettings_rule_highSurfaceGf => '出水时梯度因子过高';
 
   @override
@@ -69377,6 +69402,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_storageUsage_category_offlineCopies => '离线副本';
+
+  @override
+  String get settings_storageUsage_category_lakeTiles => '湖泊水深瓦片';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => '离线湖泊';
 
   @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';

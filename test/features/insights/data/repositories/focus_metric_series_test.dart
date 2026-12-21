@@ -109,9 +109,11 @@ void main() {
       );
       await dive('none', day: 3);
 
+      // Surface interval is not a bare column: a dive with nothing stored
+      // takes the gap from the previous dive, so 'none' has one too. Its own
+      // cases live in insights_repository_surface_interval_test.dart.
       final cases = <String, Future<List<TrendDataPoint>>>{
         'avgDepth': repository.getAvgDepthPerDive(),
-        'surfaceInterval': repository.getSurfaceIntervalPerDive(),
         'airTemp': repository.getAirTempPerDive(),
         'visibility': repository.getVisibilityPerDive(),
         'altitude': repository.getAltitudePerDive(),
@@ -123,8 +125,11 @@ void main() {
         expect(points.map((p) => p.diveId), ['a', 'b'], reason: entry.key);
       }
       expect(
-        (await repository.getSurfaceIntervalPerDive()).map((p) => p.value),
-        [10, 90],
+        {
+          for (final p in await repository.getSurfaceIntervalPerDive())
+            if (p.diveId != 'none') p.diveId: p.value,
+        },
+        {'a': 10, 'b': 90},
       );
       expect((await repository.getAltitudePerDive()).map((p) => p.value), [
         0,

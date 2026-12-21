@@ -28,11 +28,12 @@ final lakeWaterProvider = FutureProvider.autoDispose.family<LakeWater?, String>(
 );
 
 /// The diver's own dive sites in a water: inside its outline or within the
-/// shore tolerance. Decided like the site's own lake ([lakeLocatorNowProvider]),
-/// so a site's lake view never waits for the network for them.
+/// shore tolerance. Decided from the coverage known on the device
+/// ([lakeLocatorProvider]), like the site's own lake, so a site's lake view
+/// never waits for the network for them.
 final lakeSitesProvider = FutureProvider.autoDispose
     .family<List<DiveSite>, String>((ref, waterId) async {
-      final locator = await ref.watch(lakeLocatorNowProvider.future);
+      final locator = await ref.watch(lakeLocatorProvider.future);
       if (locator == null) return const [];
       final sites = await ref.watch(sitesProvider.future);
       return [
@@ -97,12 +98,21 @@ class LakeMapControlsNotifier extends Notifier<LakeMapControls> {
     );
   }
 
-  Future<void> update(LakeMapControls controls) async {
+  /// The writes of earlier updates: each update writes once they are done,
+  /// so a quick change is never overtaken by an earlier one that lands late.
+  Future<void> _writes = Future<void>.value();
+
+  Future<void> update(LakeMapControls controls) {
     state = controls;
     final prefs = _prefs;
-    await prefs.setBool(_invertX, controls.invertX);
-    await prefs.setBool(_invertY, controls.invertY);
-    await prefs.setBool(_invertGrab, controls.invertGrab);
+    final done = _writes.then((_) async {
+      await prefs.setBool(_invertX, controls.invertX);
+      await prefs.setBool(_invertY, controls.invertY);
+      await prefs.setBool(_invertGrab, controls.invertGrab);
+    });
+    // A failed write must not stop the later ones.
+    _writes = done.then<void>((_) {}, onError: (Object _) {});
+    return done;
   }
 }
 

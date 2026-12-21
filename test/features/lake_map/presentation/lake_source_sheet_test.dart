@@ -7,7 +7,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/site_scape/presentation/seascape_source_chip.dart';
@@ -250,22 +250,11 @@ void main() {
   });
 
   group('caption of a lake pack grid', () {
+    // The coverage is process-wide; put back what the test sets.
     setUp(() {
-      final captions = Map.of(lakePackSourceCaptions);
-      final sources = Map.of(lakePackSources);
-      final waters = Map.of(lakePackWaterSourceIds);
-      addTearDown(() {
-        lakePackSourceCaptions
-          ..clear()
-          ..addAll(captions);
-        lakePackSources
-          ..clear()
-          ..addAll(sources);
-        lakePackWaterSourceIds
-          ..clear()
-          ..addAll(waters);
-      });
-      rememberLakePackCaptions(lakeManifest());
+      final previous = LakePackCoverage.locator;
+      addTearDown(() => LakePackCoverage.locator = previous);
+      LakePackCoverage.locator = lakeLocator(lakeManifest());
     });
 
     Widget chip(String sourceId, {Future<LakePackManifest?>? manifest}) =>
@@ -295,15 +284,14 @@ void main() {
 
     testWidgets('a caption shown before the manifest is read becomes a link '
         'once it is', (tester) async {
-      lakePackSources.clear();
-      lakePackWaterSourceIds.clear();
+      LakePackCoverage.locator = null;
       final manifest = Completer<LakePackManifest?>();
       await tester.pumpWidget(
         chip('lakepack:bathy:ch-test:1', manifest: manifest.future),
       );
       expect(find.byKey(const ValueKey('lakeSourceCaptionTap')), findsNothing);
       final read = lakeManifest();
-      rememberLakePackCaptions(read);
+      LakePackCoverage.locator = lakeLocator(read);
       manifest.complete(read);
       await tester.pump();
       expect(

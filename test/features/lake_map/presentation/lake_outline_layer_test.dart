@@ -24,7 +24,7 @@ void main() {
       testApp(
         overrides: [
           lakeLocatorProvider.overrideWith(
-            (ref) async => lakeLocator(manifest),
+            () => FixedLakeCoverage(lakeLocator(manifest)),
           ),
         ],
         child: SizedBox(

@@ -13615,6 +13615,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "Un cambio gas ha violato la regola dei quinti",
+  "safetySettings_rule_gasSharing": "Condivisione del gas",
+  "safetyReview_gasSharing_donor_title": "Ha dato gas a un compagno per {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Ha respirato il gas di un compagno per {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x consumo normale",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "bombola non usata",
+  "info_term_gasSharing_body": "Due subacquei respirano da una sola bombola, per esempio in un esercizio di esaurimento gas o per pareggiare il gas della squadra. L'analisi lo rileva quando due profili subacqueo hanno registrato la stessa immersione con la pressione della bombola: una bombola smette di scendere mentre l'altra scende molto più in fretta del solito, e i due subacquei sono alla stessa profondità.",
   "safetySettings_rule_highSurfaceGf": "Fattore di gradiente alto in emersione",
   "safetySettings_analyzeAll": "Analizza tutte le immersioni",
   "safetySettings_analyzeAll_subtitle": "Esegui la revisione di sicurezza su tutte le immersioni con profilo non ancora analizzate",
@@ -21188,6 +21215,8 @@
   "settings_offline_removeAction": "Rimuovi",
   "settings_offline_theCloud": "il cloud",
   "settings_storageUsage_category_offlineCopies": "Copie offline",
+  "settings_storageUsage_category_lakeTiles": "Tasselli di profondità dei laghi",
+  "settings_storageUsage_category_offlineLakes": "Laghi offline",
   "diveLog_edit_siteWeatherReplace_title": "Meteo del nuovo sito?",
   "diveLog_edit_siteWeatherReplace_body": "Questa immersione ha già dei dati meteo. Sostituirli con il meteo di {site}? Temperatura dell'aria e pressione in superficie vengono mantenute.",
   "diveLog_edit_siteWeatherReplace_keep": "Mantieni",

@@ -5,7 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_source_licence.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -238,7 +238,7 @@ class LakeSourceCaptionTap extends ConsumerWidget {
     // A cached grid can be shown before the manifest is read; reading it
     // fills the sources and builds the caption again.
     ref.watch(lakePackManifestProvider);
-    final sources = lakePackSourcesOfGrid(gridId);
+    final sources = LakePackCoverage.sourcesOfGrid(gridId);
     if (sources.isEmpty) return child;
     return Semantics(
       button: true,
