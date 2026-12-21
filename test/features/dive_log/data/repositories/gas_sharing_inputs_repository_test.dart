@@ -292,5 +292,39 @@ void main() {
         throwsA(isA<GasSharingInputsUnreadable>()),
       );
     });
+
+    // Review of #5711: the pressure repository drops a series it cannot
+    // decode, so a broken one must not read as a cylinder with none.
+    Future<void> breakSeries(String tankId) =>
+        (db.update(
+          db.tankPressureSeries,
+        )..where((t) => t.tankId.equals(tankId))).write(
+          TankPressureSeriesCompanion(
+            samples: Value(Uint8List.fromList([0xde, 0xad, 0xbe, 0xef])),
+          ),
+        );
+
+    test('a pressure series that could not be read throws rather than '
+        'reading as none', () async {
+      await insertPressures('own', 'own-tank');
+      await insertProfile('own');
+      await breakSeries('own-tank');
+
+      await expectLater(
+        repo.loadSeries('own'),
+        throwsA(isA<GasSharingInputsUnreadable>()),
+      );
+    });
+
+    test('a broken series on a second cylinder still reads as two '
+        'cylinders', () async {
+      await insertTank('own', 'stage');
+      await insertPressures('own', 'own-tank');
+      await insertPressures('own', 'stage');
+      await insertProfile('own');
+      await breakSeries('stage');
+
+      expect(await repo.loadSeries('own'), isNull);
+    });
   });
 }

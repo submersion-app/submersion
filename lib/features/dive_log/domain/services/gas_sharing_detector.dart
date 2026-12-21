@@ -75,10 +75,19 @@ class GasSharingDetector {
   /// Two divers sharing a cylinder are within a hose length of each other.
   static const double maxDepthDifferenceMeters = 3.0;
 
-  /// The shortest period reported, and the longest break that does not split
-  /// one period in two.
+  /// The shortest period reported, measured between its estimated edges
+  /// ([_edgeSeconds]), and the longest break that does not split one period
+  /// in two.
   static const int minPeriodSeconds = 120;
   static const int maxGapSeconds = 45;
+
+  /// How far a share's edge lies outside the first and last window centres
+  /// that judged it. A window reads the receiver's cylinder as flat only
+  /// when no more than [flatRatio] of it lies outside the share, so its
+  /// centre sits half a window less that share inside the edge: 22.5 s of a
+  /// 90 s window. Without it a two-minute share measures 80 s and is lost.
+  static final int _edgeSeconds = (rateWindowSeconds * (0.5 - flatRatio))
+      .round();
 
   /// The least time a usual rate is taken from.
   static const int minBaselineSeconds = 300;
@@ -173,9 +182,18 @@ class GasSharingDetector {
 
     final periods = <GasSharingPeriod>[];
     for (final run in _runs(times, roles)) {
-      if (run.end - run.start < minPeriodSeconds) continue;
+      // The share's edges, estimated from the run of window centres, kept
+      // inside the judged timeline and clear of the period before.
+      final startT = math.max(
+        math.max(times.first, run.start - _edgeSeconds),
+        periods.isEmpty ? times.first : periods.last.endTimestamp + 1,
+      );
+      final endT = math.min(times.last, run.end + _edgeSeconds);
+      if (endT - startT < minPeriodSeconds) continue;
       final flat = run.role == 1 ? buddyPressures : own.pressures;
-      if (_rise(flat, run.start, run.end) > maxPressureRiseBar) continue;
+      if (_rise(flat, startT, endT) > maxPressureRiseBar) continue;
+      // The rate ratio from the windows that judged the share, which lie
+      // mostly inside it, not from the edge windows that straddle it.
       final ratios = [
         for (var i = 0; i < times.length; i++)
           if (times[i] >= run.start &&
@@ -187,8 +205,8 @@ class GasSharingDetector {
       final mean = ratios.reduce((a, b) => a + b) / ratios.length;
       periods.add(
         GasSharingPeriod(
-          startTimestamp: run.start,
-          endTimestamp: run.end,
+          startTimestamp: startT,
+          endTimestamp: endT,
           // Two decimals: the stored value is part of a finding's identity
           // across devices, and floating-point noise must not split it.
           rateRatio: math.max(0, (mean * 100).round() / 100),

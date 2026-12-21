@@ -50,7 +50,7 @@ class GasSharingInputsUnreadable implements Exception {
   final String diveId;
 
   @override
-  String toString() => 'GasSharingInputsUnreadable: profile of $diveId';
+  String toString() => 'GasSharingInputsUnreadable: $diveId';
 }
 
 /// Reads what the gas sharing rule of the safety review needs of two dives
@@ -150,12 +150,20 @@ class GasSharingInputsRepository {
   /// flat cylinder is then a gas switch and not a share, whether or not the
   /// cylinder switched to has a transmitter.
   ///
-  /// Throws [GasSharingInputsUnreadable] when the dive has a profile that
-  /// could not be read, which is not the same as having none.
+  /// Throws [GasSharingInputsUnreadable] when the dive has a profile, or a
+  /// cylinder has a pressure series, that could not be read, which is not
+  /// the same as having none.
   Future<GasSharingSeries?> loadSeries(String diveId) async {
+    // Cylinders count by their series rows, not by the series decoded: the
+    // pressure repository drops a row it cannot decode, so a cylinder whose
+    // only series is broken would read as one with no transmitter.
+    final recorded = await _tanksWithSeries(diveId);
+    if (recorded.length != 1) return null;
+    final tankId = recorded.single;
     final byTank = await _tankPressures.getTankPressuresForDive(diveId);
-    if (byTank.length != 1) return null;
-    if (await _switchesAwayFrom(diveId, byTank.keys.single)) return null;
+    final pressures = byTank[tankId];
+    if (pressures == null) throw GasSharingInputsUnreadable(diveId);
+    if (await _switchesAwayFrom(diveId, tankId)) return null;
     final profile = await _dives.getDiveProfile(diveId);
     if (profile.isEmpty) {
       // getDiveProfile reads a failure as an empty profile.
@@ -167,10 +175,20 @@ class GasSharingInputsRepository {
     return GasSharingSeries(
       depths: [for (final p in profile) (t: p.timestamp, value: p.depth)],
       pressures: [
-        for (final p in byTank.values.single)
-          (t: p.timestamp, value: p.pressure),
+        for (final p in pressures) (t: p.timestamp, value: p.pressure),
       ],
     );
+  }
+
+  /// The cylinders of [diveId] with a pressure series row, readable or not.
+  Future<List<String>> _tanksWithSeries(String diveId) async {
+    final tankId = _db.tankPressureSeries.tankId;
+    final rows =
+        await (_db.selectOnly(_db.tankPressureSeries, distinct: true)
+              ..addColumns([tankId])
+              ..where(_db.tankPressureSeries.diveId.equals(diveId)))
+            .get();
+    return [for (final row in rows) row.read(tankId)!];
   }
 
   /// Whether [diveId] has a gas switch to a cylinder other than [tankId].

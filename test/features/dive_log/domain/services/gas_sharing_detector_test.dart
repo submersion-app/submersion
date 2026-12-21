@@ -112,6 +112,34 @@ void main() {
     );
   });
 
+  // Review of #5711: a window centre judges a share only once the window is
+  // mostly inside it, so the run of centres is shorter than the share. The
+  // two-minute minimum applies to the share's estimated edges.
+  for (final seconds in [120, 150]) {
+    test('a share of exactly $seconds s is reported at its length', () {
+      final periods = detector.detect(
+        own: series(pressures(inPeriod: 0, to: 1200 + seconds)),
+        buddy: series(pressures(inPeriod: 6, to: 1200 + seconds)),
+        buddyStartOffsetSeconds: 0,
+      );
+
+      expect(periods, hasLength(1));
+      expect(periods.single.startTimestamp, closeTo(1200, 10));
+      expect(periods.single.endTimestamp, closeTo(1200 + seconds, 10));
+    });
+  }
+
+  test('a share of 90 s is not reported', () {
+    expect(
+      detector.detect(
+        own: series(pressures(inPeriod: 0, to: 1290)),
+        buddy: series(pressures(inPeriod: 6, to: 1290)),
+        buddyStartOffsetSeconds: 0,
+      ),
+      isEmpty,
+    );
+  });
+
   test('divers at different depths did not share', () {
     expect(
       detector.detect(
