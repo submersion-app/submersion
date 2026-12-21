@@ -35,10 +35,11 @@ extension _VideoScanning on MediaIdentificationService {
           );
     switch (action) {
       case VideoRefreshAction.none:
-        return false;
+        return _diversOnly(job, pack, cell, run!, generation);
       case VideoRefreshAction.rename:
         await _rename(pack, run!, undecided, embeddings, cell, generation);
-        return false;
+        final renamed = await _identifications.runFor(job.item.id) ?? run;
+        return _diversOnly(job, pack, cell, renamed, generation);
       case VideoRefreshAction.resume:
         final reader = await (job.resolveVideo ?? _resolveVideo)(job.item);
         if (reader == null) {
@@ -75,6 +76,8 @@ extension _VideoScanning on MediaIdentificationService {
         // Dismissals come back only for a video that is looked at again.
         var rows = stored;
         if (job.fresh) {
+          // Its divers are found again from the start too (issue #5887).
+          await _diverTracks?.clear(job.item.id);
           final reopened = await _reopen(job, stored);
           if (reopened == null) return false;
           rows = reopened;
@@ -161,8 +164,10 @@ extension _VideoScanning on MediaIdentificationService {
     VideoFileReader reader,
     MediaIdentificationRun from,
     int generation,
-    List<MediaIdentification> carry,
-  ) async {
+    List<MediaIdentification> carry, {
+    bool fishWanted = true,
+  }) async {
+    final divers = await _videoDivers(job, pack);
     // One worker holds the candidate table for the whole scan; without it
     // each chunk's naming copies the table into a new isolate.
     CropNamingWorker? worker;
@@ -188,6 +193,8 @@ extension _VideoScanning on MediaIdentificationService {
       generation: generation,
       resumeFrom: from,
       carry: carry,
+      divers: divers,
+      fishWanted: fishWanted,
       playhead: () => _playheads[job.item.id],
       onFollowed: (sequence) => _followedPlayheads[job.item.id] = sequence,
       firstChunkMs: _firstVideoChunkMs,
@@ -269,6 +276,7 @@ extension _VideoScanning on MediaIdentificationService {
       // A finish names and stores the tracks still open, with their crops.
       if (_databaseGeneration() == generation) {
         await _capper.cap(job.item.id);
+        if (divers != null) await _dropDiversIfGone(job.item.id);
       }
       _armIdleUnload();
       await worker?.close();

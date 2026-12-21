@@ -1,0 +1,83 @@
+part of 'media_identification_service.dart';
+
+/// Each video's divers (issue #5887), found by the scan that finds its
+/// fish, or by a divers-only scan of a video whose fish are current: never
+/// changing its fish run.
+extension _VideoDivers on MediaIdentificationService {
+  /// The divers of a scan of [job]'s video, carried on from its stored
+  /// check; null when divers are not looked for (no diver model, a
+  /// carried-on scan, or a people detector that failed). A check made with
+  /// another diver model or tracker version is cleared first.
+  Future<VideoDiverTracking?> _videoDivers(_Job job, LoadedPack pack) async {
+    final repository = _diverTracks;
+    final id = _peopleDetectorId(pack);
+    if (repository == null || id == null || job.carryOn || _peopleIsOff) {
+      return null;
+    }
+    final mediaId = job.item.id;
+    var check = await repository.checkFor(mediaId);
+    if (check != null &&
+        (check.peopleDetectorId != id ||
+            check.trackerVersion != diverTrackerVersion)) {
+      await repository.clear(mediaId);
+      check = null;
+    }
+    return VideoDiverTracking(
+      repository: repository,
+      mediaId: mediaId,
+      peopleDetectorId: id,
+      sampleIntervalMs: videoSampleIntervalMs,
+      resumeFrom: check,
+      stored: check == null ? const [] : await repository.tracksFor(mediaId),
+      newId: _newId,
+      now: _now,
+    );
+  }
+
+  /// A video whose fish run is current: scanned for divers alone when its
+  /// divers are not current ([needsVideoDiverScan]). Returns whether it
+  /// stopped between chunks and should go back in the queue.
+  Future<bool> _diversOnly(
+    _Job job,
+    LoadedPack pack,
+    int? cell,
+    MediaIdentificationRun run,
+    int generation,
+  ) async {
+    final repository = _diverTracks;
+    final id = _peopleDetectorId(pack);
+    if (repository == null || id == null || job.carryOn || _peopleIsOff) {
+      return false;
+    }
+    if (!needsVideoDiverScan(
+      check: await repository.checkFor(job.item.id),
+      peopleDetectorId: id,
+    )) {
+      return false;
+    }
+    final reader = await (job.resolveVideo ?? _resolveVideo)(job.item);
+    if (reader == null) {
+      job.outcome = RunItemOutcome.unreadable;
+      return false;
+    }
+    return _scanVideo(
+      job,
+      pack,
+      cell,
+      reader,
+      run,
+      generation,
+      const [],
+      fishWanted: false,
+    );
+  }
+
+  /// A video deleted while it was scanned (sync applied a delete): its fish
+  /// rows went with it, which the launch sweep finds orphans by, so its
+  /// diver rows are removed here.
+  Future<void> _dropDiversIfGone(String mediaId) async {
+    if ((await _identifications.mediaHereAmong([mediaId])).isNotEmpty) return;
+    await _divers?.deleteForMedia([mediaId]);
+    await _diverTracks?.clear(mediaId);
+  }
+}

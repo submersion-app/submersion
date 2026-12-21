@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_track_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/background_holds.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/species_id/data/services/identification_crop
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
 import 'package:submersion/features/species_id/data/services/species_item_timing.dart';
 import 'package:submersion/features/species_id/data/services/video_crop_capper.dart';
+import 'package:submersion/features/species_id/data/services/video_diver_tracking.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_bars.dart';
@@ -35,6 +37,7 @@ import 'package:submersion/features/species_id/domain/services/naming_levels.dar
 import 'package:submersion/features/species_id/domain/services/region_grid.dart';
 import 'package:submersion/features/species_id/domain/services/species_namer.dart';
 import 'package:submersion/features/species_id/domain/services/video_crop_cap.dart';
+import 'package:submersion/features/species_id/domain/services/video_diver_rules.dart';
 import 'package:submersion/features/species_id/domain/services/video_identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/video_scan_order.dart';
 import 'package:submersion/features/species_id/domain/services/video_tracker.dart';
@@ -49,6 +52,7 @@ part 'media_identification_readiness.dart';
 part 'media_identification_reads.dart';
 part 'media_identification_run_lane.dart';
 part 'media_identification_video.dart';
+part 'media_identification_video_divers.dart';
 
 /// The image to analyse: a readable file, or its bytes.
 class IdentificationImage {
@@ -80,6 +84,7 @@ class MediaIdentificationService {
     required IdentificationEmbeddingRepository embeddings,
     required IdentificationCropStore crops,
     DiverMarkRepository? divers,
+    DiverTrackRepository? diverTracks,
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
@@ -104,6 +109,7 @@ class MediaIdentificationService {
     int? Function()? boxLimit,
   }) : _engine = engine,
        _divers = divers,
+       _diverTracks = diverTracks,
        _loadPack = loadPack,
        _identifications = identifications,
        _embeddings = embeddings,
@@ -142,6 +148,10 @@ class MediaIdentificationService {
 
   /// Each photo's check for divers (issue #5887); null checks none.
   final DiverMarkRepository? _divers;
+
+  /// Each video's check for divers and its diver tracks (issue #5887);
+  /// null where divers in video are not looked for.
+  final DiverTrackRepository? _diverTracks;
   final Future<IdentificationImage?> Function(MediaItem) _resolveImage;
 
   /// The file the player opened for a video, or null (issue #4675).

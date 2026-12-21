@@ -193,8 +193,13 @@ void main() {
     expect(engine.peopleChecked, hasLength(1));
   });
 
-  test('a run job needing only a diver check makes no diver call', () async {
+  test('a run job checks a current photo for divers', () async {
     await fishOnly('m1');
+    engine.peopleReply = const PeopleAnalysis(
+      imageWidth: 4000,
+      imageHeight: 3000,
+      people: [_diver],
+    );
 
     await service.requestFromRun(
       photo('m1'),
@@ -203,7 +208,8 @@ void main() {
       resolveVideo: (_) async => null,
     );
 
-    expect(engine.peopleChecked, isEmpty);
+    expect(engine.peopleChecked, ['/photos/m1.jpeg']);
+    expect(await divers.checkFor('m1'), isNotNull);
   });
 
   test(
