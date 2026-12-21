@@ -22,6 +22,8 @@ void main() {
     final manifest = lakeManifest();
     await tester.pumpWidget(
       testApp(
+        // The test reads the English catalog's text.
+        locale: const Locale('en'),
         overrides: [
           lakeLocatorProvider.overrideWith(
             (ref) async => lakeLocator(manifest),

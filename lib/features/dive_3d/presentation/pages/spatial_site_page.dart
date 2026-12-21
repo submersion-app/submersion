@@ -96,7 +96,10 @@ class SpatialSitePage extends ConsumerWidget {
           body: const Center(child: CircularProgressIndicator()),
         );
       }
-      final lake = lakeAsync.valueOrNull;
+      // The value kept through a reload (its site or the pack changed):
+      // valueOrNull is null then, and the lake would give way to the
+      // seascape until the reload ends.
+      final lake = lakeAsync.value;
       // A lake whose terrain could not be loaded keeps the rule below too.
       if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
         return pane;
