@@ -296,6 +296,21 @@ void main() {
       expect((await series())['stored'], closeTo(10.0, 0.1));
     });
 
+    test('an overlapping dive keeps a zero gap, as the dive page shows it, '
+        'though the stats card leaves it out', () async {
+      final base = DateTime(2023, 2, 15).millisecondsSinceEpoch;
+      await insertDive(
+        id: 'first',
+        entryTimeMs: base,
+        exitTimeMs: base + 60 * 60 * 1000,
+      );
+      // Starts 30 minutes into the first dive.
+      await insertDive(id: 'overlap', entryTimeMs: base + 30 * 60 * 1000);
+
+      expect(await series(), {'overlap': 0.0});
+      expect((await repository.getSurfaceIntervalStats()).minMinutes, isNull);
+    });
+
     test('the first dive, with no previous dive, is absent', () async {
       await insertDive(
         id: 'alone',

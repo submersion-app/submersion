@@ -29,7 +29,9 @@ extension InsightsRepositoryFocusSeries on InsightsRepository {
   /// column left out every dive whose computer or diver gave none, which in
   /// a manually logged history is most of them. The previous dive is looked
   /// for within the same statistics scope as [getSurfaceIntervalStats], so
-  /// this list and that card agree; the user filter never reaches it.
+  /// both measure a gap from the same dive; the user filter never reaches
+  /// it. Unlike that card, a zero gap (overlapping dives) is kept, as the
+  /// dive page shows it.
   Future<List<TrendDataPoint>> getSurfaceIntervalPerDive({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -137,9 +139,6 @@ extension InsightsRepositoryFocusSeries on InsightsRepository {
 
   /// One value per dive from [expression] over alias `d`, dives without it
   /// skipped, oldest first. [what] names the series in the error log.
-  ///
-  /// The expression is computed once per dive in a derived table and then
-  /// filtered, since some (the surface interval) hold correlated subqueries.
   Future<List<TrendDataPoint>> _columnSeries(
     String expression,
     String what,
@@ -151,15 +150,11 @@ extension InsightsRepositoryFocusSeries on InsightsRepository {
       final df = _diveFilter(filter, alias: 'd');
       final params = [?diverId, ...df.params];
       final results = await _db.customSelect('''
-        SELECT dive_id, dive_date_time, value
-        FROM (
-          SELECT d.id AS dive_id, d.dive_date_time AS dive_date_time,
-                 ($expression) AS value
-          FROM dives d
-          WHERE 1=1 $diverFilter ${df.clause}
-        )
-        WHERE value IS NOT NULL
-        ORDER BY dive_date_time
+        SELECT d.id AS dive_id, d.dive_date_time AS dive_date_time,
+               ($expression) AS value
+        FROM dives d
+        WHERE ($expression) IS NOT NULL $diverFilter ${df.clause}
+        ORDER BY d.dive_date_time
         ''', variables: params.map((p) => Variable(p)).toList()).get();
       return [
         for (final row in results)
