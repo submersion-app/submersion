@@ -116,6 +116,16 @@ class FakeEngine implements VisionEngine {
   /// Each detectVideo call's range, in order.
   final detectCalls = <(int, int)>[];
 
+  /// Each detectVideo call's detectors, in order (issue #5887).
+  final videoCalls = <({int startMs, bool animals, bool people})>[];
+
+  /// The people each sampled frame holds, by its time, for a call that
+  /// asks for people; none where absent.
+  Map<int, List<DetectedBox>> videoPeople = {};
+
+  /// When set, a call asking for people gets no people and this failure.
+  String? videoPeopleFailure;
+
   /// Each embedMoments call's moments, in order.
   final embedCalls = <List<VisionMoment>>[];
 
@@ -129,10 +139,13 @@ class FakeEngine implements VisionEngine {
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    bool animals = true,
+    bool people = false,
     void Function(int ms)? onFrame,
   }) async {
     events.add('detectVideo:$startMs');
     detectCalls.add((startMs, endMs));
+    videoCalls.add((startMs: startMs, animals: animals, people: people));
     await videoGate?.future;
     final failure = videoFailure;
     if (failure != null) {
@@ -145,7 +158,15 @@ class FakeEngine implements VisionEngine {
     final end = endMs < videoDurationMs ? endMs : videoDurationMs;
     final frames = <FrameDetections>[];
     for (var ms = startMs; ms < end; ms += sampleIntervalMs) {
-      frames.add(FrameDetections(ms: ms, boxes: videoFrames[ms] ?? const []));
+      frames.add(
+        FrameDetections(
+          ms: ms,
+          boxes: animals ? videoFrames[ms] ?? const [] : const [],
+          people: people && videoPeopleFailure == null
+              ? videoPeople[ms] ?? const []
+              : null,
+        ),
+      );
       beforeVideoFrame?.call(ms);
       onFrame?.call(ms);
     }
@@ -154,6 +175,7 @@ class FakeEngine implements VisionEngine {
       height: 1080,
       durationMs: videoDurationMs,
       frames: frames,
+      peopleFailure: people ? videoPeopleFailure : null,
     );
   }
 
