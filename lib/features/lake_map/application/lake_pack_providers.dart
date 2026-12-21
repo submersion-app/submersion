@@ -139,12 +139,17 @@ Future<bool> _publishedManifestDiffers(
 /// answer to [ref]'s reads for [kLakePackMaxRetryDelay], as often as a
 /// listening screen asks again: fetched afresh by every read, broken
 /// outlines were downloaded twice per resolve (for probe and fetch).
-Future<T> readSettled<T>(Ref ref, FutureProvider<T> provider) {
+///
+/// [basis] is what the outcome was read from (the manifest, for the
+/// locator): an outcome of another basis is not repeated, so outlines
+/// replaced with a new manifest are read from it at once.
+Future<T> readSettled<T>(Ref ref, FutureProvider<T> provider, {Object? basis}) {
   final reads = _lastReads[ref] ??= {};
   // Asked before reading: reading a provider that is gone builds it, and
   // building it starts the fetch.
   final last = reads[provider];
   if (last != null &&
+      identical(last.basis, basis) &&
       !ref.exists(provider) &&
       clock.now().difference(last.at) < kLakePackMaxRetryDelay) {
     final error = last.error;
@@ -173,14 +178,14 @@ Future<T> readSettled<T>(Ref ref, FutureProvider<T> provider) {
       .then(
         (value) {
           if (value == null) {
-            reads[provider] = _LastRead(null, null);
+            reads[provider] = _LastRead(null, null, basis);
           } else {
             reads.remove(provider);
           }
           return value;
         },
         onError: (Object e, StackTrace st) {
-          reads[provider] = _LastRead(e, st);
+          reads[provider] = _LastRead(e, st, basis);
           Error.throwWithStackTrace(e, st);
         },
       )
@@ -192,10 +197,11 @@ final _lastReads = Expando<Map<Object, _LastRead>>('lake pack reads');
 
 /// A failure (or, without [error], no pack) a read settled on.
 class _LastRead {
-  _LastRead(this.error, this.stackTrace) : at = clock.now();
+  _LastRead(this.error, this.stackTrace, this.basis) : at = clock.now();
 
   final Object? error;
   final StackTrace? stackTrace;
+  final Object? basis;
   final DateTime at;
 }
 
@@ -204,8 +210,9 @@ class _LastRead {
 /// only loading and holds no error of its own. With no pack published the
 /// locator is not built, as it would only fetch the manifest again.
 Future<LakeLocator?> readLakeLocator(Ref ref) async {
-  if (await readSettled(ref, lakePackManifestProvider) == null) return null;
-  return readSettled(ref, lakeLocatorProvider);
+  final manifest = await readSettled(ref, lakePackManifestProvider);
+  if (manifest == null) return null;
+  return readSettled(ref, lakeLocatorProvider, basis: manifest);
 }
 
 /// The lake pack water a point (a dive site) lies in or next to.

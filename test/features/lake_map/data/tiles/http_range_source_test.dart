@@ -311,6 +311,14 @@ void main() {
       await source.close();
     });
 
+    test('a short range of a file of unknown size is taken', () async {
+      // With "/*" the end of the file cannot be told from a cut: the
+      // reader's own length checks judge what arrived.
+      final source = answering(List.filled(5, 1), 'bytes 0-4/*');
+      expect(await source.read(0, 10), List.filled(5, 1));
+      await source.close();
+    });
+
     test('a short range at the end of the file is taken', () async {
       final source = ranged(() => _file);
       final at = _file.length - 5;

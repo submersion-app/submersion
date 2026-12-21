@@ -370,6 +370,31 @@ void main() {
       );
     });
 
+    test('replaced outlines are read from the new manifest at once', () async {
+      // The failure that found them gone fetched the manifest again; kept
+      // as the answer for a minute, it failed every resolve meanwhile.
+      var manifestRequests = 0;
+      final c = _container((req) async {
+        if (req.url == _outlinesUrl) return http.Response('', 404);
+        if (req.url == _outlinesUrlB) {
+          return http.Response.bytes(_outlines, 200);
+        }
+        manifestRequests++;
+        return http.Response(
+          manifestRequests == 1 ? _manifest : _manifestB,
+          200,
+        );
+      });
+      final read = Provider(
+        (ref) =>
+            () => readLakeLocator(ref),
+      );
+      await expectLater(c.read(read)(), _fails(LakePackFailure.missing));
+      await c.pump(); // as between two resolves
+      final locator = await c.read(read)();
+      expect(locator!.manifest.outlines!.url, _outlinesUrlB);
+    });
+
     test('broken outlines are not downloaded by every resolve', () async {
       var manifestRequests = 0;
       var outlineRequests = 0;

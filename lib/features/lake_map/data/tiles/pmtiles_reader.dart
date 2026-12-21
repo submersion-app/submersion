@@ -117,7 +117,10 @@ class PmTilesReader {
     // short. Cut short is refused as transient: taken as an unreadable
     // archive, the lake would answer "no data" and another source's grid
     // would be cached as final for it.
-    if (head.length < PmTilesHeader.length && _magicPrefix(head)) {
+    // Nothing at all is no archive (an empty file), not a cut one.
+    if (head.isNotEmpty &&
+        head.length < PmTilesHeader.length &&
+        _magicPrefix(head)) {
       throw RangeReadException('header cut short at ${head.length} bytes');
     }
     final header = PmTilesHeader.parse(head);

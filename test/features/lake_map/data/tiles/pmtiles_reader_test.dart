@@ -143,6 +143,13 @@ void main() {
       }
     });
 
+    test('an empty archive is unreadable, not cut short', () async {
+      await expectLater(
+        PmTilesReader.open(_MemorySource(Uint8List(0))),
+        throwsA(isA<PmTilesException>()),
+      );
+    });
+
     test('an archive that ends where it says stays unreadable', () async {
       // The root directory runs past the end the header itself gives.
       final archive = Uint8List.fromList(_fixture('tiny.pmtiles'));

@@ -47,8 +47,11 @@ abstract interface class RangeSource {
   /// [length] bytes from [offset]; fewer only at the end of the file.
   Future<Uint8List> read(int offset, int length);
 
-  /// Releases the source. A read still running or queued fails with a
-  /// transient [RangeReadException]; the caller reads again from a new one.
+  /// Releases the source. A read asked for after close fails with a
+  /// transient [RangeReadException], and so may one still running (a
+  /// network source aborts its requests); the caller reads again from a new
+  /// source. A source may instead finish the reads asked for before close,
+  /// as a local file does before it closes its handle.
   Future<void> close();
 }
 
@@ -258,8 +261,11 @@ class HttpRangeSource implements RangeSource {
         transient: false,
       );
     }
+    // A range may end early only at the end of the file. With the size
+    // unknown ("/*") that cannot be told from a cut, and the caller's own
+    // length checks judge what arrived.
     final size = total ?? known;
-    if (range.end < last && (size == null || range.end != size - 1)) {
+    if (range.end < last && size != null && range.end != size - 1) {
       unawaited(_discard(response));
       throw RangeReadException('got $header for $offset-$last: cut short');
     }
