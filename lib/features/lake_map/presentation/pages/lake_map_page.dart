@@ -145,7 +145,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           // Reload what failed, down to its source: the repository waits on
           // the cache and the offline store, and an error there would come
           // back unchanged otherwise.
-          if (water.hasError) ref.invalidate(lakePackManifestProvider);
+          if (water.hasError) retryLakePackManifest(ref);
           if (repository.hasError) {
             ref
               ..invalidate(lakeTileCacheProvider)

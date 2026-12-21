@@ -264,6 +264,10 @@ class StorageUsageRow extends ConsumerWidget {
         l10n.settings_storageUsage_category_identificationModel,
       StorageCategoryId.identificationCrops =>
         l10n.settings_storageUsage_category_identificationCrops,
+      StorageCategoryId.offlineLakes =>
+        l10n.settings_storageUsage_category_offlineLakes,
+      StorageCategoryId.lakeTiles =>
+        l10n.settings_storageUsage_category_lakeTiles,
       _ => id,
     };
   }

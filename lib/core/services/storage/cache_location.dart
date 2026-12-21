@@ -20,6 +20,7 @@ const _scanVideosDir = 'scan_videos';
 const _mediaKeptDir = 'media_kept';
 const _lakeTilesDir = 'lake_tiles';
 const _lakeOfflineDir = 'lake_offline';
+const _lakePackDir = 'lake_pack';
 
 /// Where this device keeps what it can make or fetch again, as against what
 /// it is still working on.
@@ -86,6 +87,11 @@ class CacheLocation {
   /// in application support, so the OS does not empty them, and excluded
   /// from device backups by the offline store.
   Directory get lakeOffline => _in(_supportBase, _lakeOfflineDir);
+
+  /// The lake pack's manifest and outlines as last fetched (issue #1511), so
+  /// its coverage is known at once on the next launch: in application
+  /// support, where the OS does not empty it. Under a megabyte.
+  Directory get lakePack => _in(_supportBase, _lakePackDir);
 
   Directory _in(Directory base, String name) =>
       Directory(p.join(base.path, name));

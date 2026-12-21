@@ -93,6 +93,12 @@ diver); the renderer reads them.
 3. **Pack as a bathymetry source** (#1511): `LakePackSource` in the resolver
    ahead of the direct swissBATHY3D access, so the 2D depth squares, map
    contours and today's 3D view use the pack data in its lakes.
+   The pack's coverage (manifest and outlines) is kept on the device and
+   refreshed in the background, so no request waits on the pack host and
+   the source declines without it. A point in a pack lake keys its cached
+   grids by its own coordinate, its water and the revision (archive and
+   reference level), so a shore site never shares a 0.02 degree cell with
+   inland sites and a corrected release is read again.
 4. **Terrain core** (#5327, pure Dart): decoder, mesh with skirts, cut-outs
    for the fine levels, baked texture, level-of-detail selection with budget
    control, tile budget, worker pool; the spike's tests as a start.

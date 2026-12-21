@@ -72,7 +72,7 @@ class LakeOfflineSection extends ConsumerWidget {
             title: Text(l10n.lakeMap_error_load),
             subtitle: TileSubtitleAction(
               label: l10n.common_action_retry,
-              onPressed: () => ref.invalidate(lakePackManifestProvider),
+              onPressed: () => retryLakePackManifest(ref),
             ),
           )
         else if (waters.isEmpty)

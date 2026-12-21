@@ -127,6 +127,7 @@ InfoContent settingsSectionInfo(
         DiveTerm.lateGasSwitch,
         DiveTerm.isobaricCounterdiffusion,
         DiveTerm.counterdiffusionProfile,
+        DiveTerm.gasSharing,
       ],
     ),
     SettingsInfoSection.conditionThresholds => termsInfo(

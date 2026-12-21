@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
@@ -71,3 +74,26 @@ LakeLocator lakeLocator(LakePackManifest manifest) => LakeLocator(
     ),
   ],
 );
+
+/// Lake pack coverage that knows [locator] at once and never asks the pack
+/// host; [fetched] says whether its manifest counts as the release fetched
+/// in this run (see [LakeCoverageNotifier.isFetched]). Leaves the
+/// process-wide coverage alone.
+class FixedLakeCoverage extends LakeCoverageNotifier {
+  FixedLakeCoverage([this.locator, this.fetched = true]);
+
+  final LakeLocator? locator;
+  final bool fetched;
+
+  @override
+  Future<LakeLocator?> build() async => locator;
+
+  @override
+  void refreshIfDue() {}
+
+  @override
+  bool isFetched(LakePackManifest manifest) => fetched;
+
+  /// What a check of the published release would make the coverage.
+  void publish(LakeLocator? locator) => state = AsyncData(locator);
+}

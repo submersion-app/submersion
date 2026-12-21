@@ -38,8 +38,16 @@ class RegionDepthStore {
       // budget, which would otherwise evict this region's squares before
       // they were pinned. A pin whose fetch finds no water or fails holds
       // no row and costs nothing.
-      await pins.pin(regionId, points.map(BathymetryRepository.keyFor));
-      final grids = await Future.wait(points.map(repository.getGrid));
+      // The same keys for the pin and the fetch: the lake pack's coverage
+      // can arrive while the pin is written, and would key the fetch apart.
+      final keys = [
+        for (final point in points) BathymetryRepository.keyFor(point),
+      ];
+      await pins.pin(regionId, keys);
+      final grids = await Future.wait([
+        for (var j = 0; j < points.length; j++)
+          repository.getGrid(points[j], key: keys[j]),
+      ]);
       pinned += grids.nonNulls.length;
       onProgress?.call(i + points.length, squares.length);
     }

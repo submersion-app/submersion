@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -10,6 +12,7 @@ import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/swiss_lake_levels.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 
 const _log = LoggerService('BathymetryRepository');
 
@@ -71,6 +74,11 @@ class BathymetryRepository {
   /// exactly like legitimate ones and `_load` serves them before the
   /// resolver runs, so without this bump a site already downgraded by one
   /// network hiccup would stay downgraded forever.
+  ///
+  /// The lake pack (#1511) needs no bump: a point in a pack lake gets a key
+  /// of its own that names its water and revision (see [keyFor]), so the
+  /// fallback grids cached for it before are never served again, and every
+  /// other point resolves as before.
   static const String selectionGeneration = 'v6';
   static const double quantumDeg = 0.02;
 
@@ -78,30 +86,43 @@ class BathymetryRepository {
   final BathymetryResolver _resolver;
   final int _byteBudget;
   final DateTime Function() _now;
+  final void Function()? _onRead;
   final Map<String, Future<BathymetryGrid?>> _inFlight = {};
 
   /// [byteBudget] caps the stored grid bytes (see
   /// [evictBathymetryCacheOverBudget]); [now] is the clock rows are stamped
-  /// with. Both are overridable for tests.
+  /// with. Both are overridable for tests. [onRead] runs at every grid
+  /// request, cache hits included, so the lake pack can check for a newer
+  /// release even when no grid is missing (issue #1511).
   BathymetryRepository({
     required LocalCacheDatabase db,
     required BathymetryResolver resolver,
     int byteBudget = kBathymetryCacheByteBudget,
     DateTime Function()? now,
+    void Function()? onRead,
   }) : _db = db,
        _resolver = resolver,
        _byteBudget = byteBudget,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _onRead = onRead;
 
   /// The cache granularity that applies to [c]: 0 (no quantization, use the
-  /// raw coordinate) inside a swissBATHY3D lake, [quantumDeg] everywhere
-  /// else. Mirrors [SwissBathy3dSource.covers] -- the same "is this lake
-  /// coverage" check the resolver itself uses to pick that source -- so
-  /// this stays in lockstep even though it runs ahead of the resolver, at
-  /// every call site that builds a cache/provider key from a raw
-  /// coordinate.
+  /// raw coordinate) inside a swissBATHY3D lake or a lake pack lake,
+  /// [quantumDeg] everywhere else. Mirrors [SwissBathy3dSource.covers] and
+  /// the lake pack's coverage check (LakePackSource.probe) -- the same "is
+  /// this lake coverage" checks the resolver itself uses to pick those
+  /// sources -- so this stays in lockstep even though it runs ahead of the
+  /// resolver, at every call site that builds a cache/provider key from a
+  /// raw coordinate. A pack lake point must keep its own coordinate: the
+  /// pack decides coverage there with a shore tolerance of 150 m, and a
+  /// 0.02 degree cell centre can lie over a kilometre away (issue #1511).
   static double quantumDegFor(GeoPoint c) =>
-      findSwissLake(c) != null ? 0 : quantumDeg;
+      findSwissLake(c) != null || LakePackCoverage.waterAt(c) != null
+      ? 0
+      : quantumDeg;
+
+  /// Marks the key part that names a lake pack water and revision.
+  static const String lakeKeyTag = 'lake:';
 
   /// A point inside [cell] that [quantize] maps back to [cell] itself.
   ///
@@ -145,6 +166,17 @@ class BathymetryRepository {
     // unchanged; only an explicit (smaller) LOD-patch span produces a
     // different, additional key.
     final span = (spanMeters ?? BathymetryResolver.defaultSpanMeters).round();
+    final water = LakePackCoverage.waterAt(c);
+    if (water != null) {
+      // A lake pack lake (issue #1511): the raw coordinate, like the Swiss
+      // branch below, so a shore site and an inland site in one cell never
+      // share a row; and the water and its revision (archive and reference
+      // level), so a corrected release misses the old rows instead of
+      // serving them, whether or not anything else is missing.
+      return '${c.latitude.toStringAsFixed(6)},'
+          '${c.longitude.toStringAsFixed(6)}@$span$selectionGeneration'
+          '@$lakeKeyTag${water.id}:${LakePackCoverage.revisionOf(water)}';
+    }
     final lake = findSwissLake(c);
     if (lake != null) {
       // The lake's OWN mean level rides along in the key, not just
@@ -165,7 +197,11 @@ class BathymetryRepository {
       // that is deferred to issue #1511.
       return '${c.latitude.toStringAsFixed(6)},'
           '${c.longitude.toStringAsFixed(6)}@$span$selectionGeneration'
-          '@${lake.meanLevelMeters}';
+          '@${lake.meanLevelMeters}'
+          // A pack lake that reaches the square (the same lake, when the
+          // site lies past the pack's shore tolerance): the pack serves it,
+          // so a row cached before the pack could must be missed.
+          '${_nearSuffix(c, span)}';
     }
     if (_isPatchSpan(spanMeters)) {
       // Same reasoning as the lake branch above, for a different reason: a
@@ -173,11 +209,35 @@ class BathymetryRepository {
       // so two real sites a few hundred metres apart -- well within one
       // quantized cell -- must not collide on the same cache row.
       return '${c.latitude.toStringAsFixed(6)},'
-          '${c.longitude.toStringAsFixed(6)}@$span$selectionGeneration';
+          '${c.longitude.toStringAsFixed(6)}@$span$selectionGeneration'
+          '${_nearSuffix(c, span)}';
     }
     final q = quantize(c);
-    return '${q.lat.toStringAsFixed(2)},${q.lon.toStringAsFixed(2)}'
-        '@$span$selectionGeneration';
+    return _cellKey(q.lat, q.lon, span);
+  }
+
+  /// Marks the key part that names the lake pack water crossing a request's
+  /// square (issue #1511).
+  static const String nearKeyTag = 'near:';
+
+  /// The key of the quantized cell with corner [lat], [lon]. A cell whose
+  /// square a pack lake crosses names that water and its revision, so the
+  /// fallback cached for it before the pack could serve it, or under an
+  /// older release, is missed and resolved again (issue #1511). Built from
+  /// the cell alone, so [isCurrentKey] can rebuild it from the key.
+  static String _cellKey(double lat, double lon, int span) =>
+      '${lat.toStringAsFixed(2)},${lon.toStringAsFixed(2)}'
+      '@$span$selectionGeneration'
+      '${_nearSuffix(GeoPoint(lat + quantumDeg / 2, lon + quantumDeg / 2), span)}';
+
+  /// `@near:<water>:<revision>` when a pack lake crosses the [span] square
+  /// around [center], else empty.
+  static String _nearSuffix(GeoPoint center, int span) {
+    // The same choice the pack's fetch makes, so the key names the water
+    // the grid is read from.
+    final water = LakePackCoverage.waterFor(center, span / 2);
+    if (water == null) return '';
+    return '@$nearKeyTag${water.id}:${LakePackCoverage.revisionOf(water)}';
   }
 
   /// Whether [key] is one [keyFor] could still build, so a lookup can still
@@ -197,7 +257,9 @@ class BathymetryRepository {
   /// raw-coordinate key at a span that never keys by the raw coordinate.
   static bool isCurrentKey(String key) {
     final parts = key.split('@');
-    if (parts.length < 2 || parts.length > 3) return false;
+    // A Swiss lake key can carry a fourth part, the pack water near it.
+    if (parts.length < 2 || parts.length > 4) return false;
+    if (parts.length == 4 && !parts[3].startsWith(nearKeyTag)) return false;
     final spanGeneration = _currentSpanGeneration.firstMatch(parts[1]);
     if (spanGeneration == null) return false;
     final span = double.parse(spanGeneration.group(1)!);
@@ -214,8 +276,19 @@ class BathymetryRepository {
     if (lat == null || !lat.isFinite || lat.abs() > 90) return false;
     if (lon == null || !lon.isFinite || lon.abs() > 180) return false;
 
-    if (parts.length == 2 && coordinate.every(_hasTwoDecimals)) {
-      return !_isPatchSpan(span);
+    // A lake pack key can only be judged against the coverage that built it.
+    // The sweep may run before any coverage is read; such a key stays.
+    final names =
+        parts.length == 4 ||
+        (parts.length == 3 &&
+            (parts[2].startsWith(lakeKeyTag) ||
+                parts[2].startsWith(nearKeyTag)));
+    if (names && LakePackCoverage.locator == null) return true;
+    if (coordinate.every(_hasTwoDecimals) &&
+        (parts.length == 2 || (names && parts[2].startsWith(nearKeyTag)))) {
+      // A cell key, rebuilt from its cell: current while no pack lake
+      // crosses its square, or under the water and revision now crossing it.
+      return !_isPatchSpan(span) && _cellKey(lat, lon, span.round()) == key;
     }
     return keyFor(GeoPoint(lat, lon), spanMeters: span) == key;
   }
@@ -235,22 +308,27 @@ class BathymetryRepository {
   /// see [getGridForSpan]). False means a null from [getGrid]/
   /// [getGridForSpan] was transient (network failure, broken cache) and
   /// worth retrying later.
-  Future<bool> hasCachedAnswer(GeoPoint center, {double? spanMeters}) async {
+  Future<bool> hasCachedAnswer(GeoPoint center, {double? spanMeters}) =>
+      _hasRow(keyFor(center, spanMeters: spanMeters));
+
+  Future<bool> _hasRow(String key) async {
     try {
-      final row =
-          await (_db.select(_db.bathymetryCache)..where(
-                (t) =>
-                    t.cacheKey.equals(keyFor(center, spanMeters: spanMeters)),
-              ))
-              .getSingleOrNull();
+      final row = await (_db.select(
+        _db.bathymetryCache,
+      )..where((t) => t.cacheKey.equals(key))).getSingleOrNull();
       return row != null;
     } catch (_) {
       return false;
     }
   }
 
-  Future<BathymetryGrid?> getGrid(GeoPoint center) {
-    final key = keyFor(center);
+  /// The base square's grid around [center]. [key], when given, is the row
+  /// read and written in place of [keyFor]'s: a region download pins its
+  /// keys before it fetches, and the lake pack's coverage can change in
+  /// between (issue #1511), so the grid must land under the key it pinned.
+  Future<BathymetryGrid?> getGrid(GeoPoint center, {String? key}) {
+    _onRead?.call();
+    key ??= keyFor(center);
     return _inFlight[key] ??= _guardedLoad(
       key,
       center,
@@ -274,6 +352,7 @@ class BathymetryRepository {
     double spanMeters, {
     int? maxDim,
   }) {
+    _onRead?.call();
     final key = keyFor(center, spanMeters: spanMeters);
     return _inFlight[key] ??= _guardedLoad(
       key,
@@ -315,7 +394,7 @@ class BathymetryRepository {
       if (grid != null) return grid;
       // No grid and no definitive answer cached: a transient failure, which
       // offline is every fetch.
-      if (await hasCachedAnswer(center, spanMeters: spanMeters)) return null;
+      if (await _hasRow(key)) return null;
       return await _pinnedFallback(key);
     } catch (e, stackTrace) {
       _log.warning(
@@ -343,6 +422,12 @@ class BathymetryRepository {
   /// key carries the lake's level after it (`...@8000v6@419.07`). The
   /// prefix stops before the generation, so an older grid of any
   /// generation, and of the lake at any level, can stand in.
+  ///
+  /// A lake pack key (issue #1511) also takes, in this order, the grid a
+  /// region pinned for a nearby square of the same water and revision (a
+  /// region pins the squares of the map, each keyed at its own cell centre,
+  /// while a site asks for its own coordinate), then the grid pinned under
+  /// the cell key its point had before the pack's coverage was known.
   Future<BathymetryGrid?> _pinnedFallback(String key) async {
     final parts = key.split('@');
     if (parts.length < 2 || !parts[1].endsWith(selectionGeneration)) {
@@ -352,27 +437,99 @@ class BathymetryRepository {
       0,
       parts[1].length - selectionGeneration.length,
     );
-    final prefix = '${parts[0]}@$span';
-    final pins = _db.bathymetryRegionPins;
-    final cache = _db.bathymetryCache;
-    final row =
-        await (_db.select(cache)
-              ..where(
-                (c) =>
-                    c.cacheKey.like('$prefix%') &
-                    c.status.equals('ok') &
-                    c.cacheKey.isInQuery(
-                      _db.selectOnly(pins)..addColumns([pins.cacheKey]),
-                    ),
-              )
-              ..orderBy([(c) => OrderingTerm.desc(c.fetchedAt)])
-              ..limit(1))
-            .getSingleOrNull();
+    final coordinate = parts[0].split(',');
+    final lat = coordinate.length == 2 ? double.tryParse(coordinate[0]) : null;
+    final lon = coordinate.length == 2 ? double.tryParse(coordinate[1]) : null;
+    final lakeKey =
+        parts.length == 3 &&
+        parts[2].startsWith(lakeKeyTag) &&
+        lat != null &&
+        lon != null;
+
+    var row = await _newestPinned('${parts[0]}@$span');
+    if (row == null && lakeKey) {
+      // The water and revision named by a square keyed on the lake, or by
+      // one the lake crosses away from its centre.
+      final water = parts[2].substring(lakeKeyTag.length);
+      row = await _nearestPinnedOfWater(lat, lon, [
+        '@${parts[1]}@$lakeKeyTag$water',
+        '@${parts[1]}@$nearKeyTag$water',
+      ]);
+    }
+    if (row == null && lakeKey) {
+      double q(double v) => (v / quantumDeg).floorToDouble() * quantumDeg;
+      row = await _newestPinned(
+        '${q(lat).toStringAsFixed(2)},${q(lon).toStringAsFixed(2)}@$span',
+      );
+    }
     if (row == null) return null;
     return BathymetryGridCodec.decodeStored(
       blob: row.gridBlob,
       json: row.gridJson,
     );
+  }
+
+  /// The newest pinned 'ok' row whose key starts with [prefix].
+  Future<BathymetryCacheData?> _newestPinned(String prefix) {
+    final cache = _db.bathymetryCache;
+    return (_db.select(cache)
+          ..where(
+            (c) =>
+                c.cacheKey.like('$prefix%') &
+                c.status.equals('ok') &
+                c.cacheKey.isInQuery(_pinnedKeys()),
+          )
+          ..orderBy([(c) => OrderingTerm.desc(c.fetchedAt)])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// The pinned 'ok' row whose key ends with one of [suffixes] (the span,
+  /// generation, water and revision of a lake or near key) and whose centre
+  /// lies nearest
+  /// [lat], [lon], no further than one cell away: its grid, a base square
+  /// several cells wide, then covers the point.
+  Future<BathymetryCacheData?> _nearestPinnedOfWater(
+    double lat,
+    double lon,
+    List<String> suffixes,
+  ) async {
+    final cache = _db.bathymetryCache;
+    final rows =
+        await (_db.select(cache)..where(
+              (c) =>
+                  suffixes
+                      .map((suffix) => c.cacheKey.like('%$suffix'))
+                      .reduce((a, b) => a | b) &
+                  c.status.equals('ok') &
+                  c.centerLat.isBetweenValues(
+                    lat - quantumDeg,
+                    lat + quantumDeg,
+                  ) &
+                  c.centerLon.isBetweenValues(
+                    lon - quantumDeg,
+                    lon + quantumDeg,
+                  ) &
+                  c.cacheKey.isInQuery(_pinnedKeys()),
+            ))
+            .get();
+    final cosLat = math.cos(lat * math.pi / 180);
+    double distance(BathymetryCacheData r) {
+      final dLat = r.centerLat - lat;
+      final dLon = (r.centerLon - lon) * cosLat;
+      return dLat * dLat + dLon * dLon;
+    }
+
+    BathymetryCacheData? nearest;
+    for (final r in rows) {
+      if (nearest == null || distance(r) < distance(nearest)) nearest = r;
+    }
+    return nearest;
+  }
+
+  BaseSelectStatement _pinnedKeys() {
+    final pins = _db.bathymetryRegionPins;
+    return _db.selectOnly(pins)..addColumns([pins.cacheKey]);
   }
 
   Future<BathymetryGrid?> _load(
@@ -626,14 +783,12 @@ class BathymetryRepository {
     )..where((t) => t.sourceId.like('lakepack:%'))).go();
   }
 
-  /// Deletes lake pack rows of archive revisions no longer published:
-  /// cached rows never expire, so a corrected lake would otherwise keep
-  /// serving its old grids. [current] holds the grid source ids of the
-  /// manifest now published (see LakePackSource.gridSourceId).
-  ///
-  /// Rows a downloaded region holds (issue #5356) stay: this runs at start,
-  /// perhaps offline, where nothing could replace them. The region keeps the
-  /// grids it was downloaded with.
+  /// Deletes lake pack rows of revisions no longer published, to free their
+  /// space: [keyFor] already misses them, since a pack lake key names its
+  /// revision. [current] holds the grid source ids of the manifest now
+  /// published (see LakePackSource.gridSourceId). Rows a downloaded map
+  /// region holds stay, like the byte budget leaves them: the region keeps
+  /// its lakes offline until it is downloaded again (issue #5356).
   Future<void> clearStaleLakePackRows(Set<String> current) async {
     final t = _db.bathymetryCache;
     final ids =
@@ -647,38 +802,6 @@ class BathymetryRepository {
     await (_db.delete(
       t,
     )..where((r) => r.sourceId.isIn(stale) & notPinned(_db, r.cacheKey))).go();
-  }
-
-  /// Deletes the rows whose cell centre [claimed] returns true for, except
-  /// those whose source id starts with [exceptSourcePrefix]: cells resolved
-  /// before a better regional source knew it covered them (the lake pack's
-  /// lakes, issue #1511), so the next lookup resolves them again. Rows a
-  /// downloaded region holds (issue #5356) stay, as in
-  /// [clearStaleLakePackRows].
-  Future<void> clearRowsClaimedBy(
-    bool Function(GeoPoint center) claimed, {
-    required String exceptSourcePrefix,
-  }) async {
-    final t = _db.bathymetryCache;
-    Expression<bool> eligible($BathymetryCacheTable r) =>
-        (r.sourceId.isNull() | r.sourceId.like('$exceptSourcePrefix%').not()) &
-        notPinned(_db, r.cacheKey);
-    final rows =
-        await (_db.selectOnly(t)
-              ..addColumns([t.cacheKey, t.centerLat, t.centerLon])
-              ..where(eligible(t)))
-            .get();
-    final keys = [
-      for (final row in rows)
-        if (claimed(GeoPoint(row.read(t.centerLat)!, row.read(t.centerLon)!)))
-          row.read(t.cacheKey)!,
-    ];
-    if (keys.isEmpty) return;
-    // Checked again in the delete: a region download may pin a row (or a
-    // source answer replace it) between the look and the delete.
-    await (_db.delete(
-      t,
-    )..where((r) => r.cacheKey.isIn(keys) & eligible(r))).go();
   }
 
   /// Average stored byte size of a cached 'ok' grid across every provider,
@@ -705,11 +828,19 @@ class BathymetryRepository {
   /// to any one source). Without including those, a negative cached before
   /// [sourceId] started covering that coordinate (e.g. a swissBATHY3D lake
   /// whitelist addition) would stay permanently unreachable by either this
-  /// or [clearBySource].
-  Future<void> clearAllExceptSource(String sourceId) async {
-    await (_db.delete(_db.bathymetryCache)..where(
-          (t) => t.sourceId.isNull() | t.sourceId.equals(sourceId).not(),
-        ))
+  /// or [clearBySource]. Rows whose source id starts with [keepSourcePrefix]
+  /// stay as well (the lake pack's, whose grid ids carry the survey).
+  Future<void> clearAllExceptSource(
+    String sourceId, {
+    String? keepSourcePrefix,
+  }) async {
+    await (_db.delete(_db.bathymetryCache)..where((t) {
+          final other = t.sourceId.isNull() | t.sourceId.equals(sourceId).not();
+          if (keepSourcePrefix == null) return other;
+          return other &
+              (t.sourceId.isNull() |
+                  t.sourceId.like('$keepSourcePrefix%').not());
+        }))
         .go();
   }
 }

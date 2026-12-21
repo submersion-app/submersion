@@ -13791,6 +13791,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "Ein Gaswechsel verletzte die Fünftelregel",
+  "safetySettings_rule_gasSharing": "Gemeinsame Gasnutzung",
+  "safetyReview_gasSharing_donor_title": "Gas an Buddy abgegeben für {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Gas des Buddys geatmet für {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x Normalverbrauch",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "Flasche ungenutzt",
+  "info_term_gasSharing_body": "Zwei Taucher atmen aus einer Flasche, zum Beispiel bei einer Ohne-Luft-Übung oder um das Gas im Team auszugleichen. Die Auswertung erkennt das, wenn zwei Taucherprofile denselben Tauchgang mit Flaschendruck aufgezeichnet haben: Eine Flasche fällt nicht mehr, die andere fällt deutlich schneller als üblich, und beide Taucher sind auf gleicher Tiefe.",
   "safetySettings_rule_highSurfaceGf": "Hoher Gradientenfaktor beim Auftauchen",
   "safetySettings_analyzeAll": "Alle Tauchgänge analysieren",
   "safetySettings_analyzeAll_subtitle": "Sicherheitsüberprüfung für alle noch nicht analysierten Tauchgänge mit Profil ausführen",
@@ -21313,6 +21340,8 @@
   "settings_offline_removeAction": "Entfernen",
   "settings_offline_theCloud": "der Cloud",
   "settings_storageUsage_category_offlineCopies": "Offline-Kopien",
+  "settings_storageUsage_category_lakeTiles": "Seetiefen-Kacheln",
+  "settings_storageUsage_category_offlineLakes": "Offline-Seen",
   "diveLog_edit_siteWeatherReplace_title": "Wetter für den neuen Tauchplatz?",
   "diveLog_edit_siteWeatherReplace_body": "Dieser Tauchgang hat bereits Wetterdaten. Durch das Wetter bei {site} ersetzen? Lufttemperatur und Oberflächendruck bleiben erhalten.",
   "diveLog_edit_siteWeatherReplace_keep": "Behalten",

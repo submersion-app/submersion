@@ -16542,6 +16542,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "A gas switch broke the rule of fifths",
+  "safetySettings_rule_gasSharing": "Gas sharing",
+  "safetyReview_gasSharing_donor_title": "Gave gas to a buddy for {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Breathed a buddy's gas for {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x usual gas use",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "cylinder not used",
+  "info_term_gasSharing_body": "Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team's gas. The review finds it when two diver profiles logged the same dive with cylinder pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth.",
   "safetySettings_rule_highSurfaceGf": "High surfacing gradient factor",
   "safetySettings_analyzeAll": "Analyze all dives",
   "safetySettings_analyzeAll_subtitle": "Run the safety review over every dive with a profile that has not been analyzed yet",
@@ -42887,6 +42914,10 @@
   "@settings_offline_theCloud": {"description": "Stand-in for the store's name when it is unknown, as in: They stay in the cloud"},
   "settings_storageUsage_category_offlineCopies": "Offline copies",
   "@settings_storageUsage_category_offlineCopies": {"description": "Storage usage category: offline copies of photos and videos"},
+  "settings_storageUsage_category_lakeTiles": "Lake depth tiles",
+  "@settings_storageUsage_category_lakeTiles": {"description": "Storage usage category: lake depth tiles fetched for the lake map and the lake seascapes, kept as a cache"},
+  "settings_storageUsage_category_offlineLakes": "Offline lakes",
+  "@settings_storageUsage_category_offlineLakes": {"description": "Storage usage category: whole lakes downloaded to use their depth data with no connection"},
   "diveLog_edit_siteWeatherReplace_title": "Weather for the new site?",
   "@diveLog_edit_siteWeatherReplace_title": {"description": "Dive editor: title of the question asked on save when a dive with weather data moved to another located site"},
   "diveLog_edit_siteWeatherReplace_body": "This dive already has weather data. Replace it with the weather at {site}? Air temperature and surface pressure are kept.",

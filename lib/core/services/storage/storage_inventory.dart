@@ -83,6 +83,13 @@ class StorageInventory {
         measure: () => _measureSpeciesId('crops'),
       ),
     ],
+    // Lakes the diver downloaded for offline use (issue #1511).
+    StorageCategory(
+      id: StorageCategoryId.offlineLakes,
+      group: StorageGroup.appData,
+      measure: () async =>
+          measureDirectoryBytes((await _cacheLocation()).lakeOffline),
+    ),
     StorageCategory(
       id: StorageCategoryId.mediaCacheOriginals,
       group: StorageGroup.mediaCache,
@@ -142,6 +149,13 @@ class StorageInventory {
       measure: () async =>
           measureDirectoryBytes((await _cacheLocation()).pdfThumbnails),
     ),
+    // Bounded by the lake tile cache's own budget (issue #1511), with the
+    // pack's coverage the tiles are read by (under a megabyte).
+    StorageCategory(
+      id: StorageCategoryId.lakeTiles,
+      group: StorageGroup.caches,
+      measure: _measureLakeTiles,
+    ),
     StorageCategory(
       id: StorageCategoryId.backups,
       group: StorageGroup.backups,
@@ -163,6 +177,13 @@ class StorageInventory {
       measure: _measureImportedFiles,
     ),
   ];
+
+  /// Lake depth tiles and the lake pack coverage they are read by.
+  Future<int?> _measureLakeTiles() async {
+    final location = await _cacheLocation();
+    return await measureDirectoryBytes(location.lakeTiles) +
+        await measureDirectoryBytes(location.lakePack);
+  }
 
   /// A folder under `<application support>/species_id`.
   Future<int?> _measureSpeciesId(String folder) async => measureDirectoryBytes(

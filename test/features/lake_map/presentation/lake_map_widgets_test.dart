@@ -216,12 +216,14 @@ void main() {
       expect(find.text('No lake data is available.'), findsOneWidget);
     });
 
-    testWidgets('offers a retry when the manifest fails', (tester) async {
+    testWidgets('offers a retry when the manifest fails, which checks the '
+        'pack again', (tester) async {
       var calls = 0;
       await tester.pumpWidget(
         testApp(
           locale: english,
           overrides: [
+            lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
             lakePackManifestProvider.overrideWith((ref) async {
               calls++;
               throw Exception('offline');
