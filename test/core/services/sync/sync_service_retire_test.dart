@@ -129,6 +129,84 @@ void main() {
     expect(cloud.uploadAttempts, 1);
   });
 
+  test('a run that fails on a replaced service is reported superseded, not '
+      'as its failure', () async {
+    final stale = service();
+    stale.setProgressCallback((progress) {
+      if (progress.phase == SyncPhase.preparing) {
+        // A sign-out replaces the provider; the old one is no longer
+        // signed in.
+        stale.retire();
+        cloud.authenticated = false;
+      }
+    });
+
+    final result = await stale.performSync();
+
+    expect(result.superseded, isTrue);
+    expect(result.status, SyncResultStatus.error);
+  });
+
+  test(
+    'keepSyncRecords keeps the conflicts an earlier attempt recorded',
+    () async {
+      Future<void> markConflict() => SyncRepository().markRecordConflict(
+        entityType: 'dives',
+        recordId: 'd1',
+        conflictDataJson: '{}',
+        localUpdatedAt: 0,
+      );
+
+      // Control: a run that finds no conflicts of its own clears them.
+      await markConflict();
+      await service().performSync();
+      expect(await SyncRepository().getConflictCount(), 0);
+
+      await markConflict();
+      await service().performSync(keepSyncRecords: true);
+      expect(await SyncRepository().getConflictCount(), 1);
+    },
+  );
+
+  group('withEarlierPulls', () {
+    test('adds the counts and marks a clean success as having conflicts', () {
+      const rerun = SyncResult(
+        status: SyncResultStatus.success,
+        recordsSynced: 2,
+      );
+
+      final merged = rerun.withEarlierPulls(
+        recordsSynced: 5,
+        conflictsFound: 3,
+      );
+
+      expect(merged.status, SyncResultStatus.hasConflicts);
+      expect(merged.recordsSynced, 7);
+      expect(merged.conflictsFound, 3);
+    });
+
+    test('leaves a result alone when nothing was pulled before', () {
+      const rerun = SyncResult(status: SyncResultStatus.success);
+
+      expect(
+        rerun.withEarlierPulls(recordsSynced: 0, conflictsFound: 0),
+        same(rerun),
+      );
+    });
+
+    test('keeps a failure a failure', () {
+      const rerun = SyncResult(status: SyncResultStatus.networkError);
+
+      final merged = rerun.withEarlierPulls(
+        recordsSynced: 1,
+        conflictsFound: 1,
+      );
+
+      expect(merged.status, SyncResultStatus.networkError);
+      expect(merged.conflictsFound, 1);
+    });
+  });
+
   test('a service retired while its changeset uploads does not commit it '
       'with a manifest', () async {
     final watching = _WatchingCloud();

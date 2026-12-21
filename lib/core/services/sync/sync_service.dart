@@ -192,6 +192,40 @@ class SyncResult {
       status == SyncResultStatus.noChanges ||
       status == SyncResultStatus.hasConflicts;
 
+  /// This result with the records and conflicts of earlier, [superseded]
+  /// attempts added (issue #5971). Their pulls landed, so a rerun finds
+  /// those rows already merged and reports none of them; a success that
+  /// gains conflicts reads as one with conflicts.
+  SyncResult withEarlierPulls({
+    required int recordsSynced,
+    required int conflictsFound,
+  }) {
+    if (recordsSynced == 0 && conflictsFound == 0) return this;
+    final conflicts = this.conflictsFound + conflictsFound;
+    final clean =
+        status == SyncResultStatus.success ||
+        status == SyncResultStatus.noChanges;
+    return SyncResult(
+      status: clean && conflicts > 0 ? SyncResultStatus.hasConflicts : status,
+      message: message,
+      recordsSynced: this.recordsSynced + recordsSynced,
+      conflictsFound: conflicts,
+      lastSyncTime: lastSyncTime,
+      adoptedFreshIdentity: adoptedFreshIdentity,
+      skippedPeerDeviceIds: skippedPeerDeviceIds,
+      skippedPeerNames: skippedPeerNames,
+      newerSchemaPeerDeviceIds: newerSchemaPeerDeviceIds,
+      newerSchemaPeerNames: newerSchemaPeerNames,
+      olderSchemaPeerDeviceIds: olderSchemaPeerDeviceIds,
+      olderSchemaPeerNames: olderSchemaPeerNames,
+      readFailedPeerDeviceIds: readFailedPeerDeviceIds,
+      readFailedPeerNames: readFailedPeerNames,
+      replaceMarker: replaceMarker,
+      accessRefused: accessRefused,
+      superseded: superseded,
+    );
+  }
+
   @override
   String toString() =>
       'SyncResult(status: $status, records: $recordsSynced, conflicts: $conflictsFound)';
@@ -492,6 +526,10 @@ class SyncService {
 
   bool _retired = false;
 
+  /// What this run's pull merged, once it has finished: a superseded result
+  /// carries it to the rerun, which finds those rows already merged.
+  ({int records, int conflicts})? _runPull;
+
   /// Marks this service replaced: the provider that built it has rebuilt it
   /// because a dependency changed (encryption turned on or off, a sign-out,
   /// another backend, credentials settling at launch). A run in flight here
@@ -517,6 +555,8 @@ class SyncService {
     return SyncResult(
       status: SyncResultStatus.error,
       message: _l10n.settings_cloudSync_message_syncFailed,
+      recordsSynced: _runPull?.records ?? 0,
+      conflictsFound: _runPull?.conflicts ?? 0,
       superseded: true,
     );
   }
@@ -788,16 +828,30 @@ class SyncService {
 
   /// One sync run. Whatever happens inside, deferred writes are pushed
   /// before it returns (see [_flushAfterRun]).
-  Future<SyncResult> performSync() async {
+  ///
+  /// [keepSyncRecords] is for a rerun after a superseded attempt that
+  /// recorded conflicts (issue #5971): a run that finds none clears the
+  /// sync records, which are where those unresolved conflicts are kept.
+  ///
+  /// A run that fails on a replaced service (see [retire]) is reported as
+  /// superseded, not as its failure: it failed against the old provider, so
+  /// an expired sign-in or old credentials say nothing about the current
+  /// one, and the caller runs it again there.
+  Future<SyncResult> performSync({bool keepSyncRecords = false}) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
     try {
-      return await _performSyncRun();
+      final result = await _performSyncRun(keepSyncRecords: keepSyncRecords);
+      if (_retired && !result.isSuccess && !result.superseded) {
+        return _superseded('after it failed (${result.status.name})');
+      }
+      return result;
     } finally {
       await _flushAfterRun('sync');
     }
   }
 
-  Future<SyncResult> _performSyncRun() async {
+  Future<SyncResult> _performSyncRun({required bool keepSyncRecords}) async {
+    _runPull = null;
     final provider = _cloudProvider;
     if (provider == null) {
       return SyncResult(
@@ -961,6 +1015,7 @@ class SyncService {
           recordsFailed += r.recordsFailed;
         },
       );
+      _runPull = (records: recordsSynced, conflicts: conflictsFound);
       // Every peer's manifest is read now, so its build is known.
       await _sweepPeerTankLabels();
       // What follows writes to the backend (retirement markers, the publish)
@@ -1200,7 +1255,7 @@ class SyncService {
       final snapshotAt = publishSnapshotAt;
       if (publishAttempted && snapshotAt != null) {
         await _syncRepository.clearPendingRecords(markedBefore: snapshotAt);
-        if (conflictsFound == 0) {
+        if (conflictsFound == 0 && !keepSyncRecords) {
           await _syncRepository.clearAllSyncRecords(markedBefore: snapshotAt);
         }
       }
@@ -5699,9 +5754,10 @@ class SyncService {
   /// Pushes deferred writes at the end of a run. Best-effort: a failure is
   /// logged, and a later sweep redoes the deletes it covered.
   ///
-  /// Not from a replaced service (see [retire]): its provider is the old one,
-  /// and what it holds back is deletes, which the next sweep on the current
-  /// service makes again.
+  /// Not from a replaced service (see [retire]): its provider is the old one.
+  /// This only defers what it holds back, which is deletes: Git pushes its
+  /// pending deletes on its own after a quiet period, and they are deletes
+  /// this run chose for the backend it synced with.
   Future<void> _flushAfterRun(String run) async {
     final provider = _cloudProvider;
     if (provider == null) return;

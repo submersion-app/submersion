@@ -41,7 +41,7 @@ class _HeldSyncService extends Fake implements SyncService {
   Future<bool> isSyncAvailable() async => true;
 
   @override
-  Future<SyncResult> performSync() {
+  Future<SyncResult> performSync({bool keepSyncRecords = false}) {
     _onProgress?.call(
       const SyncProgress(
         phase: SyncPhase.importing,

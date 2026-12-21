@@ -10,9 +10,10 @@ const int kBaseApplyBatchRows = 500;
 /// them is hundreds of megabytes, held by the parse worker, copied to the UI
 /// isolate, matched against the local copies of the same rows and sent on to
 /// the database isolate, several times over. A phone with 3 GB of memory
-/// stalled on such a batch at 99% for good, while the same base imported on
-/// a desktop. Four mebibytes keeps a batch of large rows as small as the
-/// export's blob page.
+/// stalled at 99% for good while merging these tables, while the same base
+/// imported on a desktop; such a batch is the likely cause, though the stall
+/// was not reproduced. Four mebibytes keeps a batch of large rows as small
+/// as the export's blob page.
 const int kBaseApplyBatchBytes = 4 << 20;
 
 /// Collects the rows of a base apply into batches of at most [maxRows] rows
@@ -31,6 +32,9 @@ class BaseRowBatcher<T> {
   final int maxRows;
   final int maxBytes;
 
+  // A buffer filled in place on purpose: a batch grows row by row on the
+  // apply's hot path, and [take] hands the list out whole and starts a new
+  // one, so no caller ever sees it change.
   List<T> _rows = <T>[];
   int _bytes = 0;
 

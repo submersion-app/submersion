@@ -104,7 +104,9 @@ class ChangesetWriter {
     /// part and each manifest. A throw stops the publish there, before that
     /// upload; the caller uses it to stop a run whose provider was replaced
     /// (issue #5971). A base export is kept for the next attempt as on any
-    /// failure.
+    /// failure. A stop inside a compaction comes after its changeset and
+    /// manifest have landed, so the next attempt publishes those rows again
+    /// in another changeset: a duplicate the merge applies as a no-op.
     void Function()? beforeCloudWrite,
 
     /// Awaited with the nonce a manifest carries, before that manifest is
