@@ -28,14 +28,15 @@ void rememberLakePackCaptions(LakePackManifest manifest) {
 }
 
 /// The sources of a lake pack grid, from its id
-/// `lakepack:<origin source id>:<water id>:<revision>`: every source of the
-/// water when the manifest named it, else the origin source alone. Empty for
-/// any other grid, and for sources no manifest read so far has named.
+/// `lakepack:<origin source id>:<water id>:<revision>`: the origin source
+/// first, as the caption names it, then the water's other sources when the
+/// manifest still builds the water from that origin. Empty for any other
+/// grid; a source no manifest read so far has named is left out.
 List<LakeSource> lakePackSourcesOfGrid(String gridId) {
   final parts = gridId.split(':');
   if (parts.length < 2 || parts.first != 'lakepack') return const [];
-  final ids =
-      (parts.length > 2 ? lakePackWaterSourceIds[parts[2]] : null) ??
-      [parts[1]];
+  final origin = parts[1];
+  final water = parts.length > 2 ? lakePackWaterSourceIds[parts[2]] : null;
+  final ids = {origin, if (water != null && water.first == origin) ...water};
   return [for (final id in ids) ?lakePackSources[id]];
 }

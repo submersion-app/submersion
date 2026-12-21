@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
@@ -109,12 +112,59 @@ void main() {
       ]);
     });
 
-    testWidgets('says so when no app takes a link', (tester) async {
+    testWidgets('says so inside the sheet when no app takes a link, and '
+        'takes it back once one does', (tester) async {
       launchWorks = false;
       await tester.pumpWidget(app(LakeSourceSheet(sources: [_dlde])));
       await tester.tap(find.byKey(const ValueKey('lakeSourceDataset_dlde')));
       await tester.pump();
+      expect(
+        find.byKey(const ValueKey('lakeSourceLinkFailed_dlde')),
+        findsOneWidget,
+      );
       expect(find.text('The link could not be opened.'), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      launchWorks = true;
+      await tester.tap(find.byKey(const ValueKey('lakeSourceDataset_dlde')));
+      await tester.pump();
+      expect(find.text('The link could not be opened.'), findsNothing);
+    });
+
+    testWidgets('the failure shows in front of the page when the sheet is '
+        'open over it', (tester) async {
+      launchWorks = false;
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showLakeSourceSheet(context, [_dlde]),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('lakeSourceDataset_dlde')));
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(LakeSourceSheet),
+          matching: find.text('The link could not be opened.'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a dataset link with escapes that are no text shows as '
+        'written', (tester) async {
+      final odd = _ogd.copyWith(
+        id: 'odd',
+        url: Uri.parse('https://example.org/data%FF.zip'),
+      );
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [odd])));
+      expect(tester.takeException(), isNull);
+      expect(find.text('example.org/data%FF.zip'), findsOneWidget);
     });
 
     testWidgets('says so when opening a link throws', (tester) async {
@@ -218,14 +268,21 @@ void main() {
       rememberLakePackCaptions(lakeManifest());
     });
 
-    Widget chip(String sourceId) => app(
-      SeascapeSourceChip(
-        sourceId: sourceId,
-        resolutionMeters: 1,
-        stage: BathymetryLodStage.fine,
-        depthUnit: DepthUnit.meters,
-      ),
-    );
+    Widget chip(String sourceId, {Future<LakePackManifest?>? manifest}) =>
+        testApp(
+          locale: _english,
+          overrides: [
+            lakePackManifestProvider.overrideWith(
+              (ref) => manifest ?? Future.value(lakeManifest()),
+            ),
+          ],
+          child: SeascapeSourceChip(
+            sourceId: sourceId,
+            resolutionMeters: 1,
+            stage: BathymetryLodStage.fine,
+            depthUnit: DepthUnit.meters,
+          ),
+        );
 
     testWidgets('the seascape caption opens the sheet with the survey and '
         'the shore survey of its water', (tester) async {
@@ -234,6 +291,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('lakeSource_bathy')), findsOneWidget);
       expect(find.byKey(const ValueKey('lakeSource_shore')), findsOneWidget);
+    });
+
+    testWidgets('a caption shown before the manifest is read becomes a link '
+        'once it is', (tester) async {
+      lakePackSources.clear();
+      lakePackWaterSourceIds.clear();
+      final manifest = Completer<LakePackManifest?>();
+      await tester.pumpWidget(
+        chip('lakepack:bathy:ch-test:1', manifest: manifest.future),
+      );
+      expect(find.byKey(const ValueKey('lakeSourceCaptionTap')), findsNothing);
+      final read = lakeManifest();
+      rememberLakePackCaptions(read);
+      manifest.complete(read);
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('lakeSourceCaptionTap')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a caption of any other source is no link', (tester) async {

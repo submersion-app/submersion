@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_source_licence.dart';
@@ -89,13 +90,23 @@ class LakeSourceSheet extends StatelessWidget {
   }
 }
 
-class _LakeSourceEntry extends ConsumerWidget {
+class _LakeSourceEntry extends ConsumerStatefulWidget {
   const _LakeSourceEntry({required this.source});
 
   final LakeSource source;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_LakeSourceEntry> createState() => _LakeSourceEntryState();
+}
+
+class _LakeSourceEntryState extends ConsumerState<_LakeSourceEntry> {
+  /// A link of this entry found no app. Said inside the sheet: a snack bar
+  /// would land on the page's scaffold, under the sheet.
+  bool _linkFailed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final source = widget.source;
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final licence = LakeSourceLicence.parse(source.license);
@@ -132,9 +143,7 @@ class _LakeSourceEntry extends ConsumerWidget {
             trailing: licenceUrl == null
                 ? null
                 : const Icon(Icons.open_in_new, size: 18),
-            onTap: licenceUrl == null
-                ? null
-                : () => _open(context, ref, licenceUrl),
+            onTap: licenceUrl == null ? null : () => _open(licenceUrl),
           ),
         if (changes != null)
           ListTile(
@@ -155,37 +164,60 @@ class _LakeSourceEntry extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
           ),
           trailing: const Icon(Icons.open_in_new, size: 18),
-          onTap: () => _open(context, ref, source.url),
+          onTap: () => _open(source.url),
         ),
+        if (_linkFailed)
+          Padding(
+            key: ValueKey('lakeSourceLinkFailed_${source.id}'),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              0,
+              Spacing.s16,
+              Spacing.s8,
+            ),
+            child: Text(
+              l10n.lakeMap_sources_linkFailed,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ),
       ],
     );
   }
 
   /// Opens [uri], saying so when no app takes it. `launchUrl` refuses by
   /// returning false as often as by throwing.
-  Future<void> _open(BuildContext context, WidgetRef ref, Uri uri) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final message = context.l10n.lakeMap_sources_linkFailed;
+  Future<void> _open(Uri uri) async {
     bool launched;
     try {
       launched = await ref.read(lakeSourceLinkLauncherProvider)(uri);
     } catch (_) {
       launched = false;
     }
-    if (!launched) {
-      messenger?.showSnackBar(SnackBar(content: Text(message)));
-    }
+    if (mounted) setState(() => _linkFailed = !launched);
   }
 
-  /// A link as shown: host and path, no scheme, no trailing slash.
-  static String _displayUrl(Uri uri) => Uri.decodeFull(
-    uri.toString(),
-  ).replaceFirst(RegExp(r'^https?://'), '').replaceFirst(RegExp(r'/$'), '');
+  /// A link as shown: host and path, no scheme, no trailing slash. Escapes
+  /// that do not decode to text stay as they are.
+  static String _displayUrl(Uri uri) {
+    var text = uri.toString();
+    try {
+      text = Uri.decodeFull(text);
+    } on FormatException {
+      // Keep the escaped form.
+    } on ArgumentError {
+      // Keep the escaped form.
+    }
+    return text
+        .replaceFirst(RegExp(r'^https?://'), '')
+        .replaceFirst(RegExp(r'/$'), '');
+  }
 }
 
 /// Makes a depth source caption open the source sheet when its grid comes
 /// from the lake pack (issue #6003); any other grid leaves [child] as it is.
-class LakeSourceCaptionTap extends StatelessWidget {
+class LakeSourceCaptionTap extends ConsumerWidget {
   const LakeSourceCaptionTap({
     super.key,
     required this.gridId,
@@ -201,7 +233,11 @@ class LakeSourceCaptionTap extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!gridId.startsWith('lakepack:')) return child;
+    // A cached grid can be shown before the manifest is read; reading it
+    // fills the sources and builds the caption again.
+    ref.watch(lakePackManifestProvider);
     final sources = lakePackSourcesOfGrid(gridId);
     if (sources.isEmpty) return child;
     return Semantics(

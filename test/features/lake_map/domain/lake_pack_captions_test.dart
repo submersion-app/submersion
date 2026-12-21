@@ -43,6 +43,16 @@ void main() {
     ]);
   });
 
+  test('a grid keeps its origin source first when the manifest now builds '
+      'the water from another survey', () {
+    rememberLakePackCaptions(
+      lakeManifest(waters: [lakeWater(shoreSourceId: 'shore')]),
+    );
+    expect(lakePackSourcesOfGrid('lakepack:other:ch-test:1'), [
+      lakeSource('other', 'Survey C'),
+    ]);
+  });
+
   test('a grid of a water no manifest named falls back to its origin '
       'source', () {
     rememberLakePackCaptions(lakeManifest());

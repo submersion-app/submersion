@@ -58,6 +58,23 @@ void main() {
       );
     });
 
+    test('a link in brackets leaves the brackets out of link and name', () {
+      final l = LakeSourceLicence.parse(
+        'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); modified',
+      );
+      expect(l.url, Uri.parse('https://creativecommons.org/licenses/by/4.0/'));
+      expect(l.name, 'CC BY 4.0');
+      expect(l.changes, 'modified');
+    });
+
+    test('a link that ends a sentence leaves the full stop behind', () {
+      final l = LakeSourceLicence.parse(
+        'CC BY 4.0, https://creativecommons.org/licenses/by/4.0.',
+      );
+      expect(l.url, Uri.parse('https://creativecommons.org/licenses/by/4.0'));
+      expect(l.name, 'CC BY 4.0');
+    });
+
     test('a link alone still leaves a name to show', () {
       final l = LakeSourceLicence.parse('https://example.org/licence');
       expect(l.url, Uri.parse('https://example.org/licence'));

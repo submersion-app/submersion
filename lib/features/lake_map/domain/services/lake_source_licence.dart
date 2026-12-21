@@ -16,7 +16,7 @@ class LakeSourceLicence extends Equatable {
     Uri? url;
     var text = license;
     if (match != null) {
-      final raw = match.group(0)!;
+      final raw = match.group(0)!.replaceFirst(_urlTrail, '');
       final parsed = Uri.tryParse(raw);
       if (parsed != null && parsed.host.isNotEmpty) {
         url = parsed;
@@ -45,9 +45,15 @@ class LakeSourceLicence extends Equatable {
 
   static final _url = RegExp(r'https?://[^\s;,]+', caseSensitive: false);
 
-  /// Drops the separators a removed link leaves behind (", ;", ", ,") and
-  /// the spaces around the text.
+  /// Punctuation that closes the prose around a link, not part of it: a
+  /// link in brackets or at the end of a sentence.
+  static final _urlTrail = RegExp(r'[.)\]]+$');
+
+  /// Drops what a removed link leaves behind (empty brackets, ", ;",
+  /// ", ,", a lone full stop) and the spaces around the text.
   static String _tidy(String text) => text
+      .replaceAll(RegExp(r'\s*\(\s*\)'), '')
+      .replaceAll(RegExp(r'\s+\.$'), '')
       .replaceAll(RegExp(r'\s*,\s*(?=,|;|$)'), '')
       .replaceAll(RegExp(r'\s{2,}'), ' ')
       .trim()
