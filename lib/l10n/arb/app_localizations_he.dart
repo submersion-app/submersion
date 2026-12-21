@@ -73451,6 +73451,23 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_action_sites => 'מעבר לאתר צלילה';
 
   @override
+  String get lakeMap_sources_title => 'מקורות הנתונים';
+
+  @override
+  String get lakeMap_sources_show => 'מציג את מקורות הנתונים';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'רישיון: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'מערך נתונים';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'לא ניתן היה לפתוח את הקישור.';
+
+  @override
   String get buddies_list_groupBy_none => 'ללא';
 
   @override

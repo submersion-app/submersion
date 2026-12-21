@@ -116339,6 +116339,36 @@ abstract class AppLocalizations {
   /// **'Go to a dive site'**
   String get lakeMap_action_sites;
 
+  /// 3D lake map: title of the sheet listing the sources of the depth data on screen
+  ///
+  /// In en, this message translates to:
+  /// **'Data sources'**
+  String get lakeMap_sources_title;
+
+  /// 3D lake map: accessibility hint of the tappable depth data credit, which opens the data sources sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the data sources'**
+  String get lakeMap_sources_show;
+
+  /// 3D lake map data sources sheet: a source's licence as the lake pack names it
+  ///
+  /// In en, this message translates to:
+  /// **'Licence: {licence}'**
+  String lakeMap_sources_licence(String licence);
+
+  /// 3D lake map data sources sheet: row that opens the dataset's web page
+  ///
+  /// In en, this message translates to:
+  /// **'Dataset'**
+  String get lakeMap_sources_dataset;
+
+  /// 3D lake map data sources sheet: no app could open a licence or dataset link
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be opened.'**
+  String get lakeMap_sources_linkFailed;
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

@@ -1,0 +1,244 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
+import 'package:submersion/features/site_scape/presentation/seascape_source_chip.dart';
+
+import '../../../helpers/test_app.dart';
+import 'lake_map_fixtures.dart';
+
+const _english = Locale('en');
+
+final _dlde = LakeSource(
+  id: 'dlde',
+  name: 'Seenvermessung',
+  attribution: 'LfU Brandenburg, dl-de/by-2-0, Daten geändert',
+  license:
+      'Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0), '
+      'https://www.govdata.de/dl-de/by-2-0; Daten geändert (modified): '
+      'reprojected, tiled',
+  url: Uri.parse('https://example.org/seenvermessung.zip'),
+);
+
+final _ogd = LakeSource(
+  id: 'ogd',
+  name: 'swissBATHY3D',
+  attribution: '© swisstopo',
+  license: 'Open Government Data (OGD), free use with attribution',
+  url: Uri.parse('https://example.org/swissbathy3d/'),
+);
+
+void main() {
+  late List<Uri> opened;
+  late bool launchWorks;
+
+  setUp(() {
+    opened = [];
+    launchWorks = true;
+  });
+
+  Widget app(Widget child) => testApp(
+    locale: _english,
+    overrides: [
+      lakeSourceLinkLauncherProvider.overrideWithValue((uri) async {
+        opened.add(uri);
+        return launchWorks;
+      }),
+    ],
+    child: child,
+  );
+
+  group('LakeSourceSheet', () {
+    testWidgets('shows name, credit, licence, changes and dataset of each '
+        'source once', (tester) async {
+      await tester.pumpWidget(
+        app(LakeSourceSheet(sources: [_dlde, _ogd, _dlde])),
+      );
+      expect(find.text('Data sources'), findsOneWidget);
+      expect(find.text('Seenvermessung'), findsOneWidget);
+      expect(
+        find.text('LfU Brandenburg, dl-de/by-2-0, Daten geändert'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Licence: Datenlizenz Deutschland – Namensnennung – Version 2.0 '
+          '(dl-de/by-2-0)',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Daten geändert (modified): reprojected, tiled'),
+        findsOneWidget,
+      );
+      expect(find.text('example.org/seenvermessung.zip'), findsOneWidget);
+      expect(find.text('swissBATHY3D'), findsOneWidget);
+      expect(find.text('example.org/swissbathy3d'), findsOneWidget);
+      expect(find.byKey(const ValueKey('lakeSource_dlde')), findsOneWidget);
+    });
+
+    testWidgets('a licence without a link or note offers no link and no '
+        'note', (tester) async {
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [_ogd])));
+      expect(
+        find.text(
+          'Licence: Open Government Data (OGD), free use with attribution',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('lakeSourceChanges_ogd')), findsNothing);
+      final licence = tester.widget<ListTile>(
+        find.byKey(const ValueKey('lakeSourceLicence_ogd')),
+      );
+      expect(licence.onTap, isNull);
+    });
+
+    testWidgets('opens the licence text and the dataset', (tester) async {
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [_dlde])));
+      await tester.tap(find.byKey(const ValueKey('lakeSourceLicence_dlde')));
+      await tester.tap(find.byKey(const ValueKey('lakeSourceDataset_dlde')));
+      await tester.pump();
+      expect(opened, [
+        Uri.parse('https://www.govdata.de/dl-de/by-2-0'),
+        Uri.parse('https://example.org/seenvermessung.zip'),
+      ]);
+    });
+
+    testWidgets('says so when no app takes a link', (tester) async {
+      launchWorks = false;
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [_dlde])));
+      await tester.tap(find.byKey(const ValueKey('lakeSourceDataset_dlde')));
+      await tester.pump();
+      expect(find.text('The link could not be opened.'), findsOneWidget);
+    });
+
+    testWidgets('says so when opening a link throws', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: _english,
+          overrides: [
+            lakeSourceLinkLauncherProvider.overrideWithValue(
+              (uri) async => throw StateError('no browser'),
+            ),
+          ],
+          child: LakeSourceSheet(sources: [_dlde]),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('lakeSourceDataset_dlde')));
+      await tester.pump();
+      expect(find.text('The link could not be opened.'), findsOneWidget);
+    });
+
+    testWidgets('many sources scroll inside the sheet', (tester) async {
+      tester.view.physicalSize = const Size(400, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final many = [
+        for (var i = 0; i < 12; i++)
+          _dlde.copyWith(id: 'dlde$i', name: 'Survey $i'),
+      ];
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showLakeSourceSheet(context, many),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Survey 0'), findsOneWidget);
+      expect(find.text('Survey 11'), findsNothing);
+      await tester.scrollUntilVisible(find.text('Survey 11'), 300);
+      expect(find.text('Survey 11'), findsOneWidget);
+    });
+
+    testWidgets('nothing opens for no sources', (tester) async {
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showLakeSourceSheet(context, const []),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LakeSourceSheet), findsNothing);
+    });
+  });
+
+  group('LakeMapAttribution', () {
+    testWidgets('a tap on the depth credit opens the source sheet', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(LakeMapAttribution(sources: [lakeSource('a', 'Survey A')])),
+      );
+      await tester.tap(find.text('Depth data: Survey A'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LakeSourceSheet), findsOneWidget);
+      expect(find.text('Data sources'), findsOneWidget);
+    });
+
+    testWidgets('an imagery credit alone opens nothing', (tester) async {
+      await tester.pumpWidget(
+        app(const LakeMapAttribution(sources: [], imageryCredit: '© Co')),
+      );
+      expect(find.byType(InkWell), findsNothing);
+    });
+  });
+
+  group('caption of a lake pack grid', () {
+    setUp(() {
+      final captions = Map.of(lakePackSourceCaptions);
+      final sources = Map.of(lakePackSources);
+      final waters = Map.of(lakePackWaterSourceIds);
+      addTearDown(() {
+        lakePackSourceCaptions
+          ..clear()
+          ..addAll(captions);
+        lakePackSources
+          ..clear()
+          ..addAll(sources);
+        lakePackWaterSourceIds
+          ..clear()
+          ..addAll(waters);
+      });
+      rememberLakePackCaptions(lakeManifest());
+    });
+
+    Widget chip(String sourceId) => app(
+      SeascapeSourceChip(
+        sourceId: sourceId,
+        resolutionMeters: 1,
+        stage: BathymetryLodStage.fine,
+        depthUnit: DepthUnit.meters,
+      ),
+    );
+
+    testWidgets('the seascape caption opens the sheet with the survey and '
+        'the shore survey of its water', (tester) async {
+      await tester.pumpWidget(chip('lakepack:bathy:ch-test:1'));
+      await tester.tap(find.byKey(const ValueKey('lakeSourceCaptionTap')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('lakeSource_bathy')), findsOneWidget);
+      expect(find.byKey(const ValueKey('lakeSource_shore')), findsOneWidget);
+    });
+
+    testWidgets('a caption of any other source is no link', (tester) async {
+      await tester.pumpWidget(chip('gmrt'));
+      expect(find.byKey(const ValueKey('lakeSourceCaptionTap')), findsNothing);
+    });
+  });
+}

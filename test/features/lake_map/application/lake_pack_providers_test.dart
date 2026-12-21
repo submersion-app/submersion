@@ -473,7 +473,10 @@ void main() {
   ],
   "waters": []
 }''';
-    addTearDown(() => lakePackSourceCaptions.remove('test-captions'));
+    addTearDown(() {
+      lakePackSourceCaptions.remove('test-captions');
+      lakePackSources.remove('test-captions');
+    });
     final c = _container((req) async => http.Response(manifest, 200));
     expect(await c.read(lakePackManifestProvider.future), isNotNull);
     expect(

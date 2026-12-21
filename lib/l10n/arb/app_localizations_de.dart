@@ -74834,6 +74834,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lakeMap_action_sites => 'Zu einem Tauchplatz fliegen';
 
   @override
+  String get lakeMap_sources_title => 'Datenquellen';
+
+  @override
+  String get lakeMap_sources_show => 'Zeigt die Datenquellen';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Lizenz: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Datensatz';
+
+  @override
+  String get lakeMap_sources_linkFailed =>
+      'Der Link konnte nicht geöffnet werden.';
+
+  @override
   String get buddies_list_groupBy_none => 'Keine';
 
   @override

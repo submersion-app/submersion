@@ -76222,6 +76222,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
 
   @override
+  String get lakeMap_sources_title => 'مصادر البيانات';
+
+  @override
+  String get lakeMap_sources_show => 'يعرض مصادر البيانات';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'الترخيص: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'مجموعة البيانات';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'تعذّر فتح الرابط.';
+
+  @override
   String get buddies_list_groupBy_none => 'بلا';
 
   @override

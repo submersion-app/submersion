@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Credit for the data on screen: the depth survey and its licence holder,
 /// as the manifest names them (swisstopo, Land Kaernten, ...), and below it
-/// the map imagery's own credit while the terrain drapes it.
+/// the map imagery's own credit while the terrain drapes it. A tap opens
+/// the source sheet with each survey's licence and dataset (issue #6003).
 class LakeMapAttribution extends StatelessWidget {
   const LakeMapAttribution({
     super.key,
@@ -27,25 +29,52 @@ class LakeMapAttribution extends StatelessWidget {
     final theme = Theme.of(context);
     final credits = sources.map((s) => s.attribution).toSet().join(', ');
     final style = theme.textTheme.labelSmall;
-    return Container(
-      key: const ValueKey('lakeMapAttribution'),
+    final content = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: Spacing.s6,
         vertical: Spacing.s2,
-      ),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(Radii.r4),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (sources.isNotEmpty)
-            Text(context.l10n.lakeMap_attribution(credits), style: style),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    context.l10n.lakeMap_attribution(credits),
+                    style: style,
+                  ),
+                ),
+                const SizedBox(width: Spacing.s4),
+                Icon(
+                  Icons.info_outline,
+                  size: style?.fontSize,
+                  color: style?.color,
+                ),
+              ],
+            ),
           if (imagery != null) Text(imagery, style: style),
         ],
       ),
+    );
+    return Material(
+      key: const ValueKey('lakeMapAttribution'),
+      color: theme.colorScheme.surface.withValues(alpha: 0.85),
+      borderRadius: BorderRadius.circular(Radii.r4),
+      clipBehavior: Clip.antiAlias,
+      child: sources.isEmpty
+          ? content
+          : Semantics(
+              button: true,
+              hint: context.l10n.lakeMap_sources_show,
+              child: InkWell(
+                onTap: () => showLakeSourceSheet(context, sources),
+                child: content,
+              ),
+            ),
     );
   }
 }
