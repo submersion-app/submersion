@@ -260,6 +260,26 @@ void main() {
       expect(await store.fileFor(water), isNotNull);
     });
 
+    test('a copy damaged since its download is not used', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      final server = _Server(_archive);
+      final water = _water();
+      final file = await LakeOfflineStore(
+        root,
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      ).download(water, manifest: _manifestFor(water));
+      // The same length, one byte changed, found by the next session.
+      final damaged = await file.readAsBytes();
+      damaged[damaged.length ~/ 2] ^= 0xff;
+      await file.writeAsBytes(damaged);
+      final next = LakeOfflineStore(
+        root,
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      expect(await next.fileFor(water), isNull);
+      expect(await file.exists(), isFalse);
+    });
+
     test('resumes a cut download', () async {
       final server = _Server(_archive)..failAfterBytes = 100;
       final store = LakeOfflineStore(
@@ -603,6 +623,40 @@ void main() {
       await repo.cache.sizeBytes(); // queued cache writes done
       await repo.close();
     });
+
+    test(
+      'a tile the archive does not have is remembered, offline too',
+      () async {
+        final cache = Directory(p.join(temp.path, 'cache'));
+        final server = _Server(_archive);
+        LakeTileRepository open(
+          Future<http.StreamedResponse> Function(http.BaseRequest) handle,
+        ) => LakeTileRepository(
+          cache: LakeTileCache(cache),
+          remote: (url) => HttpRangeSource(
+            url,
+            client: MockClient.streaming((req, _) => handle(req)),
+          ),
+        );
+        final water = _water();
+        final online = open(server.handle);
+        expect(await online.tile(water, 2, 1, 3), isNotNull);
+        expect(await online.tile(water, 3, 0, 0), isNull);
+        await online.cache.sizeBytes(); // queued cache writes done
+        await online.close();
+        // The next session, without the network: the tile it has and the
+        // tile the archive lacks both answer from the cache.
+        final offline = open(
+          (req) async => throw http.ClientException('offline'),
+        );
+        expect(
+          String.fromCharCodes((await offline.tile(water, 2, 1, 3))!),
+          'tile 2/1/3',
+        );
+        expect(await offline.tile(water, 3, 0, 0), isNull);
+        await offline.close();
+      },
+    );
 
     test('an offline copy is read without the network', () async {
       final offline = LakeOfflineStore(Directory(p.join(temp.path, 'offline')));

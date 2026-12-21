@@ -113,6 +113,14 @@ void main() {
       },
     );
 
+    test('lake tiles are a cache; offline lakes and the lake pack coverage '
+        'live in support (#1511)', () async {
+      final location = await phone();
+      expect(location.lakeTiles.path, inCache(['lake_tiles']));
+      expect(location.lakeOffline.path, inSupport(['lake_offline']));
+      expect(location.lakePack.path, inSupport(['lake_pack']));
+    });
+
     test('kept copies live in support on desktop too', () async {
       expect((await desktop()).mediaKept.path, inSupport(['media_kept']));
     });

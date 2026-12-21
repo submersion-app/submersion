@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -8,7 +7,6 @@ import 'package:image/image.dart' as img;
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -16,7 +14,7 @@ import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 
 const _level = 400.0;
 
@@ -40,20 +38,17 @@ Uint8List _tile() {
   return img.encodePng(image);
 }
 
-/// A per-test cache folder, so nothing the fake's cache does can reach the
-/// system temp folder itself.
-late Directory _cacheRoot;
-
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail, this.damaged = false})
-    : super(cache: LakeTileCache(_cacheRoot));
+  _Repo({this.fail, Uint8List? bytes, this.damaged = false})
+    : _bytes = bytes ?? _tile(),
+      super(cache: LakeTileCache(Directory.systemTemp));
 
   final Exception? fail;
 
   /// Every other tile is damaged: bytes the decoder throws on.
   final bool damaged;
   int reads = 0;
-  final Uint8List _bytes = _tile();
+  final Uint8List _bytes;
 
   /// The tiles dropped from the cache, as z/x/y.
   final forgotten = <String>[];
@@ -74,13 +69,13 @@ class _Repo extends LakeTileRepository {
   }
 }
 
-LakeWater _water() => LakeWater(
+LakeWater _water({double level = _level}) => LakeWater(
   id: 'ch-test',
   name: 'Testsee',
   country: 'CH',
   sourceId: 'swissbathy3d',
   bbox: const LakeBbox(west: 9.0, south: 47.0, east: 9.1, north: 47.1),
-  waterLevelM: _level,
+  waterLevelM: level,
   minZoom: 10,
   maxZoom: 17,
   asset: LakePackAsset(
@@ -129,22 +124,6 @@ void main() {
   const inLake = GeoPoint(47.05, 9.05);
   const outside = GeoPoint(46.5, 8.0);
 
-  late Map<String, String> captionsBefore;
-
-  setUp(() async {
-    _cacheRoot = await Directory.systemTemp.createTemp('lake_pack_source_');
-    // Probes register the pack's captions in a process-wide map; put it
-    // back so later files in the same isolate see what they started with.
-    captionsBefore = Map.of(lakePackSourceCaptions);
-  });
-
-  tearDown(() async {
-    lakePackSourceCaptions
-      ..clear()
-      ..addAll(captionsBefore);
-    if (await _cacheRoot.exists()) await _cacheRoot.delete(recursive: true);
-  });
-
   LakePackSource source({_Repo? repo, Object? locatorError}) => LakePackSource(
     locator: () async {
       if (locatorError != null) throw locatorError;
@@ -160,293 +139,51 @@ void main() {
     expect(cap.cellSizeMeters, lessThan(1.0)); // z17 at 47 N is about 0.8 m
   });
 
-  test('a pack that cannot be reached now is a transient failure', () async {
-    // Not "does not cover": the resolver must not cache another source's
-    // grid as final for a lake the pack covers.
-    await expectLater(
-      source(locatorError: Exception('offline')).probe(inLake),
-      throwsA(isA<BathymetryFetchException>()),
-    );
-  });
-
-  test('a corrected water level makes a new grid id', () {
-    // Every depth is the reference level minus the elevation: with the
-    // same archive and a new level, grids of the old one stayed current.
-    final before = _water();
-    final after = before.copyWith(waterLevelM: before.waterLevelM + 0.4);
-    expect(
-      LakePackSource.gridSourceId(after),
-      isNot(LakePackSource.gridSourceId(before)),
-    );
-  });
-
-  test('names each water by its box and published revision', () {
-    final manifest = _locator().manifest;
-    final water = manifest.waters.single;
-    expect(LakePackSource.waterAreas(manifest), [
-      (
-        south: water.bbox.south,
-        west: water.bbox.west,
-        north: water.bbox.north,
-        east: water.bbox.east,
-        sourceId: LakePackSource.gridSourceId(water),
-      ),
-    ]);
-  });
-
-  test('no pack published near its waters is a transient failure', () async {
-    // A release being re-uploaded answers 404 for a moment: taken as "no
-    // pack", another source's grid (or "empty") was cached as final for a
-    // lake the pack covers, and kept once the pack was back.
-    final s = LakePackSource(
-      locator: () async => null,
-      tiles: () async => _Repo(),
-    );
-    await expectLater(
-      s.probe(inLake),
-      throwsA(isA<BathymetryFetchException>()),
-    );
-    await expectLater(
-      s.fetch(inLake, spanMeters: 2000),
-      throwsA(isA<BathymetryFetchException>()),
-    );
-  });
-
-  group('a lake downloaded for offline use', () {
-    // A cold start offline has no published manifest or outlines; the
-    // archive and its manifest entry are on disk.
-    LakePackSource offlineSource({
-      required Future<LakeLocator?> Function() locator,
-      LakePackManifest? downloaded,
-    }) => LakePackSource(
-      locator: locator,
-      tiles: () async => _Repo(),
-      offline: () async => downloaded,
-    );
-
-    test('answers when the pack cannot be read', () async {
-      final s = offlineSource(
-        locator: () async => throw Exception('offline'),
-        downloaded: _locator().manifest,
-      );
-      final cap = await s.probe(inLake);
-      expect(cap!.detail, 'swissBATHY3D');
-      final grid = await s.fetch(inLake, spanMeters: 2000);
-      expect(grid.sourceId, LakePackSource.gridSourceId(_water()));
-      expect(grid.depthsMeters.whereType<double>(), isNotEmpty);
-    });
-
-    test('answers when no pack is published', () async {
-      final s = offlineSource(
-        locator: () async => null,
-        downloaded: _locator().manifest,
-      );
-      expect(await s.probe(inLake), isNotNull);
-    });
-
-    test('elsewhere the pack still fails for now', () async {
-      final s = offlineSource(
-        locator: () async => throw Exception('offline'),
-        downloaded: _locator().manifest,
-      );
-      // Near the pack (inside the coverage hint), outside the downloaded
-      // lake.
-      await expectLater(
-        s.probe(const GeoPoint(46.5, 7.0)),
-        throwsA(isA<BathymetryFetchException>()),
-      );
-    });
-
-    test('the published outlines decide when they can be read', () async {
-      // A downloaded lake the published outlines do not have there (an
-      // older release, say) is not taken over them.
-      const elsewhere = GeoPoint(46.5, 7.0);
-      final downloaded = _locator().manifest.copyWith(
-        waters: [
-          _water().copyWith(
-            id: 'ch-other',
-            bbox: const LakeBbox(
-              west: 6.9,
-              south: 46.4,
-              east: 7.1,
-              north: 46.6,
-            ),
-          ),
-        ],
-      );
-      final s = offlineSource(
-        locator: () async => _locator(),
-        downloaded: downloaded,
-      );
-      expect(await s.probe(elsewhere), isNull);
-    });
-  });
-
-  test('no pack published declines away from its waters', () async {
-    final s = LakePackSource(
-      locator: () async => null,
-      tiles: () async => _Repo(),
-    );
-    expect(await s.probe(const GeoPoint(12.16, -68.29)), isNull);
-  });
-
-  test('an unreachable pack declines away from its waters', () async {
-    // At sea: "could not ask" must not keep this site from caching its grid
-    // for as long as the pack cannot be reached.
-    expect(
-      await source(
-        locatorError: Exception('offline'),
-      ).probe(const GeoPoint(12.16, -68.29)),
-      isNull,
-    );
-  });
-
-  test('an unusable pack is a transient failure at its lakes', () async {
-    // Declining there would let the resolver cache another source's grid
-    // as final, kept after the pack works again.
-    await expectLater(
-      source(
-        locatorError: const LakePackException(
-          LakePackFailure.unsupportedFormat,
-        ),
-      ).probe(inLake),
-      throwsA(isA<BathymetryFetchException>()),
-    );
-  });
-
-  test('a slow pack does not hold up a site at sea', () async {
-    final s = LakePackSource(
-      locator: () => Completer<LakeLocator?>().future,
-      tiles: () async => _Repo(),
-      farWait: const Duration(milliseconds: 10),
-    );
-    expect(await s.probe(const GeoPoint(12.16, -68.29)), isNull);
-  });
-
-  test('a slow pack holds a site at its lakes for a bounded time', () async {
-    // Unbounded, a pack being retried held every new site near its lakes
-    // until the last retry failed.
-    final s = LakePackSource(
-      locator: () => Completer<LakeLocator?>().future,
-      tiles: () async => _Repo(),
-      nearWait: const Duration(milliseconds: 10),
-    );
-    await expectLater(
-      s.probe(inLake),
-      throwsA(isA<BathymetryFetchException>()),
-    );
-  });
-
-  test('once a manifest was read, its waters decide what is near', () async {
-    var offline = false;
-    final s = LakePackSource(
-      locator: () async {
-        if (offline) throw Exception('offline');
-        return _locator();
-      },
-      tiles: () async => _Repo(),
-    );
-    await s.probe(inLake);
-    offline = true;
-    // Inside the coverage hint, but far from this manifest's one water.
+  test('without known coverage it declines instead of throwing', () async {
+    // A throw would keep every resolve anywhere from being cached while the
+    // pack is unknown. Declining is safe: a pack lake point's cache key
+    // names its water, so a fallback cached now is never served for it
+    // once the coverage is known (BathymetryRepository.keyFor).
+    final s = source(locatorError: Exception('no coverage'));
+    expect(await s.probe(inLake), isNull);
     expect(await s.probe(outside), isNull);
     await expectLater(
-      s.probe(inLake),
-      throwsA(isA<BathymetryFetchException>()),
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryNoDataException>()),
     );
   });
 
-  test('a damaged tile fails the grid for now and is fetched again', () async {
-    // Left as unknown cells, its holes passed for no data, and the grid
-    // was cached as final with the bad bytes kept in the tile cache.
-    final repo = _Repo(damaged: true);
-    await expectLater(
-      source(repo: repo).fetch(inLake, spanMeters: 2000),
-      throwsA(isA<BathymetryFetchException>()),
-    );
-    expect(repo.forgotten, isNotEmpty);
-    expect(
-      repo.forgotten.every((t) {
-        final [_, x, y] = t.split('/').map(int.parse).toList();
-        return (x + y).isOdd; // only the damaged ones
-      }),
-      isTrue,
-    );
-  });
-
-  test('a cached grid of every published source names its survey', () {
-    // Before any manifest is read (after a restart, offline).
-    expect(
-      bathymetrySourceDisplayName('lakepack:viadonau-sga:at-donau-wachau:1'),
-      'viadonau, data.gv.at (CC BY 4.0)',
-    );
-  });
-
-  group('isCurrentGrid', () {
-    final manifest = _locator().manifest;
-
-    test('a published revision and every other source are current', () async {
-      expect(
-        await LakePackSource.isCurrentGrid(
-          LakePackSource.gridSourceId(_water()),
-          () async => manifest,
-        ),
-        isTrue,
-      );
-      expect(
-        await LakePackSource.isCurrentGrid(
-          'gmrt',
-          () async => throw StateError('not asked'),
-        ),
-        isTrue,
-      );
-    });
-
-    test('a revision no longer published is not', () async {
-      expect(
-        await LakePackSource.isCurrentGrid(
-          'lakepack:swissbathy3d:ch-test:000000000000',
-          () async => manifest,
-        ),
-        isFalse,
-      );
-    });
-
-    test('without an answer the cached grid stands', () async {
-      const id = 'lakepack:swissbathy3d:ch-test:000000000000';
-      expect(
-        await LakePackSource.isCurrentGrid(
-          id,
-          () async => throw Exception('offline'),
-        ),
-        isTrue,
-      );
-      expect(
-        await LakePackSource.isCurrentGrid(
-          id,
-          () => Completer<LakePackManifest?>().future,
-          wait: const Duration(milliseconds: 10),
-        ),
-        isTrue,
-      );
-      expect(await LakePackSource.isCurrentGrid(id, () async => null), isTrue);
-    });
-  });
-
-  test('reports each manifest once and takes its captions', () async {
-    var calls = 0;
+  test('captions come from the known coverage', () {
+    final previous = LakePackCoverage.locator;
+    addTearDown(() => LakePackCoverage.locator = previous);
     final locator = _locator();
-    final s = LakePackSource(
-      locator: () async => locator,
-      tiles: () async => _Repo(),
-      onManifest: (m) async => calls++,
+    LakePackCoverage.locator = LakeLocator(
+      manifest: locator.manifest.copyWith(
+        sources: [
+          locator.manifest.sources.single.copyWith(
+            id: 'newsurvey',
+            name: 'New survey',
+            attribution: '© Somebody',
+          ),
+        ],
+      ),
+      outlines: const [],
     );
-    await s.probe(inLake);
-    await s.probe(inLake);
-    expect(calls, 1);
     expect(
-      bathymetrySourceDisplayName('lakepack:swissbathy3d:ch-test:x'),
-      'swissBATHY3D (© swisstopo)',
+      bathymetrySourceDisplayName('lakepack:newsurvey:ch-test:x'),
+      'New survey (© Somebody)',
+    );
+  });
+
+  test('the grid id names the revision, reference level included', () {
+    // A corrected level changes every depth even with the same archive.
+    expect(
+      LakePackSource.gridSourceId(_water()),
+      isNot(LakePackSource.gridSourceId(_water(level: _level + 0.3))),
+    );
+    expect(
+      LakePackSource.gridSourceId(_water()),
+      startsWith('lakepack:swissbathy3d:ch-test:aaaaaaaaaaaa-'),
     );
   });
 
@@ -478,6 +215,36 @@ void main() {
     expect(s.zoomFor(1e7, 47, w), w.minZoom);
   });
 
+  test('a cut-off tile fails the grid for now and is fetched again', () async {
+    // Cut off in the middle of its image data: the decoder answers null.
+    // Left as unknown cells, its holes passed for no data, and the grid
+    // was cached as final with the bad bytes kept in the tile cache.
+    final cut = _tile();
+    final repo = _Repo(bytes: Uint8List.sublistView(cut, 0, 60));
+    await expectLater(
+      source(repo: repo).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    expect(repo.forgotten, hasLength(repo.reads));
+  });
+
+  test('a damaged tile fails the grid for now and is fetched again', () async {
+    // Bytes the decoder throws on, among good tiles: only those go.
+    final repo = _Repo(damaged: true);
+    await expectLater(
+      source(repo: repo).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    expect(repo.forgotten, isNotEmpty);
+    expect(
+      repo.forgotten.every((t) {
+        final [_, x, y] = t.split('/').map(int.parse).toList();
+        return (x + y).isOdd;
+      }),
+      isTrue,
+    );
+  });
+
   test('network failures are transient, not "no data"', () async {
     final s = source(repo: _Repo(fail: const RangeReadException('offline')));
     await expectLater(
@@ -489,6 +256,20 @@ void main() {
           isFalse,
         ),
       ),
+    );
+  });
+
+  test('serves a square a lake crosses away from its centre', () async {
+    // 2.3 km east of the east shore (9.1): the 8 km square reaches the lake,
+    // a 500 m patch does not.
+    const offShore = GeoPoint(47.05, 9.13);
+    expect(await source().probe(offShore), isNotNull);
+    final grid = await source().fetch(offShore, spanMeters: 8000);
+    expect(grid.sourceId, startsWith('lakepack:swissbathy3d:ch-test:'));
+    expect(grid.depthsMeters.whereType<double>(), isNotEmpty);
+    await expectLater(
+      source().fetch(offShore, spanMeters: 500),
+      throwsA(isA<BathymetryNoDataException>()),
     );
   });
 

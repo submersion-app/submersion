@@ -21188,6 +21188,8 @@
   "settings_offline_removeAction": "Rimuovi",
   "settings_offline_theCloud": "il cloud",
   "settings_storageUsage_category_offlineCopies": "Copie offline",
+  "settings_storageUsage_category_lakeTiles": "Tasselli di profondità dei laghi",
+  "settings_storageUsage_category_offlineLakes": "Laghi offline",
   "diveLog_edit_siteWeatherReplace_title": "Meteo del nuovo sito?",
   "diveLog_edit_siteWeatherReplace_body": "Questa immersione ha già dei dati meteo. Sostituirli con il meteo di {site}? Temperatura dell'aria e pressione in superficie vengono mantenute.",
   "diveLog_edit_siteWeatherReplace_keep": "Mantieni",

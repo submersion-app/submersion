@@ -73876,6 +73876,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'Offline-Kopien';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => 'Seetiefen-Kacheln';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Offline-Seen';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Wetter für den neuen Tauchplatz?';
 

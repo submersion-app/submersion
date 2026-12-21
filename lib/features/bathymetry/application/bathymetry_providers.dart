@@ -7,6 +7,7 @@ import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart'
 import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/data/sources/emodnet_source.dart';
@@ -22,6 +23,9 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_provi
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+
+const _log = LoggerService('bathymetryProviders');
 
 /// Every dive site's own coordinate already logged in the app, regardless of
 /// diver -- bathymetry pre-caching is purely geographic, not diver-scoped.
@@ -101,31 +105,20 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
   if (swissSource == null) return null;
   try {
     final db = LocalCacheDatabaseService.instance.database;
-    late final BathymetryRepository repository;
     final lakePack = LakePackSource(
-      // Read without waiting out a pack being retried (see readSettled).
-      locator: () => readLakeLocator(ref),
+      // The coverage known on the device, never a wait on the pack host
+      // (issue #1511); each use also lets a due fetch of the published
+      // release start in the background.
+      locator: () {
+        ref.read(lakeLocatorProvider.notifier).refreshIfDue();
+        return ref.read(lakeLocatorProvider.future);
+      },
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
-      // A cold start offline reads its downloaded lakes from their entries
-      // on disk, without the published manifest and outlines.
-      offline: () async =>
-          (await ref.read(lakeOfflineStoreProvider.future))?.offlineManifest(),
-      // When a manifest is first seen, the other answers cached under
-      // waters the pack newly covers go: they are served before any resolve
-      // would ask the pack. Grids of older revisions stay until replaced
-      // (cachedSourceCurrent below has them resolved again).
-      onManifest: (manifest) => repository.clearRowsUnderNewLakeCoverage(
-        LakePackSource.waterAreas(manifest),
-      ),
     );
-    return repository = BathymetryRepository(
+    final repository = BathymetryRepository(
       db: db,
-      // A cached lake grid is checked against the published pack before it
-      // is served, since serving it runs no resolve (and so no onManifest).
-      cachedSourceCurrent: (sourceId) => LakePackSource.isCurrentGrid(
-        sourceId,
-        () => readSettled(ref, lakePackManifestProvider),
-      ),
+      // A cached view also lets a due check for a newer release start.
+      onRead: () => ref.read(lakeLocatorProvider.notifier).refreshIfDue(),
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as
         // swissBATHY3D and more, read as tiles that are cached and can be
@@ -138,10 +131,7 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         // and is never fetched), then global GMRT, then the coarse
         // public-domain fallback.
         sources: [
-          // Not on the web: it reads no pack there (release assets send no
-          // CORS headers), and near its lakes "no pack" fails as transient,
-          // which would keep every grid there from being cached.
-          if (!kIsWeb) lakePack,
+          lakePack,
           swissSource,
           NoaaDemSource(),
           EmodnetSource(),
@@ -150,10 +140,51 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         ],
       ),
     );
+    _followLakePack(ref, repository);
+    return repository;
   } on StateError {
     return null;
   }
 });
+
+/// Keeps cached lake grids in step with the lake pack (issue #1511) whether
+/// or not a grid is missing: starts a due fetch of the published release
+/// once terrain is in use, and on each new coverage frees the rows of
+/// revisions it no longer has and drops the grids held in memory, whose
+/// keys now point elsewhere (BathymetryRepository.keyFor), so every view
+/// reads its grid again.
+void _followLakePack(Ref ref, BathymetryRepository repository) {
+  // Without coverage (the pack withdrawn or unusable) no revision is
+  // current, so every unpinned row of the pack goes.
+  void dropStale(LakeLocator? locator) => unawaited(
+    repository
+        .clearStaleLakePackRows(
+          locator == null
+              ? const {}
+              : LakePackSource.gridSourceIds(locator.manifest),
+        )
+        .catchError((Object e) {
+          _log.warning('Could not drop stale lake grids', error: e);
+        }),
+  );
+
+  ref.listen<AsyncValue<LakeLocator?>>(lakeLocatorProvider, (previous, next) {
+    if (!next.hasValue) return;
+    final locator = next.value;
+    if (locator?.manifest == previous?.value?.manifest) return;
+    ref
+      ..invalidate(bathymetryGridProvider)
+      ..invalidate(mapBathymetryGridProvider)
+      ..invalidate(bathymetryPatchGridProvider);
+    dropStale(locator);
+  });
+  // A coverage read before this repository existed: nothing in memory can
+  // predate the repository, so only its stale rows go.
+  if (ref.read(lakeLocatorProvider).value case final locator?) {
+    dropStale(locator);
+  }
+  ref.read(lakeLocatorProvider.notifier).refreshIfDue();
+}
 
 /// Depth queries for Swiss dive sites via swissBATHY3D directly (Part 1 of
 /// the Bathymetrie-Daten Schweiz task) — bypasses the resolver's tiered

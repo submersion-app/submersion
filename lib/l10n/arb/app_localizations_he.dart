@@ -72520,6 +72520,12 @@ class AppLocalizationsHe extends AppLocalizations {
       'עותקים לא מקוונים';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => 'אריחי עומק אגמים';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'אגמים לא מקוונים';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'מזג האוויר באתר הצלילה החדש?';
 
