@@ -322,9 +322,9 @@ class LakePackManifest extends Equatable {
 final _idPattern = RegExp(r'^[a-z]{2}-[a-z0-9-]+$');
 final _shaPattern = RegExp(r'^[0-9a-f]{64}$');
 
-/// Source ids end up in grid ids (`lakepack:<source>:<water>:<revision>`),
-/// which are split on ':', so they hold no ':' (nor anything but plain
-/// lower-case words).
+/// Source ids end up in grid ids
+/// (`lakepack:<source>:<water>:<revision>:<level>`), which are split on ':',
+/// so they hold no ':' (nor anything but plain lower-case words).
 final _sourceIdPattern = RegExp(r'^[a-z0-9][a-z0-9._-]*$');
 
 Never _malformed(String detail) =>

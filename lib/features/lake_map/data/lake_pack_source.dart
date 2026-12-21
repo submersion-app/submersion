@@ -31,6 +31,7 @@ class LakePackSource implements BathymetrySource {
   LakePackSource({
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
+    Future<LakePackManifest?> Function()? offline,
     this.onManifest,
     this.targetCells = 1024,
     this.maxCells = 2048,
@@ -38,10 +39,11 @@ class LakePackSource implements BathymetrySource {
     this.farWait = const Duration(seconds: 3),
     this.nearWait = const Duration(seconds: 15),
   }) : _locator = locator,
-       _tiles = tiles;
+       _tiles = tiles,
+       _offline = offline;
 
-  /// Called once for every manifest this source reads, e.g. to drop cached
-  /// grids of revisions no longer published.
+  /// Called once for every manifest this source reads, e.g. to drop the
+  /// answers cached under waters it newly covers.
   final Future<void> Function(LakePackManifest manifest)? onManifest;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
@@ -59,11 +61,13 @@ class LakePackSource implements BathymetrySource {
 
   LakePackManifest? _seenManifest;
 
-  /// The grid source id of [water]: origin source (for the caption), water
-  /// and archive revision (so grids of an old revision can be dropped).
+  /// The grid source id of [water]: origin source (for the caption), water,
+  /// archive revision and reference water level, so a grid of an older
+  /// archive, or of the same archive at a corrected level (every depth is
+  /// the level minus the elevation), is no longer current.
   static String gridSourceId(LakeWater water) =>
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
-      '${water.asset.sha256.substring(0, 12)}';
+      '${water.asset.sha256.substring(0, 12)}:${water.waterLevelM}';
 
   /// Each water of [manifest] as its box and the grid source id of its
   /// published revision, for dropping the answers cached under waters the
@@ -116,6 +120,10 @@ class LakePackSource implements BathymetrySource {
 
   final Future<LakeLocator?> Function() _locator;
   final Future<LakeTileRepository?> Function() _tiles;
+
+  /// The lakes downloaded for offline use (their manifest entries, kept on
+  /// disk), for when the published pack cannot be read.
+  final Future<LakePackManifest?> Function()? _offline;
 
   /// Cells across the span the zoom level is chosen for.
   final int targetCells;
@@ -204,12 +212,55 @@ class LakePackSource implements BathymetrySource {
     );
   }
 
+  /// The water of the pack [center] lies in, with the manifest it is from;
+  /// null where the pack has none. The published outlines decide when they
+  /// can be read. When they cannot (a cold start offline, no pack published
+  /// right now), a lake downloaded for offline use still answers from its
+  /// own archive, by its box: the outlines are not on the device.
+  Future<({LakeWater water, LakePackManifest manifest})?> _lookup(
+    GeoPoint center,
+  ) async {
+    final LakeLocator? locator;
+    try {
+      locator = await _safeLocator(center);
+    } on BathymetryFetchException {
+      final downloaded = await _downloadedAt(center);
+      if (downloaded != null) return downloaded;
+      rethrow;
+    }
+    if (locator == null) return _downloadedAt(center);
+    final water = locator.waterAt(center);
+    return water == null ? null : (water: water, manifest: locator.manifest);
+  }
+
+  Future<({LakeWater water, LakePackManifest manifest})?> _downloadedAt(
+    GeoPoint center,
+  ) async {
+    final LakePackManifest? downloaded;
+    try {
+      downloaded = await _offline?.call();
+    } on Object catch (e) {
+      _log.warning('Offline lakes unreadable', error: e);
+      return null;
+    }
+    if (downloaded == null) return null;
+    // Its entries keep the sources they credit, so a grid read offline
+    // still names its survey.
+    registerLakePackCaptions(downloaded);
+    for (final water in downloaded.waters) {
+      if (water.bbox.contains(center.latitude, center.longitude)) {
+        return (water: water, manifest: downloaded);
+      }
+    }
+    return null;
+  }
+
   @override
   Future<SourceCapability?> probe(GeoPoint center) async {
-    final locator = await _safeLocator(center);
-    final water = locator?.waterAt(center);
-    if (water == null) return null;
-    final source = locator!.manifest.sourceById(water.sourceId);
+    final found = await _lookup(center);
+    if (found == null) return null;
+    final (:water, :manifest) = found;
+    final source = manifest.sourceById(water.sourceId);
     return SourceCapability(
       cellSizeMeters: _pixelMeters(water.maxZoom, center.latitude),
       detail: source?.name ?? water.name,
@@ -221,8 +272,7 @@ class LakePackSource implements BathymetrySource {
     GeoPoint center, {
     required double spanMeters,
   }) async {
-    final locator = await _safeLocator(center);
-    final water = locator?.waterAt(center);
+    final water = (await _lookup(center))?.water;
     if (water == null) {
       throw const BathymetryNoDataException('not in a lake pack lake');
     }
@@ -295,6 +345,22 @@ class LakePackSource implements BathymetrySource {
       maxCells: maxCells,
     );
     final grid = await _decode(job);
+    if (grid.undecodable.isNotEmpty) {
+      // A damaged tile is not "no data": its holes would be cached with the
+      // grid as final, and its bytes kept in the tile cache. Drop them, and
+      // fail for now, so the next resolve fetches them again.
+      final across = x1 - x0 + 1;
+      for (final i in grid.undecodable) {
+        try {
+          await repo.forget(water, zoom, x0 + i % across, y0 + i ~/ across);
+        } on Object catch (e) {
+          _log.warning('Could not drop a damaged lake tile', error: e);
+        }
+      }
+      throw BathymetryFetchException(
+        '${grid.undecodable.length} lake tiles would not decode',
+      );
+    }
     return BathymetryGrid(
       originLat: grid.originLat,
       originLon: grid.originLon,
@@ -373,11 +439,15 @@ class _Grid {
     this.rows,
     this.cols,
     this.depths,
+    this.undecodable,
   );
 
   final double originLat, originLon, cellLat, cellLon;
   final int rows, cols;
   final List<double?> depths;
+
+  /// Indexes (as in [_GridJob.tiles]) of the tiles that would not decode.
+  final List<int> undecodable;
 }
 
 /// Decodes the tiles (Terrarium: elevation = R * 256 + G + B / 256 - 32768)
@@ -386,17 +456,21 @@ class _Grid {
 _Grid _buildDepthGrid(_GridJob job) {
   const size = 256;
   final decoded = <int, img.Image>{};
+  final undecodable = <int>[];
   job.tiles.forEach((i, bytes) {
-    final img.Image? image;
+    img.Image? image;
     try {
       image = img.decodeImage(bytes);
     } on Object {
-      // A damaged tile leaves its cells unknown, like a missing one: the
-      // decoder throws on some broken data instead of returning null.
-      return;
+      // The decoder throws on some broken data instead of returning null.
+      image = null;
     }
     if (image != null && image.width == size && image.height == size) {
       decoded[i] = image;
+    } else {
+      // Damaged, unlike a tile the archive does not have (no bytes at all)
+      // or a transparent pixel, which are no data.
+      undecodable.add(i);
     }
   });
   final n = 1 << job.zoom;
@@ -447,5 +521,6 @@ _Grid _buildDepthGrid(_GridJob job) {
     rows,
     cols,
     depths,
+    undecodable,
   );
 }

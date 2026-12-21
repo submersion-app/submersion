@@ -88,6 +88,27 @@ class LakeTileCache {
     });
   }
 
+  /// Removes one cached tile, such as one that would not decode, so the
+  /// next read fetches it again. [get] no longer returns it from the moment
+  /// this is called, a write of it still queued included.
+  Future<void> remove(LakeWater water, int z, int x, int y) {
+    final file = _file(water, z, x, y);
+    _pending.remove(file.path);
+    return _serial(() async {
+      try {
+        if (!await file.exists()) return;
+        final length = await file.length();
+        await file.delete();
+        final total = _total;
+        if (total != null) _total = total - length;
+      } on FileSystemException catch (e) {
+        // Count again on the next write; eviction removes it later.
+        _total = null;
+        _log.warning('Could not remove a lake tile', error: e);
+      }
+    });
+  }
+
   /// Removes every cached tile. A failure reaches the caller; the cache
   /// stays usable.
   Future<void> clear() => _serial(() async {

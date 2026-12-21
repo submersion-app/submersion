@@ -55,6 +55,14 @@ class _Repo extends LakeTileRepository {
   int reads = 0;
   final Uint8List _bytes = _tile();
 
+  /// The tiles dropped from the cache, as z/x/y.
+  final forgotten = <String>[];
+
+  @override
+  Future<void> forget(LakeWater water, int z, int x, int y) async {
+    forgotten.add('$z/$x/$y');
+  }
+
   @override
   Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
     reads++;
@@ -161,6 +169,17 @@ void main() {
     );
   });
 
+  test('a corrected water level makes a new grid id', () {
+    // Every depth is the reference level minus the elevation: with the
+    // same archive and a new level, grids of the old one stayed current.
+    final before = _water();
+    final after = before.copyWith(waterLevelM: before.waterLevelM + 0.4);
+    expect(
+      LakePackSource.gridSourceId(after),
+      isNot(LakePackSource.gridSourceId(before)),
+    );
+  });
+
   test('names each water by its box and published revision', () {
     final manifest = _locator().manifest;
     final water = manifest.waters.single;
@@ -191,6 +210,76 @@ void main() {
       s.fetch(inLake, spanMeters: 2000),
       throwsA(isA<BathymetryFetchException>()),
     );
+  });
+
+  group('a lake downloaded for offline use', () {
+    // A cold start offline has no published manifest or outlines; the
+    // archive and its manifest entry are on disk.
+    LakePackSource offlineSource({
+      required Future<LakeLocator?> Function() locator,
+      LakePackManifest? downloaded,
+    }) => LakePackSource(
+      locator: locator,
+      tiles: () async => _Repo(),
+      offline: () async => downloaded,
+    );
+
+    test('answers when the pack cannot be read', () async {
+      final s = offlineSource(
+        locator: () async => throw Exception('offline'),
+        downloaded: _locator().manifest,
+      );
+      final cap = await s.probe(inLake);
+      expect(cap!.detail, 'swissBATHY3D');
+      final grid = await s.fetch(inLake, spanMeters: 2000);
+      expect(grid.sourceId, LakePackSource.gridSourceId(_water()));
+      expect(grid.depthsMeters.whereType<double>(), isNotEmpty);
+    });
+
+    test('answers when no pack is published', () async {
+      final s = offlineSource(
+        locator: () async => null,
+        downloaded: _locator().manifest,
+      );
+      expect(await s.probe(inLake), isNotNull);
+    });
+
+    test('elsewhere the pack still fails for now', () async {
+      final s = offlineSource(
+        locator: () async => throw Exception('offline'),
+        downloaded: _locator().manifest,
+      );
+      // Near the pack (inside the coverage hint), outside the downloaded
+      // lake.
+      await expectLater(
+        s.probe(const GeoPoint(46.5, 7.0)),
+        throwsA(isA<BathymetryFetchException>()),
+      );
+    });
+
+    test('the published outlines decide when they can be read', () async {
+      // A downloaded lake the published outlines do not have there (an
+      // older release, say) is not taken over them.
+      const elsewhere = GeoPoint(46.5, 7.0);
+      final downloaded = _locator().manifest.copyWith(
+        waters: [
+          _water().copyWith(
+            id: 'ch-other',
+            bbox: const LakeBbox(
+              west: 6.9,
+              south: 46.4,
+              east: 7.1,
+              north: 46.6,
+            ),
+          ),
+        ],
+      );
+      final s = offlineSource(
+        locator: () async => _locator(),
+        downloaded: downloaded,
+      );
+      expect(await s.probe(elsewhere), isNull);
+    });
   });
 
   test('no pack published declines away from its waters', () async {
@@ -267,12 +356,22 @@ void main() {
     );
   });
 
-  test('a damaged tile leaves its cells unknown, not the whole grid', () async {
-    final grid = await source(
-      repo: _Repo(damaged: true),
-    ).fetch(inLake, spanMeters: 2000);
-    expect(grid.depthsMeters.whereType<double>(), isNotEmpty);
-    expect(grid.knownFraction, lessThan(0.5));
+  test('a damaged tile fails the grid for now and is fetched again', () async {
+    // Left as unknown cells, its holes passed for no data, and the grid
+    // was cached as final with the bad bytes kept in the tile cache.
+    final repo = _Repo(damaged: true);
+    await expectLater(
+      source(repo: repo).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    expect(repo.forgotten, isNotEmpty);
+    expect(
+      repo.forgotten.every((t) {
+        final [_, x, y] = t.split('/').map(int.parse).toList();
+        return (x + y).isOdd; // only the damaged ones
+      }),
+      isTrue,
+    );
   });
 
   test('a cached grid of every published source names its survey', () {

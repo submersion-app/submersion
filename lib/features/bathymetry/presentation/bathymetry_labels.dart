@@ -4,8 +4,8 @@ import 'package:submersion/features/lake_map/domain/services/lake_pack_captions.
 /// and satisfying CC-BY attribution for GMRT/EMODnet).
 ///
 /// Lake pack grids (issue #1511) carry
-/// `lakepack:<origin source id>:<water id>:<revision>`, so the caption names
-/// the survey and its licence holder, not the pack.
+/// `lakepack:<origin source id>:<water id>:<revision>:<water level>`, so
+/// the caption names the survey and its licence holder, not the pack.
 String bathymetrySourceDisplayName(String id) => switch (id) {
   _ when id.startsWith('lakepack:') => _lakePackCaption(id.split(':')[1]),
   'gmrt' => 'GMRT',

@@ -660,23 +660,6 @@ class BathymetryRepository {
     )..where((t) => t.sourceId.like('lakepack:%'))).go();
   }
 
-  /// Deletes lake pack rows of archive revisions no longer published:
-  /// cached rows never expire, so a corrected lake would otherwise keep
-  /// serving its old grids. [current] holds the grid source ids of the
-  /// manifest now published (see LakePackSource.gridSourceId).
-  Future<void> clearStaleLakePackRows(Set<String> current) async {
-    final t = _db.bathymetryCache;
-    final ids =
-        await (_db.selectOnly(t, distinct: true)
-              ..addColumns([t.sourceId])
-              ..where(t.sourceId.like('lakepack:%')))
-            .map((row) => row.read(t.sourceId))
-            .get();
-    final stale = {for (final id in ids) ?id}.difference(current);
-    if (stale.isEmpty) return;
-    await (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
-  }
-
   /// Deletes the answers cached under lake pack waters the pack has newly
   /// started to cover: a fallback grid or an "empty" answer cached before
   /// the pack covered a lake (or while it could not be read) is served
@@ -686,8 +669,9 @@ class BathymetryRepository {
   /// current revision (see LakePackSource.gridSourceId). A water with a row
   /// of that id is already served by the pack and left alone, so this does
   /// not repeat for every manifest read; under the others, every row but
-  /// lake pack ones (which [clearStaleLakePackRows] judges) goes, within a
-  /// cache cell of the box.
+  /// lake pack ones goes, within a cache cell of the box. A grid of an
+  /// older revision is kept: until a definitive replacement overwrites it,
+  /// it stands in when the new one cannot be read (see cachedSourceCurrent).
   Future<void> clearRowsUnderNewLakeCoverage(
     Iterable<
       ({double south, double west, double north, double east, String sourceId})

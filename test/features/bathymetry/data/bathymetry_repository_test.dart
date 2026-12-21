@@ -655,28 +655,6 @@ void main() {
       }),
     );
 
-    test(
-      'stale revisions go, the published one and other sources stay',
-      () async {
-        final old = withSource(
-          'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa',
-        );
-        final current = withSource(
-          'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb',
-        );
-        final other = repo(
-          ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
-        );
-        await old.getGrid(betlis);
-        await other.getGrid(bonaire);
-        await old.clearStaleLakePackRows({
-          'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb',
-        });
-        expect(await current.hasCachedAnswer(betlis), isFalse);
-        expect(await other.hasCachedAnswer(bonaire), isTrue);
-      },
-    );
-
     group('a water the pack starts to cover', () {
       // Cached before the pack covered the lake (or while it could not be
       // read), a fallback grid or an "empty" answer was served before any
@@ -706,6 +684,25 @@ void main() {
         expect(await dry.hasCachedAnswer(shore), isFalse);
         expect(await fallback.hasCachedAnswer(bonaire), isTrue);
       });
+
+      test(
+        'keeps the grid of an older revision until it is replaced',
+        () async {
+          // Dropped when the new manifest was read, a lake whose new tiles
+          // then failed to load lost the grid it had: kept, it stands in
+          // until a definitive replacement overwrites it.
+          final older = withSource(
+            'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa',
+          );
+          final fallback = repo(
+            ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+          );
+          await older.getGrid(betlis);
+          await fallback.getGrid(bonaire);
+          await older.clearRowsUnderNewLakeCoverage([walensee]);
+          expect(await older.hasCachedAnswer(betlis), isTrue);
+        },
+      );
 
       test('leaves a water alone once it has its own grids', () async {
         final pack = withSource(current);

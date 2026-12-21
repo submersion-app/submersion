@@ -163,6 +163,26 @@ void main() {
       expect(await cache.get(newRelease, 1, 0, 1), isNull);
     });
 
+    test('removes one tile, written or still being written', () async {
+      // A tile that would not decode must be fetched again, not served
+      // from the cache for good.
+      final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
+      final water = _water();
+      await cache.put(water, 1, 0, 1, Uint8List.fromList([1, 2, 3]));
+      await cache.put(water, 1, 1, 1, Uint8List.fromList([4, 5]));
+      await cache.remove(water, 1, 0, 1);
+      expect(await cache.get(water, 1, 0, 1), isNull);
+      expect(await cache.get(water, 1, 1, 1), [4, 5]);
+      expect(await cache.sizeBytes(), 2);
+      final writing = cache.put(water, 2, 0, 0, Uint8List.fromList([7]));
+      final removing = cache.remove(water, 2, 0, 0);
+      expect(await cache.get(water, 2, 0, 0), isNull);
+      await writing;
+      await removing;
+      expect(await cache.get(water, 2, 0, 0), isNull);
+      expect(await cache.sizeBytes(), 2);
+    });
+
     test('evicts the least recently used tiles beyond the budget', () async {
       final cache = LakeTileCache(
         Directory(p.join(temp.path, 'cache')),
