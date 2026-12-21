@@ -1,33 +1,49 @@
+import 'dart:typed_data';
 import 'dart:ui' show DartPluginRegistrant;
 
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/foundation.dart' show debugPrint, kReleaseMode;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
+import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
+import 'package:submersion/core/platform/data_isolation/data_isolation_seed_io.dart';
 import 'package:submersion/core/platform/data_isolation/file_shared_preferences_store.dart';
+import 'package:submersion/core/platform/data_isolation/isolated_agent_port.dart';
+import 'package:submersion/core/platform/data_isolation/isolated_google_sign_in.dart';
 import 'package:submersion/core/platform/data_isolation/isolated_path_provider.dart';
+import 'package:submersion/core/platform/data_isolation/prefixed_secure_storage.dart';
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/security_scoped_bookmark_service.dart';
 
-/// Routes folders and preferences to the isolated folder, if this run has
-/// one. Every entry point calls it before it touches any storage.
+/// Routes folders, preferences, secure storage and (on macOS) Google sign-in
+/// to the isolated folder, if this run has one. Every entry point calls it
+/// before it touches any storage.
+///
+/// Fails closed: a dev desktop build that cannot set up its folder throws
+/// [DataIsolationException] instead of running on the release app's data.
 // coverage:ignore-start
-Future<DataIsolation?> installDataIsolation() async {
-  if (activeDataIsolation case final active?) return active;
+Future<DataIsolationReport?> installDataIsolation() async {
+  if (activeDataIsolation case final active?) {
+    return DataIsolationReport(active);
+  }
 
   // Register the platform plugins first, so ours replace them.
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
 
-  final platform = PathProviderPlatform.instance;
+  final paths = PathProviderPlatform.instance;
+  final environment = HostPlatform.environment;
   final devBuild = !kReleaseMode && HostPlatform.isDesktop;
   final releaseSupport = devBuild
-      ? await platform.getApplicationSupportPath()
+      ? await paths.getApplicationSupportPath()
       : null;
 
   final isolation = resolveDataIsolation(
-    environment: HostPlatform.environment,
+    environment: environment,
     define: dataDirDefine,
     liveDataDefine: liveDataDefine,
     releaseMode: kReleaseMode,
@@ -36,16 +52,73 @@ Future<DataIsolation?> installDataIsolation() async {
         ? null
         : devDefaultDataRoot(releaseSupport),
   );
-  if (isolation == null) return null;
-
-  PathProviderPlatform.instance = IsolatedPathProvider(
-    isolation: isolation,
-    delegate: platform,
+  final seed = firstSetting(
+    environment[kSeedFromLiveVariable],
+    seedFromLiveDefine,
   );
-  SharedPreferencesStorePlatform.instance =
-      await FileSharedPreferencesStore.open(isolation.sharedPreferencesPath);
+  if (isolation == null) {
+    if (isOn(seed)) {
+      debugPrint(
+        '$kSeedFromLiveVariable ignored: this run uses the release '
+        "app's data.",
+      );
+    }
+    return null;
+  }
+
+  final notes = ['Using isolated data at ${isolation.root}'];
+  try {
+    // Before the swap below: the copy reads the release app's locations.
+    if (isOn(seed)) {
+      notes.add(
+        await seedLibrary(
+          seed: seed,
+          isolation: isolation,
+          environment: environment,
+          releasePrefs: () =>
+              SharedPreferencesStorePlatform.instance.getAllWithParameters(
+                GetAllParameters(filter: PreferencesFilter(prefix: 'flutter.')),
+              ),
+          releaseDocuments: paths.getApplicationDocumentsPath,
+          openBookmark: (bookmark) async =>
+              await SecurityScopedBookmarkService.resolveBookmark(
+                Uint8List.fromList(bookmark),
+              ) !=
+              null,
+          closeBookmark:
+              SecurityScopedBookmarkService.stopAccessingSecurityScopedResource,
+        ),
+      );
+    }
+    final prefs = await FileSharedPreferencesStore.open(
+      isolation.sharedPreferencesPath,
+    );
+    notes.add(await seedAgentPort(prefs, isolation.root));
+
+    PathProviderPlatform.instance = IsolatedPathProvider(
+      isolation: isolation,
+      delegate: paths,
+    );
+    SharedPreferencesStorePlatform.instance = prefs;
+    FlutterSecureStoragePlatform.instance = PrefixedSecureStorage(
+      prefix: kIsolatedSecureKeyPrefix,
+      delegate: FlutterSecureStoragePlatform.instance,
+    );
+    if (HostPlatform.isMacOS) {
+      GoogleSignInPlatform.instance = IsolatedGoogleSignIn();
+    }
+  } on DataIsolationException {
+    rethrow;
+  } catch (e, stackTrace) {
+    Error.throwWithStackTrace(
+      DataIsolationException(
+        'Could not set up the isolated data folder ${isolation.root}: $e',
+      ),
+      stackTrace,
+    );
+  }
   setActiveDataIsolation(isolation);
-  return isolation;
+  return DataIsolationReport(isolation, notes);
 }
 
 // coverage:ignore-end

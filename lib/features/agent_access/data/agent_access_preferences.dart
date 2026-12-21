@@ -1,30 +1,23 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/features/agent_access/domain/agent_access_settings.dart';
 
 /// Reads and writes [AgentAccessSettings] in SharedPreferences.
 ///
 /// A stored port outside the bindable range reads back as the default so a
 /// corrupt or hand-edited value can never make the server try a port it
-/// cannot bind. An isolated run defaults to [kAgentAccessIsolatedDefaultPort].
+/// cannot bind.
 class AgentAccessPreferences {
-  AgentAccessPreferences(this._prefs, {int? defaultPort})
-    : _defaultPort =
-          defaultPort ??
-          (activeDataIsolation == null
-              ? kAgentAccessDefaultPort
-              : kAgentAccessIsolatedDefaultPort);
+  AgentAccessPreferences(this._prefs);
 
   static const enabledKey = 'agent_access_enabled';
   static const portKey = 'agent_access_port';
   static const confirmWritesKey = 'agent_access_confirm_writes';
 
   final SharedPreferences _prefs;
-  final int _defaultPort;
 
   AgentAccessSettings read() {
-    final defaults = AgentAccessSettings(port: _defaultPort);
+    const defaults = AgentAccessSettings();
     final stored = _prefs.get(portKey);
     final storedPort = stored is int ? stored : null;
     final port =

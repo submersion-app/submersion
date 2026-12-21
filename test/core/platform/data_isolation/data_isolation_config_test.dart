@@ -60,6 +60,41 @@ void main() {
         expect(root(env: {kLiveDataVariable: v}), devRoot, reason: v);
       }
     });
+
+    test('a dev desktop build with no dev folder fails closed', () {
+      // Falling back to the normal locations here would put the dev build
+      // on the release app's data, which is what isolation is for.
+      expect(
+        () => resolveDataIsolation(
+          environment: const {},
+          releaseMode: false,
+          desktop: true,
+          devDefaultRoot: null,
+        ),
+        throwsA(isA<DataIsolationException>()),
+      );
+    });
+
+    test('a release or live-data run needs no dev folder', () {
+      for (final (env, release) in [
+        (const <String, String>{}, true),
+        (const {kLiveDataVariable: '1'}, false),
+      ]) {
+        expect(
+          resolveDataIsolation(
+            environment: env,
+            releaseMode: release,
+            desktop: true,
+            devDefaultRoot: null,
+          ),
+          isNull,
+        );
+      }
+    });
+  });
+
+  test('a report starts with no notes', () {
+    expect(DataIsolationReport(DataIsolation(chosen)).notes, isEmpty);
   });
 
   test('every location is a separate folder under the root', () {

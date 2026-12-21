@@ -7,8 +7,13 @@ const kDataDirVariable = 'SUBMERSION_DATA_DIR';
 /// Lets a debug or profile desktop build use the release app's data again.
 const kLiveDataVariable = 'SUBMERSION_LIVE_DATA';
 
+/// Copies the release app's library into an isolated folder that has none
+/// yet: `1` finds it, a path names the database file to copy.
+const kSeedFromLiveVariable = 'SUBMERSION_SEED_FROM_LIVE';
+
 const String dataDirDefine = String.fromEnvironment(kDataDirVariable);
 const String liveDataDefine = String.fromEnvironment(kLiveDataVariable);
+const String seedFromLiveDefine = String.fromEnvironment(kSeedFromLiveVariable);
 
 /// Prefix for every secure-storage key of an isolated run. The keychain and
 /// the Secret Service are one store per user, so a folder alone is not enough.
@@ -28,6 +33,15 @@ class DataIsolation {
   String get sharedPreferencesPath => p.join(root, 'shared_preferences.json');
 }
 
+/// What `installDataIsolation` set up, and the lines to log about it once
+/// file logging is attached.
+class DataIsolationReport {
+  const DataIsolationReport(this.isolation, [this.notes = const []]);
+
+  final DataIsolation isolation;
+  final List<String> notes;
+}
+
 /// Returns the folder this run uses, or null for the normal locations.
 ///
 /// Order: [kDataDirVariable] from [environment], then [define], then
@@ -41,15 +55,21 @@ DataIsolation? resolveDataIsolation({
   required bool desktop,
   required String? devDefaultRoot,
 }) {
-  final explicit = [environment[kDataDirVariable], define]
-      .map((v) => v?.trim() ?? '')
-      .firstWhere((v) => v.isNotEmpty, orElse: () => '');
+  final explicit = firstSetting(environment[kDataDirVariable], define);
   if (explicit.isNotEmpty) return DataIsolation(explicit);
 
-  final liveData =
-      _isOn(environment[kLiveDataVariable]) || _isOn(liveDataDefine);
-  if (releaseMode || !desktop || liveData || devDefaultRoot == null) {
+  if (releaseMode || !desktop) return null;
+  if (isOn(firstSetting(environment[kLiveDataVariable], liveDataDefine))) {
     return null;
+  }
+  // A dev desktop build that asked for nothing must never fall through to
+  // the release app's data because its own folder could not be found.
+  if (devDefaultRoot == null) {
+    throw const DataIsolationException(
+      'Could not find the release data folder to place the dev folder next '
+      'to. Set $kDataDirVariable to a folder, or $kLiveDataVariable=1 to use '
+      'the release data.',
+    );
   }
   return DataIsolation(devDefaultRoot);
 }
@@ -59,15 +79,37 @@ DataIsolation? resolveDataIsolation({
 String devDefaultDataRoot(String releaseSupportPath) =>
     '${p.normalize(releaseSupportPath)}-dev';
 
+/// The first of [first] and [second] that is set, trimmed, or empty.
+String firstSetting(String? first, [String? second]) => [
+  first,
+  second,
+].map((v) => v?.trim() ?? '').firstWhere((v) => v.isNotEmpty, orElse: () => '');
+
+/// True for any value other than blank, `0` or `false`.
+bool isOn(String value) {
+  final v = value.trim().toLowerCase();
+  return v.isNotEmpty && v != '0' && v != 'false';
+}
+
 DataIsolation? _active;
 
-/// The isolation installed at startup, or null.
+/// The isolation `installDataIsolation` set up for this process, or null.
+///
+/// A process fact like the host platform: set once, before anything reads
+/// storage, by the first line of every entry point. Storage classes do not
+/// read it; the redirected plugins carry the isolation instead.
 DataIsolation? get activeDataIsolation => _active;
 
 /// Set once at startup; a test that calls it restores the old value.
 void setActiveDataIsolation(DataIsolation? isolation) => _active = isolation;
 
-bool _isOn(String? value) {
-  final v = value?.trim().toLowerCase() ?? '';
-  return v.isNotEmpty && v != '0' && v != 'false';
+/// A dev build could not set up its own data folder, so it stops rather than
+/// run on the release app's data.
+class DataIsolationException implements Exception {
+  const DataIsolationException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'DataIsolationException: $message';
 }

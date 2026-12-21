@@ -25,7 +25,10 @@ import 'package:submersion/features/species_id/data/engines/onnx/ffmpeg_presence
 /// Starts the app on a native platform. The body is startup wiring that
 /// never runs under test, so it is excluded from coverage.
 // coverage:ignore-start
-Future<void> bootstrapApp() async {
+///
+/// [dataIsolation] is what `installDataIsolation` set up in `main`, null
+/// when this run uses the normal locations.
+Future<void> bootstrapApp({DataIsolationReport? dataIsolation}) async {
   // Hold log lines in memory until the log file is attached below, so a
   // failure in the startup steps before it is not lost (#1826).
   LoggerService.bufferUntilFileAttached();
@@ -69,7 +72,6 @@ Future<void> bootstrapApp() async {
   // throws; the reports are logged once file logging is up.
   // (Windows-only and inside main(), so not reachable from the test host.)
   // An isolated run skips it: those folders belong to the release app.
-  final dataIsolation = activeDataIsolation;
   final appDataMigrations = dataIsolation == null
       ? await migrateWindowsAppDataDirectories()
       : const <AppDataMigrationReport>[];
@@ -106,9 +108,8 @@ Future<void> bootstrapApp() async {
   );
 
   if (dataIsolation != null) {
-    const LoggerService(
-      'DataIsolation',
-    ).info('Using isolated data at ${dataIsolation.root}');
+    const log = LoggerService('DataIsolation');
+    dataIsolation.notes.forEach(log.info);
   }
 
   // Now that file logging is wired, report what the app-data migration did.
