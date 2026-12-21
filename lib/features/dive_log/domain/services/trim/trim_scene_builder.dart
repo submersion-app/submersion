@@ -352,7 +352,8 @@ List<TrimElement> _tanks(Dive dive, TwinInput input, int at) {
   final itemsById = {for (final i in dive.equipment) i.id: i};
   return [
     for (final tank in dive.tanks)
-      if (byId[tank.id] case final twin?)
+      // A surface supply hose is no cylinder on the diver (issue #5753).
+      if (byId[tank.id] case final twin? when tank.role.isCylinder)
         _tankElement(
           id: tank.id,
           label: tank.name ?? tank.presetName ?? '',

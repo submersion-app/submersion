@@ -371,6 +371,10 @@ class DiveConsolidationBuilder {
     if (primary.role.isBreathingGas != secondary.role.isBreathingGas) {
       return false;
     }
+    // Nor is a surface supply hose ever a cylinder (issue #5753): with no
+    // pressures to tell them apart, the gas alone would fold a computer's
+    // cylinder into the hose, or the hose into a cylinder and lose its role.
+    if (primary.role.isCylinder != secondary.role.isCylinder) return false;
     // Within the tolerance, or oxygen logged as 99% by one side and entered
     // as 100% on the other (issue #5798).
     if (!sameCylinderGas(primary.gasMix, secondary.gasMix)) return false;

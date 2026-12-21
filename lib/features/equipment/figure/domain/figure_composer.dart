@@ -220,6 +220,10 @@ List<FigureZone> _zonesForTankRole(TankRole role) => switch (role) {
   TankRole.hydrotank ||
   TankRole.diluent ||
   TankRole.oxygenSupply => const [FigureZone.backTank],
+  // A surface supply hose is no cylinder on the diver (issue #5753), so it
+  // names no zone of its own and is placed as an untagged tank would be. No
+  // gear reaches here with it: a hose row links no equipment.
+  TankRole.surfaceSupply => const [],
 };
 
 /// Two tanks in the back tank zone are one manifolded pair: the first draws

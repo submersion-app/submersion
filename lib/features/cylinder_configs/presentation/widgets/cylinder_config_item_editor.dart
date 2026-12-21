@@ -15,6 +15,7 @@ import 'package:submersion/features/cylinder_configs/presentation/widgets/cylind
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_mnd_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_preset_dropdown.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_role_option.dart';
 import 'package:submersion/features/planner/domain/services/tank_mod.dart';
 import 'package:submersion/features/planner/presentation/widgets/tank_mod_field.dart';
@@ -259,7 +260,20 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
 
   // ---------------------------------------------------------------- role
 
-  void _onRole(TankRole role) => _emitOnLimit(_item.copyWith(tankRole: role));
+  void _onRole(TankRole role) {
+    // A hose turned back into a cylinder gives up a transmitter another
+    // cylinder took while it was a hose (issue #5753): a hose's no longer
+    // counts as taken ([takenTransmitters]), so two must not share it.
+    final transmitter = _item.transmitterEquipmentId;
+    final taken =
+        !_item.tankRole.isCylinder &&
+        role.isCylinder &&
+        transmitter != null &&
+        widget.takenTransmitters.contains(transmitter);
+    _emitOnLimit(
+      _item.copyWith(tankRole: role, clearTransmitterEquipmentId: taken),
+    );
+  }
 
   /// Emits [next], a role or mix change, with the MOD for the limit it
   /// follows: a MOD set by hand moves to [_setAsideMods] when [next] is on a
@@ -343,7 +357,10 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
                     controller: _label,
                     decoration: InputDecoration(
                       labelText: l10n.cylinderConfigs_label,
-                      hintText: l10n.diveLog_tank_title(widget.number),
+                      // A hose is offered by its role (issue #5753).
+                      hintText: item.tankRole.isCylinder
+                          ? l10n.diveLog_tank_title(widget.number)
+                          : item.tankRole.localizedName(l10n),
                       isDense: true,
                     ),
                     onChanged: (text) => _emit(
@@ -373,26 +390,29 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
             ),
             const SizedBox(height: 16),
 
-            // Preset and role.
+            // Preset and role. A surface supply hose has no preset, size
+            // or transmitter (issue #5753): only the role and the gas.
             Row(
               children: [
-                Expanded(
-                  child: TankPresetDropdown(
-                    presetName: _presetName,
-                    // A saved cylinder is not dive gear: the diver's own
-                    // cylinders are not offered here.
-                    cylinders: const [],
-                    onPresetChanged: (preset) {
-                      if (preset != null) {
-                        _applyPreset(preset);
-                      } else {
-                        setState(() => _presetName = null);
-                      }
-                    },
-                    onCylinderChosen: (_) {},
+                if (item.tankRole.isCylinder) ...[
+                  Expanded(
+                    child: TankPresetDropdown(
+                      presetName: _presetName,
+                      // A saved cylinder is not dive gear: the diver's own
+                      // cylinders are not offered here.
+                      cylinders: const [],
+                      onPresetChanged: (preset) {
+                        if (preset != null) {
+                          _applyPreset(preset);
+                        } else {
+                          setState(() => _presetName = null);
+                        }
+                      },
+                      onCylinderChosen: (_) {},
+                    ),
                   ),
-                ),
-                const SizedBox(width: 16),
+                  const SizedBox(width: 16),
+                ],
                 Expanded(
                   child: DropdownButtonFormField<TankRole>(
                     initialValue: item.tankRole,
@@ -419,48 +439,50 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
             ),
             const SizedBox(height: 16),
 
-            // Size.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: NumberField(
-                    controller: _volume,
-                    decoration: InputDecoration(
-                      labelText: l10n.diveLog_tank_label_volume,
-                      suffixText: _units.volumeSymbol,
-                      isDense: true,
+            if (item.tankRole.isCylinder) ...[
+              // Size.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: NumberField(
+                      controller: _volume,
+                      decoration: InputDecoration(
+                        labelText: l10n.diveLog_tank_label_volume,
+                        suffixText: _units.volumeSymbol,
+                        isDense: true,
+                      ),
+                      onChanged: _onVolume,
                     ),
-                    onChanged: _onVolume,
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: NumberField(
-                    controller: _workingPressure,
-                    decoration: InputDecoration(
-                      labelText: l10n.diveLog_tank_label_workingPressure,
-                      suffixText: _units.pressureSymbol,
-                      isDense: true,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: NumberField(
+                      controller: _workingPressure,
+                      decoration: InputDecoration(
+                        labelText: l10n.diveLog_tank_label_workingPressure,
+                        suffixText: _units.pressureSymbol,
+                        isDense: true,
+                      ),
+                      onChanged: _onWorkingPressure,
                     ),
-                    onChanged: _onWorkingPressure,
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-
-            // Transmitter.
-            CylinderConfigTransmitterField(
-              transmitterEquipmentId: item.transmitterEquipmentId,
-              taken: widget.takenTransmitters,
-              onChanged: (id) => _emit(
-                id == null
-                    ? item.copyWith(clearTransmitterEquipmentId: true)
-                    : item.copyWith(transmitterEquipmentId: id),
+                ],
               ),
-            ),
-            const SizedBox(height: Spacing.s16),
+              const SizedBox(height: 16),
+
+              // Transmitter.
+              CylinderConfigTransmitterField(
+                transmitterEquipmentId: item.transmitterEquipmentId,
+                taken: widget.takenTransmitters,
+                onChanged: (id) => _emit(
+                  id == null
+                      ? item.copyWith(clearTransmitterEquipmentId: true)
+                      : item.copyWith(transmitterEquipmentId: id),
+                ),
+              ),
+              const SizedBox(height: Spacing.s16),
+            ],
 
             // Gas.
             Text(

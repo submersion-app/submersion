@@ -255,4 +255,50 @@ void main() {
     expect(inputs.gasSwitches.single.tankId, 'back');
     expect(inputs.tankPressures.keys, ['back']);
   });
+
+  test('a hose is breathed but brings no pressures (#5753)', () async {
+    // A downloaded cylinder made a hose keeps its recorded series in the
+    // database; the lab must not read it as the hose's gas use.
+    final dive = await DiveRepository().createDive(
+      Dive(
+        id: '',
+        diveNumber: 1,
+        dateTime: DateTime(2026, 1, 1),
+        profile: _square(),
+        tanks: const [
+          DiveTank(
+            id: 'hose',
+            gasMix: GasMix(o2: 21),
+            role: TankRole.surfaceSupply,
+          ),
+          DiveTank(
+            id: 'bail',
+            order: 1,
+            volume: 7,
+            startPressure: 200,
+            endPressure: 200,
+            gasMix: GasMix(o2: 32),
+            role: TankRole.bailout,
+          ),
+        ],
+      ),
+    );
+    await TankPressureRepository().insertTankPressures(dive.id, {
+      'hose': [
+        (timestamp: 0, pressure: 200.0),
+        (timestamp: 1800, pressure: 60.0),
+      ],
+      'bail': [
+        (timestamp: 0, pressure: 200.0),
+        (timestamp: 1800, pressure: 200.0),
+      ],
+    });
+
+    final c = container();
+    addTearDown(c.dispose);
+    final inputs = await c.read(labRequestInputsProvider(dive.id).future);
+
+    expect(inputs!.tanks.map((t) => t.id), containsAll(['hose', 'bail']));
+    expect(inputs.tankPressures.keys, ['bail']);
+  });
 }

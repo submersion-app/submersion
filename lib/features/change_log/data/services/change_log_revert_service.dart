@@ -23,13 +23,13 @@ import 'package:submersion/features/change_log/data/services/change_log_restored
 import 'package:submersion/features/change_log/data/services/change_log_restored_starting_switches.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_tank_names.dart';
 import 'package:submersion/features/change_log/data/services/change_log_reverted_incidents_shown.dart';
+import 'package:submersion/features/change_log/data/services/change_log_reverted_media.dart';
 import 'package:submersion/features/change_log/data/services/change_log_reverted_reviews.dart';
 import 'package:submersion/features/change_log/data/services/change_log_shared_documents.dart';
 import 'package:submersion/features/change_log/domain/change_log_entities.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
-import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -476,7 +476,7 @@ class ChangeLogRevertService {
         await _evictTrackGeometryOf(applying);
         await recordRevertedIncidentsShown(_db, applying);
         await _documents.afterRevert(applying, removedDocuments);
-        await _repairRestoredMedia(applying);
+        await repairRevertedMedia(_db, _media, applying);
         return ChangeLogScope.currentOperationId;
       },
     );
@@ -597,24 +597,6 @@ class ChangeLogRevertService {
     if (diveIds.isEmpty) return;
     await repairSourceBottomTimeDurations(_db, diveIds: diveIds);
     await repairLoneDownloadSources(_db, diveIds: diveIds);
-  }
-
-  /// What the delete queued may already have taken the media's blobs, so
-  /// restored rows cannot go on claiming they are uploaded (issue #2718).
-  Future<void> _repairRestoredMedia(List<ChangeLogRevertItem> applied) async {
-    final ids = [
-      for (final item in applied)
-        if (item.restoresRecord && item.event.table == 'media')
-          item.event.recordId,
-    ];
-    if (ids.isEmpty) return;
-    final rows = [
-      for (final chunk in seriesIdChunks(ids))
-        ...await (_db.select(
-          _db.media,
-        )..where((media) => media.id.isIn(chunk))).get(),
-    ];
-    await _media.repairRestoredMedia(rows);
   }
 
   /// Newest first, so a child goes before its parent. Dives go through

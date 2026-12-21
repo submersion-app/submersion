@@ -193,6 +193,8 @@ class _BulkTankSpecsEditorState extends State<BulkTankSpecsEditor> {
           showPressures: false,
           // Per-position roles replace the template's one role (#4412).
           showRole: !rolesByPosition,
+          // Its role applies only when ticked, so its size stays (#5753).
+          hoseAware: false,
         ),
       ],
     );

@@ -104,6 +104,8 @@ void main() {
       TankRole.sidemountRight,
       TankRole.hydrotank,
       TankRole.diluent,
+      // A dive breathed from a hose is named after its gas (#5753).
+      TankRole.surfaceSupply,
     };
     for (final role in TankRole.values) {
       expect(role.isBottomGas, bottom.contains(role), reason: role.name);

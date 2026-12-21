@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
@@ -175,6 +176,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
+    // A revision downloaded for offline use still opens the lake offline.
+    final read = lakeWaterToRead(water, ref.watch(offlineLakesProvider).value);
     final staticMarkers = _markers(overlay);
     final imagery = ref.watch(lakeImageryClientProvider);
 
@@ -187,11 +190,11 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey(
-                'siteLake_${water.id}_${water.asset.sha256}_${exaggeration}_'
+                'siteLake_${water.id}_${read.asset.sha256}_${exaggeration}_'
                 '$_attempt',
               ),
               water: water,
-              readTile: (z, x, y) => repository.tile(water, z, x, y),
+              readTile: (z, x, y) => repository.tile(read, z, x, y),
               pool: ref.read(lakeMeshPoolProvider.future),
               controls: ref.watch(lakeMapControlsNotifierProvider),
               focus: LakeOverlayPoint(

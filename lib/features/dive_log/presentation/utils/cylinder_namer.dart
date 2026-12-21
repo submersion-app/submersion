@@ -115,7 +115,8 @@ class CylinderNamer {
       number,
     );
     for (final candidate in [
-      (title: plain, hasGas: false, namesRole: false),
+      // A hose is no cylinder (issue #5753): never "Cylinder 2".
+      if (tank.role.isCylinder) (title: plain, hasGas: false, namesRole: false),
       (title: byRole, hasGas: false, namesRole: true),
       (
         title: l10n.diveLog_tank_roleWithGas(

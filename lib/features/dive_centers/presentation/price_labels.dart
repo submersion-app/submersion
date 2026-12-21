@@ -78,3 +78,10 @@ String? centerListPriceLabel(
       ? l10n.diveCenters_prices_fromPerDive(amount)
       : l10n.diveCenters_prices_perDive(amount);
 }
+
+/// The title a cost line's row shows: its description, or the name of its
+/// kind when it has none. The Costs list sorts by it too.
+String tripCostTitle(AppLocalizations l10n, TripCost cost) {
+  final description = cost.description.trim();
+  return description.isEmpty ? priceKindName(l10n, cost.kind) : description;
+}
