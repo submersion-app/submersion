@@ -289,7 +289,16 @@ void main() {
         'an earlier answer, and then has nothing left to offer', (
       tester,
     ) async {
-      await pumpLog(tester, twoDives);
+      // Dive 1 keeps a suggestion open after the one answered, so "every
+      // dive" still names two dives.
+      await pumpLog(tester, [
+        diveOf(
+          'd1',
+          1,
+          suggested: [rowIn('d1', 'g:1', 'b'), rowIn('d1', 'g:3', 'd')],
+        ),
+        diveOf('d2', 2, suggested: [rowIn('d2', 'g:2', 'c')]),
+      ]);
 
       await tapOnCard(tester, 'species_review_keep_g:1');
       await choose(tester, appBarMenu, 'species_review_dismiss_all_dives');
@@ -305,6 +314,7 @@ void main() {
       await tester.pumpAndSettle();
       final edits = saver.saved.single;
       expect(edits.decisionFor('g:1', 'b'), ReviewDecision.add);
+      expect(edits.decisionFor('g:3', 'd'), ReviewDecision.dismiss);
       expect(edits.decisionFor('g:2', 'c'), ReviewDecision.dismiss);
     });
 
@@ -322,6 +332,31 @@ void main() {
           matching: find.byType(PopupMenuButton<ReviewAnswerAll>),
         ),
         findsNothing,
+      );
+    });
+
+    testWidgets('once one dive\'s suggestions are all answered, nothing is '
+        'offered for every dive: only one dive is left', (tester) async {
+      await pumpLog(tester, twoDives);
+
+      await tapOnCard(tester, 'species_review_keep_g:1');
+
+      // Only dive 1 has the app's tags, so the app bar has no menu left.
+      expect(
+        find.descendant(
+          of: appBarMenu,
+          matching: find.byType(PopupMenuButton<ReviewAnswerAll>),
+        ),
+        findsNothing,
+      );
+
+      // Dive 2 still answers its own.
+      await choose(tester, diveMenu('d2'), 'species_review_dismiss_all_d2');
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(
+        saver.saved.single.decisionFor('g:2', 'c'),
+        ReviewDecision.dismiss,
       );
     });
 

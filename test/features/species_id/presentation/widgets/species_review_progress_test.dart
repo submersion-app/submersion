@@ -25,6 +25,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(

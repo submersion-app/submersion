@@ -342,14 +342,13 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
       for (final group in groups)
         if (group.kind == ReviewGroupKind.dive) group,
     ];
+    // Counted by what is still open, so a dive answered in full no longer
+    // makes "every dive" of the one dive left.
     Set<_Photo> left({required bool tags}) {
-      final among = dives.where(
-        (group) => [
-          ...group.tagged,
-          ...group.suggested,
-        ].any((row) => row.items.any((item) => item.isTagged == tags)),
-      );
-      return among.length < 2 ? const {} : _open(among, tags: tags);
+      final open = [
+        for (final dive in dives) _open([dive], tags: tags),
+      ].where((photos) => photos.isNotEmpty).toList();
+      return open.length < 2 ? const {} : {for (final p in open) ...p};
     }
 
     final tags = left(tags: true);
