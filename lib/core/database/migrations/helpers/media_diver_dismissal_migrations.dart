@@ -13,4 +13,14 @@ extension MediaDiverDismissalMigrations on AppDatabase {
       'ON media_diver_dismissals (media_id)',
     );
   }
+
+  /// v463: a dismissed diver's moment in a video. Idempotent.
+  Future<void> _assertMediaDiverDismissalVideoPosition() async {
+    await _assertMediaDiverDismissalSchema();
+    await _addColumnIfMissing(
+      'media_diver_dismissals',
+      'video_position_ms',
+      'INTEGER',
+    );
+  }
 }

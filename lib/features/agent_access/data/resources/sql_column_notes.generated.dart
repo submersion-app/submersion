@@ -688,6 +688,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'upload_facts_hlc': 'Clock of the upload facts (content identity, the three upload stamps and the compressed rendition\'s level and size)',
     'verify_facts_hlc': 'Clock of the verification facts (isOrphaned, lastVerifiedAt)',
   },
+  'media_diver_dismissals': {
+    'video_position_ms': 'The moment in a video it was made at, in milliseconds',
+  },
   'media_enrichment': {
     'depth_meters': 'Calculated from dive profile at photo timestamp',
     'match_confidence': 'Confidence/quality',
