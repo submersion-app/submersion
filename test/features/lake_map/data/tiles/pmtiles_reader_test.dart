@@ -148,6 +148,27 @@ void main() {
       );
     });
 
+    test(
+      'a root past the bytes probed is unreadable, however much follows',
+      () async {
+        // The whole probe arrived, so asking again brings the same bytes: as
+        // a read cut short, the archive was opened again on every resolve.
+        const probe = PmTilesHeader.headerAndRootMax;
+        final archive = Uint8List(probe * 3)
+          ..setAll(0, _fixture('tiny.pmtiles'));
+        ByteData.sublistView(archive)
+          ..setUint64(8, probe + 100, Endian.little) // root directory offset
+          ..setUint64(56, probe + 200, Endian.little) // tile data offset
+          ..setUint64(64, probe, Endian.little); // tile data length
+        final source = _MemorySource(archive);
+        await expectLater(
+          PmTilesReader.open(source),
+          throwsA(isA<PmTilesException>()),
+        );
+        expect(source.reads, 1);
+      },
+    );
+
     test('an archive that ends where it says stays unreadable', () async {
       // The root directory runs past the end the header itself gives.
       final archive = Uint8List.fromList(_fixture('tiny.pmtiles'));

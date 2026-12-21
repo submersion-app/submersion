@@ -30,6 +30,12 @@ class LakeTileCache {
   /// finds them at once, so a reader never waits for the disk.
   final Map<String, Uint8List> _pending = {};
 
+  /// Tiles handed to [remove] whose file may still be there, by path, each
+  /// with its latest removal: [get] does not read them from the disk. A
+  /// later write that lands ends it, as does the deletion; one that fails
+  /// leaves the tile hidden.
+  final Map<String, Object> _hidden = {};
+
   File _file(LakeWater water, int z, int x, int y) => File(
     p.join(
       root.path,
@@ -46,6 +52,7 @@ class LakeTileCache {
     final file = _file(water, z, x, y);
     final pending = _pending[file.path];
     if (pending != null) return pending;
+    if (_hidden.containsKey(file.path)) return null;
     try {
       final bytes = await file.readAsBytes();
       // Mark as recently used; failures only cost eviction accuracy.
@@ -62,6 +69,8 @@ class LakeTileCache {
   Future<void> put(LakeWater water, int z, int x, int y, Uint8List bytes) {
     final file = _file(water, z, x, y);
     _pending[file.path] = bytes;
+    // The removal this write replaces; one asked for later still counts.
+    final replaced = _hidden[file.path];
     // Writes and evictions run one at a time, so the running total stays
     // right without locking the reads.
     return _serial(() async {
@@ -74,6 +83,7 @@ class LakeTileCache {
         final before = await file.exists() ? await file.length() : 0;
         await tmp.writeAsBytes(bytes, flush: true);
         await tmp.rename(file.path);
+        _unhide(file.path, replaced);
         _total = base - before + bytes.length;
         if (_total! > budgetBytes) await _evict();
       } on FileSystemException catch (e) {
@@ -91,23 +101,33 @@ class LakeTileCache {
 
   /// Removes one cached tile, such as one that would not decode, so the
   /// next read fetches it again. [get] no longer returns it from the moment
-  /// this is called, a write of it still queued included.
+  /// this is called, a write of it still queued included; a tile [put]
+  /// afterwards is returned as usual.
   Future<void> remove(LakeWater water, int z, int x, int y) {
     final file = _file(water, z, x, y);
+    final removal = Object();
     _pending.remove(file.path);
+    _hidden[file.path] = removal;
     return _serial(() async {
       try {
-        if (!await file.exists()) return;
-        final length = await file.length();
-        await file.delete();
-        final total = _total;
-        if (total != null) _total = total - length;
+        if (await file.exists()) {
+          final length = await file.length();
+          await file.delete();
+          final total = _total;
+          if (total != null) _total = total - length;
+        }
+        _unhide(file.path, removal);
       } on FileSystemException catch (e) {
         // Count again on the next write; eviction removes it later.
         _total = null;
         _log.warning('Could not remove a lake tile', error: e);
       }
     });
+  }
+
+  /// Shows [path] again, unless a removal newer than [removal] hides it.
+  void _unhide(String path, Object? removal) {
+    if (identical(_hidden[path], removal)) _hidden.remove(path);
   }
 
   /// Removes every cached tile. A failure reaches the caller; the cache

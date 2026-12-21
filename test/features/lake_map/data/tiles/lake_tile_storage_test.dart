@@ -189,6 +189,41 @@ void main() {
       expect(await cache.sizeBytes(), 2);
     });
 
+    test('a tile being removed is hidden while its file is there', () async {
+      // Its deletion waits behind earlier writes; read from the disk
+      // meanwhile, the damaged tile failed another resolve.
+      final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
+      final water = _water();
+      await cache.put(water, 1, 0, 1, Uint8List.fromList([1, 2, 3]));
+      final earlier = cache.put(water, 1, 1, 1, Uint8List(100000));
+      final removing = cache.remove(water, 1, 0, 1);
+      expect(await cache.get(water, 1, 0, 1), isNull);
+      await earlier;
+      await removing;
+      expect(await cache.get(water, 1, 0, 1), isNull);
+    });
+
+    test('a newer write replaces a tile being removed', () async {
+      final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
+      final water = _water();
+      await cache.put(water, 1, 0, 1, Uint8List.fromList([1, 2, 3]));
+      final removing = cache.remove(water, 1, 0, 1);
+      final writing = cache.put(water, 1, 0, 1, Uint8List.fromList([9]));
+      expect(await cache.get(water, 1, 0, 1), [9]);
+      await removing;
+      await writing;
+      expect(await cache.get(water, 1, 0, 1), [9]); // now from the disk
+      expect(await cache.sizeBytes(), 1);
+      // A removal asked for after that write hides it again, though the
+      // write lands first.
+      final again = cache.put(water, 1, 0, 1, Uint8List.fromList([8]));
+      final last = cache.remove(water, 1, 0, 1);
+      await again;
+      expect(await cache.get(water, 1, 0, 1), isNull);
+      await last;
+      expect(await cache.get(water, 1, 0, 1), isNull);
+    });
+
     test('evicts the least recently used tiles beyond the budget', () async {
       final cache = LakeTileCache(
         Directory(p.join(temp.path, 'cache')),
