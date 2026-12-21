@@ -32,9 +32,11 @@ extension InsightsRepositoryFocusSeries on InsightsRepository {
   /// The previous dive is looked for within the same statistics scope as
   /// [getSurfaceIntervalStats], so both measure a gap from the same dive; the
   /// user filter never reaches it. That is the one place this differs from
-  /// the dive page, which counts every dive: after a dive excluded from
-  /// statistics (or a draft or plan) the gap here runs from the dive before
-  /// it, and a dive whose only earlier dive is excluded has no gap here.
+  /// the dive page, which skips only plans nobody has dived: the scope also
+  /// skips dives excluded from statistics, drafts, and every planned row
+  /// (a mirrored buddy dive awaiting its download included). After such a
+  /// dive the gap here runs from the dive before it, and a dive whose only
+  /// earlier dive is skipped has no gap here.
   /// This is deliberate, so Dive focus agrees with the statistics. Unlike
   /// that card, a zero gap (overlapping dives) is kept, as the dive page
   /// shows it.
