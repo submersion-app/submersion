@@ -11,7 +11,6 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
-import 'package:submersion/features/planner/presentation/widgets/setpoint_label.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
@@ -279,30 +278,16 @@ class PlanRuntimeTable extends ConsumerWidget {
               padding: EdgeInsets.only(right: 4),
               child: Icon(Icons.push_pin, size: 14),
             ),
-          Expanded(
+          cell(
+            GasMix(
+              o2: line.row.gasFO2 * 100,
+              he: line.row.gasFHe * 100,
+            ).localizedName(context.l10n),
+            style: line.row.gasSwitch ? switchStyle : null,
             flex: 2,
-            child: Text.rich(
-              TextSpan(
-                style: theme.textTheme.bodyMedium,
-                children: [
-                  TextSpan(
-                    text: GasMix(
-                      o2: line.row.gasFO2 * 100,
-                      he: line.row.gasFHe * 100,
-                    ).localizedName(context.l10n),
-                    style: line.row.gasSwitch ? switchStyle : null,
-                  ),
-                  // A setpoint change is marked as a gas switch is, with
-                  // the setpoint it changes to.
-                  if (setpoint != null)
-                    TextSpan(
-                      text: '  ${setpointFlagLabel(context.l10n, setpoint)}',
-                      style: switchStyle,
-                    ),
-                ],
-              ),
-            ),
           ),
+          // A setpoint change is marked in the ppO2 it changes, as a gas
+          // switch is in the gas.
           cell(
             line.row.ppO2.toStringAsFixed(2),
             style: setpoint != null ? switchStyle : null,

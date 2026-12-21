@@ -50,9 +50,11 @@ changes out from the ppO2 column.
   sits where the line crosses the switch depth. A previewed contingency
   flags its own changes, as with its gas switches; the bailout picture has
   none.
-- **Runtime table.** The line a change falls in carries "SP 1.3" after the
-  gas in the gas colour, and its ppO2 is highlighted. When two changes fall
-  in one line, it names the later one, the setpoint held on that line.
+- **Runtime table.** The ppO2 of the line a change falls in is highlighted in
+  the gas switch colour, as the gas of a switch line is; the ppO2 column
+  already shows the new setpoint, so no label is added. An ascent line reads
+  its ppO2 at its deeper end, before a change on the way up, so the line
+  after it carries that change.
 - **Segment list.** A leg on which the setpoint changes adds "Setpoint change
   to 1.3 bar" to its subtitle, as a gas switch adds "Gas switch to EAN50".
 - **Format.** A setpoint prints to the tenth, or to the hundredth when it is

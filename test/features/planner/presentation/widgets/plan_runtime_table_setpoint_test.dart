@@ -76,17 +76,28 @@ Future<void> _pump(WidgetTester tester, domain.PlanMode mode) async {
   await tester.pumpAndSettle();
 }
 
+/// The ppO2 cells of the table, by text, with whether they are highlighted.
+List<(String, bool)> _ppO2Cells(WidgetTester tester) => [
+  for (final text in tester.widgetList<Text>(find.byType(Text)))
+    if (RegExp(r'^\d\.\d\d$').hasMatch(text.data ?? ''))
+      (text.data!, text.style?.fontWeight == FontWeight.w600),
+];
+
 void main() {
-  testWidgets('a line where the setpoint changes names the new setpoint', (
+  testWidgets('the ppO2 of a line where the setpoint changes is highlighted', (
     tester,
   ) async {
     await _pump(tester, domain.PlanMode.ccr);
-    expect(find.textContaining('SP 1.3'), findsOneWidget);
-    expect(find.textContaining('SP 0.7'), findsOneWidget);
+    final highlighted = [
+      for (final (text, marked) in _ppO2Cells(tester))
+        if (marked) text,
+    ];
+    expect(highlighted, ['1.30', '0.70']);
+    expect(find.textContaining('SP '), findsNothing);
   });
 
-  testWidgets('open circuit marks no setpoint', (tester) async {
+  testWidgets('open circuit highlights no ppO2', (tester) async {
     await _pump(tester, domain.PlanMode.oc);
-    expect(find.textContaining('SP '), findsNothing);
+    expect(_ppO2Cells(tester).where((c) => c.$2), isEmpty);
   });
 }

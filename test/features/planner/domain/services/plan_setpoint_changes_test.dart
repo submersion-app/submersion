@@ -19,17 +19,20 @@ SetpointPiece _piece(
   setpointAt: setpointAt,
 );
 
-PlanScheduleRow _row(int runtimeSeconds, int durationSeconds) =>
-    PlanScheduleRow(
-      kind: PlanScheduleRowKind.stop,
-      depthMeters: 6,
-      durationSeconds: durationSeconds,
-      runtimeSeconds: runtimeSeconds,
-      gasFO2: 0.21,
-      gasFHe: 0,
-      ppO2: 1,
-      endMeters: 6,
-    );
+PlanScheduleRow _row(
+  int runtimeSeconds,
+  int durationSeconds, {
+  PlanScheduleRowKind kind = PlanScheduleRowKind.stop,
+}) => PlanScheduleRow(
+  kind: kind,
+  depthMeters: 6,
+  durationSeconds: durationSeconds,
+  runtimeSeconds: runtimeSeconds,
+  gasFO2: 0.21,
+  gasFHe: 0,
+  ppO2: 1,
+  endMeters: 6,
+);
 
 void main() {
   group('setpointChangesAlong', () {
@@ -112,6 +115,19 @@ void main() {
           (seconds: 200, depthMeters: 10, setpointBar: 0.7),
         ]),
         {0: 1.3, 2: 0.7},
+      );
+    });
+
+    test('an ascent line passes its change to the line after it', () {
+      final rows = [
+        _row(100, 100, kind: PlanScheduleRowKind.ascent),
+        _row(200, 100),
+      ];
+      expect(
+        setpointChangesByRow(rows, [
+          (seconds: 50, depthMeters: 10, setpointBar: 0.7),
+        ]),
+        {1: 0.7},
       );
     });
 

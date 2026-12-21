@@ -144,7 +144,8 @@ List<double> setpointCutDepths(domain.DivePlan plan, PlanEngineConfig config) {
 
 /// The setpoint each line of [rows] changes to, by line index: the line
 /// whose stretch of run time a change of [changes] falls in, the last one
-/// when several do.
+/// when several do. An ascent line reads its ppO2 at its deeper end, before
+/// a change on the way up, so the line after it carries that change.
 Map<int, double> setpointChangesByRow(
   List<PlanScheduleRow> rows,
   List<PlanSetpointChange> changes,
@@ -156,7 +157,11 @@ Map<int, double> setpointChangesByRow(
       row++;
     }
     if (row == rows.length) break;
-    byRow[row] = change.setpointBar;
+    final shown =
+        rows[row].kind == PlanScheduleRowKind.ascent && row + 1 < rows.length
+        ? row + 1
+        : row;
+    byRow[shown] = change.setpointBar;
   }
   return byRow;
 }
