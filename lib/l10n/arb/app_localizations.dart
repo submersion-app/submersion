@@ -13576,6 +13576,42 @@ abstract class AppLocalizations {
   /// **'Save Changes'**
   String get diveLog_editSighting_save;
 
+  /// No description provided for @diveLog_editSighting_changeSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species'**
+  String get diveLog_editSighting_changeSpecies;
+
+  /// No description provided for @diveLog_editSighting_changeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species?'**
+  String get diveLog_editSighting_changeTitle;
+
+  /// No description provided for @diveLog_editSighting_changeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {from} to {to}?'**
+  String diveLog_editSighting_changeBody(String from, String to);
+
+  /// No description provided for @diveLog_editSighting_changeMergeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive already has {to}. When you save, the two sightings are merged: counts are added, notes are joined and the earlier time is kept.'**
+  String diveLog_editSighting_changeMergeNote(String to);
+
+  /// No description provided for @diveLog_editSighting_changePhotosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} photo tag is} other{{count} photo tags are}} changed to {to} as well.'**
+  String diveLog_editSighting_changePhotosNote(int count, String to);
+
+  /// No description provided for @diveLog_editSighting_changeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get diveLog_editSighting_changeAction;
+
   /// No description provided for @diveLog_edit_add.
   ///
   /// In en, this message translates to:
@@ -18583,6 +18619,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hydrotank pressure does not measure gas used'**
   String get diveLog_cylinders_hydrotankNote;
+
+  /// No description provided for @diveLog_cylinders_surfaceSupplyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fed from the surface, so it has no gas used figure.'**
+  String get diveLog_cylinders_surfaceSupplyNote;
 
   /// Cylinders card heading of the Avelo summary under the Hydrotank (issue #4664): what the dive computer recorded in Shearwater's Avelo mode. Avelo is the product name of the Avelo Dive System and stays untranslated.
   ///
@@ -25485,6 +25527,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suit Inflation'**
   String get enum_tankRole_suitInflation;
+
+  /// No description provided for @enum_tankRole_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface Supply'**
+  String get enum_tankRole_surfaceSupply;
 
   /// No description provided for @enum_tankRole_twinSet.
   ///
@@ -56917,6 +56965,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rebreather'**
   String get insights_gas_tankConfig_rebreather;
+
+  /// No description provided for @insights_gas_tankConfig_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface supply'**
+  String get insights_gas_tankConfig_surfaceSupply;
 
   /// No description provided for @insights_gas_tankConfig_sidemount.
   ///
@@ -95557,6 +95611,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other species...'**
   String get media_species_otherSpecies;
+
+  /// No description provided for @media_species_changeSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species'**
+  String get media_species_changeSpecies;
+
+  /// No description provided for @media_species_changeSpeciesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species of {name}'**
+  String media_species_changeSpeciesOf(String name);
 
   /// No description provided for @media_species_noDiveHint.
   ///

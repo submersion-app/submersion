@@ -116,46 +116,119 @@ void main() {
     expect(request.skipWhenUnderCeiling, isTrue);
     expect(request.declaredName, 'shot.png');
     expect(
-      request.keepJpegMetadata,
+      request.keepMetadata,
       isTrue,
       reason: 'a rendition keeps the capture time and location it had',
     );
   });
 
-  test('a format package:image cannot read still uploads untouched, its '
-      'metadata with it (#4699)', () async {
-    // HEIC uploaded as the original before the engine's codecs took over the
-    // decode; re-encoded now, it would lose its EXIF, which only a JPEG
-    // source's can be carried over.
-    var resized = 0;
+  for (final name in ['IMG_0001.HEIC', 'P1010001.ORF', 'DSC_0001.DNG']) {
+    test('$name is compressed too, its metadata asked for, rather than '
+        'uploading the original (#5985)', () async {
+      // Before, a name package:image could not decode uploaded the
+      // original at every level, against the setting's promise that a
+      // compressed level keeps originals on the device. The engine decodes
+      // HEIC (and RAW where the platform can), and HEIC's EXIF now goes
+      // into the rendition as a JPEG's does.
+      final requests = <ImageResizeRequest>[];
+      final recording = ImageCompressor(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: FakeLocalFileResolver(),
+        }),
+        cache: cache,
+        resize: (request) async {
+          requests.add(request);
+          return const ImageResizeResult(
+            ImageResizeOutcome.written,
+            sizeBytes: 1234,
+          );
+        },
+      );
+      final item = MediaItem(
+        id: 'm2',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.localFile,
+        originalFilename: name,
+        takenAt: DateTime(2026, 1, 1),
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      );
+
+      final result = await recording.compress(
+        item,
+        await stagedPng(4000, 3000),
+        MediaUploadQuality.small,
+      );
+
+      expect(result, isNotNull);
+      expect(result!.ext, 'jpg');
+      expect(result.sizeBytes, 1234);
+      final request = requests.single;
+      expect(request.declaredName, name);
+      expect(request.maxDimension, 1280);
+      expect(request.keepMetadata, isTrue);
+      expect(
+        request.probeUnknownExtensions,
+        isFalse,
+        reason: 'a rendition stands in for the original: never a guess',
+      );
+    });
+  }
+
+  for (final name in ['certificate.jpg', 'manual.pdf']) {
+    test('a document ($name) keeps its original at every level', () async {
+      // Documents share the upload pipeline with photos, and a rendition
+      // stands in for the original: a 1280 px JPEG of a scanned certificate
+      // or of a PDF's first page would be all the store kept.
+      var resized = 0;
+      final recording = ImageCompressor(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: FakeLocalFileResolver(),
+        }),
+        cache: cache,
+        resize: (request) async {
+          resized++;
+          return const ImageResizeResult(ImageResizeOutcome.written);
+        },
+      );
+      final document = MediaItem(
+        id: 'd1',
+        mediaType: MediaType.document,
+        sourceType: MediaSourceType.localFile,
+        originalFilename: name,
+        takenAt: DateTime(2026, 1, 1),
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      );
+
+      final result = await recording.compress(
+        document,
+        await stagedPng(4000, 3000),
+        MediaUploadQuality.small,
+      );
+
+      expect(result, isNull);
+      expect(resized, 0);
+    });
+  }
+
+  test('a photo neither decoder can read still uploads untouched', () async {
     final recording = ImageCompressor(
       registry: MediaSourceResolverRegistry({
         MediaSourceType.localFile: FakeLocalFileResolver(),
       }),
       cache: cache,
-      resize: (request) async {
-        resized++;
-        return const ImageResizeResult(ImageResizeOutcome.written);
-      },
-    );
-    final heic = MediaItem(
-      id: 'm2',
-      mediaType: MediaType.photo,
-      sourceType: MediaSourceType.localFile,
-      originalFilename: 'IMG_0001.HEIC',
-      takenAt: DateTime(2026, 1, 1),
-      createdAt: DateTime(2026, 1, 1),
-      updatedAt: DateTime(2026, 1, 1),
+      resize: (request) async =>
+          const ImageResizeResult(ImageResizeOutcome.undecodable),
     );
 
     final result = await recording.compress(
-      heic,
+      photo(),
       await stagedPng(4000, 3000),
-      MediaUploadQuality.balanced,
+      MediaUploadQuality.small,
     );
 
     expect(result, isNull);
-    expect(resized, 0);
   });
 
   test('original level never compresses', () async {

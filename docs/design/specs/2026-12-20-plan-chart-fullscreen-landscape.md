@@ -21,8 +21,12 @@ and their stop tags pile up.
    viewer's fullscreen mode (#1087) already uses. The shell then lays the
    page out edge to edge with no rail, bottom bar, banner or GPS strip.
 2. **System bars.** The page enters `SystemUiMode.immersiveSticky` on open, as
-   the dive log's full-screen profile does (#811). On close it shows both
-   overlays in `SystemUiMode.manual` and then hands back
+   the dive log's full-screen profile does (#811), and lets go of the bars
+   while another page covers it. It holds them through the shared helper the
+   media viewers and the full-screen profile use (#5992), so letting go
+   brings them back only when no other page holds them: a second chart
+   pushed by a double tap keeps them hidden. The last page to let go shows
+   both overlays in `SystemUiMode.manual` and then hands back
    `SystemUiMode.edgeToEdge`: Android ignores `edgeToEdge` below Android 10
    (API 29), and without the first call Android 8 and 9 would stay in sticky
    immersive mode for the rest of the app.
@@ -67,7 +71,9 @@ and their stop tags pile up.
   page pushed above the planner on an outer navigator covers the chart (the
   import wizard a shared file opens): the chart's own route stays settled
   then, so the page reads `TickerMode`, which an overlay turns off for a
-  covered route, and that page gets the shell's navigation and insets.
+  covered route, and that page gets the shell's navigation and insets. The
+  system bars follow the same signal: covered, the page shows them again,
+  and goes immersive once more when it is uncovered.
 - **Landscape test.** `MediaQuery.orientationOf`. The page is only reached
   from the phone layout (canvas narrower than 760 px), and a tablet in
   landscape gains from the same layout.
@@ -105,8 +111,8 @@ and their stop tags pile up.
 
 - The page asks the shell to hide its chrome once the push has landed and
   releases it as soon as the pop starts, and while a page covers it.
-- Immersive mode on open; on close both overlays in `manual` mode, then
-  `edgeToEdge`.
+- Immersive mode on open; on close, and while a page covers the chart, both
+  overlays in `manual` mode, then `edgeToEdge`.
 - Landscape: no `AppBar`, a back button that pops the page; the chart is
   taller than in the old layout; right to left, the back button keeps its
   inset from the screen edge.

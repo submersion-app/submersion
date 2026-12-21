@@ -535,6 +535,23 @@ class MediaIdentificationService {
     }
   }
 
+  /// The diver changed a tag added in the open sitting from [fromSpeciesId]
+  /// to [toSpeciesId] (issue #5884): the animals on [mediaId] claimed for
+  /// the old species are claimed for the new one, written at once as the
+  /// claim was. Runs after any reconcile of the same item under way. Never
+  /// throws.
+  Future<void> moveClaims(
+    String mediaId,
+    String fromSpeciesId,
+    String toSpeciesId,
+  ) => _decisionWrites.run(mediaId, () async {
+    try {
+      await _identifications.moveClaims(mediaId, fromSpeciesId, toSpeciesId);
+    } on Object catch (e) {
+      _log.debug('Could not move the claims on $mediaId', error: e);
+    }
+  });
+
   /// The diver said the animals accepted as [fromSpeciesId] on [mediaId]
   /// are [toSpeciesId] (issue #5854): they are claimed for it, to be
   /// accepted as it once its tag is written. Runs after any reconcile of

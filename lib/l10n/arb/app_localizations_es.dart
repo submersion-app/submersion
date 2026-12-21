@@ -8756,6 +8756,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_editSighting_save => 'Guardar cambios';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'Cambiar especie';
+
+  @override
+  String get diveLog_editSighting_changeTitle => '¿Cambiar la especie?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return '¿Cambiar $from por $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'Esta inmersión ya tiene $to. Al guardar, los dos avistamientos se fusionan: se suman los recuentos, se unen las notas y se conserva la hora más temprana.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etiquetas de foto también cambian',
+      one: '$count etiqueta de foto también cambia',
+    );
+    return '$_temp0 a $to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Cambiar';
+
+  @override
   String get diveLog_edit_add => 'Agregar';
 
   @override
@@ -11841,6 +11871,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveLog_cylinders_hydrotankNote =>
       'La presión del Hydrotank no mide el gas consumido';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Suministrado desde la superficie, por lo que no tiene cifra de gas usado.';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -16104,6 +16138,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Inflado del traje';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Suministro desde superficie';
 
   @override
   String get enum_tankRole_twinSet => 'Bibotella';
@@ -36114,6 +36151,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply =>
+      'Suministro desde superficie';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
@@ -61353,6 +61394,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'Otras especies...';
+
+  @override
+  String get media_species_changeSpecies => 'Cambiar especie';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Cambiar la especie de $name';
+  }
 
   @override
   String get media_species_noDiveHint =>

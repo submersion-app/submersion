@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -92,8 +93,8 @@ class _Entry {
 /// Reads tiles from a PMTiles v3 archive through a [RangeSource]
 /// (https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md).
 ///
-/// Only what the lake pack needs: clustered archives, gzip or no internal
-/// compression, tiles stored uncompressed or gzip-compressed. Leaf
+/// Only what the lake pack needs: clustered archives of WebP tiles, gzip or
+/// no internal compression, tiles stored uncompressed or gzip-compressed. Leaf
 /// directories are cached in memory, a few dozen at most.
 class PmTilesReader {
   PmTilesReader._(this._source, this.header, this._root);
@@ -101,14 +102,25 @@ class PmTilesReader {
   final RangeSource _source;
   final PmTilesHeader header;
   final List<_Entry> _root;
-  final Map<int, List<_Entry>> _leaves = {};
+
+  /// Leaf directories by offset, kept from the moment they are asked for:
+  /// tiles requested together share one read of their leaf.
+  final Map<int, Future<List<_Entry>>> _leaves = {};
   static const _maxLeaves = 64;
+
+  /// The header's tile type for WebP, the only one this reader opens.
+  static const webpTileType = 4;
 
   static Future<PmTilesReader> open(RangeSource source) async {
     final head = await source.read(0, PmTilesHeader.headerAndRootMax);
     final header = PmTilesHeader.parse(head);
     if (!header.clustered) {
       throw const PmTilesException('unclustered archive');
+    }
+    // The lake pack's tiles are WebP images; other tiles would reach the
+    // renderer as if they were.
+    if (header.tileType != webpTileType) {
+      throw PmTilesException('tile type ${header.tileType}');
     }
     if (header.rootOffset + header.rootLength > head.length) {
       throw const PmTilesException('root directory out of range');
@@ -131,17 +143,10 @@ class PmTilesReader {
       final entry = _find(dir, id);
       if (entry == null) return null;
       if (entry.runLength > 0) {
-        final data = await _source.read(
+        final data = await _readExactly(
           header.tileDataOffset + entry.offset,
           entry.length,
         );
-        // A short read is a damaged answer, never a tile: kept, it would be
-        // cached for good.
-        if (data.length != entry.length) {
-          throw PmTilesException(
-            'tile $z/$x/$y: ${data.length} of ${entry.length} bytes',
-          );
-        }
         return _inflate(data, header.tileCompression);
       }
       dir = await _leaf(entry.offset, entry.length);
@@ -151,19 +156,38 @@ class PmTilesReader {
 
   Future<void> close() => _source.close();
 
-  Future<List<_Entry>> _leaf(int offset, int length) async {
+  Future<List<_Entry>> _leaf(int offset, int length) {
     final cached = _leaves.remove(offset);
     if (cached != null) return _leaves[offset] = cached;
-    final bytes = await _source.read(header.leafOffset + offset, length);
+    final loading = _readExactly(
+      header.leafOffset + offset,
+      length,
+    ).then((bytes) => _directory(_inflate(bytes, header.internalCompression)));
+    _leaves[offset] = loading;
+    if (_leaves.length > _maxLeaves) _leaves.remove(_leaves.keys.first);
+    // A failed read is not kept, so the next tile tries again.
+    unawaited(
+      loading.then<void>(
+        (_) {},
+        onError: (Object _) {
+          if (identical(_leaves[offset], loading)) _leaves.remove(offset);
+        },
+      ),
+    );
+    return loading;
+  }
+
+  /// [length] bytes from [offset], or a [PmTilesException]: a short read
+  /// means the archive is shorter than its directories say, and a cut tile
+  /// must not reach the renderer or the tile cache.
+  Future<Uint8List> _readExactly(int offset, int length) async {
+    final bytes = await _source.read(offset, length);
     if (bytes.length != length) {
       throw PmTilesException(
-        'leaf directory: ${bytes.length} of $length bytes',
+        'archive truncated: $length bytes at $offset, got ${bytes.length}',
       );
     }
-    final dir = _directory(_inflate(bytes, header.internalCompression));
-    _leaves[offset] = dir;
-    if (_leaves.length > _maxLeaves) _leaves.remove(_leaves.keys.first);
-    return dir;
+    return bytes;
   }
 
   /// The entry covering [id]: the last one starting at or before it, if
@@ -193,12 +217,12 @@ class PmTilesReader {
         _ => throw PmTilesException('compression $compression'),
       };
 
-  /// Damaged gzip data is a damaged archive, reported as one: the decoder's
-  /// own exceptions would read as a passing failure to its callers.
+  /// Damaged gzip data fails as a [PmTilesException], the type readers are
+  /// told to expect, not as the decoder's own FormatException.
   static Uint8List _gunzip(Uint8List bytes) {
     try {
       return Uint8List.fromList(const GZipDecoder().decodeBytes(bytes));
-    } on Object catch (e) {
+    } on Exception catch (e) {
       throw PmTilesException('gzip: $e');
     }
   }
@@ -220,10 +244,12 @@ class PmTilesReader {
     }
 
     final n = varint();
-    // Every entry takes at least four bytes: a larger count is damage, and
-    // must not size the lists below.
+    // Every entry takes at least one byte for each of its four fields: a
+    // larger count is damage, not a list to allocate.
     if (n > (bytes.length - pos) ~/ 4) {
-      throw const PmTilesException('directory truncated');
+      throw PmTilesException(
+        'directory of $n entries in ${bytes.length} bytes',
+      );
     }
     final ids = List<int>.filled(n, 0);
     final runs = List<int>.filled(n, 0);

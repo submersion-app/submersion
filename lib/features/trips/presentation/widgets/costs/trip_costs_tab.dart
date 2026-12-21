@@ -95,6 +95,7 @@ class TripCostsTab extends ConsumerWidget {
       loggedDives: inputs?.loggedDives ?? 0,
       defaultCurrency: fallback,
       sideTripNames: inputs?.sideTripNames ?? const {},
+      titleOf: (cost) => tripCostTitle(l10n, cost),
     );
 
     final actions = Padding(
@@ -299,9 +300,7 @@ class _LineRow extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final title = cost.description.trim().isEmpty
-        ? priceKindName(l10n, cost.kind)
-        : cost.description.trim();
+    final title = tripCostTitle(l10n, cost);
     final quantity = cost.quantity == 1
         ? null
         : '${NumberFormat.decimalPattern(locale).format(cost.quantity)} x '

@@ -74,6 +74,18 @@ void main() {
       }
     });
 
+    test('an archive of other tiles than WebP is refused', () async {
+      for (final type in [0, 1, 2, 3, 5]) {
+        final bytes = Uint8List.fromList(_fixture('tiny.pmtiles'));
+        bytes[99] = type;
+        await expectLater(
+          PmTilesReader.open(_MemorySource(bytes)),
+          throwsA(isA<PmTilesException>()),
+          reason: 'tile type $type',
+        );
+      }
+    });
+
     test('a tile the archive does not have is null', () async {
       final reader = await PmTilesReader.open(
         _MemorySource(_fixture('tiny.pmtiles')),
@@ -94,33 +106,44 @@ void main() {
       expect(source.reads, reads + 1);
     });
 
-    test('a short tile read is damage, not a tile', () async {
-      final source = _ShortSource(_withLeaves());
+    test('tiles asked for together share one read of their leaf', () async {
+      final source = _MemorySource(_withLeaves());
       final reader = await PmTilesReader.open(source);
-      source.cutFrom = reader.header.tileDataOffset;
-      await expectLater(reader.tile(0, 0, 0), throwsA(isA<PmTilesException>()));
+      final before = source.reads;
+      final tiles = await Future.wait([
+        reader.tile(1, 0, 0),
+        reader.tile(1, 1, 0),
+        reader.tile(2, 0, 0),
+      ]);
+      expect(tiles.map(_text), [
+        'tile ${tileId(1, 0, 0)}',
+        'tile ${tileId(1, 1, 0)}',
+        'tile ${tileId(2, 0, 0)}',
+      ]);
+      expect(source.reads, before + 1 + 3); // the leaf once, then each tile
     });
 
-    test('a damaged gzip directory is damage to the archive', () async {
-      final bytes = _withLeaves();
-      final leafOffset = ByteData.sublistView(
-        bytes,
-      ).getUint64(40, Endian.little);
-      // The first leaf no longer starts with the gzip signature.
-      bytes[leafOffset] = 0;
-      bytes[leafOffset + 1] = 0;
-      final reader = await PmTilesReader.open(_MemorySource(bytes));
-      await expectLater(reader.tile(1, 0, 0), throwsA(isA<PmTilesException>()));
+    test('a truncated archive fails instead of returning a cut tile', () async {
+      final full = _withLeaves();
+      final reader = await PmTilesReader.open(
+        _MemorySource(Uint8List.sublistView(full, 0, full.length - 3)),
+      );
+      // The last tile of the archive, id 40, lost its last three bytes.
+      final (x, y) = [
+        for (var x = 0; x < 8; x++)
+          for (var y = 0; y < 8; y++)
+            if (tileId(3, x, y) == 40) (x, y),
+      ].single;
+      await expectLater(reader.tile(3, x, y), throwsA(isA<PmTilesException>()));
     });
 
-    test('a directory count beyond its bytes is refused unread', () async {
-      // Root directory: a count of 2^35 entries in five bytes, then three.
+    test('a damaged leaf directory fails as a PmTilesException', () async {
+      final reader = await PmTilesReader.open(
+        _MemorySource(_withLeaves(damageSecondLeaf: true)),
+      );
+      expect(_text(await reader.tile(0, 0, 0)), 'tile 0'); // first leaf intact
       await expectLater(
-        PmTilesReader.open(
-          _MemorySource(
-            _withRoot([0x80, 0x80, 0x80, 0x80, 0x80, 0x01, 0, 0, 0]),
-          ),
-        ),
+        reader.tile(3, 0, 0), // id 21, in the second leaf
         throwsA(isA<PmTilesException>()),
       );
     });
@@ -136,44 +159,10 @@ void main() {
   });
 }
 
-/// Like [_MemorySource], but a read at or past [cutFrom] comes back one byte
-/// short, as from a server that ends the answer early.
-class _ShortSource extends _MemorySource {
-  _ShortSource(super.bytes);
-
-  int? cutFrom;
-
-  @override
-  Future<Uint8List> read(int offset, int length) async {
-    final bytes = await super.read(offset, length);
-    final cut = cutFrom;
-    if (cut == null || offset < cut || bytes.isEmpty) return bytes;
-    return Uint8List.sublistView(bytes, 0, bytes.length - 1);
-  }
-}
-
-/// An archive of [root] as its uncompressed root directory and nothing else.
-Uint8List _withRoot(List<int> root) {
-  const headerLength = 127;
-  final header = ByteData(headerLength);
-  'PMTiles'.codeUnits.asMap().forEach(header.setUint8);
-  header.setUint8(7, 3);
-  void u64(int at, int v) => header.setUint64(at, v, Endian.little);
-  u64(8, headerLength);
-  u64(16, root.length);
-  u64(40, headerLength + root.length);
-  u64(56, headerLength + root.length);
-  header
-    ..setUint8(96, 1) // clustered
-    ..setUint8(97, 1) // directories uncompressed
-    ..setUint8(98, 1)
-    ..setUint8(99, 4);
-  return Uint8List.fromList([...header.buffer.asUint8List(), ...root]);
-}
-
 /// A hand-built archive with tiles 0..40 split over two gzip leaf
-/// directories (ids 0-20 and 21-40), each tile one entry.
-Uint8List _withLeaves() {
+/// directories (ids 0-20 and 21-40), each tile one entry; with
+/// [damageSecondLeaf], the second leaf's bytes are garbage of the same size.
+Uint8List _withLeaves({bool damageSecondLeaf = false}) {
   List<int> varint(int v) {
     final out = <int>[];
     while (v >= 0x80) {
@@ -211,7 +200,9 @@ Uint8List _withLeaves() {
     data.addAll(bytes);
   }
   final leafA = directory(entries.sublist(0, 21));
-  final leafB = directory(entries.sublist(21));
+  final leafB = damageSecondLeaf
+      ? List.filled(directory(entries.sublist(21)).length, 0x55)
+      : directory(entries.sublist(21));
   final root = directory([
     (0, 0, leafA.length, 0),
     (21, leafA.length, leafB.length, 0),

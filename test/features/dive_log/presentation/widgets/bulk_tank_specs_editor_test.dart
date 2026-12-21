@@ -96,6 +96,33 @@ void main() {
     final byPosition = find.text('Role by cylinder position');
     final templateRole = find.byKey(const ValueKey('tank-role-backGas'));
 
+    testWidgets('a hose template keeps the size it sends (#5753)', (
+      tester,
+    ) async {
+      // The template's role menu shows whether or not Role is ticked: one
+      // set to Surface Supply must not send a null volume to every tank.
+      DiveTank? sent;
+      await _pump(
+        tester,
+        BulkTankSpecsEditor(
+          specs: const DiveTank(
+            id: '',
+            volume: 12,
+            role: TankRole.surfaceSupply,
+          ),
+          fields: const {TankSpecField.volume},
+          slotRoles: null,
+          onSpecsChanged: (t) => sent = t,
+          onFieldsChanged: (_) {},
+          onSlotRolesChanged: (_) {},
+        ),
+      );
+
+      expect(find.widgetWithText(TextField, 'Volume'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextField, 'O2'), '32');
+      expect(sent!.volume, 12);
+    });
+
     testWidgets('offers the role layout only when Role is ticked', (
       tester,
     ) async {

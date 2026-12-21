@@ -39,6 +39,8 @@ List<TripCylinder> tripCylinderDraftsFromBundle(
   ];
   final drafts = <TripCylinder>[];
   for (final item in bundle.cylinders) {
+    // A surface supply hose is no cylinder to fill or link (issue #5753).
+    if (!item.tankRole.isCylinder) continue;
     final draft = TripCylinder(
       id: '',
       tripId: tripId,

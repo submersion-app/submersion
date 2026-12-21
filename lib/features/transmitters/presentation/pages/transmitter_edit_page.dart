@@ -613,11 +613,13 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
                       labelText: l10n.transmitters_field_role,
                     ),
                     items: [
+                      // A surface supply hose has no transmitter (#5753).
                       for (final role in TankRole.values)
-                        DropdownMenuItem(
-                          value: role,
-                          child: Text(role.localizedName(l10n)),
-                        ),
+                        if (role.isCylinder)
+                          DropdownMenuItem(
+                            value: role,
+                            child: Text(role.localizedName(l10n)),
+                          ),
                     ],
                     onChanged: (role) => _change(() {
                       _role = role ?? _role;
