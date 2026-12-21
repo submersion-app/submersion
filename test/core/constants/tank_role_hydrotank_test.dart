@@ -18,16 +18,22 @@ void main() {
 
     test('every other role measures gas use by its pressure', () {
       for (final role in TankRole.values) {
-        if (role == TankRole.hydrotank || role == TankRole.suitInflation) {
+        // A surface supply hose's gas use is unmeasured too (#5753).
+        if (role == TankRole.hydrotank ||
+            role == TankRole.suitInflation ||
+            role == TankRole.surfaceSupply) {
           continue;
         }
         expect(role.pressureMeasuresGasUse, isTrue, reason: role.name);
       }
     });
 
-    test('is the only breathed role whose pressure is unmeasured', () {
+    test('shares unmeasured breathed gas only with a surface supply hose', () {
+      // The hose's gas use is unmeasured too (#5753), but only the
+      // Hydrotank holds water.
       expect(TankRole.values.where((r) => r.isUnmeasuredBreathingGas), [
         TankRole.hydrotank,
+        TankRole.surfaceSupply,
       ]);
     });
 

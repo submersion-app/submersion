@@ -11266,6 +11266,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_cylinders_hydrotankNote => 'Hydrotank 压力不代表已用气量';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote => '由水面供气，因此没有用气量数据。';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -15347,6 +15350,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => '干衣充气';
+
+  @override
+  String get enum_tankRole_surfaceSupply => '水面供气';
 
   @override
   String get enum_tankRole_twinSet => '双瓶';
@@ -33954,6 +33960,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => '循环呼吸器';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => '水面供气';
 
   @override
   String get insights_gas_tankConfig_sidemount => '侧挂';

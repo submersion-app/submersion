@@ -18620,6 +18620,12 @@ abstract class AppLocalizations {
   /// **'Hydrotank pressure does not measure gas used'**
   String get diveLog_cylinders_hydrotankNote;
 
+  /// No description provided for @diveLog_cylinders_surfaceSupplyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fed from the surface, so it has no gas used figure.'**
+  String get diveLog_cylinders_surfaceSupplyNote;
+
   /// Cylinders card heading of the Avelo summary under the Hydrotank (issue #4664): what the dive computer recorded in Shearwater's Avelo mode. Avelo is the product name of the Avelo Dive System and stays untranslated.
   ///
   /// In en, this message translates to:
@@ -25521,6 +25527,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suit Inflation'**
   String get enum_tankRole_suitInflation;
+
+  /// No description provided for @enum_tankRole_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface Supply'**
+  String get enum_tankRole_surfaceSupply;
 
   /// No description provided for @enum_tankRole_twinSet.
   ///
@@ -56953,6 +56965,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rebreather'**
   String get insights_gas_tankConfig_rebreather;
+
+  /// No description provided for @insights_gas_tankConfig_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface supply'**
+  String get insights_gas_tankConfig_surfaceSupply;
 
   /// No description provided for @insights_gas_tankConfig_sidemount.
   ///

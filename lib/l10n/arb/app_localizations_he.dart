@@ -11612,6 +11612,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'הלחץ ב-Hydrotank אינו מודד את הגז שנצרך';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'מסופק מהשטח, ולכן אין נתון של גז שנוצל.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -15794,6 +15798,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'ניפוח חליפה';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'אספקה מהשטח';
 
   @override
   String get enum_tankRole_twinSet => 'צמד בלונים';
@@ -35233,6 +35240,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'ריברידר';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'אספקה מהשטח';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'סיידמאונט';

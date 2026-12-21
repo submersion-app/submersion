@@ -89,6 +89,8 @@ bool _specMatches({
 /// record one. A suit inflation tank matches only suit inflation cylinders,
 /// and any other tank only cylinders that are not.
 bool cylinderMatchesTank(EquipmentItem item, DiveTank tank) {
+  // A surface supply hose is no cylinder (issue #5753).
+  if (!tank.role.isCylinder) return false;
   if (item.isSuitInflationCylinder != _isSuitTank(tank)) return false;
   return _specMatches(
     volumeL: item.volumeL,
@@ -141,6 +143,8 @@ List<CylinderProposal> proposeCylinders(
     final tank = ref.tank;
     final volume = tank.volume;
     if (tank.equipmentId != null || volume == null || volume <= 0) continue;
+    // A surface supply hose is no cylinder to own (issue #5753).
+    if (!tank.role.isCylinder) continue;
     if (covered.contains(ref)) continue;
     final group = groups.where((g) => _sameRow(g.first.tank, tank));
     if (group.isEmpty) {

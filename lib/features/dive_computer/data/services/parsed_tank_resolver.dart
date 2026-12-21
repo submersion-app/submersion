@@ -270,7 +270,7 @@ _ResolvedCylinders _resolveCylinders(
     final scanned = ofTank?.scan ?? PressureGlitchScan.none;
     // An Avelo Hydrotank's early pump-in or a purge is no lead-in or misread
     // (issue #4657): only a reading no cylinder holds is a glitch on it.
-    final glitches = TankRole.fromName(role).isUnmeasuredBreathingGas
+    final glitches = TankRole.fromName(role) == TankRole.hydrotank
         ? impossibleReadingGlitchesOnly(readings, scanned)
         : scanned;
     final endAsLogged = replaceGlitchedEndpoint(

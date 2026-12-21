@@ -11862,6 +11862,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Druck im Hydrotank misst nicht das verbrauchte Gas';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Von der Oberfläche versorgt, daher ohne Gasverbrauch.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -16127,6 +16131,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Anzugflasche';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Oberflächenversorgung';
 
   @override
   String get enum_tankRole_twinSet => 'Doppelgerät';
@@ -36055,6 +36062,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Oberflächenversorgung';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';

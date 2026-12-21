@@ -49,7 +49,8 @@ class TransmitterWrites extends WritableEntry {
     ),
     // 0-based, as a read lists it; the page shows it from 1.
     'channel_index': const FieldCodec.integer(min: 0, max: 63, nullable: true),
-    'role': FieldCodec.enumName(TankRole.values),
+    // A surface supply hose has no transmitter (issue #5753).
+    'role': FieldCodec.enumName(TankRole.values.where((r) => r.isCylinder)),
     'equipment_id': const FieldCodec.reference('equipment', nullable: true),
     'volume_l': const FieldCodec.number(min: 0.1, max: 100, nullable: true),
     'working_pressure_bar': const FieldCodec.number(

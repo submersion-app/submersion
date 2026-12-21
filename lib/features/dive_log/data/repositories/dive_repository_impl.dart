@@ -14,6 +14,7 @@ import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/performance/perf_timer.dart';
+import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
@@ -34,6 +35,7 @@ import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/latest_ended_dive.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_site_snap.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/dive_log/data/services/hose_row_values.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_reduction.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
@@ -2895,44 +2897,47 @@ class DiveRepository {
             final regs = _regulatorValues(tank);
             batch.insert(
               _db.diveTanks,
-              DiveTanksCompanion(
-                id: Value(tankIds[i]),
-                diveId: Value(id),
-                volume: Value(tank.volume),
-                workingPressure: Value(tank.workingPressure),
-                startPressure: Value(tank.startPressure),
-                endPressure: Value(tank.endPressure),
-                o2Percent: Value(tank.gasMix.o2),
-                hePercent: Value(tank.gasMix.he),
-                tankOrder: Value(tank.order),
-                tankRole: Value(tank.role.name),
-                // Whoever built the tank says where its role came from:
-                // null for one the diver made (issue #2595).
-                roleSource: Value(tank.roleSource?.name),
-                tankMaterial: Value(tank.material?.name),
-                tankName: Value(tank.name),
-                presetName: Value(tank.presetName),
-                computerId: Value(tank.computerId),
-                transmitterSerial: Value(tank.transmitterSerial),
-                regulatorEquipmentId: regs.first,
-                extraRegulatorIds: regs.extras,
-                tripCylinderId: Value(
-                  validTripCylinderLink(tank.tripCylinderId, validSlots),
+              // A hose row stores no cylinder data (issue #5753).
+              withHoseRowRule(
+                DiveTanksCompanion(
+                  id: Value(tankIds[i]),
+                  diveId: Value(id),
+                  volume: Value(tank.volume),
+                  workingPressure: Value(tank.workingPressure),
+                  startPressure: Value(tank.startPressure),
+                  endPressure: Value(tank.endPressure),
+                  o2Percent: Value(tank.gasMix.o2),
+                  hePercent: Value(tank.gasMix.he),
+                  tankOrder: Value(tank.order),
+                  tankRole: Value(tank.role.name),
+                  // Whoever built the tank says where its role came from:
+                  // null for one the diver made (issue #2595).
+                  roleSource: Value(tank.roleSource?.name),
+                  tankMaterial: Value(tank.material?.name),
+                  tankName: Value(tank.name),
+                  presetName: Value(tank.presetName),
+                  computerId: Value(tank.computerId),
+                  transmitterSerial: Value(tank.transmitterSerial),
+                  regulatorEquipmentId: regs.first,
+                  extraRegulatorIds: regs.extras,
+                  tripCylinderId: Value(
+                    validTripCylinderLink(tank.tripCylinderId, validSlots),
+                  ),
+                  passportId: Value(tank.passportId),
+                  twinPassportId: Value(tank.twinPassportId),
+                  sourceTankIndex: Value(tank.sourceTankIndex),
+                  sharedComputerIds: Value(
+                    encodeSharedComputerIds(tank.sharedComputerIds),
+                  ),
+                  // What the source log recorded (issue #1496).
+                  usageDuration: Value(tank.usageDuration?.inSeconds),
+                  surfaceBreathingDuration: Value(
+                    tank.surfaceBreathingDuration?.inSeconds,
+                  ),
+                  // A restored backup brings the values the diver set by
+                  // hand with it (issue #5057); an edit never rewrites them.
+                  handSetFields: Value(tank.handSetFields),
                 ),
-                passportId: Value(tank.passportId),
-                twinPassportId: Value(tank.twinPassportId),
-                sourceTankIndex: Value(tank.sourceTankIndex),
-                sharedComputerIds: Value(
-                  encodeSharedComputerIds(tank.sharedComputerIds),
-                ),
-                // What the source log recorded (issue #1496).
-                usageDuration: Value(tank.usageDuration?.inSeconds),
-                surfaceBreathingDuration: Value(
-                  tank.surfaceBreathingDuration?.inSeconds,
-                ),
-                // A restored backup brings the values the diver set by
-                // hand with it (issue #5057); an edit never rewrites them.
-                handSetFields: Value(tank.handSetFields),
               ),
             );
           }
@@ -3250,47 +3255,50 @@ class DiveRepository {
             await (_db.update(
               _db.diveTanks,
             )..where((t) => t.id.equals(tankId))).write(
-              DiveTanksCompanion(
-                volume: Value(tank.volume),
-                workingPressure: Value(tank.workingPressure),
-                startPressure: Value(tank.startPressure),
-                endPressure: Value(tank.endPressure),
-                o2Percent: Value(tank.gasMix.o2),
-                hePercent: Value(tank.gasMix.he),
-                tankOrder: Value(tank.order),
-                tankRole: Value(tank.role.name),
-                // A role the diver changed is theirs, whatever the computer
-                // read off the transmitter's name (issue #2595); one left
-                // alone keeps its source, so the rebuilt tank need not carry
-                // it.
-                roleSource: storedRoles[tankId] != tank.role.name
-                    ? const Value(null)
-                    : const Value.absent(),
-                tankMaterial: Value(tank.material?.name),
-                tankName: Value(tank.name),
-                presetName: Value(tank.presetName),
-                // computerId and transmitterSerial are computer-owned identity
-                // and deliberately not written here: edit flows rebuild the
-                // tank field by field, and a rebuild that forgot them must not
-                // wipe what the download recorded. The recorded usage
-                // duration (#1496) is import-owned for the same reason.
-                // The regulator link is user-authored, unlike the two above,
-                // so an edit does write it.
-                regulatorEquipmentId: regs.first,
-                extraRegulatorIds: regs.extras,
-                // The slot link is user-authored like the regulator, so an
-                // edit writes it; every rebuild site must carry it.
-                tripCylinderId: Value(
-                  validTripCylinderLink(tank.tripCylinderId, validSlots),
-                ),
-                // The tagged cylinder is user-authored like the slot, so an
-                // edit writes it (issue #2650).
-                passportId: Value(tank.passportId),
-                twinPassportId: Value(tank.twinPassportId),
-                // Minutes the diver entered for breathing at the surface
-                // (issue #2930): user-authored, so an edit writes them.
-                surfaceBreathingDuration: Value(
-                  tank.surfaceBreathingDuration?.inSeconds,
+              // A hose row stores no cylinder data (issue #5753).
+              withHoseRowRule(
+                DiveTanksCompanion(
+                  volume: Value(tank.volume),
+                  workingPressure: Value(tank.workingPressure),
+                  startPressure: Value(tank.startPressure),
+                  endPressure: Value(tank.endPressure),
+                  o2Percent: Value(tank.gasMix.o2),
+                  hePercent: Value(tank.gasMix.he),
+                  tankOrder: Value(tank.order),
+                  tankRole: Value(tank.role.name),
+                  // A role the diver changed is theirs, whatever the computer
+                  // read off the transmitter's name (issue #2595); one left
+                  // alone keeps its source, so the rebuilt tank need not carry
+                  // it.
+                  roleSource: storedRoles[tankId] != tank.role.name
+                      ? const Value(null)
+                      : const Value.absent(),
+                  tankMaterial: Value(tank.material?.name),
+                  tankName: Value(tank.name),
+                  presetName: Value(tank.presetName),
+                  // computerId and transmitterSerial are computer-owned identity
+                  // and deliberately not written here: edit flows rebuild the
+                  // tank field by field, and a rebuild that forgot them must not
+                  // wipe what the download recorded. The recorded usage
+                  // duration (#1496) is import-owned for the same reason.
+                  // The regulator link is user-authored, unlike the two above,
+                  // so an edit does write it.
+                  regulatorEquipmentId: regs.first,
+                  extraRegulatorIds: regs.extras,
+                  // The slot link is user-authored like the regulator, so an
+                  // edit writes it; every rebuild site must carry it.
+                  tripCylinderId: Value(
+                    validTripCylinderLink(tank.tripCylinderId, validSlots),
+                  ),
+                  // The tagged cylinder is user-authored like the slot, so an
+                  // edit writes it (issue #2650).
+                  passportId: Value(tank.passportId),
+                  twinPassportId: Value(tank.twinPassportId),
+                  // Minutes the diver entered for breathing at the surface
+                  // (issue #2930): user-authored, so an edit writes them.
+                  surfaceBreathingDuration: Value(
+                    tank.surfaceBreathingDuration?.inSeconds,
+                  ),
                 ),
               ),
             );
@@ -3305,39 +3313,41 @@ class DiveRepository {
             await _db
                 .into(_db.diveTanks)
                 .insert(
-                  DiveTanksCompanion(
-                    id: Value(tankId),
-                    diveId: Value(dive.id),
-                    volume: Value(tank.volume),
-                    workingPressure: Value(tank.workingPressure),
-                    startPressure: Value(tank.startPressure),
-                    endPressure: Value(tank.endPressure),
-                    o2Percent: Value(tank.gasMix.o2),
-                    hePercent: Value(tank.gasMix.he),
-                    tankOrder: Value(tank.order),
-                    tankRole: Value(tank.role.name),
-                    // As in createDive: a tank the diver added carries none,
-                    // a downloaded one appended by a fill carries its own.
-                    roleSource: Value(tank.roleSource?.name),
-                    tankMaterial: Value(tank.material?.name),
-                    tankName: Value(tank.name),
-                    presetName: Value(tank.presetName),
-                    computerId: Value(tank.computerId),
-                    transmitterSerial: Value(tank.transmitterSerial),
-                    regulatorEquipmentId: regs.first,
-                    extraRegulatorIds: regs.extras,
-                    tripCylinderId: Value(
-                      validTripCylinderLink(tank.tripCylinderId, validSlots),
-                    ),
-                    passportId: Value(tank.passportId),
-                    twinPassportId: Value(tank.twinPassportId),
-                    sourceTankIndex: Value(tank.sourceTankIndex),
-                    sharedComputerIds: Value(
-                      encodeSharedComputerIds(tank.sharedComputerIds),
-                    ),
-                    usageDuration: Value(tank.usageDuration?.inSeconds),
-                    surfaceBreathingDuration: Value(
-                      tank.surfaceBreathingDuration?.inSeconds,
+                  withHoseRowRule(
+                    DiveTanksCompanion(
+                      id: Value(tankId),
+                      diveId: Value(dive.id),
+                      volume: Value(tank.volume),
+                      workingPressure: Value(tank.workingPressure),
+                      startPressure: Value(tank.startPressure),
+                      endPressure: Value(tank.endPressure),
+                      o2Percent: Value(tank.gasMix.o2),
+                      hePercent: Value(tank.gasMix.he),
+                      tankOrder: Value(tank.order),
+                      tankRole: Value(tank.role.name),
+                      // As in createDive: a tank the diver added carries none,
+                      // a downloaded one appended by a fill carries its own.
+                      roleSource: Value(tank.roleSource?.name),
+                      tankMaterial: Value(tank.material?.name),
+                      tankName: Value(tank.name),
+                      presetName: Value(tank.presetName),
+                      computerId: Value(tank.computerId),
+                      transmitterSerial: Value(tank.transmitterSerial),
+                      regulatorEquipmentId: regs.first,
+                      extraRegulatorIds: regs.extras,
+                      tripCylinderId: Value(
+                        validTripCylinderLink(tank.tripCylinderId, validSlots),
+                      ),
+                      passportId: Value(tank.passportId),
+                      twinPassportId: Value(tank.twinPassportId),
+                      sourceTankIndex: Value(tank.sourceTankIndex),
+                      sharedComputerIds: Value(
+                        encodeSharedComputerIds(tank.sharedComputerIds),
+                      ),
+                      usageDuration: Value(tank.usageDuration?.inSeconds),
+                      surfaceBreathingDuration: Value(
+                        tank.surfaceBreathingDuration?.inSeconds,
+                      ),
                     ),
                   ),
                 );
@@ -9420,25 +9430,28 @@ class DiveRepository {
     int order,
   ) {
     final regs = _regulatorValues(t);
-    return DiveTanksCompanion(
-      id: Value(id),
-      diveId: Value(diveId),
-      volume: Value(t.volume),
-      workingPressure: Value(t.workingPressure),
-      startPressure: Value(t.startPressure),
-      endPressure: Value(t.endPressure),
-      o2Percent: Value(t.gasMix.o2),
-      hePercent: Value(t.gasMix.he),
-      tankOrder: Value(order),
-      tankRole: Value(t.role.name),
-      tankMaterial: Value(t.material?.name),
-      tankName: Value(t.name),
-      presetName: Value(t.presetName),
-      computerId: Value(t.computerId),
-      transmitterSerial: Value(t.transmitterSerial),
-      regulatorEquipmentId: regs.first,
-      extraRegulatorIds: regs.extras,
-      sourceTankIndex: Value(t.sourceTankIndex),
+    // A hose row stores no cylinder data (issue #5753).
+    return withHoseRowRule(
+      DiveTanksCompanion(
+        id: Value(id),
+        diveId: Value(diveId),
+        volume: Value(t.volume),
+        workingPressure: Value(t.workingPressure),
+        startPressure: Value(t.startPressure),
+        endPressure: Value(t.endPressure),
+        o2Percent: Value(t.gasMix.o2),
+        hePercent: Value(t.gasMix.he),
+        tankOrder: Value(order),
+        tankRole: Value(t.role.name),
+        tankMaterial: Value(t.material?.name),
+        tankName: Value(t.name),
+        presetName: Value(t.presetName),
+        computerId: Value(t.computerId),
+        transmitterSerial: Value(t.transmitterSerial),
+        regulatorEquipmentId: regs.first,
+        extraRegulatorIds: regs.extras,
+        sourceTankIndex: Value(t.sourceTankIndex),
+      ),
     );
   }
 
@@ -9575,15 +9588,27 @@ class DiveRepository {
     final changed = <String>{};
     for (final row in existing) {
       final role = roleOf[row.id];
-      final write = role == null
-          ? companion
-          : companion.copyWith(
-              tankRole: Value(role.name),
-              // A role the diver set is no longer the transmitter name's.
-              roleSource: const Value(null),
-            );
+      // A hose row, or one this write makes a hose, stores no cylinder
+      // data (issue #5753): a size ticked for every dive skips it.
+      final write = withHoseRowRule(
+        role == null
+            ? companion
+            : companion.copyWith(
+                tankRole: Value(role.name),
+                // A role the diver set is no longer the transmitter name's.
+                roleSource: const Value(null),
+              ),
+        storedRole: row.tankRole,
+      );
       // A mismatched dive with only the role ticked has nothing to write.
       if (write.toColumns(false).isEmpty) continue;
+      // Nor does a hose row the rule left as it was (issue #5753).
+      final writtenRole = write.tankRole.present
+          ? write.tankRole.value
+          : row.tankRole;
+      if (writtenRole == TankRole.surfaceSupply.name) {
+        if (changedColumns(write, row).isEmpty) continue;
+      }
       await (_db.update(
         _db.diveTanks,
       )..where((t) => t.id.equals(row.id))).write(write);
@@ -9613,9 +9638,11 @@ class DiveRepository {
     TankRole? onlyFrom,
   }) async {
     if (tankIds.isEmpty) return 0;
-    final companion = _tankSpecsCompanion(
-      domain.DiveTank(id: '', role: role),
-      const {domain.TankSpecField.role},
+    // A row made a hose stores no cylinder data (issue #5753).
+    final companion = withHoseRowRule(
+      _tankSpecsCompanion(domain.DiveTank(id: '', role: role), const {
+        domain.TankSpecField.role,
+      }),
     );
     final now = DateTime.now().millisecondsSinceEpoch;
     final changed = await _db.transaction(() async {
