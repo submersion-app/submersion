@@ -13,6 +13,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_ba
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
+import 'package:submersion/features/species_id/presentation/widgets/diver_model_offer_row.dart';
 import 'package:submersion/features/species_id/presentation/widgets/naming_level_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/auto_apply_settings_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/box_limit_section.dart';
@@ -114,6 +115,8 @@ class _MarineLifeIdentificationPageState
               children: _actions(context, l10n, state, controller),
             ),
           ),
+          // The diver model a republish adds, when there is one (#5887).
+          const DiverModelOfferRow(),
           const Divider(),
           SwitchListTile(
             key: const ValueKey('species_id_toggle'),

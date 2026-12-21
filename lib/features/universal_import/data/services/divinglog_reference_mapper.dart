@@ -223,7 +223,45 @@ class DivingLogReferenceMapper {
     return out;
   }
 
+  /// Dive centers keyed by every shop's `divinglog_shop_<id>`.
+  ///
+  /// DiveMate writes a new `Shop` row each time a dive names a center, so
+  /// one center can fill many rows (#5943). Rows whose name matches, case
+  /// and outer spaces aside, and whose other details are the same are one
+  /// center: each of their keys maps to the first row's entity, so a dive
+  /// at any of them links that one center. Rows that differ in any detail
+  /// stay apart, as two branches of a chain do.
   static Map<String, Map<String, dynamic>> diveCenters(DivingLogLogbook book) {
+    final out = <String, Map<String, dynamic>>{};
+    final bySignature = <String, Map<String, dynamic>>{};
+    for (final entry in _shopEntities(book).entries) {
+      final signature = _shopSignature(entry.value);
+      out[entry.key] = bySignature.putIfAbsent(signature, () => entry.value);
+    }
+    return out;
+  }
+
+  /// Every detail but the id, the name compared without case or outer
+  /// spaces.
+  static String _shopSignature(Map<String, dynamic> map) => [
+    (map['name'] as String).trim().toLowerCase(),
+    for (final key in const [
+      'street',
+      'city',
+      'stateProvince',
+      'postalCode',
+      'country',
+      'phone',
+      'email',
+      'website',
+      'notes',
+    ])
+      '${map[key] ?? ''}',
+  ].join('\u0000');
+
+  static Map<String, Map<String, dynamic>> _shopEntities(
+    DivingLogLogbook book,
+  ) {
     final out = <String, Map<String, dynamic>>{};
     for (final shop in book.shopsById.values) {
       final name = shop.name;

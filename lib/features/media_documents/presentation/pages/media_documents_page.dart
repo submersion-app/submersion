@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/router/media_documents_locations.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/pages/documents_page.dart';
 import 'package:submersion/features/media/presentation/pages/media_section_page.dart';
+import 'package:submersion/features/media/presentation/widgets/media_console_scaffold.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/section_header_title.dart';
 import 'package:submersion/shared/widgets/section_tabs/section_tabs_host.dart';
@@ -25,6 +28,15 @@ class MediaDocumentsPage extends StatelessWidget {
     context.l10n.nav_photosVideos,
     context.l10n.nav_documents,
   ];
+
+  /// The most room a tab's phone app bar needs beside the switch at compact
+  /// height: the Media tab's whole tabs and "more" menu, which Documents'
+  /// menu never outgrows, so both tabs keep the same number of header rows
+  /// (#5947).
+  static double appBarTrailingWidth(BuildContext context) => math.max(
+    MediaConsoleScaffold.compactRowTrailingWidth(context),
+    sectionHeaderTrailingWidth(DocumentsListContent.phoneActionCount),
+  );
 
   /// A tab's real body. Documents' filters come from the tab's own cached
   /// query rather than the active route's, so they survive a round trip
@@ -53,5 +65,6 @@ class MediaDocumentsPage extends StatelessWidget {
     labels: labels,
     toggleKey: const ValueKey('media_documents_section_toggle'),
     bodyBuilder: tabBodyBuilder ?? _body,
+    appBarTrailingWidth: appBarTrailingWidth,
   );
 }

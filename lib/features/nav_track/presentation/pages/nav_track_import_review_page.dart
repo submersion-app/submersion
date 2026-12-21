@@ -253,6 +253,7 @@ class _NavTrackImportReviewPageState
           sourceFile: preview.sourceFile,
           anchor: preview.parsed.anchor,
           sourceMetadata: preview.parsed.sourceMetadata,
+          sourceRef: preview.sourceRef,
         ),
       ));
       return;
@@ -268,6 +269,8 @@ class _NavTrackImportReviewPageState
             routeId: routeId,
             parsed: preview.parsed,
             sourceFile: preview.sourceFile,
+            // The route is named after the file it now comes from (#5920).
+            sourceRef: preview.sourceRef,
           );
       // Deleted since the review opened (here or by a sync): nothing was
       // written, so say so rather than open a track that is gone. The diver

@@ -1,5 +1,16 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart'
+    show
+        RenderAbstractViewport,
+        RenderShrinkWrappingViewport,
+        RevealedOffset,
+        ViewportOffset;
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/blender_gas_role.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/flush_fee.dart';
@@ -12,16 +23,19 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 
 /// The three fill-gas roles the blender draws from -- oxygen, helium and
 /// topup -- one row each, in the diver's configured fill order.
 ///
 /// Oxygen and helium are fixed at 100% purity; only the topup role's oxygen
-/// fraction is editable (issue #42). Reordering with the up/down arrows
-/// changes the fill sequence, not the roles themselves, so a price and a
-/// purge volume both stay attached to their role's row wherever that row
-/// sits in the list.
+/// fraction is editable (issue #42). Dragging a row by its handle changes
+/// the fill sequence, not the roles themselves, so a price and a purge
+/// volume both stay attached to their role's row wherever that row sits in
+/// the list. The handle sits where up/down arrows used to (issue #5880), the
+/// same handle the Dive types page reorders with; a screen reader moves a
+/// row through the handle's move up/down actions instead.
 class BlenderFillGasesCard extends ConsumerWidget {
   const BlenderFillGasesCard({
     super.key,
@@ -53,22 +67,51 @@ class BlenderFillGasesCard extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        // No bottom inset here: every row carries its own bottom gap, so
+        // the last row's gap stands in for it.
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BlenderSectionTitle(context.l10n.gasCalculators_blender_fillGases),
-            for (var position = 0; position < order.length; position++) ...[
-              if (position > 0) const SizedBox(height: 16),
-              _roleRow(
-                context,
-                ref,
-                role: order[position],
-                position: position,
-                order: order,
-                units: units,
-              ),
-            ],
+            // A viewport that never scrolls, so the list's nearest scroll
+            // view is the settings page itself: a row dragged toward the
+            // screen edge scrolls the page and can reach a slot that is off
+            // screen. A shrink-wrapped list view would scroll only itself,
+            // and it has nothing to scroll.
+            _PageRevealingViewport(
+              slivers: [
+                SliverReorderableList(
+                  itemCount: order.length,
+                  onReorderStart: AppHaptics.of(context).reorderLifted,
+                  onReorderEnd: AppHaptics.of(context).reorderDropped,
+                  // onReorderItem already adjusts newIndex for the removed
+                  // row.
+                  onReorderItem: (oldIndex, newIndex) =>
+                      _move(ref, order, oldIndex, newIndex),
+                  proxyDecorator: _liftedRow,
+                  itemBuilder: (context, position) => Padding(
+                    key: ValueKey(order[position]),
+                    // The same gap on every row: a gap that depended on the
+                    // row's position would change size as the row moved, so
+                    // the rows would jump when a drag into or out of the
+                    // first slot ended.
+                    padding: const EdgeInsets.only(bottom: Spacing.s16),
+                    child: KeyedSubtree(
+                      key: _RowKey(order[position], priceControllers),
+                      child: _roleRow(
+                        context,
+                        ref,
+                        role: order[position],
+                        position: position,
+                        order: order,
+                        units: units,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -92,21 +135,18 @@ class BlenderFillGasesCard extends ConsumerWidget {
             Expanded(
               child: Text(label, style: Theme.of(context).textTheme.titleSmall),
             ),
-            IconButton(
-              key: Key('blender-gas-move-up-${role.name}'),
-              icon: const Icon(Icons.arrow_upward),
-              tooltip: context.l10n.gasCalculators_blender_moveGasUp(label),
-              visualDensity: VisualDensity.compact,
-              onPressed: position == 0
+            _FillGasDragHandle(
+              role: role,
+              index: position,
+              label: label,
+              moveUpLabel: context.l10n.gasCalculators_blender_moveGasUp(label),
+              moveDownLabel: context.l10n.gasCalculators_blender_moveGasDown(
+                label,
+              ),
+              onMoveUp: position == 0
                   ? null
                   : () => _move(ref, order, position, position - 1),
-            ),
-            IconButton(
-              key: Key('blender-gas-move-down-${role.name}'),
-              icon: const Icon(Icons.arrow_downward),
-              tooltip: context.l10n.gasCalculators_blender_moveGasDown(label),
-              visualDensity: VisualDensity.compact,
-              onPressed: position == order.length - 1
+              onMoveDown: position == order.length - 1
                   ? null
                   : () => _move(ref, order, position, position + 1),
             ),
@@ -314,5 +354,242 @@ class BlenderFillGasesCard extends ConsumerWidget {
     updated.insert(to, role);
     ref.read(blenderFillOrderProvider.notifier).state = updated;
     saveBlenderPreferences(ref);
+  }
+}
+
+/// The offset of the fill gas list's viewport, which never scrolls.
+final _fixedOffset = ViewportOffset.zero();
+
+/// The fill gas list's viewport: it never scrolls, and it leaves revealing a
+/// row to the page around it.
+///
+/// Focus traversal scrolls the page through [ScrollPosition.ensureVisible],
+/// which asks the viewport nearest the focused widget how far to scroll. For
+/// anything in a row that is this viewport, so it answers in page terms: a
+/// handle tabbed to below the fold otherwise stayed off screen (found in
+/// review).
+class _PageRevealingViewport extends ShrinkWrappingViewport {
+  _PageRevealingViewport({required super.slivers})
+    : super(offset: _fixedOffset, clipBehavior: Clip.none);
+
+  @override
+  RenderShrinkWrappingViewport createRenderObject(BuildContext context) {
+    return _RenderPageRevealingViewport(
+      axisDirection: axisDirection,
+      crossAxisDirection:
+          crossAxisDirection ??
+          Viewport.getDefaultCrossAxisDirection(context, axisDirection),
+      offset: offset,
+      paintOrder: paintOrder,
+      clipBehavior: clipBehavior,
+      scrollCacheExtent: scrollCacheExtent,
+    );
+  }
+}
+
+class _RenderPageRevealingViewport extends RenderShrinkWrappingViewport {
+  _RenderPageRevealingViewport({
+    super.axisDirection,
+    required super.crossAxisDirection,
+    required super.offset,
+    super.paintOrder,
+    super.clipBehavior,
+    super.scrollCacheExtent,
+  });
+
+  @override
+  RevealedOffset getOffsetToReveal(
+    RenderObject target,
+    double alignment, {
+    Rect? rect,
+    Axis? axis,
+  }) {
+    // This viewport never scrolls, so the only offset worth reporting is the
+    // page's. Without a page around it, fall back to its own.
+    final page = RenderAbstractViewport.maybeOf(parent);
+    if (page == null) {
+      return super.getOffsetToReveal(target, alignment, rect: rect, axis: axis);
+    }
+    return page.getOffsetToReveal(target, alignment, rect: rect, axis: axis);
+  }
+}
+
+/// The lifted row while it is dragged: raised on a [Material], which its
+/// text fields need wherever they are drawn.
+Widget _liftedRow(Widget child, int index, Animation<double> animation) {
+  return AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) => Material(
+      elevation: lerpDouble(0, 6, Curves.easeInOut.transform(animation.value))!,
+      child: child,
+    ),
+    child: child,
+  );
+}
+
+/// Keeps a fill gas row's state, and its handle's keyboard focus, as the row
+/// moves: the list's own key for a row includes its position, so it changes
+/// with every move. [owner] is the page's list of price controllers, so two
+/// cards never share a key.
+@immutable
+class _RowKey extends GlobalObjectKey {
+  const _RowKey(this.role, this.owner) : super(role);
+
+  final BlenderGasRole role;
+  final Object owner;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _RowKey && other.role == role && identical(other.owner, owner);
+
+  @override
+  int get hashCode => Object.hash(role, identityHashCode(owner));
+}
+
+/// The drag handle of one fill gas row, where its up/down arrows used to be
+/// (issue #5880).
+///
+/// A pointer drags the row from here at once. The arrows were also reachable
+/// without one, so the handle keeps that: Tab focuses it, with a visible
+/// ring, and Alt+Up / Alt+Down move the row; a screen reader gets the same
+/// moves as custom actions. Flutter web does not hand custom actions to the
+/// browser, so the handle is also a button: a tap, a click, Enter or a
+/// screen reader's press opens a menu of the same moves, and from the
+/// keyboard the menu takes focus. Null [onMoveUp] or [onMoveDown] means the
+/// row is already first or last.
+class _FillGasDragHandle extends StatefulWidget {
+  const _FillGasDragHandle({
+    required this.role,
+    required this.index,
+    required this.label,
+    required this.moveUpLabel,
+    required this.moveDownLabel,
+    required this.onMoveUp,
+    required this.onMoveDown,
+  });
+
+  final BlenderGasRole role;
+  final int index;
+  final String label;
+  final String moveUpLabel;
+  final String moveDownLabel;
+  final VoidCallback? onMoveUp;
+  final VoidCallback? onMoveDown;
+
+  @override
+  State<_FillGasDragHandle> createState() => _FillGasDragHandleState();
+}
+
+class _FillGasDragHandleState extends State<_FillGasDragHandle> {
+  var _focusHighlight = false;
+  final _menu = MenuController();
+  final _focusNode = FocusNode(debugLabel: 'fill gas drag handle');
+  final _moveUpFocus = FocusNode(debugLabel: 'fill gas move up');
+  final _moveDownFocus = FocusNode(debugLabel: 'fill gas move down');
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    _moveUpFocus.dispose();
+    _moveDownFocus.dispose();
+    super.dispose();
+  }
+
+  void _toggleMenu() => _menu.isOpen ? _menu.close() : _menu.open();
+
+  /// Enter or Space on the focused handle. A menu does not take focus when
+  /// it opens, so Tab or an arrow key would carry focus on to the next field
+  /// and leave the moves out of reach: the first move that applies takes it
+  /// once the menu is built.
+  void _toggleMenuFromKeyboard() {
+    if (_menu.isOpen) {
+      _menu.close();
+      return;
+    }
+    _menu.open();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_menu.isOpen) return;
+      (widget.onMoveUp != null ? _moveUpFocus : _moveDownFocus).requestFocus();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final up = widget.onMoveUp;
+    final down = widget.onMoveDown;
+    return ReorderableDragStartListener(
+      index: widget.index,
+      child: MenuAnchor(
+        controller: _menu,
+        childFocusNode: _focusNode,
+        menuChildren: [
+          MenuItemButton(
+            focusNode: _moveUpFocus,
+            leadingIcon: const Icon(Icons.arrow_upward),
+            onPressed: up,
+            child: Text(widget.moveUpLabel),
+          ),
+          MenuItemButton(
+            focusNode: _moveDownFocus,
+            leadingIcon: const Icon(Icons.arrow_downward),
+            onPressed: down,
+            child: Text(widget.moveDownLabel),
+          ),
+        ],
+        child: Semantics(
+          key: Key('blender-gas-drag-${widget.role.name}'),
+          container: true,
+          button: true,
+          label: widget.label,
+          customSemanticsActions: {
+            CustomSemanticsAction(label: widget.moveUpLabel): ?up,
+            CustomSemanticsAction(label: widget.moveDownLabel): ?down,
+          },
+          child: CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.arrowUp, alt: true): ?up,
+              const SingleActivator(LogicalKeyboardKey.arrowDown, alt: true):
+                  ?down,
+            },
+            child: FocusableActionDetector(
+              focusNode: _focusNode,
+              mouseCursor: SystemMouseCursors.grab,
+              actions: {
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    _toggleMenuFromKeyboard();
+                    return null;
+                  },
+                ),
+              },
+              onShowFocusHighlight: (show) =>
+                  setState(() => _focusHighlight = show),
+              // A tap opens the menu; a drag that moves past the touch slop
+              // wins over it and drags the row instead.
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggleMenu,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(Radii.r8),
+                    border: _focusHighlight
+                        ? Border.all(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 2,
+                          )
+                        : null,
+                  ),
+                  child: const SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Icon(Icons.drag_handle),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

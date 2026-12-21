@@ -2050,8 +2050,30 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   }
 
   /// Whether this dive carries the computer's own (imported) events.
+  ///
+  /// Ascent-rate warnings alone do not count: Diving Log and DiveMate keep
+  /// only the computer's ascent flags, not its event log (#5942), so they
+  /// do not replace the computed safety stop, max depth and ppO2 markers.
   bool get _diveHasImportedEvents =>
-      widget.events?.any((e) => e.source == EventSource.imported) ?? false;
+      widget.events?.any(
+        (e) =>
+            e.source == EventSource.imported &&
+            e.eventType != ProfileEventType.ascentRateWarning,
+      ) ??
+      false;
+
+  /// Whether the computer's ascent flags are this dive's only imported
+  /// events (#5942). They then stand in for the app's computed ascent-rate
+  /// warnings, which would mark the same fast ascent twice, while the other
+  /// computed markers stay.
+  bool get _importedAscentWarningsOnly =>
+      !_diveHasImportedEvents &&
+      (widget.events?.any(
+            (e) =>
+                e.source == EventSource.imported &&
+                e.eventType == ProfileEventType.ascentRateWarning,
+          ) ??
+          false);
 
   /// Seed the legend's "Computed events" toggle from this dive: hidden when the
   /// dive carries the computer's own events, shown otherwise (issue #1523). The
@@ -8090,12 +8112,17 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     // Drop events attributed to a computer that's been toggled off (a null
     // computerId is treated as the primary computer, see _isComputerVisible),
     // and the app's own computed events when that legend toggle is off
-    // (issue #1523).
+    // (issue #1523), or, for its ascent-rate warnings, when the computer's
+    // own ascent flags are all it imported (#5942).
+    final ascentFlagsOnly = _importedAscentWarningsOnly;
     final visibleEvents = computerEvents
         .where(
           (e) =>
               _isComputerVisible(e.computerId) &&
-              (_showComputedEvents || e.source != EventSource.computed),
+              (e.source != EventSource.computed ||
+                  (_showComputedEvents &&
+                      !(ascentFlagsOnly &&
+                          e.eventType == ProfileEventType.ascentRateWarning))),
         )
         .toList();
     if (visibleEvents.isEmpty && annotations.isEmpty) return [];

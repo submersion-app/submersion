@@ -94,10 +94,14 @@ abstract final class MapTrackStyle {
   ///
   /// The lines carry no hit value, so the layer that draws them never
   /// answers a tap meant for the track itself.
+  ///
+  /// Under a dashed line, pass its [pattern]: a solid edge would fill the
+  /// gaps between the dashes.
   static List<Polyline> underlay(
     Iterable<List<LatLng>> stretches, {
     required double strokeWidth,
     bool darkEdge = true,
+    StrokePattern pattern = const StrokePattern.solid(),
   }) {
     return [
       for (final points in stretches)
@@ -108,8 +112,14 @@ abstract final class MapTrackStyle {
                   strokeWidth + edgeWidth * 2,
                   MapTrackColors.casing,
                   halo: haloWidth * 2,
+                  pattern: pattern,
                 )
-              : _edge(points, strokeWidth + haloWidth * 2, MapTrackColors.halo),
+              : _edge(
+                  points,
+                  strokeWidth + haloWidth * 2,
+                  MapTrackColors.halo,
+                  pattern: pattern,
+                ),
     ];
   }
 
@@ -118,6 +128,7 @@ abstract final class MapTrackStyle {
     double width,
     Color color, {
     double halo = 0,
+    StrokePattern pattern = const StrokePattern.solid(),
   }) {
     return Polyline(
       points: points,
@@ -127,6 +138,7 @@ abstract final class MapTrackStyle {
       borderColor: MapTrackColors.halo,
       strokeCap: StrokeCap.round,
       strokeJoin: StrokeJoin.round,
+      pattern: pattern,
     );
   }
 }

@@ -9,10 +9,12 @@ import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_pa
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
 import 'package:submersion/features/planner/presentation/chart/stop_tag_layouter.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The data layer of the plan chart: ghost contingency profile, gradient
-/// fill, the profile line itself, the mean-depth line, gas-switch flags, and
+/// fill, the profile line itself (coloured by breathing-rate phase along a
+/// bailout ascent), the mean-depth line, gas-switch flags, and
 /// stop tags, laddered in depth order with leaders where stops crowd.
 class PlanChartSeriesPainter extends CustomPainter {
   final PlanChartGeometry geometry;
@@ -140,6 +142,22 @@ class PlanChartSeriesPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke,
       );
+
+      // The bailout ascent's breathing-rate phases, each over its own
+      // stretch of the line (issue #5965). Butt caps, so neighbouring
+      // phases meet without overlapping; the round ends and joins of the
+      // line underneath still show.
+      for (final run in rmvProfileRuns(series.profile, series.rmvBands)) {
+        canvas.drawPath(
+          _polyline(run.points),
+          Paint()
+            ..color = palette.rmvColor(run.kind)
+            ..strokeWidth = 2.6
+            ..strokeCap = StrokeCap.butt
+            ..strokeJoin = StrokeJoin.round
+            ..style = PaintingStyle.stroke,
+        );
+      }
     }
 
     if (decoZone.isNotEmpty) {

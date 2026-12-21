@@ -61,7 +61,8 @@ automatically; you only need to override the source if detection is uncertain.
 | **Shearwater Cloud** | Shearwater Cloud desktop app | The app's `.db` database file. Imports dives and their sites. |
 | **MacDive (XML)** | MacDive | MacDive's native XML log export. |
 | **MacDive (SQLite)** | MacDive | MacDive's SQLite database, read directly. |
-| **Diving Log (SQLite)** | Diving Log | Diving Log's database file. |
+| **Diving Log (SQLite)** | Diving Log | Diving Log's database file. See [Moving from Diving Log](how-to-move-from-diving-log.md). |
+| **DiveMate (database)** | DiveMate | DiveMate's `DiveMate.ddb` file from its DiveMate export. See [Moving from DiveMate](how-to-move-from-divemate.md). |
 | **DAN DL7** | DAN dive logs and DiveCloud | The DAN DL7 export, including the ZIP DiveCloud produces. |
 | **Ratio XML** | Ratio computers | Ratio's XML export. |
 

@@ -46,6 +46,34 @@ void main() {
       );
     });
 
+    test('reads the German words DiveMate users type (#5942)', () {
+      expect(
+        DivingLogPlaceValues.difficulty('Leicht'),
+        SiteDifficulty.beginner,
+      );
+      expect(
+        DivingLogPlaceValues.difficulty('mittel'),
+        SiteDifficulty.intermediate,
+      );
+      expect(
+        DivingLogPlaceValues.difficulty('schwer'),
+        SiteDifficulty.advanced,
+      );
+      expect(
+        DivingLogPlaceValues.difficulty('Anspruchsvoll'),
+        SiteDifficulty.advanced,
+      );
+    });
+
+    test('leaves a sentence that only starts like a level empty', () {
+      // Free text stays in the site description rather than being read as
+      // the level its first word names.
+      expect(
+        DivingLogPlaceValues.difficulty('leicht, Ausstieg anspruchsvoll'),
+        isNull,
+      );
+    });
+
     test('leaves a label it does not know empty', () {
       expect(DivingLogPlaceValues.difficulty('Spicy'), isNull);
       expect(DivingLogPlaceValues.difficulty(''), isNull);
