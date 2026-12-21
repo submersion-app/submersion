@@ -58,7 +58,9 @@ On a wide screen the planner shows three panes side by side: the editor on the
 left, the profile chart in the middle, and the results on the right. Either side
 pane can be collapsed. On a phone the chart sits on top, with **Cylinders**,
 **Plan**, **Setup** and **Results** below it, and a button to view the chart full
-screen.
+screen. The full-screen chart hides the app's navigation and the phone's status
+bar; turn the phone sideways and the chart takes the whole height, with the back
+button beside it.
 
 The top bar shows the plan's name (tap it to rename) and a mode chip. Tap the
 chip to switch between open circuit (OC), closed-circuit rebreather (CCR), and
