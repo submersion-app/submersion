@@ -1,0 +1,68 @@
+# A dev build's data kept apart from the release app's, on Windows
+# (docs/developer/isolated-dev-data.md).
+#
+# integration_test/data_isolation_test.dart builds the real app in debug and
+# checks, with the real plugins, that its folders, preferences, secure storage
+# keys and agent port are its own. CI's Integration Test jobs run the
+# same test on Linux (every pull request) and macOS (when this code changes);
+# Windows has no per-PR integration job, so this one runs when the isolation
+# code, its test or this file changes.
+
+name: Data Isolation (Windows)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/data-isolation-windows.yml'
+      - 'integration_test/data_isolation_test.dart'
+      - 'lib/core/platform/data_isolation/**'
+      - 'lib/main.dart'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-isolation-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION_FILE: '.github/flutter-version.txt'
+
+jobs:
+  windows:
+    name: Data Isolation (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Read Flutter version
+        id: flutter-version
+        run: echo "version=$(cat $FLUTTER_VERSION_FILE)" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/setup-flutter
+        with:
+          flutter-version: ${{ steps.flutter-version.outputs.version }}
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run code generation
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Run the data isolation check
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/data_isolation.json"
+          flutter test integration_test/data_isolation_test.dart \
+            -d windows \
+            --file-reporter "json:$report"
+          # A skipped test exits 0; this fails the job if it skipped.
+          python scripts/checks/check_no_skipped_tests.py "$report"

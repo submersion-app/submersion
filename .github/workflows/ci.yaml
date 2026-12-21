@@ -148,7 +148,9 @@ jobs:
               .github/flutter-version.txt|.github/actions/setup-flutter/*) macos_native=true ;;
               macos/*|packages/submersion_transcoder/*) macos_native=true ;;
               lib/core/services/secure_storage/*|lib/core/services/security/*) macos_native=true ;;
+              lib/core/platform/data_isolation/*) macos_native=true ;;
               integration_test/darwin_transcode_test.dart|integration_test/db_security_test.dart) macos_native=true ;;
+              integration_test/data_isolation_test.dart) macos_native=true ;;
             esac
             # What the fastlane bundle install check can see change: each
             # platform's bundle and the lanes it loads.
@@ -1498,6 +1500,10 @@ jobs:
   # whose key write goes through FallbackSecureStorage. Its probe picks the
   # data-protection or the legacy file-based keychain (the -34018 fallback),
   # a decision only macOS makes; Linux stores the key with libsecret.
+  # data_isolation_test checks that a dev build's folders, preferences
+  # (NSUserDefaults there), keychain keys and Google sign-in stay apart from
+  # the release app's; Linux runs it in the job above, Windows in
+  # data-isolation-windows.yml.
   # Gated on changes.macos_native so a PR that cannot affect them does not
   # take a macOS runner; Build iOS and Build macOS already use two of the
   # organization's 5 per PR.
@@ -1626,7 +1632,7 @@ jobs:
           # stopped unexpectedly"). Keep this list in step with the test files
           # in the changes job's macos_native pattern.
           reports=()
-          for name in darwin_transcode_test db_security_test; do
+          for name in darwin_transcode_test db_security_test data_isolation_test; do
             echo "== Running integration_test/$name.dart =="
             report="$RUNNER_TEMP/$name.json"
             flutter test "integration_test/$name.dart" \
