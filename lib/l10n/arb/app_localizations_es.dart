@@ -25191,6 +25191,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get planning_summary_savedPlans => 'Planes guardados';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'Estos planes cambiaron mientras tanto, así que no se eliminó nada. Revísalos e inténtalo de nuevo.';
+
+  @override
   String get planning_summary_noPlans => 'Aún no hay planes guardados';
 
   @override

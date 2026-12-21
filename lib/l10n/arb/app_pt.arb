@@ -7410,6 +7410,7 @@
   "planning_section_tools": "Ferramentas",
   "planning_summary_prompt": "Selecione uma ferramenta para começar",
   "planning_summary_savedPlans": "Planos salvos",
+  "planning_summary_deleteChanged": "Estes planos mudaram entretanto, por isso nada foi eliminado. Verifica-os e tenta novamente.",
   "planning_summary_noPlans": "Ainda não há planos salvos",
   "settings_about_aboutSubmersion": "Sobre o Submersion",
   "settings_about_appName": "Submersion",

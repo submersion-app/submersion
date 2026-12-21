@@ -7128,6 +7128,7 @@
   "planning_section_tools": "כלים",
   "planning_summary_prompt": "בחר כלי כדי להתחיל",
   "planning_summary_savedPlans": "תוכניות שמורות",
+  "planning_summary_deleteChanged": "התוכניות האלה השתנו בינתיים, ולכן שום דבר לא נמחק. יש לבדוק אותן ולנסות שוב.",
   "planning_summary_noPlans": "אין עדיין תוכניות שמורות",
   "settings_about_aboutSubmersion": "אודות Submersion",
   "settings_about_appName": "Submersion",

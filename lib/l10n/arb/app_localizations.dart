@@ -39397,6 +39397,12 @@ abstract class AppLocalizations {
   /// **'Saved plans'**
   String get planning_summary_savedPlans;
 
+  /// No description provided for @planning_summary_deleteChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'These plans changed in the meantime, so nothing was deleted. Check them and try again.'**
+  String get planning_summary_deleteChanged;
+
   /// No description provided for @planning_summary_noPlans.
   ///
   /// In en, this message translates to:

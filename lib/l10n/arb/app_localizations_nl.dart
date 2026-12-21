@@ -25052,6 +25052,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get planning_summary_savedPlans => 'Opgeslagen plannen';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'Deze plannen zijn intussen gewijzigd, dus er is niets verwijderd. Controleer ze en probeer het opnieuw.';
+
+  @override
   String get planning_summary_noPlans => 'Nog geen opgeslagen plannen';
 
   @override

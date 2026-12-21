@@ -7561,6 +7561,7 @@
   "planning_section_tools": "工具",
   "planning_summary_prompt": "选择一个工具开始",
   "planning_summary_savedPlans": "已保存的计划",
+  "planning_summary_deleteChanged": "这些计划在此期间已更改，因此未删除任何内容。请检查后重试。",
   "planning_summary_noPlans": "尚无已保存的计划",
   "settings_about_aboutSubmersion": "关于 Submersion",
   "settings_about_appName": "Submersion",

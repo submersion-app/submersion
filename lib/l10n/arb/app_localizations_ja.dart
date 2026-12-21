@@ -24227,6 +24227,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_summary_savedPlans => '保存されたプラン';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'これらのプランはその間に変更されたため、何も削除されませんでした。確認してからもう一度お試しください。';
+
+  @override
   String get planning_summary_noPlans => '保存されたプランはまだありません';
 
   @override

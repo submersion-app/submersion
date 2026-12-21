@@ -25099,6 +25099,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get planning_summary_savedPlans => 'Mentett tervek';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'Ezek a tervek időközben megváltoztak, ezért semmi sem lett törölve. Ellenőrizd őket, és próbáld újra.';
+
+  @override
   String get planning_summary_noPlans => 'Még nincsenek mentett tervek';
 
   @override

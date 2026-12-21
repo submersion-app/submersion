@@ -25260,6 +25260,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get planning_summary_savedPlans => 'Plans enregistrés';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'Ces plans ont changé entre-temps, rien n\'a donc été supprimé. Vérifiez-les et réessayez.';
+
+  @override
   String get planning_summary_noPlans => 'Aucun plan enregistré';
 
   @override

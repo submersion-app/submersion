@@ -7128,6 +7128,7 @@
   "planning_section_tools": "ツール",
   "planning_summary_prompt": "ツールを選択して開始してください",
   "planning_summary_savedPlans": "保存されたプラン",
+  "planning_summary_deleteChanged": "これらのプランはその間に変更されたため、何も削除されませんでした。確認してからもう一度お試しください。",
   "planning_summary_noPlans": "保存されたプランはまだありません",
   "settings_about_aboutSubmersion": "Submersionについて",
   "settings_about_appName": "Submersion",
