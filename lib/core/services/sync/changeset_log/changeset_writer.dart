@@ -100,6 +100,13 @@ class ChangesetWriter {
     /// [BasePartFileSource.uploadAll] for why this exists (issue #1032).
     void Function(int uploaded, int total)? onBasePartUploaded,
 
+    /// Called before each upload this publish makes: the changeset, each base
+    /// part and each manifest. A throw stops the publish there, before that
+    /// upload; the caller uses it to stop a run whose provider was replaced
+    /// (issue #5971). A base export is kept for the next attempt as on any
+    /// failure.
+    void Function()? beforeCloudWrite,
+
     /// Awaited with the nonce a manifest carries, before that manifest is
     /// uploaded. Twin detection trusts a nonce only once it has heard of it,
     /// and only this writer knows which one lands: [uploadNonce] is not it when
@@ -259,11 +266,14 @@ class ChangesetWriter {
               publish.dataPath,
               openHasher: openLoggedBasePartHasher,
             ).uploadAll(
-              (i, bytes) => provider.uploadFile(
-                bytes,
-                ChangesetLogLayout.basePartName(deviceId, seq, i),
-                folderId: folderId,
-              ),
+              (i, bytes) {
+                beforeCloudWrite?.call();
+                return provider.uploadFile(
+                  bytes,
+                  ChangesetLogLayout.basePartName(deviceId, seq, i),
+                  folderId: folderId,
+                );
+              },
               onPartUploaded: onBasePartUploaded,
               skipPart: present.contains,
             );
@@ -297,6 +307,7 @@ class ChangesetWriter {
           deviceId,
           manifest,
           onManifestNonce,
+          beforeCloudWrite,
         );
         await _publishState.upsert(
           LocalPublishStatesCompanion(
@@ -392,7 +403,14 @@ class ChangesetWriter {
           updatedAt: now,
           writerSchemaVersion: AppDatabase.currentSchemaVersion,
         );
-        await _writeManifest(provider, folderId, deviceId, beat, null);
+        await _writeManifest(
+          provider,
+          folderId,
+          deviceId,
+          beat,
+          null,
+          beforeCloudWrite,
+        );
         // Only once the write landed: a failed one retries next sync.
         _selfDescriptionRepublished.add(selfKey);
         return ChangesetWriteResult(
@@ -404,6 +422,7 @@ class ChangesetWriter {
       return ChangesetWriteResult(ChangesetWriteKind.noop, null, now);
     }
     final bytes = await _codec.encodeChangeset(payload);
+    beforeCloudWrite?.call();
     await provider.uploadFile(
       bytes,
       ChangesetLogLayout.changesetName(deviceId, newSeq),
@@ -440,6 +459,7 @@ class ChangesetWriter {
       deviceId,
       manifest,
       onManifestNonce,
+      beforeCloudWrite,
     );
     await _publishState.upsert(
       LocalPublishStatesCompanion(
@@ -478,6 +498,7 @@ class ChangesetWriter {
         deviceName: deviceName,
         appliedPeerHlc: appliedPeerHlc,
         onBasePartUploaded: onBasePartUploaded,
+        beforeCloudWrite: beforeCloudWrite,
         holdUnplacedMedia: holdUnplacedMedia,
         onManifestNonce: onManifestNonce,
       );
@@ -495,7 +516,10 @@ class ChangesetWriter {
     String deviceId,
     SyncManifest manifest,
     Future<void> Function(String nonce)? onManifestNonce,
+    void Function()? beforeCloudWrite,
   ) async {
+    // Before the nonce is recorded: a stopped publish leaves no trace.
+    beforeCloudWrite?.call();
     final nonce = manifest.uploadNonce;
     if (nonce != null) await onManifestNonce?.call(nonce);
     await provider.uploadFile(
@@ -591,6 +615,7 @@ class ChangesetWriter {
     String? uploadNonce,
     String? deviceName,
     void Function(int uploaded, int total)? onBasePartUploaded,
+    void Function()? beforeCloudWrite,
     Future<void> Function(String nonce)? onManifestNonce,
 
     /// Leaves media kept with no place, and its children, out of the export
@@ -624,14 +649,14 @@ class ChangesetWriter {
           await BasePartFileSource(
             base.path,
             openHasher: openLoggedBasePartHasher,
-          ).uploadAll(
-            (i, bytes) => provider.uploadFile(
+          ).uploadAll((i, bytes) {
+            beforeCloudWrite?.call();
+            return provider.uploadFile(
               bytes,
               ChangesetLogLayout.basePartName(deviceId, compSeq, i),
               folderId: folderId,
-            ),
-            onPartUploaded: onBasePartUploaded,
-          );
+            );
+          }, onPartUploaded: onBasePartUploaded);
     } finally {
       try {
         await SyncTempFiles.delete(base.path);
@@ -661,6 +686,7 @@ class ChangesetWriter {
       deviceId,
       manifest,
       onManifestNonce,
+      beforeCloudWrite,
     );
     await _publishState.upsert(
       LocalPublishStatesCompanion(

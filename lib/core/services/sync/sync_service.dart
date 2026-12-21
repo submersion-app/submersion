@@ -505,6 +505,12 @@ class SyncService {
   @visibleForTesting
   bool get isRetired => _retired;
 
+  /// Stops a publish before its next upload once [retire] has run; the run
+  /// turns the throw into a [_superseded] result.
+  void _stopIfRetired() {
+    if (_retired) throw const _RunSuperseded();
+  }
+
   /// The result of a run that [retire] stopped [where].
   SyncResult _superseded(String where) {
     _log.info('Sync stopped $where: the sync service was replaced');
@@ -1094,19 +1100,15 @@ class SyncService {
           // fifth of the bar so the user sees it advancing, instead of
           // reading a motionless 80% as a hang and killing the app, which
           // restarts the whole upload from part 0 (issue #1032).
-          onBasePartUploaded: (uploaded, total) {
-            _reportProgress(
-              SyncPhase.uploading,
-              0.8 + 0.2 * (uploaded / total),
-              _l10n.settings_cloudSync_progress_uploadingLibrary(
-                uploaded,
-                total,
-              ),
-            );
-            // Between parts, before the next one or the manifest: the base
-            // export is kept, so the run on the current service resumes it.
-            if (_retired) throw const _RunSuperseded();
-          },
+          onBasePartUploaded: (uploaded, total) => _reportProgress(
+            SyncPhase.uploading,
+            0.8 + 0.2 * (uploaded / total),
+            _l10n.settings_cloudSync_progress_uploadingLibrary(uploaded, total),
+          ),
+          // Before every upload: the changeset, each base part, the
+          // manifest. A first base's export is kept, so the run on the
+          // current service resumes it.
+          beforeCloudWrite: _stopIfRetired,
         );
         publishSnapshotAt = write.snapshotAt;
       }
@@ -5696,9 +5698,17 @@ class SyncService {
 
   /// Pushes deferred writes at the end of a run. Best-effort: a failure is
   /// logged, and a later sweep redoes the deletes it covered.
+  ///
+  /// Not from a replaced service (see [retire]): its provider is the old one,
+  /// and what it holds back is deletes, which the next sweep on the current
+  /// service makes again.
   Future<void> _flushAfterRun(String run) async {
     final provider = _cloudProvider;
     if (provider == null) return;
+    if (_retired) {
+      _log.info('Deferred writes not pushed after $run: service replaced');
+      return;
+    }
     try {
       await flushDeferredWrites(provider, timeout: _flushTimeout);
     } catch (e) {
@@ -5843,9 +5853,7 @@ class SyncService {
         onManifestNonce: (nonce) =>
             _recordUploadNonce(nonce, provider.providerId),
         deviceName: await _deviceNameForManifest(),
-        onBasePartUploaded: (_, _) {
-          if (_retired) throw const _RunSuperseded();
-        },
+        beforeCloudWrite: _stopIfRetired,
       );
 
       final now = DateTime.now();

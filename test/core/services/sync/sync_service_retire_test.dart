@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
@@ -15,9 +16,12 @@ import '../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
 
-/// Calls [onBasePart] after each base part lands.
-class _PartWatchingCloud extends FakeCloudStorageProvider {
-  void Function()? onBasePart;
+/// Calls [onUploaded] after each upload lands, and counts deferred-write
+/// flushes, as a Git backend has them.
+class _WatchingCloud extends FakeCloudStorageProvider
+    implements DeferredWriteProvider {
+  void Function(String filename)? onUploaded;
+  int flushes = 0;
 
   @override
   Future<UploadResult> uploadFile(
@@ -26,9 +30,12 @@ class _PartWatchingCloud extends FakeCloudStorageProvider {
     String? folderId,
   }) async {
     final result = await super.uploadFile(data, filename, folderId: folderId);
-    if (filename.contains('.base.')) onBasePart?.call();
+    onUploaded?.call(filename);
     return result;
   }
+
+  @override
+  Future<void> flush({Duration? timeout}) async => flushes++;
 }
 
 /// Issue #5971: a settings change (encryption turned on, a sign-out, another
@@ -122,6 +129,57 @@ void main() {
     expect(cloud.uploadAttempts, 1);
   });
 
+  test('a service retired while its changeset uploads does not commit it '
+      'with a manifest', () async {
+    final watching = _WatchingCloud();
+    SyncService make() => SyncService(
+      syncRepository: SyncRepository(),
+      serializer: SyncDataSerializer(),
+      cloudProvider: watching,
+    );
+    // The first sync publishes the base; the next change goes out as a
+    // changeset.
+    expect((await make().performSync()).isSuccess, isTrue);
+    await DiveRepository().createDive(
+      createTestDiveWithBottomTime(id: 'd2', diveNumber: 2),
+    );
+    final stale = make();
+    var changesetLanded = false;
+    watching.onUploaded = (name) {
+      // The settings change lands while the changeset is on its way.
+      if (name.contains('.cs.')) {
+        changesetLanded = true;
+        stale.retire();
+      }
+    };
+    watching.operationLog.clear();
+
+    final result = await stale.performSync();
+
+    expect(changesetLanded, isTrue);
+    expect(result.superseded, isTrue);
+    final manifest = ChangesetLogLayout.manifestName(
+      await SyncRepository().getDeviceId(),
+    );
+    expect(watching.operationLog, isNot(contains('upload:$manifest')));
+  });
+
+  test('a replaced service leaves its deferred writes unpushed', () async {
+    final watching = _WatchingCloud();
+    SyncService make() => SyncService(
+      syncRepository: SyncRepository(),
+      serializer: SyncDataSerializer(),
+      cloudProvider: watching,
+    );
+    await make().performSync();
+    expect(watching.flushes, greaterThan(0), reason: 'a live run flushes');
+    watching.flushes = 0;
+
+    await (make()..retire()).performSync();
+
+    expect(watching.flushes, 0);
+  });
+
   group(
     'a pending library replace (minted by turning encryption on or off)',
     () {
@@ -182,14 +240,16 @@ void main() {
       test('stops between base parts when the service is retired mid-replace, '
           'keeping the intent', () async {
         final store = await armedStore();
-        final watching = _PartWatchingCloud();
+        final watching = _WatchingCloud();
         final stale = SyncService(
           syncRepository: SyncRepository(),
           serializer: SyncDataSerializer(),
           cloudProvider: watching,
           epochStore: store,
         );
-        watching.onBasePart = stale.retire;
+        watching.onUploaded = (name) {
+          if (name.contains('.base.')) stale.retire();
+        };
 
         final result = await stale.performSync();
 
