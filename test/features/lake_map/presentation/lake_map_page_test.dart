@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_scene/scene.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -52,6 +53,13 @@ void main() {
   testWidgets('without Flutter GPU the page explains instead of going blank', (
     tester,
   ) async {
+    // The renderer's start is cached app-wide: one left pending by a test
+    // that ended first (tests share an isolate in CI) would keep this page
+    // starting for good. This drops it, and fails the next start as a
+    // device without Flutter GPU does; a failed start is not cached.
+    Scene.debugFailNextStaticResourcesLoad(
+      UnsupportedError('Flutter GPU is not available'),
+    );
     await tester.pumpWidget(
       testApp(
         locale: english,
