@@ -433,6 +433,53 @@ class DivePlanSeriesRepository {
     }
   }
 
+  /// Deletes the confirmed rows of the saved plans list as one: each series
+  /// in [series] (its id to the dive ids the diver confirmed) and each plan
+  /// in [plans], which the diver confirmed as a plan of no series.
+  ///
+  /// One transaction, with each row checked right before its own delete, so
+  /// nothing else can write in between: a series whose dives are no longer
+  /// the confirmed ones, or a plan now in a series, throws
+  /// [SavedPlansChangedException]. Any failure rolls the whole delete back,
+  /// tombstones included, so a caller that sees one knows nothing was
+  /// deleted. A row already gone is skipped.
+  Future<void> deleteConfirmedRows({
+    required Map<String, Set<String>> series,
+    required Set<String> plans,
+  }) async {
+    await _db.transaction(() async {
+      for (final MapEntry(key: id, value: confirmed) in series.entries) {
+        final members = {
+          for (final row in await (_db.select(
+            _db.divePlans,
+          )..where((p) => p.seriesId.equals(id))).get())
+            row.id,
+        };
+        if (members.isEmpty) {
+          // Gone, unless its dives were moved out to be kept.
+          final kept = await (_db.select(
+            _db.divePlans,
+          )..where((p) => p.id.isIn(confirmed))).get();
+          if (kept.isNotEmpty) throw const SavedPlansChangedException();
+          continue;
+        }
+        if (members.length != confirmed.length ||
+            !members.containsAll(confirmed)) {
+          throw const SavedPlansChangedException();
+        }
+        await deleteSeries(id);
+      }
+      for (final id in plans) {
+        final row = await (_db.select(
+          _db.divePlans,
+        )..where((p) => p.id.equals(id))).getSingleOrNull();
+        if (row == null) continue;
+        if (row.seriesId != null) throw const SavedPlansChangedException();
+        await _plans.deletePlan(id);
+      }
+    });
+  }
+
   /// The dive the plan [planId]'s row is linked to; null for a plan with no
   /// row yet or no link.
   Future<String?> _storedLink(String planId) async {
@@ -471,4 +518,13 @@ class DivePlanSeriesRepository {
     final known = PlanSettingGroup.values.asNameMap();
     return {for (final name in value.split(',')) ?known[name]};
   }
+}
+
+/// What [DivePlanSeriesRepository.deleteConfirmedRows] throws when a row is
+/// no longer what the diver confirmed; nothing was deleted.
+class SavedPlansChangedException implements Exception {
+  const SavedPlansChangedException();
+
+  @override
+  String toString() => 'SavedPlansChangedException: saved plans changed';
 }

@@ -11,12 +11,32 @@ class RangeReadException implements Exception {
 
   final String detail;
 
-  /// Worth retrying later (network, timeout, server error), as against a
-  /// missing or changed file.
+  /// Worth retrying later (network, timeout, server error, a source closed
+  /// under the read), as against a missing or changed file.
   final bool transient;
 
   @override
   String toString() => 'RangeReadException($detail)';
+}
+
+/// The file on the server is no longer the one a source began reading: an
+/// answer gave it another size. Directories read from the old file point
+/// into the new one at the wrong places, so the reader must be opened again.
+class ArchiveChangedException extends RangeReadException {
+  const ArchiveChangedException(super.detail) : super(transient: false);
+}
+
+/// What a 206 answer says it holds, from `Content-Range: bytes a-b/total`:
+/// the first byte and the file's size (null when the server sends `*`).
+/// Null when [header] is missing or in another form.
+({int start, int? total})? parseContentRange(String? header) {
+  if (header == null) return null;
+  final m = RegExp(r'^\s*bytes\s+(\d+)-\d+/(\d+|\*)\s*$').firstMatch(header);
+  if (m == null) return null;
+  final start = int.tryParse(m[1]!);
+  final total = m[2] == '*' ? null : int.tryParse(m[2]!);
+  if (start == null || (m[2] != '*' && total == null)) return null;
+  return (start: start, total: total);
 }
 
 /// Random access to the bytes of one file, local or remote.
@@ -24,6 +44,8 @@ abstract interface class RangeSource {
   /// [length] bytes from [offset]; fewer only at the end of the file.
   Future<Uint8List> read(int offset, int length);
 
+  /// Releases the source. A read still running or queued fails with a
+  /// transient [RangeReadException]; the caller reads again from a new one.
   Future<void> close();
 }
 
@@ -40,12 +62,17 @@ class FileRangeSource implements RangeSource {
   Future<Uint8List> read(int offset, int length) {
     // RandomAccessFile allows one operation at a time: serialize.
     final result = _queue.then((_) async {
-      // Closed stays closed: reopening here would leave a handle nobody
-      // closes, and on Windows keep the file from being deleted.
+      // A read queued after close must not open the file again: nothing
+      // would close that handle, and on Windows it keeps the file locked.
       if (_closed) throw const RangeReadException('source closed');
-      final raf = _raf ??= await file.open();
-      await raf.setPosition(offset);
-      return raf.read(length);
+      try {
+        final raf = _raf ??= await file.open();
+        await raf.setPosition(offset);
+        return await raf.read(length);
+      } on FileSystemException catch (e) {
+        // A missing or unreadable copy: readers expect a range error.
+        throw RangeReadException('$e', transient: false);
+      }
     });
     _queue = result.then((_) {}, onError: (_) {});
     return result;
@@ -67,7 +94,13 @@ class FileRangeSource implements RangeSource {
 /// extra round trip per tile. The target is kept for [redirectTtl] and
 /// dropped when the storage host refuses it. At most [maxConcurrent]
 /// requests run at a time; network failures, timeouts and server errors are
-/// retried [retries] times with a growing pause.
+/// retried [retries] times with a growing pause. A timed-out attempt is
+/// aborted before the next one starts, so a stalled request never runs on
+/// beside its retry.
+///
+/// The file's size is taken from the first answer's Content-Range; a later
+/// answer for another size fails as [ArchiveChangedException] (the pack
+/// replaces release assets in place), and one for another range is refused.
 class HttpRangeSource implements RangeSource {
   HttpRangeSource(
     this.url, {
@@ -95,19 +128,29 @@ class HttpRangeSource implements RangeSource {
 
   Uri? _target;
   DateTime? _targetUntil;
+
+  /// The file's size, from the first answer that gave it.
+  int? _size;
   int _running = 0;
   final Queue<Completer<void>> _waiting = Queue();
+
+  /// The abort switches of the requests in flight, for [close].
+  final Set<Completer<void>> _aborts = {};
+  bool _closed = false;
 
   @override
   Future<Uint8List> read(int offset, int length) async {
     if (length <= 0) return Uint8List(0);
+    _checkOpen();
     await _acquire();
     try {
       for (var attempt = 0; ; attempt++) {
+        _checkOpen();
         try {
           return await _readOnce(offset, length);
         } on RangeReadException catch (e) {
-          if (!e.transient || attempt >= retries) rethrow;
+          // A closed source is not retried: its client is gone.
+          if (_closed || !e.transient || attempt >= retries) rethrow;
           await Future<void>.delayed(_retryPause * (attempt * 2 + 1));
         }
       }
@@ -116,82 +159,143 @@ class HttpRangeSource implements RangeSource {
     }
   }
 
+  void _checkOpen() {
+    if (_closed) throw const RangeReadException('source closed');
+  }
+
   /// One attempt: at most the asset URL, its redirect and one fresh
   /// redirect when a kept target is refused ([hops] bounds the chain).
   Future<Uint8List> _readOnce(int offset, int length, {int hops = 0}) async {
     if (hops > 3) throw const RangeReadException('too many redirects');
     final now = _clock();
     final cached = _target != null && _targetUntil!.isAfter(now);
-    final response = await _send(cached ? _target! : url, offset, length);
-    if (cached &&
-        hops == 0 &&
-        (response.statusCode == 403 || response.statusCode == 400)) {
-      // The signed URL expired early: start again from the asset URL.
-      await _discard(response);
-      _target = null;
-      return _readOnce(offset, length, hops: hops + 1);
-    }
-    if (response.isRedirect ||
-        const {301, 302, 303, 307, 308}.contains(response.statusCode)) {
-      final location = response.headers['location'];
-      await _discard(response);
-      if (location == null) {
-        throw const RangeReadException('redirect without location');
-      }
-      _target = url.resolve(location);
-      _targetUntil = now.add(redirectTtl);
-      return _readOnce(offset, length, hops: hops + 1);
-    }
-    final status = response.statusCode;
-    if (status == 206) {
-      final bytes = await _body(response);
-      if (bytes.length > length) {
-        throw RangeReadException('got ${bytes.length} bytes, asked $length');
-      }
-      return bytes;
-    }
-    // Every other answer is dropped unread: release its connection.
-    await _discard(response);
-    if (status == 200) {
-      // A server that ignores Range sends the whole file: refuse rather
-      // than read gigabytes.
-      throw const RangeReadException(
-        'range requests not supported',
-        transient: false,
+    final abort = Completer<void>();
+    _aborts.add(abort);
+    try {
+      final response = await _send(
+        cached ? _target! : url,
+        offset,
+        length,
+        abort,
       );
+      if (cached &&
+          hops == 0 &&
+          (response.statusCode == 403 || response.statusCode == 400)) {
+        // The signed URL expired early: start again from the asset URL.
+        await _discard(response);
+        _target = null;
+        return await _readOnce(offset, length, hops: hops + 1);
+      }
+      if (response.isRedirect ||
+          const {301, 302, 303, 307, 308}.contains(response.statusCode)) {
+        final location = response.headers['location'];
+        await _discard(response);
+        if (location == null) {
+          throw const RangeReadException('redirect without location');
+        }
+        _target = url.resolve(location);
+        _targetUntil = now.add(redirectTtl);
+        return await _readOnce(offset, length, hops: hops + 1);
+      }
+      final status = response.statusCode;
+      if (status == 206) {
+        _checkRange(response, offset);
+        return await _body(response, length, abort);
+      }
+      // Every other answer is dropped unread: release its connection.
+      await _discard(response);
+      if (status == 200) {
+        // A server that ignores Range sends the whole file: refuse rather
+        // than read gigabytes.
+        throw const RangeReadException(
+          'range requests not supported',
+          transient: false,
+        );
+      }
+      if (status == 416) return Uint8List(0); // past the end
+      throw RangeReadException(
+        'HTTP $status',
+        transient: status >= 500 || status == 429,
+      );
+    } finally {
+      _aborts.remove(abort);
     }
-    if (status == 416) return Uint8List(0); // past the end
-    throw RangeReadException(
-      'HTTP $status',
-      transient: status >= 500 || status == 429,
-    );
+  }
+
+  /// Refuses an answer for another range, or one from a file of another
+  /// size than the first answer's. A server that sends no Content-Range is
+  /// taken at its word.
+  void _checkRange(http.StreamedResponse response, int offset) {
+    final header = response.headers['content-range'];
+    final range = parseContentRange(header);
+    if (range == null) return;
+    final known = _size;
+    final total = range.total;
+    if (known != null && total != null && total != known) {
+      unawaited(_discard(response));
+      throw ArchiveChangedException('size $total, was $known');
+    }
+    if (range.start != offset) {
+      unawaited(_discard(response));
+      throw RangeReadException('got $header for $offset', transient: false);
+    }
+    _size ??= total;
   }
 
   Future<http.StreamedResponse> _send(
     Uri target,
     int offset,
     int length,
+    Completer<void> abort,
   ) async {
-    final request = http.Request('GET', target)
-      ..followRedirects = false
-      ..headers['Range'] = 'bytes=$offset-${offset + length - 1}';
+    final request =
+        http.AbortableRequest('GET', target, abortTrigger: abort.future)
+          ..followRedirects = false
+          ..headers['Range'] = 'bytes=$offset-${offset + length - 1}';
     try {
       return await _client.send(request).timeout(timeout);
     } on TimeoutException {
+      _abort(abort);
       throw const RangeReadException('timeout');
     } on Exception catch (e) {
       throw RangeReadException('$e');
     }
   }
 
-  Future<Uint8List> _body(http.StreamedResponse response) async {
+  /// The body, read only up to [length] bytes: a longer answer is cut off
+  /// as soon as it passes that, rather than held in memory whole.
+  Future<Uint8List> _body(
+    http.StreamedResponse response,
+    int length,
+    Completer<void> abort,
+  ) async {
+    final bytes = BytesBuilder(copy: false);
     try {
-      return await response.stream.toBytes().timeout(timeout);
+      await for (final chunk in response.stream.timeout(timeout)) {
+        if (bytes.length + chunk.length > length) {
+          // Not retried: the server would answer the same way again.
+          throw RangeReadException(
+            'more than the $length bytes asked',
+            transient: false,
+          );
+        }
+        bytes.add(chunk);
+      }
+      return bytes.takeBytes();
+    } on RangeReadException {
+      rethrow;
     } on TimeoutException {
+      _abort(abort);
       throw const RangeReadException('timeout');
     } on Exception catch (e) {
       throw RangeReadException('$e');
     }
+  }
+
+  /// Ends a request that is still running: before its answer the client
+  /// drops the connection, while streaming it stops reading the body.
+  static void _abort(Completer<void> abort) {
+    if (!abort.isCompleted) abort.complete();
   }
 
   /// Drops an unread body, so dart:io can reuse or close the connection.
@@ -223,6 +327,12 @@ class HttpRangeSource implements RangeSource {
 
   @override
   Future<void> close() async {
+    _closed = true;
+    // Requests in flight end now rather than retrying on a closed client;
+    // reads still waiting for a slot fail once they get one.
+    for (final abort in [..._aborts]) {
+      _abort(abort);
+    }
     if (_ownsClient) _client.close();
   }
 }

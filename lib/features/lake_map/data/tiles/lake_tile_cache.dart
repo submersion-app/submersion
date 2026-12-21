@@ -25,12 +25,18 @@ class LakeTileCache {
   int? _total;
   Future<void> _work = Future.value();
 
+  /// Tiles handed to [put] whose write has not finished, by path: [get]
+  /// finds them at once, so a reader never waits for the disk.
+  final Map<String, Uint8List> _pending = {};
+
   File _file(LakeWater water, int z, int x, int y) =>
       File(p.join(root.path, water.id, water.asset.revision, '$z', '$x', '$y'));
 
   /// The cached tile, or null.
   Future<Uint8List?> get(LakeWater water, int z, int x, int y) async {
     final file = _file(water, z, x, y);
+    final pending = _pending[file.path];
+    if (pending != null) return pending;
     try {
       final bytes = await file.readAsBytes();
       // Mark as recently used; failures only cost eviction accuracy.
@@ -41,12 +47,15 @@ class LakeTileCache {
     }
   }
 
-  /// Stores a tile and evicts the oldest ones beyond the budget.
+  /// Stores a tile and evicts the oldest ones beyond the budget. [get]
+  /// returns the tile from the moment this is called; the future completes
+  /// once it is on disk.
   Future<void> put(LakeWater water, int z, int x, int y, Uint8List bytes) {
+    final file = _file(water, z, x, y);
+    _pending[file.path] = bytes;
     // Writes and evictions run one at a time, so the running total stays
     // right without locking the reads.
-    final done = _work.then((_) async {
-      final file = _file(water, z, x, y);
+    return _serial(() async {
       final tmp = File('${file.path}.tmp');
       try {
         // The total before this write (a first call scans the disk, which
@@ -65,32 +74,37 @@ class LakeTileCache {
         } on FileSystemException {
           // Eviction removes it later.
         }
+      } finally {
+        if (identical(_pending[file.path], bytes)) _pending.remove(file.path);
       }
     });
-    _work = done;
-    return done;
   }
 
   /// Removes every cached tile. Throws [FileSystemException] when a tile
   /// cannot be removed (in use on Windows); the cache keeps working, with
   /// what is left counted again on the next size query.
-  Future<void> clear() {
-    final done = _work.then((_) async {
-      try {
-        if (await root.exists()) await root.delete(recursive: true);
-        _total = 0;
-      } on FileSystemException {
-        _total = null;
-        rethrow;
-      }
-    });
-    // A failed clear must not fail every later read and write queued on it.
-    _work = done.then<void>((_) {}, onError: (Object _) {});
-    return done;
-  }
+  Future<void> clear() => _serial(() async {
+    try {
+      if (await root.exists()) await root.delete(recursive: true);
+      _total = 0;
+    } on FileSystemException {
+      // Part of it may be gone: count again on the next write.
+      _total = null;
+      rethrow;
+    }
+  });
 
   /// Bytes on disk now.
-  Future<int> sizeBytes() => _work.then((_) => _size());
+  Future<int> sizeBytes() => _serial(_size);
+
+  /// Runs [task] after every earlier write, clear and size query. The queue
+  /// goes on after a failure: the error is the caller's, and a later task
+  /// must not inherit it.
+  Future<T> _serial<T>(Future<T> Function() task) {
+    final result = _work.then((_) => task());
+    _work = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
 
   Future<int> _size() async {
     if (_total != null) return _total!;

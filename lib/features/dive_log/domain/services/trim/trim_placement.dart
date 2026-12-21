@@ -212,7 +212,10 @@ TrimPlacement trimPlacementForTank(TankRole role, {String? wornAs}) {
     TankRole.pony ||
     TankRole.diluent ||
     TankRole.oxygenSupply ||
-    TankRole.suitInflation => const TrimPlacement(TrimSpot.backTank),
+    TankRole.suitInflation ||
+    // A surface supply hose is no cylinder and never reaches the trim
+    // scene (issue #5753); grouped here only so the switch stays total.
+    TankRole.surfaceSupply => const TrimPlacement(TrimSpot.backTank),
   };
   return TrimPlacement(
     at.spot,

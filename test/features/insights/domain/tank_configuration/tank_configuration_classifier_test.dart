@@ -51,6 +51,17 @@ void main() {
     ),
   );
 
+  // Issue #5753: a hose is the gas the dive starts on, wherever it is
+  // listed, so a downloaded bailout listed first is carried, not breathed.
+  test('a bailout listed before the hose adds no gas', () {
+    final r = classify([
+      tank(TankRole.bailout, o2: 32, computerId: 'c1', sourceTankIndex: 0),
+      tank(TankRole.surfaceSupply),
+    ]);
+    expect(r.base, TankBaseConfiguration.surfaceSupply);
+    expect(r.extras, isNot(contains(TankConfigurationExtra.multiGas)));
+  });
+
   // Issue #5785: a rebreather dive whose rebreather item is worn in
   // sidemount has its own base, so every dive still has exactly one.
   group('sidemount rebreather (issue #5785)', () {
@@ -122,6 +133,35 @@ void main() {
 
     test('ccr mode with untagged tanks is a rebreather', () {
       final r = classify([tank(TankRole.backGas)], mode: DiveMode.ccr);
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('hose only is surface supply (#5753)', () {
+      final r = classify([tank(TankRole.surfaceSupply)]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, isEmpty);
+    });
+
+    test('hose plus bailout is surface supply with no extras', () {
+      final r = classify([
+        tank(TankRole.surfaceSupply),
+        tank(TankRole.bailout, volume: 5.7),
+      ]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, isEmpty);
+    });
+
+    test('hose plus deco cylinder adds decoGas', () {
+      final r = classify([
+        tank(TankRole.surfaceSupply),
+        tank(TankRole.deco, o2: 50, volume: 5.7),
+      ]);
+      expect(r.base, TankBaseConfiguration.surfaceSupply);
+      expect(r.extras, contains(TankConfigurationExtra.decoGas));
+    });
+
+    test('a CCR dive with a hose row stays rebreather', () {
+      final r = classify([tank(TankRole.surfaceSupply)], mode: DiveMode.ccr);
       expect(r.base, TankBaseConfiguration.rebreather);
     });
 

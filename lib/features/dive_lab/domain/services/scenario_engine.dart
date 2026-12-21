@@ -161,7 +161,13 @@ class ScenarioEngine {
     if (branch.sacSource != SacSource.measured) {
       flags.add(const ScenarioFlag(ScenarioFlagKind.sacEstimated));
     }
+    // A surface supply hose has no size or pressure to miss (issue #5753).
+    final hoses = {
+      for (final t in request.tanks)
+        if (!t.role.isCylinder) t.id,
+    };
     for (final p in branch.tankPressures) {
+      if (hoses.contains(p.tankId)) continue;
       if (p.source == PressureSource.estimated) {
         flags.add(
           ScenarioFlag(ScenarioFlagKind.pressureEstimated, tankId: p.tankId),
@@ -173,7 +179,7 @@ class ScenarioEngine {
       }
     }
     for (final t in request.tanks) {
-      if (t.volume == null) {
+      if (t.volume == null && !hoses.contains(t.id)) {
         flags.add(
           ScenarioFlag(ScenarioFlagKind.tankVolumeAssumed, tankId: t.id),
         );

@@ -19,6 +19,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/providers/photo_editing_providers.dart';
 
+import '../../../../helpers/system_ui_calls.dart';
 import '../support/media_widget_harness.dart';
 
 void main() {
@@ -669,6 +670,21 @@ void main() {
 
       expect(find.byType(SiteMediaViewerPage), findsNothing);
       expect(find.text('open viewer'), findsOneWidget);
+    });
+
+    testWidgets('closing hands the system bars back, on Android 8 and 9 too', (
+      tester,
+    ) async {
+      final calls = recordSystemUiCalls(tester);
+      await pushViewer(tester);
+      expect(calls.last, contains('SystemUiMode.immersiveSticky'));
+
+      final opened = calls.length;
+      await tester.tap(find.byTooltip('Close photo viewer'));
+      await tester.pumpAndSettle();
+
+      // edgeToEdge alone is skipped below Android 10 (#5987).
+      expect(calls.skip(opened), restoreSystemUiCalls);
     });
 
     testWidgets('a fast downward swipe pops the viewer route', (tester) async {

@@ -6,6 +6,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -107,8 +108,13 @@ class LakeDownloadsNotifier
     _set(water.id, LakeDownloadProgress(0, water.asset.size));
     try {
       try {
+        // The manifest the water was listed from: its entry is kept beside
+        // the archive, so the lake opens on a cold start offline.
+        final manifest = await ref.read(lakePackManifestProvider.future);
+        if (manifest == null) return LakeDownloadFailure.network;
         await store.download(
           water,
+          manifest: manifest,
           onProgress: (received, total) {
             // A step per half percent: a chunk arrives every few kilobytes,
             // and a rebuild for each would keep the page busy for nothing.
@@ -121,6 +127,9 @@ class LakeDownloadsNotifier
         );
       } on LakeDownloadException catch (e) {
         return e.reason;
+      } on LakePackException {
+        // No manifest to list the lake under: the connection is down.
+        return LakeDownloadFailure.network;
       } on Object catch (e) {
         // Anything else (the folder unreadable, ...) is still reported to
         // the diver rather than escaping the button's handler.
@@ -138,7 +147,8 @@ class LakeDownloadsNotifier
       ref
         ..invalidate(lakeOfflineLakesProvider)
         ..invalidate(lakePartialDownloadsProvider)
-        ..invalidate(lakeStorageUsageProvider);
+        ..invalidate(lakeStorageUsageProvider)
+        ..invalidate(offlineLakesProvider);
     }
   }
 
@@ -161,7 +171,8 @@ class LakeDownloadsNotifier
     ref
       ..invalidate(lakeOfflineLakesProvider)
       ..invalidate(lakePartialDownloadsProvider)
-      ..invalidate(lakeStorageUsageProvider);
+      ..invalidate(lakeStorageUsageProvider)
+      ..invalidate(offlineLakesProvider);
   }
 
   /// Reads the lake from its new copy from now on, and removes the older
@@ -169,7 +180,7 @@ class LakeDownloadsNotifier
   /// effort: the download itself is done.
   Future<void> _useNewCopy(LakeWater water, LakeOfflineStore store) async {
     try {
-      await _withoutReaders(water, () => store.prune(water));
+      await _withoutReaders(water, () => store.removeStale(water));
     } on Object catch (e) {
       _log.warning('Could not tidy up after a lake download', error: e);
     }

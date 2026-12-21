@@ -42,6 +42,17 @@ void main() {
     expect(n.size(left), 'AL80');
   });
 
+  test('two hoses go by their role and number, never as cylinders', () {
+    // A main and a standby umbilical (issue #5753).
+    const main = DiveTank(id: 'm', role: TankRole.surfaceSupply);
+    const standby = DiveTank(id: 's', role: TankRole.surfaceSupply, order: 1);
+    final n = namer([main, standby]);
+    expect(n.title(main), isNot(startsWith('Cylinder')));
+    expect(n.title(main), startsWith('Surface Supply'));
+    expect(n.title(standby), startsWith('Surface Supply'));
+    expect(n.title(main), isNot(n.title(standby)));
+  });
+
   test('a size another cylinder goes by as its own name is not used', () {
     const named = DiveTank(id: 'a', name: 'al80');
     const unnamed = DiveTank(id: 'b', presetName: 'al80', order: 1);

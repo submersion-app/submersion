@@ -74,6 +74,7 @@ class _Unreadable extends LakeOfflineStore {
   @override
   Future<File> download(
     LakeWater water, {
+    required LakePackManifest manifest,
     void Function(int received, int total)? onProgress,
     bool Function()? cancelled,
   }) async => throw const FileSystemException('permission denied');
@@ -158,7 +159,13 @@ void main() {
       water.id: LakeOfflineState.current,
     });
     final usage = await container.read(lakeStorageUsageProvider.future);
-    expect(usage.offlineBytes, _data.length);
+    // The archive and the manifest entry kept beside it for offline starts.
+    final entry = Directory(p.join(temp.path, 'offline'))
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))
+        .single;
+    expect(usage.offlineBytes, _data.length + entry.lengthSync());
   });
 
   test('a download or a removal drops grids of revisions no longer '
@@ -192,6 +199,9 @@ void main() {
       final broken = ProviderContainer(
         overrides: [
           bathymetryRepositoryProvider.overrideWithValue(grids),
+          lakePackManifestProvider.overrideWith(
+            (ref) async => lakeManifest(waters: [_water()]),
+          ),
           lakeOfflineStoreProvider.overrideWith(
             (ref) async => _Unreadable(temp),
           ),

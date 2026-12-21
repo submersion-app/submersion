@@ -149,6 +149,29 @@ void main() {
       );
       expect(drafts, hasLength(1));
     });
+
+    test('a surface supply hose is no cylinder to slot (#5753)', () {
+      final hose = CylinderConfigItem(
+        id: 'hose',
+        configId: 'cfg',
+        tankRole: TankRole.surfaceSupply,
+        o2Percent: 21,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final drafts = tripCylinderDraftsFromBundle(
+        bundle(
+          cylinders: [
+            hose,
+            cylinder('bail', label: 'Bailout'),
+          ],
+        ),
+        tripId: 'trip1',
+        existing: const [],
+        now: now,
+      );
+      expect(drafts.map((d) => d.label), ['Bailout']);
+    });
   });
 
   test('slots the cylinders and adds the lead to the only checklist', () async {
