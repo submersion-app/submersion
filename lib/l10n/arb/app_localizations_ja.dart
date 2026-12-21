@@ -11421,6 +11421,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_cylinders_hydrotankNote => 'ハイドロタンクの圧力では使用ガス量を測定できません';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote => '水面から供給されるため、ガス使用量はありません。';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -15545,6 +15548,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'スーツ給気';
+
+  @override
+  String get enum_tankRole_surfaceSupply => '水面供給';
 
   @override
   String get enum_tankRole_twinSet => 'ツインタンク';
@@ -34483,6 +34489,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'リブリーザー';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => '水面供給';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'サイドマウント';

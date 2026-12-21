@@ -11871,6 +11871,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'A pressão do Hydrotank não mede o gás consumido';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Alimentado pela superfície, por isso não tem valor de gás usado.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -16137,6 +16141,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Inflagem da roupa';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Suprimento da superfície';
 
   @override
   String get enum_tankRole_twinSet => 'Bi-cilindro';
@@ -36113,6 +36120,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply =>
+      'Suprimento da superfície';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';

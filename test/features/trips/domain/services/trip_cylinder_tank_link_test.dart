@@ -207,6 +207,19 @@ void main() {
       expect(r.suggested, {'k1'});
     });
 
+    test('a hose is never suggested a slot (#5753)', () {
+      // A slot is a cylinder: the breathing cylinder after the hose takes it.
+      const hose = DiveTank(id: 'hose', role: TankRole.surfaceSupply);
+      final r = suggestTripCylindersForTanks(
+        tanks: [hose, air],
+        states: [filled(slot('a'))],
+        eligibleTankIds: {'hose', 'k1'},
+      );
+      expect(r.tanks[0], hose);
+      expect(r.tanks[1].tripCylinderId, 'a');
+      expect(r.suggested, {'k1'});
+    });
+
     test('nothing full, nothing suggested', () {
       final r = suggestTripCylindersForTanks(
         tanks: [air],
@@ -232,6 +245,24 @@ void main() {
           primarySourceId: null,
         ),
         {'a'},
+      );
+    });
+
+    test('a hose holds no slot from the other rows (#5753)', () {
+      // Made a hose in this edit, it still carries its link until saved.
+      const hose = DiveTank(
+        id: 'p1',
+        tripCylinderId: 'a',
+        role: TankRole.surfaceSupply,
+      );
+      expect(
+        tripCylinderIdsTakenFor(
+          primaryStage,
+          [hose, primaryStage],
+          primaryComputerId: null,
+          primarySourceId: null,
+        ),
+        isEmpty,
       );
     });
 

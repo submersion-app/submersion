@@ -11693,6 +11693,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hydrotank pressure does not measure gas used';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Fed from the surface, so it has no gas used figure.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -15903,6 +15907,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Suit Inflation';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Surface Supply';
 
   @override
   String get enum_tankRole_twinSet => 'Twin Set';
@@ -35550,6 +35557,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Surface supply';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';

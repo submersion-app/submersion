@@ -237,4 +237,17 @@ void main() {
     final gaps = await repository.getUnlinkedTanksForTrip(tripId);
     expect(gaps.map((t) => t.tankId), ['back-loose']);
   });
+
+  // A hose can never hold a slot (issue #5753), so it is no gap either.
+  test('a surface supply hose is no gap', () async {
+    await dive('d1', 9);
+    await tankOn('hose', 'd1');
+    await tankOn('bail-loose', 'd1', order: 1);
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('hose'))).write(
+      const DiveTanksCompanion(tankRole: Value('surfaceSupply')),
+    );
+
+    final gaps = await repository.getUnlinkedTanksForTrip(tripId);
+    expect(gaps.map((t) => t.tankId), ['bail-loose']);
+  });
 }

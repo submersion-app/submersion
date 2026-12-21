@@ -11847,6 +11847,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A Hydrotank nyomása nem méri az elhasznált gázt';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'A felszínről ellátva, ezért nincs gázfogyasztási érték.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -16097,6 +16101,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Ruhatöltő palack';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Felszíni ellátás';
 
   @override
   String get enum_tankRole_twinSet => 'Ikerpalack';
@@ -35953,6 +35960,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Visszalélegeztető';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Felszíni ellátás';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';

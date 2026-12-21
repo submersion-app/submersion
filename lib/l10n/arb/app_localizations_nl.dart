@@ -11804,6 +11804,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De druk van de Hydrotank meet het verbruikte gas niet';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Vanaf het oppervlak gevoed, dus zonder gasverbruik.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -16042,6 +16046,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Droogpakfles';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Oppervlaktevoorziening';
 
   @override
   String get enum_tankRole_twinSet => 'Dubbelset';
@@ -35897,6 +35904,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Oppervlaktevoorziening';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';

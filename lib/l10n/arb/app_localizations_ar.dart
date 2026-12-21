@@ -12064,6 +12064,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'ضغط Hydrotank لا يقيس الغاز المستهلك';
 
   @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'يُزوَّد من السطح، لذا لا يوجد رقم للغاز المستخدم.';
+
+  @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
 
   @override
@@ -16412,6 +16416,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'نفخ البدلة';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'إمداد سطحي';
 
   @override
   String get enum_tankRole_twinSet => 'طقم مزدوج';
@@ -36567,6 +36574,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'جهاز إعادة تنفس';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'إمداد سطحي';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'تعليق جانبي';

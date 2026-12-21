@@ -99,7 +99,8 @@ final planTanksField = ObjectListCodec(
     'he_fraction': const FieldCodec.number(min: 0, max: 0.95),
     // A plan holds breathing gas only: a suit inflation bottle is refused
     // (issue #4243).
-    'role': FieldCodec.enumName(TankRole.values.where((r) => r.isBreathingGas)),
+    // A plan holds neither a suit bottle nor a hose (issues #4243, #5753).
+    'role': FieldCodec.enumName(TankRole.values.where((r) => r.isPlannable)),
     'deco_switch_depth_m': const FieldCodec.number(
       min: 0,
       max: 350,
