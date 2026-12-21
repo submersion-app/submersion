@@ -373,5 +373,22 @@ void main() {
       expect(values.keys, ['next']);
       expect(values['next'], closeTo(90.0, 0.1));
     });
+
+    test('a dive whose only previous dive is excluded from statistics '
+        'has no gap, like the surface interval stats', () async {
+      final base = DateTime(2023, 6, 1).millisecondsSinceEpoch;
+      await insertDive(
+        id: 'excluded',
+        entryTimeMs: base,
+        exitTimeMs: base + 30 * 60 * 1000,
+      );
+      await (db.update(db.dives)..where((t) => t.id.equals('excluded'))).write(
+        const DivesCompanion(excludedFromStats: Value(true)),
+      );
+      await insertDive(id: 'next', entryTimeMs: base + 120 * 60 * 1000);
+
+      expect(await series(), isEmpty);
+      expect((await repository.getSurfaceIntervalStats()).maxMinutes, isNull);
+    });
   });
 }

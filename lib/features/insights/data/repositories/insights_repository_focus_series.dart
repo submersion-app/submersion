@@ -25,13 +25,19 @@ extension InsightsRepositoryFocusSeries on InsightsRepository {
   }) => _columnSeries('d.avg_depth', 'average depth', diverId, filter);
 
   /// Minutes: the stored interval, else the gap from the previous dive's
-  /// exit (issue #5999), as the dive page shows it. Reading only the stored
-  /// column left out every dive whose computer or diver gave none, which in
-  /// a manually logged history is most of them. The previous dive is looked
-  /// for within the same statistics scope as [getSurfaceIntervalStats], so
-  /// both measure a gap from the same dive; the user filter never reaches
-  /// it. Unlike that card, a zero gap (overlapping dives) is kept, as the
-  /// dive page shows it.
+  /// exit (issue #5999). Reading only the stored column left out every dive
+  /// whose computer or diver gave none, which in a manually logged history
+  /// is most of them.
+  ///
+  /// The previous dive is looked for within the same statistics scope as
+  /// [getSurfaceIntervalStats], so both measure a gap from the same dive; the
+  /// user filter never reaches it. That is the one place this differs from
+  /// the dive page, which counts every dive: after a dive excluded from
+  /// statistics (or a draft or plan) the gap here runs from the dive before
+  /// it, and a dive whose only earlier dive is excluded has no gap here.
+  /// This is deliberate, so Dive focus agrees with the statistics. Unlike
+  /// that card, a zero gap (overlapping dives) is kept, as the dive page
+  /// shows it.
   Future<List<TrendDataPoint>> getSurfaceIntervalPerDive({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
