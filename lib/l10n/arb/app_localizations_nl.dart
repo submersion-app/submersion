@@ -75193,4 +75193,66 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'VS';
+
+  @override
+  String get ccrAscentStages_title => 'Setpoint-wissels bij de opstijging';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Diepte';
+
+  @override
+  String get ccrAscentStages_add => 'Wissel toevoegen';
+
+  @override
+  String get ccrAscentStages_remove => 'Wissel verwijderen';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Niet gebruikt: een andere wissel heeft dezelfde diepte';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar vanaf $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Geen: de opstijging houdt de setpoints hierboven';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Geen setpoint-wissels bij de opstijging van dit plan';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Verhoog het setpoint in stappen bij de opstijging: vanaf elke diepte omhoog houdt de loop dat setpoint tot de volgende wissel het overneemt. Een plan gebruikt deze tenzij het eigen wissels instelt.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar is onbereikbaar op $depth: de loop geeft daar hooguit $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar ligt onder de $bound bar die het diluent op $depth alleen geeft';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Setpoint-wissels bij de opstijging';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Setpoint-wissels bij de opstijging';
 }

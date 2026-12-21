@@ -2209,6 +2209,11 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,
     // #5735); numbered 462: open #5962 claims 460 and #5975 461.
     462,
+    // v464: diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, CCR ascent setpoint stages (issue
+    // #5923). Nullable columns an older peer omits, so the floor does not
+    // move. Numbered 464: open #5975 claims 461 and #6014 463.
+    464,
     // v465: the device-local open_check table, what launch remembers about
     // the last full check (issue #6053). Never synced, so the floor does not
     // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and

@@ -97,6 +97,7 @@ Map<String, Object?> _row(ScheduleLine line, Map<String, int> place) {
     'he_fraction': _fraction(row.gasFHe),
     'tank': place[row.tankId],
     'gas_switch': row.gasSwitch,
+    'setpoint_change': row.setpointChange,
     'air_break_s': row.airBreakSeconds,
     'ppo2_bar': _round(row.ppO2, 2),
     'end_m': _round(row.endMeters, 1),
@@ -314,6 +315,15 @@ Map<String, Object?> effectiveSettings(DivePlan plan, PlanEngineConfig config) {
       'setpoint_switch_depth_m': plan.setpointSwitchOff
           ? {'value': null, 'source': 'plan'}
           : own(plan.setpointSwitchDepth, resolved.ccrSetpointSwitchDepth),
+      // The setpoints the loop rises to on the ascent, deepest first: from
+      // each depth up until the next takes over (issue #5923).
+      'ascent_setpoint_stages': {
+        'value': [
+          for (final stage in resolved.ascentSetpointStagesFor(plan))
+            {'depth_m': stage.depthMeters, 'setpoint_bar': stage.setpointBar},
+        ],
+        'source': plan.ascentSetpointStages == null ? 'settings' : 'plan',
+      },
     },
     // A constant mass flow loop's injection rate and VO2 (issue #4660).
     if (plan.mode == PlanMode.scr) ...{

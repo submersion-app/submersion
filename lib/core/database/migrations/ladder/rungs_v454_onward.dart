@@ -75,6 +75,14 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
+    // v464 (issue #5923): diver_settings.ccr_ascent_setpoint_stages and
+    // dive_plans.ascent_setpoint_stages, the setpoints a CCR ascent rises
+    // to, as JSON. Nullable, no backfill, re-asserted in beforeOpen. The
+    // floor does not move. Numbered 464: open #5975 claims 461 and #6014
+    // 463.
+    if (from < 464) await _assertCcrAscentSetpointStageColumns();
+    if (from < 464) await reportProgress();
+
     // v465 (issue #6053): the device-local open_check table, what launch
     // remembers about the last full check. Never synced; re-asserted in
     // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,

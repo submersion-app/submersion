@@ -75621,4 +75621,66 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'EUA';
+
+  @override
+  String get ccrAscentStages_title => 'Trocas de setpoint na subida';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Profundidade';
+
+  @override
+  String get ccrAscentStages_add => 'Adicionar troca';
+
+  @override
+  String get ccrAscentStages_remove => 'Remover troca';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Não usada: outra troca tem a mesma profundidade';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar a partir de $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Nenhuma: a subida mantém os setpoints acima';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Sem trocas de setpoint na subida deste plano';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Aumente o setpoint em etapas na subida: a partir de cada profundidade, o circuito usa esse setpoint até a próxima troca assumir. Um plano usa estas, a menos que defina as suas.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'O setpoint de $setpoint bar é inalcançável a $depth: o circuito dá no máximo $bound bar ali';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'O setpoint de $setpoint bar está abaixo dos $bound bar que o diluente sozinho dá a $depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Trocas de setpoint na subida';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Trocas de setpoint na subida';
 }

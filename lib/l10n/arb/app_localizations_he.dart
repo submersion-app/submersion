@@ -74100,4 +74100,66 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'ארה״ב';
+
+  @override
+  String get ccrAscentStages_title => 'החלפות נקודת כיוון בעלייה';
+
+  @override
+  String get ccrAscentStages_setpoint => 'נקודת כיוון';
+
+  @override
+  String get ccrAscentStages_depth => 'עומק';
+
+  @override
+  String get ccrAscentStages_add => 'הוספת החלפה';
+
+  @override
+  String get ccrAscentStages_remove => 'הסרת החלפה';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'לא בשימוש: למעבר אחר יש אותו עומק';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar מ-$depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'אין: העלייה שומרת על נקודות הכיוון שלמעלה';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'אין החלפות נקודת כיוון בעלייה של תוכנית זו';
+
+  @override
+  String get ccrAscentStages_info =>
+      'העלה את נקודת הכיוון בשלבים בעלייה: מכל עומק ומעלה, המעגל פועל בנקודת כיוון זו עד שההחלפה הבאה נכנסת לתוקף. תוכנית משתמשת בהן אלא אם הגדירה משלה.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'נקודת כיוון $setpoint bar אינה ניתנת להשגה ב-$depth: הלולאה נותנת שם לכל היותר $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'נקודת כיוון $setpoint bar נמוכה מ-$bound bar שהמדלל לבדו נותן ב-$depth';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'החלפות נקודת כיוון בעלייה';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'החלפות נקודת כיוון בעלייה';
 }

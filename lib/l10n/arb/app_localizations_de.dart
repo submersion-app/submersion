@@ -75498,4 +75498,66 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'USA';
+
+  @override
+  String get ccrAscentStages_title => 'Setpoint-Wechsel beim Aufstieg';
+
+  @override
+  String get ccrAscentStages_setpoint => 'Setpoint';
+
+  @override
+  String get ccrAscentStages_depth => 'Tiefe';
+
+  @override
+  String get ccrAscentStages_add => 'Wechsel hinzufügen';
+
+  @override
+  String get ccrAscentStages_remove => 'Wechsel entfernen';
+
+  @override
+  String get ccrAscentStages_duplicateDepth =>
+      'Nicht verwendet: ein anderer Wechsel hat dieselbe Tiefe';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$setpoint bar ab $depth';
+  }
+
+  @override
+  String get ccrAscentStages_none =>
+      'Keine: der Aufstieg behält die Setpoints oben';
+
+  @override
+  String get ccrAscentStages_offNote =>
+      'Keine Setpoint-Wechsel beim Aufstieg dieses Plans';
+
+  @override
+  String get ccrAscentStages_info =>
+      'Den Setpoint beim Aufstieg stufenweise anheben: ab jeder Tiefe läuft der Kreislauf mit diesem Setpoint, bis der nächste Wechsel übernimmt. Ein Plan verwendet diese Werte, sofern er keine eigenen festlegt.';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar ist bei $depth nicht erreichbar: der Kreislauf liefert dort höchstens $bound bar';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'Setpoint $setpoint bar liegt unter den $bound bar, die das Diluent bei $depth allein liefert';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      'Setpoint-Wechsel beim Aufstieg';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages =>
+      'Setpoint-Wechsel beim Aufstieg';
 }

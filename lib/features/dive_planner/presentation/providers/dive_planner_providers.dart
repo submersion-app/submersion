@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart' show AirBreakPolicy;
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -1099,6 +1100,18 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       setpointSwitchDepth: switchDepth,
       clearSetpointSwitchDepth: clearSwitchDepth,
       setpointSwitchOff: switchOff,
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  /// Set the plan's own ascent setpoint stages (issue #5923), in the order
+  /// the diver has them; the engine reads them deepest first. Null returns
+  /// the plan to the diver's Settings, an empty list turns them off.
+  void updateAscentSetpointStages(List<SetpointStage>? stages) {
+    state = state.copyWith(
+      ascentSetpointStages: stages == null ? null : List.unmodifiable(stages),
+      clearAscentSetpointStages: stages == null,
       isDirty: true,
       updatedAt: DateTime.now(),
     );

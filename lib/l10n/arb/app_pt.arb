@@ -21628,5 +21628,19 @@
   "training_flags_beachChequered_where": "Reino Unido e outros países",
   "training_flags_beachPurple_name": "Roxa",
   "training_flags_beachPurple_means": "Animais marinhos perigosos, como alforrecas ou raias; não se destina a assinalar tubarões",
-  "training_flags_beachPurple_where": "EUA"
+  "training_flags_beachPurple_where": "EUA",
+  "ccrAscentStages_title": "Trocas de setpoint na subida",
+  "ccrAscentStages_setpoint": "Setpoint",
+  "ccrAscentStages_depth": "Profundidade",
+  "ccrAscentStages_add": "Adicionar troca",
+  "ccrAscentStages_remove": "Remover troca",
+  "ccrAscentStages_duplicateDepth": "Não usada: outra troca tem a mesma profundidade",
+  "ccrAscentStages_item": "{setpoint} bar a partir de {depth}",
+  "ccrAscentStages_none": "Nenhuma: a subida mantém os setpoints acima",
+  "ccrAscentStages_offNote": "Sem trocas de setpoint na subida deste plano",
+  "ccrAscentStages_info": "Aumente o setpoint em etapas na subida: a partir de cada profundidade, o circuito usa esse setpoint até a próxima troca assumir. Um plano usa estas, a menos que defina as suas.",
+  "plannerCanvas_issue_setpointStageAboveReach": "O setpoint de {setpoint} bar é inalcançável a {depth}: o circuito dá no máximo {bound} bar ali",
+  "plannerCanvas_issue_setpointStageBelowDiluent": "O setpoint de {setpoint} bar está abaixo dos {bound} bar que o diluente sozinho dá a {depth}",
+  "settings_conflict_field_ccrAscentSetpointStages": "Trocas de setpoint na subida",
+  "settings_conflict_field_ascentSetpointStages": "Trocas de setpoint na subida"
 }

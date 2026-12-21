@@ -513,6 +513,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_setpointSwitchOff,
     FieldKind.boolean,
   ),
+  // A JSON list of depth and setpoint pairs (issue #5923).
+  'ascentSetpointStages': ConflictField(
+    (l) => l.settings_conflict_field_ascentSetpointStages,
+    FieldKind.opaque,
+  ),
   // scrInjectionRate shares the logged dive's entry (dive_log_fields.dart):
   // same column name, same volume-rate kind.
   // VO2 reads as the logged dive's assumedVo2 does: at RMV precision in

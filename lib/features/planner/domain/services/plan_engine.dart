@@ -14,6 +14,7 @@ import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/gas_density.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
 import 'package:submersion/core/deco/o2_toxicity_calculator.dart';
@@ -32,6 +33,8 @@ import 'package:submersion/features/planner/domain/services/plan_ascent_start.da
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
+import 'package:submersion/features/planner/domain/services/setpoint_change_tracker.dart';
+import 'package:submersion/features/planner/domain/services/setpoint_stage_issues.dart';
 import 'package:submersion/features/planner/domain/services/setpoint_switch_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_mod.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
@@ -100,6 +103,10 @@ class PlanEngineConfig extends Equatable {
   final double ccrSetpointLow;
   final double ccrSetpointHigh;
   final double ccrSetpointSwitchDepth;
+
+  /// The diver's default ascent setpoint stages (issue #5923), for a plan
+  /// whose own [domain.DivePlan.ascentSetpointStages] is unset. Empty = none.
+  final List<SetpointStage> ccrAscentSetpointStages;
 
   final int cnsWarningThreshold;
   final bool o2Narcotic;
@@ -223,6 +230,7 @@ class PlanEngineConfig extends Equatable {
     this.ccrSetpointLow = domain.DivePlan.specSetpointLow,
     this.ccrSetpointHigh = domain.DivePlan.specSetpointHigh,
     this.ccrSetpointSwitchDepth = domain.DivePlan.specSetpointSwitchDepth,
+    this.ccrAscentSetpointStages = const [],
     this.cnsWarningThreshold = 80,
     this.o2Narcotic = true,
     this.endLimitMeters = 30.0,
@@ -277,6 +285,7 @@ class PlanEngineConfig extends Equatable {
     ccrSetpointLow,
     ccrSetpointHigh,
     ccrSetpointSwitchDepth,
+    ccrAscentSetpointStages,
     cnsWarningThreshold,
     o2Narcotic,
     endLimitMeters,
@@ -330,6 +339,7 @@ class PlanEngineConfig extends Equatable {
     double? ccrSetpointLow,
     double? ccrSetpointHigh,
     double? ccrSetpointSwitchDepth,
+    List<SetpointStage>? ccrAscentSetpointStages,
     int? cnsWarningThreshold,
     bool? o2Narcotic,
     double? endLimitMeters,
@@ -386,6 +396,8 @@ class PlanEngineConfig extends Equatable {
       ccrSetpointHigh: ccrSetpointHigh ?? this.ccrSetpointHigh,
       ccrSetpointSwitchDepth:
           ccrSetpointSwitchDepth ?? this.ccrSetpointSwitchDepth,
+      ccrAscentSetpointStages:
+          ccrAscentSetpointStages ?? this.ccrAscentSetpointStages,
       cnsWarningThreshold: cnsWarningThreshold ?? this.cnsWarningThreshold,
       o2Narcotic: o2Narcotic ?? this.o2Narcotic,
       endLimitMeters: endLimitMeters ?? this.endLimitMeters,
@@ -659,6 +671,17 @@ class PlanEngineConfig extends Equatable {
       ? double.infinity
       : plan.setpointSwitchDepth ?? ccrSetpointSwitchDepth;
 
+  /// The setpoints [plan]'s loop rises to on its final ascent (issue
+  /// #5923), deepest first: the plan's own list, else the diver's
+  /// [ccrAscentSetpointStages]. Empty when the plan turns them off.
+  List<SetpointStage> ascentSetpointStagesFor(domain.DivePlan plan) {
+    final source = plan.ascentSetpointStages ?? ccrAscentSetpointStages;
+    return _normalizedStages[source] ??= SetpointStage.normalize(source);
+  }
+
+  /// Normalized once per stage list: the lookup runs at every sampled depth.
+  static final _normalizedStages = Expando<List<SetpointStage>>();
+
   /// [plan]'s turn-pressure rule: its own value when set, else the diver's
   /// Settings default (issue #3552), which may itself be null (no rule).
   /// Never merged through [copyWith]'s plain `?? this.x`: the plan's own
@@ -689,6 +712,7 @@ class PlanEngineConfig extends Equatable {
 }
 
 /// Setpoint in force at [depth]: the segment's per-segment override if set,
+/// else, [onFinalAscent], the plan's ascent stage in force there (#5923),
 /// else the plan's depth-based (low/high) setpoint, with an unset plan
 /// setpoint falling back to the diver's Settings in [config].
 double setpointAt(
@@ -696,9 +720,14 @@ double setpointAt(
   double depth, {
   required PlanEngineConfig config,
   PlanSegment? segment,
+  bool onFinalAscent = false,
 }) {
   final override = segment?.setpointBar;
   if (override != null) return override;
+  final staged = onFinalAscent
+      ? SetpointStage.inForceAt(config.ascentSetpointStagesFor(plan), depth)
+      : null;
+  if (staged != null) return staged;
   return depth > config.setpointSwitchDepthFor(plan)
       ? config.setpointHighFor(plan)
       : config.setpointLowFor(plan);
@@ -722,11 +751,18 @@ BreathingConfig breathingFor(
   double depth, {
   required PlanEngineConfig config,
   PlanSegment? segment,
+  bool onFinalAscent = false,
 }) {
   final mode = modeFor(plan, segment);
   if (mode == domain.PlanMode.ccr) {
     return ClosedCircuit(
-      setpoint: setpointAt(plan, depth, config: config, segment: segment),
+      setpoint: setpointAt(
+        plan,
+        depth,
+        config: config,
+        segment: segment,
+        onFinalAscent: onFinalAscent,
+      ),
       diluentFO2: gas.o2 / 100.0,
       diluentFHe: gas.he / 100.0,
     );
@@ -815,7 +851,15 @@ class PlanEngine {
     GasMix gas,
     double depth, {
     PlanSegment? segment,
-  }) => breathingFor(plan, gas, depth, config: config, segment: segment);
+    bool onFinalAscent = false,
+  }) => breathingFor(
+    plan,
+    gas,
+    depth,
+    config: config,
+    segment: segment,
+    onFinalAscent: onFinalAscent,
+  );
 
   /// Computes the schedule for [inputPlan], first resolving this engine's
   /// [config] against the plan's own gas-option overrides (ppO2Bottom,
@@ -1016,6 +1060,7 @@ class PlanEngine {
             setpointLow: config.setpointLowFor(plan),
             setpointHigh: config.setpointHighFor(plan),
             switchDepth: config.setpointSwitchDepthFor(plan),
+            ascentStages: config.ascentSetpointStagesFor(plan),
             diluentFO2: lastLoopSegment == null
                 ? 0.21
                 : lastLoopSegment.gasMix.o2 / 100.0,
@@ -1087,6 +1132,7 @@ class PlanEngine {
           segment.gasMix,
           piece.avgDepth,
           segment: segment,
+          onFinalAscent: leg.onFinalAscent,
         );
         state = model.applySegment(state, piece, breathing);
         final ambient = environment.pressureAtDepth(piece.avgDepth);
@@ -1102,14 +1148,9 @@ class PlanEngine {
       final deeperEnd = leg.deeperEnd;
       // OC ppO2 is ambient x fraction in the plan's water, as the schedule
       // shows it (issue #3913); loop ppO2 is the inspired (setpoint/CMF)
-      // value.
+      // value, at whichever depth of the leg it peaks.
       final segmentMaxPpO2 = segmentIsLoop
-          ? _breathingFor(
-              plan,
-              segment.gasMix,
-              deeperEnd,
-              segment: segment,
-            ).inspiredAt(environment.pressureAtDepth(deeperEnd)).pO2
+          ? _loopPeak(plan, leg, environment).ppO2
           : environment.pressureAtDepth(deeperEnd) * fO2;
       if (segmentMaxPpO2 > maxPpO2) maxPpO2 = segmentMaxPpO2;
 
@@ -1121,6 +1162,7 @@ class PlanEngine {
           segment.gasMix,
           leg.endDepth,
           segment: segment,
+          onFinalAscent: leg.onFinalAscent,
         ),
       );
       // Only report a ceiling once deco is actually owed, the same gate
@@ -1504,8 +1546,13 @@ class PlanEngine {
       final authoredSegmentId = leg.endDepth > leg.startDepth
           ? null
           : _authoredSegmentId(segment.id);
-      BreathingConfig breathingAt(double depth) =>
-          _breathingFor(plan, segment.gasMix, depth, segment: segment);
+      BreathingConfig breathingAt(double depth) => _breathingFor(
+        plan,
+        segment.gasMix,
+        depth,
+        segment: segment,
+        onFinalAscent: leg.onFinalAscent,
+      );
       for (final piece in _breathedPieces(plan, leg, config)) {
         sampleLeg(
           piece.startDepth,
@@ -1569,7 +1616,27 @@ class PlanEngine {
     );
   }
 
-  /// [leg] as it is breathed: whole, or cut at [plan]'s setpoint switch.
+  /// Where and how high the loop's ppO2 peaks on [leg].
+  ({double ppO2, double depth}) _loopPeak(
+    domain.DivePlan plan,
+    ResolvedLeg leg,
+    DiveEnvironment environment,
+  ) => loopLegPeak(
+    leg,
+    stages: _modeFor(plan, leg.segment) == domain.PlanMode.ccr
+        ? config.ascentSetpointStagesFor(plan)
+        : const [],
+    ppO2At: (depth) => _breathingFor(
+      plan,
+      leg.gasMix,
+      depth,
+      segment: leg.segment,
+      onFinalAscent: leg.onFinalAscent,
+    ).inspiredAt(environment.pressureAtDepth(depth)).pO2,
+  );
+
+  /// [leg] as it is breathed: whole, or cut wherever [plan]'s loop changes
+  /// setpoint on it.
   static List<DecoSegment> _breathedPieces(
     domain.DivePlan plan,
     ResolvedLeg leg,
@@ -1583,6 +1650,9 @@ class PlanEngine {
       durationSeconds: leg.durationSeconds,
     ),
     switchDepth: config.setpointSwitchDepthFor(plan),
+    ascentStages: leg.onFinalAscent
+        ? config.ascentSetpointStagesFor(plan)
+        : const [],
   );
 
   /// The diver-authored segment a resolved leg came from, or null for a leg
@@ -2307,13 +2377,34 @@ class PlanEngine {
               actualPpO2: outcome.maxPpO2,
               environment: environment,
             );
-      final workingLimitExceeded = segmentIsLoop
-          ? outcome.maxPpO2 > config.ppO2Working
-          : ppO2OverLimit(outcome.maxPpO2, config.ppO2Working);
+      // A loop on its final ascent is held to the deco limit only: its
+      // ascent setpoint stages may run above the working one (#5923).
+      final workingLimitApplies = !(segmentIsLoop && leg.onFinalAscent);
+      final workingLimitExceeded =
+          workingLimitApplies &&
+          (segmentIsLoop
+              ? outcome.maxPpO2 > config.ppO2Working
+              : ppO2OverLimit(outcome.maxPpO2, config.ppO2Working));
+      // Where the leg's maxPpO2 was taken: a loop can peak above its
+      // deeper end, at an ascent setpoint stage (#5923).
+      final ppO2PeakDepth = segmentIsLoop
+          ? _loopPeak(plan, leg, environment).depth
+          : deeperEnd;
 
-      // Where on this leg a depth limit is first passed (#3738).
+      // Where on this leg a depth limit is first passed (#3738). A loop on
+      // its final ascent changes setpoint at each ascent stage, where a
+      // ppO2 limit can be broken and kept again within the leg (#5923).
+      final onsetBreaks =
+          segmentIsLoop &&
+              leg.onFinalAscent &&
+              _modeFor(plan, segment) == domain.PlanMode.ccr
+          ? [
+              for (final stage in config.ascentSetpointStagesFor(plan))
+                stage.depthMeters,
+            ]
+          : const <double>[];
       int onset(bool Function(double depth) exceeds) =>
-          _legOnset(leg, outcome, exceeds);
+          _legOnset(leg, outcome, exceeds, breaks: onsetBreaks);
       // The same ppO2 the leg's maxPpO2 was taken from, at any depth.
       double ppO2At(double depth) => segmentIsLoop
           ? _breathingFor(
@@ -2321,6 +2412,7 @@ class PlanEngine {
               segment.gasMix,
               depth,
               segment: segment,
+              onFinalAscent: leg.onFinalAscent,
             ).inspiredAt(environment.pressureAtDepth(depth)).pO2
           : environment.pressureAtDepth(depth) * fO2;
       double densityAt(double depth) => gasDensityGPerL(
@@ -2354,7 +2446,7 @@ class PlanEngine {
                 'ppO2 ${outcome.maxPpO2.toStringAsFixed(2)} bar exceeds the '
                 'deco limit',
             atRuntime: onset(decoCeilingBreachedAt),
-            atDepth: deeperEnd,
+            atDepth: ppO2PeakDepth,
             segmentId: segment.id,
             value: outcome.maxPpO2,
             threshold: segmentDecoPpO2,
@@ -2369,7 +2461,7 @@ class PlanEngine {
                 'ppO2 ${outcome.maxPpO2.toStringAsFixed(2)} bar exceeds the '
                 'working limit',
             atRuntime: onset(workingLimitExceededAt),
-            atDepth: deeperEnd,
+            atDepth: ppO2PeakDepth,
             segmentId: segment.id,
             value: outcome.maxPpO2,
             threshold: config.ppO2Working,
@@ -2385,6 +2477,7 @@ class PlanEngine {
         segment.gasMix,
         depth,
         segment: segment,
+        onFinalAscent: leg.onFinalAscent,
       ).inspiredAt(environment.pressureAtDepth(depth)).pO2;
       final inspiredO2 = inspiredO2At(shallowerEnd);
       if (inspiredO2 < _hypoxicPpO2) {
@@ -2683,6 +2776,19 @@ class PlanEngine {
 
     issues.addAll(_modOverrideIssues(plan.tanks, environment, onsets.schedule));
     issues.addAll(scrFlowIssues(plan, config));
+    if (ascentPlan is CcrLoopAscentGas) {
+      issues.addAll(
+        ascentSetpointStageIssues(
+          ascentPlan,
+          legs,
+          staged: (leg) =>
+              _modeFor(plan, leg.segment) == domain.PlanMode.ccr &&
+              leg.segment.setpointBar == null,
+          ppO2Deco: config.ppO2Deco,
+          lastStopDepth: config.lastStopDepth,
+        ),
+      );
+    }
     issues.sort((a, b) => b.severity.index.compareTo(a.severity.index));
     return issues;
   }
@@ -2740,13 +2846,15 @@ class PlanEngine {
   int _legOnset(
     ResolvedLeg leg,
     SegmentOutcome outcome,
-    bool Function(double depth) exceeds,
-  ) => legOnsetRuntime(
+    bool Function(double depth) exceeds, {
+    Iterable<double> breaks = const [],
+  }) => legOnsetRuntime(
     startRuntime: outcome.startRuntime,
     durationSeconds: outcome.endRuntime - outcome.startRuntime,
     startDepth: leg.startDepth,
     endDepth: leg.endDepth,
     exceeds: exceeds,
+    breaks: breaks,
   );
 
   /// The loop can die anywhere, and carrying a bailout gas does not help
@@ -3234,6 +3342,11 @@ class PlanEngine {
     final isCcr = plan.mode == domain.PlanMode.ccr;
     double? previousFO2;
     double? previousFHe;
+    final setpoints = SetpointChangeTracker();
+
+    // The setpoint a computed-ascent line breathes, or null off a CCR loop.
+    double? ascentSetpointAt(double atDepth) =>
+        ascentPlan is CcrLoopAscentGas ? ascentPlan.setpointAt(atDepth) : null;
 
     // The loop's real inspired ppO2 at a depth: on CCR always the setpoint
     // (clamped to alveolar pressure where the diluent can no longer dilute
@@ -3281,7 +3394,11 @@ class PlanEngine {
       // the same convention so the two tables read alike.
       double? physicsDepth,
       List<PlanFoldedTravel> foldedTravel = const [],
+      // The CCR setpoint the line breathes, null off the loop: a line whose
+      // setpoint differs from the last loop line's is marked (#5923).
+      double? setpoint,
     }) {
+      final setpointChanged = setpoints.changesTo(setpoint);
       final lastFO2 = previousFO2;
       final lastFHe = previousFHe;
       final switched =
@@ -3300,6 +3417,7 @@ class PlanEngine {
           gasFHe: fHe,
           tankId: tankId,
           gasSwitch: switched,
+          setpointChange: setpointChanged,
           airBreakSeconds: airBreakSeconds,
           airBreakTankId: airBreakTankId,
           ppO2: ppO2Override ?? environment.pressureAtDepth(pDepth) * fO2,
@@ -3344,7 +3462,17 @@ class PlanEngine {
                 leg.gasMix,
                 leg.endDepth,
                 segment: segment,
+                onFinalAscent: leg.onFinalAscent,
               ).inspiredAt(environment.pressureAtDepth(leg.endDepth)).pO2
+            : null,
+        setpoint: _modeFor(plan, segment) == domain.PlanMode.ccr
+            ? setpointAt(
+                plan,
+                leg.endDepth,
+                config: config,
+                segment: segment,
+                onFinalAscent: leg.onFinalAscent,
+              )
             : null,
       );
     }
@@ -3368,19 +3496,32 @@ class PlanEngine {
     void addTravel(double from, double to, int duration, int arrival) {
       if (ascentPlan is LoopAscentGas) {
         // The loop's displayed gas never changes mid-ascent (it stays on
-        // the last segment's diluent or supply gas down to the surface), so
-        // there is nothing to split here.
-        add(
-          kind: PlanScheduleRowKind.ascent,
-          depth: to,
-          duration: duration,
-          runtime: arrival,
-          fO2: ascentPlan.supplyFO2,
-          fHe: ascentPlan.supplyFHe,
-          tankId: travelTankId(from),
-          physicsDepth: from,
-          ppO2Override: loopPpO2At(from),
-        );
+        // the last segment's diluent or supply gas down to the surface),
+        // but a CCR setpoint does: split at the switch depth and at every
+        // ascent setpoint stage crossed, as the tissue walk does, so a
+        // change with no stop line after it still shows (#5923). A
+        // semi-closed loop has no switch depths, so it stays one line.
+        var legArrival = arrival - duration;
+        for (final span in splitAscentLeg(
+          ascentPlan,
+          fromDepth: from,
+          toDepth: to,
+          seconds: duration,
+        )) {
+          legArrival += span.seconds;
+          add(
+            kind: PlanScheduleRowKind.ascent,
+            depth: span.toDepth,
+            duration: span.seconds,
+            runtime: legArrival,
+            fO2: ascentPlan.supplyFO2,
+            fHe: ascentPlan.supplyFHe,
+            tankId: travelTankId(span.fromDepth),
+            physicsDepth: span.fromDepth,
+            ppO2Override: loopPpO2At(span.fromDepth),
+            setpoint: ascentSetpointAt(span.fromDepth),
+          );
+        }
         return;
       }
       // OC: split at every gas-switch depth crossed, so each sub-leg prints
@@ -3460,6 +3601,7 @@ class PlanEngine {
         airBreakSeconds: stop.airBreakSeconds,
         airBreakTankId: stop.airBreakTankId,
         ppO2Override: loopPpO2At(stop.depthMeters),
+        setpoint: ascentSetpointAt(stop.depthMeters),
         foldedTravel: i > 0 && travel > 0
             ? foldTravel(depth, stop.depthMeters, travel)
             : const [],

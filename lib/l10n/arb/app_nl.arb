@@ -21628,5 +21628,19 @@
   "training_flags_beachChequered_where": "VK en andere landen",
   "training_flags_beachPurple_name": "Paars",
   "training_flags_beachPurple_means": "Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen; niet bedoeld als haaienwaarschuwing",
-  "training_flags_beachPurple_where": "VS"
+  "training_flags_beachPurple_where": "VS",
+  "ccrAscentStages_title": "Setpoint-wissels bij de opstijging",
+  "ccrAscentStages_setpoint": "Setpoint",
+  "ccrAscentStages_depth": "Diepte",
+  "ccrAscentStages_add": "Wissel toevoegen",
+  "ccrAscentStages_remove": "Wissel verwijderen",
+  "ccrAscentStages_duplicateDepth": "Niet gebruikt: een andere wissel heeft dezelfde diepte",
+  "ccrAscentStages_item": "{setpoint} bar vanaf {depth}",
+  "ccrAscentStages_none": "Geen: de opstijging houdt de setpoints hierboven",
+  "ccrAscentStages_offNote": "Geen setpoint-wissels bij de opstijging van dit plan",
+  "ccrAscentStages_info": "Verhoog het setpoint in stappen bij de opstijging: vanaf elke diepte omhoog houdt de loop dat setpoint tot de volgende wissel het overneemt. Een plan gebruikt deze tenzij het eigen wissels instelt.",
+  "plannerCanvas_issue_setpointStageAboveReach": "Setpoint {setpoint} bar is onbereikbaar op {depth}: de loop geeft daar hooguit {bound} bar",
+  "plannerCanvas_issue_setpointStageBelowDiluent": "Setpoint {setpoint} bar ligt onder de {bound} bar die het diluent op {depth} alleen geeft",
+  "settings_conflict_field_ccrAscentSetpointStages": "Setpoint-wissels bij de opstijging",
+  "settings_conflict_field_ascentSetpointStages": "Setpoint-wissels bij de opstijging"
 }

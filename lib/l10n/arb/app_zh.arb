@@ -21628,5 +21628,19 @@
   "training_flags_beachChequered_where": "英国及其他国家",
   "training_flags_beachPurple_name": "紫旗",
   "training_flags_beachPurple_means": "有水母或魟鱼等危险海洋生物（并非用于警示鲨鱼）",
-  "training_flags_beachPurple_where": "美国"
+  "training_flags_beachPurple_where": "美国",
+  "ccrAscentStages_title": "上升时的设定点切换",
+  "ccrAscentStages_setpoint": "设定点",
+  "ccrAscentStages_depth": "深度",
+  "ccrAscentStages_add": "添加切换",
+  "ccrAscentStages_remove": "移除切换",
+  "ccrAscentStages_duplicateDepth": "未使用：另一个切换使用相同深度",
+  "ccrAscentStages_item": "从 {depth} 起 {setpoint} bar",
+  "ccrAscentStages_none": "无：上升时保持上方的设定点",
+  "ccrAscentStages_offNote": "此计划的上升中没有设定点切换",
+  "ccrAscentStages_info": "在上升时分阶段提高设定点：从每个深度往上，回路保持该设定点，直到下一个切换接替。计划会使用这些设置，除非它设定了自己的切换。",
+  "plannerCanvas_issue_setpointStageAboveReach": "设定点 {setpoint} bar 在 {depth} 无法达到：回路在该处最多提供 {bound} bar",
+  "plannerCanvas_issue_setpointStageBelowDiluent": "设定点 {setpoint} bar 低于稀释气在 {depth} 单独提供的 {bound} bar",
+  "settings_conflict_field_ccrAscentSetpointStages": "上升时的设定点切换",
+  "settings_conflict_field_ascentSetpointStages": "上升时的设定点切换"
 }

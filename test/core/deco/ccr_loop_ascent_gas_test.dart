@@ -3,15 +3,25 @@ import 'package:submersion/core/deco/ascent/ccr_loop_ascent_gas.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 
-CcrLoopAscentGas _loop({double switchDepth = 10.0}) => CcrLoopAscentGas(
+CcrLoopAscentGas _loop({
+  double switchDepth = 10.0,
+  List<SetpointStage> ascentStages = const [],
+}) => CcrLoopAscentGas(
   environment: DiveEnvironment.standard,
   setpointLow: 0.7,
   setpointHigh: 1.3,
   switchDepth: switchDepth,
   diluentFO2: 0.18,
   diluentFHe: 0.45,
+  ascentStages: ascentStages,
 );
+
+const _staged = [
+  SetpointStage(depthMeters: 6, setpointBar: 1.5),
+  SetpointStage(depthMeters: 21, setpointBar: 1.4),
+];
 
 void main() {
   test('effective fractions at 40 m match the python vector', () {
@@ -62,6 +72,45 @@ void main() {
     expect(loop.switchDepthsBetween(21.0, 3.0), [10.0]);
     expect(loop.switchDepthsBetween(9.0, 3.0), isEmpty);
     expect(loop.switchDepthsBetween(40.0, 12.0), isEmpty);
+  });
+
+  group('ascent setpoint stages (#5923)', () {
+    test('setpointAt takes each stage from its depth up', () {
+      final loop = _loop(ascentStages: _staged);
+      expect(loop.setpointAt(40.0), 1.3);
+      expect(loop.setpointAt(21.0), 1.4);
+      expect(loop.setpointAt(12.0), 1.4);
+      // Shallower than a stage, the stages win over the low setpoint.
+      expect(loop.setpointAt(9.0), 1.4);
+      expect(loop.setpointAt(6.0), 1.5);
+      expect(loop.setpointAt(3.0), 1.5);
+    });
+
+    test('the switch still applies deeper than the first stage', () {
+      final loop = _loop(switchDepth: 30, ascentStages: _staged);
+      expect(loop.setpointAt(40.0), 1.3);
+      expect(loop.setpointAt(25.0), 0.7);
+      expect(loop.setpointAt(21.0), 1.4);
+    });
+
+    test('switchDepthsBetween splits at every change crossed, deep first', () {
+      final loop = _loop(switchDepth: 30, ascentStages: _staged);
+      expect(loop.switchDepthsBetween(40.0, 0.0), [30.0, 21.0, 6.0]);
+      expect(loop.switchDepthsBetween(21.0, 6.0), isEmpty);
+      expect(loop.switchDepthsBetween(24.0, 3.0), [21.0, 6.0]);
+    });
+
+    test('a switch shallower than the first stage splits nothing', () {
+      // From 21 m up the stages decide, so the 10 m switch changes nothing.
+      final loop = _loop(ascentStages: _staged);
+      expect(loop.switchDepthsBetween(40.0, 0.0), [21.0, 6.0]);
+    });
+
+    test('inspiredPpO2At follows the stages', () {
+      final loop = _loop(ascentStages: _staged);
+      expect(loop.inspiredPpO2At(15.0), 1.4);
+      expect(loop.inspiredPpO2At(6.0), 1.5);
+    });
   });
 
   test('no break gas: air breaks never apply to the loop', () {

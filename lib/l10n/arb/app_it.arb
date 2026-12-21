@@ -21628,5 +21628,19 @@
   "training_flags_beachChequered_where": "Regno Unito e altri paesi",
   "training_flags_beachPurple_name": "Viola",
   "training_flags_beachPurple_means": "Fauna marina pericolosa come meduse o razze; non pensata per segnalare squali",
-  "training_flags_beachPurple_where": "Stati Uniti"
+  "training_flags_beachPurple_where": "Stati Uniti",
+  "ccrAscentStages_title": "Cambi di setpoint in risalita",
+  "ccrAscentStages_setpoint": "Setpoint",
+  "ccrAscentStages_depth": "Profondità",
+  "ccrAscentStages_add": "Aggiungi cambio",
+  "ccrAscentStages_remove": "Rimuovi cambio",
+  "ccrAscentStages_duplicateDepth": "Non usato: un altro cambio ha la stessa profondità",
+  "ccrAscentStages_item": "{setpoint} bar da {depth}",
+  "ccrAscentStages_none": "Nessuno: la risalita mantiene i setpoint sopra",
+  "ccrAscentStages_offNote": "Nessun cambio di setpoint nella risalita di questo piano",
+  "ccrAscentStages_info": "Alza il setpoint a gradini in risalita: da ogni profondità in su, il circuito usa quel setpoint finché subentra il cambio successivo. Un piano li usa a meno che non ne imposti di propri.",
+  "plannerCanvas_issue_setpointStageAboveReach": "Il setpoint di {setpoint} bar non è raggiungibile a {depth}: il circuito dà al massimo {bound} bar lì",
+  "plannerCanvas_issue_setpointStageBelowDiluent": "Il setpoint di {setpoint} bar è sotto i {bound} bar che il diluente da solo dà a {depth}",
+  "settings_conflict_field_ccrAscentSetpointStages": "Cambi di setpoint in risalita",
+  "settings_conflict_field_ascentSetpointStages": "Cambi di setpoint in risalita"
 }

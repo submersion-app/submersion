@@ -21628,5 +21628,19 @@
   "training_flags_beachChequered_where": "المملكة المتحدة وبلدان أخرى",
   "training_flags_beachPurple_name": "بنفسجي",
   "training_flags_beachPurple_means": "كائنات بحرية خطرة مثل قناديل البحر أو الراي، وليس المقصود به التحذير من أسماك القرش",
-  "training_flags_beachPurple_where": "الولايات المتحدة"
+  "training_flags_beachPurple_where": "الولايات المتحدة",
+  "ccrAscentStages_title": "تبديلات نقطة الضبط أثناء الصعود",
+  "ccrAscentStages_setpoint": "نقطة الضبط",
+  "ccrAscentStages_depth": "العمق",
+  "ccrAscentStages_add": "إضافة تبديل",
+  "ccrAscentStages_remove": "إزالة التبديل",
+  "ccrAscentStages_duplicateDepth": "غير مستخدم: تبديل آخر له العمق نفسه",
+  "ccrAscentStages_item": "{setpoint} bar من {depth}",
+  "ccrAscentStages_none": "لا شيء: يحتفظ الصعود بنقاط الضبط أعلاه",
+  "ccrAscentStages_offNote": "لا تبديلات لنقطة الضبط في صعود هذه الخطة",
+  "ccrAscentStages_info": "ارفع نقطة الضبط على مراحل أثناء الصعود: من كل عمق فما فوق، تعمل الدائرة على نقطة الضبط تلك حتى يتولى التبديل التالي. تستخدم الخطة هذه القيم ما لم تحدد قيمها الخاصة.",
+  "plannerCanvas_issue_setpointStageAboveReach": "نقطة الضبط {setpoint} bar غير قابلة للبلوغ عند {depth}: تعطي الدائرة هناك {bound} bar على الأكثر",
+  "plannerCanvas_issue_setpointStageBelowDiluent": "نقطة الضبط {setpoint} bar أقل من {bound} bar التي يعطيها المخفف وحده عند {depth}",
+  "settings_conflict_field_ccrAscentSetpointStages": "تبديلات نقطة الضبط أثناء الصعود",
+  "settings_conflict_field_ascentSetpointStages": "تبديلات نقطة الضبط أثناء الصعود"
 }

@@ -72480,4 +72480,62 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'アメリカ';
+
+  @override
+  String get ccrAscentStages_title => '浮上時のセットポイント切り替え';
+
+  @override
+  String get ccrAscentStages_setpoint => 'セットポイント';
+
+  @override
+  String get ccrAscentStages_depth => '水深';
+
+  @override
+  String get ccrAscentStages_add => '切り替えを追加';
+
+  @override
+  String get ccrAscentStages_remove => '切り替えを削除';
+
+  @override
+  String get ccrAscentStages_duplicateDepth => '未使用: 別の切り替えが同じ深度です';
+
+  @override
+  String ccrAscentStages_item(String setpoint, String depth) {
+    return '$depthから$setpoint bar';
+  }
+
+  @override
+  String get ccrAscentStages_none => 'なし: 浮上中は上記のセットポイントを維持';
+
+  @override
+  String get ccrAscentStages_offNote => 'このプランの浮上にセットポイント切り替えはありません';
+
+  @override
+  String get ccrAscentStages_info =>
+      '浮上中にセットポイントを段階的に上げます: 各水深から上では、次の切り替えまでループがそのセットポイントで動作します。プランは独自に設定しない限りこれを使用します。';
+
+  @override
+  String plannerCanvas_issue_setpointStageAboveReach(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'セットポイント$setpoint barは$depthでは到達できません: ループはそこで最大$bound barです';
+  }
+
+  @override
+  String plannerCanvas_issue_setpointStageBelowDiluent(
+    String setpoint,
+    String depth,
+    String bound,
+  ) {
+    return 'セットポイント$setpoint barは$depthで希釈ガスだけが与える$bound barを下回っています';
+  }
+
+  @override
+  String get settings_conflict_field_ccrAscentSetpointStages =>
+      '浮上時のセットポイント切り替え';
+
+  @override
+  String get settings_conflict_field_ascentSetpointStages => '浮上時のセットポイント切り替え';
 }

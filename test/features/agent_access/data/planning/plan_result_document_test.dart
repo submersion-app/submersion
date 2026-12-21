@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/features/agent_access/data/planning/plan_request.dart';
 import 'package:submersion/features/agent_access/data/planning/plan_request_series.dart';
@@ -93,6 +94,32 @@ void main() {
     expect(doc['cns_end_percent'], greaterThan(0));
     expect(doc['otu_total'], greaterThan(0));
     expect(doc['issues'], isA<List>());
+  });
+
+  test('a schedule row says where the loop changes setpoint (#5923)', () {
+    final oc = (compute(deco).single['schedule']! as List).cast<Map>();
+    expect(oc.every((row) => row['setpoint_change'] == false), isTrue);
+
+    final ccr =
+        (compute({
+                  'dives': [
+                    {
+                      'mode': 'ccr',
+                      'tanks': [
+                        {
+                          'volume_l': 3,
+                          'o2_fraction': 1.0,
+                          'role': 'oxygenSupply',
+                        },
+                        {'volume_l': 3, 'role': 'diluent'},
+                      ],
+                      'bottom': {'depth_m': 30, 'time_s': 1200},
+                    },
+                  ],
+                }).single['schedule']!
+                as List)
+            .cast<Map>();
+    expect(ccr.where((row) => row['setpoint_change'] == true), isNotEmpty);
   });
 
   test('a deco dive has no NDL at the bottom, and says it is in deco', () {
@@ -231,6 +258,26 @@ void main() {
     // Off breathes the low setpoint at depth too.
     expect(effectiveSettings(off, config)['setpoint_high_bar'], {
       'value': config.ccrSetpointLow,
+      'source': 'plan',
+    });
+
+    // No ascent stages in the diver's Settings; a plan's own are its own,
+    // deepest first (#5923).
+    expect(settings['ascent_setpoint_stages'], {
+      'value': const <Object>[],
+      'source': 'settings',
+    });
+    final staged = built.stored.dives.single.plan.copyWith(
+      ascentSetpointStages: const [
+        SetpointStage(depthMeters: 6, setpointBar: 1.5),
+        SetpointStage(depthMeters: 21, setpointBar: 1.4),
+      ],
+    );
+    expect(effectiveSettings(staged, config)['ascent_setpoint_stages'], {
+      'value': [
+        {'depth_m': 21.0, 'setpoint_bar': 1.4},
+        {'depth_m': 6.0, 'setpoint_bar': 1.5},
+      ],
       'source': 'plan',
     });
 

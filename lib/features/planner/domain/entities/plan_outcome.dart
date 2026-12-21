@@ -79,6 +79,15 @@ enum PlanIssueType {
   noUsableGas,
   diluentModExceeded,
 
+  /// A CCR ascent setpoint stage the loop cannot hold where it is breathed
+  /// (#5923): above the most the loop reaches there (pure O2 at that depth,
+  /// less water vapour), or below what the diluent alone gives. A warning
+  /// at the deepest point the stage is in force; a note when it is held
+  /// there but not up to the next stage or the last stop. [PlanIssue.
+  /// atDepth] is the depth checked, [PlanIssue.value] the setpoint and
+  /// [PlanIssue.threshold] the bound it passes, in bar.
+  setpointStageUnreachable,
+
   /// An authored segment takes the diver shallower than the deco ceiling,
   /// skipping stops the plan still owes (#3354). Unlike the limit-exceeded
   /// types, [PlanIssue.value] is the ceiling (the depth the diver had to
@@ -537,6 +546,11 @@ class PlanScheduleRow extends Equatable {
   /// line before, which is what the table highlights: a diver scans for the
   /// switches, not for the gas repeated on every line.
   final bool gasSwitch;
+
+  /// True where a CCR loop's setpoint differs from the line before's (the
+  /// switch by depth, or an ascent setpoint stage, #5923), which the table
+  /// highlights the way it does a gas switch.
+  final bool setpointChange;
   final int airBreakSeconds;
 
   /// The cylinder [airBreakSeconds] are breathed from, or null on a line with
@@ -573,6 +587,7 @@ class PlanScheduleRow extends Equatable {
     required this.gasFHe,
     this.tankId,
     this.gasSwitch = false,
+    this.setpointChange = false,
     this.airBreakSeconds = 0,
     this.airBreakTankId,
     this.ppO2 = 0.0,
@@ -593,6 +608,7 @@ class PlanScheduleRow extends Equatable {
     gasFHe,
     tankId,
     gasSwitch,
+    setpointChange,
     airBreakSeconds,
     airBreakTankId,
     ppO2,

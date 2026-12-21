@@ -28,6 +28,7 @@ import 'package:submersion/features/planner/domain/services/plan_gas_switches.da
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
+import 'package:submersion/features/planner/domain/services/setpoint_change_tracker.dart';
 import 'package:submersion/features/planner/domain/services/setpoint_switch_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/domain/services/tank_usage_order.dart';
@@ -509,6 +510,9 @@ class BailoutSolver {
           segment,
           stretch,
           switchDepth: config.setpointSwitchDepthFor(plan),
+          ascentStages: leg.onFinalAscent
+              ? config.ascentSetpointStagesFor(plan)
+              : const [],
         )) {
           // Same mode-aware breathing PlanEngine.compute replays authored
           // legs with: a segment can override to PlanMode.oc for a
@@ -521,6 +525,7 @@ class BailoutSolver {
             piece.avgDepth,
             config: config,
             segment: segment,
+            onFinalAscent: leg.onFinalAscent,
           );
           state = model.applySegment(state, piece, breathing);
           final ambient = environment.pressureAtDepth(piece.avgDepth);
@@ -797,6 +802,7 @@ class BailoutSolver {
     final rows = <PlanScheduleRow>[];
     double? previousFO2;
     double? previousFHe;
+    final setpoints = SetpointChangeTracker();
 
     void add(ResolvedLeg leg, {required int duration, required double depth}) {
       final fO2 = leg.segment.gasMix.o2 / 100.0;
@@ -821,7 +827,19 @@ class BailoutSolver {
               depth,
               config: config,
               segment: leg.segment,
+              onFinalAscent: leg.onFinalAscent,
             ).inspiredAt(ambient).pO2;
+      // Marked as PlanEngine marks its own table (#5923).
+      final setpoint = modeFor(plan, leg.segment) == domain.PlanMode.ccr
+          ? setpointAt(
+              plan,
+              depth,
+              config: config,
+              segment: leg.segment,
+              onFinalAscent: leg.onFinalAscent,
+            )
+          : null;
+      final setpointChanged = setpoints.changesTo(setpoint);
       rows.add(
         PlanScheduleRow(
           kind: switch (leg.phase) {
@@ -839,6 +857,7 @@ class BailoutSolver {
           gasFHe: fHe,
           tankId: leg.tankId,
           gasSwitch: switched,
+          setpointChange: setpointChanged,
           ppO2: ppO2,
           // Floored at 0 m, same as PlanEngine's END column: GasMix.end()
           // goes negative for a helium-rich mix at shallow depth.

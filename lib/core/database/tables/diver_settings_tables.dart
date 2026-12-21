@@ -201,6 +201,11 @@ class DiverSettings extends Table {
   // overrides it.
   RealColumn get ccrSetpointSwitchDepth =>
       real().withDefault(const Constant(10.0))();
+
+  /// The setpoints a CCR plan's loop rises to on the ascent, each from its
+  /// own depth up (v464, issue #5923): a JSON list of `{"depthM",
+  /// "setpointBar"}`. Null or empty is none. A plan's own list overrides it.
+  TextColumn get ccrAscentSetpointStages => text().nullable()();
   RealColumn get ccrDiluentModPpO2 => real().withDefault(const Constant(1.6))();
   IntColumn get cnsWarningThreshold =>
       integer().withDefault(const Constant(80))();
