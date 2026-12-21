@@ -28,10 +28,14 @@ class _Saver implements SpeciesReviewSaver {
   final saved = <SpeciesReviewEdits>[];
   Object? failure;
 
+  /// While set, a save waits for it, as a long one does.
+  Completer<void>? hold;
+
   @override
   Future<void> save(SpeciesReviewEdits edits, List<ReviewGroup> groups) async {
     if (failure != null) throw failure!;
     saved.add(edits);
+    await hold?.future;
   }
 
   @override
@@ -693,6 +697,107 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text("Couldn't save. Try again."), findsOneWidget);
     expect(find.text('Tagged'), findsOneWidget);
+  });
+
+  group('while and after a save (issue #5996)', () {
+    /// The page over a review whose first read lists [tagRow] and
+    /// [suggestedRow] and whose later reads wait for [reload].
+    Future<void> pumpReloading(
+      WidgetTester tester,
+      Completer<List<ReviewGroup>> reload,
+    ) async {
+      saver = _Saver();
+      var reads = 0;
+      await tester.pumpWidget(
+        await mediaTestApp(
+          overrides: [
+            speciesReviewProvider(scope).overrideWith((ref) async {
+              if (reads++ > 0) return reload.future;
+              return [
+                ReviewGroup(
+                  kind: ReviewGroupKind.dive,
+                  diveId: 'd1',
+                  tagged: [tagRow],
+                  suggested: [suggestedRow],
+                ),
+              ];
+            }),
+            speciesReviewSaverProvider.overrideWithValue(saver),
+            recordedNearbyListProvider.overrideWith(
+              (ref, request) async => null,
+            ),
+          ],
+          home: const SpeciesReviewPage(scope: scope),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final keepTag = find.byKey(const ValueKey('species_review_keep_s:sp1'));
+    final keepSuggestion = find.byKey(
+      const ValueKey('species_review_keep_g:1'),
+    );
+
+    testWidgets('the answers stay on their cards until the review has read '
+        'what was saved', (tester) async {
+      final reload = Completer<List<ReviewGroup>>();
+      await pumpReloading(tester, reload);
+      await tester.tap(keepTag);
+      await tester.pumpAndSettle();
+      await tester.tap(save());
+      await tester.pump();
+      await tester.pump();
+
+      // Saved, the review not read again yet: still answered.
+      expect(saver.saved, hasLength(1));
+      expect(find.text('Tagged'), findsOneWidget);
+      expect(find.text('Answered 1 of 2'), findsOneWidget);
+
+      reload.complete(const []);
+      await tester.pumpAndSettle();
+      expect(find.text('Nothing to review'), findsOneWidget);
+      expect(tester.widget<AppBarTextAction>(save()).onPressed, isNull);
+    });
+
+    testWidgets('a review that cannot be read again after a save still '
+        'clears what was saved', (tester) async {
+      final reload = Completer<List<ReviewGroup>>();
+      await pumpReloading(tester, reload);
+      await tester.tap(keepTag);
+      await tester.pumpAndSettle();
+      await tester.tap(save());
+      await tester.pump();
+
+      reload.completeError(StateError('no logbook'));
+      await tester.pumpAndSettle();
+      expect(find.text("Couldn't save. Try again."), findsNothing);
+      expect(tester.widget<AppBarTextAction>(save()).onPressed, isNull);
+    });
+
+    testWidgets('nothing can be answered while a save runs, so no answer is '
+        'lost to it', (tester) async {
+      final reload = Completer<List<ReviewGroup>>();
+      await pumpReloading(tester, reload);
+      final hold = saver.hold = Completer<void>();
+      await tester.tap(keepTag);
+      await tester.pumpAndSettle();
+      await tester.tap(save());
+      await tester.pump();
+
+      expect(
+        find.byKey(const ValueKey('species_review_answer_menu')),
+        findsOneWidget,
+      );
+      expect(find.byType(PopupMenuButton<ReviewAnswerAll>), findsNothing);
+      await tester.tap(keepSuggestion, warnIfMissed: false);
+      await tester.pump();
+      expect(find.text('Answered 1 of 2'), findsOneWidget);
+
+      hold.complete();
+      reload.complete(const []);
+      await tester.pumpAndSettle();
+      expect(saver.saved.single.decisionFor('g:1', 'b'), isNull);
+    });
   });
 
   testWidgets('a decision whose row a reload replaced is dropped: nothing '

@@ -141,10 +141,10 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
           actions: [
             SpeciesReviewAnswerMenu(
               key: const ValueKey('species_review_answer_menu'),
-              answers: headed
-                  ? _acrossDives(l10n, groups)
-                  : groups.isEmpty
+              answers: _saving || groups.isEmpty
                   ? const []
+                  : headed
+                  ? _acrossDives(l10n, groups)
                   : _answers(l10n, groups.single),
             ),
             AppBarTextAction(
@@ -217,7 +217,13 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     final rows = [...tags, ...group.suggested];
     Widget card(ReviewRow row, {required bool tagged}) => Padding(
       padding: const EdgeInsets.only(bottom: Spacing.s8),
-      child: _row(group, row, tagged: tagged),
+      // Nothing is answered while a save runs: the answers are cleared
+      // once it is over, so one given meanwhile would be lost unwritten.
+      // The list still scrolls.
+      child: IgnorePointer(
+        ignoring: _saving,
+        child: _row(group, row, tagged: tagged),
+      ),
     );
     return [
       if (headed)
@@ -226,7 +232,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
           title: _heading(context.l10n, group),
           done: rows.where(_edits.value.isRowSettled).length,
           total: rows.length,
-          answers: _answers(context.l10n, group),
+          answers: _saving ? const [] : _answers(context.l10n, group),
         ),
       for (final row in tags) card(row, tagged: true),
       for (final row in group.suggested) card(row, tagged: false),
@@ -352,6 +358,11 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     setState(() => _saving = true);
     try {
       await ref.read(speciesReviewSaverProvider).save(_edits.value, groups);
+      // The answers stay on their cards until the review has read what
+      // was saved: the save holds the review's reload until it is over, so
+      // cleared at once every answered card stood unanswered again until
+      // the reload came (issue #5996).
+      await _readAgain();
       if (mounted) _edits.value = SpeciesReviewEdits.none;
     } on Object catch (e, stack) {
       // The decisions stay, so Save can be tried again.
@@ -363,6 +374,23 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
       }
     } finally {
       if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  /// The review read again after a save. A read that fails is the page's
+  /// to show; the save itself is done.
+  Future<void> _readAgain() async {
+    if (!mounted) return;
+    final review = speciesReviewProvider(widget.scope);
+    ref.invalidate(review);
+    try {
+      await ref.read(review.future);
+    } on Object catch (e, stack) {
+      _log.warning(
+        'Species review not read again after a save',
+        error: e,
+        stackTrace: stack,
+      );
     }
   }
 
