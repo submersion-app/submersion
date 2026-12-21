@@ -317,6 +317,72 @@ void main() {
     expect(beforeBranch.gasMix, const GasMix(o2: 28));
   });
 
+  test('a lost hose stays on the plan as its stand-in (#5753)', () {
+    // Losing the hose is the umbilical failure: the minutes breathed on it
+    // before the branch keep its gas, not the bailout's.
+    const tanks = [
+      DiveTank(
+        id: 'bail',
+        volume: 7,
+        workingPressure: 232,
+        startPressure: 200,
+        gasMix: GasMix(o2: 32),
+        role: TankRole.bailout,
+      ),
+      DiveTank(
+        id: 'hose',
+        order: 1,
+        gasMix: GasMix(o2: 28),
+        role: TankRole.surfaceSupply,
+      ),
+    ];
+    final base = _request(
+      d,
+      branchSeconds: 900,
+      interventions: const [LoseTankIntervention(tankId: 'hose')],
+    );
+    final request = ScenarioRequest(
+      diveId: base.diveId,
+      depths: base.depths,
+      timestamps: base.timestamps,
+      diveMode: base.diveMode,
+      tanks: tanks,
+      gasSwitches: const [],
+      tankPressures: const {},
+      startCns: 0,
+      startOtu: 0,
+      settings: base.settings,
+      scenario: base.scenario,
+    );
+    final dive = Dive(
+      id: 'd',
+      dateTime: DateTime(2026, 9, 25, 9),
+      diveMode: DiveMode.oc,
+      tanks: tanks,
+      profile: _dive(d).profile,
+    );
+    final result = buildScenarioPlanHandoff(
+      request: request,
+      outcome: const ScenarioEngine().run(request),
+      scenario: request.scenario,
+      dive: dive,
+      profile: dive.profile,
+      gasSwitches: const [],
+      defaults: _defaults(),
+      planName: 'x',
+    );
+    expect(result.notes, contains(ScenarioHandoffNote.lostTankKept));
+    // As the planner loads it.
+    final loaded = withoutSuitInflationCylinders(result.plan);
+
+    final standIn = loaded.tanks.singleWhere((t) => t.id == 'hose');
+    expect(standIn.role.isPlannable, isTrue);
+    expect(standIn.gasMix, const GasMix(o2: 28));
+    final beforeBranch = loaded.segments.first;
+    expect(beforeBranch.tankId, 'hose');
+    expect(beforeBranch.gasMix, const GasMix(o2: 28));
+  });
+
   test('every hand-off gets fresh segment and hypothetical tank ids', () {
     // Plan segments and tanks are stored keyed by id alone, so two saved
     // hand-offs must never share one.

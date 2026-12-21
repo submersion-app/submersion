@@ -134,7 +134,10 @@ ScenarioPlanHandoffResult buildScenarioPlanHandoff({
     final breathedBefore = converted.segments.any((s) => s.tankId == i.tankId);
     final lost = original[i.tankId];
     if (breathedBefore && lost != null && !tanks.any((t) => t.id == lost.id)) {
-      tanks = [...tanks, lost]..sort((a, b) => a.order.compareTo(b.order));
+      // A lost hose stays as its stand-in (issue #5753), or loading the
+      // plan would strip it and move its segments onto another cylinder.
+      tanks = [...tanks, standIns[lost.id] ?? lost]
+        ..sort((a, b) => a.order.compareTo(b.order));
       notes.add(ScenarioHandoffNote.lostTankKept);
     }
   }
