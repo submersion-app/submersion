@@ -321,6 +321,12 @@ class LakeOfflineStore {
         await part.delete();
         throw const LakeDownloadException(LakeDownloadFailure.checksumMismatch);
       }
+      // Hashing a large archive takes seconds, with Stop still offered: a
+      // cancel meanwhile keeps the lake unpublished too. The complete
+      // partial file stays, so a new download only has to verify it.
+      if (job.checkCancelled()) {
+        throw const LakeDownloadException(LakeDownloadFailure.cancelled);
+      }
       // The entry first: an archive under its final name always has one.
       await _writeMetadata(water, manifest);
       await part.rename(target.path);

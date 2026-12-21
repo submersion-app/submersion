@@ -47,12 +47,17 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
   _built;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     // The coverage fetches only when asked: on a fresh install that opened
     // no lake screen or terrain yet, nothing else would, and the lakes would
-    // never be marked (review on #5739). Returns at once when not due.
-    ref.read(lakeLocatorProvider.notifier).refreshIfDue();
+    // never be marked (review on #5739). Runs on every camera move, so a
+    // failed fetch is tried again while the map stays open; it returns at
+    // once when none is due. Not below the zoom that marks lakes, where the
+    // map has no use for them.
+    if (MapCamera.of(context).zoom >= LakeOutlineLayer.minZoom) {
+      ref.read(lakeLocatorProvider.notifier).refreshIfDue();
+    }
   }
 
   @override

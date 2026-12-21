@@ -337,6 +337,41 @@ void main() {
     });
   });
 
+  test('a cancel while the archive is verified keeps the lake unpublished, '
+      'and the next download only verifies it', () async {
+    final temp = await Directory.systemTemp.createTemp('lake_verify_');
+    addTearDown(() => temp.delete(recursive: true));
+    final water = _water();
+    // Everything is on disk already, so only the verification is left.
+    final part = _partOf(temp, water);
+    await part.writeAsBytes(_archive);
+    final server = _RangeServer({water.asset.url.path: _archive});
+    final store = LakeOfflineStore(
+      temp,
+      client: MockClient.streaming((req, _) => server.handle(req)),
+    );
+    // Not cancelled when asked before the hashing, cancelled from then on.
+    var cancel = false;
+    await expectLater(
+      store.download(
+        water,
+        manifest: _manifestFor(water),
+        cancelled: () {
+          final now = cancel;
+          cancel = true;
+          return now;
+        },
+      ),
+      _fails(LakeDownloadFailure.cancelled),
+    );
+    expect(await _archiveOf(temp, water).exists(), isFalse);
+    expect(await part.exists(), isTrue);
+
+    await store.download(water, manifest: _manifestFor(water));
+    expect(await _archiveOf(temp, water).exists(), isTrue);
+    expect(server.requests, 0);
+  });
+
   test('a cancel on the last progress keeps the lake unpublished', () async {
     final water = _water();
     final server = _RangeServer({water.asset.url.path: _archive});

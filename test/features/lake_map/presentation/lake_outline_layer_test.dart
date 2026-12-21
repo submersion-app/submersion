@@ -17,6 +17,7 @@ void main() {
     double zoom, {
     LatLng center = const LatLng(47.05, 9.05), // inside the fixture lake
     FixedLakeCoverage? coverage,
+    MapController? controller,
   }) async {
     final opened = <String>[];
     final mapTaps = <LatLng>[];
@@ -34,6 +35,7 @@ void main() {
           width: 400,
           height: 400,
           child: FlutterMap(
+            mapController: controller,
             options: MapOptions(
               initialCenter: center,
               initialZoom: zoom,
@@ -78,12 +80,28 @@ void main() {
     expect(find.byKey(const ValueKey('lakeOutlineOpen')), findsNothing);
   });
 
-  testWidgets('the layer asks for the lake pack, which nothing else may '
-      'have done yet', (tester) async {
+  testWidgets('zooming in to where lakes are marked asks for the lake pack, '
+      'which nothing else may have done yet', (tester) async {
     final coverage = _CountingCoverage();
-    await pumpMap(tester, 11, coverage: coverage);
-    expect(coverage.asked, 1);
-    expect(find.byType(PolygonLayer<String>), findsNothing, reason: 'none yet');
+    final controller = MapController();
+    addTearDown(controller.dispose);
+    await pumpMap(
+      tester,
+      LakeOutlineLayer.minZoom - 1,
+      coverage: coverage,
+      controller: controller,
+    );
+    expect(coverage.asked, 0, reason: 'no lake is marked at this zoom');
+
+    controller.move(const LatLng(47.05, 9.05), LakeOutlineLayer.minZoom);
+    await tester.pumpAndSettle();
+    final asked = coverage.asked;
+    expect(asked, isPositive);
+
+    // The map stays open: a later move asks again, for a fetch that failed.
+    controller.move(const LatLng(47.06, 9.05), LakeOutlineLayer.minZoom);
+    await tester.pumpAndSettle();
+    expect(coverage.asked, greaterThan(asked));
   });
 
   testWidgets('zoomed out, the lakes are not marked', (tester) async {
