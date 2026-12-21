@@ -344,6 +344,50 @@ void main() {
       expect(root.listSync(), isEmpty);
     });
 
+    test('a download asked for during a removal starts afresh', () async {
+      // Joined to the download being removed, it failed as cancelled
+      // although the diver had just asked for the lake again.
+      final root = Directory(p.join(temp.path, 'offline'));
+      final first = StreamController<List<int>>();
+      var requests = 0;
+      final store = LakeOfflineStore(
+        root,
+        client: MockClient.streaming((req, _) async {
+          requests++;
+          if (requests == 1) return http.StreamedResponse(first.stream, 206);
+          return http.StreamedResponse(Stream.value(_archive), 206);
+        }),
+      );
+      final water = _water();
+      final started = Completer<void>();
+      final removed = store.download(
+        water,
+        onProgress: (_, _) {
+          if (!started.isCompleted) started.complete();
+        },
+      );
+      first.add(_archive.sublist(0, 100));
+      await started.future;
+      final removing = store.remove(water);
+      final again = store.download(water);
+      first.add(_archive.sublist(100, 200)); // the next chunk sees it
+      unawaited(first.close());
+      await expectLater(
+        removed,
+        throwsA(
+          isA<LakeDownloadException>().having(
+            (e) => e.reason,
+            'reason',
+            LakeDownloadFailure.cancelled,
+          ),
+        ),
+      );
+      await removing;
+      final file = await again;
+      expect(file.existsSync(), isTrue);
+      expect(file.lengthSync(), _archive.length);
+    });
+
     test('a lake removed after its last chunk is not handed out', () async {
       // Removal is seen between chunks only: a download already hashing
       // its last bytes finished and gave its callers a file that the

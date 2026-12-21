@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
@@ -156,8 +157,19 @@ Future<T> readSettled<T>(Ref ref, FutureProvider<T> provider) {
   if (state.hasError) {
     return Future.error(state.error!, state.stackTrace);
   }
-  return ref
-      .read(provider.future)
+  // Its first fetch, settled on its first value or error: listened to, so
+  // a failure arrives as itself (not as the provider disposed while
+  // loading) and at once even while a screen keeps it retrying.
+  final settled = Completer<T>();
+  final sub = ref.listen<AsyncValue<T>>(provider, (_, next) {
+    if (settled.isCompleted) return;
+    if (next.hasValue) {
+      settled.complete(next.value as T);
+    } else if (next.hasError) {
+      settled.completeError(next.error!, next.stackTrace);
+    }
+  }, fireImmediately: true);
+  return settled.future
       .then(
         (value) {
           if (value == null) {
@@ -171,7 +183,8 @@ Future<T> readSettled<T>(Ref ref, FutureProvider<T> provider) {
           reads[provider] = _LastRead(e, st);
           Error.throwWithStackTrace(e, st);
         },
-      );
+      )
+      .whenComplete(sub.close);
 }
 
 /// The outcomes [readSettled] repeats, per reading [Ref] and provider.

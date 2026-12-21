@@ -78,12 +78,19 @@ class LakeOfflineStore {
   /// that cancels leaves alone, and the download stops only when every
   /// joined caller has cancelled. A caller that joins while the last others
   /// cancel gets a fresh run (resuming from the partial file), not their
-  /// cancellation.
+  /// cancellation. A call made while the lake is being removed starts once
+  /// the removal is done, rather than joining the download it stops.
   Future<File> download(
     LakeWater water, {
     void Function(int received, int total)? onProgress,
     bool Function()? cancelled,
   }) {
+    final removal = _removals[water.id];
+    if (removal != null) {
+      return removal.then(
+        (_) => download(water, onProgress: onProgress, cancelled: cancelled),
+      );
+    }
     final key = _file(water).path;
     final seat = _Seat(onProgress, cancelled);
     final running = _inFlight[key];
@@ -98,6 +105,9 @@ class LakeOfflineStore {
   }
 
   final Map<String, _Job> _inFlight = {};
+
+  /// Removals running, by water id.
+  final Map<String, Future<void>> _removals = {};
 
   void _run(String key, LakeWater water, _Job job) {
     final seats = job.seats;
@@ -202,7 +212,19 @@ class LakeOfflineStore {
   /// A running download of the lake is stopped first (its callers get
   /// "cancelled"), at its next chunk: deleting the partial file under it
   /// lost its bytes and failed it with a storage error.
-  Future<void> remove(LakeWater water) async {
+  Future<void> remove(LakeWater water) {
+    final running = _removals[water.id];
+    if (running != null) return running;
+    // A block, not an arrow: whenComplete waits for a future its callback
+    // returns, and Map.remove returns this very removal.
+    final removal = _remove(water).whenComplete(() {
+      _removals.remove(water.id);
+    });
+    _removals[water.id] = removal;
+    return removal;
+  }
+
+  Future<void> _remove(LakeWater water) async {
     final ours = _namePattern(water);
     final running = [
       for (final e in _inFlight.entries)

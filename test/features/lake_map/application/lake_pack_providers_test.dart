@@ -150,6 +150,16 @@ Matcher _fails(LakePackFailure reason) =>
     throwsA(isA<LakePackException>().having((e) => e.reason, 'reason', reason));
 
 void main() {
+  // Reading a manifest registers its captions in a process-wide map, and CI
+  // runs many test files in one isolate: put it back after every test.
+  late Map<String, String> captionsBefore;
+  setUp(() => captionsBefore = Map.of(lakePackSourceCaptions));
+  tearDown(
+    () => lakePackSourceCaptions
+      ..clear()
+      ..addAll(captionsBefore),
+  );
+
   test('nothing published means no pack', () async {
     final c = _container((req) async => http.Response('', 404));
     expect(await _readOnce(c, lakePackManifestProvider.future), isNull);
@@ -273,7 +283,6 @@ void main() {
   });
 
   test('reading the manifest takes the captions of its sources', () async {
-    addTearDown(() => lakePackSourceCaptions.remove('test-survey'));
     final c = _container(
       (req) async => http.Response.bytes(
         utf8.encode(
@@ -331,15 +340,34 @@ void main() {
         }
 
         readOnce();
-        expect(failure, isNotNull);
+        // The pack's own failure, not Riverpod's note that the provider
+        // was disposed while loading.
+        expect(failure, _isNetwork);
         expect(calls, 1);
         readOnce();
-        expect(failure, isNotNull);
+        expect(failure, _isNetwork);
         expect(calls, 1);
         async.elapse(kLakePackMaxRetryDelay + const Duration(seconds: 1));
         readOnce();
         expect(calls, 2);
       });
+    });
+
+    test('a first fetch a screen keeps retrying fails at its error', () async {
+      // The screen's listener keeps the provider, and so its retries,
+      // alive: its future does not settle while they go on.
+      final c = _container(
+        (req) async => throw http.ClientException('offline'),
+      );
+      c.listen(lakePackManifestProvider, (_, _) {});
+      final read = Provider(
+        (ref) =>
+            () => readSettled(ref, lakePackManifestProvider),
+      );
+      await expectLater(
+        c.read(read)().timeout(const Duration(seconds: 1)),
+        throwsA(_isNetwork),
+      );
     });
 
     test('broken outlines are not downloaded by every resolve', () async {
