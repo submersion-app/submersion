@@ -4341,6 +4341,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'ריענון IART';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'ריענון VDST';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'ריענון (ארגונים נוספים)';
 
@@ -4481,6 +4484,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'מספר כרטיס';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return 'מספר כרטיס $agency';
+  }
 
   @override
   String get certifications_detail_label_certification => 'הסמכה';
@@ -4751,6 +4759,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'מספר כרטיס';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return 'מספר כרטיס $agency';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'הוסמך על ידי $agency';
   }
@@ -4822,6 +4835,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'מקצועי';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'גזים וצלילה טכנית';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'ריברידר';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'קורסי התמחות';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings => 'הסמכות מדריך';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6066,6 +6091,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'לא הוגדר';
+
+  @override
   String get notesEditor_action_heading => 'כותרת';
 
   @override
@@ -6397,6 +6425,17 @@ class AppLocalizationsHe extends AppLocalizations {
       'קשר את ההסמכות שהושגו מקורס זה';
 
   @override
+  String get courses_field_cost => 'עלות';
+
+  @override
+  String get courses_field_costCurrency => 'מטבע';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (ברירת מחדל)';
+  }
+
+  @override
   String get courses_field_location => 'מיקום';
 
   @override
@@ -6419,6 +6458,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'מדריך מס\'';
+
+  @override
+  String get courses_label_cost => 'עלות';
 
   @override
   String get courses_label_location => 'מיקום';
@@ -8154,6 +8196,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'סוג צלילה';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'הרכבת הריברידר';
+
+  @override
   String get diveLog_detail_label_elevation => 'גובה';
 
   @override
@@ -8850,9 +8895,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'יציאה';
-
-  @override
-  String get diveLog_edit_row_notSet => 'לא הוגדר';
 
   @override
   String get diveLog_edit_row_site => 'אתר';
@@ -13157,6 +13199,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'טווח עומק מקסימלי';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'טווח גובה';
+
+  @override
   String get diveSites_filter_section_difficulty => 'רמת קושי';
 
   @override
@@ -13318,6 +13363,21 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'גובה $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'גובה עד $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'גובה $min+';
   }
 
   @override
@@ -20916,9 +20976,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'ללא קיבוץ';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'קטגוריה';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'שנת התצפית הראשונה';
 
   @override
@@ -20928,13 +20985,38 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'אתר צלילה';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'ללא';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'מיון: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'קיבוץ: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count חדשים',
+      one: '$count חדש',
+    );
+    return '$species · $_temp0 ב-$year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'ללא טיול';
 
   @override
   String get marineLife_speciesPage_noSite => 'ללא אתר';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'הצג הכל';
 
   @override
   String get marineLife_speciesPage_showList => 'הצג כרשימה';
@@ -21215,6 +21297,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'הצגת פחות';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'הצג עוד';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'הצג פחות';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'אתר לא ידוע';
@@ -27779,6 +27867,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => 'הסמכות נוספות';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'מספרי כרטיס של הסמכות נוספות';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'עצה מובנית';
 
   @override
@@ -28468,6 +28560,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'פריסת פרטי הצלילה';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'סדר כרטיסי פרטי הצלילה מותאם אישית';
 
   @override
   String get settings_conflict_field_diveDetailSections => 'מקטעי פרטי הצלילה';
@@ -31565,6 +31661,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_speciesId_model => 'מודל';
+
+  @override
+  String get settings_speciesId_diverModel => 'מציאת צוללים בתמונות';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'מסמן את הצוללים בתמונות שלך כדי שתוכל לומר מי כל אחד מהם.';
 
   @override
   String get settings_speciesId_modelNotDownloaded => 'לא הורד';
@@ -35101,6 +35204,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'סיידמאונט';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather => 'ריברידר סיידמאונט';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'בלונים תאומים על הגב';
 
   @override
@@ -38178,7 +38284,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'השתמש ב\"ייבוא נתונים\" לחוויה הטובה ביותר -- מזהה אוטומטית את פורמט הקובץ ואפליקציית המקור שלך. אפשרויות הפורמט הבודדות למטה זמינות גם לגישה ישירה.';
+      '\"ייבוא נתונים\" מזהה אוטומטית את פורמט הקובץ ואת אפליקציית המקור. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT, וגם את מסדי נתוני היומן של MacDive, Diving Log, DiveMate ו-Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"ייבוא נתונים\" מזהה אוטומטית את פורמט הקובץ ואת אפליקציית המקור. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'אודות ייבוא';
@@ -38189,7 +38299,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'מזהה אוטומטית CSV, UDDF, FIT ועוד';
+      'CSV, UDDF, Subsurface XML, Garmin FIT ויומנים מ-MacDive, Diving Log, DiveMate ו-Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ייבוא נתונים';
@@ -38275,7 +38389,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get transfer_section_exportTitle => 'ייצוא קובץ';
 
   @override
-  String get transfer_section_importSubtitle => 'קבצי CSV, UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF ויומנים מאפליקציות אחרות';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'קבצי CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'ייבוא קובץ';
@@ -40389,7 +40507,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'בחר קובץ יומן צלילה לייבוא. פורמטים נתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT.';
+      'בחר קובץ יומן צלילה לייבוא. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT, וגם את מסדי נתוני היומן של MacDive, Diving Log, DiveMate ו-Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'בחר קובץ יומן צלילה לייבוא. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -40747,6 +40869,61 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'סקירה';
+
+  @override
+  String get universalImport_step_selectFile => 'בחירת קובץ';
+
+  @override
+  String get universalImport_step_confirmSource => 'אישור המקור';
+
+  @override
+  String get universalImport_step_mapFields => 'מיפוי שדות';
+
+  @override
+  String get universalImport_step_divers => 'צוללים';
+
+  @override
+  String get universalImport_step_photos => 'תמונות';
+
+  @override
+  String get importWizard_step_scan => 'סריקה';
+
+  @override
+  String get importWizard_step_confirm => 'אישור';
+
+  @override
+  String get importWizard_step_download => 'הורדה';
+
+  @override
+  String get importWizard_step_signIn => 'התחברות';
+
+  @override
+  String get importWizard_step_fetch => 'משיכה';
+
+  @override
+  String get importWizard_step_permissions => 'הרשאות';
+
+  @override
+  String get importWizard_step_dateRange => 'טווח תאריכים';
+
+  @override
+  String get importWizard_step_files => 'קבצים';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'זוהה קובץ $format';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'פורמט הקובץ לא זוהה';
+
+  @override
+  String get universalImport_detected_sqlite => 'זוהה מסד נתונים SQLite';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'זוהה קובץ $format של $app';
+  }
 
   @override
   String get universalImport_title => 'ייבא נתונים';
@@ -43673,6 +43850,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'בלון $number: נפח';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'בלון $number: תפקיד';
   }
 
   @override
@@ -50929,6 +51111,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'מספר המדריך';
 
   @override
+  String get enum_courseField_cost => 'עלות';
+
+  @override
   String get enum_courseField_location => 'מיקום';
 
   @override
@@ -50957,6 +51142,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'מדריך #';
+
+  @override
+  String get enum_courseField_cost_short => 'עלות';
 
   @override
   String get enum_courseField_location_short => 'מיקום';
@@ -55801,6 +55989,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'סרגוס כסוף עם שתי רצועות שחורות רחבות, אחת בעורף ואחת לפני הזנב, השוחה בלהקות מעל שוניות סלעיות בים התיכון ובמזרח האוקיינוס האטלנטי.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'כינורית כדת-ראש';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'בטאה דמוית כריש עם ראש רחב ומעוגל, רכסים קוצניים מעל העיניים ולאורך הגב ונקודות לבנות על רקע אפור, הנחה על החול ליד שוניות במערב האוקיינוס ההודי והשקט.';
+
+  @override
   String get common_action_done => 'סיום';
 
   @override
@@ -56507,6 +56702,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'טווח גובה ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'מחשב צלילה';
 
   @override
@@ -56566,6 +56766,21 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'מים מתחת $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'גובה $min עד $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'גובה מעל $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'גובה מתחת $value$unit';
   }
 
   @override
@@ -59854,6 +60069,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'דג ללא שם';
 
   @override
+  String get media_species_unnamedDiver => 'צולל ללא שם, הקש כדי לתת שם';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'צולל ללא שם';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -60553,6 +60774,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'מי זה?';
+
+  @override
+  String get media_people_dismissMark => 'אל תשאל על האדם הזה';
 
   @override
   String get media_people_searchHint => 'חיפוש חברי צוללים';
@@ -63568,6 +63792,81 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'הגדרות הקונסולה';
+
+  @override
+  String get navTrack_console_planLoaded => 'התוכנית נטענה';
+
+  @override
+  String get navTrack_console_mode => 'מצב';
+
+  @override
+  String get navTrack_console_calibration => 'כיול המצפן';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'גיל $age · איכות $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'סטייה מגנטית';
+
+  @override
+  String get navTrack_console_deviation => 'סטייה';
+
+  @override
+  String get navTrack_console_distanceLog => 'מדידת מרחק';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'חיישן חיצוני, $pulses פולסים ל-100 מ׳';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'מהירות קבועה, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'זווית התקנה';
+
+  @override
+  String get navTrack_console_selectedTarget => 'היעד שנבחר';
+
+  @override
+  String get navTrack_console_plan => 'תוכנית';
+
+  @override
+  String get navTrack_console_planUnnamed => 'תוכנית ללא שם';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'נקודת ציון $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance בכיוון $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'לתוכנית זו אין נקודת התחלה, ולכן היא לא מצוירת על המפה.';
+
+  @override
+  String get navTrack_console_planStart => 'התחלה';
+
+  @override
+  String get navTrack_map_showPlan => 'הצגת המסלול המתוכנן';
+
+  @override
+  String get navTrack_map_hidePlan => 'הסתרת המסלול המתוכנן';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'אין צלילה מקושרת';
 
   @override
@@ -64341,6 +64640,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_dives_depth => 'עומק מרבי';
 
   @override
+  String get query_dives_altitude => 'גובה';
+
+  @override
   String get query_dives_diveMaster => 'דייבמאסטר';
 
   @override
@@ -64774,6 +65076,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'עומק מרבי';
+
+  @override
+  String get query_sites_altitude => 'גובה';
 
   @override
   String get query_sites_name => 'שם';
@@ -69717,6 +70022,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'סופר צלילות שבהן נשמו שתי תערובות שונות במעגל פתוח. בלון נספר כבלון שנשמו ממנו כשהצלילה מתחילה בו, כשהחלפת גז מציינת אותו, כשהלחץ שלו יורד או כשהוא נוסף ידנית לצלילה שהורדה (אלא אם הוא בלון פוני או בלון חירום, או שלחץ ההתחלה והסיום שלו זהים), ובצלילה בלי פרופיל, החלפת גז או ירידת לחץ נספרים כל הבלונים.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'סופר צלילות ריברידר שבהן הריברידר, בציוד הצלילה, מוגדר להרכבה בצד. צלילות ריברידר אחרות נספרות תחת ריברידר.';
 
   @override
   String get info_insights_sacRecords_summary =>

@@ -4399,6 +4399,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART-opfrissing';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST-opfrissing';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Opfrissing (overige organisaties)';
 
@@ -4541,6 +4544,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'Kaartnummer';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency-kaartnummer';
+  }
 
   @override
   String get certifications_detail_label_certification => 'Certificering';
@@ -4820,6 +4828,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'KAARTNR.';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency-NR.';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'Gecertificeerd door $agency';
   }
@@ -4892,6 +4905,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Professioneel';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec =>
+      'Gassen en technisch duiken';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Specialisatiecursussen';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Instructeurskwalificaties';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6169,6 +6197,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Niet ingesteld';
+
+  @override
   String get notesEditor_action_heading => 'Kop';
 
   @override
@@ -6508,6 +6539,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Koppel de certificeringen verdiend bij deze cursus';
 
   @override
+  String get courses_field_cost => 'Kosten';
+
+  @override
+  String get courses_field_costCurrency => 'Valuta';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (standaard)';
+  }
+
+  @override
   String get courses_field_location => 'Locatie';
 
   @override
@@ -6530,6 +6572,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'Instructeur #';
+
+  @override
+  String get courses_label_cost => 'Kosten';
 
   @override
   String get courses_label_location => 'Locatie';
@@ -8280,6 +8325,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Duiktype';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather-montage';
+
+  @override
   String get diveLog_detail_label_elevation => 'Hoogte';
 
   @override
@@ -8989,9 +9037,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Uit het water';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Niet ingesteld';
 
   @override
   String get diveLog_edit_row_site => 'Duikstek';
@@ -13366,6 +13411,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max dieptebereik';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Hoogtebereik';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Moeilijkheidsgraad';
 
   @override
@@ -13528,6 +13576,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Hoogte $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Hoogte tot $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Hoogte $min+';
   }
 
   @override
@@ -21249,9 +21312,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Geen groepering';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Categorie';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen =>
       'Jaar van eerste waarneming';
 
@@ -21262,13 +21322,32 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Duikstek';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Geen';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Sortering: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Groepering: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count nieuw in $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Geen reis';
 
   @override
   String get marineLife_speciesPage_noSite => 'Geen duikstek';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Alles tonen';
 
   @override
   String get marineLife_speciesPage_showList => 'Als lijst tonen';
@@ -21555,6 +21634,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Minder tonen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'Meer tonen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Minder tonen';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Onbekende duikstek';
@@ -28244,6 +28329,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => 'Extra brevetten';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Kaartnummers van extra brevetten';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Ingebouwd advies';
 
   @override
@@ -28969,6 +29058,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_diveDetailLayout =>
       'Indeling van duikdetails';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Aangepaste volgorde van duikdetailkaarten';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -32160,6 +32253,13 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_speciesId_model => 'Model';
+
+  @override
+  String get settings_speciesId_diverModel => 'Duikers in foto\'s vinden';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Markeert de duikers op je foto\'s, zodat je kunt zeggen wie wie is.';
 
   @override
   String get settings_speciesId_modelNotDownloaded => 'Niet gedownload';
@@ -35768,6 +35868,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount-rebreather';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'Dubbelset';
 
   @override
@@ -38878,7 +38982,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Gebruik \"Gegevens importeren\" voor de beste ervaring -- het detecteert automatisch je bestandsformaat en bronapplicatie. De individuele formaatopties hieronder zijn ook beschikbaar voor directe toegang.';
+      '\"Gegevens importeren\" herkent automatisch het bestandsformaat en de bronapp. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT, en de logboekdatabases van MacDive, Diving Log, DiveMate en Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"Gegevens importeren\" herkent automatisch het bestandsformaat en de bronapp. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Over importeren';
@@ -38889,7 +38997,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Detecteert automatisch CSV, UDDF, FIT en meer';
+      'CSV, UDDF, Subsurface XML, Garmin FIT en logboeken uit MacDive, Diving Log, DiveMate en Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Gegevens importeren';
@@ -38977,7 +39089,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get transfer_section_exportTitle => 'Bestandsexport';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV, UDDF-bestanden';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF en logboeken uit andere apps';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV, UDDF-bestanden';
 
   @override
   String get transfer_section_importTitle => 'Bestandsimport';
@@ -41110,7 +41226,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Selecteer een duiklogboekbestand om te importeren. Ondersteunde formaten zijn CSV, UDDF, Subsurface XML en Garmin FIT.';
+      'Selecteer een duiklogboekbestand om te importeren. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT, en de logboekdatabases van MacDive, Diving Log, DiveMate en Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Selecteer een duiklogboekbestand om te importeren. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41479,6 +41599,61 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Controleren';
+
+  @override
+  String get universalImport_step_selectFile => 'Bestand kiezen';
+
+  @override
+  String get universalImport_step_confirmSource => 'Bron bevestigen';
+
+  @override
+  String get universalImport_step_mapFields => 'Velden koppelen';
+
+  @override
+  String get universalImport_step_divers => 'Duikers';
+
+  @override
+  String get universalImport_step_photos => 'Foto\'s';
+
+  @override
+  String get importWizard_step_scan => 'Zoeken';
+
+  @override
+  String get importWizard_step_confirm => 'Bevestigen';
+
+  @override
+  String get importWizard_step_download => 'Downloaden';
+
+  @override
+  String get importWizard_step_signIn => 'Inloggen';
+
+  @override
+  String get importWizard_step_fetch => 'Ophalen';
+
+  @override
+  String get importWizard_step_permissions => 'Machtigingen';
+
+  @override
+  String get importWizard_step_dateRange => 'Periode';
+
+  @override
+  String get importWizard_step_files => 'Bestanden';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format-bestand herkend';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'Bestandsformaat niet herkend';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite-database herkend';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app $format-bestand herkend';
+  }
 
   @override
   String get universalImport_title => 'Gegevens importeren';
@@ -44452,6 +44627,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'Fles $number: volume';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Fles $number: rol';
   }
 
   @override
@@ -51815,6 +51995,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Instructeurnummer';
 
   @override
+  String get enum_courseField_cost => 'Kosten';
+
+  @override
   String get enum_courseField_location => 'Locatie';
 
   @override
@@ -51843,6 +52026,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'Instr.nr.';
+
+  @override
+  String get enum_courseField_cost_short => 'Kosten';
 
   @override
   String get enum_courseField_location_short => 'Locatie';
@@ -51966,7 +52152,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Traag bewegende bodembewoner die vaak onder koraaloverhangen ligt te rusten.';
 
   @override
-  String get species_tawny_nurse_shark_name => 'Bruine verpleegsterhaai';
+  String get species_tawny_nurse_shark_name => 'Geelbruine verpleegsterhaai';
 
   @override
   String get species_tawny_nurse_shark_desc =>
@@ -52008,7 +52194,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kleinste voshaaisoort, beroemd om de waarnemingen bij Monad Shoal in de Filipijnen.';
 
   @override
-  String get species_shortfin_mako_shark_name => 'Kortvinmakohaai';
+  String get species_shortfin_mako_shark_name => 'Kortvinmakreelhaai';
 
   @override
   String get species_shortfin_mako_shark_desc =>
@@ -52022,14 +52208,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Slanke, diepblauwe pelagische haai die vaak bij blauwwaterduiken wordt gezien.';
 
   @override
-  String get species_spotted_wobbegong_name => 'Gevlekte wobbegong';
+  String get species_spotted_wobbegong_name => 'Gevlekte bakerhaai';
 
   @override
   String get species_spotted_wobbegong_desc =>
       'Platte, gecamoufleerde tapijthaai die roerloos op rotsriffen in Australië ligt.';
 
   @override
-  String get species_tasselled_wobbegong_name => 'Gefranjerde wobbegong';
+  String get species_tasselled_wobbegong_name => 'Franjebakerhaai';
 
   @override
   String get species_tasselled_wobbegong_desc =>
@@ -52043,7 +52229,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kleine haai die met zijn borstvinnen over de rifbodem loopt.';
 
   @override
-  String get species_horn_shark_name => 'Hoornhaai';
+  String get species_horn_shark_name => 'Californische stierkophaai';
 
   @override
   String get species_horn_shark_desc =>
@@ -52141,14 +52327,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Traag bewegende diepwaterhaai, een van de langstlevende gewervelden op aarde.';
 
   @override
-  String get species_cookiecutter_shark_name => 'Sigaarhaai';
+  String get species_cookiecutter_shark_name => 'Koekjessnijder';
 
   @override
   String get species_cookiecutter_shark_desc =>
       'Kleine diepwaterhaai die ronde happen uit grotere zeedieren neemt.';
 
   @override
-  String get species_sevengill_shark_name => 'Breedsnuitzevenkieuwshaai';
+  String get species_sevengill_shark_name => 'Gevlekte zevenkieuwshaai';
 
   @override
   String get species_sevengill_shark_desc =>
@@ -52205,7 +52391,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get species_blue_spotted_ribbontail_ray_name =>
-      'Blauwgevlekte pijlstaartrog';
+      'Blauwgespikkelde pijlstaartrog';
 
   @override
   String get species_blue_spotted_ribbontail_ray_desc =>
@@ -52247,7 +52433,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Grote donkere pijlstaartrog met een kenmerkende vlagachtige staartplooi, op zandige riffen.';
 
   @override
-  String get species_atlantic_torpedo_ray_name => 'Atlantische sidderrog';
+  String get species_atlantic_torpedo_ray_name => 'Zwarte sidderrog';
 
   @override
   String get species_atlantic_torpedo_ray_desc =>
@@ -52282,7 +52468,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Ernstig bedreigde rog met een getande snuit, voorkomend in tropische kustwateren.';
 
   @override
-  String get species_green_sawfish_name => 'Groene zaagvis';
+  String get species_green_sawfish_name => 'Langkamzaagvis';
 
   @override
   String get species_green_sawfish_desc =>
@@ -52338,14 +52524,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kenmerkende ingekeepte kop, vaak in grote scholen tijdens seizoenstrek.';
 
   @override
-  String get species_marble_ray_name => 'Gemarmerde pijlstaartrog';
+  String get species_marble_ray_name => 'Gespikkelde waaierstaartpijlstaartrog';
 
   @override
   String get species_marble_ray_desc =>
       'Grote donkere pijlstaartrog met witte stippen, vaak gezien bij Indo-Pacifische poetsstations.';
 
   @override
-  String get species_ocellate_river_stingray_name => 'Gevlekte zoetwaterrog';
+  String get species_ocellate_river_stingray_name => 'Pauwoogzoetwaterrog';
 
   @override
   String get species_ocellate_river_stingray_desc =>
@@ -52359,14 +52545,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kleine oranje-wit gestreepte vis die op koraalriffen in symbiose met zeeanemonen leeft.';
 
   @override
-  String get species_clarkii_clownfish_name => 'Clarks anemoonvis';
+  String get species_clarkii_clownfish_name => 'Zwarte anemoonvis';
 
   @override
   String get species_clarkii_clownfish_desc =>
       'Robuuste anemoonvis met donker lichaam en twee witte banden, in de hele Indo-Pacific in uiteenlopende anemonen.';
 
   @override
-  String get species_tomato_clownfish_name => 'Tomatenanemoonvis';
+  String get species_tomato_clownfish_name => 'Rode anemoonvis';
 
   @override
   String get species_tomato_clownfish_desc =>
@@ -52387,7 +52573,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Felgele doktersvis, algemeen op Hawaïaanse en Pacifische riffen, vaak in groepen algen grazend.';
 
   @override
-  String get species_powder_blue_surgeonfish_name => 'Poederblauwe doktersvis';
+  String get species_powder_blue_surgeonfish_name => 'Witborstdoktersvis';
 
   @override
   String get species_powder_blue_surgeonfish_desc =>
@@ -52408,14 +52594,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Diepblauwe doktersvis, algemeen op Caribische riffen; jongen zijn felgeel.';
 
   @override
-  String get species_emperor_angelfish_name => 'Keizersengelvis';
+  String get species_emperor_angelfish_name => 'Keizersvis';
 
   @override
   String get species_emperor_angelfish_desc =>
       'Grote engelvis met opvallende blauwe en gele horizontale strepen. Jongen tonen concentrische blauwe en witte ringen.';
 
   @override
-  String get species_french_angelfish_name => 'Franse engelvis';
+  String get species_french_angelfish_name => 'Franse keizersvis';
 
   @override
   String get species_french_angelfish_desc =>
@@ -52429,7 +52615,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Spectaculaire blauw-gele engelvis met een kenmerkende kroonvlek, te vinden op Caribische koraalriffen.';
 
   @override
-  String get species_regal_angelfish_name => 'Koninklijke engelvis';
+  String get species_regal_angelfish_name => 'Pauwoogkeizersvis';
 
   @override
   String get species_regal_angelfish_desc =>
@@ -52471,7 +52657,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Felgele vlindervis met een extreem lange snuit om voedsel uit spleten van Indo-Pacifische riffen te pikken.';
 
   @override
-  String get species_threadfin_butterflyfish_name => 'Draadvinvlindervis';
+  String get species_threadfin_butterflyfish_name => 'Oogvlekkoraalvlinder';
 
   @override
   String get species_threadfin_butterflyfish_desc =>
@@ -52499,7 +52685,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zwart-witte wimpelvis met langgerekte rugvin en gele buik, endemisch in de Rode Zee.';
 
   @override
-  String get species_moorish_idol_name => 'Moorse afgod';
+  String get species_moorish_idol_name => 'Maskerwimpelvis';
 
   @override
   String get species_moorish_idol_desc =>
@@ -52562,7 +52748,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Piepkleine, schitterend gekleurde vis met psychedelische blauwe en oranje patronen, in puinzones van de westelijke Pacific.';
 
   @override
-  String get species_common_lionfish_name => 'Koraalduivel';
+  String get species_common_lionfish_name => 'Gewone koraalduivel';
 
   @override
   String get species_common_lionfish_desc =>
@@ -52611,7 +52797,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Opvallend getekende trekkervis met grote witte vlekken op een donker lichaam en gele lippen, op Indo-Pacifische riffen.';
 
   @override
-  String get species_titan_triggerfish_name => 'Titaantrekkervis';
+  String get species_titan_triggerfish_name => 'Blauwvintrekkervis';
 
   @override
   String get species_titan_triggerfish_desc =>
@@ -52639,7 +52825,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Grote lichtbruine trekkervis met geelomrande vinnen, berucht om het agressief bewaken van zijn nest op Indo-Pacifische riffen.';
 
   @override
-  String get species_porcupinefish_name => 'Egelvis';
+  String get species_porcupinefish_name => 'Gestippelde egelvis';
 
   @override
   String get species_porcupinefish_desc =>
@@ -52688,7 +52874,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kolossale lipvis tot 2 m met een prominente kopbult. Bedreigd en beschermd, te vinden op Indo-Pacifische riffen.';
 
   @override
-  String get species_cleaner_wrasse_name => 'Blauwstreeppoetslipvis';
+  String get species_cleaner_wrasse_name => 'Gewone poetslipvis';
 
   @override
   String get species_cleaner_wrasse_desc =>
@@ -52751,14 +52937,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zilvergele juffervis met vijf markante zwarte banden, in grote groepen op tropische Atlantische riffen.';
 
   @override
-  String get species_three_spot_damselfish_name => 'Drievlekjuffervis';
+  String get species_three_spot_damselfish_name => 'Drievlekkenjuffertje';
 
   @override
   String get species_three_spot_damselfish_desc =>
       'Donkerbruine territoriale juffervis die zijn algentuin fel verdedigt op Caribische riffen.';
 
   @override
-  String get species_chromis_viridis_name => 'Blauwgroene chromis';
+  String get species_chromis_viridis_name => 'Blauwgroen juffertje';
 
   @override
   String get species_chromis_viridis_desc =>
@@ -52779,21 +52965,21 @@ class AppLocalizationsNl extends AppLocalizations {
       'Grote Caribische tandbaars met kenmerkende donkere oogstreep en bandenpatroon, nu bedreigd door overbevissing.';
 
   @override
-  String get species_giant_grouper_name => 'Reuzentandbaars';
+  String get species_giant_grouper_name => 'Donkere reuzentandbaars';
 
   @override
   String get species_giant_grouper_desc =>
       'De grootste beenvis van het rif, tot 2,7 m en 400 kg. Te vinden in grotten en wrakken in de hele Indo-Pacific.';
 
   @override
-  String get species_coral_grouper_name => 'Koraaltandbaars';
+  String get species_coral_grouper_name => 'Rode koraalbaars';
 
   @override
   String get species_coral_grouper_desc =>
       'Felrood-oranje tandbaars bedekt met blauwe stippen, een kenmerkende soort van Indo-Pacifische koraalriffen.';
 
   @override
-  String get species_goliath_grouper_name => 'Goliathtandbaars';
+  String get species_goliath_grouper_name => 'Itajara';
 
   @override
   String get species_goliath_grouper_desc =>
@@ -52821,7 +53007,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Snelle pelagische jager met lange gele rug- en aarsvin, af en toe door duikers gezien op offshore stekken.';
 
   @override
-  String get species_dogtooth_tuna_name => 'Hondstandtonijn';
+  String get species_dogtooth_tuna_name => 'Hondstonijn';
 
   @override
   String get species_dogtooth_tuna_desc =>
@@ -52835,7 +53021,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Gestroomlijnde zilveren jager tot 1,8 m met forse tanden, vaak roerloos zwevend bij tropische riffen.';
 
   @override
-  String get species_blackfin_barracuda_name => 'Zwartvinbarracuda';
+  String get species_blackfin_barracuda_name => 'Donkervinbarracuda';
 
   @override
   String get species_blackfin_barracuda_desc =>
@@ -52940,7 +53126,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vleermuisvis met hoge vinnen en een donkere vlek bij de borstvin, vaak te zien bij poetsstations en wrakken.';
 
   @override
-  String get species_batfish_pinnatus_name => 'Geveerde vleermuisvis';
+  String get species_batfish_pinnatus_name => 'Rode vleermuisvis';
 
   @override
   String get species_batfish_pinnatus_desc =>
@@ -52961,14 +53147,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bijzondere kardinaalvis met geel gezicht, donkere middenband en gevlekte achterkant, tussen koralen in de Indo-Pacific.';
 
   @override
-  String get species_longnose_hawkfish_name => 'Langsnuitkoraalwachter';
+  String get species_longnose_hawkfish_name => 'Spitssnuitkoraalklimmer';
 
   @override
   String get species_longnose_hawkfish_desc =>
       'Kleine witte vis met rood ruitpatroon en langgerekte snuit, zit vaak op gorgonen en zwarte koralen.';
 
   @override
-  String get species_arc_eye_hawkfish_name => 'Boogoogkoraalwachter';
+  String get species_arc_eye_hawkfish_name => 'Rode koraalklimmer';
 
   @override
   String get species_arc_eye_hawkfish_desc =>
@@ -53158,7 +53344,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Grote donkerbruine tandbaars met bleke vlekken, de iconische jager van mediterrane rotsriffen.';
 
   @override
-  String get species_mediterranean_moray_name => 'Europese murene';
+  String get species_mediterranean_moray_name => 'Moeraal';
 
   @override
   String get species_mediterranean_moray_desc =>
@@ -53172,7 +53358,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kleurrijke groene lipvis met rode koptekening, een van de meest algemene lipvissen op mediterrane riffen.';
 
   @override
-  String get species_red_sea_bannerfish_name => 'Gemaskerde vlindervis';
+  String get species_red_sea_bannerfish_name => 'Gele koraalvlinder';
 
   @override
   String get species_red_sea_bannerfish_desc =>
@@ -53221,7 +53407,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Grote grijze wolfaal met bolle kop en krachtige kaken, te vinden in rotsholen langs de Amerikaanse noordwestkust.';
 
   @override
-  String get species_giant_sea_bass_name => 'Reuzenzeebaars';
+  String get species_giant_sea_bass_name => 'Californische jodenvis';
 
   @override
   String get species_giant_sea_bass_desc =>
@@ -53270,14 +53456,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Grote bruine engelvis met blauwe gebogen lijnen en een kenmerkende blauwe ring boven het kieuwdeksel.';
 
   @override
-  String get species_yellowbar_angelfish_name => 'Geelband-engelvis';
+  String get species_yellowbar_angelfish_name => 'Bruid van de zee';
 
   @override
   String get species_yellowbar_angelfish_desc =>
       'Grote grijsblauwe engelvis met een opvallende gele vlek op het lichaam, voorkomend in de Rode Zee en de westelijke Indische Oceaan.';
 
   @override
-  String get species_filefish_scrawled_name => 'Gekrabbelde vijlvis';
+  String get species_filefish_scrawled_name => 'Lettervijlvis';
 
   @override
   String get species_filefish_scrawled_desc =>
@@ -53382,7 +53568,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Elegante Caribische vis met een hoge zwarte rugvinstreep en diagonale lichaamsband, te vinden onder overhangen.';
 
   @override
-  String get species_bigeye_name => 'Glasoog';
+  String get species_bigeye_name => 'Glasoogbaars';
 
   @override
   String get species_bigeye_desc =>
@@ -53438,7 +53624,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Platkoppige hinderlaagjager met sierlijke oogfranjes die perfect gecamoufleerd op Indo-Pacifische rifbodems ligt.';
 
   @override
-  String get species_devil_scorpionfish_name => 'Duivelsschorpioenvis';
+  String get species_devil_scorpionfish_name => 'Valse steenvis';
 
   @override
   String get species_devil_scorpionfish_desc =>
@@ -53571,7 +53757,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geelgroene murene met donkere golvende tekening, \'s nachts vaak jagend op Indo-Pacifische riffen.';
 
   @override
-  String get species_whitemouth_moray_name => 'Witmondmurene';
+  String get species_whitemouth_moray_name => 'Parelmurene';
 
   @override
   String get species_whitemouth_moray_desc =>
@@ -53585,7 +53771,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Opvallende murene met drakenachtige hoorns boven de neusgaten en oranjerode luipaardvlekken, voorkomend in de Indo-Pacific.';
 
   @override
-  String get species_lyretail_grouper_name => 'Lierstaarttandbaars';
+  String get species_lyretail_grouper_name => 'Maanstaartjuweelbaars';
 
   @override
   String get species_lyretail_grouper_desc =>
@@ -53648,7 +53834,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Middelgrote lipvis met een donkere band achter de borstvin, algemeen op riffen in de Pacific en de Indische Oceaan.';
 
   @override
-  String get species_blue_ringed_octopus_name => 'Blauwgeringde octopus';
+  String get species_blue_ringed_octopus_name => 'Grote blauwring-octopus';
 
   @override
   String get species_blue_ringed_octopus_desc =>
@@ -54259,7 +54445,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Een van de grootste kwallensoorten, met lange slepende tentakels in koude wateren.';
 
   @override
-  String get species_box_jellyfish_name => 'Kubuskwal';
+  String get species_box_jellyfish_name => 'Australische zeewesp';
 
   @override
   String get species_box_jellyfish_desc =>
@@ -54540,7 +54726,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen echt koraal maar een hydropoliep die duikers bij aanraking pijnlijke netelwonden bezorgt.';
 
   @override
-  String get species_by_the_wind_sailor_name => 'Zeilkwal';
+  String get species_by_the_wind_sailor_name => 'Bezaantje';
 
   @override
   String get species_by_the_wind_sailor_desc =>
@@ -54708,7 +54894,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Oeroud geleedpotig dier met een helmvormig schild, te vinden op Atlantische zandbodems.';
 
   @override
-  String get species_sea_spider_name => 'Zeespin';
+  String get species_sea_spider_name => 'Sierlijke zeespin';
 
   @override
   String get species_sea_spider_desc =>
@@ -54982,7 +55168,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Grootste levende schildpad met een flexibel leerachtig schild, duikt tot extreme diepten.';
 
   @override
-  String get species_olive_ridley_sea_turtle_name => 'Olijfschildpad';
+  String get species_olive_ridley_sea_turtle_name => 'Warana';
 
   @override
   String get species_olive_ridley_sea_turtle_desc =>
@@ -54996,8 +55182,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Ernstig bedreigde zeeschildpad die vooral in de Golf van Mexico voorkomt.';
 
   @override
-  String get species_flatback_sea_turtle_name =>
-      'Australische platrugschildpad';
+  String get species_flatback_sea_turtle_name => 'Platrugzeeschildpad';
 
   @override
   String get species_flatback_sea_turtle_desc =>
@@ -55368,7 +55553,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Waaiervormig roodwier op rotskusten in de getijdenzone van de Noord-Atlantische Oceaan.';
 
   @override
-  String get species_dulse_name => 'Duls';
+  String get species_dulse_name => 'Palmwier';
 
   @override
   String get species_dulse_desc =>
@@ -55445,7 +55630,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Endemisch op de Galapagos, de enige hagedis die onder water op algen foerageert.';
 
   @override
-  String get species_saltwater_crocodile_name => 'Zoutwaterkrokodil';
+  String get species_saltwater_crocodile_name => 'Zeekrokodil';
 
   @override
   String get species_saltwater_crocodile_desc =>
@@ -55767,7 +55952,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Traag groeiende gepantserde steur van de Grote Meren en het Mississippibekken die de bodem met zijn buisvormige bek afzuigt.';
 
   @override
-  String get species_european_sturgeon_name => 'Atlantische steur';
+  String get species_european_sturgeon_name => 'Europese steur';
 
   @override
   String get species_european_sturgeon_desc =>
@@ -56697,6 +56882,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zilverige zeebrasem met twee brede zwarte banden, een in de nek en een voor de staart, die in scholen boven rotsriffen in de Middellandse Zee en de oostelijke Atlantische Oceaan zwemt.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Rondbekkegrog';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Haaiachtige rog met een brede, ronde kop, stekelige kammen boven de ogen en over de rug en witte stippen op een grijze ondergrond, die op het zand bij riffen in de westelijke Indo-Pacific rust.';
+
+  @override
   String get common_action_done => 'Gereed';
 
   @override
@@ -57377,6 +57569,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Hoogtebereik ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Duikcomputer';
 
   @override
@@ -57436,6 +57633,21 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Water kouder dan $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Hoogte $min tot $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Hoogte boven $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Hoogte onder $value$unit';
   }
 
   @override
@@ -60753,6 +60965,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Naamloze vis';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Naamloze duiker, tik om een naam te geven';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Naamloze duiker';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61464,6 +61683,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Wie is dit?';
+
+  @override
+  String get media_people_dismissMark => 'Niet meer naar vragen';
 
   @override
   String get media_people_searchHint => 'Buddies zoeken';
@@ -64539,6 +64761,81 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Console-instellingen';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan geladen';
+
+  @override
+  String get navTrack_console_mode => 'Modus';
+
+  @override
+  String get navTrack_console_calibration => 'Kompaskalibratie';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Leeftijd $age · kwaliteit $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declinatie';
+
+  @override
+  String get navTrack_console_deviation => 'Deviatie';
+
+  @override
+  String get navTrack_console_distanceLog => 'Afstandsmeting';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Externe sensor, $pulses pulsen per 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Constante snelheid, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Montagehoek';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Geselecteerd doel';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Naamloos plan';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Waypoint $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance op $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Dit plan heeft geen startpunt en wordt daarom niet op de kaart getekend.';
+
+  @override
+  String get navTrack_console_planStart => 'Start';
+
+  @override
+  String get navTrack_map_showPlan => 'Geplande koers tonen';
+
+  @override
+  String get navTrack_map_hidePlan => 'Geplande koers verbergen';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'Geen duik gekoppeld';
 
   @override
@@ -65313,6 +65610,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_dives_depth => 'Maximale diepte';
 
   @override
+  String get query_dives_altitude => 'Hoogte';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -65746,6 +66046,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Maximale diepte';
+
+  @override
+  String get query_sites_altitude => 'Hoogte';
 
   @override
   String get query_sites_name => 'Naam';
@@ -70752,6 +71055,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Telt duiken waarop twee verschillende mengsels in open circuit zijn ingeademd. Een fles telt als ingeademd als de duik ermee begint, een gaswissel hem noemt, zijn druk daalt of hij met de hand aan een gedownloade duik is toegevoegd (tenzij het een pony of bailout is, of begin- en einddruk gelijk zijn), en bij een duik zonder profiel, gaswissel of drukdaling telt elke fles.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Telt rebreatherduiken waarvan de rebreather in de uitrusting van de duik op sidemount-montage staat. Andere rebreatherduiken tellen onder Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

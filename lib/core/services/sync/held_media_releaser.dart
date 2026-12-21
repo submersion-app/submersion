@@ -99,6 +99,7 @@ class HeldMediaReleaser {
       ('mediaTags', await ids('media_tags', 'id')),
       ('mediaSpecies', await ids('media_species', 'id')),
       ('mediaPeople', await ids('media_people', 'id')),
+      ('mediaDiverDismissals', await ids('media_diver_dismissals', 'id')),
       (
         'mediaIdentificationRuns',
         await ids('media_identification_runs', 'media_id'),

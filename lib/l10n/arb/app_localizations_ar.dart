@@ -4562,6 +4562,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'دورة تنشيطية IART';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'دورة تنشيطية VDST';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'دورة تنشيطية (وكالات أخرى)';
 
@@ -4703,6 +4706,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'رقم البطاقة';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return 'رقم بطاقة $agency';
+  }
 
   @override
   String get certifications_detail_label_certification => 'الشهادة';
@@ -4973,6 +4981,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'رقم البطاقة';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return 'رقم بطاقة $agency';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'معتمد من $agency';
   }
@@ -5044,6 +5057,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'احترافي';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'الغازات والغوص التقني';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'جهاز إعادة التنفس';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'دورات التخصص';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'مؤهلات المدربين';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6323,6 +6349,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'غير محدد';
+
+  @override
   String get notesEditor_action_heading => 'عنوان';
 
   @override
@@ -6667,6 +6696,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'ربط الاعتمادات المكتسبة من هذه الدورة';
 
   @override
+  String get courses_field_cost => 'التكلفة';
+
+  @override
+  String get courses_field_costCurrency => 'العملة';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (الافتراضية)';
+  }
+
+  @override
   String get courses_field_location => 'الموقع';
 
   @override
@@ -6689,6 +6729,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'رقم المدرب';
+
+  @override
+  String get courses_label_cost => 'التكلفة';
 
   @override
   String get courses_label_location => 'الموقع';
@@ -8495,6 +8538,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'نوع الغوصة';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'تثبيت جهاز إعادة التنفس';
+
+  @override
   String get diveLog_detail_label_elevation => 'الارتفاع';
 
   @override
@@ -9212,9 +9258,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'الخروج';
-
-  @override
-  String get diveLog_edit_row_notSet => 'غير محدد';
 
   @override
   String get diveLog_edit_row_site => 'الموقع';
@@ -13660,6 +13703,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'نطاق أقصى عمق';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'نطاق الارتفاع';
+
+  @override
   String get diveSites_filter_section_difficulty => 'الصعوبة';
 
   @override
@@ -13821,6 +13867,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'الارتفاع $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'الارتفاع حتى $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'الارتفاع $min+';
   }
 
   @override
@@ -21749,9 +21810,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'بدون تجميع';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'الفئة';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'سنة أول مشاهدة';
 
   @override
@@ -21761,13 +21819,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'موقع الغوص';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'بدون';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'الترتيب: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'التجميع: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count جديدة في $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'بدون رحلة';
 
   @override
   String get marineLife_speciesPage_noSite => 'بدون موقع';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'عرض الكل';
 
   @override
   String get marineLife_speciesPage_showList => 'العرض كقائمة';
@@ -22076,6 +22153,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'عرض أقل';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'عرض المزيد';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'عرض أقل';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'موقع غير معروف';
@@ -28900,6 +28983,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => 'مؤهلات إضافية';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'أرقام بطاقات المؤهلات الإضافية';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'النصيحة المدمجة';
 
   @override
@@ -29592,6 +29679,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'تخطيط تفاصيل الغوصة';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'ترتيب بطاقات تفاصيل الغوصة مخصص';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -32751,6 +32842,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_speciesId_model => 'النموذج';
+
+  @override
+  String get settings_speciesId_diverModel => 'العثور على الغواصين في الصور';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'يضع علامة على الغواصين في صورك لتحدد من يكون كل منهم.';
 
   @override
   String get settings_speciesId_modelNotDownloaded => 'لم يُنزَّل';
@@ -36437,6 +36535,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'تعليق جانبي';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'جهاز إعادة تنفس بتعليق جانبي';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'أسطوانتان على الظهر';
 
   @override
@@ -39663,7 +39765,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'استخدم \"استيراد البيانات\" للحصول على أفضل تجربة -- يكتشف تلقائيًا صيغة الملف والتطبيق المصدر. تتوفر أيضًا خيارات الصيغ الفردية أدناه للوصول المباشر.';
+      'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'حول الاستيراد';
@@ -39674,7 +39780,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'يكتشف تلقائيًا CSV و UDDF و FIT والمزيد';
+      'CSV وUDDF وSubsurface XML وGarmin FIT وسجلات MacDive وDiving Log وDiveMate وShearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV وUDDF وSubsurface XML وGarmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'استيراد البيانات';
@@ -39761,7 +39871,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transfer_section_exportTitle => 'تصدير ملف';
 
   @override
-  String get transfer_section_importSubtitle => 'ملفات CSV، UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV وUDDF وسجلات من تطبيقات أخرى';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'ملفات CSV، UDDF';
 
   @override
   String get transfer_section_importTitle => 'استيراد ملف';
@@ -42071,7 +42185,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'اختر ملف سجل غوص للاستيراد. الصيغ المدعومة تشمل CSV وUDDF وSubsurface XML وGarmin FIT.';
+      'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -42436,6 +42554,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'مراجعة';
+
+  @override
+  String get universalImport_step_selectFile => 'اختيار الملف';
+
+  @override
+  String get universalImport_step_confirmSource => 'تأكيد المصدر';
+
+  @override
+  String get universalImport_step_mapFields => 'ربط الحقول';
+
+  @override
+  String get universalImport_step_divers => 'الغواصون';
+
+  @override
+  String get universalImport_step_photos => 'الصور';
+
+  @override
+  String get importWizard_step_scan => 'بحث';
+
+  @override
+  String get importWizard_step_confirm => 'تأكيد';
+
+  @override
+  String get importWizard_step_download => 'تنزيل';
+
+  @override
+  String get importWizard_step_signIn => 'تسجيل الدخول';
+
+  @override
+  String get importWizard_step_fetch => 'جلب';
+
+  @override
+  String get importWizard_step_permissions => 'الأذونات';
+
+  @override
+  String get importWizard_step_dateRange => 'النطاق الزمني';
+
+  @override
+  String get importWizard_step_files => 'الملفات';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'تم اكتشاف ملف $format';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'لم يتم التعرف على صيغة الملف';
+
+  @override
+  String get universalImport_detected_sqlite => 'تم اكتشاف قاعدة بيانات SQLite';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'تم اكتشاف ملف $format من $app';
+  }
 
   @override
   String get universalImport_title => 'استيراد البيانات';
@@ -45427,6 +45600,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'أسطوانة $number: الحجم';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'أسطوانة $number: الدور';
   }
 
   @override
@@ -52978,6 +53156,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'رقم المدرب';
 
   @override
+  String get enum_courseField_cost => 'التكلفة';
+
+  @override
   String get enum_courseField_location => 'الموقع';
 
   @override
@@ -53006,6 +53187,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'المدرب #';
+
+  @override
+  String get enum_courseField_cost_short => 'التكلفة';
 
   @override
   String get enum_courseField_location_short => 'الموقع';
@@ -57052,7 +57236,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'مفترس فضي مخطط بأسنان خنجرية متشابكة، يصطاد في الأنهار الأفريقية السريعة مثل الزامبيزي.';
 
   @override
-  String get species_marbled_lungfish_name => 'Samak el teen';
+  String get species_marbled_lungfish_name => 'سمكة رئوية نمرية';
 
   @override
   String get species_marbled_lungfish_desc =>
@@ -57885,6 +58069,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'سمكة سرغوس فضية بحزامين أسودين عريضين، أحدهما عند القفا والآخر قبل الذيل، تسبح في أسراب فوق الشعاب الصخرية في البحر المتوسط وشرق الأطلسي.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'قيثارة البحر قوسية الفم';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'سمكة شفنين شبيهة بالقرش ذات رأس عريض مستدير، وحواف شوكية فوق العينين وعلى طول الظهر، وبقع بيضاء على خلفية رمادية، ترقد على الرمال قرب الشعاب في غرب المحيطين الهندي والهادئ.';
+
+  @override
   String get common_action_done => 'تم';
 
   @override
@@ -58624,6 +58815,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'نطاق الارتفاع ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'حاسوب الغوص';
 
   @override
@@ -58686,6 +58882,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'الماء أقل من $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'الارتفاع $min إلى $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'الارتفاع أكثر من $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'الارتفاع أقل من $value$unit';
   }
 
   @override
@@ -62091,6 +62302,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'سمكة بلا اسم';
 
   @override
+  String get media_species_unnamedDiver => 'غواص بلا اسم، اضغط لتسميته';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'غواص بلا اسم';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -62874,6 +63091,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'من هذا؟';
+
+  @override
+  String get media_people_dismissMark => 'لا تسأل عن هذا الشخص';
 
   @override
   String get media_people_searchHint => 'البحث عن رفاق';
@@ -65998,6 +66218,81 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'إعدادات وحدة التحكم';
+
+  @override
+  String get navTrack_console_planLoaded => 'تحميل الخطة';
+
+  @override
+  String get navTrack_console_mode => 'الوضع';
+
+  @override
+  String get navTrack_console_calibration => 'معايرة البوصلة';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'العمر $age · الجودة $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'الانحراف المغناطيسي';
+
+  @override
+  String get navTrack_console_deviation => 'الانحراف';
+
+  @override
+  String get navTrack_console_distanceLog => 'قياس المسافة';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'مستشعر خارجي، $pulses نبضة لكل 100 م';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'سرعة ثابتة، $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'زاوية التركيب';
+
+  @override
+  String get navTrack_console_selectedTarget => 'الهدف المحدد';
+
+  @override
+  String get navTrack_console_plan => 'الخطة';
+
+  @override
+  String get navTrack_console_planUnnamed => 'خطة بلا اسم';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'نقطة الطريق $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance باتجاه $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'لا تحتوي هذه الخطة على نقطة بداية، لذلك لا تُرسم على الخريطة.';
+
+  @override
+  String get navTrack_console_planStart => 'البداية';
+
+  @override
+  String get navTrack_map_showPlan => 'إظهار المسار المخطط';
+
+  @override
+  String get navTrack_map_hidePlan => 'إخفاء المسار المخطط';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'لا توجد غطسة مرتبطة';
 
   @override
@@ -66787,6 +67082,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_dives_depth => 'أقصى عمق';
 
   @override
+  String get query_dives_altitude => 'الارتفاع';
+
+  @override
   String get query_dives_diveMaster => 'مرشد الغوص';
 
   @override
@@ -67220,6 +67518,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'أقصى عمق';
+
+  @override
+  String get query_sites_altitude => 'الارتفاع';
 
   @override
   String get query_sites_name => 'الاسم';
@@ -72376,6 +72677,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'يحتسب الغوصات التي تُنفّس فيها خليطان مختلفان في دائرة مفتوحة. تُحتسب الأسطوانة كأسطوانة تُنفّس منها عندما تبدأ بها الغوصة أو يذكرها تبديل غاز أو ينخفض ضغطها أو تُضاف يدويًا إلى غوصة منزّلة (ما لم تكن أسطوانة احتياطية أو غاز طوارئ، أو يتساوَ ضغطها في البداية والنهاية)، والغوصة التي ليس لها مخطط ولا تبديل غاز ولا انخفاض ضغط تُحتسب فيها كل الأسطوانات.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'يحسب غطسات جهاز إعادة التنفس التي تكون فيها طريقة تثبيت جهاز إعادة التنفس، في معدات الغطسة، تثبيتًا جانبيًا. تُحسب غطسات جهاز إعادة التنفس الأخرى ضمن جهاز إعادة تنفس.';
 
   @override
   String get info_insights_sacRecords_summary =>

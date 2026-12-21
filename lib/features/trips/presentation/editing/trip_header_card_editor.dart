@@ -35,6 +35,7 @@ import 'package:submersion/shared/widgets/shared_items/shared_item_dialogs.dart'
 import 'package:submersion/shared/widgets/shared_items/share_target_dialog.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// The trip page's header block (issue #4527, phase 3): its line on the
@@ -71,11 +72,21 @@ Future<void> loadTripSharing(EditSession<Trip> session, ProviderRead read) =>
 /// It sits with the rest of the trip summary, on the Overview: under the
 /// dates on the story's Trip page and under the hero on the prepare page
 /// (issue #4927).
+///
+/// With a cover photo, the photo, this line and [footer] are one card, the
+/// photo across its top edge, as on the dive header (issue #5909).
 class TripHeaderRows extends ConsumerWidget {
-  const TripHeaderRows({super.key, required this.trip});
+  const TripHeaderRows({super.key, required this.trip, this.footer});
 
   /// The trip as the page shows it: the sitting's while unlocked.
   final Trip trip;
+
+  /// Drawn under the line: inside the card when there is a cover, on the
+  /// page when there is none. The story's Trip page puts its totals here.
+  final Widget? footer;
+
+  /// Finds the card a trip with a cover is drawn in, for tests.
+  static const coverCardKey = Key('trip-header-cover-card');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -126,11 +137,11 @@ class TripHeaderRows extends ConsumerWidget {
       storedId: trip.coverMediaId,
       field: tripCoverField,
     );
+    final footer = this.footer;
     // Locked, a trip with none of these draws nothing; unlocked the block
     // is always there, so its pencil is.
-    if (items.isEmpty && !unlocked && cover == null) {
-      return const SizedBox.shrink();
-    }
+    final showRows = items.isNotEmpty || unlocked;
+    if (!showRows && cover == null) return footer ?? const SizedBox.shrink();
     final title = TripCardId.header.localizedDisplayName(l10n);
     final rows = Padding(
       key: const Key('trip-header-rows'),
@@ -143,14 +154,47 @@ class TripHeaderRows extends ConsumerWidget {
         ],
       ),
     );
-    if (cover == null) return rows;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        HeaderCoverBand(item: cover, title: trip.name),
-        if (items.isNotEmpty || unlocked) rows,
-      ],
+    if (cover == null) {
+      if (footer == null) return rows;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [rows, footer],
+      );
+    }
+    // The card's shape rounds and clips the photo's top corners. Its pages
+    // pad this block by 12 so the line's icons sit 16 in; the side margins
+    // put the card on that edge too, with the cards under it. The gap below
+    // keeps its edge and shadow off what follows: a divider on the story's
+    // Trip page.
+    return Card(
+      key: coverCardKey,
+      margin: const EdgeInsets.fromLTRB(Spacing.s4, 0, Spacing.s4, Spacing.s12),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CoverBand(
+            item: cover,
+            title: trip.name,
+            onTap: () => openCoverPhoto(context, cover),
+          ),
+          if (showRows)
+            // With the rows' own inset of 4, the first icon sits under the
+            // band's title, Spacing.s16 in from the card's edge.
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                Spacing.s12,
+                Spacing.s8,
+                Spacing.s4,
+                0,
+              ),
+              child: rows,
+            ),
+          if (footer != null) footer else const SizedBox(height: Spacing.s8),
+        ],
+      ),
     );
   }
 

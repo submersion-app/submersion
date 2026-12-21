@@ -61,6 +61,10 @@ class SiteFilterState {
   final domain.SiteDifficulty? difficulty;
   final double? minDepth;
   final double? maxDepth;
+
+  /// Inclusive altitude bounds in metres (#5783).
+  final double? minAltitude;
+  final double? maxAltitude;
   final double? minRating;
   final bool? hasCoordinates;
   final bool? hasDives;
@@ -88,6 +92,8 @@ class SiteFilterState {
     this.difficulty,
     this.minDepth,
     this.maxDepth,
+    this.minAltitude,
+    this.maxAltitude,
     this.minRating,
     this.hasCoordinates,
     this.hasDives,
@@ -104,6 +110,8 @@ class SiteFilterState {
       difficulty != null ||
       minDepth != null ||
       maxDepth != null ||
+      minAltitude != null ||
+      maxAltitude != null ||
       minRating != null ||
       hasCoordinates != null ||
       hasDives != null ||
@@ -118,6 +126,8 @@ class SiteFilterState {
     domain.SiteDifficulty? difficulty,
     double? minDepth,
     double? maxDepth,
+    double? minAltitude,
+    double? maxAltitude,
     double? minRating,
     bool? hasCoordinates,
     bool? hasDives,
@@ -131,6 +141,8 @@ class SiteFilterState {
     bool clearDifficulty = false,
     bool clearMinDepth = false,
     bool clearMaxDepth = false,
+    bool clearMinAltitude = false,
+    bool clearMaxAltitude = false,
     bool clearMinRating = false,
     bool clearHasCoordinates = false,
     bool clearHasDives = false,
@@ -144,6 +156,8 @@ class SiteFilterState {
       difficulty: clearDifficulty ? null : (difficulty ?? this.difficulty),
       minDepth: clearMinDepth ? null : (minDepth ?? this.minDepth),
       maxDepth: clearMaxDepth ? null : (maxDepth ?? this.maxDepth),
+      minAltitude: clearMinAltitude ? null : (minAltitude ?? this.minAltitude),
+      maxAltitude: clearMaxAltitude ? null : (maxAltitude ?? this.maxAltitude),
       minRating: clearMinRating ? null : (minRating ?? this.minRating),
       hasCoordinates: clearHasCoordinates
           ? null
@@ -167,6 +181,8 @@ class SiteFilterState {
           other.difficulty == difficulty &&
           other.minDepth == minDepth &&
           other.maxDepth == maxDepth &&
+          other.minAltitude == minAltitude &&
+          other.maxAltitude == maxAltitude &&
           other.minRating == minRating &&
           other.hasCoordinates == hasCoordinates &&
           other.hasDives == hasDives &&
@@ -182,6 +198,8 @@ class SiteFilterState {
     difficulty,
     minDepth,
     maxDepth,
+    minAltitude,
+    maxAltitude,
     minRating,
     hasCoordinates,
     hasDives,
@@ -195,6 +213,7 @@ class SiteFilterState {
   String toString() =>
       'SiteFilterState(country: $country, region: $region, '
       'difficulty: $difficulty, depth: $minDepth..$maxDepth, '
+      'altitude: $minAltitude..$maxAltitude, '
       'minRating: $minRating, hasCoordinates: $hasCoordinates, '
       'hasDives: $hasDives, types: $siteTypeIds, tags: $tagIds, '
       'query: $query, libraryId: $libraryId)';

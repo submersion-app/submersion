@@ -39,6 +39,17 @@ choose your cylinders, and Submersion computes the ascent and every
 decompression stop, then shows your runtime, gas use, oxygen exposure, and
 what happens if the dive goes deeper, longer, or loses a gas.
 
+**Dive Planner** opens on a new, blank plan, whether you tap it under
+**Planning**, on the Home screen's **Quick Actions** or as a shortcut in the
+navigation bar. A plan you have not saved yet, such as one the Deco
+Calculator's **Add to Planner** sent over, or one with changes you have not
+saved, stays open instead, so nothing is lost; save it, or clear it with
+**Reset Plan**. A plan opened from a logged dive, from its Compare page or with
+**Rebuild in planner**, is the exception: it is discarded when you leave the
+planner, so save it first if you want to keep it. To open a plan you
+saved, pick it from your recent plans under **Dive Planner** or from **Saved
+plans**.
+
 <!-- screenshot: images/planning/dive-planner.png: dive planner with editor, chart and results -->
 
 ### Layout
@@ -47,7 +58,9 @@ On a wide screen the planner shows three panes side by side: the editor on the
 left, the profile chart in the middle, and the results on the right. Either side
 pane can be collapsed. On a phone the chart sits on top, with **Cylinders**,
 **Plan**, **Setup** and **Results** below it, and a button to view the chart full
-screen.
+screen. The full-screen chart hides the app's navigation and the phone's status
+bar; turn the phone sideways and the chart takes the whole height, with the back
+button beside it.
 
 The top bar shows the plan's name (tap it to rename) and a mode chip. Tap the
 chip to switch between open circuit (OC), closed-circuit rebreather (CCR), and
@@ -278,9 +291,10 @@ an empty spot of the sketch, to let go.
   your stressed RMV until the end of the first decompression stop, then your
   deco RMV to the surface. A bailout that owes no stop stays on the stressed
   RMV to the surface. The bailout plans for you alone: the SAC factor for a
-  buddy sharing your gas does not apply here. With **Bailout** on, a coloured
-  band along the bottom of the chart marks these phases, and the readout
-  under your cursor names the phase and its rate.
+  buddy sharing your gas does not apply here. With **Bailout** on, the chart
+  shows the bailout ascent itself, and its line is coloured by phase from the
+  worst-case point to the surface. A legend under the chart names each phase
+  with its rate, and the readout under your cursor names the phase you are on.
 - **Contingencies** recompute the dive deeper, longer, and both, and with each
   deco or stage gas lost. Select one to preview it on the chart; every headline
   figure switches to it.
@@ -532,7 +546,12 @@ Your entries in the deco calculator, the gas calculators and the
 surface-interval tool are kept while the app is open and reset when you restart
 it, with two exceptions: the MOD calculator remembers its inputs, and the
 Trimix blender keeps its fill gases, conditions and billing defaults (also in
-**Settings > Manage > Trimix Mixer**). The
+**Settings > Manage > Trimix Mixer**). There, the order of the **Fill gases**
+is the order the blender fills them in: drag a gas by its handle (≡) on the
+right of its name to move it, together with its price and purge volume. With the
+keyboard, Tab to the handle and press Alt+Up or Alt+Down. Tapping or clicking
+the handle, or pressing Enter on it, opens a menu with **Move up** and **Move
+down**, which also works with a screen reader. The
 weight calculator starts fresh each time.
 To keep a dive, save the plan or log it.
 

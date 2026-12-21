@@ -6,6 +6,7 @@ import 'package:submersion/features/media/data/services/linked_gallery_assets.da
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 /// Makes a picture from outside the app the cover of a species (issue
 /// #5771): the diver's own photo not yet in Submersion, or anyone else's.
@@ -50,12 +51,20 @@ class SpeciesCoverAdopter {
   final Future<({String? storeId, bool takesOver})> Function() _storeScope;
   final _log = LoggerService.forClass(SpeciesCoverAdopter);
 
+  /// An unsaved item of [asset], as [adopt] would keep it, to show the
+  /// picture before it is adopted: the species page's sitting holds the
+  /// choice until Save (issue #5916). Writes nothing.
+  MediaItem previewOf(AssetInfo asset) => _imports.unsavedItemFor(asset);
+
   /// Makes [asset] the cover of [speciesId] for [diverId] and returns its
   /// media id. A failure before the cover is written leaves the old cover.
+  /// With [queueUpload] false the upload waits for the caller, which runs
+  /// [queueIfNewlyEligible] once its own transaction has committed.
   Future<String> adopt({
     required String diverId,
     required String speciesId,
     required AssetInfo asset,
+    bool queueUpload = true,
   }) async {
     try {
       // The identity the import would give the row: a desktop pick is a
@@ -80,7 +89,7 @@ class SpeciesCoverAdopter {
         speciesId: speciesId,
         mediaId: mediaId,
       );
-      await _queueIfNewlyEligible(mediaId);
+      if (queueUpload) await queueIfNewlyEligible(mediaId);
       return mediaId;
     } catch (e, stackTrace) {
       _log.error(
@@ -94,12 +103,14 @@ class SpeciesCoverAdopter {
 
   /// Makes one of the species' own pictures the cover (a crop when
   /// [identificationId] is set), and queues it for upload when that makes
-  /// it newly eligible: a photo kept with no place (issue #5771).
+  /// it newly eligible: a photo kept with no place (issue #5771). With
+  /// [queueUpload] false the upload waits for the caller, as in [adopt].
   Future<void> useTile({
     required String diverId,
     required String speciesId,
     required String mediaId,
     String? identificationId,
+    bool queueUpload = true,
   }) async {
     await _covers.setCover(
       diverId: diverId,
@@ -107,7 +118,7 @@ class SpeciesCoverAdopter {
       mediaId: mediaId,
       identificationId: identificationId,
     );
-    await _queueIfNewlyEligible(mediaId);
+    if (queueUpload) await queueIfNewlyEligible(mediaId);
   }
 
   /// Queues [mediaId] when a backfill would upload it now, by the
@@ -117,7 +128,7 @@ class SpeciesCoverAdopter {
   ///
   /// Best effort: the cover is already written, and a lookup that fails
   /// only leaves the upload to the next backfill.
-  Future<void> _queueIfNewlyEligible(String mediaId) async {
+  Future<void> queueIfNewlyEligible(String mediaId) async {
     try {
       final scope = await _storeScope();
       final candidate = await _media.isUploadCandidate(

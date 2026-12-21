@@ -22,7 +22,7 @@ Tap **Add Certification** on the Certifications list. The new certification open
 |-------|-------|
 | **Agency** | Required. PADI, SSI, NAUI, SDI, TDI, GUE, RAID, BSAC, CMAS, IANTD, PSAI, FFESSM, ACUC, DAN or Other, plus any agencies you add yourself |
 | **Certification** | Required. Pick from the agency's catalog, grouped into **Progression** and **Specialties**, or choose **Add custom certification...** |
-| **Add another recognition** | For a card that one certification also counts as another, for example a crossover. These show as "Also recognized as" |
+| **Add another recognition** | For a card that one certification also counts as another, for example a crossover. These show as "Also recognized as". Each recognition from another agency has its own optional **Card Number**, for example the CMAS number of a card that is also a CMAS brevet |
 | **Name on card** | Optional, when the card's wording differs from the catalog name |
 | **Card Number** | Your diver number from the card |
 | **Issue Date** / **Expiry Date** | Leave the expiry empty for certifications that do not expire |
@@ -134,6 +134,7 @@ Tap **Add Course** on the Courses list. The new course opens on its own page, un
 | **Completed** / **Completion Date** | Switch on and set the date when you finish |
 | **Instructor** | Pick a buddy, or type the **Instructor Name** and **Instructor Number** |
 | **Location** | The dive center or shop |
+| **Cost** / **Currency** | What you paid for the course. With no currency picked, it is in your default currency; the picker's default entry takes a chosen currency back to it. It is not counted in Dive spending |
 | **Notes** | Anything else |
 | **Earned Certification** | The certification you received for this course |
 
@@ -173,7 +174,10 @@ and its training dives.
 
 The Courses list can show **All**, **In Progress** or **Completed** courses.
 A course whose start date is still to come reads **Upcoming** and is listed with
-the courses in progress.
+the courses in progress. Each status has its own icon: a check mark for
+completed, a calendar for upcoming and a cap for in progress. On a phone the
+status word opens the line under the course name, so the name and the date
+keep the room; on a wider screen it sits at the end of the row.
 
 ---
 

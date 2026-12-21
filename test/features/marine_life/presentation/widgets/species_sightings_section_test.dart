@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_sighting_record.dart';
 import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
@@ -65,22 +66,37 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('shows ten records and a Show all toggle when more exist', (
+  testWidgets('shows three records and a Show all toggle when more exist', (
     tester,
   ) async {
     await _pump(tester, _records(12));
 
     expect(find.text('Sightings (12)'), findsOneWidget);
-    expect(find.byType(ListTile), findsNWidgets(10));
+    expect(find.byType(ListTile), findsNWidgets(3));
     expect(find.text('Show all (12)'), findsOneWidget);
-    expect(find.text('#111'), findsNothing);
+    expect(find.text('#104'), findsNothing);
+  });
+
+  testWidgets('one spacing step above a small title', (tester) async {
+    await _pump(tester, _records(2));
+    final title = find.text('Sightings (2)');
+    final section = find.byType(SpeciesSightingsSection);
+    expect(
+      tester.getTopLeft(title).dy - tester.getTopLeft(section).dy,
+      Spacing.s16,
+    );
+    final context = tester.element(title);
+    expect(
+      tester.widget<Text>(title).style?.fontSize,
+      Theme.of(context).textTheme.titleSmall?.fontSize,
+    );
   });
 
   testWidgets('expands to every record and offers Show fewer', (tester) async {
     await _pump(tester, _records(12));
 
-    // Ten tiles push the toggle below the 600 px test surface; a tap on an
-    // off-screen widget is silently a miss.
+    // Make sure the toggle is on screen; a tap on an off-screen widget is
+    // silently a miss.
     final toggle = find.byKey(const ValueKey('sightings_toggle'));
     await tester.ensureVisible(toggle);
     await tester.tap(toggle);
@@ -91,7 +107,7 @@ void main() {
     expect(find.text('#112'), findsOneWidget);
   });
 
-  testWidgets('shows fewer than ten records without a toggle', (tester) async {
+  testWidgets('three records or fewer show without a toggle', (tester) async {
     await _pump(tester, _records(3));
 
     expect(find.byType(ListTile), findsNWidgets(3));

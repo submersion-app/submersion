@@ -120,6 +120,7 @@ void main() {
       'mediaEnrichment',
       'mediaSpecies',
       'mediaPeople',
+      'mediaDiverDismissals',
       'mediaIdentificationRuns',
       'mediaIdentifications',
       'mediaIdentificationCrops',

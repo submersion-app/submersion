@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_map_pins.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_map_prefs_providers.dart';
@@ -124,6 +125,21 @@ void main() {
     final button = tester.getRect(find.text('Open full map'));
     expect(button.top, greaterThanOrEqualTo(text.bottom));
     expect(button.right, lessThanOrEqualTo(320));
+  });
+
+  testWidgets('a shorter map under a small title', (tester) async {
+    await _pump(tester, _pins);
+    expect(tester.getSize(find.byType(FlutterMap)).height, 120);
+    final title = find.text('Where seen');
+    expect(
+      tester.getTopLeft(title).dy -
+          tester.getTopLeft(find.byType(SpeciesWhereSeenSection)).dy,
+      Spacing.s16,
+    );
+    expect(
+      tester.widget<Text>(title).style?.fontSize,
+      Theme.of(tester.element(title)).textTheme.titleSmall?.fontSize,
+    );
   });
 
   testWidgets('a locked map and the top three sites by count', (tester) async {

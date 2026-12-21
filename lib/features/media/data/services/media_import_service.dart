@@ -785,6 +785,12 @@ class MediaImportService {
     return {for (final a in unlinked) a.id};
   }
 
+  /// An unsaved item of [asset] with a fresh id, as an import would keep
+  /// it with no place: what a held choice shows before Save writes it
+  /// (a species cover, issue #5916). Writes nothing.
+  MediaItem unsavedItemFor(AssetInfo asset) =>
+      _createMediaItemFromAsset(asset).copyWith(id: const Uuid().v4());
+
   MediaItem _createMediaItemFromAsset(
     AssetInfo asset, {
     String? diveId,

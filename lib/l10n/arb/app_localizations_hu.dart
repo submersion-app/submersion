@@ -4411,6 +4411,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART felfrissítés';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST felfrissítés';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Felfrissítés (további szervezetek)';
 
@@ -4553,6 +4556,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'Kártyaszám';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency kártyaszám';
+  }
 
   @override
   String get certifications_detail_label_certification => 'Képesítés';
@@ -4830,6 +4838,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'KÁRTYASZÁM';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency KÁRTYASZÁM';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'Képesítette: $agency';
   }
@@ -4902,6 +4915,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Szakmai';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec =>
+      'Gázok és technikai búvárkodás';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Speciális tanfolyamok';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Oktatói minősítések';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6188,6 +6216,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Nincs megadva';
+
+  @override
   String get notesEditor_action_heading => 'Címsor';
 
   @override
@@ -6529,6 +6560,17 @@ class AppLocalizationsHu extends AppLocalizations {
       'Csatold a tanfolyamból szerzett képesítéseket';
 
   @override
+  String get courses_field_cost => 'Költség';
+
+  @override
+  String get courses_field_costCurrency => 'Pénznem';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (alapértelmezett)';
+  }
+
+  @override
   String get courses_field_location => 'Helyszín';
 
   @override
@@ -6551,6 +6593,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'Oktató sz.';
+
+  @override
+  String get courses_label_cost => 'Költség';
 
   @override
   String get courses_label_location => 'Helyszín';
@@ -8309,6 +8354,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Merülés típusa';
 
   @override
+  String get diveLog_detail_label_rebreatherMount =>
+      'Visszalélegeztető rögzítése';
+
+  @override
   String get diveLog_detail_label_elevation => 'Magasság';
 
   @override
@@ -9014,9 +9063,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Kiszállás';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Nincs megadva';
 
   @override
   String get diveLog_edit_row_site => 'Merülőhely';
@@ -13419,6 +13465,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max mélység tartomány';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Magasságtartomány';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Nehézség';
 
   @override
@@ -13582,6 +13631,21 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Magasság $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Magasság legfeljebb $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Magasság $min+';
   }
 
   @override
@@ -21304,9 +21368,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Nincs csoportosítás';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Kategória';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => 'Az első észlelés éve';
 
   @override
@@ -21316,13 +21377,32 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Merülőhely';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Nincs';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Rendezés: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Csoportosítás: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $year: $count új';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Nincs út';
 
   @override
   String get marineLife_speciesPage_noSite => 'Nincs merülőhely';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Összes';
 
   @override
   String get marineLife_speciesPage_showList => 'Megjelenítés listaként';
@@ -21609,6 +21689,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Kevesebb mutatása';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore =>
+      'Továbbiak megjelenítése';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess =>
+      'Kevesebb megjelenítése';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Ismeretlen merülőhely';
@@ -28295,6 +28383,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'További minősítések';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'További minősítések kártyaszámai';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Beépített tanács';
 
   @override
@@ -29023,6 +29115,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_diveDetailLayout =>
       'Merülésrészletek elrendezése';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Merülésrészletek kártyáinak egyéni sorrendje';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -32193,6 +32289,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_speciesId_model => 'Modell';
+
+  @override
+  String get settings_speciesId_diverModel => 'Búvárok keresése a fotókon';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Megjelöli a búvárokat a fotóidon, hogy megmondhasd, ki kicsoda.';
 
   @override
   String get settings_speciesId_modelNotDownloaded => 'Nincs letöltve';
@@ -35821,6 +35924,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount visszalélegeztető';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'Ikerpalack';
 
   @override
@@ -38927,7 +39034,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Az \"Adatok importálása\" használata a legjobb élmény -- automatikusan felismeri a fájlformátumot és a forrás alkalmazást. Az egyes formátumok opció alább közvetlenül is elérhetők.';
+      'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Az importálásról';
@@ -38938,7 +39049,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Automatikusan felismeri a CSV, UDDF, FIT és más formátumokat';
+      'CSV, UDDF, Subsurface XML, Garmin FIT, valamint MacDive, Diving Log, DiveMate és Shearwater Cloud naplók';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Adatok importálása';
@@ -39026,7 +39141,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get transfer_section_exportTitle => 'Fájlexportálás';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV, UDDF fájlok';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF és más alkalmazások naplói';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV, UDDF fájlok';
 
   @override
   String get transfer_section_importTitle => 'Fájlimportálás';
@@ -41155,7 +41274,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott formátumok: CSV, UDDF, Subsurface XML és Garmin FIT.';
+      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41521,6 +41644,61 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Áttekintés';
+
+  @override
+  String get universalImport_step_selectFile => 'Fájl kiválasztása';
+
+  @override
+  String get universalImport_step_confirmSource => 'Forrás megerősítése';
+
+  @override
+  String get universalImport_step_mapFields => 'Mezők hozzárendelése';
+
+  @override
+  String get universalImport_step_divers => 'Búvárok';
+
+  @override
+  String get universalImport_step_photos => 'Fotók';
+
+  @override
+  String get importWizard_step_scan => 'Keresés';
+
+  @override
+  String get importWizard_step_confirm => 'Megerősítés';
+
+  @override
+  String get importWizard_step_download => 'Letöltés';
+
+  @override
+  String get importWizard_step_signIn => 'Bejelentkezés';
+
+  @override
+  String get importWizard_step_fetch => 'Lekérés';
+
+  @override
+  String get importWizard_step_permissions => 'Engedélyek';
+
+  @override
+  String get importWizard_step_dateRange => 'Időszak';
+
+  @override
+  String get importWizard_step_files => 'Fájlok';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format-fájl felismerve';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'Ismeretlen fájlformátum';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite-adatbázis felismerve';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app $format-fájl felismerve';
+  }
 
   @override
   String get universalImport_title => 'Adatok importálása';
@@ -44499,6 +44677,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return '$number. palack: térfogat';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return '$number. palack: szerep';
   }
 
   @override
@@ -51852,6 +52035,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Oktató száma';
 
   @override
+  String get enum_courseField_cost => 'Költség';
+
+  @override
   String get enum_courseField_location => 'Helyszín';
 
   @override
@@ -51880,6 +52066,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'Oktató #';
+
+  @override
+  String get enum_courseField_cost_short => 'Költség';
 
   @override
   String get enum_courseField_location_short => 'Hely';
@@ -56735,6 +56924,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ezüstös tengeri keszeg két széles fekete sávval, egyikkel a tarkóján, másikkal a farka előtt, amely rajokban úszik a Földközi-tenger és a Kelet-Atlanti-óceán sziklás zátonyai fölött.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Cápafarkú gitárrája';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Cápaszerű rája széles, lekerekített fejjel, tüskés tarajokkal a szeme fölött és a hátán, szürke alapon fehér pettyekkel, amely a nyugati Indo-csendes-óceáni térség zátonyai közelében pihen a homokon.';
+
+  @override
   String get common_action_done => 'Kész';
 
   @override
@@ -57417,6 +57613,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Magasságtartomány ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Búvárcomputer';
 
   @override
@@ -57475,6 +57676,21 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Víz $value$unit alatt';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Magasság $min és $max$unit között';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Magasság $value$unit felett';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Magasság $value$unit alatt';
   }
 
   @override
@@ -60788,6 +61004,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Névtelen hal';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Névtelen búvár, koppints az elnevezéshez';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Névtelen búvár';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61492,6 +61715,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Ki ez?';
+
+  @override
+  String get media_people_dismissMark => 'Ne kérdezz rá többé';
 
   @override
   String get media_people_searchHint => 'Búvártársak keresése';
@@ -64575,6 +64801,81 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Konzolbeállítások';
+
+  @override
+  String get navTrack_console_planLoaded => 'Terv betöltve';
+
+  @override
+  String get navTrack_console_mode => 'Mód';
+
+  @override
+  String get navTrack_console_calibration => 'Iránytű-kalibrálás';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Kor $age · minőség $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Deklináció';
+
+  @override
+  String get navTrack_console_deviation => 'Deviáció';
+
+  @override
+  String get navTrack_console_distanceLog => 'Távolságmérés';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Külső érzékelő, $pulses impulzus 100 méterenként';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Állandó sebesség, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Szerelési szög';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Kiválasztott cél';
+
+  @override
+  String get navTrack_console_plan => 'Terv';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Névtelen terv';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return '$number. útpont';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance, $bearing° irányban';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Ennek a tervnek nincs kiindulópontja, ezért nem jelenik meg a térképen.';
+
+  @override
+  String get navTrack_console_planStart => 'Indulás';
+
+  @override
+  String get navTrack_map_showPlan => 'Terv megjelenítése a térképen';
+
+  @override
+  String get navTrack_map_hidePlan => 'Terv elrejtése a térképen';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'Nincs társított merülés';
 
   @override
@@ -65354,6 +65655,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_dives_depth => 'Maximális mélység';
 
   @override
+  String get query_dives_altitude => 'Magasság';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -65788,6 +66092,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Maximális mélység';
+
+  @override
+  String get query_sites_altitude => 'Magasság';
 
   @override
   String get query_sites_name => 'Név';
@@ -70763,6 +71070,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Azokat a merüléseket számolja, amelyeken két különböző nyílt körű keveréket lélegeztek. Egy palack belélegzettnek számít, ha a merülés vele kezdődik, egy gázváltás megnevezi, csökken a nyomása, vagy kézzel adták hozzá egy letöltött merüléshez (kivéve, ha pony vagy bailout palack, vagy ha a kezdő és a záró nyomása azonos), és egy profil, gázváltás és nyomáscsökkenés nélküli merülésnél minden palack számít.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Azokat a visszalélegeztetős merüléseket számolja, amelyeknél a merülés felszerelésében szereplő visszalélegeztető rögzítése „Oldalra szerelt”. A többi visszalélegeztetős merülés a Visszalélegeztető sorban számít.';
 
   @override
   String get info_insights_sacRecords_summary =>

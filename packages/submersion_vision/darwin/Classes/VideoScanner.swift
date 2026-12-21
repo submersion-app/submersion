@@ -97,14 +97,15 @@ final class VideoScanner {
         while next <= ms { next += interval }
         guard let image = frameImage(pixels, orientation: orientation) else { return .skip }
         let boxes = try pipeline.detectBoxes(in: image)
-        var frame: [String: Any] = [
+        let frame: [String: Any] = [
           "ms": ms,
           "boxes": boxes.map { box -> [String: Any] in
             ["x": box.x, "y": box.y, "width": box.w, "height": box.h, "score": Double(box.score)]
           },
         ]
-        // Absent when the people detector did not run (issue #5887).
-        if let people = pipeline.detectPeople(in: image) { frame["people"] = VisionPipeline.channelBoxes(people) }
+        // No people detector over a video frame (issue #5887): no video
+        // tracker reads its boxes yet, and each sampled frame would pay for
+        // one more inference.
         return .frame(frame)
       }
       switch step {

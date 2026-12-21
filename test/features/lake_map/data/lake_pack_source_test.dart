@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
@@ -185,6 +186,22 @@ void main() {
         s.fetch(outside, spanMeters: 2000),
         throwsA(isA<BathymetryNoDataException>()),
       );
+    });
+
+    test('inside them a pack that never answers fails in time', () {
+      // While the network is down the lake pack providers keep retrying, and
+      // their future stays pending until one try succeeds: a depth request
+      // must not wait that long.
+      fakeAsync((async) {
+        Object? failure;
+        offline(
+          onRead: () {},
+        ).probe(inLake).then<void>((_) {}, onError: (Object e) => failure = e);
+        async.elapse(LakePackSource.locatorWait - const Duration(seconds: 1));
+        expect(failure, isNull);
+        async.elapse(const Duration(seconds: 2));
+        expect(failure, isA<BathymetryFetchException>());
+      });
     });
 
     test('inside them an unreachable pack is still a failure', () async {

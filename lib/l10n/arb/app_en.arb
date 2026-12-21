@@ -2596,6 +2596,7 @@
   },
   "currencyRule_tdi_refresher_name": "TDI refresher",
   "currencyRule_iart_refresher_name": "IART refresher",
+  "currencyRule_vdst_refresher_name": "VDST refresher",
   "currencyRule_more_agencies_refresher_name": "Refresher (more agencies)",
   "@currencyRule_tdi_refresher_name": {
     "description": "Name of the built-in TDI refresher currency rule"
@@ -2724,6 +2725,7 @@
   "certifications_detail_label_agency": "Agency",
   "certifications_detail_label_alsoRecognized": "Also recognized as",
   "certifications_detail_label_cardNumber": "Card Number",
+  "certifications_detail_label_credentialCardNumber": "{agency} Card Number",
   "certifications_detail_label_certification": "Certification",
   "certifications_detail_label_expiryDate": "Expiry Date",
   "certifications_detail_label_instructorName": "Name",
@@ -2941,6 +2943,7 @@
   "certifications_ecardStack_empty_title": "No certifications yet",
   "certifications_ecard_alsoRecognized": "Also: {recognitions}",
   "certifications_ecard_label_cardNumber": "CARD NO.",
+  "certifications_ecard_label_credentialCardNumber": "{agency} NO.",
   "certifications_ecard_label_certifiedBy": "Certified by {agency}",
   "certifications_ecard_label_diver": "DIVER",
   "certifications_ecard_label_instructor": "INSTRUCTOR",
@@ -2964,6 +2967,10 @@
   "certifications_edit_group_iartOverhead": "Overhead",
   "certifications_edit_group_iartService": "Service",
   "certifications_edit_group_iartProfessional": "Professional",
+  "certifications_edit_group_vdstGasAndTec": "Gas and tec",
+  "certifications_edit_group_vdstRebreather": "Rebreather",
+  "certifications_edit_group_vdstSpecialtyCourses": "Specialty courses",
+  "certifications_edit_group_vdstInstructorRatings": "Instructor ratings",
   "certifications_edit_help_expiryDate": "Leave empty for certifications that don't expire",
   "certifications_edit_helper_title": "Optional. Leave blank to use the certification",
   "certifications_edit_hint_cardNumber": "Enter certification card number",
@@ -3212,6 +3219,24 @@
     "placeholders": {
       "date": {
         "type": "Object"
+      }
+    }
+  },
+  "@certifications_detail_label_credentialCardNumber": {
+    "description": "Label of the card number of one extra agency recognition on the certification detail page, such as the CMAS number of a card that is also a CMAS brevet",
+    "placeholders": {
+      "agency": {
+        "type": "String",
+        "example": "CMAS"
+      }
+    }
+  },
+  "@certifications_ecard_label_credentialCardNumber": {
+    "description": "Short upper-case label on the wallet card for the card number of one extra agency recognition the same card grants",
+    "placeholders": {
+      "agency": {
+        "type": "String",
+        "example": "CMAS"
       }
     }
   },
@@ -3781,6 +3806,7 @@
   "common_label_error": "Error",
   "common_label_loading": "Loading",
   "common_placeholder_noValue": "--",
+  "common_placeholder_notSet": "Not set",
   "@common_action_back": {
     "description": "Back navigation tooltip"
   },
@@ -3819,6 +3845,9 @@
   },
   "@common_placeholder_noValue": {
     "description": "Placeholder shown when a value is null or unavailable"
+  },
+  "@common_placeholder_notSet": {
+    "description": "Muted text a blank editable form row shows when it has no placeholder of its own, so the row reads as taking input"
   },
   "notesEditor_action_heading": "Heading",
   "@notesEditor_action_heading": {
@@ -3950,6 +3979,17 @@
   "@courses_field_linkCertificationsHint": {
     "description": "Hint under the Earned Certifications header in the course editor"
   },
+  "courses_field_cost": "Cost",
+  "courses_field_costCurrency": "Currency",
+  "courses_field_costCurrencyDefault": "{currency} (default)",
+  "@courses_field_costCurrencyDefault": {
+    "description": "The course cost's currency field when none is chosen: the diver's default currency code, marked as the default",
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
   "courses_field_location": "Location",
   "courses_field_notes": "Notes",
   "courses_filter_all": "All",
@@ -3958,6 +3998,7 @@
   "courses_label_completionDate": "Completion Date",
   "courses_label_courseInProgress": "Course is in progress",
   "courses_label_instructorNumber": "Instructor #",
+  "courses_label_cost": "Cost",
   "courses_label_location": "Location",
   "courses_label_name": "Name",
   "courses_label_startDate": "Start Date",
@@ -4986,6 +5027,7 @@
   "diveLog_detail_label_boatName": "Boat",
   "diveLog_detail_label_boatCaptain": "Captain",
   "diveLog_detail_label_diveType": "Dive Type",
+  "diveLog_detail_label_rebreatherMount": "Rebreather Mount",
   "diveLog_detail_label_elevation": "Elevation",
   "diveLog_detail_label_entry": "Entry:",
   "diveLog_detail_label_entryMethod": "Entry Method",
@@ -5412,10 +5454,6 @@
   "diveLog_edit_row_exit": "Exit",
   "@diveLog_edit_row_exit": {
     "description": "Row label: exit date and time"
-  },
-  "diveLog_edit_row_notSet": "Not set",
-  "@diveLog_edit_row_notSet": {
-    "description": "Placeholder for unset picker rows"
   },
   "diveLog_edit_row_site": "Site",
   "@diveLog_edit_row_site": {
@@ -8280,6 +8318,7 @@
   "diveSites_filter_searchCountriesHint": "Type to search countries",
   "diveSites_filter_searchRegionsHint": "Type to search regions",
   "diveSites_filter_section_depthRange": "Max Depth Range",
+  "diveSites_filter_section_altitudeRange": "Altitude Range",
   "diveSites_filter_section_difficulty": "Difficulty",
   "diveSites_filter_section_location": "Location",
   "diveSites_filter_section_minRating": "Minimum Rating",
@@ -8333,6 +8372,12 @@
   "diveSites_list_activeFilter_depthRangeBoth": "{min}-{max}",
   "diveSites_list_activeFilter_depthRangeMax": "Up to {max}",
   "diveSites_list_activeFilter_depthRangeMin": "{min}+",
+  "diveSites_list_activeFilter_altitudeRangeBoth": "Altitude {min}-{max}",
+  "@diveSites_list_activeFilter_altitudeRangeBoth": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
+  "diveSites_list_activeFilter_altitudeRangeMax": "Altitude up to {max}",
+  "@diveSites_list_activeFilter_altitudeRangeMax": {"placeholders": {"max": {"type": "String"}}},
+  "diveSites_list_activeFilter_altitudeRangeMin": "Altitude {min}+",
+  "@diveSites_list_activeFilter_altitudeRangeMin": {"placeholders": {"min": {"type": "String"}}},
   "diveSites_list_activeFilter_hasCoordinates": "Has coordinates",
   "diveSites_list_activeFilter_hasDives": "Has dives",
   "diveSites_list_activeFilter_region": "Region: {region}",
@@ -12987,13 +13032,19 @@
   },
   "marineLife_speciesPage_groupByTooltip": "Group by",
   "marineLife_speciesPage_groupBy_none": "No grouping",
-  "marineLife_speciesPage_groupBy_category": "Category",
   "marineLife_speciesPage_groupBy_firstSeen": "Year first seen",
   "marineLife_speciesPage_groupBy_trip": "Trip",
   "marineLife_speciesPage_groupBy_site": "Site",
+  "marineLife_speciesPage_groupBy_noneShort": "None",
+  "@marineLife_speciesPage_groupBy_noneShort": {"description": "The value shown in the Group menu label while the species list is not grouped"},
+  "marineLife_speciesPage_sortLabel": "Sort: {value}",
+  "@marineLife_speciesPage_sortLabel": {"description": "Label of the sort menu over the species list, carrying the current order", "placeholders": {"value": {"type": "String"}}},
+  "marineLife_speciesPage_groupLabel": "Group: {value}",
+  "@marineLife_speciesPage_groupLabel": {"description": "Label of the grouping menu over the species list, carrying the current grouping", "placeholders": {"value": {"type": "String"}}},
+  "marineLife_speciesPage_lifeListLine": "{species} · {count} new in {year}",
+  "@marineLife_speciesPage_lifeListLine": {"description": "One line over the species list: the species count, already formatted, and how many were first seen this year", "placeholders": {"count": {"type": "int"}, "species": {"type": "String"}, "year": {"type": "String"}}},
   "marineLife_speciesPage_noTrip": "No trip",
   "marineLife_speciesPage_noSite": "No site",
-  "marineLife_speciesPage_seeAll": "See all",
   "marineLife_speciesPage_showList": "Show as list",
   "marineLife_speciesPage_showCards": "Show as cards",
   "marineLife_speciesPage_practiceTooltip": "Practice naming species",
@@ -13204,6 +13255,10 @@
     }
   },
   "marineLife_speciesDetail_showFewer": "Show fewer",
+  "marineLife_speciesDetail_descriptionMore": "Show more",
+  "@marineLife_speciesDetail_descriptionMore": {"description": "Button that unfolds a long species description"},
+  "marineLife_speciesDetail_descriptionLess": "Show less",
+  "@marineLife_speciesDetail_descriptionLess": {"description": "Button that folds a long species description again"},
   "marineLife_speciesDetail_unknownSite": "Unknown site",
   "marineLife_speciesDetail_countTimes": "× {count}",
   "@marineLife_speciesDetail_countTimes": {
@@ -17751,6 +17806,7 @@
   "settings_conflict_field_accessNotes": "Access notes",
   "settings_conflict_field_accountIdentifier": "Account",
   "settings_conflict_field_additionalCredentials": "Additional credentials",
+  "settings_conflict_field_credentialCardNumbers": "Additional credential card numbers",
   "settings_conflict_field_advisoryKey": "Built-in advice",
   "@settings_conflict_field_advisoryKey": {
     "description": "Sync conflict field label: which built-in advice text a certification currency rule shows."
@@ -18028,6 +18084,7 @@
   "settings_conflict_field_diveComputerSerial": "Dive computer serial number",
   "settings_conflict_field_diveCount": "Dive count",
   "settings_conflict_field_diveDetailLayout": "Dive detail layout",
+  "settings_conflict_field_diveDetailOrderCustomised": "Dive detail card order customised",
   "settings_conflict_field_diveDetailSections": "Dive detail sections",
   "settings_conflict_field_diveListViewMode": "Dive list view",
   "settings_conflict_field_diveModeOverride": "Breathing mode for this segment",
@@ -19142,6 +19199,10 @@
     "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
   },
   "settings_speciesId_model": "Model",
+  "settings_speciesId_diverModel": "Find divers in photos",
+  "@settings_speciesId_diverModel": {"description": "Title of the Marine life page row offering the diver model that a republished pack adds (issue #5887)."},
+  "settings_speciesId_diverModelOffer": "Marks the divers on your photos, so you can say who each one is.",
+  "@settings_speciesId_diverModelOffer": {"description": "What that download does, under its title."},
   "settings_speciesId_modelNotDownloaded": "Not downloaded",
   "settings_speciesId_modelNotAvailable": "Not available yet",
   "settings_speciesId_modelNotForDevice": "Not available for this device",
@@ -20975,6 +21036,7 @@
   "insights_gas_tankConfig_extrasHeading": "Extras",
   "insights_gas_tankConfig_rebreather": "Rebreather",
   "insights_gas_tankConfig_sidemount": "Sidemount",
+  "insights_gas_tankConfig_sidemountRebreather": "Sidemount rebreather",
   "insights_gas_tankConfig_twinBackmount": "Twin backmount",
   "insights_gas_tankConfig_singleBackmount": "Single backmount",
   "insights_gas_tankConfig_other": "Other",
@@ -22847,10 +22909,12 @@
   "transfer_export_sectionHeader": "Export Data",
   "transfer_export_uddfSubtitle": "Universal Dive Data Format",
   "transfer_export_uddfTitle": "UDDF Export",
-  "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.",
+  "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
+  "transfer_import_aboutContentWeb": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "transfer_import_aboutTitle": "About Import",
   "transfer_import_fileImportSemanticLabel": "Import dive data from file",
-  "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud",
+  "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud",
+  "transfer_import_fileImportSubtitleWeb": "CSV, UDDF, Subsurface XML, Garmin FIT",
   "transfer_import_fileImportTitle": "File Import",
   "transfer_import_sectionHeader": "Import Data",
   "transfer_pdfExport_cancelButton": "Cancel",
@@ -22876,7 +22940,8 @@
   "transfer_section_computersTitle": "Dive Computers",
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF logbook",
   "transfer_section_exportTitle": "File Export",
-  "transfer_section_importSubtitle": "CSV, UDDF files",
+  "transfer_section_importSubtitle": "CSV, UDDF, and logbooks from other apps",
+  "transfer_section_importSubtitleWeb": "CSV, UDDF files",
   "transfer_section_importTitle": "File Import",
   "transfer_summary_description": "Import and export dive data",
   "transfer_summary_selectSection": "Select a section from the list",
@@ -24168,7 +24233,8 @@
   "universalImport_bulk_importAllAsNew": "Import all as new ({count})",
   "universalImport_bulk_skipAll": "Skip all ({count})",
   "universalImport_bulk_replaceSourceAll": "Replace all ({count})",
-  "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.",
+  "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
+  "universalImport_description_supportedFormatsWeb": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "universalImport_error_unsupportedFormat": "This format is not yet supported. Please export as UDDF or CSV.",
   "universalImport_fillDraft_ambiguous": "{count, plural, =1{Another dive fits this draft too. Choose the draft it fills.} other{Fits {count} drafts. Choose the one it fills.}}",
   "@universalImport_fillDraft_ambiguous": {
@@ -24448,6 +24514,45 @@
   "universalImport_snackbar_markedAs": "Marked as {action}",
   "universalImport_step_import": "Import",
   "universalImport_step_review": "Review",
+  "universalImport_step_selectFile": "Select File",
+  "universalImport_step_confirmSource": "Confirm Source",
+  "universalImport_step_mapFields": "Map Fields",
+  "universalImport_step_divers": "Divers",
+  "universalImport_step_photos": "Photos",
+  "importWizard_step_scan": "Scan",
+  "importWizard_step_confirm": "Confirm",
+  "importWizard_step_download": "Download",
+  "importWizard_step_signIn": "Sign In",
+  "importWizard_step_fetch": "Fetch",
+  "importWizard_step_permissions": "Permissions",
+  "importWizard_step_dateRange": "Date Range",
+  "importWizard_step_files": "Files",
+  "universalImport_detected_format": "Detected {format} file",
+  "universalImport_detected_unknown": "File format not recognized",
+  "universalImport_detected_sqlite": "Detected SQLite database",
+  "@universalImport_detected_format": {
+    "description": "Source confirmation step: the detected file format, when no source app is known.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "UDDF"
+      }
+    }
+  },
+  "universalImport_detected_appFormat": "Detected {app} {format} file",
+  "@universalImport_detected_appFormat": {
+    "description": "Source confirmation step: the detected source app and file format.",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "Shearwater"
+      },
+      "format": {
+        "type": "String",
+        "example": "UDDF"
+      }
+    }
+  },
   "universalImport_title": "File Import",
   "@universalImport_action_deselectAll": {
     "description": "Button label to deselect all items in a tab"
@@ -24583,6 +24688,24 @@
   },
   "@universalImport_description_supportedFormats": {
     "description": "Description text on the file selection step listing supported formats"
+  },
+  "@transfer_import_fileImportSubtitleWeb": {
+    "description": "Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases"
+  },
+  "@transfer_import_aboutContentWeb": {
+    "description": "About File Import text on the Transfer page in the web app, which reads no logbook databases"
+  },
+  "@universalImport_description_supportedFormatsWeb": {
+    "description": "Supported formats on the file selection step in the web app, which reads no logbook databases"
+  },
+  "@transfer_section_importSubtitleWeb": {
+    "description": "Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases"
+  },
+  "@universalImport_detected_unknown": {
+    "description": "Source confirmation step: the file's format was not recognized."
+  },
+  "@universalImport_detected_sqlite": {
+    "description": "Source confirmation step: a SQLite database that is not a logbook this device can read."
   },
   "@universalImport_error_unsupportedFormat": {
     "description": "Error message shown when the detected file format is not supported"
@@ -27071,6 +27194,8 @@
   "@handSetReview_cylinderEndPressure": {"description": "A cylinder's end pressure the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
   "handSetReview_cylinderVolume": "Cylinder {number}: Volume",
   "@handSetReview_cylinderVolume": {"description": "A cylinder's volume the diver set by hand, as the hand-set values dialog names it (issue #5057)", "placeholders": {"number": {"type": "int"}}},
+  "handSetReview_cylinderRole": "Cylinder {number}: Role",
+  "@handSetReview_cylinderRole": {"description": "A cylinder's role the diver set by hand, as the hand-set values dialog names it (issue #5801)", "placeholders": {"number": {"type": "int"}}},
   "diveLog_detail_resyncSuccess": "Dive updated from the original file",
   "@diveLog_detail_resyncSuccess": {
     "description": "Snackbar shown after a successful resync"
@@ -32025,6 +32150,7 @@
   "enum_courseField_durationDays": "Duration",
   "enum_courseField_instructorName": "Instructor Name",
   "enum_courseField_instructorNumber": "Instructor Number",
+  "enum_courseField_cost": "Cost",
   "enum_courseField_location": "Location",
   "enum_courseField_isCompleted": "Completed",
   "enum_courseField_notes": "Notes",
@@ -32035,6 +32161,7 @@
   "enum_courseField_durationDays_short": "Duration",
   "enum_courseField_instructorName_short": "Instructor",
   "enum_courseField_instructorNumber_short": "Instr. #",
+  "enum_courseField_cost_short": "Cost",
   "enum_courseField_location_short": "Location",
   "enum_courseField_isCompleted_short": "Done",
   "enum_courseField_notes_short": "Notes",
@@ -33420,6 +33547,8 @@
   "species_mediterranean_parrotfish_desc": "Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.",
   "species_two_banded_seabream_name": "Two-banded Seabream",
   "species_two_banded_seabream_desc": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.",
+  "species_bowmouth_guitarfish_name": "Bowmouth Guitarfish",
+  "species_bowmouth_guitarfish_desc": "Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.",
   "common_action_done": "Done",
   "common_action_more": "More",
   "common_label_displayName": "Display name",
@@ -34227,6 +34356,8 @@
   "diveLog_filter_allComputers": "All computers",
   "diveLog_filter_noComputersRegistered": "No dive computers registered",
   "diveLog_filter_sectionDepthRangeUnit": "Depth Range ({unit})",
+  "diveLog_filter_sectionAltitudeRangeUnit": "Altitude Range ({unit})",
+  "@diveLog_filter_sectionAltitudeRangeUnit": {"placeholders": {"unit": {"type": "String"}}},
   "diveLog_filter_sectionDiveComputer": "Dive Computer",
   "diveLog_filterChip_speciesCount": "{count} species",
   "diveLog_filterChip_weekdayCount": "{count, plural, =1{{count} weekday} other{{count} weekdays}}",
@@ -34244,6 +34375,12 @@
   "@diveLog_filterChip_waterTempMin": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
   "diveLog_filterChip_waterTempMax": "Water under {value}{unit}",
   "@diveLog_filterChip_waterTempMax": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeRange": "Altitude {min} to {max}{unit}",
+  "@diveLog_filterChip_altitudeRange": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeMin": "Altitude over {value}{unit}",
+  "@diveLog_filterChip_altitudeMin": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
+  "diveLog_filterChip_altitudeMax": "Altitude under {value}{unit}",
+  "@diveLog_filterChip_altitudeMax": {"placeholders": {"value": {"type": "String"}, "unit": {"type": "String"}}},
   "diveLog_filterChip_waterTypeCount": "{count} water types",
   "diveLog_filterChip_roleCount": "{count} roles",
   "@diveLog_filterChip_roleCount": {"description": "Active filter chip for the diver's own role axis when several choices are picked (roles, or a role and Not set)", "placeholders": {"count": {"type": "int"}}},
@@ -36735,6 +36872,10 @@
   "@media_species_scanProgress": {"placeholders": {"percent": {"type": "String"}}},
   "media_species_unnamedFish": "Unnamed fish, tap to name",
   "media_species_unnamedFishLocked": "Unnamed fish",
+  "media_species_unnamedDiver": "Unnamed diver, tap to name",
+  "@media_species_unnamedDiver": {"description": "Screen reader label of the dot on a diver the app found in a photo and nobody has named yet (issue #5887); tapping it asks who it is."},
+  "media_species_unnamedDiverLocked": "Unnamed diver",
+  "@media_species_unnamedDiverLocked": {"description": "Screen reader label of that dot on a locked photo, where it cannot be tapped."},
   "media_species_moreChips": "{count, plural, =1{{count} more species} other{{count} more species}}",
   "@media_species_moreChips": {"description": "Screen reader label of the chip that counts the species left off the viewer's one line (issue #4825); the chip itself reads +N.", "placeholders": {"count": {"type": "int"}}},
   "media_species_listLocked": "Unlock to add or dismiss",
@@ -36952,6 +37093,8 @@
   "media_people_withoutSpot": "Tag without a spot",
   "media_people_done": "Done",
   "media_people_pickerTitle": "Who is this?",
+  "media_people_dismissMark": "Don't ask about this one",
+  "@media_people_dismissMark": {"description": "Action in the Who is this? picker opened from a diver the app found on a photo (issue #5887): stop asking about this person, on every device."},
   "media_people_searchHint": "Search buddies",
   "media_people_onThisDive": "On this dive",
   "media_people_everyoneElse": "Everyone else",
@@ -38851,6 +38994,128 @@
       }
     }
   },
+  "navTrack_console_title": "Console settings",
+  "@navTrack_console_title": {
+    "description": "Heading of the route page's card with the Seacraft ENC console's settings and dive plan, read from the console's .T file."
+  },
+  "navTrack_console_planLoaded": "Plan loaded",
+  "@navTrack_console_planLoaded": {
+    "description": "Row label: when the dive plan was loaded onto the console."
+  },
+  "navTrack_console_mode": "Mode",
+  "@navTrack_console_mode": {
+    "description": "Row label: the console's operating mode, shown as the console wrote it."
+  },
+  "navTrack_console_calibration": "Compass calibration",
+  "@navTrack_console_calibration": {
+    "description": "Row label: the console's compass calibration."
+  },
+  "navTrack_console_calibrationValue": "Age {age} · quality {quality} % · {field} µT",
+  "@navTrack_console_calibrationValue": {
+    "description": "The compass calibration: its age as the console wrote it (e.g. 12d), its quality in percent and the magnetic field strength in microtesla.",
+    "placeholders": {
+      "age": {
+        "type": "String",
+        "example": "12d"
+      },
+      "quality": {
+        "type": "String",
+        "example": "95.0"
+      },
+      "field": {
+        "type": "String",
+        "example": "48.0"
+      }
+    }
+  },
+  "navTrack_console_declination": "Declination",
+  "@navTrack_console_declination": {
+    "description": "Row label: the magnetic declination set on the console, in degrees."
+  },
+  "navTrack_console_deviation": "Deviation",
+  "@navTrack_console_deviation": {
+    "description": "Row label: the compass deviation set on the console, in degrees."
+  },
+  "navTrack_console_distanceLog": "Distance measurement",
+  "@navTrack_console_distanceLog": {
+    "description": "Row label: how the console measures distance travelled."
+  },
+  "navTrack_console_logExternal": "External sensor, {pulses} pulses per 100 m",
+  "@navTrack_console_logExternal": {
+    "description": "Distance measured by an external sensor wheel, with its number of pulses per 100 metres.",
+    "placeholders": {
+      "pulses": {
+        "type": "String",
+        "example": "1550"
+      }
+    }
+  },
+  "navTrack_console_logConstantSpeed": "Constant speed, {speed}",
+  "@navTrack_console_logConstantSpeed": {
+    "description": "Distance computed from a constant speed set on the console; the speed with its unit.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "60 m/min"
+      }
+    }
+  },
+  "navTrack_console_mountingAngle": "Mounting angle",
+  "@navTrack_console_mountingAngle": {
+    "description": "Row label: the angle the console is mounted at on the scooter, in degrees."
+  },
+  "navTrack_console_selectedTarget": "Selected target",
+  "@navTrack_console_selectedTarget": {
+    "description": "Row label: the plan waypoint selected as the console's target."
+  },
+  "navTrack_console_plan": "Plan",
+  "@navTrack_console_plan": {
+    "description": "Sub-heading of the dive plan in the console card."
+  },
+  "navTrack_console_planUnnamed": "Unnamed plan",
+  "@navTrack_console_planUnnamed": {
+    "description": "Shown instead of the plan's name when the plan has none."
+  },
+  "navTrack_console_waypoint": "Waypoint {number}",
+  "@navTrack_console_waypoint": {
+    "description": "A plan waypoint without a name, by its 1-based number.",
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "navTrack_console_waypointOffset": "{distance} at {bearing}°",
+  "@navTrack_console_waypointOffset": {
+    "description": "A waypoint's position from the plan's start point: the distance with its unit, and the bearing in degrees.",
+    "placeholders": {
+      "distance": {
+        "type": "String",
+        "example": "54 m"
+      },
+      "bearing": {
+        "type": "String",
+        "example": "22"
+      }
+    }
+  },
+  "navTrack_console_planNoOrigin": "This plan has no start point, so it is not drawn on the map.",
+  "@navTrack_console_planNoOrigin": {
+    "description": "Note under a plan whose start point is missing or invalid."
+  },
+  "navTrack_console_planStart": "Start",
+  "@navTrack_console_planStart": {
+    "description": "Map label of the plan's start point."
+  },
+  "navTrack_map_showPlan": "Show planned course",
+  "@navTrack_map_showPlan": {
+    "description": "Tooltip of the route map's button that shows the planned course."
+  },
+  "navTrack_map_hidePlan": "Hide planned course",
+  "@navTrack_map_hidePlan": {
+    "description": "Tooltip of the route map's button that hides the planned course."
+  },
   "navTrack_detail_noDiveLinked": "No dive linked",
   "navTrack_detail_chooseDive": "Choose dive",
   "navTrack_detail_noSite": "No site",
@@ -39338,6 +39603,7 @@
   "query_dives_deco": "Decompression dive",
   "@query_dives_deco": {"description": "Field label in the query builder"},
   "query_dives_depth": "Max depth",
+  "query_dives_altitude": "Altitude",
   "@query_dives_depth": {"description": "Field label in the query builder"},
   "query_dives_diveMaster": "Dive master",
   "@query_dives_diveMaster": {"description": "Field label in the query builder"},
@@ -39629,6 +39895,7 @@
   "query_sites_lastDived": "Last dived",
   "@query_sites_lastDived": {"description": "Field label in the query builder: the date of the site's newest counted dive"},
   "query_sites_maxDepth": "Max depth",
+  "query_sites_altitude": "Altitude",
   "@query_sites_maxDepth": {"description": "Field label in the query builder"},
   "query_sites_name": "Name",
   "@query_sites_name": {"description": "Field label in the query builder"},
@@ -41685,6 +41952,7 @@
   "info_insights_tankConfig_summary": "How the cylinders were set up on each dive. Each row is counted from the cylinders' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.",
   "info_insights_tankConfig_decoGasBody": "Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.",
   "info_insights_tankConfig_multiGasBody": "Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.",
+  "info_insights_tankConfig_sidemountRebreatherBody": "Counts rebreather dives whose rebreather, in the dive's equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.",
   "info_insights_sacRecords_summary": "The dives with the lowest and highest gas use in the range.",
   "info_insights_ascentDescent_summary": "Average speed going down and coming up, worked out from the profiles.",
   "info_insights_verticalDistance_maxDepthsSummary": "Each dive is counted straight down to its max depth and straight back up, ignoring every change of depth along the way. A dive with no max depth is left out.",

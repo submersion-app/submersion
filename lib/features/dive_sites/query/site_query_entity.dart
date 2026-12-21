@@ -109,6 +109,15 @@ final siteQueryEntity = QueryEntity(
       emptySql: '{r}.max_depth IS NULL',
       labelKey: 'query_sites_maxDepth',
     ),
+    // Height above sea level (#5783), in the diver's altitude unit.
+    const QueryField(
+      key: 'altitude',
+      type: FieldType.number,
+      dimension: FieldDimension.altitude,
+      sql: '{r}.altitude',
+      emptySql: '{r}.altitude IS NULL',
+      labelKey: 'query_sites_altitude',
+    ),
     // Stored as free text in any case ('Advanced', 'advanced'); the app
     // reads it case-insensitively, so the query does too.
     QueryField(

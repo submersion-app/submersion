@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
@@ -15,15 +16,22 @@ class IdentificationCleanup {
     required MediaIdentificationRepository identifications,
     required IdentificationEmbeddingRepository embeddings,
     required IdentificationCropStore crops,
+    DiverMarkRepository? divers,
     Future<String?> Function()? deviceId,
   }) : _identifications = identifications,
        _embeddings = embeddings,
        _crops = crops,
+       _divers = divers,
        _deviceId = deviceId ?? (() async => null);
 
   final MediaIdentificationRepository _identifications;
   final IdentificationEmbeddingRepository _embeddings;
   final IdentificationCropStore _crops;
+
+  /// Each photo's check for divers on this device (issue #5887). Every
+  /// checked photo has a fish run, so a purge reaches both; a photo a sync
+  /// delete took, fish rows and all, is left to the local cache sweep.
+  final DiverMarkRepository? _divers;
 
   /// This device's sync id, so the sweep knows the results it made itself.
   final Future<String?> Function() _deviceId;
@@ -170,7 +178,11 @@ class IdentificationCleanup {
     try {
       await _crops.deleteMedia(mediaIds, publish: publish);
     } finally {
-      await _embeddings.delete(ids);
+      try {
+        await _embeddings.delete(ids);
+      } finally {
+        await _divers?.deleteForMedia(mediaIds);
+      }
     }
   }
 }

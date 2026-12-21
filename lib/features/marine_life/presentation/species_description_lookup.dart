@@ -705,5 +705,6 @@ String? builtInSpeciesDescription(
   'sp_red_scorpionfish' => l10n.species_red_scorpionfish_desc,
   'sp_mediterranean_parrotfish' => l10n.species_mediterranean_parrotfish_desc,
   'sp_two_banded_seabream' => l10n.species_two_banded_seabream_desc,
+  'sp_bowmouth_guitarfish' => l10n.species_bowmouth_guitarfish_desc,
   _ => null,
 };

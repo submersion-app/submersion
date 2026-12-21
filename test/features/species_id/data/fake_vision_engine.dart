@@ -71,7 +71,30 @@ class FakeEngine implements VisionEngine {
             embedding: embeddings[i],
           ),
       ],
+      people: analysisPeople,
     );
+  }
+
+  /// The people [analyze] returns (issue #5887); null means did not look.
+  List<DetectedBox>? analysisPeople;
+
+  /// What [detectPeople] returns, and each photo it was called on.
+  PeopleAnalysis peopleReply = const PeopleAnalysis(
+    imageWidth: 4000,
+    imageHeight: 3000,
+  );
+
+  /// Run inside [detectPeople] before it replies.
+  Future<void> Function()? beforePeopleReply;
+  final peopleChecked = <String>[];
+
+  @override
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes}) async {
+    events.add('detectPeople:${path ?? 'bytes'}');
+    if (!loaded) throw const VisionEngineException('not_loaded');
+    peopleChecked.add(path ?? 'bytes');
+    await beforePeopleReply?.call();
+    return peopleReply;
   }
 
   /// The video the fake scans: boxes by sampled time, and its length.

@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/marine_life/data/services/species_seed_service.dart';
+import 'package:submersion/features/marine_life/presentation/species_name_lookup.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 final _assetPath = p.join('assets', 'data', 'species.json');
 
@@ -58,6 +61,30 @@ void main() {
       expect(species.category, SpeciesCategory.fish);
       expect(species.taxonomyClass, 'Actinopterygii');
     }
+  });
+
+  test('carries the bowmouth guitarfish a diver suggested', () async {
+    // Issue #5974, added in catalog version 5. WoRMS and iNaturalist spell
+    // it ancylostomus; GBIF's older ancylostoma still resolves to its key.
+    final catalog = SpeciesSeedService.parseCatalog(
+      await File(_assetPath).readAsString(),
+    );
+    expect(catalog.version, greaterThanOrEqualTo(5));
+    final species = catalog.species.singleWhere(
+      (s) => s.id == 'sp_bowmouth_guitarfish',
+    );
+    expect(species.commonName, 'Bowmouth Guitarfish');
+    expect(species.scientificName, 'Rhina ancylostomus');
+    expect(species.category, SpeciesCategory.ray);
+    expect(species.taxonomyClass, 'Chondrichthyes');
+    // The French name the diver searched for, not iNaturalist's.
+    expect(
+      builtInSpeciesName(
+        lookupAppLocalizations(const Locale('fr')),
+        'sp_bowmouth_guitarfish',
+      ),
+      'Raie-guitare à nez rond',
+    );
   });
 
   test('a catalog without a retired map retires nothing', () {

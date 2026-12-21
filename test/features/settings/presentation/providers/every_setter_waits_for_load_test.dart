@@ -275,6 +275,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setAutoColorCorrection(!d.autoColorCorrection),
     n.acceptPlanningDisclaimer(),
     n.setShowProfilePanelInTableView(!d.showProfilePanelInTableView),
+    n.reorderDiveDetailSections(d.diveDetailSections.reversed.toList()),
     n.setDiveDetailSections(d.diveDetailSections.reversed.toList()),
     n.setDiveDetailLayout(DiveDetailLayout.values.last),
     n.setDiveDetailSectionExpanded(

@@ -4425,6 +4425,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART-Auffrischung';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST-Auffrischung';
+
+  @override
   String get currencyRule_more_agencies_refresher_name =>
       'Auffrischung (weitere Verbände)';
 
@@ -4566,6 +4569,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'Kartennummer';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency-Kartennummer';
+  }
 
   @override
   String get certifications_detail_label_certification => 'Zertifizierung';
@@ -4846,6 +4854,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'KARTEN-NR.';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency-NR.';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return 'Zertifiziert von $agency';
   }
@@ -4919,6 +4932,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Berufsstufen';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'Gase und TEC';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Kreislaufgerät';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Aufbau- und Spezialkurse';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Ausbilderqualifikationen';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -6203,6 +6230,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Nicht gesetzt';
+
+  @override
   String get notesEditor_action_heading => 'Überschrift';
 
   @override
@@ -6544,6 +6574,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Verknüpfe die Zertifizierungen, die aus diesem Kurs erworben wurden';
 
   @override
+  String get courses_field_cost => 'Kosten';
+
+  @override
+  String get courses_field_costCurrency => 'Währung';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (Standard)';
+  }
+
+  @override
   String get courses_field_location => 'Ort';
 
   @override
@@ -6566,6 +6607,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'Tauchlehrer-Nr.';
+
+  @override
+  String get courses_label_cost => 'Kosten';
 
   @override
   String get courses_label_location => 'Ort';
@@ -8327,6 +8371,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'Tauchgangart';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather-Montage';
+
+  @override
   String get diveLog_detail_label_elevation => 'Höhe';
 
   @override
@@ -9032,9 +9079,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Ausstieg';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Nicht gesetzt';
 
   @override
   String get diveLog_edit_row_site => 'Tauchplatz';
@@ -13435,6 +13479,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max. Tiefenbereich';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Höhenbereich';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Schwierigkeitsgrad';
 
   @override
@@ -13598,6 +13645,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Höhe $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Höhe bis $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Höhe $min+';
   }
 
   @override
@@ -21348,9 +21410,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'Keine Gruppierung';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'Kategorie';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen =>
       'Jahr der ersten Sichtung';
 
@@ -21361,13 +21420,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'Tauchplatz';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'Keine';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Sortierung: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Gruppierung: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count neu in $year';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => 'Keine Reise';
 
   @override
   String get marineLife_speciesPage_noSite => 'Kein Tauchplatz';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'Alle anzeigen';
 
   @override
   String get marineLife_speciesPage_showList => 'Als Liste anzeigen';
@@ -21655,6 +21733,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => 'Weniger anzeigen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'Mehr anzeigen';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Weniger anzeigen';
 
   @override
   String get marineLife_speciesDetail_unknownSite => 'Unbekannter Tauchplatz';
@@ -28373,6 +28457,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Weitere Qualifikationen';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Kartennummern weiterer Qualifikationen';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Integrierter Hinweis';
 
   @override
@@ -29095,6 +29183,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_diveDetailLayout =>
       'Layout der Tauchgangsdetails';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Reihenfolge der Tauchgangsdetail-Karten angepasst';
 
   @override
   String get settings_conflict_field_diveDetailSections =>
@@ -32295,6 +32387,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_speciesId_model => 'Modell';
+
+  @override
+  String get settings_speciesId_diverModel => 'Taucher in Fotos finden';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Markiert die Taucher auf deinen Fotos, damit du sagen kannst, wer wer ist.';
 
   @override
   String get settings_speciesId_modelNotDownloaded => 'Nicht heruntergeladen';
@@ -35927,6 +36026,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount-Rebreather';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'Doppelgerät';
 
   @override
@@ -39050,7 +39153,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Verwende \"Daten importieren\" für das beste Ergebnis - das Dateiformat und die Quell-App werden automatisch erkannt. Die einzelnen Formatoptionen unten stehen auch für den direkten Zugriff zur Verfügung.';
+      '\"Daten importieren\" erkennt Dateiformat und Quell-App automatisch. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT sowie die Logbuch-Datenbanken von MacDive, Diving Log, DiveMate und Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"Daten importieren\" erkennt Dateiformat und Quell-App automatisch. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Über Import';
@@ -39061,7 +39168,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Erkennt automatisch CSV, UDDF, FIT und mehr';
+      'CSV, UDDF, Subsurface XML, Garmin FIT sowie Logbücher aus MacDive, Diving Log, DiveMate und Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Daten importieren';
@@ -39149,7 +39260,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transfer_section_exportTitle => 'Dateiexport';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV-, UDDF-Dateien';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF und Logbücher anderer Apps';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV-, UDDF-Dateien';
 
   @override
   String get transfer_section_importTitle => 'Dateiimport';
@@ -41293,7 +41408,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Wähle eine Tauchprotokoll-Datei zum Importieren aus. Unterstützte Formate sind CSV, UDDF, Subsurface XML und Garmin FIT.';
+      'Wähle eine Tauchprotokoll-Datei zum Importieren aus. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT sowie die Logbuch-Datenbanken von MacDive, Diving Log, DiveMate und Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Wähle eine Tauchprotokoll-Datei zum Importieren aus. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41665,6 +41784,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Überprüfen';
+
+  @override
+  String get universalImport_step_selectFile => 'Datei wählen';
+
+  @override
+  String get universalImport_step_confirmSource => 'Quelle bestätigen';
+
+  @override
+  String get universalImport_step_mapFields => 'Felder zuordnen';
+
+  @override
+  String get universalImport_step_divers => 'Taucher';
+
+  @override
+  String get universalImport_step_photos => 'Fotos';
+
+  @override
+  String get importWizard_step_scan => 'Suchen';
+
+  @override
+  String get importWizard_step_confirm => 'Bestätigen';
+
+  @override
+  String get importWizard_step_download => 'Herunterladen';
+
+  @override
+  String get importWizard_step_signIn => 'Anmelden';
+
+  @override
+  String get importWizard_step_fetch => 'Abrufen';
+
+  @override
+  String get importWizard_step_permissions => 'Berechtigungen';
+
+  @override
+  String get importWizard_step_dateRange => 'Zeitraum';
+
+  @override
+  String get importWizard_step_files => 'Dateien';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format-Datei erkannt';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'Dateiformat nicht erkannt';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite-Datenbank erkannt';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app-$format-Datei erkannt';
+  }
 
   @override
   String get universalImport_title => 'Daten importieren';
@@ -44655,6 +44829,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'Flasche $number: Volumen';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Flasche $number: Rolle';
   }
 
   @override
@@ -52042,6 +52221,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Tauchlehrernummer';
 
   @override
+  String get enum_courseField_cost => 'Kosten';
+
+  @override
   String get enum_courseField_location => 'Ort';
 
   @override
@@ -52070,6 +52252,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'TL-Nr.';
+
+  @override
+  String get enum_courseField_cost_short => 'Kosten';
 
   @override
   String get enum_courseField_location_short => 'Ort';
@@ -56934,6 +57119,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Silbrige Brasse mit zwei breiten schwarzen Binden, eine im Nacken und eine vor der Schwanzflosse, die in Schwärmen über Felsriffe im Mittelmeer und Ostatlantik zieht.';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'Rundkopf-Geigenrochen';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Haiähnlicher Rochen mit breitem, abgerundetem Kopf, dornigen Kämmen über den Augen und auf dem Rücken und weißen Punkten auf grauem Grund, der auf Sand nahe den Riffen des westlichen Indopazifiks ruht.';
+
+  @override
   String get common_action_done => 'Fertig';
 
   @override
@@ -57617,6 +57809,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Höhenbereich ($unit)';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'Tauchcomputer';
 
   @override
@@ -57676,6 +57873,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return 'Wasser unter $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Höhe $min bis $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Höhe über $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Höhe unter $value$unit';
   }
 
   @override
@@ -60995,6 +61207,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Unbenannter Fisch';
 
   @override
+  String get media_species_unnamedDiver =>
+      'Unbenannter Taucher, zum Benennen tippen';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Unbenannter Taucher';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61708,6 +61927,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Wer ist das?';
+
+  @override
+  String get media_people_dismissMark => 'Nicht mehr fragen';
 
   @override
   String get media_people_searchHint => 'Tauchpartner suchen';
@@ -64808,6 +65030,81 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Konsoleneinstellungen';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan geladen';
+
+  @override
+  String get navTrack_console_mode => 'Modus';
+
+  @override
+  String get navTrack_console_calibration => 'Kompass-Kalibrierung';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Alter $age · Güte $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Missweisung';
+
+  @override
+  String get navTrack_console_deviation => 'Deviation';
+
+  @override
+  String get navTrack_console_distanceLog => 'Wegmessung';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Externer Sensor, $pulses Impulse pro 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Feste Geschwindigkeit, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Einbauwinkel';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Gewähltes Ziel';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Plan ohne Namen';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Wegpunkt $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance bei $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Dieser Plan hat keinen Startpunkt und wird darum nicht auf der Karte gezeichnet.';
+
+  @override
+  String get navTrack_console_planStart => 'Start';
+
+  @override
+  String get navTrack_map_showPlan => 'Geplanten Kurs zeigen';
+
+  @override
+  String get navTrack_map_hidePlan => 'Geplanten Kurs ausblenden';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'Kein Tauchgang verknüpft';
 
   @override
@@ -65584,6 +65881,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get query_dives_depth => 'Maximale Tiefe';
 
   @override
+  String get query_dives_altitude => 'Höhe';
+
+  @override
   String get query_dives_diveMaster => 'Divemaster';
 
   @override
@@ -66017,6 +66317,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Maximale Tiefe';
+
+  @override
+  String get query_sites_altitude => 'Höhe';
 
   @override
   String get query_sites_name => 'Name';
@@ -71041,6 +71344,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'Zählt Tauchgänge, bei denen zwei verschiedene Gemische im offenen Kreislauf geatmet wurden. Eine Flasche zählt als geatmet, wenn der Tauchgang mit ihr beginnt, ein Gaswechsel sie nennt, ihr Druck sinkt oder sie einem heruntergeladenen Tauchgang von Hand hinzugefügt wurde (außer es ist eine Pony- oder Bailout-Flasche, oder Anfangs- und Enddruck sind gleich), und bei einem Tauchgang ohne Profil, Gaswechsel oder Druckabfall zählt jede Flasche.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Zählt Rebreather-Tauchgänge, deren Rebreather in der Ausrüstung des Tauchgangs die Montage „Seitenmontage“ hat. Andere Rebreather-Tauchgänge zählen unter Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>

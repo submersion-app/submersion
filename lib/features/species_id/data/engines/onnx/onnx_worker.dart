@@ -24,6 +24,7 @@ abstract interface class OnnxWorkerHandle {
   Future<String?> load(VisionModels models);
   Future<PipelineResult> analyze(RgbaImage image);
   Future<FrameBoxes> detect(RgbaImage frame);
+  Future<PeopleAnalysis> detectPeople(RgbaImage image);
   Future<VisionMomentCrop?> cropAndEmbed(
     RgbaImage frame,
     IdentificationBox box,
@@ -129,6 +130,10 @@ class OnnxWorker implements OnnxWorkerHandle {
   @override
   Future<FrameBoxes> detect(RgbaImage frame) async =>
       await _call('detect', _send(frame)) as FrameBoxes;
+
+  @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) async =>
+      await _call('people', _send(image)) as PeopleAnalysis;
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(
@@ -284,6 +289,7 @@ void _workerMain(
         }(),
         'analyze' => core.analyze(_receive(payload! as _Image)),
         'detect' => core.detect(_receive(payload! as _Image)),
+        'people' => core.detectPeople(_receive(payload! as _Image)),
         'crop' => switch (payload! as (_Image, IdentificationBox)) {
           (final image, final box) => core.cropAndEmbed(_receive(image), box),
         },

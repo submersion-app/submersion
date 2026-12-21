@@ -4255,6 +4255,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IARTリフレッシュ講習';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDSTリフレッシュ講習';
+
+  @override
   String get currencyRule_more_agencies_refresher_name => 'リフレッシュ講習（その他の団体）';
 
   @override
@@ -4390,6 +4393,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get certifications_detail_label_cardNumber => 'カード番号';
+
+  @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency カード番号';
+  }
 
   @override
   String get certifications_detail_label_certification => '認定';
@@ -4655,6 +4663,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certifications_ecard_label_cardNumber => 'カード番号';
 
   @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency カード番号';
+  }
+
+  @override
   String certifications_ecard_label_certifiedBy(Object agency) {
     return '認定団体：$agency';
   }
@@ -4726,6 +4739,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'プロフェッショナル';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'ガスとテクニカル';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'リブリーザー';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses => 'スペシャルティコース';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings => 'インストラクター資格';
 
   @override
   String get certifications_edit_help_expiryDate => '有効期限のない認定の場合は空欄にしてください';
@@ -5952,6 +5977,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => '未設定';
+
+  @override
   String get notesEditor_action_heading => '見出し';
 
   @override
@@ -6282,6 +6310,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courses_field_linkCertificationsHint => 'このコースで取得した認定をリンク';
 
   @override
+  String get courses_field_cost => '費用';
+
+  @override
+  String get courses_field_costCurrency => '通貨';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency（デフォルト）';
+  }
+
+  @override
   String get courses_field_location => '場所';
 
   @override
@@ -6304,6 +6343,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'インストラクター番号';
+
+  @override
+  String get courses_label_cost => '費用';
 
   @override
   String get courses_label_location => '場所';
@@ -8009,6 +8051,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_label_diveType => 'ダイブの種類';
 
   @override
+  String get diveLog_detail_label_rebreatherMount => 'リブリーザーの取り付け';
+
+  @override
   String get diveLog_detail_label_elevation => '標高';
 
   @override
@@ -8696,9 +8741,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'エキジット';
-
-  @override
-  String get diveLog_edit_row_notSet => '未設定';
 
   @override
   String get diveLog_edit_row_site => 'サイト';
@@ -12941,6 +12983,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_filter_section_depthRange => '最大水深の範囲';
 
   @override
+  String get diveSites_filter_section_altitudeRange => '標高の範囲';
+
+  @override
   String get diveSites_filter_section_difficulty => '難易度';
 
   @override
@@ -13100,6 +13145,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min以上';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return '標高$min〜$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return '標高$maxまで';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return '標高$min以上';
   }
 
   @override
@@ -20582,9 +20642,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_none => 'グループ化しない';
 
   @override
-  String get marineLife_speciesPage_groupBy_category => 'カテゴリ';
-
-  @override
   String get marineLife_speciesPage_groupBy_firstSeen => '初めて見た年';
 
   @override
@@ -20594,13 +20651,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_speciesPage_groupBy_site => 'ダイブサイト';
 
   @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'なし';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return '並べ替え: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'グループ化: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $year年の新種 $count';
+  }
+
+  @override
   String get marineLife_speciesPage_noTrip => '旅行なし';
 
   @override
   String get marineLife_speciesPage_noSite => 'ダイブサイトなし';
-
-  @override
-  String get marineLife_speciesPage_seeAll => 'すべて表示';
 
   @override
   String get marineLife_speciesPage_showList => 'リスト表示';
@@ -20879,6 +20955,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_showFewer => '表示を減らす';
+
+  @override
+  String get marineLife_speciesDetail_descriptionMore => 'さらに表示';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => '表示を減らす';
 
   @override
   String get marineLife_speciesDetail_unknownSite => '不明なサイト';
@@ -27281,6 +27363,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_additionalCredentials => '追加の認定';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers => '追加の認定のカード番号';
+
+  @override
   String get settings_conflict_field_advisoryKey => '組み込みのアドバイス';
 
   @override
@@ -27919,6 +28004,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'ダイブ詳細のレイアウト';
+
+  @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'ダイブ詳細のカード順をカスタマイズ済み';
 
   @override
   String get settings_conflict_field_diveDetailSections => 'ダイブ詳細のセクション';
@@ -30915,6 +31004,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_speciesId_model => 'モデル';
+
+  @override
+  String get settings_speciesId_diverModel => '写真のダイバーを見つける';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      '写真のダイバーに印を付け、それぞれが誰かを指定できるようにします。';
 
   @override
   String get settings_speciesId_modelNotDownloaded => '未ダウンロード';
@@ -34358,6 +34454,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insights_gas_tankConfig_sidemount => 'サイドマウント';
 
   @override
+  String get insights_gas_tankConfig_sidemountRebreather => 'サイドマウント・リブリーザー';
+
+  @override
   String get insights_gas_tankConfig_twinBackmount => 'ツインタンク（バックマウント）';
 
   @override
@@ -37347,7 +37446,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。対応形式はCSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloudデータベースなどです。';
+      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get transfer_import_aboutTitle => 'インポートについて';
@@ -37357,7 +37460,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'CSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloud';
+      'CSV、UDDF、Subsurface XML、Garmin FIT、および MacDive・Diving Log・DiveMate・Shearwater Cloud のログブック';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ファイルインポート';
@@ -37441,7 +37548,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transfer_section_exportTitle => 'ファイルエクスポート';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV、UDDFファイル';
+  String get transfer_section_importSubtitle => 'CSV、UDDF、他のアプリのログブック';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV、UDDFファイル';
 
   @override
   String get transfer_section_importTitle => 'ファイルインポート';
@@ -39524,7 +39634,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT、Shearwater Cloudのデータベースなどに対応しています。';
+      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -39878,6 +39992,61 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_step_review => '確認';
+
+  @override
+  String get universalImport_step_selectFile => 'ファイル選択';
+
+  @override
+  String get universalImport_step_confirmSource => 'ソース確認';
+
+  @override
+  String get universalImport_step_mapFields => 'フィールド対応付け';
+
+  @override
+  String get universalImport_step_divers => 'ダイバー';
+
+  @override
+  String get universalImport_step_photos => '写真';
+
+  @override
+  String get importWizard_step_scan => '検索';
+
+  @override
+  String get importWizard_step_confirm => '確認';
+
+  @override
+  String get importWizard_step_download => 'ダウンロード';
+
+  @override
+  String get importWizard_step_signIn => 'サインイン';
+
+  @override
+  String get importWizard_step_fetch => '取得';
+
+  @override
+  String get importWizard_step_permissions => '権限';
+
+  @override
+  String get importWizard_step_dateRange => '期間';
+
+  @override
+  String get importWizard_step_files => 'ファイル';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return '$format ファイルを検出しました';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'ファイル形式を認識できませんでした';
+
+  @override
+  String get universalImport_detected_sqlite => 'SQLite データベースを検出しました';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return '$app の $format ファイルを検出しました';
+  }
 
   @override
   String get universalImport_title => 'ファイルのインポート';
@@ -42762,6 +42931,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String handSetReview_cylinderVolume(int number) {
     return 'タンク$number：容量';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'タンク$number：役割';
   }
 
   @override
@@ -49918,6 +50092,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'インストラクター番号';
 
   @override
+  String get enum_courseField_cost => '費用';
+
+  @override
   String get enum_courseField_location => '場所';
 
   @override
@@ -49946,6 +50123,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'イントラ番号';
+
+  @override
+  String get enum_courseField_cost_short => '費用';
 
   @override
   String get enum_courseField_location_short => '場所';
@@ -50320,7 +50500,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get species_round_stingray_desc => '東太平洋の浅い砂地でよく見られる、円形の小型のエイです。';
 
   @override
-  String get species_short_tail_stingray_name => 'ショートテールスティングレイ';
+  String get species_short_tail_stingray_name => 'ホシエイ';
 
   @override
   String get species_short_tail_stingray_desc => '最大級のアカエイの仲間で、南半球の温帯の海に生息します。';
@@ -50728,14 +50908,14 @@ class AppLocalizationsJa extends AppLocalizations {
       '危険を感じるとボールのように膨らむ、棘のある大型の魚で、世界中の熱帯のリーフに生息します。';
 
   @override
-  String get species_guineafowl_pufferfish_name => 'コクテンフグ';
+  String get species_guineafowl_pufferfish_name => 'ミゾレフグ';
 
   @override
   String get species_guineafowl_pufferfish_desc =>
       '小さな白い斑点に覆われた暗色のフグで、インド太平洋のリーフでは金色がかった黄色の個体も見られます。';
 
   @override
-  String get species_map_pufferfish_name => 'モヨウフグ';
+  String get species_map_pufferfish_name => 'ケショウフグ';
 
   @override
   String get species_map_pufferfish_desc =>
@@ -50882,7 +51062,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '2.5 mに達する大西洋の巨大なハタで、フロリダやカリブ海の沈船や岩棚の近くでよく出会います。';
 
   @override
-  String get species_potato_grouper_name => 'ポテトグルーパー';
+  String get species_potato_grouper_name => 'カスリハタ';
 
   @override
   String get species_potato_grouper_desc =>
@@ -50994,7 +51174,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'インド太平洋の外洋に面したリーフに生息する大型の赤いフエダイで、深い壁や水路で群れを作ることもあります。';
 
   @override
-  String get species_humphead_snapper_name => 'マダラタルミ';
+  String get species_humphead_snapper_name => 'ホホスジタルミ';
 
   @override
   String get species_humphead_snapper_desc =>
@@ -51008,7 +51188,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '糸状に長く伸びた背びれと黄色い尾を持つ白黒の魚で、インド太平洋のリーフでペアでよく見られます。';
 
   @override
-  String get species_batfish_orbicular_name => 'ミカヅキツバメウオ';
+  String get species_batfish_orbicular_name => 'ナンヨウツバメウオ';
 
   @override
   String get species_batfish_orbicular_desc =>
@@ -51386,7 +51566,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '大きく広がった背びれと尻びれを持つ、くっきりした横帯模様のニザダイの仲間です。インド太平洋に広く分布します。';
 
   @override
-  String get species_achilles_tang_name => 'アキレスタング';
+  String get species_achilles_tang_name => 'アカツキハギ';
 
   @override
   String get species_achilles_tang_desc =>
@@ -51494,7 +51674,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '精巧な葉状の突起に覆われた見事なシードラゴンで、オーストラリア南部の固有種です。一度は見てみたい憧れの生き物です。';
 
   @override
-  String get species_sailfin_snapper_name => 'セイルフィンスナッパー';
+  String get species_sailfin_snapper_name => 'イレズミフエダイ';
 
   @override
   String get species_sailfin_snapper_desc =>
@@ -51718,7 +51898,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '目の後ろにオレンジ色の横長の帯がある灰褐色のニザダイの仲間です。太平洋のリーフスロープに見られます。';
 
   @override
-  String get species_maori_wrasse_name => 'マオリラス';
+  String get species_maori_wrasse_name => 'ヒトスジモチノウオ';
 
   @override
   String get species_maori_wrasse_desc =>
@@ -52058,7 +52238,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get species_mantis_shrimp_desc => '貝殻を砕くほど強力なこん棒状の捕脚を持つ、カラフルな捕食者です。';
 
   @override
-  String get species_cleaner_shrimp_name => 'スカーレットクリーナーシュリンプ';
+  String get species_cleaner_shrimp_name => 'アカシマシラヒゲエビ';
 
   @override
   String get species_cleaner_shrimp_desc =>
@@ -52232,7 +52412,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'ヘビのようにしなやかな腕を持つ縞模様のクモヒトデで、岩の下や割れ目に見られます。';
 
   @override
-  String get species_feather_star_name => 'ウミシダ';
+  String get species_feather_star_name => 'リュウキュウウミシダ';
 
   @override
   String get species_feather_star_desc =>
@@ -52673,7 +52853,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'イソギンチャクの触手の間に暮らす、白と紫の模様を持つ透明なエビです。';
 
   @override
-  String get species_snapping_shrimp_name => 'テッポウエビ';
+  String get species_snapping_shrimp_name => 'ニシキテッポウエビ';
 
   @override
   String get species_snapping_shrimp_desc =>
@@ -52732,7 +52912,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'W字形の瞳孔を持つカモフラージュの名人で、ヨーロッパや地中海の海に見られます。';
 
   @override
-  String get species_blue_spotted_crab_name => 'ブルースポッテッドスイミングクラブ';
+  String get species_blue_spotted_crab_name => 'タイワンガザミ';
 
   @override
   String get species_blue_spotted_crab_desc =>
@@ -52758,7 +52938,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get species_sea_spider_desc => 'ヒドロ虫やコケムシの上を這う、長い脚を持つ繊細な海の節足動物です。';
 
   @override
-  String get species_sea_lily_name => 'ウミユリ';
+  String get species_sea_lily_name => 'トリノアシ';
 
   @override
   String get species_sea_lily_desc =>
@@ -54702,6 +54882,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '銀色のタイの仲間で、うなじと尾の付け根の手前に幅広い黒い帯が2本あり、地中海や東大西洋の岩礁の上を群れで泳ぎます。';
 
   @override
+  String get species_bowmouth_guitarfish_name => 'シノノメサカタザメ';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'サメのような体つきのエイの仲間で、幅広く丸い頭、目の上と背中に沿ったとげのある隆起、灰色の地に白い斑点を持ち、インド西太平洋のサンゴ礁近くの砂地で休んでいます。';
+
+  @override
   String get common_action_done => '完了';
 
   @override
@@ -55370,6 +55557,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return '標高の範囲（$unit）';
+  }
+
+  @override
   String get diveLog_filter_sectionDiveComputer => 'ダイブコンピューター';
 
   @override
@@ -55429,6 +55621,21 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveLog_filterChip_waterTempMax(String value, String unit) {
     return '水温$value$unit未満';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return '標高$min〜$max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return '標高$value$unit超';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return '標高$value$unit未満';
   }
 
   @override
@@ -58559,6 +58766,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_unnamedFishLocked => '名前のない魚';
 
   @override
+  String get media_species_unnamedDiver => '名前のないダイバー、タップして名前を付ける';
+
+  @override
+  String get media_species_unnamedDiverLocked => '名前のないダイバー';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59248,6 +59461,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'この人は誰ですか？';
+
+  @override
+  String get media_people_dismissMark => 'この人については尋ねない';
 
   @override
   String get media_people_searchHint => 'バディを検索';
@@ -62186,6 +62402,80 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'コンソール設定';
+
+  @override
+  String get navTrack_console_planLoaded => '計画の読み込み';
+
+  @override
+  String get navTrack_console_mode => 'モード';
+
+  @override
+  String get navTrack_console_calibration => 'コンパス較正';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return '経過 $age・品質 $quality %・$field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => '偏角';
+
+  @override
+  String get navTrack_console_deviation => '自差';
+
+  @override
+  String get navTrack_console_distanceLog => '距離の計測';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return '外部センサー、100 mあたり$pulsesパルス';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return '一定速度、$speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => '取り付け角度';
+
+  @override
+  String get navTrack_console_selectedTarget => '選択中の目標';
+
+  @override
+  String get navTrack_console_plan => '計画';
+
+  @override
+  String get navTrack_console_planUnnamed => '名前のない計画';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'ウェイポイント $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance、方位 $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin => 'この計画には開始点がないため、地図には描画されません。';
+
+  @override
+  String get navTrack_console_planStart => '開始';
+
+  @override
+  String get navTrack_map_showPlan => '計画コースを表示';
+
+  @override
+  String get navTrack_map_hidePlan => '計画コースを非表示';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'リンクされたダイブなし';
 
   @override
@@ -62948,6 +63238,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_dives_depth => '最大水深';
 
   @override
+  String get query_dives_altitude => '標高';
+
+  @override
   String get query_dives_diveMaster => 'ダイブマスター';
 
   @override
@@ -63381,6 +63674,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => '最大水深';
+
+  @override
+  String get query_sites_altitude => '標高';
 
   @override
   String get query_sites_name => '名前';
@@ -68220,6 +68516,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_insights_tankConfig_multiGasBody =>
       'オープンサーキットで2種類の異なる混合ガスを呼吸したダイブを数えます。ダイブ開始時のタンク、ガス切り替えで指定されたタンク、圧力が下がったタンク、ダウンロードしたダイブに手動で追加されたタンク（ポニーボトル、ベイルアウト、開始圧と終了圧が同じものを除く）を呼吸したものとみなし、プロファイル、ガス切り替え、圧力低下のいずれもないダイブではすべてのタンクを数えます。';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'ダイブの器材に登録されたリブリーザーの取り付けがサイドマウントに設定されているリブリーザーダイブを数えます。その他のリブリーザーダイブはリブリーザーに数えられます。';
 
   @override
   String get info_insights_sacRecords_summary =>

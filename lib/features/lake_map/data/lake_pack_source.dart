@@ -80,6 +80,13 @@ class LakePackSource implements BathymetrySource {
   /// is still turned down by the resolver's wet-fraction floor.
   static const cellReachMeters = 1500.0;
 
+  /// The longest a request waits for the locator. While the network is
+  /// down the lake pack providers keep retrying, and the future they give
+  /// stays pending until a try succeeds; past this the request fails as
+  /// transient (nothing is cached), and the download, kept running by the
+  /// providers, serves the next request.
+  static const locatorWait = Duration(seconds: 20);
+
   /// The resolver id; grids carry `lakepack:<origin source id>` so their
   /// caption names the survey and its licence.
   static const sourceId = 'lakepack';
@@ -108,15 +115,15 @@ class LakePackSource implements BathymetrySource {
   @override
   double get minKnownFraction => 0.0;
 
-  /// The locator, or null when there is no usable pack (a schema newer than
-  /// this build). A pack that cannot be read right now (network, a missing
-  /// or unreadable manifest) throws
+  /// The locator, or null when there is no usable pack (none published, a
+  /// schema newer than this build, an unusable file). A pack that cannot be
+  /// read right now (network, or no answer within [locatorWait]) throws
   /// [BathymetryFetchException]: the resolver must not cache another
   /// source's grid as final for a lake the pack covers.
   Future<LakeLocator?> _safeLocator() async {
     final LakeLocator? locator;
     try {
-      locator = await _locator();
+      locator = await _locator().timeout(locatorWait);
     } on Object catch (e) {
       _log.debug('Lake pack unreachable', error: e);
       throw BathymetryFetchException('lake pack unreachable: $e');
