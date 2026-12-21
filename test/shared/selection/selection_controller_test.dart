@@ -390,6 +390,15 @@ void main() {
       await expectLater(done, completes);
     });
 
+    test('exit does nothing once disposed', () {
+      // The selection bar exits after an awaited action, by which time the
+      // surface that owned the controller may be gone (a layout switch).
+      final controller = SelectionController();
+      controller.enterExplicit();
+      controller.dispose();
+      expect(controller.exit, returnsNormally);
+    });
+
     test('deselectAll clears but keeps an explicit mode active', () {
       final controller = SelectionController();
       controller.enterExplicit();

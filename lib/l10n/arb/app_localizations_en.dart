@@ -8628,6 +8628,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_editSighting_save => 'Save Changes';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'Change species';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Change species?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'Change $from to $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'This dive already has $to. When you save, the two sightings are merged: counts are added, notes are joined and the earlier time is kept.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photo tags are',
+      one: '$count photo tag is',
+    );
+    return '$_temp0 changed to $to as well.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Change';
+
+  @override
   String get diveLog_edit_add => 'Add';
 
   @override
@@ -24836,6 +24866,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planning_summary_savedPlans => 'Saved plans';
+
+  @override
+  String get planning_summary_deleteChanged =>
+      'These plans changed in the meantime, so nothing was deleted. Check them and try again.';
 
   @override
   String get planning_summary_noPlans => 'No saved plans yet';
@@ -60366,6 +60400,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'Other species...';
+
+  @override
+  String get media_species_changeSpecies => 'Change species';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Change species of $name';
+  }
 
   @override
   String get media_species_noDiveHint =>

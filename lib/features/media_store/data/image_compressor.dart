@@ -1,8 +1,6 @@
 import 'dart:io';
 import 'dart:ui' show Size;
 
-import 'package:image/image.dart' as img;
-
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -49,6 +47,10 @@ class ImageCompressor implements MediaCompressor {
   ) async {
     final preset = photoPresetFor(level);
     if (preset == null) return null; // original: no compression
+    // Documents share this pipeline, and a rendition stands in for the
+    // original: a scanned certificate or a PDF's first page as a 1280 px
+    // JPEG would be all the store kept. Only photos are compressed.
+    if (item.mediaType != MediaType.photo) return null;
     try {
       if (item.sourceType == MediaSourceType.platformGallery) {
         // Ceiling rule: a gallery photo already under the long-edge cap uploads
@@ -93,20 +95,18 @@ class ImageCompressor implements MediaCompressor {
   /// Both null returns are "upload the untouched original": one because
   /// neither decoder can read the source, one because it is already within
   /// the ceiling and a re-encode would only lose quality.
+  ///
+  /// Every format goes to the engine, whatever its name (issue #5985). A
+  /// HEIC used to upload untouched at every level, because only a JPEG's
+  /// EXIF could reach a rendition; the resize now carries a HEIC's too. A
+  /// format whose EXIF cannot be read (camera RAW) loses it in the rendition,
+  /// as the setting asks: its capture time and location stay on the media
+  /// row, and the original stays on this device.
   Future<CompressionResult?> _encode(
     File source,
     String? name,
     PhotoQualityPreset preset,
   ) async {
-    // A format package:image cannot read (HEIC) uploaded untouched before
-    // the engine's codecs took over the decode, and only a JPEG's EXIF can
-    // be carried into a rendition: re-encoded, it would lose its capture
-    // time and location (issue #4699).
-    if (name != null &&
-        name.contains('.') &&
-        img.findDecoderForNamedImage(name) == null) {
-      return null;
-    }
     final staged = await _cache.stagingFile();
     final result = await _resize(
       ImageResizeRequest.fromFile(
@@ -116,7 +116,10 @@ class ImageCompressor implements MediaCompressor {
         maxDimension: preset.maxDimension,
         jpegQuality: preset.jpegQuality,
         skipWhenUnderCeiling: true,
-        keepJpegMetadata: true,
+        keepMetadata: true,
+        // The rendition stands in for the original: never a guess at a
+        // format package:image does not know (issue #5985).
+        probeUnknownExtensions: false,
       ),
     );
     if (result.outcome != ImageResizeOutcome.written) {

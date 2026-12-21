@@ -6,6 +6,10 @@ part of 'agent_write_coverage_test.dart';
 /// checks each call is still made, so a writer that stops calling it, or
 /// calls another, fails here.
 final reachedThrough = <String, String>{
+  // An agent changes a sighting's species through the sightings writer's
+  // own update of the same row (issue #5884).
+  'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
+      'updateSighting',
   // A move takes the media's species tags along (issue #5122).
   'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDive':
       'moveMediaToDive',
@@ -258,6 +262,10 @@ final covered = <String, String>{
   'lib/features/marine_life/data/repositories/species_repository.dart:updateSighting':
       'sightings',
   'lib/features/marine_life/data/repositories/species_repository.dart:deleteSighting':
+      'sightings',
+  // Issue #5884: a sighting's species changes in place; the sightings
+  // entity's writer edits the same row.
+  'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
       'sightings',
   'lib/features/dive_log/data/repositories/dive_child_row_repository.dart:addCustomField':
       'dive_custom_fields',
