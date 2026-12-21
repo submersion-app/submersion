@@ -74893,7 +74893,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count lagos',
-      one: '1 lago',
+      one: '$count lago',
     );
     return '$_temp0';
   }

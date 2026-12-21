@@ -75070,7 +75070,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count lacs',
-      one: '1 lac',
+      one: '$count lac',
     );
     return '$_temp0';
   }
