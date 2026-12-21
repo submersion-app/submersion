@@ -113,70 +113,64 @@ class SightingSpeciesChanger {
       _tags.inTransaction(() => _changeAll(finalSpecies));
 
   /// Merges stored sightings into stored sightings of their dive, as an
-  /// edit has already combined them (issue #5884): each key of [into] is
-  /// absorbed by the sighting it maps to, which is then written with the
-  /// amount, notes and time it holds (its species is left to [changeAll]).
+  /// edit has already combined them (issue #5884), and gives the rows in
+  /// [finalSpecies] (id to the species it ends with) their species, all as
+  /// one plan. Each key of [into] is absorbed by the sighting it maps to,
+  /// which is then written with the amount, notes and time it holds; each
+  /// key of [folds] is absorbed by the sighting it names, which keeps its
+  /// stored values with the absorbed row's combined by [mergeSightings] (a
+  /// survivor whose own copy is stale).
   ///
-  /// The store ends as a species change merging the two would leave it: the
-  /// absorbed row is deleted, its photo tags move to the survivor and no
-  /// longer count as having created a sighting, and a photo's two tags of
-  /// the species become one. A pair already of one species in the store (two
-  /// rows of it the diver logged apart) is merged the same way, with no
-  /// species to change. A pair whose rows are not both stored on one dive is
-  /// skipped. All of it is one transaction.
-  Future<void> mergeInto(Map<String, Sighting> into) =>
-      _tags.inTransaction(() async {
-        final plan = <String, String>{};
-        final alike = <String, String>{};
-        final survivors = <String, Sighting>{};
-        for (final MapEntry(key: absorbedId, value: survivor) in into.entries) {
-          final absorbed = await _species.getSightingById(absorbedId);
-          final kept = await _species.getSightingById(survivor.id);
-          if (absorbed == null ||
-              kept == null ||
-              absorbed.id == kept.id ||
-              absorbed.diveId != kept.diveId) {
-            continue;
-          }
-          // A species change merges a pair of two species; a pair of one
-          // species has nothing to change, so it is merged here.
-          if (absorbed.speciesId == kept.speciesId) {
-            alike[absorbedId] = kept.id;
-          } else {
-            plan[absorbedId] = kept.speciesId;
-          }
-          survivors[kept.id] = survivor;
-        }
-        if (survivors.isEmpty) return;
-        if (plan.isNotEmpty) {
-          await _changeAll(plan, keep: survivors.keys.toSet());
-        }
-        for (final MapEntry(key: absorbedId, value: keptId) in alike.entries) {
-          await _absorb(absorbedId, keptId);
-        }
-        for (final survivor in survivors.values) {
-          await _species.updateSighting(survivor);
-        }
-      });
-
-  /// Folds the sighting [absorbedId] into [keptId], both of one species: its
-  /// photo tags link [keptId] and no longer count as having created a
-  /// sighting, keeping their species and its marks, and the row is deleted.
-  /// The kept row's amount, notes and time are left to the caller.
-  Future<void> _absorb(String absorbedId, String keptId) async {
-    for (final tag in await _tags.tagsForSighting(absorbedId)) {
-      await _tags.setTagSighting(
-        mediaId: tag.mediaId,
-        speciesId: tag.speciesId,
-        sightingId: keptId,
-      );
+  /// An absorbed row takes the species its survivor ends with, so every
+  /// merge is decided against the species the rows end with, never against
+  /// one a survivor is leaving. The store ends as a species change merging
+  /// the rows would leave it: the absorbed row is deleted, its photo tags
+  /// move to the survivor and no longer count as having created a sighting,
+  /// and a photo's two tags of one species become one. A row already of the
+  /// survivor's species (two rows of it the diver logged apart) is merged
+  /// the same way, its tags keeping their species. A pair whose rows are not
+  /// both stored on one dive is skipped. All of it is one transaction.
+  Future<void> mergeInto(
+    Map<String, Sighting> into, {
+    Map<String, String> finalSpecies = const {},
+    Map<String, String> folds = const {},
+  }) => _tags.inTransaction(() async {
+    final plan = {...finalSpecies};
+    final merging = <String>{};
+    final keep = <String>{};
+    final survivors = <String, Sighting>{};
+    final pairs = {
+      for (final MapEntry(:key, :value) in folds.entries) key: value,
+      for (final MapEntry(:key, :value) in into.entries) key: value.id,
+    };
+    for (final MapEntry(key: absorbedId, value: keptId) in pairs.entries) {
+      final absorbed = await _species.getSightingById(absorbedId);
+      final kept = await _species.getSightingById(keptId);
+      if (absorbed == null ||
+          kept == null ||
+          absorbed.id == kept.id ||
+          absorbed.diveId != kept.diveId) {
+        continue;
+      }
+      plan[absorbedId] = finalSpecies[kept.id] ?? kept.speciesId;
+      merging.add(absorbedId);
+      keep.add(kept.id);
+      if (into[absorbedId] case final survivor?) survivors[kept.id] = survivor;
     }
-    await _species.deleteSighting(absorbedId);
-  }
+    if (plan.isEmpty) return;
+    await _changeAll(plan, keep: keep, merging: merging);
+    for (final survivor in survivors.values) {
+      await _species.updateSighting(survivor);
+    }
+  });
 
+  /// [merging] names rows of [finalSpecies] merged into their dive's row of
+  /// the species they end with even when their own species does not move
+  /// (see [mergeInto]); [keep] names the rows that survive such merges.
   Future<Map<String, String>> _changeAll(
     Map<String, String> finalSpecies, {
     Set<String> keep = const {},
+    Set<String> merging = const {},
     bool renameAccepted = true,
   }) async {
     final rows = <Sighting>[];
@@ -189,7 +183,14 @@ class SightingSpeciesChanger {
         if (row.speciesId != finalSpecies[row.id]) row,
     ];
     final result = {for (final row in rows) row.id: row.id};
-    if (moving.isEmpty) return result;
+    final movingIds = {for (final row in moving) row.id};
+    // The rows that become one with their dive's rows of their species.
+    final joining = {
+      ...movingIds,
+      for (final row in rows)
+        if (merging.contains(row.id)) row.id,
+    };
+    if (joining.isEmpty) return result;
 
     // The photos' tags change species with their sightings, none of them
     // merged yet.
@@ -221,30 +222,32 @@ class SightingSpeciesChanger {
       }
     }
 
-    // One sighting per species and dive, for the rows this change moved: a
-    // pair of one species the diver logged apart, which the change did not
-    // touch, stays as it is.
-    final movingIds = {for (final row in moving) row.id};
-    final diveIds = {for (final row in moving) row.diveId};
+    // One sighting per species and dive, for the rows this change moved or
+    // merges: a pair of one species the diver logged apart, which the
+    // change did not touch, stays as it is.
+    final diveIds = {
+      for (final row in rows)
+        if (joining.contains(row.id)) row.diveId,
+    };
     for (final diveId in diveIds) {
       final groups = <String, List<Sighting>>{};
       for (final s in await _species.getSightingsForDive(diveId)) {
         groups.putIfAbsent(s.speciesId, () => []).add(s);
       }
       for (final group in groups.values) {
-        if (group.length < 2 || !group.any((s) => movingIds.contains(s.id))) {
+        if (group.length < 2 || !group.any((s) => joining.contains(s.id))) {
           continue;
         }
         final survivor = group.firstWhere(
           (s) => keep.contains(s.id),
           orElse: () => group.firstWhere(
-            (s) => !movingIds.contains(s.id),
+            (s) => !joining.contains(s.id),
             orElse: () => group.first,
           ),
         );
         var merged = survivor;
         for (final other in group) {
-          if (other.id == survivor.id || !movingIds.contains(other.id)) {
+          if (other.id == survivor.id || !joining.contains(other.id)) {
             continue;
           }
           merged = mergeSightings(merged, other);
@@ -252,14 +255,24 @@ class SightingSpeciesChanger {
           // the surviving one was created for a tag is decided by its own.
           for (final tag in await _tags.tagsForSighting(other.id)) {
             mediaIds.add(tag.mediaId);
-            await _tags.changeTagSpecies(
-              tagId: tag.id,
-              speciesId: survivor.speciesId,
-              relink: true,
-              sightingId: survivor.id,
-              createdSighting: false,
-              mergeExisting: false,
-            );
+            if (movingIds.contains(other.id)) {
+              await _tags.changeTagSpecies(
+                tagId: tag.id,
+                speciesId: survivor.speciesId,
+                relink: true,
+                sightingId: survivor.id,
+                createdSighting: false,
+                mergeExisting: false,
+              );
+            } else {
+              // A row merged without a species change: its tags keep their
+              // species and the marks of what was created for them.
+              await _tags.setTagSighting(
+                mediaId: tag.mediaId,
+                speciesId: tag.speciesId,
+                sightingId: survivor.id,
+              );
+            }
           }
           await _species.deleteSighting(other.id);
           for (final entry in result.entries.toList()) {

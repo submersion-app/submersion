@@ -77,4 +77,49 @@ void main() {
     expect(fish.decision, IdentificationDecision.accepted);
     expect(fish.decidedSpeciesId, 'moray');
   });
+
+  test("a dive photo's tag, whose History sits under the dive, takes its "
+      'animals back too', () async {
+    await db.customStatement(
+      'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+      "VALUES ('d1', 0, 0, 0)",
+    );
+    await insertTestMedia(id: 'p2', diveId: 'd1');
+    await tags.addTag(mediaId: 'p2', speciesId: 'moray');
+    await identifications.storeRun(
+      run(mediaId: 'p2'),
+      insert: [
+        identification(
+          'eel',
+          mediaId: 'p2',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'moray',
+          decidedAt: fixtureT0,
+        ),
+      ],
+      deleteIds: [],
+    );
+    await repository.settleAll();
+    await clearLog(db);
+    await db.customStatement('DELETE FROM change_log_operations');
+
+    final tag = (await tags.findTag('p2', 'moray'))!;
+    await tags.changeTagSpecies(tagId: tag.id, speciesId: 'turtle');
+    await identifications.renameDecided('p2', {'moray': 'turtle'});
+    await repository.settleAll();
+    final event = (await logEvents(
+      db,
+    )).lastWhere((e) => e['table_name'] == 'media_species');
+    expect(event['root_table'], 'dives');
+
+    final service = ChangeLogRevertService();
+    await service.execute(
+      await service.planField(event['id']! as int, 'species_id'),
+    );
+
+    expect((await tags.findTag('p2', 'moray'))!.id, tag.id);
+    final eel = (await identifications.forMedia('p2')).single;
+    expect(eel.decision, IdentificationDecision.accepted);
+    expect(eel.decidedSpeciesId, 'moray');
+  });
 }

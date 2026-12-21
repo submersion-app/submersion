@@ -207,15 +207,16 @@ class SpeciesTagEdits extends Equatable {
           changed: changed,
         );
       }
-      // The stored species a tag was changed away from, tagged again: the
-      // change is undone, with any confirm the sitting gave the change.
+      // The stored species a tag was changed away from, tagged again (a
+      // dive's sighting chip, a suggestion, the picker): a tag of its own
+      // next to the changed one, which keeps its change. Changing that tag
+      // back is what undoes it.
+      if (added.containsKey(id)) return this;
       return SpeciesTagEdits(
-        added: added,
+        added: {...added, id: chip},
         removed: removed,
-        confirmed: changed[id]!.unconfirmed
-            ? confirmed
-            : {...confirmed, ..._confirmingStored(id, stored)},
-        changed: {...changed}..remove(id),
+        confirmed: confirmed,
+        changed: changed,
       );
     }
     final storedChip = stored.where((s) => s.speciesId == id).firstOrNull;
@@ -313,14 +314,17 @@ class SpeciesTagEdits extends Equatable {
   }
 
   /// These edits less the ones [stored] has made moot: a species tagged
-  /// that is stored already (unless its stored tag is changed away, so the
-  /// add is a tag of its own), or untagged that is no longer stored.
+  /// that is stored already (unless its stored tag is changed away or
+  /// untagged in the sitting, so the add is a tag of its own), or untagged
+  /// that is no longer stored.
   SpeciesTagEdits prunedTo(List<SpeciesTagChip> stored) {
     final ids = {for (final chip in stored) chip.speciesId};
     return SpeciesTagEdits(
       added: {
         for (final entry in added.entries)
-          if (!ids.contains(entry.key) || changed.containsKey(entry.key))
+          if (!ids.contains(entry.key) ||
+              changed.containsKey(entry.key) ||
+              removed.contains(entry.key))
             entry.key: entry.value,
       },
       removed: removed.intersection(ids),

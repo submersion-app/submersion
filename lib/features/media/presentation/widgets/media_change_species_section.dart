@@ -48,9 +48,9 @@ class MediaChangeSpeciesSection extends ConsumerWidget {
           ),
           for (final chip in shown)
             ListTile(
-              key: ValueKey(
-                'media_change_species_row_${chip.changedFrom ?? chip.speciesId}',
-              ),
+              // The species shown, never the one a tag came from: a tag added
+              // of that species can sit next to the changed one.
+              key: ValueKey('media_change_species_row_${chip.speciesId}'),
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: Text(

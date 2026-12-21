@@ -13,7 +13,7 @@ Future<void> repairRevertedMedia(
   MediaDeletionCoordinator media,
   List<ChangeLogRevertItem> applied,
 ) async {
-  await renameDecisionsOfRevertedTags(applied);
+  await renameDecisionsOfRevertedTags(db, applied);
   await repairRestoredMedia(db, media, applied);
 }
 
@@ -41,21 +41,27 @@ Future<void> repairRestoredMedia(
 
 /// Per photo, the species each photo tag a revert put back had (the
 /// species the entry gave it) and has again (the species put back), from
-/// the `species_id` edits of `media_species` rows in [applied].
-Map<String, Map<String, String>> revertedTagSpecies(
+/// the `species_id` edits of `media_species` rows in [applied]. The photo is
+/// read from the tag row, which the revert has just written: an event's root
+/// is the photo's dive when it has one, not the photo. A tag no longer
+/// stored is left out.
+Future<Map<String, Map<String, String>>> revertedTagSpecies(
+  AppDatabase db,
   List<ChangeLogRevertItem> applied,
-) {
+) async {
   final renames = <String, Map<String, String>>{};
   for (final item in applied) {
     final event = item.event;
-    if (event.table != 'media_species' ||
-        item.column != 'species_id' ||
-        event.root.table != 'media') {
+    if (event.table != 'media_species' || item.column != 'species_id') {
       continue;
     }
     final (from, to) = (item.logged, item.target);
     if (from is! String || to is! String || from == to) continue;
-    renames.putIfAbsent(event.root.id, () => {})[from] = to;
+    final tag = await (db.select(
+      db.mediaSpecies,
+    )..where((t) => t.id.equals(event.recordId))).getSingleOrNull();
+    if (tag == null) continue;
+    renames.putIfAbsent(tag.mediaId, () => {})[from] = to;
   }
   return renames;
 }
@@ -71,10 +77,21 @@ Map<String, Map<String, String>> revertedTagSpecies(
 /// same way. Runs after the commit; a failure is logged, as the revert has
 /// landed.
 Future<void> renameDecisionsOfRevertedTags(
+  AppDatabase db,
   List<ChangeLogRevertItem> applied, {
   MediaIdentificationRepository? identifications,
 }) async {
-  final renames = revertedTagSpecies(applied);
+  final Map<String, Map<String, String>> renames;
+  try {
+    renames = await revertedTagSpecies(db, applied);
+  } catch (e, stackTrace) {
+    _log.error(
+      'Failed to read the reverted tags',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return;
+  }
   if (renames.isEmpty) return;
   final repository = identifications ?? MediaIdentificationRepository();
   for (final MapEntry(key: mediaId, value: map) in renames.entries) {

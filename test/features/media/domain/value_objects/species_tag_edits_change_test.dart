@@ -95,9 +95,12 @@ void main() {
     expect(back.changed, isEmpty);
     expect(back.confirmed, {'a'});
     expect(back.applyTo([app]).single.unconfirmed, isFalse);
-    // Tagging the stored species again takes the change back the same way.
+    // Tagging the stored species again adds it next to the change, as the
+    // diver's own tag.
     final retagged = edits.toggled(a, tagged: true, stored: [app]);
-    expect(retagged.applyTo([app]).single.unconfirmed, isFalse);
+    final shown = retagged.applyTo([app]);
+    expect(shown.map((s) => s.speciesId), ['b', 'a']);
+    expect(shown.last.unconfirmed, isFalse);
   });
 
   group('a change merged onto a tag the photo keeps', () {
@@ -231,9 +234,12 @@ void main() {
     final back = edits.changing(shownB, a, stored: [app]);
     expect(back.changed, isEmpty);
     expect(back.applyTo([app]).single.unconfirmed, isFalse);
-    // Tagging the stored species again takes the change back the same way.
+    // Tagging the stored species again adds it next to the change, as the
+    // diver's own tag.
     final retagged = edits.toggled(a, tagged: true, stored: [app]);
-    expect(retagged.applyTo([app]).single.unconfirmed, isFalse);
+    final shown = retagged.applyTo([app]);
+    expect(shown.map((s) => s.speciesId), ['b', 'a']);
+    expect(shown.last.unconfirmed, isFalse);
   });
 
   test('a stored app tag changed onto a species tagged by hand shows it '
@@ -269,6 +275,57 @@ void main() {
       final untagged = edits.toggled(shownA, tagged: false, stored: [a]);
       expect(untagged.applyTo([a]).map((s) => s.speciesId), ['b']);
       expect(untagged.changed.keys, ['a']);
+    });
+  });
+
+  group('the species a stored tag changed away from, tagged again', () {
+    // A changed to B, then A tagged from a chip or the picker.
+    final edits = SpeciesTagEdits.none
+        .changing(a, b, stored: [a])
+        .toggled(a, tagged: true, stored: [a]);
+
+    test('is added next to the changed tag, which keeps its change', () {
+      expect(edits.applyTo([a]).map((s) => s.speciesId), ['b', 'a']);
+      expect(edits.changed.keys, ['a']);
+      expect(edits.added.keys, ['a']);
+    });
+
+    test('tagged once more adds nothing', () {
+      expect(edits.toggled(a, tagged: true, stored: [a]), edits);
+    });
+
+    test('survives a prune against the stored tags', () {
+      expect(edits.prunedTo([a]), edits);
+    });
+  });
+
+  group('a species both untagged and tagged again in the sitting', () {
+    test('an added tag changed to a species the sitting untagged survives '
+        'a prune', () {
+      final edits = SpeciesTagEdits.none
+          .toggled(a, tagged: false, stored: [a])
+          .toggled(c, tagged: true, stored: [a])
+          .changing(c, a, stored: [a]);
+      expect(edits.applyTo([a]).map((s) => s.speciesId), ['a']);
+
+      final pruned = edits.prunedTo([a]);
+
+      expect(pruned.applyTo([a]).map((s) => s.speciesId), ['a']);
+    });
+
+    test('a changed tag untagged after its old species was added again '
+        'leaves the added tag through a prune', () {
+      final edits = SpeciesTagEdits.none
+          .changing(a, b, stored: [a])
+          .toggled(c, tagged: true, stored: [a])
+          .changing(c, a, stored: [a]);
+      final shownB = edits.applyTo([a]).first;
+      final untagged = edits.toggled(shownB, tagged: false, stored: [a]);
+      expect(untagged.applyTo([a]).map((s) => s.speciesId), ['a']);
+
+      final pruned = untagged.prunedTo([a]);
+
+      expect(pruned.applyTo([a]).map((s) => s.speciesId), ['a']);
     });
   });
 }

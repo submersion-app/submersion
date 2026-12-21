@@ -17,9 +17,9 @@ import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 /// [SightingSpeciesChanger], which merges it into the dive's sighting of that
 /// species if there is one. A loaded sighting the editor has already merged
 /// into another (listed in its [Sighting.mergedSightingIds]) is merged in the
-/// store the same way, before the other edits; when one of the rows it
-/// folded in has left the dive meanwhile, the survivor is left as stored
-/// instead, since its copy carries that row's details. A sighting stored
+/// store the same way, in one plan with the species changes; when one of the
+/// rows it folded in has left the dive meanwhile, the survivor is left as
+/// stored instead, since its copy carries that row's details. A sighting stored
 /// meanwhile that the sitting never loaded is not touched. The order carries
 /// no meaning.
 final diveSightingsList = SittingList<Dive, Sighting>(
@@ -34,10 +34,9 @@ final diveSightingsList = SittingList<Dive, Sighting>(
       final loadedById = {for (final s in loaded) s.id: s};
       // Only rows still on this dive: one a sync moved to another dive since
       // the sitting read it is that dive's now (issue #4527).
-      final storedNow = {
-        for (final s in await repository.getSightingsForDive(dive.id)) s.id: s,
+      final onDive = {
+        for (final s in await repository.getSightingsForDive(dive.id)) s.id,
       };
-      final onDive = storedNow.keys.toSet();
       final current = adoptStoredAbsorbed(
         held,
         loadedById.keys.toSet(),
@@ -51,7 +50,7 @@ final diveSightingsList = SittingList<Dive, Sighting>(
       // meanwhile carries that row's amount, notes and time in its copy, which
       // would be written as stale; it is left as stored. Its other absorbed
       // rows still on the dive are merged into it from the store instead (see
-      // `changes` below), so the diver's change of their species holds.
+      // `folds` below), so the diver's change of their species holds.
       final stale = <String>{
         for (final survivor in current)
           if (loadedById.containsKey(survivor.id) &&
@@ -88,8 +87,6 @@ final diveSightingsList = SittingList<Dive, Sighting>(
           await repository.deleteSighting(sighting.id);
         }
       }
-      final changer = SightingSpeciesChanger(species: repository);
-      if (merges.isNotEmpty) await changer.mergeInto(merges);
       for (final sighting in current) {
         final before = loadedById[sighting.id];
         if (before != null &&
@@ -109,11 +106,13 @@ final diveSightingsList = SittingList<Dive, Sighting>(
           await repository.updateSighting(sighting);
         }
       }
-      // Species changed on stored sightings are written last (issue #5884),
-      // once every other sighting holds its edits, and as one plan: merges
-      // are decided against the species each row ends with, so a chain or a
-      // swap of species merges nothing. The change also moves the photo tags
-      // linked to the sightings.
+      // Species changed on stored sightings, and the merges the editor made,
+      // are written last (issue #5884), once every other sighting holds its
+      // edits, and as one plan: merges are decided against the species each
+      // row ends with, so a chain or a swap of species merges nothing, and a
+      // survivor whose species changed takes its absorbed rows straight to
+      // the new one. The change also moves the photo tags linked to the
+      // sightings.
       final changes = {
         for (final sighting in current)
           if (loadedById[sighting.id] case final before?
@@ -121,16 +120,21 @@ final diveSightingsList = SittingList<Dive, Sighting>(
                   !stale.contains(sighting.id) &&
                   before.speciesId != sighting.speciesId)
             sighting.id: sighting.speciesId,
-        // A stale survivor's absorbed rows still on the dive take its species
-        // as stored now (a sync may have changed it since the sitting read
-        // it), which merges them into it with the store's own values.
+      };
+      // A stale survivor's absorbed rows still on the dive are merged into
+      // it with the store's own values, taking the species it has now (a
+      // sync may have changed it since the sitting read it).
+      final folds = {
         for (final survivor in current)
           if (stale.contains(survivor.id))
             for (final id in survivor.mergedSightingIds)
               if (onDive.contains(id) && !currentIds.contains(id))
-                id: storedNow[survivor.id]!.speciesId,
+                id: survivor.id,
       };
-      if (changes.isNotEmpty) {
+      final changer = SightingSpeciesChanger(species: repository);
+      if (merges.isNotEmpty || folds.isNotEmpty) {
+        await changer.mergeInto(merges, finalSpecies: changes, folds: folds);
+      } else if (changes.isNotEmpty) {
         await changer.changeAll(changes);
       }
       // Whether it changed anything is not asked of a dive's rows.

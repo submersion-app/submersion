@@ -108,6 +108,62 @@ void main() {
     );
   });
 
+  testWidgets('a tag added of the species another tag changed away from '
+      'gets a row of its own, with no duplicate keys', (tester) async {
+    tester.view.physicalSize = const Size(900, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final item = testMediaItem(id: 'p1', siteId: 's1');
+    final sitting = EditSession<PhotoRecord>(
+      PhotoRecord(item: item, species: const [_whale], people: const []),
+    );
+    addTearDown(sitting.dispose);
+    const turtleChip = SpeciesTagChip(
+      speciesId: 'turtle',
+      storedName: 'Green Turtle',
+      category: SpeciesCategory.turtle,
+      isBuiltIn: false,
+    );
+    const tang = SpeciesTagChip(
+      speciesId: 'sp_blue_tang',
+      storedName: 'Blue Tang',
+      category: SpeciesCategory.fish,
+      isBuiltIn: true,
+    );
+    // The whale shark changed to a turtle, then a tag the sitting added
+    // changed to the whale shark.
+    sitting.set(
+      photoSpeciesField,
+      SpeciesTagEdits.none
+          .changing(_whale, turtleChip, stored: const [_whale])
+          .toggled(tang, tagged: true, stored: const [_whale])
+          .changing(tang, _whale, stored: const [_whale]),
+    );
+    expect(sitting.working.species.map((c) => c.speciesId), [
+      'turtle',
+      'sp_whale_shark',
+    ]);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await getBaseOverrides(),
+          mediaTagChipsProvider('p1').overrideWith((ref) async => const []),
+        ],
+        child: MediaSpeciesSheet(item: item, sitting: sitting),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    for (final id in ['turtle', 'sp_whale_shark']) {
+      expect(
+        find.byKey(ValueKey('media_change_species_row_$id')),
+        findsOneWidget,
+      );
+    }
+  });
+
   testWidgets('a photo with no tags shows no Change species section', (
     tester,
   ) async {
@@ -183,7 +239,7 @@ void main() {
     expect(edits.removed, isEmpty);
     expect(sitting.working.species.single.alsoChangedFrom, ['sp_nurse']);
     expect(
-      find.byKey(const ValueKey('media_change_species_row_sp_whale_shark')),
+      find.byKey(const ValueKey('media_change_species_row_turtle')),
       findsOneWidget,
     );
   });
