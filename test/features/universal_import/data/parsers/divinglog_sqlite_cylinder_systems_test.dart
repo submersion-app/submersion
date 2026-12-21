@@ -156,11 +156,11 @@ void main() {
     expect(_roles(dive), ['sidemountLeft', 'sidemountRight']);
   });
 
-  test('a surface-supplied cylinder is kept in the notes', () async {
+  test('code 5 imports as Surface Supply and writes no note (#5753)', () async {
     final dive = await _dive(_logbook(primarySystem: '5'));
     expect(dive['diveMode'], isNull);
-    expect(_roles(dive), [null]);
-    expect(dive['notes'], 'Cylinder 1 system: Surface');
+    expect(_roles(dive), ['surfaceSupply']);
+    expect(dive['notes'], isNull);
   });
 
   test('an unknown system code is kept in the notes, not guessed', () async {
@@ -225,7 +225,11 @@ void main() {
     expect(_roles(dive), [null, 'bailout']);
   });
 
-  for (final (code, label) in [('6', 'Bailout'), ('4', 'Sidemount')]) {
+  for (final (code, label) in [
+    ('6', 'Bailout'),
+    ('4', 'Sidemount'),
+    ('5', 'Surface'),
+  ]) {
     test('a $label system with no cylinder to carry it is kept in the '
         'notes', () async {
       final dive = await _dive(

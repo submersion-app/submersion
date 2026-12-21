@@ -310,11 +310,20 @@ class CylinderConfigRepository {
     final normalized = <domain.CylinderConfigItem>[];
     for (var index = 0; index < desired.length; index++) {
       final item = desired[index];
+      // A surface supply hose is no cylinder (issue #5753): it stores no
+      // size, material, start pressure or transmitter, as a dive's hose
+      // row does not.
+      final hose = !item.tankRole.isCylinder;
       normalized.add(
         item.copyWith(
           id: item.id.isNotEmpty ? item.id : _uuid.v4(),
           configId: configId,
           sortOrder: index,
+          clearVolumeL: hose,
+          clearWorkingPressureBar: hose,
+          clearTankMaterial: hose,
+          clearDefaultStartPressureBar: hose,
+          clearTransmitterEquipmentId: hose,
         ),
       );
     }

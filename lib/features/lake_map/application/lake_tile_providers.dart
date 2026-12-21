@@ -9,6 +9,7 @@ import 'package:submersion/core/services/storage/device_storage_service.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 const _log = LoggerService('lakeTiles');
 
@@ -38,6 +39,15 @@ final lakeOfflineStoreProvider = FutureProvider<LakeOfflineStore?>((ref) async {
   final store = LakeOfflineStore(root);
   ref.onDispose(store.close);
   return store;
+});
+
+/// The lakes downloaded on this device and the sources they credit, read
+/// without the network (issue #1511): the published manifest needs a
+/// connection, so a cold start offline finds its lakes here. Null on the web
+/// or with none downloaded; invalidate it after a download or a removal.
+final offlineLakesProvider = FutureProvider<LakePackManifest?>((ref) async {
+  final store = await ref.watch(lakeOfflineStoreProvider.future);
+  return store?.offlineManifest();
 });
 
 /// Reads lake tiles from the cache, an offline copy or the network; null on

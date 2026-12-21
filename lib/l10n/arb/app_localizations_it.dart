@@ -8759,6 +8759,36 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_editSighting_save => 'Salva modifiche';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'Cambia specie';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Cambiare la specie?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'Cambiare $from in $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'Questa immersione ha già $to. Al salvataggio i due avvistamenti vengono uniti: i conteggi si sommano, le note si uniscono e viene mantenuta l\'ora più antica.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tag foto passano',
+      one: '$count tag foto passa',
+    );
+    return '$_temp0 anch\'essi a $to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Cambia';
+
+  @override
   String get diveLog_edit_add => 'Aggiungi';
 
   @override
@@ -11844,6 +11874,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveLog_cylinders_hydrotankNote =>
       'La pressione dell\'Hydrotank non misura il gas consumato';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Alimentato dalla superficie, quindi senza valore di gas consumato.';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -16108,6 +16142,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Gonfiaggio muta';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Alimentazione dalla superficie';
 
   @override
   String get enum_tankRole_twinSet => 'Bibombola';
@@ -25213,6 +25250,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get planning_summary_savedPlans => 'Piani salvati';
+
+  @override
+  String get planning_summary_deleteChanged =>
+      'Questi piani sono cambiati nel frattempo, quindi non è stato eliminato nulla. Controllali e riprova.';
 
   @override
   String get planning_summary_noPlans => 'Nessun piano salvato';
@@ -36117,6 +36158,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply =>
+      'Alimentazione dalla superficie';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
@@ -61303,6 +61348,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_species_otherSpecies => 'Altre specie...';
+
+  @override
+  String get media_species_changeSpecies => 'Cambia specie';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Cambia la specie di $name';
+  }
 
   @override
   String get media_species_noDiveHint =>

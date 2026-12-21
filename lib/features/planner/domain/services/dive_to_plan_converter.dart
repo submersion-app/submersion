@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
 import 'package:uuid/uuid.dart';
 import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
 
@@ -97,7 +99,7 @@ class DiveToPlanConverter {
     // inflation bottle counts against the breathing cylinder on its mix.
     gasSwitches = breathingRawGasSwitches(gasSwitches, dive.tanks);
 
-    final tanks = _mapTanks(dive, defaults, gasSwitches);
+    final tanks = _mapTanks(dive, defaults, gasSwitches, profile);
     final points = breakpoints(
       profile: profile,
       gasSwitches: gasSwitches,
@@ -154,11 +156,16 @@ class DiveToPlanConverter {
   ///
   /// A suit inflation bottle is never one of them (issue #4243).
   static Set<String> usedTankIds(Dive dive, List<GasSwitch> gasSwitches) {
-    final breathing = dive.breathingTanks;
+    // A surface supply hose counts as its stand-in (issue #5753) and is the
+    // start wherever it is listed, so a carried bailout is not taken for it.
+    final hoses = _hoseIdsOf(dive);
+    final breathing = withHoseStandIns(dive).plannableTanks;
     if (breathing.isEmpty) return const {};
     final breathingIds = {for (final t in breathing) t.id};
     final ordered = [...breathing]..sort((a, b) => a.order.compareTo(b.order));
-    final used = <String>{ordered.first.id};
+    final start =
+        ordered.where((t) => hoses.contains(t.id)).firstOrNull ?? ordered.first;
+    final used = <String>{start.id};
     for (final s in breathingRawGasSwitches(gasSwitches, dive.tanks)) {
       if (breathingIds.contains(s.tankId)) used.add(s.tankId);
     }
@@ -395,6 +402,66 @@ class DiveToPlanConverter {
 
   static String _defaultId() => _uuid.v4();
 
+  /// [dive] with each surface supply hose (issue #5753) replaced by a
+  /// cylinder the planner can size: a new plan's cylinder ([defaultPlanTank])
+  /// under the hose's id, gas, name and order, as back gas, so its segments
+  /// and switches keep the hose's gas. [volume] replaces the new plan's
+  /// size when given. Returns [dive] itself when it has no hose.
+  static Dive withHoseStandIns(Dive dive, {double? volume}) {
+    if (dive.tanks.every((t) => t.role.isCylinder)) return dive;
+    final template = defaultPlanTank(id: '').copyWith(volume: volume);
+    return dive.copyWith(
+      tanks: [
+        for (final t in dive.tanks)
+          t.role.isCylinder
+              ? t
+              : template.copyWith(
+                  id: t.id,
+                  name: t.name,
+                  gasMix: t.gasMix,
+                  role: TankRole.backGas,
+                  order: t.order,
+                ),
+      ],
+    );
+  }
+
+  /// The lowest breathing rate a hose's stand-in is sized for, in L/min,
+  /// since the open plan may set none.
+  static const double _hoseStandInMinSacLpm = 25;
+
+  /// The size of a hose's stand-in (issue #5753): a new plan's cylinder, or
+  /// larger, so the dive as logged needs at most a third of its gas at the
+  /// new plan's fill. The hose's gas came from the surface, so the plan must
+  /// not warn that it runs low: the other two thirds leave the reserve, a
+  /// stressed rate and a longer replan room. The rate is the plan's highest,
+  /// and at least [_hoseStandInMinSacLpm].
+  static double _hoseStandInVolume(
+    List<DiveProfilePoint> profile,
+    DivePlanState defaults,
+  ) {
+    final template = defaultPlanTank(id: '');
+    final volume = template.volume!;
+    if (profile.length < 2) return volume;
+    final times = [for (final p in profile) p.timestamp];
+    final minutes = (times.reduce(math.max) - times.reduce(math.min)) / 60.0;
+    final meanDepth =
+        profile.fold(0.0, (sum, p) => sum + p.depth) / profile.length;
+    final sac = [
+      defaults.sacRate,
+      defaults.sacStressed,
+      defaults.sacDeco,
+      _hoseStandInMinSacLpm,
+    ].whereType<double>().reduce(math.max);
+    final liters = 3 * sac * (1.0 + meanDepth / 10.0) * minutes;
+    return math.max(volume, (liters / template.startPressure!).ceilToDouble());
+  }
+
+  static Set<String> _hoseIdsOf(Dive dive) => {
+    for (final t in dive.tanks)
+      if (!t.role.isCylinder) t.id,
+  };
+
   /// The dive's cylinders, limited to the ones actually breathed (see
   /// [usedTankIds]): the engine plans deco on every tank it is given, so a
   /// carried-but-unused bottle would otherwise change the schedule.
@@ -402,12 +469,23 @@ class DiveToPlanConverter {
     Dive dive,
     DivePlanState defaults,
     List<GasSwitch> gasSwitches,
+    List<DiveProfilePoint> profile,
   ) {
     if (dive.breathingTanks.isEmpty) {
       return defaults.tanks.isNotEmpty ? defaults.tanks : const [];
     }
     final used = usedTankIds(dive, gasSwitches);
-    return dive.tanks
+    // A hose is planned on its stand-in and starts the plan (issue #5753):
+    // the segments start on the first tank listed.
+    final hoses = _hoseIdsOf(dive);
+    final planned = withHoseStandIns(
+      dive,
+      volume: _hoseStandInVolume(profile, defaults),
+    ).tanks;
+    return [
+          ...planned.where((t) => hoses.contains(t.id)),
+          ...planned.where((t) => !hoses.contains(t.id)),
+        ]
         .where((t) => used.contains(t.id))
         .map(
           (t) => DiveTank(

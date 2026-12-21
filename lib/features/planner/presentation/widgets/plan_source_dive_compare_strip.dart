@@ -66,7 +66,8 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
       ),
       // Breathing gas only: a plan never holds a suit inflation bottle
       // (issue #4243), so there is nothing to compare it with.
-      for (final tank in dive.breathingTanks)
+      // Nor a surface supply hose (issue #5753), which a plan never holds.
+      for (final tank in dive.plannableTanks)
         if (tank.pressureUsed != null && tank.volume != null)
           _CompareRow(
             label: context.l10n.plannerCanvas_compare_gas(

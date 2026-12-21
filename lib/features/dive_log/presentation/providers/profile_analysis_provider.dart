@@ -222,10 +222,13 @@ final _log = LoggerService.forClass(_ProfileAnalysisProvider);
 DiveTank? _selectOcPrimaryTank(List<DiveTank> tanks) {
   final breathing = breathingTanks(tanks);
   if (breathing.isEmpty) return null;
-  return breathing.firstWhere(
-    (t) => backmountRoles.contains(t.role),
-    orElse: () => breathing.first,
-  );
+  // A surface supply hose is the main supply wherever it is listed (issue
+  // #5753), as startingTankOf reads it.
+  return surfaceSupplyTankOf(breathing) ??
+      breathing.firstWhere(
+        (t) => backmountRoles.contains(t.role),
+        orElse: () => breathing.first,
+      );
 }
 
 /// [tanks] scopes which tank's mix seeds the first segment; defaults to
@@ -477,7 +480,8 @@ List<ProfileGasSegment>? buildRebreatherProfileGasSegments(
 /// it via [gasSwitchDepthMeters], in the dive's [environment] (issue #3958) and
 /// with the tolerance that keeps oxygen on a 6 m stop in seawater. No gases are
 /// invented -- only cylinders recorded on the dive. [gasSet] filters per the
-/// diver setting; the back gas is always retained as the ascent floor.
+/// diver setting; the back gas, or a surface supply hose, is always retained
+/// as the ascent floor.
 ///
 /// [forCcrBailout] is the gas set a CCR dive ascends on after a bailout: the
 /// diluent is left out (it is the loop's gas), and the O2 supply is kept under
@@ -503,7 +507,10 @@ List<AvailableGas> buildAvailableGases(
       if (role == TankRole.oxygenSupply) return true;
     }
     if (gasSet == AscentGasSet.allCarried) return true;
+    // A surface supply hose is the dive's bottom gas (issue #5753), so it is
+    // the floor as the back gas is.
     return backmountRoles.contains(role) ||
+        role == TankRole.surfaceSupply ||
         role == TankRole.deco ||
         role == TankRole.stage ||
         role == TankRole.bailout;

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/features/media/data/services/carried_exif.dart';
 import 'package:submersion/features/media/data/services/local_exif_loader.dart';
 import 'package:submersion/features/media_store/data/image_resize_job.dart';
 import 'package:submersion/features/media_store/data/native_image_resize.dart';
@@ -166,31 +167,9 @@ Uint8List _encodeCorrected(_EncodeJob job) {
   final pixels = image.toUint8List();
   applyColorMatrixInPlace(pixels, job.matrix);
   blendSpritesInPlace(pixels, job.width, job.height, job.overlay);
-  final exif = shareableExif(job.exif);
+  final exif = carriedExif(job.exif);
   if (exif != null) image.exif = exif;
   return Uint8List.fromList(img.encodeJpg(image, quality: 92));
-}
-
-/// The most EXIF one JPEG APP1 segment holds: its 16-bit length counts
-/// itself (2) and the "Exif\0\0" header (6) as well.
-const _maxApp1Exif = 0xffff - 8;
-
-/// [source]'s EXIF made safe to carry into the re-encoded copy, or null.
-///
-/// The embedded thumbnail (IFD1) and the maker notes are dropped: the image
-/// package copies their offsets but not the bytes they point at, so in the
-/// new file they would point at nothing. Orientation becomes 1, since the
-/// pixels are already upright. If what is left still does not fit one APP1
-/// segment, the copy goes without EXIF rather than as a broken file.
-@visibleForTesting
-img.ExifData? shareableExif(img.ExifData? source) {
-  if (source == null || source.isEmpty) return null;
-  final exif = img.ExifData.from(source)..directories.remove('ifd1');
-  exif.imageIfd.orientation = 1;
-  if (exif.imageIfd.sub.containsKey('exif')) exif.exifIfd[0x927c] = null;
-  final out = img.OutputBuffer();
-  exif.write(out);
-  return out.length <= _maxApp1Exif ? exif : null;
 }
 
 /// Applies the 4x5 colour matrix [m] to every pixel of straight RGBA
