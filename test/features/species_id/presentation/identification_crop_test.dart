@@ -184,6 +184,35 @@ void main() {
       expect(tester.widget<Image>(find.byType(Image)).image, same(first));
     });
 
+    testWidgets('a remembered crop that no longer draws, its file gone and '
+        'its picture out of the cache, says nothing while it is read again '
+        '(issue #5024)', (tester) async {
+      final missing = File(
+        p.join(Directory.systemTemp.path, 'no_crop_5996', 'gone.jpg'),
+      );
+      await showHideShow(tester, [
+        () async => CropFile(missing),
+        () => Completer<IdentificationCropImage?>().future,
+      ]);
+      // Let the remembered file's read fail, as it does once the crop has
+      // moved to the logbook.
+      for (var i = 0; i < 5; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+
+      expect(
+        find.byIcon(Icons.image_not_supported_outlined).hitTestable(),
+        findsNothing,
+      );
+      expect(
+        tester.widget<Visibility>(find.byType(Visibility)).visible,
+        isFalse,
+      );
+    });
+
     testWidgets('a crop that is gone shows the placeholder, not the one '
         'remembered', (tester) async {
       await showHideShow(tester, [

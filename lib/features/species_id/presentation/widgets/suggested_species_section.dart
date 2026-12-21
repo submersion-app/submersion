@@ -486,13 +486,14 @@ class IdentificationCrop extends ConsumerWidget {
     final memo = ref.watch(identificationCropMemoProvider);
     final placeholder = _Placeholder(showReason: showReason);
     if (read.isLoading && !read.hasValue) {
-      final remembered = memo.remembered(key);
       // Still being read: the placeholder's background and size, never
       // "not on this device" for a crop that is about to show (issue #5024).
-      if (remembered == null) {
-        return _Placeholder(showReason: showReason, loading: true);
-      }
-      return _image(remembered, placeholder);
+      final loading = _Placeholder(showReason: showReason, loading: true);
+      final remembered = memo.remembered(key);
+      // A remembered picture that no longer draws (its file gone, the crop
+      // moved to the logbook, and the decoded image out of the cache) says
+      // nothing either until the read is back.
+      return remembered == null ? loading : _image(remembered, loading);
     }
     final crop = read.value;
     if (crop == null) {
