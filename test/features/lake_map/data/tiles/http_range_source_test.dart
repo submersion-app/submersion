@@ -241,6 +241,38 @@ void main() {
       await source.close();
     });
 
+    test('an answer longer than asked is cut off, not buffered', () async {
+      var chunks = 0;
+      Stream<List<int>> endless() async* {
+        while (true) {
+          chunks++;
+          yield Uint8List(64);
+          await Future<void>.delayed(Duration.zero);
+        }
+      }
+
+      final source = HttpRangeSource(
+        _signed,
+        timeout: const Duration(seconds: 2),
+        retryPause: Duration.zero,
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(endless(), 206),
+        ),
+      );
+      await expectLater(
+        source.read(0, 100),
+        throwsA(
+          isA<RangeReadException>().having(
+            (e) => e.detail,
+            'detail',
+            contains('more than'),
+          ),
+        ),
+      );
+      expect(chunks, lessThan(10));
+      await source.close();
+    });
+
     test('parses what a storage host sends', () {
       expect(parseContentRange('bytes 10-19/1000'), (start: 10, total: 1000));
       expect(parseContentRange('bytes 10-19/*'), (start: 10, total: null));

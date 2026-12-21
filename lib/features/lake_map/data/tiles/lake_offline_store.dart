@@ -234,6 +234,11 @@ class LakeOfflineStore {
           'incomplete: $length of ${water.asset.size} bytes',
         );
       }
+      // A cancel or a removal after the last chunk (a caller may cancel on
+      // the final progress) keeps the lake from being published.
+      if (job.checkCancelled()) {
+        throw const LakeDownloadException(LakeDownloadFailure.cancelled);
+      }
       final ok =
           length == water.asset.size &&
           (await sha256.bind(part.openRead()).first).toString() ==

@@ -337,6 +337,26 @@ void main() {
     });
   });
 
+  test('a cancel on the last progress keeps the lake unpublished', () async {
+    final water = _water();
+    final server = _RangeServer({water.asset.url.path: _archive});
+    final store = LakeOfflineStore(
+      root,
+      client: MockClient.streaming((req, _) => server.handle(req)),
+    );
+    var cancel = false;
+    await expectLater(
+      store.download(
+        water,
+        manifest: _manifestFor(water),
+        onProgress: (received, total) => cancel = received == total,
+        cancelled: () => cancel,
+      ),
+      _fails(LakeDownloadFailure.cancelled),
+    );
+    expect(await store.fileFor(water), isNull);
+  });
+
   test(
     'a download asked for during a removal starts afresh after it',
     () async {
@@ -464,6 +484,21 @@ void main() {
         store.close();
       },
     );
+
+    test('a read waiting on the cache at close opens nothing', () async {
+      var opens = 0;
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        remote: (url) {
+          opens++;
+          return HttpRangeSource(url);
+        },
+      );
+      final read = repo.tile(_water(), 0, 0, 0);
+      await repo.close();
+      await expectLater(read, throwsA(isA<RangeReadException>()));
+      expect(opens, 0);
+    });
 
     test('without offline storage a download is null', () async {
       final repo = LakeTileRepository(

@@ -200,11 +200,7 @@ class HttpRangeSource implements RangeSource {
       final status = response.statusCode;
       if (status == 206) {
         _checkRange(response, offset);
-        final bytes = await _body(response, abort);
-        if (bytes.length > length) {
-          throw RangeReadException('got ${bytes.length} bytes, asked $length');
-        }
-        return bytes;
+        return await _body(response, length, abort);
       }
       // Every other answer is dropped unread: release its connection.
       await _discard(response);
@@ -266,12 +262,28 @@ class HttpRangeSource implements RangeSource {
     }
   }
 
+  /// The body, read only up to [length] bytes: a longer answer is cut off
+  /// as soon as it passes that, rather than held in memory whole.
   Future<Uint8List> _body(
     http.StreamedResponse response,
+    int length,
     Completer<void> abort,
   ) async {
+    final bytes = BytesBuilder(copy: false);
     try {
-      return await response.stream.toBytes().timeout(timeout);
+      await for (final chunk in response.stream.timeout(timeout)) {
+        if (bytes.length + chunk.length > length) {
+          // Not retried: the server would answer the same way again.
+          throw RangeReadException(
+            'more than the $length bytes asked',
+            transient: false,
+          );
+        }
+        bytes.add(chunk);
+      }
+      return bytes.takeBytes();
+    } on RangeReadException {
+      rethrow;
     } on TimeoutException {
       _abort(abort);
       throw const RangeReadException('timeout');

@@ -37,6 +37,9 @@ class LakeTileRepository {
   /// the network, not the offline copy being deleted.
   final Map<String, int> _removing = {};
 
+  /// Set by [close], at once: a read that resumes afterwards opens nothing.
+  bool _closed = false;
+
   /// The tile's bytes (WebP, Terrarium-encoded elevation), or null when the
   /// archive has no tile there. Throws [RangeReadException] or
   /// [PmTilesException] when the archive cannot be read.
@@ -161,6 +164,7 @@ class LakeTileRepository {
   }
 
   Future<void> close() async {
+    _closed = true;
     final all = [..._readers.values];
     _readers.clear();
     for (final open in all) {
@@ -185,6 +189,10 @@ class LakeTileRepository {
   static String _key(LakeWater water) => '${water.id}@${water.asset.sha256}';
 
   Future<_Open> _reader(LakeWater water) {
+    if (_closed) {
+      // Nothing would close a reader opened now.
+      return Future.error(const RangeReadException('repository closed'));
+    }
     final key = _key(water);
     final existing = _readers[key];
     if (existing != null) return existing;
