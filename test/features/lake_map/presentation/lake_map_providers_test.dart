@@ -172,7 +172,52 @@ void main() {
         isTrue,
       );
     });
+
+    test('quick changes leave the newest choices stored, even when an '
+        'earlier write lands late', () async {
+      final prefs = _LateFirstWritePrefs();
+      final container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(lakeMapControlsNotifierProvider.notifier);
+      final first = notifier.update(
+        const LakeMapControls(invertX: false, invertY: false),
+      );
+      final second = notifier.update(
+        const LakeMapControls(invertX: true, invertY: true, invertGrab: true),
+      );
+      await pumpEventQueue();
+      prefs.firstWriteLands.complete();
+      await Future.wait([first, second]);
+      expect(prefs.stored, {
+        'lake_map_invert_x': true,
+        'lake_map_invert_y': true,
+        'lake_map_invert_grab': true,
+      });
+    });
   });
+}
+
+/// Preferences whose first write lands after the ones made after it, as a
+/// slow platform write can.
+class _LateFirstWritePrefs implements SharedPreferences {
+  final Map<String, bool> stored = {};
+  final Completer<void> firstWriteLands = Completer<void>();
+  var _writes = 0;
+
+  @override
+  bool? getBool(String key) => stored[key];
+
+  @override
+  Future<bool> setBool(String key, bool value) async {
+    if (_writes++ == 0) await firstWriteLands.future;
+    stored[key] = value;
+    return true;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _MapStyleSettings extends StateNotifier<AppSettings>

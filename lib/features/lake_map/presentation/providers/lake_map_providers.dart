@@ -97,12 +97,21 @@ class LakeMapControlsNotifier extends Notifier<LakeMapControls> {
     );
   }
 
-  Future<void> update(LakeMapControls controls) async {
+  /// The writes of earlier updates: each update writes once they are done,
+  /// so a quick change is never overtaken by an earlier one that lands late.
+  Future<void> _writes = Future<void>.value();
+
+  Future<void> update(LakeMapControls controls) {
     state = controls;
     final prefs = _prefs;
-    await prefs.setBool(_invertX, controls.invertX);
-    await prefs.setBool(_invertY, controls.invertY);
-    await prefs.setBool(_invertGrab, controls.invertGrab);
+    final done = _writes.then((_) async {
+      await prefs.setBool(_invertX, controls.invertX);
+      await prefs.setBool(_invertY, controls.invertY);
+      await prefs.setBool(_invertGrab, controls.invertGrab);
+    });
+    // A failed write must not stop the later ones.
+    _writes = done.then<void>((_) {}, onError: (Object _) {});
+    return done;
   }
 }
 
