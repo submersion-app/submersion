@@ -62,6 +62,9 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   DateTime? _failedAt;
   Future<void>? _running;
 
+  /// Whether the last check found the release absent or half replaced.
+  bool _absent = false;
+
   /// What this notifier last made the process-wide coverage.
   LakeLocator? _published;
 
@@ -121,11 +124,12 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
     await future;
     try {
       final release = await ref.read(lakePackClientProvider).fetchRelease();
-      _answeredAt = DateTime.now();
       if (release == null) {
-        await _forget('nothing published');
+        await _absentOnce('nothing published');
         return;
       }
+      _answeredAt = DateTime.now();
+      _absent = false;
       final locator = _locatorOf(release);
       _publish(locator);
       try {
@@ -142,6 +146,11 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
         _log.debug('Lake pack unreachable', error: e);
         return;
       }
+      if (e.reason == LakePackFailure.missing ||
+          e.reason == LakePackFailure.checksumMismatch) {
+        await _absentOnce('outlines unusable: $e');
+        return;
+      }
       _answeredAt = DateTime.now();
       if (e.reason == LakePackFailure.httpStatus) {
         // Refused (a 403 from a proxy, say), which says nothing about the
@@ -155,6 +164,23 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
       _failedAt = DateTime.now();
       _log.warning('Lake pack fetch failed', error: e);
     }
+  }
+
+  /// The release is absent, or its outlines are missing or do not match:
+  /// what a release answers for a few minutes while the pack re-uploads it
+  /// in place. The first time, the known coverage stays and the release is
+  /// asked for again after [lakePackRetryIntervalProvider]; when the next
+  /// check answers the same, the pack is gone and is forgotten.
+  Future<void> _absentOnce(String why) async {
+    if (!_absent) {
+      _absent = true;
+      _failedAt = DateTime.now();
+      _log.info('Lake pack $why; asking again later');
+      return;
+    }
+    _absent = false;
+    _answeredAt = DateTime.now();
+    await _forget(why);
   }
 
   /// The pack is gone or unusable: no coverage, here or on the device.

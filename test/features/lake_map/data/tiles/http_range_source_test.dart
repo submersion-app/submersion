@@ -21,6 +21,12 @@ class _Server {
   int failuresLeft = 0;
   bool expired = false;
   bool ignoreRange = false;
+
+  /// Serves the range from this many bytes later than asked, saying so.
+  int shift = 0;
+
+  /// Sends this many bytes more than asked.
+  int extra = 0;
   int running = 0;
   int maxRunning = 0;
   Completer<void>? gate;
@@ -43,10 +49,12 @@ class _Server {
       if (expired) return http.Response('', 403);
       if (ignoreRange) return http.Response.bytes(_file, 200);
       final m = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(req.headers['Range']!)!;
-      final start = int.parse(m[1]!), end = int.parse(m[2]!) + 1;
+      final start = int.parse(m[1]!) + shift;
+      final end = (int.parse(m[2]!) + 1 + shift + extra).clamp(0, _file.length);
       return http.Response.bytes(
-        _file.sublist(start, end.clamp(0, _file.length)),
+        _file.sublist(start, end),
         206,
+        headers: {'content-range': 'bytes $start-${end - 1}/${_file.length}'},
       );
     } finally {
       running--;
@@ -68,6 +76,22 @@ void main() {
     final bytes = await _source(s).read(100, 10);
     expect(bytes, _file.sublist(100, 110));
     expect(s.assetHits, 1);
+  });
+
+  test('a range from another offset is refused', () async {
+    final s = _Server()..shift = 5;
+    await expectLater(
+      _source(s).read(100, 10),
+      throwsA(isA<RangeReadException>()),
+    );
+  });
+
+  test('a body longer than the range is refused', () async {
+    final s = _Server()..extra = 50;
+    await expectLater(
+      _source(s).read(100, 10),
+      throwsA(isA<RangeReadException>()),
+    );
   });
 
   test('keeps the redirect target for later reads', () async {

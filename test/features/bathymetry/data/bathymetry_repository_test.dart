@@ -741,6 +741,19 @@ void main() {
       },
     );
 
+    test('a withdrawn pack (no current revision) frees its unpinned rows, '
+        'not other sources', () async {
+      final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
+      final other = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      await pack.getGrid(betlis);
+      await other.getGrid(bonaire);
+      await pack.clearStaleLakePackRows(const {});
+      expect(await pack.hasCachedAnswer(betlis), isFalse);
+      expect(await other.hasCachedAnswer(bonaire), isTrue);
+    });
+
     test('the Swiss reset clears every lake pack row', () async {
       final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
       await pack.getGrid(betlis);
@@ -872,6 +885,34 @@ void main() {
       final grid = await offline.getGrid(shoreSite);
       expect(grid, isNotNull);
       expect(grid!.sourceId, 'gmrt');
+    });
+
+    test('offline, a lake site takes a square of the same lake a region '
+        'pinned nearby', () async {
+      // The region's square of cell 46.62/14.08: its corner lies on the
+      // lake, so the square is keyed at that corner by the lake.
+      final square = BathymetryRepository.cellPoint((lat: 46.62, lon: 14.08));
+      expect(square, const GeoPoint(46.62, 14.08));
+      final online = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      await online.getGrid(square);
+      await BathymetryRegionPinStore(
+        db,
+      ).pin('region', [BathymetryRepository.keyFor(square)]);
+      final offline = repo(
+        ScriptedSource(() => const BathymetryResolution.transientFailure()),
+      );
+      // A site of the same lake in the next cell south, never viewed.
+      const site = GeoPoint(46.618, 14.085);
+      expect(BathymetryRepository.keyFor(site), contains('@lake:at-test:'));
+      expect(await offline.getGrid(site), isNotNull);
+      // A site of the lake 5 km along the shore: the square does not
+      // cover it.
+      expect(await offline.getGrid(const GeoPoint(46.618, 14.15)), isNull);
+      // Nor does a pinned square of another revision.
+      LakePackCoverage.locator = _narrowLake(level: 439.3);
+      expect(await offline.getGrid(site), isNull);
     });
 
     test('every grid request runs onRead, cache hits included', () async {

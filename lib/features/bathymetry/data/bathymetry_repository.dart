@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -407,10 +409,11 @@ class BathymetryRepository {
   /// prefix stops before the generation, so an older grid of any
   /// generation, and of the lake at any level, can stand in.
   ///
-  /// A lake pack key (issue #1511) also takes the grid pinned under the
-  /// cell key its point had before the pack's coverage was known: a region
-  /// downloaded then pinned the cell, and a lake square now asks for its own
-  /// coordinate.
+  /// A lake pack key (issue #1511) also takes, in this order, the grid a
+  /// region pinned for a nearby square of the same water and revision (a
+  /// region pins the squares of the map, each keyed at its own cell centre,
+  /// while a site asks for its own coordinate), then the grid pinned under
+  /// the cell key its point had before the pack's coverage was known.
   Future<BathymetryGrid?> _pinnedFallback(String key) async {
     final parts = key.split('@');
     if (parts.length < 2 || !parts[1].endsWith(selectionGeneration)) {
@@ -420,43 +423,90 @@ class BathymetryRepository {
       0,
       parts[1].length - selectionGeneration.length,
     );
-    final prefixes = ['${parts[0]}@$span'];
     final coordinate = parts[0].split(',');
     final lat = coordinate.length == 2 ? double.tryParse(coordinate[0]) : null;
     final lon = coordinate.length == 2 ? double.tryParse(coordinate[1]) : null;
-    if (parts.length == 3 &&
+    final lakeKey =
+        parts.length == 3 &&
         parts[2].startsWith(lakeKeyTag) &&
         lat != null &&
-        lon != null) {
+        lon != null;
+
+    var row = await _newestPinned('${parts[0]}@$span');
+    if (row == null && lakeKey) {
+      row = await _nearestPinnedOfWater(lat, lon, '@${parts[1]}@${parts[2]}');
+    }
+    if (row == null && lakeKey) {
       double q(double v) => (v / quantumDeg).floorToDouble() * quantumDeg;
-      prefixes.add(
+      row = await _newestPinned(
         '${q(lat).toStringAsFixed(2)},${q(lon).toStringAsFixed(2)}@$span',
       );
-    }
-    final pins = _db.bathymetryRegionPins;
-    final cache = _db.bathymetryCache;
-    BathymetryCacheData? row;
-    for (final prefix in prefixes) {
-      row =
-          await (_db.select(cache)
-                ..where(
-                  (c) =>
-                      c.cacheKey.like('$prefix%') &
-                      c.status.equals('ok') &
-                      c.cacheKey.isInQuery(
-                        _db.selectOnly(pins)..addColumns([pins.cacheKey]),
-                      ),
-                )
-                ..orderBy([(c) => OrderingTerm.desc(c.fetchedAt)])
-                ..limit(1))
-              .getSingleOrNull();
-      if (row != null) break;
     }
     if (row == null) return null;
     return BathymetryGridCodec.decodeStored(
       blob: row.gridBlob,
       json: row.gridJson,
     );
+  }
+
+  /// The newest pinned 'ok' row whose key starts with [prefix].
+  Future<BathymetryCacheData?> _newestPinned(String prefix) {
+    final cache = _db.bathymetryCache;
+    return (_db.select(cache)
+          ..where(
+            (c) =>
+                c.cacheKey.like('$prefix%') &
+                c.status.equals('ok') &
+                c.cacheKey.isInQuery(_pinnedKeys()),
+          )
+          ..orderBy([(c) => OrderingTerm.desc(c.fetchedAt)])
+          ..limit(1))
+        .getSingleOrNull();
+  }
+
+  /// The pinned 'ok' row whose key ends with [suffix] (the span, generation,
+  /// water and revision of a lake key) and whose centre lies nearest
+  /// [lat], [lon], no further than one cell away: its grid, a base square
+  /// several cells wide, then covers the point.
+  Future<BathymetryCacheData?> _nearestPinnedOfWater(
+    double lat,
+    double lon,
+    String suffix,
+  ) async {
+    final cache = _db.bathymetryCache;
+    final rows =
+        await (_db.select(cache)..where(
+              (c) =>
+                  c.cacheKey.like('%$suffix') &
+                  c.status.equals('ok') &
+                  c.centerLat.isBetweenValues(
+                    lat - quantumDeg,
+                    lat + quantumDeg,
+                  ) &
+                  c.centerLon.isBetweenValues(
+                    lon - quantumDeg,
+                    lon + quantumDeg,
+                  ) &
+                  c.cacheKey.isInQuery(_pinnedKeys()),
+            ))
+            .get();
+    final cosLat = math.cos(lat * math.pi / 180);
+    double distance(BathymetryCacheData r) {
+      final dLat = r.centerLat - lat;
+      final dLon = (r.centerLon - lon) * cosLat;
+      return dLat * dLat + dLon * dLon;
+    }
+
+    BathymetryCacheData? nearest;
+    for (final r in rows) {
+      if (nearest == null || distance(r) < distance(nearest)) nearest = r;
+    }
+    return nearest;
+  }
+
+  BaseSelectStatement _pinnedKeys() {
+    final pins = _db.bathymetryRegionPins;
+    return _db.selectOnly(pins)..addColumns([pins.cacheKey]);
   }
 
   Future<BathymetryGrid?> _load(

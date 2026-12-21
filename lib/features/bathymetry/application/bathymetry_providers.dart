@@ -154,9 +154,15 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
 /// keys now point elsewhere (BathymetryRepository.keyFor), so every view
 /// reads its grid again.
 void _followLakePack(Ref ref, BathymetryRepository repository) {
-  void dropStale(LakeLocator locator) => unawaited(
+  // Without coverage (the pack withdrawn or unusable) no revision is
+  // current, so every unpinned row of the pack goes.
+  void dropStale(LakeLocator? locator) => unawaited(
     repository
-        .clearStaleLakePackRows(LakePackSource.gridSourceIds(locator.manifest))
+        .clearStaleLakePackRows(
+          locator == null
+              ? const {}
+              : LakePackSource.gridSourceIds(locator.manifest),
+        )
         .catchError((Object e) {
           _log.warning('Could not drop stale lake grids', error: e);
         }),
@@ -170,7 +176,7 @@ void _followLakePack(Ref ref, BathymetryRepository repository) {
       ..invalidate(bathymetryGridProvider)
       ..invalidate(mapBathymetryGridProvider)
       ..invalidate(bathymetryPatchGridProvider);
-    if (locator != null) dropStale(locator);
+    dropStale(locator);
   });
   // A coverage read before this repository existed: nothing in memory can
   // predate the repository, so only its stale rows go.

@@ -94,6 +94,37 @@ void main() {
       expect(source.reads, reads + 1);
     });
 
+    test('a short tile read is damage, not a tile', () async {
+      final source = _ShortSource(_withLeaves());
+      final reader = await PmTilesReader.open(source);
+      source.cutFrom = reader.header.tileDataOffset;
+      await expectLater(reader.tile(0, 0, 0), throwsA(isA<PmTilesException>()));
+    });
+
+    test('a damaged gzip directory is damage to the archive', () async {
+      final bytes = _withLeaves();
+      final leafOffset = ByteData.sublistView(
+        bytes,
+      ).getUint64(40, Endian.little);
+      // The first leaf no longer starts with the gzip signature.
+      bytes[leafOffset] = 0;
+      bytes[leafOffset + 1] = 0;
+      final reader = await PmTilesReader.open(_MemorySource(bytes));
+      await expectLater(reader.tile(1, 0, 0), throwsA(isA<PmTilesException>()));
+    });
+
+    test('a directory count beyond its bytes is refused unread', () async {
+      // Root directory: a count of 2^35 entries in five bytes, then three.
+      await expectLater(
+        PmTilesReader.open(
+          _MemorySource(
+            _withRoot([0x80, 0x80, 0x80, 0x80, 0x80, 0x01, 0, 0, 0]),
+          ),
+        ),
+        throwsA(isA<PmTilesException>()),
+      );
+    });
+
     test('something else is rejected', () async {
       expect(
         PmTilesReader.open(
@@ -103,6 +134,41 @@ void main() {
       );
     });
   });
+}
+
+/// Like [_MemorySource], but a read at or past [cutFrom] comes back one byte
+/// short, as from a server that ends the answer early.
+class _ShortSource extends _MemorySource {
+  _ShortSource(super.bytes);
+
+  int? cutFrom;
+
+  @override
+  Future<Uint8List> read(int offset, int length) async {
+    final bytes = await super.read(offset, length);
+    final cut = cutFrom;
+    if (cut == null || offset < cut || bytes.isEmpty) return bytes;
+    return Uint8List.sublistView(bytes, 0, bytes.length - 1);
+  }
+}
+
+/// An archive of [root] as its uncompressed root directory and nothing else.
+Uint8List _withRoot(List<int> root) {
+  const headerLength = 127;
+  final header = ByteData(headerLength);
+  'PMTiles'.codeUnits.asMap().forEach(header.setUint8);
+  header.setUint8(7, 3);
+  void u64(int at, int v) => header.setUint64(at, v, Endian.little);
+  u64(8, headerLength);
+  u64(16, root.length);
+  u64(40, headerLength + root.length);
+  u64(56, headerLength + root.length);
+  header
+    ..setUint8(96, 1) // clustered
+    ..setUint8(97, 1) // directories uncompressed
+    ..setUint8(98, 1)
+    ..setUint8(99, 4);
+  return Uint8List.fromList([...header.buffer.asUint8List(), ...root]);
 }
 
 /// A hand-built archive with tiles 0..40 split over two gzip leaf

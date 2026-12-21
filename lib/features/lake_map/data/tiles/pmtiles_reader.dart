@@ -135,6 +135,13 @@ class PmTilesReader {
           header.tileDataOffset + entry.offset,
           entry.length,
         );
+        // A short read is a damaged answer, never a tile: kept, it would be
+        // cached for good.
+        if (data.length != entry.length) {
+          throw PmTilesException(
+            'tile $z/$x/$y: ${data.length} of ${entry.length} bytes',
+          );
+        }
         return _inflate(data, header.tileCompression);
       }
       dir = await _leaf(entry.offset, entry.length);
@@ -148,6 +155,11 @@ class PmTilesReader {
     final cached = _leaves.remove(offset);
     if (cached != null) return _leaves[offset] = cached;
     final bytes = await _source.read(header.leafOffset + offset, length);
+    if (bytes.length != length) {
+      throw PmTilesException(
+        'leaf directory: ${bytes.length} of $length bytes',
+      );
+    }
     final dir = _directory(_inflate(bytes, header.internalCompression));
     _leaves[offset] = dir;
     if (_leaves.length > _maxLeaves) _leaves.remove(_leaves.keys.first);
@@ -177,9 +189,19 @@ class PmTilesReader {
   static Uint8List _inflate(Uint8List bytes, int compression) =>
       switch (compression) {
         0 || 1 => bytes, // unknown (treated as none) or none
-        2 => Uint8List.fromList(const GZipDecoder().decodeBytes(bytes)),
+        2 => _gunzip(bytes),
         _ => throw PmTilesException('compression $compression'),
       };
+
+  /// Damaged gzip data is a damaged archive, reported as one: the decoder's
+  /// own exceptions would read as a passing failure to its callers.
+  static Uint8List _gunzip(Uint8List bytes) {
+    try {
+      return Uint8List.fromList(const GZipDecoder().decodeBytes(bytes));
+    } on Object catch (e) {
+      throw PmTilesException('gzip: $e');
+    }
+  }
 
   static List<_Entry> _directory(Uint8List bytes) {
     var pos = 0;
@@ -198,6 +220,11 @@ class PmTilesReader {
     }
 
     final n = varint();
+    // Every entry takes at least four bytes: a larger count is damage, and
+    // must not size the lists below.
+    if (n > (bytes.length - pos) ~/ 4) {
+      throw const PmTilesException('directory truncated');
+    }
     final ids = List<int>.filled(n, 0);
     final runs = List<int>.filled(n, 0);
     final lengths = List<int>.filled(n, 0);

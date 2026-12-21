@@ -39,11 +39,13 @@ Uint8List _tile() {
 }
 
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail}) : super(cache: LakeTileCache(Directory.systemTemp));
+  _Repo({this.fail, Uint8List? bytes})
+    : _bytes = bytes ?? _tile(),
+      super(cache: LakeTileCache(Directory.systemTemp));
 
   final Exception? fail;
   int reads = 0;
-  final Uint8List _bytes = _tile();
+  final Uint8List _bytes;
 
   @override
   Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
@@ -197,6 +199,14 @@ void main() {
     expect(s.zoomFor(8000, 47, w), lessThan(s.zoomFor(1000, 47, w)));
     expect(s.zoomFor(10, 47, w), w.maxZoom);
     expect(s.zoomFor(1e7, 47, w), w.minZoom);
+  });
+
+  test('a tile that does not decode is left out, not a failure', () async {
+    // Cut off in the middle of its image data: the decoder answers null.
+    final cut = _tile();
+    final s = source(repo: _Repo(bytes: Uint8List.sublistView(cut, 0, 60)));
+    final grid = await s.fetch(inLake, spanMeters: 2000);
+    expect(grid.knownFraction, 0);
   });
 
   test('network failures are transient, not "no data"', () async {

@@ -104,6 +104,38 @@ void main() {
     expect(locator.waterNear(const GeoPoint(47.05, 9.17), 4000)?.id, 'ch-b');
   });
 
+  test('a diagonal reach counts only where its water reaches the square', () {
+    // A river reach running from the south-west to the north-east corner
+    // of a 0.4 degree box, a few hundred metres wide.
+    final reach = LakeOutline(
+      waterId: 'at-reach',
+      name: 'reach',
+      polygons: [
+        LakePolygon(
+          outer: const [
+            GeoPoint(47.0, 9.0),
+            GeoPoint(47.4, 9.4),
+            GeoPoint(47.404, 9.4),
+            GeoPoint(47.004, 9.0),
+            GeoPoint(47.0, 9.0),
+          ],
+        ),
+      ],
+    );
+    final river = LakeLocator(
+      manifest: _manifest(['at-reach', 'ch-a']),
+      outlines: [reach, _square('ch-a', 9.5)],
+    );
+    // Inside the reach's extent, 0.2 degree (over 15 km) off the water.
+    expect(river.waterNear(const GeoPoint(47.3, 9.1), 4000), isNull);
+    // Across the water half way along, with no shore point in the square:
+    // the edges cross it.
+    expect(river.waterNear(const GeoPoint(47.2, 9.21), 1000)?.id, 'at-reach');
+    // A lake that reaches the square wins over an extent that only
+    // overlaps it: ch-a (9.5-9.6), east of the reach's south end.
+    expect(river.waterNear(const GeoPoint(47.05, 9.45), 4000)?.id, 'ch-a');
+  });
+
   test('a shore site east of a lake far north still matches', () {
     // At 63 N a degree of longitude is about 50 km; 140 m east of the shore
     // is 0.0028 degree, more than the latitude-based margin alone.

@@ -62,9 +62,12 @@ class LakeLocator {
   }
 
   /// The water whose outline crosses most of the square [halfSpanMeters]
-  /// around [center] (by the outlines' extents), or null when none does.
-  /// For a request whose centre lies off the water: an 8 km map square
-  /// that a narrow lake crosses away from its middle (issue #1511).
+  /// around [center], or null when none does. Only an outline that reaches
+  /// the square counts (an extent can span tens of kilometres of land, as a
+  /// diagonal river reach does); among those, the larger overlap of the
+  /// extents wins. For a request whose centre lies off the water: an 8 km
+  /// map square that a narrow lake crosses away from its middle (issue
+  /// #1511).
   LakeWater? waterNear(GeoPoint center, double halfSpanMeters) {
     final dLat = halfSpanMeters / 111195;
     final cosLat = math.cos(center.latitude * math.pi / 180).abs();
@@ -74,17 +77,55 @@ class LakeLocator {
     LakeWater? best;
     var bestArea = 0.0;
     for (final water in manifest.waters) {
-      final b = _outlines[water.id]?.bounds;
-      if (b == null) continue;
+      final outline = _outlines[water.id];
+      if (outline == null) continue;
+      final b = outline.bounds;
       final width = math.min(east, b.east) - math.max(west, b.west);
       final height = math.min(north, b.north) - math.max(south, b.south);
       if (width <= 0 || height <= 0) continue;
       final area = width * height;
-      if (area > bestArea) {
-        best = water;
-        bestArea = area;
+      if (area <= bestArea) continue;
+      if (!_reaches(
+        outline,
+        center,
+        halfSpanMeters,
+        south,
+        north,
+        west,
+        east,
+      )) {
+        continue;
       }
+      best = water;
+      bestArea = area;
     }
     return best;
+  }
+
+  /// Whether [outline] itself reaches the box from [south] to [north] and
+  /// [west] to [east] around [center]: a shore point inside the box, the
+  /// centre on the water, or the shore within [halfSpanMeters] of the
+  /// centre (an edge crossing the box between two points outside it).
+  static bool _reaches(
+    LakeOutline outline,
+    GeoPoint center,
+    double halfSpanMeters,
+    double south,
+    double north,
+    double west,
+    double east,
+  ) {
+    for (final polygon in outline.polygons) {
+      for (final p in polygon.outer) {
+        if (p.latitude >= south &&
+            p.latitude <= north &&
+            p.longitude >= west &&
+            p.longitude <= east) {
+          return true;
+        }
+      }
+    }
+    return outline.contains(center) ||
+        outline.distanceToEdgeMeters(center) <= halfSpanMeters;
   }
 }

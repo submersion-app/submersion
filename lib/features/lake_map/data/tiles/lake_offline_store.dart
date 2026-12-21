@@ -53,13 +53,31 @@ class LakeOfflineStore {
   );
 
   /// The verified offline copy of [water]'s current revision, or null.
+  ///
+  /// Its SHA-256 is checked once per session (an archive can run to
+  /// hundreds of MB): a copy damaged since its download is deleted, so the
+  /// lake is read over the network and can be downloaded again.
   Future<File?> fileFor(LakeWater water) async {
     final file = _file(water);
-    if (await file.exists() && await file.length() == water.asset.size) {
-      return file;
+    if (!await file.exists() || await file.length() != water.asset.size) {
+      return null;
     }
-    return null;
+    if (_verified.contains(file.path)) return file;
+    try {
+      final digest = await sha256.bind(file.openRead()).first;
+      if (digest.toString() != water.asset.sha256) {
+        await file.delete();
+        return null;
+      }
+    } on FileSystemException {
+      return null;
+    }
+    _verified.add(file.path);
+    return file;
   }
+
+  /// Copies whose SHA-256 matched in this session.
+  final Set<String> _verified = {};
 
   /// Bytes used by every offline lake, finished or partial.
   Future<int> sizeBytes() async {
@@ -118,6 +136,7 @@ class LakeOfflineStore {
         throw const LakeDownloadException(LakeDownloadFailure.checksumMismatch);
       }
       await part.rename(target.path);
+      _verified.add(target.path);
     } on FileSystemException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
     }

@@ -139,11 +139,17 @@ class HttpRangeSource implements RangeSource {
     }
     final status = response.statusCode;
     if (status == 206) {
-      final bytes = await _body(response);
-      if (bytes.length > length) {
-        throw RangeReadException('got ${bytes.length} bytes, asked $length');
+      // The answer must be the range asked for: bytes from another offset
+      // would be cached as the tile.
+      final start = _rangeStart(response.headers['content-range']);
+      if (start != offset) {
+        await _discard(response);
+        throw RangeReadException(
+          'asked for bytes from $offset, got from $start',
+          transient: false,
+        );
       }
-      return bytes;
+      return _body(response, length);
     }
     // Every other answer is dropped unread: release its connection.
     await _discard(response);
@@ -179,9 +185,32 @@ class HttpRangeSource implements RangeSource {
     }
   }
 
-  Future<Uint8List> _body(http.StreamedResponse response) async {
+  /// The first byte a `Content-Range: bytes <start>-<end>/<total>` answer
+  /// holds, or null when the header is missing or malformed.
+  static int? _rangeStart(String? header) {
+    final match = RegExp(
+      r'^bytes (\d+)-\d+/(\d+|\*)$',
+    ).firstMatch(header?.trim() ?? '');
+    return match == null ? null : int.tryParse(match.group(1)!);
+  }
+
+  /// The body, refused as soon as it runs past [length] bytes: never held
+  /// in memory whole when a server sends more than was asked.
+  Future<Uint8List> _body(http.StreamedResponse response, int length) async {
+    final body = BytesBuilder(copy: false);
     try {
-      return await response.stream.toBytes().timeout(timeout);
+      await for (final chunk in response.stream.timeout(timeout)) {
+        body.add(chunk);
+        if (body.length > length) {
+          throw RangeReadException(
+            'got more than the $length bytes asked',
+            transient: false,
+          );
+        }
+      }
+      return body.takeBytes();
+    } on RangeReadException {
+      rethrow;
     } on TimeoutException {
       throw const RangeReadException('timeout');
     } on Exception catch (e) {

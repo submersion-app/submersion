@@ -70,7 +70,14 @@ class _Server {
         206,
       );
     }
-    return http.StreamedResponse(Stream.value(body), 206);
+    return http.StreamedResponse(
+      Stream.value(body),
+      206,
+      headers: {
+        'content-range':
+            'bytes $start-${start + body.length - 1}/${data.length}',
+      },
+    );
   }
 }
 
@@ -177,6 +184,26 @@ void main() {
       expect(await file.readAsBytes(), _archive);
       expect(progress.last, _archive.length);
       expect(await store.fileFor(water), isNotNull);
+    });
+
+    test('a copy damaged since its download is not used', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      final server = _Server(_archive);
+      final water = _water();
+      final file = await LakeOfflineStore(
+        root,
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      ).download(water);
+      // The same length, one byte changed, found by the next session.
+      final damaged = await file.readAsBytes();
+      damaged[damaged.length ~/ 2] ^= 0xff;
+      await file.writeAsBytes(damaged);
+      final next = LakeOfflineStore(
+        root,
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      expect(await next.fileFor(water), isNull);
+      expect(await file.exists(), isFalse);
     });
 
     test('resumes a cut download', () async {

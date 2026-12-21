@@ -181,8 +181,18 @@ class LakePackClient {
       );
     }
     // A body longer than declared cannot match the checksum: reading stops
-    // there.
-    final bytes = await _get(asset.url, maxBytes: asset.size);
+    // there, and it is a mismatch like any other (outlines replaced under
+    // the manifest), not a file too large to read.
+    final Uint8List? bytes;
+    try {
+      bytes = await _get(asset.url, maxBytes: asset.size);
+    } on LakePackException catch (e) {
+      if (e.reason != LakePackFailure.tooLarge) rethrow;
+      throw LakePackException(
+        LakePackFailure.checksumMismatch,
+        'outlines: longer than the ${asset.size} bytes declared',
+      );
+    }
     if (bytes == null) {
       throw const LakePackException(
         LakePackFailure.missing,
