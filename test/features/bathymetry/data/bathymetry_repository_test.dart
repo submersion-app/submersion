@@ -724,6 +724,28 @@ void main() {
       expect(await other.hasCachedAnswer(bonaire), isTrue);
     });
 
+    test('a row a region pins between the sweep\'s look and its delete '
+        'stays', () async {
+      final other = repo(
+        ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+      );
+      await other.getGrid(betlis);
+      final keys = [
+        for (final row in await db.select(db.bathymetryCache).get())
+          row.cacheKey,
+      ];
+      final pins = BathymetryRegionPinStore(db);
+      Future<void>? pinning;
+      await other.clearRowsClaimedBy((center) {
+        // A region download pins the row after the sweep selected it: the
+        // pin's write is queued ahead of the delete.
+        pinning ??= pins.pin('region', keys);
+        return true;
+      }, exceptSourcePrefix: 'lakepack:');
+      await pinning;
+      expect(await other.hasCachedAnswer(betlis), isTrue);
+    });
+
     test('the Swiss reset clears every lake pack row', () async {
       final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
       await pack.getGrid(betlis);

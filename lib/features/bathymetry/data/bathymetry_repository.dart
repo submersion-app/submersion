@@ -660,14 +660,13 @@ class BathymetryRepository {
     required String exceptSourcePrefix,
   }) async {
     final t = _db.bathymetryCache;
+    Expression<bool> eligible($BathymetryCacheTable r) =>
+        (r.sourceId.isNull() | r.sourceId.like('$exceptSourcePrefix%').not()) &
+        notPinned(_db, r.cacheKey);
     final rows =
         await (_db.selectOnly(t)
               ..addColumns([t.cacheKey, t.centerLat, t.centerLon])
-              ..where(
-                (t.sourceId.isNull() |
-                        t.sourceId.like('$exceptSourcePrefix%').not()) &
-                    notPinned(_db, t.cacheKey),
-              ))
+              ..where(eligible(t)))
             .get();
     final keys = [
       for (final row in rows)
@@ -675,7 +674,11 @@ class BathymetryRepository {
           row.read(t.cacheKey)!,
     ];
     if (keys.isEmpty) return;
-    await (_db.delete(t)..where((r) => r.cacheKey.isIn(keys))).go();
+    // Checked again in the delete: a region download may pin a row (or a
+    // source answer replace it) between the look and the delete.
+    await (_db.delete(
+      t,
+    )..where((r) => r.cacheKey.isIn(keys) & eligible(r))).go();
   }
 
   /// Average stored byte size of a cached 'ok' grid across every provider,

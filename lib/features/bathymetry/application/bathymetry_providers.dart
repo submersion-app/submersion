@@ -24,6 +24,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_provi
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Every dive site's own coordinate already logged in the app, regardless of
@@ -129,11 +130,7 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         sweptThisRun: sweptThisRun,
       ),
     );
-    // A cached lake pack grid is shown without asking the source, so its
-    // caption needs the kept manifest read now (it records the captions);
-    // the source's first probe reads the same copy.
-    ref.read(lakeKeptLocatorProvider.future).ignore();
-    return repository = BathymetryRepository(
+    repository = BathymetryRepository(
       db: db,
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as
@@ -156,6 +153,19 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         ],
       ),
     );
+
+    // A cached lake pack grid is served without asking the source, so the
+    // source hears of the pack itself: the copy kept on disk at start (its
+    // captions too), and the published pack whenever anything loads or
+    // changes it. Weak: the pack is neither loaded nor held for this.
+    ref.read(lakeKeptLocatorProvider.future).then((locator) {
+      if (locator != null) lakePack.notice(locator, published: false);
+    }, onError: (Object _) {}).ignore();
+    ref.listen<AsyncValue<LakeLocator?>>(lakeLocatorProvider, (_, next) {
+      final locator = next.value;
+      if (locator != null) lakePack.notice(locator);
+    }, weak: true);
+    return repository;
   } on StateError {
     return null;
   }

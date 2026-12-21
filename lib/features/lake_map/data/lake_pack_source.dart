@@ -49,9 +49,10 @@ class LakePackSource implements BathymetrySource {
        _tiles = tiles,
        _clock = clock ?? DateTime.now;
 
-  /// Called once for every manifest this source decides with, with its
-  /// locator: to drop cached grids of revisions no longer published, and
-  /// cells cached from another source before the pack was known.
+  /// Called once for every manifest this source decides with or is told of
+  /// ([notice]), with its locator: to drop cached grids of revisions no
+  /// longer published, and cells cached from another source before the
+  /// pack was known.
   final Future<void> Function(LakeLocator locator)? onLocator;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
@@ -182,20 +183,45 @@ class LakePackSource implements BathymetrySource {
       await _askLive();
     }
     final live = _live;
+    final published = live?.locator ?? _lastLive;
     final locator = live != null
         ? live.locator
-        : _lastLive ?? await _keptSafely() ?? _seen;
-    if (locator != null && !identical(locator.manifest, _seen?.manifest)) {
-      rememberLakePackCaptions(locator.manifest);
-      final callback = onLocator;
-      if (callback != null) {
-        callback(locator).catchError((Object e) {
-          _log.warning('Could not drop stale lake grids', error: e);
-        }).ignore();
-      }
+        : published ?? await _keptSafely() ?? _seen;
+    if (locator != null) {
+      notice(locator, published: identical(locator, published));
+      _seen = locator;
     }
-    if (locator != null) _seen = locator;
     return locator;
+  }
+
+  /// The manifest [onLocator] last ran for.
+  LakePackManifest? _noticed;
+
+  /// Whether a locator of the published pack has been noticed.
+  bool _publishedNoticed = false;
+
+  /// Takes note of [locator], from the published pack or, without
+  /// [published], the copy kept on disk: runs [onLocator] once for each new
+  /// manifest and records its captions. Called by the source when it
+  /// decides, and by its owner when the pack loads or changes elsewhere: a
+  /// cached grid is served without asking the source, so a site whose
+  /// lookups are all cache hits would otherwise keep a grid the pack
+  /// outdates. A kept copy noticed after the published pack is ignored: it
+  /// is older, and deciding with it would drop the newer grids.
+  void notice(LakeLocator locator, {bool published = true}) {
+    if (published) {
+      _publishedNoticed = true;
+    } else if (_publishedNoticed) {
+      return;
+    }
+    if (identical(locator.manifest, _noticed)) return;
+    _noticed = locator.manifest;
+    rememberLakePackCaptions(locator.manifest);
+    final callback = onLocator;
+    if (callback == null) return;
+    callback(locator).catchError((Object e) {
+      _log.warning('Could not drop stale lake grids', error: e);
+    }).ignore();
   }
 
   /// Asks the published pack, waiting only for an answer it already has: a
