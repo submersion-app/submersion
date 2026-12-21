@@ -70,6 +70,46 @@ void main() {
       expect(dive['notes'], 'Current: Gegenströmung');
     });
 
+    test('the equipment weight, which no field holds, goes to the notes '
+        '(#5944)', () {
+      final dive = <String, dynamic>{'notes': 'great dive'};
+      DiveMateDiveFields.applyToDive(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          diveMate: DiveMateDiveExtras(equipmentWeightKg: 38.3),
+        ),
+        _book,
+      );
+      expect(dive['notes'], 'great dive\n\nEquipment weight: 38.3 kg');
+    });
+
+    test('a whole-kilogram equipment weight reads without decimals', () {
+      final dive = <String, dynamic>{};
+      DiveMateDiveFields.applyToDive(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          diveMate: DiveMateDiveExtras(equipmentWeightKg: 5.0),
+        ),
+        _book,
+      );
+      expect(dive['notes'], 'Equipment weight: 5 kg');
+    });
+
+    test('no equipment weight leaves the notes alone', () {
+      final dive = <String, dynamic>{'notes': 'n'};
+      DiveMateDiveFields.applyToDive(
+        dive,
+        const DivingLogRawDive(
+          id: 1,
+          diveMate: DiveMateDiveExtras(equipmentWeightKg: 0),
+        ),
+        _book,
+      );
+      expect(dive['notes'], 'n');
+    });
+
     test(
       'splits the serial DiveMate appends to the computer model (#5943)',
       () {

@@ -3,6 +3,7 @@ import 'package:submersion/features/universal_import/data/models/import_enums.da
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
 import 'package:submersion/features/universal_import/data/services/divemate_dive_fields.dart';
+import 'package:submersion/features/universal_import/data/services/divemate_payload_extras.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_dive_fields.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_equipment_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
@@ -185,6 +186,16 @@ class DivingLogDiveMapper {
       if (raw.supplyType != null && int.tryParse(raw.supplyType!) == null) {
         map['tagRefs'] = _refs([raw.supplyType!], tagsByName);
       }
+      // DiveMate's deco-dive mark has no dive field. A tag keeps it
+      // findable without adding a profile event, which would hide the
+      // computed events on the dive's chart (#5944).
+      if (raw.diveMate?.deco == 1) {
+        // A set: a supply type that is itself "Deco" names the same tag.
+        map['tagRefs'] = {
+          ...?map['tagRefs'] as List<String>?,
+          ..._refs([_decoTag], tagsByName),
+        }.toList();
+      }
 
       // Built before the profile because the gas-switch builder resolves
       // its tankRef against these.
@@ -320,6 +331,10 @@ class DivingLogDiveMapper {
     if (equipment.isNotEmpty) {
       entities[ImportEntityType.equipment] = equipment.values.toList();
     }
+    final equipmentSets = DivingLogEquipmentMapper.sets(logbook);
+    if (equipmentSets.isNotEmpty) {
+      entities[ImportEntityType.equipmentSets] = equipmentSets;
+    }
     final serviceRecords = DivingLogEquipmentMapper.serviceRecords(logbook);
     if (serviceRecords.isNotEmpty) {
       entities[ImportEntityType.serviceRecords] = serviceRecords;
@@ -341,13 +356,24 @@ class DivingLogDiveMapper {
       entities[ImportEntityType.certifications] = certifications.values
           .toList();
     }
+    // Pictures DiveMate attached to sites and gear ride with the dive
+    // photos, so the same Photos step finds them (#5944).
+    media.addAll(
+      DiveMatePayloadExtras.ownerMedia(
+        logbook,
+        siteKeys: allSites.keys.toSet(),
+        equipmentKeys: equipment.keys.toSet(),
+      ),
+    );
     if (media.isNotEmpty) entities[ImportEntityType.media] = media;
 
+    final diverProfile = DiveMatePayloadExtras.diverProfile(logbook);
     return ImportPayload(
       entities: entities,
       warnings: warnings,
       metadata: {
         'source': logbook.isDiveMate ? 'divemate_ddb' : 'divinglog_sqlite',
+        ImportPayload.diverProfileKey: ?diverProfile,
       },
     );
   }
@@ -428,6 +454,9 @@ class DivingLogDiveMapper {
   }
 
   static final _nameSeparators = RegExp(r'[,;/+\r\n]');
+
+  /// The tag a dive DiveMate marked as a decompression dive gets (#5944).
+  static const _decoTag = 'Deco';
 
   /// The notice for [count] dives DiveMate marked discarded, shared with the
   /// parser, which reports it when those were the only dives in the file.

@@ -47,6 +47,13 @@ abstract final class DiveMateDiveFields {
       leftover.add('Current: ${extras.current}');
     }
 
+    // The weight of the gear worn: no dive field holds it, so it is kept in
+    // the notes rather than dropped (#5944).
+    final gearWeight = extras.equipmentWeightKg;
+    if (gearWeight != null && gearWeight > 0) {
+      leftover.add('Equipment weight: ${_kilograms(gearWeight)} kg');
+    }
+
     if (extras.waves != null) dive['surfaceConditions'] = extras.waves;
     if (extras.weather != null) dive['weatherDescription'] = extras.weather;
 
@@ -72,6 +79,12 @@ abstract final class DiveMateDiveFields {
       ].join('\n\n');
     }
   }
+
+  /// [kg] with at most two decimals and no trailing zeros: 38.3, 6.58, 5.
+  static String _kilograms(double kg) => kg
+      .toStringAsFixed(2)
+      .replaceFirst(RegExp(r'0+$'), '')
+      .replaceFirst(RegExp(r'\.$'), '');
 
   /// Writes each cylinder's name, material, role and breathing time into
   /// [tanks], which `DivingLogDiveMapper` built from [raws] in the same

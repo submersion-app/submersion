@@ -112,6 +112,92 @@ void main() {
         ]);
         expect(DivingLogEquipmentMapper.unresolvedCount(book, dive), 0);
       });
+
+      test('a set also becomes an equipment set of its members (#5944)', () {
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          4: const DivingLogRawEquipment(id: 4, name: 'Mask'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3, 4],
+            comments: 'for the lake',
+          ),
+        });
+        final set = DivingLogEquipmentMapper.sets(book).single;
+        expect(set['name'], 'Basic set');
+        expect(set['uddfId'], 'divinglog_set_10');
+        expect(set['equipmentRefs'], ['divinglog_gear_3', 'divinglog_gear_4']);
+        expect(set['description'], 'for the lake');
+        expect(set.containsKey('includedSetRefs'), isFalse);
+      });
+
+      test('a set inside a set is included, not flattened', () {
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3],
+          ),
+          11: const DivingLogRawEquipment(
+            id: 11,
+            name: 'Full set',
+            setMemberIds: [10, 99],
+          ),
+        });
+        final full = DivingLogEquipmentMapper.sets(
+          book,
+        ).singleWhere((s) => s['name'] == 'Full set');
+        // 99 names no row, so the set keeps only what resolves.
+        expect(full['equipmentRefs'], isEmpty);
+        expect(full['includedSetRefs'], ['divinglog_set_10']);
+      });
+
+      test('a member DiveMate lists twice is in the set once', () {
+        // A set row's Info can repeat an id; two links of one item to one
+        // set break the importer's unique (set, item) key.
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          4: const DivingLogRawEquipment(id: 4, name: 'Mask'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3, 4, 3],
+          ),
+        });
+        expect(DivingLogEquipmentMapper.sets(book).single['equipmentRefs'], [
+          'divinglog_gear_3',
+          'divinglog_gear_4',
+        ]);
+      });
+
+      test('a nested set DiveMate lists twice is included once', () {
+        final book = logbook({
+          3: const DivingLogRawEquipment(id: 3, name: 'Fins'),
+          10: const DivingLogRawEquipment(
+            id: 10,
+            name: 'Basic set',
+            setMemberIds: [3],
+          ),
+          11: const DivingLogRawEquipment(
+            id: 11,
+            name: 'Full set',
+            setMemberIds: [10, 10],
+          ),
+        });
+        final full = DivingLogEquipmentMapper.sets(
+          book,
+        ).singleWhere((s) => s['name'] == 'Full set');
+        expect(full['includedSetRefs'], ['divinglog_set_10']);
+      });
+
+      test('a nameless set is left out', () {
+        final book = logbook({
+          10: const DivingLogRawEquipment(id: 10, setMemberIds: [3]),
+        });
+        expect(DivingLogEquipmentMapper.sets(book), isEmpty);
+      });
     });
 
     test('falls back to other when the name says nothing', () {
