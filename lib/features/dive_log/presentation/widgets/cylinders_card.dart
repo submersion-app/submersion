@@ -573,9 +573,17 @@ class CylindersCard extends ConsumerWidget {
     final breathing = tank.role.isBreathingGas;
 
     return CylinderBlock(
-      // A surface supply hose is no cylinder (issue #5753): nothing is drawn,
-      // and the block keeps the card's figure column so the rows align.
-      figure: tank.role.isCylinder ? figure : const SizedBox.shrink(),
+      // A surface supply hose is no cylinder (issue #5753): its role's glyph
+      // stands in the figure column, at the smallest cylinder's height and
+      // in its gas colour, and the block keeps the column so rows align.
+      figure: tank.role.isCylinder
+          ? figure
+          : Icon(
+              key: Key('tank-hose-figure-${tank.id}'),
+              tank.role.icon,
+              size: tankFigureMinHeight,
+              color: GasColors.forGasMix(tank.gasMix),
+            ),
       figureWidth: figureWidth,
       icon: tank.role.icon,
       title: title,

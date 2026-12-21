@@ -10,7 +10,9 @@ import 'package:submersion/features/dive_log/domain/entities/dive_data_source.da
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_figure.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_fill_levels.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
@@ -72,47 +74,69 @@ Widget _card(
 );
 
 void main() {
-  testWidgets('a hose row has no figure, shows MOD, MND and the note', (
-    tester,
-  ) async {
-    // A stale consumption row for the hose, as the provider can retain from
-    // before the row became one.
-    await tester.pumpWidget(
-      _card(
-        const [_hose, _bailout],
-        rows: const [
-          CylinderSac(
-            tankId: 'hose',
-            gasMix: GasMix(o2: 21),
-            role: TankRole.backGas,
-            tankVolume: 12,
-            sacRate: 0.3,
-            startPressure: 200,
-            endPressure: 150,
-          ),
-        ],
-      ),
+  testWidgets(
+    'a hose row has no cylinder figure, shows MOD, MND and the note',
+    (tester) async {
+      // A stale consumption row for the hose, as the provider can retain from
+      // before the row became one.
+      await tester.pumpWidget(
+        _card(
+          const [_hose, _bailout],
+          rows: const [
+            CylinderSac(
+              tankId: 'hose',
+              gasMix: GasMix(o2: 21),
+              role: TankRole.backGas,
+              tankVolume: 12,
+              sacRate: 0.3,
+              startPressure: 200,
+              endPressure: 150,
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Only the bailout is drawn as a cylinder.
+      expect(find.byType(TankFigure), findsOneWidget);
+      // The hose's glyph twice: by its title, and in the figure column.
+      expect(find.byIcon(SubmersionIcons.tankSurfaceSupply), findsNWidgets(2));
+      expect(find.text('Surface Supply'), findsOneWidget);
+      expect(
+        find.byKey(const Key('tank-surface-supply-note-hose')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Fed from the surface, so it has no gas used figure.'),
+        findsOneWidget,
+      );
+      // Both rows have a MOD and an MND; the third MOD is the card's note of
+      // the ppO2 it is taken at.
+      expect(find.textContaining('MOD '), findsNWidgets(3));
+      expect(find.textContaining('MND '), findsNWidgets(2));
+      expect(find.textContaining('Gas used'), findsNothing);
+      expect(find.textContaining('SAC'), findsNothing);
+    },
+  );
+
+  testWidgets('a hose row draws the hose glyph as its figure, in its gas '
+      'colour', (tester) async {
+    const nitroxHose = DiveTank(
+      id: 'hose',
+      gasMix: GasMix(o2: 32),
+      role: TankRole.surfaceSupply,
     );
+    await tester.pumpWidget(_card(const [nitroxHose, _bailout]));
     await tester.pumpAndSettle();
 
-    // Only the bailout is drawn as a cylinder.
+    final glyph = tester.widget<Icon>(
+      find.byKey(const Key('tank-hose-figure-hose')),
+    );
+    expect(glyph.icon, SubmersionIcons.tankSurfaceSupply);
+    expect(glyph.size, tankFigureMinHeight);
+    expect(glyph.color, GasColors.forGasMix(const GasMix(o2: 32)));
+    // A figure, not a cylinder: still no tank drawn for the hose.
     expect(find.byType(TankFigure), findsOneWidget);
-    expect(find.byIcon(SubmersionIcons.tankSurfaceSupply), findsOneWidget);
-    expect(find.text('Surface Supply'), findsOneWidget);
-    expect(
-      find.byKey(const Key('tank-surface-supply-note-hose')),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Fed from the surface, so it has no gas used figure.'),
-      findsOneWidget,
-    );
-    // Both rows have a MOD and an MND; the third MOD is the card's note of
-    // the ppO2 it is taken at.
-    expect(find.textContaining('MOD '), findsNWidgets(3));
-    expect(find.textContaining('MND '), findsNWidgets(2));
-    expect(find.textContaining('Gas used'), findsNothing);
-    expect(find.textContaining('SAC'), findsNothing);
   });
 
   testWidgets('a cylinder has no hose note', (tester) async {
