@@ -184,8 +184,12 @@ Future<void> copyLibrary({
   if (isEncryptedDatabaseFile(source) &&
       DatabaseSecuritySidecar.existsFor(source)) {
     await File(source).copy(partial);
-    final wal = File('$source-wal');
-    if (wal.existsSync()) await wal.copy('$target-wal');
+    // Whichever the library's journal mode left: without its rollback
+    // journal, a copy taken after a crash keeps a half-written change.
+    for (final suffix in ['-wal', '-journal']) {
+      final journal = File('$source$suffix');
+      if (journal.existsSync()) await journal.copy('$target$suffix');
+    }
   } else {
     try {
       _vacuumInto(source, partial);

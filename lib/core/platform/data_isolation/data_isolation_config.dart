@@ -58,14 +58,16 @@ class DataIsolationReport {
 /// A release build always uses the normal locations. Otherwise the order is
 /// [kDataDirVariable] from [environment], then [define], then
 /// [devDefaultRoot] for a desktop build that did not set [kLiveDataVariable].
-DataIsolation? resolveDataIsolation({
+/// [devDefaultRoot] asks the platform, so it is only called when it is needed:
+/// a folder that was named works even where that lookup fails.
+Future<DataIsolation?> resolveDataIsolation({
   required Map<String, String> environment,
   String define = '',
   String liveDataDefine = '',
   required bool releaseMode,
   required bool desktop,
-  required String? devDefaultRoot,
-}) {
+  required Future<String?> Function() devDefaultRoot,
+}) async {
   if (releaseMode) return null;
 
   final explicit = firstSetting(environment[kDataDirVariable], define);
@@ -79,14 +81,21 @@ DataIsolation? resolveDataIsolation({
   }
   // A dev desktop build that asked for nothing must never fall through to
   // the release app's data because its own folder could not be found.
-  if (devDefaultRoot == null) {
-    throw const DataIsolationException(
+  String? root;
+  Object? cause;
+  try {
+    root = await devDefaultRoot();
+  } catch (e) {
+    cause = e;
+  }
+  if (root == null) {
+    throw DataIsolationException(
       'Could not find the release data folder to place the dev folder next '
-      'to. Set $kDataDirVariable to a folder, or $kLiveDataVariable=1 to use '
-      'the release data.',
+      'to${cause == null ? '' : ' ($cause)'}. Set $kDataDirVariable to a '
+      'folder, or $kLiveDataVariable=1 to use the release data.',
     );
   }
-  return DataIsolation(devDefaultRoot);
+  return DataIsolation(root);
 }
 
 /// True when a release build was given [kDataDirVariable], which it ignores,

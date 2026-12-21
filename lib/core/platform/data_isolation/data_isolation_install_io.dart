@@ -37,20 +37,17 @@ Future<DataIsolationReport?> installDataIsolation() async {
 
   final paths = PathProviderPlatform.instance;
   final environment = HostPlatform.environment;
-  final devBuild = !kReleaseMode && HostPlatform.isDesktop;
-  final releaseSupport = devBuild
-      ? await paths.getApplicationSupportPath()
-      : null;
 
-  final isolation = resolveDataIsolation(
+  final isolation = await resolveDataIsolation(
     environment: environment,
     define: dataDirDefine,
     liveDataDefine: liveDataDefine,
     releaseMode: kReleaseMode,
     desktop: HostPlatform.isDesktop,
-    devDefaultRoot: releaseSupport == null
-        ? null
-        : devDefaultDataRoot(releaseSupport),
+    devDefaultRoot: () async {
+      final releaseSupport = await paths.getApplicationSupportPath();
+      return releaseSupport == null ? null : devDefaultDataRoot(releaseSupport);
+    },
   );
   final seed = firstSetting(
     environment[kSeedFromLiveVariable],

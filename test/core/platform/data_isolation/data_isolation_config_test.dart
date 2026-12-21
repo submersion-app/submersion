@@ -10,25 +10,25 @@ void main() {
   final devRoot = p.join(_base, 'submersion-dev');
   final chosen = p.join(_base, 'chosen');
 
-  String? root({
+  Future<String?> root({
     Map<String, String> env = const {},
     String define = '',
     String liveDataDefine = '',
     bool release = false,
     bool desktop = true,
-  }) => resolveDataIsolation(
+  }) async => (await resolveDataIsolation(
     environment: env,
     define: define,
     liveDataDefine: liveDataDefine,
     releaseMode: release,
     desktop: desktop,
-    devDefaultRoot: devRoot,
-  )?.root;
+    devDefaultRoot: () async => devRoot,
+  ))?.root;
 
   group('resolveDataIsolation', () {
-    test('environment wins over define and live data', () {
+    test('environment wins over define and live data', () async {
       expect(
-        root(
+        await root(
           env: {kDataDirVariable: chosen, kLiveDataVariable: '1'},
           define: p.join(_base, 'define'),
         ),
@@ -37,43 +37,50 @@ void main() {
     });
 
     test('a release build ignores the folder and uses the normal '
-        'locations', () {
-      expect(root(env: {kDataDirVariable: chosen}, release: true), isNull);
-      expect(root(define: chosen, release: true), isNull);
+        'locations', () async {
+      expect(
+        await root(env: {kDataDirVariable: chosen}, release: true),
+        isNull,
+      );
+      expect(await root(define: chosen, release: true), isNull);
     });
 
-    test('define applies when the environment is blank', () {
+    test('define applies when the environment is blank', () async {
       expect(
-        root(env: {kDataDirVariable: ' '}, define: chosen, desktop: false),
+        await root(
+          env: {kDataDirVariable: ' '},
+          define: chosen,
+          desktop: false,
+        ),
         chosen,
       );
     });
 
-    test('dev desktop build defaults to the dev folder', () {
-      expect(root(), devRoot);
+    test('dev desktop build defaults to the dev folder', () async {
+      expect(await root(), devRoot);
     });
 
-    test('release, mobile and live-data runs use normal locations', () {
-      expect(root(release: true), isNull);
-      expect(root(desktop: false), isNull);
-      expect(root(env: {kLiveDataVariable: 'true'}), isNull);
-      expect(root(liveDataDefine: '1'), isNull);
+    test('release, mobile and live-data runs use normal locations', () async {
+      expect(await root(release: true), isNull);
+      expect(await root(desktop: false), isNull);
+      expect(await root(env: {kLiveDataVariable: 'true'}), isNull);
+      expect(await root(liveDataDefine: '1'), isNull);
     });
 
     test('live data set to anything but an explicit yes keeps the dev '
-        'folder', () {
+        'folder', () async {
       for (final v in ['0', 'false', 'FALSE', '', ' ', 'no', 'off', 'nope']) {
-        expect(root(env: {kLiveDataVariable: v}), devRoot, reason: v);
+        expect(await root(env: {kLiveDataVariable: v}), devRoot, reason: v);
       }
       for (final v in ['1', 'true', 'YES', 'on']) {
-        expect(root(env: {kLiveDataVariable: v}), isNull, reason: v);
+        expect(await root(env: {kLiveDataVariable: v}), isNull, reason: v);
       }
     });
 
-    test('a leading ~ in the folder is the home folder', () {
+    test('a leading ~ in the folder is the home folder', () async {
       final home = p.join(_base, 'home');
       expect(
-        root(env: {'HOME': home}, define: '~/dev-data'),
+        await root(env: {'HOME': home}, define: '~/dev-data'),
         p.join(home, 'dev-data'),
       );
     });
@@ -86,26 +93,43 @@ void main() {
           environment: const {},
           releaseMode: false,
           desktop: true,
-          devDefaultRoot: null,
+          devDefaultRoot: () async => null,
         ),
         throwsA(isA<DataIsolationException>()),
       );
     });
 
-    test('a release or live-data run needs no dev folder', () {
-      for (final (env, release) in [
-        (const <String, String>{}, true),
-        (const {kLiveDataVariable: '1'}, false),
-      ]) {
-        expect(
-          resolveDataIsolation(
-            environment: env,
-            releaseMode: release,
-            desktop: true,
-            devDefaultRoot: null,
+    test('a failing folder lookup fails closed and says why', () {
+      expect(
+        resolveDataIsolation(
+          environment: const {},
+          releaseMode: false,
+          desktop: true,
+          devDefaultRoot: () => throw StateError('no support path'),
+        ),
+        throwsA(
+          isA<DataIsolationException>().having(
+            (e) => e.message,
+            'message',
+            contains('no support path'),
           ),
-          isNull,
+        ),
+      );
+    });
+
+    test('the folder lookup only runs when the default is needed', () async {
+      for (final (env, release, expected) in [
+        (const <String, String>{}, true, null),
+        (const {kLiveDataVariable: '1'}, false, null),
+        ({kDataDirVariable: chosen}, false, chosen),
+      ]) {
+        final isolation = await resolveDataIsolation(
+          environment: env,
+          releaseMode: release,
+          desktop: true,
+          devDefaultRoot: () => throw StateError('not needed'),
         );
+        expect(isolation?.root, expected);
       }
     });
   });

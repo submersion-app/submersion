@@ -246,6 +246,7 @@ void main() {
     Directory(p.dirname(source)).createSync(recursive: true);
     File(source).writeAsBytesSync(List.filled(4096, 7));
     File('$source-wal').writeAsStringSync('wal');
+    File('$source-journal').writeAsStringSync('journal');
     File(p.join(p.dirname(source), 'submersion.keys')).writeAsStringSync('k');
 
     await seed('1');
@@ -253,6 +254,7 @@ void main() {
     final target = isolatedDatabasePath(isolation);
     expect(File(target).readAsBytesSync(), List.filled(4096, 7));
     expect(File('$target-wal').readAsStringSync(), 'wal');
+    expect(File('$target-journal').readAsStringSync(), 'journal');
     expect(
       File(p.join(p.dirname(target), 'submersion.keys')).readAsStringSync(),
       'k',
