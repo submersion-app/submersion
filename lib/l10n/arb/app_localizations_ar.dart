@@ -76276,6 +76276,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake قيد الاستخدام ولم تتم إزالتها بالكامل. أغلق خريطة البحيرات وحاول مجددًا.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake ثلاثي الأبعاد';
   }

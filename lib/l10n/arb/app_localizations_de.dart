@@ -74884,6 +74884,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Einige Seekacheln sind in Gebrauch und wurden nicht gelöscht. Schließe die Seekarte und versuche es erneut.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake ist in Gebrauch und konnte nicht ganz entfernt werden. Schließe die Seekarte und versuche es erneut.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake in 3D ansehen';
   }

@@ -21441,6 +21441,7 @@
   "lakeMap_offline_outdated": "Copie hors ligne ancienne · mise à jour : {size}",
   "lakeMap_offline_update": "Mettre à jour la copie hors ligne",
   "lakeMap_offline_cache_clearFailed": "Certaines tuiles de lacs sont utilisées et n'ont pas été supprimées. Fermez la carte des lacs et réessayez.",
+  "lakeMap_offline_removeFailed": "{lake} est en cours d'utilisation et n'a pas pu être entièrement supprimé. Fermez la carte des lacs et réessayez.",
   "lakeMap_overlay_open": "{lake} en 3D",
   "buddies_list_groupBy_none": "Aucun",
   "buddies_list_groupBy_group": "Groupe de binômes",

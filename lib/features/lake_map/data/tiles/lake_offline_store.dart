@@ -89,8 +89,9 @@ class LakeOfflineStore {
     try {
       if (await file.length() != water.asset.size) return null;
       if (_verified.contains(file.path)) return file;
-      final digest = await sha256.bind(file.openRead()).first;
-      if (digest.toString() != water.asset.sha256) {
+      // Off the UI isolate: the offline section checks every lake at once,
+      // and an archive can be hundreds of megabytes.
+      if (await _sha256Of(file.path) != water.asset.sha256) {
         await file.delete();
         return null;
       }
@@ -652,7 +653,8 @@ class LakeOfflineStore {
 
   /// SHA-256 of the file at [path], hex, hashed on a background isolate:
   /// an archive can be hundreds of megabytes, and hashing it on the UI
-  /// isolate would stall the settings page for seconds.
+  /// isolate would stall the settings page for seconds. A file that cannot
+  /// be read throws [FileSystemException], as reading it here would.
   static Future<String> _sha256Of(String path) => Isolate.run(
     () async => (await sha256.bind(File(path).openRead()).first).toString(),
   );

@@ -74578,6 +74578,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Néhány tócsempe használatban van, ezért nem törlődött. Zárd be a tótérképet, és próbáld újra.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake használatban van, ezért nem sikerült teljesen eltávolítani. Zárd be a tótérképet, és próbáld újra.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake 3D-ben';
   }

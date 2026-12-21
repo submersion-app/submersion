@@ -20,6 +20,21 @@ void main() {
     });
   });
 
+  group('lakeExaggerationOf', () {
+    test('true to scale without an override, the override as set', () {
+      expect(lakeExaggerationOf(null), 1.0);
+      expect(lakeExaggerationOf(2.5), 2.5);
+    });
+
+    test('a stored override the slider cannot set is constrained as in '
+        'the seascape', () {
+      expect(lakeExaggerationOf(double.nan), 1.0);
+      expect(lakeExaggerationOf(40), 10.0);
+      expect(lakeExaggerationOf(0), 1.0);
+      expect(lakeExaggerationOf(-3), 1.0);
+    });
+  });
+
   group('lakeWaterProvider', () {
     test('finds a water by id, null for an unknown one or no pack', () async {
       final container = ProviderContainer(

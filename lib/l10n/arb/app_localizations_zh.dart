@@ -70324,6 +70324,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '部分湖泊瓦片正在使用中，未能删除。请关闭湖泊地图后重试。';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake 正在使用中，未能完全移除。请关闭湖泊地图后重试。';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake 3D 视图';
   }

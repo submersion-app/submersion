@@ -21440,6 +21440,7 @@
   "lakeMap_offline_outdated": "古いオフラインコピー · 更新: {size}",
   "lakeMap_offline_update": "オフラインコピーを更新",
   "lakeMap_offline_cache_clearFailed": "使用中の湖タイルがあるため、一部を削除できませんでした。湖沼マップを閉じてもう一度お試しください。",
+  "lakeMap_offline_removeFailed": "{lake} は使用中のため、完全には削除できませんでした。湖沼マップを閉じてもう一度お試しください。",
   "lakeMap_overlay_open": "{lake}を3Dで",
   "buddies_list_groupBy_none": "なし",
   "buddies_list_groupBy_group": "バディグループ",

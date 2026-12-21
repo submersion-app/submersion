@@ -139,7 +139,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         (s) => s.seascapeVerticalExaggerationOverrides[widget.siteId],
       ),
     );
-    final exaggeration = _settledExaggeration(override ?? 1.0);
+    final exaggeration = _settledExaggeration(lakeExaggerationOf(override));
     final look = LakeTerrainLook.from(
       appearance,
       contours: widget.visible.contains(SceneOverlay.contours),

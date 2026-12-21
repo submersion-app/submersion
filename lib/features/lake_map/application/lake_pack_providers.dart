@@ -209,8 +209,23 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
 /// (a first launch) it waits for a fetch of the published release, so a
 /// screen shows its loading state rather than no lakes; null when nothing is
 /// published, the release cannot be reached, or on the web.
+///
+/// Each screen that starts listening asks for a due fetch as well: this
+/// provider is kept, so a first fetch that failed would otherwise leave the
+/// lakes unknown for the whole session (review on #5739).
 final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
   final coverage = ref.read(lakeLocatorProvider.notifier);
+  // After the listener is added, not inside its callback, where Riverpod
+  // allows no provider to be read.
+  ref.onAddListener(
+    () => scheduleMicrotask(() {
+      try {
+        coverage.refreshIfDue();
+      } on Object catch (e) {
+        _log.debug('Lake pack refresh not started', error: e);
+      }
+    }),
+  );
   if (await ref.read(lakeLocatorProvider.future) == null) {
     await coverage.refresh();
   } else {

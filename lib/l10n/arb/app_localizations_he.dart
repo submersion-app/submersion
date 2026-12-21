@@ -73501,6 +73501,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'חלק מאריחי האגמים בשימוש ולא נמחקו. סגור את מפת האגמים ונסה שוב.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake בשימוש ולא הוסר במלואו. סגור את מפת האגמים ונסה שוב.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake בתלת-ממד';
   }

@@ -21441,6 +21441,7 @@
   "lakeMap_offline_outdated": "עותק לא מקוון ישן · עדכון: {size}",
   "lakeMap_offline_update": "עדכון העותק הלא מקוון",
   "lakeMap_offline_cache_clearFailed": "חלק מאריחי האגמים בשימוש ולא נמחקו. סגור את מפת האגמים ונסה שוב.",
+  "lakeMap_offline_removeFailed": "{lake} בשימוש ולא הוסר במלואו. סגור את מפת האגמים ונסה שוב.",
   "lakeMap_overlay_open": "{lake} בתלת-ממד",
   "buddies_list_groupBy_none": "ללא",
   "buddies_list_groupBy_group": "קבוצת חברי צוללים",

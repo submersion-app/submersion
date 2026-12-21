@@ -47,7 +47,9 @@ void main() {
     final c = container(coverage);
     expect(await c.read(lakePackManifestProvider.future), manifest);
     expect(coverage.waited, 0, reason: 'nothing waits on the pack host');
-    expect(coverage.due, 1);
+    // From the build, and again for the read's own listener: refreshIfDue
+    // starts at most one fetch however often it is asked.
+    expect(coverage.due, isPositive);
   });
 
   test('without coverage it waits for the fetch, so a screen shows its '
@@ -67,6 +69,25 @@ void main() {
     final newer = lakeManifest(waters: [lakeWater(id: 'ch-new')]);
     coverage.publish(lakeLocator(newer));
     expect(await c.read(lakePackManifestProvider.future), newer);
+  });
+
+  test('a screen opened later asks again, so a failed first fetch does not '
+      'leave the lakes unknown for the session', () async {
+    final coverage = _Coverage();
+    final c = container(coverage);
+    expect(await c.read(lakePackManifestProvider.future), isNull);
+    expect(coverage.waited, 1);
+    final asked = coverage.due;
+    // The lake list opens again: the provider is kept, so only the new
+    // listener can start the fetch.
+    final sub = c.listen(lakePackManifestProvider, (_, _) {});
+    addTearDown(sub.close);
+    await Future<void>.delayed(Duration.zero);
+    expect(coverage.due, greaterThan(asked));
+    // The release it brings reaches the screen.
+    final manifest = lakeManifest();
+    coverage.publish(lakeLocator(manifest));
+    expect(await c.read(lakePackManifestProvider.future), manifest);
   });
 
   test('nothing known and nothing published is null', () async {

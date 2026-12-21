@@ -138,7 +138,9 @@ class LakeTileRepository {
           if (k.startsWith('${water.id}@')) k,
       ];
       for (final k in keys) {
-        await _closeQuietly(_readers.remove(k)!);
+        // A reader that failed to open meanwhile has removed its own key.
+        final open = _readers.remove(k);
+        if (open != null) await _closeQuietly(open);
       }
       await change();
     } finally {

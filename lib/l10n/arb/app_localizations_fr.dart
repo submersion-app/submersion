@@ -75186,6 +75186,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Certaines tuiles de lacs sont utilisées et n\'ont pas été supprimées. Fermez la carte des lacs et réessayez.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake est en cours d\'utilisation et n\'a pas pu être entièrement supprimé. Fermez la carte des lacs et réessayez.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake en 3D';
   }

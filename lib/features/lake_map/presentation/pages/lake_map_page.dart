@@ -166,7 +166,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               (s) => s.seascapeVerticalExaggerationOverrides[focusSiteId],
             ),
           );
-    final exaggeration = override ?? 1.0;
+    final exaggeration = lakeExaggerationOf(override);
     final look = LakeTerrainLook.from(
       appearance,
       contours: true,

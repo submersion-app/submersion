@@ -71894,6 +71894,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '使用中の湖タイルがあるため、一部を削除できませんでした。湖沼マップを閉じてもう一度お試しください。';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake は使用中のため、完全には削除できませんでした。湖沼マップを閉じてもう一度お試しください。';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lakeを3Dで';
   }

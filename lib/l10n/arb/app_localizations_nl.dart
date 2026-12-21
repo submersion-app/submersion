@@ -74584,6 +74584,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Sommige meertegels zijn in gebruik en zijn niet verwijderd. Sluit de merenkaart en probeer het opnieuw.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in gebruik en kon niet volledig worden verwijderd. Sluit de merenkaart en probeer het opnieuw.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake in 3D bekijken';
   }

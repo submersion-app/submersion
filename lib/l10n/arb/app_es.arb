@@ -21441,6 +21441,7 @@
   "lakeMap_offline_outdated": "Copia sin conexión antigua · actualización: {size}",
   "lakeMap_offline_update": "Actualizar la copia sin conexión",
   "lakeMap_offline_cache_clearFailed": "Algunas teselas de lagos están en uso y no se eliminaron. Cierra el mapa de lagos e inténtalo de nuevo.",
+  "lakeMap_offline_removeFailed": "{lake} está en uso y no se pudo eliminar por completo. Cierra el mapa de lagos e inténtalo de nuevo.",
   "lakeMap_overlay_open": "{lake} en 3D",
   "buddies_list_groupBy_none": "Ninguno",
   "buddies_list_groupBy_group": "Grupo de compañeros",

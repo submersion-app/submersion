@@ -21,7 +21,8 @@ class LakeOfflineSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final manifest = ref.watch(lakePackManifestProvider);
+    // The pack's lakes, or without coverage the ones downloaded here.
+    final manifest = ref.watch(lakeOfflineListProvider);
     final usage = ref.watch(lakeStorageUsageProvider).value;
     final waters = [...?manifest.value?.waters]
       ..sort((a, b) => compareTextForSort(a.name, b.name));
@@ -218,6 +219,8 @@ class _LakeTile extends ConsumerWidget {
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = l10n.lakeMap_offline_removeFailed(water.name);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -236,6 +239,9 @@ class _LakeTile extends ConsumerWidget {
       ),
     );
     if (confirmed != true) return;
-    await ref.read(lakeDownloadsProvider.notifier).remove(water);
+    final removed = await ref
+        .read(lakeDownloadsProvider.notifier)
+        .remove(water);
+    if (!removed) messenger.showSnackBar(SnackBar(content: Text(failed)));
   }
 }

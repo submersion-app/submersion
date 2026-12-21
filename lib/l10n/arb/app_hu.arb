@@ -21441,6 +21441,7 @@
   "lakeMap_offline_outdated": "Régebbi offline példány · frissítés: {size}",
   "lakeMap_offline_update": "Offline példány frissítése",
   "lakeMap_offline_cache_clearFailed": "Néhány tócsempe használatban van, ezért nem törlődött. Zárd be a tótérképet, és próbáld újra.",
+  "lakeMap_offline_removeFailed": "{lake} használatban van, ezért nem sikerült teljesen eltávolítani. Zárd be a tótérképet, és próbáld újra.",
   "lakeMap_overlay_open": "{lake} 3D-ben",
   "buddies_list_groupBy_none": "Nincs",
   "buddies_list_groupBy_group": "Búvártárs-csoport",

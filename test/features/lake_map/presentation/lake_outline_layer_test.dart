@@ -16,6 +16,7 @@ void main() {
     WidgetTester tester,
     double zoom, {
     LatLng center = const LatLng(47.05, 9.05), // inside the fixture lake
+    FixedLakeCoverage? coverage,
   }) async {
     final opened = <String>[];
     final mapTaps = <LatLng>[];
@@ -26,7 +27,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           lakeLocatorProvider.overrideWith(
-            () => FixedLakeCoverage(lakeLocator(manifest)),
+            () => coverage ?? FixedLakeCoverage(lakeLocator(manifest)),
           ),
         ],
         child: SizedBox(
@@ -77,8 +78,26 @@ void main() {
     expect(find.byKey(const ValueKey('lakeOutlineOpen')), findsNothing);
   });
 
+  testWidgets('the layer asks for the lake pack, which nothing else may '
+      'have done yet', (tester) async {
+    final coverage = _CountingCoverage();
+    await pumpMap(tester, 11, coverage: coverage);
+    expect(coverage.asked, 1);
+    expect(find.byType(PolygonLayer<String>), findsNothing, reason: 'none yet');
+  });
+
   testWidgets('zoomed out, the lakes are not marked', (tester) async {
     await pumpMap(tester, LakeOutlineLayer.minZoom - 1);
     expect(find.byType(PolygonLayer<String>), findsNothing);
   });
+}
+
+/// No coverage known yet; counts the fetches asked for.
+class _CountingCoverage extends FixedLakeCoverage {
+  _CountingCoverage() : super(null);
+
+  int asked = 0;
+
+  @override
+  void refreshIfDue() => asked++;
 }

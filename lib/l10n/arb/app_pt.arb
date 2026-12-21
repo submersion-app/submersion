@@ -21441,6 +21441,7 @@
   "lakeMap_offline_outdated": "Cópia offline antiga · atualização: {size}",
   "lakeMap_offline_update": "Atualizar a cópia offline",
   "lakeMap_offline_cache_clearFailed": "Alguns blocos de lagos estão em uso e não foram eliminados. Feche o mapa de lagos e tente novamente.",
+  "lakeMap_offline_removeFailed": "{lake} está em uso e não foi possível removê-lo por completo. Feche o mapa de lagos e tente novamente.",
   "lakeMap_overlay_open": "{lake} em 3D",
   "buddies_list_groupBy_none": "Nenhum",
   "buddies_list_groupBy_group": "Grupo de companheiros",

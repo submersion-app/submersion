@@ -661,6 +661,44 @@ void main() {
       await repo.close();
     });
 
+    test('a change runs even when a reader of another revision fails to '
+        'open while the lake\'s readers close', () async {
+      final current = _water();
+      final next = _water(bytes: Uint8List.fromList([..._archive, 0]));
+      // Another revision of the lake, published under its own file.
+      final other = next.copyWith(
+        asset: next.asset.copyWith(
+          url: Uri.parse('https://example.org/v1/${next.id}-r2.pmtiles'),
+        ),
+      );
+      final failOther = Completer<void>();
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        remote: (url) => url == other.asset.url
+            ? _WaitingSource(failOther.future)
+            : _MemorySource(
+                _archive,
+                // While this reader closes, the other one's opening fails
+                // and drops its key.
+                onClose: () async {
+                  failOther.complete();
+                  await pumpEventQueue();
+                },
+              ),
+      );
+      await repo.tile(current, 1, 1, 0); // the current revision is open
+      final failing = repo
+          .tile(other, 1, 1, 0)
+          .then<Object?>((_) => null, onError: (Object e) => e);
+      // Past the cache: its reader is opening, held by the source.
+      await pumpEventQueue();
+      var changed = false;
+      await repo.whileClosed(current, () async => changed = true);
+      expect(changed, isTrue);
+      expect(await failing, isA<RangeReadException>());
+      await repo.close();
+    });
+
     test('reads over the network once, then from the cache', () async {
       final server = _Server(_archive);
       final repo = LakeTileRepository(
@@ -1005,4 +1043,39 @@ class _FailingSource implements RangeSource {
 
   @override
   Future<void> close() async => onClose();
+}
+
+/// An archive held in memory; [onClose] runs when the reader closes it.
+class _MemorySource implements RangeSource {
+  _MemorySource(this.bytes, {required this.onClose});
+
+  final Uint8List bytes;
+  final Future<void> Function() onClose;
+
+  @override
+  Future<Uint8List> read(int offset, int length) async => Uint8List.sublistView(
+    bytes,
+    offset,
+    (offset + length).clamp(0, bytes.length),
+  );
+
+  @override
+  Future<void> close() => onClose();
+}
+
+/// A source whose reads fail once [fail] completes, so its reader's opening
+/// fails at a chosen moment.
+class _WaitingSource implements RangeSource {
+  _WaitingSource(this.fail);
+
+  final Future<void> fail;
+
+  @override
+  Future<Uint8List> read(int offset, int length) async {
+    await fail;
+    throw const RangeReadException('offline');
+  }
+
+  @override
+  Future<void> close() async {}
 }

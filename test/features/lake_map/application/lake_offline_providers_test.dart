@@ -217,10 +217,72 @@ void main() {
     final water = _water();
     final notifier = container.read(lakeDownloadsProvider.notifier);
     await notifier.download(water);
-    await notifier.remove(water);
+    expect(await notifier.remove(water), isTrue);
     expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
     final usage = await container.read(lakeStorageUsageProvider.future);
     expect(usage.offlineBytes, 0);
+  });
+
+  test('a copy that cannot be removed is reported, and the rows still '
+      'refresh', () async {
+    final water = _water();
+    final stuck = ProviderContainer(
+      overrides: [
+        bathymetryRepositoryProvider.overrideWithValue(grids),
+        lakePackManifestProvider.overrideWith(
+          (ref) async => lakeManifest(waters: [water]),
+        ),
+        lakeOfflineStoreProvider.overrideWith(
+          (ref) async => _Stuck(Directory(p.join(temp.path, 'stuck'))),
+        ),
+        lakeTileRepositoryProvider.overrideWith((ref) async => null),
+      ],
+    );
+    addTearDown(stuck.dispose);
+    var refreshed = 0;
+    stuck.listen(lakeOfflineLakesProvider, (_, _) => refreshed++);
+    await stuck.read(lakeOfflineLakesProvider.future);
+    refreshed = 0;
+    expect(
+      await stuck.read(lakeDownloadsProvider.notifier).remove(water),
+      isFalse,
+    );
+    await stuck.read(lakeOfflineLakesProvider.future);
+    // The sweep and the refresh ran all the same.
+    expect(grids.sweeps, hasLength(1));
+    expect(refreshed, greaterThan(0));
+  });
+
+  test('without coverage the lakes on the device are still listed, and '
+      'nothing is removed as unknown', () async {
+    final water = _water();
+    // Downloaded while the pack was known.
+    expect(
+      await container.read(lakeDownloadsProvider.notifier).download(water),
+      isNull,
+    );
+    // A lake of another release, which a known pack would sweep.
+    final other = File(
+      p.join(temp.path, 'offline', 'ch-gone-${'d' * 12}.pmtiles'),
+    );
+    await other.writeAsBytes([1]);
+    final forgotten = ProviderContainer(
+      overrides: [
+        lakePackManifestProvider.overrideWith((ref) async => null),
+        lakeOfflineStoreProvider.overrideWith((ref) async => store),
+      ],
+    );
+    addTearDown(forgotten.dispose);
+    expect(
+      (await forgotten.read(
+        lakeOfflineListProvider.future,
+      ))?.waters.map((w) => w.id),
+      [water.id],
+    );
+    expect(await forgotten.read(lakeOfflineLakesProvider.future), {
+      water.id: LakeOfflineState.current,
+    });
+    expect(await other.exists(), isTrue);
   });
 
   test('clearing the cache empties it', () async {
@@ -283,6 +345,15 @@ void main() {
       isFalse,
     );
   });
+}
+
+/// A store whose files are held open by another program.
+class _Stuck extends LakeOfflineStore {
+  _Stuck(super.root);
+
+  @override
+  Future<void> remove(LakeWater water) async =>
+      throw const LakeDownloadException(LakeDownloadFailure.storage, 'in use');
 }
 
 /// A cache whose files are in use.

@@ -21441,6 +21441,7 @@
   "lakeMap_offline_outdated": "نسخة دون اتصال أقدم · تحديث: {size}",
   "lakeMap_offline_update": "تحديث النسخة دون اتصال",
   "lakeMap_offline_cache_clearFailed": "بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.",
+  "lakeMap_offline_removeFailed": "{lake} قيد الاستخدام ولم تتم إزالتها بالكامل. أغلق خريطة البحيرات وحاول مجددًا.",
   "lakeMap_overlay_open": "{lake} ثلاثي الأبعاد",
   "buddies_list_groupBy_none": "بلا",
   "buddies_list_groupBy_group": "مجموعة الرفاق",

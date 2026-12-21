@@ -43270,6 +43270,8 @@
   "@lakeMap_offline_update": {"description": "Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline"},
   "lakeMap_offline_cache_clearFailed": "Some lake tiles are in use and were not deleted. Close the lake map and try again.",
   "@lakeMap_offline_cache_clearFailed": {"description": "Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use"},
+  "lakeMap_offline_removeFailed": "{lake} is in use and could not be fully removed. Close the lake map and try again.",
+  "@lakeMap_offline_removeFailed": {"description": "Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use", "placeholders": {"lake": {"type": "String"}}},
   "lakeMap_overlay_open": "{lake} in 3D",
   "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}},
   "buddies_list_groupBy_none": "None",

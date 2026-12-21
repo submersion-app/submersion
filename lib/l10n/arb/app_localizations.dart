@@ -116411,6 +116411,12 @@ abstract class AppLocalizations {
   /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
   String get lakeMap_offline_cache_clearFailed;
 
+  /// Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} is in use and could not be fully removed. Close the lake map and try again.'**
+  String lakeMap_offline_removeFailed(String lake);
+
   /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
   ///
   /// In en, this message translates to:

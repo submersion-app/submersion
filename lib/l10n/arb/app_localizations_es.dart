@@ -75072,6 +75072,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Algunas teselas de lagos están en uso y no se eliminaron. Cierra el mapa de lagos e inténtalo de nuevo.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake está en uso y no se pudo eliminar por completo. Cierra el mapa de lagos e inténtalo de nuevo.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake en 3D';
   }

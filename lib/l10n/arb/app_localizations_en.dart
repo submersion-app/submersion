@@ -73906,6 +73906,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some lake tiles are in use and were not deleted. Close the lake map and try again.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in use and could not be fully removed. Close the lake map and try again.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake in 3D';
   }

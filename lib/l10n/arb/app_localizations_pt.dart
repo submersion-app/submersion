@@ -75006,6 +75006,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Alguns blocos de lagos estão em uso e não foram eliminados. Feche o mapa de lagos e tente novamente.';
 
   @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake está em uso e não foi possível removê-lo por completo. Feche o mapa de lagos e tente novamente.';
+  }
+
+  @override
   String lakeMap_overlay_open(String lake) {
     return '$lake em 3D';
   }
