@@ -56,6 +56,16 @@ Future<DataIsolationReport?> installDataIsolation() async {
     environment[kSeedFromLiveVariable],
     seedFromLiveDefine,
   );
+  if (releaseIgnoresDataDir(
+    environment: environment,
+    define: dataDirDefine,
+    releaseMode: kReleaseMode,
+  )) {
+    debugPrint(
+      '$kDataDirVariable ignored: a release build always uses the normal '
+      'locations. Use a debug or profile build for isolated data.',
+    );
+  }
   if (isolation == null) {
     if (!isOff(seed)) {
       debugPrint(

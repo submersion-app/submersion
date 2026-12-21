@@ -5,10 +5,12 @@ sync with its credentials. So a dev build keeps its data in its own folder.
 
 ```mermaid
 flowchart TD
-    A[App starts] --> B{SUBMERSION_DATA_DIR set?<br/>env, then --dart-define}
+    A[App starts] --> R{Release build?}
+    R -- yes --> L[Normal locations]
+    R -- no --> B{SUBMERSION_DATA_DIR set?<br/>env, then --dart-define}
     B -- yes --> D[Use that folder]
-    B -- no --> C{Debug or profile<br/>desktop build?}
-    C -- no --> L[Normal locations]
+    B -- no --> C{Desktop build?}
+    C -- no --> L
     C -- yes --> E{SUBMERSION_LIVE_DATA=1?}
     E -- yes --> L
     E -- no --> F[Use the -dev folder<br/>next to the release folder]
@@ -26,6 +28,11 @@ A sandboxed macOS build can only write inside its container, so give it a
 folder there, such as
 `~/Library/Containers/app.submersion/Data/tmp/my-branch`. A leading `~` is
 expanded, also inside a `--dart-define`.
+
+A release build ignores `SUBMERSION_DATA_DIR` and says so in the console,
+so nothing outside a shipped app can move its data. To chase a bug that
+only shows in release, use `flutter run --profile`: it is compiled the same
+way and still isolates.
 
 `SUBMERSION_LIVE_DATA` is on only for `1`, `true`, `yes` or `on`; any other
 value keeps the dev folder.

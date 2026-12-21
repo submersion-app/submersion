@@ -1,7 +1,8 @@
 import 'package:path/path.dart' as p;
 
-/// Moves all app-owned data of this run under one folder.
-/// Read from the environment first, then from `--dart-define`.
+/// Moves all app-owned data of a debug or profile run under one folder.
+/// Read from the environment first, then from `--dart-define`. A release
+/// build ignores it, so nothing outside a shipped app can move its data.
 const kDataDirVariable = 'SUBMERSION_DATA_DIR';
 
 /// Lets a debug or profile desktop build use the release app's data again.
@@ -44,9 +45,9 @@ class DataIsolationReport {
 
 /// Returns the folder this run uses, or null for the normal locations.
 ///
-/// Order: [kDataDirVariable] from [environment], then [define], then
-/// [devDefaultRoot] for a non-release desktop build that did not set
-/// [kLiveDataVariable].
+/// A release build always uses the normal locations. Otherwise the order is
+/// [kDataDirVariable] from [environment], then [define], then
+/// [devDefaultRoot] for a desktop build that did not set [kLiveDataVariable].
 DataIsolation? resolveDataIsolation({
   required Map<String, String> environment,
   String define = '',
@@ -55,12 +56,14 @@ DataIsolation? resolveDataIsolation({
   required bool desktop,
   required String? devDefaultRoot,
 }) {
+  if (releaseMode) return null;
+
   final explicit = firstSetting(environment[kDataDirVariable], define);
   if (explicit.isNotEmpty) {
     return DataIsolation(expandHome(explicit, environment));
   }
 
-  if (releaseMode || !desktop) return null;
+  if (!desktop) return null;
   if (isOn(firstSetting(environment[kLiveDataVariable], liveDataDefine))) {
     return null;
   }
@@ -75,6 +78,16 @@ DataIsolation? resolveDataIsolation({
   }
   return DataIsolation(devDefaultRoot);
 }
+
+/// True when a release build was given [kDataDirVariable], which it ignores,
+/// so the run can say why it opened the real library.
+bool releaseIgnoresDataDir({
+  required Map<String, String> environment,
+  String define = '',
+  required bool releaseMode,
+}) =>
+    releaseMode &&
+    firstSetting(environment[kDataDirVariable], define).isNotEmpty;
 
 /// The dev build default: a `-dev` sibling of the release support folder,
 /// so nothing that touches the release folder reaches it.

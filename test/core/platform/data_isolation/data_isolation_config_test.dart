@@ -31,10 +31,15 @@ void main() {
         root(
           env: {kDataDirVariable: chosen, kLiveDataVariable: '1'},
           define: p.join(_base, 'define'),
-          release: true,
         ),
         chosen,
       );
+    });
+
+    test('a release build ignores the folder and uses the normal '
+        'locations', () {
+      expect(root(env: {kDataDirVariable: chosen}, release: true), isNull);
+      expect(root(define: chosen, release: true), isNull);
     });
 
     test('define applies when the environment is blank', () {
@@ -102,6 +107,40 @@ void main() {
           isNull,
         );
       }
+    });
+  });
+
+  group('releaseIgnoresDataDir', () {
+    test('is true only for a release build that was given a folder', () {
+      expect(
+        releaseIgnoresDataDir(
+          environment: {kDataDirVariable: chosen},
+          releaseMode: true,
+        ),
+        isTrue,
+      );
+      expect(
+        releaseIgnoresDataDir(
+          environment: const {},
+          define: chosen,
+          releaseMode: true,
+        ),
+        isTrue,
+      );
+      expect(
+        releaseIgnoresDataDir(
+          environment: {kDataDirVariable: chosen},
+          releaseMode: false,
+        ),
+        isFalse,
+      );
+      expect(
+        releaseIgnoresDataDir(
+          environment: {kDataDirVariable: ' '},
+          releaseMode: true,
+        ),
+        isFalse,
+      );
     });
   });
 
