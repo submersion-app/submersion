@@ -7,6 +7,7 @@ import 'package:submersion/features/species_id/data/repositories/identification_
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
+import 'package:submersion/features/species_id/data/services/video_diver_tracking.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_bars.dart';
 import 'package:submersion/features/species_id/domain/entities/scanned_ranges.dart';
@@ -91,6 +92,8 @@ class VideoIdentificationScan {
     bool Function()? keepGoing,
     MemoryReadout? memoryReadout,
     void Function()? onProgress,
+    VideoDiverTracking? divers,
+    bool fishWanted = true,
     this.chunkMs = 10000,
     this.firstChunkMs = 2000,
     this.sampleIntervalMs = videoSampleIntervalMs,
@@ -112,6 +115,8 @@ class VideoIdentificationScan {
        _onFollowed = onFollowed,
        _memoryReadout = memoryReadout,
        _onProgress = onProgress,
+       _divers = divers,
+       _fishWanted = fishWanted,
        _generation = generation ?? databaseGeneration(),
        _scanned = resumeFrom?.scanned ?? const ScannedRanges(),
        _durationMs = resumeFrom?.videoDurationMs,
@@ -216,6 +221,33 @@ class VideoIdentificationScan {
   List<MediaIdentification> _carry;
 
   ScannedRanges _scanned;
+
+  /// The video's divers (issue #5887), found in the same pass as its fish;
+  /// null when divers are not looked for.
+  final VideoDiverTracking? _divers;
+
+  /// False for a divers-only scan of a video whose fish are current: no
+  /// animal detector runs and nothing of the fish run is written.
+  final bool _fishWanted;
+
+  /// The people detector failed: divers are no longer looked for in this
+  /// scan, which goes on for the fish.
+  var _peopleOff = false;
+
+  /// Which detectors the last chunk ran: a chunk running others starts a
+  /// run of its own, so each kind's tracks are taken up where they stopped.
+  ({bool animals, bool people})? _kinds;
+
+  VideoDiverTracking? get _findingDivers => _peopleOff ? null : _divers;
+
+  /// The video scanned for every kind this scan looks for.
+  ScannedRanges get _done {
+    final divers = _findingDivers;
+    if (divers == null) return _scanned;
+    if (!_fishWanted) return divers.scanned;
+    return _scanned.intersection(divers.scanned);
+  }
+
   int? _durationMs;
   int _width;
   int _height;
@@ -229,9 +261,10 @@ class VideoIdentificationScan {
     if (duration == null) return 0;
     if (duration <= 0) return 1;
     final reading = _reading;
+    final done = _done;
     final scanned = reading == null
-        ? _scanned
-        : _scanned.add(reading.startMs, reading.endMs);
+        ? done
+        : done.add(reading.startMs, reading.endMs);
     return math.min(1, scanned.coveredMs(duration) / duration);
   }
 
@@ -248,7 +281,7 @@ class VideoIdentificationScan {
     return report != null &&
         reportMovesScan(
           report,
-          scanned: _scanned,
+          scanned: _done,
           durationMs: _durationMs,
           running: running,
         );
@@ -271,8 +304,8 @@ class VideoIdentificationScan {
   Future<bool> _runChunk() async {
     if (_broken) return false;
     final report = _newReport();
-    final chunk = nextVideoChunk(
-      scanned: _scanned,
+    final next = nextVideoChunk(
+      scanned: _done,
       durationMs: _durationMs,
       runEndMs: _runEndMs,
       report: report,
@@ -283,10 +316,24 @@ class VideoIdentificationScan {
       _honoured = report.sequence;
       _onFollowed?.call(report.sequence);
     }
-    if (chunk == null) return false;
-    if (chunk.startMs != _runEndMs && !await _startRun(chunk.startMs)) {
+    if (next == null) return false;
+    final divers = _findingDivers;
+    final chunk = clipToCoverage(
+      next,
+      fish: _fishWanted ? _scanned : const ScannedRanges(),
+      divers: divers?.scanned,
+    );
+    final kinds = (
+      animals: _fishWanted && !_scanned.coversRange(chunk.startMs, chunk.endMs),
+      people:
+          divers != null &&
+          !divers.scanned.coversRange(chunk.startMs, chunk.endMs),
+    );
+    if ((chunk.startMs != _runEndMs || kinds != _kinds) &&
+        !await _startRun(chunk.startMs)) {
       return false;
     }
+    _kinds = kinds;
     final from = chunk.startMs;
     final detections = await _call(
       (path) => _engine.detectVideo(
@@ -294,6 +341,8 @@ class VideoIdentificationScan {
         startMs: from,
         endMs: chunk.endMs,
         sampleIntervalMs: sampleIntervalMs,
+        animals: kinds.animals,
+        people: kinds.people,
         onFrame: (ms) => _read(from, ms, chunk.endMs),
       ),
     );
@@ -309,10 +358,34 @@ class VideoIdentificationScan {
       // Past the end (a report beyond a length not known yet): nothing
       // here, so the next chunk fills from the start.
       _runEndMs = null;
-      return !_scanned.isComplete(duration);
+      return !_done.isComplete(duration);
     }
     final running = (startMs: from, endMs: to);
     if (_moved(running)) return true;
+    if (kinds.animals) {
+      final stored = await _fishChunk(detections, from, to, duration);
+      // Moved away from: nothing of it is stored, and it is scanned later.
+      if (stored == null) return true;
+      if (!stored) return false;
+    }
+    if (kinds.people && !await _diverChunk(detections, from, to, duration)) {
+      return false;
+    }
+    _runEndMs = to;
+    return !_done.isComplete(duration);
+  }
+
+  /// Pass 1's fish of the chunk from [from] to [to]: linked, named and
+  /// stored with the run. False when nothing was stored; null when the
+  /// diver moved the scan away during pass 2, which drops the chunk.
+  Future<bool?> _fishChunk(
+    VideoDetections detections,
+    int from,
+    int to,
+    int duration,
+  ) async {
+    String range() => '(${_clock(from)} to ${_clock(to)})';
+    final running = (startMs: from, endMs: to);
     final embedsBefore = _embedCalls;
     // Nothing of a chunk is stored until its pass 2 is done: a stop, a
     // move or a failure there puts the tracks back as they were where it
@@ -330,7 +403,7 @@ class VideoIdentificationScan {
       );
     } on _ChunkDropped {
       _tracker.restore(before);
-      return true;
+      return null;
     } on Object {
       _tracker.restore(before);
       rethrow;
@@ -359,9 +432,34 @@ class VideoIdentificationScan {
       _broken = true;
       rethrow;
     }
-    if (!stored) return false;
-    _runEndMs = to;
-    return !_scanned.isComplete(duration);
+    return stored;
+  }
+
+  /// The chunk's divers (issue #5887), once its fish are stored: linked
+  /// and stored with the stretches scanned for divers. A people detector
+  /// that failed stores none and ends the search for divers in this scan.
+  /// False when another logbook opened.
+  Future<bool> _diverChunk(
+    VideoDetections detections,
+    int from,
+    int to,
+    int duration,
+  ) async {
+    final divers = _divers;
+    if (divers == null) return true;
+    if (detections.peopleFailure != null) {
+      _peopleOff = true;
+      return true;
+    }
+    if (_databaseGeneration() != _generation) return false;
+    try {
+      divers.feed(detections.frames, to: to, duration: duration);
+      await divers.store(from, to, duration);
+    } on Object {
+      _broken = true;
+      rethrow;
+    }
+    return true;
   }
 
   /// Pass 1 of the chunk from [fromMs] to [chunkEndMs] has read the frame
@@ -385,6 +483,7 @@ class VideoIdentificationScan {
   /// back; a fish already named keeps its name.
   Future<void> finish({bool naming = true}) async {
     if (_broken || _databaseGeneration() != _generation) return;
+    await _findingDivers?.finish(_durationMs);
     final closed = [
       for (final t in _tracker.closeAll())
         if (t.hasNewPoints) t,

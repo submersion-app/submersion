@@ -112,6 +112,7 @@ extension _ScanTracks on VideoIdentificationScan {
   /// that it is named. False when another logbook opened.
   Future<bool> _startRun(int startMs) async {
     await finish();
+    _findingDivers?.startRun(startMs);
     _tracker = VideoTracker();
     _runEndMs = null;
     _continuing.clear();
