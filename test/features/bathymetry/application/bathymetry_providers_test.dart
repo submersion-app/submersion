@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +13,20 @@ import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
+import '../../lake_map/presentation/lake_map_fixtures.dart';
+
+/// A pack client whose network manifests the test hands in.
+class _LiveClient extends LakePackClient {
+  final live = StreamController<LakePackManifest>.broadcast();
+
+  @override
+  Stream<LakePackManifest> get liveManifests => live.stream;
+}
 
 void main() {
   tearDown(() => LocalCacheDatabaseService.instance.resetForTesting());
@@ -18,6 +35,51 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     expect(container.read(bathymetryRepositoryProvider), isNull);
+  });
+
+  test('a new manifest from the network drops grids of lake revisions it '
+      'no longer has, with no lake view reading the pack', () async {
+    final db = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    LocalCacheDatabaseService.instance.setTestDatabase(db);
+    final client = _LiveClient();
+    addTearDown(client.live.close);
+    final container = ProviderContainer(
+      overrides: [lakePackClientProvider.overrideWithValue(client)],
+    );
+    addTearDown(container.dispose);
+    expect(container.read(bathymetryRepositoryProvider), isNotNull);
+
+    final manifest = lakeManifest(waters: [lakeWater()]);
+    final current = LakePackSource.gridSourceIds(manifest).single;
+    // The same lake in a revision the manifest no longer publishes.
+    final stale =
+        '${current.substring(0, current.lastIndexOf(':'))}:'
+        'bbbbbbbbbbbb';
+    expect(stale, isNot(current));
+    Future<void> row(String key, String sourceId) => db
+        .into(db.bathymetryCache)
+        .insert(
+          BathymetryCacheCompanion.insert(
+            cacheKey: key,
+            centerLat: 47.0,
+            centerLon: 9.0,
+            status: 'ok',
+            sourceId: Value(sourceId),
+            fetchedAt: 0,
+          ),
+        );
+    await row('old', stale);
+    await row('current', current);
+    await row('sea', 'gmrt');
+
+    client.live.add(manifest);
+    await pumpEventQueue();
+
+    final left = await db.select(db.bathymetryCache).get();
+    expect({for (final r in left) r.cacheKey}, {'current', 'sea'});
   });
 
   test('repository provider builds once the cache DB exists', () {

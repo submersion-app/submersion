@@ -179,6 +179,23 @@ void main() {
       );
       expect(asked, 1);
     });
+
+    test('a lake a new release adds is reached at once', () async {
+      // The known waters are read afresh on each probe: a lake outside the
+      // ones known when the source was first used is not skipped for the
+      // rest of the session.
+      var known = const [
+        LakeBbox(west: 10.6, south: 45.6, east: 10.9, north: 45.9),
+      ];
+      final s = LakePackSource(
+        locator: () async => _locator(),
+        tiles: () async => _Repo(),
+        knownWaters: () async => known,
+      );
+      expect(await s.probe(inLake), isNull);
+      known = [...known, _locator().manifest.waters.single.bbox];
+      expect(await s.probe(inLake), isNotNull);
+    });
   });
 
   group('a lake outside the unquantized Swiss lakes', () {
@@ -275,17 +292,13 @@ void main() {
     );
   });
 
-  test('reports each manifest once and takes its captions', () async {
-    var calls = 0;
+  test('takes the captions of the manifest it reads', () async {
     final locator = _locator();
     final s = LakePackSource(
       locator: () async => locator,
       tiles: () async => _Repo(),
-      onManifest: (m) async => calls++,
     );
     await s.probe(inLake);
-    await s.probe(inLake);
-    expect(calls, 1);
     expect(
       bathymetrySourceDisplayName('lakepack:swissbathy3d:ch-test:x'),
       'swissBATHY3D (© swisstopo)',

@@ -10,6 +10,7 @@ import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
 final _outlinesUrl = Uri.parse('https://example.org/v0/outlines-r1.geojson');
@@ -108,9 +109,35 @@ void main() {
     expect(m!.waters.single.name, 'Zürichsee');
   });
 
-  test('nothing published is null, not an error', () async {
-    final client = _client((req) async => http.Response('', 404));
-    expect(await client.fetchManifest(), isNull);
+  test(
+    'a manifest not published, with no copy kept, fails as missing',
+    () async {
+      // The release also answers 404 while the pack re-uploads manifest.json:
+      // null would read as no pack, and let other sources' grids be cached as
+      // final for its lakes meanwhile.
+      final client = _client((req) async => http.Response('', 404));
+      await expectLater(
+        client.fetchManifest(),
+        _fails(LakePackFailure.missing),
+      );
+    },
+  );
+
+  test('only a manifest from the network that differs is announced', () async {
+    var body = _manifest();
+    final client = _client(
+      (req) async => http.Response.bytes(utf8.encode(body), 200),
+    );
+    final announced = <LakePackManifest>[];
+    final sub = client.liveManifests.listen(announced.add);
+    addTearDown(sub.cancel);
+
+    final first = await client.fetchManifest();
+    await client.fetchManifest(); // the same again
+    body = _manifest(outlinesSha: sha256.convert([1]).toString());
+    final second = await client.fetchManifest();
+    await pumpEventQueue();
+    expect(announced, [first, second]);
   });
 
   test('other HTTP errors, timeouts and broken JSON are typed', () async {
@@ -185,6 +212,21 @@ void main() {
 
     Future<http.Response> offline(http.Request req) async =>
         throw http.ClientException('offline');
+
+    test('a manifest answered 404 reads the kept copy', () async {
+      final first = kept(online);
+      await first.fetchOutlines((await first.fetchManifest())!);
+
+      final reuploading = kept((req) async => http.Response('', 404));
+      final announced = <LakePackManifest>[];
+      final sub = reuploading.liveManifests.listen(announced.add);
+      addTearDown(sub.cancel);
+      final m = await reuploading.fetchManifest();
+      expect(m!.waters.single.name, 'Zürichsee');
+      expect(reuploading.fetchedLive(m), isFalse);
+      await pumpEventQueue();
+      expect(announced, isEmpty, reason: 'a kept copy is not news');
+    });
 
     test('without a connection the last fetched files are read', () async {
       final first = kept(online);

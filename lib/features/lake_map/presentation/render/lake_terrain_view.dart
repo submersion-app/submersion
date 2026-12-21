@@ -221,7 +221,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
         lookSensitivity: 0.004,
         movementSmoothing: 0.1,
       )
-      ..home = start.clone()
+      ..setHome()
       ..bounds = (
         minX: -halfX - margin,
         maxX: halfX + margin,
@@ -252,10 +252,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     ];
   }
 
-  void _goHome() {
-    final home = _camera.home;
-    if (home != null) _camera.position = home.clone();
-  }
+  void _goHome() => _camera.goHome();
 
   Future<void> _start() async {
     final Scene scene;

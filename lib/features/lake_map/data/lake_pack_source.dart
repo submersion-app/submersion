@@ -34,17 +34,12 @@ class LakePackSource implements BathymetrySource {
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
     Future<List<LakeBbox>?> Function()? knownWaters,
-    this.onManifest,
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
   }) : _locator = locator,
        _tiles = tiles,
        _knownWaters = knownWaters;
-
-  /// Called once for every manifest this source reads, e.g. to drop cached
-  /// grids of revisions no longer published.
-  final Future<void> Function(LakePackManifest manifest)? onManifest;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
@@ -54,7 +49,6 @@ class LakePackSource implements BathymetrySource {
   /// Extents of the pack's waters read without a network call (the manifest
   /// kept on disk); null when this device never kept one. See [_mayCover].
   final Future<List<LakeBbox>?> Function()? _knownWaters;
-  Future<List<LakeBbox>>? _coverage;
 
   /// The grid source id of [water]: origin source (for the caption), water
   /// and the archive revision its tiles came from ([revision], the current
@@ -114,27 +108,23 @@ class LakePackSource implements BathymetrySource {
       for (final s in locator.manifest.sources) {
         lakePackSourceCaptions[s.id] = '${s.name} (${s.attribution})';
       }
-      final callback = onManifest;
-      if (callback != null) {
-        callback(locator.manifest).catchError((Object e) {
-          _log.warning('Could not drop stale lake grids', error: e);
-        }).ignore();
-      }
     }
     return locator;
   }
 
   /// Whether [point] may lie in or next to a pack lake, decided without the
-  /// network: from the manifest already read, else the kept one, else
-  /// [lakePackFallbackCoverage]. A point outside never waits on the pack and never
+  /// network: from the manifest already read and the known waters (every
+  /// kept manifest, else [lakePackFallbackCoverage]), read afresh each time
+  /// since a new release can add a lake outside both. A point outside never waits on the pack and never
   /// fails because of it, so the other sources answer, and are cached, as
   /// they were before the pack (review on #5739).
   Future<bool> _mayCover(GeoPoint point) async {
     final seen = _seenManifest;
-    final boxes = seen != null
-        ? [for (final w in seen.waters) w.bbox]
-        : await (_coverage ??= _readCoverage());
-    return mayLieInLake(point, boxes);
+    return mayLieInLake(point, [
+      if (seen != null)
+        for (final w in seen.waters) w.bbox,
+      ...await _readCoverage(),
+    ]);
   }
 
   Future<List<LakeBbox>> _readCoverage() async {

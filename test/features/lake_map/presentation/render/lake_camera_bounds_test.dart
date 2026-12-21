@@ -69,6 +69,51 @@ void main() {
     expect(c.position.z, closeTo(0, 1e-3));
   });
 
+  group('home', () {
+    vm.Vector3 facing(LakeCameraController c) {
+      c.update(1 / 60); // applies the turn
+      return c.forward;
+    }
+
+    test('puts the view back the way it faced there, not just the spot', () {
+      final c = camera(at: vm.Vector3(0, 100, 0));
+      c.look(const Offset(0, 75)); // tilted down, as the map opens
+      c.setHome();
+      final start = facing(c);
+      // Turned away and tilted up, somewhere else.
+      c.look(const Offset(400, -150));
+      c.position = vm.Vector3(50, 60, 70);
+      expect(facing(c).distanceTo(start), greaterThan(0.5));
+
+      c.goHome();
+      expect(c.position, vm.Vector3(0, 100, 0));
+      expect(facing(c).distanceTo(start), lessThan(1e-6));
+    });
+
+    test('the Home key restores the direction too', () {
+      final c = camera()..setHome();
+      final start = facing(c);
+      c.look(const Offset(-300, 120));
+      c.handleKeyEvent(
+        const KeyDownEvent(
+          physicalKey: PhysicalKeyboardKey.home,
+          logicalKey: LogicalKeyboardKey.home,
+          timeStamp: Duration.zero,
+        ),
+      );
+      expect(facing(c).distanceTo(start), lessThan(1e-6));
+    });
+
+    test('after several whole turns it still faces the start', () {
+      final c = camera()..setHome();
+      final start = facing(c);
+      // Three and a quarter turns to the right.
+      c.look(const Offset((3.25 * 2 * math.pi) / 0.004, 0));
+      c.goHome();
+      expect(facing(c).distanceTo(start), lessThan(1e-6));
+    });
+  });
+
   test('inside a scrolling page the wheel alone does not zoom', () {
     final c = camera()..scrollZooms = false;
     c.handleScroll(-100);

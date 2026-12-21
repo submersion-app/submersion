@@ -184,9 +184,12 @@ Matcher _failsWith(LakePackFailure reason) =>
     throwsA(isA<LakePackException>().having((e) => e.reason, 'reason', reason));
 
 void main() {
-  test('nothing published means no pack', () async {
+  test('nothing published stays an error, never no pack', () async {
     final c = _container((req) async => http.Response('', 404));
-    expect(await _readOnce(c, lakePackManifestProvider.future), isNull);
+    await expectLater(
+      _readOnce(c, lakePackManifestProvider.future),
+      _failsWith(LakePackFailure.missing),
+    );
   });
 
   test('nothing published is asked again by the next screen', () async {
@@ -198,7 +201,10 @@ void main() {
       if (requests == 1) return http.Response('', 404);
       return http.Response(_manifest, 200);
     });
-    expect(await _readOnce(c, lakePackManifestProvider.future), isNull);
+    await expectLater(
+      _readOnce(c, lakePackManifestProvider.future),
+      _failsWith(LakePackFailure.missing),
+    );
     expect(await _readOnce(c, lakePackManifestProvider.future), isNotNull);
     expect(requests, 2);
   });
@@ -321,6 +327,37 @@ void main() {
         LakeBbox(west: 8.5, south: 47.2, east: 8.9, north: 47.4),
         LakeBbox(west: 11.2, south: 47.8, east: 11.4, north: 48.0),
       ]),
+    );
+  });
+
+  test('the known waters are read again once a new manifest arrives', () async {
+    // A release adds a lake outside the kept manifest's: its sites must
+    // reach the pack without waiting for the next session.
+    final temp = await Directory.systemTemp.createTemp('lake_known_');
+    addTearDown(() => temp.delete(recursive: true));
+    await File(
+      p.join(temp.path, 'manifest.json'),
+    ).writeAsString(_manifestOf('ch-zuerichsee', [8.5, 47.2, 8.9, 47.4]));
+    final client = LakePackClient(
+      client: MockClient((req) async => http.Response(_manifest, 200)),
+      url: Uri.parse('https://example.org/manifest.json'),
+      store: () async => temp,
+    );
+    final container = ProviderContainer(
+      overrides: [lakePackClientProvider.overrideWithValue(client)],
+    );
+    addTearDown(container.dispose);
+    const added = LakeBbox(west: 9.0, south: 47.0, east: 9.1, north: 47.1);
+    expect(
+      await container.read(lakeKnownWatersProvider.future),
+      isNot(contains(added)),
+    );
+
+    await client.fetchManifest(); // the lake list loads the new release
+    await pumpEventQueue();
+    expect(
+      await container.read(lakeKnownWatersProvider.future),
+      contains(added),
     );
   });
 
@@ -545,7 +582,8 @@ void main() {
       final c = _container((req) async {
         calls++;
         // Offline for longer than Riverpod's own ten retries, then online
-        // with nothing published.
+        // with the manifest being re-uploaded (a 404 reads no body, which a
+        // fake clock does not stream).
         if (calls <= 12) throw http.ClientException('offline');
         return http.Response('', 404);
       });
@@ -557,9 +595,17 @@ void main() {
       async.elapse(const Duration(minutes: 10));
       expect(calls, 13);
       final settled = c.read(lakePackManifestProvider);
-      expect(settled.hasError, isFalse);
-      expect(settled.hasValue, isTrue);
-      expect(settled.value, isNull);
+      // Settled, not retried on: a missing manifest is no network failure,
+      // and an error rather than no pack.
+      expect(settled.isLoading, isFalse);
+      expect(
+        settled.error,
+        isA<LakePackException>().having(
+          (e) => e.reason,
+          'reason',
+          LakePackFailure.missing,
+        ),
+      );
     });
   });
 

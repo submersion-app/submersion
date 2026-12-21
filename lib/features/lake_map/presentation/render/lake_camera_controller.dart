@@ -284,8 +284,60 @@ class LakeCameraController extends FlyCameraController {
     return keyboard.isControlPressed || keyboard.isMetaPressed;
   }
 
-  /// Where the Home key puts the camera back.
+  /// Where the Home key or button puts the camera back; [setHome] also
+  /// records the view's direction there, which [goHome] restores with it.
   vm.Vector3? home;
+  double? _homeYaw;
+  double? _homePitch;
+
+  /// The yaw and pitch the view is turning to. [FlyCameraController] keeps
+  /// its own private, so they are mirrored here from [look], starting from
+  /// the view's direction before the first turn (the two agree until then).
+  double? _yawGoal;
+  double? _pitchGoal;
+
+  void _seedGoals() {
+    if (_yawGoal != null) return;
+    final f = forward;
+    _yawGoal = math.atan2(-f.x, -f.z);
+    _pitchGoal = math.asin(f.y.clamp(-1.0, 1.0));
+  }
+
+  @override
+  void look(Offset delta) {
+    _seedGoals();
+    _yawGoal = _yawGoal! + delta.dx * lookSensitivity;
+    _pitchGoal = (_pitchGoal! - delta.dy * lookSensitivity).clamp(
+      -pitchLimit,
+      pitchLimit,
+    );
+    super.look(delta);
+  }
+
+  /// Makes the camera's current position and direction its [home].
+  void setHome() {
+    home = position;
+    _seedGoals();
+    _homeYaw = _yawGoal;
+    _homePitch = _pitchGoal;
+  }
+
+  /// Puts the camera back at [home], facing the way it did there (the
+  /// shorter way round): a diver lost in the lake comes back to the view
+  /// the map opened with, not to its spot facing elsewhere.
+  void goHome() {
+    final h = home;
+    if (h == null) return;
+    position = h;
+    final yaw = _homeYaw, pitch = _homePitch;
+    if (yaw == null || pitch == null || lookSensitivity == 0) return;
+    _seedGoals();
+    var turn = (yaw - _yawGoal!) % (2 * math.pi);
+    if (turn > math.pi) turn -= 2 * math.pi;
+    look(
+      Offset(turn / lookSensitivity, (_pitchGoal! - pitch) / lookSensitivity),
+    );
+  }
 
   /// Allowed camera area (local x/z, metres) and ceiling; null = unbounded.
   ({double minX, double maxX, double minZ, double maxZ, double maxY})? bounds;
@@ -312,7 +364,7 @@ class LakeCameraController extends FlyCameraController {
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.home &&
         home != null) {
-      position = home!;
+      goHome();
       return true;
     }
     return super.handleKeyEvent(event);

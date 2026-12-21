@@ -29,15 +29,14 @@ final lakePackClientProvider = Provider<LakePackClient>((ref) {
   return client;
 });
 
-/// The published lake pack manifest; null when none is published, its
-/// schema is too new, or on the web (release assets send no CORS headers,
-/// issue #1511).
+/// The published lake pack manifest; null when its schema is too new, or on
+/// the web (release assets send no CORS headers, issue #1511).
 ///
 /// Every other failure stays an error, never null: a null manifest turns
 /// the pack off, and the pack off would let other sources' grids be cached
 /// as final for its lakes. A network failure is retried while a screen
-/// listens ([lakePackRetry]); it, nothing published (also answered while
-/// the pack re-uploads manifest.json to its release) and an unusable file
+/// listens ([lakePackRetry]); it, nothing published with no copy kept (a
+/// 404 also comes while the pack re-uploads manifest.json) and an unusable file
 /// (a captive portal's or a proxy's page, a wrong file at the URL) are
 /// dropped with the last listener, so the next screen or lookup fetches
 /// again instead of finding the pack off until the app restarts. Only a
@@ -181,11 +180,16 @@ Future<bool> _publishedManifestDiffers(
 /// Extents of the waters the pack is known to have, read without the
 /// network: from every manifest kept on disk (a newer one waiting for its
 /// outlines may bring lakes the kept pair lacks), else
-/// [lakePackFallbackCoverage]. Read once a session; empty on the web, which
-/// reads no lake pack.
+/// [lakePackFallbackCoverage]. Read again whenever a new manifest arrives
+/// from the network, so a lake a release adds outside the old extents is
+/// reached from its sites at once; it never fetches one itself. Empty on the
+/// web, which reads no lake pack.
 final lakeKnownWatersProvider = FutureProvider<List<LakeBbox>>((ref) async {
   if (kIsWeb) return const [];
-  final kept = await ref.watch(lakePackClientProvider).keptManifests();
+  final client = ref.watch(lakePackClientProvider);
+  final sub = client.liveManifests.listen((_) => ref.invalidateSelf());
+  ref.onDispose(sub.cancel);
+  final kept = await client.keptManifests();
   if (kept.isEmpty) return lakePackFallbackCoverage;
   return {
     for (final manifest in kept)

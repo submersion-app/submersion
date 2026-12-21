@@ -45,7 +45,7 @@ enum LakePackFailure {
   /// A file is longer than the manifest declares or than the app reads.
   tooLarge,
 
-  /// A file the manifest names is not published (HTTP 404).
+  /// The manifest, or a file it names, is not published (HTTP 404).
   missing,
 }
 
@@ -101,26 +101,45 @@ class LakePackClient {
   /// disk; see [fetchedLive].
   LakePackManifest? _live;
 
+  final StreamController<LakePackManifest> _liveManifests =
+      StreamController.broadcast();
+
+  /// Each manifest fetched from the network that differs from the one
+  /// before, once it is kept on disk: what was cached or derived from an
+  /// earlier release can be refreshed then, whichever screen fetched it.
+  Stream<LakePackManifest> get liveManifests => _liveManifests.stream;
+
   /// Named by revision: the manifest read from disk names the same file.
   static String _outlinesName(LakePackAsset asset) =>
       '$_outlinesPrefix${asset.revision}.geojson';
 
-  void close() => _client.close();
+  void close() {
+    _client.close();
+    unawaited(_liveManifests.close());
+  }
 
-  /// Null when nothing is published (HTTP 404).
-  ///
-  /// When the fetch fails (no connection, a server error, or a page that is
-  /// no manifest, as a captive portal sends), the newest copy kept is read
+  /// The published manifest. When the fetch fails (no connection, a server
+  /// error, a page that is no manifest, as a captive portal sends, or HTTP
+  /// 404, which the release also answers while the pack re-uploads
+  /// manifest.json), the newest copy kept is read
   /// instead: a newer manifest still waiting for its outlines before the
   /// kept pair, since lakes may have been downloaded from it, and
   /// [fetchOutlines] locates its lakes with the kept outlines meanwhile.
-  /// Else the failure is thrown.
+  /// Else the failure is thrown, a 404 as [LakePackFailure.missing]: never
+  /// null, which would read as no pack, and let other sources' grids be
+  /// cached as final for its lakes during the re-upload.
   Future<LakePackManifest?> fetchManifest() async {
     final LakePackException failure;
     try {
       final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
-      if (bytes == null) return null;
+      if (bytes == null) {
+        throw const LakePackException(
+          LakePackFailure.missing,
+          'manifest: HTTP 404',
+        );
+      }
       final manifest = _parseManifest(bytes);
+      final changed = manifest != _live;
       _live = manifest;
       // Kept only once it parsed, so a broken file never replaces a good
       // one; with outlines to match, only as the next copy until
@@ -132,6 +151,8 @@ class LakePackClient {
       } else {
         await _keep(_nextManifestFile, bytes);
       }
+      // Once kept, so a listener reading the kept manifests finds it.
+      if (changed) _liveManifests.add(manifest);
       return manifest;
     } on LakePackException catch (e) {
       failure = e;

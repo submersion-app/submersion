@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/region_depth_store.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -46,6 +47,8 @@ Future<List<GeoPoint>> _knownDiveSiteLocations(Ref ref) async {
 /// settings page's reload action can reuse the exact same list
 /// [SwissBathy3dSource]'s sibling pre-cache already reads, instead of
 /// querying [siteRepositoryProvider] a second, independent way.
+const _log = LoggerService('bathymetryProviders');
+
 final knownDiveSiteLocationsProvider = FutureProvider<List<GeoPoint>>(
   (ref) => _knownDiveSiteLocations(ref),
 );
@@ -101,7 +104,6 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
   if (swissSource == null) return null;
   try {
     final db = LocalCacheDatabaseService.instance.database;
-    late final BathymetryRepository repository;
     final lakePack = LakePackSource(
       // Held by a listener until it settles: read unlistened, the locator
       // disposes itself during its first load and answers null.
@@ -110,18 +112,8 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
       // Where the pack's lakes lie, without the network: a site far from
       // all of them never waits on the pack or fails because of it.
       knownWaters: () => ref.read(lakeKnownWatersProvider.future),
-      // Grids of lake revisions no longer published go when a manifest is
-      // first seen; cached rows never expire on their own. Only a manifest
-      // fetched from the network decides that: a copy read from disk while
-      // offline can be older than the revision the rows were cached under.
-      onManifest: (manifest) async {
-        if (!ref.read(lakePackClientProvider).fetchedLive(manifest)) return;
-        await repository.clearStaleLakePackRows(
-          LakePackSource.gridSourceIds(manifest),
-        );
-      },
     );
-    return repository = BathymetryRepository(
+    final repository = BathymetryRepository(
       db: db,
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as
@@ -144,6 +136,23 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         ],
       ),
     );
+    // Grids of lake revisions no longer published go as soon as a new
+    // manifest arrives from the network, whichever screen fetched it: cached
+    // rows never expire on their own, and a view served from the cache never
+    // reaches the pack to find out. Only a live manifest decides that: a copy
+    // read from disk while offline can be older than the rows' revision.
+    final live = ref.watch(lakePackClientProvider).liveManifests.listen((
+      manifest,
+    ) {
+      repository
+          .clearStaleLakePackRows(LakePackSource.gridSourceIds(manifest))
+          .catchError((Object e) {
+            _log.warning('Could not drop stale lake grids', error: e);
+          })
+          .ignore();
+    });
+    ref.onDispose(live.cancel);
+    return repository;
   } on StateError {
     return null;
   }
