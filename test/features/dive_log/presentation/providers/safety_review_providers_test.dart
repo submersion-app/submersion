@@ -589,6 +589,32 @@ void main() {
       );
     });
 
+    // Review of #5711: a review synced from a peer can differ in the last
+    // bit of a value computed with math.exp or math.pow. Compared by value,
+    // it would never match and the two devices would rewrite it in turn.
+    test('a partial review from a peer with a value off in the last bit is '
+        'not saved again', () async {
+      final first = await review(inputs: teamWithABrokenRecording());
+      final saved = first.saved!;
+      final fromPeer = SafetyReview(
+        diveId: saved.diveId,
+        engineVersion: saved.engineVersion,
+        reviewedAt: saved.reviewedAt,
+        inputsHash: saved.inputsHash,
+        findings: [
+          for (final f in saved.findings)
+            f.copyWith(value: f.value == null ? null : f.value! + 1e-12),
+        ],
+      );
+
+      final again = await review(
+        inputs: teamWithABrokenRecording(),
+        stored: (_) => fromPeer,
+      );
+
+      expect(again.saves, 0);
+    });
+
     test('that cannot be judged is passed over and the review saved', () async {
       final repo = await review(
         inputs: _CompanionInputs(),

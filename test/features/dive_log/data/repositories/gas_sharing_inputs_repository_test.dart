@@ -269,6 +269,25 @@ void main() {
       expect((await repo.findCompanions('own')).companions, isEmpty);
     });
 
+    test('a (0, 0) position stands for none and rules nothing out', () async {
+      await insertSite('reef', 25.0, -80.0);
+      await insertSite('unplaced', 0.0, 0.0);
+      await insertDive('own', diverId: 'a', siteId: 'reef');
+      await insertDive('at-unplaced', diverId: 'b', siteId: 'unplaced');
+      // A computer that had no fix logged (0, 0); its site places it.
+      await insertDive(
+        'no-fix',
+        diverId: 'c',
+        siteId: 'reef',
+        entryFix: (0.0, 0.0),
+        offsetMs: 1000,
+      );
+
+      final found = await repo.findCompanions('own');
+
+      expect(found.companions.map((c) => c.diveId), ['at-unplaced', 'no-fix']);
+    });
+
     test('the revision moves when a companion comes or goes', () async {
       await insertDive('own', diverId: 'a');
       await insertDive('buddy', diverId: 'b');

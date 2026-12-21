@@ -157,22 +157,25 @@ Future<SafetyReview?> _reviewDive(
   final inputsHash = gasSharing.complete
       ? reviewInputs
       : '$reviewInputs$_partialInputs';
+  // A partial review already stored under these same inputs is not saved
+  // again: a save ticks the detail-change stream this provider rebuilds on,
+  // and every rebuild would read the same broken recording and save once
+  // more. Every input the result depends on is in the hash, so the findings
+  // are not compared: their values come from math.exp and math.pow, which
+  // can differ in the last bit between platforms, and a review synced from
+  // a peer would then never match and bounce between the two.
+  if (!gasSharing.complete &&
+      stored != null &&
+      stored.engineVersion == SafetyReviewService.engineVersion &&
+      stored.inputsHash == inputsHash) {
+    return stored;
+  }
   final findings = const SafetyReviewService().review(
     diveId: diveId,
     analysis: analysis,
     now: now,
     gasSharing: gasSharing.periods,
   );
-  // The same partial result read again is not saved again: a save ticks the
-  // detail-change stream this provider rebuilds on, and every rebuild would
-  // read the same broken recording and save once more.
-  if (!gasSharing.complete &&
-      stored != null &&
-      stored.engineVersion == SafetyReviewService.engineVersion &&
-      stored.inputsHash == inputsHash &&
-      _sameFindings(stored.findings, findings)) {
-    return stored;
-  }
   // Return what was stored, not the engine's raw output: a kept finding
   // keeps its stored id and dismissal, and a dismiss must address that id.
   return repo.saveReview(
@@ -189,21 +192,6 @@ Future<SafetyReview?> _reviewDive(
 /// Appended to the inputs of a review whose gas sharing rule could not read
 /// every dive it had to, so the review never reads as current.
 const _partialInputs = ';partial';
-
-/// Whether [a] and [b] hold the same findings, by what the engine decides
-/// (rule, span, severity, value) and not by id or dismissal.
-bool _sameFindings(List<SafetyFinding> a, List<SafetyFinding> b) {
-  String key(SafetyFinding f) =>
-      '${f.ruleId.dbValue}|${f.startTimestamp}|${f.endTimestamp}|'
-      '${f.severity.dbValue}|${f.value}';
-  final left = [for (final f in a) key(f)]..sort();
-  final right = [for (final f in b) key(f)]..sort();
-  if (left.length != right.length) return false;
-  for (var i = 0; i < left.length; i++) {
-    if (left[i] != right[i]) return false;
-  }
-  return true;
-}
 
 /// The periods in which [diveId]'s diver shared a cylinder with the diver of
 /// any of [companions], and whether every dive the rule had to read could

@@ -189,16 +189,20 @@ class GasSharingInputsRepository {
     String lon,
     String siteLat,
     String siteLon,
-  ) {
-    final entryLat = row.read<double?>(lat);
-    final entryLon = row.read<double?>(lon);
-    if (entryLat != null && entryLon != null) {
-      return GeoPoint(entryLat, entryLon);
-    }
-    final atLat = row.read<double?>(siteLat);
-    final atLon = row.read<double?>(siteLon);
-    if (atLat != null && atLon != null) return GeoPoint(atLat, atLon);
-    return null;
+  ) =>
+      _plausible(row.read<double?>(lat), row.read<double?>(lon)) ??
+      _plausible(row.read<double?>(siteLat), row.read<double?>(siteLon));
+
+  /// [latitude] and [longitude] as a point, or null when they are not a
+  /// usable position: missing, out of range, or the (0, 0) that stands in
+  /// for an unknown one. Such a pair rules nothing out.
+  static GeoPoint? _plausible(double? latitude, double? longitude) {
+    if (latitude == null || longitude == null) return null;
+    if (!latitude.isFinite || !longitude.isFinite) return null;
+    if (latitude < -90 || latitude > 90) return null;
+    if (longitude < -180 || longitude > 180) return null;
+    if (latitude == 0 && longitude == 0) return null;
+    return GeoPoint(latitude, longitude);
   }
 
   static bool _apart(GeoPoint? a, GeoPoint? b) =>
