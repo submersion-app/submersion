@@ -163,6 +163,39 @@ void main() {
     expect(periods.single.startTimestamp, closeTo(1200, 60));
   });
 
+  // Review of #5711: each series is timed from its own start, so two divers
+  // who entered together line up at a shift near 0 whatever their clocks
+  // say, and the clocks of two dive computers are often minutes apart.
+  test('a buddy whose clock is five minutes off is lined up by the '
+      'profiles', () {
+    // Down to 20 m over two minutes and up over the last three, so the
+    // profiles agree at one shift only.
+    final shaped = [
+      for (var t = 0; t <= diveSeconds; t += 10)
+        (
+          t: t,
+          value: t < 120
+              ? t / 6
+              : t > diveSeconds - 180
+              ? (diveSeconds - t) / 9
+              : 20.0,
+        ),
+    ];
+    final periods = detector.detect(
+      own: GasSharingSeries(depths: shaped, pressures: pressures(inPeriod: 0)),
+      buddy: GasSharingSeries(
+        depths: shaped,
+        pressures: pressures(inPeriod: 6),
+      ),
+      // The two entered together; the buddy's clock runs 300 s fast.
+      buddyStartOffsetSeconds: 300,
+    );
+
+    expect(periods, hasLength(1));
+    expect(periods.single.startTimestamp, closeTo(1200, 30));
+    expect(periods.single.endTimestamp, closeTo(1680, 30));
+  });
+
   test('two periods in one dive are two findings', () {
     List<GasSharingSample> twice(double inPeriod) {
       final samples = <GasSharingSample>[];

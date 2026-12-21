@@ -88,8 +88,9 @@ class GasSharingDetector {
   /// two, which is under it.
   static const double maxPressureRiseBar = 5.0;
 
-  /// How far the two computers' clocks may disagree, and the step the
-  /// search for the offset takes.
+  /// How far either side of a start together and of the clocks' offset the
+  /// search for the shift between two profiles reaches, and the step it
+  /// takes.
   static const int maxClockOffsetSeconds = 120;
   static const int _offsetStepSeconds = 10;
   static const int _stepSeconds = 10;
@@ -197,31 +198,35 @@ class GasSharingDetector {
     return periods;
   }
 
-  /// [startOffset] corrected by up to [maxClockOffsetSeconds] to the shift at
-  /// which the two depth profiles agree best. Two computers on one dive
-  /// start a few seconds apart and their clocks drift by more.
+  /// [startOffset] corrected to the shift at which the two depth profiles
+  /// agree best. Each series is timed from its own start, so two divers who
+  /// entered together are at a shift near 0 whatever their clocks say, and
+  /// a buddy who entered later is near the clocks' offset: dive computer
+  /// clocks are often minutes apart. The search covers both, each
+  /// [maxClockOffsetSeconds] either side, and a tie keeps the shift nearest
+  /// the clocks' own.
   int _alignedOffset(
     GasSharingSeries own,
     GasSharingSeries buddy,
     int startOffset,
   ) {
+    final probes = _probes(own.depths);
+    // Whole steps either side of startOffset, so it is itself a candidate.
+    final below = _ceilSteps(maxClockOffsetSeconds + math.max(0, startOffset));
+    final above = _ceilSteps(maxClockOffsetSeconds + math.max(0, -startOffset));
     var best = startOffset;
     var bestError = double.infinity;
-    for (
-      var delta = -maxClockOffsetSeconds;
-      delta <= maxClockOffsetSeconds;
-      delta += _offsetStepSeconds
-    ) {
+    for (var delta = -below; delta <= above; delta += _offsetStepSeconds) {
       final candidate = startOffset + delta;
       var sum = 0.0;
       var count = 0;
-      for (final sample in own.depths) {
+      for (final sample in probes) {
         final other = _interpolate(buddy.depths, sample.t - candidate);
         if (other == null) continue;
         sum += (sample.value - other).abs();
         count++;
       }
-      if (count < own.depths.length ~/ 2) continue;
+      if (count == 0 || count < probes.length ~/ 2) continue;
       final error = sum / count;
       // A tie keeps the offset nearest the clocks' own.
       if (error < bestError - 1e-9 ||
@@ -232,6 +237,22 @@ class GasSharingDetector {
       }
     }
     return best;
+  }
+
+  /// [seconds] rounded up to whole offset steps.
+  int _ceilSteps(int seconds) =>
+      (seconds + _offsetStepSeconds - 1) ~/
+      _offsetStepSeconds *
+      _offsetStepSeconds;
+
+  /// [depths] thinned to one sample per [_stepSeconds], so the offset search
+  /// costs the same on a profile sampled every second as on a sparse one.
+  List<GasSharingSample> _probes(List<GasSharingSample> depths) {
+    final probes = <GasSharingSample>[];
+    for (final s in depths) {
+      if (probes.isEmpty || s.t - probes.last.t >= _stepSeconds) probes.add(s);
+    }
+    return probes;
   }
 
   List<GasSharingSample> _shifted(List<GasSharingSample> series, int by) => [

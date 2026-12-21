@@ -197,6 +197,27 @@ void main() {
       expect((await repo.findCompanions('own')).revision, isNot(before));
     });
 
+    // Review of #5711: after a peer's clock ran ahead, a new stamp keeps the
+    // physical time and moves only the counter.
+    test('the revision moves when only a gas switch clock\'s counter '
+        'does', () async {
+      await insertDive('own', diverId: 'a');
+      await insertDive('buddy', diverId: 'b');
+      await insertTank('buddy', 'buddy-tank');
+      await insertTank('buddy', 'deco-tank');
+      await insertSwitch('buddy', 'buddy-tank', id: 'sw');
+      Future<void> stamp(String tankId, String hlc) =>
+          (db.update(db.gasSwitches)..where((t) => t.id.equals('sw'))).write(
+            GasSwitchesCompanion(tankId: Value(tankId), hlc: Value(hlc)),
+          );
+      await stamp('buddy-tank', '001750000000000:000001:node');
+      final before = (await repo.findCompanions('own')).revision;
+
+      await stamp('deco-tank', '001750000000000:000002:node');
+
+      expect((await repo.findCompanions('own')).revision, isNot(before));
+    });
+
     test('the revision moves when a companion comes or goes', () async {
       await insertDive('own', diverId: 'a');
       await insertDive('buddy', diverId: 'b');

@@ -142,14 +142,16 @@ Future<SafetyReview?> _reviewDive(
   // cancel the awaits, so this build has to stand down itself.
   if (superseded) return stored;
 
-  final List<GasSharingPeriod> gasSharing;
+  List<GasSharingPeriod> gasSharing;
   try {
     gasSharing = await _gasSharingPeriods(gasSharingInputs, diveId, companions);
   } on GasSharingInputsUnreadable {
-    // Saving now would drop the stored gas sharing findings, dismissals and
-    // all, under inputs that then read as current. Keep the stored review
-    // until the dives can be read.
-    return stored;
+    // A dive the rule reads could not be read. Keep the periods the stored
+    // review found, so their findings and dismissals survive, and grade the
+    // rest. Returning the stored review instead would let one buddy's broken
+    // recording stop this dive's review for good, a dive never reviewed
+    // would have none at all, and Analyze all dives would count it as done.
+    gasSharing = _storedGasSharingPeriods(stored);
   }
   if (superseded) return stored;
 
@@ -197,6 +199,22 @@ Future<List<GasSharingPeriod>> _gasSharingPeriods(
   if (buddies.isEmpty) return const [];
   return const GasSharingDetector().detectAll(own: own, buddies: buddies);
 }
+
+/// The gas sharing periods of [stored]'s findings, dismissed ones included,
+/// so a review saved with them keeps each finding's id and dismissal. None
+/// when there is no stored review, or it predates the rule.
+List<GasSharingPeriod> _storedGasSharingPeriods(SafetyReview? stored) => [
+  for (final f in stored?.findings ?? const <SafetyFinding>[])
+    if (f.ruleId == SafetyRuleId.gasSharing &&
+        f.startTimestamp != null &&
+        f.endTimestamp != null &&
+        f.value != null)
+      GasSharingPeriod(
+        startTimestamp: f.startTimestamp!,
+        endTimestamp: f.endTimestamp!,
+        rateRatio: f.value!,
+      ),
+];
 
 /// The inputs a review records: the settings [fingerprint], plus
 /// [historyRevision] when it has a residual history to record, plus

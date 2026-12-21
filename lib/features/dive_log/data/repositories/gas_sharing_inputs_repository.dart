@@ -87,10 +87,15 @@ class GasSharingInputsRepository {
   /// replaced recording. Only synced values: the token is stored in the
   /// review, which syncs, so a device-local term such as a rowid would make
   /// every peer read every other's review as stale.
+  ///
+  /// A switch's clock counts by its physical time and its counter, summed
+  /// apart as [diveSourceStampSql] does for tanks: after a peer's clock ran
+  /// ahead, a new stamp keeps that physical time and moves only the counter.
   static String _stampSql(String alias) =>
       '(${diveSourceStampSql(alias)} + '
       'COALESCE((SELECT COUNT(*) + SUM(stamp_gs.timestamp) + '
-      'SUM(COALESCE(CAST(substr(stamp_gs.hlc, 1, 15) AS INTEGER), 0)) '
+      'SUM(COALESCE(CAST(substr(stamp_gs.hlc, 1, 15) AS INTEGER), 0)) + '
+      'SUM(COALESCE(CAST(substr(stamp_gs.hlc, 17, 6) AS INTEGER), 0)) '
       'FROM gas_switches stamp_gs WHERE stamp_gs.dive_id = $alias.id), 0))';
 
   /// The open-circuit dives other profiles logged at the time of [diveId],
