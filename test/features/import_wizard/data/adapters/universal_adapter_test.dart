@@ -64,6 +64,13 @@ import 'package:submersion/features/import_wizard/domain/models/import_bundle.da
     show ImportEntityType;
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
+import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
+import 'package:submersion/features/media/data/services/local_file_link_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/universal_import/data/services/imported_diver_profile_writer.dart';
+import 'package:submersion/features/universal_import/domain/services/diver_profile_fill.dart';
+import 'package:submersion/features/universal_import/domain/services/import_media_resolver.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
@@ -226,6 +233,54 @@ class _TestableImportNotifier extends UniversalImportNotifier {
   void setCurrentStep(ImportWizardStep step) {
     state = state.copyWith(currentStep: step);
   }
+
+  void setPhotoResolution(ImportMediaResolution resolution) {
+    state = state.copyWith(photoResolution: resolution);
+  }
+}
+
+/// Records each profile fill instead of writing it (#5944).
+class _RecordingProfileWriter extends Fake
+    implements ImportedDiverProfileWriter {
+  final fills = <(String, DiverProfileValues)>[];
+
+  @override
+  Future<int> fillEmptyFields(String diverId, DiverProfileValues values) async {
+    fills.add((diverId, values));
+    return 1;
+  }
+}
+
+/// Cancels [token] while linking the first photo, as a user pressing
+/// Cancel during the Photos phase does.
+class _CancellingLinkService extends Fake implements LocalFileLinkService {
+  _CancellingLinkService(this.token);
+
+  final ImportCancellationToken token;
+
+  @override
+  Future<Set<String>> linkedPathsForDive(String diveId) async => {};
+
+  @override
+  Future<MediaItem?> linkFileForDive({
+    required String path,
+    required String diveId,
+    required Set<String> linkedPaths,
+    DateTime? takenAt,
+    DateTime? fallbackTakenAt,
+    double? latitude,
+    double? longitude,
+    String? caption,
+  }) async {
+    token.cancel();
+    return MediaItem(
+      id: 'm1',
+      mediaType: MediaType.photo,
+      takenAt: _now,
+      createdAt: _now,
+      updatedAt: _now,
+    );
+  }
 }
 
 /// Helper to run adapter operations inside a widget tree that provides a
@@ -310,6 +365,7 @@ List<Override> _fullOverrides({
   MockCourseRepository? mockCourseRepo,
   MockTankPresetRepository? mockTankPresetRepo,
   AppSettings settings = const AppSettings(),
+  ImportMediaResolution? photoResolution,
 }) {
   final diveRepo = mockDiveRepo ?? MockDiveRepository();
   final siteRepo = mockSiteRepo ?? MockSiteRepository();
@@ -349,6 +405,7 @@ List<Override> _fullOverrides({
       if (fileNames.isNotEmpty) notifier.setFiles(fileNames);
       if (pickedFiles.isNotEmpty) notifier.setPickedFiles(pickedFiles);
       if (detectionResult != null) notifier.setDetectionResult(detectionResult);
+      if (photoResolution != null) notifier.setPhotoResolution(photoResolution);
       return notifier;
     }),
     settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
@@ -2519,6 +2576,115 @@ void main() {
           // No data to import, so counts should be empty.
           expect(result.importedCounts, isEmpty);
           expect(result.consolidatedCount, equals(0));
+        },
+      );
+    });
+  });
+
+  group('performImport() - diver profile fill (#5944)', () {
+    ImportPayload payloadWithProfile() => ImportPayload(
+      entities: {
+        ui.ImportEntityType.dives: [
+          {
+            'dateTime': DateTime(2026, 3, 15, 10, 0),
+            'maxDepth': 20.0,
+            'runtime': const Duration(minutes: 30),
+          },
+        ],
+        ui.ImportEntityType.media: [
+          {'filename': '/storage/DiveMate/Media/reef.jpg', '_diveIndex': 0},
+        ],
+      },
+      metadata: const {
+        ImportPayload.diverProfileKey: {'email': 'alex@example.test'},
+      },
+    );
+
+    MockDiveRepository diveRepo() {
+      final repo = MockDiveRepository();
+      when(repo.createDive(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as Dive,
+      );
+      return repo;
+    }
+
+    MockTankPresetRepository presetRepo() {
+      final repo = MockTankPresetRepository();
+      when(repo.getPresetById(any)).thenAnswer((_) async => null);
+      return repo;
+    }
+
+    const resolution = ImportMediaResolution(
+      resolvedPathByIndex: {0: '/photos/reef.jpg'},
+      reRootedCount: 1,
+      filenameOnlyCount: 0,
+      notFoundCount: 0,
+    );
+
+    testWidgets('fills the active profile once the import is done', (
+      tester,
+    ) async {
+      final writer = _RecordingProfileWriter();
+      await _runWithAdapter(
+        tester,
+        overrides: [
+          ..._fullOverrides(
+            payload: payloadWithProfile(),
+            diver: _testDiver(),
+            mockDiveRepo: diveRepo(),
+            mockTankPresetRepo: presetRepo(),
+          ),
+          importedDiverProfileWriterProvider.overrideWithValue(writer),
+        ],
+        callback: (adapter) async {
+          final bundle = await adapter.buildBundle();
+          await adapter.performImport(bundle, {
+            wizard.ImportEntityType.dives: {0},
+          }, {});
+
+          expect(writer.fills, hasLength(1));
+          expect(writer.fills.single.$1, _testDiver().id);
+          expect(writer.fills.single.$2.email, 'alex@example.test');
+        },
+      );
+    });
+
+    testWidgets('leaves the profile alone when the user cancels during the '
+        'Photos phase', (tester) async {
+      // The dives are in by then; only a run that completes may fill the
+      // profile, so a cancel at any point leaves it as it was.
+      final writer = _RecordingProfileWriter();
+      final token = ImportCancellationToken();
+      await _runWithAdapter(
+        tester,
+        overrides: [
+          ..._fullOverrides(
+            payload: payloadWithProfile(),
+            diver: _testDiver(),
+            mockDiveRepo: diveRepo(),
+            mockTankPresetRepo: presetRepo(),
+            photoResolution: resolution,
+          ),
+          importedDiverProfileWriterProvider.overrideWithValue(writer),
+          localFileLinkServiceProvider.overrideWithValue(
+            _CancellingLinkService(token),
+          ),
+        ],
+        callback: (adapter) async {
+          final bundle = await adapter.buildBundle();
+          final result = await adapter.performImport(
+            bundle,
+            {
+              wizard.ImportEntityType.dives: {0},
+              wizard.ImportEntityType.media: {0},
+            },
+            {},
+            cancelToken: token,
+          );
+
+          expect(token.isCancelled, isTrue);
+          expect(result.importedCounts[wizard.ImportEntityType.dives], 1);
+          expect(writer.fills, isEmpty);
         },
       );
     });

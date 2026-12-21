@@ -7,11 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_crop_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_cleanup.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
 
 import '../../../helpers/temp_dir.dart';
 import 'identification_fixtures.dart';
@@ -24,6 +27,7 @@ void main() {
   late IdentificationEmbeddingRepository embeddings;
   late IdentificationCropStore crops;
   late IdentificationCleanup cleanup;
+  late DiverMarkRepository divers;
 
   final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]);
 
@@ -36,10 +40,12 @@ void main() {
     identifications = MediaIdentificationRepository(database: library);
     embeddings = IdentificationEmbeddingRepository(database: local);
     crops = IdentificationCropStore(supportPath: () async => support.path);
+    divers = DiverMarkRepository(database: local);
     cleanup = IdentificationCleanup(
       identifications: identifications,
       embeddings: embeddings,
       crops: crops,
+      divers: divers,
     );
   });
   tearDown(() async {
@@ -85,6 +91,62 @@ void main() {
     expect(await embeddings.get(['i1'], classifierId: 'clf'), isEmpty);
     expect(await crops.allPresent('m1', ['i1']), isFalse);
     expect(await identifications.forMedia('m2'), hasLength(1));
+  });
+
+  group('diver marks (issue #5887)', () {
+    Future<void> checked(String mediaId) => divers.store(mediaId, 'p1', [
+      const DetectedBox(
+        box: IdentificationBox(x: 0.1, y: 0.1, width: 0.2, height: 0.5),
+        score: 0.8,
+      ),
+    ]);
+
+    test('a final delete removes the photo\'s diver check', () async {
+      await seed('m1', 'i1');
+      await checked('m1');
+      await checked('m2');
+
+      await cleanup.onMediaDeleted(['m1'], undoable: false);
+
+      expect(await divers.checkFor('m1'), isNull);
+      expect(await divers.checkFor('m2'), isNotNull);
+    });
+
+    test('a delete held for undo keeps it', () async {
+      await seed('m1', 'i1');
+      await checked('m1');
+
+      await cleanup.onMediaDeleted(['m1'], undoable: true);
+
+      expect(await divers.checkFor('m1'), isNotNull);
+    });
+
+    test('the launch sweep removes the check of media that is gone, even '
+        'one checked after its delete began', () async {
+      await addMedia('m-live');
+      await seed('m-live', 'i1');
+      await seed('m-gone', 'i2');
+      await checked('m-live');
+      await checked('m-gone');
+      await library.customStatement(
+        'INSERT INTO deletion_log (id, entity_type, record_id, deleted_at) '
+        "VALUES ('t1', 'media', 'm-gone', 1)",
+      );
+
+      await cleanup.sweepOrphans();
+
+      expect(await divers.checkFor('m-gone'), isNull);
+      expect(await divers.checkFor('m-live'), isNotNull);
+    });
+
+    test('clearing removes this logbook\'s checks', () async {
+      await seed('m1', 'i1');
+      await checked('m1');
+
+      await cleanup.clearAll();
+
+      expect(await divers.checkFor('m1'), isNull);
+    });
   });
 
   test('the sweep removes what belongs to media that is gone', () async {

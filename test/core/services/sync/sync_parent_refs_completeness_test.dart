@@ -94,6 +94,7 @@ void main() {
     'site_species': 'siteSpecies',
     'media_species': 'mediaSpecies',
     'media_people': 'mediaPeople',
+    'media_diver_dismissals': 'mediaDiverDismissals',
     'media_identification_runs': 'mediaIdentificationRuns',
     'media_identifications': 'mediaIdentifications',
     'media_identification_crops': 'mediaIdentificationCrops',

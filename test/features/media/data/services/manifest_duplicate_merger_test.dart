@@ -4,6 +4,7 @@ import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_diver_dismissal_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
@@ -338,6 +339,40 @@ void main() {
       final moments = {for (final t in await onTwin()) t.videoPositionMs};
       expect(moments, {3000, 20000});
     });
+  });
+
+  group('diver dismissals (issue #5887)', () {
+    final dismissals = MediaDiverDismissalRepository();
+    const mark = IdentificationBox(x: 0.2, y: 0.1, width: 0.3, height: 0.6);
+    const beside = IdentificationBox(x: 0.6, y: 0.1, width: 0.3, height: 0.6);
+
+    test('a dismissal the twin lacks is carried with the same id on every '
+        'device', () async {
+      final p = await pair();
+      final d = await dismissals.add('old', mark);
+
+      await merger.merge([p]);
+
+      final carried = (await dismissals.forMedia('new')).single;
+      expect(carried.id, mergedDismissalId('new', d.id));
+      expect(carried.box, mark);
+    });
+
+    test(
+      'one the twin already has is not doubled; another is carried',
+      () async {
+        final p = await pair();
+        await dismissals.add('old', mark);
+        await dismissals.add('old', beside);
+        await dismissals.add('new', mark);
+
+        await merger.merge([p]);
+
+        final boxes = [for (final d in await dismissals.forMedia('new')) d.box];
+        expect(boxes, hasLength(2));
+        expect(boxes, containsAll([mark, beside]));
+      },
+    );
   });
 
   test('a dismissed app tag is taken from the twin too, with the '

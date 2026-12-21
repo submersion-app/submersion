@@ -27,6 +27,7 @@ import 'package:submersion/core/database/tables/identification_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
 import 'package:submersion/core/database/tables/media_equipment_tables.dart';
 import 'package:submersion/core/database/tables/owner_link_tables.dart';
+import 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
 import 'package:submersion/core/database/tables/media_tables.dart';
 import 'package:submersion/core/database/tables/pre_dive_tables.dart';
@@ -77,6 +78,7 @@ export 'package:submersion/core/database/tables/identification_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
 export 'package:submersion/core/database/tables/media_equipment_tables.dart';
 export 'package:submersion/core/database/tables/owner_link_tables.dart';
+export 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
 export 'package:submersion/core/database/tables/media_tables.dart';
 export 'package:submersion/core/database/tables/pre_dive_tables.dart';
@@ -155,6 +157,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     MediaTags,
     // People tagged on photos and videos (v326, issue #1745)
     MediaPeople,
+    // Found divers not to be asked about (v462, issue #5887)
+    MediaDiverDismissals,
     // Gear linked to photos and videos (v395, issue #5046)
     MediaEquipment,
     // The records a photo, video or document belongs to (v433, issue #5272)
@@ -376,7 +380,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 459;
+  static const int currentSchemaVersion = 462;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2189,6 +2193,14 @@ class AppDatabase extends _$AppDatabase {
     // passed them (#5844, #5850, #5940): a database past a rung never runs
     // it.
     459,
+    // v460: courses.cost and courses.cost_currency (issue #5912). Nullable
+    // columns an older peer omits, so the floor does not move.
+    460,
+    // v462: media_diver_dismissals, found divers not to be asked about
+    // (issue #5887). A new synced table; the floor does not move.
+    // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,
+    // #5735); numbered 462: open #5962 claims 460 and #5975 461.
+    462,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

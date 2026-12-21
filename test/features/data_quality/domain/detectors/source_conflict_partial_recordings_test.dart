@@ -11,8 +11,10 @@ void main() {
   const det = SourceConflictDetector();
   final entry = DateTime.utc(2026, 7, 1, 10);
 
-  test('v3 retires the findings partial recordings raised', () {
-    expect(det.version, 3);
+  // v3 retired the findings partial recordings raised (#5610); v4 retires
+  // those a logbook spanning the primary raised (#5925).
+  test('v4 retires the findings spanning logbooks raised', () {
+    expect(det.version, 4);
   });
 
   // Issue #5610: recordings that cover only part of the primary's window.

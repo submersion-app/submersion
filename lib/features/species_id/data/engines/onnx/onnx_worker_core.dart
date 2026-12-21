@@ -101,6 +101,10 @@ class OnnxWorkerCore {
   FrameBoxes detect(RgbaImage frame) =>
       _withFallback((pipeline) => pipeline.detectFrame(frame));
 
+  /// The people in [image] alone (issue #5887).
+  PeopleAnalysis detectPeople(RgbaImage image) =>
+      _withFallback((pipeline) => pipeline.detectPeopleOnly(image));
+
   VisionMomentCrop? cropAndEmbed(RgbaImage frame, IdentificationBox box) =>
       _withFallback((pipeline) => pipeline.cropAndEmbed(frame, box));
 

@@ -6476,6 +6476,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Link the certifications earned from this course';
 
   @override
+  String get courses_field_cost => 'Cost';
+
+  @override
+  String get courses_field_costCurrency => 'Currency';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (default)';
+  }
+
+  @override
   String get courses_field_location => 'Location';
 
   @override
@@ -6498,6 +6509,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'Instructor #';
+
+  @override
+  String get courses_label_cost => 'Cost';
 
   @override
   String get courses_label_location => 'Location';
@@ -24824,6 +24838,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planning_summary_savedPlans => 'Saved plans';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'These plans changed in the meantime, so nothing was deleted. Check them and try again.';
+
+  @override
   String get planning_summary_noPlans => 'No saved plans yet';
 
   @override
@@ -31919,6 +31937,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_speciesId_model => 'Model';
 
   @override
+  String get settings_speciesId_diverModel => 'Find divers in photos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marks the divers on your photos, so you can say who each one is.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Not downloaded';
 
   @override
@@ -38584,7 +38609,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.';
+      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'About Import';
@@ -38595,7 +38624,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud';
+      'CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'File Import';
@@ -38683,7 +38716,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transfer_section_exportTitle => 'File Export';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV, UDDF files';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF, and logbooks from other apps';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV, UDDF files';
 
   @override
   String get transfer_section_importTitle => 'File Import';
@@ -40799,7 +40836,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.';
+      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -41161,6 +41202,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Review';
+
+  @override
+  String get universalImport_step_selectFile => 'Select File';
+
+  @override
+  String get universalImport_step_confirmSource => 'Confirm Source';
+
+  @override
+  String get universalImport_step_mapFields => 'Map Fields';
+
+  @override
+  String get universalImport_step_divers => 'Divers';
+
+  @override
+  String get universalImport_step_photos => 'Photos';
+
+  @override
+  String get importWizard_step_scan => 'Scan';
+
+  @override
+  String get importWizard_step_confirm => 'Confirm';
+
+  @override
+  String get importWizard_step_download => 'Download';
+
+  @override
+  String get importWizard_step_signIn => 'Sign In';
+
+  @override
+  String get importWizard_step_fetch => 'Fetch';
+
+  @override
+  String get importWizard_step_permissions => 'Permissions';
+
+  @override
+  String get importWizard_step_dateRange => 'Date Range';
+
+  @override
+  String get importWizard_step_files => 'Files';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'Detected $format file';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'File format not recognized';
+
+  @override
+  String get universalImport_detected_sqlite => 'Detected SQLite database';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'Detected $app $format file';
+  }
 
   @override
   String get universalImport_title => 'File Import';
@@ -51416,6 +51512,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Instructor Number';
 
   @override
+  String get enum_courseField_cost => 'Cost';
+
+  @override
   String get enum_courseField_location => 'Location';
 
   @override
@@ -51444,6 +51543,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'Instr. #';
+
+  @override
+  String get enum_courseField_cost_short => 'Cost';
 
   @override
   String get enum_courseField_location_short => 'Location';
@@ -60316,6 +60418,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Unnamed fish';
 
   @override
+  String get media_species_unnamedDiver => 'Unnamed diver, tap to name';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Unnamed diver';
+
+  @override
   String media_species_moreChips(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61022,6 +61130,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Who is this?';
+
+  @override
+  String get media_people_dismissMark => 'Don\'t ask about this one';
 
   @override
   String get media_people_searchHint => 'Search buddies';
@@ -64059,6 +64170,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'Battery: $start V → $end V ($change V)';
   }
+
+  @override
+  String get navTrack_console_title => 'Console settings';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan loaded';
+
+  @override
+  String get navTrack_console_mode => 'Mode';
+
+  @override
+  String get navTrack_console_calibration => 'Compass calibration';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Age $age · quality $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declination';
+
+  @override
+  String get navTrack_console_deviation => 'Deviation';
+
+  @override
+  String get navTrack_console_distanceLog => 'Distance measurement';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'External sensor, $pulses pulses per 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Constant speed, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Mounting angle';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Selected target';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Unnamed plan';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Waypoint $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance at $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'This plan has no start point, so it is not drawn on the map.';
+
+  @override
+  String get navTrack_console_planStart => 'Start';
+
+  @override
+  String get navTrack_map_showPlan => 'Show planned course';
+
+  @override
+  String get navTrack_map_hidePlan => 'Hide planned course';
 
   @override
   String get navTrack_detail_noDiveLinked => 'No dive linked';

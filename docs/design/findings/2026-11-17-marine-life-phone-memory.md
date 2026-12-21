@@ -268,8 +268,88 @@ not a limit for the app):
   against an app limit, which iOS has and Android does not, so on Android
   it comes out negative. It should be left out there, as it is on a Mac.
 
+## With the diver model (issue #5887)
+
+Measured 2026-12-19 on the Mac (Apple M5 Pro) with the pack's vision tool,
+which compiles the app's own `VisionPipeline.swift`: the published pack's
+two detectors and classifier, 40 Commons diver photos, read by
+`/usr/bin/time -l`, twice each way.
+
+| Diver model | Peak footprint | Maximum resident | Divers found |
+| --- | --- | --- | --- |
+| Not loaded | 389 MiB | 1,386 MiB | none looked for |
+| Loaded (384 px, the pack's block) | 413 MiB | 1,386 MiB | 62 |
+
+The model adds about 24 MiB to the footprint on a Mac; its weights stay
+file-mapped, as the animal models' do. The phone and the ONNX platforms
+are measured with the app's own readout before diver finding is turned on
+by default (slice 3's design, section 7).
+
+### On an iPhone
+
+Measured the same day on the iPhone 17 Pro Max (12 GB, iOS 27.2.1) with a
+Memtest profile build made as in November (its own bundle id, no
+entitlements), the pack served from the Mac with the diver model added to
+the published manifest. One dive with 4 photos and several videos was
+scanned twice: by Find species with diver finding on, then by Check again
+from a build with it off, installed over the first so the same media were
+read. A fresh install of a manifest with the diver model takes the model
+with the rest, so the first run had it loaded.
+
+| Stage | Diver model loaded | Not loaded |
+| --- | --- | --- |
+| Neural Engine, counted, models loaded | 800 | 697 |
+| Neural Engine, counted, photos and video | 924 to 929 | 863 to 869 |
+| Footprint, each photo analysed | 1,466 to 2,200 | 1,757 to 1,892 |
+| Footprint, video chunks | 1,822 to 2,147 | 1,017 to 1,838 |
+| Peak footprint of the run | 2,354 | 2,036 |
+| **Left at the peak** | **1,022** | **1,340** |
+
+MiB throughout; the limit was 3,376 MiB on every line, as in November.
+
+- **The diver model costs about 100 MiB of the limit while loaded** and
+  about 60 MiB more in use, both on the Neural Engine and counted, as the
+  animal models are.
+- **The run with it kept 1,022 MiB free at its peak**, twice the 512 MiB
+  the design asks for. The rest of the gap between the two peaks is the
+  app's media, since the first run followed straight after the media were
+  added.
+- **Divers were found and drawn.** The 4 photos were checked during the
+  scan and gave 14 marks, and their person dots showed in the viewer.
+  Opening the scanned photos afterwards made only the diver call and
+  stayed under the same peak (2,183 MiB, 1,193 left).
+- **Nothing was stopped.** The phone filed no JetsamEvent and no crash
+  report for the app during either run.
+- **Core ML passes; the ONNX engine is measured separately.** This run says
+  nothing about Android, Windows or Linux, which run the ONNX engine.
+
+### The ONNX engine
+
+No Android phone above the floor was at hand (the Pixel 6a is under it),
+so the model's cost was measured in ONNX Runtime 1.28 on the Mac's
+processor: the published pack's two detectors and classifier from their
+ONNX files, and the pack's diver model (the zip's `model.onnx`, 51 MiB),
+each run on 40 Commons diver photos, read by `/usr/bin/time -l`, twice
+each way with the same figures.
+
+| Diver model | Peak footprint | Maximum resident |
+| --- | --- | --- |
+| Not loaded | 3,214 to 3,216 MiB | 3,237 to 3,239 MiB |
+| Loaded | 3,398 to 3,399 MiB | 3,421 to 3,422 MiB |
+
+The model adds about 184 MiB, three and a half times its file, since ONNX
+Runtime keeps its weights in memory and its own buffers beside them:
+about 6% on top of the animal models. The design's bar asked for about
+the model's size; the maintainer turned diver finding on for every engine
+anyway on 2026-12-19, since only devices above the 6.5 GiB floor run
+identification, and an 8 GB phone has about 2.5 GB more than the Pixel 6a
+that was stopped in November. An 8 GB Android phone has not run it.
+
 ## Still open
 
+- **The diver model on an 8 GB Android phone.** Its cost is measured only
+  in ONNX Runtime on a Mac (about 184 MiB); whether an 8 GB phone stays
+  clear of the low-memory killer with it loaded is unmeasured.
 - **A 6 GB iPhone.** Its limit is unmeasured. If it is about 3 GB, as
   developers commonly report, identification's highest point here (2.4 GiB
   with a 50 MP photo open) would leave about 0.5 GB, and the app's media

@@ -235,6 +235,46 @@ void main() {
     expect(knownWater(c), 'ch-new');
   });
 
+  test('a server error is tried again after the interval', () async {
+    await keep('ch-kept');
+    var calls = 0;
+    final publishing = _publishing('ch-new');
+    final c = container((req) async {
+      if (calls++ == 0) return http.Response('', 503);
+      return publishing(req);
+    }, retryInterval: Duration.zero);
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh();
+    expect(knownWater(c), 'ch-kept');
+    await notifier.refresh();
+    expect(knownWater(c), 'ch-new');
+  });
+
+  test(
+    'a refused fetch keeps the coverage and waits for the recheck',
+    () async {
+      // A 403 from a proxy says nothing about the pack, and asking again at
+      // once will not change it.
+      await keep('ch-kept');
+      var requests = 0;
+      final c = container((req) async {
+        requests++;
+        return http.Response('', 403);
+      }, retryInterval: Duration.zero);
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      await notifier.refresh();
+      await notifier.refresh();
+      expect(requests, 1);
+      expect(knownWater(c), 'ch-kept');
+      expect(
+        (await LakePackCoverageStore(temp).load())?.manifest.waters.single.id,
+        'ch-kept',
+      );
+    },
+  );
+
   test('nothing published forgets the kept coverage', () async {
     await keep('ch-kept');
     final c = container((req) async => http.Response('', 404));

@@ -143,6 +143,13 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
         return;
       }
       _answeredAt = DateTime.now();
+      if (e.reason == LakePackFailure.httpStatus) {
+        // Refused (a 403 from a proxy, say), which says nothing about the
+        // pack: the known coverage stays, and asking again waits for the
+        // next recheck.
+        _log.warning('Lake pack refused: $e');
+        return;
+      }
       await _forget('unusable: $e');
     } on Object catch (e) {
       _failedAt = DateTime.now();
@@ -180,6 +187,13 @@ final lakeAtProvider = FutureProvider.autoDispose.family<LakeWater?, GeoPoint>((
   return locator?.waterAt(point);
 });
 
-bool _transient(LakePackException e) =>
-    e.reason == LakePackFailure.network ||
-    e.reason == LakePackFailure.httpStatus;
+/// A failure that may pass by itself: no connection, or a server error or
+/// rate limit. A 4xx such as 403 or 410 will not.
+bool _transient(LakePackException e) => switch (e.reason) {
+  LakePackFailure.network => true,
+  LakePackFailure.httpStatus => switch (e.statusCode) {
+    null || 408 || 429 => true,
+    final code => code >= 500,
+  },
+  _ => false,
+};
