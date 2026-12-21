@@ -324,6 +324,19 @@ void main() {
     );
   });
 
+  test('a replacement that failed to start is tried again', () async {
+    // Out of memory at start-up passes: left dead in its slot, a one-worker
+    // pool refused every later build with respawns still to spare.
+    final pool = await TileMeshPool.start(1);
+    addTearDown(pool.close);
+    pool.debugReplacementsDieAtStart = true;
+    await pool.debugKillWorker(0);
+    await expectLater(pool.run(job(ramp(8), 8)), throwsStateError);
+    pool.debugReplacementsDieAtStart = false;
+    final tile = await pool.run(job(ramp(16), 16, resolution: 4));
+    expect(tile.isEmpty, isFalse);
+  });
+
   test('a closed pool refuses new jobs', () async {
     final pool = await TileMeshPool.start(1);
     pool.close();

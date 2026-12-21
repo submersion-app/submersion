@@ -44,7 +44,10 @@ class ArchiveChangedException extends RangeReadException {
 
 /// Random access to the bytes of one file, local or remote.
 abstract interface class RangeSource {
-  /// [length] bytes from [offset]; fewer only at the end of the file.
+  /// [length] bytes from [offset]; fewer only at the end of the file. A
+  /// source that cannot tell the end of the file from a read cut short
+  /// refuses the read as transient, so readers can take a short read as
+  /// the file's end.
   Future<Uint8List> read(int offset, int length);
 
   /// Releases the source. A read asked for after close fails with a
@@ -215,6 +218,12 @@ class HttpRangeSource implements RangeSource {
             'got ${bytes.length} bytes of a $expected-byte range',
           );
         }
+        if (expected == null && bytes.length < length) {
+          // No Content-Range to say whether the file ends there.
+          throw RangeReadException(
+            'got ${bytes.length} of $length bytes, no Content-Range',
+          );
+        }
         return bytes;
       }
       // Every other answer is dropped unread: release its connection.
@@ -241,8 +250,8 @@ class HttpRangeSource implements RangeSource {
   /// size than the first answer's, and returns the bytes its range holds.
   /// Its bytes would be cached under the tile asked for, so the range must
   /// start at [offset] and end within the [length] asked; it may end early
-  /// only at the end of the file (else it was cut short, for now). A server
-  /// that sends no Content-Range is taken at its word.
+  /// only at the end of the file (else it was cut short, for now). Null
+  /// when the server sends no Content-Range.
   int? _checkRange(http.StreamedResponse response, int offset, int length) {
     final header = response.headers['content-range'];
     final range = parseContentRange(header);
@@ -262,10 +271,10 @@ class HttpRangeSource implements RangeSource {
       );
     }
     // A range may end early only at the end of the file. With the size
-    // unknown ("/*") that cannot be told from a cut, and the caller's own
-    // length checks judge what arrived.
+    // unknown ("/*") that cannot be told from a cut, which is refused for
+    // now: readers take a short read as the end of the file, for good.
     final size = total ?? known;
-    if (range.end < last && size != null && range.end != size - 1) {
+    if (range.end < last && (size == null || range.end != size - 1)) {
       unawaited(_discard(response));
       throw RangeReadException('got $header for $offset-$last: cut short');
     }

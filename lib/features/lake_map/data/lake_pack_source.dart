@@ -80,6 +80,14 @@ class LakePackSource implements BathymetrySource {
   /// Grids larger than this per side are downsampled.
   final int maxCells;
 
+  /// Fetches started so far, numbering each one's tile reads.
+  int _fetches = 0;
+
+  /// Tiles dropped for not decoding (water revision and z/x/y), with the
+  /// number of the next fetch then: one started from there read the tile
+  /// afresh, so if it is still damaged the archive itself holds it so.
+  final Map<String, int> _dropped = {};
+
   @override
   String get id => sourceId;
 
@@ -162,6 +170,8 @@ class LakePackSource implements BathymetrySource {
     final x0 = _tileX(west, n), x1 = _tileX(east, n);
     final y0 = _tileY(north, n), y1 = _tileY(south, n);
 
+    // Taken before the reads: a tile dropped from here on is read afresh.
+    final started = _fetches++;
     final tiles = <int, Uint8List>{};
     try {
       await Future.wait([
@@ -198,12 +208,35 @@ class LakePackSource implements BathymetrySource {
       maxCells: maxCells,
     );
     final grid = await _decode(job);
-    if (grid.undecodable.isNotEmpty) {
-      // A damaged tile is not "no data": its holes would be cached with the
-      // grid as final, and its bytes kept in the tile cache. Drop them, and
-      // fail for now, so the next resolve fetches them again.
-      final across = x1 - x0 + 1;
-      for (final i in grid.undecodable) {
+    final across = x1 - x0 + 1;
+    String keyOf(int i) =>
+        '${water.id}@${water.asset.sha256}/$zoom/'
+        '${x0 + i % across}/${y0 + i ~/ across}';
+    if (_dropped.isNotEmpty) {
+      // Decoded now: a later failure of these is news again.
+      final bad = grid.undecodable.toSet();
+      for (final i in tiles.keys) {
+        if (!bad.contains(i)) _dropped.remove(keyOf(i));
+      }
+    }
+    // A damaged tile is not "no data": its holes would be cached with the
+    // grid as final, and its bytes kept in the tile cache. It is dropped
+    // and the grid fails for now, so the next resolve fetches it again.
+    // One still damaged when read afresh is bad in the archive itself (or
+    // in an offline copy, which no drop reaches): asking again would fail
+    // every resolve for good, so it is left out as no data.
+    bool readAfresh(int i) {
+      final droppedAt = _dropped[keyOf(i)];
+      return droppedAt != null && started >= droppedAt;
+    }
+
+    final fresh = [
+      for (final i in grid.undecodable)
+        if (!readAfresh(i)) i,
+    ];
+    if (fresh.isNotEmpty) {
+      for (final i in fresh) {
+        _dropped[keyOf(i)] = _fetches;
         try {
           await repo.forget(water, zoom, x0 + i % across, y0 + i ~/ across);
         } on Object catch (e) {
@@ -211,7 +244,13 @@ class LakePackSource implements BathymetrySource {
         }
       }
       throw BathymetryFetchException(
-        '${grid.undecodable.length} lake tiles would not decode',
+        '${fresh.length} lake tiles would not decode',
+      );
+    }
+    if (grid.undecodable.isNotEmpty) {
+      _log.warning(
+        '${grid.undecodable.length} lake tiles of ${water.id} do not decode '
+        'in the archive; left out',
       );
     }
     return BathymetryGrid(

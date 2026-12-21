@@ -111,12 +111,17 @@ class _Server {
     final start = int.parse(m[1]!);
     final end = m[2]!.isEmpty ? data.length : int.parse(m[2]!) + 1;
     var body = data.sublist(start, end.clamp(0, data.length));
+    // As a storage host answers: the range it sends and the file's size.
+    final headers = {
+      'content-range': 'bytes $start-${start + body.length - 1}/${data.length}',
+    };
     final cleanEnd = endAfterBytes;
     if (cleanEnd != null) {
       endAfterBytes = null;
       return http.StreamedResponse(
         Stream.value(body.sublist(0, cleanEnd)),
         206,
+        headers: headers,
       );
     }
     final fail = failAfterBytes;
@@ -128,9 +133,10 @@ class _Server {
           body,
         ]).followedBy(Stream.error(http.ClientException('cut'))),
         206,
+        headers: headers,
       );
     }
-    return http.StreamedResponse(Stream.value(body), 206);
+    return http.StreamedResponse(Stream.value(body), 206, headers: headers);
   }
 }
 

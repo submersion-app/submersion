@@ -14,7 +14,9 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 /// is replaced, at most [maxRespawns] times over the pool's life: without
 /// that, a one- or two-worker pool on a phone ran out of workers and
 /// refused every later build. A job that arrives while every worker is
-/// being replaced waits for one.
+/// being replaced waits for one; when none is live or being replaced (a
+/// replacement failed to start), it starts one more while respawns are
+/// left.
 class TileMeshPool {
   TileMeshPool._(List<_Worker> workers, this.maxRespawns) : _workers = workers {
     for (final w in workers) {
@@ -58,7 +60,17 @@ class TileMeshPool {
   Future<TileMeshData> run(TileMeshJob job) async {
     if (_closed) throw StateError('tile mesh pool closed');
     var live = _live();
-    while (live.isEmpty && _replacing.isNotEmpty) {
+    // At most one fresh start per job: a start-up failure (out of memory)
+    // may pass, and the next job tries again, but one job does not spend
+    // every respawn left.
+    var retried = false;
+    while (live.isEmpty) {
+      if (_replacing.isEmpty) {
+        if (retried) break;
+        retried = true;
+        final dead = _workers.firstWhere((w) => w.closed);
+        if (!_replace(dead)) break;
+      }
       await Future.any(_replacing);
       if (_closed) throw StateError('tile mesh pool closed');
       live = _live();
@@ -102,8 +114,10 @@ class TileMeshPool {
     worker.died.then((_) => _replace(worker));
   }
 
-  void _replace(_Worker dead) {
-    if (_closed || _respawns >= maxRespawns) return;
+  /// Starts a worker in [dead]'s slot; false when the pool is closed or no
+  /// respawn is left.
+  bool _replace(_Worker dead) {
+    if (_closed || _respawns >= maxRespawns) return false;
     _respawns++;
     late final Future<void> replacing;
     replacing = _Worker.spawn(dieAtStart: debugReplacementsDieAtStart)
@@ -117,10 +131,12 @@ class TileMeshPool {
           _watch(fresh);
         })
         .catchError((Object _) {
-          // Could not start one: the pool runs with the workers it has.
+          // Could not start one: the pool runs with the workers it has,
+          // and a job finding none left starts another (see [run]).
         })
         .whenComplete(() => _replacing.remove(replacing));
     _replacing.add(replacing);
+    return true;
   }
 }
 

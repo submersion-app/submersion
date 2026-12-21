@@ -245,6 +245,34 @@ void main() {
     );
   });
 
+  test('a tile still damaged when fetched again is left out', () async {
+    // Bad in the archive itself (or in an offline copy, which is never
+    // cached): failing every time, the lake never got its grid and the
+    // tiles were downloaded again on every resolve.
+    final repo = _Repo(damaged: true);
+    final s = source(repo: repo);
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    final dropped = repo.forgotten.length;
+    final grid = await s.fetch(inLake, spanMeters: 2000);
+    expect(grid.knownFraction, greaterThan(0));
+    expect(grid.knownFraction, lessThan(1));
+    expect(repo.forgotten, hasLength(dropped)); // not dropped again
+  });
+
+  test('a cut-off tile still cut when fetched again is no data', () async {
+    final cut = _tile();
+    final s = source(repo: _Repo(bytes: Uint8List.sublistView(cut, 0, 60)));
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    final grid = await s.fetch(inLake, spanMeters: 2000);
+    expect(grid.knownFraction, 0);
+  });
+
   test('network failures are transient, not "no data"', () async {
     final s = source(repo: _Repo(fail: const RangeReadException('offline')));
     await expectLater(

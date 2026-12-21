@@ -311,11 +311,25 @@ void main() {
       await source.close();
     });
 
-    test('a short range of a file of unknown size is taken', () async {
-      // With "/*" the end of the file cannot be told from a cut: the
-      // reader's own length checks judge what arrived.
+    test('a short range of a file of unknown size is refused', () async {
+      // With "/*" the end of the file cannot be told from a cut, and a
+      // short read must mean the end of the file: the archive reader takes
+      // it as an archive shorter than it says, for good.
       final source = answering(List.filled(5, 1), 'bytes 0-4/*');
-      expect(await source.read(0, 10), List.filled(5, 1));
+      await expectLater(source.read(0, 10), refused(transient: true));
+      await source.close();
+    });
+
+    test('a short answer without a Content-Range is refused', () async {
+      final source = HttpRangeSource(
+        _signed,
+        retryPause: Duration.zero,
+        retries: 0,
+        client: MockClient(
+          (req) async => http.Response.bytes(List.filled(5, 1), 206),
+        ),
+      );
+      await expectLater(source.read(0, 10), refused(transient: true));
       await source.close();
     });
 

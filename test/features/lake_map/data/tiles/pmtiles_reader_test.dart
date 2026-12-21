@@ -16,7 +16,8 @@ class _MemorySource implements RangeSource {
   final Uint8List bytes;
   int reads = 0;
 
-  /// Cuts every read one byte short, as a dropped connection might.
+  /// Ends the file one byte before every read's end: an archive shorter
+  /// than its directories say.
   bool short = false;
 
   @override
@@ -109,35 +110,32 @@ void main() {
       expect(source.reads, reads + 1);
     });
 
-    test('a tile or leaf read cut short is refused, not returned', () async {
-      // Taken as whole, a truncated tile would be cached and served broken
-      // after the network recovers.
+    test('an archive that ends before a tile or leaf is unreadable', () async {
+      // A source returns fewer bytes only at the end of the file (one that
+      // cannot tell refuses the read as transient), so a short read is an
+      // archive shorter than its directories say: asking again would fail
+      // every resolve for good. A cut tile is not returned either.
       final tiny = _MemorySource(_fixture('tiny.pmtiles'));
       final reader = await PmTilesReader.open(tiny);
       tiny.short = true;
-      await expectLater(
-        reader.tile(1, 0, 0),
-        throwsA(isA<RangeReadException>()),
-      );
+      await expectLater(reader.tile(1, 0, 0), throwsA(isA<PmTilesException>()));
       final leaves = _MemorySource(_withLeaves());
       final leafReader = await PmTilesReader.open(leaves);
       leaves.short = true;
       await expectLater(
         leafReader.tile(2, 1, 1),
-        throwsA(isA<RangeReadException>()),
+        throwsA(isA<PmTilesException>()),
       );
     });
 
-    test('a header read cut short is refused, not taken as broken', () async {
-      // Taken as an unreadable archive, the lake would answer "no data" and
-      // another source's grid would be cached as final for it.
+    test('an archive that ends in its header or root is unreadable', () async {
       final archive = _fixture('tiny.pmtiles');
       // Inside the header, and inside the root directory (127 + 31 bytes)
       // of an archive whose header says it goes on to byte 404.
       for (final cut in [100, 150]) {
         await expectLater(
           PmTilesReader.open(_MemorySource(archive.sublist(0, cut))),
-          throwsA(isA<RangeReadException>()),
+          throwsA(isA<PmTilesException>()),
           reason: 'cut at $cut',
         );
       }
@@ -188,12 +186,7 @@ void main() {
           for (var y = 0; y < 8; y++)
             if (tileId(3, x, y) == 40) (x, y),
       ].single;
-      // Cut short, as a read on the way can be: refused for now, not taken
-      // as an unreadable archive.
-      await expectLater(
-        reader.tile(3, x, y),
-        throwsA(isA<RangeReadException>()),
-      );
+      await expectLater(reader.tile(3, x, y), throwsA(isA<PmTilesException>()));
     });
 
     test('a damaged leaf directory fails as a PmTilesException', () async {
