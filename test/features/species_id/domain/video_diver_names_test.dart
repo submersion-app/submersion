@@ -141,4 +141,34 @@ void main() {
       expect(dismissedTracks([track], [_dismissal(box)]), isEmpty);
     });
   });
+
+  group('diverLabelsAt (issue #5887)', () {
+    test('each track in view gets its box and its name, if any', () {
+      final near = _track('near');
+      final far = _track('far', x: 0.6);
+      final tag = _tag('t1', x: 0.14, atMs: 2000);
+      final labels = diverLabelsAt(
+        [near, far],
+        names: {
+          'near': [tag],
+        },
+        dismissed: const {},
+        ms: 1500,
+      );
+      expect(labels.map((l) => l.trackId), ['near', 'far']);
+      expect(labels.first.tag, tag);
+      expect(labels.last.tag, isNull);
+      expect(labels.first.box.x, closeTo(0.12, 1e-6));
+    });
+
+    test('a dismissed track and one out of view get none', () {
+      final labels = diverLabelsAt(
+        [_track('a'), _track('b', startMs: 9000)],
+        names: const {},
+        dismissed: const {'a'},
+        ms: 1500,
+      );
+      expect(labels, isEmpty);
+    });
+  });
 }

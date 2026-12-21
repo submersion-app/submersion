@@ -31,6 +31,8 @@ import 'package:submersion/features/species_id/presentation/widgets/identificati
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_identification_layer.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/diver_track.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
@@ -121,6 +123,7 @@ void main() {
     EditSession<PhotoRecord>? sitting,
     double bottomInset = 0,
     LabelMode mode = LabelMode.names,
+    List<DiverTrack> diverTracks = const [],
   }) async {
     playerTaps = 0;
     // Playing, the labels' playhead glides up to maxLead on from the last
@@ -142,6 +145,9 @@ void main() {
           videoTracksProvider('v1').overrideWith(
             (ref) async => tracks ?? [confident, suggestion, unnamed],
           ),
+          videoDiverTracksProvider(
+            'v1',
+          ).overrideWith((ref) async => diverTracks),
           mediaTagChipsProvider('v1').overrideWith(
             (ref) =>
                 tagsLoading ? Completer<List<SpeciesTagChip>>().future : chips,
@@ -199,6 +205,35 @@ void main() {
 
   Finder pill(String id) => find.byKey(ValueKey('video_label_pill_$id'));
   Finder dot(String id) => find.byKey(ValueKey('video_label_dot_$id'));
+
+  group('divers (issue #5887)', () {
+    testWidgets('an unnamed fish dot under a diver is hidden', (tester) async {
+      diverDetectionEnabled = true;
+      addTearDown(resetDiverDetectionEnabled);
+      await pump(
+        tester,
+        diverTracks: [
+          DiverTrack(
+            id: 'd',
+            mediaId: 'v1',
+            startMs: unnamed.startMs!,
+            endMs: unnamed.endMs!,
+            score: 0.8,
+            path: unnamed.path,
+          ),
+        ],
+      );
+      expect(dot('c'), findsNothing);
+      expect(pill('a'), findsOneWidget);
+    });
+
+    testWidgets('without a diver there the dot shows', (tester) async {
+      diverDetectionEnabled = true;
+      addTearDown(resetDiverDetectionEnabled);
+      await pump(tester);
+      expect(dot('c'), findsOneWidget);
+    });
+  });
 
   group('by labels mode (issue #4825)', () {
     testWidgets('all life dots an unnamed fish while the video plays', (

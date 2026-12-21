@@ -37,6 +37,8 @@ import 'package:submersion/features/media/domain/value_objects/media_owners.dart
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/domain/value_objects/sighting_timing.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/presentation/editing/photo_held_writes.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -173,6 +175,32 @@ void main() {
   });
 
   tearDown(tearDownTestDatabase);
+
+  test(
+    'a held video dismissal is saved with its moment (issue #5887)',
+    () async {
+      final session = await sitting('p1');
+      session.set(
+        photoDiverDismissalsField,
+        session
+            .valueOf(photoDiverDismissalsField)
+            .add(
+              const DiverDismissal(
+                id: 'dd-1',
+                mediaId: 'p1',
+                box: IdentificationBox(x: 0.4, y: 0.2, width: 0.2, height: 0.5),
+                videoPosition: Duration(milliseconds: 12250),
+              ),
+            ),
+      );
+
+      await save(session);
+
+      final row = await db.select(db.mediaDiverDismissals).getSingle();
+      expect(row.id, 'dd-1');
+      expect(row.videoPositionMs, 12250);
+    },
+  );
 
   test('a sitting that tags a species, a person and a colour is one '
       'operation, labelled', () async {

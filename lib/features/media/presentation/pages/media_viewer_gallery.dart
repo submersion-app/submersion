@@ -409,6 +409,7 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
                 width: mark.box.width,
                 height: mark.box.height,
               ),
+              null,
             ),
           ),
       ],

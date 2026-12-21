@@ -258,7 +258,14 @@ class PhotoEditSaveService {
   ) async {
     final had = {for (final d in before.diverDismissals) d.id};
     for (final d in after.diverDismissals) {
-      if (!had.contains(d.id)) await _dismissals.add(id, d.box, id: d.id);
+      if (!had.contains(d.id)) {
+        await _dismissals.add(
+          id,
+          d.box,
+          id: d.id,
+          videoPosition: d.videoPosition,
+        );
+      }
     }
   }
 

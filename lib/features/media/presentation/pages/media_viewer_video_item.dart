@@ -492,6 +492,33 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
               ),
             ),
 
+          // Dots and names on the divers the scan follows (issue #5887),
+          // playing and paused, under the same conditions as the fish's.
+          if (marineLifeLabelsShown &&
+              widget.isCurrent &&
+              !widget.people.active &&
+              !widget.hideIdentifications)
+            Positioned.fill(
+              child: VideoDiverLayer(
+                playback: controller,
+                item: widget.item,
+                sitting: widget.people.sitting,
+                editable: widget.identificationsEditable,
+                bottomInset: controlsInset,
+                pause: controller.pause,
+                onTapDot: (track, box, at) => widget.people.onNameDiver?.call(
+                  widget.item,
+                  FaceBox(
+                    x: box.x,
+                    y: box.y,
+                    width: box.width,
+                    height: box.height,
+                  ),
+                  at,
+                ),
+              ),
+            ),
+
           // Tells the scan where the diver is watching (issue #4709), in tag
           // mode and white-point picking too: the scan follows the playhead
           // while the labels are hidden. Draws nothing. Keyed: the labels

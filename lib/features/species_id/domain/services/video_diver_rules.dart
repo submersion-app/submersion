@@ -2,6 +2,8 @@
 /// how its diver tracks are followed.
 library;
 
+import 'package:equatable/equatable.dart';
+
 import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/species_id/domain/entities/diver_track.dart';
@@ -108,3 +110,46 @@ Set<String> dismissedTracks(
         if (pathBoxAt(track.path, at.inMilliseconds) case final there?)
           if (there.iou(d.box) >= diverMatchOverlap - 1e-9) track.id,
 };
+
+/// One diver to draw at one moment of a video (issue #5887): where the
+/// track is, smoothed as the fish labels are, and the tag that names it,
+/// or null for a person dot.
+class DiverLabel extends Equatable {
+  const DiverLabel({required this.trackId, required this.box, this.tag});
+
+  final String trackId;
+  final IdentificationBox box;
+  final MediaPersonTag? tag;
+
+  DiverLabel copyWith({
+    String? trackId,
+    IdentificationBox? box,
+    MediaPersonTag? tag,
+  }) => DiverLabel(
+    trackId: trackId ?? this.trackId,
+    box: box ?? this.box,
+    tag: tag ?? this.tag,
+  );
+
+  @override
+  List<Object?> get props => [trackId, box, tag];
+}
+
+/// The divers of [tracks] in view at [ms], playing or paused, but those
+/// [dismissed]: each named by the tag of [names] nearest in time
+/// ([nameAt]).
+List<DiverLabel> diverLabelsAt(
+  List<DiverTrack> tracks, {
+  required Map<String, List<MediaPersonTag>> names,
+  required Set<String> dismissed,
+  required int ms,
+}) => [
+  for (final track in tracks)
+    if (!dismissed.contains(track.id))
+      if (smoothedPathBoxAt(track.path, ms) case final box?)
+        DiverLabel(
+          trackId: track.id,
+          box: box,
+          tag: nameAt(names[track.id] ?? const [], ms),
+        ),
+];
