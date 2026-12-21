@@ -32,6 +32,8 @@ void main() {
             LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
       ),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
+      // The real offline store would reach the device's cache folder.
+      offlineLakesProvider.overrideWith((ref) async => null),
     ];
   }
 
