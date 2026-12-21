@@ -170,6 +170,19 @@ class LakePackSource implements BathymetrySource {
     );
   }
 
+  /// Hears an answer the bathymetry cache served for [center], which never
+  /// reaches [probe]: a pack grid, or any answer (another source's grid, a
+  /// cached "no water") where a pack water may lie, starts [checkForUpdates].
+  /// A newer revision then drops its stale grids, and a water new to this
+  /// device the older answers there, even for a diver who only revisits
+  /// cached sites (PR review).
+  void cacheHit(String? gridSourceId, GeoPoint center) {
+    if ((gridSourceId?.startsWith(gridSourcePrefix) ?? false) ||
+        _mayCover(center)) {
+      checkForUpdates();
+    }
+  }
+
   @override
   Future<SourceCapability?> probe(GeoPoint center) async {
     if (!_mayCover(center)) {

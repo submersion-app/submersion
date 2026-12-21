@@ -49,7 +49,23 @@ class _Live {
     this.water,
     this.minY = 0,
     this.maxY = 0,
-  ]);
+  ]) : terminal = true;
+
+  /// A tile without a mesh; see [terminal].
+  _Live.blank({required this.terminal})
+    : node = null,
+      water = null,
+      vertices = 0,
+      triangles = 0,
+      heights = null,
+      size = 0,
+      minY = 0,
+      maxY = 0;
+
+  /// For a tile without a [node]: true when it has no data at all, so
+  /// nothing below it is loaded either; false when its data is too thin to
+  /// draw at this level, so finer tiles are (PR review).
+  final bool terminal;
 
   /// Null for a tile without data.
   final Node? node;
@@ -213,7 +229,10 @@ class TerrainStreamer {
   TileState _stateOf(TileId id) {
     final live = _live[id];
     if (live == null) return TileState.absent;
-    return live.node == null ? TileState.empty : TileState.loaded;
+    if (live.node != null) return TileState.loaded;
+    // Data too thin to draw here: loaded, with nothing drawn, so the
+    // selector can still subdivide it.
+    return live.terminal ? TileState.empty : TileState.loaded;
   }
 
   /// A live tile at the water zoom carries the surface unless a coarser
@@ -272,7 +291,7 @@ class TerrainStreamer {
       final decoded = await _decode(source.archiveTile);
       if (_disposed) return;
       if (decoded == null) {
-        _live[id] = _Live(null, 0, 0);
+        _live[id] = _Live.blank(terminal: true);
         return;
       }
       var rgba = decoded.rgba;
@@ -298,7 +317,7 @@ class TerrainStreamer {
       if (_disposed) return;
       stats.fetched++;
       if (mesh.isEmpty) {
-        _live[id] = _Live(null, 0, 0);
+        _live[id] = _Live.blank(terminal: !mesh.hasData);
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);

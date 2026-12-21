@@ -16,15 +16,17 @@ final swissBathyClearProvider = Provider<Future<void> Function()>((ref) {
     final repo = ref.read(bathymetryRepositoryProvider);
     await tileCache?.clearAll();
     await repo?.clearBySource(SwissBathy3dSource.sourceId);
-    // The Swiss lakes now come from the lake pack (issue #1511) first.
-    await repo?.clearLakePackRows();
+    // The Swiss lakes now come from the lake pack (issue #1511) first; its
+    // other lakes are not Swiss data and stay.
+    await repo?.clearLakePackRowsOf(SwissBathy3dSource.sourceId);
     _invalidateAfterCacheChange(ref);
   };
 });
 
 /// Deletes every cached bathymetry row NOT attributed to swissBATHY3D
-/// (EMODnet, NOAA DEM, GMRT, ETOPO, and any row with no source at all). A
-/// no-op wherever the local cache database is not initialized.
+/// (EMODnet, NOAA DEM, GMRT, ETOPO, the lake pack's lakes from other
+/// surveys, and any row with no source at all). A no-op wherever the local
+/// cache database is not initialized.
 final bathymetryOtherSourcesClearProvider = Provider<Future<void> Function()>((
   ref,
 ) {

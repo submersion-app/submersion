@@ -247,6 +247,43 @@ void main() {
     expect(reads, 2);
   });
 
+  group('a cache hit', () {
+    // Served from the bathymetry cache, it never reaches the probe: the
+    // check for a newer pack starts here (PR review).
+    LakePackSource counting(void Function() onRead) => LakePackSource(
+      locator: () async {
+        onRead();
+        return null;
+      },
+      tiles: () async => _Repo(),
+      mayCover: (point) => point == inLake,
+    );
+
+    test('of a pack grid checks for updates', () async {
+      var reads = 0;
+      counting(() => reads++).cacheHit('lakepack:src:ch-a:abc', outside);
+      await pumpEventQueue();
+      expect(reads, 1);
+    });
+
+    test('of another answer in a pack water checks too', () async {
+      var reads = 0;
+      final s = counting(() => reads++);
+      s.cacheHit('swissbathy3d', inLake);
+      await pumpEventQueue();
+      s.cacheHit(null, inLake); // a cached "no water"
+      await pumpEventQueue();
+      expect(reads, 2);
+    });
+
+    test('far from every pack water reads nothing', () async {
+      var reads = 0;
+      counting(() => reads++).cacheHit('gmrt', outside);
+      await pumpEventQueue();
+      expect(reads, 0);
+    });
+  });
+
   test('a background check that found no pack is tried again', () async {
     // An unusable manifest (a captive portal's page) answers null, like no
     // pack published; the check must not stop for the rest of the session.

@@ -143,15 +143,11 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
     );
     return repository = BathymetryRepository(
       db: db,
-      // A cached lake grid never reaches the resolver, so it starts the
-      // revision check itself: a diver who only revisits cached sites
-      // still gets a corrected lake (PR review).
-      onCacheHit: (sourceId) {
-        if (sourceId != null &&
-            sourceId.startsWith(LakePackSource.gridSourcePrefix)) {
-          lakePack.checkForUpdates();
-        }
-      },
+      // A cached answer never reaches the resolver, so the pack hears it
+      // here: a diver who only revisits cached sites still gets a corrected
+      // lake, and a new pack water replaces the older answers in it (PR
+      // review).
+      onCacheHit: lakePack.cacheHit,
       resolver: BathymetryResolver(
         // Tier order: the lake pack first (issue #1511: the same lakes as
         // swissBATHY3D and more, read as tiles that are cached and can be

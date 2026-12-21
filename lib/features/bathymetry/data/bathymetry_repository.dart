@@ -86,22 +86,24 @@ class BathymetryRepository {
 
   /// [byteBudget] caps the stored grid bytes (see
   /// [evictBathymetryCacheOverBudget]); [now] is the clock rows are stamped
-  /// with. Both are overridable for tests. [onCacheHit] hears the source id
-  /// of every grid served from the cache, which never reaches the resolver:
-  /// the lake pack uses it to check for a newer archive revision (#1511).
+  /// with. Both are overridable for tests. [onCacheHit] hears every answer
+  /// served from the cache, which never reaches the resolver: the source id
+  /// of a grid (null for a cached "no water") and the point asked for. The
+  /// lake pack uses it to check for a newer revision or a water it now
+  /// covers (#1511, PR review).
   BathymetryRepository({
     required LocalCacheDatabase db,
     required BathymetryResolver resolver,
     int byteBudget = kBathymetryCacheByteBudget,
     DateTime Function()? now,
-    void Function(String? sourceId)? onCacheHit,
+    void Function(String? sourceId, GeoPoint center)? onCacheHit,
   }) : _db = db,
        _resolver = resolver,
        _byteBudget = byteBudget,
        _now = now ?? DateTime.now,
        _onCacheHit = onCacheHit;
 
-  final void Function(String? sourceId)? _onCacheHit;
+  final void Function(String? sourceId, GeoPoint center)? _onCacheHit;
 
   /// The cache granularity that applies to [c]: 0 (no quantization, use the
   /// raw coordinate) inside a swissBATHY3D lake, [quantumDeg] everywhere
@@ -396,6 +398,7 @@ class BathymetryRepository {
     )..where((t) => t.cacheKey.equals(key))).getSingleOrNull();
     if (row != null) {
       if (row.status != 'ok') {
+        _onCacheHit?.call(row.sourceId, center);
         return null; // 'empty' / 'unavailable': definitive, no refetch
       }
       final cached = BathymetryGridCodec.decodeStored(
@@ -404,7 +407,7 @@ class BathymetryRepository {
       );
       if (cached != null) {
         await _recordHit(row, cached);
-        _onCacheHit?.call(row.sourceId);
+        _onCacheHit?.call(row.sourceId, center);
         return cached;
       }
       // An 'ok' row without a decodable grid is corruption: left in place
@@ -629,13 +632,19 @@ class BathymetryRepository {
     )..where((t) => t.sourceId.equals(sourceId))).go();
   }
 
-  /// Deletes every row a lake pack grid won (issue #1511), for the
-  /// swissBATHY3D reset: those lakes are now served from the pack.
-  Future<void> clearLakePackRows() async {
+  /// Deletes the lake pack grids (issue #1511) whose survey is [origin],
+  /// for that survey's reset: the swissBATHY3D reset clears the Swiss lakes
+  /// the pack now serves, and leaves the pack's other lakes (an Austrian
+  /// grid kept for offline use among them, PR review).
+  Future<void> clearLakePackRowsOf(String origin) async {
     await (_db.delete(
       _db.bathymetryCache,
-    )..where((t) => t.sourceId.like('lakepack:%'))).go();
+    )..where((t) => t.sourceId.like(_lakePackPattern(origin)))).go();
   }
+
+  /// Every lake pack grid id whose survey is [origin]; see
+  /// LakePackSource.gridSourceId.
+  static String _lakePackPattern(String origin) => 'lakepack:$origin:%';
 
   /// Deletes lake pack rows of archive revisions no longer published:
   /// cached rows never expire, so a corrected lake would otherwise keep
@@ -718,9 +727,16 @@ class BathymetryRepository {
   /// [sourceId] started covering that coordinate (e.g. a swissBATHY3D lake
   /// whitelist addition) would stay permanently unreachable by either this
   /// or [clearBySource].
+  ///
+  /// Lake pack grids of the same survey stay too, as [clearLakePackRowsOf]
+  /// counts them with [sourceId]: the two resets split the cache the same
+  /// way.
   Future<void> clearAllExceptSource(String sourceId) async {
     await (_db.delete(_db.bathymetryCache)..where(
-          (t) => t.sourceId.isNull() | t.sourceId.equals(sourceId).not(),
+          (t) =>
+              t.sourceId.isNull() |
+              (t.sourceId.equals(sourceId).not() &
+                  t.sourceId.like(_lakePackPattern(sourceId)).not()),
         ))
         .go();
   }

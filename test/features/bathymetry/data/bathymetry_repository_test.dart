@@ -711,13 +711,33 @@ void main() {
             }),
           ],
         ),
-        onCacheHit: hits.add,
+        onCacheHit: (sourceId, _) => hits.add(sourceId),
       );
       await pack.getGrid(betlis); // resolved: no hit
       expect(hits, isEmpty);
       await pack.getGrid(betlis); // served from the cache
       expect(hits, ['lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa']);
     });
+
+    test(
+      'a cached "no water" answer is reported too, with its point',
+      () async {
+        // It returns before the resolver as well: a site only ever answered
+        // "no water" must still let the pack check for its lake (PR review).
+        final hits = <(String?, GeoPoint)>[];
+        final dry = BathymetryRepository(
+          db: db,
+          resolver: BathymetryResolver(
+            sources: [ScriptedSource(() => const BathymetryResolution.empty())],
+          ),
+          onCacheHit: (sourceId, center) => hits.add((sourceId, center)),
+        );
+        await dry.getGrid(betlis);
+        expect(hits, isEmpty);
+        await dry.getGrid(betlis);
+        expect(hits, [(null, betlis)]);
+      },
+    );
 
     test(
       'the automatic cleanups keep rows a downloaded region holds',
@@ -786,11 +806,37 @@ void main() {
       expect(await pack.clearRowsReplacedByLakePack(const []), 0);
     });
 
-    test('the Swiss reset clears every lake pack row', () async {
-      final pack = withSource('lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa');
-      await pack.getGrid(betlis);
-      await pack.clearLakePackRows();
-      expect(await pack.hasCachedAnswer(betlis), isFalse);
+    // A pack grid belongs with the survey it came from: the Swiss reset
+    // takes the Swiss lakes' grids and leaves the Austrian ones (offline
+    // depths included), the other reset the reverse (PR review).
+    const woerthersee = GeoPoint(46.62, 14.15);
+
+    test('the Swiss reset clears only grids of Swiss surveys', () async {
+      final swiss = withSource(
+        'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa',
+      );
+      final austrian = withSource(
+        'lakepack:ktn-woerthersee:at-woerthersee:bbbbbbbbbbbb',
+      );
+      await swiss.getGrid(betlis);
+      await austrian.getGrid(woerthersee);
+      await swiss.clearLakePackRowsOf('swissbathy3d');
+      expect(await swiss.hasCachedAnswer(betlis), isFalse);
+      expect(await austrian.hasCachedAnswer(woerthersee), isTrue);
+    });
+
+    test('the other-sources reset keeps grids of Swiss surveys', () async {
+      final swiss = withSource(
+        'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa',
+      );
+      final austrian = withSource(
+        'lakepack:ktn-woerthersee:at-woerthersee:bbbbbbbbbbbb',
+      );
+      await swiss.getGrid(betlis);
+      await austrian.getGrid(woerthersee);
+      await swiss.clearAllExceptSource('swissbathy3d');
+      expect(await swiss.hasCachedAnswer(betlis), isTrue);
+      expect(await austrian.hasCachedAnswer(woerthersee), isFalse);
     });
   });
 
