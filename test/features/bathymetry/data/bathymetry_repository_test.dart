@@ -677,6 +677,49 @@ void main() {
       },
     );
 
+    group('a water the pack starts to cover', () {
+      // Cached before the pack covered the lake (or while it could not be
+      // read), a fallback grid or an "empty" answer was served before any
+      // resolve, so the pack was never asked there.
+      const current = 'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb';
+      const walensee = (
+        south: 47.10,
+        west: 9.05,
+        north: 47.15,
+        east: 9.35,
+        sourceId: current,
+      );
+      const shore = GeoPoint(47.12, 9.30);
+
+      test('drops the other answers cached under it', () async {
+        final fallback = repo(
+          ScriptedSource(() => BathymetryResolution.ok(wetGrid())),
+        );
+        final dry = repo(
+          ScriptedSource(() => const BathymetryResolution.empty()),
+        );
+        await fallback.getGrid(betlis);
+        await dry.getGrid(shore);
+        await fallback.getGrid(bonaire);
+        await fallback.clearRowsUnderNewLakeCoverage([walensee]);
+        expect(await fallback.hasCachedAnswer(betlis), isFalse);
+        expect(await dry.hasCachedAnswer(shore), isFalse);
+        expect(await fallback.hasCachedAnswer(bonaire), isTrue);
+      });
+
+      test('leaves a water alone once it has its own grids', () async {
+        final pack = withSource(current);
+        final dry = repo(
+          ScriptedSource(() => const BathymetryResolution.empty()),
+        );
+        await pack.getGrid(betlis);
+        await dry.getGrid(shore);
+        await pack.clearRowsUnderNewLakeCoverage([walensee]);
+        expect(await pack.hasCachedAnswer(betlis), isTrue);
+        expect(await dry.hasCachedAnswer(shore), isTrue);
+      });
+    });
+
     group('a cached grid of a superseded revision', () {
       const old = 'lakepack:swissbathy3d:ch-walensee:aaaaaaaaaaaa';
       const current = 'lakepack:swissbathy3d:ch-walensee:bbbbbbbbbbbb';

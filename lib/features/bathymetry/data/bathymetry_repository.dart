@@ -677,6 +677,48 @@ class BathymetryRepository {
     await (_db.delete(t)..where((r) => r.sourceId.isIn(stale))).go();
   }
 
+  /// Deletes the answers cached under lake pack waters the pack has newly
+  /// started to cover: a fallback grid or an "empty" answer cached before
+  /// the pack covered a lake (or while it could not be read) is served
+  /// before any resolve, so the pack would never be asked there.
+  ///
+  /// Each of [waters] is a water's box and the grid source id of its
+  /// current revision (see LakePackSource.gridSourceId). A water with a row
+  /// of that id is already served by the pack and left alone, so this does
+  /// not repeat for every manifest read; under the others, every row but
+  /// lake pack ones (which [clearStaleLakePackRows] judges) goes, within a
+  /// cache cell of the box.
+  Future<void> clearRowsUnderNewLakeCoverage(
+    Iterable<
+      ({double south, double west, double north, double east, String sourceId})
+    >
+    waters,
+  ) async {
+    final t = _db.bathymetryCache;
+    for (final w in waters) {
+      final served =
+          await (_db.selectOnly(t)
+                ..addColumns([t.cacheKey])
+                ..where(t.sourceId.equals(w.sourceId))
+                ..limit(1))
+              .getSingleOrNull();
+      if (served != null) continue;
+      await (_db.delete(t)..where(
+            (r) =>
+                r.centerLat.isBetweenValues(
+                  w.south - quantumDeg,
+                  w.north + quantumDeg,
+                ) &
+                r.centerLon.isBetweenValues(
+                  w.west - quantumDeg,
+                  w.east + quantumDeg,
+                ) &
+                (r.sourceId.isNull() | r.sourceId.like('lakepack:%').not()),
+          ))
+          .go();
+    }
+  }
+
   /// Average stored byte size of a cached 'ok' grid across every provider,
   /// or null when there are no 'ok' rows to average from (e.g. right after a
   /// reset). Used only for the "3D Maps" reload confirmation dialog's

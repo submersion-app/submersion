@@ -161,6 +161,20 @@ void main() {
     );
   });
 
+  test('names each water by its box and published revision', () {
+    final manifest = _locator().manifest;
+    final water = manifest.waters.single;
+    expect(LakePackSource.waterAreas(manifest), [
+      (
+        south: water.bbox.south,
+        west: water.bbox.west,
+        north: water.bbox.north,
+        east: water.bbox.east,
+        sourceId: LakePackSource.gridSourceId(water),
+      ),
+    ]);
+  });
+
   test('no pack published near its waters is a transient failure', () async {
     // A release being re-uploaded answers 404 for a moment: taken as "no
     // pack", another source's grid (or "empty") was cached as final for a

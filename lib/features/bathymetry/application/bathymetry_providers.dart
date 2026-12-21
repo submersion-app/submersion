@@ -106,11 +106,18 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
       // Read without waiting out a pack being retried (see readSettled).
       locator: () => readLakeLocator(ref),
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
-      // Grids of lake revisions no longer published go when a manifest is
-      // first seen; cached rows never expire on their own.
-      onManifest: (manifest) => repository.clearStaleLakePackRows(
-        LakePackSource.gridSourceIds(manifest),
-      ),
+      // When a manifest is first seen: grids of lake revisions no longer
+      // published go (cached rows never expire on their own), and so do
+      // the other answers cached under waters the pack newly covers, which
+      // are served before any resolve would ask the pack.
+      onManifest: (manifest) async {
+        await repository.clearStaleLakePackRows(
+          LakePackSource.gridSourceIds(manifest),
+        );
+        await repository.clearRowsUnderNewLakeCoverage(
+          LakePackSource.waterAreas(manifest),
+        );
+      },
     );
     return repository = BathymetryRepository(
       db: db,

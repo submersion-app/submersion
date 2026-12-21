@@ -65,6 +65,23 @@ class LakePackSource implements BathymetrySource {
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
       '${water.asset.sha256.substring(0, 12)}';
 
+  /// Each water of [manifest] as its box and the grid source id of its
+  /// published revision, for dropping the answers cached under waters the
+  /// pack newly covers (see BathymetryRepository).
+  static List<
+    ({double south, double west, double north, double east, String sourceId})
+  >
+  waterAreas(LakePackManifest manifest) => [
+    for (final w in manifest.waters)
+      (
+        south: w.bbox.south,
+        west: w.bbox.west,
+        north: w.bbox.north,
+        east: w.bbox.east,
+        sourceId: gridSourceId(w),
+      ),
+  ];
+
   /// Every grid source id the [manifest] can produce.
   static Set<String> gridSourceIds(LakePackManifest manifest) => {
     for (final w in manifest.waters) gridSourceId(w),
