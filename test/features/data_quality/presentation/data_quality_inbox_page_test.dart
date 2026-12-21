@@ -1697,6 +1697,12 @@ void main() {
       category: QualityCategory.pressure,
       params: const {'tankId': 't1', 'recordBar': 200.0, 'seriesBar': 50.0},
     ),
+    'remove starter cylinder': _f(
+      id: 'r-starter',
+      detectorId: 'starter_cylinder',
+      category: QualityCategory.tank,
+      params: const {'tankId': 't1', 'tankPosition': 0},
+    ),
     'swap pressure series': _f(
       id: 'r-swapseries',
       detectorId: 'tank_assignment',
@@ -1981,7 +1987,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Sources disagree on dive duration: 23 min vs. 68 min'),
+        find.text(
+          'Sources disagree on dive duration: 23 min (primary) vs. '
+          '68 min (Suunto EON Core)',
+        ),
         findsOneWidget,
       );
       await tester.tap(find.text('Make Suunto EON Core the primary source'));
@@ -2025,7 +2034,10 @@ void main() {
 
       // Every action after the first shows on the expanded card.
       await tester.tap(
-        find.text('Sources disagree on dive duration: 23 min vs. 68 min'),
+        find.text(
+          'Sources disagree on dive duration: 23 min (primary) vs. '
+          '68 min (Suunto EON Core)',
+        ),
       );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Remove Suunto EON Core'));
@@ -2061,11 +2073,14 @@ void main() {
       await tester.pumpWidget(_scope(prefs, findings: [conflict()]));
       await tester.pumpAndSettle();
 
+      // With a computer, the source is named after it, not the model.
       await tester.tap(
-        find.text('Sources disagree on dive duration: 23 min vs. 68 min'),
+        find.text(
+          'Sources disagree on dive duration: 23 min (primary) vs. '
+          '68 min (Teric)',
+        ),
       );
       await tester.pumpAndSettle();
-      // With a computer, the source is named after it, not the model.
       final remove = find.textContaining(RegExp(r'^Remove '));
       await tester.ensureVisible(remove);
       await tester.tap(remove);
@@ -2101,7 +2116,10 @@ void main() {
 
       // Every action after the first shows on the expanded card.
       await tester.tap(
-        find.text('Sources disagree on dive duration: 23 min vs. 68 min'),
+        find.text(
+          'Sources disagree on dive duration: 23 min (primary) vs. '
+          '68 min (Suunto EON Core)',
+        ),
       );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Remove Suunto EON Core'));

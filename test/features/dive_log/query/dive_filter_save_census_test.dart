@@ -49,6 +49,8 @@ void main() {
     'diveCenterId': const DiveFilterState(diveCenterId: 'c1'),
     'minDepth': const DiveFilterState(minDepth: 10),
     'maxDepth': const DiveFilterState(maxDepth: 30.5),
+    'minAltitude': const DiveFilterState(minAltitude: 800),
+    'maxAltitude': const DiveFilterState(maxAltitude: 2400.5),
     'favoritesOnly': const DiveFilterState(favoritesOnly: true),
     'excludedFromStatsOnly': const DiveFilterState(excludedFromStatsOnly: true),
     'decoOnly': const DiveFilterState(decoOnly: false),

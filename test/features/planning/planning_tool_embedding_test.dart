@@ -7,6 +7,7 @@ import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/safety/presentation/providers/cns_otu_providers.dart';
 import 'package:submersion/features/safety/presentation/providers/flight_window_providers.dart';
 import 'package:submersion/features/safety/presentation/providers/no_fly_providers.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/pages/surface_interval_tool_page.dart';
 
 import '../../helpers/mock_providers.dart';
@@ -62,6 +63,11 @@ void main() {
       embedded: const CnsOtuPage(embedded: true),
       page: const CnsOtuPage(),
       title: 'Current dive load',
+    ),
+    'unit converter': (
+      embedded: const UnitConverterPage(embedded: true),
+      page: const UnitConverterPage(),
+      title: 'Unit converter',
     ),
   };
 

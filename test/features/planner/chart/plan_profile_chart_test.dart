@@ -17,6 +17,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_series
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_waypoint_menu.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -91,6 +92,48 @@ void main() {
     expect(find.byKey(const Key('planChartBackdrop')), findsOneWidget);
     expect(find.byKey(const Key('planChartSeries')), findsOneWidget);
     expect(find.byKey(const Key('planChartOverlay')), findsOneWidget);
+  });
+
+  testWidgets('a range hovered in another view is a band on the profile', (
+    tester,
+  ) async {
+    await tester.pumpWidget(harness());
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanProfileChart)),
+    );
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+    await tester.pumpAndSettle();
+    const band = Key('planChartHoverBand');
+    expect(find.byKey(band), findsNothing);
+
+    container.read(planHoverRangeProvider.notifier).state = const [
+      (start: 120, end: 600),
+    ];
+    await tester.pump();
+    expect(find.byKey(band), findsOneWidget);
+    final early = tester.getRect(find.byKey(band));
+
+    container.read(planHoverRangeProvider.notifier).state = const [
+      (start: 600, end: 900),
+    ];
+    await tester.pump();
+    final later = tester.getRect(find.byKey(band));
+    expect(later.left, greaterThan(early.left));
+
+    // An overhead row stands for several stretches: one band each.
+    container.read(planHoverRangeProvider.notifier).state = const [
+      (start: 120, end: 300),
+      (start: 900, end: 1000),
+    ];
+    await tester.pump();
+    expect(find.byKey(band), findsOneWidget);
+    expect(find.byKey(const ValueKey('planChartHoverBand-1')), findsOneWidget);
+
+    container.read(planHoverRangeProvider.notifier).state = null;
+    await tester.pump();
+    expect(find.byKey(band), findsNothing);
   });
 
   testWidgets('gas switch reaches the painter and scrub shows the readout', (

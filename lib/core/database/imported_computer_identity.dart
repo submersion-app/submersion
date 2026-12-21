@@ -17,6 +17,18 @@ String normalizeComputerIdentityPart(String? value) {
   return value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 }
 
+/// A word that can only be a serial when it ends a computer's model text:
+/// six or more hex digits with at least one digit, so a model name such as
+/// `Perdix2`, `D5` or `Zoop 2020` stays whole.
+final _trailingSerial = RegExp(r'^(?=.*\d)[0-9A-Fa-f]{6,}$');
+
+/// Whether [word], the last word of a computer's model text, is its serial.
+///
+/// DiveMate writes model and serial as one text (#5943); this is how its
+/// import splits them, and how [matchImportedComputer] recognises a row an
+/// earlier import stored with the serial still in its model.
+bool isTrailingComputerSerial(String word) => _trailingSerial.hasMatch(word);
+
 /// A registered dive computer, reduced to the fields the import match needs.
 ///
 /// Lets the matching rule live in one place: the repository builds these from
@@ -56,6 +68,14 @@ class ImportedComputerCandidate {
 /// import: two units of one model are common, and collapsing them would
 /// misattribute dives with no way to undo it.
 ///
+/// The one serial-less candidate a serial-bearing import does adopt is a row
+/// whose model is this model followed by this serial, when the serial has
+/// the shape [isTrailingComputerSerial] accepts. DiveMate writes the two as
+/// one text, and imports before #5943 stored it whole as the model; that row
+/// is this device, named by its serial. A shorter trailing number is part of
+/// another device's model name. A candidate that carries the serial in its
+/// own column still wins over it.
+///
 /// [candidates] must already be ordered by preference (most recently updated
 /// first) so every device resolves a tie the same way.
 ImportedComputerCandidate? matchImportedComputer({
@@ -69,6 +89,14 @@ ImportedComputerCandidate? matchImportedComputer({
   if (normalizedModel.isEmpty) return null;
   final normalizedSerial = normalizeComputerIdentityPart(serialNumber);
   final normalizedDiver = normalizeComputerIdentityPart(diverId);
+  final normalizedManufacturer = normalizeComputerIdentityPart(manufacturer);
+  final modelWithSerial = '$normalizedModel $normalizedSerial';
+  final fullNameWithSerial = normalizedManufacturer.isEmpty
+      ? modelWithSerial
+      : '$normalizedManufacturer $modelWithSerial';
+  final serialMayBeInModel =
+      serialNumber != null && isTrailingComputerSerial(serialNumber.trim());
+  ImportedComputerCandidate? serialInModel;
 
   for (final candidate in candidates) {
     if (normalizedDiver.isNotEmpty &&
@@ -95,23 +123,40 @@ ImportedComputerCandidate? matchImportedComputer({
       )) {
         return candidate;
       }
+      if (serialMayBeInModel &&
+          serialInModel == null &&
+          candidateSerial.isEmpty) {
+        final names = _candidateNames(candidate);
+        if (names.model == modelWithSerial ||
+            names.fullName == modelWithSerial ||
+            names.fullName == fullNameWithSerial) {
+          serialInModel = candidate;
+        }
+      }
       continue;
     }
     if (candidateSerial.isNotEmpty) continue;
 
-    final candidateModel = normalizeComputerIdentityPart(candidate.model);
-    final candidateManufacturer = normalizeComputerIdentityPart(
-      candidate.manufacturer,
-    );
-    final candidateFullName = candidateManufacturer.isEmpty
-        ? candidateModel
-        : '$candidateManufacturer $candidateModel';
+    final (model: candidateModel, fullName: candidateFullName) =
+        _candidateNames(candidate);
     if (candidateModel == normalizedModel ||
         candidateFullName == normalizedModel) {
       return candidate;
     }
   }
-  return null;
+  return serialInModel;
+}
+
+/// [candidate]'s model, and its manufacturer + model, normalized.
+({String model, String fullName}) _candidateNames(
+  ImportedComputerCandidate candidate,
+) {
+  final model = normalizeComputerIdentityPart(candidate.model);
+  final manufacturer = normalizeComputerIdentityPart(candidate.manufacturer);
+  return (
+    model: model,
+    fullName: manufacturer.isEmpty ? model : '$manufacturer $model',
+  );
 }
 
 /// The deterministic id for a dive computer named by a file import.

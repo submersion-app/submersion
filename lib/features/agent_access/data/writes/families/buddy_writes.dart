@@ -1,6 +1,7 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show QueryRow, Value, Variable;
 
 import 'package:submersion/core/database/database.dart' show BuddiesCompanion;
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/merge_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
@@ -26,6 +27,8 @@ class BuddyWrites extends WritableEntry {
   @override
   final Map<String, FieldCodec> fields = const {
     'name': FieldCodec.text(maxLength: 200),
+    // Tells same-named buddies apart; never part of the name (#5795).
+    'name_suffix': FieldCodec.text(maxLength: 60, nullable: true, trim: true),
     'email': FieldCodec.text(maxLength: 320, nullable: true),
     'phone': FieldCodec.text(maxLength: 60, nullable: true),
     // The code is the repository's to derive from the text (issue #4457).
@@ -38,6 +41,50 @@ class BuddyWrites extends WritableEntry {
 
   @override
   Set<String> get requiredOnCreate => const {'name'};
+
+  /// The buddy's tags (issue #5814), as the buddy page saves them.
+  @override
+  final Map<String, RelationSpec> relations = const {
+    'tags': RelationSpec(refEntity: 'tags'),
+  };
+
+  @override
+  Future<Set<String>> currentRelation(String id, String relation) async => {
+    for (final t in await _r.buddyTags.getTagsFor(id)) t.id,
+  };
+
+  /// A block for a tag the buddy page would not offer: one not used for
+  /// buddies, as the centre writes refuse a tag not used for centres.
+  @override
+  Future<PlanBlock?> refuse(WriteCheck check) async {
+    final added = check.relations['tags']?.add ?? const <String>{};
+    if (added.isEmpty) return null;
+    final rows = await DatabaseService.instance.database
+        .customSelect(
+          'SELECT id, applies_to_buddies FROM tags WHERE id IN '
+          '(${List.filled(added.length, '?').join(', ')})',
+          variables: [for (final id in added) Variable.withString(id)],
+        )
+        .get();
+    // A change earlier in the set to a tag's scopes is what the link meets.
+    bool forBuddies(QueryRow row) => switch (check.soFar.values[(
+      'tags',
+      row.read<String>('id'),
+    )]?['scopes']) {
+      final String scopes => scopes.split(',').contains('buddies'),
+      _ => row.read<bool>('applies_to_buddies'),
+    };
+    final other = [
+      for (final row in rows)
+        if (!forBuddies(row)) row.read<String>('id'),
+    ];
+    if (other.isEmpty) return null;
+    return PlanBlock(
+      BlockReason.invalidValue,
+      'tags: ${other.join(', ')} is not used for buddies. Add buddies to its '
+      'scopes first.',
+    );
+  }
 
   @override
   Future<DeleteReach> deleteReach(
@@ -85,6 +132,7 @@ class BuddyWrites extends WritableEntry {
         id: '',
         diverId: diverId,
         name: values['name']! as String,
+        nameSuffix: values['name_suffix'] as String?,
         email: values['email'] as String?,
         phone: values['phone'] as String?,
         country: values['country'] as String?,
@@ -101,14 +149,28 @@ class BuddyWrites extends WritableEntry {
   }
 
   @override
-  Future<void> update(String id, String? ownerId, RecordUpdate update) {
+  Future<void> update(String id, String? ownerId, RecordUpdate update) async {
     final v = update.values;
     Value<T> field<T>(String key) =>
         v.containsKey(key) ? Value(v[key] as T) : const Value.absent();
-    return _r.buddies.updateFields(
+    // Tags as the buddy page saves them, the whole list at once.
+    if (update.relations['tags'] case final tags? when !tags.isEmpty) {
+      final now = await currentRelation(id, 'tags');
+      await _r.buddyTags.replaceTags(id, [
+        ...now.difference(tags.remove),
+        ...tags.add,
+      ]);
+    }
+    if (v.isEmpty) return;
+    await _r.buddies.updateFields(
       id,
       BuddiesCompanion(
         name: field('name'),
+        nameSuffix: v.containsKey('name_suffix')
+            ? Value(
+                domain.Buddy.normalizeNameSuffix(v['name_suffix'] as String?),
+              )
+            : const Value.absent(),
         email: field('email'),
         phone: field('phone'),
         country: field('country'),

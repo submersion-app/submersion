@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:sqlite3/common.dart';
 
+import 'package:submersion/features/universal_import/data/services/divemate_extras_reader.dart';
 import 'package:submersion/features/universal_import/data/services/divemate_raw_types.dart';
 import 'package:submersion/features/universal_import/data/services/divemate_schema.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_id_list.dart';
@@ -147,6 +148,8 @@ class DivingLogDbReader {
     'Entry',
     'Boat',
     'Surfint',
+    'EquipWeight',
+    'Deco',
   ];
 
   static const _diveMateTankColumns = [
@@ -329,7 +332,7 @@ class DivingLogDbReader {
               place: rowString(row, 'Place'),
               buddy: rowString(row, 'Buddy'),
               divemaster: rowString(row, 'Divemaster'),
-              comments: rowString(row, 'Comments'),
+              comments: rowRichText(row, 'Comments'),
               depthMeters: rowDouble(row, 'Depth'),
               avgDepthMeters: positiveOrNull(rowDouble(row, 'DepthAvg')),
               diveTimeMinutes: rowDouble(row, 'Divetime'),
@@ -376,6 +379,9 @@ class DivingLogDbReader {
           );
         }
 
+        final ownerPictures = isDiveMate
+            ? DiveMateExtrasReader.readOwnerPictures(db, caps)
+            : null;
         return DivingLogLogbook(
           dives: dives,
           capabilities: caps,
@@ -395,6 +401,11 @@ class DivingLogDbReader {
           picturesByLogId: references.picturesByLogId,
           discardedDiveCount: discarded,
           isDiveMate: isDiveMate,
+          diveMatePersonal: isDiveMate
+              ? DiveMateExtrasReader.readPersonal(db, caps)
+              : null,
+          picturesByPlaceId: ownerPictures?.byPlace ?? const {},
+          picturesByEquipmentId: ownerPictures?.byEquipment ?? const {},
         );
       },
     );
@@ -414,6 +425,8 @@ class DivingLogDbReader {
     entry: rowInt(row, 'Entry'),
     boat: rowString(row, 'Boat'),
     surfaceInterval: rowString(row, 'Surfint'),
+    equipmentWeightKg: rowDouble(row, 'EquipWeight'),
+    deco: rowInt(row, 'Deco'),
   );
 
   /// Diving Log's `Divetype` id list, or DiveMate's single `TypeOfDive` id

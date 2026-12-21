@@ -244,12 +244,14 @@ class _ControlsPanel extends ConsumerWidget {
                         Slider(
                           key: const ValueKey('nav-track-align-trust-slider'),
                           value: correction.trustFraction.clamp(0.0, 1.0),
-                          onChanged: totalDistance <= 0
-                              ? null
-                              : (value) => state._updateCorrection(
-                                  (c) => c.copyWith(trustFraction: value),
-                                  route,
-                                ),
+                          onChanged: AppHaptics.of(context).slider(
+                            totalDistance <= 0
+                                ? null
+                                : (value) => state._updateCorrection(
+                                    (c) => c.copyWith(trustFraction: value),
+                                    route,
+                                  ),
+                          ),
                         ),
                         Wrap(
                           spacing: 16,

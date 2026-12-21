@@ -4,7 +4,8 @@ import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/dashboard_grid.dart';
 
-/// A panel stand-in that remembers how often it was created.
+/// A panel stand-in that fills the height it is given, as a chart does, and
+/// remembers how often it was created.
 class _Probe extends StatefulWidget {
   final String label;
   const _Probe(this.label, {super.key});
@@ -23,8 +24,9 @@ class _ProbeState extends State<_Probe> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      ColoredBox(color: Colors.teal, child: Text(widget.label));
+  Widget build(BuildContext context) => SizedBox.expand(
+    child: ColoredBox(color: Colors.teal, child: Text(widget.label)),
+  );
 }
 
 Future<void> _pump(
@@ -32,6 +34,7 @@ Future<void> _pump(
   List<HomeRow> rows, {
   Widget? leading,
   double width = 1280,
+  Widget Function(HomePanelType panel)? panelBuilder,
 }) async {
   tester.view.physicalSize = Size(width, 2000);
   tester.view.devicePixelRatio = 1;
@@ -43,7 +46,8 @@ Future<void> _pump(
           slivers: [
             DashboardGrid(
               rows: rows,
-              panelBuilder: (p) => _Probe(p.name, key: ValueKey(p)),
+              panelBuilder:
+                  panelBuilder ?? (p) => _Probe(p.name, key: ValueKey(p)),
               rowHeight: (r) => r.height == HomePanelHeight.short ? 96 : 180,
               leading: leading,
             ),
@@ -85,6 +89,28 @@ void main() {
     final b = tester.getSize(find.text('recentDives'));
     expect(a.height, 180);
     expect(b.height, a.height);
+  });
+
+  testWidgets('a row of short lists closes up under them (issue #5818)', (
+    tester,
+  ) async {
+    final rows = packHomeRows([
+      HomePanelType.topSites,
+      HomePanelType.topBuddies,
+      HomePanelType.gearService,
+    ], HomeWidthTier.desktop);
+    await _pump(
+      tester,
+      rows,
+      panelBuilder: (p) => SizedBox(
+        height: p == HomePanelType.topBuddies ? 120 : 70,
+        child: Text(p.name),
+      ),
+    );
+    final sites = tester.getRect(find.text('topSites'));
+    final buddies = tester.getRect(find.text('topBuddies'));
+    expect(sites.height, 120, reason: 'the row takes its tallest list');
+    expect(buddies.height, 120);
   });
 
   testWidgets('a row arriving above does not rebuild the rows below', (

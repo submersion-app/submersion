@@ -75,11 +75,13 @@ List<CellFilterOption> diveCellFilterOptions({
     return const [];
   }
   // `computer` joins dive_computers, so a link whose row is missing (or not
-  // loaded yet) would drop the dive the cell shows a stored model for.
+  // loaded yet) would drop the dive the cell shows a stored model for. With
+  // no link at all the dive may still have a computer the cell cannot see
+  // (gear or a recording source, #5703), so "no value" is not offered.
   final computerId = dive.computerId;
   if (field == DiveField.diveComputerModel &&
-      computerId != null &&
-      !(knownComputerIds?.contains(computerId) ?? false)) {
+      (computerId == null ||
+          !(knownComputerIds?.contains(computerId) ?? false))) {
     return const [];
   }
   ConditionNode cond(QueryOp op, QueryValue? v) =>
@@ -149,17 +151,27 @@ List<CellFilterOption> diveCellFilterOptions({
       final ref = raw as RefValue;
       return onlyExclude(ref, ref.label);
     case DiveColumnFilterKind.multiRelation:
+      // A buddy reads with its name suffix (issue #5795), so same-named
+      // buddies can be told apart; the rule keeps the bare name.
+      String shown(RefValue ref) => field == DiveField.buddy
+          ? dive.nonGuideBuddies
+                    .where((b) => b.buddy.id == ref.id)
+                    .firstOrNull
+                    ?.buddy
+                    .labelWithSuffix ??
+                ref.label
+          : ref.label;
       return [
         for (final ref in raw as List<RefValue>) ...[
           CellFilterOption(
             CellFilterKind.withValue,
             cond(QueryOp.eq, ref),
-            valueLabel: ref.label,
+            valueLabel: shown(ref),
           ),
           CellFilterOption(
             CellFilterKind.withoutValue,
             NotNode(cond(QueryOp.eq, ref)),
-            valueLabel: ref.label,
+            valueLabel: shown(ref),
           ),
         ],
       ];
@@ -334,6 +346,7 @@ Object? _queriedValue(
   DiveField.tankCount => dive.tanks.length,
   DiveField.maxDepth => dive.maxDepth,
   DiveField.avgDepth => dive.avgDepth,
+  DiveField.altitude => dive.effectiveAltitude,
   DiveField.waterTemp => dive.waterTemp,
   DiveField.airTemp => dive.airTemp,
   DiveField.visibility => dive.visibilityMeters,

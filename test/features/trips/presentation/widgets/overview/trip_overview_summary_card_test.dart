@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart';
@@ -118,6 +120,8 @@ Future<({List<TripDetailTab> opened, List<String> pushed})> _pump(
   List<DueClock>? alerts,
   List<ItineraryDay>? days,
   bool loading = false,
+  ThemeData? theme,
+  bool? listAccents,
 }) async {
   final opened = <TripDetailTab>[];
   final pushed = <String>[];
@@ -146,6 +150,8 @@ Future<({List<TripDetailTab> opened, List<String> pushed})> _pump(
     ProviderScope(
       overrides: [
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        if (listAccents != null)
+          accentListIconsProvider.overrideWith((ref) => listAccents),
         tripChecklistAllItemsProvider('t1').overrideWith(
           (ref) => loading ? never : Future.value(checklist ?? []),
         ),
@@ -161,6 +167,7 @@ Future<({List<TripDetailTab> opened, List<String> pushed})> _pump(
         ).overrideWith((ref) async => days ?? const []),
       ],
       child: MaterialApp.router(
+        theme: theme,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -336,5 +343,62 @@ void main() {
       TripDetailTab.gear,
       TripDetailTab.itinerary,
     ]);
+  });
+
+  group('row icons (issue #5886)', () {
+    final theme = AppThemeRegistry.resolveTheme(
+      AppThemeRegistry.presets.first,
+      Brightness.light,
+    );
+    Color? iconColor(WidgetTester tester, IconData icon) =>
+        tester.widget<Icon>(find.byIcon(icon)).color;
+
+    testWidgets('row icons take their feature accents', (tester) async {
+      await _pump(tester, theme: theme, listAccents: true);
+      final accents = theme.extension<FeatureAccentColors>()!;
+
+      expect(iconColor(tester, Icons.checklist), accents.of('planning'));
+      expect(
+        iconColor(tester, Icons.luggage_outlined),
+        accents.of('equipment'),
+      );
+      expect(iconColor(tester, Icons.event_note), accents.of('trips'));
+      expect(iconColor(tester, Icons.tune), accents.of('settings'));
+    });
+
+    // The maintainer's call (issue #5886): the planned page's colour is for
+    // every diver, not only those who turned list accents on.
+    testWidgets('with list accents off the row icons keep their colours', (
+      tester,
+    ) async {
+      await _pump(tester, theme: theme, listAccents: false);
+      final accents = theme.extension<FeatureAccentColors>()!;
+
+      expect(iconColor(tester, Icons.checklist), accents.of('planning'));
+      expect(
+        iconColor(tester, Icons.luggage_outlined),
+        accents.of('equipment'),
+      );
+      expect(iconColor(tester, Icons.event_note), accents.of('trips'));
+      expect(iconColor(tester, Icons.tune), accents.of('settings'));
+    });
+  });
+
+  testWidgets('a theme whose palette lacks an accent draws that icon primary', (
+    tester,
+  ) async {
+    final base = AppThemeRegistry.resolveTheme(
+      AppThemeRegistry.presets.first,
+      Brightness.light,
+    );
+    final theme = base.copyWith(
+      extensions: [const FeatureAccentColors(colors: {})],
+    );
+    await _pump(tester, theme: theme);
+
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.checklist)).color,
+      theme.colorScheme.primary,
+    );
   });
 }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -9,18 +10,22 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_stat_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge_row.dart';
+import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/selection_inset.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The most of line 1's text room the date slot may take, once the number
 /// and the badges have theirs. The title takes the rest, so a short date
@@ -147,8 +152,14 @@ class CompactDiveListTile extends ConsumerWidget {
 
   /// Whether a stat slot showing [field] has a value. With no source to
   /// read, only the depth and duration parameters can fill a slot.
-  bool _statHasValue(DiveField field, UnitFormatter units) {
-    if (_hasSlotData) return _extract(field, units) != null;
+  bool _statHasValue(
+    DiveField field,
+    UnitFormatter units,
+    Map<String, int> roleRanks,
+  ) {
+    if (_hasSlotData) {
+      return _extract(field, units, roleRanks: roleRanks) != null;
+    }
     if (field == DiveField.maxDepth) return maxDepth != null;
     if (_isDurationField(field)) return duration != null;
     return false;
@@ -156,12 +167,22 @@ class CompactDiveListTile extends ConsumerWidget {
 
   /// The raw value of [field] from [fullDive] when there is one, else from
   /// [summary]; null when neither is set. RMV follows the diver's gas model.
-  dynamic _extract(DiveField field, UnitFormatter units) {
+  /// [l10n] names a gas field in the app language (issue #5744).
+  /// [roleRanks] lists a Buddy or Dive Master slot's people in the diver's
+  /// role order (issue #5938).
+  dynamic _extract(
+    DiveField field,
+    UnitFormatter units, {
+    AppLocalizations? l10n,
+    required Map<String, int> roleRanks,
+  }) {
     if (fullDive case final dive?) {
       return field.extractFromDive(
         dive,
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
+        l10n: l10n,
+        roleRanks: roleRanks,
       );
     }
     return summary == null
@@ -187,18 +208,36 @@ class CompactDiveListTile extends ConsumerWidget {
   }
 
   /// Returns the display string for the title slot.
-  String _buildTitleText(UnitFormatter units, BuildContext context) {
+  String _buildTitleText(
+    UnitFormatter units,
+    BuildContext context,
+    Map<String, int> roleRanks,
+  ) {
     if (_hasSlotData && titleField != DiveField.siteName) {
-      final value = _extract(titleField, units);
+      final value = _extract(
+        titleField,
+        units,
+        l10n: context.l10n,
+        roleRanks: roleRanks,
+      );
       return titleField.formatValue(value, units);
     }
     return siteName ?? context.l10n.diveLog_listPage_unknownSite;
   }
 
   /// Returns the display string for the date slot.
-  String _buildDateText(UnitFormatter units) {
+  String _buildDateText(
+    UnitFormatter units,
+    AppLocalizations l10n,
+    Map<String, int> roleRanks,
+  ) {
     if (_hasSlotData && dateField != DiveField.dateTime) {
-      final value = _extract(dateField, units);
+      final value = _extract(
+        dateField,
+        units,
+        l10n: l10n,
+        roleRanks: roleRanks,
+      );
       return dateField.formatValue(value, units);
     }
     return units.formatDateTime(dateTime, l10n: null);
@@ -209,9 +248,11 @@ class CompactDiveListTile extends ConsumerWidget {
     DiveField field,
     DiveField defaultField,
     UnitFormatter units,
+    AppLocalizations l10n,
+    Map<String, int> roleRanks,
   ) {
     if (_hasSlotData && field != defaultField) {
-      final value = _extract(field, units);
+      final value = _extract(field, units, l10n: l10n, roleRanks: roleRanks);
       return field.formatValue(value, units);
     }
     // Use legacy parameters for default fields
@@ -224,7 +265,7 @@ class CompactDiveListTile extends ConsumerWidget {
       return field.formatValue(duration, units);
     }
     // Fallback for any other field value
-    final value = _extract(field, units);
+    final value = _extract(field, units, l10n: l10n, roleRanks: roleRanks);
     return field.formatValue(value, units);
   }
 
@@ -322,6 +363,9 @@ class CompactDiveListTile extends ConsumerWidget {
     );
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
+    // A Buddy or Dive Master slot lists people in the diver's role order,
+    // as the dive detail's Buddies card does (issue #5938).
+    final roleRanks = ref.watch(diveRoleRanksProvider);
     // Read here rather than in line 1's LayoutBuilder, whose builder runs
     // during layout, not this widget's build.
     final showSafetyBadge =
@@ -355,15 +399,27 @@ class CompactDiveListTile extends ConsumerWidget {
     // Resolve slot text values. The dive-type resolver arrives as a parameter
     // so a Dive Type slot honors the active locale (issue #643) and keeps a
     // custom type's own name, without this tile subscribing to the type list.
-    final titleText = _buildTitleText(units, context);
+    // A named dive leads with its name, and its site takes a line of its
+    // own under it (issue #5470).
+    final namedTitle = namedDiveTitle(
+      titleField: titleField,
+      effectiveName: summary?.effectiveName,
+      siteName: siteName,
+    );
+    final titleText =
+        namedTitle?.name ?? _buildTitleText(units, context, roleRanks);
     // The site's flag sits before a title that names the site (issue
-    // #5001), and the label then names the country the flag stands for, so
-    // a site with no country text to name draws no flag.
+    // #5001), or before a named dive's site line, and the label then names
+    // the country the flag stands for, so a site with no country text to
+    // name draws no flag.
+    final siteHasCountry = siteCountry?.trim().isNotEmpty ?? false;
     final titleNamesSite =
+        namedTitle == null &&
         (titleField == DiveField.siteName ||
             titleField == DiveField.siteLocation) &&
-        (siteCountry?.trim().isNotEmpty ?? false);
-    final flagCode = titleNamesSite
+        siteHasCountry;
+    final siteLineHasFlag = namedTitle?.site != null && siteHasCountry;
+    final flagCode = titleNamesSite || siteLineHasFlag
         ? shownFlagCode(
             ref,
             section: FlagSection.dives,
@@ -381,9 +437,21 @@ class CompactDiveListTile extends ConsumerWidget {
     final labelCountry = flagCode != null && !slotSpeaksCountry
         ? siteCountry!.trim()
         : null;
-    final dateText = _buildDateText(units);
-    final stat1Text = _buildStatText(stat1Field, DiveField.maxDepth, units);
-    final stat2Text = _buildStatText(stat2Field, DiveField.runtime, units);
+    final dateText = _buildDateText(units, context.l10n, roleRanks);
+    final stat1Text = _buildStatText(
+      stat1Field,
+      DiveField.maxDepth,
+      units,
+      context.l10n,
+      roleRanks,
+    );
+    final stat2Text = _buildStatText(
+      stat2Field,
+      DiveField.runtime,
+      units,
+      context.l10n,
+      roleRanks,
+    );
 
     final statStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
       fontWeight: FontWeight.w600,
@@ -395,8 +463,8 @@ class CompactDiveListTile extends ConsumerWidget {
     );
 
     // Determine if stat values are present (non-null raw values)
-    final stat1HasValue = _statHasValue(stat1Field, units);
-    final stat2HasValue = _statHasValue(stat2Field, units);
+    final stat1HasValue = _statHasValue(stat1Field, units, roleRanks);
+    final stat2HasValue = _statHasValue(stat2Field, units, roleRanks);
 
     final storedTypeIds = summary?.diveTypeIds ?? const <String>[];
     final diveTypeLabels = [
@@ -409,230 +477,222 @@ class CompactDiveListTile extends ConsumerWidget {
     // the row for tests. It sits below the InkWell, never on the root: a tap
     // highlights the dive in the same frame its ink splash starts, and a
     // changed key rebuilds its whole subtree, splash and all (issue #3474).
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-      child: Card(
-        margin: EdgeInsets.zero,
-        color: cardColor,
-        child: Semantics(
-          button: true,
-          label: diveTileSemanticsLabel(
-            context,
-            unfilledState,
-            diveNumber,
-            siteName,
-            country: labelCountry,
-          ),
-          child: InkWell(
-            onTap: onTap,
-            onDoubleTap: onDoubleTap,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              key: isHighlighted ? const ValueKey('dive_row_highlight') : null,
-              padding: const EdgeInsets.all(kRecordCardCompactPadding),
-              // The chevron takes a column of its own at the card's end, so
-              // the mode badge on line 1 and the type badges on line 2 end at
-              // one edge (#4639).
-              child: RecordListChevronRow(
-                chevronSize: RecordListChevron.compactSize,
-                chevronColor: secondaryTextColor,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Line 1: dive number, title slot, date slot, mode badge
-                    Row(
-                      children: [
-                        SelectionLeading(
-                          isSelectionMode: isSelectionMode,
-                          isChecked: isChecked,
-                          onChanged: (_) => onTap?.call(),
-                          child: SizedBox(
-                            width: 36,
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: unfilledState != null
-                                    ? Icon(
-                                        unfilledDiveIcon(unfilledState),
-                                        size: 14,
-                                        color: accentColor,
-                                      )
-                                    : Text(
-                                        '#$diveNumber',
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 12,
-                                          color: accentColor,
-                                        ),
-                                      ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // The title and the date share what the badges
-                        // leave. The date is capped at a share of that room
-                        // rather than Flexible: a loose Flexible beside the
-                        // Expanded title was allotted half the free width
-                        // whatever the date needed, and the unused part sat
-                        // after the mode badge on a wide pane (#4639).
-                        // Measuring the room left, not the whole line, keeps
-                        // a crowded line from overflowing.
-                        Expanded(
-                          child: LayoutBuilder(
-                            builder: (context, room) => Row(
-                              children: [
-                                Expanded(
-                                  child: _withFlag(
-                                    flagCode,
-                                    Text(
-                                      titleText,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                            color: primaryTextColor,
-                                          ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ),
-                                if (showSafetyBadge) ...[
-                                  const SizedBox(width: 6),
-                                  SafetyFindingBadge(
-                                    count: summary!.safetyFindingCount,
-                                    color: secondaryTextColor,
-                                  ),
-                                ],
-                                const SizedBox(width: 8),
-                                ConstrainedBox(
-                                  constraints: BoxConstraints(
-                                    // Less the gap before it, so the date
-                                    // and its gap never take more than the
-                                    // share together.
-                                    maxWidth:
-                                        math.max(0.0, room.maxWidth - 8) *
-                                        _dateMaxWidthFraction,
-                                  ),
-                                  child: Text(
-                                    dateText,
-                                    style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(color: secondaryTextColor),
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (chipState != null) ...[
-                          const SizedBox(width: 6),
-                          UnfilledDiveChip(state: chipState),
-                        ],
-                        const SizedBox(width: 6),
-                        DiveModeBadge(
-                          mode: summary?.diveMode ?? DiveMode.oc,
-                          dense: true,
-                        ),
-                      ],
-                    ),
-                    // Line 2: stat1 and stat2 slots, then the type badges.
-                    // The badges' "+N" width is reserved first and the stats
-                    // ellipsize only when what is left cannot hold them, as
-                    // on the detailed card, so a narrow card (the chevron
-                    // has its own column since #4639) never overflows.
-                    SelectionInset(
-                      isSelectionMode: isSelectionMode,
-                      start: 44,
-                      child: LayoutBuilder(
-                        builder: (context, line2) {
-                          final style1 = stat1HasValue
-                              ? statStyle!
-                              : statStyleDim!;
-                          final style2 = stat2HasValue
-                              ? statStyle!
-                              : statStyleDim!;
-                          final naturals = [
-                            _naturalStatWidth(
-                              context,
-                              stat1Field,
-                              stat1Text,
-                              style1,
-                            ),
-                            _naturalStatWidth(
-                              context,
-                              stat2Field,
-                              stat2Text,
-                              style2,
-                            ),
-                          ];
-                          final badgeReserve = diveTypeLabels.isEmpty
-                              ? 0.0
-                              : _badgeGap +
-                                    DiveTypeBadgeRow.minWidthOf(
-                                      context,
-                                      diveTypeLabels,
-                                      dense: true,
-                                    );
-                          final widths = line2.maxWidth.isFinite
-                              ? DiveCardStatRow.fairShareWidths(
-                                  naturals,
-                                  line2.maxWidth - _statGap - badgeReserve,
+    return EntityListItem(
+      layout: EntityListItemLayout.compact,
+      color: cardColor,
+      onTap: onTap,
+      onDoubleTap: onDoubleTap,
+      semanticsLabel: diveTileSemanticsLabel(
+        context,
+        unfilledState,
+        diveNumber,
+        siteName,
+        country: labelCountry,
+        diveName: namedTitle?.name,
+      ),
+      // The open dive, as the other lists' rows announce theirs.
+      selected: isHighlighted,
+      padding: EdgeInsets.zero,
+      child: Container(
+        key: isHighlighted ? const ValueKey('dive_row_highlight') : null,
+        padding: const EdgeInsets.all(kRecordCardCompactPadding),
+        // The chevron takes a column of its own at the card's end, so
+        // the mode badge on line 1 and the type badges on line 2 end at
+        // one edge (#4639).
+        child: RecordListChevronRow(
+          chevronSize: RecordListChevron.compactSize,
+          chevronColor: secondaryTextColor,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Line 1: dive number, title slot, date slot, mode badge
+              Row(
+                children: [
+                  SelectionLeading(
+                    isSelectionMode: isSelectionMode,
+                    isChecked: isChecked,
+                    onChanged: (_) => onTap?.call(),
+                    child: SizedBox(
+                      width: 36,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: unfilledState != null
+                              ? Icon(
+                                  unfilledDiveIcon(unfilledState),
+                                  size: 14,
+                                  color: accentColor,
                                 )
-                              : naturals;
-                          return Row(
-                            children: [
-                              ExcludeSemantics(
-                                child: _buildStatSlot(
-                                  context,
-                                  stat1Field,
-                                  stat1Text,
-                                  style1,
-                                  stat1HasValue
-                                      ? accentColor
-                                      : secondaryTextColor,
-                                  widths[0],
-                                ),
-                              ),
-                              const SizedBox(width: _statGap),
-                              ExcludeSemantics(
-                                child: _buildStatSlot(
-                                  context,
-                                  stat2Field,
-                                  stat2Text,
-                                  style2,
-                                  stat2HasValue
-                                      ? accentColor
-                                      : secondaryTextColor,
-                                  widths[1],
-                                ),
-                              ),
-                              if (diveTypeLabels.isNotEmpty) ...[
-                                const SizedBox(width: _badgeGap),
-                                Expanded(
-                                  child: Align(
-                                    alignment: AlignmentDirectional.centerEnd,
-                                    child: DiveTypeBadgeRow(
-                                      labels: diveTypeLabels,
-                                      dense: true,
-                                    ),
+                              : Text(
+                                  '#$diveNumber',
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12,
+                                    color: accentColor,
                                   ),
                                 ),
-                              ],
-                            ],
-                          );
-                        },
+                        ),
                       ),
                     ),
+                  ),
+                  const SizedBox(width: Spacing.s8),
+                  // The title and the date share what the badges
+                  // leave. The date is capped at a share of that room
+                  // rather than Flexible: a loose Flexible beside the
+                  // Expanded title was allotted half the free width
+                  // whatever the date needed, and the unused part sat
+                  // after the mode badge on a wide pane (#4639).
+                  // Measuring the room left, not the whole line, keeps
+                  // a crowded line from overflowing.
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, room) => Row(
+                        children: [
+                          Expanded(
+                            child: _withFlag(
+                              titleNamesSite ? flagCode : null,
+                              Text(
+                                titleText,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: primaryTextColor,
+                                    ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          if (showSafetyBadge) ...[
+                            const SizedBox(width: Spacing.s6),
+                            SafetyFindingBadge(
+                              count: summary!.safetyFindingCount,
+                              color: secondaryTextColor,
+                            ),
+                          ],
+                          const SizedBox(width: Spacing.s8),
+                          ConstrainedBox(
+                            constraints: BoxConstraints(
+                              // Less the gap before it, so the date
+                              // and its gap never take more than the
+                              // share together.
+                              maxWidth:
+                                  math.max(0.0, room.maxWidth - 8) *
+                                  _dateMaxWidthFraction,
+                            ),
+                            child: Text(
+                              dateText,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: secondaryTextColor),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (chipState != null) ...[
+                    const SizedBox(width: Spacing.s6),
+                    UnfilledDiveChip(state: chipState),
                   ],
+                  const SizedBox(width: Spacing.s6),
+                  DiveModeBadge(
+                    mode: summary?.diveMode ?? DiveMode.oc,
+                    dense: true,
+                  ),
+                ],
+              ),
+              // A named dive's site, with its flag, under the name.
+              if (namedTitle?.site case final site?)
+                SelectionInset(
+                  isSelectionMode: isSelectionMode,
+                  start: 44,
+                  child: _withFlag(
+                    flagCode,
+                    Text(
+                      site,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: secondaryTextColor,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              // Line 2: stat1 and stat2 slots, then the type badges.
+              // The badges' "+N" width is reserved first and the stats
+              // ellipsize only when what is left cannot hold them, as
+              // on the detailed card, so a narrow card (the chevron
+              // has its own column since #4639) never overflows.
+              SelectionInset(
+                isSelectionMode: isSelectionMode,
+                start: 44,
+                child: LayoutBuilder(
+                  builder: (context, line2) {
+                    final style1 = stat1HasValue ? statStyle! : statStyleDim!;
+                    final style2 = stat2HasValue ? statStyle! : statStyleDim!;
+                    final naturals = [
+                      _naturalStatWidth(context, stat1Field, stat1Text, style1),
+                      _naturalStatWidth(context, stat2Field, stat2Text, style2),
+                    ];
+                    final badgeReserve = diveTypeLabels.isEmpty
+                        ? 0.0
+                        : _badgeGap +
+                              DiveTypeBadgeRow.minWidthOf(
+                                context,
+                                diveTypeLabels,
+                                dense: true,
+                              );
+                    final widths = line2.maxWidth.isFinite
+                        ? DiveCardStatRow.fairShareWidths(
+                            naturals,
+                            line2.maxWidth - _statGap - badgeReserve,
+                          )
+                        : naturals;
+                    return Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: _buildStatSlot(
+                            context,
+                            stat1Field,
+                            stat1Text,
+                            style1,
+                            stat1HasValue ? accentColor : secondaryTextColor,
+                            widths[0],
+                          ),
+                        ),
+                        const SizedBox(width: _statGap),
+                        ExcludeSemantics(
+                          child: _buildStatSlot(
+                            context,
+                            stat2Field,
+                            stat2Text,
+                            style2,
+                            stat2HasValue ? accentColor : secondaryTextColor,
+                            widths[1],
+                          ),
+                        ),
+                        if (diveTypeLabels.isNotEmpty) ...[
+                          const SizedBox(width: _badgeGap),
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: DiveTypeBadgeRow(
+                                labels: diveTypeLabels,
+                                dense: true,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    );
+                  },
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),

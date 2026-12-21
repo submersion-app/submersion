@@ -3,14 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_row.dart';
 
-/// Home's panel grid: one fixed-height row per [HomeRow], each panel taking
-/// its share of the row as a flex weight, so every row runs edge to edge and
-/// the panels in it line up top and bottom.
+/// Home's panel grid: one row per [HomeRow], each panel taking its share of
+/// the row as a flex weight, so every row runs edge to edge and the panels
+/// in it line up top and bottom.
 ///
-/// A sliver, so a row is built only as it nears the screen. Rows have fixed
-/// heights rather than measured ones: measuring panel content (charts,
-/// lists) is unsafe in an unbounded scroll view and defeats lazy building.
+/// A sliver, so a row is built only as it nears the screen. [rowHeight] is
+/// the most a row grows to: a row of lists closes up under the tallest of
+/// them, while a chart fills it (see [HomePanelRow], issue #5818).
 class DashboardGrid extends StatelessWidget {
   final List<HomeRow> rows;
   final Widget Function(HomePanelType panel) panelBuilder;
@@ -55,20 +56,11 @@ class DashboardGrid extends StatelessWidget {
           // row arriving above would remount every row below it.
           key: ValueKey<HomePanelType>(row.panels.first),
           bottomGap: spacing,
-          child: SizedBox(
-            height: rowHeight(row),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var j = 0; j < row.panels.length; j++) ...[
-                  if (j > 0) SizedBox(width: spacing),
-                  Expanded(
-                    flex: row.units[j],
-                    child: panelBuilder(row.panels[j]),
-                  ),
-                ],
-              ],
-            ),
+          child: HomePanelRow(
+            flexes: row.units,
+            gap: spacing,
+            maxHeight: rowHeight(row),
+            children: [for (final panel in row.panels) panelBuilder(panel)],
           ),
         ),
       );

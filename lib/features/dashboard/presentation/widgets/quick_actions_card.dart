@@ -6,6 +6,7 @@ import 'package:submersion/features/buddies/presentation/widgets/swap/swap_with_
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
+import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The original Home card of quick action buttons for common tasks, back as
@@ -29,6 +30,9 @@ class QuickActionsCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(Spacing.s12),
         child: Column(
+          // Only as tall as its buttons, so the row closes up under them
+          // where the buttons are shorter than the row allows for (#5818).
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
@@ -38,10 +42,10 @@ class QuickActionsCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: _titleGap),
-            // Self-sizing (no Expanded): the card sits in Home's fixed
-            // extraTall row at every width, which is sized to hold the six
-            // buttons on touch platforms; on desktop, where buttons are
-            // shorter, the space left over stays at the bottom.
+            // Self-sizing (no Expanded): Home's extraTall row is the most
+            // the card grows to, sized to hold the six buttons on touch
+            // platforms; on desktop, where buttons are shorter, the row
+            // closes up under the last one.
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -65,7 +69,8 @@ class QuickActionsCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.tonalIcon(
-                onPressed: () => context.push('/planning/dive-planner'),
+                // A fresh start, like the hub's Dive Planner row (#5872).
+                onPressed: () => openNewDivePlan(context),
                 icon: const Icon(Icons.edit_calendar),
                 label: Text(context.l10n.planning_card_divePlanner_title),
               ),

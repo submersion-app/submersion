@@ -20,6 +20,13 @@ class Course extends Equatable {
   final String? instructorNumber; // Instructor cert number
   final String? certificationId; // FK to earned certification
   final String? location; // Dive center/shop
+
+  /// What the diver paid for the course (issue #5912), in [costCurrency];
+  /// null when not recorded.
+  final double? cost;
+
+  /// ISO 4217 code of [cost]; null means the diver's default currency.
+  final String? costCurrency;
   final String notes;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -36,6 +43,8 @@ class Course extends Equatable {
     this.instructorNumber,
     this.certificationId,
     this.location,
+    this.cost,
+    this.costCurrency,
     this.notes = '',
     required this.createdAt,
     required this.updatedAt,
@@ -87,6 +96,8 @@ class Course extends Equatable {
     String? instructorNumber,
     String? certificationId,
     String? location,
+    double? cost,
+    String? costCurrency,
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -103,6 +114,8 @@ class Course extends Equatable {
       instructorNumber: instructorNumber ?? this.instructorNumber,
       certificationId: certificationId ?? this.certificationId,
       location: location ?? this.location,
+      cost: cost ?? this.cost,
+      costCurrency: costCurrency ?? this.costCurrency,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -121,6 +134,8 @@ class Course extends Equatable {
     String? instructorNumber,
     String? certificationId,
     String? location,
+    double? cost,
+    String? costCurrency,
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -137,6 +152,8 @@ class Course extends Equatable {
       instructorNumber: instructorNumber ?? this.instructorNumber,
       certificationId: certificationId ?? this.certificationId,
       location: location ?? this.location,
+      cost: cost ?? this.cost,
+      costCurrency: costCurrency ?? this.costCurrency,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -170,6 +187,8 @@ class Course extends Equatable {
     instructorNumber,
     certificationId,
     location,
+    cost,
+    costCurrency,
     notes,
     createdAt,
     updatedAt,

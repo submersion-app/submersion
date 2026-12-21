@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/trips/domain/entities/trip_map_point.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
@@ -19,6 +21,11 @@ import 'package:submersion/features/trips/presentation/helpers/trip_photos_delet
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_map_point_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/maps/trip_card_map.dart';
+import 'package:submersion/features/trips/presentation/widgets/maps/trip_list_world_map_row.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
@@ -123,6 +130,10 @@ class _TripListContentState extends ConsumerState<TripListContent> {
   Set<String> get _selectedIds => _selection.value.checkedIds;
 
   final ScrollController _scrollController = ScrollController();
+
+  /// The world map's row, measured so scrolling to a trip leaves it out of
+  /// the rows' height estimate (issue #5886).
+  final _worldMapKey = GlobalKey();
   String? _lastScrolledToId;
   bool _selectionFromList = false;
 
@@ -136,7 +147,13 @@ class _TripListContentState extends ConsumerState<TripListContent> {
   @override
   void initState() {
     super.initState();
-    _positionRestorer.start(ref, sortedFilteredTripsProvider);
+    // The world map above the rows loads on its own; the trip is scrolled to
+    // once it has, so the map arriving later does not push it down.
+    _positionRestorer.start(
+      ref,
+      sortedFilteredTripsProvider,
+      alsoOn: [tripMapPointsProvider],
+    );
   }
 
   @override
@@ -168,6 +185,14 @@ class _TripListContentState extends ConsumerState<TripListContent> {
   /// its top unless its address names one.
   bool _restoreRememberedTrip() {
     if (!mounted) return true;
+    // The world map leads every layout but the table, and its height is only
+    // known once its places have loaded (or failed to).
+    final places = ref.read(tripMapPointsProvider);
+    if (ref.read(tripListViewModeProvider) != ListViewMode.table &&
+        places.isLoading &&
+        !places.hasValue) {
+      return false;
+    }
     return restoreListPosition(
       context,
       items: ref.read(sortedFilteredTripsProvider),
@@ -195,6 +220,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
       index: index,
       rowCount: items.length,
       jump: jump,
+      leadingExtent: () => _worldMapKey.currentContext?.size?.height ?? 0,
     );
   }
 
@@ -675,7 +701,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                 },
                 highlightedId: ref.watch(highlightedTripIdProvider),
                 rowStartDecorator: (t, row, filled) => UpcomingTripStripe(
-                  show: !t.trip.endsBefore(today),
+                  show: t.trip.hasDates && !t.trip.endsBefore(today),
                   onFill: filled,
                   child: row,
                 ),
@@ -706,7 +732,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
           if (widget.showBackButton)
             const BackButton()
           else
-            const SizedBox(width: 8),
+            const SizedBox(width: Spacing.s8),
           // Expanded, and no Spacer: the title must be the row's only flexible
           // child. Pairing Flexible with Spacer gave each flex: 1, so the
           // Spacer took exactly half the free space instead of the remainder
@@ -849,27 +875,30 @@ class _TripListContentState extends ConsumerState<TripListContent> {
     // One clock read decides the sections, the banners and the stripes, so a
     // row built lazily after midnight still matches the section it sits in.
     final today = clock.now();
-    bool isUpcoming(Trip trip) => !trip.endsBefore(today);
-    final upcoming = groups.where((g) => isUpcoming(g.first.item.trip)).toList()
-      ..sort(
-        (a, b) =>
-            a.first.item.trip.startDate.compareTo(b.first.item.trip.startDate),
-      );
-    final past = groups.where((g) => !isUpcoming(g.first.item.trip)).toList();
+    final (:undated, :upcoming, :past) = sectionTripGroups(groups, today);
+    // A trip with no dates is neither upcoming nor past: no stripe, banner
+    // or countdown.
+    bool isUpcoming(Trip trip) => trip.hasDates && !trip.endsBefore(today);
     // Flatten into one item list: header sentinels + trips, so the
-    // existing ListView.builder/itemBuilder structure is preserved.
+    // existing ListView.builder/itemBuilder structure is preserved. Trips
+    // not dated yet come first, under their own header (issue #5287); a
+    // list of past trips alone keeps no header, as before.
+    final viewMode = ref.watch(tripListViewModeProvider);
     final rows = <Object>[
+      if (undated.isNotEmpty) _SectionHeader.undated,
+      ...undated.expand((g) => g),
       if (upcoming.isNotEmpty) _SectionHeader.upcoming,
       ...upcoming.expand((g) => g),
-      if (upcoming.isNotEmpty && past.isNotEmpty) _SectionHeader.past,
+      if (past.isNotEmpty && (upcoming.isNotEmpty || undated.isNotEmpty))
+        _SectionHeader.past,
       ...past.expand((g) => g),
     ];
     final tripsById = {for (final t in trips) t.trip.id: t.trip};
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         await ref.read(tripListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: Column(
         children: [
           if (hasActiveFilters) _buildActiveFiltersBar(context, ref),
@@ -889,114 +918,146 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                     ref.read(highlightedTripIdProvider.notifier).state = id,
               ),
               onActivate: (id) => _handleRowTap(tripsById[id]!),
-              child: ListView.builder(
+              child: CustomScrollView(
                 controller: _scrollController,
-                padding: const EdgeInsets.only(bottom: 80),
-                itemCount: rows.length,
-                itemBuilder: (context, index) {
-                  final row = rows[index];
-                  if (row is _SectionHeader) {
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                      child: Text(
-                        row == _SectionHeader.upcoming
-                            ? context.l10n.trips_list_upcomingSection
-                            : context.l10n.trips_list_pastSection,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                          fontWeight: FontWeight.bold,
+                slivers: [
+                  // The world map leads every layout but the table (issue
+                  // #5886). A sliver of its own, not a row: the rows' scroll
+                  // estimate averages the rows' heights, and the map's would
+                  // throw it off.
+                  if (viewMode != ListViewMode.table)
+                    SliverToBoxAdapter(
+                      child: KeyedSubtree(
+                        key: _worldMapKey,
+                        child: TripListWorldMapRow(
+                          trips: trips,
+                          today: today,
+                          onTripTap: _handleRowTap,
+                          onOpenTrip: _handleItemTap,
+                          selectedTripId:
+                              widget.selectedId ??
+                              ref.watch(highlightedTripIdProvider),
                         ),
                       ),
-                    );
-                  }
-                  final listRow = row as TripListRow;
-                  final tripWithStats = listRow.item;
-                  final nestingNote = listRow.sideTripCount > 0
-                      ? context.l10n.trips_list_sideTripCount(
-                          listRow.sideTripCount,
-                        )
-                      : listRow.partOfName == null
-                      ? null
-                      : context.l10n.trips_partOf(listRow.partOfName!);
-                  final isSelected =
-                      widget.selectedId == tripWithStats.trip.id ||
-                      ref.watch(highlightedTripIdProvider) ==
-                          tripWithStats.trip.id;
-                  final viewMode = ref.watch(tripListViewModeProvider);
-                  final showSharedBadge =
-                      isSharedWithAnyone(
-                        id: tripWithStats.trip.id,
-                        everyone: tripWithStats.trip.isShared,
-                        namedShares: sharedByName,
-                      ) &&
-                      diversCount >= 2;
-                  final isChecked = _selectedIds.contains(
-                    tripWithStats.trip.id,
-                  );
-                  void onCheckChanged(bool _) =>
-                      _selection.toggle(tripWithStats.trip.id);
-                  final selectableTile = switch (viewMode) {
-                    ListViewMode.detailed => TripListTile(
-                      tripWithStats: tripWithStats,
-                      nestingNote: nestingNote,
-                      isSelected: isSelected,
-                      onTap: () => _handleRowTap(tripWithStats.trip),
-                      showSharedBadge: showSharedBadge,
-                      isSelectionMode: _isSelectionMode,
-                      isChecked: isChecked,
-                      onCheckChanged: onCheckChanged,
-                      isUpcoming: isUpcoming(tripWithStats.trip),
                     ),
-                    ListViewMode.compact => CompactTripListTile(
-                      tripWithStats: tripWithStats,
-                      nestingNote: nestingNote,
-                      isSelected: isSelected,
-                      onTap: () => _handleRowTap(tripWithStats.trip),
-                      showSharedBadge: showSharedBadge,
-                      isSelectionMode: _isSelectionMode,
-                      isChecked: isChecked,
-                      onCheckChanged: onCheckChanged,
-                      isUpcoming: isUpcoming(tripWithStats.trip),
-                    ),
-                    ListViewMode.dense ||
-                    ListViewMode.table => DenseTripListTile(
-                      tripWithStats: tripWithStats,
-                      nestingNote: nestingNote,
-                      isSelected: isSelected,
-                      onTap: () => _handleRowTap(tripWithStats.trip),
-                      showSharedBadge: showSharedBadge,
-                      isSelectionMode: _isSelectionMode,
-                      isChecked: isChecked,
-                      onCheckChanged: onCheckChanged,
-                      isUpcoming: isUpcoming(tripWithStats.trip),
-                    ),
-                  };
-                  // The banner is the row's header: a click on it moves the
-                  // keyboard cursor to the trip (#3224).
-                  return KeyboardListItem(
-                    navigationKey: tripWithStats.trip.id,
-                    header: isUpcoming(tripWithStats.trip)
-                        ? Padding(
-                            // Indented with a side trip's card (#3658).
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                              listRow.isSideTrip
-                                  ? 20 + sideTripIndentWidth
-                                  : 20,
-                              4,
-                              20,
-                              0,
+                  SliverPadding(
+                    padding: const EdgeInsets.only(bottom: 80),
+                    sliver: SliverList.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) {
+                        final row = rows[index];
+                        if (row is _SectionHeader) {
+                          return Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                            child: Text(
+                              switch (row) {
+                                _SectionHeader.undated =>
+                                  context.l10n.trips_list_undatedSection,
+                                _SectionHeader.upcoming =>
+                                  context.l10n.trips_list_upcomingSection,
+                                _SectionHeader.past =>
+                                  context.l10n.trips_list_pastSection,
+                              },
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                             ),
-                            child: UpcomingTripBanner(
-                              trip: tripWithStats.trip,
-                              today: today,
-                            ),
-                          )
-                        : null,
-                    child: listRow.isSideTrip
-                        ? SideTripIndent(child: selectableTile)
-                        : selectableTile,
-                  );
-                },
+                          );
+                        }
+                        final listRow = row as TripListRow;
+                        final tripWithStats = listRow.item;
+                        final nestingNote = listRow.sideTripCount > 0
+                            ? context.l10n.trips_list_sideTripCount(
+                                listRow.sideTripCount,
+                              )
+                            : listRow.partOfName == null
+                            ? null
+                            : context.l10n.trips_partOf(listRow.partOfName!);
+                        final isSelected =
+                            widget.selectedId == tripWithStats.trip.id ||
+                            ref.watch(highlightedTripIdProvider) ==
+                                tripWithStats.trip.id;
+                        final showSharedBadge =
+                            isSharedWithAnyone(
+                              id: tripWithStats.trip.id,
+                              everyone: tripWithStats.trip.isShared,
+                              namedShares: sharedByName,
+                            ) &&
+                            diversCount >= 2;
+                        final isChecked = _selectedIds.contains(
+                          tripWithStats.trip.id,
+                        );
+                        void onCheckChanged(bool _) =>
+                            _selection.toggle(tripWithStats.trip.id);
+                        final selectableTile = switch (viewMode) {
+                          ListViewMode.detailed => TripListTile(
+                            tripWithStats: tripWithStats,
+                            nestingNote: nestingNote,
+                            isSelected: isSelected,
+                            onTap: () => _handleRowTap(tripWithStats.trip),
+                            showSharedBadge: showSharedBadge,
+                            isSelectionMode: _isSelectionMode,
+                            isChecked: isChecked,
+                            onCheckChanged: onCheckChanged,
+                            isUpcoming: isUpcoming(tripWithStats.trip),
+                          ),
+                          ListViewMode.compact => CompactTripListTile(
+                            tripWithStats: tripWithStats,
+                            nestingNote: nestingNote,
+                            isSelected: isSelected,
+                            onTap: () => _handleRowTap(tripWithStats.trip),
+                            showSharedBadge: showSharedBadge,
+                            isSelectionMode: _isSelectionMode,
+                            isChecked: isChecked,
+                            onCheckChanged: onCheckChanged,
+                            isUpcoming: isUpcoming(tripWithStats.trip),
+                          ),
+                          ListViewMode.dense ||
+                          ListViewMode.table => DenseTripListTile(
+                            tripWithStats: tripWithStats,
+                            nestingNote: nestingNote,
+                            isSelected: isSelected,
+                            onTap: () => _handleRowTap(tripWithStats.trip),
+                            showSharedBadge: showSharedBadge,
+                            isSelectionMode: _isSelectionMode,
+                            isChecked: isChecked,
+                            onCheckChanged: onCheckChanged,
+                            isUpcoming: isUpcoming(tripWithStats.trip),
+                          ),
+                        };
+                        // The banner is the row's header: a click on it moves the
+                        // keyboard cursor to the trip (#3224).
+                        return KeyboardListItem(
+                          navigationKey: tripWithStats.trip.id,
+                          header: isUpcoming(tripWithStats.trip)
+                              ? Padding(
+                                  // Indented with a side trip's card (#3658).
+                                  padding: EdgeInsetsDirectional.fromSTEB(
+                                    listRow.isSideTrip
+                                        ? 20 + sideTripIndentWidth
+                                        : 20,
+                                    4,
+                                    20,
+                                    0,
+                                  ),
+                                  child: UpcomingTripBanner(
+                                    trip: tripWithStats.trip,
+                                    today: today,
+                                  ),
+                                )
+                              : null,
+                          child: listRow.isSideTrip
+                              ? SideTripIndent(child: selectableTile)
+                              : selectableTile,
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -1021,12 +1082,12 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                 context,
               ).colorScheme.primary.withValues(alpha: 0.5),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             Text(
               context.l10n.trips_list_empty_filtered_title,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             Text(
               context.l10n.trips_list_empty_filtered_subtitle,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1048,12 +1109,12 @@ class _TripListContentState extends ConsumerState<TripListContent> {
             size: 80,
             color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           Text(
             context.l10n.trips_list_empty_title,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           Text(
             context.l10n.trips_list_empty_subtitle,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -1090,9 +1151,9 @@ class _TripListContentState extends ConsumerState<TripListContent> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.error_outline, size: 48, color: Colors.red),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           Text(context.l10n.trips_list_error_loading),
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           FilledButton(
             onPressed: () =>
                 ref.read(tripListNotifierProvider.notifier).refresh(),
@@ -1153,8 +1214,9 @@ class TripListTile extends ConsumerWidget {
     // The two dates are joined with a dash rather than a connector word, both
     // to match the compact tile and because a translated "to" would need an
     // ARB key per locale to read correctly.
-    final dateRangeStr =
-        '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}';
+    final dateRangeStr = trip.hasDates
+        ? '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}'
+        : context.l10n.trips_list_datesNotSet;
     final tripLabel =
         '${trip.name}, $dateRangeStr$subtitleStr, $diveCountStr$runtimeStr';
     // The cover the diver chose, behind the card (issue #2023), with the
@@ -1180,156 +1242,173 @@ class TripListTile extends ConsumerWidget {
         : photoColors.secondaryText;
     final statColor = photoColors?.accent ?? theme.colorScheme.primary;
 
-    return Semantics(
+    return EntityListItem(
+      color: isSelected
+          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
+          : null,
+      // Clips the upcoming stripe to the card's rounded corners; past
+      // cards keep the theme's default.
+      clipBehavior: isUpcoming || cover != null ? Clip.antiAlias : null,
+      semanticsLabel: tripLabel,
       // Selection is a semantics flag, not label prose: assistive tech
       // announces it in the user's own language and can filter on it.
       selected: isSelected,
-      label: tripLabel,
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        color: isSelected
-            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
-            : null,
-        // Clips the upcoming stripe to the card's rounded corners; past
-        // cards keep the theme's default.
-        clipBehavior: isUpcoming || cover != null ? Clip.antiAlias : null,
-        child: UpcomingTripStripe(
-          show: isUpcoming,
-          child: _withCover(
-            cover,
-            RecordListChevronOverlay(
-              child: ListTile(
-                onTap: onTap,
-                contentPadding: kRecordListTileContentPadding,
-                // ListTile's Material 3 defaults resolve the title to bodyLarge and
-                // the subtitle to bodyMedium. The detailed dive and site cards are
-                // hand-rolled and ask for titleMedium/bodyMedium explicitly, so the
-                // roles are restated here to keep all three lists on the same text
-                // theme roles. Theme presets differ between the title and body roles
-                // (console uses a monospace family for title roles only, minimalist
-                // uses w500 for title roles and w300 for body roles), so inheriting
-                // the default renders trip titles in a different font from the rest
-                // of the app's lists.
-                titleTextStyle: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: photoColors?.primaryText,
-                ),
-                subtitleTextStyle: theme.textTheme.bodyMedium?.copyWith(
-                  color: detailColor,
-                ),
-                leading: SelectionLeading(
-                  isSelectionMode: isSelectionMode,
-                  isChecked: isChecked,
-                  onChanged: onCheckChanged,
-                  child: Consumer(
-                    builder: (context, ref, _) {
-                      final accent = resolveFeatureAccent(
-                        context,
-                        ref,
-                        surface: AccentSurface.list,
-                        featureId: 'trips',
-                      );
-                      return CircleAvatar(
-                        backgroundColor:
-                            accent?.withValues(alpha: 0.15) ??
-                            theme.colorScheme.primaryContainer,
-                        child: Icon(
-                          trip.isLiveaboard
-                              ? Icons.sailing
-                              : Icons.flight_takeoff,
-                          color: accent ?? theme.colorScheme.onPrimaryContainer,
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                title: Row(
-                  children: [
-                    Expanded(
-                      // The flags ride inline after the name's last word, so a name
-                      // that wraps keeps them on its last line (issue #4426). With
-                      // no flags to show the title stays plain text.
-                      child: tripHasFlags(ref, trip.id)
-                          ? Text.rich(
-                              TextSpan(
-                                text: trip.name,
-                                children: [
-                                  WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: TripCountryFlags(
-                                      tripId: trip.id,
-                                      maxFlags: 3,
-                                      gap: 6,
-                                    ),
-                                  ),
-                                ],
+      ownsInk: false,
+      wrapInk: (ink) => UpcomingTripStripe(show: isUpcoming, child: ink),
+      child: _withCover(
+        cover,
+        RecordListChevronOverlay(
+          child: ListTile(
+            onTap: onTap,
+            contentPadding: kRecordListTileContentPadding,
+            // ListTile's Material 3 defaults resolve the title to bodyLarge and
+            // the subtitle to bodyMedium. The detailed dive and site cards are
+            // hand-rolled and ask for titleMedium/bodyMedium explicitly, so the
+            // roles are restated here to keep all three lists on the same text
+            // theme roles. Theme presets differ between the title and body roles
+            // (console uses a monospace family for title roles only, minimalist
+            // uses w500 for title roles and w300 for body roles), so inheriting
+            // the default renders trip titles in a different font from the rest
+            // of the app's lists.
+            titleTextStyle: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: photoColors?.primaryText,
+            ),
+            subtitleTextStyle: theme.textTheme.bodyMedium?.copyWith(
+              color: detailColor,
+            ),
+            leading: SelectionLeading(
+              isSelectionMode: isSelectionMode,
+              isChecked: isChecked,
+              onChanged: onCheckChanged,
+              child: Consumer(
+                builder: (context, ref, _) {
+                  // A small map of the trip's places (issue #5886), where
+                  // there are any and no cover photo fills the card. In
+                  // selection mode the checkbox leads and the icon stays.
+                  // Compared by value: every write reloads every trip's
+                  // places, and this card's map stays as it is unless its
+                  // own changed.
+                  final places = isSelectionMode || cover != null
+                      ? null
+                      : ref
+                            .watch(
+                              tripMapPointsProvider.select(
+                                (all) => TripMapPlaces(
+                                  all.value?[trip.id] ?? const [],
+                                ),
                               ),
                             )
-                          : Text(trip.name),
+                            .points;
+                  if (places != null && places.isNotEmpty) {
+                    // An undated trip is still to come, as the world map
+                    // pins it.
+                    return TripCardMap(
+                      points: places,
+                      upcoming: isUpcoming || !trip.hasDates,
+                    );
+                  }
+                  final accent = resolveFeatureAccent(
+                    context,
+                    ref,
+                    surface: AccentSurface.list,
+                    featureId: 'trips',
+                  );
+                  return CircleAvatar(
+                    backgroundColor:
+                        accent?.withValues(alpha: 0.15) ??
+                        theme.colorScheme.primaryContainer,
+                    child: Icon(
+                      trip.isLiveaboard ? Icons.sailing : Icons.flight_takeoff,
+                      color: accent ?? theme.colorScheme.onPrimaryContainer,
                     ),
-                    if (showSharedBadge) ...[
-                      const SizedBox(width: 6),
-                      Tooltip(
-                        message:
-                            context.l10n.accessibility_label_sharedWithProfiles,
-                        child: Icon(
-                          Icons.people_outline,
-                          size: 16,
-                          color: statColor,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Date range takes the subtitle role from the ListTile above,
-                    // matching the dive card's date line.
-                    Text(
-                      '${units.formatDate(trip.startDate)} - ${units.formatDate(trip.endDate)}',
-                    ),
-                    if (trip.subtitle != null)
-                      Text(
-                        trip.subtitle!,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: detailColor,
-                        ),
-                      ),
-                    const SizedBox(height: 4),
-                    // A Wrap, not a Row: the runtime drops onto its own line when a
-                    // narrow tile, or the checkbox column in selection mode, leaves
-                    // too little width for both.
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      children: [
-                        CardIconLabel(
-                          icon: Icons.scuba_diving,
-                          text: context.l10n.trips_list_tile_diveCount(
-                            tripWithStats.diveCount,
-                          ),
-                          color: statColor,
-                        ),
-                        if (tripWithStats.totalRuntime > 0)
-                          CardIconLabel(
-                            icon: Icons.timer,
-                            text: tripWithStats.formattedRuntime,
-                            color: statColor,
-                          ),
-                        if (nestingNote != null)
-                          CardIconLabel(
-                            icon: Icons.account_tree_outlined,
-                            text: nestingNote!,
-                            color: statColor,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-                isThreeLine: true,
+                  );
+                },
               ),
             ),
+            title: Row(
+              children: [
+                Expanded(
+                  // The flags ride inline after the name's last word, so a name
+                  // that wraps keeps them on its last line (issue #4426). With
+                  // no flags to show the title stays plain text.
+                  child: tripHasFlags(ref, trip.id)
+                      ? Text.rich(
+                          TextSpan(
+                            text: trip.name,
+                            children: [
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: TripCountryFlags(
+                                  tripId: trip.id,
+                                  maxFlags: 3,
+                                  gap: Spacing.s6,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : Text(trip.name),
+                ),
+                if (showSharedBadge) ...[
+                  const SizedBox(width: Spacing.s6),
+                  Tooltip(
+                    message:
+                        context.l10n.accessibility_label_sharedWithProfiles,
+                    child: Icon(
+                      Icons.people_outline,
+                      size: 16,
+                      color: statColor,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Date range takes the subtitle role from the ListTile above,
+                // matching the dive card's date line.
+                Text(dateRangeStr),
+                if (trip.subtitle != null)
+                  Text(
+                    trip.subtitle!,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: detailColor,
+                    ),
+                  ),
+                const SizedBox(height: Spacing.s4),
+                // A Wrap, not a Row: the runtime drops onto its own line when a
+                // narrow tile, or the checkbox column in selection mode, leaves
+                // too little width for both.
+                Wrap(
+                  spacing: Spacing.s12,
+                  runSpacing: Spacing.s4,
+                  children: [
+                    CardIconLabel(
+                      icon: Icons.scuba_diving,
+                      text: context.l10n.trips_list_tile_diveCount(
+                        tripWithStats.diveCount,
+                      ),
+                      color: statColor,
+                    ),
+                    if (tripWithStats.totalRuntime > 0)
+                      CardIconLabel(
+                        icon: Icons.timer,
+                        text: tripWithStats.formattedRuntime,
+                        color: statColor,
+                      ),
+                    if (nestingNote != null)
+                      CardIconLabel(
+                        icon: Icons.account_tree_outlined,
+                        text: nestingNote!,
+                        color: statColor,
+                      ),
+                  ],
+                ),
+              ],
+            ),
+            isThreeLine: true,
           ),
         ),
       ),
@@ -1342,4 +1421,4 @@ class TripListTile extends ConsumerWidget {
       : DiveCardPhotoBackground(photo: cover, child: child);
 }
 
-enum _SectionHeader { upcoming, past }
+enum _SectionHeader { undated, upcoming, past }

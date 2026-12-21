@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/presentation/editing/instructor_card_editor.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
@@ -12,6 +13,8 @@ import 'package:submersion/features/certifications/domain/certification_title.da
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_edit_fields.dart';
+import 'package:submersion/features/certifications/presentation/editing/credential_card_number_field.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_form_widgets.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_option.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -104,6 +107,70 @@ class _CertificationDetailsCardEditorState
     _session.set(certificationTitleField, repeats ? stored.name : '');
   }
 
+  /// Sets row [i]'s agency, and moves the row's card number to it. The
+  /// primary row also swaps the card number with the new agency's extra
+  /// number, or hands it to an extra row of the old agency.
+  void _setAgency(int i, String agency) {
+    final rows = _rows;
+    // Only the numbers of listed rows move: one a removed row left behind
+    // must not replace the moving row's own.
+    final numbers = listedCredentialCardNumbers(
+      _session.valueOf(certificationCredentialCardNumbersField),
+      rows,
+    );
+    if (i == 0) {
+      final moved = movePrimaryCardNumber(
+        rows,
+        _session.valueOf(certificationCardNumberField),
+        numbers,
+        agency,
+      );
+      _session.set(certificationCardNumberField, moved.cardNumber);
+      _session.set(certificationCredentialCardNumbersField, moved.numbers);
+    } else {
+      _session.set(
+        certificationCredentialCardNumbersField,
+        moveCredentialCardNumber(numbers, rows, i, agency),
+      );
+    }
+    _setRows(
+      setCredentialAgency(
+        rows,
+        i,
+        agency,
+        catalog: context.certificationCatalog,
+      ),
+    );
+  }
+
+  /// Removes row [i]. Removing the primary row promotes the next, whose
+  /// number becomes the card's own number. Removing the last extra row of
+  /// an agency removes that agency's number, so a later move cannot pick it
+  /// up again.
+  void _removeRow(int i) {
+    final rows = _rows;
+    final remaining = removeCredential(rows, i);
+    final numbers = listedCredentialCardNumbers(
+      _session.valueOf(certificationCredentialCardNumbersField),
+      rows,
+    );
+    if (i == 0 && rows.length > 1) {
+      final promoted = promoteCredentialCardNumber(
+        rows,
+        _session.valueOf(certificationCardNumberField),
+        numbers,
+      );
+      _session.set(certificationCardNumberField, promoted.cardNumber);
+      _session.set(certificationCredentialCardNumbersField, promoted.numbers);
+    } else {
+      _session.set(
+        certificationCredentialCardNumbersField,
+        listedCredentialCardNumbers(numbers, remaining),
+      );
+    }
+    _setRows(remaining);
+  }
+
   @override
   void dispose() {
     _title.dispose();
@@ -154,9 +221,7 @@ class _CertificationDetailsCardEditorState
                 value: agency,
                 labelText: l10n.certifications_edit_label_agency,
                 isDense: true,
-                onChanged: (value) => _setRows(
-                  setCredentialAgency(_rows, i, value, catalog: catalog),
-                ),
+                onChanged: (value) => _setAgency(i, value),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<CertificationOption>(
@@ -175,6 +240,16 @@ class _CertificationDetailsCardEditorState
                 items: certificationLevelItems(context, catalog, agency, level),
                 onChanged: (option) => _onLevelChanged(i, agency, option),
               ),
+              // An extra credential's own number; the primary one's is the
+              // card number field below the title.
+              if (credentialRowHasOwnCardNumber(rows, i)) ...[
+                const SizedBox(height: Spacing.s12),
+                CredentialCardNumberField(
+                  key: ValueKey('cert-edit-card-number-$i-$agency'),
+                  session: _session,
+                  agency: agency,
+                ),
+              ],
             ],
           ),
         ),
@@ -182,7 +257,7 @@ class _CertificationDetailsCardEditorState
           IconButton(
             icon: const Icon(Icons.close),
             tooltip: l10n.certifications_edit_removeRecognition,
-            onPressed: () => _setRows(removeCredential(_rows, i)),
+            onPressed: () => _removeRow(i),
           ),
       ],
     );
@@ -215,10 +290,7 @@ class _CertificationDetailsCardEditorState
               alignment: AlignmentDirectional.centerStart,
               child: TextButton.icon(
                 key: const ValueKey('cert-edit-add-recognition'),
-                onPressed: () => _setRows([
-                  ..._rows,
-                  CertificationCredential(agency: _rows.first.agency),
-                ]),
+                onPressed: () => _setRows([..._rows, newCredentialRow(_rows)]),
                 icon: const Icon(Icons.add),
                 label: Text(l10n.certifications_edit_addRecognition),
               ),
@@ -321,6 +393,9 @@ class CertificationInstructorCardEditor extends StatelessWidget {
 
 /// Card photos: front and back.
 class CertificationCardPhotosEditor extends StatelessWidget {
+  /// The space between the front and back slots.
+  static const double _gap = Spacing.s12;
+
   const CertificationCardPhotosEditor({
     super.key,
     required this.session,
@@ -353,22 +428,32 @@ class CertificationCardPhotosEditor extends StatelessWidget {
         );
     return ListenableBuilder(
       listenable: session,
-      builder: (context, _) => Row(
-        children: [
-          Expanded(
-            child: side(
-              certificationPhotoFrontField,
-              l10n.certifications_detail_photoLabel_front,
-            ),
+      // Capped like the locked view, so a wide pane does not blow the
+      // slots up to half its width each (issue #5791).
+      builder: (context, _) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: 2 * CertificationCardPhotosLayout.maxPhotoWidth + _gap,
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: side(
-              certificationPhotoBackField,
-              l10n.certifications_detail_photoLabel_back,
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: side(
+                  certificationPhotoFrontField,
+                  l10n.certifications_detail_photoLabel_front,
+                ),
+              ),
+              const SizedBox(width: _gap),
+              Expanded(
+                child: side(
+                  certificationPhotoBackField,
+                  l10n.certifications_detail_photoLabel_back,
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -357,6 +357,8 @@ void main() {
       'dive_computers',
       'courses',
       'buddies',
+      // A buddy's groups, named by `buddies.groups` (#5814).
+      'buddy_groups',
       'tags',
       'dive_types',
       // The diver's own roles, named by `dives.myRole` (#4409).

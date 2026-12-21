@@ -103,12 +103,14 @@ void main() {
         name: 'Bonaire',
         start: DateTime(2026, 3, 7),
         end: DateTime(2026, 3, 14),
+        undated: false,
       ));
       // A trip missing its end keeps the start it has.
       expect(trips[1].sourceTrip, (
         name: 'Curacao',
         start: DateTime(2026, 3, 20),
         end: null,
+        undated: false,
       ));
       expect(trips[2].sourceTrip, isNull);
       expect(dives[0].sourceTrip, isNull);
@@ -168,6 +170,7 @@ void main() {
         name: 'Bonaire',
         start: DateTime(2026, 3, 7),
         end: DateTime(2026, 3, 14),
+        undated: false,
       ),
     );
 

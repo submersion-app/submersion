@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_locatio
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/place_name_replace_dialog.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_text_binding.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_types_rows.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/edit_sections/place_lookup_row.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/location_picker_map.dart';
@@ -24,8 +25,9 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 
 /// The Location card's editor: the position, with Use my location, Pick
-/// from map and Look up from coordinates, and the five place names, each
-/// keeping the form's rules (issue #4527, phase 2).
+/// from map and Look up from coordinates, the five place names, each
+/// keeping the form's rules (issue #4527, phase 2), and the site's types and
+/// the dive types it adds (issue #5693).
 class SiteLocationCardEditor extends ConsumerStatefulWidget {
   const SiteLocationCardEditor({
     super.key,
@@ -280,7 +282,10 @@ class _SiteLocationCardEditorState
         _bind(siteCountryField).controller,
         _bind(siteRegionField).controller,
       ]),
-      builder: (context, _) {
+      // Below the body of water, as the card shows them (issue #5693); built
+      // once, not on every keystroke in the country and region rows.
+      child: SiteTypesRows(session: _session),
+      builder: (context, typesRows) {
         final country = _session.valueOf(siteCountryField) ?? '';
         final region = _session.valueOf(siteRegionField) ?? '';
         final suggested = _suggestionsFor(allSites, country, region, language);
@@ -363,6 +368,7 @@ class _SiteLocationCardEditorState
               l10n.diveSites_edit_field_bodyOfWater_label,
               suggested.waters,
             ),
+            ?typesRows,
           ],
         );
       },

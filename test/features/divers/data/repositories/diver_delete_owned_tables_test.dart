@@ -622,8 +622,8 @@ void main() {
             TripsCompanion.insert(
               id: 'trip-a',
               name: 'Red Sea',
-              startDate: stale,
-              endDate: stale,
+              startDate: const Value(stale),
+              endDate: const Value(stale),
               diverId: const Value('diver-a'),
               createdAt: stale,
               updatedAt: stale,
@@ -1119,6 +1119,7 @@ void main() {
 /// that deleteDiverWithReassignment clears itself.
 const _clearedByDelete = {
   'buddies',
+  'buddy_groups',
   'certification_currency_rules',
   'certifications',
   'checklist_templates',

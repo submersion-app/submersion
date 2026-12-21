@@ -68,6 +68,7 @@ Map<String, Object?> serviceRecordDocument(ServiceRecord r) => {
   'category': r.serviceCategory.name,
   'service_kind_id': r.serviceKindId,
   'service_date': calendarDate(r.serviceDate),
+  'service_time_minutes': r.serviceTimeMinutes,
   'next_service_due_date': calendarDate(r.nextServiceDue),
   'provider': r.provider,
   'cost': r.cost,

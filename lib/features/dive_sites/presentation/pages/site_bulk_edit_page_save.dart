@@ -105,10 +105,22 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
     if (!await _confirm(req)) return;
     if (!mounted) return;
     final service = ref.read(bulkSiteEditServiceProvider);
+    // Read now: the snackbar's Undo can outlive the page.
+    final ruleUndo = ref.read(ruleUndoServiceProvider);
     final actingDiverId = _actingDiverId;
     _update(() => _saving = true);
     try {
+      // The diver's after-edit rules (#4411), checked before the write so
+      // they act only on sites the edit makes newly match. Never throws.
+      final rulesAfterEdit = await captureRulesAfterEdit(
+        context,
+        ref,
+        subject: RuleSubject.sites,
+        ids: widget.siteIds.toSet(),
+      );
       final snapshot = await service.apply(req, actingDiverId: actingDiverId);
+      // Its outcome joins this page's own snackbar.
+      final rulesRun = await rulesAfterEdit.run();
       // The page may be gone by now; the edit is saved either way, so the
       // SnackBar and its Undo go through the messenger captured above.
       if (mounted) {
@@ -120,13 +132,18 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
         }
       }
       final changed = snapshot.changedSiteCount;
+      final rulesLine = rulesAfterEdit.bulkLine(rulesRun);
+      final ruleRunId = rulesRun.result?.runId;
       messenger.showSnackBar(
         SnackBar(
-          content: Text(l10n.diveSites_bulkEdit_done(changed)),
+          content: Text(
+            [l10n.diveSites_bulkEdit_done(changed), ?rulesLine].join('\n'),
+          ),
           // With an action a SnackBar would otherwise wait for a tap (#406).
           persist: false,
-          // Nothing to undo when every site already held the values.
-          action: changed == 0
+          // Nothing to undo when every site already held the values and no
+          // rule changed one; rules that failed changed nothing either.
+          action: changed == 0 && ruleRunId == null
               ? null
               : SnackBarAction(
                   label: l10n.diveSites_list_bulkDelete_undo,
@@ -135,7 +152,11 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
                     snapshot,
                     actingDiverId,
                     messenger,
-                    l10n.diveSites_bulkEdit_failed,
+                    // The Undo has gone with its snackbar: the message
+                    // names what failed, not a save to try again.
+                    l10n.diveSites_bulkEdit_undoFailed,
+                    ruleUndo: ruleUndo,
+                    ruleRunId: ruleRunId,
                   ),
                 ),
         ),
@@ -155,16 +176,23 @@ extension _SiteBulkEditSave on _SiteBulkEditPageState {
   }
 
   /// Undo from the SnackBar, after the page has gone: a failure is said,
-  /// never swallowed.
+  /// never swallowed. The after-edit rules' run [ruleRunId] is undone
+  /// first (#4411): the edit's undo writes back each site's earlier copy.
   static Future<void> _undo(
     BulkSiteEditService service,
     SiteBulkEditSnapshot snapshot,
     String? actingDiverId,
     ScaffoldMessengerState messenger,
-    String failed,
-  ) async {
+    String failed, {
+    required RuleUndoService ruleUndo,
+    required String? ruleRunId,
+  }) async {
     try {
-      await service.undo(snapshot, actingDiverId: actingDiverId);
+      await undoRulesThenEdit(
+        rules: ruleUndo,
+        runId: ruleRunId,
+        undoEdit: () => service.undo(snapshot, actingDiverId: actingDiverId),
+      );
     } catch (e, stackTrace) {
       _SiteBulkEditPageState._log.error(
         'Undo of bulk site edit failed',

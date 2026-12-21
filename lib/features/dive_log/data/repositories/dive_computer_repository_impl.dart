@@ -21,6 +21,7 @@ import 'package:submersion/core/database/database.dart'
         DiveTanksCompanion,
         GasSwitchesCompanion,
         DiveProfileEvent;
+import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/core/database/computer_serial_identity.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';
 import 'package:submersion/core/database/imported_computer_identity.dart';
@@ -58,6 +59,8 @@ import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_altitude_enricher.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_download_save.dart';
+import 'package:submersion/features/equipment/data/services/computer_item_relabel.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_linker.dart';
 import 'package:submersion/features/equipment/data/services/equipment_set_for_computer_linker.dart';
 import 'package:submersion/features/equipment/data/services/dive_computer_gear_resolver.dart';
@@ -83,6 +86,17 @@ typedef ContainedSegmentCandidate = ({
   DateTime effectiveStart,
 });
 
+/// The parts of a reading Replace Source clears that its re-import takes
+/// over, since the source row it writes is a new one with a new id.
+///
+/// [seriesIds] are the series the cleared source rows owned that outlive
+/// them, the diver's profile edit above all: clearing strips their source,
+/// and the replacing row takes them back, so the edit stays the live profile
+/// of the dive's primary source rather than one no source owns. [reconciled]
+/// says a cleared row was accounted for in the dive's removed-cylinders
+/// record (issue #5520), which the replacing row then is too.
+typedef _ReplacedReading = ({Set<String> seriesIds, bool reconciled});
+
 /// Repository for managing dive computers and multi-profile support.
 class DiveComputerRepository {
   DiveComputerRepository({
@@ -104,6 +118,15 @@ class DiveComputerRepository {
   );
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(DiveComputerRepository);
+
+  /// What [clearSourceAndProfiles] cleared, by [_replacedKey], for the
+  /// Replace Source re-import [importProfile] runs next on the same dive and
+  /// computer, which takes it (see [_ReplacedReading]). Held here rather than
+  /// passed through the caller so neither method's signature changes.
+  final Map<String, _ReplacedReading> _replacedReadings = {};
+
+  static String _replacedKey(String diveId, String computerId) =>
+      '$diveId\u0000$computerId';
 
   /// Emits whenever the `dive_computers` registry changes so the computer
   /// pickers and the favourite/primary selectors refresh after a download
@@ -471,45 +494,54 @@ class DiveComputerRepository {
     }
   }
 
-  /// Update an existing dive computer
-  Future<void> updateComputer(domain.DiveComputer computer) async {
+  /// Update an existing dive computer. For a download, [downloadStart] is
+  /// the computer as the download loaded it, so a column written while it
+  /// ran is kept (see [diveComputerSaveColumns]).
+  Future<void> updateComputer(
+    domain.DiveComputer computer, {
+    domain.DiveComputer? downloadStart,
+  }) async {
     try {
       _log.info('Updating dive computer: ${computer.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
-      final stored = await (_db.select(
-        _db.diveComputers,
-      )..where((t) => t.id.equals(computer.id))).getSingleOrNull();
-
-      await (_db.update(
-        _db.diveComputers,
-      )..where((t) => t.id.equals(computer.id))).write(
-        DiveComputersCompanion(
-          name: Value(computer.name),
-          manufacturer: Value(computer.manufacturer),
-          model: Value(computer.model),
-          serialNumber: Value(computer.serialNumber),
-          firmwareVersion: Value(computer.firmwareVersion),
-          connectionType: Value(computer.connectionType),
-          bluetoothAddress: Value(computer.bluetoothAddress),
-          lastDownloadTimestamp: Value(
-            computer.lastDownload?.millisecondsSinceEpoch,
-          ),
-          diveCount: Value(computer.diveCount),
-          isFavorite: Value(computer.isFavorite),
-          autoDownloadDisabled: Value(computer.autoDownloadDisabled),
-          sidemountStandIn: Value(computer.sidemountStandIn),
-          standInRealSlot: Value(computer.standInRealSlot),
-          standInLeftSlot: Value(computer.standInLeftSlot),
-          notes: Value(computer.notes),
-          updatedAt: Value(now),
-        ),
-      );
-
-      await _syncRepository.markRecordPending(
-        entityType: 'diveComputers',
-        recordId: computer.id,
-        localUpdatedAt: now,
-      );
+      // One transaction (issue #5877): a relabel that reached the computer
+      // but not its gear item would never be carried later, since every
+      // later save already reads the new model as the stored one.
+      final stored = await _db.transaction(() async {
+        final row = await (_db.select(
+          _db.diveComputers,
+        )..where((t) => t.id.equals(computer.id))).getSingleOrNull();
+        final columns = diveComputerSaveColumns(
+          computer: computer,
+          stored: row,
+          downloadStart: downloadStart,
+          now: now,
+        );
+        await (_db.update(
+          _db.diveComputers,
+        )..where((t) => t.id.equals(computer.id))).write(columns);
+        await _syncRepository.markRecordPending(
+          entityType: 'diveComputers',
+          recordId: computer.id,
+          localUpdatedAt: now,
+        );
+        // A download that relabeled the computer to the model it reports
+        // relabels the gear item the app seeded with it.
+        if (row != null) {
+          await carryRelabelToItemAndDevices(
+            _db,
+            stored: row,
+            saved: columns,
+            now: now,
+            stage: (entityType, id) => _syncRepository.markRecordPending(
+              entityType: entityType,
+              recordId: id,
+              localUpdatedAt: now,
+            ),
+          );
+        }
+        return row;
+      });
       SyncEventBus.notifyLocalChange();
       await _healSnapshotSerials(computer.id);
       // A serial given now, by hand or by a download that learned it, can
@@ -1174,8 +1206,11 @@ class DiveComputerRepository {
   }
 
   /// Whether any reading of [diveId] holds the primary role: a primary
-  /// source row or a primary profile series.
-  Future<bool> _hasPrimaryReading(String diveId) async {
+  /// source row or a primary profile series, other than [exceptSeries].
+  Future<bool> _hasPrimaryReading(
+    String diveId, {
+    Set<String> exceptSeries = const {},
+  }) async {
     final source =
         await (_db.selectOnly(_db.diveDataSources)
               ..addColumns([_db.diveDataSources.id])
@@ -1191,7 +1226,8 @@ class DiveComputerRepository {
               ..addColumns([_db.diveProfileSeries.id])
               ..where(
                 _db.diveProfileSeries.diveId.equals(diveId) &
-                    _db.diveProfileSeries.isPrimary.equals(true),
+                    _db.diveProfileSeries.isPrimary.equals(true) &
+                    _db.diveProfileSeries.id.isNotIn(exceptSeries),
               )
               ..limit(1))
             .getSingleOrNull();
@@ -1512,37 +1548,21 @@ class DiveComputerRepository {
                 .getSingleOrNull() !=
             null;
 
-    // One tombstone for the cleared events (#1926), scoped like the delete
-    // and written in its transaction. Without one, peers kept the old events
-    // beside the re-imported ones. importProfile stamps the fresh events
-    // after this, so their clocks are newer and peers keep them.
-    await _db.transaction(() async {
-      // The diver's own events are not the download's to replace (#4109).
-      final deletedEvents =
-          await (_db.delete(_db.diveProfileEvents)..where(
-                (t) =>
-                    t.diveId.equals(diveId) &
-                    nonUserEvent(t) &
-                    (sharedDive
-                        ? t.computerId.equals(computerId)
-                        : const Constant(true)),
-              ))
-              .go();
-      if (deletedEvents > 0) {
-        await _syncRepository.logScopedDeletion(
-          EventScopeTombstone(
-            diveId: diveId,
-            computerId: sharedDive ? computerId : null,
-          ),
-        );
-        await restampUserEvents(
-          db: _db,
-          sync: _syncRepository,
-          diveId: diveId,
-          now: DateTime.now().millisecondsSinceEpoch,
-        );
-      }
-    });
+    // The cleared events' tombstones (#1926), written in the delete's
+    // transaction: one scope for this computer's events, and one per row of
+    // another computer or none, never a dive-wide scope, which would also
+    // take a computer a peer combined into the dive before the two synced.
+    // importProfile stamps the fresh events after this, so their clocks are
+    // newer and peers keep them. The diver's own events stay (#4109).
+    await _db.transaction(
+      () => deleteReplacedEvents(
+        db: _db,
+        sync: _syncRepository,
+        diveId: diveId,
+        computerId: computerId,
+        onlyComputer: sharedDive,
+      ),
+    );
     if (sharedDive) {
       await _tankSeries.deleteOwnedByComputer(diveId, computerId);
     } else {
@@ -1593,6 +1613,24 @@ class DiveComputerRepository {
                     t.diveId.equals(diveId) & t.computerId.equals(computerId),
               ))
               .get();
+      // What the replacing reading takes over from the rows going here (see
+      // [_ReplacedReading]): read before clearSource strips the series.
+      final doomedIds = [for (final s in doomed) s.id];
+      if (doomedIds.isNotEmpty) {
+        final record = await RemovedCylinders.read(_db, diveId);
+        _replacedReadings[_replacedKey(diveId, computerId)] = (
+          seriesIds: {
+            for (final id
+                in await (_db.selectOnly(_db.diveProfileSeries)
+                      ..addColumns([_db.diveProfileSeries.id])
+                      ..where(_db.diveProfileSeries.sourceId.isIn(doomedIds)))
+                    .map((r) => r.read(_db.diveProfileSeries.id)!)
+                    .get())
+              id,
+          },
+          reconciled: doomedIds.any(record.isReconciled),
+        );
+      }
       for (final source in doomed) {
         await _profileSeries.clearSource(source.id);
       }
@@ -1609,6 +1647,15 @@ class DiveComputerRepository {
         'DELETE FROM dive_data_sources WHERE dive_id = ? AND computer_id = ?',
         [diveId, computerId],
       );
+      // Tombstoned, as every other row cleared here is: a peer's import only
+      // upserts source rows, so without one the replaced row stayed there
+      // beside its replacement, a second source of this computer.
+      for (final id in doomedIds) {
+        await _syncRepository.logDeletion(
+          entityType: 'diveDataSources',
+          recordId: id,
+        );
+      }
     });
     // A row deleted above can have been the last reference to a stored import
     // file (issue #478). Swept after the transaction commits, so a failure
@@ -1686,14 +1733,18 @@ class DiveComputerRepository {
     double? otu,
     // Attach to this dive instead of matching by time (issue #2002). A
     // planned dive being filled may share its minute with a sibling in
-    // another profile, so the time match could land on the wrong row.
+    // another profile, so the time match could land on the wrong row. A
+    // replace-source re-import names its dive too (with [addMissingTanks]),
+    // as the dive it cleared may have moved since; that dive is a matched
+    // one, not a plan this download fills.
     String? targetDiveId,
     // On an existing dive, insert a row for each parsed tank whose index no
-    // stored tank holds, so its pressure series has somewhere to land. Set
-    // by a replace-source re-import, whose fresh parse can report a cylinder
-    // the stored reading never had (a sidemount pair's second transmitter,
-    // #2517). Off for a second computer matched onto the dive, whose tanks
-    // are the cylinders already stored rather than new ones.
+    // stored tank holds, so its pressure series has somewhere to land, unless
+    // the diver removed that cylinder (issue #5520). Set by a replace-source
+    // re-import, whose fresh parse can report a cylinder the stored reading
+    // never had (a sidemount pair's second transmitter, #2517). Off for a
+    // second computer matched onto the dive, whose tanks are the cylinders
+    // already stored rather than new ones.
     bool addMissingTanks = false,
     // The trip whose dates cover the dive (issue #3022), resolved by the
     // caller. Like the diluent above, only a brand-new dive row takes it: a
@@ -1951,6 +2002,15 @@ class DiveComputerRepository {
         isPrimary = true; // First profile is always primary
       }
 
+      // What a Replace Source of this computer just cleared on this dive,
+      // taken here whatever follows so it never outlives this import. Only
+      // the Replace Source re-import itself uses it (it names the dive and
+      // adds the computer's missing cylinders): a note left by a clear whose
+      // re-import failed never reaches a later, unrelated download.
+      final note = _replacedReadings.remove(_replacedKey(diveId, computerId));
+      final replaced = targetDiveId == diveId && addMissingTanks ? note : null;
+      final carriedSeries = replaced?.seriesIds ?? const <String>{};
+
       // The re-download guard: this computer already contributed a series.
       if (await _profileSeries.hasSeriesForComputer(diveId, computerId)) {
         _log.info('Profile from this computer already exists for dive $diveId');
@@ -1973,8 +2033,29 @@ class DiveComputerRepository {
       } else if (!hadSeries) {
         isPrimary = true;
       } else if (!isNewDive) {
-        isPrimary = isPrimary && !await _hasPrimaryReading(diveId);
+        // The series the replaced reading owned that outlive it are this
+        // reading's again below, so a live edit among them holds no role
+        // apart from it.
+        isPrimary =
+            isPrimary &&
+            !await _hasPrimaryReading(diveId, exceptSeries: carriedSeries);
       }
+      // A live edit this reading takes back stays the dive's live profile:
+      // its source row takes the primary role the replaced one held, and its
+      // fresh recording lands beneath the edit, as a re-parse lands it
+      // (ReparseService's beneathEdit), so the dive has one live profile.
+      final beneathEdit =
+          isPrimary &&
+          carriedSeries.isNotEmpty &&
+          await (_db.selectOnly(_db.diveProfileSeries)
+                    ..addColumns([_db.diveProfileSeries.id])
+                    ..where(
+                      _db.diveProfileSeries.id.isIn(carriedSeries) &
+                          _db.diveProfileSeries.isPrimary.equals(true),
+                    )
+                    ..limit(1))
+                  .getSingleOrNull() !=
+              null;
 
       // A profile attached to an existing dive used to leave no
       // dive_data_sources row, so its fingerprint was invisible to the
@@ -2062,6 +2143,42 @@ class DiveComputerRepository {
       // computerId. Null when no source row exists yet; consumers fall back
       // to the pre-v154 computerId convention.
       final ownerSourceId = await _dataSourceIdFor(diveId, computerId);
+      if (replaced != null && ownerSourceId != null) {
+        // The replaced source's surviving series name the row that replaces
+        // it, as they named the row it replaced, each restamped so peers
+        // learn (see [_ReplacedReading]).
+        if (carriedSeries.isNotEmpty) {
+          await _db.transaction(() async {
+            await (_db.update(
+              _db.diveProfileSeries,
+            )..where((t) => t.id.isIn(carriedSeries))).write(
+              db.DiveProfileSeriesCompanion(
+                sourceId: Value(ownerSourceId),
+                updatedAt: Value(now),
+              ),
+            );
+            for (final id in carriedSeries) {
+              await _syncRepository.markRecordPending(
+                entityType: ProfileSeriesRepository.entityType,
+                recordId: id,
+                localUpdatedAt: now,
+              );
+            }
+          });
+        }
+        // A cleared row that was accounted for leaves its replacement
+        // accounted for too: this import writes every cylinder the reading
+        // holds that the diver has not removed, as a new dive does below.
+        if (replaced.reconciled) {
+          await recordSourceAccounted(
+            _db,
+            _syncRepository,
+            diveId: diveId,
+            sourceId: ownerSourceId,
+            now: now,
+          );
+        }
+      }
       // A new dive holds every cylinder this computer read, so a re-parse
       // adds one a parser fix finds (issue #5520).
       if (isNewDive && ownerSourceId != null) {
@@ -2079,7 +2196,7 @@ class DiveComputerRepository {
           diveId: diveId,
           computerId: computerId,
           sourceId: ownerSourceId,
-          isPrimary: isPrimary,
+          isPrimary: isPrimary && !beneathEdit,
           // A download is a computer import whether or not the dive already
           // had a series, matching how the v257 backfill classifies it.
           revisionKind: 'computer_import',
@@ -2183,11 +2300,24 @@ class DiveComputerRepository {
           // This computer's own reading again, so its rows are found the way
           // a re-parse finds them: by source index, which a diver's
           // reassignment moves, before falling back to the stored order.
+          // A cylinder the diver added is never this reading's cylinder at
+          // its list position: a gas the first download omitted gets a row
+          // of its own, as a re-parse gives it (isDiverAddedTank).
+          final candidates = [
+            for (final t in existingTanks)
+              if (!isDiverAddedTank(
+                t,
+                existingTanks,
+                computerId: computerId,
+                sourceAccounted: replaced?.reconciled ?? false,
+              ))
+                t,
+          ];
           final matches = pairFileTanksByPressure(
-            matchStoredTanks(existingTanks, [
+            matchStoredTanks(candidates, [
               for (final tank in tanks) tank.index,
             ], computerId: computerId),
-            existingTanks,
+            candidates,
             [
               for (final tank in tanks)
                 (index: tank.index, startPressure: tank.startPressure),
@@ -2216,10 +2346,68 @@ class DiveComputerRepository {
               );
             }
           }
-          // Its gas switches go to its own cylinders only: on a dive other
-          // computers recorded too, a stored cylinder of the same mix can be
-          // one of theirs (#2582).
-          final claimed = {for (final row in matches.values) row.id};
+          // A cylinder the diver removed is not added back, as a re-parse
+          // does not add it (issue #5520): its entry names this computer's
+          // index, which a re-download reads again.
+          final removed = (await RemovedCylinders.read(_db, diveId)).removed;
+          bool wasRemoved(TankData tank) => removed.any(
+            (c) => c.isParsedTank(computerId: computerId, index: tank.index),
+          );
+          // A gas with no row of its own may be one a combine folded into
+          // another computer's cylinder, which records this computer as
+          // sharing it: the reading goes there, not to a second copy of
+          // the cylinder (issue #5799). The cylinders still on the dive are
+          // matched first, through every rule, so a removed one never takes
+          // a shared row one of them fits; alone, a removed one still pairs,
+          // as the diver may have removed the duplicate this bug left.
+          final unmatched = [
+            for (final tank in tanks)
+              if (!matches.containsKey(tank.index)) tank,
+          ];
+          Map<int, db.DiveTank> matchShared(
+            Iterable<TankData> group,
+            Iterable<db.DiveTank> taken,
+          ) => matchSharedTanks(
+            existingTanks,
+            [
+              for (final tank in group)
+                (
+                  index: tank.index,
+                  o2Percent: tank.o2Percent,
+                  hePercent: tank.hePercent,
+                  role: tank.role,
+                  transmitterSerial: tank.transmitterSerial,
+                  startPressure: tank.startPressure,
+                  endPressure: tank.endPressure,
+                ),
+            ],
+            computerId: computerId,
+            taken: {for (final row in taken) row.id},
+            readingSerials: [for (final tank in tanks) tank.transmitterSerial],
+          );
+          final keptMatches = matchShared(
+            unmatched.where((t) => !wasRemoved(t)),
+            matches.values,
+          );
+          final sharedMatches = {
+            ...keptMatches,
+            ...matchShared(unmatched.where(wasRemoved), [
+              ...matches.values,
+              ...keptMatches.values,
+            ]),
+          };
+          for (final MapEntry(key: index, value: row)
+              in sharedMatches.entries) {
+            tankIdsByIndex[index] = row.id;
+            slotMatched.add(index);
+          }
+          // Its gas switches go to its own cylinders and those it shares
+          // only: on a dive other computers recorded too, a stored cylinder
+          // of the same mix can be one of theirs alone (#2582).
+          final claimed = {
+            for (final row in matches.values) row.id,
+            for (final row in sharedMatches.values) row.id,
+          };
           for (final tank in existingTanks) {
             if (!claimed.contains(tank.id)) continue;
             tankIdByGas.putIfAbsent((
@@ -2229,7 +2417,8 @@ class DiveComputerRepository {
           }
           final missing = [
             for (final tank in tanks)
-              if (!tankIdsByIndex.containsKey(tank.index)) tank,
+              if (!tankIdsByIndex.containsKey(tank.index) && !wasRemoved(tank))
+                tank,
           ];
           if (missing.isNotEmpty) {
             _log.info('Adding ${missing.length} new tanks to dive $diveId');
@@ -2243,11 +2432,30 @@ class DiveComputerRepository {
             slotMatched.addAll(missing.map((t) => t.index));
           }
         } else {
+          // A row that names this computer's index takes that index (a
+          // planned dive's fill records it, issue #2002): the plan's order
+          // is the diver's, so the computer's cylinder 1 can sit at order 0
+          // with its unused cylinder 0 appended after it. Such a row takes
+          // nothing by its order, or the index at its order would reach the
+          // wrong cylinder. Every other row keeps the order match.
+          final indexedRows = <String>{};
+          for (final tank in existingTanks) {
+            final index = tank.sourceTankIndex;
+            if (tank.computerId != computerId || index == null) continue;
+            indexedRows.add(tank.id);
+            if (index < 0 || tankIdsByIndex.containsKey(index)) continue;
+            tankIdsByIndex[index] = tank.id;
+            slotMatched.add(index);
+          }
           for (final tank in existingTanks) {
             tankIdByGas.putIfAbsent((
               tank.o2Percent,
               tank.hePercent,
             ), () => tank.id);
+            if (indexedRows.contains(tank.id) ||
+                slotMatched.contains(tank.tankOrder)) {
+              continue;
+            }
             tankIdsByIndex[tank.tankOrder] = tank.id;
           }
         }
@@ -2492,11 +2700,16 @@ class DiveComputerRepository {
       // as the detail page does (issue #4333). Before the stamp below, so a
       // matched dive syncs the filled value. Raw SQL, which Drift's streams
       // do not see, and a new dive has no later write that would tell them.
-      if (await fillDiveWaterTempsFromSources(_db, diveIds: [diveId]) > 0) {
+      final waterTempFilled =
+          await fillDiveWaterTempsFromSources(_db, diveIds: [diveId]) > 0;
+      if (waterTempFilled) {
         _db.notifyUpdates({TableUpdate.onTable(_db.dives)});
       }
 
       if (!isNewDive) {
+        final stored = await (_db.select(
+          _db.dives,
+        )..where((t) => t.id.equals(diveId))).getSingle();
         // The primary reading owns the snapshot, so its re-import writes what
         // it carries, none included: a snapshot the parser no longer emits
         // must not outlive it (issue #2556). A reading that just took the
@@ -2507,24 +2720,34 @@ class DiveComputerRepository {
             ? !displacedPrimary || computerTissue != null
             : computerTissue != null && !await _hasStoredTissue(diveId);
         // The deco settings follow the same owner: the primary reading writes
-        // what it reports, none included. A secondary one, or one that just
-        // took the role from the source that stored them, leaves them alone
-        // when it reports none rather than blanking them. They go as one set
-        // either way: gradient factors from one computer beside another's
-        // algorithm describe a configuration no computer ran.
-        final writesDecoSettings =
-            (isPrimary && !displacedPrimary) ||
+        // what it reports, none included, and one that just took the role
+        // from the source that stored them leaves them alone when it reports
+        // none rather than blanking them. A secondary reading never replaces
+        // them, as a re-parse of one never writes them; it only fills a dive
+        // that has none. They go as one set either way: gradient factors
+        // from one computer beside another's algorithm describe a
+        // configuration no computer ran.
+        final reportsDecoSettings =
             gfLow != null ||
             gfHigh != null ||
             decoAlgorithm != null ||
             decoConservatism != null;
+        final writesDecoSettings = isPrimary
+            ? !displacedPrimary || reportsDecoSettings
+            : reportsDecoSettings &&
+                  stored.gradientFactorLow == null &&
+                  stored.gradientFactorHigh == null &&
+                  stored.decoAlgorithm == null &&
+                  stored.decoConservatism == null;
         Value<T?> reported<T>(T? value) =>
             writesDecoSettings ? Value(value) : const Value.absent();
         // A named target is a dive this download is the record of (the
         // planned-dive fill, #2002), so it takes the computer's O2 exposure
         // the way a new dive does. A dive matched by time keeps its own: the
         // download's values go to its source row only (#1798, #2555).
-        final fillsTarget = targetDiveId != null;
+        // A replace-source re-import names its dive only so a moved dive is
+        // still found, and is a matched dive's reading.
+        final fillsTarget = targetDiveId != null && !addMissingTanks;
         Value<double> exposure(double? value) =>
             fillsTarget && value != null ? Value(value) : const Value.absent();
         // A reading that just took the primary role from a summary-only
@@ -2553,23 +2776,44 @@ class DiveComputerRepository {
         );
         // A deco setting the diver set by hand stays, as a re-parse keeps it
         // (issue #4909).
-        final stored = await (_db.select(
-          _db.dives,
-        )..where((t) => t.id.equals(diveId))).getSingle();
         final guarded = keepHandSetFields(diveUpdate, stored).companion;
-        // One write: the companion's columns, plus the surface pressure as
-        // an expression, since a fill reads the stored value in SQL.
-        await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-          RawValuesInsertable({
-            ...guarded.toColumns(false),
-            _db.dives.surfacePressure.name: ?surfacePressureWrite,
-          }),
-        );
-        await _syncRepository.markRecordPending(
-          entityType: 'dives',
-          recordId: diveId,
-          localUpdatedAt: now,
-        );
+        // The row is written and stamped only when a value on it changes
+        // (issue #5529): a fresh stamp on a row left as it was makes this
+        // copy beat an edit another device has not synced yet. The surface
+        // pressure is an SQL expression, so its change is read from the row.
+        final surfacePressureChanges =
+            surfacePressure != null &&
+            (displacedPrimary
+                ? stored.surfacePressure != surfacePressure
+                : stored.surfacePressure == null);
+        final diveChanged =
+            surfacePressureChanges ||
+            changedColumns(
+              guarded,
+              stored,
+              ignore: const {'updated_at'},
+            ).isNotEmpty;
+        if (diveChanged) {
+          // One write: the companion's columns, plus the surface pressure as
+          // an expression, since a fill reads the stored value in SQL.
+          await (_db.update(
+            _db.dives,
+          )..where((t) => t.id.equals(diveId))).write(
+            RawValuesInsertable({
+              ...guarded.toColumns(false),
+              _db.dives.surfacePressure.name: ?surfacePressureWrite,
+            }),
+          );
+        }
+        // The water temperature filled above is a change too, which the
+        // stamp publishes.
+        if (diveChanged || waterTempFilled) {
+          await _syncRepository.markRecordPending(
+            entityType: 'dives',
+            recordId: diveId,
+            localUpdatedAt: now,
+          );
+        }
 
         // The replaceSource path clears this dive's data source on the way in
         // and importProfile re-creates it above, so the linker can see this

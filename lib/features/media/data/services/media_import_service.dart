@@ -473,8 +473,13 @@ class MediaImportService {
   /// (issue #5122), marked `retain_in_library` so the orphan sweep and the
   /// delete cascades leave them. Same dedupe contract as
   /// [importPhotosForSite], against the rows already kept that way.
+  ///
+  /// With [queueUploads] false the new rows are not handed to
+  /// [onMediaCreated]: a caller that makes them uploadable later (a species
+  /// cover, issue #5771) queues them once that has happened.
   Future<ImportResult> importPhotosUnplaced({
     required List<AssetInfo> selectedAssets,
+    bool queueUploads = true,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
     return _importOwned(
@@ -483,6 +488,7 @@ class MediaImportService {
       galleryLinks: _mediaRepository.getGalleryLinksUnplaced,
       localPaths: _mediaRepository.getLinkedLocalPathsUnplaced,
       link: (item) => item.copyWith(retainInLibrary: true),
+      queueUploads: queueUploads,
     );
   }
 
@@ -711,6 +717,7 @@ class MediaImportService {
     required Future<List<MediaItem>> Function() galleryLinks,
     required Future<Set<String>> Function() localPaths,
     required MediaItem Function(MediaItem) link,
+    bool queueUploads = true,
   }) async {
     final List<MediaItem> imported = [];
     final List<String> linked = [];
@@ -737,7 +744,7 @@ class MediaImportService {
         }
         final saved = await _mediaRepository.createMedia(item);
         imported.add(saved);
-        onMediaCreated?.call(saved.id);
+        if (queueUploads) onMediaCreated?.call(saved.id);
       } catch (e, stackTrace) {
         _log.error(
           'Failed to import asset ${asset.id} for $owner',
@@ -777,6 +784,12 @@ class MediaImportService {
     );
     return {for (final a in unlinked) a.id};
   }
+
+  /// An unsaved item of [asset] with a fresh id, as an import would keep
+  /// it with no place: what a held choice shows before Save writes it
+  /// (a species cover, issue #5916). Writes nothing.
+  MediaItem unsavedItemFor(AssetInfo asset) =>
+      _createMediaItemFromAsset(asset).copyWith(id: const Uuid().v4());
 
   MediaItem _createMediaItemFromAsset(
     AssetInfo asset, {

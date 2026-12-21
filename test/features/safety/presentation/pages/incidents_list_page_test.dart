@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/safety/domain/entities/incident.dart';
+import 'package:submersion/features/safety/presentation/formatters/incident_labels.dart';
 import 'package:submersion/features/safety/presentation/pages/incidents_list_page.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
+import 'package:submersion/features/safety/presentation/widgets/incident_severity_badge.dart';
 
 import '../../../../helpers/l10n_test_helpers.dart';
 import '../../../../helpers/test_app.dart';
@@ -80,15 +82,24 @@ void main() {
     expect(find.textContaining('Jul 10, 2026'), findsOneWidget);
   });
 
-  testWidgets('a serious incident renders the highlighted tile icon', (
-    tester,
-  ) async {
+  testWidgets('a report shows the same severity badge as the dive page and '
+      'its category icon', (tester) async {
     await pump(tester, [incident(severity: IncidentSeverity.serious)]);
 
-    expect(find.textContaining('Serious'), findsOneWidget);
-    // Exercises the serious-severity color branch on the tile leading icon.
-    final icon = tester.widget<Icon>(find.byIcon(Icons.flag_outlined));
-    expect(icon.color, isNotNull);
+    final badge = find.byType(IncidentSeverityBadge);
+    expect(badge, findsOneWidget);
+    expect(
+      tester.widget<IncidentSeverityBadge>(badge).severity,
+      IncidentSeverity.serious,
+    );
+    expect(
+      find.descendant(of: badge, matching: find.text('Serious')),
+      findsOneWidget,
+    );
+    expect(
+      find.byIcon(incidentCategoryIcon(IncidentCategory.gasSupply)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a load error shows a generic localized retry message', (

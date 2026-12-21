@@ -72,9 +72,8 @@ List<dynamic> rootProviderOverrides({
       (ref) => SpeciesDownloadPromptDismissedNotifier(prefs),
     ),
     sightingTimingProvider.overrideWith((ref) => SightingTimingNotifier(prefs)),
-    namingLevelNotifierProvider.overrideWith(
-      (ref) => NamingLevelNotifier(prefs),
-    ),
+    // The diver's synced level (issue #5844), not a per-device pref.
+    namingLevelNotifierProvider.overrideWith(syncedNamingLevel),
     boxLimitNotifierProvider.overrideWith((ref) => BoxLimitNotifier(prefs)),
     labelModeNotifierProvider.overrideWith((ref) => LabelModeNotifier(prefs)),
     overlayExportChoicesProvider.overrideWith(

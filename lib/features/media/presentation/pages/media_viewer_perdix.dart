@@ -45,6 +45,7 @@ extension _ViewerPerdix on _MediaViewerPageState {
       dataSources: dataSources,
       gasSwitches: gasSwitches,
       tankPressures: tankPressures,
+      l10n: l10nForLocaleTag(ref.watch(localeProvider)),
     );
   }
 }

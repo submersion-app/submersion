@@ -8,9 +8,11 @@ import '../../../../helpers/test_database.dart';
 /// The deco settings a computer reports for the dive (gradient factors,
 /// algorithm and conservatism) land on the dive row as one set. A re-import
 /// of the dive's primary reading writes what it reports, none included. A
-/// second computer matched onto the dive, or a download that takes the
-/// primary role from a UDDF source, leaves them alone when it reports none
-/// and replaces all four when it reports any (issue #2556).
+/// download that takes the primary role from a UDDF source leaves them alone
+/// when it reports none and replaces all four when it reports any (issue
+/// #2556). A second computer matched onto the dive never replaces them; it
+/// only fills a dive that has none, as a re-parse of a secondary never
+/// writes them.
 void main() {
   late DiveComputerRepository repository;
   late AppDatabase db;
@@ -190,8 +192,8 @@ void main() {
     expect(dive.decoConservatism, 1);
   });
 
-  test('a second computer that reports some deco settings replaces them as a '
-      'set, never mixed with the stored ones', () async {
+  test('a second computer that reports some deco settings leaves the '
+      'primary\'s, never mixing the two', () async {
     final diveId = await importWith(fromComputer: computerId, forceNew: true);
 
     final matchedId = await repository.importProfile(
@@ -206,9 +208,37 @@ void main() {
 
     expect(matchedId, diveId);
     final dive = await storedDive(diveId);
-    expect(dive.decoAlgorithm, 'rgbm');
-    expect(dive.decoConservatism, 2);
-    expect(dive.gradientFactorLow, isNull);
-    expect(dive.gradientFactorHigh, isNull);
+    expect(dive.decoAlgorithm, 'buhlmann');
+    expect(dive.decoConservatism, 1);
+    expect(dive.gradientFactorLow, 30);
+    expect(dive.gradientFactorHigh, 70);
   });
+
+  test(
+    'a second computer fills a dive with no deco settings as a set',
+    () async {
+      final diveId = await importWith(
+        fromComputer: computerId,
+        reportsDecoSettings: false,
+        forceNew: true,
+      );
+
+      final matchedId = await repository.importProfile(
+        computerId: secondComputerId,
+        profileStartTime: DateTime(2026, 7, 4, 10, 0),
+        points: points,
+        durationSeconds: 2400,
+        maxDepth: 30.0,
+        decoAlgorithm: 'rgbm',
+        decoConservatism: 2,
+      );
+
+      expect(matchedId, diveId);
+      final dive = await storedDive(diveId);
+      expect(dive.decoAlgorithm, 'rgbm');
+      expect(dive.decoConservatism, 2);
+      expect(dive.gradientFactorLow, isNull);
+      expect(dive.gradientFactorHigh, isNull);
+    },
+  );
 }

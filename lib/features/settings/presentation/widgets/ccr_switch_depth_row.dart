@@ -4,6 +4,7 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/switch_depth_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
@@ -164,7 +165,12 @@ class CcrSwitchDepthRowState extends State<CcrSwitchDepthRow> {
                   min: _sliderMin,
                   max: _sliderMax,
                   divisions: _divisions,
-                  onChanged: (v) => widget.onChanged(v.roundToDouble()),
+                  onChanged: AppHaptics.of(context).slider(
+                    (v) => widget.onChanged(v.roundToDouble()),
+                    min: _sliderMin,
+                    max: _sliderMax,
+                    stepped: true,
+                  ),
                   semanticFormatterCallback: (v) => formatSwitchDepth(units, v),
                 ),
               ),

@@ -401,6 +401,20 @@ void main() {
       expect(recording.reads.first, 'snapshot');
     });
 
+    test(
+      'a level that cannot be known writes no decision (issue #5844)',
+      () async {
+        // The diver's settings failed to load: deciding at the default could
+        // accept at a level the diver did not choose, so nothing is written.
+        final levelled = build(
+          namingLevel: () async => throw StateError('settings read failed'),
+        );
+        addTearDown(levelled.dispose);
+        final stored = await reconciled(levelled);
+        expect(stored.decision, IdentificationDecision.undecided);
+      },
+    );
+
     test('with no level, the pack own bars decide as before', () async {
       final stored = await reconciled(service);
       expect(stored.decision, IdentificationDecision.undecided);
@@ -577,6 +591,33 @@ void main() {
       'load',
       'analyze:/photos/b.jpeg',
     ]);
+  });
+
+  test('pack changes run one after another, never side by side', () async {
+    // The diver model's take and a background adoption both write the
+    // pack's folder (issue #5887).
+    final firstGate = Completer<void>();
+    final order = <String>[];
+    final first = service.changePack(() async {
+      order.add('first start');
+      await firstGate.future;
+      order.add('first end');
+    });
+    final second = service.changePack(() async => order.add('second'));
+    await pumpEventQueue();
+    expect(order, ['first start']);
+    firstGate.complete();
+    await Future.wait([first, second]);
+    expect(order, ['first start', 'first end', 'second']);
+  });
+
+  test('a pack change that fails does not hold the next', () async {
+    final first = service.changePack<void>(
+      () async => throw const FileSystemException('full disk'),
+    );
+    final second = service.changePack(() async => 'taken');
+    await expectLater(first, throwsA(isA<FileSystemException>()));
+    expect(await second, 'taken');
   });
 
   test('a logbook switch while reconciling records nothing', () async {

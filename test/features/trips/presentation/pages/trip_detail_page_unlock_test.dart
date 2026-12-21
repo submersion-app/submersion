@@ -358,6 +358,22 @@ void main() {
       expect(find.byType(TripDayPicker), findsOneWidget);
     });
 
+    // A planned trip has the strip too (issue #5886), and it folds the same
+    // way over its planned trip page.
+    testWidgets("folds while the header card is open on a planned trip's "
+        'page, and comes back at Done', (tester) async {
+      await pumpTripPage(tester);
+      await unlock(tester);
+      expect(find.byType(TripDayPicker), findsOneWidget);
+
+      await openCard(tester, l.settings_conflict_ref_trip);
+      expect(find.byType(TripDayPicker), findsNothing);
+
+      await tester.tap(find.text(l.common_action_done).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(TripDayPicker), findsOneWidget);
+    });
+
     testWidgets('folds while the Notes card is open on the Trip page', (
       tester,
     ) async {

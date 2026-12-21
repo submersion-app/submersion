@@ -25,6 +25,9 @@ enum BulkField {
   excludedFromStats,
   excludedFromGasStats,
   waterType,
+
+  /// Water temperature, in Celsius, set or cleared on every dive (#5888).
+  waterTemp,
   visibility,
   currentDirection,
   currentStrength,
@@ -40,6 +43,10 @@ enum BulkField {
   decoAlgorithm,
   decoConservatism,
   diveComputerModel,
+
+  /// Air temperature, in Celsius (#5888). Cleared in bulk so Fetch
+  /// Conditions can fill the empty values.
+  airTemp,
   windSpeed,
   windDirection,
   cloudCover,
@@ -95,6 +102,7 @@ class BulkScalarInputs {
     this.excludedFromStats,
     this.excludedFromGasStats,
     this.waterType,
+    this.waterTemp,
     this.visibilityMeters,
     this.visibilityMinMeters,
     this.visibilityMaxMeters,
@@ -114,6 +122,7 @@ class BulkScalarInputs {
     this.decoAlgorithm,
     this.decoConservatism,
     this.diveComputerModel,
+    this.airTemp,
     this.windSpeed,
     this.windDirection,
     this.cloudCover,
@@ -148,6 +157,7 @@ class BulkScalarInputs {
   final bool? excludedFromStats;
   final bool? excludedFromGasStats;
   final String? waterType;
+  final double? waterTemp; // celsius
 
   /// Measured visibility in meters. Replaces the pre-v144 bucket string:
   /// applying it also clears the legacy bucket on every touched dive, matching
@@ -177,6 +187,7 @@ class BulkScalarInputs {
   final String? decoAlgorithm;
   final int? decoConservatism;
   final String? diveComputerModel;
+  final double? airTemp; // celsius
   final double? windSpeed;
   final String? windDirection;
   final String? cloudCover;
@@ -234,6 +245,7 @@ DivesCompanion buildScalarCompanion(
         isFavorite: Value(i.isFavorite ?? false),
       ),
       BulkField.waterType => c.copyWith(waterType: Value(i.waterType)),
+      BulkField.waterTemp => c.copyWith(waterTemp: Value(i.waterTemp)),
       BulkField.visibility => c.copyWith(
         visibilityMeters: Value(i.visibilityMeters),
         visibilityMinMeters: Value(
@@ -286,6 +298,7 @@ DivesCompanion buildScalarCompanion(
       BulkField.diveComputerModel => c.copyWith(
         diveComputerModel: Value(i.diveComputerModel),
       ),
+      BulkField.airTemp => c.copyWith(airTemp: Value(i.airTemp)),
       BulkField.windSpeed => c.copyWith(windSpeed: Value(i.windSpeed)),
       BulkField.windDirection => c.copyWith(
         windDirection: Value(i.windDirection),

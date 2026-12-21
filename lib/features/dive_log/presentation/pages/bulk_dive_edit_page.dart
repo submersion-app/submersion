@@ -118,6 +118,9 @@ import 'package:submersion/features/tank_presets/domain/entities/tank_preset_ent
 import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_weight_entry_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gear_lead_note.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.dart';
@@ -247,6 +250,10 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
   final _altitudeController = TextEditingController();
   final _surfacePressureController = TextEditingController();
 
+  /// Temperatures in the diver's unit, saved as Celsius (#5888).
+  final _waterTempController = TextEditingController();
+  final _airTempController = TextEditingController();
+
   // Weather fields
   CurrentDirection? _windDirection;
   CloudCover? _cloudCover;
@@ -339,6 +346,8 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
       _visibilityController,
       _altitudeController,
       _surfacePressureController,
+      _waterTempController,
+      _airTempController,
       _windSpeedController,
       _humidityController,
       _weatherDescriptionController,
@@ -431,6 +440,8 @@ class _BulkDiveEditPageState extends ConsumerState<BulkDiveEditPage> {
     _visibilityController.dispose();
     _altitudeController.dispose();
     _surfacePressureController.dispose();
+    _waterTempController.dispose();
+    _airTempController.dispose();
     _windSpeedController.dispose();
     _humidityController.dispose();
     _weatherDescriptionController.dispose();

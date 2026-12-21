@@ -302,6 +302,11 @@ Future<BackupService> buildScheduledBackupService({
       encryptionKeyStore: encryptionKeyStore,
       instanceFor: instanceFor,
     ),
+    copyAccountResolver: headlessCopyAccountResolver(
+      prefs: prefs,
+      encryptionKeyStore: encryptionKeyStore,
+      instanceFor: instanceFor,
+    ),
     encryptionKeyStore: encryptionKeyStore,
     syncPreferences: SyncPreferences(prefs),
     backupEncryptionKeyStore: BackupEncryptionKeyStore(),

@@ -148,4 +148,42 @@ void main() {
     expect(await hlcOf('dive_data_sources', 'src-1'), source);
     expect(await hlcOf('dive_tanks', 'tank-a'), tank);
   });
+
+  test('a resync of an air-integrated dive leaves the dive row alone when '
+      'nothing on it changed', () async {
+    // The pressure series sync as rows of their own; stamping the dive for
+    // them would let this device's copy beat another device's newer edit.
+    await seedDive();
+    Map<String, dynamic> airIntegrated() => {
+      ...fileDive(),
+      'profile': [
+        for (final (t, depth, bar) in [(0, 0.0, 200.0), (600, 18.0, 60.0)])
+          {
+            'timestamp': t,
+            'depth': depth,
+            'allTankPressures': [
+              {'tankIndex': 0, 'pressure': bar},
+            ],
+          },
+      ],
+    };
+    Future<void> resyncAirIntegrated() => service.applyReimport(
+      diveId: diveId,
+      diveData: airIntegrated(),
+      now: DateTime(2026, 9, 3),
+    );
+    await resyncAirIntegrated();
+    expect(
+      await db.select(db.tankPressureSeries).get(),
+      isNotEmpty,
+      reason: 'the file\'s pressures were written',
+    );
+    await db.customStatement('DELETE FROM sync_records');
+    final dive = await hlcOf('dives', diveId);
+
+    await resyncAirIntegrated();
+
+    expect(await pending('dives'), isEmpty);
+    expect(await hlcOf('dives', diveId), dive);
+  });
 }

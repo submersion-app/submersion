@@ -32,8 +32,18 @@ const _germanSerial =
     'S/N is the usual German abbreviation for a serial number';
 const _placeName =
     'Proper name of a place, wreck or structure, written the same way in this language';
+const _threadDesignation =
+    'DIN thread designation (EN 144-3) with its rated pressure or gas; '
+    'G 5/8", bar, M26x2 and nitrox read the same in these languages';
+
+const _phoneticFlag =
+    'Code flag letter with its phonetic name, which the International Code '
+    'of Signals spells the same in every language';
 
 const Map<String, String> keptEnglishValues = {
+  'training_flags_oscar_name': _phoneticFlag,
+  'training_flags_victor_name': _phoneticFlag,
+  'training_flags_whiskey_name': _phoneticFlag,
   'insights_landmark_benNevis': _placeName,
   'insights_landmark_burjKhalifa': _placeName,
   'insights_landmark_craterLake': _placeName,
@@ -47,6 +57,7 @@ const Map<String, String> keptEnglishValues = {
   'insights_landmark_olympusMons': _placeName,
   'info_term_degreeHeatingWeeks_label@de': _brand,
   'info_term_nitrox_label': _abbreviation,
+  'unitConverter_category_sacRmv': _abbreviation,
   // VO2 and the loop type in brackets are measurement and mode
   // abbreviations (issue #4660).
   'plannerCanvas_scr_vo2': _abbreviation,
@@ -54,6 +65,10 @@ const Map<String, String> keptEnglishValues = {
   'info_term_rockBottom_label': _method,
   'settings_agentAccess_claudeCode': _brand,
   'settings_agentAccess_claudeDesktop': _brand,
+  // A regulator's DIN thread (issue #5808).
+  'attrChoice_din_thread_g58_200': _threadDesignation,
+  'attrChoice_din_thread_g58_300': _threadDesignation,
+  'attrChoice_din_thread_m26x2': _threadDesignation,
   'attrChoice_battery_type_lithium_ion@fr': _sameWord,
   'attrChoice_battery_type_lithium_ion@nl': _sameWord,
   'attrChoice_bcd_style_back_inflate@de': _loanword,
@@ -67,6 +82,7 @@ const Map<String, String> keptEnglishValues = {
   'buddies_field_emailHint': _exampleAddress,
   'buddies_list_count@nl': _dutchBuddy,
   'certifications_edit_group_tdiOpenCircuit@nl': _sameWord,
+  'diveComputer_merge_recordCount@nl': _loanword,
   'certifications_edit_group_iartOpenCircuit@nl': _sameWord,
   'certifications_list_count@fr': _sameWord,
   'checklists_applySheet_itemCount@nl': _dutchItem,
@@ -189,6 +205,7 @@ const Map<String, String> keptEnglishValues = {
   'insights_gas_tankConfig_stages@es': _loanword,
   'insights_gas_tankConfig_stages@fr': _loanword,
   'insights_gas_tankConfig_stages@pt': _loanword,
+  'insights_map_cluster_sites@fr': _sameWord,
   'insights_profile_deco_noDeco@it': _loanword,
   'insights_suitType_wetsuitThickness@nl': _loanword,
   'insights_suitType_wetsuitThicknessStyle@nl': _loanword,
@@ -232,6 +249,8 @@ const Map<String, String> keptEnglishValues = {
   'safetySettings_noFlyPreset_standard@it': _sameWord,
   'safetySettings_noFlyPreset_strict@fr': _sameWord,
   'settings_cloudSync_provider_googleDrive': _brand,
+  'settings_immich_albums_count@fr': _sameWord,
+  'settings_immich_albums_count@nl': _sameWord,
   'settings_lightroom_title': _brand,
   'settings_manage_preDiveChecklists@nl': _loanword,
   'settings_mediaSources_photoLibrarySubtitle': _brand,
@@ -264,10 +283,12 @@ const Map<String, String> keptEnglishValues = {
   'tank_al30Stage_displayName': _abbreviation,
   'tank_al40Stage_displayName': _abbreviation,
   'transfer_computers_appleWatchHeader': _brand,
+  'transfer_navConsoles_seacraftEncTitle': _brand,
   'transfer_export_kmlTitle': _brand,
   'transfer_export_uddfSubtitle@de': _technology,
   'transfer_export_uddfSubtitle@it': _technology,
   'transfer_importCloud_divelogsTitle': _brand,
+  'transfer_import_fileImportSubtitleWeb': _technology,
   'trips_day_photoCount@fr': _sameWord,
   'units_profileMetric_gPerL': _units,
   'universalImport_compare_serial@de': _germanSerial,

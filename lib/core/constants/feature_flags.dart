@@ -36,10 +36,9 @@ import 'package:flutter/foundation.dart';
 /// Lightroom" actions. If Adobe permanently rejects the integration, the
 /// Lightroom code and this flag can be deleted together in a follow-up cleanup.
 ///
-/// Before it is turned on, the dive page's Lightroom suggestions row
-/// (`lightroom_suggestions_row.dart`) must hold Accept and Dismiss in the
-/// dive's Media card and hide them while the dive is locked: today they write
-/// at once (issue #4527, the media library design note, "Left for later").
+/// The dive page's suggestions row (`connector_suggestions_row.dart`) holds
+/// Accept and Dismiss in the dive's Media card and hides while the dive is
+/// locked, for Lightroom and Immich alike (issue #4527).
 bool lightroomUiEnabled = false;
 
 /// Whether marine life identification is surfaced in the UI (issue #4668):
@@ -175,4 +174,33 @@ const bool marineLifeOnnxPlatforms = bool.fromEnvironment(
 /// phone only. No released build sets it.
 const bool marineLifeIgnoreFloor = bool.fromEnvironment(
   'MARINE_LIFE_ID_IGNORE_FLOOR',
+);
+
+/// Whether the app runs the model pack's people detector (issue #5887),
+/// which finds divers in photos and videos beside the animals.
+///
+/// On since the memory was measured with the extra model loaded (the
+/// phone memory findings in docs/design/findings/): it runs on every
+/// device above the engine's memory floor. A build passing
+/// `--dart-define=DIVER_DETECTION=false` turns it off; then the people
+/// model is never loaded, so memory use and scan time do not change.
+/// Tests may set it; a test that does must call
+/// [resetDiverDetectionEnabled] in `tearDown` or `addTearDown`, and
+/// `applyGlobalTestDefaults` resets it before every test file.
+bool get diverDetectionEnabled =>
+    _diverDetectionOverride ?? _diverDetectionDefine;
+
+/// Overrides the build's choice, for tests.
+@visibleForTesting
+set diverDetectionEnabled(bool value) => _diverDetectionOverride = value;
+
+/// Drops a test's override, so [diverDetectionEnabled] follows the build.
+@visibleForTesting
+void resetDiverDetectionEnabled() => _diverDetectionOverride = null;
+
+bool? _diverDetectionOverride;
+
+const _diverDetectionDefine = bool.fromEnvironment(
+  'DIVER_DETECTION',
+  defaultValue: true,
 );

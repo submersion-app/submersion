@@ -15,6 +15,9 @@ import 'record_harness.dart';
 
 /// Rows that exist only as a relation on a parent: they arrive as a block.
 const _linkTables = {
+  // A group's members and a buddy's tags (issue #5814).
+  'buddy_group_members',
+  'buddy_tags',
   'course_requirement_dives',
   'dive_buddies',
   'dive_buddy_roles',
@@ -78,6 +81,9 @@ const _unexposedTables = {
   'imported_files',
   // Which insights a diver dismissed: screen state.
   'insight_observation_dismissals',
+  // Which found divers a diver asked not to be asked about (issue #5887):
+  // the state of marks the app derives on a device, screen state.
+  'media_diver_dismissals',
   // A diver's cover crop and ID practice boxes per species: screen state.
   'species_covers',
   'species_practice',

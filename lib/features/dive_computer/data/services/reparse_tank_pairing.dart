@@ -46,15 +46,39 @@ typedef ReparsedTank = ({
 ///    fallback never reaches them and each would otherwise be added again.
 ///
 /// Every other pairing (a source index, or an order no other order-only row
-/// shares) stays as [matchStoredTanks] made it.
+/// shares) stays as [matchStoredTanks] made it, except that a cylinder at
+/// one of [removedIndexes], one the diver removed (issue #5520), never takes
+/// a row by its order alone: the row at that order now is one the diver
+/// added in its place, and only the evidence above may pair it.
+///
+/// Nor does a row with no computer and no source index, the shape of a
+/// cylinder the diver added in the editor, take a parsed cylinder when the
+/// stored rows show the source's download gave every cylinder it wrote a
+/// source index: [sourceAccounted] (a download since #5520 accounts for its
+/// dive, and a re-parse does only once every stored row it matched gained
+/// one), or a row carrying [computerId] and a source index (downloaded
+/// since v200) listed before it ([isDiverAddedTank]). Its order is then the
+/// diver's list position, and a gas the download left out (an unused gas,
+/// #3668) or a parser fix reads at that order is a cylinder of its own, as a
+/// download of the same bytes adds it. A legacy row keeps the order
+/// fallback.
 Map<int, DiveTank> pairReparsedTanks({
   required List<DiveTank> stored,
   required List<ReparsedTank> parsed,
   required String? computerId,
   required Map<String, double?> seriesStarts,
+  Set<int> removedIndexes = const {},
+  bool sourceAccounted = false,
 }) {
   final seriesTankIds = seriesStarts.keys.toSet();
-  bool orderOnly(DiveTank row) => isOrderOnlyTank(row, computerId: computerId);
+  bool diversOwn(DiveTank row) => isDiverAddedTank(
+    row,
+    stored,
+    computerId: computerId,
+    sourceAccounted: sourceAccounted,
+  );
+  bool orderOnly(DiveTank row) =>
+      isOrderOnlyTank(row, computerId: computerId) && !diversOwn(row);
   bool ambiguous(DiveTank row) =>
       orderOnly(row) &&
       stored.where((r) => orderOnly(r) && r.tankOrder == row.tankOrder).length >
@@ -95,7 +119,10 @@ Map<int, DiveTank> pairReparsedTanks({
   }
   final fixed = {
     for (final MapEntry(key: index, value: row) in matches.entries)
-      if (!ambiguous(row)) index: row,
+      if (!ambiguous(row) &&
+          !diversOwn(row) &&
+          !(removedIndexes.contains(index) && orderOnly(row)))
+        index: row,
   };
   final open = [
     for (final tank in parsed)

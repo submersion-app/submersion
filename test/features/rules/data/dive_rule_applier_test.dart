@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/bulk_edit/bulk_edit_field_set.dart';
 import 'package:submersion/features/rules/data/services/dive_rule_applier.dart';
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
@@ -89,6 +90,20 @@ void main() {
       const a = SetDiveFieldAction(BulkField.trip, {'tripId': null});
       await applier.apply(ruleOf(RuleSubject.dives, a), a, ['d20']);
       expect(await endDate(), DateTime(2020, 3, 10).millisecondsSinceEpoch);
+    });
+  });
+
+  test('a value a rule sets is marked as set by hand, so a re-parse or '
+      'resync keeps it (issue #4909)', () async {
+    const a = SetDiveFieldAction(BulkField.diveMode, {'diveMode': 'ccr'});
+    await applier.apply(ruleOf(RuleSubject.dives, a), a, ['d20']);
+
+    final row = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals('d20'))).getSingle();
+    expect(row.diveMode, 'ccr');
+    expect(HandSetMarks.decode(row.handSetFields), {
+      HandSetField.diveMode.name,
     });
   });
 

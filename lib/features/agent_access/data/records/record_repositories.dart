@@ -4,6 +4,7 @@ import 'package:submersion/features/trips/data/repositories/trip_cost_repository
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_price_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_group_repository.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
 import 'package:submersion/features/certifications/data/repositories/certification_currency_repository.dart';
@@ -92,6 +93,8 @@ class RecordRepositories {
   final Future<String?> Function()? activeDiverId;
 
   late final buddies = BuddyRepository();
+  late final buddyGroups = BuddyGroupRepository();
+  late final buddyTags = TagLinkRepository(TagScope.buddies);
   late final centerGearNotes = DiveCenterGearNoteRepository();
   late final centerPrices = DiveCenterPriceRepository();
   late final centerTags = TagLinkRepository(TagScope.centers);

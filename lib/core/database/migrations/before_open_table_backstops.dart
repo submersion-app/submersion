@@ -145,6 +145,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v326 backstop: the media_people table and its indexes (idempotent).
     await _assertMediaPeopleSchema();
 
+    // v462 backstop: found divers not to be asked about (synced,
+    // idempotent, issue #5887).
+    await _assertMediaDiverDismissalSchema();
+
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
     // issue #3356).
@@ -219,5 +223,13 @@ extension TableBackstopsFromV217 on AppDatabase {
     // prices-as-of columns, and the centre tag junction (synced,
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
+
+    // v451 backstop: buddy groups, their members, buddy tags and the
+    // Buddies list's grouping column (synced, idempotent, issue #5814).
+    await _assertBuddyGroupSchema();
+
+    // v442 backstop: nullable trip dates and checklist due offsets (issue
+    // #5287; idempotent, the rebuild is skipped once both are nullable).
+    await _assertUndatedTripsSchema();
   }
 }

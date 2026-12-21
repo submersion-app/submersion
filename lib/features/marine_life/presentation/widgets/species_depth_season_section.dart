@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -16,6 +17,26 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// dives' maximum depths. The month bars count dives that saw it, across
 /// every year.
 class SpeciesDepthSeasonSection extends ConsumerWidget {
+  /// The depth band and month bars' height at the default text size: enough
+  /// to read twelve bars and a band of dots without taking a screen's third
+  /// (issue #5905).
+  static const _chartHeight = 120.0;
+
+  /// [_chartHeight] grown by as much as the labels inside it grow, so the
+  /// depth band's labels keep their room at a large text size. Measured on
+  /// the smallest label's size, not on the height itself: Android's
+  /// nonlinear scaling doubles text while hardly enlarging a size this big.
+  static double _scaledChartHeight(BuildContext context) {
+    final labelSize =
+        Theme.of(context).textTheme.labelSmall?.fontSize ?? _fallbackLabelSize;
+    final factor =
+        MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
+    return _chartHeight * factor;
+  }
+
+  /// The Material 3 labelSmall size, for a theme that leaves it unset.
+  static const _fallbackLabelSize = 11.0;
+
   const SpeciesDepthSeasonSection({
     super.key,
     required this.photoDepths,
@@ -43,8 +64,9 @@ class SpeciesDepthSeasonSection extends ConsumerWidget {
     final high = fromPhotos ? photoDepths.reduce(math.max) : maxDiveDepth;
     final hasDepth = low != null && high != null;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(top: Spacing.s16),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
@@ -53,9 +75,9 @@ class SpeciesDepthSeasonSection extends ConsumerWidget {
               color: theme.colorScheme.primary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           SizedBox(
-            height: 170,
+            height: _scaledChartHeight(context),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

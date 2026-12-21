@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -716,8 +717,9 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
     final viewMode = ref.watch(diveCenterListViewModeProvider);
 
     return RefreshIndicator(
-      onRefresh: () =>
-          ref.read(diveCenterListNotifierProvider.notifier).refresh(),
+      onRefresh: AppHaptics.of(context).refreshing(
+        () => ref.read(diveCenterListNotifierProvider.notifier).refresh(),
+      ),
       child: KeyboardListNavigator(
         keys: [for (final c in centers) c.id],
         currentKey:
@@ -758,8 +760,9 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
               ListViewMode.compact => CompactDiveCenterListTile(
                 center: center,
                 diveCount: diveCount,
-                singleDivePrice: singleDivePriceLabel(
-                  ref.watch(singleDivePricesProvider).value?[center.id],
+                priceLabel: centerListPriceLabel(
+                  context.l10n,
+                  ref.watch(centerListPricesProvider).value?[center.id],
                   ref.watch(defaultCurrencyProvider),
                 ),
                 isSelected: isSelected,

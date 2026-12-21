@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+
 import 'package:intl/intl.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photo.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_extra_number_lines.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
@@ -22,11 +27,18 @@ class CertificationEcardFront extends StatelessWidget {
   /// The name of the diver holding this certification.
   final String diverName;
 
+  /// Archived or superseded: the card shows that instead of its expiry
+  /// (issue #5601).
+  final CertificationActivity activity;
+
   const CertificationEcardFront({
     super.key,
     required this.certification,
     required this.diverName,
+    this.activity = CertificationActivity.active,
   });
+
+  bool get _inactive => activity != CertificationActivity.active;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +75,13 @@ class CertificationEcardFront extends StatelessWidget {
       if (cardNumber != null && cardNumber.isNotEmpty) cardNumber,
     ].where((value) => value.isNotEmpty).join('  -  ');
 
-    return [if (headline.isNotEmpty) headline, if (detail.isNotEmpty) detail];
+    return [
+      if (headline.isNotEmpty) headline,
+      if (detail.isNotEmpty) detail,
+      // The extra credentials' own numbers (issue #5734), which the printed
+      // card may not carry.
+      ...extraCardNumberLines(certification, l10n, catalog),
+    ];
   }
 
   Widget _buildGeneratedFront(BuildContext context) {
@@ -296,6 +314,7 @@ class CertificationEcardFront extends StatelessWidget {
   /// because the card sits on an agency gradient, not on a theme surface. The
   /// lighter shades keep the text legible against a dark gradient.
   Color _expiryColor() {
+    if (_inactive) return Colors.white;
     if (certification.isExpired) return Colors.red.shade200;
     if (certification.expiresWithin(90)) return Colors.orange.shade200;
     return Colors.white;
@@ -338,6 +357,17 @@ class CertificationEcardFront extends StatelessWidget {
   /// Returns null rather than an empty box so the photo branch can decide
   /// whether to position anything at all.
   Widget? _buildStatusBadge(BuildContext context) {
+    // Neutral, like the list's badge: an inactive card no longer warns. A
+    // literal for the same reason as the others: it sits on the gradient.
+    final inactive = certificationActivityLabel(context.l10n, activity);
+    if (inactive != null) {
+      return _badge(
+        inactive,
+        _inactiveBadgeColor,
+        icon: certificationActivityIcon(activity),
+      );
+    }
+
     if (certification.isExpired) {
       return _badge(
         context.l10n.certifications_ecard_statusBadge_expired,
@@ -355,25 +385,43 @@ class CertificationEcardFront extends StatelessWidget {
     return null;
   }
 
-  Widget _badge(String label, Color color) {
+  /// A status badge; [icon], when given, leads the word, as the inactive
+  /// badge's does in the list (issue #5601).
+  Widget _badge(String label, Color color, {IconData? icon}) {
+    final text = Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 10,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 0.5,
+      ),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(4),
       ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 0.5,
-        ),
-      ),
+      child: icon == null
+          ? text
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 12, color: Colors.white),
+                const SizedBox(width: Spacing.s4),
+                Flexible(child: text),
+              ],
+            ),
     );
   }
 }
+
+/// The inactive badge's fill (issue #5601): neutral, as the list's badge,
+/// but a literal like the status badges beside it because it sits on the
+/// agency gradient or a photo, not on a theme surface; dark enough for its
+/// white label in either theme.
+final Color _inactiveBadgeColor = Colors.blueGrey.shade700;
 
 /// One labelled fact on the generated card front.
 class _CardField {

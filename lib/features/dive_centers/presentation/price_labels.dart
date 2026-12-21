@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/domain/services/dive_center_price_sort.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -45,9 +48,40 @@ String priceDisplayName(AppLocalizations l10n, DiveCenterPrice price) {
   return priceKindName(l10n, price.kind);
 }
 
-/// A centre's single-dive price as the list shows it, in its own currency
-/// or [defaultCurrency]; null when the centre has none.
-String? singleDivePriceLabel(DiveCenterPrice? price, String defaultCurrency) =>
-    price == null
-    ? null
-    : formatMoney(price.amount, price.currency ?? defaultCurrency);
+/// The widest a centre's price label grows on a list tile, so a long
+/// translation such as "a partir de R\$ 1.500,00 por mergulho" leaves room
+/// for the centre's name and place (issue #5671).
+const double kListPriceLabelMaxWidth = 160;
+
+/// The most of a list tile's row a price label takes, so on a narrow phone
+/// or list pane the centre's name and place keep most of it (issue #5671).
+const double kListPriceLabelMaxShare = 0.35;
+
+/// How wide a price label may grow on a list tile whose row is [rowWidth]
+/// wide: [kListPriceLabelMaxWidth], or [kListPriceLabelMaxShare] of a row
+/// too narrow for that.
+double listPriceLabelMaxWidth(double rowWidth) => rowWidth.isFinite
+    ? math.min(kListPriceLabelMaxWidth, rowWidth * kListPriceLabelMaxShare)
+    : kListPriceLabelMaxWidth;
+
+/// A centre's price per dive as the list shows it, in its own currency or
+/// [defaultCurrency]: "€45.00 a dive", or "from €35.00 a dive" when it is a
+/// package's rate (issue #5671). Null when the centre has none.
+String? centerListPriceLabel(
+  AppLocalizations l10n,
+  CenterListPrice? price,
+  String defaultCurrency,
+) {
+  if (price == null) return null;
+  final amount = formatMoney(price.perDive, price.currency ?? defaultCurrency);
+  return price.fromPackage
+      ? l10n.diveCenters_prices_fromPerDive(amount)
+      : l10n.diveCenters_prices_perDive(amount);
+}
+
+/// The title a cost line's row shows: its description, or the name of its
+/// kind when it has none. The Costs list sorts by it too.
+String tripCostTitle(AppLocalizations l10n, TripCost cost) {
+  final description = cost.description.trim();
+  return description.isEmpty ? priceKindName(l10n, cost.kind) : description;
+}

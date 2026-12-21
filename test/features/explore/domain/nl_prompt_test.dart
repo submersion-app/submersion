@@ -19,6 +19,8 @@ void main() {
     expect(text.length, lessThan(7000));
     expect(text, isNot(contains(String.fromCharCode(0x2014))));
     expect(text, contains('swell: wave height at the surface.'));
+    expect(text, contains('altitude: height above sea level'));
+    expect(text, contains("altitude (the site's height above sea level)"));
   });
 
   test('the vocabulary mirrors the Dart enums', () {

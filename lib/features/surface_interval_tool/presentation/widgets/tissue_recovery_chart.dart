@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/info/surface_interval_info.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/providers/surface_interval_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
@@ -135,10 +136,15 @@ class TissueRecoveryChart extends ConsumerWidget {
               min: 0,
               max: 240,
               divisions: 48,
-              onChanged: (value) {
-                ref.read(siSurfaceIntervalProvider.notifier).state = value
-                    .round();
-              },
+              onChanged: AppHaptics.of(context).slider(
+                (value) {
+                  ref.read(siSurfaceIntervalProvider.notifier).state = value
+                      .round();
+                },
+                min: 0,
+                max: 240,
+                stepped: true,
+              ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),

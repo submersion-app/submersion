@@ -101,6 +101,35 @@ INSERT INTO Tank VALUES (
 INSERT INTO Tank VALUES (
   2, 11, 2, 'Right', 2, 11.1, 200, 140, 32, 0, 232
 )''');
+  // The logbook's own diver and pictures of a site and of gear (#5944).
+  db.execute('''
+CREATE TABLE Personal (
+  ID INTEGER, FirstName TEXT, LastName TEXT, Street TEXT, Email TEXT,
+  Mobile TEXT, Birthdate TEXT, EmergMessage TEXT, DiveInsurance TEXT
+)''');
+  db.execute('''
+INSERT INTO Personal VALUES (
+  1, 'Alex', 'Example', 'Somewhere 1', 'alex@example.test', 'null',
+  '1980-05-17', NULL, 'DAN Europe'
+)''');
+  db.execute('''
+CREATE TABLE Pictures (
+  ID INTEGER, LogID INTEGER, Path TEXT, Description TEXT, PlaceID INTEGER,
+  EquipmentID INTEGER
+)''');
+  db.execute('''
+INSERT INTO Pictures VALUES (
+  1, 0, '/storage/DiveMate/Media/reef.jpg', 'Map', 7, 0
+)''');
+  db.execute('''
+INSERT INTO Pictures VALUES (
+  2, 0, '/storage/DiveMate/Media/fins.pdf', NULL, 0, 9
+)''');
+  // A dive's picture that also names its place stays a dive picture.
+  db.execute('''
+INSERT INTO Pictures VALUES (
+  3, 11, '/storage/DiveMate/Media/dive.jpg', NULL, 7, 0
+)''');
   db.close();
   final bytes = File(path).readAsBytesSync();
   dir.deleteSync(recursive: true);
@@ -116,6 +145,48 @@ void main() {
     dive = payload
         .entitiesOf(ImportEntityType.dives)
         .firstWhere((d) => d['diveNumber'] == 42);
+  });
+
+  group('beyond the dives (#5944)', () {
+    test('the Personal row becomes the diver profile', () {
+      // 'null' is DiveMate's word for an empty field; the address has no
+      // place in a profile.
+      expect(payload.metadata[ImportPayload.diverProfileKey], {
+        'name': 'Alex Example',
+        'email': 'alex@example.test',
+        'birthYear': 1980,
+        'notes': 'Dive insurance: DAN Europe',
+      });
+    });
+
+    test('a set also becomes an equipment set', () {
+      final set = payload.entitiesOf(ImportEntityType.equipmentSets).single;
+      expect(set['name'], 'Basic set');
+      expect(set['equipmentRefs'], ['divinglog_gear_9']);
+    });
+
+    test('site and gear pictures name their owners', () {
+      final media = payload.entitiesOf(ImportEntityType.media);
+      final siteKey = dive['site']['uddfId'];
+      expect(
+        media.singleWhere((m) => m['_siteRef'] != null),
+        containsPair('_siteRef', siteKey),
+      );
+      expect(
+        media.singleWhere((m) => m['_equipmentRef'] != null)['filename'],
+        '/storage/DiveMate/Media/fins.pdf',
+      );
+    });
+
+    test('a dive picture that names its place is linked to the dive only', () {
+      final media = payload
+          .entitiesOf(ImportEntityType.media)
+          .where((m) => m['filename'] == '/storage/DiveMate/Media/dive.jpg')
+          .toList();
+      expect(media, hasLength(1));
+      expect(media.single['_diveIndex'], isA<int>());
+      expect(media.single.containsKey('_siteRef'), isFalse);
+    });
   });
 
   test('a dive DiveMate marked discarded is skipped and reported', () {

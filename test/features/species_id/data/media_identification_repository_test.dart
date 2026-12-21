@@ -29,6 +29,49 @@ void main() {
         MediaCompanion.insert(id: id, filePath: '', createdAt: 0, updatedAt: 0),
       );
 
+  test('reclaim hands the animals accepted as one species on a photo to '
+      'another, undecided until its tag is written (issue #5854)', () async {
+    await repo.storeRun(
+      run(count: 4),
+      insert: [
+        identification(
+          'wrong',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_gurnard',
+          decidedAt: fixtureT0,
+        ),
+        identification(
+          'other-species',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_grouper',
+          decidedAt: fixtureT0,
+        ),
+        identification(
+          'dismissed',
+          decision: IdentificationDecision.rejected,
+          decidedAt: fixtureT0,
+        ),
+        identification('open'),
+      ],
+      deleteIds: [],
+    );
+
+    final written = await repo.reclaim('m1', 'sp_gurnard', 'sp_lizardfish');
+
+    expect(written, ['wrong']);
+    final byId = {for (final i in await repo.forMedia('m1')) i.id: i};
+    final reclaimed = byId['wrong']!;
+    expect(reclaimed.decision, IdentificationDecision.undecided);
+    expect(reclaimed.decidedSpeciesId, isNull);
+    expect(reclaimed.decidedAt, isNull);
+    expect(reclaimed.reopened, isFalse);
+    expect(reclaimed.claimedSpeciesId, 'sp_lizardfish');
+    expect(byId['other-species']!.decidedSpeciesId, 'sp_grouper');
+    expect(byId['dismissed']!.decision, IdentificationDecision.rejected);
+    expect(byId['open']!.claimedSpeciesId, isNull);
+    expect(await repo.reclaim('other', 'sp_gurnard', 'sp_x'), isEmpty);
+  });
+
   test('a stored run and its identifications read back unchanged', () async {
     await repo.storeRun(run(), insert: [identification('a')], deleteIds: []);
 

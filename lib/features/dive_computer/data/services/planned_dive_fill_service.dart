@@ -1,7 +1,9 @@
+import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart' show DiveTanksCompanion;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
@@ -12,8 +14,11 @@ import 'package:submersion/features/dive_log/data/services/dive_consolidation_se
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// What one fill wrote, enough to undo it.
@@ -98,10 +103,15 @@ class PlannedDiveFillService {
       final atSurfacing = await _import.loadTrimTankPressureAtSurfacing(
         planned.diverId,
       );
-      final (tanks: mergedTanks, :replaced) = _mergeTanks(planned.tanks, [
-        for (final tank in dive.tanks)
-          tank.endPressureFor(atSurfacing: atSurfacing),
-      ]);
+      final (tanks: mergedTanks, :replaced, :computerIndexes) = _mergeTanks(
+        planned.tanks,
+        [
+          for (final tank in dive.tanks)
+            tank.endPressureFor(atSurfacing: atSurfacing),
+        ],
+        computerId: computerId,
+        starter: await readStarterCylinder(planned.diverId),
+      );
       // The computer's bottom time, else the profile's, as a fresh download
       // gets: durationSeconds is the runtime, ascent and stops included
       // (issue #5184). The attach below leaves an existing row's alone.
@@ -142,6 +152,30 @@ class PlannedDiveFillService {
         profile: const [],
       );
       await _dives.updateDive(measured);
+      final sync = SyncRepository(database: db);
+      // Each planned cylinder the download filled names the computer and the
+      // index it read it at, as a downloaded cylinder does. updateDive never
+      // writes either (they are computer-owned), and without them the attach
+      // below and every later re-parse pair the computer's cylinders with
+      // the plan's by position, which the plan's order does not follow.
+      final linkedAt = DateTime.now().millisecondsSinceEpoch;
+      for (final MapEntry(key: tankId, value: index)
+          in computerIndexes.entries) {
+        await (db.update(
+          db.diveTanks,
+        )..where((t) => t.id.equals(tankId))).write(
+          DiveTanksCompanion(
+            computerId: Value(computerId),
+            sourceTankIndex: Value(index),
+            hlc: Value(await sync.issueRowClock()),
+          ),
+        );
+        await sync.markRecordPending(
+          entityType: 'diveTanks',
+          recordId: tankId,
+          localUpdatedAt: linkedAt,
+        );
+      }
       // The plan's hand-set values the download just replaced are the
       // computer's now, so their marks go (issue #4909); a value the
       // download did not report stays the diver's, mark and all.
@@ -164,7 +198,7 @@ class PlannedDiveFillService {
       await clearCylinderHandSetMarks(
         db,
         replaced,
-        issueRowClock: SyncRepository(database: db).issueRowClock,
+        issueRowClock: sync.issueRowClock,
       );
 
       // 3. Attach the download to this dive by id: profile, pressures,
@@ -193,16 +227,38 @@ class PlannedDiveFillService {
         diveId: targetDiveId,
         computerId: computerId,
       );
+      // The merge gave every cylinder the computer read a row, so no
+      // cylinder of this source can have been removed before the record
+      // existed: a re-parse then adds one a parser fix finds, as it does on
+      // a downloaded dive (issue #5520).
+      final source =
+          await (db.select(db.diveDataSources)
+                ..where(
+                  (t) =>
+                      t.diveId.equals(targetDiveId) &
+                      t.computerId.equals(computerId),
+                )
+                ..limit(1))
+              .getSingleOrNull();
+      if (source != null) {
+        await recordSourceAccounted(
+          db,
+          sync,
+          diveId: targetDiveId,
+          sourceId: source.id,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+      }
 
-      // 4. Promote: clears the flag and takes the next dive number. The date
-      //    stays as planned, the computer's start having gone to entryTime,
-      //    unless the dive happened on another day: a dive pushed back a day
-      //    belongs on the day it was dived (issue #4003).
+      // 4. Promote: clears the flag, takes the next dive number, and starts
+      //    the dive when the computer did. The planned start was a guess, a
+      //    draft's the moment the diver tapped at the site; left on the row
+      //    the dive list showed it beside the computer's entry time on the
+      //    dive's page (issue #5702), and a dive pushed back a day stayed on
+      //    the planned day (issue #4003).
       await _dives.promoteToLoggedDive(
         targetDiveId,
-        actualDateTime: _sameDay(planned.dateTime, dive.startTime)
-            ? null
-            : dive.startTime,
+        actualDateTime: dive.startTime,
       );
       final promoted = await _dives.getDiveById(targetDiveId);
 
@@ -217,10 +273,6 @@ class PlannedDiveFillService {
     });
   }
 
-  /// Both are the dive's wall clock, so their own dates compare as they stand.
-  static bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
   /// Restores the planned dive from the snapshot: row, tanks, series,
   /// sources, events, switches and pressure series. The consolidation undo
   /// already does exactly this for a surviving target dive.
@@ -228,17 +280,34 @@ class PlannedDiveFillService {
       _consolidation.undo(outcome.snapshot);
 
   /// Planned tanks matched by transmitter serial first, then by gas mix
-  /// (0.5 percent), receive the downloaded pressures; unmatched downloaded
-  /// tanks are appended with fresh ids, since updateDive rejects blank ones,
-  /// keeping the role the computer resolved.
+  /// ([sameCylinderGas]), receive the downloaded pressures; unmatched
+  /// downloaded tanks are appended with fresh ids, since updateDive rejects
+  /// blank ones, keeping the role the computer resolved. An unmatched planned
+  /// tank that is the diver's untouched [starter] is a placeholder the
+  /// new-dive form added, and is left out once the download recorded a
+  /// cylinder (issue #5798); every other planned tank stays.
   ///
   /// [replaced] names, by planned tank id, the values the download wrote
-  /// over the plan's.
-  ({List<DiveTank> tanks, Map<String, Set<CylinderHandSetField>> replaced})
-  _mergeTanks(List<DiveTank> planned, List<DownloadedTank> downloaded) {
+  /// over the plan's. [computerIndexes] names, by planned tank id, the index
+  /// of the downloaded cylinder each one took: the plan's order is the
+  /// diver's, not [computerId]'s, so only that index routes the computer's
+  /// pressure series and re-parses to the right cylinder. An appended tank
+  /// carries its own.
+  ({
+    List<DiveTank> tanks,
+    Map<String, Set<CylinderHandSetField>> replaced,
+    Map<String, int> computerIndexes,
+  })
+  _mergeTanks(
+    List<DiveTank> planned,
+    List<DownloadedTank> downloaded, {
+    required String computerId,
+    StarterCylinder? starter,
+  }) {
     final remaining = [...downloaded];
     final merged = <DiveTank>[];
     final replaced = <String, Set<CylinderHandSetField>>{};
+    final computerIndexes = <String, int>{};
     for (final tank in planned) {
       DownloadedTank? hit;
       final wantedSerial = normalizeTransmitterSerial(tank.transmitterSerial);
@@ -252,16 +321,22 @@ class PlannedDiveFillService {
       }
       hit ??= remaining
           .where(
-            (d) =>
-                (d.o2Percent - tank.gasMix.o2).abs() <= 0.5 &&
-                (d.hePercent - tank.gasMix.he).abs() <= 0.5,
+            (d) => sameCylinderGas(
+              GasMix(o2: d.o2Percent, he: d.hePercent),
+              tank.gasMix,
+            ),
           )
           .firstOrNull;
       if (hit == null) {
-        merged.add(tank);
+        final placeholder =
+            starter != null &&
+            downloaded.isNotEmpty &&
+            isUntouchedStarterCylinder(tank, starter);
+        if (!placeholder) merged.add(tank);
         continue;
       }
       remaining.remove(hit);
+      computerIndexes[tank.id] = hit.index;
       replaced[tank.id] = {
         if (hit.startPressure != null) CylinderHandSetField.startPressure,
         if (hit.endPressure != null) CylinderHandSetField.endPressure,
@@ -274,6 +349,9 @@ class PlannedDiveFillService {
         ),
       );
     }
+    // After every kept cylinder: a planned placeholder left out above frees
+    // its order, so the list length can be a kept cylinder's order.
+    var nextOrder = merged.fold(-1, (m, t) => t.order > m ? t.order : m) + 1;
     for (final d in remaining) {
       merged.add(
         DiveTank(
@@ -291,10 +369,16 @@ class PlannedDiveFillService {
           ),
           roleSource: d.roleSource,
           transmitterSerial: d.transmitterSerial,
-          order: merged.length,
+          order: nextOrder++,
+          computerId: computerId,
+          sourceTankIndex: d.index,
         ),
       );
     }
-    return (tanks: merged, replaced: replaced);
+    return (
+      tanks: merged,
+      replaced: replaced,
+      computerIndexes: computerIndexes,
+    );
   }
 }

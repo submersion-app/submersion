@@ -8,6 +8,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -59,6 +60,7 @@ void main() {
     ValueNotifier<bool>? showButton,
     String? attachedStoreId,
     Future<String?>? storeIdRead,
+    Set<String> lightroomAccountIds = const {},
   }) => ProviderScope(
     overrides: [
       mediaAttachedStoreIdProvider.overrideWith(
@@ -78,7 +80,12 @@ void main() {
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Consumer(
-          builder: (context, ref, _) => mediaReuploadAvailable(ref)
+          builder: (context, ref, _) =>
+              mediaReuploadAvailable(
+                ref,
+                item: photo ?? item,
+                lightroomAccountIds: lightroomAccountIds,
+              )
               // The viewer's controls can hide while a dialog is up. With no
               // notifier given the button always shows: a constant, so
               // nothing is left undisposed.
@@ -109,6 +116,39 @@ void main() {
     await tester.pumpWidget(host(connected: false, recorded: []));
     await tester.pump();
     expect(find.byKey(const Key('media-reupload-button')), findsNothing);
+  });
+
+  // An Immich photo's original stays on its server: the store keeps its
+  // thumbnail whatever level is picked, so none is offered.
+  final immichPhoto = item.copyWith(
+    sourceType: MediaSourceType.serviceConnector,
+    connectorAccountId: 'immich1',
+    remoteAssetId: 'a1',
+  );
+
+  testWidgets('hidden for a photo the store keeps only a thumbnail of', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(connected: true, recorded: [], photo: immichPhoto),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('media-reupload-button')), findsNothing);
+  });
+
+  testWidgets("shown for a Lightroom photo, whose original the store takes", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        connected: true,
+        recorded: [],
+        photo: immichPhoto.copyWith(connectorAccountId: 'lr1'),
+        lightroomAccountIds: {'lr1'},
+      ),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('media-reupload-button')), findsOneWidget);
   });
 
   testWidgets('picking a level calls the reupload provider', (tester) async {

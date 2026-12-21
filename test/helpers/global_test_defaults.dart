@@ -62,6 +62,7 @@ void applyGlobalTestDefaults() {
   HttpOverrides.global = blockedNetworkHttpOverrides;
   IOOverrides.global = blockedNetworkIOOverrides;
   resetMarineLifeIdEnabled();
+  resetDiverDetectionEnabled();
   resetLinuxFfmpegFound();
   debugLinuxFfmpegProbeOverride = () async => false;
   OnnxVisionEngine.debugLibraryLoadsOverride = false;

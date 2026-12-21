@@ -105,6 +105,10 @@ class RuleRun {
 /// [targets] is not run. [onlyRuleIds] narrows the run to those rules,
 /// enabled or not ("Run on all" from a rule's row). Automatic triggers run
 /// only the rules that chose them; on-demand runs ignore trigger choices.
+///
+/// [matchedBefore] (#4411), for an edit run: per rule id, the targets the
+/// rule matched before the save, which the run leaves alone. A rule missing
+/// from it is judged with nothing left out.
 class RuleRunRequest {
   const RuleRunRequest({
     required this.diverId,
@@ -112,6 +116,7 @@ class RuleRunRequest {
     required this.targets,
     this.sourceLabel,
     this.onlyRuleIds,
+    this.matchedBefore,
   });
 
   final String diverId;
@@ -119,18 +124,21 @@ class RuleRunRequest {
   final Map<RuleSubject, Set<String>?> targets;
   final String? sourceLabel;
   final List<String>? onlyRuleIds;
+  final Map<String, Set<String>>? matchedBefore;
 
   RuleRunRequest copyWith({
     RuleRunTrigger? trigger,
     Map<RuleSubject, Set<String>?>? targets,
     String? sourceLabel,
     List<String>? onlyRuleIds,
+    Map<String, Set<String>>? matchedBefore,
   }) => RuleRunRequest(
     diverId: diverId,
     trigger: trigger ?? this.trigger,
     targets: targets ?? this.targets,
     sourceLabel: sourceLabel ?? this.sourceLabel,
     onlyRuleIds: onlyRuleIds ?? this.onlyRuleIds,
+    matchedBefore: matchedBefore ?? this.matchedBefore,
   );
 }
 

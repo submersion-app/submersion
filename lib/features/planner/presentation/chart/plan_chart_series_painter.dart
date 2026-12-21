@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_geometry.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_paint_utils.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
@@ -8,9 +9,12 @@ import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_pa
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
 import 'package:submersion/features/planner/presentation/chart/stop_tag_layouter.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The data layer of the plan chart: ghost contingency profile, gradient
-/// fill, the profile line itself, the mean-depth line, gas-switch flags, and
+/// fill, the profile line itself (coloured by breathing-rate phase along a
+/// bailout ascent), the mean-depth line, gas-switch flags, and
 /// stop tags, laddered in depth order with leaders where stops crowd.
 class PlanChartSeriesPainter extends CustomPainter {
   final PlanChartGeometry geometry;
@@ -28,6 +32,10 @@ class PlanChartSeriesPainter extends CustomPainter {
   final TextStyle tagStyle;
   final TextDirection textDirection;
 
+  /// Names a gas-switch flag's gas in the app language (issue #5744); with
+  /// none, a flag reads its marker's English label.
+  final AppLocalizations? l10n;
+
   const PlanChartSeriesPainter({
     required this.geometry,
     required this.palette,
@@ -41,6 +49,7 @@ class PlanChartSeriesPainter extends CustomPainter {
     required this.labelStyle,
     required this.tagStyle,
     required this.textDirection,
+    this.l10n,
   });
 
   /// The deco zone and where the ascent enters it (issue #5275); empty while
@@ -133,6 +142,22 @@ class PlanChartSeriesPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke,
       );
+
+      // The bailout ascent's breathing-rate phases, each over its own
+      // stretch of the line (issue #5965). Butt caps, so neighbouring
+      // phases meet without overlapping; the round ends and joins of the
+      // line underneath still show.
+      for (final run in rmvProfileRuns(series.profile, series.rmvBands)) {
+        canvas.drawPath(
+          _polyline(run.points),
+          Paint()
+            ..color = palette.rmvColor(run.kind)
+            ..strokeWidth = 2.6
+            ..strokeCap = StrokeCap.butt
+            ..strokeJoin = StrokeJoin.round
+            ..style = PaintingStyle.stroke,
+        );
+      }
     }
 
     if (decoZone.isNotEmpty) {
@@ -157,7 +182,7 @@ class PlanChartSeriesPainter extends CustomPainter {
           marker: marker,
           x: geometry.xFor(marker.timeSeconds),
           label: layoutLabel(
-            marker.label,
+            _flagText(marker),
             tagStyle.copyWith(color: palette.gasFlag),
             textDirection,
           ),
@@ -334,7 +359,14 @@ class PlanChartSeriesPainter extends CustomPainter {
       !listEquals(oldDelegate.stopTags, stopTags) ||
       oldDelegate.labelStyle != labelStyle ||
       oldDelegate.tagStyle != tagStyle ||
-      oldDelegate.textDirection != textDirection;
+      oldDelegate.textDirection != textDirection ||
+      oldDelegate.l10n != l10n;
+
+  String _flagText(CanvasMarker marker) {
+    final gas = marker.gas;
+    final l10n = this.l10n;
+    return gas == null || l10n == null ? marker.label : gas.localizedName(l10n);
+  }
 }
 
 /// Splits a stop tag's laid-out [box] into its main pill and, when there is
