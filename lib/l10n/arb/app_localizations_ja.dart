@@ -59121,42 +59121,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_title => '確認待ちの種';
 
   @override
-  String get speciesReview_tagged => 'アプリがタグ付けした種';
-
-  @override
-  String get speciesReview_suggested => 'アプリが候補と考える種';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives件のダイブ',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species種がタグ付け済み',
-    );
-    return '$_temp0で$_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives件のダイブ',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species種の候補',
-    );
-    return '$_temp0で$_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59340,16 +59304,33 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'すべてはい';
+  String get speciesReview_rightSpecies => 'この種で合っていますか？';
 
   @override
-  String get speciesReview_yesToAllDives => 'すべてのダイブではい';
+  String speciesReview_progress(int done, int total) {
+    return '回答済み $done / $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'すべていいえ';
+  String get speciesReview_answerAll => 'まとめて回答';
 
   @override
-  String get speciesReview_noToAllDives => 'すべてのダイブでいいえ';
+  String get speciesReview_yesToTags => 'アプリのタグをすべてはい';
+
+  @override
+  String get speciesReview_yesToSuggestions => '候補をすべてはい';
+
+  @override
+  String get speciesReview_noToSuggestions => '候補をすべていいえ';
+
+  @override
+  String get speciesReview_yesToTagsAllDives => 'すべてのダイブでアプリのタグをはい';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives => 'すべてのダイブで候補をはい';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives => 'すべてのダイブで候補をいいえ';
 
   @override
   String speciesReview_more(int count) {

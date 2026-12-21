@@ -61719,47 +61719,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesReview_title => 'Specie da verificare';
 
   @override
-  String get speciesReview_tagged => 'L\'app ha taggato queste';
-
-  @override
-  String get speciesReview_suggested =>
-      'L\'app pensa che potrebbero essere queste';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species specie etichettate',
-      one: '1 specie etichettata',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives immersioni',
-      one: '1 immersione',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species specie suggerite',
-      one: '1 specie suggerita',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives immersioni',
-      one: '1 immersione',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61947,16 +61906,36 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Sì a tutte';
+  String get speciesReview_rightSpecies => 'È la specie giusta?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Sì per tutte le immersioni';
+  String speciesReview_progress(int done, int total) {
+    return 'Risposte: $done di $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'No a tutte';
+  String get speciesReview_answerAll => 'Rispondi a tutte';
 
   @override
-  String get speciesReview_noToAllDives => 'No per tutte le immersioni';
+  String get speciesReview_yesToTags => 'Sì a tutti i tag dell\'app';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Sì a tutti i suggerimenti';
+
+  @override
+  String get speciesReview_noToSuggestions => 'No a tutti i suggerimenti';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Sì ai tag dell\'app in tutte le immersioni';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Sì ai suggerimenti in tutte le immersioni';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'No ai suggerimenti in tutte le immersioni';
 
   @override
   String speciesReview_more(int count) {

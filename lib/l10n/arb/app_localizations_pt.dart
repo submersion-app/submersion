@@ -61697,46 +61697,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesReview_title => 'Espécies para revisar';
 
   @override
-  String get speciesReview_tagged => 'O app marcou estas';
-
-  @override
-  String get speciesReview_suggested => 'O app acha que podem ser estas';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species espécies etiquetadas',
-      one: '$species espécie etiquetada',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives mergulhos',
-      one: '$dives mergulho',
-    );
-    return '$_temp0 em $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species espécies sugeridas',
-      one: '$species espécie sugerida',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives mergulhos',
-      one: '$dives mergulho',
-    );
-    return '$_temp0 em $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61924,16 +61884,36 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Sim para todas';
+  String get speciesReview_rightSpecies => 'É a espécie certa?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Sim em todos os mergulhos';
+  String speciesReview_progress(int done, int total) {
+    return 'Respondidas: $done de $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'Não para todas';
+  String get speciesReview_answerAll => 'Responder a todas';
 
   @override
-  String get speciesReview_noToAllDives => 'Não em todos os mergulhos';
+  String get speciesReview_yesToTags => 'Sim para todas as marcações do app';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Sim para todas as sugestões';
+
+  @override
+  String get speciesReview_noToSuggestions => 'Não para todas as sugestões';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Sim para as marcações do app em todos os mergulhos';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Sim para as sugestões em todos os mergulhos';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'Não para as sugestões em todos os mergulhos';
 
   @override
   String speciesReview_more(int count) {

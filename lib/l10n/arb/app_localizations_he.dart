@@ -60427,46 +60427,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesReview_title => 'מינים לבדיקה';
 
   @override
-  String get speciesReview_tagged => 'האפליקציה תייגה את אלה';
-
-  @override
-  String get speciesReview_suggested => 'האפליקציה חושבת שאלה עשויים להיות';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species מינים מתויגים',
-      one: 'מין מתויג אחד',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '־$dives צלילות',
-      one: 'צלילה אחת',
-    );
-    return '$_temp0 ב$_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species מינים מוצעים',
-      one: 'מין מוצע אחד',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '־$dives צלילות',
-      one: 'צלילה אחת',
-    );
-    return '$_temp0 ב$_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -60650,16 +60610,34 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'כן לכולם';
+  String get speciesReview_rightSpecies => 'האם זה המין הנכון?';
 
   @override
-  String get speciesReview_yesToAllDives => 'כן לכל הצלילות';
+  String speciesReview_progress(int done, int total) {
+    return 'נענו $done מתוך $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'לא לכולם';
+  String get speciesReview_answerAll => 'לענות על הכול';
 
   @override
-  String get speciesReview_noToAllDives => 'לא לכל הצלילות';
+  String get speciesReview_yesToTags => 'כן לכל התיוגים של האפליקציה';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'כן לכל ההצעות';
+
+  @override
+  String get speciesReview_noToSuggestions => 'לא לכל ההצעות';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'כן לתיוגים של האפליקציה בכל הצלילות';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives => 'כן להצעות בכל הצלילות';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives => 'לא להצעות בכל הצלילות';
 
   @override
   String speciesReview_more(int count) {
