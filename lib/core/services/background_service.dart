@@ -166,7 +166,8 @@ void callbackDispatcher() {
     final log = backgroundTaskLogger(task);
 
     try {
-      await installDataIsolation();
+      // Before any storage (order pinned by data_isolation_entry_points_test).
+      await installDataIsolation(); // coverage:ignore-line
       final prefs = await SharedPreferences.getInstance();
       // First, so everything below reaches the debug log (issue #4572).
       await attachHeadlessFileLogging(prefs);
