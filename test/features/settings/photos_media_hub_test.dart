@@ -67,7 +67,7 @@ void main() {
   late int emptied;
 
   /// What the stand-in clear does; a test swaps in one that fails.
-  late Future<void> Function() emptyDiskCache;
+  late Future<bool> Function() emptyDiskCache;
 
   /// Decoded image bytes the card reports in memory (issue #6008).
   late int memoryInUse;
@@ -84,7 +84,10 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     appliedMemoryBytes = [];
     emptied = 0;
-    emptyDiskCache = () async => emptied++;
+    emptyDiskCache = () async {
+      emptied++;
+      return true;
+    };
     memoryInUse = 0;
     diskInUse = null;
     diskMeasured = 0;
@@ -526,6 +529,7 @@ void main() {
       emptyDiskCache = () async {
         emptied++;
         diskInUse = 0;
+        return true;
       };
       await pumpHub(tester);
       expect(diskMeasured, 1);
@@ -540,6 +544,27 @@ void main() {
       );
       expect(diskMeasured, 2);
       expect(tester.widget<Text>(diskUsage).data, 'In use: 0 B');
+    });
+
+    testWidgets('a locked file that survived leaves the freed size out', (
+      tester,
+    ) async {
+      diskInUse = 180 * mb;
+      emptyDiskCache = () async {
+        emptied++;
+        diskInUse = 0;
+        return false;
+      };
+      await pumpHub(tester);
+
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Thumbnail cache emptied'), findsOneWidget);
+      expect(find.textContaining('freed'), findsNothing);
+      // The index is empty, so the pool is measured again all the same.
+      expect(diskMeasured, 2);
     });
 
     testWidgets('an empty pool is emptied without a freed size', (

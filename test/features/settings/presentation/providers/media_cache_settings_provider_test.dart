@@ -126,11 +126,27 @@ void main() {
       final notifier = MediaCacheSettingsNotifier(
         await prefsWith({}),
         applyMemoryCap: (_) {},
-        onEmptyDiskCache: () async => clears++,
+        onEmptyDiskCache: () async {
+          clears++;
+          return true;
+        },
       );
 
-      expect(await notifier.emptyDiskCache(), isTrue);
+      expect(await notifier.emptyDiskCache(), EmptyDiskCacheResult.emptied);
       expect(clears, 1);
+    });
+
+    test('says so when a locked file survived (issue #6008)', () async {
+      final notifier = MediaCacheSettingsNotifier(
+        await prefsWith({}),
+        applyMemoryCap: (_) {},
+        onEmptyDiskCache: () async => false,
+      );
+
+      expect(
+        await notifier.emptyDiskCache(),
+        EmptyDiskCacheResult.partlyEmptied,
+      );
     });
 
     test('reports a failure instead of throwing', () async {
@@ -140,7 +156,7 @@ void main() {
         onEmptyDiskCache: () async => throw StateError('no cache database'),
       );
 
-      expect(await notifier.emptyDiskCache(), isFalse);
+      expect(await notifier.emptyDiskCache(), EmptyDiskCacheResult.failed);
     });
 
     test('with nothing behind it there is nothing to empty', () async {
@@ -148,7 +164,7 @@ void main() {
         applyMemoryCap: (_) {},
       );
 
-      expect(await notifier.emptyDiskCache(), isFalse);
+      expect(await notifier.emptyDiskCache(), EmptyDiskCacheResult.failed);
     });
   });
 

@@ -92,25 +92,34 @@ class MediaCacheSettingsCard extends ConsumerWidget {
               key: const ValueKey('media_disk_cache_empty_button'),
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
-                final emptied = await notifier.emptyDiskCache();
-                if (emptied && context.mounted) {
+                final result = await notifier.emptyDiskCache();
+                if (result != EmptyDiskCacheResult.failed && context.mounted) {
                   // Emptying clears the decoded images in memory as well.
                   refreshThumbnailCacheUsage(ref);
                   ref.invalidate(imageCacheUsageProvider);
                 }
+                // The size measured before is what was freed only when every
+                // file went; a locked one that survived would make it
+                // overstate the space (#6008).
+                final freed =
+                    result == EmptyDiskCacheResult.emptied &&
+                        diskUsed != null &&
+                        diskUsed > 0
+                    ? diskUsed
+                    : null;
                 messenger
                   ..hideCurrentSnackBar()
                   ..showSnackBar(
                     SnackBar(
-                      content: Text(
-                        !emptied
-                            ? l10n.settings_mediaCache_disk_emptyFailed
-                            : diskUsed != null && diskUsed > 0
-                            ? l10n.settings_mediaCache_disk_emptiedFreed(
-                                formatBytes(diskUsed),
-                              )
-                            : l10n.settings_mediaCache_disk_emptied,
-                      ),
+                      content: Text(switch ((result, freed)) {
+                        (EmptyDiskCacheResult.failed, _) =>
+                          l10n.settings_mediaCache_disk_emptyFailed,
+                        (_, final int bytes) =>
+                          l10n.settings_mediaCache_disk_emptiedFreed(
+                            formatBytes(bytes),
+                          ),
+                        _ => l10n.settings_mediaCache_disk_emptied,
+                      }),
                     ),
                   );
               },

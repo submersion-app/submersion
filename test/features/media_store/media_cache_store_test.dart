@@ -471,7 +471,7 @@ void main() {
       final thumbB = await stored('bb${'2' * 62}', MediaCacheKind.thumb);
       final original = await stored('cc${'3' * 62}', MediaCacheKind.original);
 
-      await cache.clear(MediaCacheKind.thumb);
+      expect(await cache.clear(MediaCacheKind.thumb), isTrue);
 
       expect(await thumbA.exists(), isFalse);
       expect(await thumbB.exists(), isFalse);
@@ -493,7 +493,7 @@ void main() {
 
     test('an empty pool clears without error, and takes new entries '
         'after', () async {
-      await cache.clear(MediaCacheKind.thumb);
+      expect(await cache.clear(MediaCacheKind.thumb), isTrue);
       final again = await stored('dd${'4' * 62}', MediaCacheKind.thumb);
       expect(await again.exists(), isTrue);
     });

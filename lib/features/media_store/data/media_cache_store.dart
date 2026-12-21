@@ -503,7 +503,11 @@ class MediaCacheStore {
 
   /// Empties [kind]'s pool: every file in it, indexed or not, and its index
   /// rows. The other pools are left alone.
-  Future<void> clear(MediaCacheKind kind) async {
+  ///
+  /// True when every file went; false when one held open elsewhere (a
+  /// locked file on Windows) survived, so a caller does not report the
+  /// whole pool as freed (issue #6008).
+  Future<bool> clear(MediaCacheKind kind) async {
     if (kind == MediaCacheKind.thumb) _touches.clear();
     await (_db.delete(
       _db.mediaCacheEntries,
@@ -513,9 +517,11 @@ class MediaCacheStore {
     final pool = Directory(p.join(_root.path, _poolDirName(kind)));
     try {
       if (await pool.exists()) await pool.delete(recursive: true);
+      return true;
     } on FileSystemException {
       // A file held open elsewhere survives; the rest is gone and the index
       // no longer points at it.
+      return false;
     }
   }
 
