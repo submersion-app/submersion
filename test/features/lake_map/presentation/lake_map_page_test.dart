@@ -15,6 +15,9 @@ import '../../../helpers/test_app.dart';
 import 'lake_map_fixtures.dart';
 
 void main() {
+  // No Flutter GPU, at once and in every run, bundled ones included.
+  setUp(withoutFlutterGpu);
+
   const english = Locale('en');
 
   Future<List<Object>> overrides({bool pack = true}) async {

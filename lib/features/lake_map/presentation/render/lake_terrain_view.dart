@@ -72,6 +72,14 @@ enum LakeViewStatus { starting, ready, unsupported, noTerrain }
 /// (give it a key that includes the value). [look], [showWater],
 /// [showPaths], [paths] and [markers] change in place.
 class LakeTerrainView extends StatefulWidget {
+  /// Prepares the renderer; throws where there is no Flutter GPU. Tests
+  /// replace it, and put it back, rather than rely on the real failure:
+  /// flutter_scene keeps that load in a static future, which a test that
+  /// ended first can leave pending for every later test in the isolate.
+  @visibleForTesting
+  static Future<void> Function() initializeRenderer =
+      Scene.initializeStaticResources;
+
   const LakeTerrainView({
     super.key,
     required this.water,
@@ -257,7 +265,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   Future<void> _start() async {
     final Scene scene;
     try {
-      await Scene.initializeStaticResources();
+      await LakeTerrainView.initializeRenderer();
       scene = Scene();
     } on Object catch (e) {
       // No Flutter GPU here (an older device that falls back to another

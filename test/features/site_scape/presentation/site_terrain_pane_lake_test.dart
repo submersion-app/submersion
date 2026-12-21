@@ -20,6 +20,9 @@ import '../../lake_map/presentation/lake_map_fixtures.dart';
 import 'site_terrain_pane_test_support.dart';
 
 void main() {
+  // No Flutter GPU, at once and in every run, bundled ones included.
+  setUp(withoutFlutterGpu);
+
   Future<List<Override>> lakeOverrides({required bool inLake}) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -100,6 +103,9 @@ void main() {
   });
 
   testWidgets('chart mode in a lake shows the seascape chart', (tester) async {
+    // A renderer still preparing: the lake map is offered until it is
+    // known not to draw.
+    withRendererLoading();
     await tester.pumpWidget(
       page(readyState(), extraOverrides: await lakeOverrides(inLake: true)),
     );

@@ -1,8 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 
 /// Test data for the lake map: two waters, three sources, one outline.
 LakeWater lakeWater({
@@ -88,4 +93,23 @@ class FixedLakeCoverage extends LakeCoverageNotifier {
 
   @override
   Future<void> refresh() async {}
+}
+
+/// Makes the lake renderer fail at once, as on a device without Flutter
+/// GPU, for the rest of the test. The real failure goes through a static
+/// future that an earlier test in the isolate can leave pending, so a
+/// bundled run would never see it.
+void withoutFlutterGpu() {
+  final previous = LakeTerrainView.initializeRenderer;
+  LakeTerrainView.initializeRenderer = () async =>
+      throw UnsupportedError('no Flutter GPU in tests');
+  addTearDown(() => LakeTerrainView.initializeRenderer = previous);
+}
+
+/// Keeps the lake renderer preparing for the rest of the test: neither
+/// drawing nor known to be unsupported.
+void withRendererLoading() {
+  final previous = LakeTerrainView.initializeRenderer;
+  LakeTerrainView.initializeRenderer = () => Completer<void>().future;
+  addTearDown(() => LakeTerrainView.initializeRenderer = previous);
 }

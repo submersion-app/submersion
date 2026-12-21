@@ -51,6 +51,9 @@ class _LakeInputs extends Notifier<int> {
 final _lakeInputs = NotifierProvider<_LakeInputs, int>(_LakeInputs.new);
 
 void main() {
+  // No Flutter GPU, at once and in every run, bundled ones included.
+  setUp(withoutFlutterGpu);
+
   testWidgets(
     'a route with a site routes to SiteTerrainPane with a nav-track playback context',
     (tester) async {
