@@ -112,6 +112,29 @@ void main() {
       ]);
     });
 
+    testWidgets('opens the licence link the pack names, also when the licence '
+        'text holds none', (tester) async {
+      final source = _ogd.copyWith(
+        license: 'CC BY (version not stated)',
+        licenseUrl: Uri.parse('https://example.org/licence-page'),
+      );
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [source])));
+      await tester.tap(find.byKey(const ValueKey('lakeSourceLicence_ogd')));
+      await tester.pump();
+      expect(opened, [Uri.parse('https://example.org/licence-page')]);
+    });
+
+    testWidgets('the licence link the pack names wins over a web address in '
+        'the licence text', (tester) async {
+      final source = _dlde.copyWith(
+        licenseUrl: Uri.parse('https://example.org/official-text'),
+      );
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [source])));
+      await tester.tap(find.byKey(const ValueKey('lakeSourceLicence_dlde')));
+      await tester.pump();
+      expect(opened, [Uri.parse('https://example.org/official-text')]);
+    });
+
     testWidgets('says so inside the sheet when no app takes a link, and '
         'takes it back once one does', (tester) async {
       launchWorks = false;
