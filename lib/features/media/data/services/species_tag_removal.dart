@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -26,6 +28,41 @@ class SpeciesTagRemoval {
   final MediaSpeciesRepository _tags;
   final SpeciesRepository _species;
 
+  static final _deferredKey = Object();
+
+  /// Runs [body] with every removal of a species the app created held back
+  /// until [body] has finished (issue #5884): a plan of several tag writes
+  /// (a chain of changes, or a tag removed while another changes to its
+  /// species) can free a species that a later step of the plan gives to
+  /// another tag, and deleting it part way would fail that step's foreign
+  /// key. Each held removal then runs by the usual guards, against the tags
+  /// as the plan left them. Inside a deferral already open, [body] joins
+  /// it.
+  static Future<T> deferringSpeciesRemovals<T>(
+    Future<T> Function() body,
+  ) async {
+    if (Zone.current[_deferredKey] != null) return body();
+    final held = <(SpeciesTagRemoval, MediaSpeciesTag)>[];
+    final result = await runZoned(body, zoneValues: {_deferredKey: held});
+    for (final (removal, tag) in held) {
+      await removal._removeCreatedSpecies(tag);
+    }
+    return result;
+  }
+
+  /// Takes the species [tag] created now, or once the deferral open (see
+  /// [deferringSpeciesRemovals]) has finished.
+  Future<void> _releaseSpecies(MediaSpeciesTag tag) async {
+    final held =
+        Zone.current[_deferredKey]
+            as List<(SpeciesTagRemoval, MediaSpeciesTag)>?;
+    if (held != null) {
+      held.add((this, tag));
+      return;
+    }
+    await _removeCreatedSpecies(tag);
+  }
+
   /// Removes the tag linking [mediaId] and [speciesId], with what it
   /// created. No tag is a no-op.
   Future<void> removeTag({
@@ -44,7 +81,18 @@ class SpeciesTagRemoval {
       await _removeCreatedSighting(sightingId);
     }
     if (tag.unconfirmed && tag.createdSpecies) {
-      await _removeCreatedSpecies(tag);
+      await _releaseSpecies(tag);
+    }
+  }
+
+  /// Takes the species the app created for [tag], a snapshot of the tag as
+  /// it was before its species changed (issue #5884), when nothing else
+  /// uses it: the same guards as a removal. Another unconfirmed tag of that
+  /// species takes the mark over instead. A tag that is not an unconfirmed
+  /// tag that created its species is a no-op.
+  Future<void> releaseCreatedSpecies(MediaSpeciesTag tag) async {
+    if (tag.unconfirmed && tag.createdSpecies) {
+      await _releaseSpecies(tag);
     }
   }
 

@@ -96,7 +96,7 @@ class PhotoIdentificationLayer extends ConsumerWidget {
         ref.watch(mediaTagChipsProvider(item.id)).hasValue;
     final shown = tagsKnown
         ? decisionsAsShown(
-            found,
+            decisionsRenamedAsHeld(ref, item.id, sitting, found),
             shownTaggedSpecies(ref, item.id, sitting),
             now: DateTime.now().toUtc(),
           )

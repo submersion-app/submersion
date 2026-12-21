@@ -43,12 +43,15 @@ class TankSchedule extends Equatable {
     int originTimestamp = 0,
   }) {
     final breathing = breathingTanks(tanks);
+    // A surface supply hose is the main supply wherever it is listed
+    // (issue #5753), as the dive's own analysis starts on it.
     final primary = breathing.isEmpty
         ? null
-        : breathing.firstWhere(
-            (t) => backmountRoles.contains(t.role),
-            orElse: () => breathing.first,
-          );
+        : surfaceSupplyTankOf(breathing) ??
+              breathing.firstWhere(
+                (t) => backmountRoles.contains(t.role),
+                orElse: () => breathing.first,
+              );
     final intervals = <TankInterval>[
       TankInterval(startTimestamp: originTimestamp, tankId: primary?.id),
     ];

@@ -72,6 +72,40 @@ void main() {
     expect(await repo.reclaim('other', 'sp_gurnard', 'sp_x'), isEmpty);
   });
 
+  test('moveClaims hands the undecided animals claimed for a species on a '
+      'photo to another (issue #5884)', () async {
+    await repo.storeRun(
+      run(count: 3),
+      insert: [
+        identification('named'),
+        identification('other-claim'),
+        identification(
+          'accepted',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_blue_tang',
+          decidedAt: fixtureT0,
+        ),
+      ],
+      deleteIds: [],
+    );
+    await repo.claim('named', 'sp_blue_tang');
+    await repo.claim('other-claim', 'sp_grouper');
+
+    final written = await repo.moveClaims(
+      'm1',
+      'sp_blue_tang',
+      'sp_yellow_tang',
+    );
+
+    expect(written, ['named']);
+    final byId = {for (final i in await repo.forMedia('m1')) i.id: i};
+    expect(byId['named']!.claimedSpeciesId, 'sp_yellow_tang');
+    expect(byId['named']!.decision, IdentificationDecision.undecided);
+    expect(byId['other-claim']!.claimedSpeciesId, 'sp_grouper');
+    expect(byId['accepted']!.decidedSpeciesId, 'sp_blue_tang');
+    expect(await repo.moveClaims('other', 'sp_blue_tang', 'sp_x'), isEmpty);
+  });
+
   test('a stored run and its identifications read back unchanged', () async {
     await repo.storeRun(run(), insert: [identification('a')], deleteIds: []);
 

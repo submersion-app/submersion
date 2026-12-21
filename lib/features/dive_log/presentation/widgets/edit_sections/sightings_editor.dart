@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/apply_edited_sighting.dart';
+import 'package:submersion/features/media/data/services/sighting_species_changer.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/confirm_sighting_species_change.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/edit_sighting_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/species_picker_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/site_species_suggestion_chips.dart';
@@ -24,7 +27,7 @@ const _uuid = Uuid();
 /// (issue #4527, plan 6). It holds nothing: every change is handed to
 /// [onChanged] as the whole new list. A sighting added here carries a fresh
 /// id, which no stored sighting has.
-class SightingsEditor extends StatelessWidget {
+class SightingsEditor extends StatefulWidget {
   const SightingsEditor({
     super.key,
     required this.sightings,
@@ -58,6 +61,22 @@ class SightingsEditor extends StatelessWidget {
   /// Where a sighting's time can be set (issue #5092). Null, as for bulk
   /// edit, leaves the time out of the edit sheet.
   final SightingTimeContext? time;
+
+  @override
+  State<SightingsEditor> createState() => _SightingsEditorState();
+}
+
+class _SightingsEditorState extends State<SightingsEditor> {
+  // The widget's current values: a sheet opened earlier reads them at Save,
+  // after a refresh may have replaced the list.
+  List<Sighting> get sightings => widget.sightings;
+  ValueChanged<List<Sighting>> get onChanged => widget.onChanged;
+  String get diveId => widget.diveId;
+  String? get siteId => widget.siteId;
+  String? get siteName => widget.siteName;
+  String? get excludeDiveId => widget.excludeDiveId;
+  bool get showTitle => widget.showTitle;
+  SightingTimeContext? get time => widget.time;
 
   @override
   Widget build(BuildContext context) {
@@ -236,19 +255,70 @@ class SightingsEditor extends StatelessWidget {
   }
 
   void _editSighting(BuildContext context, int index) {
+    final opened = sightings[index];
+    final editedId = opened.id;
+    // A Save already under way (its preview loading, or its question open)
+    // takes no second one: two would each ask, and each pop the top route.
+    var saving = false;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (sheetContext) => EditSightingSheet(
-        sighting: sightings[index],
+        sighting: opened,
         time: time,
-        onSave: (updated) {
-          onChanged([...sightings]..[index] = updated);
-          Navigator.of(sheetContext).pop();
+        onSave: (updated) async {
+          if (saving) return;
+          saving = true;
+          try {
+            final before = sightings.firstWhere(
+              (s) => s.id == editedId,
+              orElse: () => opened,
+            );
+            SightingSpeciesChangePreview? stored;
+            var editedStored = false;
+            if (updated.speciesId != before.speciesId) {
+              stored = await loadSpeciesChangePreview(
+                before,
+                updated.speciesId,
+              );
+              // No preview also for a stored row that already has the new
+              // species (a change taken back): it is still stored.
+              editedStored = stored != null || await isSightingStored(before);
+              if (!sheetContext.mounted) return;
+              // A new species may merge two sightings or move photo tags
+              // with it: ask first (issue #5884). Cancel stays in the sheet.
+              if (!await confirmSightingSpeciesChange(
+                sheetContext,
+                before,
+                updated,
+                siblings: sightings,
+                stored: stored,
+                storedLoaded: true,
+              )) {
+                return;
+              }
+            }
+            if (!sheetContext.mounted) return;
+            // The list as it is now, not as it was when the sheet opened.
+            onChanged(
+              applyEditedSighting(
+                sightings,
+                updated,
+                editedStored: editedStored,
+                storedTwinId: stored?.mergesInto?.id,
+              ),
+            );
+            Navigator.of(sheetContext).pop();
+          } finally {
+            saving = false;
+          }
         },
         onDelete: () {
-          onChanged([...sightings]..removeAt(index));
+          onChanged([
+            for (final s in sightings)
+              if (s.id != editedId) s,
+          ]);
           Navigator.of(sheetContext).pop();
         },
       ),

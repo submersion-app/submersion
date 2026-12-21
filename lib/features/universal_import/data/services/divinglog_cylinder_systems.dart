@@ -76,6 +76,7 @@ abstract final class DivingLogCylinderSystems {
       final unmapped = switch (logbookCode) {
         _bailout => ': Bailout',
         _sidemount => ': Sidemount',
+        _surface => ': Surface',
         _ => _unmapped(logbookCode),
       };
       if (unmapped != null) notes.add('System$unmapped');
@@ -90,6 +91,9 @@ abstract final class DivingLogCylinderSystems {
   static TankRole? _role(int? code, double? o2Percent, int sidemountIndex) =>
       switch (code) {
         _bailout => TankRole.bailout,
+        // A hose from the surface (issue #5753). The size Dive Log may
+        // keep for it is cleared when the dive is stored.
+        _surface => TankRole.surfaceSupply,
         _sidemount =>
           sidemountIndex == 0
               ? TankRole.sidemountLeft
@@ -102,12 +106,12 @@ abstract final class DivingLogCylinderSystems {
       };
 
   /// The note text after "system" for a code nothing else keeps, or null.
-  /// PSCR imports as SCR, which does not say passive; surface supply has
-  /// no field; an unknown code is kept as recorded rather than guessed.
+  /// PSCR imports as SCR, which does not say passive; an unknown code is
+  /// kept as recorded rather than guessed. Surface supply is a role (issue
+  /// #5753), so it needs no note.
   static String? _unmapped(int? code) => switch (code) {
-    null || 0 || _scr || _ccr || _sidemount || _bailout => null,
+    null || 0 || _scr || _ccr || _sidemount || _bailout || _surface => null,
     _pscr => ': PSCR',
-    _surface => ': Surface',
     _ => ' (Dive Log): $code',
   };
 }
