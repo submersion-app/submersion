@@ -25631,6 +25631,31 @@ class AppLocalizationsIt extends AppLocalizations {
       'Un cambio gas ha violato la regola dei quinti';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Condivisione del gas';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Ha dato gas a un compagno per $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Ha respirato il gas di un compagno per $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x consumo normale';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'bombola non usata';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Due subacquei respirano da una sola bombola, per esempio in un esercizio di esaurimento gas o per pareggiare il gas della squadra. L\'analisi lo rileva quando due profili subacqueo hanno registrato la stessa immersione con la pressione della bombola: una bombola smette di scendere mentre l\'altra scende molto più in fretta del solito, e i due subacquei sono alla stessa profondità.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'Fattore di gradiente alto in emersione';
 

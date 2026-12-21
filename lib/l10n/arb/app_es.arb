@@ -13615,6 +13615,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "Un cambio de gas incumplió la regla de los quintos",
+  "safetySettings_rule_gasSharing": "Gas compartido",
+  "safetyReview_gasSharing_donor_title": "Dio gas a un compañero durante {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Respiró el gas de un compañero durante {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x consumo normal",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "botella sin usar",
+  "info_term_gasSharing_body": "Dos buceadores respiran de una botella, por ejemplo en un ejercicio de falta de gas o para igualar el gas del equipo. La revisión lo detecta cuando dos perfiles de buceador registraron la misma inmersión con presión de botella: una botella deja de bajar mientras la otra baja mucho más rápido de lo habitual, y ambos buceadores están a la misma profundidad.",
   "safetySettings_rule_highSurfaceGf": "Factor de gradiente alto al salir a superficie",
   "safetySettings_analyzeAll": "Analizar todas las inmersiones",
   "safetySettings_analyzeAll_subtitle": "Ejecutar la revisión de seguridad en todas las inmersiones con perfil que aún no se hayan analizado",

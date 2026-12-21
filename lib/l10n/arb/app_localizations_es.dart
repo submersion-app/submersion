@@ -25610,6 +25610,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'Un cambio de gas incumplió la regla de los quintos';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Gas compartido';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Dio gas a un compañero durante $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Respiró el gas de un compañero durante $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x consumo normal';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'botella sin usar';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Dos buceadores respiran de una botella, por ejemplo en un ejercicio de falta de gas o para igualar el gas del equipo. La revisión lo detecta cuando dos perfiles de buceador registraron la misma inmersión con presión de botella: una botella deja de bajar mientras la otra baja mucho más rápido de lo habitual, y ambos buceadores están a la misma profundidad.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'Factor de gradiente alto al salir a superficie';
 
