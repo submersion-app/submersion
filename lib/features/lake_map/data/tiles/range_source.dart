@@ -19,6 +19,26 @@ class RangeReadException implements Exception {
   String toString() => 'RangeReadException($detail)';
 }
 
+/// The file on the server is no longer the one a source began reading: an
+/// answer gave it another size. Directories read from the old file point
+/// into the new one at the wrong places, so the reader must be opened again.
+class ArchiveChangedException extends RangeReadException {
+  const ArchiveChangedException(super.detail) : super(transient: false);
+}
+
+/// What a 206 answer says it holds, from `Content-Range: bytes a-b/total`:
+/// the first byte and the file's size (null when the server sends `*`).
+/// Null when [header] is missing or in another form.
+({int start, int? total})? parseContentRange(String? header) {
+  if (header == null) return null;
+  final m = RegExp(r'^\s*bytes\s+(\d+)-\d+/(\d+|\*)\s*$').firstMatch(header);
+  if (m == null) return null;
+  final start = int.tryParse(m[1]!);
+  final total = m[2] == '*' ? null : int.tryParse(m[2]!);
+  if (start == null || (m[2] != '*' && total == null)) return null;
+  return (start: start, total: total);
+}
+
 /// Random access to the bytes of one file, local or remote.
 abstract interface class RangeSource {
   /// [length] bytes from [offset]; fewer only at the end of the file.
@@ -77,6 +97,10 @@ class FileRangeSource implements RangeSource {
 /// retried [retries] times with a growing pause. A timed-out attempt is
 /// aborted before the next one starts, so a stalled request never runs on
 /// beside its retry.
+///
+/// The file's size is taken from the first answer's Content-Range; a later
+/// answer for another size fails as [ArchiveChangedException] (the pack
+/// replaces release assets in place), and one for another range is refused.
 class HttpRangeSource implements RangeSource {
   HttpRangeSource(
     this.url, {
@@ -104,6 +128,9 @@ class HttpRangeSource implements RangeSource {
 
   Uri? _target;
   DateTime? _targetUntil;
+
+  /// The file's size, from the first answer that gave it.
+  int? _size;
   int _running = 0;
   final Queue<Completer<void>> _waiting = Queue();
 
@@ -172,6 +199,7 @@ class HttpRangeSource implements RangeSource {
       }
       final status = response.statusCode;
       if (status == 206) {
+        _checkRange(response, offset);
         final bytes = await _body(response, abort);
         if (bytes.length > length) {
           throw RangeReadException('got ${bytes.length} bytes, asked $length');
@@ -196,6 +224,26 @@ class HttpRangeSource implements RangeSource {
     } finally {
       _aborts.remove(abort);
     }
+  }
+
+  /// Refuses an answer for another range, or one from a file of another
+  /// size than the first answer's. A server that sends no Content-Range is
+  /// taken at its word.
+  void _checkRange(http.StreamedResponse response, int offset) {
+    final header = response.headers['content-range'];
+    final range = parseContentRange(header);
+    if (range == null) return;
+    final known = _size;
+    final total = range.total;
+    if (known != null && total != null && total != known) {
+      unawaited(_discard(response));
+      throw ArchiveChangedException('size $total, was $known');
+    }
+    if (range.start != offset) {
+      unawaited(_discard(response));
+      throw RangeReadException('got $header for $offset', transient: false);
+    }
+    _size ??= total;
   }
 
   Future<http.StreamedResponse> _send(

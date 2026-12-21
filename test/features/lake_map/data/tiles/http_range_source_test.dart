@@ -178,4 +178,75 @@ void main() {
     await Future.wait(reads);
     expect(s.maxRunning, 6);
   });
+
+  group('Content-Range', () {
+    /// Serves [data()] at the signed URL with Content-Range headers.
+    HttpRangeSource ranged(Uint8List Function() data, {String? range}) =>
+        HttpRangeSource(
+          _signed,
+          retryPause: Duration.zero,
+          client: MockClient((req) async {
+            final bytes = data();
+            final m = RegExp(
+              r'bytes=(\d+)-(\d+)',
+            ).firstMatch(req.headers['Range']!)!;
+            final start = int.parse(m[1]!);
+            final end = (int.parse(m[2]!) + 1).clamp(0, bytes.length);
+            return http.Response.bytes(
+              bytes.sublist(start, end),
+              206,
+              headers: {
+                'content-range':
+                    range ?? 'bytes $start-${end - 1}/${bytes.length}',
+              },
+            );
+          }),
+        );
+
+    test('a file replaced under the source fails as changed', () async {
+      var data = _file;
+      var hits = 0;
+      final source = ranged(() {
+        hits++;
+        return data;
+      });
+      expect(await source.read(0, 10), _file.sublist(0, 10));
+      data = Uint8List.fromList([..._file, 0]);
+      await expectLater(
+        source.read(10, 10),
+        throwsA(
+          isA<ArchiveChangedException>().having(
+            (e) => e.transient,
+            'transient',
+            isFalse,
+          ),
+        ),
+      );
+      expect(hits, 2); // not retried
+      await source.close();
+    });
+
+    test('an answer for another range is refused', () async {
+      final source = ranged(() => _file, range: 'bytes 0-9/1000');
+      await expectLater(
+        source.read(100, 10),
+        throwsA(
+          isA<RangeReadException>().having(
+            (e) => e.transient,
+            'transient',
+            isFalse,
+          ),
+        ),
+      );
+      await source.close();
+    });
+
+    test('parses what a storage host sends', () {
+      expect(parseContentRange('bytes 10-19/1000'), (start: 10, total: 1000));
+      expect(parseContentRange('bytes 10-19/*'), (start: 10, total: null));
+      expect(parseContentRange('bytes */1000'), isNull);
+      expect(parseContentRange(null), isNull);
+      expect(parseContentRange('items 1-2/3'), isNull);
+    });
+  });
 }

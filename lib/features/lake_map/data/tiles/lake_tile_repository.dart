@@ -43,8 +43,20 @@ class LakeTileRepository {
   Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
     final cached = await cache.get(water, z, x, y);
     if (cached != null) return cached;
-    final open = await _reader(water);
-    final bytes = await open.reader.tile(z, x, y);
+    final opening = _reader(water);
+    var open = await opening;
+    Uint8List? bytes;
+    try {
+      bytes = await open.reader.tile(z, x, y);
+    } on ArchiveChangedException {
+      // The pack replaced the archive under this reader, whose directories
+      // point into the old file: read once more through a new reader.
+      final key = _key(water);
+      if (identical(_readers[key], opening)) _readers.remove(key);
+      await _closeQuietly(opening);
+      open = await _reader(water);
+      bytes = await open.reader.tile(z, x, y);
+    }
     if (bytes != null && !open.local) {
       // Not awaited: the cache serves the tile at once, and the reader must
       // not wait for this write and every write queued before it.
@@ -70,6 +82,50 @@ class LakeTileRepository {
   Future<void> reopen(LakeWater water) async {
     final open = _readers.remove(_key(water));
     if (open != null) await _closeQuietly(open);
+  }
+
+  /// Downloads [water], a water of [manifest], for offline use (see
+  /// [LakeOfflineStore.download]) and moves reading over to the copy: the
+  /// lake's reader of this revision is closed if it reads over the network,
+  /// and its readers of other revisions' copies are closed before their
+  /// files are removed. The store tries that removal itself, but Windows
+  /// cannot delete an archive a reader holds open. Null where the device
+  /// keeps no offline copies.
+  Future<File?> downloadOffline(
+    LakeWater water, {
+    required LakePackManifest manifest,
+    void Function(int received, int total)? onProgress,
+    bool Function()? cancelled,
+  }) async {
+    final store = offline;
+    if (store == null) return null;
+    final file = await store.download(
+      water,
+      manifest: manifest,
+      onProgress: onProgress,
+      cancelled: cancelled,
+    );
+    final current = _key(water);
+    final ours = [
+      for (final k in _readers.keys)
+        if (k.startsWith('${water.id}@')) k,
+    ];
+    for (final k in ours) {
+      final opening = _readers[k];
+      if (opening == null) continue;
+      final open = await opening.then<_Open?>(
+        (open) => open,
+        onError: (Object _) => null,
+      );
+      if (open == null) continue;
+      final drop = k == current ? !open.local : open.local;
+      if (drop && identical(_readers[k], opening)) {
+        _readers.remove(k);
+        await _closeQuietly(opening);
+      }
+    }
+    await store.removeStale(water);
+    return file;
   }
 
   /// Removes [water]'s offline copy (every revision). Its readers are closed

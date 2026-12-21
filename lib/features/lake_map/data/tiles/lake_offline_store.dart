@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_metadata.dart';
+import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 /// Why a lake could not be downloaded for offline use.
@@ -52,6 +53,15 @@ class LakeOfflineStore {
   final http.Client _client;
   final Map<String, _Download> _inFlight = {};
 
+  /// Removals in progress, by water id; they never fail. A download of the
+  /// lake asked for meanwhile starts once the removal is done, so the files
+  /// it deletes are never the new download's.
+  final Map<String, Future<void>> _removals = {};
+
+  /// How often a running download asks its callers whether they cancelled:
+  /// a stalled connection brings no chunk to ask on.
+  static const _cancelPoll = Duration(milliseconds: 250);
+
   /// The most a download holds in memory before writing it: each write is
   /// awaited, so a fast connection over slow storage waits for the disk
   /// instead of piling the archive up in memory.
@@ -71,10 +81,11 @@ class LakeOfflineStore {
   /// The verified offline copy of [water]'s current revision, or null.
   Future<File?> fileFor(LakeWater water) async {
     final file = _file(water);
-    if (await file.exists() && await file.length() == water.asset.size) {
-      return file;
+    try {
+      return await file.length() == water.asset.size ? file : null;
+    } on FileSystemException {
+      return null; // not there, or removed meanwhile
     }
-    return null;
   }
 
   /// Bytes used by every offline lake, finished or partial.
@@ -82,7 +93,12 @@ class LakeOfflineStore {
     if (!await root.exists()) return 0;
     var total = 0;
     await for (final e in root.list()) {
-      if (e is File) total += await e.length();
+      if (e is! File) continue;
+      try {
+        total += await e.length();
+      } on FileSystemException {
+        // Renamed or removed since it was listed.
+      }
     }
     return total;
   }
@@ -139,18 +155,34 @@ class LakeOfflineStore {
   /// A second call for the same lake while one runs joins it instead of
   /// writing the same partial file twice: every caller gets the progress,
   /// and the download stops only once every caller has cancelled (a caller
-  /// without [cancelled] never does) or the lake is removed.
+  /// without [cancelled] never does) or the lake is removed. A call while
+  /// the lake is being removed, or while a download of it is stopping,
+  /// starts afresh once that is over.
   Future<File> download(
     LakeWater water, {
     required LakePackManifest manifest,
     void Function(int received, int total)? onProgress,
     bool Function()? cancelled,
   }) {
+    Future<File> again() => download(
+      water,
+      manifest: manifest,
+      onProgress: onProgress,
+      cancelled: cancelled,
+    );
+    final removal = _removals[water.id];
+    if (removal != null) return removal.then((_) => again());
     final key = _file(water).path;
     final running = _inFlight[key];
     if (running != null) {
-      running.join(onProgress, cancelled);
-      return running.future;
+      if (!running.stopped) {
+        running.join(onProgress, cancelled);
+        return running.future;
+      }
+      // It ends as cancelled, which this caller did not ask for.
+      return running.future
+          .then<void>((_) {}, onError: (Object _) {})
+          .then((_) => again());
     }
     final job = _Download()..join(onProgress, cancelled);
     _inFlight[key] = job;
@@ -216,23 +248,27 @@ class LakeOfflineStore {
     } on FileSystemException catch (e) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$e');
     }
-    // Other revisions go, except one still downloading: deleting its
-    // partial file would fail it. The archive is in place, so a failed
-    // cleanup does not fail the download; a later one finishes it.
+    await removeStale(water);
+    return target;
+  }
+
+  /// Removes the files of [water]'s other revisions, except those of a
+  /// download still running: deleting its partial file would fail it. Never
+  /// throws; what is left (an archive still open on Windows) goes with a
+  /// later call, such as `LakeTileRepository.downloadOffline` makes once it
+  /// has closed the readers.
+  Future<void> removeStale(LakeWater water) async {
     try {
       await _removeMatching(
         water,
         keep: {
-          target.path,
-          _metadataFile(water).path,
-          for (final running in _inFlight.keys)
-            if (running != target.path) ..._filesOf(running),
+          ..._filesOf(_file(water).path),
+          for (final running in _inFlight.keys) ..._filesOf(running),
         },
       );
     } on FileSystemException {
       // Left for the next download or removal of the lake.
     }
-    return target;
   }
 
   /// Every file a download to [archivePath] writes on its way.
@@ -264,14 +300,29 @@ class LakeOfflineStore {
   /// Throws [LakeDownloadException] (storage) when a file could not be
   /// deleted, such as an archive still open on Windows: close its readers
   /// first, as `LakeTileRepository.removeOffline` does.
-  Future<void> remove(LakeWater water) async {
+  Future<void> remove(LakeWater water) {
+    final id = water.id;
+    final run = (_removals[id] ?? Future<void>.value()).then(
+      (_) => _remove(water),
+    );
+    final settled = run.then<void>((_) {}, onError: (Object _) {});
+    _removals[id] = settled;
+    unawaited(
+      settled.whenComplete(() {
+        if (identical(_removals[id], settled)) _removals.remove(id);
+      }),
+    );
+    return run;
+  }
+
+  Future<void> _remove(LakeWater water) async {
     final ours = _ownName(water.id);
     final running = [
       for (final e in _inFlight.entries)
         if (ours.hasMatch(p.basename(e.key))) e.value,
     ];
     for (final job in running) {
-      job.removed = true;
+      job.stop();
       await job.future.then<void>((_) {}, onError: (Object _) {});
     }
     final left = await _removeMatching(water);
@@ -289,21 +340,47 @@ class LakeOfflineStore {
     int from,
     _Download job,
   ) async {
+    // Stopping the job (a removal, or every caller cancelled) or a timeout
+    // aborts the request, so a stalled connection is not waited out.
+    final abort = Completer<void>();
+    void abortRequest() {
+      if (!abort.isCompleted) abort.complete();
+    }
+
+    unawaited(job.stopTrigger.then((_) => abortRequest()));
+    final poll = Timer.periodic(_cancelPoll, (_) => job.checkCancelled());
+    try {
+      await _fetchFrom(water, part, from, job, abort.future, abortRequest);
+    } finally {
+      poll.cancel();
+    }
+  }
+
+  Future<void> _fetchFrom(
+    LakeWater water,
+    File part,
+    int from,
+    _Download job,
+    Future<void> abort,
+    void Function() abortRequest,
+  ) async {
     var url = water.asset.url;
     http.StreamedResponse response;
     for (var hop = 0; ; hop++) {
-      final request = http.Request('GET', url)
+      final request = http.AbortableRequest('GET', url, abortTrigger: abort)
         ..followRedirects = false
         ..headers['Range'] = 'bytes=$from-';
       try {
-        response = await _client.send(request).timeout(timeout);
+        response = await _send(request, job, abortRequest);
       } on TimeoutException {
         throw const LakeDownloadException(
           LakeDownloadFailure.network,
           'timeout',
         );
+      } on _Stopped {
+        throw const LakeDownloadException(LakeDownloadFailure.cancelled);
       } on Exception catch (e) {
-        throw LakeDownloadException(LakeDownloadFailure.network, '$e');
+        throw _failure(job, e);
       }
       final location = response.headers['location'];
       if (response.statusCode >= 300 &&
@@ -322,6 +399,16 @@ class LakeOfflineStore {
       break;
     }
     final status = response.statusCode;
+    final size = water.asset.size;
+    if (status == 416 && from > 0) {
+      // Nothing past what is kept: the file there is shorter than the
+      // lake's, so what is kept is not of the lake's file either.
+      await _discard(response);
+      throw LakeDownloadException(
+        LakeDownloadFailure.checksumMismatch,
+        'nothing past byte $from',
+      );
+    }
     if (status != 206 && status != 200) {
       await _discard(response);
       throw LakeDownloadException(
@@ -329,17 +416,30 @@ class LakeOfflineStore {
         'HTTP $status',
       );
     }
-    // The most this answer may hold: what is still missing, or the whole
-    // lake when the server ignored Range. A longer one is not the lake's
-    // file and is refused before it fills the disk or the data plan.
-    final size = water.asset.size;
-    final room = status == 206 ? size - from : size;
+    // An answer that is not the rest of the lake's file is refused before
+    // it fills the disk or the data plan: one longer than what is missing,
+    // a range from elsewhere or of a file of another size (the pack
+    // replaces release assets in place), or a whole file of another size
+    // when the server ignored Range.
     final declared = response.contentLength;
-    if (declared != null && declared > room) {
+    final header = response.headers['content-range'];
+    final range = parseContentRange(header);
+    final refused = switch (status) {
+      200 when declared != null && declared != size =>
+        '$declared bytes for $size',
+      206 when range != null && range.start != from =>
+        '$header for bytes=$from-',
+      206 when range?.total != null && range!.total != size =>
+        '$header for $size bytes',
+      206 when declared != null && declared > size - from =>
+        '$declared bytes for ${size - from}',
+      _ => null,
+    };
+    if (refused != null) {
       await _discard(response);
       throw LakeDownloadException(
         LakeDownloadFailure.checksumMismatch,
-        '$declared bytes for $room',
+        refused,
       );
     }
     final RandomAccessFile raf;
@@ -361,13 +461,14 @@ class LakeOfflineStore {
       final bytes = pending.takeBytes();
       await raf.writeFrom(bytes);
       received += bytes.length;
-      job.progress(received, water.asset.size);
+      job.progress(received, size);
     }
 
     FileSystemException? closeFailure;
     try {
-      await for (final chunk in response.stream.timeout(timeout)) {
-        if (job.cancelled) {
+      final body = _stoppable(response.stream, job.stopTrigger);
+      await for (final chunk in body.timeout(timeout)) {
+        if (job.checkCancelled()) {
           throw const LakeDownloadException(LakeDownloadFailure.cancelled);
         }
         if (received + pending.length + chunk.length > size) {
@@ -382,6 +483,8 @@ class LakeOfflineStore {
       if (pending.isNotEmpty) await write();
     } on LakeDownloadException {
       rethrow;
+    } on _Stopped {
+      throw const LakeDownloadException(LakeDownloadFailure.cancelled);
     } on TimeoutException {
       throw const LakeDownloadException(LakeDownloadFailure.network, 'timeout');
     } on FileSystemException catch (e) {
@@ -389,7 +492,7 @@ class LakeOfflineStore {
     } on Exception catch (e) {
       // http.ClientException, or what the client passes through unwrapped,
       // such as a SocketException when the connection is reset.
-      throw LakeDownloadException(LakeDownloadFailure.network, '$e');
+      throw _failure(job, e);
     } finally {
       try {
         await raf.close();
@@ -402,6 +505,70 @@ class LakeOfflineStore {
     if (closeFailure != null) {
       throw LakeDownloadException(LakeDownloadFailure.storage, '$closeFailure');
     }
+  }
+
+  /// Sends [request], giving up when the job stops ([_Stopped]) or the
+  /// timeout passes; either way the request is aborted, and an answer that
+  /// still comes is dropped unread.
+  Future<http.StreamedResponse> _send(
+    http.BaseRequest request,
+    _Download job,
+    void Function() abortRequest,
+  ) async {
+    final sending = _client.send(request);
+    try {
+      return await Future.any([
+        sending,
+        job.stopTrigger.then<http.StreamedResponse>(
+          (_) => throw const _Stopped(),
+        ),
+      ]).timeout(timeout);
+    } on Object {
+      abortRequest();
+      unawaited(sending.then(_discard, onError: (Object _) {}));
+      rethrow;
+    }
+  }
+
+  /// An abort the client reported: cancelled when the job was stopped.
+  static LakeDownloadException _failure(_Download job, Object e) => job.stopped
+      ? const LakeDownloadException(LakeDownloadFailure.cancelled)
+      : LakeDownloadException(LakeDownloadFailure.network, '$e');
+
+  /// [body], ended with a [_Stopped] error the moment [stop] completes,
+  /// whether or not the client ends the stream on its abort.
+  static Stream<List<int>> _stoppable(
+    Stream<List<int>> body,
+    Future<void> stop,
+  ) {
+    final out = StreamController<List<int>>();
+    StreamSubscription<List<int>>? sub;
+    out
+      ..onListen = () {
+        sub = body.listen(
+          out.add,
+          onError: out.addError,
+          onDone: () {
+            if (!out.isClosed) unawaited(out.close());
+          },
+        );
+        unawaited(
+          stop.then((_) {
+            if (out.isClosed) return;
+            unawaited(sub?.cancel());
+            out.addError(const _Stopped());
+            unawaited(out.close());
+          }),
+        );
+      }
+      ..onPause = () {
+        sub?.pause();
+      }
+      ..onResume = () {
+        sub?.resume();
+      }
+      ..onCancel = () => sub?.cancel();
+    return out.stream;
   }
 
   static Future<void> _discard(http.StreamedResponse response) async {
@@ -452,9 +619,18 @@ class _Download {
   late final Future<File> future;
   final List<void Function(int, int)> _listeners = [];
   final List<bool Function()?> _cancels = [];
+  final Completer<void> _stop = Completer<void>();
 
-  /// Set when the lake is removed meanwhile: the download stops.
-  bool removed = false;
+  /// Completes when the download is to stop; its request is aborted.
+  Future<void> get stopTrigger => _stop.future;
+
+  /// Whether it was told to stop (the lake removed, or every caller
+  /// cancelled): it ends as cancelled, and a new call does not join it.
+  bool get stopped => _stop.isCompleted;
+
+  void stop() {
+    if (!_stop.isCompleted) _stop.complete();
+  }
 
   void join(void Function(int, int)? onProgress, bool Function()? cancelled) {
     if (onProgress != null) _listeners.add(onProgress);
@@ -467,6 +643,17 @@ class _Download {
     }
   }
 
-  bool get cancelled =>
-      removed || _cancels.every((cancel) => cancel?.call() ?? false);
+  /// Stops the download once every caller has cancelled (a caller without
+  /// a cancel check never does), and tells whether it is stopped.
+  bool checkCancelled() {
+    if (!stopped && _cancels.every((cancel) => cancel?.call() ?? false)) {
+      stop();
+    }
+    return stopped;
+  }
+}
+
+/// The job stopped: what a stopped send or body ends with.
+class _Stopped {
+  const _Stopped();
 }
