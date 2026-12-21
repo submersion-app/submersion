@@ -106,7 +106,12 @@ class _LakeSourceEntry extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.s16,
+            Spacing.s8,
+            Spacing.s16,
+            0,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -120,7 +125,10 @@ class _LakeSourceEntry extends ConsumerWidget {
           ListTile(
             key: ValueKey('lakeSourceLicence_${source.id}'),
             leading: const Icon(Icons.policy_outlined),
-            title: Text(l10n.lakeMap_sources_licence(licence.name)),
+            title: Text(
+              l10n.lakeMap_sources_licence(licence.name),
+              style: theme.textTheme.bodyMedium,
+            ),
             trailing: licenceUrl == null
                 ? null
                 : const Icon(Icons.open_in_new, size: 18),
@@ -137,7 +145,10 @@ class _LakeSourceEntry extends ConsumerWidget {
         ListTile(
           key: ValueKey('lakeSourceDataset_${source.id}'),
           leading: const Icon(Icons.dataset_outlined),
-          title: Text(l10n.lakeMap_sources_dataset),
+          title: Text(
+            l10n.lakeMap_sources_dataset,
+            style: theme.textTheme.bodyMedium,
+          ),
           subtitle: Text(
             _displayUrl(source.url),
             maxLines: 2,
