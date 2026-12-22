@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/data/repositories/gps_track_repository.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/domain/track_point_codec.dart';
@@ -94,6 +95,17 @@ class GpsTrackRecorder {
   GpsRecorderState get state => _state;
   Stream<GpsRecorderState> get states => _stateController.stream;
   bool get isRecording => _state.status == GpsRecorderStatus.recording;
+
+  /// Where the device last really was, and when that fix arrived (real UTC):
+  /// null while idle and before the first usable fix. Unlike
+  /// [GpsRecorderState.lastFixAt], a keepalive point does not refresh it, so
+  /// its age is the true age of the position (issue #6052).
+  ({GeoPoint position, DateTime at})? get lastRealFix {
+    final position = _lastPosition;
+    final at = _lastRealFixAt;
+    if (position == null || at == null) return null;
+    return (position: GeoPoint(position.latitude, position.longitude), at: at);
+  }
 
   Future<void> start({
     required String notificationTitle,

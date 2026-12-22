@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/gps_log/data/repositories/gps_track_repository.dart';
 import 'package:submersion/features/gps_log/data/services/gps_track_recorder.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 
 import '../../helpers/test_database.dart';
@@ -218,6 +219,61 @@ void main() {
     await pumpEventQueue();
     expect(recorder.isRecording, isTrue);
     expect(recorder.state.pointCount, 1);
+  });
+
+  group('lastRealFix (#6052)', () {
+    test('is null before any fix and after stop', () async {
+      expect(recorder.lastRealFix, isNull);
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      expect(recorder.lastRealFix, isNull);
+      controller.add(fix(lat: 10, lon: 20));
+      await pumpEventQueue();
+      expect(recorder.lastRealFix, isNotNull);
+      await recorder.stop();
+      expect(recorder.lastRealFix, isNull);
+    });
+
+    test('is the last position the stream delivered', () async {
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      final before = DateTime.now().toUtc();
+      controller.add(fix(lat: 10, lon: 20));
+      controller.add(fix(lat: 10.5, lon: 20.5));
+      await pumpEventQueue();
+      final last = recorder.lastRealFix!;
+      expect(last.position, const GeoPoint(10.5, 20.5));
+      expect(last.at.isUtc, isTrue);
+      expect(last.at.isBefore(before), isFalse);
+    });
+
+    test('ignores a fix too inaccurate to record', () async {
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      controller.add(fix(lat: 10, lon: 20));
+      controller.add(fix(lat: 50, lon: 60, accuracy: 250));
+      await pumpEventQueue();
+      expect(recorder.lastRealFix!.position, const GeoPoint(10, 20));
+    });
+
+    test('a keepalive point does not move it', () async {
+      final r = GpsTrackRecorder(
+        repository: repo,
+        positionStreamFactory: (_) => controller.stream,
+        keepaliveInterval: const Duration(milliseconds: 40),
+      );
+      await r.start(notificationTitle: 't', notificationText: 'x');
+      controller.add(fix(lat: 10, lon: 20));
+      await pumpEventQueue();
+      final real = r.lastRealFix!;
+      final firstFixAt = r.state.lastFixAt!;
+
+      await Future<void>.delayed(const Duration(milliseconds: 55));
+      // The fabricated point refreshed the state's fix time, not the real
+      // fix.
+      expect(r.state.pointCount, greaterThanOrEqualTo(2));
+      expect(r.state.lastFixAt!.isAfter(firstFixAt), isTrue);
+      expect(r.lastRealFix!.at, real.at);
+      expect(r.lastRealFix!.position, real.position);
+      await r.stop();
+    });
   });
 
   test('keepalive re-records the last position while fixes are fresh, '
