@@ -4,6 +4,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/plan_issue_grouping.dart';
 import 'package:submersion/features/planner/presentation/info/plan_results_info.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_headline_figures.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_warnings_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
@@ -11,29 +12,38 @@ import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
 /// Headline results whose height follows content rather than a card aspect ratio.
 class PlanResultsSummary extends StatelessWidget {
-  const PlanResultsSummary({super.key, required this.outcome});
+  const PlanResultsSummary({super.key, required this.outcome, this.figures});
 
   final PlanOutcome outcome;
+
+  /// Optional chart headline figures, which may be from the selected bailout
+  /// rather than the authored plan shown by [outcome].
+  final PlanHeadlineFigures? figures;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final inDeco = outcome.owesDecompression;
+    final inDeco = figures?.owesDecompression ?? outcome.owesDecompression;
     String minutes(int seconds) => "${(seconds / 60).round()}'";
+    final runtimeSeconds = figures?.runtimeSeconds ?? outcome.runtimeSeconds;
+    final ttsOrNdlSeconds = inDeco
+        ? (figures?.ttsSeconds ?? outcome.ttsAtBottom)
+        : (figures?.ndlSeconds ?? outcome.ndlAtBottom);
+    final cnsEnd = figures?.cnsEnd ?? outcome.cnsEnd;
 
     final metrics = [
       _Metric(
         label: context.l10n.divePlanner_label_runtime,
-        value: minutes(outcome.runtimeSeconds),
+        value: minutes(runtimeSeconds),
       ),
       _Metric(
         label: inDeco
             ? context.l10n.divePlanner_label_tts
             : context.l10n.divePlanner_label_ndl,
-        value: minutes(inDeco ? outcome.ttsAtBottom : outcome.ndlAtBottom),
+        value: minutes(ttsOrNdlSeconds),
       ),
       // CNS is an untranslatable acronym (same precedent as CCR).
-      _Metric(label: 'CNS', value: '${outcome.cnsEnd.round()}%'),
+      _Metric(label: 'CNS', value: '${cnsEnd.round()}%'),
       _Metric(
         label: context.l10n.divePlanner_label_warnings,
         value: '${groupPlanIssues(outcome.issues).length}',
