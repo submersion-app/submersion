@@ -1,6 +1,7 @@
 import 'package:submersion/core/deco/ascent_rate_calculator.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/gas_sharing_detector.dart';
 import 'package:submersion/features/dive_log/domain/services/safety_finding_identity.dart';
 import 'package:submersion/features/gas_calculators/domain/icd_calculator.dart'
     show IcdSeverity;
@@ -50,7 +51,9 @@ class SafetyReviewService {
   /// switches that break the rule of fifths (#4530).
   /// v13: a dive with no altitude of its own reads its site's, which changes
   /// the deco and oxygen findings of a dive at an altitude site (#5040).
-  static const int engineVersion = 13;
+  /// v14: gas sharing, from the pressure series of the diver and of a buddy
+  /// who logged the same dive in another profile (#5709).
+  static const int engineVersion = 14;
 
   const SafetyReviewService();
 
@@ -58,6 +61,7 @@ class SafetyReviewService {
     required String diveId,
     required ProfileAnalysis analysis,
     required DateTime now,
+    List<GasSharingPeriod> gasSharing = const [],
     String Function()? idGenerator,
   }) {
     // Deterministic by default (see withDeterministicIds), so two devices
@@ -75,11 +79,36 @@ class SafetyReviewService {
     findings.addAll(_highSurfaceGfFindings(diveId, analysis, now, nextId));
     findings.addAll(_lateGasSwitchFindings(diveId, analysis, now, nextId));
     findings.addAll(_counterdiffusionFindings(diveId, analysis, now, nextId));
+    findings.addAll(_gasSharingFindings(diveId, gasSharing, now, nextId));
 
     return idGenerator == null
         ? withDeterministicIds(diveId, findings)
         : findings;
   }
+
+  /// One info finding per period in which the diver and a buddy breathed
+  /// from one cylinder (#5709). The periods come from [GasSharingDetector],
+  /// which needs the buddy's dive and so runs before the review. A share is
+  /// an event of the dive and not a fault, so it is never more than info.
+  List<SafetyFinding> _gasSharingFindings(
+    String diveId,
+    List<GasSharingPeriod> periods,
+    DateTime now,
+    String Function() nextId,
+  ) => [
+    for (final period in periods)
+      SafetyFinding(
+        id: nextId(),
+        diveId: diveId,
+        ruleId: SafetyRuleId.gasSharing,
+        severity: SafetySeverity.info,
+        startTimestamp: period.startTimestamp,
+        endTimestamp: period.endTimestamp,
+        value: period.rateRatio,
+        engineVersion: engineVersion,
+        createdAt: now,
+      ),
+  ];
 
   /// Extra deco from one late or missed gas switch at or above which the
   /// finding is significant rather than a caution. A late switch that cost

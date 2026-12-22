@@ -105,6 +105,11 @@ class LakeTileRepository {
     return (bytes: bytes, revision: open.revision);
   }
 
+  /// Drops [water]'s cached tile at z/x/y, one that would not decode, so
+  /// the next read fetches it again instead of serving the bad bytes.
+  Future<void> forget(LakeWater water, int z, int x, int y) =>
+      cache.remove(water, z, x, y);
+
   /// The archive header of [water] (zoom range, bounds).
   Future<PmTilesHeader> header(LakeWater water) async {
     final paused = _paused[water.id];

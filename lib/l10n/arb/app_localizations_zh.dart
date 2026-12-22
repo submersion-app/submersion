@@ -24277,6 +24277,31 @@ class AppLocalizationsZh extends AppLocalizations {
       '一次换气违反了五分之一规则';
 
   @override
+  String get safetySettings_rule_gasSharing => '共享气体';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return '向潜伴供气 $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return '呼吸潜伴的气体 $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '平时的 $ratio 倍';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => '气瓶未使用';
+
+  @override
+  String get info_term_gasSharing_body =>
+      '两名潜水员从同一个气瓶呼吸，例如在缺气练习中，或为了平衡队伍的气量。当两个潜水员档案都记录了同一次潜水并带有气瓶压力时，审查会发现它：一个气瓶的压力不再下降，另一个下降得比平时快得多，并且两名潜水员处于相同深度。';
+
+  @override
   String get safetySettings_rule_highSurfaceGf => '出水时梯度因子过高';
 
   @override
@@ -57739,42 +57764,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesReview_title => '待审核物种';
 
   @override
-  String get speciesReview_tagged => '应用已标记这些';
-
-  @override
-  String get speciesReview_suggested => '应用认为可能是这些';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives 次潜水',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: ' $species 个已标记物种',
-    );
-    return '$_temp0中有$_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives 次潜水',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: ' $species 个建议物种',
-    );
-    return '$_temp0中有$_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -57958,16 +57947,33 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => '全部是';
+  String get speciesReview_rightSpecies => '物种正确吗？';
 
   @override
-  String get speciesReview_yesToAllDives => '所有潜水全部是';
+  String speciesReview_progress(int done, int total) {
+    return '已回答 $done / $total';
+  }
 
   @override
-  String get speciesReview_noToAll => '全部否';
+  String get speciesReview_answerAll => '全部回答';
 
   @override
-  String get speciesReview_noToAllDives => '所有潜水全部否';
+  String get speciesReview_yesToTags => '应用的标记全部是';
+
+  @override
+  String get speciesReview_yesToSuggestions => '建议全部是';
+
+  @override
+  String get speciesReview_noToSuggestions => '建议全部否';
+
+  @override
+  String get speciesReview_yesToTagsAllDives => '所有潜水中应用的标记全部是';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives => '所有潜水中的建议全部是';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives => '所有潜水中的建议全部否';
 
   @override
   String speciesReview_more(int count) {

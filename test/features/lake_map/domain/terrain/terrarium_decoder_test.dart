@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+
 import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
 
 void main() {

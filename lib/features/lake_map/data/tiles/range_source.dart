@@ -27,25 +27,34 @@ class ArchiveChangedException extends RangeReadException {
 }
 
 /// What a 206 answer says it holds, from `Content-Range: bytes a-b/total`:
-/// the first byte and the file's size (null when the server sends `*`).
-/// Null when [header] is missing or in another form.
-({int start, int? total})? parseContentRange(String? header) {
+/// the first and last byte and the file's size (null when the server sends
+/// `*`). Null when [header] is missing or in another form.
+({int start, int end, int? total})? parseContentRange(String? header) {
   if (header == null) return null;
-  final m = RegExp(r'^\s*bytes\s+(\d+)-\d+/(\d+|\*)\s*$').firstMatch(header);
+  final m = RegExp(r'^\s*bytes\s+(\d+)-(\d+)/(\d+|\*)\s*$').firstMatch(header);
   if (m == null) return null;
   final start = int.tryParse(m[1]!);
-  final total = m[2] == '*' ? null : int.tryParse(m[2]!);
-  if (start == null || (m[2] != '*' && total == null)) return null;
-  return (start: start, total: total);
+  final end = int.tryParse(m[2]!);
+  final total = m[3] == '*' ? null : int.tryParse(m[3]!);
+  if (start == null || end == null || (m[3] != '*' && total == null)) {
+    return null;
+  }
+  return (start: start, end: end, total: total);
 }
 
 /// Random access to the bytes of one file, local or remote.
 abstract interface class RangeSource {
-  /// [length] bytes from [offset]; fewer only at the end of the file.
+  /// [length] bytes from [offset]; fewer only at the end of the file. A
+  /// source that cannot tell the end of the file from a read cut short
+  /// refuses the read as transient, so readers can take a short read as
+  /// the file's end.
   Future<Uint8List> read(int offset, int length);
 
-  /// Releases the source. A read still running or queued fails with a
-  /// transient [RangeReadException]; the caller reads again from a new one.
+  /// Releases the source. A read asked for after close fails with a
+  /// transient [RangeReadException], and so may one still running (a
+  /// network source aborts its requests); the caller reads again from a new
+  /// source. A source may instead finish the reads asked for before close,
+  /// as a local file does before it closes its handle.
   Future<void> close();
 }
 
@@ -60,11 +69,13 @@ class FileRangeSource implements RangeSource {
 
   @override
   Future<Uint8List> read(int offset, int length) {
+    // A read asked for after close must not open the file again: nothing
+    // would close that handle, and on Windows it keeps the file locked.
+    // One asked for before still runs: close waits for it, then closes.
+    final refused = _closed;
     // RandomAccessFile allows one operation at a time: serialize.
     final result = _queue.then((_) async {
-      // A read queued after close must not open the file again: nothing
-      // would close that handle, and on Windows it keeps the file locked.
-      if (_closed) throw const RangeReadException('source closed');
+      if (refused) throw const RangeReadException('source closed');
       try {
         final raf = _raf ??= await file.open();
         await raf.setPosition(offset);
@@ -199,8 +210,21 @@ class HttpRangeSource implements RangeSource {
       }
       final status = response.statusCode;
       if (status == 206) {
-        _checkRange(response, offset);
-        return await _body(response, length, abort);
+        final expected = _checkRange(response, offset, length);
+        final bytes = await _body(response, length, abort);
+        if (expected != null && bytes.length != expected) {
+          // Cut on the way: what arrived is not the range the answer named.
+          throw RangeReadException(
+            'got ${bytes.length} bytes of a $expected-byte range',
+          );
+        }
+        if (expected == null && bytes.length < length) {
+          // No Content-Range to say whether the file ends there.
+          throw RangeReadException(
+            'got ${bytes.length} of $length bytes, no Content-Range',
+          );
+        }
+        return bytes;
       }
       // Every other answer is dropped unread: release its connection.
       await _discard(response);
@@ -223,23 +247,39 @@ class HttpRangeSource implements RangeSource {
   }
 
   /// Refuses an answer for another range, or one from a file of another
-  /// size than the first answer's. A server that sends no Content-Range is
-  /// taken at its word.
-  void _checkRange(http.StreamedResponse response, int offset) {
+  /// size than the first answer's, and returns the bytes its range holds.
+  /// Its bytes would be cached under the tile asked for, so the range must
+  /// start at [offset] and end within the [length] asked; it may end early
+  /// only at the end of the file (else it was cut short, for now). Null
+  /// when the server sends no Content-Range.
+  int? _checkRange(http.StreamedResponse response, int offset, int length) {
     final header = response.headers['content-range'];
     final range = parseContentRange(header);
-    if (range == null) return;
+    if (range == null) return null;
     final known = _size;
     final total = range.total;
     if (known != null && total != null && total != known) {
       unawaited(_discard(response));
       throw ArchiveChangedException('size $total, was $known');
     }
-    if (range.start != offset) {
+    final last = offset + length - 1;
+    if (range.start != offset || range.end < range.start || range.end > last) {
       unawaited(_discard(response));
-      throw RangeReadException('got $header for $offset', transient: false);
+      throw RangeReadException(
+        'got $header for $offset-$last',
+        transient: false,
+      );
+    }
+    // A range may end early only at the end of the file. With the size
+    // unknown ("/*") that cannot be told from a cut, which is refused for
+    // now: readers take a short read as the end of the file, for good.
+    final size = total ?? known;
+    if (range.end < last && (size == null || range.end != size - 1)) {
+      unawaited(_discard(response));
+      throw RangeReadException('got $header for $offset-$last: cut short');
     }
     _size ??= total;
+    return range.end - range.start + 1;
   }
 
   Future<http.StreamedResponse> _send(

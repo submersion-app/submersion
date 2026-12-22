@@ -25518,6 +25518,31 @@ class AppLocalizationsHu extends AppLocalizations {
       'Egy gázváltás megsértette az ötödszabályt';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Gázmegosztás';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Gázt adott egy társnak $duration ideig';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Egy társ gázát lélegezte $duration ideig';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x a szokásos';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'palack használatlan';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Két búvár egy palackból lélegzik, például gázhiány-gyakorlat során vagy a csapat gázának kiegyenlítésére. Az elemzés akkor találja meg, ha két búvárprofil ugyanazt a merülést palacknyomással rögzítette: az egyik palack nyomása nem csökken tovább, a másiké a szokásosnál sokkal gyorsabban csökken, és a két búvár azonos mélységben van.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'Magas gradiens faktor felszínre érkezéskor';
 
@@ -61264,46 +61289,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesReview_title => 'Ellenőrizendő fajok';
 
   @override
-  String get speciesReview_tagged => 'Ezeket az alkalmazás jelölte meg';
-
-  @override
-  String get speciesReview_suggested => 'Az alkalmazás szerint ezek lehetnek';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species megjelölt faj',
-      one: '1 megjelölt faj',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives merülésben',
-      one: '1 merülésben',
-    );
-    return '$_temp0 $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species javasolt faj',
-      one: '1 javasolt faj',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives merülésben',
-      one: '1 merülésben',
-    );
-    return '$_temp0 $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61488,16 +61473,36 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Igen mindre';
+  String get speciesReview_rightSpecies => 'Ez a helyes faj?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Igen minden merülésre';
+  String speciesReview_progress(int done, int total) {
+    return 'Megválaszolva: $done / $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'Nem mindre';
+  String get speciesReview_answerAll => 'Mind megválaszolása';
 
   @override
-  String get speciesReview_noToAllDives => 'Nem minden merülésre';
+  String get speciesReview_yesToTags => 'Igen az alkalmazás összes jelölésére';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Igen az összes javaslatra';
+
+  @override
+  String get speciesReview_noToSuggestions => 'Nem az összes javaslatra';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Igen az alkalmazás jelöléseire minden merülésben';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Igen a javaslatokra minden merülésben';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'Nem a javaslatokra minden merülésben';
 
   @override
   String speciesReview_more(int count) {

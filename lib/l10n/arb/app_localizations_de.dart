@@ -25590,6 +25590,31 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Gaswechsel verletzte die Fünftelregel';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Gemeinsame Gasnutzung';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Gas an Buddy abgegeben für $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Gas des Buddys geatmet für $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x Normalverbrauch';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'Flasche ungenutzt';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Zwei Taucher atmen aus einer Flasche, zum Beispiel bei einer Ohne-Luft-Übung oder um das Gas im Team auszugleichen. Die Auswertung erkennt das, wenn zwei Taucherprofile denselben Tauchgang mit Flaschendruck aufgezeichnet haben: Eine Flasche fällt nicht mehr, die andere fällt deutlich schneller als üblich, und beide Taucher sind auf gleicher Tiefe.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'Hoher Gradientenfaktor beim Auftauchen';
 
@@ -61468,46 +61493,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesReview_title => 'Zu prüfende Arten';
 
   @override
-  String get speciesReview_tagged => 'Von der App markiert';
-
-  @override
-  String get speciesReview_suggested => 'Die App vermutet diese';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species markierte Arten',
-      one: '1 markierte Art',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives Tauchgängen',
-      one: '1 Tauchgang',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species vorgeschlagene Arten',
-      one: '1 vorgeschlagene Art',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives Tauchgängen',
-      one: '1 Tauchgang',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61695,16 +61680,36 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Ja zu allen';
+  String get speciesReview_rightSpecies => 'Ist das die richtige Art?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Ja zu allen Tauchgängen';
+  String speciesReview_progress(int done, int total) {
+    return '$done von $total beantwortet';
+  }
 
   @override
-  String get speciesReview_noToAll => 'Nein zu allen';
+  String get speciesReview_answerAll => 'Alle beantworten';
 
   @override
-  String get speciesReview_noToAllDives => 'Nein zu allen Tauchgängen';
+  String get speciesReview_yesToTags => 'Ja zu allen Markierungen der App';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Ja zu allen Vorschlägen';
+
+  @override
+  String get speciesReview_noToSuggestions => 'Nein zu allen Vorschlägen';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Ja zu den Markierungen der App in allen Tauchgängen';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Ja zu den Vorschlägen in allen Tauchgängen';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'Nein zu den Vorschlägen in allen Tauchgängen';
 
   @override
   String speciesReview_more(int count) {

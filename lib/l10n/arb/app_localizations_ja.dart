@@ -24628,6 +24628,31 @@ class AppLocalizationsJa extends AppLocalizations {
       'ガススイッチが5分の1ルールに反しています';
 
   @override
+  String get safetySettings_rule_gasSharing => 'ガスシェア';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'バディにガスを$duration供給';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'バディのガスを$duration呼吸';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '通常の$ratio倍';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'シリンダー未使用';
+
+  @override
+  String get info_term_gasSharing_body =>
+      '2人のダイバーが1本のシリンダーから呼吸することで、ガス切れの練習やチームのガスをそろえる場合などに行います。2つのダイバープロファイルが同じダイビングをシリンダー圧付きで記録していて、一方のシリンダーの圧力が下がらなくなり、もう一方が通常よりずっと速く下がり、2人が同じ深度にいる場合に、レビューがこれを検出します。';
+
+  @override
   String get safetySettings_rule_highSurfaceGf => '浮上時の高いグラディエントファクター';
 
   @override
@@ -59020,42 +59045,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_title => '確認待ちの種';
 
   @override
-  String get speciesReview_tagged => 'アプリがタグ付けした種';
-
-  @override
-  String get speciesReview_suggested => 'アプリが候補と考える種';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives件のダイブ',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species種がタグ付け済み',
-    );
-    return '$_temp0で$_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives件のダイブ',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species種の候補',
-    );
-    return '$_temp0で$_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59239,16 +59228,33 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'すべてはい';
+  String get speciesReview_rightSpecies => 'この種で合っていますか？';
 
   @override
-  String get speciesReview_yesToAllDives => 'すべてのダイブではい';
+  String speciesReview_progress(int done, int total) {
+    return '回答済み $done / $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'すべていいえ';
+  String get speciesReview_answerAll => 'まとめて回答';
 
   @override
-  String get speciesReview_noToAllDives => 'すべてのダイブでいいえ';
+  String get speciesReview_yesToTags => 'アプリのタグをすべてはい';
+
+  @override
+  String get speciesReview_yesToSuggestions => '候補をすべてはい';
+
+  @override
+  String get speciesReview_noToSuggestions => '候補をすべていいえ';
+
+  @override
+  String get speciesReview_yesToTagsAllDives => 'すべてのダイブでアプリのタグをはい';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives => 'すべてのダイブで候補をはい';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives => 'すべてのダイブで候補をいいえ';
 
   @override
   String speciesReview_more(int count) {

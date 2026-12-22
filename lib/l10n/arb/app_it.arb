@@ -13615,6 +13615,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "Un cambio gas ha violato la regola dei quinti",
+  "safetySettings_rule_gasSharing": "Condivisione del gas",
+  "safetyReview_gasSharing_donor_title": "Ha dato gas a un compagno per {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Ha respirato il gas di un compagno per {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x consumo normale",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "bombola non usata",
+  "info_term_gasSharing_body": "Due subacquei respirano da una sola bombola, per esempio in un esercizio di esaurimento gas o per pareggiare il gas della squadra. L'analisi lo rileva quando due profili subacqueo hanno registrato la stessa immersione con la pressione della bombola: una bombola smette di scendere mentre l'altra scende molto più in fretta del solito, e i due subacquei sono alla stessa profondità.",
   "safetySettings_rule_highSurfaceGf": "Fattore di gradiente alto in emersione",
   "safetySettings_analyzeAll": "Analizza tutte le immersioni",
   "safetySettings_analyzeAll_subtitle": "Esegui la revisione di sicurezza su tutte le immersioni con profilo non ancora analizzate",
@@ -17846,10 +17873,6 @@
   "media_species_confirm": "Conferma",
   "media_species_confirmTag": "Conferma {name}",
   "speciesReview_title": "Specie da verificare",
-  "speciesReview_tagged": "L'app ha taggato queste",
-  "speciesReview_suggested": "L'app pensa che potrebbero essere queste",
-  "speciesReview_taggedInDives": "{species, plural, =1{1 specie etichettata} other{{species} specie etichettate}} in {dives, plural, =1{1 immersione} other{{dives} immersioni}}",
-  "speciesReview_suggestedInDives": "{species, plural, =1{1 specie suggerita} other{{species} specie suggerite}} in {dives, plural, =1{1 immersione} other{{dives} immersioni}}",
   "speciesReview_onPhotos": "{count, plural, =1{in 1 foto} other{in {count} foto}}",
   "speciesReview_onVideos": "{count, plural, =1{in 1 video} other{in {count} video}}",
   "speciesReview_onPhotosAndVideos": "in {count} foto e video",
@@ -17885,10 +17908,15 @@
   "speciesReview_searchAllSpecies": "Cerca tra tutte le specie",
   "speciesReview_resultNamedAs": "Taggata come {name}",
   "speciesReview_resultAnother": "Altra specie in {count} foto su {total}",
-  "speciesReview_yesToAll": "Sì a tutte",
-  "speciesReview_yesToAllDives": "Sì per tutte le immersioni",
-  "speciesReview_noToAll": "No a tutte",
-  "speciesReview_noToAllDives": "No per tutte le immersioni",
+  "speciesReview_rightSpecies": "È la specie giusta?",
+  "speciesReview_progress": "Risposte: {done} di {total}",
+  "speciesReview_answerAll": "Rispondi a tutte",
+  "speciesReview_yesToTags": "Sì a tutti i tag dell'app",
+  "speciesReview_yesToSuggestions": "Sì a tutti i suggerimenti",
+  "speciesReview_noToSuggestions": "No a tutti i suggerimenti",
+  "speciesReview_yesToTagsAllDives": "Sì ai tag dell'app in tutte le immersioni",
+  "speciesReview_yesToSuggestionsAllDives": "Sì ai suggerimenti in tutte le immersioni",
+  "speciesReview_noToSuggestionsAllDives": "No ai suggerimenti in tutte le immersioni",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{1 altra foto} other{altre {count} foto}}",
   "speciesReview_photoOf": "{name}, foto {index} di {total}",

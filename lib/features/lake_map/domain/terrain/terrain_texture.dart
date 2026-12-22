@@ -12,10 +12,13 @@ Uint8List bakeTerrainTexture(Float32List heights, int n, TileMeshJob job) {
   final pixel = job.groundSize / (n - 2 * job.pad); // metres per texel
   final level = job.waterLevel;
   const zenith = 45 * math.pi / 180;
-  const azimuth = 315 * math.pi / 180; // light from the north-west
+  // Light from the north-west: 315 degrees on the compass is 135 degrees as
+  // a math angle (counter-clockwise from east), the angle the aspect below
+  // is measured in.
+  const azimuth = 135 * math.pi / 180;
   const relief = 2.0; // exaggerate slopes in the shading only
   final cosZ = math.cos(zenith), sinZ = math.sin(zenith);
-  final inv2p = relief / (2 * pixel);
+  final perMetre = relief / pixel;
 
   for (var y = 0; y < n; y++) {
     final up = y > 0 ? y - 1 : y, dn = y < n - 1 ? y + 1 : y;
@@ -25,18 +28,23 @@ Uint8List bakeTerrainTexture(Float32List heights, int n, TileMeshJob job) {
       final e = heights[i];
       if (e.isNaN) continue; // alpha stays 0
       final lf = x > 0 ? x - 1 : x, rt = x < n - 1 ? x + 1 : x;
-      var eL = heights[y * n + lf], eR = heights[y * n + rt];
-      var eU = heights[up * n + x], eD = heights[dn * n + x];
+      final rawL = heights[y * n + lf], rawR = heights[y * n + rt];
+      final rawU = heights[up * n + x], rawD = heights[dn * n + x];
       final edge =
-          (eL.isNaN || eR.isNaN || eU.isNaN || eD.isNaN) &&
+          (rawL.isNaN || rawR.isNaN || rawU.isNaN || rawD.isNaN) &&
           x > 0 &&
           y > 0 &&
           x < n - 1 &&
           y < n - 1;
-      if (eL.isNaN) eL = e;
-      if (eR.isNaN) eR = e;
-      if (eU.isNaN) eU = e;
-      if (eD.isNaN) eD = e;
+      // A missing neighbour (the tile border or no data) takes this pixel's
+      // height, and the slope is then taken over the one pixel left, not
+      // two: halving it drew a light seam along every tile border.
+      final eL = rawL.isNaN ? e : rawL, eR = rawR.isNaN ? e : rawR;
+      final eU = rawU.isNaN ? e : rawU, eD = rawD.isNaN ? e : rawD;
+      final spanX =
+          (lf == x || rawL.isNaN ? 0 : 1) + (rt == x || rawR.isNaN ? 0 : 1);
+      final spanY =
+          (up == y || rawU.isNaN ? 0 : 1) + (dn == y || rawD.isNaN ? 0 : 1);
 
       final depth = level - e;
       var (r, g, bl) = _rampSrgb(depth);
@@ -45,12 +53,12 @@ Uint8List bakeTerrainTexture(Float32List heights, int n, TileMeshJob job) {
         (r, g, bl) = (0.15, 0.22, 0.25);
         k = 1;
       } else {
-        final dzdx = (eR - eL) * inv2p;
-        final dzdy = (eU - eD) * inv2p;
+        final dzdx = spanX == 0 ? 0.0 : (eR - eL) * perMetre / spanX;
+        // Image rows run southward, so this is south minus north: the
+        // convention the aspect formula and the azimuth above expect.
+        final dzdy = spanY == 0 ? 0.0 : (eD - eU) * perMetre / spanY;
         final slope = math.atan(math.sqrt(dzdx * dzdx + dzdy * dzdy));
-        // Compass bearing of the downslope (dzdy is north minus south), so
-        // the light comes from the north-west like the material's.
-        final aspect = math.atan2(-dzdx, -dzdy);
+        final aspect = math.atan2(dzdy, -dzdx);
         final shade =
             cosZ * math.cos(slope) +
             sinZ * math.sin(slope) * math.cos(azimuth - aspect);
