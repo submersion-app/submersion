@@ -8,6 +8,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/services/gear_bought_from.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_label.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Rows shown before "Show all": a shop can have sold a whole kit.
@@ -61,6 +63,7 @@ class _GearBoughtFromSectionState extends ConsumerState<GearBoughtFromSection> {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final shown = _expanded ? items : items.take(_collapsedRows).toList();
+    final labels = equipmentRowLabelsOf(context, ref, items);
     final theme = Theme.of(context);
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +76,7 @@ class _GearBoughtFromSectionState extends ConsumerState<GearBoughtFromSection> {
                 )
               : theme.textTheme.titleMedium,
         ),
-        for (final item in shown) _row(context, item, units),
+        for (final item in shown) _row(context, item, units, labels[item.id]),
         if (shown.length < items.length)
           TextButton(
             key: const ValueKey('gear_bought_show_all'),
@@ -102,10 +105,16 @@ class _GearBoughtFromSectionState extends ConsumerState<GearBoughtFromSection> {
     };
   }
 
-  Widget _row(BuildContext context, EquipmentItem item, UnitFormatter units) {
+  Widget _row(
+    BuildContext context,
+    EquipmentItem item,
+    UnitFormatter units,
+    EquipmentRowLabel? label,
+  ) {
     final l10n = context.l10n;
     final date = item.purchaseDate;
     final subtitle = [
+      ?label?.subtitle,
       if (date != null)
         l10n.equipment_rowLabel_purchased(units.formatDate(date)),
       // The status the diver reads: a legacy row retired by is_active alone

@@ -9,6 +9,7 @@ import 'package:submersion/features/checklists/presentation/providers/checklist_
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
 import 'package:submersion/features/trips/domain/entities/scrubber_margin.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_state.dart';
@@ -237,6 +238,7 @@ class TripGearTab extends ConsumerWidget {
         for (final item in loose)
           if (slottedIds.contains(item.id)) item,
     ];
+    final labels = equipmentRowLabelsOf(context, ref, gear);
 
     VoidCallback? moveAction(EquipmentItem item) {
       if (writes == null || bags.isEmpty || bagsById.containsKey(item.id)) {
@@ -269,6 +271,7 @@ class TripGearTab extends ConsumerWidget {
 
     Widget packedRow(EquipmentItem item) => TripPackedItemRow(
       item: item,
+      label: labels[item.id],
       alerts: alertsByItem[item.id] ?? const [],
       margin: marginByItem[item.id],
       onMoveToBag: moveAction(item),
@@ -380,6 +383,7 @@ class TripGearTab extends ConsumerWidget {
               // pass to another tank's row when the list shifts.
               key: ValueKey(item.id),
               item: item,
+              label: labels[item.id],
               units: units,
               alerts: alertsByItem[item.id] ?? const [],
               // An ended trip's board is history: no prompt to put it on.
