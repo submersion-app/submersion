@@ -113,6 +113,10 @@ class BuildTest(unittest.TestCase):
             " plus xhigh on 2 risk-flagged files",
         )
 
+    def test_header_one_risk_flagged_file(self):
+        built = post.build(result([finding()], xhigh_files=["lib/a.dart"]))
+        self.assertTrue(built["header"].endswith("plus xhigh on 1 risk-flagged file"))
+
     def test_header_without_model(self):
         built = post.build(result([finding()]), with_model=False)
         self.assertNotIn("model:", built["header"])
@@ -153,6 +157,9 @@ class ProblemsTest(unittest.TestCase):
             "mail a.b@example.org",
             "mail a.b@Example.ORG",
             "see c:/users/someone/x",
+            "see C:/work/project-x/lib/a.dart",
+            "see D:\\dev\\project\\repo",
+            "see /srv/checkouts/repo/lib",
         ):
             with self.subTest(text=text):
                 self.assertTrue(post.problems([text]))
@@ -164,6 +171,16 @@ class ProblemsTest(unittest.TestCase):
         self.assertEqual(
             post.defuse_mentions("add @override, ask @someone; keep `@x` and a.b@example.org"),
             "add `@override`, ask `@someone`; keep `@x` and a.b@example.org",
+        )
+
+    def test_mentions_before_a_dot_and_inside_code_spans(self):
+        self.assertEqual(
+            post.defuse_mentions("add @override.Fix it, uses @JsonKey.name"),
+            "add `@override`.Fix it, uses `@JsonKey`.name",
+        )
+        self.assertEqual(
+            post.defuse_mentions("see `use @override here` and ``a @b``"),
+            "see `use @override here` and ``a @b``",
         )
 
     def test_comment_body_defuses_annotations(self):
@@ -220,7 +237,8 @@ class MainTest(unittest.TestCase):
 
     def test_header_is_checked_too(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = self._write(folder, result([finding()], model="anthropic-x"))
+            vendor = "anth" + "ropic"  # built at runtime, the repository never names it
+            path = self._write(folder, result([finding()], model=vendor + "-x"))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 code = post.main([path])

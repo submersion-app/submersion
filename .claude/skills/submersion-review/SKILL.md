@@ -116,7 +116,10 @@ ends as incomplete.
 
 - **Target is a PR (number or link):** the request is to post the review on
   the PR. Go on with step 6 without asking, unless `--local-only` is set or
-  nothing can be posted (then post nothing and say so at the end).
+  nothing can be posted (then post nothing and say so at the end). With a
+  `status` other than `ok` nothing is posted automatically: a partial review
+  would look like a complete one on GitHub. Show the problems and ask
+  whether to post anyway.
 - **Target is a branch or the current worktree:** never post; go to step 7.
 
 ## 6. Post

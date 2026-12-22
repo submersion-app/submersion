@@ -117,7 +117,9 @@ values), correct it to no and list it in the report as corrected, with the
 reason. Fixed detections from `review_depth.py` are never corrected.
 
 At least one yes (fixed, or after this check): collect all affected files
-(`xhigh_files`) and do **one** extra `xhigh` run (step 4).
+(`xhigh_files`) and do **one** extra `xhigh` run (step 4), unless the main
+run is already at `xhigh` or deeper (`--depth`): then list the files, but run
+nothing twice.
 
 ## 4. Review
 
@@ -235,8 +237,9 @@ Run the three commands of step 0 again and compare. Other sessions work on
 the same repository at the same time, so something new is not necessarily
 from this run. This run creates no worktree or branch of its own; remove only:
 
-- new refs under `refs/remotes/review/` whose name contains this target's
-  `<slug>` (`/code-review` creates them with `git fetch`):
+- new refs under `refs/remotes/review/` whose last name part is exactly this
+  target's `<slug>` or `pr-<slug>` (`/code-review` creates them with
+  `git fetch`; `review/pr-16030` belongs to another review, not to 6030):
   `git -C <MAIN> update-ref -d <ref>`
 
 Any new worktree or branch belongs to another session: never remove it, only

@@ -70,6 +70,13 @@ class ParseLogTest(unittest.TestCase):
         path = self._log([assistant([("SubagentHandback", {})])])
         self.assertTrue(status.parse_log(path)[1])
 
+    def test_failed_hand_back_does_not_finish(self):
+        entries = [
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1", "name": "SubagentHandback", "input": {}}], "stop_reason": "tool_use"}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "is_error": True, "content": "not active"}]}},
+        ]
+        self.assertFalse(status.parse_log(self._log(entries))[1])
+
     def test_hand_back_stays_finished_after_its_tool_result(self):
         path = self._log([assistant([("SubagentHandback", {})]), user()])
         self.assertTrue(status.parse_log(path)[1])
@@ -163,6 +170,7 @@ class TreeTest(unittest.TestCase):
             "Bash git -C C:/work/repo diff upstream/main...abc",
             "Bash git --no-pager diff a...b -- C:/work/repo/lib",
             "Bash cd C:/work/repo && git diff a...b",
+            'Bash git -C "C:/work/my repo" diff a...b',
         ):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]
@@ -210,8 +218,12 @@ class LoadTest(unittest.TestCase):
                 json.dump({"description": "PR review 12", "model": "m1", "spawnDepth": 1}, fh)
             old = os.path.join(folder, "agent-old.jsonl")
             with open(old, "w", encoding="utf-8") as fh:
-                fh.write("")
+                fh.write(json.dumps(assistant(stop="end_turn")) + "\n")
             os.utime(old, (time.time() - 7200, time.time() - 7200))
+            waiting = os.path.join(folder, "agent-waiting.jsonl")
+            with open(waiting, "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(assistant([("Agent", {"description": "long run"})])) + "\n")
+            os.utime(waiting, (time.time() - 7200, time.time() - 7200))
 
             broken = os.path.join(folder, "agent-list.jsonl")
             with open(broken, "w", encoding="utf-8") as fh:
@@ -220,7 +232,7 @@ class LoadTest(unittest.TestCase):
                 json.dump(["not", "an", "object"], fh)
 
             agents = status.load(root, hours=1, session="*")
-            self.assertEqual(sorted(a["id"] for a in agents), ["abc", "list"])
+            self.assertEqual(sorted(a["id"] for a in agents), ["abc", "list", "waiting"])
             agents = [a for a in agents if a["id"] == "abc"]
             self.assertEqual(len(agents), 1)
             self.assertEqual(agents[0]["id"], "abc")

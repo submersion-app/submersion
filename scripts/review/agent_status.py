@@ -49,7 +49,8 @@ ACTIVE_SECONDS = 120
 # is a path, not `<rev>:<path>`.
 DIFF_FETCHED = re.compile(
     r"(gh pr diff|pulls/\d+/files|vnd\.github\.diff|"
-    r"\bgit(\s+(-C\s+\S+|-c\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+))*\s+(diff|show)\b"
+    r"\bgit(\s+(-C\s+(\"[^\"]*\"|'[^']*'|\S+)|-c\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+))*"
+    r"\s+(diff|show)\b"
     r"(?![^|&;\n]*(--stat|--shortstat|--numstat|--name-only|--name-status|"
     r"[\w.~^@{}-]{2,}:(?![/\\])\S)))"
 )
@@ -72,6 +73,7 @@ def parse_log(path):
     the end of a long command line still counts as evidence.
     """
     calls, done, handed_back, first = [], False, False, None
+    hand_back_id = None
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
             try:
@@ -83,12 +85,21 @@ def parse_log(path):
             stamp = parse_timestamp(entry.get("timestamp")) if entry.get("timestamp") else None
             if stamp is not None and (first is None or stamp < first):
                 first = stamp
-            if entry.get("type") == "user":
-                done = False
             message = entry.get("message")
             if not isinstance(message, dict):
                 continue
             content = message.get("content")
+            if entry.get("type") == "user":
+                done = False
+                # A hand-back that failed ("not active") does not end the agent.
+                for block in content if isinstance(content, list) else []:
+                    if (
+                        isinstance(block, dict)
+                        and block.get("type") == "tool_result"
+                        and block.get("tool_use_id") == hand_back_id
+                        and block.get("is_error")
+                    ):
+                        handed_back = False
             if entry.get("type") != "assistant" or not isinstance(content, list):
                 continue
             done = message.get("stop_reason") == "end_turn"
@@ -96,6 +107,7 @@ def parse_log(path):
                 if isinstance(block, dict) and block.get("type") == "tool_use":
                     if block.get("name") == HAND_BACK:
                         handed_back = True
+                        hand_back_id = block.get("id")
                     tool_input = block.get("input")
                     if not isinstance(tool_input, dict):
                         tool_input = {}
@@ -137,12 +149,18 @@ def _started(stat, first_timestamp):
     return first_timestamp or stat.st_mtime
 
 
+# An agent that waits on a long sub-agent writes nothing for a while; it stays
+# listed this long, however small --hours is.
+UNFINISHED_HOURS = 24
+
+
 def load(root, hours, session, now=None):
     now = now or time.time()
     agents = []
     for path in Path(root, "projects").glob("*/%s/subagents/agent-*.jsonl" % session):
         stat = path.stat()
-        if now - stat.st_mtime >= hours * 3600:
+        age = now - stat.st_mtime
+        if age >= max(hours, UNFINISHED_HOURS) * 3600:
             continue
         try:
             meta = json.loads(path.with_suffix("").with_suffix(".meta.json").read_text(encoding="utf-8"))
@@ -151,7 +169,9 @@ def load(root, hours, session, now=None):
         if not isinstance(meta, dict):
             meta = {}
         calls, ended, first = parse_log(path)
-        state = state_of(meta.get("finished"), ended, now - stat.st_mtime)
+        state = state_of(meta.get("finished"), ended, age)
+        if state == "done" and age >= hours * 3600:
+            continue
         start = _started(stat, first)
         # A waiting agent writes nothing, so a running one counts until now.
         end = stat.st_mtime if state == "done" else now

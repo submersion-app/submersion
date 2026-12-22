@@ -52,8 +52,10 @@ TEST = re.compile(r"((^|/)(test|integration_test|test_driver)/|_test\.(dart|py|s
 CODE = re.compile(
     r"(\.(dart|kt|kts|java|aidl|swift|m|mm|c|cc|cpp|h|hpp|py|sh|rb|js|ya?ml|"
     r"gradle|cmake|pro|xml|plist|entitlements|xcconfig|pbxproj|podspec|iss|"
-    r"frag|vert|glsl|patch)$|"
-    r"(^|/)(CMakeLists\.txt|Podfile|Fastfile|Appfile|Gemfile|Dockerfile|Makefile)$)"
+    r"frag|vert|glsl|patch|storyboard|xib|xcprivacy|xcscheme|properties|rc|"
+    r"manifest)$|"
+    r"(^|/)(CMakeLists\.txt|Podfile|Fastfile|Appfile|Gemfile|Dockerfile|Makefile)$|"
+    r"^web/[^/]+\.html$)"
 )
 NATIVE = re.compile(
     r"(\.(kt|java|aidl|swift|m|mm|c|cc|cpp|h|hpp|patch)$|"

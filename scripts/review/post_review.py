@@ -23,9 +23,10 @@ turns them into the payload for `POST repos/OWNER/NAME/pulls/N/reviews`:
 Sending is left to the caller (`gh api ... --input <payload>`), so the
 skill can show what will be posted and stop on a problem. Every comment is
 checked, header included, for text that must not reach GitHub in this
-project: tool attribution, local home paths, e-mail addresses and bare
-@mentions. The repository's instruction file is named `CLAUDE.md`, so a
-reference to that file is allowed.
+project: tool attribution, local absolute paths and e-mail addresses. The
+repository's instruction file is named `CLAUDE.md`, so a reference to that
+file is allowed. A bare @name outside code spans (usually a Dart annotation)
+is put into a code span instead, so it notifies nobody.
 
 Usage:
   post_review.py RESULT.json [--only 1,3] [--without-model] [--as-text]
@@ -49,16 +50,20 @@ WEIGHTS = ("Critical", "Medium", "Low")
 FORBIDDEN_NAMES = re.compile(
     r"((?<![.\w$])claude\b(?!\.md)|\banthropic\b|co-authored-by)", re.IGNORECASE
 )
-# Personal home paths and e-mail addresses. Windows paths in any case; the
-# macOS and Linux ones case-sensitive, so API paths such as /users/ and CI
-# home folders (/home/runner/) do not count.
+# Local absolute paths, which show where and under which name a checkout
+# lives, and e-mail addresses. Any drive-letter path; POSIX paths with at
+# least two folders, not after a scheme or host (URLs) and not CI's
+# /home/runner/; repository paths are relative and never match.
 FORBIDDEN_PERSONAL = re.compile(
-    r"((?i:[a-z]:[\\/]users[\\/])|/Users/|/home/(?!runner/)[^/\s]+/|"
+    r"((?<![\w])[A-Za-z]:[\\/][^\s`]*|"
+    r"(?<![\w.:/~-])/(?!home/runner/)[A-Za-z][\w.-]*/[\w.-]+/|"
     r"\b[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b)"
 )
 # A bare @name would notify a GitHub user; Dart annotations look the same.
-# Wrapping it in a code span keeps the text and notifies nobody.
-MENTION = re.compile(r"(?<![\w`.+-])@([A-Za-z][\w-]*)(?![\w.-]*\.[A-Za-z]{2,}\b)")
+# Wrapping it in a code span keeps the text and notifies nobody. The
+# lookbehind leaves e-mail addresses alone.
+MENTION = re.compile(r"(?<![\w.+-])@([A-Za-z][\w-]*)")
+CODE_SPAN = re.compile(r"(`+)(?:(?!\1).)+?\1", re.DOTALL)
 REQUIRED = ("head", "model", "depth", "files_changed", "findings")
 FINDING_KEYS = ("path", "line", "comment", "example", "weight")
 SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -81,7 +86,15 @@ def weight_of(finding):
 
 
 def defuse_mentions(text):
-    return MENTION.sub(r"`@\1`", str(text))
+    """Wrap bare @names in code spans; text already in a code span stays."""
+    text = str(text)
+    parts, last = [], 0
+    for span in CODE_SPAN.finditer(text):
+        parts.append(MENTION.sub(r"`@\1`", text[last : span.start()]))
+        parts.append(span.group(0))
+        last = span.end()
+    parts.append(MENTION.sub(r"`@\1`", text[last:]))
+    return "".join(parts)
 
 
 def comment_body(finding):
@@ -116,7 +129,7 @@ def header(result, selected, with_model=True):
         " (user-selected)" if result.get("depth_user_selected") else "",
     )
     if result.get("xhigh_files"):
-        text += ", plus xhigh on %d risk-flagged files" % len(result["xhigh_files"])
+        text += ", plus xhigh on %s" % _plural(len(result["xhigh_files"]), "risk-flagged file")
     return text
 
 

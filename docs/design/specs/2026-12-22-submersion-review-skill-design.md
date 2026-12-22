@@ -79,7 +79,8 @@ the assistant's version.
 
 - No `medium`: every run has a fixed base cost however small the diff, which
   dominates on small PRs. A middle depth would save little and review less.
-- The extra run reviews the whole change again at `xhigh`. `/code-review`
+- The extra run reviews the whole change again at `xhigh`, and is skipped
+  when the main run already ran at `xhigh` or deeper. `/code-review`
   has no path filter for a PR or branch, and a run on bare file paths has no
   diff to review, so narrowing it to the risky files would review the wrong
   thing. The risky files are listed in the report.
@@ -168,6 +169,8 @@ raise shows a short reason, locally and on GitHub
   `--local-only` turns posting off. A local branch is never posted.
 - One review, event `COMMENT`, pinned to the reviewed head commit. If the head
   moved since the review, nothing is posted.
+- An incomplete review (`status` other than `ok`) is not posted without
+  asking: on GitHub it would look like a complete one.
 - One inline comment per finding on a changed line, starting with its weight.
   Findings outside the changed lines go into the review body, because GitHub
   rejects inline comments there.
@@ -251,9 +254,9 @@ The skill runs on other machines and in cloud sessions:
 | `scripts/review/post_review.py` | review payload and pre-send check; never sends |
 | `scripts/review/agent_status.py` | agent status and diff evidence from the logs |
 
-`.gitignore` ignores `.claude/` folders everywhere except `.claude/skills/` at
-the top, so local assistant state stays out of the repository and project
-skills are shared.
+`.gitignore` ignores `.claude/` folders everywhere except
+`.claude/skills/submersion-review/` at the top, so local assistant state and
+private skills stay out of the repository and the project skill is shared.
 
 ## Open points
 
