@@ -1,0 +1,228 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/weather/domain/entities/forecast_series.dart';
+import 'package:submersion/features/weather/domain/entities/site_forecast.dart';
+import 'package:submersion/features/weather/domain/services/forecast_summary.dart';
+
+/// Midnight of the first forecast day, on the site's clock.
+final _start = DateTime.utc(2026, 12, 21);
+
+/// Six days of hours from [_start], each built by [hour].
+ForecastSeries<T> _series<T>(
+  T Function(DateTime time) hour, {
+  Duration offset = Duration.zero,
+}) => ForecastSeries(
+  utcOffset: offset,
+  hours: [
+    for (var i = 0; i < 6 * 24; i++) hour(_start.add(Duration(hours: i))),
+  ],
+);
+
+ForecastSeries<WeatherHour> _calm({Duration offset = Duration.zero}) => _series(
+  (time) => WeatherHour(time: time, airTemp: 26, windSpeed: 3, weatherCode: 1),
+  offset: offset,
+);
+
+ForecastSeries<WeatherHour> _wind(double? Function(DateTime time) speed) =>
+    _series((time) => WeatherHour(time: time, windSpeed: speed(time)));
+
+void main() {
+  test('five days from today, parts split at 11 and 15', () {
+    // Each hour's wind is its own hour of the day.
+    final forecast = summarizeForecast(
+      weather: _wind((time) => time.hour.toDouble()),
+      now: DateTime.utc(2026, 12, 21, 5),
+    );
+
+    expect(forecast.days, hasLength(kForecastDays));
+    expect(forecast.days.map((d) => d.date.day), [21, 22, 23, 24, 25]);
+    final parts = forecast.days.first.parts;
+    expect(parts.map((p) => p.part), DayPart.values);
+    expect(parts.map((p) => p.windSpeed), [10, 14, 18]);
+    expect(forecast.days.first.windSpeed, 18);
+  });
+
+  test("a windy night does not raise the day's wind", () {
+    final forecast = summarizeForecast(
+      weather: _wind((time) => time.hour == 2 || time.hour == 22 ? 20 : 5),
+      now: DateTime.utc(2026, 12, 21, 1),
+    );
+
+    expect(forecast.days.map((d) => d.windSpeed), everyElement(5));
+  });
+
+  test('today counts only the hours ahead', () {
+    final forecast = summarizeForecast(
+      weather: _wind((time) => time.hour == 8 ? 15 : 6),
+      now: DateTime.utc(2026, 12, 21, 14, 40),
+    );
+
+    expect(forecast.days.first.date, _start);
+    expect(forecast.days.first.windSpeed, 6);
+    expect(forecast.days.first.parts.map((p) => p.part), [
+      DayPart.midday,
+      DayPart.afternoon,
+    ]);
+    expect(forecast.days[1].windSpeed, 15);
+  });
+
+  test('high and low cover the whole date, hours past included', () {
+    final forecast = summarizeForecast(
+      weather: _series(
+        (time) => WeatherHour(time: time, airTemp: 20.0 + time.hour),
+      ),
+      now: DateTime.utc(2026, 12, 21, 14, 40),
+    );
+
+    expect(forecast.days.first.low, 20);
+    expect(forecast.days.first.high, 43);
+  });
+
+  test('the strip turns over at 19:00 and keeps five days', () {
+    SiteForecast at(int hour, int minute) => summarizeForecast(
+      weather: _calm(),
+      now: DateTime.utc(2026, 12, 21, hour, minute),
+    );
+
+    expect(at(18, 59).days.first.date.day, 21);
+    expect(at(18, 59).days, hasLength(5));
+    expect(at(19, 0).days.first.date.day, 22);
+    expect(at(19, 0).days, hasLength(5));
+  });
+
+  test("the site's day is used, not the device's", () {
+    final forecast = summarizeForecast(
+      weather: _calm(offset: const Duration(hours: 10)),
+      now: DateTime.utc(2026, 12, 21, 23, 30),
+    );
+
+    expect(forecast.siteNow, DateTime.utc(2026, 12, 22, 9, 30));
+    expect(forecast.days.first.date, DateTime.utc(2026, 12, 22));
+  });
+
+  test('a device-local now is read as the instant it is', () {
+    final now = DateTime.utc(2026, 12, 21, 12);
+
+    expect(
+      summarizeForecast(weather: _calm(), now: now.toLocal()).siteNow,
+      now,
+    );
+  });
+
+  test('now is the nearest hour', () {
+    final weather = _wind((time) => time.hour.toDouble());
+    WeatherHour? at(int minute) => summarizeForecast(
+      weather: weather,
+      now: DateTime.utc(2026, 12, 21, 14, minute),
+    ).now;
+
+    expect(at(20)?.windSpeed, 14);
+    expect(at(40)?.windSpeed, 15);
+  });
+
+  test('an old series keeps only the days ahead', () {
+    final forecast = summarizeForecast(
+      weather: _wind((time) => time.day.toDouble()),
+      now: DateTime.utc(2026, 12, 24, 9),
+    );
+
+    expect(forecast.days.map((d) => d.date.day), [24, 25, 26]);
+    expect(forecast.now?.time, DateTime.utc(2026, 12, 24, 9));
+  });
+
+  test('a series wholly in the past has no days and no now', () {
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      now: DateTime.utc(2026, 12, 30),
+    );
+
+    expect(forecast.days, isEmpty);
+    expect(forecast.now, isNull);
+  });
+
+  test('nulls are skipped, and a day of nulls gives null, not 0', () {
+    final forecast = summarizeForecast(
+      weather: _wind((time) => time.day == 22 || time.hour == 12 ? null : 4),
+      now: DateTime.utc(2026, 12, 21, 1),
+    );
+
+    expect(forecast.days[0].windSpeed, 4);
+    expect(forecast.days[0].parts[1].windSpeed, 4);
+    expect(forecast.days[1].windSpeed, isNull);
+    expect(forecast.days[1].high, isNull);
+  });
+
+  test('no sea series leaves every wave null', () {
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      now: DateTime.utc(2026, 12, 21, 1),
+    );
+
+    expect(forecast.seaNow, isNull);
+    expect(forecast.days.map((d) => d.waveHeight), everyElement(isNull));
+  });
+
+  test('direction and period come from the hour that set the maximum', () {
+    final forecast = summarizeForecast(
+      weather: _series(
+        (time) => WeatherHour(
+          time: time,
+          windSpeed: time.hour == 9 ? 8 : 3,
+          windGust: time.hour == 7 ? 14 : 5,
+          windDirection: time.hour == 9 ? 90 : 200,
+          rainChance: time.hour == 6 ? 35 : 10,
+        ),
+      ),
+      sea: _series(
+        (time) => SeaHour(
+          time: time,
+          waveHeight: time.hour == 10 ? 1.4 : 0.6,
+          wavePeriod: time.hour == 10 ? 9 : 5,
+        ),
+      ),
+      now: DateTime.utc(2026, 12, 21, 1),
+    );
+
+    final morning = forecast.days.first.parts.first;
+    expect(morning.windSpeed, 8);
+    expect(morning.windDirection, 90);
+    expect(morning.windGust, 14);
+    expect(morning.waveHeight, 1.4);
+    expect(morning.wavePeriod, 9);
+    expect(morning.rainChance, 35);
+    expect(forecast.days.first.waveHeight, 1.4);
+  });
+
+  test('sea hours saved on another offset land on the right hour', () {
+    // The two answers are saved apart, so a clock change can fall between
+    // them: the same hour is then 12:00 in one and 13:00 in the other.
+    final forecast = summarizeForecast(
+      weather: _calm(offset: const Duration(hours: 1)),
+      sea: _series(
+        (time) => SeaHour(time: time, waveHeight: time.hour / 10),
+        offset: const Duration(hours: 2),
+      ),
+      now: DateTime.utc(2026, 12, 21, 11),
+    );
+
+    expect(forecast.siteNow.hour, 12);
+    expect(forecast.seaNow?.waveHeight, 1.3);
+  });
+
+  test('the sky is the highest code of the daytime', () {
+    final forecast = summarizeForecast(
+      weather: _series(
+        (time) => WeatherHour(
+          time: time,
+          weatherCode: switch (time.hour) {
+            3 => 95,
+            13 => 61,
+            _ => 1,
+          },
+        ),
+      ),
+      now: DateTime.utc(2026, 12, 21, 1),
+    );
+
+    expect(forecast.days.first.weatherCode, 61);
+  });
+}
