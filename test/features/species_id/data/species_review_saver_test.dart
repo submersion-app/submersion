@@ -12,6 +12,7 @@ import 'package:submersion/features/media/data/services/species_tagging_service.
 import 'package:submersion/features/media/domain/value_objects/sighting_timing.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/species_review_repository.dart';
+import 'package:submersion/features/species_id/data/services/review_save_gate.dart';
 import 'package:submersion/features/species_id/data/services/species_review_saver.dart';
 import 'package:submersion/features/species_id/data/services/suggestion_acceptor.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -37,7 +38,8 @@ void main() {
   late List<(String, String, String)> reclaimed;
   final changeLog = ChangeLogRepository();
 
-  SpeciesReviewSaver saver() => SpeciesReviewSaver(
+  SpeciesReviewSaver saver({ReviewSaveGate? gate}) => SpeciesReviewSaver(
+    gate: gate,
     tagging: tagging,
     acceptor: SuggestionAcceptor(species: species),
     dismiss: (mediaId, ids) async => dismissed.add((mediaId, ids)),
@@ -500,5 +502,47 @@ void main() {
 
       expect(await tags.findTag('p2', 'sp_queen_parrotfish'), isNull);
     });
+  });
+
+  test('the review reloads once for a save of many photos, not once per '
+      'write (issue #5996)', () async {
+    for (var i = 3; i < 40; i++) {
+      await insertTestMedia(id: 'p$i', diveId: 'd1');
+      await tagging.applyAppTag(
+        mediaId: 'p$i',
+        speciesId: 'sp_queen_parrotfish',
+        timing: SightingTiming.onConfirm,
+        createdSpecies: false,
+      );
+    }
+    final repository = SpeciesReviewRepository(
+      tags: tags,
+      identifications: identifications,
+      media: MediaRepository(),
+      species: species,
+      dives: DiveRepository(),
+    );
+    final groups = await load();
+    final gate = ReviewSaveGate();
+    var reloads = 0;
+    final sub = gate.quiet(repository.watchChanges()).listen((_) => reloads++);
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+
+    await saver(gate: gate).save(
+      SpeciesReviewEdits.none.decideRow(
+        groups.single.tagged.single,
+        keep: true,
+      ),
+      groups,
+    );
+    await pumpEventQueue();
+
+    expect(
+      (await tags.findTag('p39', 'sp_queen_parrotfish'))!.unconfirmed,
+      isFalse,
+    );
+    // The last write's own tick can land just after the save is over.
+    expect(reloads, inInclusiveRange(1, 2));
   });
 }

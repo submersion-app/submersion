@@ -62609,58 +62609,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesReview_title => 'الأنواع المطلوب مراجعتها';
 
   @override
-  String get speciesReview_tagged => 'وسمها التطبيق';
-
-  @override
-  String get speciesReview_suggested => 'يعتقد التطبيق أنها قد تكون هذه';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species نوع موسوم',
-      many: '$species نوعًا موسومًا',
-      few: '$species أنواع موسومة',
-      two: 'نوعان موسومان',
-      one: 'نوع موسوم واحد',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives غطسة',
-      many: '$dives غطسةً',
-      few: '$dives غطسات',
-      two: 'غطستين',
-      one: 'غطسة واحدة',
-    );
-    return '$_temp0 في $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species نوع مقترح',
-      many: '$species نوعًا مقترحًا',
-      few: '$species أنواع مقترحة',
-      two: 'نوعان مقترحان',
-      one: 'نوع مقترح واحد',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives غطسة',
-      many: '$dives غطسةً',
-      few: '$dives غطسات',
-      two: 'غطستين',
-      one: 'غطسة واحدة',
-    );
-    return '$_temp0 في $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -62870,16 +62818,36 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'نعم للكل';
+  String get speciesReview_rightSpecies => 'هل هذا هو النوع الصحيح؟';
 
   @override
-  String get speciesReview_yesToAllDives => 'نعم لكل الغطسات';
+  String speciesReview_progress(int done, int total) {
+    return 'تمت الإجابة على $done من $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'لا للكل';
+  String get speciesReview_answerAll => 'الإجابة عن الكل';
 
   @override
-  String get speciesReview_noToAllDives => 'لا لكل الغطسات';
+  String get speciesReview_yesToTags => 'نعم لكل وسوم التطبيق';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'نعم لكل الاقتراحات';
+
+  @override
+  String get speciesReview_noToSuggestions => 'لا لكل الاقتراحات';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'نعم لوسوم التطبيق في كل الغطسات';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'نعم للاقتراحات في كل الغطسات';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'لا للاقتراحات في كل الغطسات';
 
   @override
   String speciesReview_more(int count) {

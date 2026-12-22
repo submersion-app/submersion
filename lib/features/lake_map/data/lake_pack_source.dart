@@ -89,6 +89,14 @@ class LakePackSource implements BathymetrySource {
   /// Grids larger than this per side are downsampled.
   final int maxCells;
 
+  /// Fetches started so far, numbering each one's tile reads.
+  int _fetches = 0;
+
+  /// Tiles dropped for not decoding (water revision and z/x/y), with the
+  /// number of the next fetch then: one started from there read the tile
+  /// afresh, so if it is still damaged the archive itself holds it so.
+  final Map<String, int> _dropped = {};
+
   @override
   String get id => sourceId;
 
@@ -175,6 +183,8 @@ class LakePackSource implements BathymetrySource {
     final x0 = _tileX(west, n), x1 = _tileX(east, n);
     final y0 = _tileY(north, n), y1 = _tileY(south, n);
 
+    // Taken before the reads: a tile dropped from here on is read afresh.
+    final started = _fetches++;
     final tiles = <int, Uint8List>{};
     try {
       await Future.wait([
@@ -220,6 +230,51 @@ class LakePackSource implements BathymetrySource {
       maxCells: maxCells,
     );
     final grid = await _decode(job);
+    final across = x1 - x0 + 1;
+    String keyOf(int i) =>
+        '${read.id}@${read.asset.sha256}/$zoom/'
+        '${x0 + i % across}/${y0 + i ~/ across}';
+    if (_dropped.isNotEmpty) {
+      // Decoded now: a later failure of these is news again.
+      final bad = grid.undecodable.toSet();
+      for (final i in tiles.keys) {
+        if (!bad.contains(i)) _dropped.remove(keyOf(i));
+      }
+    }
+    // A damaged tile is not "no data": its holes would be cached with the
+    // grid as final, and its bytes kept in the tile cache. It is dropped
+    // and the grid fails for now, so the next resolve fetches it again.
+    // One still damaged when read afresh is bad in the archive itself (or
+    // in an offline copy, which no drop reaches): asking again would fail
+    // every resolve for good, so it is left out as no data.
+    bool readAfresh(int i) {
+      final droppedAt = _dropped[keyOf(i)];
+      return droppedAt != null && started >= droppedAt;
+    }
+
+    final fresh = [
+      for (final i in grid.undecodable)
+        if (!readAfresh(i)) i,
+    ];
+    if (fresh.isNotEmpty) {
+      for (final i in fresh) {
+        _dropped[keyOf(i)] = _fetches;
+        try {
+          await repo.forget(read, zoom, x0 + i % across, y0 + i ~/ across);
+        } on Object catch (e) {
+          _log.warning('Could not drop a damaged lake tile', error: e);
+        }
+      }
+      throw BathymetryFetchException(
+        '${fresh.length} lake tiles would not decode',
+      );
+    }
+    if (grid.undecodable.isNotEmpty) {
+      _log.warning(
+        '${grid.undecodable.length} lake tiles of ${water.id} do not decode '
+        'in the archive; left out',
+      );
+    }
     // A grid read from an older archive is named after that revision and
     // kept provisional: it is drawn, but no row is written, so once the
     // current archive is there the next resolve reads it instead of a
@@ -316,11 +371,15 @@ class _Grid {
     this.rows,
     this.cols,
     this.depths,
+    this.undecodable,
   );
 
   final double originLat, originLon, cellLat, cellLon;
   final int rows, cols;
   final List<double?> depths;
+
+  /// Indexes (as in [_GridJob.tiles]) of the tiles that would not decode.
+  final List<int> undecodable;
 }
 
 /// Decodes the tiles (Terrarium: elevation = R * 256 + G + B / 256 - 32768)
@@ -329,15 +388,21 @@ class _Grid {
 _Grid _buildDepthGrid(_GridJob job) {
   const size = 256;
   final decoded = <int, img.Image>{};
+  final undecodable = <int>[];
   job.tiles.forEach((i, bytes) {
-    final img.Image? image;
+    img.Image? image;
     try {
       image = img.decodeImage(bytes);
     } on Object {
-      return; // a damaged tile is left out, not the whole grid
+      // The decoder throws on some broken data instead of returning null.
+      image = null;
     }
     if (image != null && image.width == size && image.height == size) {
       decoded[i] = image;
+    } else {
+      // Damaged, unlike a tile the archive does not have (no bytes at all)
+      // or a transparent pixel, which are no data.
+      undecodable.add(i);
     }
   });
   final n = 1 << job.zoom;
@@ -388,5 +453,6 @@ _Grid _buildDepthGrid(_GridJob job) {
     rows,
     cols,
     depths,
+    undecodable,
   );
 }
