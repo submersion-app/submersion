@@ -151,17 +151,22 @@ void main() {
     expect(card(tester).enclosed, isFalse);
   });
 
-  for (final (type, enclosed) in [('quarry', true), ('lake', false)]) {
-    testWidgets('a site recorded as fresh water, of type $type', (
+  for (final (water, type, enclosed) in [
+    (WaterType.fresh, 'quarry', true),
+    (WaterType.fresh, 'lake', false),
+    (WaterType.brackish, 'cenote', true),
+    (WaterType.salt, 'reef', false),
+  ]) {
+    testWidgets('a site recorded as ${water.name} water, of type $type', (
       tester,
     ) async {
       await pump(
         tester,
-        waterType: WaterType.fresh,
+        waterType: water,
         types: [SiteTypeEntity.create(id: type, name: type)],
       );
 
-      expect(card(tester).waterType, WaterType.fresh);
+      expect(card(tester).waterType, water);
       expect(card(tester).enclosed, enclosed);
     });
   }

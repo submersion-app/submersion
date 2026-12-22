@@ -103,7 +103,8 @@ list layout, sends nothing.
   Other inland points return no waves, which leaves the wave and sea lines out.
   Near a coast they still return the nearest sea's temperature, so a site with
   no water type shows the sea temperature only where there are waves. A salt or
-  brackish site always shows it.
+  brackish site always shows it, unless it is a quarry, cenote or pool: cut off
+  from the sea, those show neither waves nor its temperature.
 - Six days are requested, so five remain once the strip starts tomorrow.
 - The two are fetched and cached separately. If the sea request fails, the
   weather still shows, with a line saying waves are unavailable, unless the last

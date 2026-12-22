@@ -14,8 +14,8 @@ const _hour = Duration(hours: 1);
 /// tomorrow from 19:00.
 ///
 /// The marine service answers for the nearest water it knows, so whether [sea]
-/// is about this site goes by [waterType] and, in fresh water, on whether the
-/// site is [enclosed]; see [_isSiteWater].
+/// is about this site goes by [waterType] and whether the site is [enclosed];
+/// see [_isSiteWater].
 SiteForecast summarizeForecast({
   required ForecastSeries<WeatherHour> weather,
   ForecastSeries<SeaHour>? sea,
@@ -70,19 +70,18 @@ SiteForecast summarizeForecast({
 /// nearest sea's temperature: right for a sheltered bay, wrong for a quarry.
 /// The wave model covers the Great Lakes too, and those waves come without a
 /// temperature. At a fresh-water site, waves with one are the sea's nearby. An
-/// [enclosed] one on a lake's shore is given the lake's, so it has none.
+/// [enclosed] site is given those of the sea or lake beside it, never its own.
 bool _isSiteWater(
   ForecastSeries<SeaHour> sea,
   WaterType? waterType, {
   required bool enclosed,
 }) {
+  if (enclosed) return false;
   final hasWaves = sea.hours.any((hour) => hour.waveHeight != null);
   return switch (waterType) {
     WaterType.salt || WaterType.brackish => true,
     WaterType.fresh =>
-      !enclosed &&
-          hasWaves &&
-          sea.hours.every((hour) => hour.waterTemp == null),
+      hasWaves && sea.hours.every((hour) => hour.waterTemp == null),
     null => hasWaves,
   };
 }

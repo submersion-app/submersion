@@ -229,7 +229,7 @@ class _CatalogueSiteContent extends ConsumerWidget {
         SiteWeatherSection(
           location: location,
           waterType: waterTypeOrInland(site.waterType, site.typeIds),
-          enclosed: isEnclosedWater(site.typeIds),
+          enclosed: isEnclosedWater(site.waterType, site.typeIds),
         ),
       if (showTides) TideSection(location: location),
       if (location != null)

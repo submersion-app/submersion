@@ -283,6 +283,23 @@ void main() {
     expect(forecast.noSeaHere, isTrue);
   });
 
+  test('a brackish cenote by the coast leaves out the sea', () {
+    // Casa Cenote is brackish, and is answered with the open sea's figures.
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      sea: _series(
+        (time) => SeaHour(time: time, waveHeight: 1.4, waterTemp: 28),
+      ),
+      waterType: WaterType.brackish,
+      enclosed: true,
+      now: DateTime.utc(2026, 12, 21, 12),
+    );
+
+    expect(forecast.seaNow, isNull);
+    expect(forecast.days.map((d) => d.waveHeight), everyElement(isNull));
+    expect(forecast.noSeaHere, isTrue);
+  });
+
   test('only an answer can say there is no sea', () {
     bool noSea(ForecastSeries<SeaHour>? sea) => summarizeForecast(
       weather: _calm(),

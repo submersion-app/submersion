@@ -35,8 +35,8 @@ class SiteWeatherSection extends ConsumerWidget {
   /// Tells the site's own water from a sea nearby; null when not known.
   final WaterType? waterType;
 
-  /// Whether a fresh-water site is cut off from a lake beside it, as a quarry
-  /// is, so the lake's waves are not its own.
+  /// Whether the site is cut off from a sea or lake beside it, as a quarry is,
+  /// so the waves there are not its own.
   final bool enclosed;
 
   @override

@@ -16,14 +16,28 @@ void main() {
     expect(waterTypeOrInland(WaterType.brackish, ['lake']), WaterType.brackish);
   });
 
-  test('an inland type other than a lake is closed off from open water', () {
-    for (final type in ['quarry', 'river', 'spring', 'cenote', 'pool']) {
-      expect(isEnclosedWater(['wreck', type]), isTrue, reason: type);
+  test('fresh water is enclosed at any inland type but a lake', () {
+    for (final water in [WaterType.fresh, null]) {
+      for (final type in ['quarry', 'river', 'spring', 'cenote', 'pool']) {
+        expect(isEnclosedWater(water, ['wreck', type]), isTrue, reason: type);
+      }
+      expect(isEnclosedWater(water, ['lake']), isFalse);
+      expect(isEnclosedWater(water, ['lake', 'quarry']), isFalse);
+      expect(isEnclosedWater(water, ['wreck']), isFalse);
+      expect(isEnclosedWater(water, const []), isFalse);
     }
-    expect(isEnclosedWater(['lake']), isFalse);
-    expect(isEnclosedWater(['lake', 'quarry']), isFalse);
-    expect(isEnclosedWater(['wreck']), isFalse);
-    expect(isEnclosedWater(const []), isFalse);
+  });
+
+  test('salt water is enclosed where it cannot open into the sea', () {
+    for (final water in [WaterType.salt, WaterType.brackish]) {
+      for (final type in ['quarry', 'cenote', 'pool']) {
+        expect(isEnclosedWater(water, ['cave', type]), isTrue, reason: type);
+      }
+      for (final type in ['river', 'spring', 'lake', 'reef']) {
+        expect(isEnclosedWater(water, [type]), isFalse, reason: type);
+      }
+      expect(isEnclosedWater(water, const []), isFalse);
+    }
   });
 
   test('every inland type is one the app has', () {
