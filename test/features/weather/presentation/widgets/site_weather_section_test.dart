@@ -16,6 +16,7 @@ import 'package:submersion/features/weather/presentation/widgets/site_weather/si
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/recording_url_launcher.dart';
 
 const _place = GeoPoint(12.083, -68.283);
 
@@ -217,6 +218,19 @@ void main() {
       tester.getSize(link).height,
       greaterThanOrEqualTo(kMinInteractiveDimension),
     );
+  });
+
+  testWidgets('the credit opens the source', (tester) async {
+    final launcher = useRecordingUrlLauncher();
+    await pump(tester, snapshot: _full());
+
+    await tester.ensureVisible(find.text('Weather data by Open-Meteo.com'));
+    await act(
+      tester,
+      () => tester.tap(find.text('Weather data by Open-Meteo.com')),
+    );
+
+    expect(launcher.launched, ['https://open-meteo.com/']);
   });
 
   testWidgets('follows the units of the diver', (tester) async {
