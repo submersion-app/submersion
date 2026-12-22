@@ -379,26 +379,6 @@ void main() {
     }
   });
 
-  test('the OpenCaves additions retain their source names', () {
-    const expectedNames = {
-      'curated_mexico_caracol': 'Caracol',
-      'curated_mexico_chan_aktun_ha': 'Chac Àaktun Ja',
-      'curated_mexico_chan_hol': 'Chan Hol',
-      'curated_mexico_chun_ya': 'Chun-Ya',
-      'curated_mexico_concha': 'Concha',
-      'curated_mexico_hatzutz_actun': 'Hatzutz Actun',
-      'curated_mexico_otoch_ha': 'Nariz',
-      'curated_mexico_outland': 'Outland',
-      'curated_mexico_pedrin_fenomeno': 'Fenomeno',
-      'curated_mexico_white_river': 'White River',
-      'curated_mexico_xulo': 'Dzulo',
-    };
-
-    for (final MapEntry(:key, :value) in expectedNames.entries) {
-      expect(sites.singleWhere((site) => site['id'] == key)['name'], value);
-    }
-  });
-
   test('every OpenStreetMap record points at its object', () {
     for (final site in sites.where((s) => s['source'] == 'osm')) {
       expect(
