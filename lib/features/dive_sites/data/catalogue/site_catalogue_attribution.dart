@@ -12,7 +12,7 @@ abstract final class SiteCatalogueAttribution {
   /// the Open Database License, and from open wreck and reef registers.
   /// Shipping them means crediting every source, saying the database is
   /// ODbL and offering it, and carrying each publisher's own required
-  /// words. Four sources allow reuse only on their own terms; their
+  /// words. Five sources allow reuse only on their own terms; their
   /// records are named apart, as not part of the ODbL database.
   ///
   /// The sources and their licences are the ones the catalogue file
@@ -93,7 +93,13 @@ https://creativecommons.org/licenses/by/4.0/
 Wikidata. Public domain (CC0 1.0).
 https://www.wikidata.org/wiki/Wikidata:Copyright
 
-The records of the four sources below are not part of that database and
+OpenCaves cave information. Available under Creative Commons
+Attribution-ShareAlike 4.0. Credit OpenCaves and contributors. These records
+are not part of the ODbL database.
+https://opencaves.org/terms
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The records of the five sources below are not part of that database and
 are not licensed under the ODbL. They remain under their publishers' own
 terms.
 

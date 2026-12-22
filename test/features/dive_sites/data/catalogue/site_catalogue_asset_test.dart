@@ -30,7 +30,7 @@ class _FileBundle extends AssetBundle {
 }
 
 /// The sources that ship on their own terms, outside the ODbL database.
-const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf'};
+const _ownTermsSources = {'njdep', 'hi_dar', 'tpwd', 'nc_dmf', 'opencaves'};
 
 // Floors under the shipped catalogue's size. Each catalogue release
 // reaches the app by an intake PR; these catch a release that lost a
@@ -75,6 +75,7 @@ void main() {
       'fknms',
       'nms_ie',
       'wikidata',
+      'opencaves',
       ..._ownTermsSources,
     });
     for (final source in sources.values.cast<Map<String, dynamic>>()) {
@@ -168,7 +169,7 @@ void main() {
       // a register: the app marks the first "Not verified".
       expect(
         site['trust'],
-        const {'curated', 'research'}.contains(site['source'])
+        const {'curated', 'research', 'opencaves'}.contains(site['source'])
             ? 'researched'
             : 'verified',
         reason: id,
@@ -341,6 +342,29 @@ void main() {
     }
   });
 
+  test('the researched cenote additions retain their requested names', () {
+    const expectedNames = {
+      'curated_mexico_carwash': 'Cenote Car Wash (Aktun Ha)',
+      'curated_mexico_chan_aktun_ha': "Chan Aktun Ha (Regina's Backdoor)",
+      'curated_mexico_concha': 'Cenote Concha (Aktun-Hu)',
+      'curated_mexico_hatzutz_actun': 'Cenote Hatzutz Actun (Hatzutz Aktun)',
+      'curated_mexico_kalimba': 'Cenote Kalimba (Calimba)',
+      'curated_mexico_pedrin_fenomeno':
+          'Cenote Pedrín Fenómeno (Pedrin Phenomenon)',
+      'curated_mexico_tak_be_lum': "Cenote Tak Be Lum (Taak Be Lu'um)",
+      'curated_mexico_xulo': 'Cenote Xulo (Dzulo)',
+      'curated_mexico_caracol': 'Cenote Caracol (Dzonot Tucha)',
+      'curated_mexico_chun_ya': 'Cenote Chun-Ya',
+      'curated_mexico_otoch_ha': 'Cenote Otoch Ha (Nariz)',
+      'curated_mexico_outland': 'Cenote Outland',
+      'curated_mexico_white_river': 'Cenote White River',
+    };
+
+    for (final MapEntry(:key, :value) in expectedNames.entries) {
+      expect(sites.singleWhere((site) => site['id'] == key)['name'], value);
+    }
+  });
+
   test('every OpenStreetMap record points at its object', () {
     for (final site in sites.where((s) => s['source'] == 'osm')) {
       expect(
@@ -356,7 +380,10 @@ void main() {
 
     expect(parsed.format, 2);
     expect(parsed.sites, hasLength(sites.length));
-    expect(parsed.sources.map((s) => s.key), containsAll(['osm', 'curated']));
+    expect(
+      parsed.sources.map((s) => s.key),
+      containsAll(['osm', 'curated', 'opencaves']),
+    );
     expect(
       parsed.sites.where((s) => s.kind == CatalogueKind.register),
       hasLength(sites.where((s) => s['kind'] == 'register').length),

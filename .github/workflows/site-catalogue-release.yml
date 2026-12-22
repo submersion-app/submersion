@@ -109,4 +109,4 @@ jobs:
           git push origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "chore(dive-sites): take site catalogue release $TAG" \
-            --body-file pr-body.md
+            --body-file pr-body.md --draft
