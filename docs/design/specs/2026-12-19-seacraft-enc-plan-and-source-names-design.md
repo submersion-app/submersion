@@ -165,10 +165,10 @@ Rejected: a schema change for a case that needs the diver to rename the ZIP
 
 ## Stress test
 
-- *A `.T` that is not Latin-1 or has CRLF:* decoded as Latin-1 like today,
-  lines split on CRLF and LF. Since #6035 decoded as UTF-8 first, which is
-  what the console writes, and as Latin-1 only when the bytes are not valid
-  UTF-8.
+- *A `.T` that is not Latin-1 or has CRLF:* the file is decoded as UTF-8,
+  which is what the console writes, and as Latin-1 only when its bytes are
+  not valid UTF-8 (#6035; before that it was always read as Latin-1). Lines
+  split on CRLF and LF.
 - *A waypoint line with extra spaces or a name with spaces:* the name is the
   rest of the line, trimmed.
 - *A plan with `#3` but fewer or more waypoint lines:* the lines win; the
