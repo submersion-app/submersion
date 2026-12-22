@@ -106,7 +106,11 @@ domain.DivePlan _plan({domain.PlanMode mode = domain.PlanMode.oc}) {
   );
 }
 
-Future<List<int>> _build(domain.DivePlan plan) {
+Future<List<int>> _build(
+  domain.DivePlan plan, {
+  List<PlanSlateProfilePoint> profile = const [],
+  List<PlanSlateSetting> settings = const [],
+}) {
   const engine = PlanEngine();
   const contingency = ContingencyService();
   const rangeService = RangeTableService();
@@ -124,6 +128,8 @@ Future<List<int>> _build(domain.DivePlan plan) {
     deviationTimeMinutes: plan.deviationTimeMinutes ?? 5,
     gfLow: plan.gfLow ?? 50,
     gfHigh: plan.gfHigh ?? 85,
+    profile: profile,
+    settings: settings,
   );
 }
 
@@ -146,6 +152,30 @@ void main() {
     expect(bytes, isNotEmpty);
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
   });
+
+  test(
+    'complete slate context renders profile and effective settings',
+    () async {
+      final plain = await _build(_plan(mode: domain.PlanMode.ccr));
+      final complete = await _build(
+        _plan(mode: domain.PlanMode.ccr),
+        profile: const [
+          PlanSlateProfilePoint(0, 0),
+          PlanSlateProfilePoint(120, 40),
+          PlanSlateProfilePoint(2_400, 6),
+          PlanSlateProfilePoint(3_000, 0),
+        ],
+        settings: const [
+          PlanSlateSetting('Bottom RMV', '15.0 L/min'),
+          PlanSlateSetting('CCR setpoint low', '0.70 bar'),
+          PlanSlateSetting('CCR setpoint high', '1.30 bar'),
+        ],
+      );
+
+      expect(String.fromCharCodes(complete.take(5)), '%PDF-');
+      expect(complete.length, greaterThan(plain.length));
+    },
+  );
 
   test('a plan with notes prints them on the slate (#3533)', () async {
     final plain = await _build(_plan());

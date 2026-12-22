@@ -83,6 +83,8 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   minutes: l10n.pdf_minutes,
   maxPrefix: l10n.pdf_slateMax,
   noEligibleBailoutGas: l10n.plannerCanvas_issue_noEligibleBailoutGas,
+  profile: l10n.plannerMission_profile_title,
+  plannerSettings: l10n.plannerCanvas_rates_title,
   overhead: PlanSlateOverheadLabels(
     team: l10n.plannerOverhead_team_title,
     diver: l10n.plannerOverhead_col_diver,
@@ -120,24 +122,170 @@ Future<PlanExportFile?> planSlateExport(
   final state = results.state;
   // The plan's own values, else the diver's Settings defaults (#3552).
   final resolved = container.read(resolvedPlanEngineConfigProvider);
+  final plan = divePlanFromState(state);
+  final series = buildCanvasSeries(
+    plan: plan,
+    outcome: results.outcome,
+    config: resolved,
+  );
+  final units = UnitFormatter(container.read(settingsProvider));
   final bytes = await const PlanSlatePdfService().buildSlate(
-    plan: divePlanFromState(state),
+    plan: plan,
     outcome: results.outcome,
     localization: localization,
     deviations: results.deviations,
     lostGas: results.lostGas,
     rangeTable: results.rangeTable,
     bailout: results.bailout,
-    units: UnitFormatter(container.read(settingsProvider)),
+    units: units,
     labels: labels,
     deviationDepthDelta: resolved.deviationDepthDelta,
     deviationTimeMinutes: resolved.deviationTimeMinutes,
     gfLow: resolved.gfLow,
     gfHigh: resolved.gfHigh,
+    profile: [
+      for (final point in series.profile)
+        PlanSlateProfilePoint(point.timeSeconds, point.depth),
+    ],
+    settings: _planSlateSettings(plan, resolved, units),
   );
   return (
     bytes: bytes,
     fileName: planSlateFileName(state.name),
     mimeType: 'application/pdf',
   );
+}
+
+List<PlanSlateSetting> _planSlateSettings(
+  DivePlan plan,
+  PlanEngineConfig config,
+  UnitFormatter units,
+) {
+  String minutes(int seconds) => '${(seconds / 60).round()} min';
+  final airBreaks = config.airBreaksFor(plan);
+  final turnRule = config.turnPressureRuleFor(plan);
+  final turn = turnRule == null
+      ? 'Off'
+      : turnRule == TurnPressureRule.custom
+      ? 'Custom (${((config.turnPressureFractionFor(plan) ?? 1 / 3) * 100).round()}%)'
+      : turnRule.name;
+
+  final rows = <PlanSlateSetting>[
+    PlanSlateSetting('GF low / high', '${config.gfLow} / ${config.gfHigh}'),
+    PlanSlateSetting(
+      'Working ppO2',
+      '${config.ppO2Working.toStringAsFixed(2)} bar',
+    ),
+    PlanSlateSetting('Deco ppO2', '${config.ppO2Deco.toStringAsFixed(2)} bar'),
+    PlanSlateSetting('Descent rate', units.formatDepthRate(config.descentRate)),
+    PlanSlateSetting('Ascent rate', units.formatDepthRate(config.ascentRate)),
+    PlanSlateSetting(
+      'Intermediate ascent rate',
+      units.formatDepthRate(config.intermediateAscentRate),
+    ),
+    PlanSlateSetting(
+      'Shallow ascent rate',
+      units.formatDepthRate(config.shallowAscentRate),
+    ),
+    PlanSlateSetting(
+      'Final ascent rate',
+      units.formatDepthRate(config.finalAscentRate),
+    ),
+    PlanSlateSetting('Last stop', units.formatDepth(config.lastStopDepth)),
+    PlanSlateSetting('Gas-switch stop', minutes(config.gasSwitchStopSeconds)),
+    PlanSlateSetting('Bottom RMV', units.formatRmv(config.sacBottom)),
+    PlanSlateSetting('Deco RMV', units.formatRmv(config.sacDeco)),
+    PlanSlateSetting(
+      'Stressed RMV',
+      units.formatRmv(config.sacStressedFor(plan)),
+    ),
+    PlanSlateSetting(
+      'Stressed RMV factor',
+      '${config.sacStressedFactor.toStringAsFixed(1)}x',
+    ),
+    PlanSlateSetting('Problem solving', '${config.problemSolvingMinutes} min'),
+    PlanSlateSetting(
+      'Deviation depth',
+      units.formatDepth(config.deviationDepthDelta),
+    ),
+    PlanSlateSetting('Deviation time', '${config.deviationTimeMinutes} min'),
+    PlanSlateSetting(
+      'Reserve pressure',
+      units.formatPressure(config.reservePressure),
+    ),
+    PlanSlateSetting('Buddy factor', config.buddyFactor.toStringAsFixed(1)),
+    PlanSlateSetting('Turn-pressure rule', turn),
+    PlanSlateSetting(
+      'Air breaks',
+      airBreaks == null
+          ? 'Off'
+          : '${minutes(airBreaks.o2Seconds)} O2 / ${minutes(airBreaks.breakSeconds)} break',
+    ),
+    PlanSlateSetting('Gas model', config.gasModel.name),
+    PlanSlateSetting('CNS warning', '${config.cnsWarningThreshold}%'),
+    PlanSlateSetting('O2 narcotic', config.o2Narcotic ? 'Yes' : 'No'),
+    PlanSlateSetting('END limit', units.formatDepth(config.endLimitMeters)),
+    PlanSlateSetting(
+      'Best-mix END',
+      units.formatDepth(config.bestMixEndMeters),
+    ),
+    PlanSlateSetting('Water', plan.waterType?.displayName ?? 'Salt Water'),
+    if (plan.salinityPpt != null)
+      PlanSlateSetting(
+        'Salinity',
+        '${plan.salinityPpt!.toStringAsFixed(1)} ppt',
+      ),
+    PlanSlateSetting(
+      'Altitude',
+      plan.altitude == null ? 'Sea level' : units.formatDepth(plan.altitude),
+    ),
+  ];
+
+  if (config.ppO2DecoBandsEnabled) {
+    rows.add(
+      PlanSlateSetting(
+        'Deco ppO2 bands',
+        '${config.ppO2DecoBand1.toStringAsFixed(2)} / '
+            '${config.ppO2DecoBand2.toStringAsFixed(2)} / '
+            '${config.ppO2DecoBand3.toStringAsFixed(2)} bar',
+      ),
+    );
+  }
+  if (config.maxO2DepthEnabled) {
+    rows.add(
+      PlanSlateSetting('O2 MOD', units.formatDepth(config.maxO2DepthMeters)),
+    );
+  }
+  if (plan.mode == PlanMode.ccr) {
+    rows.addAll([
+      PlanSlateSetting(
+        'CCR diluent MOD ppO2',
+        '${config.ccrDiluentModPpO2.toStringAsFixed(2)} bar',
+      ),
+      PlanSlateSetting(
+        'CCR setpoint low',
+        '${config.setpointLowFor(plan).toStringAsFixed(2)} bar',
+      ),
+      PlanSlateSetting(
+        'CCR setpoint high',
+        '${config.setpointHighFor(plan).toStringAsFixed(2)} bar',
+      ),
+      PlanSlateSetting(
+        'CCR setpoint switch',
+        units.formatDepth(config.setpointSwitchDepthFor(plan)),
+      ),
+    ]);
+  }
+  if (plan.mode == PlanMode.scr || plan.mode == PlanMode.pscr) {
+    rows.addAll([
+      PlanSlateSetting(
+        'SCR injection',
+        units.formatRmv(config.scrInjectionRateLpm),
+      ),
+      PlanSlateSetting('SCR VO2', units.formatRmv(config.scrVo2Lpm)),
+      PlanSlateSetting('pSCR VO2', units.formatRmv(config.pscrVo2Lpm)),
+      PlanSlateSetting('pSCR ratio', '${config.pscrRatio.toStringAsFixed(0)}%'),
+    ]);
+  }
+  return rows;
 }

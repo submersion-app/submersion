@@ -66,6 +66,11 @@ class PlanSlateLabels {
   /// The overhead section's strings (issue #5534); null leaves it out.
   final PlanSlateOverheadLabels? overhead;
 
+  /// Headings for the complete plan-context sections.
+  final String profile;
+  final String cylinders;
+  final String plannerSettings;
+
   /// A gas's name in the slate's language (issue #5744): air translates,
   /// mix designations do not. Defaults to the English [GasMix.name].
   final String Function(GasMix gas) gasName;
@@ -93,9 +98,30 @@ class PlanSlateLabels {
     required this.minutes,
     required this.maxPrefix,
     required this.noEligibleBailoutGas,
+    this.profile = 'Profile',
+    this.cylinders = 'Cylinders',
+    this.plannerSettings = 'Planner settings',
     this.overhead,
     this.gasName = planSlateEnglishGasName,
   });
+}
+
+/// An effective planner value printed on the slate. Values are resolved
+/// before the PDF service is called, so the slate never labels a value as a
+/// default or an override.
+class PlanSlateSetting {
+  final String label;
+  final String value;
+
+  const PlanSlateSetting(this.label, this.value);
+}
+
+/// A point in the planned depth profile, in seconds and metres.
+class PlanSlateProfilePoint {
+  final double timeSeconds;
+  final double depthMeters;
+
+  const PlanSlateProfilePoint(this.timeSeconds, this.depthMeters);
 }
 
 /// [gas]'s English name, for a slate built without the app's language.
@@ -220,6 +246,8 @@ class PlanSlatePdfService {
     required int deviationTimeMinutes,
     required int gfLow,
     required int gfHigh,
+    List<PlanSlateProfilePoint> profile = const [],
+    List<PlanSlateSetting> settings = const [],
     PdfLocalization? localization,
   }) async {
     // [labels] arrive localized; [localization] picks the fonts and text
@@ -235,6 +263,19 @@ class PlanSlatePdfService {
         textDirection: loc.textDirection,
         build: (context) => [
           _header(plan, outcome, units, labels, gfLow: gfLow, gfHigh: gfHigh),
+          pw.SizedBox(height: 10),
+          if (profile.length > 1) ...[
+            _sectionTitle(labels.profile),
+            _profileChart(profile, units),
+            pw.SizedBox(height: 10),
+          ],
+          _sectionTitle(labels.cylinders),
+          _cylinderTable(plan, outcome, units, labels),
+          if (settings.isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            _sectionTitle(labels.plannerSettings),
+            _settingsTable(settings),
+          ],
           pw.SizedBox(height: 10),
           _sectionTitle(labels.runtimeTable),
           _runtimeTable(outcome, units, labels),
@@ -361,6 +402,172 @@ class PlanSlatePdfService {
       style: const pw.TextStyle(fontSize: 11, fontWeight: pw.FontWeight.bold),
     ),
   );
+
+  pw.Widget _settingsTable(List<PlanSlateSetting> settings) {
+    pw.Widget cell(String text) => pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      child: pw.Text(text, style: const pw.TextStyle(fontSize: 9)),
+    );
+
+    return pw.Table(
+      border: pw.TableBorder.all(width: 0.4),
+      columnWidths: const {0: pw.FlexColumnWidth(2), 1: pw.FlexColumnWidth(3)},
+      children: [
+        for (final setting in settings)
+          pw.TableRow(children: [cell(setting.label), cell(setting.value)]),
+      ],
+    );
+  }
+
+  pw.Widget _cylinderTable(
+    domain.DivePlan plan,
+    PlanOutcome outcome,
+    UnitFormatter units,
+    PlanSlateLabels labels,
+  ) {
+    final usageByTank = {
+      for (final usage in outcome.tankUsages) usage.tankId: usage,
+    };
+
+    pw.Widget cell(String text, {bool header = false}) => pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 8,
+          fontWeight: header ? pw.FontWeight.bold : null,
+        ),
+      ),
+    );
+
+    return pw.Table(
+      border: pw.TableBorder.all(width: 0.4),
+      columnWidths: const {
+        0: pw.FlexColumnWidth(1.5),
+        1: pw.FlexColumnWidth(1.1),
+        2: pw.FlexColumnWidth(1.1),
+        3: pw.FlexColumnWidth(1.1),
+        4: pw.FlexColumnWidth(1.1),
+        5: pw.FlexColumnWidth(1.1),
+        6: pw.FlexColumnWidth(1.1),
+      },
+      children: [
+        pw.TableRow(
+          children: [
+            cell('Name', header: true),
+            cell('Role', header: true),
+            cell('Gas', header: true),
+            cell('Size', header: true),
+            cell('Start', header: true),
+            cell('Used', header: true),
+            cell('End', header: true),
+          ],
+        ),
+        for (final tank in plan.tanks)
+          pw.TableRow(
+            children: [
+              cell(tank.name ?? labels.gasName(tank.gasMix)),
+              cell(tank.role.displayName),
+              cell(labels.gasName(tank.gasMix)),
+              cell(units.formatTankVolume(tank.volume, tank.workingPressure)),
+              cell(units.formatPressure(tank.startPressure)),
+              cell(
+                usageByTank[tank.id] == null
+                    ? '--'
+                    : units.formatVolume(usageByTank[tank.id]!.litersUsed),
+              ),
+              cell(
+                usageByTank[tank.id] == null
+                    ? '--'
+                    : units.formatPressure(
+                        usageByTank[tank.id]!.remainingPressure,
+                      ),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  pw.Widget _profileChart(
+    List<PlanSlateProfilePoint> profile,
+    UnitFormatter units,
+  ) {
+    const width = 510.0;
+    const height = 132.0;
+    const left = 28.0;
+    const right = 8.0;
+    const top = 8.0;
+    const bottom = 18.0;
+    final maxTime = profile.last.timeSeconds <= 0
+        ? 1
+        : profile.last.timeSeconds;
+    final maxDepth = profile.fold<double>(
+      0,
+      (max, point) => point.depthMeters > max ? point.depthMeters : max,
+    );
+    const chartWidth = width - left - right;
+    const chartHeight = height - top - bottom;
+    double x(double seconds) => left + chartWidth * seconds / maxTime;
+    double y(double depth) =>
+        top + chartHeight * depth / (maxDepth == 0 ? 1 : maxDepth);
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.SizedBox(
+          width: width,
+          height: height,
+          child: pw.CustomPaint(
+            size: const PdfPoint(width, height),
+            painter: (canvas, size) {
+              canvas
+                ..setStrokeColor(PdfColors.grey400)
+                ..setLineWidth(0.5);
+              for (final fraction in [0.0, 0.5, 1.0]) {
+                final yy = y(maxDepth * fraction);
+                canvas
+                  ..moveTo(left, yy)
+                  ..lineTo(width - right, yy)
+                  ..strokePath();
+              }
+              canvas
+                ..setStrokeColor(PdfColors.black)
+                ..setLineWidth(1.5)
+                ..moveTo(
+                  x(profile.first.timeSeconds),
+                  y(profile.first.depthMeters),
+                );
+              for (final point in profile.skip(1)) {
+                canvas.lineTo(x(point.timeSeconds), y(point.depthMeters));
+              }
+              canvas.strokePath();
+              canvas
+                ..setLineWidth(0.7)
+                ..moveTo(left, top)
+                ..lineTo(left, height - bottom)
+                ..lineTo(width - right, height - bottom)
+                ..strokePath();
+            },
+          ),
+        ),
+        pw.Row(
+          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+          children: [
+            pw.Text('0 min', style: const pw.TextStyle(fontSize: 7)),
+            pw.Text(
+              '${(maxTime / 60).round()} min',
+              style: const pw.TextStyle(fontSize: 7),
+            ),
+            pw.Text(
+              units.formatDepth(maxDepth),
+              style: const pw.TextStyle(fontSize: 7),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 
   pw.Widget _subTitle(String text) => pw.Padding(
     padding: const pw.EdgeInsets.only(top: 3, bottom: 2),
