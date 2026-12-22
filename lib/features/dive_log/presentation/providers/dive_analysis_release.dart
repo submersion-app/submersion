@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_memo.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 
 /// Whether [diveId]'s analysis, or the decoded inputs it reads, is loaded.
@@ -22,6 +23,7 @@ bool isDiveAnalysisLoaded(ProviderContainer container, String diveId) =>
 /// with several sources also read its per-source buckets.
 void releaseDiveAnalysis(Ref ref, String diveId) {
   ref.invalidate(profileAnalysisProvider(diveId));
+  ref.invalidate(profileAnalysisMemoProvider(diveId));
   ref.invalidate(diveAnalysisSeriesProvider(diveId));
   ref.invalidate(analysisDiveProvider(diveId));
   ref.invalidate(sourceProfilesProvider(diveId));

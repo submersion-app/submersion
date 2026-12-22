@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 
 import 'package:submersion/core/constants/sort_options.dart';
@@ -61,18 +62,24 @@ class SafetyReviewSweep {
   /// analysed in that window (#4254).
   static const warmTrail = 8;
 
+  /// How often a cancel is looked for while a dive is being analysed.
+  static const cancelPollInterval = Duration(milliseconds: 250);
+
   /// Analyzes every dive matching [diverId] (null means every diver), or
   /// exactly [diveIds] when supplied.
   ///
   /// Pass [diveIds] when the caller has already resolved the set and the
-  /// container is scoped to match it — the post-restore sweep runs one pass per
+  /// container is scoped to match it: the post-restore sweep runs one pass per
   /// diver, each in a container pinned to that diver's settings, so it supplies
   /// the ids rather than re-deriving them here. [diverId] is ignored then.
   ///
   /// [onProgress] fires once with (0, total) to size a progress bar, then after
-  /// each dive. [isCancelled] is polled before each dive; returning true stops
-  /// the sweep and yields a result with `cancelled: true`. Cancelling is
-  /// lossless -- unswept dives still compute lazily on first view.
+  /// each dive. [isCancelled] is polled before each dive and every
+  /// [cancelPollInterval] during one, since a long decompression dive can take
+  /// minutes to analyse (#6050); returning true stops the sweep and yields a
+  /// result with `cancelled: true`. A dive cut short is left to finish on its
+  /// own and is not counted. Cancelling is lossless: unswept dives still
+  /// compute lazily on first view.
   ///
   /// [recompute] grades every dive again, even one whose stored review is
   /// current for this engine and these settings. The manual "Analyze all
@@ -113,6 +120,8 @@ class SafetyReviewSweep {
           id,
     };
     final trail = ListQueue<String>();
+    // The dive a cancel cut short, still being analysed.
+    Future<void>? abandoned;
 
     try {
       for (final diveId in ids) {
@@ -145,11 +154,20 @@ class SafetyReviewSweep {
           // would never complete if the review were invalidated mid-load
           // (#3807).
           _ref.invalidate(safetyReviewProvider(diveId));
-          await _ref.container.awaitFuture(
+          final review = _ref.container.awaitFuture(
             recompute
                 ? safetyReviewRecomputeProvider(diveId).future
                 : safetyReviewProvider(diveId).future,
           );
+          if (!await _finishedBeforeCancel(review, isCancelled)) {
+            abandoned = review;
+            if (!heldBefore.contains(diveId)) trail.addLast(diveId);
+            return SafetyReviewSweepResult(
+              swept: swept,
+              failed: failed,
+              cancelled: true,
+            );
+          }
         } catch (_) {
           // A dive that fails analysis (corrupt profile) must not abort the
           // sweep; it stays unanalyzed. Counted so callers can report
@@ -170,9 +188,54 @@ class SafetyReviewSweep {
         cancelled: false,
       );
     } finally {
-      // Finished or cancelled, nothing reads the trail any more.
-      trail.forEach(_release);
+      if (abandoned == null) {
+        // Finished, or cancelled between dives: nothing reads the trail any
+        // more.
+        trail.forEach(_release);
+      } else {
+        // The dive still being analysed reads the ones before it, so letting
+        // go of those now would only have it analyse them again.
+        unawaited(_releaseWhenSettled(abandoned, trail));
+      }
     }
+  }
+
+  /// Waits for [review], or for [isCancelled] to turn true first. Returns
+  /// whether the review finished; one that failed throws its error here.
+  Future<bool> _finishedBeforeCancel(
+    Future<void> review,
+    bool Function()? isCancelled,
+  ) async {
+    if (isCancelled == null) {
+      await review;
+      return true;
+    }
+    final cancelled = Completer<bool>();
+    final poll = Timer.periodic(cancelPollInterval, (_) {
+      if (!cancelled.isCompleted && isCancelled()) cancelled.complete(false);
+    });
+    try {
+      return await Future.any([review.then((_) => true), cancelled.future]);
+    } finally {
+      poll.cancel();
+    }
+  }
+
+  /// Releases [diveIds] once [review] finishes, however it ends. A container
+  /// disposed by then has let go of them itself.
+  Future<void> _releaseWhenSettled(
+    Future<void> review,
+    Iterable<String> diveIds,
+  ) async {
+    try {
+      await review;
+    } catch (_) {
+      // Its sweep has already returned, so nobody is left to report it to.
+      // The dive stays unanalysed and computes on first view.
+    }
+    if (!_ref.mounted) return;
+    // Newest first: each dive reads the ones before it.
+    diveIds.toList().reversed.forEach(_release);
   }
 
   /// Frees what reviewing [diveId] loaded: its review entry, which watches

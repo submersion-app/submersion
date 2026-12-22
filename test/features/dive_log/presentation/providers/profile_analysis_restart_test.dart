@@ -1,0 +1,180 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_run.dart';
+import 'package:submersion/features/dive_log/presentation/providers/safety_review_sweep.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
+
+/// A write to any dive invalidates every dive's analysis. A long
+/// decompression dive takes longer to analyse than a sync or an import leaves
+/// between two writes, so an analysis that started over on each of them never
+/// finished, and the safety review waiting on it hung (#6050).
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppDatabase db;
+
+  // Past the tick's debounce, and the rebuild it starts.
+  final settle = DiveRepository.changeTickDebounce * 2;
+
+  Future<void> insertDive(String id, DateTime at) async {
+    final entry = at.millisecondsSinceEpoch;
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: Value(id),
+            diverId: const Value('diver-a'),
+            diveDateTime: Value(entry),
+            entryTime: Value(entry),
+            exitTime: Value(entry + const Duration(minutes: 11).inMilliseconds),
+            createdAt: Value(entry),
+            updatedAt: Value(entry),
+          ),
+        );
+    final depths = <double>[0, 10, 20, 30, 30, 30, 20, 10, 6, 6, 3, 0];
+    await ProfileSeriesRepository().insertSeries(
+      diveId: id,
+      samples: [
+        for (var s = 0; s < depths.length; s++)
+          ProfileSample(timestamp: s * 60, depth: depths[s]),
+      ],
+    );
+  }
+
+  Future<void> writeNotes(String id, String notes) => (db.update(
+    db.dives,
+  )..where((t) => t.id.equals(id))).write(DivesCompanion(notes: Value(notes)));
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    final created = DateTime.utc(2026, 6).millisecondsSinceEpoch;
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion(
+            id: const Value('diver-a'),
+            name: const Value('Diver A'),
+            createdAt: Value(created),
+            updatedAt: Value(created),
+          ),
+        );
+    // Two dives of one day, the second reading the first's residual load, and
+    // one a month later that neither reads.
+    await insertDive('first', DateTime.utc(2026, 6, 1, 9));
+    await insertDive('second', DateTime.utc(2026, 6, 1, 12));
+    await insertDive('unrelated', DateTime.utc(2026, 7, 1, 9));
+  });
+
+  tearDown(() => tearDownTestDatabase());
+
+  /// The dives analysed, in order, one entry per run. [holdAt] keeps that
+  /// dive's runs from finishing until [gate] completes.
+  (ProviderContainer, List<String>) makeContainer({
+    required String holdAt,
+    required Completer<void> gate,
+    required Completer<void> started,
+  }) {
+    final runs = <String>[];
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        safetyReviewEnabledProvider.overrideWithValue(true),
+        profileAnalysisRunProvider.overrideWithValue((input) async {
+          runs.add(input.diveId);
+          if (input.diveId == holdAt) {
+            if (!started.isCompleted) started.complete();
+            await gate.future;
+          }
+          return runProfileAnalysis(input);
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    return (container, runs);
+  }
+
+  test('a write to another dive does not start a running analysis '
+      'over', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'first',
+      gate: gate,
+      started: started,
+    );
+
+    final sweep = container
+        .read(safetyReviewSweepProvider)
+        .run(diveIds: ['first'], recompute: true);
+    await started.future;
+    for (var i = 0; i < 2; i++) {
+      await writeNotes('unrelated', 'note $i');
+      await Future<void>.delayed(settle);
+    }
+    expect(runs, ['first']);
+
+    gate.complete();
+    expect((await sweep).swept, 1);
+    expect(runs, ['first']);
+  });
+
+  test('a write does not analyse the dives before it again either', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'second',
+      gate: gate,
+      started: started,
+    );
+
+    final sweep = container
+        .read(safetyReviewSweepProvider)
+        .run(diveIds: ['first', 'second'], recompute: true);
+    await started.future;
+    for (var i = 0; i < 3; i++) {
+      await writeNotes('unrelated', 'note $i');
+      await Future<void>.delayed(settle);
+    }
+    gate.complete();
+
+    expect((await sweep).swept, 2);
+    expect(runs, ['first', 'second']);
+  });
+
+  test('a change to the dive itself is analysed', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'first',
+      gate: gate,
+      started: started,
+    );
+
+    final sweep = container
+        .read(safetyReviewSweepProvider)
+        .run(diveIds: ['first'], recompute: true);
+    await started.future;
+    await (db.update(db.dives)..where((t) => t.id.equals('first'))).write(
+      const DivesCompanion(
+        gradientFactorLow: Value(20),
+        gradientFactorHigh: Value(60),
+      ),
+    );
+    await Future<void>.delayed(settle);
+    gate.complete();
+
+    expect((await sweep).swept, 1);
+    expect(runs, ['first', 'first']);
+  });
+}

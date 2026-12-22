@@ -1005,26 +1005,29 @@ class BuhlmannAlgorithm {
     SchedulePolicy? policy,
     int clockStartSeconds = 0,
   }) {
-    final plan = ascentGas ?? FixedAscentGas(fN2: fN2, fHe: fHe);
-    final p = policy ?? _defaultPolicy();
     final stops = calculateDecoSchedule(
       currentDepth: currentDepth,
-      ascentGas: plan,
+      ascentGas: ascentGas ?? FixedAscentGas(fN2: fN2, fHe: fHe),
       policy: policy,
       clockStartSeconds: clockStartSeconds,
     );
+    return _ttsOf(stops, currentDepth: currentDepth, policy: policy);
+  }
 
-    int tts = 0;
-    for (final stop in stops) {
-      tts += stop.durationSeconds;
-    }
-    tts += p.ascentTravelSeconds(
-      fromDepth: currentDepth,
-      stopDepths: stops.map((s) => s.depthMeters),
-      gasSwitchOnlyDepths: gasSwitchOnlyDepthsOf(stops),
-    );
-
-    return tts;
+  /// The time to surface of an ascent from [currentDepth] that holds [stops]:
+  /// every stop, plus the travel between them.
+  int _ttsOf(
+    List<DecoStop> stops, {
+    required double currentDepth,
+    SchedulePolicy? policy,
+  }) {
+    final held = stops.fold(0, (total, stop) => total + stop.durationSeconds);
+    return held +
+        (policy ?? _defaultPolicy()).ascentTravelSeconds(
+          fromDepth: currentDepth,
+          stopDepths: stops.map((s) => s.depthMeters),
+          gasSwitchOnlyDepths: gasSwitchOnlyDepthsOf(stops),
+        );
   }
 
   /// Get current decompression status.
@@ -1073,11 +1076,9 @@ class BuhlmannAlgorithm {
     if (ndl < 0) {
       // In deco: full obligation (ascent + deco stops). The mandatory deco
       // stops supersede any recommended safety stop, so it is not reported.
-      tts = calculateTts(
-        currentDepth: currentDepth,
-        ascentGas: plan,
-        policy: policy,
-      );
+      // Taken from the stops above: working the schedule out is most of the
+      // cost of a sample in deco, and calculateTts would do it again.
+      tts = _ttsOf(stops, currentDepth: currentDepth, policy: policy);
       safetyStop = 0;
     } else {
       // No deco obligation: TTS is the direct ascent to the surface at the
