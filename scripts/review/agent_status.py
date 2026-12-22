@@ -44,10 +44,14 @@ from pathlib import Path
 
 ACTIVE_SECONDS = 120
 # A patch was read: not a summary (--stat and friends) and not one file's
-# content at a commit (`git show <sha>:<path>`).
+# content at a commit (`git show <rev>:<path>`). Global git options may come
+# first (`git -C <dir> diff`, `git --no-pager diff`); a drive letter (`C:/`)
+# is a path, not `<rev>:<path>`.
 DIFF_FETCHED = re.compile(
     r"(gh pr diff|pulls/\d+/files|vnd\.github\.diff|"
-    r"git (diff|show)\b(?![^|&;\n]*(--stat|--shortstat|--numstat|--name-only|--name-status|\S:\S)))"
+    r"\bgit(\s+(-C\s+\S+|-c\s+\S+|--no-pager|--git-dir=\S+|--work-tree=\S+))*\s+(diff|show)\b"
+    r"(?![^|&;\n]*(--stat|--shortstat|--numstat|--name-only|--name-status|"
+    r"[\w.~^@{}-]{2,}:(?![/\\])\S)))"
 )
 # The tool an agent calls to hand its result back; after it, the agent is done.
 HAND_BACK = "SubagentHandback"

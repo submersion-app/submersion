@@ -253,7 +253,7 @@ class FilesFromGitTest(unittest.TestCase):
 
         files = depth.files_from_git("main...HEAD", run=fake_run)
         self.assertEqual([f["filename"] for f in files], ["lib/a.dart", "assets/b.png"])
-        self.assertEqual(files[0]["patch"], "+patch of lib/a.dart")
+        self.assertEqual(files[0]["patch"], "+patch of :(top)lib/a.dart")
         self.assertIn("--no-renames", seen[0])
         self.assertIn("-z", seen[0])
 
@@ -276,7 +276,7 @@ class FilesFromGitTest(unittest.TestCase):
             git("add", ".")
             git("commit", "-q", "-m", "b")
             cwd = os.getcwd()
-            os.chdir(repo)
+            os.chdir(os.path.join(repo, "android"))
             try:
                 files = depth.files_from_git("HEAD~1...HEAD")
             finally:

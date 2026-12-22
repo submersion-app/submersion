@@ -75,16 +75,18 @@ the assistant's version.
 |---|---|---|
 | `low` | no line of code changed | about 7.5 % |
 | `high` | everything else | about 92.5 % |
-| extra `xhigh` | a risk question is answered yes; only the affected files, in one extra run | depends on the PR |
+| extra `xhigh` | a risk question is answered yes; one extra run on the same target | depends on the PR |
 
 - No `medium`: every run has a fixed base cost however small the diff, which
   dominates on small PRs. A middle depth would save little and review less.
-- Risky files go into **one** extra run, not one run per file, for the same
-  reason.
+- The extra run reviews the whole change again at `xhigh`. `/code-review`
+  has no path filter for a PR or branch, and a run on bare file paths has no
+  diff to review, so narrowing it to the risky files would review the wrong
+  thing. The risky files are listed in the report.
 - No size limit on `xhigh`: large changes to the database or import are where
   a missed bug costs most.
-- No size threshold that sends the whole diff to `xhigh`: large PRs are
-  common (10 % have more than about 2,000 lines of code).
+- Size alone never sends a PR to `xhigh`: large PRs are common (10 % have
+  more than about 2,000 lines of code); only a risk does.
 - `max` and `ultra` only when asked for with `--depth`.
 - The rules are fixed once from the data below and do not adjust themselves.
 
@@ -170,9 +172,13 @@ raise shows a short reason, locally and on GitHub
   Findings outside the changed lines go into the review body, because GitHub
   rejects inline comments there.
 - Pre-existing findings are never posted.
-- Before sending, every comment is checked for text that must not reach
-  GitHub in this project: tool attribution, local home paths, e-mail
-  addresses, bare @mentions. A hit stops the post.
+- Before sending, every comment, path and the header are checked for text
+  that must not reach GitHub in this project: tool attribution, local home
+  paths, e-mail addresses, absolute paths. A hit stops the post. A bare
+  `@name` (a Dart annotation, usually) is put in a code span instead, so it
+  notifies nobody.
+- For a branch, the evidence must show a diff against the upstream base: a
+  fork's `main` can lag far behind and would review someone else's changes.
 - No GitHub access (cloud session without rights, `gh` not signed in): the
   whole review is printed as one comment to paste by hand.
 
@@ -214,13 +220,10 @@ pre-existing as a plain quote, the checklist in a compact table, details last.
   whether it is working, waiting on a sub-agent, done or silent, with its
   last step. The skill gives an expected duration and checks the status when
   it is clearly exceeded.
-- **Final check:** the review agent removes the worktree and branch it
-  created, by the exact names it recorded, the refs `/code-review` created for
-  this target, and its temporary files. Other sessions work on the same
-  repository at the same time, so anything else that appeared during the run
-  is left alone. Helper branches and folders carry the head commit and the
-  time, so a run that was cut short or one running in parallel never collides
-  with another.
+- **Final check:** the review creates no worktree or branch of its own. It
+  removes the refs `/code-review` created for this target and its temporary
+  files. Other sessions work on the same repository at the same time, so
+  anything else that appeared during the run is left alone.
 
 ## Portability
 
@@ -256,7 +259,5 @@ skills are shared.
 
 - Whether `/code-review` runs unchanged in cloud sessions, and whether a
   session there may post reviews, is not yet verified.
-- `/code-review <paths>` may review whole files rather than only their diff;
-  this affects how expensive the extra `xhigh` run is.
 - When the assistant is too old to have `/code-review`, the run fails and the
   report says so; there is no version check up front.

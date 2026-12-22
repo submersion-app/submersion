@@ -116,9 +116,8 @@ count changes, while the question only means deco, gas, depth, pressure or time
 values), correct it to no and list it in the report as corrected, with the
 reason. Fixed detections from `review_depth.py` are never corrected.
 
-At least one yes (fixed, or after this check): collect all affected files for
-**one** extra `xhigh` run (`xhigh_files`). One run, because every run has the
-same base cost however few files it covers.
+At least one yes (fixed, or after this check): collect all affected files
+(`xhigh_files`) and do **one** extra `xhigh` run (step 4).
 
 ## 4. Review
 
@@ -147,28 +146,29 @@ Arguments:
   a PR in `submersion-app/submersion`, the full address
   `https://github.com/<REPO>/pull/<n>` for another `<REPO>`, the branch for a
   branch.
-- Extra run on risk: `xhigh --include-nits --include-pre-existing --max-findings all <paths>`.
-  For a PR it needs the files as they are in the PR. Branch and folder carry
-  the head and the time, so a run that was cut short or one running in
-  parallel never gets in the way (`<stamp>`: `HHMMSS` now):
-  `git -C <MAIN> fetch <REMOTE> +pull/<n>/head:review-<n>-<head7>-<stamp>`, then
-  `git -C <MAIN> worktree add <MAIN>-review-<n>-<head7>-<stamp> review-<n>-<head7>-<stamp>`
-  (a sibling of the main folder). Record both names for the final check.
-  Pass the paths as absolute paths inside that folder
-  (`<MAIN>-review-<n>-<head7>-<stamp>/<path>`): `/code-review` runs where you
-  are, so repository-relative paths would review the main folder's version.
-  For a branch, use absolute paths inside `<WORK>`.
+- Extra run on risk: `xhigh --include-nits --include-pre-existing --max-findings all <target>`,
+  the same target as the main run. `/code-review` has no path filter for a
+  PR or branch, and file paths alone give it no diff to review, so the extra
+  run covers the whole change; the risky files are listed in the report.
+  Run it after the main run, never in parallel.
 
 Evidence from the logs, after every run:
 
 `<PY> -I <SCRIPTS>/agent_status.py --hours 1 --newest-child "<your description>" --exclude "Risk checklist"`
 
 It returns the sub-agent you started last apart from the checklist (the
-`/code-review` agent or the wrapper) with its own sub-agents, as JSON. What counts:
+`/code-review` agent or the wrapper) with its own sub-agents, as JSON. Note
+the `id` of its first entry: the extra run must show a different `id`,
+otherwise its evidence is the main run's and does not count. What counts:
 
 - `diff_read: true`: the diff was fetched there (`gh pr diff`, `git diff`, ...).
   Only then does "(none)" mean "no findings"; put the evidence in `evidence`
   (for example "code-review agent: gh pr diff 1234").
+- The right diff: for a branch, the diff command in `calls` must name
+  `<REMOTE>/main` or the merge base of step 1. Another base (such as the
+  fork's `main`, which may lag far behind) reviews a different change:
+  report it as a problem, status `partial`. For a PR, the diff must come from
+  the PR (`gh pr diff <n>`, `pulls/<n>`, or the PR's head).
 - `diff_read: false` or `found: false`: retry the run once; if that fails too,
   report the problem (status `partial` or `failed`).
 - With a wrapper: if it used tools other than `Skill` and the hand-back tool
@@ -233,25 +233,21 @@ when needed):
 
 Run the three commands of step 0 again and compare. Other sessions work on
 the same repository at the same time, so something new is not necessarily
-from this run. Remove only what this run provably created:
+from this run. This run creates no worktree or branch of its own; remove only:
 
-- the worktree from step 4, by the exact name you recorded:
-  `git -C <MAIN> worktree remove --force <path>`
-- the branch from step 4, by the exact name you recorded:
-  `git -C <MAIN> branch -D <name>`
 - new refs under `refs/remotes/review/` whose name contains this target's
   `<slug>` (`/code-review` creates them with `git fetch`):
   `git -C <MAIN> update-ref -d <ref>`
 
-Any other new worktree or branch belongs to another session: never remove it,
-only mention it in `evidence`.
+Any new worktree or branch belongs to another session: never remove it, only
+mention it in `evidence`.
 
 Also delete every temporary file this run created (for example the diff file of
 step 3); only those, no other files in the temp folder.
 
 Never touch what was there before. Something cannot be removed: report it as
 a problem (status `partial`). Put the outcome in `evidence` (for example
-"final check: 1 worktree, 1 ref, 1 temp file removed, otherwise unchanged").
+"final check: 1 ref, 1 temp file removed, otherwise unchanged").
 
 ## 10. Answer
 

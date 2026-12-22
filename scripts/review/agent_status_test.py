@@ -157,8 +157,15 @@ class TreeTest(unittest.TestCase):
             with self.subTest(call=call):
                 self.agents[4]["calls"] = [call]
                 self.assertFalse(status.newest_child(self.agents, "PR review 12")["diff_read"])
-        self.agents[4]["calls"] = ["Bash git show abc123"]
-        self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
+        for call in (
+            "Bash git show abc123",
+            "Bash git -C C:/work/repo diff upstream/main...abc",
+            "Bash git --no-pager diff a...b -- C:/work/repo/lib",
+            "Bash cd C:/work/repo && git diff a...b",
+        ):
+            with self.subTest(call=call):
+                self.agents[4]["calls"] = [call]
+                self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
 
     def test_newest_child_without_a_diff(self):
         agents = self.agents[:3]

@@ -49,14 +49,18 @@ WEIGHTS = ("Critical", "Medium", "Low")
 FORBIDDEN_NAMES = re.compile(
     r"((?<![.\w$])claude\b(?!\.md)|\banthropic\b|co-authored-by)", re.IGNORECASE
 )
-# Personal home paths and contact details, case-sensitive so API paths such as
-# /users/ and CI home folders (/home/runner/) do not count.
+# Personal home paths and e-mail addresses. Windows paths in any case; the
+# macOS and Linux ones case-sensitive, so API paths such as /users/ and CI
+# home folders (/home/runner/) do not count.
 FORBIDDEN_PERSONAL = re.compile(
-    r"([A-Za-z]:\\Users\\|/Users/|/home/(?!runner/)[^/\s]+/|"
-    r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|(?<![\w`])@[A-Za-z])"
+    r"((?i:[a-z]:[\\/]users[\\/])|/Users/|/home/(?!runner/)[^/\s]+/|"
+    r"\b[\w.+-]+@[\w-]+\.[A-Za-z]{2,}\b)"
 )
+# A bare @name would notify a GitHub user; Dart annotations look the same.
+# Wrapping it in a code span keeps the text and notifies nobody.
+MENTION = re.compile(r"(?<![\w`.+-])@([A-Za-z][\w-]*)(?![\w.-]*\.[A-Za-z]{2,}\b)")
 REQUIRED = ("head", "model", "depth", "files_changed", "findings")
-FINDING_KEYS = ("path", "line", "comment", "example")
+FINDING_KEYS = ("path", "line", "comment", "example", "weight")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 # Model IDs carry the vendor name as a prefix; the header names the model
 # by family and version only.
@@ -76,11 +80,17 @@ def weight_of(finding):
     return None
 
 
+def defuse_mentions(text):
+    return MENTION.sub(r"`@\1`", str(text))
+
+
 def comment_body(finding):
     head = "**%s**" % weight_of(finding)
     if finding.get("raised"):
-        head += " (raised from %s: %s)" % (finding["severity"], finding["raised"])
-    return "%s: %s\n\nExample: %s" % (head, finding["comment"], finding["example"])
+        head += " (raised from %s: %s)" % (finding.get("severity") or "unknown", finding["raised"])
+    return defuse_mentions(
+        "%s: %s\n\nExample: %s" % (head, finding["comment"], finding["example"])
+    )
 
 
 def _plural(count, word):
@@ -193,7 +203,12 @@ def main(argv=None):
     if not isinstance(result, dict) or missing_keys(result):
         print("PROBLEM: result file incomplete: %s" % (missing_keys(result) if isinstance(result, dict) else "not an object"))
         return 1
-    only = {int(x) for x in args.only.split(",")} if args.only else None
+    only = None
+    if args.only:
+        try:
+            only = {int(x) for x in args.only.split(",")}
+        except ValueError:
+            parser.error("--only takes finding numbers separated by commas, such as 1,3")
     built = build(result, only, with_model=not args.without_model)
     if not built["selected"]:
         print("Nothing to post.")

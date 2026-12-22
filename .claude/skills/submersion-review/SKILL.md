@@ -84,9 +84,8 @@ starts.
    2 minutes, `high`: about 4 to 6, an extra `xhigh` pass: about 10 more) and
    that they can ask for the status.
 
-The review agent writes outside the repository: the system temp folder, the
-result folder `<config>/submersion-review/` and, for an extra pass on a PR, a
-worktree next to the main folder. A background agent cannot ask for
+The review agent writes outside the repository: the system temp folder and
+the result folder `<config>/submersion-review/`, nothing else. A background agent cannot ask for
 permission; if a write is refused, it reports the problem and the review
 ends as incomplete.
 
@@ -97,7 +96,10 @@ ends as incomplete.
   more than twice: run `<PY> -I <SCRIPTS>/agent_status.py --hours 1` and
   explain the rows for "PR review <target> <HHMM>" and its sub-agents: working,
   waiting on sub-agent (not stuck), done, or silent since, with the last step.
-  Silent for more than 10 minutes: offer to stop it.
+  Silent for more than 10 minutes: offer to stop it. After stopping, delete
+  its temporary diff file (`submersion-review-<slug>-<head7>.diff` in the
+  system temp folder) and new refs under `refs/remotes/review/` that name the
+  target; the review creates no worktree or branch of its own.
 
 ## 4. Show the report
 

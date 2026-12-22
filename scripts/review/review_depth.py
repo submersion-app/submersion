@@ -210,7 +210,9 @@ def files_from_git(rng, run=None):
         if len(parts) != 3 or not parts[2]:
             continue
         additions, deletions, path = parts
-        patch = run(_DIFF + ["-U0", rng, "--", path])
+        # numstat names paths from the top of the repository; :(top) reads
+        # them from there too when the script runs in a subfolder.
+        patch = run(_DIFF + ["-U0", rng, "--", ":(top)" + path])
         files.append(
             {"filename": path, "additions": additions, "deletions": deletions, "patch": patch}
         )
