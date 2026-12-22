@@ -1,0 +1,111 @@
+import 'dart:convert';
+
+import 'package:clock/clock.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/weather/data/repositories/forecast_cache_dao.dart';
+import 'package:submersion/features/weather/data/repositories/site_forecast_repository.dart';
+import 'package:submersion/features/weather/data/services/forecast_service.dart';
+import 'package:submersion/features/weather/presentation/providers/site_forecast_providers.dart';
+
+const _request = (location: GeoPoint(12.083, -68.283), includeSea: false);
+
+final _body = jsonEncode({
+  'utc_offset_seconds': 0,
+  'hourly': {
+    'time': ['2026-12-21T12:00'],
+    'temperature_2m': [26],
+  },
+});
+
+/// Keeps rows in memory: a database's own timers do not run on a fake clock.
+class _MemoryCache implements ForecastCacheDao {
+  final _rows = <ForecastSource, ({String body, DateTime fetchedAt})>{};
+
+  @override
+  Future<({String body, DateTime fetchedAt})?> read(
+    ForecastSource source,
+    GeoPoint point,
+  ) async => _rows[source];
+
+  @override
+  Future<void> write(ForecastSource source, GeoPoint point, String body) async {
+    _rows[source] = (body: body, fetchedAt: clock.now().toUtc());
+  }
+}
+
+void main() {
+  /// Runs [body] with a container whose requests take a second and count.
+  void run(
+    void Function(FakeAsync async, ProviderContainer container, List<Uri> sent)
+    body,
+  ) {
+    fakeAsync((async) {
+      final sent = <Uri>[];
+      final container = ProviderContainer(
+        overrides: [
+          siteForecastRepositoryProvider.overrideWithValue(
+            SiteForecastRepository(
+              cache: _MemoryCache(),
+              service: ForecastService(
+                client: MockClient((request) async {
+                  sent.add(request.url);
+                  await Future<void>.delayed(const Duration(seconds: 1));
+                  return http.Response(_body, 200);
+                }),
+              ),
+            ),
+          ),
+        ],
+      );
+      body(async, container, sent);
+      container.dispose();
+    }, initialTime: DateTime.utc(2026, 12, 21, 12));
+  }
+
+  test('asks again soon after an hour while watched, not before', () {
+    run((async, container, sent) {
+      container.listen(siteForecastProvider(_request), (_, _) {});
+
+      async.elapse(const Duration(minutes: 59));
+      expect(sent, hasLength(1));
+      async.elapse(const Duration(minutes: 12));
+      expect(sent, hasLength(2));
+    });
+  });
+
+  test('keeps the forecast on show while it rechecks', () {
+    run((async, container, sent) {
+      final missing = <AsyncValue<SiteForecastSnapshot>>[];
+      container.listen(siteForecastProvider(_request), (_, next) {
+        if (sent.isNotEmpty && next.value?.weather == null) missing.add(next);
+      });
+      async.elapse(const Duration(seconds: 5));
+      missing.clear();
+
+      async.elapse(const Duration(minutes: 90));
+
+      expect(missing, isEmpty);
+    });
+  });
+
+  test('stops with the last watcher', () {
+    run((async, container, sent) {
+      final watcher = container.listen(
+        siteForecastProvider(_request),
+        (_, _) {},
+      );
+      async.elapse(const Duration(minutes: 5));
+      watcher.close();
+
+      async.elapse(const Duration(hours: 5));
+
+      expect(sent, hasLength(1));
+      expect(async.pendingTimers, isEmpty);
+    });
+  });
+}
