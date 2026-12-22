@@ -655,6 +655,18 @@ const _submersionNative = CsvPreset(
           targetField: 'visibilityMaxMeters',
         ),
         ColumnMapping(
+          sourceColumn: DiveCsvColumns.swellHeight,
+          targetField: 'swellHeight',
+        ),
+        ColumnMapping(
+          sourceColumn: DiveCsvColumns.swellMin,
+          targetField: 'swellMinMeters',
+        ),
+        ColumnMapping(
+          sourceColumn: DiveCsvColumns.swellMax,
+          targetField: 'swellMaxMeters',
+        ),
+        ColumnMapping(
           sourceColumn: DiveCsvColumns.diveType,
           targetField: 'diveTypeNames',
         ),

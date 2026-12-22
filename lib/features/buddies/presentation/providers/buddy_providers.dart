@@ -385,7 +385,7 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
     });
 
     // Reload when a buddy or its certifications change (e.g. a sync writes
-    // rows directly, or the edit form commits certs after the buddy row,
+    // rows directly, or a buddy's save writes certs after the buddy row,
     // issue #4496) so surfaces watching this notifier (e.g. the buddy
     // summary) refresh too.
     final tableChangeSub = _repository.watchHydratedBuddiesChanges().listen(
@@ -457,17 +457,17 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
     _ref.invalidate(buddyByIdProvider(buddy.id));
   }
 
+  /// Saves [buddyId]'s favourite at once, without a sitting (issue #5298).
+  /// The lists reload on the buddies table's tick, silently; only the
+  /// buddy's own page is read again here, so its star turns at once.
+  Future<void> setFavorite(String buddyId, bool isFavorite) async {
+    await _repository.setFavorite(buddyId, isFavorite);
+    _ref.invalidate(buddyByIdProvider(buddyId));
+  }
+
   Future<void> deleteBuddy(String id) async {
     await _repository.deleteBuddy(id);
     _ref.invalidate(buddyByIdProvider(id));
-    _ref.invalidate(allBuddiesWithDiveCountProvider);
-    await refresh();
-  }
-
-  /// Toggle favorite status for a buddy (issue #638)
-  Future<void> toggleFavorite(String buddyId) async {
-    await _repository.toggleFavorite(buddyId);
-    _ref.invalidate(buddyByIdProvider(buddyId));
     _ref.invalidate(allBuddiesWithDiveCountProvider);
     await refresh();
   }

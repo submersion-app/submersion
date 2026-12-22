@@ -13,11 +13,13 @@ const demoCoverageExclusions = <String, String>{
   'sync_records': 'sync bookkeeping; demo mode never syncs',
   'local_publish_states': 'sync bookkeeping; demo mode never syncs',
   'nearby_peers': 'devices paired with this one; nearby sync is sealed',
+  'held_media': 'media held back from older devices; demo mode never syncs',
   // Club shared site libraries: sealed in demo mode.
   'shared_libraries': 'shared site libraries are sealed in demo mode',
   'shared_library_backups': 'shared site libraries are sealed in demo mode',
   'shared_library_members': 'shared site libraries are sealed in demo mode',
   'shared_library_memberships': 'shared site libraries are sealed in demo mode',
+  'shared_document_states': 'shared site libraries are sealed in demo mode',
   'shared_site_states': 'shared site libraries are sealed in demo mode',
   'shared_site_suggestions': 'shared site libraries are sealed in demo mode',
   'library_site_notes': 'shared site libraries are sealed in demo mode',
@@ -41,11 +43,15 @@ const demoCoverageExclusions = <String, String>{
   'equipment_service_status': 'a local cache the app rebuilds from the gear',
   'dive_deco_status': 'a local cache the app rebuilds from dive analysis',
   'media_identification_runs':
-      'made on this device by the marine life model, never synced',
+      'made by the marine life model on a device that analysed the media',
   'media_identifications':
-      'made on this device by the marine life model, never synced',
+      'made by the marine life model on a device that analysed the media',
+  'media_identification_crops':
+      'crops the marine life model cut from the media it analysed',
   'dive_safety_reviews': 'computed by the app when a dive is opened',
   'dive_safety_findings': 'computed by the app when a dive is opened',
+  'species_covers': 'a diver choosing a cover crop on a species page',
+  'species_practice': 'written as a diver answers ID practice rounds',
 };
 
 class CoverageCheck {

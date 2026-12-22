@@ -11,7 +11,7 @@ InfoContent connectionsInfo(
   required bool showsHops,
 }) {
   return InfoContent(
-    title: l10n.connections_display_title,
+    title: l10n.connections_appearance_title,
     summary: l10n.info_connections_display_summary,
     terms: diveTermEntries(l10n, units, [
       DiveTerm.colourBy,

@@ -52,6 +52,8 @@ List<LibraryGroupKey> libraryGroupKeys(
   required $DivesTable dives,
   required $DiveSitesTable attachedSites,
   required $EquipmentTable equipment,
+  required $TripsTable trips,
+  required $DiveCentersTable diveCenters,
 }) {
   final m = db.media;
   switch (grouping) {
@@ -71,20 +73,25 @@ List<LibraryGroupKey> libraryGroupKeys(
         ),
       ];
     case MediaLibraryGrouping.dive:
-      // groupByDive's precedence: a row goes under its dive, else its site,
-      // else its equipment item, else Unlinked, which it renders last.
+      // groupByDive's precedence: a row goes under its dive, else its trip
+      // (issue #1746), else its site, else its equipment item, else its dive
+      // center (issue #1744), else Unlinked, which it renders last.
       final isDive = m.diveId.isNotNull();
+      final isTrip = m.tripId.isNotNull();
       final isSite = m.siteId.isNotNull();
       final isEquipment = m.equipmentId.isNotNull();
+      final isDiveCenter = m.diveCenterId.isNotNull();
       return [
         LibraryGroupKey<int>(
           CaseWhenExpression<int>(
             cases: [
               CaseWhen(isDive, then: const Constant(0)),
-              CaseWhen(isSite, then: const Constant(1)),
-              CaseWhen(isEquipment, then: const Constant(2)),
+              CaseWhen(isTrip, then: const Constant(1)),
+              CaseWhen(isSite, then: const Constant(2)),
+              CaseWhen(isEquipment, then: const Constant(3)),
+              CaseWhen(isDiveCenter, then: const Constant(4)),
             ],
-            orElse: const Constant(3),
+            orElse: const Constant(5),
           ),
           descending: false,
         ),
@@ -102,6 +109,10 @@ List<LibraryGroupKey> libraryGroupKeys(
             cases: [
               CaseWhen(isDive, then: const Constant('')),
               CaseWhen(
+                isTrip,
+                then: coalesce<String>([trips.name, const Constant('')]),
+              ),
+              CaseWhen(
                 isSite,
                 then: coalesce<String>([
                   attachedSites.name,
@@ -112,6 +123,10 @@ List<LibraryGroupKey> libraryGroupKeys(
                 isEquipment,
                 then: coalesce<String>([equipment.name, const Constant('')]),
               ),
+              CaseWhen(
+                isDiveCenter,
+                then: coalesce<String>([diveCenters.name, const Constant('')]),
+              ),
             ],
             orElse: const Constant(''),
           ).collate(Collate.noCase),
@@ -121,8 +136,10 @@ List<LibraryGroupKey> libraryGroupKeys(
         LibraryGroupKey<String>(
           coalesce<String>([
             m.diveId,
+            m.tripId,
             m.siteId,
             m.equipmentId,
+            m.diveCenterId,
             const Constant(''),
           ]),
           descending: false,

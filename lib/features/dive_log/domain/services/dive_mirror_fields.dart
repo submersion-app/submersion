@@ -18,6 +18,7 @@ const Set<String> kMirroredDiveFields = {
   'waterTemp', 'airTemp', 'visibility', 'visibilityMeters',
   'visibilityMinMeters', 'visibilityMaxMeters',
   'currentDirection', 'currentStrength', 'swellHeight',
+  'swellMinMeters', 'swellMaxMeters',
   'entryMethod', 'exitMethod',
   // the boat and the sea it left on (#3229)
   'diveOperator', 'boatName', 'boatCaptain', 'surfaceConditions',
@@ -67,12 +68,18 @@ const Set<String> kUnmirroredDiveFields = {
   'weights',
   'weightingFeedback',
   'weightingFeedbackKg',
+  'cost',
+  'costCurrency',
   'isFavorite',
   'excludedFromStats',
   'excludedFromGasStats',
   'gasSwitchesEdited',
+  // The diver's own corrections to this dive's values (issue #4909).
+  'handSetFields',
   // The correction for the diver's own camera (issue #4539).
   'mediaTimeOffsetSeconds',
+  // The photo the diver chose to stand for this dive (issue #2023).
+  'coverMediaId',
   // A draft is the diver's own mark at the site; a mirrored dive is a plan.
   'isDraft',
   'diveMode',
@@ -137,6 +144,8 @@ Dive mirroredDiveFrom(
     currentDirection: source.currentDirection,
     currentStrength: source.currentStrength,
     swellHeight: source.swellHeight,
+    swellMinMeters: source.swellMinMeters,
+    swellMaxMeters: source.swellMaxMeters,
     surfaceConditions: source.surfaceConditions,
     diveOperator: source.diveOperator,
     boatName: source.boatName,

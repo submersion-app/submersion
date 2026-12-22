@@ -128,6 +128,17 @@ void main() {
     expect(fmt(imperial, FieldKind.depth, 30.48), imperial.formatDepth(30.48));
     expect(fmt(imperial, FieldKind.weight, 4.0), imperial.formatWeight(4.0));
     expect(fmt(imperial, FieldKind.volume, 12.0), imperial.formatVolume(12.0));
+    // A rated capacity is stored in cubic feet (issue #800): an imperial
+    // diver reads it back as stored, a metric one as litres of gas.
+    expect(
+      fmt(imperial, FieldKind.ratedCapacityCuft, 77.4),
+      imperial.formatVolume(77.4 * 28.3168),
+    );
+    expect(imperial.formatVolume(77.4 * 28.3168), contains('77'));
+    expect(
+      fmt(metric, FieldKind.ratedCapacityCuft, 77.4),
+      metric.formatVolume(77.4 * 28.3168),
+    );
     expect(
       fmt(imperial, FieldKind.temperature, 26.0),
       imperial.formatTemperature(26.0),
@@ -152,6 +163,21 @@ void main() {
       fmt(imperial, FieldKind.geoDistance, 2500.0),
       imperial.formatGeoDistance(2500.0),
     );
+  });
+
+  // Issue #5214: two sides at 0.5 m and 1 m must not both read "1m".
+  test('a visibility keeps its decimal below 2', () {
+    expect(fmt(metric, FieldKind.visibility, 0.5), '0.5m');
+    expect(fmt(metric, FieldKind.visibility, 1.0), '1m');
+    expect(fmt(metric, FieldKind.visibility, 12.0), '12m');
+  });
+
+  // Issue #5197: a band edge reads as the chips show it, so a Medium pick's
+  // 1.25 m does not read 1.3 m.
+  test('a swell band edge keeps its exact metres', () {
+    expect(fmt(metric, FieldKind.swellEdge, 1.25), '1.25m');
+    expect(fmt(metric, FieldKind.swellEdge, 0.5), '0.5m');
+    expect(fmt(imperial, FieldKind.swellEdge, 1.25), '4.1ft');
   });
 
   test('a barometric pressure renders the way the dive screen shows it', () {
@@ -331,5 +357,40 @@ void main() {
   test('unknown kind formats by runtime type', () {
     expect(fmt(metric, FieldKind.unknown, true), 'Yes');
     expect(fmt(metric, FieldKind.unknown, 12), '12');
+  });
+
+  // Issue #5073: a site's opening hours are compared as a summary, never as
+  // their stored JSON.
+  group('opening hours', () {
+    const units = UnitFormatter(AppSettings());
+
+    test('24/7 reads as such', () {
+      expect(
+        fmt(units, FieldKind.openingHours, '{"v":1,"alwaysOpen":true}'),
+        'Open 24/7',
+      );
+    });
+
+    test('schedules read by name, or by count when unnamed', () {
+      expect(
+        fmt(
+          units,
+          FieldKind.openingHours,
+          '{"v":1,"schedules":[{"name":"Summer"},{"name":"Winter"}]}',
+        ),
+        'Summer, Winter',
+      );
+      expect(
+        fmt(units, FieldKind.openingHours, '{"v":1,"schedules":[{},{}]}'),
+        '2 schedules',
+      );
+    });
+
+    test('a value that cannot be read says it changed', () {
+      expect(
+        fmt(units, FieldKind.openingHours, 'not json'),
+        l10n.settings_conflict_changed,
+      );
+    });
   });
 }

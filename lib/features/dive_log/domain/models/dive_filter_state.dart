@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 
@@ -103,8 +104,11 @@ class DiveFilterState {
   /// What [diveIds] are, for their chip ("Cloud cover: Clear") when a chart
   /// opened them (#3805). Filters nothing, so it is no axis of its own.
   final String? diveIdsLabel;
-  final double? minO2Percent;
-  final double? maxO2Percent;
+
+  /// The dives whose gas class, from their bottom gas, is this one (issue
+  /// #5510): the Refine sheet's gas chips. Replaces the O2 range those chips
+  /// set, which also matched a stage or deco bottle.
+  final DiveGasClass? gasClass;
   final int? minRating;
   final int? minBottomTimeMinutes;
   final int? maxBottomTimeMinutes;
@@ -196,8 +200,7 @@ class DiveFilterState {
     this.buddyId,
     this.diveIds = const [],
     this.diveIdsLabel,
-    this.minO2Percent,
-    this.maxO2Percent,
+    this.gasClass,
     this.minRating,
     this.minBottomTimeMinutes,
     this.maxBottomTimeMinutes,
@@ -271,7 +274,7 @@ class DiveFilterState {
     buddyNameFilter != null && buddyNameFilter!.isNotEmpty,
     buddyId != null,
     diveIds.isNotEmpty,
-    minO2Percent != null || maxO2Percent != null,
+    gasClass != null,
     minRating != null,
     minBottomTimeMinutes != null || maxBottomTimeMinutes != null,
     computerId != null,
@@ -325,8 +328,7 @@ class DiveFilterState {
           other.buddyId == buddyId &&
           listEquals(other.diveIds, diveIds) &&
           other.diveIdsLabel == diveIdsLabel &&
-          other.minO2Percent == minO2Percent &&
-          other.maxO2Percent == maxO2Percent &&
+          other.gasClass == gasClass &&
           other.minRating == minRating &&
           other.minBottomTimeMinutes == minBottomTimeMinutes &&
           other.maxBottomTimeMinutes == maxBottomTimeMinutes &&
@@ -372,8 +374,7 @@ class DiveFilterState {
     buddyId,
     Object.hashAll(diveIds),
     diveIdsLabel,
-    minO2Percent,
-    maxO2Percent,
+    gasClass,
     minRating,
     minBottomTimeMinutes,
     maxBottomTimeMinutes,
@@ -419,8 +420,7 @@ class DiveFilterState {
     String? buddyId,
     List<String>? diveIds,
     String? diveIdsLabel,
-    double? minO2Percent,
-    double? maxO2Percent,
+    DiveGasClass? gasClass,
     int? minRating,
     int? minBottomTimeMinutes,
     int? maxBottomTimeMinutes,
@@ -461,8 +461,7 @@ class DiveFilterState {
     bool clearBuddyNameFilter = false,
     bool clearBuddyId = false,
     bool clearDiveIds = false,
-    bool clearMinO2Percent = false,
-    bool clearMaxO2Percent = false,
+    bool clearGasClass = false,
     bool clearMinRating = false,
     bool clearMinBottomTimeMinutes = false,
     bool clearMaxBottomTimeMinutes = false,
@@ -544,12 +543,7 @@ class DiveFilterState {
       buddyId: clearBuddyId ? null : (buddyId ?? this.buddyId),
       diveIds: clearDiveIds ? const [] : (diveIds ?? this.diveIds),
       diveIdsLabel: clearDiveIds ? null : (diveIdsLabel ?? this.diveIdsLabel),
-      minO2Percent: clearMinO2Percent
-          ? null
-          : (minO2Percent ?? this.minO2Percent),
-      maxO2Percent: clearMaxO2Percent
-          ? null
-          : (maxO2Percent ?? this.maxO2Percent),
+      gasClass: clearGasClass ? null : (gasClass ?? this.gasClass),
       minRating: clearMinRating ? null : (minRating ?? this.minRating),
       minBottomTimeMinutes: clearMinBottomTimeMinutes
           ? null

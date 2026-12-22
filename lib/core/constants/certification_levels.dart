@@ -342,7 +342,21 @@ abstract final class CertificationLevelCatalog {
         CertificationAgency.dan => _danLadder,
         CertificationAgency.iart => _iartLadder,
         CertificationAgency.other || null => _genericLadder,
+        final a => _borrowedLadder(a),
       };
+
+  /// The ladder an agency without its own borrows from its groups (issue
+  /// #1648): a CMAS federation takes the CMAS stars, a technical-only agency
+  /// the tech ladder, anything else the recreational one.
+  static List<CertificationLevel> _borrowedLadder(CertificationAgency agency) {
+    final groups = agency.groups;
+    if (groups.contains(AgencyGroup.cmas)) return _cmasLadder;
+    if (groups.contains(AgencyGroup.technical) &&
+        !groups.contains(AgencyGroup.recreational)) {
+      return _techLadder;
+    }
+    return _genericLadder;
+  }
 
   /// Specialties offered for [agency] that are not already on its ladder.
   /// Used to render the dropdown's "Specialties" group without repeating a

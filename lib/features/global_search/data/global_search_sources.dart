@@ -69,7 +69,8 @@ SqlFragment _ownRows(String? diverId) => diverId == null
 
 SqlFragment _everyRow(String? diverId) => _noScope;
 
-/// As `NavTrackRepository`: a route with no owner shows to every diver.
+/// As `NavTrackRepository`: a route with no owner shows to every diver. Saved
+/// dive plans follow the same rule.
 SqlFragment _ownOrUnownedRows(String? diverId) => diverId == null
     ? _noScope
     : SqlFragment(
@@ -182,8 +183,9 @@ final List<GlobalSearchSource> kGlobalSearchSources = List.unmodifiable([
     kind: GlobalSearchKind.divePlans,
     entity: divePlanQueryEntity,
     orderBy: 'r0.updated_at DESC',
-    // Every diver's, as the saved plans list shows them.
-    scope: _everyRow,
+    // The diver's own and the unowned, as the saved plans list shows them
+    // (issue #4074).
+    scope: _ownOrUnownedRows,
     previewLimit: null,
   ),
   GlobalSearchSource(

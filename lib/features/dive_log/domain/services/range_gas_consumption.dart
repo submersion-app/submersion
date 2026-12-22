@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/dive_log/domain/services/range_profile_stats.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_lookup.dart';
@@ -19,7 +20,9 @@ typedef RangeGasConsumption = ({double? sac, double? rmv});
 ///
 /// The same two lanes as `Dive.sac` and `Dive.rmvFor`, with each cylinder's
 /// start and end pressure read from its transmitter series at the range
-/// edges instead of the whole dive's. A cylinder without a series adds
+/// edges instead of the whole dive's, over the same underwater time: surface
+/// time at the ends of the dive and in the middle counts for nothing (issue
+/// #5308). A cylinder without a series adds
 /// nothing: its logged start and end pressures say how much it dropped over
 /// the dive, not when. The time is what the series of the cylinders a figure
 /// counts cover of the range, since nothing says what was breathed outside
@@ -72,14 +75,26 @@ RangeGasConsumption rangeGasConsumption({
   }
   if (pressures.isEmpty) return none;
 
+  // The underwater stretches of the dive, as the dive's own SAC divides by
+  // (issue #5308): surface time at the ends and in the middle is no
+  // breathing time at depth.
+  final underwater = gasUseWindowOf(
+    profile,
+    time: (p) => p.timestamp,
+    depth: (p) => p.depth,
+  )?.intervals;
+
   // [amount] per minute at the surface, over the time and depth of the
   // cylinders it came from.
   double? surfaceRate(double amount, Iterable<DiveTank> counted) {
-    final windows = _coverage(
+    final covered = _coverage(
       [for (final tank in counted) series[tank.id]!],
       from,
       to,
     );
+    final windows = underwater == null
+        ? covered
+        : [for (final u in underwater) ...covered.within(u.start, u.end)];
     final seconds = windows.breathedSeconds;
     final avgDepth = rangeAverageDepth(profile: profile, windows: windows);
     if (seconds <= 0 || avgDepth == null) return null;

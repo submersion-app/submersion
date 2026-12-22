@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -100,7 +101,7 @@ void main() {
           validatedCurrentDiverIdProvider.overrideWith((_) async => null),
           ...overrides,
           siteProvider(site.id).overrideWith((_) async => site),
-          siteDiveCountProvider(site.id).overrideWith((_) async => 4),
+          siteLogbookDiveCountProvider(site.id).overrideWith((_) async => 4),
           siteDiveStatisticsProvider(site.id).overrideWith((_) async {
             onStatsLoad?.call();
             return stats;
@@ -340,7 +341,7 @@ void main() {
 
       final card = find.byType(SiteDivePhotosCard);
       expect(card, findsOneWidget);
-      expect(find.text('Photos from dives (3)'), findsOneWidget);
+      expect(find.text('Media from dives (3)'), findsOneWidget);
       final top = tester.getTopLeft(card).dy;
       expect(top, greaterThan(tester.getTopLeft(find.text('Description')).dy));
       expect(top, lessThan(tester.getTopLeft(find.text('Depth Range')).dy));
@@ -387,18 +388,18 @@ void main() {
     testWidgets('stays up while its count reloads', (tester) async {
       divePhotoCount = 2;
       await pumpPage(tester);
-      expect(find.text('Photos from dives (2)'), findsOneWidget);
+      expect(find.text('Media from dives (2)'), findsOneWidget);
 
       pendingDivePhotoCount = Completer<int>();
       ProviderScope.containerOf(
         tester.element(find.byType(SiteDetailPage)),
       ).invalidate(mediaCountFromDivesAtSiteProvider(site.id));
       await tester.pump();
-      expect(find.text('Photos from dives (2)'), findsOneWidget);
+      expect(find.text('Media from dives (2)'), findsOneWidget);
 
       pendingDivePhotoCount!.complete(3);
       await tester.pumpAndSettle();
-      expect(find.text('Photos from dives (3)'), findsOneWidget);
+      expect(find.text('Media from dives (3)'), findsOneWidget);
     });
 
     testWidgets('folded in the list layout, it reads no photos', (
@@ -410,7 +411,7 @@ void main() {
         settings: const AppSettings(siteDetailLayout: DiveDetailLayout.list),
       );
 
-      expect(find.text('Photos from dives'), findsOneWidget);
+      expect(find.text('Media from dives'), findsOneWidget);
       expect(find.byType(SiteDivePhotosCard), findsNothing);
       expect(divePhotoReads, isEmpty);
     });

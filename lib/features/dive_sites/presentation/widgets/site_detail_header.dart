@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/util/web_link.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_withdrawal.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/helpers/site_link_launcher.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/site_difficulty_display.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_catalogue_offer_line.dart';
@@ -20,6 +21,10 @@ import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/site_attribution_line.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// The site's name and what classifies it, directly under the map card at
 /// the top of Site Details.
@@ -72,12 +77,26 @@ class SiteDetailHeader extends ConsumerWidget {
 
     final rating = site.rating;
     final location = site.locationString;
+    // The photo the diver chose to stand for the site (issue #2023): the
+    // band takes the name, so the name row does not repeat it.
+    final cover = watchShownCover<DiveSite>(
+      ref,
+      context,
+      owner: CoverOwner.site,
+      ownerId: site.id,
+      storedId: site.coverMediaId,
+      field: siteCoverField,
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (cover != null) ...[
+            HeaderCoverBand(item: cover, title: site.name),
+            const SizedBox(height: Spacing.s16),
+          ],
           Row(
             children: [
               Container(
@@ -101,10 +120,12 @@ class SiteDetailHeader extends ConsumerWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            site.name,
-                            style: theme.textTheme.headlineSmall,
-                          ),
+                          child: cover != null
+                              ? const SizedBox.shrink()
+                              : Text(
+                                  site.name,
+                                  style: theme.textTheme.headlineSmall,
+                                ),
                         ),
                         // The header block's pencil while the page is
                         // unlocked; nothing while locked (issue #4527).
@@ -132,6 +153,7 @@ class SiteDetailHeader extends ConsumerWidget {
             // The flag takes the pin's place; the pin returns when there is
             // no flag (issue #4426).
             LocationWithFlag(
+              section: FlagSection.sites,
               country: site.country,
               countryCode: site.countryCode,
               flagHeight: 14,
@@ -168,7 +190,10 @@ class SiteDetailHeader extends ConsumerWidget {
             ),
           ],
           if (site.catalogueId != null)
-            _CatalogueLine(catalogueId: site.catalogueId!),
+            _CatalogueLine(
+              catalogueId: site.catalogueId!,
+              website: site.website,
+            ),
           // What the built-in catalogue could still add to this site.
           if (showOffer)
             SiteCatalogueOfferLine(site: site, reviewable: offerReviewable),
@@ -179,15 +204,21 @@ class SiteDetailHeader extends ConsumerWidget {
 }
 
 /// Where a site adopted from the built-in catalogue came from: the source
-/// to credit, and the site's website when the catalogue holds one.
+/// to credit, and the site's own website when it has one.
 ///
-/// Read through the site's link, not stored on the site, so it follows the
-/// catalogue. A record a later catalogue withdrew says so and why, with a
-/// way to the record that corrects it; one it simply dropped shows nothing.
+/// The credit is read through the site's link, not stored on the site, so
+/// it follows the catalogue. The website is the site's, the one its Contact
+/// card shows: a website the diver cleared or changed is not brought back
+/// from the record (issue #5300). A record a later catalogue withdrew says
+/// so and why, with a way to the record that corrects it; one it simply
+/// dropped shows nothing.
 class _CatalogueLine extends ConsumerWidget {
-  const _CatalogueLine({required this.catalogueId});
+  const _CatalogueLine({required this.catalogueId, required this.website});
 
   final String catalogueId;
+
+  /// The site's own website, as typed.
+  final String? website;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -209,7 +240,7 @@ class _CatalogueLine extends ConsumerWidget {
 
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final website = catalogueWebsiteUri(record.website);
+    final websiteUri = parseWebLink(website);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Wrap(
@@ -222,14 +253,13 @@ class _CatalogueLine extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          if (website != null)
+          if (websiteUri != null)
             TextButton.icon(
               style: TextButton.styleFrom(
                 padding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
               ),
-              onPressed: () =>
-                  launchUrl(website, mode: LaunchMode.externalApplication),
+              onPressed: () => openSiteLink(context, ref, websiteUri),
               icon: const Icon(Icons.open_in_new, size: 16),
               label: Text(l10n.diveCenters_label_website),
             ),

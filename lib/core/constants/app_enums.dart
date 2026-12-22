@@ -24,7 +24,7 @@ enum EquipmentType {
   // Rig accessories requested in #1877. Divers had been filing them under
   // BCD, which buried the real BCDs under cam bands and pouches whenever the
   // list was filtered or grouped by type.
-  tankBand('Tank Band'),
+  tankBand('Cylinder Band'),
   weightPocket('Weight Pocket'),
   gearPocket('Gear Pocket'),
   wetsuit('Wetsuit'),
@@ -52,7 +52,7 @@ enum EquipmentType {
   transmitter('Transmitter'),
   instrument('Instrument / Gauge'),
   compass('Compass'),
-  tank('Tank'),
+  tank('Cylinder'),
   rebreather('Rebreather'),
   weights('Weights'),
   light('Light'),
@@ -98,6 +98,13 @@ enum EquipmentType {
 
   final String displayName;
   const EquipmentType(this.displayName);
+
+  /// English names an older export wrote, before cylinders were called
+  /// cylinders (issue #5106), that the code name does not already match:
+  /// 'Tank' reads back through the `tank` fallback, 'Tank Band' needs this.
+  static const Map<String, EquipmentType> legacyDisplayNames = {
+    'tank band': EquipmentType.tankBand,
+  };
 }
 
 /// Visibility conditions.
@@ -189,6 +196,9 @@ enum ServiceCategory {
   replacement('Part Replacement'),
   cleaning('Cleaning'),
   calibration('Calibration'),
+  // A firmware update (issue #5104): not a service, so it never moves the
+  // item's last service date. Older builds read it as `other`.
+  firmwareUpdate('Firmware Update'),
   warranty('Warranty Service'),
   recall('Recall/Safety'),
   other('Other');
@@ -278,6 +288,16 @@ enum WeightType {
   const WeightType(this.displayName);
 }
 
+/// Which side of the diver a weight is carried on (issue #5028), for the
+/// trim figure's roll. A weight with no side is carried on both sides,
+/// split evenly, which is how every weight logged before v407 reads.
+enum WeightSide { left, right }
+
+/// The [WeightSide] a stored `dive_weights.side` names, or null for both
+/// sides or a value this version does not know.
+WeightSide? weightSideFromName(String? name) =>
+    WeightSide.values.where((s) => s.name == name).firstOrNull;
+
 /// Post-dive weighting feedback: was the carried weight right? (v104)
 ///
 /// Turns raw weight history into corrected training data for the weight
@@ -309,7 +329,7 @@ enum TankRole {
   bailout('Bailout'),
   sidemountLeft('Sidemount Left'),
   sidemountRight('Sidemount Right'),
-  pony('Pony Bottle'),
+  pony('Pony'),
   diluent('Diluent'), // CCR diluent tank
   oxygenSupply('O₂ Supply'), // CCR oxygen supply cylinder
 
@@ -325,6 +345,20 @@ enum TankRole {
   /// (consumption, deco, oxygen exposure, plans, statistics) leaves it out
   /// while the dive still lists it (issue #4243).
   bool get isBreathingGas => this != TankRole.suitInflation;
+
+  /// Whether a cylinder in this role holds the gas a dive is named after,
+  /// its bottom gas (issue #5510): every role but the ones carried for part
+  /// of the dive (stage, deco, bailout, pony), a rebreather's oxygen supply
+  /// and a suit inflation bottle. On a CCR dive only the diluent is bottom
+  /// gas; `DiveGasClass.of` applies that.
+  bool get isBottomGas => !const {
+    TankRole.stage,
+    TankRole.deco,
+    TankRole.bailout,
+    TankRole.pony,
+    TankRole.oxygenSupply,
+    TankRole.suitInflation,
+  }.contains(this);
 
   /// Whether a fall in this cylinder's pressure is gas the diver used, so
   /// SAC, gas used, gas time remaining and the totals built on them may read
@@ -363,7 +397,14 @@ enum TankRoleSource {
   /// name is free text nothing checks, so a bailout named "OC" becomes the
   /// oxygen supply. Unconfirmed until the diver registers the transmitter or
   /// sets the role.
-  transmitterName;
+  transmitterName,
+
+  /// The dive computer's sidemount stand-in setting (issue #5484): the
+  /// computer has no sidemount mode, so the diver logged one gas under a
+  /// stand-in second mix, and the setting made the pair Sidemount Left and
+  /// Right. A re-parse sets it again while the setting is on and takes it
+  /// back when it is off. Not a guess, so never shown as unconfirmed.
+  sidemountStandIn;
 
   /// The source stored as [name], or null for null or an unknown value
   /// (a newer peer's source this build does not know is treated as none).

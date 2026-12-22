@@ -71,6 +71,15 @@ void main() {
       );
     });
 
+    test('diveCenterId: copyWith keeps, clears, and counts in equality', () {
+      final linked = baseItem.copyWith(diveCenterId: 'center-1');
+      expect(linked.diveCenterId, 'center-1');
+      expect(linked.copyWith(caption: 'x').diveCenterId, 'center-1');
+      expect(linked.copyWith(diveCenterId: null).diveCenterId, isNull);
+      expect(linked, isNot(baseItem));
+      expect(linked.copyWith(diveCenterId: null), baseItem);
+    });
+
     test('creates with required fields', () {
       expect(baseItem.id, 'media-1');
       expect(baseItem.diveId, 'dive-1');

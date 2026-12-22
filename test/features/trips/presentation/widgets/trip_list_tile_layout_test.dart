@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
+import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
+import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -95,5 +102,141 @@ void main() {
       tester.getRect(find.byType(RecordListChevron)).center.dy,
       closeTo(card.center.dy, 0.5),
     );
+  });
+
+  // Upcoming trips carry a stripe on the card's leading edge (#5384).
+  group('upcoming stripe', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      bool? isUpcoming,
+      bool isSelected = false,
+    }) => tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+        child: isUpcoming == null
+            ? TripListTile(tripWithStats: _trip, onTap: () {})
+            : TripListTile(
+                tripWithStats: _trip,
+                isUpcoming: isUpcoming,
+                isSelected: isSelected,
+                onTap: () {},
+              ),
+      ),
+    );
+
+    testWidgets('an upcoming trip carries the stripe', (tester) async {
+      await pump(tester, isUpcoming: true);
+      expect(find.byKey(upcomingTripStripeKey), findsOneWidget);
+    });
+
+    testWidgets('a tile is not upcoming by default', (tester) async {
+      await pump(tester);
+      expect(find.byKey(upcomingTripStripeKey), findsNothing);
+    });
+
+    testWidgets('a selected upcoming trip keeps both fill and stripe', (
+      tester,
+    ) async {
+      await pump(tester, isUpcoming: true, isSelected: true);
+      expect(find.byKey(upcomingTripStripeKey), findsOneWidget);
+      final scheme = Theme.of(
+        tester.element(find.byType(TripListTile)),
+      ).colorScheme;
+      expect(
+        tester.widget<Card>(find.byType(Card)).color,
+        scheme.primaryContainer.withValues(alpha: 0.5),
+      );
+    });
+    testWidgets('only an upcoming card clips; a past one keeps the theme '
+        'default', (tester) async {
+      await pump(tester, isUpcoming: true);
+      expect(
+        tester.widget<Card>(find.byType(Card)).clipBehavior,
+        Clip.antiAlias,
+      );
+      await pump(tester);
+      expect(tester.widget<Card>(find.byType(Card)).clipBehavior, isNull);
+    });
+  });
+
+  testWidgets('shows the subtitle and tints the avatar with the trips accent', (
+    tester,
+  ) async {
+    final trip = _trip.trip.copyWith(liveaboardName: 'MV Golden Dolphin');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          accentListIconsProvider.overrideWithValue(true),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: ThemeData(extensions: const [FeatureAccentColors.light]),
+          home: Scaffold(
+            body: TripListTile(
+              tripWithStats: TripWithStats(trip: trip),
+              isUpcoming: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('MV Golden Dolphin'), findsOneWidget);
+    final accent = FeatureAccentColors.light.of('trips')!;
+    expect(
+      tester.widget<CircleAvatar>(find.byType(CircleAvatar)).backgroundColor,
+      accent.withValues(alpha: 0.15),
+    );
+  });
+
+  group('cover photo (issue #2023)', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      CardPhoto? cover,
+      bool isSelected = false,
+    }) => tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          coverCardPhotoProvider.overrideWith((ref, key) => cover),
+          mediaByIdProvider.overrideWith((ref, id) async => null),
+        ],
+        child: TripListTile(
+          tripWithStats: _trip,
+          isSelected: isSelected,
+          onTap: () {},
+        ),
+      ),
+    );
+
+    testWidgets('a cover draws the photo background', (tester) async {
+      await pump(tester, cover: const CardPhoto(mediaId: 'c1'));
+      await tester.pump();
+      expect(find.byType(DiveCardPhotoBackground), findsOneWidget);
+    });
+
+    testWidgets('no cover keeps the card as before', (tester) async {
+      await pump(tester);
+      await tester.pump();
+      expect(find.byType(DiveCardPhotoBackground), findsNothing);
+    });
+
+    testWidgets('a selected card shows no cover', (tester) async {
+      await pump(
+        tester,
+        cover: const CardPhoto(mediaId: 'c1'),
+        isSelected: true,
+      );
+      await tester.pump();
+      expect(find.byType(DiveCardPhotoBackground), findsNothing);
+    });
   });
 }

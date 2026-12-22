@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
 
@@ -59,6 +60,7 @@ class BulkConditionsService {
     required DiveRepository diveRepository,
     required WeatherService weatherService,
     this.requestDelay = const Duration(milliseconds: 150),
+    this.countSettleDelay = const Duration(milliseconds: 300),
   }) : _diveRepository = diveRepository,
        _weatherService = weatherService;
 
@@ -79,6 +81,29 @@ class BulkConditionsService {
         diverId: diverId,
         diveIds: diveIds,
       );
+
+  /// How long [watchCandidateCount] waits for writes to settle before it
+  /// counts again: a run writes one dive at a time, and a sync lands many.
+  final Duration countSettleDelay;
+
+  /// [countCandidates] among [diveIds], once at listen and again once writes
+  /// that could change it settle, such as a fetch filling gaps or a site
+  /// match giving a dive a location. Drives the import summary's row (#5336).
+  ///
+  /// A failed count arrives as an error event and the stream carries on, so
+  /// the next write that settles counts again. Built from stream operators
+  /// rather than an `async*` loop: cancelling a generator parked in
+  /// `await for` waits for the next write before it lets go.
+  Stream<int> watchCandidateCount({Set<String>? diveIds}) {
+    final settled = _diveRepository.watchConditionsInputs().debounce(
+      countSettleDelay,
+    );
+    final ticks = Stream<void>.multi((controller) {
+      controller.add(null);
+      controller.addStream(settled).whenComplete(controller.close);
+    });
+    return ticks.asyncMap((_) => countCandidates(diveIds: diveIds));
+  }
 
   /// How many dives, among [diveIds] when given, are missing conditions but
   /// have no site coordinates and no GPS fix, so a run will skip them. Does

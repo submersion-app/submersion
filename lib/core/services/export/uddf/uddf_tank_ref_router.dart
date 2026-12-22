@@ -1,3 +1,7 @@
+import 'package:xml/xml.dart';
+
+import 'package:submersion/core/profile/tank_pressure_glitches.dart';
+
 /// The parsed-tank key holding the computer slot a sample's
 /// `<tankpressure ref="T2">` named (2 for T2), set only when the ref was tied
 /// to its cylinder by pressure evidence (issue #4347). Parsed data only:
@@ -23,6 +27,12 @@ final _slotRef = RegExp(r'^T([1-9][0-9]?)$');
 /// one id-less cylinder does; otherwise it takes the next unclaimed cylinder
 /// in list order, which is how every ref was routed before. Only a
 /// pressure-tied `T<n>` ref records a slot: a label is never given by order.
+///
+/// Given every ref of the dive up front ([routeAll]), each is tied by its
+/// first plausible reading before any falls back to order. A transmitter's
+/// first sample can be its "no reading" value (564.5 bar on Shearwater), and
+/// a ref routed by order at that sample took the cylinder of a ref not yet
+/// seen, crossing a sidemount pair's series (issue #5500).
 class UddfTankRefRouter {
   UddfTankRefRouter(this._tanks)
     : _candidates = [
@@ -48,13 +58,41 @@ class UddfTankRefRouter {
     final index = paired ?? _nextUnclaimed();
     if (index == null) return null;
 
+    _claim(name, index, paired: paired != null);
+    return index;
+  }
+
+  /// Routes every ref in [firstReadingByRef] (first-seen order, each with
+  /// its first plausible reading in bar, or null when it has none; see
+  /// [uddfFirstPlausibleReadings]): those whose reading ties them to a
+  /// cylinder first, then the rest by order. [indexFor] then returns these.
+  void routeAll(Map<String, double?> firstReadingByRef) {
+    final unpaired = <String>[];
+    for (final MapEntry(key: ref, value: reading)
+        in firstReadingByRef.entries) {
+      final name = ref.trim().toUpperCase();
+      if (_indexByRef.containsKey(name) || unpaired.contains(name)) continue;
+      final paired = reading == null ? null : _pairedByPressure(reading);
+      if (paired == null) {
+        unpaired.add(name);
+      } else {
+        _claim(name, paired, paired: true);
+      }
+    }
+    for (final name in unpaired) {
+      final index = _nextUnclaimed();
+      if (index == null) return;
+      _claim(name, index, paired: false);
+    }
+  }
+
+  void _claim(String name, int index, {required bool paired}) {
     _claimed.add(index);
     _indexByRef[name] = index;
     final slot = _slotRef.firstMatch(name)?.group(1);
-    if (paired != null && slot != null) {
+    if (paired && slot != null) {
       _slotByIndex[index] = int.parse(slot);
     }
-    return index;
   }
 
   /// Writes each recorded slot onto its parsed cylinder.
@@ -91,4 +129,32 @@ class UddfTankRefRouter {
 
   double? _startOf(int index) =>
       (_tanks[index]['startPressure'] as num?)?.toDouble();
+}
+
+/// Each `<tankpressure ref>` of [waypoints], in first-seen order, with its
+/// first plausible reading in bar: above 0 and below any cylinder fill
+/// ([kPressureGlitchAboveAnyFillBar]), or null when it has none. Refs
+/// [skip] says are tied otherwise (by a UDDF tank id) are left out.
+///
+/// A transmitter that has not linked reads 0, and Shearwater Cloud writes
+/// its "no reading" value (4095 units of 2 psi) as a reading; neither is the
+/// begin pressure the cylinder records (issue #5500).
+Map<String, double?> uddfFirstPlausibleReadings(
+  Iterable<XmlElement> waypoints, {
+  required bool Function(String ref) skip,
+}) {
+  final readings = <String, double?>{};
+  for (final waypoint in waypoints) {
+    for (final element in waypoint.findElements('tankpressure')) {
+      final ref = element.getAttribute('ref');
+      if (ref == null || skip(ref)) continue;
+      if (readings[ref] != null) continue;
+      final pascal = double.tryParse(element.innerText.trim());
+      final bar = pascal == null ? null : pascal / 100000;
+      final plausible =
+          bar != null && bar > 0 && bar < kPressureGlitchAboveAnyFillBar;
+      readings[ref] = plausible ? bar : null;
+    }
+  }
+  return readings;
 }

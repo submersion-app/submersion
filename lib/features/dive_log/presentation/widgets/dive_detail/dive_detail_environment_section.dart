@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/info/water_conditions_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_section_gates.dart';
@@ -58,6 +59,7 @@ class DiveEnvironmentSection extends ConsumerWidget {
         dive.currentDirection != null ||
         dive.currentStrength != null ||
         dive.swellHeight != null ||
+        dive.swellRange != null ||
         dive.effectiveEntryMethod != null ||
         dive.exitMethod != null;
 
@@ -181,10 +183,15 @@ class DiveEnvironmentSection extends ConsumerWidget {
                     label: context.l10n.diveLog_detail_label_currentStrength,
                     value: dive.currentStrength!.localizedName(context.l10n),
                   ),
-                if (dive.swellHeight != null)
+                if (formatDiveSwell(
+                      dive: dive,
+                      l10n: context.l10n,
+                      units: units,
+                    )
+                    case final swell?)
                   DiveDetailRow(
                     label: context.l10n.diveLog_detail_label_swellHeight,
-                    value: units.formatDepth(dive.swellHeight, decimals: 1),
+                    value: swell,
                   ),
                 if (trimmedOrNull(dive.surfaceConditions) case final surface?)
                   DiveDetailRow(

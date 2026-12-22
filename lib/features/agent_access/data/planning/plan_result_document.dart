@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_result.dar
     show DivePlanState;
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/esot_issue.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_series_calculator.dart';
 import 'package:submersion/features/planner/domain/services/plan_state_outcome.dart';
@@ -75,6 +76,7 @@ Map<String, Object?> planResultDocument(
     ],
     'cns_end_percent': _round(outcome.cnsEnd, 1),
     'otu_total': _round(outcome.otuTotal, 1),
+    ..._esot(result),
     'issues': [for (final issue in outcome.issues) _issue(issue, place)],
     'carried_in': _carriedIn(result, config: config),
     'effective_settings': effectiveSettings(plan, config),
@@ -123,6 +125,28 @@ Map<String, Object?> _issue(PlanIssue issue, Map<String, int> place) => {
   'value': issue.value,
   'threshold': issue.threshold,
 };
+
+/// ESOT (DMAC 35, #5254): the dose at the surface with what was carried in,
+/// that carry, the cap for the dive's day in its run of diving days, and the
+/// run's counted days against what its highest day allows.
+Map<String, Object?> _esot(SeriesDiveResult result) {
+  final state = result.state;
+  final total = result.outcome.esotTotal;
+  final run = esotRunWithDive(
+    before: state.initialEsotRun,
+    start: state.startDateTime,
+    airOnly: esotAirOnly(state.mode, state.tanks),
+    endDose: total,
+    rebreather: state.mode != PlanMode.oc,
+    runtimeSeconds: result.outcome.runtimeSeconds,
+  );
+  return {
+    'esot_total': _round(total, 1),
+    'esot_start': _round(state.initialEsot?.dose ?? 0, 1),
+    'esot_day_cap': run.dayCap,
+    'esot_run': {'days': run.days, 'allowed': run.allowedDays},
+  };
+}
 
 /// What a dive started with from the dives before it, or null for a dive
 /// that started fresh. [config] is the diver's, for the gradient factors
@@ -266,12 +290,29 @@ Map<String, Object?> effectiveSettings(DivePlan plan, PlanEngineConfig config) {
     'sac_stressed_l_min': fromSettings(
       _round(resolved.sacStressedFor(plan), 2),
     ),
-    // The OTU otuHigh issues are raised against: no Setting holds it.
+    // The single-day OTU cap otuHigh issues check; a run of days is also held
+    // to the REPEX total for its length. No Setting holds it.
     'otu_limit': {'value': config.otuLimit, 'source': 'default'},
     // A loop's own: the setpoints it breathes, and a pSCR's bypass ratio.
     if (plan.mode == PlanMode.ccr) ...{
-      'setpoint_low_bar': fromSettings(resolved.setpointLowFor(plan)),
-      'setpoint_high_bar': fromSettings(resolved.setpointHighFor(plan)),
+      'setpoint_low_bar': {
+        'value': resolved.setpointLowFor(plan),
+        'source': plan.setpointLow == null ? 'settings' : 'plan',
+      },
+      // With the switch Off the loop never reaches its high setpoint, so
+      // the one breathed at depth is the low (as the planned log entry
+      // records it).
+      'setpoint_high_bar': plan.setpointSwitchOff
+          ? {'value': resolved.setpointLowFor(plan), 'source': 'plan'}
+          : {
+              'value': resolved.setpointHighFor(plan),
+              'source': plan.setpointHigh == null ? 'settings' : 'plan',
+            },
+      // Null when the plan turns the switch off: the low setpoint holds
+      // throughout (issue #3793).
+      'setpoint_switch_depth_m': plan.setpointSwitchOff
+          ? {'value': null, 'source': 'plan'}
+          : own(plan.setpointSwitchDepth, resolved.ccrSetpointSwitchDepth),
     },
     // A constant mass flow loop's injection rate and VO2 (issue #4660).
     if (plan.mode == PlanMode.scr) ...{

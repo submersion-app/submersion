@@ -83,6 +83,30 @@ abstract final class CsvColumns {
     metricDecimals: null,
     exact: true,
   );
+
+  /// A measured swell height (issue #5197); empty for a band-picked dive.
+  static const swellHeight = CsvColumn(
+    'Swell Height',
+    CsvQuantity.depth,
+    metricDecimals: 1,
+  );
+
+  /// Low end of a swell band pick, inclusive, exact so 1.25 m stays on its
+  /// band edge.
+  static const swellMin = CsvColumn(
+    'Swell Min',
+    CsvQuantity.depth,
+    metricDecimals: null,
+    exact: true,
+  );
+
+  /// High end of a swell band pick, exclusive.
+  static const swellMax = CsvColumn(
+    'Swell Max',
+    CsvQuantity.depth,
+    metricDecimals: null,
+    exact: true,
+  );
   static const startPressure = CsvColumn(
     'Start Pressure',
     CsvQuantity.pressure,

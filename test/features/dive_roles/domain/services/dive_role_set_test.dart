@@ -8,6 +8,7 @@ void main() {
   const buddy = DiveRole.buddyId;
   const solo = DiveRole.soloId;
   const instructor = DiveRole.instructorId;
+  const other = DiveRole.otherDiverId;
 
   group('normalize', () {
     test('orders built-ins by seed order, then custom ids ascending', () {
@@ -113,6 +114,45 @@ void main() {
 
     test('ticking another role clears Solo', () {
       expect(DiveRoleSet.toggle([solo], dm), [dm]);
+    });
+  });
+
+  // Issue #5361: Other Diver ranks first, so a person's primary role is
+  // Other Diver whenever they hold it, and it never sits beside Buddy.
+  group('Other Diver', () {
+    test('ranks ahead of every built-in and custom role', () {
+      expect(DiveRoleSet.normalize([instructor, other]), [other, instructor]);
+      expect(DiveRoleSet.normalize(['uuid-x', other]), [other, 'uuid-x']);
+      expect(DiveRoleSet.primary([instructor, other]), other);
+    });
+
+    test('drops Buddy beside it, however the set was built', () {
+      expect(DiveRoleSet.normalize([buddy, other]), [other]);
+      expect(
+        DiveRoleSet.union([
+          [buddy],
+          [other],
+        ]),
+        [other],
+      );
+      expect(DiveRoleSet.accumulate([buddy, other]), [other]);
+    });
+
+    test('ticking it clears Buddy and ticking Buddy clears it', () {
+      expect(DiveRoleSet.toggle([buddy], other), [other]);
+      expect(DiveRoleSet.toggle([other], buddy), [buddy]);
+    });
+
+    test('sits beside a specific role and clears Solo', () {
+      expect(DiveRoleSet.toggle([instructor], other), [other, instructor]);
+      expect(DiveRoleSet.toggle([solo], other), [other]);
+    });
+
+    test('a current junction with a specific role resolves to both', () {
+      expect(
+        DiveRoleSet.resolve(scalar: other, junction: [other, instructor]),
+        [other, instructor],
+      );
     });
   });
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photo.dart';
 
@@ -8,14 +10,12 @@ import 'package:submersion/features/certifications/presentation/widgets/certific
 /// recognised at a glance.
 ///
 /// The front photo is preferred, then the back when it is the only one; a
-/// certification with no photo shows its agency abbreviation on a badge of
-/// the same size, so every row lines up. The row's own text names the
-/// certification, so the image is hidden from screen readers.
+/// certification with no photo shows its agency's logo (issue #5349), or the
+/// agency abbreviation on a badge, at the same size, so every row lines up.
+/// The row's own text names the certification, so the image is hidden from
+/// screen readers.
 class CourseCertificationThumbnail extends StatelessWidget {
   final Certification certification;
-
-  /// The agency's localized display name, abbreviated on the badge.
-  final String agencyName;
 
   /// Thumbnail width; with [height] the ID-1 card ratio (85.6 x 54 mm).
   static const double width = 72;
@@ -24,11 +24,7 @@ class CourseCertificationThumbnail extends StatelessWidget {
   /// Corner radius scaled down from the e-card's to suit the small size.
   static const double radius = 6;
 
-  const CourseCertificationThumbnail({
-    super.key,
-    required this.certification,
-    required this.agencyName,
-  });
+  const CourseCertificationThumbnail({super.key, required this.certification});
 
   @override
   Widget build(BuildContext context) {
@@ -49,30 +45,12 @@ class CourseCertificationThumbnail extends StatelessWidget {
   }
 
   Widget _buildBadge(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      child: Center(
-        child: Text(
-          _abbreviate(agencyName),
-          style: TextStyle(
-            color: colorScheme.onPrimaryContainer,
-            fontWeight: FontWeight.bold,
-            fontSize: 11,
-          ),
-        ),
-      ),
+    return AgencyLogoTile(
+      agency: context.certificationCatalog.agency(certification.agency),
+      width: width,
+      height: height,
+      radius: radius,
+      badgeFontSize: 11,
     );
-  }
-
-  /// Abbreviates the agency name to at most 4 characters.
-  static String _abbreviate(String displayName) {
-    if (displayName.length <= 4) {
-      return displayName;
-    }
-    return displayName.substring(0, 4);
   }
 }

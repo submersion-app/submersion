@@ -122,6 +122,12 @@ class DivePlans extends Table {
   RealColumn get setpointHigh => real().nullable()();
   RealColumn get setpointSwitchDepth => real().nullable()();
 
+  /// No switch by depth on this plan (v387, issue #3793): the low setpoint
+  /// holds throughout. Wins over [setpointSwitchDepth], which is kept so
+  /// switching back restores it.
+  BoolColumn get setpointSwitchOff =>
+      boolean().withDefault(const Constant(false))();
+
   /// CMF semi-closed loop supply injection rate, surface L/min (issue
   /// #4660). Null = use the diver's Settings default.
   RealColumn get scrInjectionRate => real().nullable()();
@@ -153,6 +159,11 @@ class DivePlans extends Table {
   /// object keyed by whole-metre stop depth (string, JSON object keys must
   /// be strings) -> seconds; null = no minimums set.
   TextColumn get stopMinimumsJson => text().nullable()();
+
+  /// Notes pinned to points of the profile (v428, issue #3533). JSON list of
+  /// `{id, t, d, tag, icon?, text?}`: runtime seconds, depth metres, a short
+  /// tag, an icon name and a description; null = none.
+  TextColumn get annotationsJson => text().nullable()();
 
   /// Gas options (Subsurface parity). See [DivePlan.sacFactor] and siblings
   /// for the semantics of each field. Null = use the diver's Settings
@@ -203,6 +214,13 @@ class DivePlans extends Table {
   RealColumn get summaryMaxDepth => real().nullable()();
   IntColumn get summaryRuntimeSeconds => integer().nullable()();
   IntColumn get summaryTtsSeconds => integer().nullable()();
+
+  /// v411 (issue #5240): the runtime the plan's own table prints, in whole
+  /// minutes. Its last line can print past [summaryRuntimeSeconds] rounded,
+  /// because every line that takes time prints at least a minute. Null for
+  /// a plan last saved before v411, or by an older peer that changed its
+  /// runtime; the lists then round the total.
+  IntColumn get summaryPrintedRuntimeMinutes => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
@@ -267,6 +285,12 @@ class DivePlanTanks extends Table {
   /// Whether this cylinder also doubles as travel gas, breathed on the
   /// descent before switching to its primary role's gas (v156).
   BoolColumn get isTravelGas => boolean().withDefault(const Constant(false))();
+
+  /// Whether this diluent cylinder is also the open-circuit bailout: a shared
+  /// diluent/bailout cylinder or an offboard diluent (v427, issue #5499).
+  /// Read only while the role is diluent.
+  BoolColumn get diluentAlsoBailout =>
+      boolean().withDefault(const Constant(false))();
 
   /// The tank this one carries over from (issue #3565, v341): a logged dive's
   /// tank or an earlier plan's tank in the series. Deliberately no foreign

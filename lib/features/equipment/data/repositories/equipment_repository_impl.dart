@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/cylinder_configs/data/repositories/cylinder_config_repository.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/cylinder_volume_repair.dart';
@@ -19,11 +21,13 @@ import 'package:submersion/features/dive_log/data/repositories/dive_computer_rep
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_share_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_tag_repository.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_rules.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_color_queries.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_visibility_queries.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/dive_gear_usage_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/tank_regulator_sql.dart';
+import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
@@ -355,6 +359,8 @@ class EquipmentRepository {
     bool notify = true,
   }) async {
     try {
+      // One seller at most (issue #5140).
+      await applySellerRules(_db, stored: null, next: equipment);
       _log.info('Creating equipment: ${equipment.name}');
       final id = equipment.id.isEmpty ? _uuid.v4() : equipment.id;
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -389,6 +395,10 @@ class EquipmentRepository {
                     : null,
               ),
               parentEquipmentId: Value(equipment.parentEquipmentId),
+              catalogueId: Value(equipment.catalogueId),
+              catalogueAnswers: Value(equipment.catalogueAnswers.encode()),
+              sellerBuddyId: Value(equipment.sellerBuddyId),
+              sellerDiveCenterId: Value(equipment.sellerDiveCenterId),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -508,19 +518,52 @@ class EquipmentRepository {
   Future<T> transaction<T>(Future<T> Function() action) =>
       _db.transaction(action);
 
-  /// Update equipment. [notify] as for [createEquipment].
-  Future<void> updateEquipment(
-    EquipmentItem equipment, {
+  /// Links item [id] to equipment catalogue record [catalogueId] (or
+  /// unlinks it with null) and stores [answers] (issue #5118). The only
+  /// write of either: [updateEquipment] never touches them, so a path that
+  /// rebuilds an item whole cannot drop its link. What [answers] remember
+  /// seeing of any record but [catalogueId] is dropped (issue #5218): only
+  /// the linked record has a remembered view.
+  Future<void> setCatalogueLink(
+    String id, {
+    required String? catalogueId,
+    required EquipmentCatalogueAnswers answers,
     bool notify = true,
   }) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await (_db.update(_db.equipment)..where((t) => t.id.equals(id))).write(
+      EquipmentCompanion(
+        catalogueId: Value(catalogueId),
+        catalogueAnswers: Value(answers.withSeenOnlyFor(catalogueId).encode()),
+        updatedAt: Value(now),
+      ),
+    );
+    await _syncRepository.markRecordPending(
+      entityType: 'equipment',
+      recordId: id,
+      localUpdatedAt: now,
+    );
+    if (notify) SyncEventBus.notifyLocalChange();
+  }
+
+  /// Update equipment. [notify] as for [createEquipment].
+  Future<void> updateEquipment(EquipmentItem item, {bool notify = true}) async {
     try {
-      _log.info('Updating equipment: ${equipment.id}');
+      _log.info('Updating equipment: ${item.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
 
       // One transaction: a clock baseline that fails to save must not leave
       // its date stored, or a retry would see the date as unchanged and
       // never anchor the clock (issue #3662).
       await _db.transaction(() async {
+        // A retailer changed by anything but the Seller field drops the
+        // seller links (issue #5140), judged against the row as this
+        // transaction reads it.
+        final equipment = await applySellerRules(
+          _db,
+          stored: await getEquipmentById(item.id),
+          next: item,
+        );
         await (_db.update(
           _db.equipment,
         )..where((t) => t.id.equals(equipment.id))).write(
@@ -547,6 +590,8 @@ class EquipmentRepository {
                   : null,
             ),
             parentEquipmentId: Value(equipment.parentEquipmentId),
+            sellerBuddyId: Value(equipment.sellerBuddyId),
+            sellerDiveCenterId: Value(equipment.sellerDiveCenterId),
             updatedAt: Value(now),
           ),
         );
@@ -578,10 +623,10 @@ class EquipmentRepository {
         await _mirrorNameToDevices(equipment, now);
       });
       if (notify) SyncEventBus.notifyLocalChange();
-      _log.info('Updated equipment: ${equipment.id}');
+      _log.info('Updated equipment: ${item.id}');
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to update equipment: ${equipment.id}',
+        'Failed to update equipment: ${item.id}',
         error: e,
         stackTrace: stackTrace,
       );
@@ -663,7 +708,8 @@ class EquipmentRepository {
   ///
   /// The tag links are clockless children of the item: only the junction
   /// rows are marked pending, never the row again (#1769). Sync hears of the
-  /// save once, after it commits.
+  /// save once, after it commits. The demo data seeder uses it to create
+  /// tagged gear.
   Future<EquipmentItem> createEquipmentWithTags(
     EquipmentItem equipment,
     List<String> tagIds,
@@ -679,25 +725,6 @@ class EquipmentRepository {
     });
     SyncEventBus.notifyLocalChange();
     return created;
-  }
-
-  /// Rewrites [equipment]'s row and makes its tags exactly [tagIds]
-  /// (issue #1942), in one transaction. The edit page is the only caller:
-  /// it holds the whole entity and the tags the diver saw. [updateEquipment]
-  /// itself never touches tags, because partially built entities reach it.
-  Future<void> updateEquipmentWithTags(
-    EquipmentItem equipment,
-    List<String> tagIds,
-  ) async {
-    await transaction(() async {
-      await updateEquipment(equipment, notify: false);
-      await EquipmentTagRepository().replaceTags(
-        equipment.id,
-        tagIds,
-        notify: false,
-      );
-    });
-    SyncEventBus.notifyLocalChange();
   }
 
   /// Splits a dying item's attachments (issue #1517): rows only this item
@@ -817,6 +844,9 @@ class EquipmentRepository {
         // Registry rows naming the item (as a cylinder or a transmitter)
         // stay; the link is staged, not just nulled.
         await TransmitterRepository().unlinkFromDeletedEquipment(id);
+        // Configuration cylinders naming it as their transmitter (issue
+        // #5323) stay; the link is staged, not just nulled.
+        await CylinderConfigRepository().unlinkFromDeletedEquipment(id);
         // Fill history keeps its passport id and drops the gear link, staged
         // for sync; "Link an existing tag" restores it on a new row.
         await CylinderFillRepository().unlinkFromDeletedEquipment(id);
@@ -835,6 +865,9 @@ class EquipmentRepository {
         await TripEquipmentRepository().deleteForEquipment(id);
         // Location history (v268), tombstoned like the shares.
         await EquipmentLocationMoveRepository().deleteForEquipment(id);
+        // Photos it is linked to (issue #5046): the links go, tombstoned;
+        // the photos stay.
+        await MediaGearRepository().deleteForEquipment(id);
         await (_db.delete(_db.equipment)..where((t) => t.id.equals(id))).go();
         for (final s in schedules) {
           await _syncRepository.logDeletion(
@@ -1086,8 +1119,8 @@ class EquipmentRepository {
         _db.equipment,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
       // Wanted gear is not owned yet (#2025): reactivating would leave a
-      // wishlist row flagged active. Buying it goes through
-      // markEquipmentPurchased instead.
+      // wishlist row flagged active. Buying it is the header block's Mark
+      // purchased, saved with the item's sitting.
       if (current == null || current.status == EquipmentStatus.wanted.name) {
         return;
       }
@@ -1112,49 +1145,6 @@ class EquipmentRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to reactivate equipment: $id',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
-
-  /// Turns a Wanted item into owned, active gear (#2025): status active,
-  /// isActive true, and the purchase date set to [today] (date only) unless
-  /// one was already entered on the wishlist. Everything else is kept. A
-  /// row that is not Wanted is left alone.
-  Future<void> markEquipmentPurchased(String id, {DateTime? today}) async {
-    try {
-      final current = await (_db.select(
-        _db.equipment,
-      )..where((t) => t.id.equals(id))).getSingleOrNull();
-      if (current == null || current.status != EquipmentStatus.wanted.name) {
-        return;
-      }
-      final now = DateTime.now();
-      final day = today ?? now;
-      final ts = now.millisecondsSinceEpoch;
-      await (_db.update(_db.equipment)..where((t) => t.id.equals(id))).write(
-        EquipmentCompanion(
-          isActive: const Value(true),
-          status: Value(EquipmentStatus.active.name),
-          purchaseDate: current.purchaseDate == null
-              ? Value(
-                  DateTime(day.year, day.month, day.day).millisecondsSinceEpoch,
-                )
-              : const Value.absent(),
-          updatedAt: Value(ts),
-        ),
-      );
-      await _syncRepository.markRecordPending(
-        entityType: 'equipment',
-        recordId: id,
-        localUpdatedAt: ts,
-      );
-      SyncEventBus.notifyLocalChange();
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to mark equipment as purchased: $id',
         error: e,
         stackTrace: stackTrace,
       );
@@ -1271,6 +1261,8 @@ class EquipmentRepository {
                     .cast<int>()
               : null,
           parentEquipmentId: row.data['parent_equipment_id'] as String?,
+          sellerBuddyId: row.data['seller_buddy_id'] as String?,
+          sellerDiveCenterId: row.data['seller_dive_center_id'] as String?,
           createdAt: DateTime.fromMillisecondsSinceEpoch(
             row.data['created_at'] as int,
           ),
@@ -1334,6 +1326,31 @@ class EquipmentRepository {
       );
       rethrow;
     }
+  }
+
+  /// The ids of the dives [getDiveCountForEquipment] counts, newest first:
+  /// the dives a photo picker opens on for the item (issue #5046), so it
+  /// agrees with the Dives row.
+  // stats-scope-exempt: gear wear is physical, not descriptive
+  Future<List<String>> getDiveIdsForEquipment(
+    String equipmentId, {
+    String? diverId,
+  }) async {
+    final rows = await _db
+        .customSelect(
+          '''
+        SELECT d.id AS id
+        FROM dives d
+        WHERE $_diveOnItemSql
+        ORDER BY d.dive_date_time DESC, d.id
+      ''',
+          variables: [
+            Variable.withString(equipmentId),
+            Variable<String>(diverId),
+          ],
+        )
+        .get();
+    return [for (final r in rows) r.read<String>('id')];
   }
 
   /// Total seconds of the dives [getDiveCountForEquipment] counts, for the
@@ -1920,11 +1937,21 @@ class EquipmentRepository {
   /// not descriptive: an excluded dive still tells us which regulators the
   /// diver hangs on that cylinder. Only regulators still in the kit, by the
   /// same test as [getActiveEquipment]: prefilling a new tank with one since
-  /// retired or sold would put it back in use (#3210).
+  /// retired or sold would put it back in use (#3210). A logged dive's tank
+  /// comes before a plan's, which can be dated months ahead (issue #5166).
+  /// When [diverId] is given, only that diver's dives, and only regulators
+  /// they own or have been shared, as [getActiveEquipment] shows them: a
+  /// tank already saved with another diver's regulator must not hand it on
+  /// to every new tank (issue #5233).
   // stats-scope-exempt: editor prefill, not a statistic
-  Future<List<String>> getLastRegulatorsForPreset(String presetName) async {
-    const inKit = '''
+  Future<List<String>> getLastRegulatorsForPreset(
+    String presetName, {
+    String? diverId,
+  }) async {
+    final inKit =
+        '''
       e.is_active = 1 AND e.status NOT IN (?2, ?3, ?4)
+        AND (?5 IS NULL OR ${VisibilityFilter.equipmentOwnerOrSharedSql('e', '?5')})
     ''';
     final kitVars = [
       Variable.withString(EquipmentStatus.retired.name),
@@ -1938,14 +1965,19 @@ class EquipmentRepository {
       FROM dive_tanks t
       JOIN dives d ON d.id = t.dive_id
       WHERE t.preset_name = ?1
+        AND (?5 IS NULL OR d.diver_id = ?5)
         AND (EXISTS (SELECT 1 FROM equipment e
                      WHERE e.id = t.regulator_equipment_id AND $inKit)
           OR EXISTS (SELECT 1 FROM json_each(${tankExtraRegulatorsJson('t')}) j
                      JOIN equipment e ON e.id = j.value WHERE $inKit))
-      ORDER BY d.dive_date_time DESC
+      ORDER BY d.is_planned, d.dive_date_time DESC
       LIMIT 1
     ''',
-          variables: [Variable.withString(presetName), ...kitVars],
+          variables: [
+            Variable.withString(presetName),
+            ...kitVars,
+            Variable<String>(diverId),
+          ],
         )
         .getSingleOrNull();
     if (tank == null) return const [];
@@ -1955,8 +1987,8 @@ class EquipmentRepository {
     );
     final ids = [?named.first, ...named.extras];
     // The same variables as the tank pick, so the same in-kit test reads
-    // ?2-?4; the ids follow from ?5.
-    final marks = [for (var i = 0; i < ids.length; i++) '?${i + 5}'].join(', ');
+    // ?2-?5; the ids follow from ?6.
+    final marks = [for (var i = 0; i < ids.length; i++) '?${i + 6}'].join(', ');
     final kept = {
       for (final r
           in await _db
@@ -1965,6 +1997,7 @@ class EquipmentRepository {
                 variables: [
                   Variable.withString(presetName),
                   ...kitVars,
+                  Variable<String>(diverId),
                   for (final id in ids) Variable.withString(id),
                 ],
               )
@@ -2014,6 +2047,10 @@ class EquipmentRepository {
           : null,
       parentEquipmentId: row.parentEquipmentId,
       coverMediaId: row.coverMediaId,
+      catalogueId: row.catalogueId,
+      catalogueAnswers: EquipmentCatalogueAnswers.decode(row.catalogueAnswers),
+      sellerBuddyId: row.sellerBuddyId,
+      sellerDiveCenterId: row.sellerDiveCenterId,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
     );
   }
@@ -2084,9 +2121,9 @@ class EquipmentRepository {
   /// Writes [desired] as the item's attribute set.
   ///
   /// With [preserveSystem] (the default), a system attribute the caller did
-  /// not pass (a cylinder's passport id) is kept rather than deleted: the
-  /// edit form shows only its type's fields and may have been opened before
-  /// a synced id arrived, and neither is a reason to drop the tag's
+  /// not pass (a cylinder's passport id) is kept rather than deleted: an
+  /// item's sitting shows only its type's fields and may have been opened
+  /// before a synced id arrived, and neither is a reason to drop the tag's
   /// identity. The passport repository passes false to release a tag.
   ///
   /// Returns the attributes as they were before the write.

@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_provi
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/features/weather/domain/services/altitude_resolver.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -70,19 +71,28 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
     elevationService: container.read(elevationServiceProvider),
   );
   final sites = container.read(siteRepositoryProvider);
-  Future<List<String>> siteDiveTypeIds(String siteId) async =>
-      diveTypeIdsForSiteTypes(
-        siteTypes: await container.read(
-          siteTypesForSiteProvider(siteId).future,
-        ),
-        diveTypes: await container.read(diveTypesProvider.future),
-      );
+  // The site's own list replaces what its types add under the diver's
+  // mapping (issue #2026).
+  Future<List<String>> siteDiveTypeIds(DiveSite site) async {
+    final own = site.diveTypeIds;
+    return resolveSiteDiveTypeIds(
+      siteDiveTypeIds: own,
+      siteTypes: own != null
+          ? const []
+          : await container.read(siteTypesForSiteProvider(site.id).future),
+      diveTypes: await container.read(diveTypesProvider.future),
+      links: own != null
+          ? const []
+          : await container.read(siteTypeDiveTypeLinksProvider.future),
+    );
+  }
+
   return (session, site) {
     final before = session.working.site?.id;
     assignDiveSite(
       session,
       site,
-      siteDiveTypeIds: siteDiveTypeIds,
+      siteDiveTypeIds: (_) => siteDiveTypeIds(site!),
       resolver: resolver,
       writeSiteAltitude: sites.fillSiteAltitudeIfEmpty,
     );
@@ -97,9 +107,9 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
 const _pickerOpenKey = 'sitePickerOpen';
 
 /// Opens the site picker for the dive [session] holds, on its own GPS or,
-/// lacking that, on the area of the dives logged around it, and puts the
-/// site picked or created on the dive. One sheet at a time: a second tap
-/// while the first is opening does nothing.
+/// lacking that, on the sites of its trip (else the device's location), and
+/// puts the site picked or created on the dive. One sheet at a time: a
+/// second tap while the first is opening does nothing.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
 /// sitting; only the dive's link to it is held.
@@ -135,8 +145,9 @@ Future<void> pickSiteForSitting(
   }
 }
 
-/// Where [dive] probably was, from the dives logged around it. Null when
-/// nothing says; never fails the picker.
+/// Where [dive] probably was, from its trip's sites: the trip it is filed
+/// in, else the one covering its day. Null when there is none; never fails
+/// the picker.
 Future<SiteAreaAnchor?> _areaOf(
   WidgetRef ref,
   SiteAreaAnchorRepository anchors,

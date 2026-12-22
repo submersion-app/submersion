@@ -228,4 +228,75 @@ void main() {
       healthReasonText(l, library, now),
     );
   });
+
+  // Issue #2064: a problem Sync row keeps when it last synced.
+  group('dataRowDetailText', () {
+    DataRowStatus problem(HealthReason reason, DateTime? at) => DataRowStatus(
+      DataRowStatusKind.syncAttention,
+      when: at,
+      health: FeatureHealth(
+        feature: DataFeature.sync,
+        level: HealthLevel.failing,
+        reason: reason,
+      ),
+    );
+
+    testWidgets('a problem row adds when it last synced', (tester) async {
+      final l = await l10n(tester);
+      expect(
+        dataRowDetailText(l, problem(HealthReason.syncSignedOut, when), now),
+        'Last synced 12m ago',
+      );
+      expect(
+        dataRowDetailText(
+          l,
+          problem(
+            HealthReason.syncFailed,
+            now.subtract(const Duration(days: 3)),
+          ),
+          now,
+        ),
+        'Last synced 3d ago',
+      );
+    });
+
+    testWidgets('under a minute reads just now, mid-sentence', (tester) async {
+      final l = await l10n(tester);
+      expect(
+        dataRowDetailText(
+          l,
+          problem(
+            HealthReason.syncConflicts,
+            now.subtract(const Duration(seconds: 20)),
+          ),
+          now,
+        ),
+        'Last synced just now',
+      );
+    });
+
+    testWidgets('a problem row that never synced says so', (tester) async {
+      final l = await l10n(tester);
+      expect(
+        dataRowDetailText(l, problem(HealthReason.syncSignedOut, null), now),
+        'Not synced yet',
+      );
+    });
+
+    testWidgets('offline and healthy rows have no second line', (tester) async {
+      final l = await l10n(tester);
+      expect(
+        dataRowDetailText(l, problem(HealthReason.syncOffline, when), now),
+        isNull,
+      );
+      expect(
+        dataRowDetailText(
+          l,
+          DataRowStatus(DataRowStatusKind.syncSynced, when: when),
+          now,
+        ),
+        isNull,
+      );
+    });
+  });
 }

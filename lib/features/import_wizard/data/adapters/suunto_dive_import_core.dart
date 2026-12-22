@@ -460,7 +460,7 @@ abstract class SuuntoDiveImportCore implements ImportSourceAdapter {
       diveId,
       parsed,
       _diverId,
-      scale: settings.visibilityScale,
+      scales: settings.visibilityScales,
     );
   }
 

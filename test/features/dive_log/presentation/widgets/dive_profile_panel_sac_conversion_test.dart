@@ -11,7 +11,8 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/highlight_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/features/dive_log/presentation/utils/sac_curve_volume.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_panel.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -120,7 +121,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('passes the reference volume and SAC normalisation', (
+  testWidgets('passes the litres one bar of the curve holds (#5308)', (
     tester,
   ) async {
     final dive = sidemountDive();
@@ -140,9 +141,15 @@ void main() {
     final chart = tester.widget<DiveProfileChart>(
       find.byType(DiveProfileChart),
     );
-    expect(chart.tankVolume, 11.1);
-    final factor = calculateSacNormalizationFactor(dive, profileAnalysis);
-    expect(factor, greaterThan(1));
-    expect(chart.sacNormalizationFactor, closeTo(factor, 1e-9));
+    // The curve splits both cylinders' logged drops in bar of the reference
+    // one, so the dive's own RMV over its SAC converts it, under the gas
+    // model the settings default to (real gas: a little under 11.1 L).
+    final litersPerBar = sacCurveLitersPerBar(dive, GasModel.real)!;
+    expect(litersPerBar, lessThan(11.1));
+    expect(
+      litersPerBar,
+      closeTo(dive.rmvFor(GasModel.real)! / dive.sac!, 1e-9),
+    );
+    expect(chart.tankVolume, closeTo(litersPerBar, 1e-9));
   });
 }

@@ -215,6 +215,50 @@ void main() {
       }
     });
 
+    // Issue #2064: a problem sentence replaces "Synced 3d ago", so the row
+    // keeps the last good sync for a second line.
+    test('problem reasons keep the last sync for a second line', () {
+      for (final (level, reason) in [
+        (HealthLevel.failing, HealthReason.syncNeedsPassphrase),
+        (HealthLevel.failing, HealthReason.syncAwaitingAdoption),
+        (HealthLevel.failing, HealthReason.syncSignedOut),
+        (HealthLevel.failing, HealthReason.syncFailed),
+        (HealthLevel.attention, HealthReason.syncConflicts),
+        (HealthLevel.attention, HealthReason.syncPeersHeld),
+      ]) {
+        final s = syncRowStatus(
+          health: sync(level, reason),
+          lastSync: at,
+          peerNames: const ['Eric\'s iPhone'],
+        );
+        expect((s.when, s.showsLastSync), (at, true), reason: '$reason');
+      }
+    });
+
+    test('a problem row that never synced still asks for the line', () {
+      final s = syncRowStatus(
+        health: sync(HealthLevel.failing, HealthReason.syncSignedOut),
+        lastSync: null,
+        peerNames: const [],
+      );
+      expect((s.when, s.showsLastSync), (null, true));
+    });
+
+    test('offline already names the time, and healthy rows need no line', () {
+      final offline = syncRowStatus(
+        health: sync(HealthLevel.attention, HealthReason.syncOffline),
+        lastSync: at,
+        peerNames: const [],
+      );
+      final healthy = syncRowStatus(
+        health: sync(HealthLevel.healthy, HealthReason.ok),
+        lastSync: at,
+        peerNames: const ['Eric\'s iPhone'],
+      );
+      expect(offline.showsLastSync, isFalse);
+      expect(healthy.showsLastSync, isFalse);
+    });
+
     test('automatic sync off still reads as in step', () {
       final s = syncRowStatus(
         health: sync(HealthLevel.attention, HealthReason.syncAutoOff),

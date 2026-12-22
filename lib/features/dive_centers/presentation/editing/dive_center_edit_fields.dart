@@ -12,6 +12,7 @@ final String _header = DiveCenterCardId.header.name;
 final String _map = DiveCenterCardId.map.name;
 final String _contact = DiveCenterCardId.contact.name;
 final String _notes = DiveCenterCardId.notes.name;
+final String _prices = DiveCenterCardId.prices.name;
 
 const Object _keep = Object();
 
@@ -40,6 +41,7 @@ DiveCenter _with(
   Object? fillClosesAt = _keep,
   bool? isPermanentlyClosed,
   Object? logo = _keep,
+  Object? pricesAsOf = _keep,
 }) => DiveCenter(
   id: c.id,
   diverId: c.diverId,
@@ -61,6 +63,7 @@ DiveCenter _with(
   fillClosesAt: _or<int>(fillClosesAt, c.fillClosesAt),
   isPermanentlyClosed: isPermanentlyClosed ?? c.isPermanentlyClosed,
   logo: _or<Uint8List>(logo, c.logo),
+  pricesAsOf: _or<DateTime>(pricesAsOf, c.pricesAsOf),
   createdAt: c.createdAt,
   updatedAt: c.updatedAt,
 );
@@ -259,3 +262,12 @@ String diveCenterAddressLine(DiveCenter c) => [
   c.postalCode,
   c.country,
 ].map((p) => p?.trim() ?? '').where((p) => p.isNotEmpty).join(', ');
+
+/// When the diver last checked the price list (issue #5286): UTC midnight of
+/// that day, or none.
+final diveCenterPricesAsOfField = EditField<DiveCenter, DateTime?>(
+  id: 'pricesAsOf',
+  cardId: _prices,
+  read: (c) => c.pricesAsOf,
+  write: (c, v) => _with(c, pricesAsOf: v),
+);

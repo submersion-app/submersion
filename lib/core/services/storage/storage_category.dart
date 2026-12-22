@@ -32,6 +32,9 @@ abstract final class StorageCategoryId {
   static const exports = 'exports';
   static const importedFiles = 'importedFiles';
 
+  /// Offline copies of photos and videos kept on this device (issue #5443).
+  static const offlineCopies = 'offlineCopies';
+
   /// The marine life model pack (issue #4668).
   static const identificationModel = 'identificationModel';
 

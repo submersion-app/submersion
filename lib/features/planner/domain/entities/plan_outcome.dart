@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 
 /// Severity of a computed plan issue, ordered least to most severe.
 enum PlanIssueSeverity { info, warning, alert, critical }
@@ -18,8 +19,27 @@ enum PlanIssueType {
   cnsWarning,
   cnsCritical,
   otuHigh,
+
+  /// ESOT (DMAC 35) since the last 12 h rest over the cap for the dive's day
+  /// in its run of diving days (#5254).
+  esotHigh,
+
+  /// The run of diving days past what DMAC 35 Table 2 allows: over the days
+  /// its highest daily ESOT allows (a warning), or past the 7 days the table
+  /// covers (an info note) (#5254).
+  esotRun,
   gasReserveViolation,
   gasOut,
+
+  /// A bailout cylinder the worst-case bailout leaves below the plan's
+  /// reserve (#5425). [PlanIssue.value] is the pressure left and
+  /// [PlanIssue.threshold] the reserve, both in bar; [PlanIssue.atRuntime]
+  /// the worst-case instant the loop is assumed to fail at.
+  bailoutReserveViolation,
+
+  /// A bailout cylinder the worst-case bailout breathes dry (#5425).
+  /// [PlanIssue.value] is the shortfall as a negative pressure, in bar.
+  bailoutGasOut,
   ndlExceededNoDecoGas,
   noBailoutCarried,
 
@@ -90,6 +110,8 @@ enum PlanIssueType {
     bailoutGasHypoxic ||
     gasReserveViolation ||
     gasOut ||
+    bailoutReserveViolation ||
+    bailoutGasOut ||
     minGasViolation ||
     minGasAscentViolation ||
     shortSurfaceInterval => true,
@@ -534,6 +556,9 @@ class PlanOutcome {
   final double cnsEnd;
   final double otuTotal;
 
+  /// ESOT (DMAC 35) at the surface: the dose carried in plus this dive's.
+  final double esotTotal;
+
   /// Severity-sorted, most severe first.
   final List<PlanIssue> issues;
 
@@ -558,6 +583,13 @@ class PlanOutcome {
   /// instead of trailing along the surface for the rest of the dive.
   final List<(int runtimeSeconds, double ceilingMeters)> ceilingTrace;
 
+  /// The deco zone at the moments of [ceilingTrace] (issue #5275). Empty when
+  /// the plan never owes deco.
+  final List<DecoZoneSample> decoZoneTrace;
+
+  /// When the final ascent starts; null when that is not known.
+  final int? ascentStartSeconds;
+
   const PlanOutcome({
     required this.runtimeSeconds,
     required this.maxDepth,
@@ -569,13 +601,22 @@ class PlanOutcome {
     required this.tankUsages,
     required this.cnsEnd,
     required this.otuTotal,
+    this.esotTotal = 0,
     required this.issues,
     required this.endTissue,
     required this.tissueTimeline,
     required this.surfacedTissue,
     required this.ceilingTrace,
+    this.decoZoneTrace = const [],
+    this.ascentStartSeconds,
     this.authoredDecoSeconds = 0,
   });
+
+  /// Where the ascent enters the deco zone, or null without deco.
+  DecoZoneEntry? get decoZoneEntry =>
+      decoZoneEntryOf(decoZoneTrace, ascentStartSeconds: ascentStartSeconds);
+
+  double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
   /// This outcome with [extra] issues joined to its own, most severe first.
   PlanOutcome withIssues(List<PlanIssue> extra) {
@@ -593,11 +634,14 @@ class PlanOutcome {
       tankUsages: tankUsages,
       cnsEnd: cnsEnd,
       otuTotal: otuTotal,
+      esotTotal: esotTotal,
       issues: merged,
       endTissue: endTissue,
       tissueTimeline: tissueTimeline,
       surfacedTissue: surfacedTissue,
       ceilingTrace: ceilingTrace,
+      decoZoneTrace: decoZoneTrace,
+      ascentStartSeconds: ascentStartSeconds,
       authoredDecoSeconds: authoredDecoSeconds,
     );
   }

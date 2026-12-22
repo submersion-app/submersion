@@ -1,4 +1,5 @@
 import 'package:submersion/core/services/sync/child_column_clears.dart';
+import 'package:submersion/core/services/sync/held_references.dart';
 
 /// Columns a synced row never carries, by entity type and wire (JSON) key,
 /// because their value belongs to one device rather than to the library, or
@@ -11,6 +12,10 @@ const Map<String, Set<String>> deviceLocalSyncColumns = {
   // v294 clears the copies (issue #3502). Kept off the wire so an older
   // peer's leftover bytes never land here again.
   'certifications': {'photoFront', 'photoBack'},
+  // Which shared site library file holds a page's bytes (issue #4713) is
+  // this device's to know. A library document itself never reaches the
+  // wire: the export guards drop it.
+  'documentPages': {'libraryFileId'},
   // A host's BLE identifier for a computer; another host's never applies.
   'diveComputers': {'bluetoothAddress'},
   // A host's identifier for one of a computer's connections, and when this
@@ -57,6 +62,10 @@ const Set<String> deviceLocalSettingsKeys = {
   'nav_always_hide_labels',
   'nav_always_hide_labels_phone',
   'nav_always_hide_labels_desktop',
+  // The links and rows a sync apply set aside until their parent arrives
+  // (issue #4954): they describe this device's copy of the library.
+  heldLinksSettingsKey,
+  heldOrphansSettingsKey,
 };
 
 /// Whether the synced record [recordId] of [entityType] is a device-local

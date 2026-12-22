@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/background_service.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
@@ -193,6 +194,19 @@ void main() {
     instanceFor: (CloudProviderType type) => cloud,
   );
 
+  group('backgroundTaskLogger (#5462)', () {
+    test('files the backup task under Backup', () {
+      expect(backgroundTaskLogger(kBackupTask).category, LogCategory.backup);
+    });
+
+    test('leaves the notification task under App', () {
+      expect(
+        backgroundTaskLogger(kNotificationRefreshTask).category,
+        LogCategory.app,
+      );
+    });
+  });
+
   group('when a backup runs', () {
     test(
       'it uploads to the cloud when the user turned cloud backup on',
@@ -215,6 +229,25 @@ void main() {
         expect(notifications.single.cloudCopyMissing, isFalse);
       },
     );
+
+    test('its progress is logged under Backup (#5462)', () async {
+      final prefs = await seedPrefs(cloudBackupEnabled: false);
+      final seen = <LogEntry>[];
+      final sub = LoggerService.logStream.listen(seen.add);
+      addTearDown(sub.cancel);
+
+      await run(prefs);
+      await Future<void>.delayed(Duration.zero);
+
+      final categories = {
+        for (final e in seen.where(
+          (e) => e.message.contains('utomatic backup'),
+        ))
+          e.message: e.category,
+      };
+      expect(categories, isNotEmpty);
+      expect(categories.values.toSet(), {LogCategory.backup});
+    });
 
     test('it stays local when the user has not enabled cloud backup', () async {
       final prefs = await seedPrefs(cloudBackupEnabled: false);

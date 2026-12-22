@@ -92,9 +92,9 @@ void main() {
     });
 
     test('precipitation none alone does NOT count', () {
-      // WeatherMapper.mapPrecipitation never returns null: a missing reading
-      // becomes Precipitation.none, so `none` is not evidence that the fetch
-      // resolved anything. weatherIconFor gives it no glyph either.
+      // WeatherMapper.mapPrecipitation long turned a missing reading into
+      // Precipitation.none, and dives fetched then still store it, so `none`
+      // is not evidence that the fetch resolved anything. weatherIconFor gives it no glyph either.
       expect(
         weather(precipitation: Precipitation.none).hasRenderableWeather,
         isFalse,

@@ -132,10 +132,13 @@ void main() {
 
     expect(find.byType(CourseCertificationThumbnail), findsNWidgets(2));
     expect(find.byType(CertificationCardPhoto), findsOneWidget);
+    // The card with no photo shows the agency's logo (issue #5349).
     expect(
       find.descendant(
         of: find.byType(CourseCertificationThumbnail),
-        matching: find.text('TDI'),
+        matching: find.image(
+          const AssetImage('assets/certification_agencies/tdi.png'),
+        ),
       ),
       findsOneWidget,
     );

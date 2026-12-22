@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -49,6 +50,26 @@ void main() {
       expect(find.byType(Checkbox), selecting ? findsOneWidget : findsNothing);
     });
   }
+
+  testWidgets('a course still to come reads Upcoming (#5281)', (tester) async {
+    await withClock(Clock.fixed(DateTime(2025, 12, 25, 20)), () async {
+      await tester.pumpWidget(
+        testApp(
+          overrides: await getBaseOverrides(),
+          locale: const Locale('en'),
+          child: CourseCard(course: _course, onTap: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Upcoming'), findsOneWidget);
+      expect(find.text('In Progress'), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(r'Starts .*, Upcoming')),
+        findsOneWidget,
+      );
+    });
+  });
 
   // Courses used a bespoke padded card, so its rows were taller, wider inset
   // and further apart than every other section's (issue #3382). It now uses

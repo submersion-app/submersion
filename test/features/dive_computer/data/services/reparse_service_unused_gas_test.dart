@@ -257,6 +257,26 @@ void main() {
     expect(await storedIds(), {'dil', 'o2', 'gas-air'});
   });
 
+  test('a gas cylinder whose mix the diver marked is kept, even when the '
+      'mix matches the parse (#5057)', () async {
+    await storeTransmitters();
+    await storeGas();
+    // The diver's Save marked the Air cylinder's mix; its values are still
+    // the importer's, so only the mark says the diver kept it.
+    await db.customStatement(
+      "UPDATE dive_tanks SET hand_set_fields = '[\"gasMix\"]' "
+      "WHERE id = 'gas-air'",
+    );
+
+    await reparse(switchedOn());
+
+    expect(await storedIds(), {'dil', 'o2', 'gas-air'});
+    final air = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('gas-air'))).getSingle();
+    expect(air.handSetFields, '["gasMix"]');
+  });
+
   test('a gas cylinder a stored switch names is kept', () async {
     await storeTransmitters();
     await storeGas();
@@ -529,6 +549,25 @@ void main() {
       )..where((t) => t.id.equals('gas-air'))).getSingle();
       expect(air.startPressure, 200.0);
       expect(await storedIds(), {'dil', 'o2', 't555', 'gas-air'});
+    });
+
+    test('an Air row whose mix the diver marked is never claimed, even when '
+        'the mix matches the parse (#5057)', () async {
+      await storeEarlierDownload(airRole: 'bailout');
+      await db.customStatement(
+        "UPDATE dive_tanks SET hand_set_fields = '[\"gasMix\"]' "
+        "WHERE id = 'gas-air'",
+      );
+
+      await reparse(withBailoutEntry(), parsed: withBailoutTransmitter);
+
+      expect(await storedIds(), {'dil', 'o2', 't555', 'gas-air'});
+      final air = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.id.equals('gas-air'))).getSingle();
+      expect(air.o2Percent, 21.0);
+      expect(air.handSetFields, '["gasMix"]');
+      expect(await tombstonedTanks(), isNot(contains('gas-air')));
     });
 
     test('an Air row the diver edited stays and keeps its gas', () async {

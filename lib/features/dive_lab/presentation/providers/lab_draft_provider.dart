@@ -192,7 +192,7 @@ final labDefaultBranchProvider = FutureProvider.autoDispose.family<int, String>(
       depths: inputs.depths,
       timestamps: inputs.timestamps,
       ndlCurve: analysis?.ndlCurve ?? const [],
-      decoStopCurve: analysis?.decoStopCurve ?? const [],
+      decoStopCurve: analysis?.decoStopCurveWithFallback ?? const [],
     );
     if (end != null) return inputs.timestamps[end];
     var deepest = 0;

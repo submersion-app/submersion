@@ -19,10 +19,15 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/helpers/playhead_interpolator.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
+import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/services/track_labels.dart';
+import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/identification_labels.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_identification_layer.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -115,9 +120,19 @@ void main() {
     bool editable = true,
     EditSession<PhotoRecord>? sitting,
     double bottomInset = 0,
+    LabelMode mode = LabelMode.names,
   }) async {
     playerTaps = 0;
-    playback.value = playback.value.copyWith(isPlaying: playing);
+    // Playing, the labels' playhead glides up to maxLead on from the last
+    // report; reported that much earlier it rests on the same 1500 ms frame
+    // as a paused video, clear of the track's last sample, where a label
+    // has faded out (issue #5375).
+    playback.value = playback.value.copyWith(
+      isPlaying: playing,
+      position: playing
+          ? const Duration(milliseconds: 1500) - PlayheadInterpolator.maxLead
+          : const Duration(milliseconds: 1500),
+    );
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
@@ -135,7 +150,10 @@ void main() {
           mediaIdentificationServiceProvider.overrideWithValue(service),
           speciesTaggingServiceProvider.overrideWithValue(tagging),
           suggestionAcceptorProvider.overrideWithValue(FakeAcceptor()),
-          identificationCropFileProvider.overrideWith((ref, key) async => null),
+          identificationCropProvider.overrideWith((ref, key) async => null),
+          labelModeNotifierProvider.overrideWith(
+            (ref) => LabelModeNotifier.unstored(mode),
+          ),
         ],
         child: Center(
           child: SizedBox.square(
@@ -181,6 +199,164 @@ void main() {
 
   Finder pill(String id) => find.byKey(ValueKey('video_label_pill_$id'));
   Finder dot(String id) => find.byKey(ValueKey('video_label_dot_$id'));
+
+  group('by labels mode (issue #4825)', () {
+    testWidgets('all life dots an unnamed fish while the video plays', (
+      tester,
+    ) async {
+      await pump(tester, playing: true, mode: LabelMode.allLife);
+      expect(pill('a'), findsOneWidget);
+      expect(pill('b'), findsOneWidget);
+      expect(dot('c'), findsOneWidget);
+    });
+
+    testWidgets('all life dots a fish that looks like nothing in '
+        'particular', (tester) async {
+      final vague = at(
+        track('c', suggestable: false, confident: false, specific: false),
+        0.7,
+      );
+      // Names leaves it alone ('a dot needs a crop that looks like
+      // something', below).
+      await pump(tester, tracks: [vague], mode: LabelMode.allLife);
+      expect(dot('c'), findsOneWidget);
+    });
+
+    testWidgets('off draws no label', (tester) async {
+      await pump(tester, mode: LabelMode.off, sitting: openSitting());
+      expect(find.byType(TrackPill), findsNothing);
+      expect(find.byType(TrackDot), findsNothing);
+    });
+
+    testWidgets('more than six fish are all labelled', (tester) async {
+      await pump(
+        tester,
+        tracks: [
+          for (var k = 0; k < 8; k++)
+            track('t$k').copyWith(
+              path: [
+                for (final s in track('t$k').path)
+                  s.copyWith(
+                    box: IdentificationBox(
+                      x: k * 0.12,
+                      y: 0.4,
+                      width: 0.08,
+                      height: 0.08,
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      );
+      expect(find.byType(TrackPill), findsNWidgets(8));
+    });
+  });
+
+  group('labels found by a marker (issue #4825)', () {
+    final unnamed = at(track('c', suggestable: false, confident: false), 0.7);
+
+    Future<void> pumpLabels(
+      WidgetTester tester, {
+      EditSession<PhotoRecord>? holdIn,
+    }) async {
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            ...overrides,
+            mediaTagChipsProvider('v1').overrideWith((ref) => const []),
+            allSpeciesProvider.overrideWith((ref) async => const [_rockBeauty]),
+            mediaIdentificationServiceProvider.overrideWithValue(service),
+            speciesTaggingServiceProvider.overrideWithValue(tagging),
+            suggestionAcceptorProvider.overrideWithValue(FakeAcceptor()),
+          ],
+          child: Center(
+            child: SizedBox.square(
+              dimension: 400,
+              child: IdentificationLabels(
+                labels: [
+                  TrackLabel(
+                    identificationId: 'c',
+                    kind: TrackLabelKind.dot,
+                    box: unnamed.box,
+                  ),
+                ],
+                byId: {'c': unnamed},
+                species: const {},
+                item: testMediaItem(id: 'v1', mediaType: MediaType.video),
+                picture: const Rect.fromLTWH(0, 0, 400, 400),
+                holdIn: holdIn,
+                keyPrefix: 'photo_label',
+                tapsByMarker: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final dotAt = find.byKey(const ValueKey('photo_label_dot_c'));
+
+    testWidgets('a tap sent to a label runs it and says so', (tester) async {
+      await pumpLabels(tester, holdIn: openSitting());
+      final context = tester.element(find.byType(IdentificationLabels));
+      expect(
+        identificationLabelTap(
+          View.of(context).viewId,
+          tester.getCenter(dotAt),
+        ),
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SpeciesPickerSheet), findsOneWidget);
+    });
+
+    testWidgets('a tap away from every label runs nothing', (tester) async {
+      await pumpLabels(tester, holdIn: openSitting());
+      final context = tester.element(find.byType(IdentificationLabels));
+      expect(
+        identificationLabelTap(
+          View.of(context).viewId,
+          tester.getCenter(dotAt) - const Offset(150, 150),
+        ),
+        isFalse,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SpeciesPickerSheet), findsNothing);
+    });
+
+    testWidgets('see-only labels are not found', (tester) async {
+      await pumpLabels(tester);
+      final context = tester.element(find.byType(IdentificationLabels));
+      expect(
+        identificationLabelTap(
+          View.of(context).viewId,
+          tester.getCenter(dotAt),
+        ),
+        isFalse,
+      );
+    });
+
+    testWidgets('a marker label is announced as a button and can be '
+        'activated', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpLabels(tester, holdIn: openSitting());
+      final node = tester.getSemantics(
+        find.bySemanticsLabel('Unnamed fish, tap to name'),
+      );
+      expect(
+        node,
+        matchesSemantics(
+          isButton: true,
+          hasTapAction: true,
+          label: 'Unnamed fish, tap to name',
+        ),
+      );
+      semantics.dispose();
+    });
+  });
 
   testWidgets('playing shows confident and suggestion pills, no dots '
       '(issue #4709)', (tester) async {
@@ -451,6 +627,47 @@ void main() {
     expect(pillRect.left, greaterThanOrEqualTo(layer.left));
   });
 
+  group('a label fades in and out at its track\'s ends (issue #5375)', () {
+    /// The opacities [part] is drawn under, nearest first.
+    List<double> opacities(WidgetTester tester, Finder part) => [
+      for (final o in tester.widgetList<Opacity>(
+        find.ancestor(of: part, matching: find.byType(Opacity)),
+      ))
+        o.opacity,
+    ];
+
+    testWidgets('halfway through the fade in, line, dot and pill are '
+        'half drawn', (tester) async {
+      await pump(tester, tracks: [confident]);
+      // Paused, the playhead goes where the player reports.
+      playback.value = playback.value.copyWith(
+        position: const Duration(milliseconds: 1075),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        opacities(tester, find.byType(TrackPill)).first,
+        closeTo(0.5, 0.01),
+      );
+      expect(
+        opacities(tester, find.byType(TrackDot)).first,
+        closeTo(0.5, 0.01),
+      );
+      expect(
+        opacities(tester, find.byType(TrackLine)).first,
+        closeTo(0.5, 0.01),
+      );
+    });
+
+    testWidgets('faded in, the label is drawn in full', (tester) async {
+      await pump(tester, tracks: [confident]);
+      expect(find.byType(TrackPill), findsOneWidget);
+      expect(
+        opacities(tester, find.byType(TrackPill)).where((o) => o < 1),
+        isEmpty,
+      );
+    });
+  });
+
   testWidgets('a pill with room is centred on its dot', (tester) async {
     await pump(
       tester,
@@ -474,12 +691,16 @@ void main() {
   testWidgets('playing, a label glides between the player\'s position '
       'reports (issue #4759)', (tester) async {
     await pump(tester, tracks: [confident], playing: true);
-    // Back to the fish's first moment: the player reports only every
-    // 100 ms or so, and no report comes during these frames. The fish's dot
-    // is measured, as its long name pins the pill to the video's edge.
+    // Back near the fish's first moment, as its label fades in, paused
+    // there and played on: the player reports only every 100 ms or so, and
+    // no report comes during these frames. The fish's dot is measured, as
+    // its long name pins the pill to the video's edge.
     playback.value = playback.value.copyWith(
-      position: const Duration(milliseconds: 1000),
+      position: const Duration(milliseconds: 1100),
+      isPlaying: false,
     );
+    await tester.pump();
+    playback.value = playback.value.copyWith(isPlaying: true);
     await tester.pump();
     final xs = <double>[];
     for (var k = 0; k < 4; k++) {

@@ -29,6 +29,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/deco_zone_analysis.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -817,6 +818,25 @@ void main() {
         expect(find.text('#1'), findsOneWidget);
       },
     );
+
+    testWidgets('hands the chart the deco zone (#5275)', (tester) async {
+      final analysis = decoZoneAnalysis();
+      await tester.pumpWidget(
+        _buildPanel(
+          highlightedDiveId: 'deco-zone',
+          diveToReturn: _makeDiveWithProfile(id: 'deco-zone'),
+          analysis: analysis,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      final chart = tester.widget<DiveProfileChart>(
+        find.byType(DiveProfileChart),
+      );
+      expect(identical(chart.decoZoneCurve, analysis.decoZoneCurve), isTrue);
+      expect(chart.decoZoneEntry, isNotNull);
+    });
 
     testWidgets('renders markers when analysis has maxDepthTimestamp', (
       tester,

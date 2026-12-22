@@ -31,6 +31,12 @@ abstract final class DiveCsvColumns {
   /// [diveTypeIds] so position-addressed spreadsheets keep their offsets.
   static const visibilityMin = 'Visibility Min (m)';
   static const visibilityMax = 'Visibility Max (m)';
+
+  /// A dive's swell (issue #5197): a height, or a band pick's range.
+  /// Appended after [visibilityMax] for the same reason.
+  static const swellHeight = 'Swell Height (m)';
+  static const swellMin = 'Swell Min (m)';
+  static const swellMax = 'Swell Max (m)';
   static const diveType = 'Dive Type';
   static const buddy = 'Buddy';
   static const diveMaster = 'Dive Master';
@@ -133,5 +139,8 @@ abstract final class DiveCsvColumns {
     surfaceConditions,
     visibilityMin,
     visibilityMax,
+    swellHeight,
+    swellMin,
+    swellMax,
   ];
 }

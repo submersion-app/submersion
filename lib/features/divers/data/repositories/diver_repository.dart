@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/data/repositories/tank_computer_links.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_buddy_links.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart'
     show AppSettings;
@@ -44,6 +45,8 @@ import 'package:submersion/features/documents/domain/document_ids.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_center_links.dart';
 import 'package:submersion/features/trips/data/repositories/side_trip_links.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart'
+    show clearDyingTripLinks;
 import 'package:submersion/core/constants/enums.dart';
 
 /// Result returned by [DiverRepository.deleteDiverWithReassignment].
@@ -308,6 +311,7 @@ class DiverRepository {
                 divingSince: Value(diver.divingSince?.year),
                 socialHandle: Value(diver.socialHandle),
                 buddyCardShare: Value(diver.buddyCardShare),
+                emergencyTagShare: Value(diver.emergencyTagShare),
                 sex: Value(diver.sex?.name),
                 birthYear: Value(diver.birthYear),
               ),
@@ -411,6 +415,7 @@ class DiverRepository {
           divingSince: Value(diver.divingSince?.year),
           socialHandle: Value(diver.socialHandle),
           buddyCardShare: Value(diver.buddyCardShare),
+          emergencyTagShare: Value(diver.emergencyTagShare),
           sex: Value(diver.sex?.name),
           birthYear: Value(diver.birthYear),
         ),
@@ -497,6 +502,14 @@ class DiverRepository {
         ])).toSet(),
         equipmentIds: (await _idsOf(
           'SELECT id FROM equipment WHERE diver_id = ?',
+          [id],
+        )).toSet(),
+        // The photos on the diver's trips themselves (issue #1746).
+        tripIds: (await _idsOf('SELECT id FROM trips WHERE diver_id = ?', [
+          id,
+        ])).toSet(),
+        diveCenterIds: (await _idsOf(
+          'SELECT id FROM dive_centers WHERE diver_id = ?',
           [id],
         )).toSet(),
         buddyIds: (await _idsOf('SELECT id FROM buddies WHERE diver_id = ?', [
@@ -910,6 +923,12 @@ class DiverRepository {
           await _idsOf('SELECT id FROM trips WHERE diver_id = ?', [id]),
           now: DateTime.now().millisecondsSinceEpoch,
         );
+        // An upgraded database has no foreign key on media.trip_id, so the
+        // deletes below would leave the photos on the profile's trips naming
+        // them; cleared here as SET NULL would (issue #1746). After the side
+        // trips above handed their photos to surviving parents; the
+        // survivors are stamped after the commit with the rest.
+        await clearDyingTripLinks(_db, mediaPlan.parents.tripIds);
         await clearDiveLinksToDiverRows(
           _db,
           _syncRepository,
@@ -983,6 +1002,19 @@ class DiverRepository {
           now: DateTime.now().millisecondsSinceEpoch,
         );
         await clearEquipmentLocationBuddyLinks(
+          _db,
+          _syncRepository,
+          await _idsOf('SELECT id FROM buddies WHERE diver_id = ?', [id]),
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+        // Surviving gear keeps who sold it, by name (issue #5140).
+        await clearEquipmentSellerCenterLinks(
+          _db,
+          _syncRepository,
+          centerIds,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
+        await clearEquipmentSellerBuddyLinks(
           _db,
           _syncRepository,
           await _idsOf('SELECT id FROM buddies WHERE diver_id = ?', [id]),
@@ -1247,6 +1279,7 @@ class DiverRepository {
       divingSince: row.divingSince != null ? DateTime(row.divingSince!) : null,
       socialHandle: row.socialHandle,
       buddyCardShare: row.buddyCardShare,
+      emergencyTagShare: row.emergencyTagShare,
       // A name a newer build wrote reads as not given.
       sex: DiverSex.values.asNameMap()[row.sex],
       birthYear: row.birthYear,

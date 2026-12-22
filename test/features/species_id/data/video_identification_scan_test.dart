@@ -157,8 +157,10 @@ void main() {
     List<MediaIdentification> carry = const [],
     MemoryReadout? memoryReadout,
     int firstChunkMs = 10000,
+    void Function()? onProgress,
   }) => VideoIdentificationScan(
     memoryReadout: memoryReadout,
+    onProgress: onProgress,
     playhead: () => report,
     firstChunkMs: firstChunkMs,
     keepGoing: () => keepGoing(),
@@ -321,6 +323,28 @@ void main() {
     );
   });
 
+  test('a fish out of sight for 2 s is one row (issue #5120)', () async {
+    engine.videoFrames = {..._fish(1000, 4000), ..._fish(6000, 9000)};
+    await runAll(scan());
+    final found = (await identifications.forMedia('v1')).single;
+    expect((found.startMs, found.endMs), (1000, 8750));
+  });
+
+  test('a fish out of sight when a scan stopped is one track after it '
+      'resumes, if it comes back within 3 s (issue #5120)', () async {
+    // Last seen 1.25 s before the stop, back 1 s after it.
+    engine.videoFrames = {..._fish(1000, 9000), ..._fish(11000, 15000)};
+    final first = scan();
+    expect(await first.runChunk(), isTrue);
+    await first.finish();
+    final cut = (await identifications.forMedia('v1')).single;
+    expect(cut.endMs, 8750);
+    await runAll(scan(resumeFrom: await identifications.runFor('v1')));
+    final found = (await identifications.forMedia('v1')).single;
+    expect(found.id, cut.id);
+    expect((found.startMs, found.endMs), (1000, 14750));
+  });
+
   test('a track that ended well before the stop is not continued', () async {
     engine.videoFrames = {..._fish(1000, 4000), ..._fish(12000, 15000)};
     final first = scan();
@@ -340,6 +364,41 @@ void main() {
     );
     await runAll(resumed);
     expect(engine.detectCalls.first, (10000, 20000));
+  });
+
+  test('each chunk keeps the run the scan started, even when another '
+      'device\'s run was stored meanwhile (issue #4876)', () async {
+    final start = run(mediaId: 'v1').copyWith(
+      scannedMs: () => 0,
+      runId: () => 'mine',
+      analysedBy: () => 'laptop',
+    );
+    await identifications.storeRun(start, insert: const [], deleteIds: []);
+    final first = _fish(0, 25000);
+    final later = _fish(12000, 18000, y: 0.7);
+    engine.videoFrames = {
+      for (final ms in {...first.keys, ...later.keys})
+        ms: [...?first[ms], ...?later[ms]],
+    };
+    final s = scan(resumeFrom: start);
+    expect(await s.runChunk(), isTrue);
+    // Another device's scan of the same video syncs in between chunks.
+    await identifications.storeRun(
+      (await identifications.runFor(
+        'v1',
+      ))!.copyWith(runId: () => 'theirs', analysedBy: () => 'mac'),
+      insert: const [],
+      deleteIds: const [],
+    );
+
+    await runAll(s);
+
+    final stored = (await identifications.runFor('v1'))!;
+    expect(stored.runId, 'mine');
+    expect(stored.analysedBy, 'laptop');
+    final rows = await identifications.forMedia('v1');
+    expect(rows, hasLength(2));
+    expect({for (final r in rows) r.runId}, {'mine'});
   });
 
   test('a rescan carries a dismissal to the same fish', () async {
@@ -704,6 +763,36 @@ void main() {
       expect(s.progress, closeTo(14000 / 60000, 1e-9));
     });
 
+    test(
+      'progress moves with each frame inside a chunk (issue #5141)',
+      () async {
+        engine.videoDurationMs = 60000;
+        final seen = <double>[];
+        late final VideoIdentificationScan s;
+        s = scan(firstChunkMs: 2000, onProgress: () => seen.add(s.progress));
+        await s.runChunk();
+        seen.clear();
+        await s.runChunk();
+        // Frames every 250 ms from 2 s: each reaches a quarter second on.
+        expect(seen, hasLength(40));
+        expect(seen.first, closeTo(2250 / 60000, 1e-9));
+        expect(seen.last, closeTo(12000 / 60000, 1e-9));
+        expect(seen, orderedEquals([...seen]..sort()));
+        expect(s.progress, closeTo(12000 / 60000, 1e-9));
+      },
+    );
+
+    test('a chunk that fails part-way gives back its frames\' progress '
+        '(issue #5141)', () async {
+      engine.videoDurationMs = 60000;
+      engine.videoFrames = _fish(3000, 9000);
+      final s = scan(firstChunkMs: 2000, onProgress: () {});
+      await s.runChunk();
+      engine.embedFailure = const VisionEngineException('decode_failed');
+      await expectLater(s.runChunk(), throwsA(isA<VisionEngineException>()));
+      expect(s.progress, closeTo(2000 / 60000, 1e-9));
+    });
+
     test('the scan fills what it skipped, then ends', () async {
       engine.videoDurationMs = 60000;
       final s = scan();
@@ -856,6 +945,18 @@ void main() {
       expect((await identifications.runFor('v1'))!.detectionCount, 1);
     });
 
+    test('a fish out of sight where two stretches meet is one row '
+        '(issue #5120)', () async {
+      engine.videoDurationMs = 60000;
+      // Last seen 2.25 s before the seam, back at it.
+      engine.videoFrames = {..._fish(15000, 28000), ..._fish(30000, 35000)};
+      seekTo(30000);
+      await runAll(scan());
+      final found = await identifications.forMedia('v1');
+      expect(found, hasLength(1));
+      expect((found.single.startMs, found.single.endMs), (15000, 34750));
+    });
+
     test('a decision on the later part carries over the seam', () async {
       engine.videoDurationMs = 60000;
       engine.videoFrames = _fish(15000, 35000);
@@ -918,6 +1019,8 @@ void main() {
           (startMs: 0, endMs: 10000),
         ]);
         expect(await identifications.forMedia('v1'), isEmpty);
+        // What the dropped chunk read is not counted (issue #5141).
+        expect(s.progress, closeTo(10000 / 60000, 1e-9));
         await s.runChunk();
         expect(engine.detectCalls, [
           (0, 10000),
@@ -934,6 +1037,7 @@ void main() {
       await s.runChunk();
       engine.onEmbedMoments = () => seekTo(50000);
       expect(await s.runChunk(), isTrue);
+      expect(s.progress, closeTo(10000 / 60000, 1e-9));
       engine.onEmbedMoments = null;
       expect(engine.embedCalls, hasLength(1));
       expect(await identifications.forMedia('v1'), isEmpty);

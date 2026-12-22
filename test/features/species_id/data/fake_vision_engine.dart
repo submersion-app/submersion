@@ -87,6 +87,9 @@ class FakeEngine implements VisionEngine {
   /// Completed by a test to let the next [detectVideo] reply.
   Completer<void>? videoGate;
 
+  /// Called before each frame a [detectVideo] reports to its caller.
+  void Function(int ms)? beforeVideoFrame;
+
   /// Each detectVideo call's range, in order.
   final detectCalls = <(int, int)>[];
 
@@ -103,6 +106,7 @@ class FakeEngine implements VisionEngine {
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    void Function(int ms)? onFrame,
   }) async {
     events.add('detectVideo:$startMs');
     detectCalls.add((startMs, endMs));
@@ -116,14 +120,17 @@ class FakeEngine implements VisionEngine {
     if (failureAt != null) throw failureAt;
     if (!loaded) throw const VisionEngineException('not_loaded');
     final end = endMs < videoDurationMs ? endMs : videoDurationMs;
+    final frames = <FrameDetections>[];
+    for (var ms = startMs; ms < end; ms += sampleIntervalMs) {
+      frames.add(FrameDetections(ms: ms, boxes: videoFrames[ms] ?? const []));
+      beforeVideoFrame?.call(ms);
+      onFrame?.call(ms);
+    }
     return VideoDetections(
       width: 1920,
       height: 1080,
       durationMs: videoDurationMs,
-      frames: [
-        for (var ms = startMs; ms < end; ms += sampleIntervalMs)
-          FrameDetections(ms: ms, boxes: videoFrames[ms] ?? const []),
-      ],
+      frames: frames,
     );
   }
 

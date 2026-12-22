@@ -1,3 +1,4 @@
+import 'package:submersion/core/database/saved_query_gas_class_repair.dart';
 import 'package:submersion/core/utils/dive_rating_scale.dart';
 
 /// Columns a later rung rewrote in place, keyed `'table.column'`, each with
@@ -26,6 +27,11 @@ const Map<String, int> changeLogRewrittenColumns = {
   // depends on its key and its item's type, which a value repair cannot
   // see, so a value logged before it is refused.
   'equipment_attributes.value_num': 368,
+  // v429 rewrote saved searches the old Refine gas chips made, an O2 range
+  // on any cylinder, to the dive's gas class (issue #5510). A query saved
+  // after it may hold that shape on purpose, so changeLogValuesRewrittenBefore
+  // repairs only a value logged before v429.
+  'saved_queries.query_json': 429,
 };
 
 /// Puts a logged value into the shape a rung has since given its column.
@@ -47,6 +53,19 @@ const Map<String, ChangeLogValueRepair> changeLogRewrittenValues = {
   'dives.rating': DiveRatingScale.normalizeStored,
 };
 
+/// Like [changeLogRewrittenValues], for a column whose rung's shape may be
+/// written on purpose after it: only a value logged before the rung (its
+/// version in [changeLogRewrittenColumns]) is repaired, and a later one is
+/// put back as logged. Never refused either, so a record deleted before the
+/// rung can still be restored.
+///
+/// v429's saved searches (issue #5510): an O2 range the old gas chips saved
+/// reads as the dive's gas class, while a diver may type the same range
+/// after v429 meaning it.
+const Map<String, ChangeLogValueRepair> changeLogValuesRewrittenBefore = {
+  'saved_queries.query_json': rewriteLegacyGasChipQueryJson,
+};
+
 /// Whether a revert or restore must refuse a [table].[column] value logged
 /// at [schemaVersion], because a rung has since rewritten what it means and
 /// [rewrittenValues] has no repair for it.
@@ -56,25 +75,41 @@ bool changeLogValueRewritten(
   String column,
   int schemaVersion, {
   Map<String, ChangeLogValueRepair> rewrittenValues = changeLogRewrittenValues,
+  Map<String, ChangeLogValueRepair> rewrittenBefore =
+      changeLogValuesRewrittenBefore,
 }) {
   final key = '$table.$column';
   final rewrittenAt = rewrittenColumns[key];
-  if (rewrittenAt == null || rewrittenValues.containsKey(key)) return false;
+  if (rewrittenAt == null ||
+      rewrittenValues.containsKey(key) ||
+      rewrittenBefore.containsKey(key)) {
+    return false;
+  }
   return schemaVersion < rewrittenAt;
 }
 
 /// A logged [table].[column] [value] as it reads now: repaired when
 /// [rewrittenColumns] and [rewrittenValues] say a rung reshaped the column,
-/// and unchanged otherwise.
+/// or when [rewrittenBefore] does and the value was logged at a
+/// [schemaVersion] below that rung; unchanged otherwise.
 Object? changeLogRepairedValue(
   Map<String, int> rewrittenColumns,
   String table,
   String column,
   Object? value, {
+  int? schemaVersion,
   Map<String, ChangeLogValueRepair> rewrittenValues = changeLogRewrittenValues,
+  Map<String, ChangeLogValueRepair> rewrittenBefore =
+      changeLogValuesRewrittenBefore,
 }) {
   final key = '$table.$column';
+  final rewrittenAt = rewrittenColumns[key];
+  if (rewrittenAt == null) return value;
   final repair = rewrittenValues[key];
-  if (repair == null || !rewrittenColumns.containsKey(key)) return value;
-  return repair(value);
+  if (repair != null) return repair(value);
+  final before = rewrittenBefore[key];
+  if (before != null && schemaVersion != null && schemaVersion < rewrittenAt) {
+    return before(value);
+  }
+  return value;
 }

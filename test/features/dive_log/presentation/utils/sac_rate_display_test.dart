@@ -11,23 +11,17 @@ void main() {
 
   SacRateDisplay display({
     GasConsumptionLane lane = GasConsumptionLane.rmv,
-    double factor = 1.0,
     double? Function(String?)? volumeFor,
     UnitFormatter? units,
   }) => SacRateDisplay(
     units: units ?? metric,
     lane: lane,
-    normalizationFactor: factor,
     volumeFor: volumeFor ?? (_) => 12.0,
   );
 
   group('format', () {
     test('converts with the volume in the RMV lane', () {
       expect(display().format(1.5), '18.0 L/min');
-    });
-
-    test('applies the normalization factor', () {
-      expect(display(factor: 2.0).format(0.5), '12.0 L/min');
     });
 
     test('uses the volume of the segment\'s own cylinder', () {
@@ -92,12 +86,6 @@ void main() {
 
       expect(rates.comparable(1.0, tankId: 'back', among: ids), 1.0);
       expect(rates.comparable(1.0, tankId: 'stage', among: ids), 1.0);
-    });
-
-    test('applies the normalization factor', () {
-      final rates = display(factor: 2.0, lane: GasConsumptionLane.sac);
-
-      expect(rates.comparable(1.0, among: const [null]), 2.0);
     });
   });
 
@@ -296,12 +284,6 @@ void main() {
         ]),
         '15 bar',
       );
-    });
-
-    test('is not scaled by the normalization factor', () {
-      // The rate is aligned with the dive's own SAC; what was used is what
-      // the pressure readings say.
-      expect(display(factor: 2.0).formatGasUsed([used(10)]), '120 L');
     });
 
     test('follows the diver\'s volume unit', () {

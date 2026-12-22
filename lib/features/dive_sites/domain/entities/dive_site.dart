@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
 
 /// Site difficulty levels
@@ -59,6 +60,20 @@ class DiveSite extends Equatable {
   final String? accessNotes; // How to access the site, entry/exit points
   final String? mooringNumber; // Mooring buoy number for boat dives
   final String? parkingInfo; // Parking availability and tips
+
+  /// Street address, free text that may span lines (issue #5073). Opens
+  /// in a maps app ahead of the GPS pin.
+  final String? address;
+
+  /// Phone number for the site or its owner, as typed.
+  final String? phone;
+  final String? email;
+
+  /// Website as typed; opened only through `parseWebLink`.
+  final String? website;
+
+  /// When the site is open; null when no hours are recorded.
+  final OpeningHours? openingHours;
   final double?
   altitude; // Altitude above sea level in meters (for altitude diving)
   /// The ways into the water at this site (issues #1104, #2054), in enum
@@ -68,11 +83,21 @@ class DiveSite extends Equatable {
 
   /// The ways out of the water at this site. Empty means "same as entry".
   final List<EntryMethod> exitMethods;
+
+  /// The dive types this site adds to a dive it is assigned to (issue
+  /// #2026). Null follows the site's types and the diver's mapping; a list,
+  /// even empty, replaces them.
+  final List<String>? diveTypeIds;
   final bool isShared;
 
   /// The shared site library this site belongs to (issue #2567); null for a
   /// personal site.
   final String? sharedLibraryId;
+
+  /// The photo chosen to stand for this site (issue #2023), or null. A soft
+  /// reference: `CoverPhotoRepository` decides whether it still qualifies.
+  /// Written only by the cover writer, never by a general save.
+  final String? coverMediaId;
 
   /// The id of the built-in catalogue record this site was adopted from;
   /// null for a site the diver made by hand. It records where the site came
@@ -108,11 +133,18 @@ class DiveSite extends Equatable {
     this.accessNotes,
     this.mooringNumber,
     this.parkingInfo,
+    this.address,
+    this.phone,
+    this.email,
+    this.website,
+    this.openingHours,
     this.altitude,
     this.entryMethods = const [],
     this.exitMethods = const [],
+    this.diveTypeIds,
     this.isShared = false,
     this.sharedLibraryId,
+    this.coverMediaId,
     this.catalogueId,
     this.catalogueAnswers = SiteCatalogueAnswers.empty,
   });
@@ -129,6 +161,14 @@ class DiveSite extends Equatable {
       entryMethods.isNotEmpty ||
       exitMethods.isNotEmpty;
 
+  /// Whether the site has an address, phone, email or website.
+  bool get hasContactInfo => [
+    address,
+    phone,
+    email,
+    website,
+  ].any((value) => value?.trim().isNotEmpty ?? false);
+
   /// The site's entry method when it lists exactly one, else null: with
   /// several there is no telling which one a given dive used.
   EntryMethod? get soleEntryMethod =>
@@ -140,18 +180,37 @@ class DiveSite extends Equatable {
 
   /// The town a site belongs to: its [city], falling back to its [island],
   /// trimmed; empty when neither is set.
-  String get locality {
-    final cityTrimmed = city?.trim() ?? '';
-    return cityTrimmed.isNotEmpty ? cityTrimmed : (island?.trim() ?? '');
-  }
+  String get locality => localityOf(city: city, island: island);
 
   /// Compact one-line location formatted as `locality · region, country`.
   /// Locality prefers [city], falling back to [island]. [bodyOfWater] is
   /// intentionally excluded to keep list tiles and map popups tight.
-  String get locationString {
+  String get locationString => formatLocation(
+    city: city,
+    island: island,
+    region: region,
+    country: country,
+  );
+
+  /// [locality] for loose site parts, so a row that carries only these
+  /// columns (the dive list's summary, issue #5277) names the same town.
+  static String localityOf({String? city, String? island}) {
+    final cityTrimmed = city?.trim() ?? '';
+    return cityTrimmed.isNotEmpty ? cityTrimmed : (island?.trim() ?? '');
+  }
+
+  /// [locationString] for loose site parts, so the dive list's summary row
+  /// reads exactly like the full site (issue #5277).
+  static String formatLocation({
+    String? city,
+    String? island,
+    String? region,
+    String? country,
+  }) {
     // Trim before testing meaningfulness and before rendering so whitespace-
     // only values (e.g. from imported/synced data) are ignored and the output
-    // is normalized — consistent with the save/merge paths' trim().isNotEmpty.
+    // is normalized, consistent with the save/merge paths' trim().isNotEmpty.
+    final locality = localityOf(city: city, island: island);
     final regionTrimmed = region?.trim() ?? '';
     final countryTrimmed = country?.trim() ?? '';
     final base = <String>[];
@@ -201,12 +260,21 @@ class DiveSite extends Equatable {
     String? accessNotes,
     String? mooringNumber,
     String? parkingInfo,
+    String? address,
+    String? phone,
+    String? email,
+    String? website,
+    OpeningHours? openingHours,
     double? altitude,
     List<EntryMethod>? entryMethods,
     List<EntryMethod>? exitMethods,
+    List<String>? diveTypeIds,
+    bool clearDiveTypeIds = false,
     bool? isShared,
     String? sharedLibraryId,
     bool clearSharedLibraryId = false,
+    String? coverMediaId,
+    bool clearCoverMediaId = false,
     String? catalogueId,
     bool clearCatalogueId = false,
     SiteCatalogueAnswers? catalogueAnswers,
@@ -226,6 +294,11 @@ class DiveSite extends Equatable {
     bool clearAccessNotes = false,
     bool clearMooringNumber = false,
     bool clearParkingInfo = false,
+    bool clearAddress = false,
+    bool clearPhone = false,
+    bool clearEmail = false,
+    bool clearWebsite = false,
+    bool clearOpeningHours = false,
     bool clearAltitude = false,
   }) {
     return DiveSite(
@@ -256,13 +329,24 @@ class DiveSite extends Equatable {
           ? null
           : mooringNumber ?? this.mooringNumber,
       parkingInfo: clearParkingInfo ? null : parkingInfo ?? this.parkingInfo,
+      address: clearAddress ? null : address ?? this.address,
+      phone: clearPhone ? null : phone ?? this.phone,
+      email: clearEmail ? null : email ?? this.email,
+      website: clearWebsite ? null : website ?? this.website,
+      openingHours: clearOpeningHours
+          ? null
+          : openingHours ?? this.openingHours,
       altitude: clearAltitude ? null : altitude ?? this.altitude,
       entryMethods: entryMethods ?? this.entryMethods,
+      diveTypeIds: clearDiveTypeIds ? null : diveTypeIds ?? this.diveTypeIds,
       exitMethods: exitMethods ?? this.exitMethods,
       isShared: isShared ?? this.isShared,
       sharedLibraryId: clearSharedLibraryId
           ? null
           : (sharedLibraryId ?? this.sharedLibraryId),
+      coverMediaId: clearCoverMediaId
+          ? null
+          : (coverMediaId ?? this.coverMediaId),
       catalogueId: clearCatalogueId ? null : (catalogueId ?? this.catalogueId),
       catalogueAnswers: catalogueAnswers ?? this.catalogueAnswers,
     );
@@ -292,11 +376,18 @@ class DiveSite extends Equatable {
     accessNotes,
     mooringNumber,
     parkingInfo,
+    address,
+    phone,
+    email,
+    website,
+    openingHours,
     altitude,
     entryMethods,
     exitMethods,
+    diveTypeIds,
     isShared,
     sharedLibraryId,
+    coverMediaId,
     catalogueId,
     catalogueAnswers,
   ];

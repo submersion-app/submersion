@@ -13,6 +13,7 @@ class AppDelegate: FlutterAppDelegate {
   private var backupBookmarkHandler: BackupBookmarkHandler?
   private var systemProxyHandler: SystemProxyHandler?
   private var multipeerHandler: MultipeerHandler?
+  private var deviceStorageHandler: DeviceStorageHandler?
   private var updateChannel: FlutterMethodChannel?
   private var displayChannel: FlutterMethodChannel?
 
@@ -28,9 +29,14 @@ class AppDelegate: FlutterAppDelegate {
   /// Designated, not a convenience init calling the one below. The nib creates
   /// this class and aborts the launch if `init` hands back a different object,
   /// which a convenience init delegating to a Swift-only init does.
+  ///
+  /// Registers the supplemental video decoders here rather than at launch:
+  /// nib loading creates this object before it wakes the Flutter window, so
+  /// VP9 is decodable before Dart can open a video (#5211).
   override init() {
     quitWatchdog = QuitWatchdog()
     super.init()
+    SupplementalVideoDecoders.registerAtLaunch()
   }
 
   /// Tests supply their own deadlines and exit action.
@@ -62,6 +68,7 @@ class AppDelegate: FlutterAppDelegate {
       backupBookmarkHandler = BackupBookmarkHandler(messenger: messenger)
       systemProxyHandler = SystemProxyHandler(messenger: messenger)
       multipeerHandler = MultipeerHandler(messenger: messenger)
+      deviceStorageHandler = DeviceStorageHandler(messenger: messenger)
       updateChannel = FlutterMethodChannel(
         name: "app.submersion/updates",
         binaryMessenger: messenger

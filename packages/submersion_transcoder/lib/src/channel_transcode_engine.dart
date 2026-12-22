@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:submersion_transcoder/src/color_encoder.dart';
 import 'package:submersion_transcoder/src/color_timeline.dart';
 import 'package:submersion_transcoder/src/mp4_recording_info.dart';
+import 'package:submersion_transcoder/src/overlay_timeline.dart';
 import 'package:submersion_transcoder/src/transcode_engine.dart';
 import 'package:submersion_transcoder/src/transcode_target.dart';
 import 'package:submersion_transcoder/src/video_probe.dart';
@@ -168,6 +169,8 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
     required ColorTimeline timeline,
     ColorEncodeCancel? cancel,
     void Function(double fraction)? onProgress,
+    OverlayTimeline? overlay,
+    int? outputShortSide,
   }) async {
     if (cancel?.isCancelled ?? false) throw const TranscodeCancelledException();
     // Read here, once, for every platform: encoders do not all read the
@@ -238,12 +241,25 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
         'timeline': timeline.toChannel(),
         'location': recording.location,
         'progressId': progressId,
+        'overlay': overlay == null || overlay.isEmpty
+            ? null
+            : overlay.toChannel(),
+        'shortSide': outputShortSide,
+        // The track's rotation (a, b, c, d of its matrix), for an encoder
+        // that turns the overlay into stored frames itself (Windows).
+        'turn': overlay == null || overlay.isEmpty
+            ? null
+            : _turnOf(recording.videoMatrix),
       });
       final copy = await readMp4RecordingInfo(output);
       // An encoder that turned a rotated clip's frames upright (Media
       // Foundation) leaves the copy's matrix plain; give it the source's.
       // Done before the location is added: that rewrites the moov.
-      final sourceMatrix = recording.videoMatrix;
+      final sourceMatrix = _scaledTranslation(
+        recording.videoMatrix,
+        await readMp4DisplaySize(source),
+        outputShortSide,
+      );
       final copyMatrix = copy.videoMatrix;
       if (sourceMatrix != null &&
           copyMatrix != null &&
@@ -287,4 +303,36 @@ bool _sameMatrix(List<int> a, List<int> b) {
     if (a[i] != b[i]) return false;
   }
   return true;
+}
+
+/// The rotation part of a track matrix (nine 16.16 values, row-major) as
+/// a, b, c, d; identity when there is none.
+List<double> _turnOf(List<int>? m) => m == null || m.length < 5
+    ? const [1.0, 0.0, 0.0, 1.0]
+    : [
+        for (final i in const [0, 1, 3, 4]) m[i] / 65536,
+      ];
+
+/// [matrix] (nine 16.16 values) with its translation brought down as a copy
+/// of a [display]-sized source is to [shortSide] (issue #5143): the
+/// translation is in stored pixels, so a turned clip made smaller must move
+/// by its own size. Unchanged when nothing is brought down.
+List<int>? _scaledTranslation(
+  List<int>? matrix,
+  ({int width, int height})? display,
+  int? shortSide,
+) {
+  if (matrix == null || display == null || shortSide == null) return matrix;
+  final out = scaledOutputSize(
+    width: display.width,
+    height: display.height,
+    shortSide: shortSide,
+  );
+  final from = display.width < display.height ? display.width : display.height;
+  final to = out.width < out.height ? out.width : out.height;
+  if (to == from) return matrix;
+  return [
+    for (var i = 0; i < 9; i++)
+      i == 6 || i == 7 ? (matrix[i] * to / from).round() : matrix[i],
+  ];
 }

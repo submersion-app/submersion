@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/platform/device_capabilities.dart';
@@ -79,7 +79,9 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     GarminDownloadHistory? garminDownloadHistory,
     FitParserService fitParserService = const FitParserService(),
     Future<bool> Function(String path) folderWriteProbe = folderAcceptsWrites,
+    bool readPicksInMemory = kIsWeb,
   }) : _folderWriteProbe = folderWriteProbe,
+       _readPicksInMemory = readPicksInMemory,
        _batchParseService = batchParseService,
        _parserForFormat = parserFor,
        _zipExpansion = zipExpansionService,
@@ -112,6 +114,12 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
   /// zone that never completes real IO, so an awaited probe would park
   /// forever.
   final Future<bool> Function(String path) _folderWriteProbe;
+
+  /// Whether picked files are read through their handles rather than copied
+  /// to the temp directory first. A browser hands a pick over with no path
+  /// and has no temp directory to copy it to (#5439). Injectable because
+  /// [kIsWeb] is a constant a test cannot change.
+  final bool _readPicksInMemory;
 
   /// Injectable so tests can drive deterministic batch-parse outcomes
   /// (progress, cancellation) without real file timing.
@@ -306,15 +314,43 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     String filePath, {
     bool Function()? stillWanted,
   }) async {
-    final bytes = await File(filePath).readAsBytes();
+    await _loadSingle(
+      name: p.basename(filePath),
+      path: filePath,
+      bytes: await File(filePath).readAsBytes(),
+      stillWanted: stillWanted,
+    );
+  }
+
+  /// Picks read through their handles, never through a path (#5439): one
+  /// keeps the classic single-file flow, several enter batch triage with
+  /// their bytes in hand.
+  Future<void> _loadPicksInMemory(List<PlatformFile> picks) async {
+    if (picks.length == 1) {
+      final pick = picks.single;
+      await _loadSingle(name: pick.name, bytes: await pick.readAsBytes());
+      return;
+    }
+    await _loadBatch([
+      for (final pick in picks)
+        (name: pick.name, path: null, read: pick.readAsBytes),
+    ]);
+  }
+
+  Future<void> _loadSingle({
+    required String name,
+    required Uint8List bytes,
+    String? path,
+    bool Function()? stillWanted,
+  }) async {
     final detection = await _detectFormat(bytes);
     if (stillWanted != null && !stillWanted()) return;
     state = state.copyWith(
       isLoading: false,
       files: [
         PickedImportFile(
-          name: p.basename(filePath),
-          path: filePath,
+          name: name,
+          path: path,
           bytes: bytes,
           detection: detection,
           status: ImportFileStatus.pending,
@@ -438,6 +474,11 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
         return;
       }
 
+      if (_readPicksInMemory) {
+        await _loadPicksInMemory(result);
+        return;
+      }
+
       // Copy in any handle without a local path (Android SAF picks) rather
       // than filtering it out: dropping them silently would shrink the
       // selection and then report "no importable files" for a pick the user
@@ -476,12 +517,21 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
   Future<void> _loadBatchFromPaths(
     List<String> paths, {
     bool Function()? stillWanted,
+  }) => _loadBatch([
+    for (final path in paths)
+      (name: p.basename(path), path: path, read: File(path).readAsBytes),
+  ], stillWanted: stillWanted);
+
+  /// Detects each entry's format, keeping the bytes only of an entry with no
+  /// path: one with a path is read again when the batch is parsed.
+  Future<void> _loadBatch(
+    List<_BatchEntry> entries, {
+    bool Function()? stillWanted,
   }) async {
     final files = <PickedImportFile>[];
-    for (final path in paths) {
-      final name = p.basename(path);
+    for (final (:name, :path, :read) in entries) {
       try {
-        final bytes = await File(path).readAsBytes();
+        final bytes = await read();
         final detection = await _detectFormat(bytes);
         // A hand-off file (a Seacraft ENC route, a Suunto JSON export) is
         // excluded from the batch exactly like a CSV needing the single-file
@@ -499,6 +549,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
           PickedImportFile(
             name: name,
             path: path,
+            bytes: path == null ? bytes : null,
             detection: detection,
             status: status,
           ),
@@ -1422,6 +1473,14 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     _deleteTempDirs(staleTempDirs);
   }
 }
+
+/// One file of a batch: its name, its path when it has one, and how to read
+/// it.
+typedef _BatchEntry = ({
+  String name,
+  String? path,
+  Future<Uint8List> Function() read,
+});
 
 // ============================================================================
 // Provider

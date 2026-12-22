@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -16,6 +17,52 @@ Course _course({required DateTime startDate, DateTime? completionDate}) =>
     );
 
 void main() {
+  group('Course start', () {
+    final midnight = DateTime(2026, 5, 27);
+    final lateEvening = DateTime(2026, 5, 27, 23, 59);
+
+    void expectDays(Course course, int days, {required bool upcoming}) {
+      for (final now in [midnight, DateTime(2026, 5, 27, 12), lateEvening]) {
+        withClock(Clock.fixed(now), () {
+          expect(course.daysUntilStartFrom(now), days, reason: '$now');
+          expect(course.isUpcoming, upcoming, reason: '$now');
+        });
+      }
+    }
+
+    test('counts calendar days, whatever the time of day', () {
+      for (final hour in [0, 9, 23]) {
+        Course on(int day) => _course(startDate: DateTime(2026, 5, day, hour));
+        expectDays(on(30), 3, upcoming: true);
+        expectDays(on(28), 1, upcoming: true);
+        expectDays(on(27), 0, upcoming: false);
+        expectDays(on(26), -1, upcoming: false);
+        expectDays(on(17), -10, upcoming: false);
+      }
+    });
+
+    test('a completed course is not upcoming', () {
+      withClock(Clock.fixed(midnight), () {
+        final course = _course(
+          startDate: DateTime(2026, 6, 1),
+          completionDate: DateTime(2026, 6, 3),
+        );
+        expect(course.isUpcoming, isFalse);
+      });
+    });
+
+    test('counts over a clock change', () {
+      withClock(Clock.fixed(DateTime(2026, 3, 28, 12)), () {
+        expect(
+          _course(
+            startDate: DateTime(2026, 3, 30),
+          ).daysUntilStartFrom(clock.now()),
+          2,
+        );
+      });
+    });
+  });
+
   group('Course.durationDays', () {
     test('is null while in progress (no completion date)', () {
       final c = _course(startDate: DateTime(2026, 5, 27));
@@ -30,6 +77,22 @@ void main() {
       final c = _course(
         startDate: DateTime(2026, 5, 27),
         completionDate: DateTime(2026, 5, 29),
+      );
+      expect(c.durationDays, 3);
+    });
+
+    test('a completion before the start has no duration', () {
+      final c = _course(
+        startDate: DateTime(2026, 5, 27),
+        completionDate: DateTime(2026, 5, 24, 20),
+      );
+      expect(c.durationDays, isNull);
+    });
+
+    test('counts every day over a clock change', () {
+      final c = _course(
+        startDate: DateTime(2026, 3, 28),
+        completionDate: DateTime(2026, 3, 30),
       );
       expect(c.durationDays, 3);
     });

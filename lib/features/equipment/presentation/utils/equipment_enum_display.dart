@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_type_groups.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_type_order.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -71,6 +72,22 @@ extension EquipmentTypeDisplay on EquipmentType {
 extension EquipmentTypeListDisplay on Iterable<EquipmentType> {
   List<EquipmentType> sortedByLocalizedName(AppLocalizations l10n) =>
       sortEquipmentTypesByLabel(this, (type) => type.localizedName(l10n));
+}
+
+/// Localized headings of the type picker's groups (#5248).
+extension EquipmentTypeGroupDisplay on EquipmentTypeGroup {
+  String localizedName(AppLocalizations l10n) => switch (this) {
+    EquipmentTypeGroup.lifeSupport => l10n.equipment_typeGroup_lifeSupport,
+    EquipmentTypeGroup.buoyancyTrim => l10n.equipment_typeGroup_buoyancyTrim,
+    EquipmentTypeGroup.exposureProtection =>
+      l10n.equipment_typeGroup_exposureProtection,
+    EquipmentTypeGroup.visionPropulsion =>
+      l10n.equipment_typeGroup_visionPropulsion,
+    EquipmentTypeGroup.instruments => l10n.equipment_typeGroup_instruments,
+    EquipmentTypeGroup.accessories => l10n.equipment_typeGroup_accessories,
+    EquipmentTypeGroup.transport => l10n.equipment_typeGroup_transport,
+    EquipmentTypeGroup.consumables => l10n.equipment_typeGroup_consumables,
+  };
 }
 
 extension EquipmentStatusDisplay on EquipmentStatus {

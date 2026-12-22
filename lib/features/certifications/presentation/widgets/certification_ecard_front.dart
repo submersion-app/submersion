@@ -9,6 +9,7 @@ import 'package:submersion/features/certifications/presentation/certification_ti
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_plate.dart';
 
 /// The front face of the certification card.
 ///
@@ -122,27 +123,40 @@ class CertificationEcardFront extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final agency = context.certificationCatalog.agency(certification.agency);
+    final name = agency.localizedName(context.l10n);
+    final logo = agency.builtIn?.logoAsset;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text(
-            context.certificationCatalog
-                .agency(certification.agency)
-                .localizedName(context.l10n),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1.2,
-            ),
-          ),
+          child: logo == null
+              ? _buildAgencyName(name)
+              : Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: AgencyLogoPlate(
+                    agency: agency.builtIn!,
+                    semanticLabel: name,
+                    fallback: _buildAgencyName(name),
+                  ),
+                ),
         ),
         _buildStatusBadge(context) ?? const SizedBox.shrink(),
       ],
     );
   }
+
+  /// The agency name in white, for an agency with no logo.
+  Widget _buildAgencyName(String name) => Text(
+    name,
+    style: const TextStyle(
+      color: Colors.white,
+      fontSize: 16,
+      fontWeight: FontWeight.bold,
+      letterSpacing: 1.2,
+    ),
+  );
 
   Widget _buildHero(AppLocalizations l10n, CertificationCatalog catalog) {
     final subtitle = certificationSubtitleL10n(

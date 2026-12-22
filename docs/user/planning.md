@@ -45,7 +45,7 @@ what happens if the dive goes deeper, longer, or loses a gas.
 
 On a wide screen the planner shows three panes side by side: the editor on the
 left, the profile chart in the middle, and the results on the right. Either side
-pane can be collapsed. On a phone the chart sits on top, with **Tanks**,
+pane can be collapsed. On a phone the chart sits on top, with **Cylinders**,
 **Plan**, **Setup** and **Results** below it, and a button to view the chart full
 screen.
 
@@ -54,20 +54,30 @@ chip to switch between open circuit (OC), closed-circuit rebreather (CCR), and
 semi-closed rebreathers (SCR and pSCR). On wider screens, chips for the gradient
 factors and altitude jump straight to the matching settings.
 
-### Tanks
+### Cylinders
 
-Under **Tanks**, **Add Tank** opens a tank with a **Name**, **Volume (L)**,
+Under **Cylinders**, **Add Cylinder** opens a cylinder with a **Name**, **Volume (L)**,
 **Start (bar)**, **O₂ %** and **He %**. Switch on **Also used as travel gas** for
-a cylinder you breathe on the way down, and on a rebreather plan mark
-**Bailout gas**. You do not pick a role: the planner works out back gas, deco and
-stage cylinders from the gas and how it is used. **Saved tanks** keeps tanks you
-reuse from plan to plan.
+a cylinder you breathe on the way down, and on a rebreather plan tick
+**Diluent** for the loop's diluent; every other cylinder is bailout. You do not
+pick a role: the planner works out back gas, deco and stage cylinders from the
+gas and how it is used. **Saved cylinders** keeps cylinders you reuse from plan
+to plan.
 
-A new plan starts with one 11.1 L tank at 200 bar on air.
+When the diluent of a CCR plan is also your bailout, as with a shared
+diluent/bailout cylinder on a sidemount rebreather or a bailout stage plugged
+in as offboard diluent, tick **Also usable as bailout** under **Diluent**. The
+option is not offered on semi-closed plans, where the diluent is the supply gas
+breathed down through the whole dive. The worst-case
+bailout then counts that cylinder, less the gas the loop took from it on the
+way down, and the list shows it as **Diluent / Bailout**. If the cylinder also
+feeds your drysuit, enter a correspondingly lower start pressure.
+
+A new plan starts with one 11.1 L cylinder at 200 bar on air.
 
 ### Start time and site
 
-**Dive details** (above the tanks) holds the dive's name, its **Start**, the
+**Dive details** (above the cylinders) holds the dive's name, its **Start**, the
 **Surface interval** and its **Site**. Start and site are optional. On a
 series of dives, a dive's start and its surface interval set each other:
 change the interval and the start follows, or set the start and the interval
@@ -84,20 +94,57 @@ a series, except while you are typing in a field.
 ### Building the profile
 
 Under **Dive Segments**, each segment is a point you want to reach: a
-**Depth (m)**, a **Duration (min)**, and the **Tank / Gas** you breathe there. The
+**Depth (m)**, a **Duration (min)**, and the **Cylinder / Gas** you breathe there. The
 planner shows whether each one is a descent, a level stretch or an ascent, and
 you can drag segments into a new order. You only describe the part of the dive
 you choose; the ascent and the decompression stops are always computed.
+
+A segment that changes depth spreads that change over its whole duration. To
+travel at your plan's rate instead, tick **Descend at …** (or **Ascend at …**)
+in the segment editor: the rate it names is the plan's descent or ascent rate,
+and the rest of the duration is spent at the target depth. The line at the top
+of the editor shows the split, for example *Descent 0m → 60m at 22m/min
+(2:44 min), then 26:16 min at 60m*. A duration too short for the travel is
+stretched to the travel time.
 
 You can also edit on the chart: drag a point to move it, double-tap to add one,
 and right-click (or long press) for a gas menu. With a point selected, the arrow
 keys change its depth (up and down) or its time by a minute (left and right),
 and Delete removes it.
 
+To pin a note to the profile, such as where to drop a stage, a junction or
+where to turn, right-click (or long press) the chart away from a point. The
+note takes a short **Tag** (up to 24 characters, shown on the chart), an
+optional icon and **Description**, and its **Runtime (min)** and **Depth**,
+which start where you clicked. Tap a note to edit or delete it. A note stays
+at its time and depth when you change the plan, never changes the plan's
+numbers, and is saved and exported with the plan. The **Notes** group of the
+plan settings lists them all and adds one at the end of the profile. A
+locked plan shows its notes but does not edit them.
+
+When you edit a segment that holds time at its depth (a level stretch, or a
+descent or ascent with **Use configured rate**), the editor shows the longest
+duration it can take before a gas limit is reached, for example *Max. 37 min
+(reserve, Tx 18/45)*, and **Apply** puts it in the duration field. The whole
+plan is recomputed for every minute it tries, so the segments after this one,
+the extra decompression and, on a rebreather, the worst-case bailout all count.
+The limits are the reserve at the end of the dive, the minimum gas and, if you
+set a turn rule, the turn pressure as you leave the bottom, and on a rebreather
+the reserve in every bailout cylinder. CNS, OTU, ESOT and a new decompression
+obligation do not shorten it; they are listed as a note. On a multi-level dive,
+open the segment you want to extend. If the duration you entered is already
+too long, the hint turns into a warning with the shorter maximum, *Too long:
+max. 11 min (bailout reserve, Bailout)*, and **Apply** shortens the field to
+it. Only when even one minute breaks a limit, because the limit is broken
+elsewhere in the plan, does the editor just name it.
+
 For a quick start, choose **Quick Plan** from the menu: give a depth (5 to
-40 m, default 18) and a time (5 to 120 minutes, default 45), and it replaces the
-segments with a simple square dive. **Plan as DPV mission** instead builds the
-profile from a scooter route.
+40 m, default 18) and a bottom time (up to 120 minutes, default 45), and it
+replaces the segments with a simple square dive. The bottom time counts from
+leaving the surface to the start of the ascent, the descent included, the way
+the logbook and the dive tables count it, so it is at least the descent plus a
+minute at depth. **Plan as DPV mission** instead builds
+the profile from a scooter route.
 
 ### Plan settings
 
@@ -113,8 +160,9 @@ dive:
 | **CCR** | Low and high setpoints (0.7 and 1.3 bar from your settings) and the depth to switch between them (10 m) |
 | **SCR** | **Injection rate** and **VO₂** (12 and 1.3 L/min from your settings; leave a box empty to follow them), with the loop oxygen they give at that VO₂, at rest and at hard work |
 | **pSCR** | The pSCR ratio and **VO₂** (0.72 L/min from your settings), with the loop's ppO₂ drop at the plan's bottom RMV |
-| **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds or custom |
+| **Contingencies** | **Extra depth** (5 m), **Extra minutes** (5), and a **Turn pressure rule**: none, all usable, halves, thirds, quarters, sixths or custom (quarters and sixths turn after a quarter or a sixth of the usable gas, for overhead dives planned more conservatively than thirds) |
 | **Gear & Weights** | The gear for the dive and a predicted lead weight; see [Weight Planner](weight-planner.md) |
+| **Notes** | The notes pinned to the profile, in runtime order; tap one to edit it, or **Add note** |
 
 > [!NOTE]
 > A lower gradient factor is more conservative. See the [Glossary](glossary.md)
@@ -127,26 +175,34 @@ Changing one on a later dive makes it that dive's own, and the section says
 **This dive only**, with **Reset to series** and **Apply to all dives**. CCR,
 SCR, pSCR and Gear & Weights are always each dive's own.
 
-Tanks work the same way: a later dive takes the first dive's tanks and gases
-until you change its own. A tank starts with what was left in it after the
-dive before only while it is the same tank, the same size and gas; a
-different tank starts full. A pressure you fill or type stays.
+Cylinders work the same way: a later dive takes the first dive's cylinders and gases
+until you change its own. A cylinder starts with what was left in it after the
+dive before only while it is the same cylinder, the same size and gas; a
+different cylinder starts full. A pressure you fill or type stays.
 
 ### Reading the results
 
 The results pane leads with **Runtime**, **NDL** (or **TTS** once the dive needs
 decompression), **CNS** and the number of **Warnings**, and the same figures sit
-as chips under the chart. The chart draws the ceiling, gas switches and stops.
+as chips under the chart. The chart draws the ceiling, gas switches and stops,
+and the deco zone when **Deco zone** is switched on under **Settings >
+Appearance > Default Visible Metrics**, or in the chart
+options on a dive's own page in the dive log.
 
 - **Decompression Schedule** lists each stop's depth, duration, runtime and gas,
   or "No decompression required". Tap a stop to set a minimum time for it.
-- **Gas Consumption** shows, for each tank, the gas used, the pressure left at
+  "Deco zone from" gives the depth where the ascent starts to decompress you,
+  usually well below the first stop.
+- **Gas Consumption** shows, for each cylinder, the gas used, the pressure left at
   the end, the turn pressure and the minimum gas.
   On a semi-closed loop the supply is charged at what the loop draws: the
   injection rate on SCR, and your RMV scaled by the pSCR ratio on pSCR.
 - **Bailout (open circuit)**, on a CCR plan, works out the worst-case bailout:
   when it happens, how long the ascent takes, and whether your bailout gas
-  covers it.
+  covers it. **Required** is what that ascent breathes, **Usable** what your
+  bailout cylinders hold above the reserve, and **total** their full content.
+  Each bailout cylinder must keep the reserve on its own: one that ends below
+  it is marked red and raises a warning, even when the sum would do.
 - **Contingencies** recompute the dive deeper, longer, and both, and with each
   deco or stage gas lost. Select one to preview it on the chart; every headline
   figure switches to it.
@@ -163,8 +219,9 @@ The planner warns about:
 | END | Above your END limit (30 m by default) |
 | Gas density | Above 5.2 g/L, or critical above 6.2 g/L |
 | CNS | At 80%, or critical at 100% |
-| OTU | Above 300 for the dive |
-| Gas supply | A tank running empty, a reserve broken, or a tank ending below its minimum gas |
+| OTU | Above 850 for the day, or above the REPEX limit for the run of consecutive diving days the dive joins (1400 for two days, 2660 for seven) |
+| ESOT | Above the DMAC 35 cap for the dive's day in its run of diving days (660 on the first day, 500 on days 2 to 5, 450 after), or a run longer than its highest day allows. A run past 7 days gives a note to see a diving medical advisor rather than a warning |
+| Gas supply | A cylinder running empty, a reserve broken, or a cylinder ending below its minimum gas; on a rebreather also a bailout cylinder that the worst-case bailout leaves below the reserve or breathes empty |
 | Missing gas | An open-circuit deco dive with no deco gas, or a rebreather deco dive with no bailout gas |
 | Bailout gas | A rebreather plan deeper than the maximum operating depth of every bailout gas, or bailout gases that turn hypoxic on the way to the surface. These do not stop a plan being diveable |
 | Diluent MOD | A diluent breathed deeper than its maximum operating depth |
@@ -173,8 +230,11 @@ The planner warns about:
 | Starts owing deco | The tissues carried in from the dive before still have a ceiling when this dive starts (critical) |
 | Reverse profile | A dive more than 12 m deeper than the dive before it |
 
-On a series, CNS and OTU count the dives before: each dive starts from what the
-earlier ones left.
+On a series, CNS, OTU and ESOT count the dives before: each dive starts from
+what the earlier ones left. A dive with a date also joins the run of consecutive
+diving days before it, logged dives included when the series follows one; a
+calendar day without a dive starts a new OTU run, and two days without diving
+(or with only open-circuit air dives) end the ESOT run.
 
 ### Saving, sharing and comparing plans
 
@@ -201,8 +261,8 @@ each.
 
 From the menu you can also:
 
-- **Export slate (PDF):** a printable slate with the runtime table, gas plan,
-  contingencies, range table and bailout. It is available once the plan has
+- **Export slate (PDF):** a printable slate with the runtime table, the plan's
+  notes, gas plan, contingencies, range table and bailout. It is available once the plan has
   at least one segment, since an empty plan has no schedule to print.
 - **Export plan file:** a `.subplan` file another Submersion user can import.
   A series goes in one file, without the logged dive it follows, which is in
@@ -219,7 +279,7 @@ From the menu you can also:
   loading, CNS and OTU. **Stop following** takes the logged dive away again.
 - **Logged dives in the series bar.** The dives a plan follows lead the bar.
   Tap one to see it in the planner's own layout, read-only: its profile where
-  the plan's chart was, its details and tanks, and in the results what it
+  the plan's chart was, its details and cylinders, and in the results what it
   carries into the next dive, its runtime and the warnings its safety review
   found. If the dive was dived from a plan, its schedule, gas and range table
   show **As planned**, and the chart shows the plan beside the dive;
@@ -258,7 +318,7 @@ From the menu you can also:
   dived dive no longer offers **Create planned dive**; use **Duplicate** in
   **Saved plans** for a copy you can change. The dives after it
   start from what it really left: its tissue loading, CNS, OTU and the gas
-  left in each tank, from when it really ended, so their times and results
+  left in each cylinder, from when it really ended, so their times and results
   update. Undo a download and the dive goes back to its plan.
 - **Open in dive log** in the plan's menu opens the dive's entry in your log,
   planned or dived. **Open in planner** on a planned dive's banner, and **View
@@ -280,10 +340,14 @@ Your current plan stays as you left it while you move around the app.
 ## Deco Calculator
 
 The deco calculator is a quick, single-screen alternative to the planner for a
-square dive. Set the **Depth** (0 to 60 m, default 18), the **Bottom Time** (0 to
+square dive. Set the **Depth** (0 to 60 m, default 18), the **Bottom Time** (up to
 120 minutes, default 30), and the **Gas Mix**: Air, EAN32, EAN36, EAN50,
 Tx 21/35 or Tx 18/45, or a custom trimix with 18 to 100% oxygen and up to 65%
-helium. You can also set the altitude and water type.
+helium. You can also set the altitude and water type. The bottom time counts
+from leaving the surface, as in the planner's Quick Plan: the descent, at the
+planner's descent rate from Settings, is part of it, so the shortest time is
+the descent plus a minute at depth. **Add to Planner** hands the planner that
+same dive, at the descent rate from Settings.
 
 The results update as you move the sliders: NDL, ceiling, TTS, GF99, surfacing
 GF, any deco stops, and the loading of all 16 tissue compartments. A gas panel
@@ -295,7 +359,7 @@ The calculator uses the gradient factors from your settings (see
 the dive planner.
 
 > [!WARNING]
-> **Add to Planner** replaces the current plan's segments and its first tank's
+> **Add to Planner** replaces the current plan's segments and its first cylinder's
 > gas. Save the plan first if you want to keep it.
 
 ---
@@ -310,7 +374,7 @@ Seven calculators for the gas arithmetic divers do by hand or on a slate.
 |------------|--------------|
 | **MOD** | The maximum operating depth of a mix for a ppO₂ limit, in three modes: recreational nitrox, open-circuit technical (including the minimum depth for a hypoxic mix), and CCR. Remembers your last inputs. |
 | **Best Mix** | The richest nitrox you can breathe at a target depth for a ppO₂ limit of 1.2, 1.4 or 1.6, with the MOD of common mixes for reference |
-| **Consumption** | The gas a dive at an average depth and time uses at your RMV, and what that leaves in your tank |
+| **Consumption** | The gas a dive at an average depth and time uses at your RMV, and what that leaves in your cylinder |
 | **Rock Bottom** | The minimum gas to get you and a buddy to the surface from depth, using stressed breathing rates, a problem-solving time, and an optional safety stop. Turn the dive before you reach it. |
 | **MND/END** | The maximum narcotic depth of a mix for your END limit, and its equivalent narcotic depth at any depth |
 | **Gas Density** | The density of a mix at depth, open circuit or CCR, against the recommended limits |
@@ -324,7 +388,7 @@ Adding helium pushes the MND deeper, which is why trimix is used for deep diving
 ## Weight Calculator
 
 The weight calculator predicts how much lead your rig needs and where to put it,
-from your own weighting history, your gear and the physics of your tanks. It has
+from your own weighting history, your gear and the physics of your cylinders. It has
 its own page: see [Weight Planner](weight-planner.md).
 
 ---
@@ -369,8 +433,20 @@ setting). See [Safety](safety.md#flying-after-diving).
 ## Current CNS/OTU load
 
 Your oxygen exposure right now. CNS decays with a 90-minute half-time and the
-page updates every minute. OTU is shown against the daily limit of 300 and the
-weekly limit of 850. When everything has cleared, it reads "No active load".
+page updates every minute. OTU is shown for the run of consecutive diving days
+your last dive belongs to, against the REPEX limit for that many days (850 for
+one day, 1400 for two, 2660 for seven, 4500 for fifteen), and no single day may
+go above 850. A whole calendar day without a dive ends the run. OTU itself is
+counted minute by minute while ppO₂ is above 0.5 bar, each minute adding
+((ppO₂ − 0.5) / 0.5)^0.83. Some dive computers are more conservative and warn at
+300 OTU a day; Submersion follows the published REPEX tables (Hamilton, SPUMS
+Journal 1997).
+
+ESOT (equivalent surface oxygen time, from DMAC 35 Rev. 1) is shown under OTU:
+the dose since your last 12-hour rest, recovering minute by minute, against the
+cap for today in your run of diving days, and the run's diving days against
+what its highest day allows. When everything has cleared, it reads "No active
+load".
 
 ---
 

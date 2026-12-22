@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
@@ -70,6 +71,7 @@ class _RecordCardFrameState<T> extends State<RecordCardFrame<T>>
         isChanged: session.changedCardIds.contains(card.id),
         onOpen: () => controller.openCard(card.id),
         onDone: () => controller.closeCard(card.id),
+        autofocus: isOpen && controller.focusCardId == card.id,
       ),
       child: isOpen
           ? _OpenCard<T>(card: card, session: session, topGap: widget.topGap)
@@ -96,14 +98,17 @@ class _OpenCard<T> extends StatelessWidget {
     final themed = theme.cardTheme.shape;
     final radius = themed is RoundedRectangleBorder
         ? themed.borderRadius
-        : BorderRadius.circular(12);
+        : BorderRadius.circular(Radii.r12);
     final open = Card(
+      // Beneath the editor, so what an editor draws past the card's edge
+      // (the dive profile chart's bubble) is not cut by it (issue #5263).
+      borderOnForeground: false,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(color: theme.colorScheme.primary, width: 2),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,

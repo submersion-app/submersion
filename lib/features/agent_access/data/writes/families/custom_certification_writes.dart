@@ -35,14 +35,17 @@ Set<String> _freedSoFar(WriteCheck check, String entity) => {
     if (named == entity && value.containsKey('name')) id,
 };
 
-bool _mayClash(WriteCheck check) {
+/// Whether the change gives the record a name it did not have.
+bool _renamed(WriteCheck check) {
   final name = check.values['name'] as String?;
   final before = check.document?['name'] as String?;
-  final renamed =
-      name != null && name.toLowerCase() != (before ?? '').toLowerCase();
+  return name != null && name.toLowerCase() != (before ?? '').toLowerCase();
+}
+
+bool _mayClash(WriteCheck check) {
   final shared =
       check.values['is_shared'] == true && check.document?['is_shared'] != true;
-  return check.kind == ChangeKind.create || renamed || shared;
+  return check.kind == ChangeKind.create || _renamed(check) || shared;
 }
 
 /// Whether the record is shared once the change runs.
@@ -106,6 +109,9 @@ class CustomAgencyWrites extends WritableEntry {
           check.document?['is_shared'] == true,
       exceptId: check.id,
       exceptIds: _freedSoFar(check, 'custom_agencies'),
+      // A name kept from before it became a built-in (issue #1648) may stay
+      // while only the sharing changes, as updateAgency allows.
+      checkBuiltIns: check.kind == ChangeKind.create || _renamed(check),
     );
     return taken ? _nameTaken(name) : null;
   }

@@ -68,10 +68,16 @@ mixin _SiteMergeSave on _SiteMergeCandidates, _SiteMergeLocation {
       accessNotes: trimmed(_accessNotesController),
       mooringNumber: trimmed(_mooringNumberController),
       parkingInfo: trimmed(_parkingInfoController),
+      address: trimmed(_addressController),
+      phone: trimmed(_phoneController),
+      email: trimmed(_emailController),
+      website: trimmed(_websiteController),
+      openingHours: _openingHours,
       altitude: altitude == null ? null : units.altitudeToMeters(altitude),
       waterType: _waterType,
       entryMethods: _entryMethods,
       exitMethods: _exitMethods,
+      diveTypeIds: survivor.diveTypeIds ?? _otherDiveTypeIds,
       isShared: survivor.isShared,
     );
   }

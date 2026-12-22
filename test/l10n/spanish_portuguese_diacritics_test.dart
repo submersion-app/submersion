@@ -81,6 +81,7 @@ void main() {
           'diveImport_healthkit_accessGrantedBody',
           'startup_migrating_progress',
           'backup_operation_upgrading',
+          'connections_reach_steps',
         },
       ),
       'reemplazo': _Homograph(

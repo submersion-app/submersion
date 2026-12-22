@@ -9,6 +9,7 @@ import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The buddy header block's editor (issue #4527, phase 3): the photo, the
 /// name, which is required, and the favourite star.
@@ -109,7 +110,7 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
                   child: TextField(
                     key: const ValueKey('buddy-edit-name'),
                     controller: _name.controller,
-                    autofocus: true,
+                    autofocus: RecordCardFrameScope.autofocusOf(context),
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
                       labelText: l10n.buddies_field_nameRequired,

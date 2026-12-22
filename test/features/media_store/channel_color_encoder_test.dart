@@ -71,6 +71,116 @@ void main() {
     },
   );
 
+  test('an overlay and an output short side go over the channel', () async {
+    Map<Object?, Object?>? args;
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      args = call.arguments as Map<Object?, Object?>;
+      return null;
+    });
+    final overlay = OverlayTimeline(
+      sprites: const [
+        OverlaySprite(id: 1, path: '/s/1.png', width: 4, height: 4),
+      ],
+      placements: [
+        OverlayPlacement(
+          spriteId: 1,
+          startMs: 0,
+          endMs: 100,
+          keys: const [OverlayKeyframe(0, OverlayRect(0, 0, 4, 4))],
+        ),
+      ],
+    );
+    await ChannelTranscodeEngine().encodeWithColor(
+      source: File('/in.mov'),
+      output: File('/out.mp4'),
+      timeline: timeline,
+      overlay: overlay,
+      outputShortSide: 720,
+    );
+    expect(args!['overlay'], overlay.toChannel());
+    expect(args!['shortSide'], 720);
+  });
+
+  test('an overlay carries the source track\'s turn for the encoder', () async {
+    // A real file: the turn is read from its track header.
+    final dir = await Directory.systemTemp.createTemp('turn');
+    addTearDown(() => dir.delete(recursive: true));
+    final source = File('${dir.path}/in.mov');
+    await source.writeAsBytes(portraitMovie());
+    Map<Object?, Object?>? args;
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      args = call.arguments as Map<Object?, Object?>;
+      return null;
+    });
+    await ChannelTranscodeEngine().encodeWithColor(
+      source: source,
+      output: File('${dir.path}/out.mp4'),
+      timeline: timeline,
+      overlay: OverlayTimeline(
+        sprites: const [],
+        placements: [
+          OverlayPlacement(
+            spriteId: 1,
+            startMs: 0,
+            endMs: 1,
+            keys: const [OverlayKeyframe(0, OverlayRect(0, 0, 1, 1))],
+          ),
+        ],
+      ),
+    );
+    expect(args!['turn'], [0.0, 1.0, -1.0, 0.0]);
+  });
+
+  test(
+    'a turned clip brought down keeps its matrix moving by its new size',
+    () async {
+      // An iPhone portrait clip: stored 1920x1080, turned a quarter, moved by
+      // its stored height. An engine that writes a plain matrix (Media
+      // Foundation) has the source's copied in, its move brought down too.
+      final dir = await Directory.systemTemp.createTemp('turn_scale');
+      addTearDown(() => dir.delete(recursive: true));
+      final source = File(p.join(dir.path, 'in.mov'));
+      const iphone = [0, 0x10000, 0, -0x10000, 0, 0, 1080 << 16, 0, 0x40000000];
+      await source.writeAsBytes(
+        movie([
+          mvhd(DateTime.utc(2026)),
+          trak(iphone, width: 1920, height: 1080),
+        ], moovLast: true),
+      );
+      final output = File(p.join(dir.path, 'out.mp4'));
+      messenger.setMockMethodCallHandler(methods, (call) async {
+        await output.writeAsBytes(
+          movie([
+            mvhd(DateTime.utc(2026)),
+            trak(identityMatrix, width: 1280, height: 720),
+          ], moovLast: true),
+        );
+        return null;
+      });
+      await ChannelTranscodeEngine().encodeWithColor(
+        source: source,
+        output: output,
+        timeline: timeline,
+        outputShortSide: 720,
+      );
+      final matrix = await readMp4VideoMatrix(output);
+      expect(matrix![6], 720 << 16);
+      expect(matrix.sublist(0, 6), iphone.sublist(0, 6));
+    },
+  );
+
+  test('without an overlay none goes over the channel', () async {
+    Map<Object?, Object?>? args;
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      args = call.arguments as Map<Object?, Object?>;
+      return null;
+    });
+    await encode();
+    expect(args!['overlay'], isNull);
+    expect(args!['shortSide'], isNull);
+    expect(args!['turn'], isNull);
+  });
+
   test(
     'progress events with its progressId reach onProgress, clamped',
     () async {
@@ -365,3 +475,7 @@ void main() {
     }
   });
 }
+
+/// A movie whose video track is turned a quarter (a portrait phone clip).
+List<int> portraitMovie() =>
+    movie([trak(rotate90Matrix, width: 1920, height: 1080)]);

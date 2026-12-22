@@ -108,11 +108,13 @@ String? attributeProblem(Object parsed, EquipmentType type) {
       }
       continue;
     }
-    final def = EquipmentAttributeCatalog.defFor(key);
-    if (def != null && EquipmentAttributeCatalog.isSystemKey(key)) {
+    if (EquipmentAttributeCatalog.isSystemKey(key)) {
       return 'attributes: $key is the app\'s own and cannot be written.';
     }
-    if (def == null || !ofType.any((d) => d.key == key)) {
+    // The type's own definition, not the key-only one: a key can carry a
+    // different choice list per type, as Mount does (issue #1808).
+    final def = ofType.where((d) => d.key == key).firstOrNull;
+    if (def == null) {
       return 'attributes: $key is not an attribute of a ${type.name}; '
           'write it with is_custom true to keep it as your own.';
     }
@@ -305,6 +307,10 @@ EquipmentItem nextItem(
             parentTypesFor(type).contains(parent.type)
         ? parent.id
         : null,
+    // Not agent-writable; carried so an unrelated edit keeps them. A
+    // changed retailer clears them in the repository (issue #5140).
+    sellerBuddyId: current.sellerBuddyId,
+    sellerDiveCenterId: current.sellerDiveCenterId,
     createdAt: current.createdAt,
   );
 }

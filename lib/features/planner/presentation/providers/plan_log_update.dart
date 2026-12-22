@@ -190,13 +190,7 @@ _writePlannedDives(
       await saveCurrentSeries(container);
     } else {
       final outcome = container.read(planOutcomeProvider);
-      await editor.save(
-        summary: PlanSummaryData(
-          maxDepth: outcome.maxDepth,
-          runtimeSeconds: outcome.runtimeSeconds,
-          ttsSeconds: outcome.ttsAtBottom,
-        ),
-      );
+      await editor.save(summary: PlanSummaryData.fromOutcome(outcome));
     }
   }
 

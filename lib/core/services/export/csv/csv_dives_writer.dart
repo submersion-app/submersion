@@ -96,6 +96,10 @@ class CsvDivesWriter {
       // reason as the columns above.
       units.header(CsvColumns.visibilityMin),
       units.header(CsvColumns.visibilityMax),
+      // Swell (issue #5197), appended for the same reason.
+      units.header(CsvColumns.swellHeight),
+      units.header(CsvColumns.swellMin),
+      units.header(CsvColumns.swellMax),
       ...sortedCustomKeys.map(
         (key) => sanitizeCsvField('${DiveCsvColumns.customFieldPrefix}$key'),
       ),
@@ -169,6 +173,16 @@ class CsvDivesWriter {
         units.value(
           CsvColumns.visibilityMax,
           dive.visibilityMeters == null ? dive.visibilityMaxMeters : null,
+        ),
+        // A height, or a band pick's range: never both (issue #5197).
+        units.value(CsvColumns.swellHeight, dive.swellHeight),
+        units.value(
+          CsvColumns.swellMin,
+          dive.swellHeight == null ? dive.swellMinMeters : null,
+        ),
+        units.value(
+          CsvColumns.swellMax,
+          dive.swellHeight == null ? dive.swellMaxMeters : null,
         ),
         ...sortedCustomKeys.map((key) {
           final field = dive.customFields

@@ -13,11 +13,17 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/checklists/data/repositories/trip_checklists_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_parent_links.dart';
-import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
+import 'package:submersion/features/media/data/repositories/media_parent_cascade.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_candidate_dives.dart';
+import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart';
 import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
 import 'package:submersion/features/trips/data/repositories/liveaboard_details_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
@@ -25,6 +31,7 @@ import 'package:submersion/features/trips/data/repositories/trip_day_weather_rep
 import 'package:submersion/features/trips/data/repositories/trip_cylinder_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_equipment_repository.dart';
 import 'package:submersion/features/trips/data/repositories/side_trip_links.dart';
+import 'package:submersion/features/trips/data/repositories/trip_reads.dart';
 import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/domain/entities/dive_candidate.dart';
@@ -34,8 +41,22 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 
 class TripRepository {
-  TripRepository({ItineraryDayRepository? itineraryDays})
-    : _itineraryDays = itineraryDays ?? ItineraryDayRepository();
+  /// [mediaDeletionCoordinator] is a test seam, as on `SiteRepository`:
+  /// production builds the default over the media transfer queue.
+  TripRepository({
+    ItineraryDayRepository? itineraryDays,
+    MediaDeletionCoordinator? mediaDeletionCoordinator,
+  }) : _itineraryDays = itineraryDays ?? ItineraryDayRepository(),
+       _coordinator = mediaDeletionCoordinator;
+
+  /// Deletes the photos only a deleted trip held (issue #1746).
+  final MediaDeletionCoordinator? _coordinator;
+  MediaDeletionCoordinator get _mediaDeletionCoordinator =>
+      _coordinator ??
+      MediaDeletionCoordinator(
+        mediaRepository: MediaRepository(),
+        queue: () => MediaTransferQueueRepository(),
+      );
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -76,10 +97,7 @@ class TripRepository {
   /// Get trip by ID
   Future<domain.Trip?> getTripById(String id) async {
     try {
-      final query = _db.select(_db.trips)..where((t) => t.id.equals(id));
-
-      final row = await query.getSingleOrNull();
-      return row != null ? tripFromRow(row) : null;
+      return await readTripById(_db, id);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get trip by id: $id',
@@ -194,8 +212,13 @@ class TripRepository {
     }
   }
 
-  /// Update an existing trip
-  Future<void> updateTrip(domain.Trip trip, {String? actingDiverId}) async {
+  /// Update an existing trip. [dropBarePlanDays] false leaves the plan-only
+  /// days to an editing sitting, which drops them after its own (#4527).
+  Future<void> updateTrip(
+    domain.Trip trip, {
+    String? actingDiverId,
+    bool dropBarePlanDays = true,
+  }) async {
     try {
       _log.info('Updating trip: ${trip.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -214,15 +237,17 @@ class TripRepository {
       await _db.transaction(() async {
         // Checked inside the write's transaction, which Drift runs one at a
         // time: two saves racing to link a pair of trips each see the
-        // other's link and cannot both write one (issue #3658).
+        // other's link and cannot both write one (issue #3658). A parent
+        // the save leaves as stored is kept unchecked (issue #4941).
+        final current = await (_db.select(
+          _db.trips,
+        )..where((t) => t.id.equals(trip.id))).getSingleOrNull();
         final parentTripId = await writableParentId(
           _db,
           tripId: trip.id,
           parentId: trip.parentTripId,
+          storedParentId: current?.parentTripId,
         );
-        final current = await (_db.select(
-          _db.trips,
-        )..where((t) => t.id.equals(trip.id))).getSingleOrNull();
         final parentChanged =
             current != null && current.parentTripId != parentTripId;
         await (_db.update(_db.trips)..where((t) => t.id.equals(trip.id))).write(
@@ -252,15 +277,12 @@ class TripRepository {
         // own, drops its dives' links to the old larger trip's cylinders
         // (issue #3658). After the write, so the rule reads the new parent.
         if (parentChanged) {
-          for (final diveId in await _diveIdsOnTrip(trip.id)) {
-            await clearForeignTripCylinderLinks(
-              _db,
-              _syncRepository,
-              diveId,
-              tripId: trip.id,
-              now: now,
-            );
-          }
+          await clearForeignLinksOnTripDives(
+            _db,
+            _syncRepository,
+            trip.id,
+            now: now,
+          );
         }
       });
       await _syncRepository.markRecordPending(
@@ -271,18 +293,20 @@ class TripRepository {
       // A shortened or moved trip drops the plan-only itinerary days it no
       // longer covers (#2325). Cleanup only: the trip is saved, so a
       // failure here is logged rather than reported as a failed save.
-      try {
-        await _itineraryDays.deleteBarePlanDaysOutside(
-          trip.id,
-          trip.startDate,
-          trip.endDate,
-        );
-      } catch (e, stackTrace) {
-        _log.error(
-          'Failed to drop plan-only itinerary days for trip: ${trip.id}',
-          error: e,
-          stackTrace: stackTrace,
-        );
+      if (dropBarePlanDays) {
+        try {
+          await _itineraryDays.deleteBarePlanDaysOutside(
+            trip.id,
+            trip.startDate,
+            trip.endDate,
+          );
+        } catch (e, stackTrace) {
+          _log.error(
+            'Failed to drop plan-only itinerary days for trip: ${trip.id}',
+            error: e,
+            stackTrace: stackTrace,
+          );
+        }
       }
       SyncEventBus.notifyLocalChange();
       _log.info('Updated trip: ${trip.id}');
@@ -294,18 +318,6 @@ class TripRepository {
       );
       rethrow;
     }
-  }
-
-  /// The ids of the dives whose own trip is [tripId], every profile's.
-  Future<List<String>> _diveIdsOnTrip(String tripId) async {
-    final rows = await _db
-        .customSelect(
-          // stats-scope-exempt: tank link cleanup, excluded dives included.
-          'SELECT id FROM dives WHERE trip_id = ?',
-          variables: [Variable.withString(tripId)],
-        )
-        .get();
-    return [for (final r in rows) r.read<String>('id')];
   }
 
   /// Delete a trip and all associated child records, when [actingDiverId]
@@ -351,6 +363,7 @@ class TripRepository {
       }
       _log.info('Deleting trip: $id');
       final now = DateTime.now().millisecondsSinceEpoch;
+      var mediaPlan = MediaCascadePlan.empty;
 
       await _db.transaction(() async {
         // Delete child records with non-nullable FKs first
@@ -362,6 +375,8 @@ class TripRepository {
         await TripCylinderRepository().deleteByTripId(id);
         // Packed gear (issue #2338): deleted and tombstoned before the trip.
         await TripEquipmentRepository().deleteByTripId(id);
+        // Every profile's cost lines (issue #5286), tombstoned.
+        await TripCostRepository().deleteByTripId(id);
 
         // Every profile's hide of the trip (issue #2594), tombstoned.
         await ProfileHidesRepository().deleteHides(SharedItemKind.trip, [id]);
@@ -370,6 +385,10 @@ class TripRepository {
         // A side trip's dives go back to its larger trip, and a larger
         // trip's side trips become trips of their own (issue #3658).
         await detachSideTripsForDelete(_db, _syncRepository, [id], now: now);
+        // The photos on the trip itself (issue #1746), read before the
+        // delete clears their link; a side trip's moved to its parent above.
+        mediaPlan = await planTripMediaCascade(_db, [id]);
+        await clearTripMediaLinks(_db, _syncRepository, mediaPlan);
         // Every profile's dives lose the trip, stamped and marked pending.
         await clearDiveTripLinks(_db, _syncRepository, [id], now: now);
         // Its documents go with it, tombstoned (issue #2613).
@@ -380,6 +399,11 @@ class TripRepository {
         await _syncRepository.logDeletion(entityType: 'trips', recordId: id);
       });
 
+      await applyTripMediaCascade(
+        db: _db,
+        coordinator: _mediaDeletionCoordinator,
+        plan: mediaPlan,
+      );
       SyncEventBus.notifyLocalChange();
       _log.info('Deleted trip: $id');
       return true;
@@ -534,82 +558,15 @@ class TripRepository {
     required DateTime startDate,
     required DateTime endDate,
     required String diverId,
-  }) async {
-    try {
-      _log.info('Scanning for candidate dives: $startDate - $endDate');
-      final startMs = startDate.millisecondsSinceEpoch;
-      final endMs = DateTime(
-        endDate.year,
-        endDate.month,
-        endDate.day,
-        23,
-        59,
-        59,
-        999,
-      ).millisecondsSinceEpoch;
-
-      final rows = await _db
-          .customSelect(
-            '''
-        SELECT d.id as dive_id, t.id as other_trip_id, t.name as other_trip_name
-        FROM dives d
-        LEFT JOIN trips t ON d.trip_id = t.id AND d.trip_id != ?
-        WHERE d.dive_date_time >= ? AND d.dive_date_time <= ?
-          AND d.diver_id = ?
-          AND (d.trip_id IS NULL OR d.trip_id != ?)
-          -- A side trip's dives are already the larger trip's (#3658).
-          AND (d.trip_id IS NULL OR d.trip_id NOT IN (${sideTripIdsSql('?')}))
-        ORDER BY d.dive_date_time ASC
-      ''',
-            variables: [
-              Variable.withString(tripId),
-              Variable.withInt(startMs),
-              Variable.withInt(endMs),
-              Variable.withString(diverId),
-              Variable.withString(tripId),
-              Variable.withString(tripId),
-            ],
-          )
-          .get();
-
-      if (rows.isEmpty) return [];
-
-      // The assignment dialog lists these, so a wide date range decodes samples
-      // only for a dive whose row needs them (issue #3831).
-      final diveRepository = DiveRepository();
-      final diveIds = rows.map((r) => r.data['dive_id'] as String).toList();
-      final dives = await diveRepository.getDivesByIdsWithoutSamples(diveIds);
-
-      // Build a map for quick lookup
-      final diveMap = {for (final d in dives) d.id: d};
-
-      // Build candidates, preserving order from query
-      final candidates = <DiveCandidate>[];
-      for (final row in rows) {
-        final diveId = row.data['dive_id'] as String;
-        final dive = diveMap[diveId];
-        if (dive == null) continue;
-
-        candidates.add(
-          DiveCandidate(
-            dive: dive,
-            currentTripId: row.data['other_trip_id'] as String?,
-            currentTripName: row.data['other_trip_name'] as String?,
-          ),
-        );
-      }
-
-      _log.info('Found ${candidates.length} candidate dives');
-      return candidates;
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to find candidate dives',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
+    // async, so a database that is not open fails the future rather than
+    // throwing at the call.
+  }) async => findTripCandidateDives(
+    _db,
+    tripId: tripId,
+    startDate: startDate,
+    endDate: endDate,
+    diverId: diverId,
+  );
 
   /// Batch assign multiple dives to a trip in a single transaction.
   Future<void> assignDivesToTrip(List<String> diveIds, String tripId) async {
@@ -739,41 +696,9 @@ class TripRepository {
   }
 
   /// Find the trip whose dates cover [date]'s calendar day; when trips
-  /// overlap, the one that started last.
-  ///
-  /// Days are compared, not instants, as in `tripForDiveDate`: a trip ends
-  /// at midnight of its last day, so comparing the instant missed a dive made
-  /// later that day, and a start carrying a time of day missed a dive made
-  /// earlier on the first (#2618). The day is read from [date]'s own
-  /// components, which are the wall clock both for the dive editor's local
-  /// time and for a dive's wall-clock-as-UTC time.
-  Future<domain.Trip?> findTripForDate(DateTime date, {String? diverId}) async {
-    final dayStart = DateTime(date.year, date.month, date.day);
-    final nextDay = DateTime(date.year, date.month, date.day + 1);
-    final vis = VisibilityFilter.sqlFragment(
-      tableAlias: 'trips',
-      diverId: diverId,
-      conjunction: 'AND',
-      kind: SharedItemKind.trip,
-    );
-    final variables = [
-      Variable.withInt(nextDay.millisecondsSinceEpoch - 1),
-      Variable.withInt(dayStart.millisecondsSinceEpoch),
-      ...vis.variables,
-    ];
-
-    final result = await _db.customSelect('''
-      SELECT * FROM trips
-      WHERE start_date <= ? AND end_date >= ?
-      ${vis.whereClause}
-      ORDER BY start_date DESC, id DESC
-      LIMIT 1
-    ''', variables: variables).getSingleOrNull();
-
-    if (result == null) return null;
-
-    return tripFromData(result.data);
-  }
+  /// overlap, the one that started last. See [readTripForDate].
+  Future<domain.Trip?> findTripForDate(DateTime date, {String? diverId}) =>
+      readTripForDate(_db, date, diverId: diverId);
 
   /// Get all trips with their statistics.
   ///

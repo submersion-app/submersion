@@ -2,7 +2,9 @@ import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/query/domain/query_node.dart' show QueryNode;
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/dive_centers/query/dive_center_query_entity.dart';
 import 'package:submersion/features/query/presentation/providers/narrow_by_ids.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
@@ -29,6 +31,22 @@ final filteredDiveCentersProvider = Provider<AsyncValue<List<DiveCenter>>>(
 final sortedDiveCentersProvider = Provider<AsyncValue<List<DiveCenter>>>((ref) {
   final centers = ref.watch(filteredDiveCentersProvider);
   final sort = ref.watch(diveCenterSortProvider);
+  if (sort.field == DiveCenterSortField.singleDivePrice) {
+    // A sort by price waits for the prices, as one by count waits for the
+    // counts (issue #5286).
+    final prices = ref.watch(singleDivePricesProvider);
+    if (!prices.hasValue && !prices.hasError) return const AsyncValue.loading();
+    final defaultCurrency = ref.watch(defaultCurrencyProvider);
+    return centers.whenData(
+      (rows) => applyDiveCenterSorting(
+        rows,
+        sort,
+        const {},
+        singleDivePrices: prices.value ?? const {},
+        defaultCurrency: defaultCurrency,
+      ),
+    );
+  }
   if (sort.field != DiveCenterSortField.diveCount) {
     return centers.whenData(
       (rows) => applyDiveCenterSorting(rows, sort, const {}),

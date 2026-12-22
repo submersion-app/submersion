@@ -186,6 +186,48 @@ void main() {
       expect(tanks.single.transmitterSerial, '180777');
     });
 
+    // The cylinder values the diver set by hand (issue #5057).
+    test('persists the tankdata handsetfields to dive_tanks', () async {
+      final diverId = await createTestDiver();
+      final uddf = buildMinimalUddf().replaceFirst(
+        '<tankvolume>12.0</tankvolume>',
+        '<tankvolume>12.0</tankvolume>\n'
+            '          <handsetfields>["gasMix","endPressure"]</handsetfields>',
+      );
+
+      final parsed = await exportService.importAllDataFromUddf(uddf);
+      await importer.import(
+        data: parsed,
+        selections: const UddfImportSelections(dives: {0}),
+        repositories: buildRepositories(),
+        diverId: diverId,
+      );
+
+      final tanks = await db.select(db.diveTanks).get();
+      // Read and written again, sorted as every write stores them.
+      expect(tanks.single.handSetFields, '["endPressure","gasMix"]');
+    });
+
+    test('damaged tankdata handsetfields mark nothing', () async {
+      final diverId = await createTestDiver();
+      final uddf = buildMinimalUddf().replaceFirst(
+        '<tankvolume>12.0</tankvolume>',
+        '<tankvolume>12.0</tankvolume>\n'
+            '          <handsetfields>not json</handsetfields>',
+      );
+
+      final parsed = await exportService.importAllDataFromUddf(uddf);
+      await importer.import(
+        data: parsed,
+        selections: const UddfImportSelections(dives: {0}),
+        repositories: buildRepositories(),
+        diverId: diverId,
+      );
+
+      final tanks = await db.select(db.diveTanks).get();
+      expect(tanks.single.handSetFields, isNull);
+    });
+
     test('a transmitter serial the import brings in gets its Transmitter '
         'item, on the dive (#3676)', () async {
       final diverId = await createTestDiver();
@@ -250,7 +292,7 @@ void main() {
 
       final tank = (await db.select(db.diveTanks).get()).single;
       expect(tank.tankRole, 'sidemountLeft');
-      expect(tank.tankName, 'T2');
+      expect(tank.tankName, isNull);
       expect(tank.tankMaterial, 'steel');
       expect(tank.volume, 12, reason: 'the file reported a size');
       final rows = await db.select(db.transmitters).get();

@@ -49,6 +49,7 @@ void main() {
     Future<String?> Function()? backupsDirectoryPath,
     Future<String> Function()? databasePath,
     Future<int> Function()? importedFileBytes,
+    Future<int> Function()? keptCopyBytes,
   }) {
     return StorageInventory(
       supportDirectory: () async => support,
@@ -70,6 +71,7 @@ void main() {
           networkImageDirectory ??
           () async => Directory(p.join(temporary.path, 'libCachedImageData')),
       importedFileBytes: importedFileBytes ?? () async => 0,
+      keptCopyBytes: keptCopyBytes,
     );
   }
 
@@ -482,4 +484,23 @@ void main() {
       );
     },
   );
+
+  test('offline copies are a media cache category measured from the index '
+      '(issue #5443)', () async {
+    final inventory = build(keptCopyBytes: () async => 1234);
+
+    final offline = inventory.categories.singleWhere(
+      (c) => c.id == StorageCategoryId.offlineCopies,
+    );
+
+    expect(offline.group, StorageGroup.mediaCache);
+    expect(await offline.measure(), 1234);
+  });
+
+  test('with nothing to keep there is no offline copies category', () {
+    expect(
+      build().categories.map((c) => c.id),
+      isNot(contains(StorageCategoryId.offlineCopies)),
+    );
+  });
 }

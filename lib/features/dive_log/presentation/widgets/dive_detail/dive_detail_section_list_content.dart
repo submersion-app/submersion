@@ -78,12 +78,20 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         if (!_onPage(ref, id, presence, stored, edit)) return null;
         return DiveEnvironmentSection(dive: dive, satelliteFor: stored);
       case DiveDetailSectionId.altitude:
+        // An altitude a lookup found for the site counts as the site's
+        // before the save gives it to the site (issue #5040). Not while an
+        // editor holds the layout: the card waits for it to close.
+        final session = edit?.session;
+        final drawn = withLookedUpSiteAltitude(session, dive);
+        if (edit?.layoutRecord == null) {
+          presence = withLookedUpSiteAltitude(session, presence);
+        }
         if (!diveCardIsShown(ref, id, presence)) {
           // Safety phase 2: the site is at altitude but the dive was not
           // altitude-adjusted: surface an informational note instead of
           // silently hiding the section.
           if (needsAltitudeAdjustmentFlag(
-            diveAltitude: presence.altitude,
+            diveAltitude: presence.effectiveAltitude,
             siteAltitude: presence.site?.altitude,
           )) {
             return const DiveAltitudeMismatchNote();
@@ -92,8 +100,8 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         }
         // Emptied since the layout was fixed: closed, it has nothing to
         // draw, and the strip offers it again.
-        if (!diveCardIsShown(ref, id, dive)) return null;
-        return DiveAltitudeSection(dive: dive);
+        if (!diveCardIsShown(ref, id, drawn)) return null;
+        return DiveAltitudeSection(dive: drawn);
       case DiveDetailSectionId.tide:
         // The card decides for itself whether it has tides to show, from
         // the dive as stored.
@@ -126,11 +134,16 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         }
         return hasRoutes ? NavTrackSection(dive: dive) : null;
       case DiveDetailSectionId.weights:
-        if (!_onPage(ref, id, presence, stored, edit)) return null;
-        return DiveWeightSection(dive: dive);
-      case DiveDetailSectionId.buoyancy:
-        if (!diveHasBuoyancyInputs(dive)) return null;
-        return DiveDetailBuoyancySection(dive: dive);
+        // The weights can be edited; the buoyancy model below them is worked
+        // out from the dive as stored (issue #5005). The card shows when
+        // either has something to show.
+        final showWeights = _onPage(ref, id, presence, stored, edit);
+        if (!showWeights && !watchHasBuoyancy(ref, stored)) return null;
+        return DiveWeightsBuoyancyCard(
+          dive: dive,
+          stored: stored,
+          showWeights: showWeights,
+        );
       case DiveDetailSectionId.tanks:
         if (!_onPage(ref, id, presence, stored, edit)) return null;
         return DiveDetailCylindersSection(dive: dive);
@@ -277,9 +290,9 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           DiveTideSection(dive: dive),
         );
 
-      // Cylinders and Weight can be edited: they draw the sitting's dive
-      // and count as present while open. Gas consumption and Buoyancy are
-      // worked out, and draw the dive as stored.
+      // Cylinders can be edited: it draws the sitting's dive and counts as
+      // present while open. Gas consumption is worked out, and draws the
+      // dive as stored.
       case DiveDetailSectionId.tanks:
         final hasTanks = _onPage(
           ref,
@@ -299,25 +312,6 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
               ? DiveDetailCylindersSection(dive: this.dive)
               : const SizedBox.shrink(),
           DiveSacSegmentsSection(dive: dive, retention: retention),
-        );
-
-      case DiveDetailSectionId.weights:
-        final hasWeights = _onPage(
-          ref,
-          DiveDetailSectionId.weights,
-          presence,
-          stored,
-          edit,
-        );
-        final weightsOpen = open.contains(DiveDetailSectionId.weights.name);
-        if ((!hasWeights && !weightsOpen) || !watchHasBuoyancy(ref, dive)) {
-          return null;
-        }
-        return _PairCards(
-          hasWeights
-              ? DiveWeightSection(dive: this.dive)
-              : const SizedBox.shrink(),
-          DiveDetailBuoyancySection(dive: dive),
         );
 
       case DiveDetailSectionId.buddies:

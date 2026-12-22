@@ -17,7 +17,12 @@ class SiteCatalogueRows {
     required this.sources,
     required this.seaTableRead,
     this.withdrawn = '[]',
+    this.generatedAt,
   });
+
+  /// When the file was generated, as ISO 8601 UTC text for the meta
+  /// table; null when the file does not say (issue #5218).
+  final String? generatedAt;
 
   final List<SiteCatalogueEntriesCompanion> rows;
 
@@ -48,6 +53,7 @@ SiteCatalogueRows buildSiteCatalogueRows(SiteCatalogueRowsInput input) {
     sources: encodeCatalogueSources(parsed.sources),
     seaTableRead: seas != null,
     withdrawn: encodeCatalogueWithdrawals(parsed.withdrawn),
+    generatedAt: parsed.generatedAt?.toIso8601String(),
   );
 }
 

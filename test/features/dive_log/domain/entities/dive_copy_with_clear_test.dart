@@ -76,6 +76,8 @@ void main() {
     scrubber: const ScrubberInfo(type: 'Sofnolime', ratedMinutes: 180),
     weightingFeedback: WeightingFeedback.overweighted,
     weightingFeedbackKg: 2,
+    cost: 45,
+    costCurrency: 'EUR',
     weightAmount: 6,
     weightType: WeightType.belt,
   );
@@ -231,6 +233,11 @@ void main() {
       (d) => d.copyWith(clearWeightingFeedbackKg: true),
       (d) => d.weightingFeedbackKg,
     ),
+    'cost': ((d) => d.copyWith(clearCost: true), (d) => d.cost),
+    'costCurrency': (
+      (d) => d.copyWith(clearCostCurrency: true),
+      (d) => d.costCurrency,
+    ),
     'weightAmount': (
       (d) => d.copyWith(clearWeightAmount: true),
       (d) => d.weightAmount,
@@ -241,8 +248,8 @@ void main() {
     ),
   };
 
-  test('the table covers all fifty-two values', () {
-    expect(cases, hasLength(52));
+  test('the table covers all fifty-four values', () {
+    expect(cases, hasLength(54));
   });
 
   for (final entry in cases.entries) {

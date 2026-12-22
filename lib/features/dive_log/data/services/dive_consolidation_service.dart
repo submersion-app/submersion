@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
@@ -12,6 +14,8 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_log/data/services/consolidation_copy_matcher.dart';
+import 'package:submersion/features/dive_log/data/services/consolidation_sighting_times.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_field_fill.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
@@ -141,6 +145,9 @@ class DiveConsolidationService {
     // Service-level same-computer guard on the FK itself (the builder can
     // only see serials).
     for (final id in secondaryDiveIds) {
+      // An exact copy of a stretch of the target is the one same-computer
+      // record the builder lets through; the FK is checked for the rest.
+      if (plan.duplicateIds.contains(id)) continue;
       final row = snapshot.diveRows.firstWhere((r) => r.id == id);
       if (row.computerId != null && row.computerId == targetRow.computerId) {
         throw ArgumentError('sameComputer: $id shares ${row.computerId}');
@@ -148,6 +155,11 @@ class DiveConsolidationService {
     }
 
     final foldedEventIds = <String, String>{}; // old event id -> id on target
+    // What the target already holds of the stretch an exact copy repeats:
+    // its pressure series, read before anything is written.
+    final targetTankSeries = plan.duplicateIds.isEmpty
+        ? null
+        : await _tankSeries.getSeriesForDive(targetDiveId);
     await _db.transaction(() async {
       await _diveRepo.backfillPrimaryDataSource(targetDiveId);
 
@@ -303,6 +315,13 @@ class DiveConsolidationService {
           if (entry.key.$1 == targetDiveId) entry.key.$2: entry.value,
       };
       var targetDiverRoles = capturedDiverRoles[targetDiveId] ?? const [];
+      final copyMatcher = ConsolidationCopyMatcher(
+        targetDiveId: targetDiveId,
+        targetComputerId: targetRow.computerId,
+        eventRows: snapshot.eventRows,
+        gasSwitchRows: snapshot.gasSwitchRows,
+        targetTankSeries: targetTankSeries ?? const [],
+      );
 
       for (final secondary in plan.secondaries) {
         final secRow = snapshot.diveRows.firstWhere(
@@ -324,9 +343,13 @@ class DiveConsolidationService {
         // profile is not copied as a second computer's.
         final noReadings =
             secSources.isEmpty && (secRow.isPlanned || secRow.isDraft);
+        final isDuplicate = plan.duplicateIds.contains(secondary.id);
 
         if (noReadings) {
           // Nothing to attribute: its tanks keep no source.
+        } else if (isDuplicate && secSources.isEmpty) {
+          // A copy with no source row has no raw bytes to keep, and a source
+          // built from its dives row would only repeat the target's computer.
         } else if (secSources.isEmpty) {
           // Synthesize from the dives row -- same companion mergeDives
           // builds today (dive_repository_impl.dart:4616-4652), attributed
@@ -479,8 +502,11 @@ class DiveConsolidationService {
         // (both null computerId) would be indistinguishable on the
         // merged dive. Read before the delete below removes the secondary
         // dive (and, with it, ownership of these rows).
+        // An exact copy of a stretch of the target adds no profile: the
+        // target's own trace already holds those samples, and its raw bytes
+        // travel on the source row copied above.
         for (final s in await _profileSeries.getSeriesForDive(secondary.id)) {
-          if (s.samples.isEmpty || noReadings) continue;
+          if (s.samples.isEmpty || noReadings || isDuplicate) continue;
           await _profileSeries.insertSeries(
             diveId: targetDiveId,
             computerId: s.computerId ?? secRow.computerId,
@@ -496,6 +522,17 @@ class DiveConsolidationService {
         for (final s in await _tankSeries.getSeriesForDive(secondary.id)) {
           final mappedTank = tankIdMap[s.tankId];
           if (mappedTank == null || s.samples.isEmpty) continue;
+          final shifted = [for (final p in s.samples) p.shiftedBy(offset)];
+          // An exact copy repeats the pressures the cylinder already has on
+          // the target; only the readings the target's series lack are kept.
+          final samples = isDuplicate
+              ? copyMatcher.uncoveredPressures(
+                  shifted,
+                  mappedTank,
+                  secRow.computerId,
+                )
+              : shifted;
+          if (samples.isEmpty) continue;
           // A source that is none of the secondary's own tells no more than
           // no source at all, so such a series follows the unattributed rule.
           final copiedSourceId = s.sourceId == null
@@ -515,7 +552,7 @@ class DiveConsolidationService {
             sourceId:
                 copiedSourceId ??
                 (secSources.length > 1 ? null : sourceIdMap[null]),
-            samples: [for (final p in s.samples) p.shiftedBy(offset)],
+            samples: samples,
             now: now,
           );
         }
@@ -526,6 +563,19 @@ class DiveConsolidationService {
         for (final row in snapshot.eventRows.where(
           (r) => r.diveId == secondary.id,
         )) {
+          if (isDuplicate) {
+            final already = copyMatcher.matchEvent(
+              row,
+              secRow.computerId,
+              row.tankId == null ? null : tankIdMap[row.tankId] ?? row.tankId,
+              offset,
+            );
+            if (already != null) {
+              // Notes that link this event now link the target's own.
+              foldedEventIds[row.id] = already.id;
+              continue;
+            }
+          }
           final eventId = _uuid.v4();
           foldedEventIds[row.id] = eventId;
           await _db
@@ -567,6 +617,15 @@ class DiveConsolidationService {
         )) {
           final newTankId = tankIdMap[row.tankId];
           if (newTankId == null) continue;
+          if (isDuplicate &&
+              copyMatcher.repeatsGasSwitch(
+                row,
+                secRow.computerId,
+                newTankId,
+                offset,
+              )) {
+            continue;
+          }
           final switchId = _uuid.v4();
           await _db
               .into(_db.gasSwitches)
@@ -748,14 +807,35 @@ class DiveConsolidationService {
         for (final row in snapshot.sightingRows.where(
           (r) => r.diveId == secondary.id,
         )) {
-          if (!targetSpeciesIds.add(row.speciesId)) continue;
+          // A time moves onto the target's timeline with the secondary's
+          // samples, never before the start (issue #5092).
+          final seenAt = shiftedSightingTime(row.seenAtSeconds, offset);
+          if (!targetSpeciesIds.add(row.speciesId)) {
+            // Same species on both: a time from the secondary fills the
+            // target's sighting when it has none.
+            if (seenAt != null) {
+              await fillSightingTime(
+                _db,
+                _sync,
+                targetDiveId: targetDiveId,
+                speciesId: row.speciesId,
+                seconds: seenAt,
+                now: now,
+              );
+            }
+            continue;
+          }
           final rowId = _uuid.v4();
           await _db
               .into(_db.sightings)
               .insert(
                 row
                     .toCompanion(false)
-                    .copyWith(id: Value(rowId), diveId: Value(targetDiveId)),
+                    .copyWith(
+                      id: Value(rowId),
+                      diveId: Value(targetDiveId),
+                      seenAtSeconds: Value(seenAt),
+                    ),
               );
           await _sync.markRecordPending(
             entityType: 'sightings',
@@ -812,6 +892,22 @@ class DiveConsolidationService {
           );
         }
       }
+
+      // A cylinder's hand-set marks follow its values (issue #5057): a
+      // secondary cylinder folded into a target one marks it only where the
+      // two agree, and a copied one keeps what it copied.
+      final cylinderSources = <String, List<DiveTank>>{};
+      for (final row in snapshot.tankRows) {
+        final onTarget = row.diveId == targetDiveId
+            ? row.id
+            : tankIdMap[row.id];
+        if (onTarget != null) (cylinderSources[onTarget] ??= []).add(row);
+      }
+      await carryCylinderHandSetMarks(
+        _db,
+        cylinderSources,
+        issueRowClock: _sync.issueRowClock,
+      );
 
       // Scalar columns on the dives row are not re-parented like the child
       // rows above, so whatever only a secondary recorded is lost when it is
@@ -872,6 +968,14 @@ class DiveConsolidationService {
           _db.dives.updatedAt.name: Variable<int>(now),
         }),
       );
+      // The target's hand-set marks follow its values (issue #5057): its
+      // own stay, and a value a secondary's diver set by hand that filled a
+      // gap brings its mark, as a merge carries them (issue #4909).
+      await carryHandSetMarks(_db, targetDiveId, [
+        targetRow,
+        for (final secondary in plan.secondaries)
+          snapshot.diveRows.firstWhere((r) => r.id == secondary.id),
+      ]);
       await _sync.markRecordPending(
         entityType: 'dives',
         recordId: targetDiveId,

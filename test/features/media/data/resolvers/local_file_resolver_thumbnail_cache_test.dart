@@ -36,9 +36,9 @@ class _CountingPlatform implements LocalMediaPlatform {
   int bookmarkReads = 0;
 
   @override
-  Future<Uint8List> readBookmarkBytes(Uint8List bookmarkBlob) async {
+  Future<BookmarkedBytes> readBookmarkBytes(Uint8List bookmarkBlob) async {
     bookmarkReads++;
-    return _bytes;
+    return BookmarkedBytes(_bytes);
   }
 
   @override

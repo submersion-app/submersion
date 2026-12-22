@@ -11,6 +11,7 @@ import 'package:submersion/features/media_store/data/media_backfill_service.dart
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_upload_progress_provider.dart';
 import 'package:submersion/features/settings/domain/data_health/data_row_status.dart';
+import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/data_row_status_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/set_up_flow_provider.dart';
@@ -82,6 +83,7 @@ void main() {
     bool attached = true,
     ({int copied, int total}) progress = (copied: 3, total: 10),
     DeviceCapabilities? capabilities,
+    DataRowStatus sync = _sync,
   }) async {
     backfill = _FakeBackfill();
     done = 0;
@@ -93,7 +95,7 @@ void main() {
           setUpFlowProvider.overrideWith(_Flow.new),
           accountGroupsProvider.overrideWith((ref) async => [_drive]),
           accountsRowStatusProvider.overrideWithValue(_accounts),
-          syncRowStatusProvider.overrideWithValue(_sync),
+          syncRowStatusProvider.overrideWithValue(sync),
           backupsRowStatusProvider.overrideWithValue(_backups),
           photosRowStatusProvider.overrideWithValue(photos),
           mediaStoreAttachedProvider.overrideWith((ref) async => attached),
@@ -132,6 +134,32 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  // Issue #2064: a problem sync outcome keeps when it last synced, as the
+  // Data page's Sync row does.
+  testWidgets('a paused sync outcome says when it last synced', (tester) async {
+    await pump(
+      tester,
+      sync: DataRowStatus(
+        DataRowStatusKind.syncAttention,
+        when: DateTime.now().subtract(const Duration(days: 3)),
+        health: const FeatureHealth(
+          feature: DataFeature.sync,
+          level: HealthLevel.failing,
+          reason: HealthReason.syncNeedsPassphrase,
+        ),
+      ),
+    );
+
+    expect(find.text('Sync paused: enter your passphrase'), findsOneWidget);
+    expect(find.text('Last synced 3d ago'), findsOneWidget);
+  });
+
+  testWidgets('a healthy sync outcome has no second line', (tester) async {
+    await pump(tester);
+
+    expect(find.textContaining('Last synced'), findsNothing);
   });
 
   testWidgets('with photos skipped, the photos line says no copies are kept, '

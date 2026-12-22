@@ -1,3 +1,5 @@
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/components_index.dart';
 import 'package:submersion/features/equipment/domain/services/gear_expander.dart';
@@ -32,10 +34,17 @@ class AssemblyTotals {
   /// Summed dry weight, or null when no counted part declares one.
   final PartsSum? dryWeight;
 
+  /// How many of [buoyancy]'s and [dryWeight]'s parts carry an estimate
+  /// taken from a similar model (issue #5145), so the total reads "about".
+  final int buoyancyEstimated;
+  final int dryWeightEstimated;
+
   const AssemblyTotals({
     required this.partCount,
     this.buoyancy,
     this.dryWeight,
+    this.buoyancyEstimated = 0,
+    this.dryWeightEstimated = 0,
   });
 
   static const empty = AssemblyTotals(partCount: 0);
@@ -66,6 +75,8 @@ class AssemblyTotals {
     var buoyancyParts = 0;
     var dryKg = 0.0;
     var dryParts = 0;
+    var buoyancyEstimated = 0;
+    var dryEstimated = 0;
     for (final row in rows) {
       final id = row.equipmentId;
       if (id == assemblyId || rolledUp.contains(id)) continue;
@@ -76,11 +87,17 @@ class AssemblyTotals {
       if (buoyancy != null && buoyancy.isFinite) {
         buoyancyKg += buoyancy;
         buoyancyParts++;
+        if (isGearValueEstimated(part, EquipmentAttrKeys.buoyancyKg)) {
+          buoyancyEstimated++;
+        }
       }
       final dry = part.weightKg;
       if (dry != null && dry.isFinite) {
         dryKg += dry;
         dryParts++;
+        if (isGearValueEstimated(part, EquipmentAttrKeys.dryWeightKg)) {
+          dryEstimated++;
+        }
       }
     }
 
@@ -90,6 +107,8 @@ class AssemblyTotals {
           ? null
           : (kg: buoyancyKg, parts: buoyancyParts),
       dryWeight: dryParts == 0 ? null : (kg: dryKg, parts: dryParts),
+      buoyancyEstimated: buoyancyEstimated,
+      dryWeightEstimated: dryEstimated,
     );
   }
 }

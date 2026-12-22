@@ -46,6 +46,7 @@ class _CountingRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) {
     summaryCalls++;
     return _inner.getDiveSummaries(

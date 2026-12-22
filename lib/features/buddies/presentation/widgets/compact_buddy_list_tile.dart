@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/shared/widgets/record_editing/unlock_record_editing_flag.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
@@ -140,11 +139,9 @@ class CompactBuddyListTile extends ConsumerWidget {
                                 BuddyField.diveCount,
                               ),
                             ),
-                            // Favoriting (issue #1336), independent of bulk
-                            // selection.
+                            // The favorite (issue #1336), shown and tappable
+                            // whatever the bulk selection; saves at once.
                             BuddyFavoriteButton(
-                              // Set on the buddy's page where buddies edit in place.
-                              readOnly: kUnlockRecordEditing,
                               buddyId: buddy.id,
                               isFavorite: buddy.isFavorite,
                               iconSize: 18,
@@ -160,6 +157,7 @@ class CompactBuddyListTile extends ConsumerWidget {
                                 child: Align(
                                   alignment: AlignmentDirectional.centerStart,
                                   child: LocationWithFlag(
+                                    section: FlagSection.buddies,
                                     country: flagBuddy?.country,
                                     countryCode: flagBuddy?.countryCode,
                                     text: Text(

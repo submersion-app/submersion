@@ -48,3 +48,19 @@ abstract class MediaSourceResolver {
   /// display when read attempts fail.
   Future<VerifyResult> verify(MediaItem item);
 }
+
+/// A resolver with its own way to serve a grid tile's thumbnail, which
+/// differs from [MediaSourceResolver.resolveThumbnail] (issue #5332).
+///
+/// The tile asks through [resolveTileThumbnail]; the upload paths keep
+/// asking [MediaSourceResolver.resolveThumbnail], whose answer they turn
+/// into the store's thumbnail and compressed rendition, so a cache kept for
+/// drawing tiles does not change what they read.
+abstract interface class TileThumbnailResolver {
+  /// A thumbnail of [item] for a grid tile, about [target] pixels.
+  /// Never throws, as [MediaSourceResolver.resolve].
+  Future<MediaSourceData> resolveTileThumbnail(
+    MediaItem item, {
+    required Size target,
+  });
+}

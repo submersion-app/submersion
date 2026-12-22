@@ -150,7 +150,7 @@ void main() {
       'ocDropBar': 60.0,
       'role': 'oxygenSupply',
     });
-    expect(detail, contains('Tank 2'));
+    expect(detail, contains('Cylinder 2'));
     expect(detail, contains(l10n.enum_tankRole_oxygenSupply));
     expect(detail, contains('P60.0'));
   });
@@ -288,6 +288,19 @@ void main() {
   });
 
   group('pressure_anomaly', () {
+    test('crossed branch names both cylinders by number (#5500)', () {
+      final d = detailFor('pressure_anomaly', {
+        'tankId': 'right',
+        'crossedTankIdB': 'left',
+        'tankPositionA': 0,
+        'tankPositionB': 1,
+        // A crossed finding carries no record or series bar, but it is
+        // checked before the endpoint branch all the same.
+        'recordBar': 1.0,
+      });
+      expect(d, contains('cylinders 1 and 2'));
+    });
+
     test('swap branch reverses endpoints through the formatter', () {
       final d = detailFor('pressure_anomaly', {
         'startBar': 50.0,

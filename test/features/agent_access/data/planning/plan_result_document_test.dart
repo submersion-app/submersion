@@ -49,6 +49,16 @@ void main() {
     ],
   };
 
+  test('a dive reports its ESOT, the day cap and the run (#5254)', () {
+    final doc = compute(deco).single;
+    expect(doc['esot_total'], isA<double>());
+    expect(doc['esot_total'], greaterThan(0));
+    expect(doc['esot_start'], 0.0);
+    // An undated first dive is day one of a run.
+    expect(doc['esot_day_cap'], 660.0);
+    expect(doc['esot_run'], {'days': 1, 'allowed': 7});
+  });
+
   test('a deco dive returns its schedule, stops and gas', () {
     final doc = compute(deco).single;
     final schedule = (doc['schedule']! as List).cast<Map>();
@@ -196,6 +206,41 @@ void main() {
       'source': 'settings',
     });
     expect(settings['setpoint_high_bar'], {
+      'value': config.ccrSetpointHigh,
+      'source': 'settings',
+    });
+    expect(settings['setpoint_switch_depth_m'], {
+      'value': config.ccrSetpointSwitchDepth,
+      'source': 'settings',
+    });
+
+    final own = built.stored.dives.single.plan.copyWith(
+      setpointSwitchDepth: 6.0,
+    );
+    expect(effectiveSettings(own, config)['setpoint_switch_depth_m'], {
+      'value': 6.0,
+      'source': 'plan',
+    });
+    final off = built.stored.dives.single.plan.copyWith(
+      setpointSwitchOff: true,
+    );
+    expect(effectiveSettings(off, config)['setpoint_switch_depth_m'], {
+      'value': null,
+      'source': 'plan',
+    });
+    // Off breathes the low setpoint at depth too.
+    expect(effectiveSettings(off, config)['setpoint_high_bar'], {
+      'value': config.ccrSetpointLow,
+      'source': 'plan',
+    });
+
+    // A setpoint the plan sets is reported as the plan's.
+    final custom = built.stored.dives.single.plan.copyWith(setpointLow: 0.9);
+    expect(effectiveSettings(custom, config)['setpoint_low_bar'], {
+      'value': 0.9,
+      'source': 'plan',
+    });
+    expect(effectiveSettings(custom, config)['setpoint_high_bar'], {
       'value': config.ccrSetpointHigh,
       'source': 'settings',
     });

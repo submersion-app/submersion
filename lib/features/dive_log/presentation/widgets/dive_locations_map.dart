@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/domain/track_colorization.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_track_polyline_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
@@ -260,8 +260,8 @@ class _DiveLocationsMapState extends ConsumerState<DiveLocationsMap> {
         // so after a camera fit, tap-to-focus or track refit it discards the
         // tiles it just loaded and never asks for them again (issue #3285).
         // The fade defers that prune until the layer has the new camera.
-        submersionTileLayer(
-          ref,
+        SubmersionMapLayers(
+          overlays: MapOverlayScope.all,
           tileDisplay: _cameraNeverMoves
               ? const TileDisplay.instantaneous()
               : const TileDisplay.fadeIn(),

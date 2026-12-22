@@ -339,6 +339,29 @@ void main() {
       });
     });
 
+    group('swell (#5197)', () {
+      test('a range is copied whole', () {
+        final fill = fillOf(row('t'), [
+          row('s').copyWith(
+            swellMinMeters: const Value(0.5),
+            swellMaxMeters: const Value(1.25),
+          ),
+        ]);
+
+        expect(filled(fill, 'swell_min_meters'), 0.5);
+        expect(filled(fill, 'swell_max_meters'), 1.25);
+        expect(filled(fill, 'swell_height'), isNull);
+      });
+
+      test('a target with a height takes no range', () {
+        final fill = fillOf(row('t').copyWith(swellHeight: const Value(0.8)), [
+          row('s').copyWith(swellMinMeters: const Value(0.5)),
+        ]);
+
+        expect(fill.containsKey('swell_min_meters'), isFalse);
+      });
+    });
+
     group('visibility (#3226)', () {
       test('a range is copied whole', () {
         final fill = fillOf(row('t'), [

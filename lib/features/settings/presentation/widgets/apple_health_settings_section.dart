@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/apple_health_export_tiles.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The Apple Health switches (issue #637): automatic import of Apple Watch
-/// dives, and heart rate, recovery and sleep on dives. iOS only; each asks
-/// Health for what it reads when turned on, and names the diver it belongs
-/// to, who stays its diver if the app switches profiles.
+/// The Apple Health switches (issues #637, #2931): automatic import of Apple
+/// Watch dives, heart rate, recovery and sleep on dives, and saving dives to
+/// Health. iOS only; each asks Health for what it needs when turned on, and
+/// names the diver it belongs to, who stays its diver if the app switches
+/// profiles.
 class AppleHealthSettingsSection extends ConsumerWidget {
   const AppleHealthSettingsSection({super.key});
 
@@ -82,6 +84,14 @@ class AppleHealthSettingsSection extends ConsumerWidget {
                 settings.metricsDiverId,
               ),
               onChanged: (on) => toggle(metrics: true, on: on),
+            ),
+            AppleHealthExportTiles(
+              boundDiverLine: (id) {
+                final name = nameOf(id);
+                return id == null || name == null
+                    ? null
+                    : Text(l10n.settings_appleHealth_boundDiver(name));
+              },
             ),
           ],
         ),

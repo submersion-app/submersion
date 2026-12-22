@@ -11,6 +11,7 @@ import 'package:submersion/features/planner/domain/entities/series_follow.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_state_outcome.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_follow_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
@@ -91,6 +92,25 @@ void main() {
     expect(editor().surfaceInterval, const Duration(hours: 2));
     expect(editor().initialTissueState, isNotNull);
     expect(opened.isDirty, isFalse);
+  });
+
+  test("each saved dive stores its table's runtime (#5240)", () async {
+    series().addDive();
+    await saveCurrentSeries(c);
+
+    final stored = await currentStoredSeries(c);
+    final results = c.read(planSeriesResultsProvider);
+
+    for (final (i, dive) in stored.dives.indexed) {
+      expect(
+        dive.summaryPrintedRuntimeMinutes,
+        planScheduleMinutes(results[i].outcome).runtime,
+      );
+    }
+    final listed = await c
+        .read(divePlanRepositoryProvider)
+        .getAllPlanSummaries();
+    expect(listed.map((p) => p.printedRuntimeMinutes), everyElement(isNotNull));
   });
 
   test('saving leaves nothing to save; any change on any dive does', () async {

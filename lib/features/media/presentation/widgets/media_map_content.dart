@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -11,9 +12,10 @@ import 'package:submersion/features/maps/presentation/widgets/map_attribution.da
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
+import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/my_location_layer.dart';
 import 'package:submersion/features/media/domain/entities/media_map_point.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_launcher.dart';
 import 'package:submersion/features/media/presentation/providers/media_library_providers.dart';
@@ -31,7 +33,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// attribution, compass, fit-all) without its heat map, seascape or
 /// bathymetry layers. Camera moves go through [MapCameraAnimator].
 class MediaMapContent extends ConsumerStatefulWidget {
-  const MediaMapContent({super.key, this.openViewer = openMediaViewer});
+  const MediaMapContent({super.key, this.openViewer = openLibraryMediaViewer});
 
   /// How a tap reaches the viewer. Injected so tests can capture the call
   /// instead of pushing the real viewer and its provider graph.
@@ -315,7 +317,7 @@ class _MediaMapContentState extends ConsumerState<MediaMapContent>
                 cameraConstraint: worldMapCameraConstraint,
               ),
               children: [
-                submersionTileLayer(ref),
+                const SubmersionMapLayers(overlays: MapOverlayScope.all),
                 WorldWrappedMarkerClusterLayer(
                   options: MarkerClusterLayerOptions(
                     maxClusterRadius: 80,
@@ -344,6 +346,8 @@ class _MediaMapContentState extends ConsumerState<MediaMapContent>
                     onClusterTap: (node) => _onClusterTap(node, byId, orderOf),
                   ),
                 ),
+                // The device, once Show my location has found it (#4808).
+                const MyLocationLayer(),
                 const MapAttribution(),
               ],
             ),
@@ -384,11 +388,15 @@ class _MediaMapContentState extends ConsumerState<MediaMapContent>
                       onPressed: () => ref.invalidate(mediaMapPointsProvider),
                     ),
                   IconButton(
-                    icon: const Icon(Icons.my_location, size: 20),
+                    icon: const Icon(Icons.zoom_out_map, size: 20),
                     tooltip: l10n.diveLog_map_tooltip_fitAllSites,
                     onPressed: () => _animator.fitAll(
                       state.points.map((p) => p.point).toList(),
                     ),
+                  ),
+                  MyLocationButton(
+                    onLocated: _animator.animateTo,
+                    iconSize: 20,
                   ),
                 ],
               ),

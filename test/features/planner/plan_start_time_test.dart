@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -6,6 +7,7 @@ import 'package:submersion/features/dive_planner/presentation/providers/dive_pla
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../helpers/mock_providers.dart';
 import '../../helpers/test_database.dart';
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
@@ -29,6 +31,9 @@ void main() {
     await setUpTestDatabase();
     container = ProviderContainer(
       overrides: [
+        currentDiverIdProvider.overrideWith(
+          (ref) => MockCurrentDiverIdNotifier(),
+        ),
         settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
       ],
     );

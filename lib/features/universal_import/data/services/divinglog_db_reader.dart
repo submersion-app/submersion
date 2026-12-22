@@ -456,7 +456,7 @@ class DivingLogDbReader {
     final selectList = caps.selectList('Tank', [
       ..._tankColumns,
       'Tanktype',
-      if (isDiveMate) ..._diveMateTankColumns,
+      if (isDiveMate) ..._diveMateTankColumns else 'SupplyType',
     ]);
     final table = caps.actualTable('Tank')!;
     final tankId = caps.actualColumn('Tank', 'TankID');
@@ -474,7 +474,12 @@ class DivingLogDbReader {
       out[logId] = [
         ...?out[logId],
         DivingLogRawTank(
-          tankId: rowInt(row, 'TankID') ?? out[logId]?.length ?? 0,
+          // Without a TankID, Dive Log rows are the additional cylinders, so
+          // they count from 1: a made-up 0 would pass for the Logbook's own
+          // cylinder and replace it. DiveMate lists every cylinder here.
+          tankId:
+              rowInt(row, 'TankID') ??
+              (out[logId]?.length ?? 0) + (isDiveMate ? 0 : 1),
           sizeLiters: rowDouble(row, 'TankSize'),
           materialCode: isDiveMate ? null : rowInt(row, 'Tanktype'),
           startPressureBar: rowDouble(row, 'PresS'),
@@ -483,6 +488,7 @@ class DivingLogDbReader {
           o2Percent: rowDouble(row, 'O2'),
           hePercent: rowDouble(row, 'He'),
           isDouble: (rowInt(row, 'DblTank') ?? 0) > 0,
+          systemCode: isDiveMate ? null : rowInt(row, 'SupplyType'),
           diveMate: isDiveMate
               ? DiveMateTankExtras(
                   name: rowString(row, 'Name'),

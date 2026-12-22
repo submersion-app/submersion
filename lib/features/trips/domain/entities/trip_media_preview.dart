@@ -48,31 +48,49 @@ class DiveMediaPreview extends Equatable {
   List<Object?> get props => [items, mediaCount, photoCount];
 }
 
+/// The day [item] was taken on, as the key of [TripMediaPreview.byDay]:
+/// midnight UTC of its wall-clock date.
+DateTime tripMediaDay(MediaItem item) =>
+    DateTime.utc(item.takenAt.year, item.takenAt.month, item.takenAt.day);
+
 /// What the trip's small previews need, without the trip's full gallery.
 class TripMediaPreview extends Equatable {
   /// Only dives that have media.
   final Map<String, DiveMediaPreview> byDiveId;
 
-  const TripMediaPreview({this.byDiveId = const {}});
+  /// The photos on the trip itself, with no dive (issue #1746), by the day
+  /// they were taken ([tripMediaDay]). Only days that have some.
+  final Map<DateTime, DiveMediaPreview> byDay;
+
+  const TripMediaPreview({this.byDiveId = const {}, this.byDay = const {}});
 
   static const empty = TripMediaPreview();
 
-  TripMediaPreview copyWith({Map<String, DiveMediaPreview>? byDiveId}) {
-    return TripMediaPreview(byDiveId: byDiveId ?? this.byDiveId);
+  TripMediaPreview copyWith({
+    Map<String, DiveMediaPreview>? byDiveId,
+    Map<DateTime, DiveMediaPreview>? byDay,
+  }) {
+    return TripMediaPreview(
+      byDiveId: byDiveId ?? this.byDiveId,
+      byDay: byDay ?? this.byDay,
+    );
   }
 
-  /// Every media item on the trip.
-  int get mediaCount =>
-      byDiveId.values.fold(0, (sum, dive) => sum + dive.mediaCount);
+  /// Every media item on the trip, its dives' and its own.
+  int get mediaCount => [
+    ...byDiveId.values,
+    ...byDay.values,
+  ].fold(0, (sum, group) => sum + group.mediaCount);
 
-  /// The trip's first [limit] items, across all its dives.
+  /// The trip's first [limit] items, across its dives and its own.
   List<MediaItem> earliest(int limit) {
     assert(limit <= tripMediaPreviewLimit);
-    final items = [for (final dive in byDiveId.values) ...dive.items]
-      ..sort(compareMediaChronologically);
+    final items = [
+      for (final group in [...byDiveId.values, ...byDay.values]) ...group.items,
+    ]..sort(compareMediaChronologically);
     return items.take(limit).toList();
   }
 
   @override
-  List<Object?> get props => [byDiveId];
+  List<Object?> get props => [byDiveId, byDay];
 }

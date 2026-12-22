@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/data/services/buoyancy_twin_assembler.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
+import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/weight_planner/presentation/providers/weight_planner_providers.dart';
 
@@ -84,6 +86,19 @@ List<TwinProfileSample> synthesizePlanProfile(
   }
   return samples;
 }
+
+/// [state]'s segments with each rate-split leg split into travel and hold,
+/// as the engine flies them, so a quick plan has its flat bottom (#5183).
+List<PlanSegment> _expandedSegments(
+  DivePlanState state,
+  PlanEngineConfig config,
+) => expandRateSplitSegments(
+  List<PlanSegment>.from(state.segments)
+    ..sort((a, b) => a.order.compareTo(b.order)),
+  divePlanFromState(state),
+  descentRate: config.descentRate,
+  ascentRate: config.ascentRate,
+);
 
 /// [outcome]'s computed ascent as `(depth, seconds)` waypoints, timed off its
 /// stop arrivals: a stop's schedule line leaves out the travel into it.
@@ -204,7 +219,7 @@ BuoyancyTwinOutcome? _planBuoyancyTwin(Ref ref) {
 
   final input = TwinInput(
     profile: synthesizePlanProfile(
-      state.segments,
+      _expandedSegments(state, ref.watch(resolvedPlanEngineConfigProvider)),
       computedAscent: _computedAscent(planOutcome),
     ),
     tanks: tanks,

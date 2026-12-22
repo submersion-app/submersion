@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/info/plan_results_info.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -13,13 +16,13 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
-import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/mission/mission_results_section.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/bailout_gas_figures.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_gas_row.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_issue_text.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_result_status.dart';
@@ -64,7 +67,7 @@ class PlanResultsSheet extends ConsumerWidget {
     // Each of these holds its section's place from a check that takes no
     // calculating, so the sheet does not jump as results land.
     final bailout = ref.watch(planMayHaveBailoutProvider)
-        ? planResultView(ref.watch(planBailoutProvider), state.id)
+        ? ref.watch(planShownBailoutProvider)
         : null;
     final rangeTable = state.segments.isEmpty
         ? null
@@ -99,9 +102,14 @@ class PlanResultsSheet extends ConsumerWidget {
           _grip(theme),
           PlanSectionHeader(
             context.l10n.divePlanner_label_decoSchedule,
-            info: (context) =>
-                planDecoScheduleInfo(context.l10n, infoUnits(context)),
+            info: (context) => planDecoScheduleInfo(
+              context.l10n,
+              infoUnits(context),
+              hasDecoZone: outcome.decoZoneEntryMeters != null,
+            ),
           ),
+          if (outcome.decoZoneEntryMeters case final depth?)
+            _DecoZoneFrom(depthMeters: depth, units: units),
           PlanRuntimeTable(
             outcome: outcome,
             units: units,
@@ -144,7 +152,11 @@ class PlanResultsSheet extends ConsumerWidget {
                 infoUnits(context),
                 title: context.l10n.plannerCanvas_bailout_title,
                 summary: context.l10n.info_planner_bailout_summary,
-                terms: const [DiveTerm.bailout],
+                terms: [
+                  DiveTerm.bailout,
+                  if (bailout.value?.decoZoneEntryMeters != null)
+                    DiveTerm.decoZone,
+                ],
               ),
             ),
             PlanResultSection<BailoutOutcome>(
@@ -193,8 +205,9 @@ class PlanResultsSheet extends ConsumerWidget {
       state.id,
     );
     final lostGas = planResultView(ref.watch(planLostGasProvider), state.id);
-    final selectedDeviation = ref.watch(selectedDeviationProvider);
-    final selectedLostGasTankId = ref.watch(selectedLostGasTankIdProvider);
+    final selection = ref.watch(contingencySelectionProvider);
+    final selectedDeviation = selection.deviationKey;
+    final selectionNotifier = ref.read(contingencySelectionProvider.notifier);
     final collapsedKeys = ref.watch(collapsedContingencyKeysProvider);
     final theme = Theme.of(context);
 
@@ -204,27 +217,12 @@ class PlanResultsSheet extends ConsumerWidget {
       ref.read(collapsedContingencyKeysProvider.notifier).state = next;
     }
 
-    void toggleDeviation(String key) {
-      final isSelected = selectedDeviation == key;
-      ref.read(selectedDeviationProvider.notifier).state = isSelected
-          ? null
-          : key;
-      // Only one contingency ghost/preview can be active at a time.
-      if (!isSelected) {
-        ref.read(selectedLostGasTankIdProvider.notifier).state = null;
-      }
-    }
-
-    void toggleLostGas(String tankId) {
-      final isSelected = selectedLostGasTankId == tankId;
-      ref.read(selectedLostGasTankIdProvider.notifier).state = isSelected
-          ? null
-          : tankId;
-      // Only one contingency ghost/preview can be active at a time.
-      if (!isSelected) {
-        ref.read(selectedDeviationProvider.notifier).state = null;
-      }
-    }
+    // A row sets the same toggles as the chart chips: a deviation row sets
+    // +depth / +time to its own variant (the "both" row turns both on), and
+    // the lost gases stay as they are.
+    void toggleDeviation(String key) => selectionNotifier.selectDeviation(
+      selectedDeviation == key ? null : key,
+    );
 
     String deviationLabel(String key) {
       // The plan's own deviation, else the diver's Settings default (#3552).
@@ -295,8 +293,8 @@ class PlanResultsSheet extends ConsumerWidget {
           label: context.l10n.plannerCanvas_contingency_lostGas(
             lost.tank.gasMix.name,
           ),
-          selected: selectedLostGasTankId == lost.tank.id,
-          onSelect: () => toggleLostGas(lost.tank.id),
+          selected: selection.lostTankIds.contains(lost.tank.id),
+          onSelect: () => selectionNotifier.toggleLostGas(lost.tank.id),
           outcome: lost.outcome,
         ),
     ];
@@ -313,6 +311,7 @@ class PlanResultsSheet extends ConsumerWidget {
             const Spacer(),
             HeaderInfoButton(
               title: context.l10n.plannerCanvas_contingency_title,
+              endGap: Spacing.s16,
               content: (context) => termsInfo(
                 context.l10n,
                 infoUnits(context),
@@ -360,6 +359,25 @@ class PlanResultsSheet extends ConsumerWidget {
   );
 }
 
+/// Where the ascent enters the deco zone (issue #5275).
+class _DecoZoneFrom extends StatelessWidget {
+  const _DecoZoneFrom({required this.depthMeters, required this.units});
+
+  final double depthMeters;
+  final UnitFormatter units;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Spacing.s4),
+    child: Text(
+      context.l10n.plannerCanvas_results_decoZoneFrom(
+        units.formatDepth(depthMeters, decimals: 0),
+      ),
+      style: Theme.of(context).textTheme.bodyMedium,
+    ),
+  );
+}
+
 class _BailoutSection extends StatelessWidget {
   const _BailoutSection({required this.outcome, required this.units});
 
@@ -384,47 +402,27 @@ class _BailoutSection extends StatelessWidget {
       );
     }
     final worst = outcome.worstCase;
-    final shortfallColor = outcome.sufficient
-        ? theme.colorScheme.onSurface
-        : theme.colorScheme.error;
+    // The bailout's figures as its runtime table prints them (#5038).
+    final minutes = bailoutScheduleMinutes(outcome);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           context.l10n.plannerCanvas_bailout_worstCase(
-            '${(worst.runtimeSeconds / 60).round()}',
+            '${minutes.ascentStart}',
             units.formatDepth(worst.depthMeters, decimals: 0),
           ),
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 4),
         Text(
-          context.l10n.plannerCanvas_bailout_tts(
-            '${(worst.ttsSeconds / 60).ceil()}',
-          ),
+          context.l10n.plannerCanvas_bailout_tts('${minutes.tts}'),
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 4),
-        Row(
-          children: [
-            Text(
-              context.l10n.plannerCanvas_bailout_required(
-                units.formatVolume(worst.litersRequired),
-              ),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: shortfallColor,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Text(
-              context.l10n.plannerCanvas_bailout_available(
-                units.formatVolume(outcome.availableLiters),
-              ),
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-        ),
+        if (outcome.decoZoneEntryMeters case final depth?)
+          _DecoZoneFrom(depthMeters: depth, units: units),
+        BailoutGasFigures(outcome: outcome, units: units),
         if (!outcome.sufficient)
           PlanWarningRow(
             icon: Icons.error,

@@ -228,6 +228,22 @@ void main() {
     expect((await row('tx'))!.tankRole, 'oxygenSupply');
   });
 
+  // Issue #5484: only a role read off the transmitter's name is repaired; one
+  // the computer's sidemount stand-in setting wrote is not that guess.
+  test('returns null for a role the sidemount setting wrote', () async {
+    await seed();
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('tx'))).write(
+      const DiveTanksCompanion(roleSource: Value('sidemountStandIn')),
+    );
+    final result = await repo.useAsBailout(
+      diveId: 'd1',
+      tankId: 'tx',
+      ocTankId: 'oc',
+    );
+    expect(result, isNull);
+    expect((await row('tx'))!.tankRole, 'oxygenSupply');
+  });
+
   // Review: a preset the diver picked is an edit.
   test('keeps an OC cylinder the diver gave a preset', () async {
     await seed(ocPreset: 'al40');

@@ -19,6 +19,7 @@ import 'package:submersion/features/site_types/presentation/providers/site_type_
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
@@ -640,7 +641,9 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
   /// until the types load, and leaves its own trailing gap.
   Widget _buildSiteTypeSection() {
     final types = ref.watch(siteTypesProvider).value ?? const [];
-    if (types.isEmpty) return const SizedBox.shrink();
+    // A held type that has since gone still needs the row, so All can clear
+    // it.
+    if (types.isEmpty && _siteTypeIds.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -655,6 +658,11 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('site_filter_type_all'),
+                selected: _siteTypeIds.isEmpty,
+                onClear: () => setState(() => _siteTypeIds = {}),
+              ),
               for (final type in types)
                 FilterChip(
                   label: Text(type.localizedName(context.l10n)),
@@ -681,7 +689,8 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
     final tags = (ref.watch(tagsProvider).value ?? const <Tag>[])
         .where((t) => t.appliesTo(TagScope.sites))
         .toList();
-    if (tags.isEmpty) return const SizedBox.shrink();
+    // A held tag that has since gone still needs the row, so All can clear it.
+    if (tags.isEmpty && _tagIds.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 24),
       child: Column(
@@ -696,6 +705,11 @@ class _SiteFilterSheetState extends ConsumerState<SiteFilterSheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              AllFilterChip(
+                key: const ValueKey('site_filter_tag_all'),
+                selected: _tagIds.isEmpty,
+                onClear: () => setState(() => _tagIds = {}),
+              ),
               for (final tag in tags)
                 FilterChip(
                   avatar: CircleAvatar(backgroundColor: tag.color, radius: 6),

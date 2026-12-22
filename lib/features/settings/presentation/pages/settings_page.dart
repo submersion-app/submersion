@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/firmware/presentation/widgets/firmware_settings_switches.dart';
 import 'package:submersion/features/notifications/presentation/widgets/draft_reminder_switch.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/equipment/presentation/widgets/profile_checklist_dialog.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
-import 'package:submersion/core/utils/app_version.dart';
-import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/features/settings/presentation/info/settings_info.dart';
@@ -28,6 +27,7 @@ import 'package:submersion/features/dive_sites/domain/services/site_location_bac
 import 'package:submersion/features/dive_sites/presentation/widgets/site_location_backfill_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/place_name_language_picker.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_value_tile.dart';
+import 'package:submersion/features/settings/presentation/pages/visibility_scales_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/visibility_scale_picker.dart';
 import 'package:submersion/features/settings/presentation/pages/home_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
@@ -37,6 +37,7 @@ import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/brand_typography.dart';
 import 'package:submersion/core/services/notification_service.dart';
 import 'package:submersion/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
@@ -50,7 +51,8 @@ import 'package:submersion/features/settings/presentation/pages/diver_profile_hu
 import 'package:submersion/features/settings/presentation/pages/language_settings_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/build_date_label.dart';
 import 'package:submersion/features/settings/presentation/widgets/diagnostics_card.dart';
-import 'package:submersion/features/settings/presentation/widgets/submersion_about_dialog.dart';
+import 'package:submersion/features/settings/presentation/widgets/about_submersion.dart';
+import 'package:submersion/features/settings/presentation/widgets/hosted_web_site_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/settings_root_set_up_card.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_list_content.dart';
 import 'package:submersion/core/router/section_navigation.dart';
@@ -65,6 +67,8 @@ import 'package:submersion/features/auto_update/domain/entities/release_channel.
 import 'package:submersion/features/auto_update/domain/entities/update_channel.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_status.dart';
 import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
+import 'package:submersion/features/auto_update/presentation/update_status_text.dart';
+import 'package:submersion/features/auto_update/presentation/user_update_check.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/pages/debug_log_viewer_page.dart';
 import 'package:submersion/features/settings/presentation/pages/network_settings_page.dart';
@@ -612,12 +616,22 @@ class _UnitsSectionContent extends ConsumerWidget {
                   context,
                   title: context.l10n.settings_visibilityScale_title,
                   subtitle: context.l10n.settings_visibilityScale_subtitle,
-                  value: visibilityPresetLabel(
-                    context.l10n,
-                    settings.visibilityScalePreset,
-                  ),
-                  onTap: () =>
-                      showVisibilityScalePicker(context, ref, settings),
+                  // One preset name while fresh and brackish follow salt, as
+                  // before the split (issue #5212).
+                  value:
+                      appliedVisibilityPreset(settings, WaterType.fresh) ==
+                              null &&
+                          appliedVisibilityPreset(
+                                settings,
+                                WaterType.brackish,
+                              ) ==
+                              null
+                      ? visibilityPresetLabel(
+                          context.l10n,
+                          settings.visibilityScalePreset,
+                        )
+                      : context.l10n.settings_visibilityScale_perWaterType,
+                  onTap: () => context.push(kVisibilityScalesRoute),
                 ),
                 const Divider(height: 1),
                 _buildUnitTile(
@@ -642,13 +656,10 @@ class _UnitsSectionContent extends ConsumerWidget {
                 const Divider(height: 1),
                 _buildUnitTile(
                   context,
-                  title: context.l10n.settings_units_defaultCurrency,
+                  title: context.l10n.settings_currencies_title,
+                  subtitle: context.l10n.settings_currencies_subtitle,
                   value: settings.defaultCurrency,
-                  onTap: () => _showCurrencyPicker(
-                    context,
-                    ref,
-                    settings.defaultCurrency,
-                  ),
+                  onTap: () => context.push('/settings/currencies'),
                 ),
               ],
             ),
@@ -1133,51 +1144,6 @@ class _UnitsSectionContent extends ConsumerWidget {
     );
   }
 
-  void _showCurrencyPicker(
-    BuildContext context,
-    WidgetRef ref,
-    String currentCode,
-  ) {
-    final current = currentCode.trim().toUpperCase();
-    final codes = currencyCodesWith(current);
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.settings_units_dialog_defaultCurrency),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              for (final code in codes)
-                ListTile(
-                  title: Text('$code  ${currencySymbol(code)}'),
-                  trailing: code == current
-                      ? Icon(
-                          Icons.check,
-                          color: Theme.of(context).colorScheme.primary,
-                        )
-                      : null,
-                  onTap: () {
-                    ref
-                        .read(settingsProvider.notifier)
-                        .setDefaultCurrency(code);
-                    Navigator.of(dialogContext).pop();
-                  },
-                ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(context.l10n.common_action_cancel),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showTimeFormatPicker(
     BuildContext context,
     WidgetRef ref,
@@ -1579,6 +1545,11 @@ class _NotificationsSectionContent extends ConsumerWidget {
               ),
             ),
           ],
+          // Firmware update checks and notifications (issue #5104). Outside
+          // the service reminder block: they govern a network read and
+          // notices of their own, so they stay reachable when it is off.
+          // The widget brings its own gap, so a build without it has none.
+          const FirmwareSettingsSwitches(),
         ],
       ),
     );
@@ -2130,21 +2101,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
 
   @override
   Widget build(BuildContext context) {
-    final packageInfoAsync = ref.watch(packageInfoProvider);
-    final isBetaChannel =
-        UpdateChannelConfig.isAutoUpdateEnabled &&
-        ref.watch(releaseChannelProvider) == ReleaseChannel.beta;
-    final versionString = packageInfoAsync.when(
-      data: (info) {
-        final version = formatAppVersion(info);
-        final base = context.l10n.settings_about_version(version);
-        return isBetaChannel
-            ? context.l10n.settings_updates_channelBadgeBeta(base)
-            : base;
-      },
-      loading: () => '',
-      error: (_, _) => '',
-    );
+    final versionString = watchAboutVersionLabel(context, ref);
     final builtOn = watchBuildDateLabel(context, ref);
 
     return SingleChildScrollView(
@@ -2163,8 +2120,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
                 ListTile(
                   leading: const Icon(Icons.info_outline),
                   title: Text(context.l10n.settings_about_aboutSubmersion),
-                  onTap: () =>
-                      _showAboutDialog(context, versionString, builtOn),
+                  onTap: () => showAboutSubmersion(context),
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -2196,6 +2152,8 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
                     ),
                   ),
                 ],
+                // Submersion's own web sites point at each other (#4481).
+                const HostedWebSiteTile(),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.menu_book_outlined),
@@ -2246,7 +2204,9 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
                 const SizedBox(height: 16),
                 Text(
                   context.l10n.settings_about_appName,
-                  style: Theme.of(context).textTheme.headlineSmall,
+                  style: BrandTypography.wordmark(
+                    Theme.of(context).textTheme.headlineSmall,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 GestureDetector(
@@ -2292,20 +2252,7 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
     final prefs = ref.watch(updatePreferencesProvider);
     final channel = ref.watch(releaseChannelProvider);
 
-    final statusText = switch (updateStatus) {
-      UpToDate() => context.l10n.settings_updates_upToDate,
-      Checking() => context.l10n.settings_updates_checking,
-      UpdateAvailable(:final version) =>
-        context.l10n.settings_updates_versionAvailable(version),
-      Downloading(:final progress) => context.l10n.settings_updates_downloading(
-        (progress * 100).toInt().toString(),
-      ),
-      ReadyToInstall(:final version) =>
-        context.l10n.settings_updates_readyToInstall(version),
-      UpdateError(:final message) => context.l10n.settings_updates_error(
-        message,
-      ),
-    };
+    final statusText = updateStatusText(updateStatus, context.l10n);
 
     // #1512: this stamp was hand-rolled as M/D/YYYY with a 24-hour clock, so
     // it ignored both the date and the time preference.
@@ -2324,9 +2271,12 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
             subtitle: Text(statusText),
             onTap: updateStatus is Checking
                 ? null
-                : () => ref
-                      .read(updateStatusProvider.notifier)
-                      .checkForUpdateInteractively(),
+                : () => runUserUpdateCheck(
+                    ref.read(updateStatusProvider.notifier),
+                    messenger: () => context.mounted
+                        ? ScaffoldMessenger.maybeOf(context)
+                        : null,
+                  ),
           ),
           const Divider(height: 1),
           SwitchListTile(
@@ -2440,24 +2390,6 @@ class _AboutSectionContentState extends ConsumerState<_AboutSectionContent> {
     // its next check.
     if (!mounted || !context.mounted) return;
     await ref.read(updateStatusProvider.notifier).checkForUpdate();
-  }
-
-  void _showAboutDialog(
-    BuildContext context,
-    String versionString,
-    String? builtOn,
-  ) {
-    showSubmersionAboutDialog(
-      context: context,
-      applicationName: context.l10n.settings_about_appName,
-      applicationVersion: versionString,
-      builtOn: builtOn,
-      applicationIcon: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Image.asset('assets/icon/icon.png', width: 64, height: 64),
-      ),
-      children: [Text(context.l10n.settings_about_description)],
-    );
   }
 }
 

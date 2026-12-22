@@ -94,6 +94,7 @@ abstract final class FigurePlacement {
     {_mount: 'wrist'},
     {_mount: 'console'},
     {_mount: 'hud'},
+    {_mount: 'naked'},
     {_mountConfiguration: 'chest'},
     {_mountConfiguration: 'sidemount'},
     {EquipmentAttrKeys.weightStyle: 'integrated'},

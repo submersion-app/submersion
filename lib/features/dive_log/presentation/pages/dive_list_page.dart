@@ -33,17 +33,15 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_list_co
 import 'package:submersion/features/dive_log/presentation/providers/dive_profile_batcher.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_scrubber_providers.dart';
-import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
-import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/features/dive_log/presentation/providers/highlight_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_add_fab.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_content.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_list_mini_profile.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_map_content.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_numbering_dialog.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/estimated_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_panel.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_summary_widget.dart';
@@ -52,6 +50,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_card_stat
 import 'package:submersion/features/dive_log/presentation/widgets/table_column_picker.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/find_species_batch_flow.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/widgets/tag_input_widget.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -59,6 +59,7 @@ import 'package:submersion/shared/selection/selection_inset.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/selection/table_selection_owner.dart';
 import 'package:submersion/shared/utils/ink_centered_text_style.dart';
+import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
@@ -66,6 +67,8 @@ import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.d
 import 'package:submersion/shared/widgets/record_list_card.dart';
 import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 
 /// Compute a single map tile URL for the given lat/lng at [zoom], via the
 /// shared slippy-map conversion.
@@ -131,18 +134,6 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
     );
   }
 
-  /// Backfills missing conditions across the logbook. The list refreshes on
-  /// its own: the fill writes through Drift, so the dive streams tick.
-  Future<void> _fetchAllConditions() async {
-    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (!mounted) return;
-    await showFetchConditionsFlow(
-      context: context,
-      service: ref.read(bulkConditionsServiceProvider),
-      diverId: diverId,
-    );
-  }
-
   void _toggleMapView() {
     final state = GoRouterState.of(context);
     final currentPath = state.uri.path;
@@ -190,6 +181,9 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
     final viewMode = ref.watch(diveListViewModeProvider);
     if (viewMode == ListViewMode.table) {
       final showProfile = ref.watch(showProfilePanelProvider);
+      // Watched here, not read in the menu: the installed pack is read only
+      // once something listens (issue #5127).
+      final canFindSpecies = ref.watch(speciesBatchAvailableProvider);
 
       return TableModeLayout(
         sectionKey: 'dives',
@@ -277,11 +271,17 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                 showDiveNumberingDialog(context);
               } else if (value == 'data_quality') {
                 context.push('/dives/quality');
-              } else if (value == 'fetch_conditions') {
+              } else if (value == fetchConditionsMenuValue) {
                 logFailure(
-                  _fetchAllConditions(),
+                  fetchConditionsForLogbook(context, ref),
                   _DiveListPageState,
                   'fetch conditions for all dives',
+                );
+              } else if (value == 'find_species') {
+                logFailure(
+                  findSpeciesInLogbook(context),
+                  _DiveListPageState,
+                  'find species in all dives',
                 );
               } else if (value.startsWith('view_')) {
                 final mode = ListViewMode.fromName(
@@ -328,19 +328,12 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                     ],
                   ),
                 ),
-                PopupMenuItem(
-                  value: 'fetch_conditions',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.cloud_download_outlined, size: 20),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(
-                          context.l10n.diveLog_listPage_menuFetchConditions,
-                        ),
-                      ),
-                    ],
-                  ),
+                fetchConditionsMenuItem(context, iconSize: 20),
+                // Issue #5127: where this device can run the models.
+                ?findSpeciesInLogbookMenuItem(
+                  context,
+                  available: canFindSpecies,
+                  iconSize: 20,
                 ),
                 PopupMenuItem(
                   value: 'data_quality',
@@ -514,6 +507,11 @@ class DiveListTile extends ConsumerWidget {
   final DateTime dateTime;
   final String? siteName;
   final String? siteLocation;
+
+  /// The site's country text and stored ISO code, for the flag beside
+  /// [siteLocation] (issue #5001).
+  final String? siteCountry;
+  final String? siteCountryCode;
   final double? maxDepth;
   final Duration? duration;
   final double? waterTemp;
@@ -581,6 +579,11 @@ class DiveListTile extends ConsumerWidget {
   /// (issue #1269 follow-up). When omitted, every type is shown.
   final DiveTypeListVisibilityPredicate? diveTypeListVisibilityPredicate;
 
+  /// Sorts the dive's type ids into the diver's own order of dive types for
+  /// the badge row (issue #5418). When omitted, badges keep the order the
+  /// types were added to the dive.
+  final DiveTypeIdOrder? diveTypeIdOrder;
+
   const DiveListTile({
     super.key,
     required this.diveId,
@@ -589,6 +592,8 @@ class DiveListTile extends ConsumerWidget {
     required this.dateTime,
     this.siteName,
     this.siteLocation,
+    this.siteCountry,
+    this.siteCountryCode,
     this.maxDepth,
     this.duration,
     this.waterTemp,
@@ -613,6 +618,7 @@ class DiveListTile extends ConsumerWidget {
     this.diveTypeLabelResolver,
     this.diveTypeShortLabelResolver,
     this.diveTypeListVisibilityPredicate,
+    this.diveTypeIdOrder,
   });
 
   /// Calculate background color based on the active color attribute
@@ -682,12 +688,21 @@ class DiveListTile extends ConsumerWidget {
     // unchecked row stays plain instead of reading as selected.
     final showsSelectionFill = isChecked || (isHighlighted && !isSelectionMode);
 
-    // A photo of the dive comes first (setting enabled + the dive has one),
-    // then the map (setting enabled + location available). Only watched with
-    // the setting on, so a log that never uses it never reads its photos.
-    final cardPhoto = showPhotoBackground && !showsSelectionFill
-        ? ref.watch(cardPhotoForDiveProvider(diveId))
-        : null;
+    // The cover the diver chose comes first, whatever the photo setting
+    // says (issue #2023); then a photo of the dive (setting enabled + the
+    // dive has one), then the map (setting enabled + location available).
+    // The random photo is only watched with the setting on, so a log that
+    // never uses it never reads its photos.
+    final cover = showsSelectionFill
+        ? null
+        : ref.watch(
+            coverCardPhotoProvider((owner: CoverOwner.dive, ownerId: diveId)),
+          );
+    final cardPhoto =
+        cover ??
+        (showPhotoBackground && !showsSelectionFill
+            ? ref.watch(cardPhotoForDiveProvider(diveId))
+            : null);
     final shouldShowPhoto = cardPhoto != null;
     final shouldShowMap =
         !shouldShowPhoto &&
@@ -743,8 +758,9 @@ class DiveListTile extends ConsumerWidget {
     final titleField = slotField('title', DiveField.siteName);
     final dateField = slotField('date', DiveField.dateTime);
 
+    final storedTypeIds = summary?.diveTypeIds ?? const <String>[];
     final diveTypeLabels = [
-      for (final id in summary?.diveTypeIds ?? const <String>[])
+      for (final id in diveTypeIdOrder?.call(storedTypeIds) ?? storedTypeIds)
         if (diveTypeListVisibilityPredicate?.call(id) ?? true)
           (diveTypeShortLabelResolver ?? Dive.diveTypeDisplayName)(id),
     ];
@@ -947,11 +963,16 @@ class DiveListTile extends ConsumerWidget {
                             if (siteLocation != null &&
                                 siteLocation!.isNotEmpty) ...[
                               const SizedBox(height: 2),
-                              Text(
-                                siteLocation!,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: secondaryTextColor),
-                                overflow: TextOverflow.ellipsis,
+                              LocationWithFlag(
+                                section: FlagSection.dives,
+                                country: siteCountry,
+                                countryCode: siteCountryCode,
+                                text: Text(
+                                  siteLocation!,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: secondaryTextColor),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                             const SizedBox(height: 4),
@@ -971,7 +992,10 @@ class DiveListTile extends ConsumerWidget {
                           child: SizedBox(
                             width: chartWidth,
                             height: 50,
-                            child: DiveProfileMiniChart(
+                            // Marks the profile cursor scrubbed in the
+                            // detail charts (#5223).
+                            child: DiveListMiniProfile(
+                              diveId: diveId,
                               profile: profile,
                               height: 50,
                               color: accentColor,

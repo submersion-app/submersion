@@ -19,8 +19,8 @@ class ChannelVisionEngine implements VisionEngine {
 
   final TargetPlatform _platform;
 
-  /// The same test the marine life flag uses, so the two always agree.
-  bool get _apple => visionEngineRuns(_platform);
+  /// Core ML's platforms: iPhone, iPad and Mac.
+  bool get _apple => coreMlRuns(_platform);
 
   @override
   String? get engineName => _apple ? VisionEngine.coreMlEngine : null;
@@ -68,6 +68,8 @@ class ChannelVisionEngine implements VisionEngine {
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    // The native pass replies once for the chunk: no frame to tell.
+    void Function(int ms)? onFrame,
   }) => _guard(() async {
     final reply = await SubmersionVision.detectVideo({
       'path': path,

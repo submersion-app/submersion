@@ -509,6 +509,19 @@ class _DataQualityInboxPageState extends ConsumerState<DataQualityInboxPage> {
             findingId: f.id,
           ),
         );
+      case UncrossPressureSeriesRepair(
+        :final diveId,
+        :final tankIdA,
+        :final tankIdB,
+      ):
+        await withUndo(
+          () => executor.uncrossPressureSeries(
+            diveId: diveId,
+            tankIdA: tankIdA,
+            tankIdB: tankIdB,
+            findingId: f.id,
+          ),
+        );
       case ReassignPressureSeriesRepair(:final diveId, :final fromTankId):
         final toTankId = await showReassignTankPicker(
           context,

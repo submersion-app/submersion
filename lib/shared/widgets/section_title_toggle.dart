@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/shared/widgets/app_bar_tab_metrics.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
+import 'package:submersion/shared/widgets/master_detail/master_detail_summary_scope.dart';
 
 /// A choice between sections, rendered as the header's own title.
 ///
@@ -30,7 +32,11 @@ import 'package:submersion/shared/widgets/feature_accent.dart';
 ///
 /// The text takes its size and weight from the surrounding [DefaultTextStyle]:
 /// an app bar's title style on phone, the pane header's on desktop.
-class SectionTitleToggle extends StatelessWidget {
+///
+/// Over a wide master-detail list, tapping the name already showing takes the
+/// details pane back to the section's summary, as a plain title does
+/// (issue #5330); see [MasterDetailSummaryScope].
+class SectionTitleToggle extends StatefulWidget {
   const SectionTitleToggle({
     super.key,
     required this.controller,
@@ -191,9 +197,56 @@ class SectionTitleToggle extends StatelessWidget {
   }
 
   @override
+  State<SectionTitleToggle> createState() => _SectionTitleToggleState();
+}
+
+class _SectionTitleToggleState extends State<SectionTitleToggle> {
+  /// Set while a change of the controller's index has not yet been seen by
+  /// a tap. [TabBar] moves the controller before it reports the tap, and it
+  /// notifies only when the index really changes, so a tap that finds this
+  /// unset landed on the name already showing. Cleared in a microtask, so a
+  /// change made elsewhere (a swipe, a programmatic switch) is never read as
+  /// a later tap's.
+  bool _indexJustChanged = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void didUpdateWidget(SectionTitleToggle oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller == widget.controller) return;
+    oldWidget.controller.removeListener(_onControllerChanged);
+    widget.controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    if (_indexJustChanged) return;
+    _indexJustChanged = true;
+    scheduleMicrotask(() => _indexJustChanged = false);
+  }
+
+  void _onTap(int index) {
+    final reselected = !_indexJustChanged;
+    _indexJustChanged = false;
+    if (!reselected) return;
+    // Null on a phone, or while the pane already shows the summary.
+    MasterDetailSummaryScope.read(context)?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = onAppBar
+    final colors = widget.onAppBar
         ? AppBarTabColors.of(theme)
         : AppBarTabColors.on(
             theme,
@@ -201,26 +254,29 @@ class SectionTitleToggle extends StatelessWidget {
             foreground: theme.colorScheme.onSurface,
           );
     final style = DefaultTextStyle.of(context).style;
-    final height = fittedTabHeight(
+    final height = SectionTitleToggle.fittedTabHeight(
       context,
       style,
-      labels: labels,
-      minHeight: tabHeight,
+      labels: widget.labels,
+      minHeight: widget.tabHeight,
     );
 
     return FeatureAppBarTitle.custom(
-      featureId: featureId,
+      featureId: widget.featureId,
       child: TabBar(
-        key: tabBarKey,
-        controller: controller,
+        key: widget.tabBarKey,
+        controller: widget.controller,
+        onTap: _onTap,
         isScrollable: true,
         tabAlignment: TabAlignment.start,
         padding: EdgeInsets.zero,
         // Symmetric, so the underline and the hover highlight are both
         // centred on the name. Padding on one side only put the highlight
         // visibly off to that side.
-        labelPadding: const EdgeInsets.symmetric(horizontal: labelPadding),
-        indicatorWeight: indicatorWeight,
+        labelPadding: const EdgeInsets.symmetric(
+          horizontal: SectionTitleToggle.labelPadding,
+        ),
+        indicatorWeight: SectionTitleToggle.indicatorWeight,
         indicatorColor: colors.selected,
         overlayColor: colors.overlay,
         dividerHeight: 0,
@@ -228,7 +284,9 @@ class SectionTitleToggle extends StatelessWidget {
         unselectedLabelStyle: style,
         labelColor: colors.selected,
         unselectedLabelColor: colors.unselected,
-        tabs: [for (final name in labels) Tab(text: name, height: height)],
+        tabs: [
+          for (final name in widget.labels) Tab(text: name, height: height),
+        ],
       ),
     );
   }

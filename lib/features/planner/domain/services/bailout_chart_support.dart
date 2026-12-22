@@ -4,6 +4,7 @@ import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
@@ -24,8 +25,9 @@ import 'package:submersion/features/planner/domain/services/same_mix_share.dart'
 /// the bailout picture's counterpart to PlanEngine._ceilingTrace, sampled
 /// at [points]' own (coarser) interval for the bottom phase and at
 /// PlanEngine.ceilingSampleSeconds for the ascent, same as the main
-/// chart's own ceiling trace.
-List<(int, double)> worstCaseCeilingTrace({
+/// chart's own ceiling trace. The deco zone is sampled beside it.
+({List<(int, double)> ceiling, List<DecoZoneSample> decoZone})
+worstCaseCeilingTrace({
   required DecoModel model,
   required List<BailoutPoint> points,
   required List<TissueState> states,
@@ -40,6 +42,15 @@ List<(int, double)> worstCaseCeilingTrace({
       (
         points[i].runtimeSeconds,
         owesDeco(states[i]) ? model.ceilingMeters(states[i]) : 0.0,
+      ),
+  ];
+
+  final decoZone = <DecoZoneSample>[
+    for (var i = 0; i <= worstIndex; i++)
+      (
+        seconds: points[i].runtimeSeconds,
+        depthMeters: points[i].depthMeters,
+        zoneMeters: model.decoZoneMeters(states[i]),
       ),
   ];
 
@@ -82,6 +93,11 @@ List<(int, double)> worstCaseCeilingTrace({
       runtime += step;
       elapsed += step;
       trace.add((runtime, owesDeco(state) ? model.ceilingMeters(state) : 0.0));
+      decoZone.add((
+        seconds: runtime,
+        depthMeters: legEnd,
+        zoneMeters: model.decoZoneMeters(state),
+      ));
     }
   }
 
@@ -134,7 +150,10 @@ List<(int, double)> worstCaseCeilingTrace({
     sampleTravel(depth, 0, legSeconds);
   }
 
-  return trace;
+  return (
+    ceiling: trace,
+    decoZone: PlanEngine.decoZoneWhenOwed(decoZone, trace),
+  );
 }
 
 /// [point]'s OC ascent stops, unfolded -- one [PlanStop] per actual stop,

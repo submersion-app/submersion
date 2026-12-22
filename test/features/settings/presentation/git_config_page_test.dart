@@ -110,6 +110,9 @@ class _FakeSyncNotifier extends StateNotifier<SyncState>
   }
 
   @override
+  void requestAutoSync() {}
+
+  @override
   Future<void> performSync({bool auto = false}) async {}
 
   @override

@@ -116,6 +116,9 @@ class _BreathingLog extends Fake implements DecoModel {
 
   @override
   double surfaceCeilingMeters(TissueState state) => 0;
+
+  @override
+  double decoZoneMeters(TissueState state) => 0;
 }
 
 void main() {

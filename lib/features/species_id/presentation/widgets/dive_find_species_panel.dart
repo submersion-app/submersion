@@ -13,10 +13,13 @@ import 'package:submersion/features/species_id/domain/entities/dive_species_run_
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/services/auto_apply_rules.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Whether the dive's Marine life card has the panel to show (issue
 /// #4727): something to review (every device), or a model to look at the
@@ -32,6 +35,16 @@ bool diveFindSpeciesWanted(WidgetRef ref, Dive dive) {
 bool _canFind(WidgetRef ref, Dive dive) {
   if (!marineLifeIdEnabled) return false;
   if (ref.watch(installedSpeciesPackProvider).value == null) return false;
+  return _hasPhotosOrVideos(ref, dive);
+}
+
+/// Whether the dive's Marine life card offers the model download (issue
+/// #4773): the offer is wanted, and the dive has photos or videos it could
+/// look at.
+bool diveDownloadPromptWanted(WidgetRef ref, Dive dive) =>
+    ref.watch(speciesDownloadPromptProvider) && _hasPhotosOrVideos(ref, dive);
+
+bool _hasPhotosOrVideos(WidgetRef ref, Dive dive) {
   final media = ref.watch(mediaForDiveProvider(dive.id)).value ?? const [];
   return media.any(
     (m) => m.mediaType == MediaType.photo || m.mediaType == MediaType.video,
@@ -104,6 +117,30 @@ class _DiveFindSpeciesPanelState extends ConsumerState<DiveFindSpeciesPanel> {
     DiveSpeciesRunState? run,
   ) {
     final runs = ref.read(diveSpeciesRunProvider.notifier);
+    // Waiting its turn in a run over many dives (issue #5127), which hands
+    // the dives' run one dive at a time.
+    ref.watch(speciesBatchRunProvider);
+    final pending = ref
+        .read(speciesBatchRunProvider.notifier)
+        .isPending(dive.id);
+    if ((run == null || !run.isActive) && pending) {
+      return Padding(
+        key: const ValueKey('dive_species_batch_waiting'),
+        padding: const EdgeInsets.only(top: Spacing.s8),
+        child: Row(
+          children: [
+            const Padding(
+              padding: EdgeInsetsDirectional.only(end: Spacing.s12),
+              child: SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+            Expanded(child: Text(l10n.speciesReview_waiting)),
+          ],
+        ),
+      );
+    }
     if (run != null && run.isActive) {
       final paused = run.phase == DiveRunPhase.paused;
       final hot = paused && run.pauseReason == DiveRunPause.tooHot;
@@ -160,64 +197,120 @@ class _DiveFindSpeciesPanelState extends ConsumerState<DiveFindSpeciesPanel> {
     final runCanApply =
         ref.watch(autoApplyProvider) && naming != null && packCanApply(naming);
     final checked = upToDate && (toReview == 0 || !runCanApply);
+    // A dive a run would do nothing on can still be checked again, from the
+    // start (issue #4825).
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: OutlinedButton.icon(
-        key: const ValueKey('dive_species_find'),
+        key: ValueKey(
+          checked ? 'dive_species_check_again' : 'dive_species_find',
+        ),
         icon: const Icon(Icons.travel_explore_outlined),
         label: Text(
-          checked ? l10n.speciesReview_allChecked : l10n.speciesReview_find,
+          checked ? l10n.speciesReview_checkAgain : l10n.speciesReview_find,
         ),
-        onPressed: checked ? null : () => _start(context, ref),
+        onPressed: () => _start(context, ref, fresh: checked),
       ),
     );
   }
 
-  Future<void> _start(BuildContext context, WidgetRef ref) async {
+  Future<void> _start(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool fresh,
+  }) async {
     if (_asking) return;
     _asking = true;
     try {
-      await _countAndStart(context, ref);
+      if (fresh && !await _confirmCheckAgain(context)) return;
+      if (!context.mounted) return;
+      await _countAndStart(context, ref, fresh: fresh);
     } finally {
       _asking = false;
     }
   }
 
-  Future<void> _countAndStart(BuildContext context, WidgetRef ref) async {
+  /// Checking again brings dismissed suggestions back: the diver agrees
+  /// first.
+  Future<bool> _confirmCheckAgain(BuildContext context) async {
+    final l10n = context.l10n;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.speciesReview_checkAgainTitle),
+        content: Text(l10n.speciesReview_checkAgainBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.common_action_cancel),
+          ),
+          FilledButton(
+            key: const ValueKey('dive_species_check_again_confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.speciesReview_checkAgain),
+          ),
+        ],
+      ),
+    );
+    return go ?? false;
+  }
+
+  Future<void> _countAndStart(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool fresh,
+  }) async {
     final media = [
       for (final m in await ref.read(mediaForDiveProvider(dive.id).future))
         if (m.mediaType == MediaType.photo || m.mediaType == MediaType.video) m,
     ];
-    // Only what the run will open: media up to date is not read again.
+    // Only what the run will open: media up to date is not read again,
+    // except by a fresh run, which opens it all.
     final missing = await notOnDeviceCount(
       media,
-      checked: await ref.read(diveMediaUpToDateProvider(dive.id).future),
+      checked: fresh
+          ? const {}
+          : await ref.read(diveMediaUpToDateProvider(dive.id).future),
       libraryOriginalHere: ref.read(libraryOriginalHereProvider),
+      cachedHere: ref.read(mediaCachedHereProvider),
     );
+    var discard = false;
     if (missing > 0) {
       if (!context.mounted) return;
       final l10n = context.l10n;
-      final go = await showDialog<bool>(
+      // Null for Cancel; true to delete again what is downloaded only to
+      // look (issue #5127).
+      final choice = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           content: Text(l10n.speciesReview_downloadBody(missing)),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.common_action_cancel),
+            ),
+            TextButton(
+              key: const ValueKey('dive_species_download_discard'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.speciesBatch_downloadAndDiscard),
             ),
             FilledButton(
               key: const ValueKey('dive_species_download'),
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: () => Navigator.of(context).pop(false),
               child: Text(l10n.speciesReview_downloadAndFind),
             ),
           ],
         ),
       );
-      if (go != true) return;
+      if (choice == null) return;
+      discard = choice;
     }
     // Not awaited: the run outlives the tap; its own start dedups.
-    unawaited(ref.read(diveSpeciesRunProvider.notifier).start(dive.id));
+    unawaited(
+      ref
+          .read(diveSpeciesRunProvider.notifier)
+          .start(dive.id, fresh: fresh, discardDownloads: discard),
+    );
   }
 
   void _showSummary(BuildContext context, WidgetRef ref) {

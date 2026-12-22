@@ -1,13 +1,10 @@
 part of 'insights_repository.dart';
 
-/// A tank's gas type, the gas mix chart's category.
-const _gasTypeSql = '''
-  CASE
-    WHEN t.he_percent > 0 THEN 'Trimix'
-    WHEN t.o2_percent > 21.5 THEN 'Nitrox'
-    ELSE 'Air'
-  END
-''';
+/// The gas mix chart's category for the dive aliased [dive]: its gas class
+/// from its bottom gas (issue #5510), named as the chart labels it.
+String _gasTypeSql(String dive) =>
+    "CASE ${diveGasClassSql(dive)} WHEN 'air' THEN 'Air' "
+    "WHEN 'nitrox' THEN 'Nitrox' WHEN 'trimix' THEN 'Trimix' END";
 
 /// A dive's exposure suits with their curated thickness (`ea`) and style
 /// (`es`), for the Suit Type chart and the Focus "Suit" factor (#4490). Both
@@ -37,8 +34,11 @@ const _suitAttributeJoinsSql = '''
 ''';
 
 /// What `_focusBuddyKey` reads from a dive. Binds [DiveRole.soloId] first.
-const _soloBuddyColumnsSql = '''
-  EXISTS (SELECT 1 FROM dive_buddies db WHERE db.dive_id = d.id)
+/// An Other Diver is not a linked buddy (issue #5361).
+final _soloBuddyColumnsSql =
+    '''
+  EXISTS (SELECT 1 FROM dive_buddies db
+    WHERE db.dive_id = d.id AND ${buddyLinkCountsSql('db')})
     AS has_linked,
   NULLIF(TRIM(d.buddy), '') AS buddy_text,
   COALESCE(d.diver_role = ?, 0) AS is_solo
@@ -86,43 +86,47 @@ mixin InsightsChartDives {
   /// One `(id, bucket)` row per dive in scope with a visibility recorded, and
   /// the variables it binds, in order.
   ({String sql, List<Object?> params}) _visibilityBucketQuery({
-    required VisibilityScale scale,
+    required VisibilityScales scales,
     String? diverId,
     required DiveFilterState filter,
   }) {
-    final diverFilter = diverId != null ? 'AND diver_id = ?' : '';
+    final diverFilter = diverId != null ? 'AND dives.diver_id = ?' : '';
     final df = _diveFilter(filter, alias: 'dives');
+    // Each dive bins on the scale for its water type, its own or its
+    // site's (issue #5212), so the site is joined; columns are qualified
+    // because dive_sites shares id and diver_id.
     return (
       sql:
           '''
-        SELECT id, CASE
-          ${VisibilityBandSql.whenBranches('')}
-          ELSE 'legacy_' || visibility
+        SELECT dives.id AS id, CASE
+          ${VisibilityBandSql.whenBranches('dives.', waterType: VisibilityBandSql.waterTypeExpr('dives', 'vis_site'))}
+          ELSE 'legacy_' || dives.visibility
         END AS bucket
         FROM dives
+        LEFT JOIN dive_sites vis_site ON vis_site.id = dives.site_id
         WHERE (
-          visibility_meters IS NOT NULL
-          OR visibility_min_meters IS NOT NULL
-          OR visibility_max_meters IS NOT NULL
-          OR (visibility IS NOT NULL AND visibility != '')
+          dives.visibility_meters IS NOT NULL
+          OR dives.visibility_min_meters IS NOT NULL
+          OR dives.visibility_max_meters IS NOT NULL
+          OR (dives.visibility IS NOT NULL AND dives.visibility != '')
         ) $diverFilter ${df.clause}
       ''',
       // Threshold variables come first: they appear before the diver and
       // filter placeholders, and Drift binds positionally.
-      params: [...VisibilityBandSql.params(scale), ?diverId, ...df.params],
+      params: [...VisibilityBandSql.params(scales), ?diverId, ...df.params],
     );
   }
 
   /// The dives counted under [bucket] of the visibility chart: a key
   /// `getVisibilityDistribution` emitted.
   Future<List<String>> getVisibilityDiveIds({
-    required VisibilityScale scale,
+    required VisibilityScales scales,
     required String bucket,
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
   }) {
     final perDive = _visibilityBucketQuery(
-      scale: scale,
+      scales: scales,
       diverId: diverId,
       filter: filter,
     );
@@ -149,8 +153,8 @@ mixin InsightsChartDives {
     );
   }
 
-  /// The dives counted under [gasType] of the gas mix chart. A dive breathing
-  /// more than one mix is counted under each.
+  /// The dives counted under [gasType] of the gas mix chart: each dive once,
+  /// under the gas class of its bottom gas (issue #5510).
   Future<List<String>> getGasMixDiveIds({
     required String gasType,
     String? diverId,
@@ -159,9 +163,8 @@ mixin InsightsChartDives {
     final df = _diveFilter(filter, alias: 'd', gas: true);
     return _diveIds(
       '''
-      SELECT DISTINCT d.id AS id FROM dives d
-      JOIN dive_tanks t ON t.dive_id = d.id AND ${breathingTankSql('t')}
-      WHERE $_gasTypeSql = ? ${_diverClause(diverId)} ${df.clause}
+      SELECT d.id AS id FROM dives d
+      WHERE ${_gasTypeSql('d')} = ? ${_diverClause(diverId)} ${df.clause}
       ''',
       [gasType, ?diverId, ...df.params],
     );

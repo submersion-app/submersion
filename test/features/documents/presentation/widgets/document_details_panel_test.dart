@@ -80,6 +80,20 @@ void main() {
     expect(find.byType(Card), findsNothing);
   });
 
+  testWidgets('a set expiry reminder shows with the expiry', (t) async {
+    await pump(
+      t,
+      DocumentDetailsCard(
+        document: insurance(
+          expiry: now.add(const Duration(days: 200)),
+        ).copyWith(reminderLeadDays: 14),
+        ownerLabel: null,
+      ),
+    );
+    expect(find.text('Remind me'), findsOneWidget);
+    expect(find.text('14 days before'), findsOneWidget);
+  });
+
   testWidgets('a permit shows no insurance rows', (t) async {
     await pump(
       t,
@@ -90,6 +104,25 @@ void main() {
     );
     expect(find.text('24-hour emergency line'), findsNothing);
     expect(find.text('Primary insurance'), findsNothing);
+    expect(find.text('Insurer'), findsNothing);
+  });
+
+  testWidgets('a medical clearance names its issuer the doctor (#2253)', (
+    t,
+  ) async {
+    await pump(
+      t,
+      DocumentDetailsCard(
+        document: insurance().copyWith(
+          type: DocumentType.medicalClearance,
+          issuer: 'Dr Martin',
+        ),
+        ownerLabel: null,
+      ),
+    );
+    expect(find.text('Doctor'), findsOneWidget);
+    expect(find.text('Dr Martin'), findsOneWidget);
+    expect(find.text('Issued by'), findsNothing);
     expect(find.text('Insurer'), findsNothing);
   });
 

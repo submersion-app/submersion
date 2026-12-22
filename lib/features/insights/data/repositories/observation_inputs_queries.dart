@@ -7,6 +7,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
+import 'package:submersion/features/dive_roles/data/buddy_link_counts_sql.dart';
 import 'package:submersion/features/insights/domain/observations/observation_inputs.dart';
 
 /// Read-only SQL for the observation rules (#2381): one row per in-scope
@@ -78,7 +79,8 @@ class ObservationInputsQueries {
   /// Each in-scope dive's linked buddies, once per buddy even when one
   /// buddy is linked to a dive under two roles. A buddy excluded from the
   /// rankings is left out (issue #3624): the rule that reads this names the
-  /// diver's regular buddy.
+  /// diver's regular buddy. So is an Other Diver, who was not a buddy on the
+  /// dive (issue #5361).
   Future<Map<String, List<ObservationBuddy>>> _buddiesByDive(
     String diverFilter,
     List<Variable<Object>> variables,
@@ -88,7 +90,8 @@ class ObservationInputsQueries {
           'SELECT DISTINCT db.dive_id AS dive_id, b.id AS id, b.name AS name '
           'FROM dive_buddies db JOIN buddies b ON b.id = db.buddy_id '
           'JOIN dives d ON d.id = db.dive_id '
-          'WHERE b.excluded_from_rankings = 0 $diverFilter '
+          'WHERE b.excluded_from_rankings = 0 '
+          'AND ${buddyLinkCountsSql('db')} $diverFilter '
           '${DiveStatsScope.and(alias: 'd')} '
           'ORDER BY b.name, b.id',
           variables: variables,

@@ -375,11 +375,11 @@ final visibilityDistributionProvider =
       final currentDiverId = ref.watch(currentDiverIdProvider);
       final filter = ref.watch(insightsFilterProvider);
       // Watched, not read: changing the calibration must re-bin the chart.
-      final scale = ref.watch(
-        settingsProvider.select((s) => s.visibilityScale),
+      final scales = ref.watch(
+        settingsProvider.select((s) => s.visibilityScales),
       );
       return repository.getVisibilityDistribution(
-        scale: scale,
+        scales: scales,
         diverId: currentDiverId,
         filter: filter,
       );

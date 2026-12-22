@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 void main() {
   test('an empty filter lowers to null', () {
@@ -24,8 +25,7 @@ void main() {
       computerId: 'pc1',
       minDepth: 18,
       maxDepth: 30,
-      minO2Percent: 30,
-      maxO2Percent: 36,
+      gasClass: DiveGasClass.nitrox,
       minRating: 4,
       minBottomTimeMinutes: 20,
       maxBottomTimeMinutes: 60,
@@ -113,20 +113,10 @@ void main() {
           QueryOp.lte,
           const NumberValue(30, null),
         ),
-        ScopedNode(
-          FieldPath(['tanks']),
-          AndNode([
-            ConditionNode(
-              FieldPath(['o2']),
-              QueryOp.gte,
-              const NumberValue(30, null),
-            ),
-            ConditionNode(
-              FieldPath(['o2']),
-              QueryOp.lte,
-              const NumberValue(36, null),
-            ),
-          ]),
+        ConditionNode(
+          FieldPath(['gas']),
+          QueryOp.eq,
+          const EnumValue('nitrox'),
         ),
         ConditionNode(
           FieldPath(['rating']),

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-08-28",
+  "generated": "2026-12-04",
   "speciesKeys": {
     "2417522": "sp_whale_shark",
     "2420694": "sp_great_white_shark",
@@ -679,7 +679,10 @@
     "8405500": "sp_muskgrass",
     "5301162": "sp_curly_leaf_pondweed",
     "2765942": "sp_water_hyacinth",
-    "5290149": "sp_common_reed"
+    "5290149": "sp_common_reed",
+    "2334574": "sp_red_scorpionfish",
+    "2393905": "sp_mediterranean_parrotfish",
+    "5210979": "sp_two_banded_seabream"
   },
   "taxonKeys": [
     370,

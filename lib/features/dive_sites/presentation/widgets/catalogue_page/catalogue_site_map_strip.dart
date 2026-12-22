@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_kind_glyph.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
@@ -161,17 +159,8 @@ class _FullscreenCatalogueMapState
 /// The tiles, the depth overlay for the position, the record's glyph and
 /// the map credit: the same on the strip and on the map it opens.
 List<Widget> _layers(WidgetRef ref, CatalogueSite site, LatLng point) {
-  final tileUrl = ref.watch(mapTileUrlProvider);
   return [
-    TileLayer(
-      urlTemplate: tileUrl,
-      userAgentPackageName: 'app.submersion',
-      maxZoom: ref.watch(mapTileMaxZoomProvider),
-      tileProvider: TileCacheService.instance.tileProviderFor(
-        urlTemplate: tileUrl,
-      ),
-    ),
-    BathymetryDepthOverlayLayer(location: site.location),
+    const SubmersionMapLayers(overlays: MapOverlayScope.all),
     MarkerLayer(
       markers: [
         Marker(

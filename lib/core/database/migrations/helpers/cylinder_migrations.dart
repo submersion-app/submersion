@@ -96,6 +96,19 @@ extension CylinderMigrations on AppDatabase {
     }
   }
 
+  /// Idempotent DDL for the v412
+  /// cylinder_config_items.transmitter_equipment_id column (issue #5323):
+  /// the Transmitter gear item on a saved cylinder. Nullable, no backfill.
+  /// Called from the v412 rung and the beforeOpen backstop, self-guarding
+  /// when the table is absent.
+  Future<void> _assertCylinderConfigItemTransmitterColumn() async {
+    await _addColumnIfMissing(
+      'cylinder_config_items',
+      'transmitter_equipment_id',
+      'TEXT REFERENCES equipment (id) ON DELETE SET NULL',
+    );
+  }
+
   /// Idempotent DDL for the v316 transmitters.is_configured column (issue
   /// #3676). Every existing entry was made by hand, so the default marks it
   /// configured; only entries the app creates from a download start at 0.

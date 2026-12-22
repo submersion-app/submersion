@@ -472,4 +472,27 @@ void main() {
       expect(notifier.state, before);
     });
   });
+
+  // A page-level sort chosen elsewhere (the Equipment sort sheet in table
+  // mode, issue #2149) takes over from a column-header sort.
+  group('clearSort', () {
+    late EntityTableConfigNotifier<TestField> notifier;
+    setUp(() => notifier = _makeNotifier());
+    tearDown(() => notifier.dispose());
+
+    test('drops a descending column sort and resets to ascending', () {
+      notifier.setSortField(TestField.fieldB);
+      notifier.setSortField(TestField.fieldB); // descending
+      notifier.clearSort();
+
+      expect(notifier.state.sortField, isNull);
+      expect(notifier.state.sortAscending, isTrue);
+    });
+
+    test('leaves an unsorted table untouched', () {
+      final before = notifier.state;
+      notifier.clearSort();
+      expect(identical(notifier.state, before), isTrue);
+    });
+  });
 }

@@ -58,6 +58,11 @@ Map<String, Object?> diveDocument(Dive dive) {
             'region': site.region,
             'latitude': site.location?.latitude,
             'longitude': site.location?.longitude,
+            // What the dive reads when its own altitude_m or water_type is
+            // null (issue #5040). The dive's keys stay its own values, so
+            // writing them back never pins the site's.
+            'altitude_m': site.altitude,
+            'water_type': site.waterType?.name,
           },
     'trip': dive.tripId == null
         ? null
@@ -77,6 +82,8 @@ Map<String, Object?> diveDocument(Dive dive) {
     'current_direction': dive.currentDirection?.name,
     'current_strength': dive.currentStrength?.name,
     'swell_height_m': dive.swellHeight,
+    'swell_min_m': dive.swellMinMeters,
+    'swell_max_m': dive.swellMaxMeters,
     'surface_conditions': dive.surfaceConditions,
     'entry_method': dive.entryMethod?.name,
     'exit_method': dive.exitMethod?.name,
@@ -95,6 +102,8 @@ Map<String, Object?> diveDocument(Dive dive) {
     'weight_type': dive.weightType?.name,
     'weighting_feedback': dive.weightingFeedback?.name,
     'weighting_feedback_kg': dive.weightingFeedbackKg,
+    'cost': dive.cost,
+    'cost_currency': dive.costCurrency,
     'setpoint_low_bar': dive.setpointLow,
     'setpoint_high_bar': dive.setpointHigh,
     'setpoint_deco_bar': dive.setpointDeco,
@@ -170,6 +179,8 @@ Map<String, Object?> diveWeightDocument(DiveWeight w) => {
   'amount_kg': w.amountKg,
   'label': w.label,
   'notes': w.notes,
+  // Null is both sides (issue #5028).
+  'side': w.side?.name,
 };
 
 Map<String, Object?> diveBuddyDocument(BuddyWithRole b) => {
@@ -200,6 +211,7 @@ Map<String, Object?> sightingDocument(Sighting s) => {
   'abundance': s.abundance.name,
   'count': s.count,
   'notes': s.notes,
+  'seen_at_seconds': s.seenAtSeconds,
 };
 
 Map<String, Object?> diveCustomFieldDocument(

@@ -8,7 +8,7 @@ import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'color_encode_cases.dart';
 
-/// Phase 2 of scripts/run_color_encode_it.sh (issue #3521), shared by the
+/// Phase 2 of scripts/testing/run_color_encode_it.sh (issue #3521), shared by the
 /// platform tests: encodes each input found under `<root>/in` with the real
 /// engine into `<root>/out`, with a JSON report beside each output for the
 /// host-side check. Skips cases whose input is absent.
@@ -58,7 +58,9 @@ void colorEncodeInAppTests({
       }
       final source = await input(c.fileName);
       if (source == null) {
-        markTestSkipped('no ${c.fileName}; run scripts/run_color_encode_it.sh');
+        markTestSkipped(
+          'no ${c.fileName}; run scripts/testing/run_color_encode_it.sh',
+        );
         return;
       }
       final out = await output(c.fileName);
@@ -90,6 +92,45 @@ void colorEncodeInAppTests({
     });
   }
 
+  for (final c in overlayCases) {
+    testWidgets('$engine overlay encode of ${c.name}', (tester) async {
+      if (!onThisPlatform) {
+        markTestSkipped('$engine colour encode runs on its own platform only');
+        return;
+      }
+      final source = await input(c.fileName);
+      if (source == null) {
+        markTestSkipped(
+          'no ${c.fileName}; run scripts/testing/run_color_encode_it.sh',
+        );
+        return;
+      }
+      final out = await output(c.fileName);
+      String? error;
+      var unsupported = false;
+      try {
+        await colorEncoderForThisPlatform()!.encodeWithColor(
+          source: source,
+          output: out,
+          timeline: identityTimeline,
+          overlay: c.overlay ? overlayTimeline(source.parent.path) : null,
+          outputShortSide: c.shortSide,
+        );
+      } on TranscodeUnsupportedException catch (e) {
+        unsupported = true;
+        error = '$e';
+      } on Object catch (e) {
+        error = '$e';
+      }
+      await writeReport(out, {
+        'error': unsupported ? null : error,
+        'unsupported': unsupported ? error : null,
+        'tmpLeft': await File('${out.path}.tmp').exists(),
+      });
+      if (!unsupported) expect(error, isNull);
+    });
+  }
+
   testWidgets('$engine colour encode cancels', (tester) async {
     if (!onThisPlatform) {
       markTestSkipped('$engine colour encode runs on its own platform only');
@@ -98,7 +139,7 @@ void colorEncodeInAppTests({
     final source = await input(longCase.fileName);
     if (source == null) {
       markTestSkipped(
-        'no ${longCase.fileName}; run scripts/run_color_encode_it.sh',
+        'no ${longCase.fileName}; run scripts/testing/run_color_encode_it.sh',
       );
       return;
     }

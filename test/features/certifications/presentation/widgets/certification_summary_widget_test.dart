@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_summary_widget.dart';
@@ -101,6 +102,27 @@ void main() {
       await _pump(tester, _makeCert(name: 'DAN Insurance'));
 
       expect(_tileLines(tester), (title: 'DAN Insurance', subtitle: 'PADI'));
+    });
+
+    testWidgets('leads with the agency logo, as the list does (issue #5349)', (
+      tester,
+    ) async {
+      await _pump(tester, _makeCert(name: '', agency: 'ssi'));
+
+      final tile = tester.widget<AgencyLogoTile>(find.byType(AgencyLogoTile));
+      expect(tile.agency.id, 'ssi');
+      expect(tester.getSize(find.byType(AgencyLogoTile)), const Size(40, 40));
+      expect(
+        find.image(const AssetImage('assets/certification_agencies/ssi.png')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('an agency with no logo keeps the badge', (tester) async {
+      await _pump(tester, _makeCert(name: 'Freediver', agency: 'other'));
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.text('Othe'), findsOneWidget);
     });
   });
 }

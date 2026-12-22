@@ -402,6 +402,38 @@ void main() {
     expect(await isPending(id), isFalse);
     expect(await blobDeletes(), isEmpty);
   });
+
+  test('deleting a diver dooms the photos of their centers', () async {
+    await db
+        .into(db.diveCenters)
+        .insert(
+          DiveCentersCompanion.insert(
+            id: 'c1',
+            name: 'c1',
+            diverId: const Value('diver-a'),
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    final id = (await MediaRepository().createMedia(
+      MediaItem(
+        id: '',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.localFile,
+        localPath: p.join('photos', 'c.jpg'),
+        originalFilename: 'c.jpg',
+        diveCenterId: 'c1',
+        takenAt: DateTime(2026, 1, 1),
+        createdAt: DateTime(2026, 1, 1),
+        updatedAt: DateTime(2026, 1, 1),
+      ),
+    )).id;
+
+    await repository.deleteDiverWithReassignment('diver-a');
+
+    expect(await row(id), isNull);
+    expect(await tombstonesFor('media', id), 1);
+  });
 }
 
 /// Runs [relink] inside the coordinator's queue write, which is exactly the

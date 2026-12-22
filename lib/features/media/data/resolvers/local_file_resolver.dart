@@ -8,9 +8,11 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/resolvers/media_fetch_gate.dart';
 import 'package:submersion/features/media/domain/services/diagnostic_probe.dart';
+import 'package:submersion/features/media/data/services/bookmark_refresh.dart';
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
 import 'package:submersion/features/media/data/services/local_thumbnail_cache.dart';
+import 'package:submersion/features/media/data/services/picked_media_gallery_link.dart';
 import 'package:submersion/features/media/data/services/video_thumbnail_service.dart';
 import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -71,6 +73,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
     bool Function()? readsContentUris,
     bool Function()? isWeb,
     Future<MediaSourceData?> Function(MediaItem item)? findInLibrary,
+    Future<MediaSourceData?> Function(MediaItem item)? relinkPickerCopy,
     LocalThumbnailCache? thumbnails,
     Future<void> Function(MediaItem item, VerifyResult verdict)?
     onOriginChecked,
@@ -86,6 +89,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
        _readsContentUris = readsContentUris ?? (() => HostPlatform.isAndroid),
        _isWeb = isWeb ?? (() => HostPlatform.isWeb),
        _findInLibrary = findInLibrary,
+       _relinkPickerCopy = relinkPickerCopy,
        _volumeOnline = (volumeStatus ?? VolumeStatus()).newExpiringProbe(
          ttl: volumeProbeTtl,
          clock: clock,
@@ -170,6 +174,11 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// library to search; answers null when the search finds nothing.
   final Future<MediaSourceData?> Function(MediaItem item)? _findInLibrary;
 
+  /// Finds the photo a cleared Android picker cache copy came from and moves
+  /// the row onto it (issue #5400), answering its bytes, or null when the
+  /// library does not hold it. Null when there is no library to search.
+  final Future<MediaSourceData?> Function(MediaItem item)? _relinkPickerCopy;
+
   /// [_localDeviceId]'s answer, memoized once it succeeds. A failed fetch
   /// (no database open yet) is not cached, so the next resolution asks again.
   String? _knownDeviceId;
@@ -244,11 +253,15 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// failed. Rows that share a key share every input that resolution reads.
   ///
   /// Falls back to the row id when neither pointer is set, so rows that
-  /// cannot resolve anything never share one another's result.
+  /// cannot resolve anything never share one another's result. An Android
+  /// picker cache copy adds the row id too: once the copy is gone, the
+  /// library search reads the row itself (its name, date and dive), so two
+  /// rows on one copy no longer have the same answer (issue #5400).
   static String _gateKey(MediaItem item) {
     final path = item.localPath ?? item.filePath ?? '';
     final ref = item.bookmarkRef ?? '';
     if (path.isEmpty && ref.isEmpty) return item.id;
+    if (isPickerCacheCopy(path)) return '$path\u0000$ref\u0000${item.id}';
     // NUL separator: it cannot occur in a filesystem path or a keychain
     // ref, so no (path, ref) pair can collide with a different pair.
     return '$path\u0000$ref';
@@ -354,6 +367,8 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
 
     final ref = item.bookmarkRef;
     if (ref == null || ref.isEmpty) {
+      final recovered = await _recoverPickerCopy(item, localPath);
+      if (recovered != null) return recovered;
       _log.warning(
         'No usable localPath and no bookmarkRef; item ${item.id} '
         'is unresolvable on this device',
@@ -396,19 +411,56 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         // access in a single call. Returning BytesData here (instead of
         // FileData from a resolved bookmark handle) avoids leaking the
         // security scope when callers forget to invoke releaseBookmark.
-        final bytes = await _platform.readBookmarkBytes(blob);
-        return BytesData(bytes: bytes, servedFrom: ServedFrom.localDisk);
+        final read = await _platform.readBookmarkBytes(blob);
+        await storeRefreshedBookmark(
+          _bookmarkStorage,
+          ref,
+          read.refreshedBookmark,
+        );
+        return BytesData(bytes: read.bytes, servedFrom: ServedFrom.localDisk);
       } catch (e, st) {
         _log.warning(
           'readBookmarkBytes failed for item ${item.id}',
           error: e,
           stackTrace: st,
         );
+        // The file did not read, but a stale bookmark that resolved was
+        // still re-minted: keep it, so the link outlives a later move.
+        if (e is BookmarkReadFailure) {
+          await storeRefreshedBookmark(
+            _bookmarkStorage,
+            ref,
+            e.refreshedBookmark,
+          );
+        }
         return const UnavailableData(kind: UnavailableKind.notFound);
       }
     }
 
     return const UnavailableData(kind: UnavailableKind.notFound);
+  }
+
+  /// The photo a missing Android picker cache copy came from (issue #5400).
+  ///
+  /// Before #5400 the Files tab and Identify linked an Android pick by the
+  /// copy file_picker makes in the app's cache, which the OS may clear. The
+  /// photo itself is usually still in the library, so it is searched for
+  /// once the copy is gone, and the row moved onto it. Only for this
+  /// device's rows: another device's copy was never here.
+  Future<MediaSourceData?> _recoverPickerCopy(
+    MediaItem item,
+    String? localPath,
+  ) async {
+    final relink = _relinkPickerCopy;
+    if (relink == null || !_readsContentUris()) return null;
+    if (localPath == null || !isPickerCacheCopy(localPath)) return null;
+    if (await _importedElsewhere(item)) return null;
+    try {
+      return await relink(item);
+    } on Object catch (e) {
+      _log.warning('Library search for item ${item.id} failed', error: e);
+      return null;
+    }
   }
 
   /// A content URI that did not read, on this device (spec 6.3). Another

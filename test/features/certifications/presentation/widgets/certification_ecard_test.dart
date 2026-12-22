@@ -7,11 +7,13 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_card_photo.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_ecard.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/failing_asset_bundle.dart';
 import '../../../../helpers/test_app.dart';
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
@@ -68,7 +70,13 @@ Future<void> _pumpCard(
   bool showBack = false,
   double width = 320,
   DateFormatPreference dateFormat = DateFormatPreference.mmmDYYYY,
+  AssetBundle? bundle,
 }) async {
+  final card = CertificationEcard(
+    certification: certification,
+    diverName: diverName,
+    showBack: showBack,
+  );
   await tester.pumpWidget(
     testApp(
       locale: const Locale('en'),
@@ -80,11 +88,9 @@ Future<void> _pumpCard(
       child: Center(
         child: SizedBox(
           width: width,
-          child: CertificationEcard(
-            certification: certification,
-            diverName: diverName,
-            showBack: showBack,
-          ),
+          child: bundle == null
+              ? card
+              : DefaultAssetBundle(bundle: bundle, child: card),
         ),
       ),
     ),
@@ -184,6 +190,105 @@ void main() {
 
       expect(find.byType(CertificationCardPhoto), findsNothing);
       expect(find.text('Open Water Diver'), findsOneWidget);
+    });
+  });
+
+  group('CertificationEcard generated front agency logo (issue #5349)', () {
+    Finder padiLogo() =>
+        find.image(const AssetImage('assets/certification_agencies/padi.png'));
+
+    Finder plate() => find.byWidgetPredicate(
+      (w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).color == AppColors.logoPlate,
+    );
+
+    testWidgets('shows the agency logo on a white plate once it has '
+        'decoded', (tester) async {
+      // Earlier tests leave the logo in the image cache, which would load it
+      // synchronously; start cold, as the first card a diver opens does.
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+      addTearDown(
+        () => imageCache
+          ..clear()
+          ..clearLiveImages(),
+      );
+      await _pumpCard(tester, certification: _makeCert());
+
+      expect(padiLogo(), findsOneWidget);
+      expect(find.text('PADI'), findsNothing);
+      // Before the first frame decodes there is no plate, so it never shows
+      // as an empty white sliver, but its space is held so the card does not
+      // shift when the logo arrives.
+      expect(plate(), findsNothing);
+      final heightBefore = tester.getSize(padiLogo()).height;
+
+      await tester.runAsync(() async {
+        final element = padiLogo().evaluate().single;
+        await precacheImage((element.widget as Image).image, element);
+      });
+      await tester.pump();
+
+      expect(
+        find.descendant(of: plate(), matching: find.byType(RawImage)),
+        findsOneWidget,
+      );
+      expect(tester.getSize(padiLogo()).height, heightBefore);
+    });
+
+    testWidgets('a logo that cannot be read falls back to the name', (
+      tester,
+    ) async {
+      imageCache
+        ..clear()
+        ..clearLiveImages();
+      addTearDown(
+        () => imageCache
+          ..clear()
+          ..clearLiveImages(),
+      );
+      await _pumpCard(
+        tester,
+        certification: _makeCert(),
+        bundle: FailingAssetBundle(),
+      );
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
+
+      expect(find.text('PADI'), findsOneWidget);
+      expect(plate(), findsNothing);
+    });
+
+    testWidgets('an agency with no logo keeps the name text', (tester) async {
+      await _pumpCard(tester, certification: _makeCert(agency: 'other'));
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.text('Other'), findsOneWidget);
+    });
+
+    testWidgets('the plate is labelled with the agency name', (tester) async {
+      // The card merges its children into its own semantics node, so the
+      // plate's label is read from the widget, as the name text was before.
+      await _pumpCard(tester, certification: _makeCert());
+
+      final labels = tester
+          .widgetList<Semantics>(
+            find.ancestor(of: padiLogo(), matching: find.byType(Semantics)),
+          )
+          .map((s) => s.properties.label);
+      expect(labels, contains('PADI'));
+    });
+
+    testWidgets('a photographed front shows no logo', (tester) async {
+      await _pumpCard(
+        tester,
+        certification: _makeCert(photoFront: _onePixelPng),
+      );
+
+      expect(padiLogo(), findsNothing);
     });
   });
 

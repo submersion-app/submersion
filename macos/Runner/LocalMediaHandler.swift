@@ -1,7 +1,6 @@
 import AppKit
 import FlutterMacOS
 import Foundation
-import QuickLookThumbnailing
 
 /// Handles security-scoped bookmark creation and resolution for the
 /// Media Source Extension feature.
@@ -18,6 +17,14 @@ import QuickLookThumbnailing
 ///         - bookmarkRef: a session-local key to release the resource later
 ///         - filePath: the resolved file path
 ///         - stale: whether the bookmark needs to be re-created
+///         - refreshedBookmark: when stale, a fresh bookmark minted while
+///           access is held, for the Dart side to store in place of the old
+///           one (absent when not stale or minting failed)
+///
+///   - readBookmarkBytes(bookmarkBlob: FlutterStandardTypedData) -> Dictionary
+///       Resolves, reads and releases in one call, and returns:
+///         - bytes: the file's contents
+///         - refreshedBookmark: as for resolveBookmark
 ///
 ///   - releaseBookmark(bookmarkRef: String) -> Void
 ///       Stops the security-scoped resource access for the given session ref.
@@ -155,8 +162,9 @@ class LocalMediaHandler: NSObject {
         }
     }
 
-    /// Generates a poster frame via QuickLook. On the sandbox, resolves the
-    /// security-scoped bookmark and brackets access; falls back to the raw
+    /// Generates a poster frame via QuickLook, or a frame grabbed in-process
+    /// when QuickLook has none (see `VideoPoster`). On the sandbox, resolves
+    /// the security-scoped bookmark and brackets access; falls back to the raw
     /// path when no bookmark is supplied (unsandboxed dev builds). Returns nil
     /// on any failure so the Dart side keeps the placeholder.
     private func generateVideoThumbnail(
@@ -185,15 +193,11 @@ class LocalMediaHandler: NSObject {
                 return
             }
 
-            let size = CGSize(width: maxDimension, height: maxDimension)
-            let request = QLThumbnailGenerator.Request(
-                fileAt: fileURL, size: size, scale: 1.0,
-                representationTypes: .thumbnail)
-
-            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
-                rep, _ in
+            // Access stays open until the poster is made: the in-process
+            // fallback reads the file after QuickLook has given up on it.
+            VideoPoster.make(fileURL: fileURL, maxDimension: maxDimension) { image in
                 defer { if scoped { fileURL.stopAccessingSecurityScopedResource() } }
-                guard let cg = rep?.cgImage else {
+                guard let cg = image else {
                     DispatchQueue.main.async { result(nil) }
                     return
                 }
@@ -241,6 +245,23 @@ class LocalMediaHandler: NSObject {
         }
     }
 
+    /// A fresh bookmark for [url] when the one it resolved from was [stale]
+    /// (the file moved, or its folder or volume was renamed), for the Dart
+    /// side to store in place of the old one (issue #5502). Minted while
+    /// security-scoped access to [url] is held, as Apple advises. Nil when
+    /// the bookmark was not stale, or when minting fails: the stale one still
+    /// resolves, so a refresh is best-effort.
+    private static func refreshed(_ url: URL, stale: Bool) -> FlutterStandardTypedData? {
+        guard stale,
+            let data = try? url.bookmarkData(
+                options: .withSecurityScope,
+                includingResourceValuesForKeys: nil,
+                relativeTo: nil
+            )
+        else { return nil }
+        return FlutterStandardTypedData(bytes: data)
+    }
+
     /// Resolves a bookmark and starts security-scoped access.
     ///
     /// Off the platform thread for the same reason as readBookmarkBytes:
@@ -270,7 +291,16 @@ class LocalMediaHandler: NSObject {
                     return
                 }
                 let ref = UUID().uuidString
-                let isStale = stale
+                // Off the main thread: minting touches the volume too.
+                var reply: [String: Any] = [
+                    "bookmarkRef": ref,
+                    "filePath": url.path,
+                    "stale": stale,
+                ]
+                if let fresh = Self.refreshed(url, stale: stale) {
+                    reply["refreshedBookmark"] = fresh
+                }
+                let answer = reply
                 DispatchQueue.main.async {
                     guard let self else {
                         // The handler went away mid-resolve, so nothing will
@@ -285,11 +315,7 @@ class LocalMediaHandler: NSObject {
                         return
                     }
                     self.active[ref] = url
-                    result([
-                        "bookmarkRef": ref,
-                        "filePath": url.path,
-                        "stale": isStale,
-                    ])
+                    result(answer)
                 }
             } catch {
                 DispatchQueue.main.async {
@@ -353,9 +379,31 @@ class LocalMediaHandler: NSObject {
                     return
                 }
                 defer { url.stopAccessingSecurityScopedResource() }
-                let data = try Data(contentsOf: url)
+                // Minted before the read, so a read that fails still hands
+                // the fresh bookmark back (in the error's details).
+                let fresh = Self.refreshed(url, stale: stale)
+                let data: Data
+                do {
+                    data = try Data(contentsOf: url)
+                } catch {
+                    DispatchQueue.main.async {
+                        result(
+                            FlutterError(
+                                code: "READ_FAILED",
+                                message:
+                                    "Could not read bookmark bytes: \(error.localizedDescription)",
+                                details: fresh.map { ["refreshedBookmark": $0] }
+                            ))
+                    }
+                    return
+                }
+                var reply: [String: Any] = ["bytes": FlutterStandardTypedData(bytes: data)]
+                if let fresh {
+                    reply["refreshedBookmark"] = fresh
+                }
+                let answer = reply
                 DispatchQueue.main.async {
-                    result(FlutterStandardTypedData(bytes: data))
+                    result(answer)
                 }
             } catch {
                 DispatchQueue.main.async {

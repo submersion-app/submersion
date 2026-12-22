@@ -75,18 +75,8 @@ extension DiveFilterQuery on DiveFilterState {
     if (maxDepth != null) {
       parts.add(c('depth', QueryOp.lte, NumberValue(maxDepth!, null)));
     }
-    if (minO2Percent != null || maxO2Percent != null) {
-      parts.add(
-        ScopedNode(
-          FieldPath(['tanks']),
-          AndNode([
-            if (minO2Percent != null)
-              c('o2', QueryOp.gte, NumberValue(minO2Percent!, null)),
-            if (maxO2Percent != null)
-              c('o2', QueryOp.lte, NumberValue(maxO2Percent!, null)),
-          ]),
-        ),
-      );
+    if (gasClass != null) {
+      parts.add(c('gas', QueryOp.eq, EnumValue(gasClass!.name)));
     }
     if (minRating != null) {
       parts.add(

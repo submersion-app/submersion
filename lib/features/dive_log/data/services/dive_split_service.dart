@@ -11,6 +11,8 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/primary_source_promotion.dart';
 import 'package:submersion/features/dive_log/data/services/source_row_ownership.dart';
 import 'package:submersion/features/dive_log/domain/services/source_bottom_time.dart';
@@ -162,6 +164,9 @@ class DiveSplitService {
                   // dive's computer; this dive runs on another clock, and
                   // the media stays behind (issue #4539).
                   mediaTimeOffsetSeconds: const Value(0),
+                  // The cover is one of the original dive's photos, which
+                  // stay behind with it (issue #2023).
+                  coverMediaId: const Value(null),
                   computerId: Value(source.computerId),
                   diveComputerModel: Value(source.computerModel),
                   diveComputerSerial: Value(source.computerSerial),
@@ -208,6 +213,9 @@ class DiveSplitService {
         recordId: newDiveId,
         localUpdatedAt: now,
       );
+      // The copy brought every hand-set mark; only those whose value it
+      // kept stay the diver's (issue #4909).
+      await carryHandSetMarks(_db, newDiveId, [diveRow]);
       // The diver's own roles travel with the copied row (issue #1221): the
       // scalar came across in the copy, the rest of the set lives in the
       // junction.
@@ -351,6 +359,11 @@ class DiveSplitService {
         }
         await ownership.stopSharingTank(_db, _sync, tank: tank, now: now);
       }
+      // The copies brought every hand-set mark; only those whose value a
+      // copy kept stay the diver's (issue #5057).
+      await carryCylinderHandSetMarks(_db, {
+        for (final tank in allTanks) ?tankIdMap[tank.id]: [tank],
+      }, issueRowClock: _sync.issueRowClock);
 
       // 5. Profile series. A primary source with a computer takes its whole
       // family: its computer's series AND the null-computer series (the
@@ -543,6 +556,9 @@ class DiveSplitService {
       await (_db.update(
         _db.dives,
       )..where((t) => t.id.equals(diveId))).write(diveUpdate);
+      // A value step 9 refreshed from the next source is no longer the one
+      // the diver set, so its mark goes (issue #4909).
+      await carryHandSetMarks(_db, diveId, [diveRow]);
       await _sync.markRecordPending(
         entityType: 'dives',
         recordId: diveId,

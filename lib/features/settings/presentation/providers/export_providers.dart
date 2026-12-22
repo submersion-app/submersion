@@ -826,6 +826,10 @@ class ExportNotifier extends StateNotifier<ExportState>
         siteClassification.customSiteTypes,
         (type) => type.id,
       );
+      // The diver's site type to dive type mapping (issue #2026).
+      final siteTypeDiveTypeLinks = await _ref.read(
+        siteTypeDiveTypeLinksProvider.future,
+      );
       // Each site's own features (issue #2200), read for every exported
       // site in one query rather than one query per site.
       final siteFeaturesBySite = await _ref
@@ -882,6 +886,7 @@ class ExportNotifier extends StateNotifier<ExportState>
         diveTags: relations.diveTags,
         customDiveTypes: customDiveTypes,
         customSiteTypes: customSiteTypes,
+        siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
         siteTypeIdsBySite: siteClassification.typeIdsBySite,
         siteTagIdsBySite: siteClassification.tagIdsBySite,
         siteFeaturesBySite: siteFeaturesBySite,
@@ -1586,6 +1591,10 @@ class ExportNotifier extends StateNotifier<ExportState>
         siteClassification.customSiteTypes,
         (type) => type.id,
       );
+      // The diver's site type to dive type mapping (issue #2026).
+      final siteTypeDiveTypeLinks = await _ref.read(
+        siteTypeDiveTypeLinksProvider.future,
+      );
       // Each site's own features (issue #2200), read for every exported
       // site in one query rather than one query per site.
       final siteFeaturesBySite = await _ref
@@ -1642,6 +1651,7 @@ class ExportNotifier extends StateNotifier<ExportState>
         diveTags: relations.diveTags,
         customDiveTypes: customDiveTypes,
         customSiteTypes: customSiteTypes,
+        siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
         siteTypeIdsBySite: siteClassification.typeIdsBySite,
         siteTagIdsBySite: siteClassification.tagIdsBySite,
         siteFeaturesBySite: siteFeaturesBySite,

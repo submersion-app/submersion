@@ -27,12 +27,18 @@ package com.submersion.libdivecomputer
 // (issue #3546). Exempted by product, not vendor: the Aqualung computers
 // in the Oceanic Atom2 family keep the bond.
 //
+// Divesoft (Freedom, Liberty) pairs its computers through its own app, and
+// Divesoft's support guidance tells owners not to pair them through the
+// system prompt, and to remove such a pairing when Bluetooth misbehaves.
+// Neither darwin nor Subsurface bonds, so Android no longer raises the
+// prompt for them (issue #5394).
+//
 // Skipping the proactive bond cannot strand a download: if a device does
 // demand encryption mid-session, the Android stack pairs transparently
 // during the first encrypted GATT operation (see
 // BleIoStream.connectAndDiscover).
 object BondPolicy {
-    private val vendorsWithoutProactiveBond = setOf("shearwater", "cressi")
+    private val vendorsWithoutProactiveBond = setOf("shearwater", "cressi", "divesoft")
 
     // (vendor, product) pairs, lowercased, as libdivecomputer's
     // descriptor.c spells them for DC_FAMILY_PELAGIC_I330R. BondPolicyTest

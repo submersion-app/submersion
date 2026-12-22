@@ -1,0 +1,75 @@
+diff --git a/src/halcyon_symbios.c b/src/halcyon_symbios.c
+index edad290..7cf9b0b 100644
+--- a/src/halcyon_symbios.c
++++ b/src/halcyon_symbios.c
+@@ -289,11 +289,15 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 
+ 	unsigned int counter = 1;
+ 	unsigned int nbytes = 0;
++	/* Submersion patch (Symbios lost ACK): one retry budget per block,
++	 * reset when a new block is accepted, so dropping a copy of the
++	 * previous block does not start a fresh one. */
++	unsigned int nretries = 0;
+ 	while (1) {
+ 		// Receive the data block.
+ 		unsigned int len = 0;
+ 		unsigned char payload[2 + SZ_BLOCK] = {0};
+-		unsigned int nretries = 0;
++		int nak = 0; /* Submersion patch (Symbios lost ACK) */
+ 		while ((status = halcyon_symbios_recv (device, block, payload, sizeof(payload), &len, NULL)) != DC_STATUS_SUCCESS) {
+ 			// Abort if the error is fatal. A timeout is retried too: over
+ 			// BLE the next block can stall mid-transfer, and aborting
+@@ -333,6 +337,7 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 				ERROR (abstract->context, "Failed to send the NAK.");
+ 				goto error_exit;
+ 			}
++			nak = 1; /* Submersion patch (Symbios lost ACK) */
+ 		}
+ 
+ 		// Verify the minimum block length.
+@@ -345,6 +350,37 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 		// Verify the sequence number.
+ 		unsigned int id = array_uint16_le (payload);
+ 		unsigned int seqnum = id & 0x7FFF;
++
++		/* Submersion patch (Symbios lost ACK): a copy of the previous
++		 * block. In answer to our NAK it means the device never got the
++		 * ACK for that block, so the NAK made it send the block again
++		 * instead of the next one: repeat the ACK. The failure before
++		 * that NAK was already charged to the retry budget. Without a
++		 * NAK it is the echo of an earlier NAK whose block arrived late
++		 * and was already ACKed: drop it, since a second ACK would put
++		 * the device a block ahead. ACKs carry no block number, so an
++		 * ACK that was only slow, and reached the device after our NAK,
++		 * looks the same as a lost one; the device then ends up a block
++		 * ahead and the last ACK of the file finds it idle. */
++		if (nbytes != 0 && seqnum == ((counter - 1) & 0x7FFF)) {
++			if (nak) {
++				WARNING (abstract->context, "Received block %04x again; repeating its ACK.", seqnum);
++				status = halcyon_symbios_send (device, ACK, NULL, 0);
++				if (status != DC_STATUS_SUCCESS) {
++					ERROR (abstract->context, "Failed to send the ACK.");
++					goto error_exit;
++				}
++			} else {
++				if (nretries++ >= MAXRETRIES) {
++					ERROR (abstract->context, "Reached the maximum number of retries (block %04x repeated).", seqnum);
++					status = DC_STATUS_PROTOCOL;
++					goto error_exit;
++				}
++				WARNING (abstract->context, "Dropped a repeated copy of block %04x.", seqnum);
++			}
++			continue;
++		}
++
+ 		if (seqnum != counter) {
+ 			ERROR (abstract->context, "Unexpected block sequence number (%04x %04x).", seqnum, counter);
+ 			status = DC_STATUS_PROTOCOL;
+@@ -361,6 +397,7 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 		nbytes += len - 2;
+ 		counter += 1;
+ 		counter &= 0x7FFF;
++		nretries = 0; /* Submersion patch (Symbios lost ACK) */
+ 
+ 		// Update and emit a progress event.
+ 		if (progress) {

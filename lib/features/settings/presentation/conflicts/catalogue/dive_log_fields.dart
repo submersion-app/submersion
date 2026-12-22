@@ -286,6 +286,10 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => l.settings_conflict_field_gasSwitchesEdited,
     FieldKind.boolean,
   ),
+  'handSetFields': ConflictField(
+    (l) => l.settings_conflict_field_handSetFields,
+    FieldKind.opaque,
+  ),
   'mediaTimeOffsetSeconds': ConflictField(
     (l) => l.settings_conflict_field_mediaTimeOffsetSeconds,
     FieldKind.durationSeconds,
@@ -386,6 +390,12 @@ final Map<String, ConflictField> diveLogFields = {
   'settled': ConflictField(
     (l) => l.settings_conflict_field_settled,
     FieldKind.boolean,
+  ),
+  // A weight's side, on dive weights and weight preset entries (#5028).
+  'side': ConflictField(
+    (l) => l.diveLog_weight_side_label,
+    FieldKind.enumValue,
+    enumLabel: weightSideLabeler,
   ),
   'sleepBeforeMinutes': ConflictField(
     (l) => l.settings_conflict_field_sleepBeforeMinutes,
@@ -562,6 +572,11 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => l.settings_conflict_field_scrubberType,
     FieldKind.shortText,
   ),
+  // A sighting's time (issue #5092).
+  'seenAtSeconds': ConflictField(
+    (l) => l.diveLog_editSighting_seenAt,
+    FieldKind.durationSeconds,
+  ),
   'setpointDeco': ConflictField(
     (l) => DiveField.setpointDeco.localizedDisplayName(l),
     FieldKind.partialPressure,
@@ -654,6 +669,15 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => DiveField.swellHeight.localizedDisplayName(l),
     FieldKind.depth,
   ),
+  // The two ends of a swell band pick (v425, issue #5197).
+  'swellMaxMeters': ConflictField(
+    (l) => DiveField.swellHeight.localizedDisplayName(l),
+    FieldKind.swellEdge,
+  ),
+  'swellMinMeters': ConflictField(
+    (l) => DiveField.swellHeight.localizedDisplayName(l),
+    FieldKind.swellEdge,
+  ),
   'tankMaterial': ConflictField(
     (l) => l.settings_conflict_field_tankMaterial,
     FieldKind.enumValue,
@@ -705,15 +729,15 @@ final Map<String, ConflictField> diveLogFields = {
   ),
   'visibilityMaxMeters': ConflictField(
     (l) => DiveField.visibility.localizedDisplayName(l),
-    FieldKind.distance,
+    FieldKind.visibility,
   ),
   'visibilityMinMeters': ConflictField(
     (l) => DiveField.visibility.localizedDisplayName(l),
-    FieldKind.distance,
+    FieldKind.visibility,
   ),
   'visibilityMeters': ConflictField(
     (l) => DiveField.visibility.localizedDisplayName(l),
-    FieldKind.distance,
+    FieldKind.visibility,
   ),
   'volume': ConflictField(
     (l) => l.settings_conflict_field_volume,
@@ -758,6 +782,11 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => l.settings_conflict_field_weightingFeedback,
     FieldKind.enumValue,
     enumLabel: weightingFeedbackLabeler,
+  ),
+  // A dive's own cost (issue #5286); `cost` itself is shared.
+  'costCurrency': ConflictField(
+    (l) => l.settings_conflict_field_costCurrency,
+    FieldKind.shortText,
   ),
   'weightingFeedbackKg': ConflictField(
     (l) => l.settings_conflict_field_weightingFeedbackKg,

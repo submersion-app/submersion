@@ -1,7 +1,11 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:submersion/features/settings/presentation/pages/data_settings_pane.dart';
 import 'package:submersion/features/settings/presentation/pages/safety_hub_page.dart';
 import 'package:submersion/features/settings/presentation/pages/settings_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
 /// Where a `/settings?selected=<id>` link should really go, or null when the
 /// settings page already renders it correctly.
@@ -64,3 +68,17 @@ String? resolveSettingsSectionRedirect(
   }
   return settingsSectionDedicatedRoutes[sectionId];
 }
+
+/// The `/settings/section/:sectionId` route's [GoRoute.redirect]: sends a
+/// section with a page of its own to that page
+/// ([resolveSettingsSectionRedirect]).
+///
+/// The window's width is read once: [context] is the Router's, and a
+/// dependency on MediaQuery would parse the route again on every change to
+/// the window, taking each page pushed above this section for one being left
+/// (#5497).
+String? settingsSectionRedirect(BuildContext context, GoRouterState state) =>
+    resolveSettingsSectionRedirect(
+      state.pathParameters['sectionId'],
+      masterDetail: ResponsiveBreakpoints.isMasterDetailOnce(context),
+    );

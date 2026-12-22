@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/insights/domain/observations/observation.dart';
+import 'package:submersion/features/insights/domain/observations/observation_facts.dart';
+import 'package:submersion/features/insights/domain/observations/observation_rule_id.dart';
 import 'package:submersion/features/insights/domain/observations/observation_target.dart';
 import 'package:submersion/features/insights/presentation/providers/observations_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/observation_card.dart';
@@ -13,6 +16,82 @@ void main() {
       child: ObservationCard(observation: gapObservation()),
     );
     expect(find.text('Your last dive was 120 days ago'), findsOneWidget);
+  });
+
+  testWidgets('right to left, the badge keeps its inset from the start edge '
+      '(#5328)', (tester) async {
+    await pumpObservationApp(
+      tester,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: ObservationCard(observation: gapObservation()),
+      ),
+    );
+    final card = tester.getRect(find.byType(Card));
+    final badge = tester.getRect(
+      find.descendant(
+        of: find.byType(ListTile),
+        matching: find.byWidgetPredicate(
+          (w) => w is Container && w.decoration is BoxDecoration,
+        ),
+      ),
+    );
+    expect(card.right - badge.right, 12);
+  });
+
+  testWidgets('each kind wears a badge of its own (#5328)', (tester) async {
+    final byKind = <ObservationKind, Observation>{
+      ObservationKind.safety: const Observation(
+        ruleId: ObservationRuleId.ascentRate,
+        fingerprint: 'a',
+        score: 1,
+        facts: RateFacts(metersPerMin: 14, dives: 3),
+        target: DiveLogTarget(),
+      ),
+      ObservationKind.milestone: Observation(
+        ruleId: ObservationRuleId.diveCountMilestone,
+        fingerprint: '100',
+        score: 1,
+        facts: MilestoneFacts(
+          milestone: 100,
+          includesPrior: false,
+          diveId: 'dive-1',
+          date: DateTime.utc(2026, 11, 3),
+        ),
+        target: const DiveTarget('dive-1'),
+      ),
+      ObservationKind.trend: const Observation(
+        ruleId: ObservationRuleId.maxDepthTrend,
+        fingerprint: 't',
+        score: 1,
+        facts: TrendFacts(
+          recent: 20,
+          previous: 30,
+          recentDives: 10,
+          previousDives: 10,
+        ),
+        target: InsightsCategoryTarget('progression'),
+      ),
+      ObservationKind.pattern: gapObservation(),
+    };
+    final fills = <ObservationKind, Color?>{};
+    for (final MapEntry(:key, :value) in byKind.entries) {
+      expect(value.kind, key);
+      await pumpObservationApp(
+        tester,
+        child: ObservationCard(observation: value),
+      );
+      final badge = tester.widget<Container>(
+        find.descendant(
+          of: find.byType(ListTile),
+          matching: find.byWidgetPredicate(
+            (w) => w is Container && w.decoration is BoxDecoration,
+          ),
+        ),
+      );
+      fills[key] = (badge.decoration! as BoxDecoration).color;
+    }
+    expect(fills.values.toSet(), hasLength(ObservationKind.values.length));
   });
 
   testWidgets('a dive target opens the dive', (tester) async {

@@ -6,6 +6,7 @@ import 'package:submersion/features/insights/presentation/formatters/trend_gap_l
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/features/maps/presentation/widgets/chart_overlay_switches.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_style_labels.dart';
 import 'package:submersion/features/settings/presentation/pages/language_settings_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -95,7 +96,6 @@ class AppearanceGeneralTiles extends ConsumerWidget {
           locale: s.locale,
           mapStyle: s.mapStyle,
           trendGapThreshold: s.trendGapThreshold,
-          showCountryFlags: s.showCountryFlags,
         ),
       ),
     );
@@ -161,6 +161,9 @@ class AppearanceGeneralTiles extends ConsumerWidget {
           ),
           subtitle: Text(settings.mapStyle.label(l10n)),
         ),
+        // The same switches as every map's layers menu, indented under Map
+        // Style: they belong to it (issue #5356).
+        const ChartOverlaySwitches(indentUnderLeading: true),
         ListTile(
           key: const ValueKey('settings-trend-gaps'),
           leading: const FeatureAccentIcon(
@@ -188,20 +191,6 @@ class AppearanceGeneralTiles extends ConsumerWidget {
             ),
           ),
           subtitle: Text(l10n.settings_appearance_trendGaps_subtitle),
-        ),
-        // Covers sites, dives and trips at once (issue #4426), so it lives
-        // here rather than on one feature's appearance page.
-        SwitchListTile(
-          secondary: const FeatureAccentIcon(
-            Icons.flag_outlined,
-            featureId: 'settings-appearance',
-            surface: AccentSurface.list,
-          ),
-          title: Text(l10n.settings_appearance_countryFlags_title),
-          subtitle: Text(l10n.settings_appearance_countryFlags_subtitle),
-          value: settings.showCountryFlags,
-          onChanged: (value) =>
-              ref.read(settingsProvider.notifier).setShowCountryFlags(value),
         ),
         const NavCustomizationTile(),
       ], separator),

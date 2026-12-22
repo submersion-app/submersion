@@ -49,6 +49,12 @@ class ServiceRecordWrites extends WritableEntry {
     'cost': const FieldCodec.number(min: 0, max: 10000000, nullable: true),
     'currency': requiredCurrencyCodec,
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
+    // The version a firmware update installed (issue #5104).
+    'firmware_version': const FieldCodec.text(
+      maxLength: 60,
+      nullable: true,
+      trim: true,
+    ),
   };
 
   @override
@@ -57,11 +63,39 @@ class ServiceRecordWrites extends WritableEntry {
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
     if (check.kind == ChangeKind.delete) return null;
+    // A firmware update (issue #5104) is the one record with no type.
     if (check.kind == ChangeKind.create &&
-        check.values['service_kind_id'] == null) {
+        check.values['service_kind_id'] == null &&
+        check.values['category'] != ServiceCategory.firmwareUpdate.name) {
       return const PlanBlock(
         BlockReason.invalidValue,
         'service_kind_id: a new record names its service type.',
+      );
+    }
+    // A firmware update is not a service (issue #5104): it resets no clock,
+    // so it names no service type.
+    final category =
+        check.values['category'] as String? ??
+        check.document?['category'] as String?;
+    final kind = check.values.containsKey('service_kind_id')
+        ? check.values['service_kind_id']
+        : check.document?['service_kind_id'];
+    if (category == ServiceCategory.firmwareUpdate.name && kind != null) {
+      return const PlanBlock(
+        BlockReason.invalidValue,
+        'category: a firmware update fulfils no service type; set '
+        'service_kind_id to null.',
+      );
+    }
+    // ...and names the version it installed.
+    final version = check.values.containsKey('firmware_version')
+        ? check.values['firmware_version']
+        : check.document?['firmware_version'];
+    if (category == ServiceCategory.firmwareUpdate.name &&
+        ((version as String?)?.trim() ?? '').isEmpty) {
+      return const PlanBlock(
+        BlockReason.invalidValue,
+        'firmware_version: a firmware update names the version it installed.',
       );
     }
     final now = today();
@@ -140,14 +174,15 @@ class ServiceRecordWrites extends WritableEntry {
   @override
   Future<String> create(String diverId, Map<String, Object?> values) async {
     final now = DateTime.now();
+    final category = ServiceCategory.values.byName(
+      values['category'] as String? ?? ServiceCategory.annual.name,
+    );
     return (await _r.serviceRecords.createRecord(
       ServiceRecord(
         id: '',
         equipmentId: values['equipment_id']! as String,
-        serviceKindId: values['service_kind_id']! as String,
-        serviceCategory: ServiceCategory.values.byName(
-          values['category'] as String? ?? ServiceCategory.annual.name,
-        ),
+        serviceKindId: values['service_kind_id'] as String?,
+        serviceCategory: category,
         serviceDate: calendarDay(values['service_date'])!,
         nextServiceDue: calendarDay(values['next_service_due_date']),
         provider: values['provider'] as String?,
@@ -155,6 +190,10 @@ class ServiceRecordWrites extends WritableEntry {
         currency:
             values['currency'] as String? ?? await defaultCurrencyOf(diverId),
         notes: values['notes'] as String? ?? '',
+        // Only a firmware update carries the version it installed.
+        firmwareVersion: category == ServiceCategory.firmwareUpdate
+            ? values['firmware_version'] as String?
+            : null,
         createdAt: now,
         updatedAt: now,
       ),
@@ -166,7 +205,10 @@ class ServiceRecordWrites extends WritableEntry {
     final current = await _record(id);
     final v = update.values;
     T? kept<T>(String key, T? held) => v.containsKey(key) ? v[key] as T? : held;
-    final category = v['category'] as String?;
+    final named = v['category'] as String?;
+    final category = named == null
+        ? current.serviceCategory
+        : ServiceCategory.values.byName(named);
     await _r.serviceRecords.updateRecord(
       ServiceRecord(
         id: id,
@@ -174,9 +216,7 @@ class ServiceRecordWrites extends WritableEntry {
         serviceKindId: v.containsKey('service_kind_id')
             ? v['service_kind_id'] as String?
             : current.serviceKindId,
-        serviceCategory: category == null
-            ? current.serviceCategory
-            : ServiceCategory.values.byName(category),
+        serviceCategory: category,
         serviceDate: calendarDay(v['service_date']) ?? current.serviceDate,
         nextServiceDue: v.containsKey('next_service_due_date')
             ? calendarDay(v['next_service_due_date'])
@@ -185,6 +225,10 @@ class ServiceRecordWrites extends WritableEntry {
         cost: kept<num>('cost', current.cost)?.toDouble(),
         currency: v['currency'] as String? ?? current.currency,
         notes: v['notes'] as String? ?? current.notes,
+        // A record moved to an ordinary service drops the version.
+        firmwareVersion: category == ServiceCategory.firmwareUpdate
+            ? kept('firmware_version', current.firmwareVersion)
+            : null,
         createdAt: current.createdAt,
         updatedAt: current.updatedAt,
       ),
@@ -220,8 +264,10 @@ class ServiceRecordWrites extends WritableEntry {
       itemId,
       _newest([
         for (final r in await _r.serviceRecords.getRecordsForEquipment(itemId))
-          r.serviceDate,
-        ?calendarDay(values['service_date']),
+          if (r.serviceCategory != ServiceCategory.firmwareUpdate)
+            r.serviceDate,
+        if (values['category'] != ServiceCategory.firmwareUpdate.name)
+          ?calendarDay(values['service_date']),
       ]),
     );
   }
@@ -241,9 +287,15 @@ class ServiceRecordWrites extends WritableEntry {
     final itemId = document['equipment_id']! as String;
     final soFar = update.soFar;
     final gone = soFar.deleted[name] ?? const <String>{};
+    // Firmware updates are not services (issue #5104), as edited.
+    String categoryOf(ServiceRecord r) =>
+        (r.id == id ? update.values : soFar.values[(name, r.id)])?['category']
+            as String? ??
+        r.serviceCategory.name;
     final days = [
       for (final r in await _r.serviceRecords.getRecordsForEquipment(itemId))
-        if (!gone.contains(r.id))
+        if (!gone.contains(r.id) &&
+            categoryOf(r) != ServiceCategory.firmwareUpdate.name)
           calendarDay(
                 (r.id == id
                     ? update.values
@@ -269,7 +321,9 @@ class ServiceRecordWrites extends WritableEntry {
       for (final r in await _r.serviceRecords.getRecordsForEquipment(
         current.equipmentId,
       ))
-        if (!gone.contains(r.id)) r.serviceDate,
+        if (!gone.contains(r.id) &&
+            r.serviceCategory != ServiceCategory.firmwareUpdate)
+          r.serviceDate,
     ];
     return DeleteReach(
       touched: await _moved(current.equipmentId, _newest(days)),

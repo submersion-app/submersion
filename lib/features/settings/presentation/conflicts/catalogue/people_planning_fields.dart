@@ -38,6 +38,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.divePlanner_label_airBreaks,
     FieldKind.boolean,
   ),
+  // A plan's profile notes (issue #3533): a JSON list, compared as a whole.
+  'annotationsJson': ConflictField(
+    (l) => l.settings_conflict_field_annotationsJson,
+    FieldKind.opaque,
+  ),
   'allergies': ConflictField(
     (l) => l.settings_conflict_field_allergies,
     FieldKind.longText,
@@ -68,6 +73,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
   ),
   'buddyCardShare': ConflictField(
     (l) => l.settings_conflict_field_buddyCardShare,
+    FieldKind.opaque,
+  ),
+  'emergencyTagShare': ConflictField(
+    (l) => l.settings_conflict_field_emergencyTagShare,
     FieldKind.opaque,
   ),
   'builtinKey': ConflictField(
@@ -142,6 +151,11 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'deviationTimeMinutes': ConflictField(
     (l) => l.settings_conflict_field_deviationTimeMinutes,
     FieldKind.durationMinutes,
+  ),
+  // A plan's diluent cylinder that is also the bailout (issue #5499).
+  'diluentAlsoBailout': ConflictField(
+    (l) => l.settings_conflict_field_diluentAlsoBailout,
+    FieldKind.boolean,
   ),
   'distanceM': ConflictField(
     (l) => l.settings_conflict_field_distanceM,
@@ -475,6 +489,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_setpointSwitchDepth,
     FieldKind.depth,
   ),
+  'setpointSwitchOff': ConflictField(
+    (l) => l.settings_conflict_field_setpointSwitchOff,
+    FieldKind.boolean,
+  ),
   // scrInjectionRate shares the logged dive's entry (dive_log_fields.dart):
   // same column name, same volume-rate kind.
   // VO2 reads as the logged dive's assumedVo2 does: at RMV precision in
@@ -558,6 +576,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
   'summaryMaxDepth': ConflictField(
     (l) => l.settings_conflict_field_summaryMaxDepth,
     FieldKind.depth,
+  ),
+  'summaryPrintedRuntimeMinutes': ConflictField(
+    (l) => l.settings_conflict_field_summaryPrintedRuntimeMinutes,
+    FieldKind.durationMinutes,
   ),
   'summaryRuntimeSeconds': ConflictField(
     (l) => l.settings_conflict_field_summaryRuntimeSeconds,

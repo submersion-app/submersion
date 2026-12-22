@@ -33,6 +33,7 @@ class ConnectionsDisplay extends Equatable {
     this.edges = EdgeMode.weighted,
     this.hideUnconnected = false,
     this.spacing = 1.0,
+    this.appearanceOpen = false,
   });
 
   static const initial = ConnectionsDisplay();
@@ -49,6 +50,9 @@ class ConnectionsDisplay extends Equatable {
 
   /// Multiplies every layout's distances; [minSpacing] to [maxSpacing].
   final double spacing;
+
+  /// Whether the panel's Appearance section is open.
+  final bool appearanceOpen;
 
   ConnectionsLayout layoutFor({required bool around}) =>
       around ? aroundLayout : mapLayout;
@@ -77,6 +81,7 @@ class ConnectionsDisplay extends Equatable {
     EdgeMode? edges,
     bool? hideUnconnected,
     double? spacing,
+    bool? appearanceOpen,
   }) {
     return ConnectionsDisplay(
       view: view ?? this.view,
@@ -89,6 +94,7 @@ class ConnectionsDisplay extends Equatable {
       spacing: (spacing ?? this.spacing)
           .clamp(minSpacing, maxSpacing)
           .toDouble(),
+      appearanceOpen: appearanceOpen ?? this.appearanceOpen,
     );
   }
 
@@ -101,6 +107,7 @@ class ConnectionsDisplay extends Equatable {
     'edges': edges.name,
     'hideUnconnected': hideUnconnected,
     'spacing': spacing,
+    'appearanceOpen': appearanceOpen,
   };
 
   /// Reads a stored display. Each field falls back to its default on its
@@ -115,6 +122,7 @@ class ConnectionsDisplay extends Equatable {
     );
     final hide = json['hideUnconnected'];
     final spacing = json['spacing'];
+    final open = json['appearanceOpen'];
     return ConnectionsDisplay(
       view: _named(ConnectionsViewKind.values, json['view'], initial.view),
       mapLayout:
@@ -133,6 +141,7 @@ class ConnectionsDisplay extends Equatable {
       spacing: spacing is num && spacing.isFinite
           ? spacing.toDouble().clamp(minSpacing, maxSpacing).toDouble()
           : initial.spacing,
+      appearanceOpen: open is bool ? open : initial.appearanceOpen,
     );
   }
 
@@ -146,5 +155,6 @@ class ConnectionsDisplay extends Equatable {
     edges,
     hideUnconnected,
     spacing,
+    appearanceOpen,
   ];
 }

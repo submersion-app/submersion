@@ -1,3 +1,4 @@
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart' show DiveProfileEvent;
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/agent_access/data/documents/dive_document.dart';
@@ -208,13 +209,16 @@ List<RecordEntry> diveEntries(RecordRepositories r) => [
   ),
 ];
 
-/// As `MediaLibraryRepository`: a row on a dive follows the dive, and a row
-/// on no dive is the library's, which every profile browses.
+/// As `MediaLibraryRepository`: a row on a dive follows the dive, a row on
+/// a trip itself follows its trip (issue #1746), and any other row on no
+/// dive is the library's, which every profile browses.
 QueryScope mediaScope(String diverId, String alias) {
   final onDive = _viaDive(diverId, alias)!;
   return (
-    sql: '($alias.dive_id IS NULL OR ${onDive.sql})',
-    params: onDive.params,
+    sql:
+        '($alias.dive_id IS NULL OR ${onDive.sql}) '
+        'AND ${VisibilityFilter.tripMediaVisibleSql(alias, '?')}',
+    params: [...onDive.params, diverId],
   );
 }
 

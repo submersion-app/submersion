@@ -1,9 +1,12 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 
 /// A logged dive shown before the planned dives of a series (issue #3565).
 class SeriesLoggedDive extends Equatable {
@@ -25,6 +28,15 @@ class SeriesLoggedDive extends Equatable {
   /// How deep it went; null when not recorded.
   final double? maxDepth;
 
+  /// The ESOT (DMAC 35) of this dive alone, for carrying the dose when the
+  /// followed dive's own status cannot be read; null like [otu].
+  final double? esot;
+
+  /// What the dive breathed, as its analysis read it: with [esot], so the
+  /// fallback keeps a gauge dive's unknown dose and a loop's rebreather
+  /// flag. Null like [esot].
+  final EsotGas? esotGas;
+
   const SeriesLoggedDive({
     required this.id,
     this.diveNumber,
@@ -34,6 +46,8 @@ class SeriesLoggedDive extends Equatable {
     required this.endInstant,
     this.otu,
     this.maxDepth,
+    this.esot,
+    this.esotGas,
   });
 
   SeriesLoggedDive copyWith({
@@ -45,6 +59,8 @@ class SeriesLoggedDive extends Equatable {
     DateTime? endInstant,
     double? otu,
     double? maxDepth,
+    double? esot,
+    EsotGas? esotGas,
   }) {
     return SeriesLoggedDive(
       id: id ?? this.id,
@@ -55,6 +71,8 @@ class SeriesLoggedDive extends Equatable {
       endInstant: endInstant ?? this.endInstant,
       otu: otu ?? this.otu,
       maxDepth: maxDepth ?? this.maxDepth,
+      esot: esot ?? this.esot,
+      esotGas: esotGas ?? this.esotGas,
     );
   }
 
@@ -68,6 +86,8 @@ class SeriesLoggedDive extends Equatable {
     endInstant,
     otu,
     maxDepth,
+    esot,
+    esotGas,
   ];
 }
 
@@ -115,6 +135,14 @@ class SeriesFollow extends Equatable {
   /// since, or one that had no pressure, has no entry.
   final Map<String, double> ownStartPressures;
 
+  /// OTU over the run of consecutive diving days the followed dive ends, on
+  /// the calendar day [followed] ended (#5215); null when not known.
+  final OtuRun? otuRun;
+
+  /// The followed dive's ESOT (DMAC 35): its own, the dose at its end and the
+  /// run of diving days it belongs to (#5254); null when not known.
+  final EsotStatus? esotStatus;
+
   SeriesFollow({
     required this.loggedDives,
     this.endTissues,
@@ -122,6 +150,8 @@ class SeriesFollow extends Equatable {
     this.endCns,
     this.endTanks = const [],
     this.ownStartPressures = const {},
+    this.otuRun,
+    this.esotStatus,
   }) : assert(loggedDives.isNotEmpty);
 
   SeriesLoggedDive get followed => loggedDives.last;
@@ -134,6 +164,8 @@ class SeriesFollow extends Equatable {
     double? endCns,
     List<DiveTank>? endTanks,
     Map<String, double>? ownStartPressures,
+    OtuRun? otuRun,
+    EsotStatus? esotStatus,
   }) {
     return SeriesFollow(
       loggedDives: loggedDives ?? this.loggedDives,
@@ -142,6 +174,8 @@ class SeriesFollow extends Equatable {
       endCns: endCns ?? this.endCns,
       endTanks: endTanks ?? this.endTanks,
       ownStartPressures: ownStartPressures ?? this.ownStartPressures,
+      otuRun: otuRun ?? this.otuRun,
+      esotStatus: esotStatus ?? this.esotStatus,
     );
   }
 
@@ -153,6 +187,8 @@ class SeriesFollow extends Equatable {
     endCns,
     endTanks,
     ownStartPressures,
+    otuRun,
+    esotStatus,
   ];
 }
 

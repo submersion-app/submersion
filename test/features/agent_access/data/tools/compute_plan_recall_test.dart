@@ -305,6 +305,34 @@ void main() {
     });
   });
 
+  test('a saved plan in no series is computed with its own diver\'s '
+      'Settings (#4074)', () async {
+    await DiverSettingsRepository().createSettingsForDiver(
+      kDiverB,
+      settings: const AppSettings(gfLow: 50, gfHigh: 90),
+    );
+    final before = await compute({
+      'dives': [deep],
+    });
+    final result = await h.run([
+      createOp('dive_plans', {
+        'name': 'Deep',
+        ...divesOf(before).single['resolved_inputs']! as Map<String, Object?>,
+      }),
+    ]);
+    final id = result.created.single.id;
+    await db.customStatement(
+      'UPDATE dive_plans SET diver_id = ? WHERE id = ?',
+      [kDiverB, id],
+    );
+
+    final owned = await compute({'plan_id': id});
+    expect(owned['diver_id'], kDiverB);
+    final asked = await compute({'plan_id': id, 'diver_id': kDiverA});
+    expect(asked['diver_id'], kDiverA);
+    expect(scheduleOf(owned), isNot(scheduleOf(asked)));
+  });
+
   group('overrides', () {
     test('try a setting on every dive and save nothing', () async {
       final (id, before) = await savedSeries([deep, shallow]);

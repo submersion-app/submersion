@@ -89,6 +89,23 @@ void main() {
       expect(location.pdfThumbnails.path, inCache(['pdf_thumbnails']));
     });
 
+    test(
+      'kept copies live in support, out of the OS cache, on a phone',
+      () async {
+        final location = await phone();
+
+        expect(location.mediaKept.path, inSupport(['media_kept']));
+        expect(
+          p.isWithin(location.mediaPools.path, location.mediaKept.path),
+          isFalse,
+        );
+      },
+    );
+
+    test('kept copies live in support on desktop too', () async {
+      expect((await desktop()).mediaKept.path, inSupport(['media_kept']));
+    });
+
     test('desktop keeps everything under support and never asks for the cache '
         'directory', () async {
       final location = await desktop();

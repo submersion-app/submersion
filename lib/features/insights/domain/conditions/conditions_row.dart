@@ -22,6 +22,8 @@ class ConditionsRow {
     this.currentStrength,
     this.currentDirection,
     this.swellHeight,
+    this.swellMinMeters,
+    this.swellMaxMeters,
     this.altitude,
     this.exitMethod,
   });
@@ -38,6 +40,10 @@ class ConditionsRow {
   final CurrentStrength? currentStrength;
   final CurrentDirection? currentDirection;
   final double? swellHeight;
+
+  /// A swell band pick's range (issue #5197); null when [swellHeight] is set.
+  final double? swellMinMeters;
+  final double? swellMaxMeters;
   final double? altitude;
   final EntryMethod? exitMethod;
 }

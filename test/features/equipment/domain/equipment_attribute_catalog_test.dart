@@ -233,6 +233,8 @@ void main() {
         'product_url',
         'color',
         'figure_position',
+        'firmware_version',
+        'firmware_page_url',
       ]);
     });
 
@@ -324,8 +326,8 @@ void main() {
     // and one dropdown offering two names for it would serve nobody.
     //
     // Each is asserted as an exact ordered key list rather than a
-    // `containsAll`, because the order is what the edit form renders and a
-    // silently dropped field would otherwise pass.
+    // `containsAll`, because the order is what the Details editor renders
+    // and a silently dropped field would otherwise pass.
     List<String> keysFor(EquipmentType t) =>
         EquipmentAttributeCatalog.attributesFor(t).map((d) => d.key).toList();
 
@@ -480,18 +482,22 @@ void main() {
       );
     });
 
-    test('the instrument and compass reuse the computer mount definition', () {
+    test('the instrument and compass share the computer mount key', () {
       // One key, one set of translations. Two twins carrying the same English
-      // "Mount" would drift into different words per locale.
+      // "Mount" would drift into different words per locale. The compass
+      // offers exactly the computer's choices; the instrument adds `naked`
+      // after them (issue #1808).
       final viaComputer = EquipmentAttributeCatalog.attributesFor(
         EquipmentType.computer,
       ).firstWhere((d) => d.key == 'mount');
-      for (final type in [EquipmentType.instrument, EquipmentType.compass]) {
-        final def = EquipmentAttributeCatalog.attributesFor(
-          type,
-        ).firstWhere((d) => d.key == 'mount');
-        expect(def.choiceKeys, viaComputer.choiceKeys, reason: type.name);
-      }
+      final compass = EquipmentAttributeCatalog.attributesFor(
+        EquipmentType.compass,
+      ).firstWhere((d) => d.key == 'mount');
+      expect(compass.choiceKeys, viaComputer.choiceKeys);
+      final instrument = EquipmentAttributeCatalog.attributesFor(
+        EquipmentType.instrument,
+      ).firstWhere((d) => d.key == 'mount');
+      expect(instrument.choiceKeys, [...viaComputer.choiceKeys, 'naked']);
     });
 
     test('every new attribute and option resolves to a localized label', () {
@@ -552,6 +558,8 @@ void main() {
         'product_url',
         'color',
         'figure_position',
+        'firmware_version',
+        'firmware_page_url',
       ]);
     });
 
@@ -650,6 +658,59 @@ void main() {
           isNot(contains(EquipmentAttrKeys.passportId)),
         );
       }
+    });
+  });
+
+  group('mount attribute (issue #1808)', () {
+    List<String> mountChoices(EquipmentType type) =>
+        EquipmentAttributeCatalog.attributesFor(
+          type,
+        ).firstWhere((d) => d.key == 'mount').choiceKeys;
+
+    test('an instrument offers Naked after the shared mounts', () {
+      expect(mountChoices(EquipmentType.instrument), [
+        'wrist',
+        'console',
+        'hud',
+        'naked',
+      ]);
+    });
+
+    test('a computer and a compass keep the three shared mounts', () {
+      for (final type in [EquipmentType.computer, EquipmentType.compass]) {
+        expect(mountChoices(type), [
+          'wrist',
+          'console',
+          'hud',
+        ], reason: type.name);
+      }
+    });
+
+    test('a lookup by key alone resolves to the full list', () {
+      final full = EquipmentAttributeCatalog.defFor('mount')!.choiceKeys;
+      expect(full, ['wrist', 'console', 'hud', 'naked']);
+      // Every type's list is an in-order prefix of the full one, so a label
+      // ordered by the key-only list never reorders a type's choices.
+      for (final type in [
+        EquipmentType.computer,
+        EquipmentType.instrument,
+        EquipmentType.compass,
+      ]) {
+        final own = mountChoices(type);
+        expect(full.take(own.length), own, reason: type.name);
+      }
+    });
+
+    test('every instrument Mount choice has a label', () {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      for (final option in mountChoices(EquipmentType.instrument)) {
+        expect(
+          attributeChoiceLabel(l10n, 'mount', option),
+          isNot(option),
+          reason: 'missing attrChoice_mount_$option',
+        );
+      }
+      expect(attributeChoiceLabel(l10n, 'mount', 'naked'), 'Naked');
     });
   });
 }

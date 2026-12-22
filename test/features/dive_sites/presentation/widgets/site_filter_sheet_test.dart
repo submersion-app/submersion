@@ -194,6 +194,8 @@ void main() {
 
     Future<ProviderContainer> classificationContainer({
       SiteFilterState filter = const SiteFilterState(),
+      bool withSiteTag = true,
+      bool withSiteTypes = true,
     }) async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
@@ -206,20 +208,22 @@ void main() {
           siteFilterProvider.overrideWith((ref) => filter),
           siteTypesProvider.overrideWith(
             (ref) async => [
-              SiteTypeEntity(
-                id: 'wreck',
-                name: 'Wreck',
-                isBuiltIn: true,
-                createdAt: now,
-                updatedAt: now,
-              ),
-              SiteTypeEntity(
-                id: 'lake',
-                name: 'Lake',
-                isBuiltIn: true,
-                createdAt: now,
-                updatedAt: now,
-              ),
+              if (withSiteTypes)
+                SiteTypeEntity(
+                  id: 'wreck',
+                  name: 'Wreck',
+                  isBuiltIn: true,
+                  createdAt: now,
+                  updatedAt: now,
+                ),
+              if (withSiteTypes)
+                SiteTypeEntity(
+                  id: 'lake',
+                  name: 'Lake',
+                  isBuiltIn: true,
+                  createdAt: now,
+                  updatedAt: now,
+                ),
             ],
           ),
           tagsProvider.overrideWith(
@@ -231,13 +235,14 @@ void main() {
                 updatedAt: now,
                 scopes: const {TagScope.dives},
               ),
-              Tag(
-                id: 'site-tag',
-                name: 'To try',
-                createdAt: now,
-                updatedAt: now,
-                scopes: const {TagScope.sites},
-              ),
+              if (withSiteTag)
+                Tag(
+                  id: 'site-tag',
+                  name: 'To try',
+                  createdAt: now,
+                  updatedAt: now,
+                  scopes: const {TagScope.sites},
+                ),
             ],
           ),
         ],
@@ -303,6 +308,155 @@ void main() {
             .selected,
         isTrue,
       );
+    });
+
+    group('All chip (issue #2028)', () {
+      const typeAll = ValueKey('site_filter_type_all');
+      const tagAll = ValueKey('site_filter_tag_all');
+
+      bool selected(WidgetTester tester, Key key) => tester
+          .widget<FilterChip>(
+            find.descendant(
+              of: find.byKey(key),
+              matching: find.byType(FilterChip),
+            ),
+          )
+          .selected;
+
+      Future<void> apply(WidgetTester tester) async {
+        await tester.tap(find.text('Apply Filters'));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('leads the site type row, ticked with no type chosen', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer();
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, typeAll), isTrue);
+        expect(
+          tester.getTopLeft(find.byKey(typeAll)).dx,
+          lessThan(
+            tester.getTopLeft(find.widgetWithText(FilterChip, 'Wreck')).dx,
+          ),
+        );
+      });
+
+      testWidgets('clears chosen types in one tap', (tester) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          filter: const SiteFilterState(siteTypeIds: {'wreck', 'lake'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, typeAll), isFalse);
+        await tester.tap(find.byKey(typeAll));
+        await tester.pumpAndSettle();
+        expect(selected(tester, typeAll), isTrue);
+        expect(
+          tester
+              .widget<FilterChip>(find.widgetWithText(FilterChip, 'Wreck'))
+              .selected,
+          isFalse,
+        );
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).siteTypeIds, isEmpty);
+      });
+
+      testWidgets('a held type keeps the row with no types listed', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          withSiteTypes: false,
+          filter: const SiteFilterState(siteTypeIds: {'gone'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, typeAll), isFalse);
+        await tester.tap(find.byKey(typeAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).siteTypeIds, isEmpty);
+      });
+
+      testWidgets('leads the tag row, ticked with no tag chosen', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer();
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isTrue);
+      });
+
+      testWidgets('clears chosen tags in one tap', (tester) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          filter: const SiteFilterState(tagIds: {'site-tag'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isFalse);
+        await tester.tap(find.byKey(tagAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).tagIds, isEmpty);
+      });
+
+      testWidgets('a held tag with no chip still unticks All', (tester) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          filter: const SiteFilterState(tagIds: {'gone'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isFalse);
+        await tester.tap(find.byKey(tagAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).tagIds, isEmpty);
+      });
+
+      testWidgets('a held tag keeps the row with no site tags left', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(
+          withSiteTag: false,
+          filter: const SiteFilterState(tagIds: {'gone'}),
+        );
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(selected(tester, tagAll), isFalse);
+        await tester.tap(find.byKey(tagAll));
+        await tester.pumpAndSettle();
+        await apply(tester);
+
+        expect(container.read(siteFilterProvider).tagIds, isEmpty);
+      });
+
+      testWidgets('no All chip when there are no site tags', (tester) async {
+        _useTallSurface(tester);
+        final container = await classificationContainer(withSiteTag: false);
+        addTearDown(container.dispose);
+        await _openSheet(tester, container);
+
+        expect(find.byKey(tagAll), findsNothing);
+      });
     });
   });
 

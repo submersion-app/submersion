@@ -9,6 +9,7 @@ const Map<TagScope, String> importTagScopeKeys = {
   TagScope.equipment: 'appliesToEquipment',
   TagScope.media: 'appliesToMedia',
   TagScope.documents: 'appliesToDocuments',
+  TagScope.centers: 'appliesToCenters',
 };
 
 /// Set true on a tag map whose scope flags say only what an existing tag of

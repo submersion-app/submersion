@@ -30,7 +30,10 @@ void main() {
             case 'listPersistedUris':
               return ['content://example/1', 'content://example/2'];
             case 'readBookmarkBytes':
-              return Uint8List.fromList([4, 5, 6]);
+              return {
+                'bytes': Uint8List.fromList([4, 5, 6]),
+                'refreshedBookmark': Uint8List.fromList([7, 7]),
+              };
             case 'readUriBytes':
               return Uint8List.fromList([7, 8, 9]);
             default:
@@ -86,7 +89,9 @@ void main() {
     final result = await platform.readBookmarkBytes(
       Uint8List.fromList([1, 2, 3]),
     );
-    expect(result, [4, 5, 6]);
+    expect(result.bytes, [4, 5, 6]);
+    // A stale bookmark comes back with a fresh one to store (issue #5502).
+    expect(result.refreshedBookmark, [7, 7]);
   });
 
   group('isPersistableUri', () {

@@ -46,7 +46,8 @@ enum SacTrend { rising, steady, falling }
 /// One five-minute slice of SAC. Computed by the engine and used for the
 /// mean, slope and change; not stored.
 class SacBucket {
-  /// Zero-based, so bucket n covers [n * kSacBucketSeconds, (n+1) * ...).
+  /// Zero-based, so bucket n covers the n-th five minutes of the dive's
+  /// underwater time, surface gaps left out (issue #5308).
   final int index;
 
   /// Bar per minute at surface pressure.
@@ -95,8 +96,9 @@ class DiveDerivedMetrics {
   final int? runtimeSeconds;
 
   /// The dive's gas-use window (see `gasUseWindowOf`): how long the diver was
-  /// underwater, with surface runs at the ends left out, and the mean depth
-  /// over it. Null when there is nothing to leave out (issue #2930). Set by
+  /// underwater, with surface runs at the ends and in the middle left out,
+  /// and the mean depth over it. Null when the profile has no sample
+  /// underwater (issues #2930, #5308). Set by
   /// `DerivedMetricsRepository` from the merged profile the dive page shows,
   /// not by the engine, which reads the primary series alone.
   final int? gasUseSeconds;

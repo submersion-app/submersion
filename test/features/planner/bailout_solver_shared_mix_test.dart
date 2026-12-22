@@ -6,6 +6,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 
 /// Bailout cylinders carrying the same mix share the bailout between them
 /// instead of the first one taking all of it (#4138).
@@ -86,12 +87,15 @@ void main() {
 
   test('two identical cylinders of one mix share the bailout evenly', () {
     // Big enough together, not alone: the case the first one overdrew.
-    final outcome = solver.solve(
-      _plan([
-        _bailout('a', volume: 12, pressure: 232),
-        _bailout('b', volume: 12, pressure: 232),
-      ]),
-    )!;
+    // No reserve: this is about capacity; the reserve has its own tests
+    // (bailout_reserve_test.dart, #5425).
+    final outcome =
+        const BailoutSolver(config: PlanEngineConfig(reservePressure: 0)).solve(
+          _plan([
+            _bailout('a', volume: 12, pressure: 232),
+            _bailout('b', volume: 12, pressure: 232),
+          ]),
+        )!;
     final a = _usage(outcome, 'a');
     final b = _usage(outcome, 'b');
 

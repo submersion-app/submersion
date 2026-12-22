@@ -18,6 +18,7 @@ const _linkTables = {
   'course_requirement_dives',
   'dive_buddies',
   'dive_buddy_roles',
+  'dive_center_tags',
   'dive_courses',
   'dive_dive_types',
   'dive_diver_roles',
@@ -25,6 +26,7 @@ const _linkTables = {
   'dive_tags',
   'document_tags',
   'equipment_tags',
+  'media_equipment',
   'media_people',
   'media_species',
   'media_tags',
@@ -73,6 +75,9 @@ const _unexposedTables = {
   'imported_files',
   // Which insights a diver dismissed: screen state.
   'insight_observation_dismissals',
+  // A diver's cover crop and ID practice boxes per species: screen state.
+  'species_covers',
+  'species_practice',
   // Personal notes on a shared library site, keyed by a device-synced id.
   'library_site_notes',
   // Connection configuration, beside the credentials.
@@ -83,6 +88,9 @@ const _unexposedTables = {
   // What a profile hid from itself; visibility already honours it.
   'site_hides',
   'trip_hides',
+  // A diver's defaults for which dive types a site type adds (issue #2026),
+  // a preference like their settings; dive writes apply it.
+  'site_type_dive_types',
 };
 
 void main() {
@@ -253,7 +261,7 @@ void main() {
         .insert(
           DocumentsCompanion.insert(
             id: 'doc',
-            diverId: kDiverA,
+            diverId: const Value(kDiverA),
             type: 'insurance',
             createdAt: t,
             updatedAt: t,

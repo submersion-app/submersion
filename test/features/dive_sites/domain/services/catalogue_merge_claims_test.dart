@@ -122,12 +122,12 @@ void main() {
         _site(
           'a',
           answers: SiteCatalogueAnswers.decode(
-            '{"both":"theirs","seen":["x"]}',
+            '{"both":"theirs","tags":["x"]}',
           ),
         ),
         _site(
           'b',
-          answers: SiteCatalogueAnswers.decode('{"seen":["y"],"more":true}'),
+          answers: SiteCatalogueAnswers.decode('{"tags":["y"],"more":true}'),
         ),
       ],
     );
@@ -137,7 +137,7 @@ void main() {
     expect(claims.answers.unknown, {
       'later': 1,
       'both': 'mine',
-      'seen': ['x'],
+      'tags': ['x'],
       'more': true,
     });
   });

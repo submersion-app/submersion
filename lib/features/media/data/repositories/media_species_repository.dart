@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -11,6 +12,8 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_candidate_group.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 
@@ -26,8 +29,16 @@ import 'package:submersion/features/media/domain/entities/species_tag_chip.dart'
 /// published nothing, because tagging a photo never edits the photo
 /// (issue #1638).
 class MediaSpeciesRepository {
-  AppDatabase get _db => DatabaseService.instance.database;
-  final SyncRepository _syncRepository = SyncRepository();
+  /// [database] is the open logbook unless given: the Identify viewer gives
+  /// its own in-memory one (issue #5122), and sync bookkeeping goes there
+  /// with the rows.
+  MediaSpeciesRepository({AppDatabase? database})
+    : _database = database,
+      _syncRepository = SyncRepository(database: database);
+
+  final AppDatabase? _database;
+  AppDatabase get _db => _database ?? DatabaseService.instance.database;
+  final SyncRepository _syncRepository;
   static const Uuid _uuid = Uuid();
 
   /// Bound-variable budget per `isIn` chunk, well under SQLite's 999 limit.
@@ -36,6 +47,16 @@ class MediaSpeciesRepository {
   /// Ticks whenever `media_species` changes, from any writer.
   Stream<void> watchTagChanges() =>
       _db.tableUpdates(TableUpdateQuery.onTable(_db.mediaSpecies));
+
+  /// Ticks when a dive or a site changes, which is what moves the date and
+  /// site name [getMediaEntriesForSpecies] reads (issue #4740). Narrower than
+  /// the dive detail stream, which also ticks on profile and gear writes.
+  Stream<void> watchDiveAndSiteChanges() => _db.tableUpdates(
+    TableUpdateQuery.allOf([
+      TableUpdateQuery.onTable(_db.dives),
+      TableUpdateQuery.onTable(_db.diveSites),
+    ]),
+  );
 
   Future<List<MediaSpeciesTag>> getTagsForMedia(String mediaId) async {
     final rows =
@@ -78,17 +99,21 @@ class MediaSpeciesRepository {
     bool unconfirmed = false,
     bool createdSighting = false,
     bool createdSpecies = false,
+    String? id,
   }) async {
     final existing = await _findTag(mediaId, speciesId);
     if (existing != null) return _tagFromRow(existing);
 
-    final id = _uuid.v4();
+    // A caller that writes the same tag on several devices (a merge every
+    // polling device makes) gives it one id, so sync folds the copies into
+    // one row rather than keeping a tag per device.
+    final tagId = id ?? _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db
         .into(_db.mediaSpecies)
         .insert(
           MediaSpeciesCompanion(
-            id: Value(id),
+            id: Value(tagId),
             mediaId: Value(mediaId),
             speciesId: Value(speciesId),
             sightingId: Value(sightingId),
@@ -100,13 +125,13 @@ class MediaSpeciesRepository {
         );
     await _syncRepository.markRecordPending(
       entityType: 'mediaSpecies',
-      recordId: id,
+      recordId: tagId,
       localUpdatedAt: now,
     );
     SyncEventBus.notifyLocalChange();
 
     return MediaSpeciesTag(
-      id: id,
+      id: tagId,
       mediaId: mediaId,
       speciesId: speciesId,
       sightingId: sightingId,
@@ -154,6 +179,34 @@ class MediaSpeciesRepository {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Points the tag linking [mediaId] and [speciesId] at [sightingId], or at
+  /// no sighting when null, for media moved onto another dive (issue #5122).
+  /// The tag's "created the sighting" mark goes with the old link: the app
+  /// created that sighting, not the one the tag points at now. No tag, or a
+  /// tag already pointing there, is left alone.
+  Future<void> setTagSighting({
+    required String mediaId,
+    required String speciesId,
+    required String? sightingId,
+  }) async {
+    final existing = await _findTag(mediaId, speciesId);
+    if (existing == null || existing.sightingId == sightingId) return;
+    await (_db.update(
+      _db.mediaSpecies,
+    )..where((t) => t.id.equals(existing.id))).write(
+      MediaSpeciesCompanion(
+        sightingId: Value(sightingId),
+        createdSighting: const Value(null),
+      ),
+    );
+    await _syncRepository.markRecordPending(
+      entityType: 'mediaSpecies',
+      recordId: existing.id,
+      localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    SyncEventBus.notifyLocalChange();
+  }
+
   /// Every tag the app applied that the diver has not confirmed, on the
   /// media of [diveId] when given, else across the log. [diverId] keeps the
   /// log to that diver's dives and the photos on no dive, the library's
@@ -176,7 +229,10 @@ class MediaSpeciesRepository {
       final mine =
           _db.selectOnly(m).join([leftOuterJoin(d, d.id.equalsExp(m.diveId))])
             ..addColumns([m.id])
-            ..where(m.diveId.isNull() | d.diverId.equals(diverId));
+            ..where(
+              (m.diveId.isNull() | d.diverId.equals(diverId)) &
+                  VisibilityFilter.tripMediaVisibleTo(_db, m, diverId),
+            );
       query.where((t) => t.mediaId.isInQuery(mine));
     }
     return (await query.get()).map(_tagFromRow).toList();
@@ -260,8 +316,27 @@ class MediaSpeciesRepository {
     String speciesId, {
     String? diverId,
     String? diveId,
+  }) async => [
+    for (final entry in await getMediaEntriesForSpecies(
+      speciesId,
+      diverId: diverId,
+      diveId: diveId,
+    ))
+      entry.item,
+  ];
+
+  /// [getMediaForSpecies] with each photo's dive date and site name, which
+  /// the species page captions its photos with (issue #4740). The date is
+  /// null for a photo with no dive, and the site name for a dive with no
+  /// site. Each photo appears once.
+  Future<List<MediaLibraryEntry>> getMediaEntriesForSpecies(
+    String speciesId, {
+    String? diverId,
+    String? diveId,
   }) async {
     final m = _db.media;
+    final d = _db.dives;
+    final s = _db.diveSites;
     final query =
         _db.select(m, distinct: true).join([
             innerJoin(
@@ -273,12 +348,12 @@ class MediaSpeciesRepository {
               _db.mediaEnrichment,
               _db.mediaEnrichment.mediaId.equalsExp(m.id),
             ),
-            leftOuterJoin(
-              _db.dives,
-              _db.dives.id.equalsExp(m.diveId),
-              useColumns: false,
-            ),
+            // Only the two columns an entry carries: a dive row is wide,
+            // and DISTINCT compares every column selected.
+            leftOuterJoin(d, d.id.equalsExp(m.diveId), useColumns: false),
+            leftOuterJoin(s, s.id.equalsExp(d.siteId), useColumns: false),
           ])
+          ..addColumns([d.diveDateTime, s.name])
           ..where(
             _db.mediaSpecies.speciesId.equals(speciesId) &
                 _diverScope(diverId) &
@@ -286,16 +361,35 @@ class MediaSpeciesRepository {
                     ? const Constant(true)
                     : m.diveId.equals(diveId)),
           )
-          ..orderBy([OrderingTerm.desc(m.takenAt), OrderingTerm.asc(m.id)]);
+          ..orderBy([
+            OrderingTerm.desc(m.takenAt),
+            OrderingTerm.asc(m.id),
+            // Ties a photo's enrichment rows, so the same one always wins.
+            OrderingTerm.asc(_db.mediaEnrichment.id),
+          ]);
     final rows = await query.get();
-    return rows
-        .map(
-          (row) => mediaItemFromRow(
-            row.readTable(m),
-            row.readTableOrNull(_db.mediaEnrichment),
-          ),
-        )
-        .toList();
+    // media_enrichment is keyed by its own id, so a sync can leave a photo
+    // two rows (one per device that enriched it); keep the photo once.
+    final seen = <String>{};
+    return [
+      for (final row in rows)
+        if (seen.add(row.readTable(m).id)) _speciesEntry(row),
+    ];
+  }
+
+  /// One row of [getMediaEntriesForSpecies] as an entry.
+  MediaLibraryEntry _speciesEntry(TypedResult row) {
+    final diveDateTime = row.read(_db.dives.diveDateTime);
+    return MediaLibraryEntry(
+      item: mediaItemFromRow(
+        row.readTable(_db.media),
+        row.readTableOrNull(_db.mediaEnrichment),
+      ),
+      diveDateTime: diveDateTime == null
+          ? null
+          : wallClockUtcFromMillis(diveDateTime),
+      siteName: row.read(_db.diveSites.name),
+    );
   }
 
   /// Photos the diver could tag with [speciesId]: the photos and videos on
@@ -407,12 +501,21 @@ class MediaSpeciesRepository {
     }).toList();
   }
 
-  /// How many distinct photos on [diveId] are tagged with each species.
-  Future<Map<String, int>> getPhotoCountsBySpeciesForDive(String diveId) async {
+  /// How many distinct photos and videos on [diveId] are tagged with each
+  /// species. Videos are counted apart, so the dive page can call them
+  /// videos (issue #5177); every other tagged item counts as a photo, as
+  /// the dive's species viewer shows it among the photos.
+  Future<Map<String, SpeciesMediaCount>> getMediaCountsBySpeciesForDive(
+    String diveId,
+  ) async {
     final rows = await _db
         .customSelect(
           '''
-      SELECT ms.species_id, COUNT(DISTINCT ms.media_id) AS n
+      SELECT ms.species_id,
+             COUNT(DISTINCT CASE WHEN m.file_type = 'video'
+                                 THEN NULL ELSE ms.media_id END) AS photos,
+             COUNT(DISTINCT CASE WHEN m.file_type = 'video'
+                                 THEN ms.media_id END) AS videos
       FROM media_species ms
       JOIN media m ON m.id = ms.media_id
       WHERE m.dive_id = ?
@@ -423,7 +526,10 @@ class MediaSpeciesRepository {
         .get();
     return {
       for (final row in rows)
-        row.read<String>('species_id'): row.read<int>('n'),
+        row.read<String>('species_id'): SpeciesMediaCount(
+          photos: row.read<int>('photos'),
+          videos: row.read<int>('videos'),
+        ),
     };
   }
 
@@ -437,7 +543,8 @@ class MediaSpeciesRepository {
   }) async {
     if (speciesIds != null && speciesIds.isEmpty) return const {};
     final diverClause = diverId != null
-        ? 'AND (m.dive_id IS NULL OR d.diver_id = ?)'
+        ? 'AND (m.dive_id IS NULL OR d.diver_id = ?) '
+              'AND ${VisibilityFilter.tripMediaVisibleSql('m', '?')}'
         : '';
     final speciesClause = speciesIds == null
         ? ''
@@ -459,7 +566,11 @@ class MediaSpeciesRepository {
       ) WHERE rn = 1
     ''',
           variables: [
-            if (diverId != null) Variable.withString(diverId),
+            // The dive and the trip halves of the diver clause.
+            if (diverId != null) ...[
+              Variable.withString(diverId),
+              Variable.withString(diverId),
+            ],
             ...?speciesIds?.map(Variable.withString),
           ],
         )
@@ -515,7 +626,8 @@ class MediaSpeciesRepository {
 
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
-    return _db.media.diveId.isNull() | _db.dives.diverId.equals(diverId);
+    return (_db.media.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+        VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId);
   }
 
   Future<MediaSpecy?> _findTag(String mediaId, String speciesId) =>

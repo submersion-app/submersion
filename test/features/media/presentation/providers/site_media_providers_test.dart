@@ -8,8 +8,10 @@ import 'package:submersion/features/media/presentation/providers/site_media_prov
 
 class _StubMediaRepository extends MediaRepository {
   @override
-  Future<List<MediaItem>> getMediaForSite(String siteId) async =>
-      const <MediaItem>[];
+  Future<List<MediaItem>> getMediaForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async => const <MediaItem>[];
 }
 
 /// Records the site unlinks routed through the notifier.

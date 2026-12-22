@@ -218,15 +218,7 @@ class _FullscreenSiteScapePageState
                   onTap: (_, latLng) => _onMapTap(context, latLng),
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
-                    ),
-                  ),
-                  BathymetryDepthOverlayLayer(location: site.location),
+                  const SubmersionMapLayers(overlays: MapOverlayScope.all),
                   _markers(context, site),
                   MarkerLayer(
                     markers: [

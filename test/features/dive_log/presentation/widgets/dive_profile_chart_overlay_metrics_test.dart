@@ -19,6 +19,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/deco_stop_band.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -87,6 +88,8 @@ Widget _harness({
   void Function(List<TooltipRow>? rows)? onTooltipData,
   double width = 400,
   ProfileAnalysis? overlayAnalysis,
+  List<double>? decoStopCurve,
+  bool? hasComputerStopInfo,
 }) {
   return ProviderScope(
     child: MaterialApp(
@@ -99,6 +102,8 @@ Widget _harness({
           height: 300,
           child: DiveProfileChart(
             profile: _profile(),
+            decoStopCurve: decoStopCurve,
+            hasComputerStopInfo: hasComputerStopInfo,
             overlays: [
               ChartSourceOverlay(
                 sourceId: 'src-b',
@@ -394,4 +399,102 @@ void main() {
     expect(density, hasLength(1));
     expect(density.single.isCurved, isTrue);
   });
+
+  // Beside a source with computer deco data the switch stays on DC, so the
+  // calculated stops of a source without any must not be drawn (#5288).
+  for (final (name, activeHas, overlayHas, overlayShown, activeShown) in [
+    ('overlay without deco data', true, false, false, true),
+    ('active source without deco data', false, true, true, false),
+    ('both without deco data', false, false, true, true),
+    ('both with deco data', true, true, true, true),
+  ]) {
+    testWidgets('deco stops on DC: $name', (tester) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      List<TooltipRow>? rows;
+      await tester.pumpWidget(
+        _harness(
+          onTooltipData: (r) => rows = r,
+          decoStopCurve: List.filled(_n, 3.0),
+          hasComputerStopInfo: activeHas,
+          overlayAnalysis: _fullOverlayAnalysis().copyWith(
+            hasComputerStopInfo: overlayHas,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final data = tester.widget<LineChart>(find.byType(LineChart).first).data;
+      final depthBar = data.lineBarsData.first;
+      data.lineTouchData.touchCallback!(
+        FlPanDownEvent(DragDownDetails()),
+        LineTouchResponse(
+          touchLocation: Offset.zero,
+          touchChartCoordinate: Offset.zero,
+          lineBarSpots: <TouchLineBarSpot>[
+            TouchLineBarSpot(depthBar, 0, depthBar.spots[5], 0),
+          ],
+        ),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(DiveProfileChart)),
+      );
+      final labels = {for (final r in rows!) r.label};
+
+      expect(labels.contains(l10n.diveLog_tooltip_decoStop), activeShown);
+      expect(
+        labels.contains('${l10n.diveLog_tooltip_decoStop} · Overlay'),
+        overlayShown,
+      );
+    });
+  }
+
+  testWidgets(
+    'the deco stop dot goes when the touched stop is hidden (#5288)',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget harness({required bool overlayHas}) => _harness(
+        onTooltipData: (_) {},
+        decoStopCurve: List.filled(_n, 3.0),
+        hasComputerStopInfo: false,
+        overlayAnalysis: _fullOverlayAnalysis().copyWith(
+          hasComputerStopInfo: overlayHas,
+        ),
+      );
+      final dot = find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.constraints == BoxConstraints.tight(const Size.square(10)) &&
+            w.decoration ==
+                const BoxDecoration(
+                  color: decoStopBandColor,
+                  shape: BoxShape.circle,
+                ),
+      );
+      await tester.pumpWidget(harness(overlayHas: false));
+      await tester.pumpAndSettle();
+
+      final data = tester.widget<LineChart>(find.byType(LineChart).first).data;
+      final depthBar = data.lineBarsData.first;
+      data.lineTouchData.touchCallback!(
+        FlPanDownEvent(DragDownDetails()),
+        LineTouchResponse(
+          touchLocation: Offset.zero,
+          touchChartCoordinate: Offset.zero,
+          lineBarSpots: <TouchLineBarSpot>[
+            TouchLineBarSpot(depthBar, 0, depthBar.spots[5], 0),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(dot, findsOneWidget);
+
+      await tester.pumpWidget(harness(overlayHas: true));
+      await tester.pump();
+      expect(dot, findsNothing);
+    },
+  );
 }

@@ -220,10 +220,12 @@ void main() {
     );
     final video = views.singleWhere((v) => v.item.id == 'v1');
     expect(video.thumbnail, isTrue);
-    // The display in pixels: a point-sized poster is a third of the screen's
-    // resolution at 3x, and a window-sized one would be fetched again on
-    // every frame of a desktop window resize.
-    expect(video.targetSize, const Size(3456, 2234));
+    // The whole display, in points: the view asks for the screen's pixels
+    // itself (issue #5258), so the poster is the display's resolution, and a
+    // window-sized one would be fetched again on every frame of a desktop
+    // window resize.
+    final display = tester.view.display;
+    expect(video.targetSize, display.size / display.devicePixelRatio);
     final photo = views.singleWhere((v) => v.item.id == 'm2');
     expect(
       photo.thumbnail,

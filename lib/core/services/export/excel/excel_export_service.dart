@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/services/export/excel/excel_dive_range_cells.dart';
 import 'package:submersion/core/services/export/excel/maintenance_excel_export_service.dart';
 import 'package:submersion/core/services/export/excel/observations_excel_export_service.dart';
 import 'package:submersion/core/services/export/excel/pre_dive_excel_export_service.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.da
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 /// Handles Excel export with multiple worksheet sheets.
 class ExcelExportService {
@@ -274,6 +276,7 @@ class ExcelExportService {
       'Boat Name',
       'Boat Captain',
       'Surface Conditions',
+      ...swellHeaders(depthUnit),
     ];
 
     for (var col = 0; col < headers.length; col++) {
@@ -303,14 +306,7 @@ class ExcelExportService {
         convertTemperature(dive.airTemp, temperatureUnit),
         dive.visibilityMeters?.toStringAsFixed(1) ?? '',
         dive.visibility?.displayName ?? '',
-        // Empty beside a measurement, which every reader prefers.
-        if (dive.visibilityMeters == null) ...[
-          dive.visibilityMinMeters?.toStringAsFixed(1) ?? '',
-          dive.visibilityMaxMeters?.toStringAsFixed(1) ?? '',
-        ] else ...[
-          '',
-          '',
-        ],
+        ...visibilityRangeCells(dive),
         dive.diveTypeNamesFrom(diveTypesById).join('; '),
         dive.diveMode.displayName,
         dive.resolvedBuddyNames,
@@ -332,6 +328,7 @@ class ExcelExportService {
         dive.boatName ?? '',
         dive.boatCaptain ?? '',
         dive.surfaceConditions ?? '',
+        ...swellCells(dive, depthUnit),
       ];
 
       for (var col = 0; col < rowData.length; col++) {
@@ -684,16 +681,16 @@ class ExcelExportService {
           ccrCount++;
         } else if (dive.diveMode == DiveMode.scr) {
           scrCount++;
-        } else if (dive.breathingTanks case [final primaryTank, ...]) {
-          if (primaryTank.gasMix.he > 0) {
-            trimixCount++;
-          } else if (primaryTank.gasMix.o2 > 22) {
-            eanCount++;
-          } else {
-            airCount++;
-          }
         } else {
-          airCount++;
+          // Its bottom gas names the dive, as Insights counts it (#5510).
+          switch (DiveGasClass.of(dive.tanks, diveMode: dive.diveMode)) {
+            case DiveGasClass.trimix:
+              trimixCount++;
+            case DiveGasClass.nitrox:
+              eanCount++;
+            case DiveGasClass.air || null:
+              airCount++;
+          }
         }
       }
 

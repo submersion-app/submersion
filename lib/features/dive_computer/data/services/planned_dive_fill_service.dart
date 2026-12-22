@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
@@ -9,7 +10,10 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// What one fill wrote, enough to undo it.
@@ -89,11 +93,40 @@ class PlannedDiveFillService {
       await _dives.deleteGasSwitchesForDive(targetDiveId);
 
       // 2. Measured facts onto the row, tanks reconciled by serial then mix.
-      final mergedTanks = _mergeTanks(planned.tanks, dive.tanks);
+      //    End pressures are read with the plan's own diver's surfacing
+      //    setting, not the one the download was parsed with (issue #5000).
+      final atSurfacing = await _import.loadTrimTankPressureAtSurfacing(
+        planned.diverId,
+      );
+      final (tanks: mergedTanks, :replaced) = _mergeTanks(planned.tanks, [
+        for (final tank in dive.tanks)
+          tank.endPressureFor(atSurfacing: atSurfacing),
+      ]);
+      // The computer's bottom time, else the profile's, as a fresh download
+      // gets: durationSeconds is the runtime, ascent and stops included
+      // (issue #5184). The attach below leaves an existing row's alone.
+      final bottomSeconds = BottomTimeCalculator.secondsForRecordedDive(
+        reportedSeconds: dive.bottomTimeSeconds,
+        samples: [
+          for (final p in dive.profile)
+            (timestamp: p.timeSeconds, depth: p.depth),
+        ],
+        totalDurationSeconds: dive.durationSeconds,
+      );
+      // None measured: a bottom time the diver set by hand stays theirs,
+      // while the planner's own goes with its curve.
+      final clearPlannedBottomTime =
+          bottomSeconds == null &&
+          !HandSetMarks.decode(
+            planned.handSetFields,
+          ).contains(HandSetField.bottomTime.name);
       final measured = planned.copyWith(
         entryTime: dive.startTime,
         exitTime: dive.startTime.add(Duration(seconds: dive.durationSeconds)),
-        bottomTime: Duration(seconds: dive.durationSeconds),
+        bottomTime: bottomSeconds == null
+            ? null
+            : Duration(seconds: bottomSeconds),
+        clearBottomTime: clearPlannedBottomTime,
         runtime: Duration(seconds: dive.durationSeconds),
         maxDepth: dive.maxDepth,
         avgDepth: dive.avgDepth ?? planned.avgDepth,
@@ -109,6 +142,30 @@ class PlannedDiveFillService {
         profile: const [],
       );
       await _dives.updateDive(measured);
+      // The plan's hand-set values the download just replaced are the
+      // computer's now, so their marks go (issue #4909); a value the
+      // download did not report stays the diver's, mark and all.
+      await clearHandSetMarks(db, targetDiveId, {
+        HandSetField.entryTime,
+        HandSetField.exitTime,
+        if (bottomSeconds != null) HandSetField.bottomTime,
+        HandSetField.runtime,
+        HandSetField.maxDepth,
+        HandSetField.diveMode,
+        if (dive.avgDepth != null) HandSetField.avgDepth,
+        if (dive.minTemperature != null) HandSetField.waterTemp,
+        if (dive.gfLow != null) HandSetField.gradientFactorLow,
+        if (dive.gfHigh != null) HandSetField.gradientFactorHigh,
+        if (dive.decoAlgorithm != null) HandSetField.decoAlgorithm,
+        if (dive.decoConservatism != null) HandSetField.decoConservatism,
+      });
+      // And a planned cylinder's pressures the download reported are the
+      // computer's too (issue #5057).
+      await clearCylinderHandSetMarks(
+        db,
+        replaced,
+        issueRowClock: SyncRepository(database: db).issueRowClock,
+      );
 
       // 3. Attach the download to this dive by id: profile, pressures,
       //    switches, events, the data source with its fingerprint, and the
@@ -130,6 +187,7 @@ class PlannedDiveFillService {
         descriptorProduct: descriptorProduct,
         descriptorModel: descriptorModel,
         libdivecomputerVersion: libdivecomputerVersion,
+        diverId: planned.diverId,
       );
       await _computers.attributeDiveToComputer(
         diveId: targetDiveId,
@@ -173,12 +231,14 @@ class PlannedDiveFillService {
   /// (0.5 percent), receive the downloaded pressures; unmatched downloaded
   /// tanks are appended with fresh ids, since updateDive rejects blank ones,
   /// keeping the role the computer resolved.
-  List<DiveTank> _mergeTanks(
-    List<DiveTank> planned,
-    List<DownloadedTank> downloaded,
-  ) {
+  ///
+  /// [replaced] names, by planned tank id, the values the download wrote
+  /// over the plan's.
+  ({List<DiveTank> tanks, Map<String, Set<CylinderHandSetField>> replaced})
+  _mergeTanks(List<DiveTank> planned, List<DownloadedTank> downloaded) {
     final remaining = [...downloaded];
     final merged = <DiveTank>[];
+    final replaced = <String, Set<CylinderHandSetField>>{};
     for (final tank in planned) {
       DownloadedTank? hit;
       final wantedSerial = normalizeTransmitterSerial(tank.transmitterSerial);
@@ -202,6 +262,10 @@ class PlannedDiveFillService {
         continue;
       }
       remaining.remove(hit);
+      replaced[tank.id] = {
+        if (hit.startPressure != null) CylinderHandSetField.startPressure,
+        if (hit.endPressure != null) CylinderHandSetField.endPressure,
+      };
       merged.add(
         tank.copyWith(
           startPressure: hit.startPressure ?? tank.startPressure,
@@ -231,6 +295,6 @@ class PlannedDiveFillService {
         ),
       );
     }
-    return merged;
+    return (tanks: merged, replaced: replaced);
   }
 }

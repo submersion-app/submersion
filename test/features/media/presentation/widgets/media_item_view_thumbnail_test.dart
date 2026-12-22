@@ -26,7 +26,10 @@ void main() {
     WidgetTester tester, {
     required bool thumbnail,
     Size? targetSize,
+    double dpr = 1,
   }) async {
+    tester.view.devicePixelRatio = dpr;
+    addTearDown(tester.view.resetDevicePixelRatio);
     final base = await getBaseOverrides();
     resolver = FakeLocalFileResolver(BytesData(bytes: onePixelPng()));
     await tester.pumpWidget(
@@ -66,6 +69,49 @@ void main() {
 
     expect(resolver.resolvedThumbnailTargets, [const Size(200, 200)]);
     expect(resolver.resolvedFullSize, isEmpty);
+  });
+
+  // targetSize is in logical points, as the decode bound reads it; the
+  // source is asked in device pixels, so a thumbnail is as sharp as the
+  // screen draws it (issue #5258). Callers no longer multiply by the ratio.
+  testWidgets('a thumbnail asks its source for the size in device pixels', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      thumbnail: true,
+      targetSize: const Size(200, 100),
+      dpr: 2,
+    );
+
+    expect(resolver.resolvedThumbnailTargets, [const Size(400, 200)]);
+  });
+
+  testWidgets('an unsized thumbnail asks for the default in device pixels', (
+    tester,
+  ) async {
+    await pumpView(tester, thumbnail: true, dpr: 3);
+
+    expect(resolver.resolvedThumbnailTargets, [kDefaultThumbnailTarget * 3]);
+  });
+
+  testWidgets('a thumbnail asks again when the screen ratio changes', (
+    tester,
+  ) async {
+    await pumpView(
+      tester,
+      thumbnail: true,
+      targetSize: const Size(100, 100),
+      dpr: 2,
+    );
+    // A window dragged to a screen with another ratio.
+    tester.view.devicePixelRatio = 3;
+    await tester.pumpAndSettle();
+
+    expect(resolver.resolvedThumbnailTargets, [
+      const Size(200, 200),
+      const Size(300, 300),
+    ]);
   });
 
   testWidgets('an unsized thumbnail request still resolves a thumbnail, not '

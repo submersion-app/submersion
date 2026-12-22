@@ -6,12 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/entities/node_ref.dart';
 import 'package:submersion/features/connections/presentation/widgets/open_in_connections.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_new_sitting.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
@@ -21,11 +24,18 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/gear_here_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_bought_from_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/prices_section.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_prices_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_tags_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
+import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_delete_usage.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -37,6 +47,15 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_cards.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_rental_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_photos_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_photos_section.dart';
+import 'package:submersion/features/media/domain/value_objects/dive_media_scope.dart';
+import 'package:submersion/features/media/presentation/providers/dive_center_media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/dive_scoped_media_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/dive_photos_card.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_header_location.dart';
 import 'package:submersion/features/documents/presentation/editing/record_document_links_sitting.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
@@ -44,26 +63,24 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_fade.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
-import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
+import 'package:submersion/shared/widgets/record_editing/record_creating.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
-import 'package:submersion/shared/widgets/record_editing/unlock_record_editing_flag.dart';
 
+part 'dive_center_detail_page_body.dart';
+part 'dive_center_detail_page_creating.dart';
 part 'dive_center_detail_page_dives.dart';
 part 'dive_center_detail_page_editing.dart';
 
-/// A dive centre's page. Behind phase 3's switch ([unlockEditing]) it
-/// opens locked and edits in place (issue #4527).
+/// A dive centre's page. It opens locked and edits in place (issue
+/// #4527).
 
 class DiveCenterDetailPage extends ConsumerStatefulWidget {
   final String centerId;
   final bool embedded;
   final VoidCallback? onDeleted;
-
-  /// Whether the page edits in place: phase 3's switch.
-  final bool unlockEditing;
 
   /// Opens unlocked, as the old edit address asks (`?mode=edit`).
   final bool openUnlocked;
@@ -71,15 +88,38 @@ class DiveCenterDetailPage extends ConsumerStatefulWidget {
   /// Told when a sitting the page opened unlocked ends.
   final VoidCallback? onSittingEnded;
 
+  /// A new dive centre (issue #4527, phase 3, plan 11): the page opened
+  /// unlocked on a centre not yet created.
+  final bool newDiveCenter;
+
+  /// The pane's own: given the new centre's id once created.
+  final void Function(String centerId)? onCreated;
+
+  /// The pane's own: told when a new centre's page leaves uncreated.
+  final VoidCallback? onCreateCancelled;
+
   const DiveCenterDetailPage({
     super.key,
     required this.centerId,
     this.embedded = false,
     this.onDeleted,
-    this.unlockEditing = kUnlockRecordEditing,
     this.openUnlocked = false,
     this.onSittingEnded,
-  });
+  }) : newDiveCenter = false,
+       onCreated = null,
+       onCreateCancelled = null;
+
+  /// A new dive centre's page.
+  const DiveCenterDetailPage.newDiveCenter({
+    super.key,
+    this.embedded = false,
+    this.onCreated,
+    this.onCreateCancelled,
+  }) : newDiveCenter = true,
+       centerId = '',
+       onDeleted = null,
+       openUnlocked = false,
+       onSittingEnded = null;
 
   @override
   ConsumerState<DiveCenterDetailPage> createState() =>
@@ -90,7 +130,9 @@ class _DiveCenterDetailPageState extends ConsumerState<DiveCenterDetailPage>
     with
         RecordEditHost<DiveCenterDetailPage, DiveCenter>,
         RecordOpenUnlocked<DiveCenterDetailPage, DiveCenter>,
-        _DiveCenterDetailPageEditing {
+        _DiveCenterDetailPageEditing,
+        RecordCreating<DiveCenterDetailPage, DiveCenter>,
+        _DiveCenterDetailPageCreating {
   bool _hasRedirected = false;
 
   @override
@@ -101,6 +143,9 @@ class _DiveCenterDetailPageState extends ConsumerState<DiveCenterDetailPage>
 
   @override
   Widget build(BuildContext context) {
+    if (isCreating) {
+      return newRecordWaiting(context) ?? _centerPage(newRecordSeed!);
+    }
     // Desktop redirect: a root visit (deep link, sidebar) moves into the
     // master-detail split. A pushed page, opened from a dive's details
     // say, stays put: the redirect's go() would erase the page under it
@@ -125,7 +170,7 @@ class _DiveCenterDetailPageState extends ConsumerState<DiveCenterDetailPage>
     }
 
     final centerAsync = ref.watch(diveCenterByIdProvider(widget.centerId));
-    if (hostsEditing) followStored(diveCenterByIdProvider(widget.centerId));
+    followStored(diveCenterByIdProvider(widget.centerId));
 
     return centerAsync.when(
       loading: () => widget.embedded
@@ -160,133 +205,7 @@ class _DiveCenterDetailPageState extends ConsumerState<DiveCenterDetailPage>
                 );
         }
 
-        if (hostsEditing) openUnlockedOnce(stored);
-        final center = hostsEditing ? shownRecord(stored) : stored;
-        final units = ref.watch(unitFormatterProvider);
-        final body = SingleChildScrollView(
-          controller: DetailScrollController.maybeOf(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (center.hasCoordinates ||
-                  _showsWhileEmpty(DiveCenterCardId.map))
-                _framed(
-                  DiveCenterCardId.map,
-                  center.hasCoordinates
-                      ? Stack(
-                          children: [
-                            _MapSection(center: center),
-                            if (_pencil(DiveCenterCardId.map) case final p?)
-                              Positioned(
-                                top: 24,
-                                left: 24,
-                                child: Material(
-                                  shape: const StadiumBorder(),
-                                  child: p,
-                                ),
-                              ),
-                          ],
-                        )
-                      : const SizedBox(height: 16),
-                ),
-              _framed(
-                DiveCenterCardId.header,
-                _HeaderSection(
-                  center: center,
-                  pencil: _pencil(DiveCenterCardId.header),
-                ),
-              ),
-              const Divider(height: 32),
-              _framed(
-                DiveCenterCardId.contact,
-                _ContactSection(
-                  center: center,
-                  units: units,
-                  pencil: _pencil(DiveCenterCardId.contact),
-                  // Shown though empty while brought in from the strip, or,
-                  // unlocked, while it holds a value it cannot show (one
-                  // fill time), so it can be reached to fix it.
-                  showEmpty:
-                      _showsWhileEmpty(DiveCenterCardId.contact) ||
-                      (isSittingOpen &&
-                          !diveCenterEditCards[DiveCenterCardId.contact]!
-                              .isEmpty(center)),
-                ),
-              ),
-              if (center.notes.isNotEmpty ||
-                  _showsWhileEmpty(DiveCenterCardId.notes)) ...[
-                const Divider(height: 32),
-                _framed(
-                  DiveCenterCardId.notes,
-                  _NotesSection(
-                    notes: center.notes,
-                    pencil: _pencil(DiveCenterCardId.notes),
-                  ),
-                ),
-              ],
-              const Divider(height: 32),
-              _framed(
-                DiveCenterCardId.documents,
-                DocumentsSection<DiveCenter>(
-                  owner: DocumentOwner(
-                    DocumentOwnerKind.diveCenter,
-                    widget.centerId,
-                  ),
-                ),
-              ),
-              _calculated(GearHereSection(centerId: widget.centerId)),
-              const Divider(height: 32),
-              _framed(
-                DiveCenterCardId.rentalGear,
-                RentalGearSection(
-                  centerId: widget.centerId,
-                  readOnly: hostsEditing,
-                  shown: maybeEditController?.session,
-                ),
-              ),
-              const Divider(height: 32),
-              _calculated(_DivesSection(centerId: widget.centerId)),
-              const SizedBox(height: 32),
-            ],
-          ),
-        );
-
-        if (widget.embedded) {
-          final header = _buildEmbeddedHeader(context, center, stored: stored);
-          if (hostsEditing) {
-            return editPane(header: header, shown: center, content: body);
-          }
-          return Column(
-            children: [
-              header,
-              Expanded(child: body),
-            ],
-          );
-        }
-
-        final bar = AppBar(
-          title: Text(center.name),
-          actions: [
-            if (hostsEditing) lockButton(center),
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: context.l10n.diveCenters_tooltip_edit,
-              // Where the page edits in place, Edit unlocks it.
-              onPressed: hostsEditing
-                  ? () => editController.unlock(center)
-                  : () => context.push('/dive-centers/${widget.centerId}/edit'),
-            ),
-            _buildMoreMenu(context, center),
-          ],
-        );
-        if (!hostsEditing) return Scaffold(appBar: bar, body: body);
-        return editScaffold(
-          record: stored,
-          shown: center,
-          lockedBar: bar,
-          unlockedActions: [_buildMoreMenu(context, center)],
-          content: body,
-        );
+        return _centerPage(stored);
       },
     );
   }
@@ -295,7 +214,7 @@ class _DiveCenterDetailPageState extends ConsumerState<DiveCenterDetailPage>
 class _HeaderSection extends StatelessWidget {
   final DiveCenter center;
 
-  /// The card's pencil, where the page edits in place.
+  /// The card's pencil.
   final Widget? pencil;
 
   const _HeaderSection({required this.center, this.pencil});
@@ -364,23 +283,7 @@ class _HeaderSection extends StatelessWidget {
           ),
           if (center.displayLocation != null) ...[
             const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  size: 20,
-                  color: Theme.of(context).colorScheme.outline,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    center.displayLocation!,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ),
-              ],
-            ),
+            DiveCenterHeaderLocation(center: center),
           ],
           if (center.hasStreetAddress) ...[
             const SizedBox(height: 8),
@@ -430,7 +333,7 @@ class _ContactSection extends StatelessWidget {
   final DiveCenter center;
   final UnitFormatter units;
 
-  /// The card's pencil, where the page edits in place.
+  /// The card's pencil.
   final Widget? pencil;
 
   /// Whether the title shows when there is nothing under it.
@@ -615,7 +518,7 @@ class _ContactTile extends StatelessWidget {
 class _NotesSection extends StatelessWidget {
   final String notes;
 
-  /// The card's pencil, where the page edits in place.
+  /// The card's pencil.
   final Widget? pencil;
 
   const _NotesSection({required this.notes, this.pencil});
@@ -688,7 +591,7 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                   ),
                 ),
                 children: [
-                  submersionTileLayer(ref),
+                  const SubmersionMapLayers(overlays: MapOverlayScope.none),
                   MarkerLayer(
                     markers: [
                       Marker(
@@ -723,7 +626,7 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                       ),
                     ],
                   ),
-                  const MapAttribution(),
+                  const MapAttribution(overlays: MapOverlayScope.none),
                 ],
               ),
             ),
@@ -787,7 +690,8 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                 // page's ref, which would not rebuild the pushed route when
                 // the style switcher below changes the map style.
                 Consumer(
-                  builder: (context, ref, _) => submersionTileLayer(ref),
+                  builder: (context, ref, _) =>
+                      const SubmersionMapLayers(overlays: MapOverlayScope.all),
                 ),
                 MarkerLayer(
                   markers: [

@@ -13,6 +13,7 @@ const _abbreviation =
     'Gas, tank, mode or measurement abbreviation divers use untranslated';
 const _exampleAddress = 'Example address shown in a hint';
 const _technology = 'Technology or file format name';
+const _citation = 'Title of a cited source, kept as it is published';
 const _s3Field =
     'S3 credential field named as the provider\'s console names it';
 const _dutchItem = 'Dutch uses "item" as a loanword throughout app_nl.arb';
@@ -79,6 +80,8 @@ const Map<String, String> keptEnglishValues = {
   'decoCalculator_ppO2Danger@fr': _sameWord,
   'dive3d_tissue_tooltipHalfTime': _units,
   'diveCenters_hint_email': _exampleAddress,
+  'diveSites_edit_contact_email_hint': _exampleAddress,
+  'diveSites_edit_contact_website_hint': _exampleAddress,
   'diveCenters_hint_website': _exampleAddress,
   'diveComputer_connectionType_ble': _technology,
   'diveComputer_connectionType_wifi': _technology,
@@ -95,6 +98,7 @@ const Map<String, String> keptEnglishValues = {
   'diveLog_ccr_sectionSetpoints@pt': _setpoint,
   'diveLog_deco_badge_noDeco@it': _loanword,
   'diveLog_detail_serialNumber@de': _germanSerial,
+  'diveLog_detail_sightingVideos@de': _sameWord,
   'diveLog_detail_weatherSourceOpenMeteo@de': _sameWord,
   'diveLog_detail_weatherSourceOpenMeteo@it': _sameWord,
   'diveLog_detail_weatherSourceOpenMeteo@nl': _sameWord,
@@ -105,7 +109,6 @@ const Map<String, String> keptEnglishValues = {
   'diveLog_export_uddfDescription@it': _technology,
   'diveLog_o2tox_label_maxPpO2@hu': _abbreviation,
   'diveLog_o2tox_label_maxPpO2@nl': _abbreviation,
-  'diveLog_search_gasTrimix': _abbreviation,
   'diveLog_sources_minutes@es': _units,
   'diveLog_sources_minutes@it': _units,
   'diveLog_sources_minutes@nl': _units,
@@ -149,8 +152,6 @@ const Map<String, String> keptEnglishValues = {
   'enum_pdfPageSize_letter_description': _units,
   'enum_siteField_maxDepth_short@nl': _abbreviation,
   'enum_siteField_minDepth_short@nl': _abbreviation,
-  'enum_tankRole_pony@fr': _loanword,
-  'enum_tankRole_pony@it': _loanword,
   'enum_tripField_maxDepth_short@nl': _abbreviation,
   'enum_weatherSource_openMeteo': _brand,
   'equipment_figure_summary@nl': _dutchItem,
@@ -195,7 +196,6 @@ const Map<String, String> keptEnglishValues = {
   'maps_offline_regionInfo@pt': _loanword,
   'media_map_placeItemCount@nl': _dutchItem,
   'media_photoPicker_files_itemCount@nl': _dutchItem,
-  'media_siteAttachment_pageCount@fr': _sameWord,
   'media_timeInDive_fieldHint': _units,
   'navShortcut_cnsOtu': _abbreviation,
   'navTrack_list_durationHours@de': _units,
@@ -211,6 +211,8 @@ const Map<String, String> keptEnglishValues = {
   'navTrack_section_trackCount@nl': _trackWord,
   'o2Toxicity_start@de': _abbreviation,
   'o2Toxicity_start@nl': _abbreviation,
+  'o2Toxicity_esotStart@de': _abbreviation,
+  'o2Toxicity_esotStart@nl': _abbreviation,
   'passport_fill_analysis': _abbreviation,
   'pdf_equipmentSets@de': _sameWord,
   'pdf_equipmentSets@nl': _sameWord,
@@ -267,7 +269,6 @@ const Map<String, String> keptEnglishValues = {
   'transfer_export_uddfSubtitle@it': _technology,
   'transfer_importCloud_divelogsTitle': _brand,
   'trips_day_photoCount@fr': _sameWord,
-  'trips_detail_preDive_action@nl': _loanword,
   'units_profileMetric_gPerL': _units,
   'universalImport_compare_serial@de': _germanSerial,
   'web_googleClientId_hint': _exampleAddress,
@@ -275,4 +276,27 @@ const Map<String, String> keptEnglishValues = {
   'equipment_photos_checkInCaption@de': _loanword,
   'equipment_photos_checkInCaption@nl': _loanword,
   'media_gearGallery_count@fr': _sameWord,
+  // Japanese (#4833): Japanese technical divers use the GF and MOD
+  // abbreviations as written, and course and format names stay as published.
+  'diveLog_bulkExport_uddfDescription@ja': _technology,
+  'diveLog_export_uddfDescription@ja': _technology,
+  'transfer_export_uddfSubtitle@ja': _technology,
+  'divePlanner_label_gfHigh@ja': _abbreviation,
+  'divePlanner_label_gfLow@ja': _abbreviation,
+  'enum_diveField_gradientFactorHigh@ja': _abbreviation,
+  'enum_diveField_gradientFactorLow@ja': _abbreviation,
+  'rules_field_gradientFactorHigh@ja': _abbreviation,
+  'rules_field_gradientFactorLow@ja': _abbreviation,
+  'settings_decompression_dialog_gfHigh@ja': _abbreviation,
+  'settings_decompression_dialog_gfLow@ja': _abbreviation,
+  'settings_decompression_ccrDialog_diluentMod@ja': _abbreviation,
+  'enum_certificationLevel_cmas3StarDiverAssistantInstructor@ja': _course,
+  'enum_certificationLevel_cmas4StarDiverAssistantInstructor@ja': _course,
+  'settings_dataSources_appleHealth_title@ja': _brand,
+  'settings_decompression_cnsMethodSourceShearwater@ja': _citation,
+  'settings_decompression_cnsMethodSourceTheoreticalDiver@ja': _citation,
+  'divePlanner_maxDuration_found@de': _units,
+  'divePlanner_maxDuration_found@fr': _units,
+  'divePlanner_maxDuration_found@it': _units,
+  'divePlanner_maxDuration_found@nl': _units,
 };

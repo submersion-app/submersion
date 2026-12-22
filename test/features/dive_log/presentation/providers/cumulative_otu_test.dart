@@ -16,15 +16,5 @@ void main() {
       const dive3 = O2Exposure(otu: 52.0, otuStart: 83.0);
       expect(dive3.otuDaily, equals(135.0));
     });
-
-    test('otuDailyPercentOfLimit should show correct percentage', () {
-      const exposure = O2Exposure(otu: 50.0, otuStart: 250.0);
-      // otuDaily = 300, limit = 300, so 100%
-      expect(exposure.otuDailyPercentOfLimit, equals(100.0));
-    });
-
-    test('weekly OTU limit constant should be 850', () {
-      expect(O2Exposure.weeklyOtuLimit, equals(850.0));
-    });
   });
 }

@@ -49,6 +49,7 @@ void main() {
     'ssi_skills_update',
     'generic_refresher',
     'iart_refresher',
+    'more_agencies_refresher',
   ]) {
     test('$id covers every ladder rung of its agencies', () async {
       final scope = await scopeOf(id);
@@ -104,6 +105,7 @@ void main() {
         'generic_refresher',
         'tdi_refresher',
         'iart_refresher',
+        'more_agencies_refresher',
       ])
         ...(await scopeOf(id)).agencies,
     };

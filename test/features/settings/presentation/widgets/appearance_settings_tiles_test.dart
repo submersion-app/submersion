@@ -65,25 +65,54 @@ void main() {
     _prefs = await SharedPreferences.getInstance();
   });
 
-  group('AppearanceGeneralTiles', () {
-    testWidgets('the country flags switch is on by default and saves off', (
-      tester,
-    ) async {
-      final notifier = await _pumpGeneralTiles(tester);
-      final tile = find.widgetWithText(SwitchListTile, 'Country flags');
-
-      expect(tile, findsOneWidget);
-      expect(
-        find.text('Show a small flag beside site locations and trips'),
-        findsOneWidget,
+  group('Chart overlay switches', () {
+    testWidgets('show the saved state of each overlay', (tester) async {
+      await _pumpGeneralTiles(
+        tester,
+        settings: const AppSettings().copyWith(mapSeamarks: true),
       );
-      expect(tester.widget<SwitchListTile>(tile).value, isTrue);
 
-      await tester.tap(tile);
+      SwitchListTile tile(String title) => tester.widget<SwitchListTile>(
+        find.ancestor(
+          of: find.text(title),
+          matching: find.byType(SwitchListTile),
+        ),
+      );
+      expect(tile('Seamarks').value, isTrue);
+      expect(tile('NOAA charts').value, isFalse);
+      expect(tile('Depth contours').value, isFalse);
+      expect(find.text('Buoys, lights and wrecks'), findsOneWidget);
+      expect(find.text('US waters only'), findsOneWidget);
+      expect(find.text('Zoom in near the coast'), findsOneWidget);
+    });
+
+    testWidgets('save the same settings the layers menu does', (tester) async {
+      final notifier = await _pumpGeneralTiles(tester);
+
+      await tester.tap(find.text('NOAA charts'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Depth contours'));
       await tester.pumpAndSettle();
 
-      expect(notifier.state.showCountryFlags, isFalse);
-      expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+      expect(notifier.state.mapNoaaCharts, isTrue);
+      expect(notifier.state.mapSeamarks, isFalse);
+      expect(notifier.state.seascapeAppearance.mapDepthOverlay, isTrue);
+    });
+
+    testWidgets('Map Style offers Nautical', (tester) async {
+      await _pumpGeneralTiles(tester);
+      await tester.tap(find.text('Street Map').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Nautical').last, findsOneWidget);
+    });
+  });
+
+  group('AppearanceGeneralTiles', () {
+    testWidgets('has no country flags switch: each section has its own', (
+      tester,
+    ) async {
+      await _pumpGeneralTiles(tester);
+      expect(find.text('Country flags'), findsNothing);
     });
 
     testWidgets('the trend gaps tile shows the threshold and saves a pick', (

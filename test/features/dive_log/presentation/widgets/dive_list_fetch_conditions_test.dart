@@ -197,4 +197,99 @@ void main() {
     ]);
     expect(find.text('2 selected'), findsNothing);
   });
+
+  /// The logbook-wide entry is in every list view's menu, not only Table
+  /// view's (#5336): the phone app bar and the desktop master pane.
+  group('Fetch Conditions for All Dives in the list menus', () {
+    Future<void> pumpMenu(
+      WidgetTester tester,
+      BulkConditionsService service, {
+      required Size size,
+      required bool showAppBar,
+      required ListViewMode mode,
+    }) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final base = await getBaseOverrides();
+      final router = GoRouter(
+        initialLocation: '/dives',
+        routes: [
+          GoRoute(
+            path: '/dives',
+            builder: (_, _) =>
+                Scaffold(body: DiveListContent(showAppBar: showAppBar)),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...base,
+            diveListViewModeProvider.overrideWith((ref) => mode),
+            paginatedDiveListProvider.overrideWith(
+              (ref) => _MockPaginatedNotifier([
+                DiveSummary.fromDive(
+                  Dive(id: 'd1', dateTime: DateTime.utc(2026, 3, 8, 9)),
+                ),
+              ]),
+            ),
+            bulkConditionsServiceProvider.overrideWithValue(service),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> runFromMenu(WidgetTester tester) async {
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fetch Conditions for All Dives'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fetch'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the detailed view phone menu fetches for the whole logbook', (
+      tester,
+    ) async {
+      final service = _RecordingService(candidates: 3);
+      await pumpMenu(
+        tester,
+        service,
+        size: const Size(390, 844),
+        showAppBar: true,
+        mode: ListViewMode.detailed,
+      );
+
+      await runFromMenu(tester);
+
+      expect(service.scopes, [null, null]);
+    });
+
+    testWidgets('the compact view desktop menu fetches for the whole logbook', (
+      tester,
+    ) async {
+      final service = _RecordingService(candidates: 3);
+      await pumpMenu(
+        tester,
+        service,
+        size: const Size(1200, 900),
+        showAppBar: false,
+        mode: ListViewMode.compact,
+      );
+
+      await runFromMenu(tester);
+
+      expect(service.scopes, [null, null]);
+    });
+  });
 }

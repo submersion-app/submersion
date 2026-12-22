@@ -123,6 +123,19 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   group('the dive document', () {
+    test('a swell band pick shows as its range (issue #5197)', () async {
+      await (db.update(db.dives)..where((d) => d.id.equals('a1'))).write(
+        const DivesCompanion(
+          swellMinMeters: Value(0.5),
+          swellMaxMeters: Value(1.25),
+        ),
+      );
+      final doc = (await h.one('dives', 'a1'))!;
+      expect(doc['swell_height_m'], isNull);
+      expect(doc['swell_min_m'], 0.5);
+      expect(doc['swell_max_m'], 1.25);
+    });
+
     test('the document carries every diver-entered field', () async {
       await (db.update(db.dives)..where((d) => d.id.equals('a1'))).write(
         const DivesCompanion(

@@ -4,12 +4,15 @@ part of 'bulk_dive_edit_page.dart';
 extension _BulkDiveEditSave on _BulkDiveEditPageState {
   BulkScalarInputs _collectScalarInputs(UnitFormatter units) {
     final bulkVisibility = _bulkVisibility(units);
+    final bulkSwell = _bulkSwell(units);
     // High-value Logistics + notes fields. Extended per group in later tasks.
     return BulkScalarInputs(
       diveCenterId: _selectedDiveCenter?.id,
       diveOperator: trimmedOrNull(_diveOperatorController.text),
       boatName: trimmedOrNull(_boatNameController.text),
       boatCaptain: trimmedOrNull(_boatCaptainController.text),
+      cost: _savedNumber(_costController),
+      costCurrency: _costCurrency ?? ref.read(defaultCurrencyProvider),
       tripId: _selectedTrip?.id,
       rating: _rating > 0 ? _rating : null,
       isFavorite: _bulkFavorite,
@@ -21,9 +24,9 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       visibilityMaxMeters: bulkVisibility.range?.maxM,
       currentDirection: _currentDirection?.name,
       currentStrength: _currentStrength?.name,
-      swellHeight: _savedNumber(
-        _swellHeightController,
-      ).map(units.depthToMeters),
+      swellHeight: bulkSwell.meters,
+      swellMinMeters: bulkSwell.range?.minM,
+      swellMaxMeters: bulkSwell.range?.maxM,
       surfaceConditions: trimmedOrNull(_surfaceConditionsController.text),
       entryMethod: _entryMethod?.name,
       exitMethod: _exitMethod?.name,
@@ -285,6 +288,18 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
     final scalarFields = Set<BulkField>.from(_bulkEnabled)
       ..remove(BulkField.diverRole)
       ..remove(BulkField.site);
+    // A band goes to each dive as its own scale's range (issue #5212), so
+    // it leaves the shared scalars.
+    final pickedBand = _bulkEnabled.contains(BulkField.visibility)
+        ? _pickedVisibilityBand
+        : null;
+    final visibilityBand = pickedBand == null
+        ? null
+        : VisibilityBandPick(
+            band: pickedBand,
+            scales: ref.read(settingsProvider).visibilityScales,
+          );
+    if (visibilityBand != null) scalarFields.remove(BulkField.visibility);
     String? notesAppend;
     if (_bulkEnabled.contains(BulkField.notes) && _bulkNotesAppend) {
       scalarFields.remove(BulkField.notes);
@@ -297,6 +312,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
     final ops = _collectCollectionOps();
     final hasScalar = scalars.toColumns(false).isNotEmpty;
     if (!hasScalar &&
+        visibilityBand == null &&
         (notesAppend == null || notesAppend.isEmpty) &&
         ops.isEmpty) {
       // An incomplete tank intent only blocks the save when it is the whole
@@ -428,6 +444,7 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
           scalars: scalars,
           notesAppend: notesAppend,
           ops: ops,
+          visibilityBand: visibilityBand,
         ),
       );
       // Queue a data-quality rescan of the edited dives (fire-and-forget).
@@ -436,6 +453,9 @@ extension _BulkDiveEditSave on _BulkDiveEditPageState {
       scheduleDerivedMetricsRefresh(ids);
       if (_bulkEnabled.contains(BulkField.visibility)) {
         _rememberVisibilityMode(_bulkVisibility(units));
+      }
+      if (_bulkEnabled.contains(BulkField.swellHeight)) {
+        _rememberSwellMode(_bulkSwell(units));
       }
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);

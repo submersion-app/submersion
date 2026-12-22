@@ -7,6 +7,9 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_header_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_map_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_fill_hours_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_photos_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/prices_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
@@ -15,6 +18,7 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The dive centre page's cards that can be edited in place (issue #4527,
 /// phase 3), by card id, in page order.
@@ -73,6 +77,33 @@ final Map<DiveCenterCardId, EditCard<DiveCenter>> diveCenterEditCards = {
     editorBuilder: (context, session) =>
         RentalGearSection(centerId: session.stored.id, editing: session),
   ),
+  DiveCenterCardId.tags: EditCard<DiveCenter>(
+    id: DiveCenterCardId.tags.name,
+    title: (context) =>
+        DiveCenterCardId.tags.localizedDisplayName(context.l10n),
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) =>
+        DiveCenterTagsSection(centerId: session.stored.id, editing: session),
+  ),
+  DiveCenterCardId.prices: EditCard<DiveCenter>(
+    id: DiveCenterCardId.prices.name,
+    title: (context) =>
+        DiveCenterCardId.prices.localizedDisplayName(context.l10n),
+    // On the page whenever it is unlocked: with none, it says so.
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) =>
+        PricesSection(center: session.working, editing: session),
+  ),
+  // The center's own photos (issue #1744).
+  DiveCenterCardId.photos: EditCard<DiveCenter>(
+    id: DiveCenterCardId.photos.name,
+    title: (context) =>
+        DiveCenterCardId.photos.localizedDisplayName(context.l10n),
+    // On the page whenever it is unlocked: with none, it says so.
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) =>
+        DiveCenterPhotosSection(center: session.working, editing: session),
+  ),
   DiveCenterCardId.documents: EditCard<DiveCenter>(
     id: DiveCenterCardId.documents.name,
     title: (context) =>
@@ -122,7 +153,7 @@ class _DiveCenterNotesCardEditorState extends State<DiveCenterNotesCardEditor> {
   @override
   Widget build(BuildContext context) => MarkdownNotesField(
     controller: _binding.controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       labelText: context.l10n.diveCenters_section_notes,
       hintText: context.l10n.diveCenters_hint_notes,

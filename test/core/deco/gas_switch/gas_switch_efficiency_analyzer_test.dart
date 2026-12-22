@@ -139,4 +139,14 @@ void main() {
     ])!;
     expect(result.windows, isEmpty);
   });
+
+  // Issue #5484: a sidemount pair on one gas, as a stand-in setting or the
+  // cylinders card leaves it, switches between cylinders, not gases.
+  test('switches between two cylinders of one gas raise nothing', () {
+    final result = run(
+      [seg(0, 0.21), seg(1200, 0.21), seg(2400, 0.21)],
+      gases: [air, gasOf(0.21)],
+    );
+    expect(result?.windows ?? const [], isEmpty);
+  });
 }

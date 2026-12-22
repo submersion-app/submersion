@@ -83,7 +83,7 @@ void main() {
       .insert(
         DocumentsCompanion.insert(
           id: id,
-          diverId: kDiverA,
+          diverId: const Value(kDiverA),
           diveId: Value(diveId),
           siteId: Value(siteId),
           buddyId: Value(buddyId),
@@ -395,6 +395,32 @@ void main() {
     expect(reach.records, {'documents': 1, 'media': 1});
     expect(reach.parts, {'site_features': 1});
     expect(reach.unlinked, {'dive_plans': 1, 'media': 1});
+  });
+
+  test("a dive center lists its photos, those it deletes and those it "
+      'unlinks (issue #1744)', () async {
+    await db
+        .into(db.diveCenters)
+        .insert(
+          DiveCentersCompanion.insert(
+            id: 'c1',
+            name: 'Reef Divers',
+            createdAt: t,
+            updatedAt: t,
+            diverId: const Value(kDiverA),
+          ),
+        );
+    await dive('d1');
+    await media('only');
+    await media('kept', diveId: 'd1');
+    await db.customStatement(
+      "UPDATE media SET dive_center_id = 'c1' WHERE id IN ('only', 'kept')",
+    );
+
+    final reach = (await previewDelete('centers', 'c1')).items.single.reach;
+
+    expect(reach.records, {'media': 1});
+    expect(reach.unlinked, {'media': 1});
   });
 
   test('a buddy counts the documents of their certifications', () async {

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -29,8 +30,13 @@ class _BuddyPick extends ConsumerStatefulWidget {
 class _BuddyPickState extends ConsumerState<_BuddyPick> {
   String _search = '';
 
+  /// Adds a buddy on the spot, named from the search (issue #1987).
   Future<void> _addBuddy() async {
-    final created = await context.push<Buddy>('/buddies/new');
+    final name = _search.trim();
+    final created = await context.push<Buddy>(
+      '/buddies/new',
+      extra: name.isEmpty ? null : NewBuddySeed(name: name).toRouteExtra(),
+    );
     if (created == null || !mounted) return;
     ref.invalidate(allBuddiesProvider);
     Navigator.of(context).pop(created);

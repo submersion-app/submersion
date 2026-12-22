@@ -193,6 +193,14 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
     // the flag is already cleared. The promotion throws then, and nothing
     // awaits this callback, so it must not escape.
     if (_promoting) return false;
+    // A plan dated after tomorrow cannot have been dived: it is logged once
+    // its entry is moved to the day it was (issue #5166).
+    if (!dive.isDraft && datedAfterTomorrow(dive.effectiveEntryTime)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.diveLog_planned_datedAhead)),
+      );
+      return false;
+    }
     _promoting = true;
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
@@ -320,28 +328,17 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
     String sourceName,
   ) {
     final container = ProviderScope.containerOf(context, listen: false);
-    void afterChange() {
-      final active = container.read(activeDiveSourceProvider(dive.id).notifier);
-      if (active.state == sourceId) active.state = null;
-      final overlays = container.read(overlaySourcesProvider(dive.id).notifier);
-      if (overlays.state.contains(sourceId)) {
-        overlays.state = {...overlays.state}..remove(sourceId);
-      }
-      scheduleQualityScan([dive.id]);
-      scheduleSensorSummaryRefresh([dive.id], force: true);
-      scheduleDerivedMetricsRefresh([dive.id], force: true);
-      _refreshDive(container, dive.id);
-      container.invalidate(paginatedDiveListProvider);
-      container.invalidate(divesProvider);
-    }
-
     return removeSourceWithUndo(
       context,
       ref,
       diveId: dive.id,
       sourceId: sourceId,
       sourceName: sourceName,
-      afterChange: afterChange,
+      afterChange: () => refreshAfterSourceRemoval(
+        container,
+        diveId: dive.id,
+        sourceId: sourceId,
+      ),
       offerUndo: false,
     );
   }
@@ -417,17 +414,45 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
     return true;
   }
 
+  /// Asks which of [changes], values the diver set by hand that a re-parse
+  /// or resync would replace, to keep (issue #4909). The changes to make,
+  /// none when nothing would change or the page is gone, or null when the
+  /// diver cancels. Each
+  /// carries the value the diver saw, so the write replaces nothing that
+  /// changed since.
+  Future<List<HandSetReviewChange>?> _reviewHandSet(
+    List<HandSetReviewChange> changes,
+    HandSetReviewSource source,
+  ) async {
+    // A diver who left while the preview ran is not asked: the operation
+    // carries on as it would after they left, keeping every value they set.
+    if (changes.isEmpty || !mounted) return const [];
+    return showHandSetReviewDialog(
+      context,
+      changes: changes,
+      source: source,
+      units: ref.read(unitFormatterProvider),
+    );
+  }
+
   Future<bool> _reparseDive(Dive dive) async {
     final service = ref.read(reparseServiceProvider);
     final l10n = context.l10n;
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
+    final parseFn = pigeon.DiveComputerHostApi().parseRawDiveData;
 
     final ({List<String> errors, int profilesPreserved}) result;
     try {
+      final replace = await _reviewHandSet(
+        await service.previewReparse(dive.id, parseFn: parseFn),
+        HandSetReviewSource.computer,
+      );
+      if (replace == null) return false;
       result = await service.reparseDive(
         dive.id,
-        parseFn: pigeon.DiveComputerHostApi().parseRawDiveData,
+        parseFn: parseFn,
+        replaceHandSet: replace,
       );
     } catch (e) {
       // The service reports each source's failure in its result. Reading the
@@ -480,7 +505,12 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
 
     DiveResyncOutcome outcome;
     try {
-      outcome = await orchestrator.resync(dive.id);
+      final replace = await _reviewHandSet(
+        await orchestrator.previewHandSetChanges(dive.id),
+        HandSetReviewSource.file,
+      );
+      if (replace == null) return false;
+      outcome = await orchestrator.resync(dive.id, replaceHandSet: replace);
     } catch (_) {
       // The orchestrator's enumerated skip paths never throw; only an
       // unexpected failure while reading/parsing the stored file (e.g. it

@@ -7,6 +7,8 @@ import 'package:submersion/features/rules/domain/rule_value_kind.dart';
 import 'package:submersion/features/rules/domain/site_rule_field.dart';
 
 Object _sample(BulkField f, String key) => switch (diveFieldKind(f)) {
+  // Only a currency code is stored for a cost currency (#5286).
+  RuleValueKind.text when f == BulkField.costCurrency => 'EUR',
   RuleValueKind.text || RuleValueKind.entityRef => 'x',
   RuleValueKind.enumName => diveFieldEnumValues(f).first,
   RuleValueKind.boolean => true,

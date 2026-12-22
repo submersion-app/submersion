@@ -27,6 +27,7 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/domain/models/entry_exit_suggestion.dart';
 import 'package:submersion/features/dive_sites/domain/utils/location_options.dart';
@@ -464,18 +465,6 @@ final siteSearchWithDiveCountProvider =
       ];
     });
 
-/// Dive count for a specific site
-final siteDiveCountProvider = FutureProvider.family<int, String>((
-  ref,
-  siteId,
-) async {
-  final sitesWithCounts = await ref.watch(sitesWithCountsProvider.future);
-  final siteWithCount = sitesWithCounts
-      .where((s) => s.site.id == siteId)
-      .firstOrNull;
-  return siteWithCount?.diveCount ?? 0;
-});
-
 /// The entry/exit pairing most often logged at [siteId], or null when the
 /// site has no dives that record an entry method (issue #1104).
 ///
@@ -792,10 +781,11 @@ class SiteListNotifier
     _ref.invalidate(sitesWithCountsProvider);
     _ref.invalidate(divesProvider);
     _ref.invalidate(diveListNotifierProvider);
+    _ref.invalidate(siteDiveSummariesProvider);
 
     for (final siteId in siteIds) {
       _ref.invalidate(siteProvider(siteId));
-      _ref.invalidate(siteDiveCountProvider(siteId));
+      _ref.invalidate(siteLogbookDiveCountProvider(siteId));
       _ref.invalidate(siteExpectedSpeciesProvider(siteId));
       _ref.invalidate(siteExpectedSpeciesNotifierProvider(siteId));
       _ref.invalidate(siteSpottedSpeciesProvider(siteId));

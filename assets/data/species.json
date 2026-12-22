@@ -1,5 +1,11 @@
 {
-  "version": 2,
+  "version": 4,
+  "retired": {
+    "sp_great_hammerhead": "sp_scalloped_hammerhead_shark",
+    "sp_wobbegong": "sp_spotted_wobbegong",
+    "sp_oceanic_manta": "sp_giant_oceanic_manta_ray",
+    "sp_manta_ray": "sp_reef_manta_ray"
+  },
   "species": [
     {
       "id": "sp_whale_shark",
@@ -1904,38 +1910,6 @@
       "category": "fish",
       "taxonomyClass": "Actinopterygii",
       "description": "Pale surgeonfish with six vertical black bars, often seen grazing in large schools on Indo-Pacific reef flats."
-    },
-    {
-      "id": "sp_great_hammerhead",
-      "commonName": "Scalloped Hammerhead",
-      "scientificName": "Sphyrna lewini",
-      "category": "fish",
-      "taxonomyClass": "Actinopterygii",
-      "description": "Distinctive shark with a scalloped hammer-shaped head, forms large schools at seamounts and offshore islands."
-    },
-    {
-      "id": "sp_wobbegong",
-      "commonName": "Spotted Wobbegong",
-      "scientificName": "Orectolobus maculatus",
-      "category": "fish",
-      "taxonomyClass": "Actinopterygii",
-      "description": "Flat, well-camouflaged carpet shark with fringed lobes around the mouth, found on Australian temperate reefs."
-    },
-    {
-      "id": "sp_manta_ray",
-      "commonName": "Reef Manta Ray",
-      "scientificName": "Mobula alfredi",
-      "category": "fish",
-      "taxonomyClass": "Actinopterygii",
-      "description": "Graceful giant reaching 5m wingspan that visits cleaning stations and feeds on plankton at Indo-Pacific reefs."
-    },
-    {
-      "id": "sp_oceanic_manta",
-      "commonName": "Oceanic Manta Ray",
-      "scientificName": "Mobula birostris",
-      "category": "fish",
-      "taxonomyClass": "Actinopterygii",
-      "description": "The largest ray species with wingspans exceeding 7m, encountered at offshore seamounts and cleaning stations."
     },
     {
       "id": "sp_undulated_moray",
@@ -5480,6 +5454,30 @@
       "category": "plant",
       "taxonomyClass": "Liliopsida",
       "description": "Tall feathery-headed grass forming dense beds along lake shores, its submerged stems sheltering fry and dragonfly larvae."
+    },
+    {
+      "id": "sp_red_scorpionfish",
+      "commonName": "Red Scorpionfish",
+      "scientificName": "Scorpaena scrofa",
+      "category": "fish",
+      "taxonomyClass": "Actinopterygii",
+      "description": "Large mottled red scorpionfish with fleshy head flaps and venomous spines, lying motionless on Mediterranean and eastern Atlantic rocky bottoms."
+    },
+    {
+      "id": "sp_mediterranean_parrotfish",
+      "commonName": "Mediterranean Parrotfish",
+      "scientificName": "Sparisoma cretense",
+      "category": "fish",
+      "taxonomyClass": "Actinopterygii",
+      "description": "Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey."
+    },
+    {
+      "id": "sp_two_banded_seabream",
+      "commonName": "Two-banded Seabream",
+      "scientificName": "Diplodus vulgaris",
+      "category": "fish",
+      "taxonomyClass": "Actinopterygii",
+      "description": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs."
     }
   ]
 }

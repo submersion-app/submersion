@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -30,17 +33,15 @@ class PlanScrubReadout extends ConsumerWidget {
       minutes.toString(),
       units.formatDepth(depthMeters, decimals: 0),
     );
-    // The plan's own remaining time, not a bailout TTS: the schedule the
-    // diver is actually following is already fully computed, so the time
-    // left is just the plan's total runtime minus how far the scrub point
-    // already is into it.
-    final remainingSeconds = (outcome.runtimeSeconds - runtimeSeconds).clamp(
+    // The plan's own remaining time, not a bailout TTS: the runtime its table
+    // prints less the minute shown here, so the two add up to it (#5038).
+    final remaining = math.max(
       0,
-      outcome.runtimeSeconds,
+      planScheduleMinutes(outcome).runtime - minutes,
     );
     text +=
         ' · '
-        '${context.l10n.plannerCanvas_scrub_tts('${(remainingSeconds / 60).ceil()}')}';
+        '${context.l10n.plannerCanvas_scrub_tts('$remaining')}';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

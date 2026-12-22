@@ -188,6 +188,49 @@ void main() {
     expect(outcome.worstCase.depthMeters, closeTo(60.0, 0.1));
   });
 
+  test('a tie goes to the latest point, the end of the bottom (#5269)', () {
+    // 18 m for 45 min on an air loop owes no deco, so every point at 18 m
+    // needs the same bailout gas; the first of them is the end of the descent.
+    const air = GasMix(o2: 21);
+    final plan =
+        _plan(
+          tanks: [
+            _diluentTank.copyWith(gasMix: air),
+            _bailout(gasMix: const GasMix(o2: 28)),
+          ],
+        ).copyWith(
+          segments: [
+            PlanSegment.travel(
+              id: 'down',
+              fromDepth: 0,
+              targetDepth: 18,
+              tankId: 'dil',
+              gasMix: air,
+              ratePerMinute: 18,
+            ),
+            PlanSegment.hold(
+              id: 'bottom',
+              depth: 18,
+              durationMinutes: 45,
+              tankId: 'dil',
+              gasMix: air,
+              order: 1,
+            ),
+          ],
+        );
+
+    final outcome = solver.solve(plan)!;
+    final atDepth = outcome.points.where((p) => p.depthMeters == 18).toList();
+    expect(atDepth.length, greaterThan(2));
+    expect(
+      atDepth.map((p) => p.litersRequired).toSet(),
+      hasLength(1),
+      reason: 'the premise: every point at 18 m needs the same gas',
+    );
+    expect(outcome.worstCase.runtimeSeconds, atDepth.last.runtimeSeconds);
+    expect(outcome.worstCase.runtimeSeconds, 46 * 60);
+  });
+
   test('required liters grow across the bottom phase', () {
     final outcome = solver.solve(_plan())!;
     final bottomPoints = outcome.points

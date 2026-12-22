@@ -24,6 +24,7 @@ class UpdateBannerActions extends StatelessWidget {
     required this.upgradeCommand,
     required this.downloadUrl,
     required this.onDownload,
+    this.onInstall,
     required this.onDismiss,
   });
 
@@ -32,6 +33,11 @@ class UpdateBannerActions extends StatelessWidget {
   final String? upgradeCommand;
   final String? downloadUrl;
   final ValueChanged<String> onDownload;
+
+  /// Opens the platform updater's own window, for an update it installs
+  /// itself (Sparkle, WinSparkle). Offered only when there is no
+  /// [downloadUrl] and no [upgradeCommand].
+  final VoidCallback? onInstall;
   final VoidCallback onDismiss;
 
   @override
@@ -57,6 +63,11 @@ class UpdateBannerActions extends StatelessWidget {
           TextButton(
             onPressed: () => onDownload(url),
             child: Text(context.l10n.autoUpdate_banner_download),
+          )
+        else if (onInstall != null)
+          TextButton(
+            onPressed: onInstall,
+            child: Text(context.l10n.autoUpdate_banner_install),
           ),
         IconButton(
           icon: const Icon(Icons.close, size: 18),

@@ -12,9 +12,15 @@ sealed class VideoPlayback {
 
 /// From a file: the installed apps.
 class FilePlayback extends VideoPlayback {
-  const FilePlayback(this.path);
+  const FilePlayback(this.path, {this.bookmarkRef});
 
   final String path;
+
+  /// The row's security-scoped bookmark (iOS, macOS) when [path] is the
+  /// file it opens: the player opens the file through it and holds that
+  /// access for as long as it plays (issue #5492). The sandbox lets the
+  /// app stat a linked file by its path after a relaunch, but not open it.
+  final String? bookmarkRef;
 }
 
 /// From the media store, streamed: a browser. The player tries

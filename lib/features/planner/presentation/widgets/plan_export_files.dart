@@ -55,6 +55,8 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   noStartPressure: l10n.plannerCanvas_slate_noStartPressure,
   noVolume: l10n.plannerCanvas_slate_noVolume,
   base: l10n.plannerCanvas_range_base,
+  notes: l10n.planAnnotation_slate_title,
+  note: l10n.planAnnotation_slate_note,
   minutes: l10n.pdf_minutes,
   maxPrefix: l10n.pdf_slateMax,
   noEligibleBailoutGas: l10n.plannerCanvas_issue_noEligibleBailoutGas,

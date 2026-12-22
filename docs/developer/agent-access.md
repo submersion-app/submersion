@@ -551,9 +551,9 @@ Every repository write is an agent write or exempt with a reason, and
 write fails the guard until it is covered or exempt. The writers, one family
 per file under `data/writes/families/`:
 
-- Logbook: dives (with buddy roles and the trip link), tanks, weights,
-  sightings, custom fields, gas switches, annotations, scenarios, safety
-  finding dismissals, media.
+- Logbook: dives (with buddy roles, the trip link and the dive center link),
+  tanks, weights, sightings, custom fields, gas switches, annotations,
+  scenarios, safety finding dismissals, media.
 - Places and people: sites (types, sharing, hiding, features, merges),
   buddies (merges), dive centers and their gear notes, divers and weight
   entries.

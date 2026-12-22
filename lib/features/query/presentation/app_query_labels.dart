@@ -80,6 +80,13 @@ class AppQueryLabels implements QueryLabels {
         return byName(EntryMethod.values)?.localizedName(_l10n) ?? value;
       case 'query_dives_diveMode':
         return byName(DiveMode.values)?.localizedName(_l10n) ?? value;
+      case 'query_dives_gas':
+        return switch (value) {
+          'air' => _l10n.insights_focus_gas_air,
+          'nitrox' => _l10n.insights_focus_gas_nitrox,
+          'trimix' => _l10n.insights_focus_gas_trimix,
+          _ => value,
+        };
       case 'query_dives_tankConfig':
         final configuration = byName(TankBaseConfiguration.values);
         return configuration == null
@@ -90,6 +97,9 @@ class AppQueryLabels implements QueryLabels {
         return i < 0 ? value : weekdayAbbreviation(_context, i + 1);
       case 'query_weights_type':
         return byName(WeightType.values)?.localizedName(_l10n) ?? value;
+      // Not TankRole.fromName, which reads an unknown role as back gas.
+      case 'query_tanks_role':
+        return byName(TankRole.values)?.localizedName(_l10n) ?? value;
       case 'query_equipment_type':
         return byName(EquipmentType.values)?.localizedName(_l10n) ?? value;
       case 'query_equipment_status':

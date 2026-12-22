@@ -16,6 +16,7 @@ import 'package:submersion/features/planner/domain/services/dive_plan_state_mapp
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_name_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/remeasured_on_font_change.dart';
 
 const _uuid = Uuid();
 
@@ -23,6 +24,16 @@ const _uuid = Uuid();
 /// planner's collapse state: a diver who opened it wants it open while they
 /// build this plan, not forever.
 final savedTanksExpandedProvider = StateProvider<bool>((_) => false);
+
+/// Names the planner gave its saved-cylinders folder before issue #5106
+/// renamed tanks to cylinders, by language. A folder still named one of them
+/// is the folder saves go to, so a diver who saved before does not get a
+/// second one.
+const kFormerSavedTanksFolderNames = {
+  'Saved tanks',
+  'Bouteilles enregistrées',
+  'מכלים שמורים',
+};
 
 /// A bar above the plan's tanks that opens into the diver's saved cylinders.
 ///
@@ -207,10 +218,13 @@ class PlanSavedTanksBar extends ConsumerWidget {
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
       final folderName = l10n.divePlanner_savedTanks_title;
 
+      // A folder made before cylinders were called cylinders keeps its old
+      // name, and saves still go to it (issue #5106).
+      final folderNames = {folderName, ...kFormerSavedTanksFolderNames};
       final existing = (await repository.getAllConfigs(
         diverId: diverId,
         includeItems: true,
-      )).where((c) => c.equipmentId == null && c.name == folderName);
+      )).where((c) => c.equipmentId == null && folderNames.contains(c.name));
       final folder = existing.isEmpty ? null : existing.first;
       final configId =
           folder?.id ??
@@ -291,13 +305,17 @@ class _SavedTankChip extends StatelessWidget {
     final size = units.formatTankVolume(item.volumeL, item.workingPressureBar);
     return ActionChip(
       avatar: const Icon(Icons.add, size: 16),
-      label: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(item.label ?? gas.name),
-          Text('${gas.name} • $size', style: theme.textTheme.bodySmall),
-        ],
+      // Re-measured when a font arrives late, such as a web fallback for a
+      // saved label's glyph, or the label overflows its chip (issue #5473).
+      label: RemeasuredOnFontChange(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(item.label ?? gas.name),
+            Text('${gas.name} • $size', style: theme.textTheme.bodySmall),
+          ],
+        ),
       ),
       onPressed: () => onPick(item),
     );

@@ -128,6 +128,8 @@ void main() {
       'dive_operator': 'Blue Ops',
       'boat_name': 'Marlin',
       'boat_captain': 'Rui',
+      'cost': 45.0,
+      'cost_currency': 'EUR',
       'dive_master': 'Noa',
       'buddy': 'Ana',
       'current_direction': 'north',
@@ -147,7 +149,8 @@ void main() {
     expect(
       samples.keys.toSet(),
       // The clocks are parsed values, buddy_roles writes the buddy links,
-      // and a measured visibility clears the band this sample sets.
+      // a measured visibility clears the band this sample sets, and a swell
+      // range would clear the height it sets (issue #5197).
       writes.fields.keys.toSet().difference({
         'date_time',
         'exit_time',
@@ -155,6 +158,8 @@ void main() {
         'visibility_m',
         'visibility_min_m',
         'visibility_max_m',
+        'swell_min_m',
+        'swell_max_m',
       }),
     );
 
@@ -349,7 +354,9 @@ void main() {
     expect(await writes.currentRelation('d1', 'tags'), {'t2'});
   });
 
-  test('site snaps the water type as bulk edit does', () async {
+  // Issue #5040: the site's water type is read through, as bulk edit reads
+  // it, not copied onto the dive.
+  test('site lends its water type as bulk edit does', () async {
     await db
         .into(db.diveSites)
         .insert(
@@ -375,7 +382,8 @@ void main() {
 
     final doc = (await h.one('dives', 'd1'))!;
     expect((doc['site'] as Map)['id'], 's1');
-    expect(doc['water_type'], 'salt');
+    expect((doc['site'] as Map)['water_type'], 'salt');
+    expect(doc['water_type'], isNull);
     expect(await writes.currentRelation('d1', 'site'), {'s1'});
   });
 

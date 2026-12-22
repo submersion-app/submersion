@@ -15,6 +15,8 @@ const _mediaCacheDir = 'media_cache';
 const _mediaPoolDirs = ['thumbs', 'originals', 'renditions'];
 const _videoThumbnailsDir = 'video_thumbnails';
 const _pdfThumbnailsDir = 'pdf_thumbnails';
+const _networkVideosDir = 'network_videos';
+const _mediaKeptDir = 'media_kept';
 
 /// Where this device keeps what it can make or fetch again, as against what
 /// it is still working on.
@@ -56,6 +58,18 @@ class CacheLocation {
   Directory get videoThumbnails => _in(_regenerableBase, _videoThumbnailsDir);
 
   Directory get pdfThumbnails => _in(_regenerableBase, _pdfThumbnailsDir);
+
+  /// Videos downloaded from a network source (a shared album, a video link)
+  /// so the player can open them as files: a player cannot send the
+  /// session a share wants. Regenerable, and bounded by its own cache.
+  Directory get networkVideos => _in(_regenerableBase, _networkVideosDir);
+
+  /// Offline copies the diver asked this device to keep (issue #5443).
+  ///
+  /// In application support on every platform, never in the OS cache
+  /// directory: the OS may empty that, and these copies are what plays with
+  /// no connection. Excluded from device backups by the kept copy store.
+  Directory get mediaKept => _in(_supportBase, _mediaKeptDir);
 
   Directory _in(Directory base, String name) =>
       Directory(p.join(base.path, name));

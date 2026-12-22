@@ -10,6 +10,29 @@ import 'package:submersion/features/media_store/data/image_resize_job.dart';
 import 'package:submersion/features/media_store/data/native_image_resize.dart';
 import 'package:submersion/features/media/domain/color/color_matrix.dart';
 
+/// An image drawn over an exported photo (issue #5143): premultiplied
+/// RGBA, [width] by [height] pixels, drawn into the rect at [left], [top]
+/// sized [drawWidth] by [drawHeight] in the upright photo's pixels.
+class PhotoOverlaySprite {
+  const PhotoOverlaySprite({
+    required this.rgba,
+    required this.width,
+    required this.height,
+    required this.left,
+    required this.top,
+    required this.drawWidth,
+    required this.drawHeight,
+  });
+
+  final Uint8List rgba;
+  final int width;
+  final int height;
+  final double left;
+  final double top;
+  final double drawWidth;
+  final double drawHeight;
+}
+
 /// A photo re-encoded with its colour correction, for the share sheet.
 class CorrectedPhoto {
   const CorrectedPhoto({required this.bytes, required this.filename});
@@ -27,15 +50,23 @@ class CorrectedPhoto {
 /// time, location and camera details, with orientation 1 because its pixels
 /// are already upright. Null on any failure, and the caller shares the
 /// original instead.
+///
+/// With an [overlay] (issue #5143), it is asked for the images to draw
+/// over the corrected photo once the upright size is known, and they are
+/// blended in after the correction.
 Future<CorrectedPhoto?> encodeCorrectedPhoto({
   required Uint8List bytes,
   required ColorMatrix matrix,
   required String filename,
   required String mime,
+  Future<List<PhotoOverlaySprite>> Function(int width, int height)? overlay,
 }) async {
   try {
     final decoded = await _decodeForIsolate(bytes);
     if (decoded == null) return null;
+    final sprites = overlay == null
+        ? const <PhotoOverlaySprite>[]
+        : await overlay(decoded.width, decoded.height);
     final exif = await _readExif(bytes, mime);
     final jpeg = await compute(
       _encodeCorrected,
@@ -45,6 +76,7 @@ Future<CorrectedPhoto?> encodeCorrectedPhoto({
         height: decoded.height,
         matrix: matrix.values,
         exif: exif,
+        overlay: sprites,
       ),
     );
     return CorrectedPhoto(
@@ -110,8 +142,10 @@ class _EncodeJob {
     required this.height,
     required this.matrix,
     required this.exif,
+    this.overlay = const [],
   });
 
+  final List<PhotoOverlaySprite> overlay;
   final TransferableTypedData rgba;
   final int width;
   final int height;
@@ -129,7 +163,9 @@ Uint8List _encodeCorrected(_EncodeJob job) {
     bytes: job.rgba.materialize(),
     numChannels: 4,
   );
-  applyColorMatrixInPlace(image.toUint8List(), job.matrix);
+  final pixels = image.toUint8List();
+  applyColorMatrixInPlace(pixels, job.matrix);
+  blendSpritesInPlace(pixels, job.width, job.height, job.overlay);
   final exif = shareableExif(job.exif);
   if (exif != null) image.exif = exif;
   return Uint8List.fromList(img.encodeJpg(image, quality: 92));
@@ -175,4 +211,55 @@ Uint8List applyColorMatrixInPlace(Uint8List rgba, List<double> m) {
     rgba[i + 2] = channel(r, g, b, 2);
   }
   return rgba;
+}
+
+/// Draws each of [sprites] over straight RGBA [rgba] ([width] by [height]),
+/// in place and in order (issue #5143): each scaled into its rect with
+/// bilinear sampling and blended over as premultiplied colour. Pixels a
+/// sprite does not reach are left as they are.
+@visibleForTesting
+void blendSpritesInPlace(
+  Uint8List rgba,
+  int width,
+  int height,
+  List<PhotoOverlaySprite> sprites,
+) {
+  for (final s in sprites) {
+    if (s.drawWidth <= 0 || s.drawHeight <= 0) continue;
+    final x0 = s.left.floor().clamp(0, width);
+    final y0 = s.top.floor().clamp(0, height);
+    final x1 = (s.left + s.drawWidth).ceil().clamp(0, width);
+    final y1 = (s.top + s.drawHeight).ceil().clamp(0, height);
+    final su = s.width / s.drawWidth;
+    final sv = s.height / s.drawHeight;
+    double texel(int u, int v, int c) =>
+        s.rgba[(v * s.width + u) * 4 + c].toDouble();
+    for (var y = y0; y < y1; y++) {
+      final v = (y + 0.5 - s.top) * sv - 0.5;
+      if (v < -0.5 || v > s.height - 0.5) continue;
+      final v0 = v.floor().clamp(0, s.height - 1);
+      final v1 = (v0 + 1).clamp(0, s.height - 1);
+      final fv = (v - v0).clamp(0.0, 1.0);
+      for (var x = x0; x < x1; x++) {
+        final u = (x + 0.5 - s.left) * su - 0.5;
+        if (u < -0.5 || u > s.width - 0.5) continue;
+        final u0 = u.floor().clamp(0, s.width - 1);
+        final u1 = (u0 + 1).clamp(0, s.width - 1);
+        final fu = (u - u0).clamp(0.0, 1.0);
+        double sample(int c) =>
+            (texel(u0, v0, c) * (1 - fu) + texel(u1, v0, c) * fu) * (1 - fv) +
+            (texel(u0, v1, c) * (1 - fu) + texel(u1, v1, c) * fu) * fv;
+        final alpha = sample(3);
+        if (alpha <= 0) continue;
+        final keep = 1 - alpha / 255;
+        final at = (y * width + x) * 4;
+        for (var c = 0; c < 3; c++) {
+          rgba[at + c] = (sample(c) + rgba[at + c] * keep).round().clamp(
+            0,
+            255,
+          );
+        }
+      }
+    }
+  }
 }

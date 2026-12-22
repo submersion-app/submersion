@@ -1,0 +1,138 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/pages/media_viewer_launcher.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_chooser_sheet.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
+
+/// The cover a header shows (issue #2023): the one held in the page's
+/// sitting while the record is unlocked, else [storedId], resolved under
+/// the rule. Null for none, or while the photo loads, so a page with no
+/// cover never draws a band.
+MediaItem? watchShownCover<T>(
+  WidgetRef ref,
+  BuildContext context, {
+  required CoverOwner owner,
+  required String ownerId,
+  required String? storedId,
+  required EditField<T, String?> field,
+}) {
+  final session = RecordEditScope.maybeOf<T>(context)?.session;
+  final id = session == null ? storedId : session.valueOf(field);
+  if (id == null) return null;
+  return ref
+      .watch(coverMediaProvider((owner: owner, ownerId: ownerId, mediaId: id)))
+      .value;
+}
+
+/// Opens the cover photo in the viewer.
+void openCoverPhoto(BuildContext context, MediaItem item) =>
+    openMediaViewer(context, [item], item.id);
+
+/// A [CoverBand] with the header card's rounded corners.
+class HeaderCoverBand extends StatelessWidget {
+  const HeaderCoverBand({super.key, required this.item, this.title});
+
+  final MediaItem item;
+  final String? title;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(Radii.r12),
+    child: CoverBand(
+      item: item,
+      title: title,
+      onTap: () => openCoverPhoto(context, item),
+    ),
+  );
+}
+
+/// The cover controls of an unlocked header card (issue #2023): the held
+/// cover's band, Choose and Remove. Holds the choice in [session] until
+/// Save. Nothing for a record not saved yet, or one with no photo to
+/// choose and no cover held.
+class CoverEditor<T> extends ConsumerWidget {
+  const CoverEditor({
+    super.key,
+    required this.session,
+    required this.field,
+    required this.owner,
+    required this.ownerId,
+  });
+
+  final EditSession<T> session;
+  final EditField<T, String?> field;
+  final CoverOwner owner;
+  final String ownerId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (session.isNew) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: session,
+      builder: (context, _) {
+        final id = session.valueOf(field);
+        // A record with no photo to choose offers nothing, unless it holds
+        // a cover to remove; nothing either while the photos are read.
+        final candidates = ref
+            .watch(coverCandidatesProvider((owner: owner, ownerId: ownerId)))
+            .value;
+        if (id == null && (candidates == null || candidates.isEmpty)) {
+          return const SizedBox.shrink();
+        }
+        final item = id == null
+            ? null
+            : ref
+                  .watch(
+                    coverMediaProvider((
+                      owner: owner,
+                      ownerId: ownerId,
+                      mediaId: id,
+                    )),
+                  )
+                  .value;
+        return Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Spacing.s12,
+            vertical: Spacing.s8,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (item != null) ...[
+                HeaderCoverBand(item: item),
+                const SizedBox(height: Spacing.s8),
+              ],
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CoverEditActions(
+                  hasCover: id != null,
+                  onChoose: () async {
+                    final picked = await showCoverChooserSheet(
+                      context,
+                      owner: owner,
+                      ownerId: ownerId,
+                      currentId: id,
+                    );
+                    if (picked != null && !session.isDisposed) {
+                      session.set(field, picked);
+                    }
+                  },
+                  onRemove: () => session.set(field, null),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

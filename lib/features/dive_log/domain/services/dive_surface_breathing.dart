@@ -62,7 +62,7 @@ SurfaceBreathing? diveSurfaceBreathing({
 
 /// The gas-use window of [profile] stretched over the surface breathing
 /// [diveSurfaceBreathing] finds, with that breathing. The window is null when
-/// there is nothing to leave out, as [gasUseWindowOf] says.
+/// the profile has no sample underwater, as [gasUseWindowOf] says.
 ({GasUseWindow? window, SurfaceBreathing? breathing}) diveGasUseWindow({
   required List<DiveProfilePoint> profile,
   required List<DiveTank> tanks,

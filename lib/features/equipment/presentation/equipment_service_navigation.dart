@@ -12,6 +12,10 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 /// condition or tag would hide some of the items the caller just counted, and
 /// that count is the promise the list has to keep. The filter chip on the
 /// list clears the severity again.
+///
+/// [severity] is one of the fixed severities a home chip counts, never
+/// [ServiceDueFilter.withinDays]: that choice needs a window, which this
+/// builds no state for (issue #1713).
 void openEquipmentWithServiceDue(
   BuildContext context,
   WidgetRef ref,

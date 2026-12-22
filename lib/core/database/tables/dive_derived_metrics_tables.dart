@@ -52,9 +52,9 @@ class DiveDerivedMetricsRows extends Table {
   RealColumn get sacChangePct => real().nullable()();
   IntColumn get runtimeS => integer().nullable()();
 
-  /// Seconds underwater, surface runs at the ends of the recording left out,
-  /// that whole-dive SAC and RMV divide by. Null when there is nothing to
-  /// leave out (issue #2930).
+  /// Seconds underwater, surface runs at the ends of the recording and in the
+  /// middle of the dive left out, that whole-dive SAC and RMV divide by. Null
+  /// when the profile has no sample underwater (issues #2930, #5308).
   IntColumn get gasUseS => integer().nullable()();
 
   /// Mean depth in metres over `gas_use_s`, where whole-dive SAC and RMV take

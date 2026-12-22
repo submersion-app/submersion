@@ -33,6 +33,9 @@ const demoShiftedTimeColumns = {
   // shift is whole weeks, so they stay on midnight.
   'cylinder_pairings.paired_on',
   'cylinder_pairings.unpaired_on',
+  // The day a trip cost line was paid (issue #5286): UTC midnight of a
+  // calendar day, kept on midnight by the whole-week shift as above.
+  'trip_costs.paid_on',
 };
 
 /// Date-like columns that are not instants, with the reason.

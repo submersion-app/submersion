@@ -18,7 +18,7 @@ import 'package:submersion/features/dive_log/presentation/providers/highlight_pr
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
+import 'package:submersion/features/dive_log/presentation/utils/sac_curve_volume.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/estimated_profile_chart.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -379,12 +379,16 @@ class _DiveProfilePanelContentState
               diveDuration: dive.effectiveRuntime,
               maxDepth: dive.maxDepth,
               ceilingCurve: analysis?.ceilingCurve,
+              decoZoneCurve: analysis?.decoZoneCurve,
+              decoZoneEntry: analysis?.decoZoneEntry,
               decoStopCurve: analysis?.decoStopCurve,
               labelCeilingAsCalculated:
                   analysis?.computerStopsWithCalculatedCeiling ?? false,
+              hasComputerStopInfo: analysis?.hasComputerStopInfo,
+              recordedComputerMetrics: analysis?.recordedComputerMetrics,
               ascentRates: analysis?.ascentRates,
               events: chartEvents,
-              ndlCurve: analysis?.ndlCurve,
+              ndlCurve: analysis?.displayNdlCurve,
               sacCurve: analysis?.smoothedSacCurve,
               environment: analysis?.environment ?? DiveEnvironment.standard,
               ppO2Curve: analysis?.ppO2Curve,
@@ -400,24 +404,24 @@ class _DiveProfilePanelContentState
               gfCurve: analysis?.gfCurve,
               surfaceGfCurve: analysis?.surfaceGfCurve,
               meanDepthCurve: analysis?.meanDepthCurve,
-              ttsCurve: analysis?.ttsCurve,
+              ttsCurve: analysis?.displayTtsCurve,
               gasSwitchEfficiency: analysis?.gasSwitchEfficiency,
               counterdiffusion: analysis?.counterdiffusion,
               gtrCurve: analysis?.gtrCurve,
-              cnsCurve: analysis?.cnsCurve,
+              cnsCurve: analysis?.displayCnsCurve,
               otuCurve: analysis?.otuCurve,
-              // As the detail and fullscreen charts (#3109): the curve
-              // normalised to Dive.sac, in bar of the reference cylinder,
-              // so that cylinder's volume converts it.
-              tankVolume: dive.sacReferenceVolume,
-              sacNormalizationFactor: calculateSacNormalizationFactor(
+              // As the detail and fullscreen charts (#3109, #5308): the
+              // curve is in bar of the reference cylinder, and the dive's
+              // own litres per bar convert it under the gas model.
+              tankVolume: sacCurveLitersPerBar(
                 dive,
-                analysis,
+                ref.watch(gasModelProvider),
               ),
               markers: markers,
               showMaxDepthMarker: showMaxDepthMarker,
               showPressureThresholdMarkers: showPressureThresholdMarkers,
               tanks: dive.tanks,
+              onLoop: dive.isRebreather,
               tankPressures: chartTankPressures?.pressures,
               estimatedTankIds: chartTankPressures?.estimatedTankIds,
               gasSwitches: gasSwitches,

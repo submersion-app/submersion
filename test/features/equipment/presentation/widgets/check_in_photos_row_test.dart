@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
+import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
+import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/check_in_photos_row.dart';
@@ -45,6 +48,7 @@ void main() {
     List<List<String>>? calls,
     MediaUnlinkService? unlink,
     DeviceCapabilities? capabilities,
+    Widget? row,
   }) => mediaTestApp(
     overrides: [
       observationPhotosProvider('obs-1').overrideWith((ref) async => photos),
@@ -54,10 +58,39 @@ void main() {
       if (capabilities != null)
         deviceCapabilitiesProvider.overrideWithValue(capabilities),
     ],
-    home: const Scaffold(
-      body: CheckInPhotosRow(equipmentId: 'reg-1', observationId: 'obs-1'),
+    home: Scaffold(
+      body:
+          row ??
+          const CheckInPhotosRow(equipmentId: 'reg-1', observationId: 'obs-1'),
     ),
   );
+
+  testWidgets('a photo opens the viewer unlinking from its gear (#5126)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(await host(photos: [photo]));
+    await tester.pumpAndSettle();
+
+    // The tile's own tap, called directly: a simulated tap does not reach
+    // it through this harness.
+    tester
+        .widget<GestureDetector>(
+          find
+              .ancestor(
+                of: find.byType(MediaThumbnailTile).first,
+                matching: find.byType(GestureDetector),
+              )
+              .first,
+        )
+        .onTap!();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(
+      tester.widget<MediaViewerPage>(find.byType(MediaViewerPage)).unlinkScope,
+      ViewerUnlinkScope.gear,
+    );
+  });
 
   testWidgets('the remove control is easy to hit yet leaves the tile', (
     tester,
@@ -115,6 +148,51 @@ void main() {
     expect(calls, [
       ['m1'],
     ]);
+  });
+
+  // A check-in held in an item page's sitting (issue #4527, phase 3).
+  testWidgets('held, a remove asks nothing and unlinks nothing', (
+    tester,
+  ) async {
+    final calls = <List<String>>[];
+    final held = <(List<int>, Set<String>)>[];
+    await tester.pumpWidget(
+      await host(
+        photos: [photo],
+        calls: calls,
+        row: CheckInPhotosRow(
+          equipmentId: 'reg-1',
+          observationId: 'obs-1',
+          onHeldChanged: (added, removed) =>
+              held.add(([for (final _ in added) 0], removed)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('remove_checkin_photo_m1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Remove 1 photo?'), findsNothing);
+    expect(calls, isEmpty);
+    expect(held.single.$2, {'m1'});
+  });
+
+  testWidgets('held, a photo the sitting removed is not shown', (tester) async {
+    await tester.pumpWidget(
+      await host(
+        photos: [photo],
+        row: CheckInPhotosRow(
+          equipmentId: 'reg-1',
+          observationId: 'obs-1',
+          heldRemoved: const {'m1'},
+          onHeldChanged: (_, _) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('remove_checkin_photo_m1')), findsNothing);
   });
 
   testWidgets('no photos and no attach shows nothing', (tester) async {

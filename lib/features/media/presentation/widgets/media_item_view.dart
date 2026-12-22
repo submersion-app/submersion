@@ -14,16 +14,28 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_serving_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_tile_image_memo.dart';
+import 'package:submersion/features/media/presentation/providers/network_headers_refresh.dart';
 import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
 import 'package:submersion/features/media/presentation/widgets/limited_access_actions.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+
+part 'media_item_view_placeholders.dart';
 
 /// Decode target used when a caller asks for a [MediaItemView.thumbnail]
 /// without naming a size. Matches the largest tile in the app (the media
 /// grid), so it is safe for any of them and still two orders of magnitude
 /// cheaper than the original.
 const Size kDefaultThumbnailTarget = Size(200, 200);
+
+/// The size of the display [context] is on, in logical points, for a
+/// [MediaItemView.targetSize] that follows the whole display rather than the
+/// window, so resizing the window never asks for it again.
+Size displaySizeInPointsOf(BuildContext context) {
+  final display = View.of(context).display;
+  return display.size / display.devicePixelRatio;
+}
 
 /// How far past the viewport a full-screen image is decoded, so pinch-zoom
 /// still has pixels to show.
@@ -61,8 +73,12 @@ class MediaItemView extends ConsumerStatefulWidget {
   final MediaItem item;
   final BoxFit fit;
 
-  /// Decode target for [thumbnail] requests. Defaults to
+  /// The size a [thumbnail] is drawn at, in logical points. Defaults to
   /// [kDefaultThumbnailTarget]; ignored when [thumbnail] is false.
+  ///
+  /// The view turns it into device pixels itself, for both the size it asks
+  /// the source for and the decode bound, so callers pass layout sizes and
+  /// never multiply by the pixel ratio (issue #5258).
   final Size? targetSize;
 
   /// Whether this view only ever draws a tile. Thumbnail requests never touch
@@ -168,10 +184,21 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// The item [MediaItemView.onImageFailed] has been called for.
   String? _failureReportedFor;
 
+  /// The screen's pixel ratio the current resolution asked for, read in
+  /// [didChangeDependencies] because [initState] cannot read MediaQuery.
+  double? _pixelRatio;
+
   @override
-  void initState() {
-    super.initState();
-    _future = _resolve();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+    if (ratio == _pixelRatio) return;
+    final first = _pixelRatio == null;
+    _pixelRatio = ratio;
+    // The first resolution, and a thumbnail's again on a screen with another
+    // ratio (a window dragged across monitors): its source was asked in
+    // device pixels. A full-size original does not depend on the ratio.
+    if (first || widget.thumbnail) _future = _resolve();
   }
 
   @override
@@ -315,12 +342,11 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           failure: data is UnavailableData ? data.kind : null,
           storeFallbackUsed: resolution.storeFallbackUsed,
         );
-    // A thumbnail found again in the cache was served without looking at
-    // the original, so it proves nothing about whether the original is
-    // still there. Reconciling on it would clear the orphan flag of every
-    // missing photo that still has a thumbnail. The resolver checks the
-    // original itself, off this path, and reports what it finds.
-    if (!(data is FileData && data.originUntouched)) {
+    // A cached thumbnail proves nothing about the original, and a network
+    // resolution fetches nothing at all, so neither may reconcile: that would
+    // clear the orphan flag of a missing photo. The resolver, the poll and the
+    // network scan check the source themselves.
+    if (!(data is FileData && data.originUntouched) && data is! NetworkData) {
       _reconcileOrphanState(resolution.nativeFailure);
     }
     return resolution;
@@ -462,10 +488,15 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           remote: () async =>
               (await ref.read(mediaStoreRuntimeProvider.future))?.resolver,
           probeRemote: () => ref.read(mediaStoreProbeResolverProvider.future),
+          kept: ref.read(keptCopiesLookupProvider).find,
         ).resolve(
           widget.item,
           thumbnail: widget.thumbnail,
-          thumbnailTarget: widget.targetSize ?? kDefaultThumbnailTarget,
+          // In device pixels: the source returns as many as it is asked
+          // for, and the decode below never scales one up.
+          thumbnailTarget:
+              (widget.targetSize ?? kDefaultThumbnailTarget) *
+              (_pixelRatio ?? 1),
         );
     return (
       data: tile.data,
@@ -539,6 +570,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
 
   @override
   Widget build(BuildContext context) {
+    ref.resolveAgainWhenHeadersStale(widget.item, _retry);
     final memo = ref.watch(mediaTileImageMemoProvider);
     return FutureBuilder<_Resolution>(
       future: _future,
@@ -702,72 +734,6 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           UnavailableData() => UnavailableMediaPlaceholder(data: data),
         };
       },
-    );
-  }
-}
-
-class _ShimmerThumbnail extends StatelessWidget {
-  const _ShimmerThumbnail();
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-    );
-  }
-}
-
-/// Neutral tile shown for document attachments, whose raw bytes the Image
-/// widgets cannot render. The grid stacks its extension badge over this.
-class _DocumentThumbnailPlaceholder extends StatelessWidget {
-  final MediaItem item;
-  const _DocumentThumbnailPlaceholder({required this.item});
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              item.isPdf
-                  ? Icons.picture_as_pdf_outlined
-                  : Icons.description_outlined,
-              color: scheme.onSurfaceVariant,
-            ),
-            if (item.originalFilename != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  item.originalFilename!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Neutral tile shown in place of a decodable image for local videos (whose
-/// raw bytes Image.file/Image.memory cannot render). The grid stacks its own
-/// videocam badge over this.
-class _VideoThumbnailPlaceholder extends StatelessWidget {
-  const _VideoThumbnailPlaceholder();
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Icon(Icons.movie_outlined, color: scheme.onSurfaceVariant),
-      ),
     );
   }
 }

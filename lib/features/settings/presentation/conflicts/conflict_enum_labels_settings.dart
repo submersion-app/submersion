@@ -119,6 +119,7 @@ final ConflictEnumLabeler mapStyleLabeler = enumLabeler(
     MapStyle.openStreetMap => l.settings_appearance_mapStyle_openStreetMap,
     MapStyle.openTopoMap => l.settings_appearance_mapStyle_openTopoMap,
     MapStyle.esriSatellite => l.settings_appearance_mapStyle_esriSatellite,
+    MapStyle.nautical => l.settings_appearance_mapStyle_nautical,
   },
 );
 
@@ -202,6 +203,7 @@ final ConflictEnumLabeler profileRightAxisMetricLabeler = enumLabeler(
     ProfileRightAxisMetric.aveloGasRemaining =>
       l.enum_profileMetric_aveloGasRemaining,
     ProfileRightAxisMetric.computerRmv => l.enum_profileMetric_computerRmv,
+    ProfileRightAxisMetric.trim => l.enum_profileMetric_trim,
   },
 );
 

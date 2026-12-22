@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
@@ -206,10 +207,10 @@ void main() {
         expect(otu14, greaterThan(otu10));
       });
 
-      test('should stay well below daily limit for recreational dive', () {
-        // Typical recreational dive shouldn't exceed daily limit
+      test('stays well below the one-day REPEX limit for a recreational '
+          'dive', () {
         final otu = calculator.calculateOtuForSegment(1.4, 60 * 60);
-        expect(otu, lessThan(O2Exposure.dailyOtuLimit));
+        expect(otu, lessThan(OtuRun.limitForDays(1) / 5));
       });
     });
 
@@ -848,11 +849,6 @@ void main() {
     test('should flag ppO2Critical above 1.6', () {
       expect(const O2Exposure(maxPpO2: 1.6).ppO2Critical, isFalse);
       expect(const O2Exposure(maxPpO2: 1.61).ppO2Critical, isTrue);
-    });
-
-    test('should calculate otuPercentOfDaily correctly', () {
-      const exposure = O2Exposure(otu: 150);
-      expect(exposure.otuPercentOfDaily, equals(50.0));
     });
 
     test('should format values correctly', () {

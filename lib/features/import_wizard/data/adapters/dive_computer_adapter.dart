@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/computer_serial_identity.dart';
 import 'package:submersion/features/dive_computer/data/repositories/dive_computer_connection_repository.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
@@ -50,6 +51,7 @@ import 'package:submersion/features/transmitters/presentation/providers/transmit
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/dc_adapter_steps.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/downloaded_dive_summary.dart';
+import 'package:submersion/features/firmware/presentation/providers/firmware_recorder_provider.dart';
 
 part 'dive_computer_adapter_connections.dart';
 part 'dive_computer_adapter_import_steps.dart';
@@ -108,7 +110,9 @@ class DiveComputerAdapter
     TransmitterAutoRegistrar? transmitterRegistrar,
     TransmitterGearLinker? transmitterGearLinker,
     TransmitterRepository? transmitterRepository,
+    FirmwareReport? reportFirmware,
   }) : _bindEquipmentId = bindEquipmentId,
+       _reportFirmware = reportFirmware,
        _importService = importService,
        _transmitterRegistrar = transmitterRegistrar,
        _transmitterGearLinker = transmitterGearLinker,
@@ -150,6 +154,10 @@ class DiveComputerAdapter
   /// The hand-added Dive Computer item "Connect and download" started from
   /// (issue #3676): a device seen for the first time is created on it.
   final String? _bindEquipmentId;
+
+  /// Hands a firmware version this adapter writes to the firmware history
+  /// (issue #5104); the app's shared one when not given.
+  final FirmwareReport? _reportFirmware;
 
   /// The other item the discovered device already stands for, when it is not
   /// [_bindEquipmentId]'s. The device stays where it is and the summary says
@@ -346,6 +354,26 @@ class DiveComputerAdapter
     }
   }
 
+  Future<void> _reportFirmwareOf(
+    DiveComputer computer,
+    String? version,
+    String? previous,
+  ) async {
+    final report = _reportFirmware ?? _ref?.read(firmwareReportProvider);
+    final v = version?.trim();
+    if (report == null || v == null || v.isEmpty) return;
+    if (computer.equipmentId == null) return;
+    try {
+      await report(computer, v, previous);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Firmware history update failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   /// Create or find the dive computer record from the discovered device info.
   ///
   /// Called by the download step after a successful download in discovery mode.
@@ -472,6 +500,13 @@ class DiveComputerAdapter
               bluetoothAddress: device.address,
             );
         await _computerRepository.updateComputer(rebound);
+        // Found by serial, so no download notifier had a computer to report
+        // this version for (issue #5104).
+        await _reportFirmwareOf(
+          rebound,
+          firmwareVersion,
+          existing.firmwareVersion,
+        );
         _computer = rebound;
         _noteItemOf(rebound);
         await _recordDirectConnection(device, normalizedSerial);
@@ -501,7 +536,11 @@ class DiveComputerAdapter
           equipmentId: _bindEquipmentId,
         );
 
-    _computer = await _computerRepository.createComputer(newComputer);
+    final created = await _computerRepository.createComputer(newComputer);
+    _computer = created;
+    // A new registration bound to an item: the item's own version is the
+    // one before (issue #5104).
+    await _reportFirmwareOf(created, firmwareVersion, null);
     await _recordDirectConnection(device, serialNumber);
   }
 
@@ -948,6 +987,13 @@ class DiveComputerAdapter
             fillOutcomes.add(outcome);
             filled++;
             filledDives.add(dive);
+            // A fill skips the import service's registry step (issue
+            // #5323): the dive is checked against the configurations here.
+            await _importService.noteConfigurationFit(
+              dive,
+              computerId: comp.id,
+              diverId: targetDiverId.isEmpty ? null : targetDiverId,
+            );
             if (outcome.nameDerivedRoleTanks > 0) filledNameRoleDives++;
             importedDiveIds.add(plannedId);
             writtenDives.add(dive);
@@ -1067,7 +1113,20 @@ class DiveComputerAdapter
 
     final unmatched = _importService.unmatchedTransmitterSerials;
     final needingSetup = await _registerTransmitters(unmatched, writtenDives);
+    // The transmitter setup, once registration is done, fill-only, as on a
+    // file import: a fill skipped it, and a serial seen for the first time
+    // only now has its key, on the Transmitter item the diver made with
+    // that serial, which may sit on a configuration (issue #5323). The
+    // existing dives this download updated ran their own setup before
+    // registration, so they take it again.
+    await applyTransmitterSetupToDives([
+      ...importedDiveIds,
+      ...updatedExistingDiveIds,
+    ], repository: _transmitters);
     final needsSetupDives = _divesCarrying(needingSetup, writtenDives);
+    final noConfigurationDives = _importService.countFittingNoConfiguration(
+      writtenDives,
+    );
     // A fill skips the import service, so its own outcome says whether it
     // kept a role read off a transmitter's name.
     final nameRoleDives =
@@ -1113,6 +1172,11 @@ class DiveComputerAdapter
           ImportNotice(
             kind: ImportNoticeKind.transmitterNameRoles,
             count: nameRoleDives,
+          ),
+        if (noConfigurationDives > 0)
+          ImportNotice(
+            kind: ImportNoticeKind.noConfigurationFits,
+            count: noConfigurationDives,
           ),
         ?numberConflict,
       ],
@@ -1167,7 +1231,8 @@ class DiveComputerAdapter
         .where(
           (dive) => dive.tanks.any(
             (t) =>
-                (!nameDerivedRolesOnly || t.roleSource != null) &&
+                (!nameDerivedRolesOnly ||
+                    t.roleSource == TankRoleSource.transmitterName) &&
                 set.contains(normalizeTransmitterSerial(t.transmitterSerial)),
           ),
         )

@@ -124,7 +124,8 @@ twice by accident.
   recognises it as one dive. Failing that, dives are matched by how closely their
   date and time, maximum depth, and duration line up.
 - **Sites** match by name, or by being within about 100 metres of an existing
-  site's coordinates.
+  site's coordinates. Within one UDDF file, a site another app repeats for
+  every dive (same name, same spot, as DiveMate writes them) comes in once.
 - **Buddies, dive centers, trips, tags, and dive types** match by name;
   **equipment** and **certifications** match by name together with their type or
   agency.

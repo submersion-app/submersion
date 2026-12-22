@@ -32,6 +32,10 @@ class _FakeFilePicker extends FilePickerPlatform
   List<String>? nextPickPaths;
   String? nextDirectory;
 
+  /// When set, the next pick returns these path-less handles instead, the
+  /// way a browser hands over a pick.
+  List<PlatformFile>? nextPickHandles;
+
   /// When set, every pick and directory request throws it instead.
   Object? failWith;
 
@@ -49,6 +53,7 @@ class _FakeFilePicker extends FilePickerPlatform
     WebOptions webOptions = const WebOptions(),
   }) async {
     if (failWith case final error?) throw error;
+    if (nextPickHandles case final handles?) return handles;
     final paths = nextPickPaths;
     if (paths == null) return const [];
     return [
@@ -220,6 +225,73 @@ void main() {
       );
       expect(notifier.state.isLoading, isFalse);
     });
+  });
+
+  group('pickFiles reading picks in memory, as on the web (#5439)', () {
+    late ProviderContainer webContainer;
+    late UniversalImportNotifier webNotifier;
+
+    PlatformFile handle(String name, String contents) =>
+        FakePlatformFile.contentUri(
+          Uri.parse('blob:test/$name'),
+          name: name,
+          bytes: Uint8List.fromList(contents.codeUnits),
+        );
+
+    setUp(() async {
+      final prefs = await SharedPreferences.getInstance();
+      webContainer = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          universalImportNotifierProvider.overrideWith(
+            (ref) => UniversalImportNotifier(ref, readPicksInMemory: true),
+          ),
+        ],
+      );
+      webNotifier = webContainer.read(universalImportNotifierProvider.notifier);
+    });
+
+    tearDown(() => webContainer.dispose());
+
+    test('a single path-less pick is detected from its bytes', () async {
+      picker.nextPickHandles = [handle('log.uddf', _uddfA)];
+
+      await webNotifier.pickFiles();
+
+      expect(webNotifier.state.error, isNull);
+      expect(webNotifier.state.isBatch, isFalse);
+      expect(webNotifier.state.fileName, 'log.uddf');
+      expect(webNotifier.state.files.single.path, isNull);
+      expect(webNotifier.state.files.single.bytes, isNotEmpty);
+      expect(
+        webNotifier.state.currentStep,
+        ImportWizardStep.sourceConfirmation,
+      );
+    });
+
+    test(
+      'several path-less picks enter batch triage with their bytes',
+      () async {
+        picker.nextPickHandles = [
+          handle('a.uddf', _uddfA),
+          handle('b.uddf', _uddfB),
+        ];
+
+        await webNotifier.pickFiles();
+
+        expect(webNotifier.state.error, isNull);
+        expect(webNotifier.state.isBatch, isTrue);
+        expect(
+          webNotifier.state.files.map((f) => f.status),
+          everyElement(ImportFileStatus.pending),
+        );
+        for (final file in webNotifier.state.files) {
+          expect(file.path, isNull);
+          expect(file.bytes, isNotEmpty);
+        }
+      },
+    );
   });
 
   group('pickAdditionalFile', () {

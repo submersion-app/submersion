@@ -23,7 +23,8 @@ void main() {
     // v5: the time an impossible mix is breathed is not judged (#4714).
     expect(const GasModDetector().version, 5);
     // v7: the Avelo Hydrotank's pump-ins are no anomaly (#4657).
-    expect(const PressureAnomalyDetector().version, 7);
+    // v8: a crossed pair of series is reported as that (#5500).
+    expect(const PressureAnomalyDetector().version, 8);
   });
 
   group('GasModDetector', () {

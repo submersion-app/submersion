@@ -18,12 +18,16 @@ class MediaRowsSnapshot {
   final List<MediaTag> tags;
   final List<MediaPeopleData> people;
 
+  /// Gear linked to the photos (issue #5046).
+  final List<MediaEquipmentData> gearLinks;
+
   const MediaRowsSnapshot({
     this.rows = const [],
     this.species = const [],
     this.enrichment = const [],
     this.tags = const [],
     this.people = const [],
+    this.gearLinks = const [],
   });
 }
 
@@ -39,6 +43,7 @@ Future<MediaRowsSnapshot> readMediaRows(
   final enrichment = <MediaEnrichmentData>[];
   final tags = <MediaTag>[];
   final people = <MediaPeopleData>[];
+  final gearLinks = <MediaEquipmentData>[];
   for (final chunk in seriesIdChunks(ids)) {
     rows.addAll(
       await (db.select(db.media)..where((t) => t.id.isIn(chunk))).get(),
@@ -63,6 +68,11 @@ Future<MediaRowsSnapshot> readMediaRows(
         db.mediaPeople,
       )..where((t) => t.mediaId.isIn(chunk))).get(),
     );
+    gearLinks.addAll(
+      await (db.select(
+        db.mediaEquipment,
+      )..where((t) => t.mediaId.isIn(chunk))).get(),
+    );
   }
   return MediaRowsSnapshot(
     rows: rows,
@@ -70,6 +80,7 @@ Future<MediaRowsSnapshot> readMediaRows(
     enrichment: enrichment,
     tags: tags,
     people: people,
+    gearLinks: gearLinks,
   );
 }
 
@@ -117,6 +128,13 @@ Future<List<MediaData>> restoreMediaRows(
   final gear = await existingRowIds(db, db.equipment, {
     for (final r in rows) ?r.equipmentId,
   });
+  // The trip a photo was on itself (issue #1746).
+  final trips = await existingRowIds(db, db.trips, {
+    for (final r in rows) ?r.tripId,
+  });
+  final centers = await existingRowIds(db, db.diveCenters, {
+    for (final r in rows) ?r.diveCenterId,
+  });
   String? kept(String? id, Set<String> existing) =>
       id != null && existing.contains(id) ? id : null;
 
@@ -130,6 +148,8 @@ Future<List<MediaData>> restoreMediaRows(
             siteId: Value(kept(row.siteId, sites)),
             signerId: Value(kept(row.signerId, buddies)),
             equipmentId: Value(kept(row.equipmentId, gear)),
+            tripId: Value(kept(row.tripId, trips)),
+            diveCenterId: Value(kept(row.diveCenterId, centers)),
           ),
           onConflict: DoNothing<$MediaTable, MediaData>(target: const []),
         );
@@ -147,6 +167,7 @@ Future<List<MediaData>> restoreMediaRows(
   }
 
   final back = {for (final r in restored) r.id};
+  await _republishIdentifications(db, syncRepository, back, now: now);
   final species = await existingRowIds(db, db.species, {
     for (final r in snapshot.species) r.speciesId,
   });
@@ -213,6 +234,33 @@ Future<List<MediaData>> restoreMediaRows(
       localUpdatedAt: now,
     );
   }
+  // Gear links (issue #5046), to gear that still exists.
+  final linkedGear = await existingRowIds(db, db.equipment, {
+    for (final r in snapshot.gearLinks) r.equipmentId,
+  });
+  for (final r in snapshot.gearLinks) {
+    if (!back.contains(r.mediaId) || !linkedGear.contains(r.equipmentId)) {
+      continue;
+    }
+    final inserted = await db
+        .into(db.mediaEquipment)
+        .insertReturningOrNull(
+          r,
+          onConflict: DoNothing<$MediaEquipmentTable, MediaEquipmentData>(
+            target: const [],
+          ),
+        );
+    if (inserted == null) continue;
+    await syncRepository.removeDeletion(
+      entityType: 'mediaEquipment',
+      recordId: r.id,
+    );
+    await syncRepository.markRecordPending(
+      entityType: 'mediaEquipment',
+      recordId: r.id,
+      localUpdatedAt: now,
+    );
+  }
   final taggedBuddies = await existingRowIds(db, db.buddies, {
     for (final r in snapshot.people) ?r.buddyId,
   });
@@ -273,3 +321,58 @@ Future<void> relinkMediaToSites(
     );
   }
 });
+
+/// Marks the marine life results of media an undo put [back] pending
+/// (issue #4876). They are never deleted here while a delete can be undone,
+/// but a peer sweeps them once the media's tombstone reaches it, so without
+/// this it would never see them again.
+Future<void> _republishIdentifications(
+  AppDatabase db,
+  SyncRepository syncRepository,
+  Set<String> back, {
+  required int now,
+}) async {
+  if (back.isEmpty) return;
+  final ids = back.toList();
+  for (final chunk in seriesIdChunks(ids)) {
+    final runs = db.mediaIdentificationRuns;
+    final rows = db.mediaIdentifications;
+    final crops = db.mediaIdentificationCrops;
+    final published = [
+      (
+        type: 'mediaIdentificationRuns',
+        ids:
+            await (db.selectOnly(runs)
+                  ..addColumns([runs.mediaId])
+                  ..where(runs.mediaId.isIn(chunk)))
+                .map((r) => r.read(runs.mediaId)!)
+                .get(),
+      ),
+      (
+        type: 'mediaIdentifications',
+        ids:
+            await (db.selectOnly(rows)
+                  ..addColumns([rows.id])
+                  ..where(rows.mediaId.isIn(chunk)))
+                .map((r) => r.read(rows.id)!)
+                .get(),
+      ),
+      (
+        type: 'mediaIdentificationCrops',
+        ids:
+            await (db.selectOnly(crops)
+                  ..addColumns([crops.id])
+                  ..where(crops.mediaId.isIn(chunk)))
+                .map((r) => r.read(crops.id)!)
+                .get(),
+      ),
+    ];
+    for (final entity in published) {
+      await syncRepository.markRecordsPending(
+        entityType: entity.type,
+        recordIds: entity.ids,
+        localUpdatedAt: now,
+      );
+    }
+  }
+}

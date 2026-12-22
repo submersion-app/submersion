@@ -33,6 +33,7 @@ import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/dive_owner_display.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
@@ -490,6 +491,19 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     );
   }
 
+  /// The Conditions section's rows as (label, value) pairs, as
+  /// [equipmentFieldsForTest] exposes the Equipment section's.
+  @visibleForTesting
+  List<({String label, String value})> conditionFieldsForTest(
+    Dive dive, {
+    required UnitFormatter units,
+    AppLocalizations? l10n,
+  }) => _conditionFields(
+    dive,
+    units: units,
+    l10n: l10n ?? PdfLocalization.english().l10n,
+  ).map((f) => (label: f.label, value: f.value)).toList();
+
   List<_Field> _conditionFields(
     Dive dive, {
     required UnitFormatter units,
@@ -527,8 +541,8 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
         _Field(l10n.pdf_entry, dive.effectiveEntryMethod!.localizedName(l10n)),
       if (dive.exitMethod != null)
         _Field(l10n.pdf_exit, dive.exitMethod!.localizedName(l10n)),
-      if (dive.altitude != null)
-        _Field(l10n.pdf_altitude, units.formatAltitude(dive.altitude)),
+      if (dive.effectiveAltitude != null)
+        _Field(l10n.pdf_altitude, units.formatAltitude(dive.effectiveAltitude)),
     ];
   }
 
@@ -706,9 +720,11 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       if (dive.humidity != null)
         _Field(l10n.pdf_humidity, '${dive.humidity!.toStringAsFixed(0)}%'),
       // Swell is a height in meters, so it follows the depth unit the way the
-      // dive editor renders it.
+      // dive editor renders it; a band pick shows its range (issue #5197).
       if (dive.swellHeight != null)
-        _Field(l10n.pdf_swell, units.formatDepth(dive.swellHeight)),
+        _Field(l10n.pdf_swell, units.formatDepth(dive.swellHeight))
+      else if (dive.swellRange case final range?)
+        _Field(l10n.pdf_swell, formatSwellRange(range, l10n, units)),
     ];
   }
 
@@ -813,7 +829,14 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     return [
       _sectionTitle(l10n.pdf_sectionMarineLife),
       pw.SizedBox(height: 6),
-      ...dive.sightings.expand((s) => _sightingLines(s, l10n)),
+      // By the names printed (issue #656). A dive's sightings carry no
+      // category here, and the list shows none, so one alphabetical run.
+      ...inSpeciesNameOrder(
+        dive.sightings,
+        l10n,
+        idOf: (s) => s.speciesId,
+        nameOf: (s) => s.speciesName,
+      ).expand((s) => _sightingLines(s, l10n)),
       pw.SizedBox(height: 14),
     ];
   }

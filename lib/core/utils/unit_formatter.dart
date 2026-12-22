@@ -321,14 +321,19 @@ class UnitFormatter {
   /// Imperial shows rated gas capacity, rounded to [cuftDecimals]. A tenth of
   /// a cubic foot is below the accuracy of the ideal-gas fallback, so whole
   /// numbers are the default there. [cuftDecimals] does not affect metric.
+  ///
+  /// [literDecimals], when given, replaces [tankVolumeLiterDecimals] for
+  /// metric, so two volumes that read alike can be told apart. It does not
+  /// affect imperial.
   String formatTankVolume(
     double? volumeLiters,
     double? workingPressureBar, {
     double? ratedCapacityCuft,
     int cuftDecimals = 0,
+    int? literDecimals,
   }) {
     if (volumeLiters == null) return '--';
-    return '${_formatTankVolumeValue(volumeLiters, workingPressureBar, ratedCapacityCuft: ratedCapacityCuft, cuftDecimals: cuftDecimals)} ${settings.volumeUnit.symbol}';
+    return '${_formatTankVolumeValue(volumeLiters, workingPressureBar, ratedCapacityCuft: ratedCapacityCuft, cuftDecimals: cuftDecimals, literDecimals: literDecimals)} ${settings.volumeUnit.symbol}';
   }
 
   /// [formatTankVolume] without the trailing unit symbol or the leading "~"
@@ -346,6 +351,7 @@ class UnitFormatter {
     double? workingPressureBar, {
     double? ratedCapacityCuft,
     int cuftDecimals = 0,
+    int? literDecimals,
   }) {
     if (settings.volumeUnit == VolumeUnit.cubicFeet) {
       // Try to use manufacturer's rated cuft, either passed directly
@@ -377,7 +383,9 @@ class UnitFormatter {
     // For liters, show the physical volume the cylinder is named by
     return localiseDecimalText(
       _trimTrailingZeros(
-        volumeLiters.toStringAsFixed(tankVolumeLiterDecimals(volumeLiters)),
+        volumeLiters.toStringAsFixed(
+          literDecimals ?? tankVolumeLiterDecimals(volumeLiters),
+        ),
       ),
     );
   }
@@ -427,6 +435,18 @@ class UnitFormatter {
   /// step at RMV precision is 0.28 L/min, about 4% of a low-flow nozzle, and
   /// 1.3 L/min of VO2 would retype as about 1.42 (issue #4660).
   int get loopFlowDecimals => rmvDecimals + 1;
+
+  /// Decimals a CCR cylinder's loop pressure rate is shown with: one place
+  /// finer than SAC, since a small O2 bottle drops about 0.33 bar/min and a
+  /// diluent less, which SAC's precision would round to 0.3 and 0.0 (issue
+  /// #1908).
+  int get loopPressureRateDecimals => sacDecimals + 1;
+
+  /// A CCR cylinder's loop use in bar/min, in the pressure unit: "1.20
+  /// bar/min" or "17.4 psi/min".
+  String formatLoopPressureRate(double barPerMin) =>
+      '${formatFixedForDisplay(convertSac(barPerMin), loopPressureRateDecimals)} '
+      '$sacSymbol';
 
   /// "1.5 bar/min" or "21 psi/min".
   String formatSac(double barPerMin) =>
@@ -824,7 +844,8 @@ class UnitFormatter {
 
   /// Format date range for display
   /// Example: "Jan 15 - Jan 20, 2024"
-  /// Pass [l10n] to localize the "Until"/"From" connector words.
+  /// Pass [l10n] to localize an open end ("From Jan 15", "Jan 15から"); the
+  /// language decides where the date sits in it (#4833).
   String formatDateRange(
     DateTime? start,
     DateTime? end, {
@@ -832,12 +853,12 @@ class UnitFormatter {
   }) {
     if (start == null && end == null) return '--';
     if (start == null) {
-      final connector = l10n?.formatter_connector_until ?? 'Until';
-      return '$connector ${formatDate(end)}';
+      final date = formatDate(end);
+      return l10n?.formatter_dateRange_until(date) ?? 'Until $date';
     }
     if (end == null) {
-      final connector = l10n?.formatter_connector_from ?? 'From';
-      return '$connector ${formatDate(start)}';
+      final date = formatDate(start);
+      return l10n?.formatter_dateRange_from(date) ?? 'From $date';
     }
 
     // Same year - abbreviate start date

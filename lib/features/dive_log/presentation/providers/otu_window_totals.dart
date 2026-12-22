@@ -1,5 +1,7 @@
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_times.dart';
+import 'package:submersion/features/dive_log/domain/services/diving_day_run.dart';
 import 'package:submersion/features/dive_log/domain/services/otu_window_split.dart';
 
 /// Resolves a dive's profile analysis; null when it has no profile.
@@ -38,12 +40,55 @@ Iterable<DiveTimes> withoutUndivedPlans(
   );
 }
 
+/// Earliest dive start a query must reach to find every dive in an OTU run
+/// ending on [lastDay]'s calendar day.
+DateTime otuRunQueryStart(DateTime lastDay) => DateTime.utc(
+  lastDay.year,
+  lastDay.month,
+  lastDay.day - (OtuRun.maxDays - 1),
+).subtract(otuWindowLookback);
+
+/// OTU over the run of consecutive diving days ending on [lastDay], counting
+/// what [dives] accrued from the run's first day up to [to].
+///
+/// [dives] must reach back to [otuRunQueryStart]; see [divingDayRun].
+Future<OtuRun> sumOtuRun({
+  required Iterable<DiveTimes> dives,
+  required DateTime lastDay,
+  required DateTime to,
+  required ProfileAnalysisLookup analysisOf,
+}) async {
+  final list = dives.toList();
+  final run = divingDayRun(dives: list, lastDay: lastDay);
+  // One window per day, the last running on to [to]. They read the same
+  // analyses, so all but the first reuse its lookups.
+  final perDay = await Future.wait([
+    for (var i = 0; i < run.days; i++)
+      sumOtuInWindow(
+        dives: list,
+        from: _dayAfter(run.start, i),
+        to: i == run.days - 1 ? to : _dayAfter(run.start, i + 1),
+        analysisOf: analysisOf,
+      ),
+  ]);
+  return OtuRun(
+    otu: perDay.fold(0.0, (sum, day) => sum + day),
+    days: run.days,
+    dayOtu: perDay.last,
+    startedEarlier: run.startedEarlier,
+    perDay: perDay,
+  );
+}
+
+DateTime _dayAfter(DateTime day, int days) =>
+    DateTime.utc(day.year, day.month, day.day + days);
+
 /// Total OTU that [dives] accrued inside `[from, to)`.
 ///
-/// The one place daily and weekly OTU totals are summed: the dive detail's
-/// weekly row (`weeklyOtuProvider`), the residual same-day OTU carried into a
-/// dive (`_computeResidualOtu`) and the live readout (`cnsOtuSnapshotProvider`)
-/// differ only in which dives they pass and where the window sits.
+/// The one place OTU totals are summed: the run total for a dive
+/// (`otuRunProvider`) or for now (`cnsOtuSnapshotProvider`) and the residual
+/// same-day OTU carried into a dive (`_computeResidualOtu`) differ only in
+/// which dives they pass and where the window sits.
 ///
 /// A dive crossing a window edge contributes only the part it accrued inside
 /// the window (see [OtuWindowSplit]). A dive without an analysis contributes

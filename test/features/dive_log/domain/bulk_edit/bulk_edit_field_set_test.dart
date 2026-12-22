@@ -29,6 +29,17 @@ void main() {
     expect(c.diluentHe.value, 35);
   });
 
+  test('cost currency is kept only as a three-letter code (#5286)', () {
+    final good = buildScalarCompanion({
+      BulkField.costCurrency,
+    }, BulkScalarInputs(costCurrency: ' eur '));
+    expect(good.costCurrency.value, 'EUR');
+    final bad = buildScalarCompanion({
+      BulkField.costCurrency,
+    }, BulkScalarInputs(costCurrency: 'euro'));
+    expect(bad.costCurrency.value, isNull);
+  });
+
   test('an empty enabled set yields an all-absent companion', () {
     final c = buildScalarCompanion({}, BulkScalarInputs());
     expect(c.toColumns(false), isEmpty);
@@ -131,5 +142,33 @@ void main() {
     expect(c.visibilityMaxMeters, const Value<double?>(12));
     expect(c.visibilityMeters, const Value<double?>(null));
     expect(c.visibility, const Value<String?>(null));
+  });
+
+  test('a bulk swell range writes both ends and clears the height '
+      '(issue #5197)', () {
+    final c = buildScalarCompanion({
+      BulkField.swellHeight,
+    }, BulkScalarInputs(swellMinMeters: 0.1, swellMaxMeters: 0.5));
+    expect(c.swellMinMeters, const Value<double?>(0.1));
+    expect(c.swellMaxMeters, const Value<double?>(0.5));
+    expect(c.swellHeight, const Value<double?>(null));
+  });
+
+  test('a bulk swell height clears a range (issue #5197)', () {
+    final c = buildScalarCompanion({
+      BulkField.swellHeight,
+    }, BulkScalarInputs(swellHeight: 0.7, swellMinMeters: 0.1));
+    expect(c.swellHeight, const Value<double?>(0.7));
+    expect(c.swellMinMeters, const Value<double?>(null));
+    expect(c.swellMaxMeters, const Value<double?>(null));
+  });
+
+  test('a bulk cost writes its currency with it (#5286)', () {
+    final c = buildScalarCompanion({
+      BulkField.cost,
+    }, BulkScalarInputs(cost: 45, costCurrency: 'eur'));
+    expect(c.cost.value, 45);
+    expect(c.costCurrency.present, isTrue);
+    expect(c.costCurrency.value, 'EUR');
   });
 }

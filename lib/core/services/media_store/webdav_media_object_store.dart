@@ -6,6 +6,7 @@ import 'package:submersion/core/services/cloud_storage/webdav/webdav_client.dart
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_errors.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
+import 'package:submersion/core/services/media_store/resumable_download.dart';
 
 /// Retry classification for WebDAV failures in the media queue.
 MediaStoreErrorKind mediaStoreKindFor(WebDavErrorCode code) => switch (code) {
@@ -29,10 +30,18 @@ MediaStoreErrorKind mediaStoreKindFor(WebDavErrorCode code) => switch (code) {
 /// live under the configured folder. WebDAV needs real collections, so
 /// parents are created on demand (the client caches them), and listing
 /// walks with Depth 1 because `Depth: infinity` is often disabled.
-class WebDavMediaObjectStore implements MediaObjectStore, RangeReadStore {
-  WebDavMediaObjectStore({required WebDavClient client}) : _client = client;
+class WebDavMediaObjectStore
+    implements MediaObjectStore, RangeReadStore, ResumableDownloadStore {
+  WebDavMediaObjectStore({
+    required WebDavClient client,
+    this.downloadChunkBytes = 8 * 1024 * 1024,
+  }) : _client = client;
 
   final WebDavClient _client;
+
+  /// Range size for [getFileFrom], so a cancel or a dropped connection
+  /// costs at most one piece.
+  final int downloadChunkBytes;
 
   String get _root => _client.config.folder;
   String _path(String key) => key.isEmpty ? _root : '$_root/$key';
@@ -109,6 +118,74 @@ class WebDavMediaObjectStore implements MediaObjectStore, RangeReadStore {
   }) => _guard(
     () => _client.getToFile(_path(key), destination, onProgress: onProgress),
   );
+
+  @override
+  Future<void> getFileFrom(
+    String key,
+    File partial, {
+    TransferProgressCallback? onProgress,
+    bool Function()? isCancelled,
+  }) async {
+    final info = await head(key);
+    if (info == null) {
+      throw MediaStoreException(
+        'not found: $key',
+        kind: MediaStoreErrorKind.notFound,
+      );
+    }
+    final total = info.sizeBytes;
+    if (total == null) {
+      // No size to resume against: download it whole.
+      await getFile(key, partial, onProgress: onProgress);
+      return;
+    }
+    try {
+      await appendRanges(
+        key: key,
+        partial: partial,
+        total: total,
+        chunkBytes: downloadChunkBytes,
+        readRange: (start, end) => _rangeHonoured(key, start, end),
+        onProgress: onProgress,
+        isCancelled: isCancelled,
+      );
+    } on _RangeIgnored {
+      // A server that ignores Range sends the whole object every time:
+      // fetched chunk by chunk, it would come down once per chunk. One
+      // streamed download replaces the partial instead. It cannot stop part
+      // way, so a cancel is honoured before it starts and after it ends.
+      if (isCancelled?.call() ?? false) throw const DownloadCancelled();
+      await getFile(key, partial, onProgress: onProgress);
+      if (isCancelled?.call() ?? false) throw const DownloadCancelled();
+    }
+  }
+
+  /// Bytes [start] to [endInclusive] of [key], or [_RangeIgnored] when the
+  /// server answers with the whole object; it stops reading at once.
+  Future<Uint8List> _rangeHonoured(String key, int start, int endInclusive) =>
+      _guard(() async {
+        final response = await _client.request(
+          'GET',
+          _client.uriFor(_path(key)),
+          headers: {'Range': 'bytes=$start-$endInclusive'},
+        );
+        if (response.statusCode == 200) {
+          // Listening and cancelling at once stops the rest coming.
+          await response.stream.listen(null).cancel();
+          throw const _RangeIgnored();
+        }
+        final read = BytesBuilder(copy: false);
+        await for (final chunk in response.stream) {
+          read.add(chunk);
+          if (read.length >= endInclusive - start + 1) break;
+        }
+        return rangeOfAnswer(
+          response.statusCode,
+          read.takeBytes(),
+          start: start,
+          endInclusive: endInclusive,
+        );
+      });
 
   @override
   Future<Uint8List> getBytes(String key) =>
@@ -191,4 +268,9 @@ class WebDavMediaObjectStore implements MediaObjectStore, RangeReadStore {
   Future<int> reapStaleUploadSessions({required DateTime olderThan}) async {
     return _guard(() => ChunkedUpload(_client).reapStale(olderThan));
   }
+}
+
+/// A server answered a ranged GET with the whole object.
+class _RangeIgnored implements Exception {
+  const _RangeIgnored();
 }

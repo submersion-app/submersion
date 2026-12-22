@@ -373,7 +373,10 @@ void main() {
       // narrowed by the diver's default would show fewer rows than the
       // chip promised and could hide gear that needs service.
       for (final due in ServiceDueFilter.values) {
-        final f = EquipmentFilterState(serviceDue: due);
+        final f = EquipmentFilterState(
+          serviceDue: due,
+          serviceDueWithinDays: due == ServiceDueFilter.withinDays ? 14 : null,
+        );
         expect(
           f.toQuery(defaultStatuses: {EquipmentStatus.active}),
           f.toQuery(),

@@ -18,6 +18,9 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_catal
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/catalogue_site_tile.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
+import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart'
+    as trip_domain;
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/fake_site_catalogue.dart';
@@ -49,9 +52,9 @@ const _saltPier = site_domain.DiveSite(
   island: 'Bonaire',
 );
 
-/// The dive edit page hands the site picker the area of the dives being
-/// edited, taken from the dives around them: a diver naming a trip's sites
-/// sees that area's built-in sites without typing.
+/// The bulk edit page hands the site picker the area of the dives being
+/// edited, taken from their trip (#5191): a diver naming a trip's sites sees
+/// that area's built-in sites without typing.
 void main() {
   late DiveRepository repository;
   late AppDatabase db;
@@ -92,6 +95,17 @@ void main() {
             updatedAt: Value(now),
           ),
         );
+    // A trip covering the dives' days.
+    await TripRepository().createTrip(
+      trip_domain.Trip(
+        id: 'bonaire',
+        name: 'Bonaire',
+        startDate: DateTime(2026, 11, 1),
+        endDate: DateTime(2026, 11, 4),
+        createdAt: DateTime(2026, 11, 1),
+        updatedAt: DateTime(2026, 11, 1),
+      ),
+    );
     // The trip's first dive, already named, and two more not yet named.
     await repository.createDive(
       domain.Dive(
@@ -99,6 +113,7 @@ void main() {
         dateTime: DateTime.utc(2026, 11, 2, 9),
         notes: '',
         site: _saltPier,
+        tripId: 'bonaire',
       ),
     );
     await repository.createDive(
@@ -165,7 +180,7 @@ void main() {
     expect(find.text('Angel City'), findsOneWidget);
     expect(find.text('Blue Hole'), findsNothing);
     expect(find.byType(CatalogueSiteTile), findsOneWidget);
-    // The area came from the logbook: the device was not asked where it is.
+    // The area came from the trip: the device was not asked where it is.
     expect(location.calls, 0);
   });
 
@@ -179,6 +194,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Select Dive Site'), findsOneWidget);
+  });
+
+  testWidgets('a named dive nearby but no trip leaves the area to the '
+      'device', (tester) async {
+    // Diving a different lake every day: yesterday's site says nothing
+    // about today's (#5191).
+    await db.update(db.dives).write(const DivesCompanion(tripId: Value(null)));
+    await db.delete(db.trips).go();
+    await pumpBulk(tester);
+    await enableSiteGate(tester);
+
+    await tester.tap(find.text('Site'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Select Dive Site'), findsOneWidget);
+    expect(find.text('More sites near Bonaire'), findsNothing);
+    expect(location.calls, 1);
   });
 
   testWidgets('with no named dive nearby the picker opens as before', (

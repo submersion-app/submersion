@@ -1,15 +1,19 @@
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/imported_computer_identity.dart';
+import 'package:submersion/core/domain/swell/swell_band.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/database/database.dart'
     show DiveDataSourcesCompanion, DiveSitesCompanion, DivesCompanion;
 import 'package:submersion/core/services/export/export_service.dart';
+import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
+import 'package:submersion/features/dive_log/domain/services/sighting_time_bound.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
@@ -58,6 +62,7 @@ import 'package:submersion/features/dive_centers/domain/entities/dive_center.dar
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_custom_field.dart';
@@ -65,10 +70,13 @@ import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/dive_types/data/repositories/dive_type_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_feature_repository.dart';
 import 'package:submersion/features/site_types/data/repositories/site_type_repository.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
+import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_repository.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
@@ -167,6 +175,10 @@ class ImportRepositories {
   /// types in the source are not restored (issue #1765).
   final SiteTypeRepository? siteTypeRepository;
 
+  /// Optional for the same reason; when null, the site type to dive type
+  /// mapping in the source is not restored (issue #2026).
+  final SiteTypeDiveTypeRepository? siteTypeDiveTypeRepository;
+
   /// Optional for the same reason; when null, imported sites are not linked
   /// to their types and tags (issue #1765).
   final SiteClassificationRepository? siteClassificationRepository;
@@ -221,6 +233,7 @@ class ImportRepositories {
     this.diveComputerConnectionRepository,
     this.equipmentComponentRepository,
     this.siteTypeRepository,
+    this.siteTypeDiveTypeRepository,
     this.siteClassificationRepository,
     this.equipmentTagRepository,
     this.equipmentLocationRepository,
@@ -427,8 +440,8 @@ class UddfEntityImporter {
        _placeNameLanguage = placeNameLanguage,
        _importedFiles = importedFiles ?? ImportedFileRepository();
 
-  /// A payload site's link to the built-in catalogue record it was adopted
-  /// from, or null when the file carries none.
+  /// A payload site's or item's link to its built-in catalogue record, or
+  /// null when the file carries none.
   static String? _catalogueIdOf(Map<String, dynamic> siteData) {
     final value = siteData['catalogueId'];
     if (value is! String) return null;
@@ -846,6 +859,24 @@ class UddfEntityImporter {
             diverId,
           );
 
+    // The diver's site type to dive type mapping (issue #2026), once both
+    // vocabularies are in, so the file's custom ids can be mapped.
+    if (!stopped()) {
+      await repositories.siteTypeDiveTypeRepository?.importLinks(diverId, [
+        for (final link in data.siteTypeDiveTypes)
+          if (link['siteTypeId'] is String && link['diveTypeId'] is String)
+            (
+              siteTypeId:
+                  siteTypeIdMapping[link['siteTypeId']] ??
+                  link['siteTypeId'] as String,
+              diveTypeId:
+                  diveTypeIdMapping[link['diveTypeId']] ??
+                  link['diveTypeId'] as String,
+              linked: link['linked'] != false,
+            ),
+      ]);
+    }
+
     final createdSiteIds = <String>[];
     final sitesCount = stopped()
         ? 0
@@ -881,6 +912,29 @@ class UddfEntityImporter {
                 repositories,
                 diverId,
               );
+              // The site's own dive types (issue #2026), with the file's
+              // custom dive type ids mapped; an absent key keeps the site's.
+              // An id that maps to nothing here (a custom type the import
+              // left out) is dropped: it could never apply.
+              final ownDiveTypes = siteData['diveTypeIds'];
+              if (ownDiveTypes is List) {
+                final ids = <String>[];
+                for (final id in ownDiveTypes.whereType<String>()) {
+                  final local = diveTypeIdMapping[id] ?? id;
+                  if (await repositories.diveTypeRepository.getDiveTypeById(
+                        local,
+                      ) !=
+                      null) {
+                    ids.add(local);
+                  }
+                }
+                await repositories.siteRepository.applyImportedMetadata(
+                  siteId,
+                  DiveSitesCompanion(
+                    diveTypeIds: Value(encodeSiteDiveTypeIds(ids)),
+                  ),
+                );
+              }
             },
             cancelToken: cancelToken,
           );
@@ -1083,12 +1137,14 @@ class UddfEntityImporter {
         currency: recordData['currency'] as String? ?? 'USD',
         nextServiceDue: recordData['nextServiceDue'] as DateTime?,
         notes: recordData['notes'] as String? ?? '',
+        firmwareVersion: recordData['firmwareVersion'] as String?,
         createdAt: now,
         updatedAt: now,
       );
 
       try {
-        await repository.createRecord(record);
+        // The backup restores the item's firmware version itself (#5104).
+        await repository.createRecord(record, followFirmware: false);
         count++;
       } catch (_) {
         // One bad record must not abort the import.
@@ -1159,6 +1215,10 @@ class UddfEntityImporter {
         serviceIntervalDays: equipData['serviceIntervalDays'] as int?,
         notes: equipData['notes'] as String? ?? '',
         isActive: equipData['isActive'] as bool? ?? true,
+        catalogueId: _catalogueIdOf(equipData),
+        catalogueAnswers: EquipmentCatalogueAnswers.decode(
+          equipData['catalogueAnswers'] as String?,
+        ),
         attributes: [
           if (size != null)
             EquipmentAttribute.curated(
@@ -1617,7 +1677,9 @@ class UddfEntityImporter {
       siteData['tagRefs'] is List ||
       siteData['siteTypeNames'] is List ||
       siteData['siteTagNames'] is List ||
-      siteData['siteFeatures'] is List;
+      siteData['siteFeatures'] is List ||
+      // A site's own dive types (issue #2026).
+      siteData['diveTypeIds'] is List;
 
   /// Resolves the file's custom site types to local ids: an existing custom
   /// type of the same name is reused, otherwise one is created. Returns file
@@ -2125,6 +2187,11 @@ class UddfEntityImporter {
         accessNotes: siteData['accessNotes'] as String?,
         mooringNumber: siteData['mooringNumber'] as String?,
         parkingInfo: siteData['parkingInfo'] as String?,
+        address: siteData['address'] as String?,
+        phone: siteData['phone'] as String?,
+        email: siteData['email'] as String?,
+        website: siteData['website'] as String?,
+        openingHours: decodeOpeningHours(siteData['openingHours'] as String?),
         altitude: siteData['altitude'] as double?,
         // Null for an absent key, so the site keeps its own methods; a
         // decoded list (even an empty one) would replace them (#2054).
@@ -2162,7 +2229,14 @@ class UddfEntityImporter {
         ),
       );
 
-      if (uddfId != null) idMapping[uddfId] = overwrittenSite;
+      // With the water type written apart above, so a dive linked to it
+      // can tell the site's from its own (issue #5040).
+      if (uddfId != null) {
+        idMapping[uddfId] = overwrittenSite.copyWith(
+          waterType:
+              WaterType.values.asNameMap()[waterType] ?? existing.waterType,
+        );
+      }
       if (_hasSiteChildData(siteData)) {
         await restoreSiteChildren?.call(siteData, overwrittenSite.id);
       }
@@ -2240,6 +2314,11 @@ class UddfEntityImporter {
         accessNotes: siteData['accessNotes'] as String?,
         mooringNumber: siteData['mooringNumber'] as String?,
         parkingInfo: siteData['parkingInfo'] as String?,
+        address: siteData['address'] as String?,
+        phone: siteData['phone'] as String?,
+        email: siteData['email'] as String?,
+        website: siteData['website'] as String?,
+        openingHours: decodeOpeningHours(siteData['openingHours'] as String?),
         altitude: siteData['altitude'] as double?,
         entryMethods: decodeEntryMethods(siteData['entryMethod'] as String?),
         // A site's typical way out (issue #2201); null means the
@@ -2271,7 +2350,13 @@ class UddfEntityImporter {
         );
       }
 
-      if (uddfId != null) idMapping[uddfId] = createdSite;
+      // With the water type written apart above, so a dive linked to it
+      // can tell the site's from its own (issue #5040).
+      if (uddfId != null) {
+        idMapping[uddfId] = createdSite.copyWith(
+          waterType: WaterType.values.asNameMap()[waterType],
+        );
+      }
       if (_hasSiteChildData(siteData)) {
         await restoreSiteChildren?.call(siteData, createdSite.id);
       }
@@ -2954,6 +3039,15 @@ class UddfEntityImporter {
         if (directSiteId != null) linkedSite = siteIdMapping[directSiteId];
       }
 
+      // A dive reads its site's altitude and water type (issue #5040), and
+      // an export writes them on the dive. A value equal to the linked
+      // site's is that one coming back, not the dive's own.
+      final importedAltitude = asDoubleOrNull(diveData['altitude']);
+      final importedWaterType = _parseEnum(
+        diveData['waterType'],
+        WaterType.values,
+      );
+
       // Link to the imported or pre-resolved trip
       String? linkedTripId;
       final tripRef = diveData['tripRef'] as String?;
@@ -3116,6 +3210,10 @@ class UddfEntityImporter {
       final excludedFromGasStats =
           diveData['excludedFromGasStats'] as bool? ?? false;
       final gasSwitchesEdited = diveData['gasSwitchesEdited'] as bool? ?? false;
+      // Read and written again, so damaged text marks nothing (issue #4909).
+      final handSetFields = HandSetMarks.encode(
+        HandSetMarks.decode(diveData['handSetFields'] as String?),
+      );
       final mediaTimeOffsetSeconds =
           diveData['mediaTimeOffsetSeconds'] as int? ?? 0;
 
@@ -3146,6 +3244,17 @@ class UddfEntityImporter {
         asDoubleOrNull(diveData['visibilityMinMeters']),
         asDoubleOrNull(diveData['visibilityMaxMeters']),
       );
+      // Swell likewise (issue #5197); a height wins over a range, and an
+      // unreadable one (negative, not finite) imports as no height.
+      final swellHeight = readableSwellHeight(
+        asDoubleOrNull(diveData['swellHeight']),
+      );
+      final swellRange = swellHeight != null
+          ? null
+          : MetreRange.tryParse(
+              asDoubleOrNull(diveData['swellMinMeters']),
+              asDoubleOrNull(diveData['swellMaxMeters']),
+            );
       var dive = Dive(
         id: diveId,
         diverId: diverId,
@@ -3200,11 +3309,17 @@ class UddfEntityImporter {
           diveData['currentStrength'],
           CurrentStrength.values,
         ),
-        swellHeight: asDoubleOrNull(diveData['swellHeight']),
+        swellHeight: swellHeight,
+        swellMinMeters: swellRange?.minM,
+        swellMaxMeters: swellRange?.maxM,
         entryMethod: _parseEnum(diveData['entryMethod'], EntryMethod.values),
         exitMethod: _parseEnum(diveData['exitMethod'], EntryMethod.values),
-        waterType: _parseEnum(diveData['waterType'], WaterType.values),
-        altitude: asDoubleOrNull(diveData['altitude']),
+        waterType: importedWaterType == linkedSite?.waterType
+            ? null
+            : importedWaterType,
+        altitude: importedAltitude == linkedSite?.altitude
+            ? null
+            : importedAltitude,
         // Weather as the source recorded it. weatherSource stays null, as
         // for weather typed in by hand: it marks an Open-Meteo fetch.
         windSpeed: asDoubleOrNull(diveData['windSpeed']),
@@ -3233,6 +3348,7 @@ class UddfEntityImporter {
         excludedFromStats: excludedFromStats,
         excludedFromGasStats: excludedFromGasStats,
         gasSwitchesEdited: gasSwitchesEdited,
+        handSetFields: handSetFields,
         mediaTimeOffsetSeconds: mediaTimeOffsetSeconds,
         courseIds: linkedCourseIds,
         setpointLow: asDoubleOrNull(diveData['setpointLow']),
@@ -3282,7 +3398,14 @@ class UddfEntityImporter {
       // and its tanks, weights, custom fields and gear, and nothing else
       // persists Dive.sightings. Without this the marine life a source
       // carried is built, attached to the entity, and then dropped.
-      await _importSightings(diveData, dive.id, repos);
+      await _importSightings(
+        diveData,
+        dive.id,
+        repos,
+        // A time past the dive is dropped, as the editor would not take it
+        // (issue #5092); the merged profile, whichever series are stored.
+        maxSeenAtSeconds: sightingTimeMaxSeconds(dive, dive.profile),
+      );
 
       // createDive's companion deliberately omits computer_id, so attribution
       // has to be an explicit second write (#1288).
@@ -3836,6 +3959,11 @@ class UddfEntityImporter {
           // How long the source log says the tank was breathed (MacDive,
           // issue #1496).
           usageDuration: t['usageDuration'] as Duration?,
+          // Read and written again, so damaged text marks nothing (issue
+          // #5057).
+          handSetFields: HandSetMarks.encode(
+            HandSetMarks.decode(t['handSetFields'] as String?),
+          ),
         );
       }).toList();
     }
@@ -3862,8 +3990,9 @@ class UddfEntityImporter {
   Future<void> _importSightings(
     Map<String, dynamic> diveData,
     String diveId,
-    ImportRepositories repos,
-  ) async {
+    ImportRepositories repos, {
+    required int maxSeenAtSeconds,
+  }) async {
     final repository = repos.speciesRepository;
     if (repository == null) return;
     final raw = diveData['sightings'];
@@ -3897,6 +4026,10 @@ class UddfEntityImporter {
           abundance: amount.abundance,
           count: amount.count,
           notes: entry['notes'] is String ? entry['notes'] as String : '',
+          seenAtSeconds: switch (UddfSightingTime.of(entry)) {
+            final s? when s <= maxSeenAtSeconds => s,
+            _ => null,
+          },
         );
       } catch (e) {
         _log.warning('Could not import a sighting for dive $diveId: $e');
@@ -3921,6 +4054,7 @@ class UddfEntityImporter {
                 abundance: amount.abundance,
                 count: amount.count,
                 notes: sightingData['notes'] as String? ?? '',
+                seenAtSeconds: UddfSightingTime.of(sightingData),
               ),
     ];
   }

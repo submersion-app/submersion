@@ -125,6 +125,8 @@ ProviderContainer makeContainer({
   FlightWindowStatus? flightWindow,
   Future<List<(Document, DocumentExpiryStatus)>> Function(Ref ref)?
   attentionDocuments,
+  Document? medicalClearance,
+  Future<Document?> Function(Ref ref)? loadMedicalClearance,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -159,6 +161,9 @@ ProviderContainer makeContainer({
       // tests do not have.
       attentionDocumentsProvider.overrideWith(
         attentionDocuments ?? (ref) async => const [],
+      ),
+      currentMedicalClearanceProvider.overrideWith(
+        loadMedicalClearance ?? (ref) async => medicalClearance,
       ),
     ],
   );
@@ -290,6 +295,67 @@ void main() {
       expect(gauges.lastBackupTime, isNull);
       expect(gauges.syncEnabled, isFalse);
       expect(gauges.dataQualityFindings, 0);
+      expect(gauges.medicalClearance, isNull);
+    });
+
+    test('carries the diver\'s current medical clearance (#4994)', () async {
+      final clearance = Document(
+        id: 'mc',
+        diverId: 'd1',
+        owner: const DocumentOwner.personal(),
+        type: DocumentType.medicalClearance,
+        expiryDate: DateTime(2030),
+        createdAt: _t0,
+        updatedAt: _t0,
+      );
+      final container = makeContainer(medicalClearance: clearance);
+      container.listen(currentMedicalClearanceProvider, (_, _) {});
+      await container.read(currentMedicalClearanceProvider.future);
+      final gauges = await container.read(dashboardGaugesProvider.future);
+      expect(gauges.medicalClearance, clearance);
+    });
+
+    test('keeps the medical clearance while it reloads (#4994)', () async {
+      // The clearance refreshes on every document write; the Medical light
+      // must not blink out (or hand its lapse back to the documents chip)
+      // while the new query runs.
+      final clearance = Document(
+        id: 'mc',
+        diverId: 'd1',
+        owner: const DocumentOwner.personal(),
+        type: DocumentType.medicalClearance,
+        expiryDate: _t0,
+        createdAt: _t0,
+        updatedAt: _t0,
+      );
+      final changes = StreamController<void>.broadcast();
+      addTearDown(changes.close);
+      final gate = Completer<void>();
+      var loads = 0;
+      final container = makeContainer(
+        loadMedicalClearance: (ref) async {
+          ref.invalidateSelfWhen(changes.stream);
+          if (++loads > 1) await gate.future;
+          return clearance;
+        },
+      );
+      container.listen(currentMedicalClearanceProvider, (_, _) {});
+      container.listen(dashboardGaugesProvider, (_, _) {});
+      await container.read(currentMedicalClearanceProvider.future);
+      expect(
+        (await container.read(dashboardGaugesProvider.future)).medicalClearance,
+        clearance,
+      );
+
+      changes.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(loads, 2);
+      expect(container.read(currentMedicalClearanceProvider).isLoading, isTrue);
+      expect(
+        (await container.read(dashboardGaugesProvider.future)).medicalClearance,
+        clearance,
+      );
+      gate.complete();
     });
 
     test('surfaces every attention source', () async {

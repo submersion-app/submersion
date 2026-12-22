@@ -51,6 +51,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v359 backstop: diver_settings.pin_profile_on_scroll (issue #4423).
     await _assertPinProfileOnScrollColumn();
 
+    // v389 backstop: diver_settings.profile_zoom_time_only (issue #5069).
+    await _assertProfileZoomTimeOnlyColumn();
+
     // v360 backstop: diver_settings.show_country_flags (issue #4426).
     await _assertShowCountryFlagsColumn();
 
@@ -68,11 +71,52 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // on diver_settings (issue #4664).
     await _assertAveloLineColumns();
 
+    // v406 backstop: the trim line's visibility and colour columns on
+    // diver_settings (issue #5098).
+    await _assertTrimLineColumns();
+
+    // v410 backstop: the deco zone line's visibility and colour columns on
+    // diver_settings (issue #5275).
+    await _assertDecoZoneColumns();
+
+    // v415 backstop: the map overlay switches on diver_settings (issue
+    // #5356).
+    await _assertMapOverlayColumns();
+
+    // v387 backstop: diver_settings.ccr_setpoint_switch_depth and
+    // dive_plans.setpoint_switch_off (issue #3793).
+    await _assertCcrSetpointSwitchColumns();
+
+    // v396 backstop: the Dives, Buddies and Trips country flag switches
+    // (issue #5001). Columns only; the copy belongs to the rung.
+    await _assertCountryFlagSwitchColumns();
+
+    // v413 backstop: the Dive Centers country flag switch (issue #5333).
+    // Column only; the copy belongs to the rung.
+    await _assertDiveCenterCountryFlagsColumn();
+
+    // v408 backstop: diver_settings.equipment_detail_sections (issue #4975).
+    await _assertEquipmentDetailSectionsColumn();
+
     // v371 backstop: diver_settings.favourite_dive_type_ids (issue #4413).
     await _assertFavouriteDiveTypeIdsColumn();
+
+    // v420 backstop: diver_settings.dive_type_order (issue #5418).
+    await _assertDiveTypeOrderColumn();
+
+    // v424 backstop: the fresh and brackish visibility scale columns on
+    // diver_settings (issue #5212).
+    await _assertVisibilityScaleWaterTypeColumns();
+
+    // v403 backstop: diver_settings.preferred_currency_codes (issue #4997).
+    await _assertPreferredCurrencyCodesColumn();
 
     // v374 backstop: the planner's SCR injection rate and VO2 columns on
     // dive_plans and diver_settings (issue #4660).
     await _assertScrFlowColumns();
+
+    // v411 backstop: dive_plans.summary_printed_runtime_minutes (issue
+    // #5240). Every saved plans read selects the whole row.
+    await _assertPlanPrintedRuntimeColumn();
   }
 }

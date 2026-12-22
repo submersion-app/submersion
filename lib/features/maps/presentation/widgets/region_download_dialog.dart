@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart' show LatLngBounds;
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/network/proxy/effective_proxy.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/core/services/location_service.dart';
+import 'package:submersion/features/bathymetry/domain/depth_lattice.dart';
 import 'package:submersion/features/maps/data/services/region_download_layer.dart';
+import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 import 'package:submersion/features/maps/domain/region_size_estimate.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/providers/offline_map_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/network_proxy_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -61,11 +64,22 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
   /// A SOCKS5 proxy the tiles would go through: every tile request of the
   /// download would fail, so it is refused up front with the reason (#3269).
   bool get _socks5Blocked => socks5BlocksRegionDownload(
-    urlTemplate: ref.read(mapTileUrlProvider),
+    sources: _sources,
     proxy:
         ref.read(proxyStateProvider).value?.effective ??
         const EffectiveProxy.direct(),
   );
+
+  /// The tile layers this download saves: the basemap, and NOAA charts when
+  /// that overlay is on. Seamarks are never saved (issue #5356).
+  List<RegionTileSource> get _sources {
+    final settings = ref.read(settingsProvider);
+    return regionTileSources(
+      style: settings.mapStyle,
+      noaa: settings.mapNoaaCharts,
+      unit: settings.depthUnit,
+    );
+  }
 
   /// Counts the estimates started, so a slow earlier one cannot overwrite the
   /// count of a later one.
@@ -145,7 +159,7 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
         northEast: widget.northEast,
         minZoom: _minZoom,
         maxZoom: _maxZoom,
-        urlTemplate: ref.read(mapTileUrlProvider),
+        sources: _sources,
       );
 
       if (mounted && request == _estimateRequest) {
@@ -203,7 +217,12 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
           maxLng: widget.northEast.longitude,
           minZoom: _minZoom,
           maxZoom: _maxZoom,
-          urlTemplate: ref.read(mapTileUrlProvider),
+          sources: _sources,
+          includeDepth: ref.read(
+            settingsProvider.select(
+              (s) => s.seascapeAppearance.mapDepthOverlay,
+            ),
+          ),
         );
   }
 
@@ -211,9 +230,20 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    // Rebuilds when the proxy or the tile server changes, for _socks5Blocked.
+    // Rebuilds when the proxy changes, for _socks5Blocked; a source change
+    // rebuilds through the new estimate below.
     ref.watch(proxyStateProvider);
-    ref.watch(mapTileUrlProvider);
+    // The sources also decide the tile count: a style or NOAA change while
+    // the dialog is open (a sync from another device) counts again.
+    ref.listen(
+      settingsProvider.select((s) => (s.mapStyle, s.mapNoaaCharts)),
+      (_, _) => _estimateTiles(),
+    );
+    final seamarksOn = ref.watch(settingsProvider.select((s) => s.mapSeamarks));
+    final depthOn = ref.watch(
+      settingsProvider.select((s) => s.seascapeAppearance.mapDepthOverlay),
+    );
+    final region = LatLngBounds(widget.southWest, widget.northEast);
 
     return AlertDialog(
       title: Text(l10n.maps_regionDownload_title),
@@ -417,6 +447,39 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ),
+            if (depthOn) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.s12),
+                child: Text(
+                  l10n.maps_regionDownload_depthSquares(
+                    regionDepthSquareCount(region),
+                  ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (regionDepthIsPartial(region))
+                Padding(
+                  padding: const EdgeInsets.only(top: Spacing.s4),
+                  child: Text(
+                    l10n.maps_regionDownload_depthPartial,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+            ],
+            if (seamarksOn)
+              Padding(
+                padding: const EdgeInsets.only(top: Spacing.s12),
+                child: Text(
+                  l10n.maps_regionDownload_seamarksOnline,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),

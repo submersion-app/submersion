@@ -153,8 +153,9 @@ class Certifications extends Table {
 
 /// Per-dive role vocabulary: built-in + custom (v103, issues #551/#547).
 /// Built-in ids are the historical per-dive role names (buddy, diveGuide,
-/// instructor, student, diveMaster, solo) so existing dive_buddies.role
-/// strings resolve without data migration; custom ids are UUIDs so
+/// instructor, student, diveMaster, solo) plus later stable slugs
+/// ([DiveRole.builtInIds]), so existing dive_buddies.role strings resolve
+/// without data migration; custom ids are UUIDs so
 /// renames never break references.
 @DataClassName('DiveRoleRow')
 class DiveRoles extends Table {
@@ -228,7 +229,7 @@ class CustomCertificationLevels extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Seeds the nine built-in dive roles. Mirrors [kSeedBuiltInDiveTypesSql]:
+/// Seeds the ten built-in dive roles. Mirrors [kSeedBuiltInDiveTypesSql]:
 /// INSERT OR IGNORE keyed on stable slug ids keeps it idempotent, and the
 /// seed is re-asserted in beforeOpen so replace-adopt flows that clear the
 /// table cannot leave built-ins missing. The timestamp is computed once via
@@ -247,6 +248,7 @@ const String kSeedBuiltInDiveRolesSql = '''
     UNION ALL SELECT 'rearGuard', 'Rear Guard', 6
     UNION ALL SELECT 'supportDiver', 'Support Diver', 7
     UNION ALL SELECT 'safetyDiver', 'Safety Diver', 8
+    UNION ALL SELECT 'otherDiver', 'Other Diver', 9
   ) t
   CROSS JOIN (SELECT CAST(strftime('%s','now') AS INTEGER) * 1000 AS now_ms) n
 ''';
@@ -285,6 +287,9 @@ class Courses extends Table {
 /// docs/design/specs/2026-07-16-course-requirement-tracker-design.md).
 /// kind is a RequirementKind enum name: 'dive' rows derive progress from
 /// course_requirement_dives links; 'checklist' rows complete via completedAt.
+/// 'ccrHours' rows (target_count in hours, optionally on equipment_id) and
+/// 'diveQuery' rows (target_count dives matching query_json) derive progress
+/// from the logbook itself; nothing is linked or ticked.
 @DataClassName('CourseRequirementRow')
 class CourseRequirements extends Table {
   TextColumn get id => text()();
@@ -302,6 +307,15 @@ class CourseRequirements extends Table {
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
+
+  /// v386: the rebreather an hours-on-CCR requirement counts, null for any
+  /// unit. Deliberately no foreign key: a removed item must leave the
+  /// requirement unmet rather than silently widen it.
+  TextColumn get equipmentId => text().nullable()();
+
+  /// v386: the dive query of a dive-query requirement, as queryNodeToJson
+  /// writes it.
+  TextColumn get queryJson => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

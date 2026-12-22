@@ -6,6 +6,7 @@ import 'package:submersion/core/query/registry/query_relation.dart';
 import 'package:submersion/features/dive_log/query/dive_aggregate_fields.dart';
 import 'package:submersion/features/equipment/data/equipment_location_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/tank_regulator_sql.dart';
+import 'package:submersion/features/equipment/query/equipment_type_text_search.dart';
 
 /// Minimal in PR 1 (enough for `gear.type` and the suit-thickness lowering
 /// through `gear[attributes[...]]`); PR 3 of #2365 completes it.
@@ -38,6 +39,8 @@ final equipmentQueryEntity = QueryEntity(
         "AND search_fold(tt.name) LIKE ? ESCAPE '\\')",
   ],
   textSearchTables: const ['equipment_tags', 'tags'],
+  // A word also finds items by type, in any app language (issue #5106).
+  textSearchExpansions: const [kEquipmentTypeTextSearch],
   fields: [
     const QueryField(
       key: 'name',
@@ -131,6 +134,27 @@ final equipmentQueryEntity = QueryEntity(
           'NOT EXISTS (SELECT 1 FROM $serviceStatusTable s '
           'WHERE s.equipment_id = {r}.id AND s.due_date IS NOT NULL)',
       labelKey: 'query_equipment_nextServiceDue',
+      tables: [serviceStatusTable],
+    ),
+    // Whole days from now until the item's soonest dated clock (#1713), from
+    // the same cache, worked out when the query runs so a saved "within 14
+    // days" stays relative. SQLite's integer division truncates toward
+    // zero, as ServiceClockStatus.daysUntilDue (Duration.inDays) does.
+    // "Now" is SQLite's clock in whole seconds when the query runs, not the
+    // instant the cache (or the agent overlay) evaluated the clocks: a few
+    // seconds apart, which can move a value only for a clock due within
+    // seconds of a whole-day boundary.
+    const QueryField(
+      key: 'serviceDueInDays',
+      type: FieldType.number,
+      sql:
+          '(SELECT (s.soonest_due_date - '
+          "CAST(strftime('%s','now') AS INTEGER) * 1000) / 86400000 "
+          'FROM $serviceStatusTable s WHERE s.equipment_id = {r}.id)',
+      emptySql:
+          'NOT EXISTS (SELECT 1 FROM $serviceStatusTable s '
+          'WHERE s.equipment_id = {r}.id AND s.soonest_due_date IS NOT NULL)',
+      labelKey: 'query_equipment_serviceDueInDays',
       tables: [serviceStatusTable],
     ),
     // Where the item is now (v268): the name of its newest move's place, so

@@ -14,6 +14,8 @@ import 'package:submersion/features/dive_log/data/repositories/tank_source_links
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/services/merged_media_time_offset.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
@@ -186,6 +188,7 @@ class DiveMergeService {
               abundance: SightingAbundance.fromStorage(row.abundance),
               count: row.count,
               notes: row.notes,
+              seenAtSeconds: row.seenAtSeconds,
             ),
           );
     }
@@ -373,6 +376,23 @@ class DiveMergeService {
         );
         return mergedSourceIds[owner.id];
       }
+
+      // 1b2. The diver's hand-set values the combined dive took keep their
+      //      marks; a value the merge recomputed does not (issue #4909).
+      await carryHandSetMarks(_db, mergedId, snapshot.diveRows);
+      // And each merged cylinder's, from the cylinders folded into it: a
+      // fold keeps the first half's start and the last half's end (issue
+      // #5057).
+      final cylinderSources = <String, List<DiveTank>>{};
+      for (final row in snapshot.tankRows) {
+        final merged = result.tankIdMap[row.id];
+        if (merged != null) (cylinderSources[merged] ??= []).add(row);
+      }
+      await carryCylinderHandSetMarks(
+        _db,
+        cylinderSources,
+        issueRowClock: _sync.issueRowClock,
+      );
 
       // 1c. Each merged tank's source (v251, issue #2716): the source of the
       //     earliest original tank folded into it, re-pointed like the
@@ -661,6 +681,7 @@ class DiveMergeService {
                 abundance: Value(s.abundance.storageValue),
                 count: Value(s.count),
                 notes: Value(s.notes),
+                seenAtSeconds: Value(s.seenAtSeconds),
               ),
             );
         await _sync.markRecordPending(

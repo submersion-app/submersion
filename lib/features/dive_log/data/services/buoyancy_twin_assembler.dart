@@ -117,7 +117,7 @@ class BuoyancyTwinAssembler {
       leadKg: _carriedLead(dive),
       droppableLeadKg: droppableLeadKg(dive),
       environment: DiveEnvironment.forConditions(
-        altitudeMeters: dive.altitude,
+        altitudeMeters: dive.effectiveAltitude,
         waterType: dive.effectiveWaterType,
       ),
       totalMassKg: rig.totalMassKg,
@@ -213,6 +213,8 @@ class BuoyancyTwinAssembler {
           label: feature.label,
           kg: fitted ?? feature.priorKg,
           source: source,
+          itemId: item.id,
+          priorKg: feature.priorKg,
         ),
       );
     }

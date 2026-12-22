@@ -10,7 +10,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The species map's own layers control: the public records switch and the
 /// expected-species scope (issue #4358).
 ///
-/// Styled like `MapStyleButton` so it stacks with the map corner controls.
+/// Styled like `MapLayersButton` so it stacks with the map corner controls.
 class SpeciesMapLayersButton extends ConsumerWidget {
   const SpeciesMapLayersButton({super.key});
 

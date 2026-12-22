@@ -1123,13 +1123,20 @@ void main() {
       );
     });
 
-    test('returns original analysis when no computer data present', () {
+    test('returns original curves when no computer data present', () {
       // Profile with no computer deco data (all ndl/ceiling/tts/cns null)
       final (result, sourceInfo) = overlayComputerDecoData(
         baseAnalysis,
         baseProfile,
       );
-      expect(result, same(baseAnalysis));
+      expect(result.ndlCurve, same(baseAnalysis.ndlCurve));
+      expect(result.ceilingCurve, same(baseAnalysis.ceilingCurve));
+      expect(result.decoStopCurve, same(baseAnalysis.decoStopCurve));
+      expect(result.ttsCurve, same(baseAnalysis.ttsCurve));
+      expect(result.cnsCurve, same(baseAnalysis.cnsCurve));
+      expect(result.gtrCurve, same(baseAnalysis.gtrCurve));
+      expect(result.events, same(baseAnalysis.events));
+      expect(result.hasComputerStopInfo, isFalse);
       expect(sourceInfo.ndlActual, MetricDataSource.calculated);
       expect(sourceInfo.ceilingActual, MetricDataSource.calculated);
       expect(sourceInfo.ttsActual, MetricDataSource.calculated);

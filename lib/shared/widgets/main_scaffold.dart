@@ -7,10 +7,12 @@ import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/back_navigation.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/auto_update/presentation/widgets/update_banner.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_exit_dialog.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_recording_strip.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_batch_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/global_drop_target.dart';
@@ -196,7 +198,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Spacing.s16),
               child: Row(
                 children: [
                   Text(
@@ -240,7 +242,7 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                         context.goGuarded(destination.route);
                       },
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Spacing.s8),
                 ],
               ),
             ),
@@ -410,6 +412,9 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                   child: Column(
                     children: [
                       const UpdateBanner(),
+                      // Find species over many dives, above every page while
+                      // it runs, whether the rail is open or not (#5127).
+                      const SpeciesBatchStrip(),
                       Expanded(child: _pageArea(widget.child)),
                       const GpsRecordingStrip(),
                     ],
@@ -430,6 +435,9 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
             const UpdateBanner(),
             Expanded(child: _pageArea(widget.child)),
             const GpsRecordingStrip(),
+            // Find species over many dives, above the bottom navigation on
+            // every page while it runs (#5127).
+            const SpeciesBatchStrip(),
           ],
         ),
       ),

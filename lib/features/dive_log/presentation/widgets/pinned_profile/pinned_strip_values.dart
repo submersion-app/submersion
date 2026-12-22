@@ -71,6 +71,7 @@ PinnedStripValues? pinnedStripValuesAt({
   required List<DiveProfilePoint> chartProfile,
   required ProfileAnalysis? analysis,
   required int? cursorIndex,
+  bool hidesNdl = false,
 }) {
   final i = cursorIndex;
   if (i == null || i < 0 || i >= chartProfile.length) return null;
@@ -83,7 +84,7 @@ PinnedStripValues? pinnedStripValuesAt({
     runtimeSeconds: point.timestamp,
     depthMeters: point.depth,
     ppO2Bar: curveAt(analysis?.ppO2Curve) ?? point.ppO2,
-    deco: _decoSlotAt(analysis, i),
+    deco: _decoSlotAt(analysis, i, hidesNdl: hidesNdl),
     ceilingMeters: curveAt(analysis?.ceilingCurve),
   );
 }
@@ -92,10 +93,18 @@ PinnedStripValues? pinnedStripValuesAt({
 /// one the strip draws its NDL line from (which carries the computer's own
 /// NDL where the dive has one), so the readout follows the line; the stop is
 /// read from the model's status, the only source of a stop's duration.
-DecoSlot _decoSlotAt(ProfileAnalysis? analysis, int index) {
-  final curve = analysis?.ndlCurve;
+/// Where the strip draws no NDL ([hidesNdl], or a gap in the computer's
+/// readings) the limit is unknown rather than the model's (#5299).
+DecoSlot _decoSlotAt(
+  ProfileAnalysis? analysis,
+  int index, {
+  bool hidesNdl = false,
+}) {
+  final curve = hidesNdl ? null : analysis?.displayNdlCurve;
   final ndl = curve != null && index < curve.length ? curve[index] : null;
   if (ndl != null && ndl > 0) return NdlSlot(ndl);
+  final unknownNdl =
+      ndl == null && (hidesNdl || analysis?.recordedNdlCurve != null);
   final statuses = analysis?.decoStatuses;
   if (statuses == null || index >= statuses.length) {
     return const UnknownDecoSlot();
@@ -104,6 +113,7 @@ DecoSlot _decoSlotAt(ProfileAnalysis? analysis, int index) {
   if (!status.inDeco) {
     // Zero is the limit reached, still no deco (inDeco is NDL below zero).
     // Only a curve in deco where the model is not leaves no stop to show.
+    if (unknownNdl) return const UnknownDecoSlot();
     if (ndl == null) return NdlSlot(status.ndlSeconds);
     return ndl >= 0 ? NdlSlot(ndl) : const UnknownDecoSlot();
   }
@@ -125,12 +135,14 @@ String _ceilMinutes(int seconds) => '${(seconds / 60).ceil()}';
 ///
 /// Labels are the full chart's tooltip labels, and each bullet is the colour
 /// the strip draws that line in: [palette], the diver's chart colours, or
-/// the defaults without one.
+/// the defaults without one. With [hidesStops] the strip draws no stop,
+/// so the tooltip names none either, as the full chart's.
 List<TooltipRow> pinnedStripTooltipRows(
   PinnedStripValues values,
   UnitFormatter units,
   AppLocalizations l10n, {
   ProfileMetricPalette? palette,
+  bool hidesStops = false,
 }) {
   Color colorOf(ProfileMetric metric) =>
       palette?.colorOf(metric) ?? metric.defaultColor!;
@@ -170,14 +182,15 @@ List<TooltipRow> pinnedStripTooltipRows(
       ],
       // Rounded up, as the deco status card's stop chips are.
       StopSlot(:final depthMeters, :final durationSeconds) => [
-        TooltipRow(
-          label: l10n.diveLog_tooltip_decoStop,
-          value: [
-            units.formatDepth(depthMeters, decimals: 0),
-            l10n.diveLog_deco_minutesValue(_ceilMinutes(durationSeconds)),
-          ].join(' · '),
-          bulletColor: decoStopBandColor,
-        ),
+        if (!hidesStops)
+          TooltipRow(
+            label: l10n.diveLog_tooltip_decoStop,
+            value: [
+              units.formatDepth(depthMeters, decimals: 0),
+              l10n.diveLog_deco_minutesValue(_ceilMinutes(durationSeconds)),
+            ].join(' · '),
+            bulletColor: decoStopBandColor,
+          ),
         TooltipRow(
           label: l10n.diveLog_tooltip_ceiling,
           // Zero is a cleared ceiling, not a depth, as the chart reads it.

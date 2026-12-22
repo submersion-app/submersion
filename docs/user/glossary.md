@@ -20,11 +20,15 @@ Common diving and app terms used throughout this guide, in alphabetical order.
 
 **Decompression (deco):** The controlled ascent needed when the inert gas in one or more tissue compartments is too high to allow a direct ascent to the surface. Once you have a deco obligation, Submersion works out the stops (depths and times) needed to off-gas safely before surfacing. See [Dive Profiles & Deco](dive-profiles.md).
 
+**Deco zone:** Everything shallower than the depth where the most loaded tissue is exactly at the surrounding pressure. Below that depth no tissue holds more gas pressure than the water around it, so decompression starts where the ascent crosses it. Gradient factors do not move it.
+
 **Diluent:** On a closed-circuit rebreather, the gas mixed with pure oxygen in the breathing loop to provide inert gas and volume. Common diluents are air, nitrox and trimix. Submersion records the diluent in the CCR section of the dive form. See [Logging Dives](dive-logging.md).
 
 **EAD (equivalent air depth):** The depth at which air would give the same nitrogen partial pressure as a nitrox mix at the actual depth. A dive to 30 m on EAN32 has an EAD of about 24 m, so a longer NDL than air. See [Planning & Calculators](planning.md).
 
 **END (equivalent narcotic depth):** The depth at which air would give the same narcotic effect as the gas you are breathing at the actual depth. Helium is treated as not narcotic, so adding helium lowers the END. Submersion can treat oxygen as narcotic too (the more conservative choice, on by default) or count only nitrogen. See [Planning & Calculators](planning.md).
+
+**ESOT (equivalent surface oxygen time):** A measure of lung (pulmonary) oxygen exposure from DMAC 35 Rev. 1, the guidance the Diving Medical Advisory Committee publishes for working divers: ESOT = t × ppO₂^2.285, where t is time in minutes, with no ppO₂ below which it stops counting. Submersion shows it beside OTU, carried from dive to dive with a recovery that slows the longer the chain of dives has been, and cleared by a rest of 12 hours or more, so a liveaboard week of short nights keeps adding to it. The dose is held to 660 on the first day of a run of diving days, 500 on days 2 to 5 and 450 after; the run's highest day allows 7, 5 or 1 diving days, and a run past 7 days reads "see a diving medical advisor". A day with only open-circuit air dives does not count as a diving day, and two such days, or two days without diving, end the run. DMAC did not write these limits for recreational rebreather diving, which Submersion notes when a rebreather dive is in the count. It shows on a dive's Oxygen Toxicity card and on **Current CNS/OTU load**; see [Planning](planning.md#current-cnsotu-load).
 
 **Gas density:** The mass of breathing gas per litre at depth, in grams per litre (g/L), worked out from the ambient pressure and the gases in the mix. Dense gas is harder to breathe and raises the risk of CO₂ build-up; the planner warns above 5.2 g/L and treats 6.2 g/L as critical, which is why deep dives use helium. See [Planning & Calculators](planning.md).
 
@@ -40,24 +44,24 @@ Common diving and app terms used throughout this guide, in alphabetical order.
 
 **Nitrox (EANx):** Any air enriched with more than 21% oxygen, the rest nitrogen; also called Enriched Air Nitrox (EANx, where x is the oxygen percentage, as in EAN32). More oxygen lowers the MOD but lengthens the NDL at moderate depths. Submersion names any mix above 21% oxygen with no helium EAN and its percentage. See [Logging Dives](dive-logging.md) and [Planning & Calculators](planning.md).
 
-**OC (open circuit):** Standard scuba: you breathe from a tank through a regulator and exhale each breath into the water. This is Submersion's default dive mode; the others are CCR, SCR and Gauge. See [Logging Dives](dive-logging.md).
+**OC (open circuit):** Standard scuba: you breathe from a cylinder through a regulator and exhale each breath into the water. This is Submersion's default dive mode; the others are CCR, SCR and Gauge. See [Logging Dives](dive-logging.md).
 
-**OTU (oxygen tolerance unit):** A measure of total lung (pulmonary) oxygen exposure, from the formula OTU = t × ((ppO₂ − 0.5) / 0.5)^0.833, where t is time in minutes. Submersion shows OTU as a profile overlay, and **Current CNS/OTU load** compares it with a daily limit of 300 and a weekly limit of 850. See [Dive Profiles & Deco](dive-profiles.md).
+**OTU (oxygen tolerance unit):** A measure of total lung (pulmonary) oxygen exposure, from the formula OTU = t × ((ppO₂ − 0.5) / 0.5)^0.833, where t is time in minutes. Submersion shows OTU as a profile overlay and adds it up over consecutive diving days, comparing the total with the REPEX limit for that many days (850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen) and each day with 850. A calendar day without a dive starts a new count. Some dive computers are more conservative and warn at 300 OTU a day; Submersion follows the published REPEX tables (Hamilton, SPUMS Journal 1997). See [Dive Profiles & Deco](dive-profiles.md).
 
 **ppO₂ / ppN₂ / ppHe (partial pressures):** The pressure from one gas in a mix, in bar: the ambient pressure times that gas's fraction (ppO₂ = ambient pressure × O₂ fraction). Submersion plots all three as profile overlays; ppHe only on trimix dives. Your open-circuit ppO₂ limits are 1.4 bar working and 1.6 bar maximum by default, set in [Settings](settings.md#oxygen-toxicity). See [Dive Profiles & Deco](dive-profiles.md).
 
 **RBT (remaining bottom time):** How much longer you can stay at your current depth, within both your decompression limits and your gas. Some dive computers show it live. Submersion does not show RBT as one figure; NDL and GTR give its two halves. See [Dive Profiles & Deco](dive-profiles.md).
 
-**RMV (respiratory minute volume):** The volume of gas you breathe per minute, scaled to the surface, in litres per minute (L/min) or cubic feet per minute. It needs a tank volume to work out. Settings can show it alongside or instead of SAC. See [Settings](settings.md#units).
+**RMV (respiratory minute volume):** The volume of gas you breathe per minute, scaled to the surface, in litres per minute (L/min) or cubic feet per minute. It needs a cylinder volume to work out. Settings can show it alongside or instead of SAC. See [Settings](settings.md#units).
 
 **Runtime:** The total time of a dive from entry to exit, including descent and ascent. Your gas consumption is calculated from runtime and average depth, so accurate entry and exit times give meaningful figures. See [Logging Dives](dive-logging.md).
 
-**SAC (surface air consumption):** Your breathing rate as tank pressure used per minute, scaled to the surface (bar/min or psi/min). It works with any logged pressures, even without a tank volume. A lower SAC means more efficient breathing. See [Insights](statistics.md) and [Planning & Calculators](planning.md).
+**SAC (surface air consumption):** Your breathing rate as cylinder pressure used per minute, scaled to the surface (bar/min or psi/min). It works with any logged pressures, even without a cylinder volume. A lower SAC means more efficient breathing. See [Insights](statistics.md) and [Planning & Calculators](planning.md).
 
 > [!NOTE]
 > **SAC or RMV?** Both measure how fast you breathe, scaled to the surface so
 > dives at different depths compare. SAC is in pressure per minute, so it is tied
-> to the tank you used; RMV is in volume per minute, so it compares across tanks
+> to the cylinder you used; RMV is in volume per minute, so it compares across cylinders
 > of different sizes. **Gas consumption** in **Settings > Units** chooses which
 > one Submersion shows, or both (the default).
 

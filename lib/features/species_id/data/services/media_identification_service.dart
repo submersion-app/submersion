@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -12,24 +13,35 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/data/services/background_holds.dart';
 import 'package:submersion/features/species_id/data/services/crop_naming.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
+import 'package:submersion/features/species_id/data/services/species_item_timing.dart';
+import 'package:submersion/features/species_id/data/services/video_crop_capper.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/naming_bars.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/region_grid.dart';
 import 'package:submersion/features/species_id/domain/services/species_namer.dart';
+import 'package:submersion/features/species_id/domain/services/video_crop_cap.dart';
 import 'package:submersion/features/species_id/domain/services/video_identification_rules.dart';
 import 'package:submersion/features/species_id/domain/services/video_scan_order.dart';
 import 'package:submersion/features/species_id/domain/services/video_tracker.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
+part 'media_identification_carry_on.dart';
+part 'media_identification_decision_writes.dart';
+part 'media_identification_fresh.dart';
+part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
+part 'media_identification_reads.dart';
 part 'media_identification_run_lane.dart';
 part 'media_identification_video.dart';
 
@@ -49,6 +61,12 @@ class IdentificationImage {
 /// looking at now matters more than the one they swiped past. Never throws:
 /// a photo that cannot be read or analysed simply has no suggestions, and is
 /// tried again the next time it is opened.
+/// What [MediaIdentificationService.liveNaming] gives a camera.
+typedef LiveNaming = ({
+  Future<VisionAnalysis> Function(Uint8List jpeg) analyze,
+  Future<List<PackCandidate?>> Function(List<VisionDetection> found) name,
+});
+
 class MediaIdentificationService {
   MediaIdentificationService({
     required VisionEngine engine,
@@ -58,9 +76,14 @@ class MediaIdentificationService {
     required IdentificationCropStore crops,
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
+    Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
+    BackgroundHolds? holds,
+    bool Function()? isForeground,
+    Duration holdQuiet = const Duration(seconds: 3),
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
     required bool Function() enabled,
     bool Function()? runEnabled,
+    bool Function()? videoRuns,
     int Function()? databaseGeneration,
     DateTime Function()? now,
     String Function()? newId,
@@ -69,6 +92,10 @@ class MediaIdentificationService {
     int firstVideoChunkMs = 2000,
     Future<void> Function(MediaItem item, int generation)? onItemSettled,
     Future<LevelInForce?> Function()? namingLevel,
+    NamingLevel Function()? chosenLevel,
+    Future<String?> Function()? deviceId,
+    String Function()? newRunId,
+    int? Function()? boxLimit,
   }) : _engine = engine,
        _loadPack = loadPack,
        _identifications = identifications,
@@ -76,9 +103,14 @@ class MediaIdentificationService {
        _crops = crops,
        _resolveImage = resolveImage,
        _resolveVideo = resolveVideo ?? ((_) async => null),
+       _resolveStoredVideo = resolveStoredVideo,
+       _holds = holds,
+       _isForeground = isForeground ?? (() => false),
+       _holdQuiet = holdQuiet,
        _taggedSpecies = taggedSpecies,
        _enabled = enabled,
        _runEnabled = runEnabled ?? enabled,
+       _videoRuns = videoRuns ?? (() => true),
        _databaseGeneration =
            databaseGeneration ?? (() => DatabaseService.instance.generation),
        _now = now ?? DateTime.now,
@@ -87,7 +119,13 @@ class MediaIdentificationService {
        _memoryReadout = memoryReadout,
        _firstVideoChunkMs = firstVideoChunkMs,
        _onItemSettled = onItemSettled ?? ((_, _) async {}),
-       _namingLevel = namingLevel ?? (() async => null);
+       _namingLevel = namingLevel ?? (() async => null),
+       _chosenLevel = chosenLevel,
+       _deviceId = deviceId ?? syncDeviceIdOrNull,
+       _newRunId = newRunId ?? const Uuid().v4,
+       _boxLimit = boxLimit ?? (() => null) {
+    _holds?.addListener(_onHoldsChanged);
+  }
 
   final VisionEngine _engine;
   final Future<LoadedPack?> Function() _loadPack;
@@ -98,12 +136,44 @@ class MediaIdentificationService {
 
   /// The file the player opened for a video, or null (issue #4675).
   final Future<VideoFileReader?> Function(MediaItem) _resolveVideo;
+
+  /// A copy of a video already on this device, never downloaded, for a scan
+  /// carried on in the background (issue #5334); null when the video has
+  /// none. Without it a left video's scan stops, as it did before.
+  final Future<VideoFileReader?> Function(MediaItem)? _resolveStoredVideo;
+
+  /// What the diver is using now that background scans wait for (issue
+  /// #5334); this service's live naming takes one while it lasts.
+  final BackgroundHolds? _holds;
+
+  /// Whether the app is in the foreground now. A background stop that
+  /// surfaces once the app is back carries straight on rather than waiting
+  /// for an [CarryOnLane.appResumed] that has already been and gone.
+  final bool Function() _isForeground;
+
+  /// How long carried-on scans wait after the last hold ends, so a diver
+  /// pausing and playing does not restart a background chunk each time.
+  final Duration _holdQuiet;
+  Timer? _holdQuietTimer;
+  void Function()? _liveRelease;
+
+  /// The app went to the background under a carried-on scan: the lane
+  /// waits for [CarryOnLane.appResumed].
+  var _carryOnAway = false;
+
+  /// The device grew too warm for a carried-on scan: none runs again for
+  /// the life of this service.
+  var _carryOnHot = false;
   final Future<List<TaggedSpecies>> Function(String) _taggedSpecies;
   final bool Function() _enabled;
 
   /// Whether a Find species run is served (issue #4727): the feature, not
   /// the identify-on-open toggle, since the diver asked for the run.
   final bool Function() _runEnabled;
+
+  /// Whether videos are scanned here: not on Linux, which has no video
+  /// player, so neither the viewer nor a Find species run reads a video.
+  final bool Function() _videoRuns;
 
   /// Moves when another logbook is opened: what an analysis found for the
   /// one it started in is then dropped, not stored in the new one.
@@ -126,6 +196,33 @@ class MediaIdentificationService {
   /// The naming level the diver chose, as the installed pack names at it,
   /// or null for the pack's own bars (issue #4721).
   final Future<LevelInForce?> Function() _namingLevel;
+
+  /// The level the diver chose (issue #4876), so a run that kept its
+  /// pack's naming bars reconciles at it with no pack installed. Null reads
+  /// the level from [_namingLevel] alone.
+  final NamingLevel Function()? _chosenLevel;
+
+  /// This device's sync id, which a run records as its maker (issue #4876),
+  /// or null when it cannot be read: the run then counts as this device's
+  /// and is stamped before it first publishes.
+  final Future<String?> Function() _deviceId;
+
+  /// Drops the crops a video does not keep (issue #5032).
+  late final _capper = VideoCropCapper(
+    identifications: _identifications,
+    crops: _crops,
+    taggedSpecies: _taggedSpecies,
+    deviceId: _deviceId,
+  );
+
+  /// A run id, minted when an analysis of a media starts (issue #4876).
+  final String Function() _newRunId;
+
+  /// The most animals one photo or video frame yields, the diver's choice,
+  /// or null for the pack's own. A new limit applies to what is looked at
+  /// next: media already analysed keep what they found.
+  final int? Function() _boxLimit;
+
   final _log = LoggerService.forClass(MediaIdentificationService);
 
   /// Insertion-ordered (a map literal is a LinkedHashMap): the newest
@@ -135,6 +232,16 @@ class MediaIdentificationService {
   /// A Find species run's requests (issue #4727), oldest first: served only
   /// when no viewer request waits, and never dropped by the viewer.
   var _runWaiting = <String, _Job>{};
+
+  /// Scans carried on in the background (issue #5334), oldest first:
+  /// served after every viewer request and before a run's.
+  var _carryOnWaiting = <String, _Job>{};
+
+  /// Media being settled for good: never carried on.
+  final _settling = <String>{};
+
+  /// Decision changes of one item, run one at a time.
+  final _decisionWrites = _DecisionWrites();
   _Job? _running;
 
   /// Completes when the running job's work is over, whether or not its
@@ -158,6 +265,12 @@ class MediaIdentificationService {
 
   LoadedPack? _pack;
   String? _loadedModels;
+
+  /// What each engine holds, by the key a service loaded it under. The
+  /// app's service and the Identify viewer's share one engine, so each
+  /// sees the other's loads and unloads: models loaded with another box
+  /// limit, or let go of, are loaded again before the next photo.
+  static final _engineHolds = Expando<String>('vision models held');
   Timer? _idleTimer;
   var _disposed = false;
 
@@ -170,24 +283,70 @@ class MediaIdentificationService {
   /// A [location] that arrives after the first request (the dive was still
   /// loading) is not lost: a queued request takes it, and one already
   /// running is followed by another that names the photo again.
-  Future<void> request(MediaItem item, {GeoPoint? location}) {
+  ///
+  /// [byHand] is the diver asking (issue #4825): it runs whether or not
+  /// photos are identified on opening. [fresh] is the diver asking for it
+  /// again from the start: analysed whatever it needs, dismissals brought
+  /// back ([reopenDismissed]), and nothing tagged by the app after it.
+  Future<void> request(
+    MediaItem item, {
+    GeoPoint? location,
+    bool byHand = false,
+    bool fresh = false,
+  }) {
     if (_disposed) return Future<void>.value();
     final running = _running;
-    if (running != null &&
+    // A fresh request never joins the one running: it starts over after it.
+    if (!fresh &&
+        running != null &&
         running.item.id == item.id &&
         (location == null || location == running.location)) {
-      // Back on a video whose scan was told to stop: it carries on.
+      // Back on a video whose scan was told to stop: it carries on, in a
+      // fresh pass if it has already stopped (issue #4872).
       running.cancelled = false;
+      // Asked by hand, it runs whether or not media are identified on
+      // opening, revived or not.
+      if (byHand) running.byHand = true;
+      // A scan carried on in the background becomes the viewer's again
+      // (issue #5334): it follows the playhead and is not held back by the
+      // diver playing this very video. Started already, it still finishes
+      // whether or not media are identified on opening.
+      if (running.carryOn) {
+        running
+          ..carryOn = false
+          ..byHand = true;
+      }
       return running.done.future;
     }
+    final carried = _takeOverCarryOn(item.id);
     final queued = _waiting.remove(item.id);
     // A later location replaces a queued one; the callers' future stays.
     final job = queued == null
-        ? _Job(item, location, _databaseGeneration())
+        ? _Job.byViewer(
+            item,
+            location,
+            _databaseGeneration(),
+            byHand: byHand || fresh,
+            fresh: fresh,
+          )
         : queued.withLocation(
             location ?? queued.location,
             _databaseGeneration(),
+            byHand: byHand || fresh,
+            fresh: fresh,
           );
+    // In place of a scan carried on in the background (issue #5334): it is
+    // that scan, started already, so leaving before it runs hands it back,
+    // and it finishes whether or not media are identified on opening. It
+    // keeps that scan's place for when the viewer has none yet, and a scan
+    // asked for again from the start is still never tagged by the app.
+    if (carried != null && !fresh) {
+      job
+        ..started = true
+        ..byHand = true
+        ..wasFresh = job.wasFresh || carried.wasFresh
+        ..carriedOnLocation = carried.location;
+    }
     // Re-inserting moves it to the newest end.
     _waiting[item.id] = job;
     _changed();
@@ -204,16 +363,18 @@ class MediaIdentificationService {
   bool cancelPending(String mediaId) {
     final job = _waiting.remove(mediaId);
     if (job != null) {
-      job.done.complete();
+      // A video put back after it started carries on in the background.
+      if (!_carryOnLeft(job)) job.done.complete();
       _changed();
       return true;
     }
     final running = _running;
     // A run's scan is the run's to stop (cancelRun), not the viewer's: a
     // diver swiping past a video the run is scanning must not cut it short
-    // (issue #4727).
+    // (issue #4727). Nor is a carried-on scan (issue #5334).
     if (running != null &&
         !running.fromRun &&
+        !running.carryOn &&
         running.item.id == mediaId &&
         running.item.mediaType == MediaType.video &&
         !running.cancelled) {
@@ -260,6 +421,7 @@ class MediaIdentificationService {
   bool isBusy(String mediaId) =>
       _running?.item.id == mediaId ||
       _waiting.containsKey(mediaId) ||
+      _carryOnWaiting.containsKey(mediaId) ||
       _runWaiting.containsKey(mediaId);
 
   /// How far the scan of the video [mediaId] has got, 0 to 1, while it is
@@ -272,8 +434,12 @@ class MediaIdentificationService {
 
   /// Records accepted and rejected decisions against the photo's current
   /// species tags. Nothing is written if another logbook opened while the
-  /// rows and tags were being read.
-  Future<void> reconcile(String mediaId) async {
+  /// rows and tags were being read. Runs after any dismissal of the same
+  /// item already under way, never beside it.
+  Future<void> reconcile(String mediaId) =>
+      _decisionWrites.run(mediaId, () => _reconcile(mediaId));
+
+  Future<void> _reconcile(String mediaId) async {
     final generation = _databaseGeneration();
     try {
       // Which animals a tag may accept follows the naming level. Only
@@ -282,6 +448,7 @@ class MediaIdentificationService {
         _identifications,
         mediaId,
         await _namingLevel(),
+        chosen: _chosenLevel?.call(),
       );
       if (all.isEmpty) return;
       final changed = reconcileDecisions(
@@ -291,15 +458,22 @@ class MediaIdentificationService {
       );
       if (changed.isNotEmpty && _databaseGeneration() == generation) {
         await _identifications.updateDecisions(changed);
+        await _promoteNamed(mediaId, changed);
       }
     } on Object catch (e) {
       _log.debug('Could not reconcile identifications of $mediaId', error: e);
     }
   }
 
-  /// The diver dismissed these suggestions; they do not come back. Never
+  /// The diver dismissed these suggestions; they come back only when the
+  /// diver asks for the item to be analysed again (issue #4825). Never
   /// throws, and writes nothing if another logbook opened while it read.
-  Future<void> reject(String mediaId, List<String> identificationIds) async {
+  /// Runs after any reconcile of the same item already under way, so that
+  /// one cannot write a decision over it from rows read before it.
+  Future<void> reject(String mediaId, List<String> identificationIds) =>
+      _decisionWrites.run(mediaId, () => _reject(mediaId, identificationIds));
+
+  Future<void> _reject(String mediaId, List<String> identificationIds) async {
     final ids = identificationIds.toSet();
     final now = _now().toUtc();
     final generation = _databaseGeneration();
@@ -315,6 +489,7 @@ class MediaIdentificationService {
       ];
       if (changed.isNotEmpty && _databaseGeneration() == generation) {
         await _identifications.updateDecisions(changed);
+        await _promoteNamed(mediaId, changed);
       }
     } on Object catch (e) {
       _log.debug('Could not dismiss suggestions of $mediaId', error: e);
@@ -333,6 +508,8 @@ class MediaIdentificationService {
   ) async {
     try {
       await _identifications.claim(identificationId, speciesId);
+      // Named now: its crop syncs (issue #4876).
+      await _crops.promote(mediaId, [identificationId]);
     } on Object catch (e) {
       _log.debug('Could not record the fish named on $mediaId', error: e);
     }
@@ -343,20 +520,30 @@ class MediaIdentificationService {
   /// written before the caller purges it rather than after.
   Future<void> settle(Iterable<String> mediaIds) async {
     final ids = mediaIds.toSet();
-    for (final id in ids) {
-      cancelPending(id);
-      cancelRun(id);
-    }
-    while (_running != null && ids.contains(_running!.item.id)) {
-      await _runningEnded;
+    _settling.addAll(ids);
+    try {
+      for (final id in ids) {
+        _dropCarryOn(id);
+        cancelPending(id);
+        cancelRun(id);
+      }
+      while (_running != null && ids.contains(_running!.item.id)) {
+        await _runningEnded;
+      }
+    } finally {
+      _settling.removeAll(ids);
     }
   }
 
   /// Before every identification is cleared: drops every queued request
   /// and waits for the one running, stopping a video's scan after its
   /// chunk, so nothing is written back after the clear.
-  Future<void> settleAll() =>
-      settle({..._waiting.keys, ..._runWaiting.keys, ?_running?.item.id});
+  Future<void> settleAll() => settle({
+    ..._waiting.keys,
+    ..._carryOnWaiting.keys,
+    ..._runWaiting.keys,
+    ?_running?.item.id,
+  });
 
   /// Runs [change] (installing, updating or removing the pack) with no
   /// analysis under way: waits for the one running, holds queued requests,
@@ -384,49 +571,42 @@ class MediaIdentificationService {
 
   Future<void> dispose() async {
     _disposed = true;
+    _holds?.removeListener(_onHoldsChanged);
+    _holdQuietTimer?.cancel();
+    _holdQuietTimer = null;
+    _liveRelease?.call();
+    _liveRelease = null;
     _idleTimer?.cancel();
-    for (final job in [..._waiting.values, ..._runWaiting.values]) {
+    for (final job in [
+      ..._waiting.values,
+      ..._carryOnWaiting.values,
+      ..._runWaiting.values,
+    ]) {
       job.outcome = RunItemOutcome.skipped;
       job.done.complete();
     }
     _waiting.clear();
+    _carryOnWaiting.clear();
     _runWaiting.clear();
     await _runningEnded;
     await _unloadModels();
     await _activity.close();
   }
 
-  void _pump() {
-    if (_running != null ||
-        (_waiting.isEmpty && _runWaiting.isEmpty) ||
-        _disposed ||
-        _paused > 0) {
+  /// Background scans held back go on once nothing has held them for
+  /// [_holdQuiet].
+  void _onHoldsChanged() {
+    _holdQuietTimer?.cancel();
+    _holdQuietTimer = null;
+    if (_holds?.held ?? false) return;
+    if (_holdQuiet <= Duration.zero) {
+      _pump();
       return;
     }
-    // The viewer's newest request first; a run's oldest only when none
-    // waits (issue #4727).
-    final job = _waiting.isNotEmpty
-        ? _waiting.remove(_waiting.keys.last)!
-        : _runWaiting.remove(_runWaiting.keys.first)!;
-    _running = job;
-    _changed();
-    final ended = _process(job).then((putBack) {
-      _running = null;
-      _videoProgress = null;
-      // A video stopped for a newer request or a pack change goes to the
-      // oldest end, to carry on once the rest is done.
-      if (putBack && !_disposed && job.fromRun) {
-        _runWaiting = {job.item.id: job, ..._runWaiting};
-      } else if (putBack && !_disposed && !_waiting.containsKey(job.item.id)) {
-        _waiting = {job.item.id: job, ..._waiting};
-      } else {
-        job.done.complete();
-      }
-      _changed();
+    _holdQuietTimer = Timer(_holdQuiet, () {
+      _holdQuietTimer = null;
       _pump();
     });
-    _runningEnded = ended;
-    unawaited(ended);
   }
 
   void _changed() {
@@ -436,6 +616,15 @@ class MediaIdentificationService {
   /// Returns whether [job] should go back in the queue: a video stopped
   /// between chunks for other work.
   Future<bool> _process(_Job job) async {
+    // Each step timed in the debug log (issue #5406).
+    return SpeciesItemTiming.run(
+      job.item.id,
+      () => _processItem(job),
+      outcome: () => job.outcome.name,
+    );
+  }
+
+  Future<bool> _processItem(_Job job) async {
     final item = job.item;
     final generation = job.generation;
     // Asked for in a logbook since closed: the item is not this one's.
@@ -449,7 +638,15 @@ class MediaIdentificationService {
         job.outcome = RunItemOutcome.skipped;
         return false;
       }
-      if (!(job.fromRun ? _runEnabled() : _enabled())) {
+      if (video && !_videoRuns()) {
+        job.outcome = RunItemOutcome.skipped;
+        return false;
+      }
+      // A carried-on scan was started already, on opening or by hand: it
+      // finishes whether or not media are identified on opening.
+      if (!(job.fromRun || job.byHand || job.carryOn
+          ? _runEnabled()
+          : _enabled())) {
         job.outcome = RunItemOutcome.skipped;
         return false;
       }
@@ -467,9 +664,17 @@ class MediaIdentificationService {
       }
       final manifest = pack.pack.manifest;
       final cell = _regionCell(manifest, job.location);
+      SpeciesItemTiming.current?.step('pack');
 
       final run = await _identifications.runFor(item.id);
-      final stored = await _identifications.forMedia(item.id);
+      final madeHere = await _madeHere(run);
+      final stored = await _withoutLeftovers(
+        item.id,
+        run,
+        await _identifications.forMedia(item.id),
+        madeHere: madeHere,
+        generation: generation,
+      );
       // A video's fish kept unnamed at a stop have no crop or embedding
       // yet: the resumed scan names them.
       final named = [
@@ -480,7 +685,12 @@ class MediaIdentificationService {
         for (final i in named)
           if (i.decision == IdentificationDecision.undecided) i,
       ];
-      final cropsPresent = await _cropsPresent(_crops, item.id, named);
+      final cropsPresent = await _cropsPresent(
+        _crops,
+        item.id,
+        named,
+        tags: item.isVideo ? await _taggedSpecies(item.id) : const [],
+      );
       // A video's tracks are named again only when their pack or place
       // changed: its embeddings are not read otherwise.
       final namesCurrent =
@@ -495,6 +705,7 @@ class MediaIdentificationService {
             ], classifierId: manifest.classifier.embeddingId);
       final embeddingsPresent =
           namesCurrent || storedEmbeddings.length == undecided.length;
+      SpeciesItemTiming.current?.step('prepare');
       var putBack = false;
       if (video) {
         putBack = await _refreshVideo(
@@ -507,18 +718,23 @@ class MediaIdentificationService {
           cell: cell,
           cropsPresent: cropsPresent,
           embeddingsPresent: embeddingsPresent,
+          madeHere: madeHere,
           generation: generation,
         );
       } else {
-        switch (decideRefresh(
-          run: run,
-          packVersion: manifest.packVersion,
-          detectorId: _runDetectorId(manifest, video: false),
-          classifierId: manifest.classifier.embeddingId,
-          cell: cell,
-          cropsPresent: cropsPresent,
-          embeddingsPresent: embeddingsPresent,
-        )) {
+        final action = job.fresh
+            ? RefreshAction.analyse
+            : decideRefresh(
+                run: run,
+                packVersion: manifest.packVersion,
+                detectorId: _runDetectorId(manifest, video: false),
+                classifierId: manifest.classifier.embeddingId,
+                cell: cell,
+                cropsPresent: cropsPresent,
+                embeddingsPresent: embeddingsPresent,
+                madeHere: madeHere,
+              );
+        switch (action) {
           case RefreshAction.none:
             break;
           case RefreshAction.rename:
@@ -532,11 +748,14 @@ class MediaIdentificationService {
             );
           case RefreshAction.analyse:
             await _analyse(pack, job, stored, cell, generation);
+            job.freshStarted();
         }
       }
       if (_databaseGeneration() != generation) return false;
       await reconcile(item.id);
+      SpeciesItemTiming.current?.step('reconcile');
       await _settled(job);
+      SpeciesItemTiming.current?.step('settled');
       return putBack;
     } on Object catch (e) {
       _log.debug('Could not identify marine life in ${item.id}', error: e);
@@ -545,56 +764,24 @@ class MediaIdentificationService {
     }
   }
 
-  /// [_onItemSettled] for [job]'s item, its failure logged and swallowed.
-  /// A run's items are left to the run, which applies them together.
-  Future<void> _settled(_Job job) async {
-    if (job.fromRun) return;
-    final item = job.item;
-    try {
-      await _onItemSettled(item, job.generation);
-    } on Object catch (e) {
-      _log.debug('Could not auto-apply species on ${item.id}', error: e);
-    }
-  }
-
-  Future<void> _rename(
-    LoadedPack pack,
-    MediaIdentificationRun run,
-    List<MediaIdentification> undecided,
-    Map<String, Float32List> embeddings,
-    int? cell,
-    int generation,
-  ) async {
-    final results = await nameCrops(pack, [
-      for (final i in undecided)
-        (embedding: embeddings[i.id]!, shorterSide: i.boxShorterSide),
-    ], cell);
-    final naming = pack.pack.manifest.naming;
-    final changed = [
-      for (var k = 0; k < undecided.length; k++)
-        _renamed(undecided[k], _named(undecided[k], results[k], naming)),
-    ];
-    if (_databaseGeneration() != generation) return;
-    await _identifications.updateNames(
-      changed,
-      run: run.copyWith(
-        packVersion: pack.pack.manifest.packVersion,
-        locationCell: () => cell,
-      ),
-    );
-  }
-
   Future<void> _analyse(
     LoadedPack pack,
     _Job job,
-    List<MediaIdentification> stored,
+    List<MediaIdentification> storedBefore,
     int? cell,
     int generation,
   ) async {
+    var stored = storedBefore;
     final item = job.item;
     final image = await (job.resolveImage ?? _resolveImage)(item);
+    SpeciesItemTiming.current?.step('resolve');
     if (image == null) {
       job.outcome = RunItemOutcome.unreadable;
+      return;
+    }
+    // Another logbook opened while the photo was read: not worth analysing.
+    if (_databaseGeneration() != generation) {
+      job.outcome = RunItemOutcome.skipped;
       return;
     }
     final VisionAnalysis analysis;
@@ -603,6 +790,7 @@ class MediaIdentificationService {
     } finally {
       _armIdleUnload();
     }
+    SpeciesItemTiming.current?.step('analyse');
     final results = await nameCrops(pack, [
       for (final d in analysis.detections)
         (
@@ -612,6 +800,7 @@ class MediaIdentificationService {
               : d.pixelHeight,
         ),
     ], cell);
+    SpeciesItemTiming.current?.step('name');
     final now = _now().toUtc();
     final fresh = <MediaIdentification>[];
     final byId = <String, VisionDetection>{};
@@ -645,24 +834,56 @@ class MediaIdentificationService {
         ),
       );
     }
-    final carried = carryDecisions(previous: stored, fresh: fresh);
+    // Dismissals come back only for a photo that was looked at again: an
+    // analysis or naming that failed leaves them as they were.
+    if (job.fresh) {
+      final reopened = await _reopen(job, stored);
+      if (reopened == null) return;
+      stored = reopened;
+    }
     final manifest = pack.pack.manifest;
-    if (_databaseGeneration() != generation) return;
-    await _identifications.storeRun(
-      MediaIdentificationRun(
-        mediaId: item.id,
-        packVersion: manifest.packVersion,
-        detectorId: manifest.detectorSetId,
-        classifierId: manifest.classifier.embeddingId,
-        locationCell: cell,
-        analysedAt: now,
-        imageWidth: analysis.imageWidth,
-        imageHeight: analysis.imageHeight,
-        detectionCount: carried.keep.length + carried.insert.length,
-      ),
-      insert: carried.insert,
-      deleteIds: carried.deleteIds,
+    final analysedBy = await _deviceId();
+    late final ({
+      List<MediaIdentification> keep,
+      List<MediaIdentification> insert,
+      List<String> deleteIds,
+    })
+    carried;
+    // What the diver said is carried as it is stored when the run is
+    // written, read in the same transaction: a pill dismissed while the
+    // photo was being analysed stays dismissed (issue #5165).
+    final wrote = await _identifications.storeRunAfterReading(
+      item.id,
+      read: stored.isNotEmpty,
+      build: (current) async {
+        final asStored = {for (final i in current ?? stored) i.id: i};
+        carried = carryDecisions(
+          previous: [for (final i in stored) ?asStored[i.id]],
+          fresh: fresh,
+        );
+        if (_databaseGeneration() != generation) return null;
+        return (
+          run: MediaIdentificationRun(
+            mediaId: item.id,
+            packVersion: manifest.packVersion,
+            detectorId: manifest.detectorSetId,
+            classifierId: manifest.classifier.embeddingId,
+            locationCell: cell,
+            analysedAt: now,
+            imageWidth: analysis.imageWidth,
+            imageHeight: analysis.imageHeight,
+            detectionCount: carried.keep.length + carried.insert.length,
+            analysedBy: analysedBy,
+            runId: _newRunId(),
+            namingBars: NamingBars.fromNaming(manifest.naming),
+          ),
+          insert: carried.insert,
+          deleteIds: carried.deleteIds,
+        );
+      },
     );
+    if (!wrote) return;
+    SpeciesItemTiming.current?.step('storeRun');
     // Rows first: a crop or embedding that fails to write leaves a row the
     // next opening sees as incomplete, and analyses again.
     await _embeddings.delete(carried.deleteIds);
@@ -670,41 +891,17 @@ class MediaIdentificationService {
     await _embeddings.put({
       for (final i in carried.insert) i.id: byId[i.id]!.embedding,
     }, classifierId: manifest.classifier.embeddingId);
+    SpeciesItemTiming.current?.step('embeddings');
     for (final i in carried.insert) {
-      await _crops.write(item.id, i.id, byId[i.id]!.cropJpeg);
+      await _crops.write(
+        item.id,
+        i.id,
+        byId[i.id]!.cropJpeg,
+        named: isNamed(i),
+      );
     }
     await _crops.markAnalysed(item.id);
-  }
-
-  /// [identification] with what naming found, including the label flags.
-  static MediaIdentification _named(
-    MediaIdentification identification,
-    NamingResult result,
-    NamingConfig naming,
-  ) {
-    final flags = namingFlags(result, naming);
-    return identification.copyWith(
-      openScore: result.openScore,
-      candidates: result.candidates,
-      locationLimited: result.locationLimited,
-      suggestable: result.suggestable,
-      confident: flags.confident,
-      specific: flags.specific,
-    );
-  }
-
-  /// [renamed] as [suggestableOnRename] allows, given [before]: a video
-  /// track keeps a suggestion only under the same name.
-  static MediaIdentification _renamed(
-    MediaIdentification before,
-    MediaIdentification renamed,
-  ) {
-    final suggestable = suggestableOnRename(before: before, renamed: renamed);
-    if (suggestable == renamed.suggestable) return renamed;
-    return renamed.copyWith(
-      suggestable: suggestable,
-      confident: renamed.confident && suggestable,
-    );
+    SpeciesItemTiming.current?.step('crops(${carried.insert.length})');
   }
 
   /// Runs the models over [image]. Models the system unloaded behind the
@@ -731,17 +928,90 @@ class MediaIdentificationService {
     }
   }
 
+  /// How many live namers hold the models loaded.
+  int _liveHolds = 0;
+
+  /// Names what a camera sees (issue #5122): the frame's animals and, for
+  /// each, the suggested candidate or null. The candidate rather than its
+  /// English name, so the overlay can show the diver's language (#656).
+  /// Nothing is stored. No location limits the names: a camera may be
+  /// pointed at an aquarium.
+  ///
+  /// Holds the models loaded until [releaseLiveNaming]. Null when the
+  /// feature is off, no model can run here, or no pack is installed.
+  Future<LiveNaming?> liveNaming() async {
+    if (!_runEnabled() || _disposed) return null;
+    if (await _engine.availability() != VisionAvailability.available) {
+      return null;
+    }
+    final pack = _pack ??= await _loadPack();
+    if (pack == null) return null;
+    await _ensureLoaded(pack);
+    if (_liveHolds++ == 0) _liveRelease = _holds?.hold();
+    _idleTimer?.cancel();
+    return (
+      // Through the same reload-once as a photo: the models can be unloaded
+      // behind this hold (another service on the engine, a memory warning).
+      analyze: (Uint8List jpeg) =>
+          _analyseImage(pack, IdentificationImage.bytes(jpeg)),
+      name: (List<VisionDetection> found) async {
+        final results = await nameCrops(pack, [
+          for (final f in found)
+            (
+              embedding: f.embedding,
+              shorterSide: math.min(f.pixelWidth, f.pixelHeight),
+            ),
+        ], null);
+        return [
+          for (final r in results)
+            r.suggestable && r.candidates.isNotEmpty
+                ? r.candidates.first.candidate
+                : null,
+        ];
+      },
+    );
+  }
+
+  /// The installed pack, loaded once and kept while this service keeps it.
+  /// The Identify viewer's own service reads it here rather than load a
+  /// second copy (issue #5122). Null with no pack installed.
+  Future<LoadedPack?> loadedPack() async {
+    final pack = _pack ??= await _loadPack();
+    // Let go of after the usual quiet spell, as a pack used here would be.
+    if (!_disposed) _armIdleUnload();
+    return pack;
+  }
+
+  /// Lets go of a [liveNaming] hold; the models are freed after the usual
+  /// quiet spell once no hold is left.
+  void releaseLiveNaming() {
+    if (_liveHolds == 0) return;
+    _liveHolds--;
+    if (_liveHolds > 0) return;
+    _liveRelease?.call();
+    _liveRelease = null;
+    if (!_disposed) _armIdleUnload();
+  }
+
   Future<void> _ensureLoaded(LoadedPack pack) async {
-    final key = '${pack.pack.directory}|${pack.pack.manifest.packVersion}';
-    if (_loadedModels == key) return;
+    // The limit is read at every load check, so a new one is loaded before
+    // the next photo or frame is looked at.
+    final limit = _boxLimit();
+    final key =
+        '${pack.pack.directory}|${pack.pack.manifest.packVersion}|'
+        '${limit ?? ''}';
+    if (_loadedModels == key && _engineHolds[_engine] == key) return;
+    // Unknown until the load ends, which may leave the engine empty.
+    _engineHolds[_engine] = null;
     await _engine.load(
       VisionModels.fromManifest(
         pack.pack.manifest,
         detectorPaths: pack.pack.detectorPaths,
         classifierPath: pack.pack.classifierPath,
-      ),
+      ).withBoxLimit(limit),
     );
     _loadedModels = key;
+    _engineHolds[_engine] = key;
     _memoryReadout?.recordLater(() => 'load');
   }
 
@@ -751,7 +1021,7 @@ class MediaIdentificationService {
     _idleTimer?.cancel();
     _idleTimer = Timer(_idleUnload, () {
       if (_disposed) return;
-      if (_running != null || _waiting.isNotEmpty) {
+      if (_running != null || _waiting.isNotEmpty || _liveHolds > 0) {
         _armIdleUnload();
         return;
       }
@@ -764,6 +1034,7 @@ class MediaIdentificationService {
     _idleTimer?.cancel();
     if (_loadedModels == null) return;
     _loadedModels = null;
+    _engineHolds[_engine] = null;
     try {
       await _engine.unload();
       _memoryReadout?.recordLater(() => 'unload');
@@ -771,22 +1042,4 @@ class MediaIdentificationService {
       _log.debug('Could not unload the marine life models', error: e);
     }
   }
-}
-
-/// [mediaId]'s identifications as [level] would suggest them, when the
-/// pack in force named them (issue #4721). The run and rows are read in
-/// one snapshot, so the pack the run names is the pack the rows were
-/// named with: a rename landing in between cannot pair them wrongly.
-Future<List<MediaIdentification>> identificationsAtLevel(
-  MediaIdentificationRepository repository,
-  String mediaId,
-  LevelInForce? level,
-) async {
-  // Surer is the pack's own bars, so its rows read as stored: no run to
-  // read and nothing to work out again.
-  if (level == null || level.level == NamingLevel.surer) {
-    return repository.forMedia(mediaId);
-  }
-  final (run, rows) = await repository.forMediaWithRun(mediaId);
-  return applyNamingLevel(rows, level: level, namedWithPack: run?.packVersion);
 }

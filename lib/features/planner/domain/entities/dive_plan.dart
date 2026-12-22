@@ -1,11 +1,15 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 
 /// Breathing mode of a saved dive plan.
 ///
@@ -33,6 +37,12 @@ class DivePlan extends Equatable {
   final String name;
   final String notes;
   final String? siteId;
+
+  /// The diver who first saved the plan, or null for one saved before plans
+  /// had an owner (issue #4074). The saved plans list shows a diver their
+  /// own plans and the unowned ones. A later save keeps the stored owner,
+  /// whatever this holds; see `DivePlanRepository.savePlan`.
+  final String? diverId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -103,6 +113,10 @@ class DivePlan extends Equatable {
   /// so the engine's own stop-time computation honours it, rather than
   /// baking a fixed stop into the plan's segments.
   final Map<int, int> stopMinimums;
+
+  /// Notes pinned to points of the profile (issue #3533), in runtime
+  /// order. Never read by the engine.
+  final List<PlanAnnotation> annotations;
 
   // Gas planning
   /// Null = use the diver's Settings default (issue #3552).
@@ -211,10 +225,39 @@ class DivePlan extends Equatable {
   /// 0 for a fresh diver.
   final double startOtu;
 
+  /// Days in the run of consecutive diving days this dive joins, its own
+  /// day included (#5215). An engine input only.
+  final int startOtuRunDays;
+
+  /// OTU from that run's earlier dives not already in [startOtu]. An engine
+  /// input only.
+  final double startOtuRunPrior;
+
+  /// The part of [startOtu] from earlier calendar days than this dive's, so
+  /// not its day's. An engine input only.
+  final double startOtuEarlierDays;
+
+  /// ESOT (DMAC 35) this dive starts with: the chain's dose, already
+  /// recovered over the surface interval (#5254). An engine input only.
+  final EsotDose startEsot;
+
+  /// The run of diving days this dive joins, read for its day; null for a
+  /// dive with no history, which is day one of a run. An engine input only.
+  final EsotRun? startEsotRun;
+
   // CCR config (Phase 4 UI; persisted now)
   final double? setpointLow;
   final double? setpointHigh;
+
+  /// Depth below which the high setpoint is in force; null follows the
+  /// diver's Settings through `PlanEngineConfig.setpointSwitchDepthFor`
+  /// (issue #3793).
   final double? setpointSwitchDepth;
+
+  /// No switch by depth on this plan (issue #3793): the low setpoint
+  /// holds throughout. Wins over [setpointSwitchDepth], which is kept so
+  /// switching back to a custom depth restores it.
+  final bool setpointSwitchOff;
 
   /// Semi-closed loop flow, surface L/min (issue #4660): the CMF supply
   /// injection rate and VO2, and the passive (pSCR) loop's VO2. Null = use
@@ -261,6 +304,7 @@ class DivePlan extends Equatable {
     required this.name,
     this.notes = '',
     this.siteId,
+    this.diverId,
     required this.createdAt,
     required this.updatedAt,
     this.mode = PlanMode.oc,
@@ -280,6 +324,7 @@ class DivePlan extends Equatable {
     this.airBreaks,
     this.airBreaksExplicitlyOff = false,
     this.stopMinimums = const {},
+    this.annotations = const [],
     this.sacBottom,
     this.sacDeco,
     this.sacStressed,
@@ -304,9 +349,15 @@ class DivePlan extends Equatable {
     this.linkedDiveId,
     this.startCns = 0,
     this.startOtu = 0,
+    this.startOtuRunDays = 1,
+    this.startOtuRunPrior = 0,
+    this.startOtuEarlierDays = 0,
+    this.startEsot = EsotDose.zero,
+    this.startEsotRun,
     this.setpointLow,
     this.setpointHigh,
     this.setpointSwitchDepth,
+    this.setpointSwitchOff = false,
     this.scrInjectionRate,
     this.scrVo2,
     this.pscrVo2,
@@ -330,9 +381,15 @@ class DivePlan extends Equatable {
   /// diver's Settings and default to these constants; there is deliberately
   /// no getter here that falls back to them directly, because one would
   /// skip the Settings (issue #2801).
+  ///
+  /// [specSetpointSwitchDepth] is the same last resort for the depth where
+  /// the loop changes from the high to the low setpoint (10 m). An unset
+  /// [setpointSwitchDepth] resolves through
+  /// `PlanEngineConfig.setpointSwitchDepthFor`, which also honours
+  /// [setpointSwitchOff] and the diver's Settings (issue #3793).
   static const double specSetpointLow = 0.7;
   static const double specSetpointHigh = 1.3;
-  double get effectiveSetpointSwitchDepth => setpointSwitchDepth ?? 10.0;
+  static const double specSetpointSwitchDepth = 10.0;
 
   /// Bottom SAC: explicit value, otherwise the 15 L/min spec default - the
   /// last resort for a caller with no diver Settings to hand (same reason
@@ -371,6 +428,8 @@ class DivePlan extends Equatable {
     String? notes,
     String? siteId,
     bool clearSiteId = false,
+    String? diverId,
+    bool clearDiverId = false,
     DateTime? createdAt,
     DateTime? updatedAt,
     PlanMode? mode,
@@ -404,6 +463,7 @@ class DivePlan extends Equatable {
     bool clearAirBreaks = false,
     bool? airBreaksExplicitlyOff,
     Map<int, int>? stopMinimums,
+    List<PlanAnnotation>? annotations,
     double? sacBottom,
     bool clearSacBottom = false,
     double? sacDeco,
@@ -447,12 +507,19 @@ class DivePlan extends Equatable {
     bool clearLinkedDiveId = false,
     double? startCns,
     double? startOtu,
+    int? startOtuRunDays,
+    double? startOtuRunPrior,
+    double? startOtuEarlierDays,
+    EsotDose? startEsot,
+    EsotRun? startEsotRun,
+    bool clearStartEsotRun = false,
     double? setpointLow,
     bool clearSetpointLow = false,
     double? setpointHigh,
     bool clearSetpointHigh = false,
     double? setpointSwitchDepth,
     bool clearSetpointSwitchDepth = false,
+    bool? setpointSwitchOff,
     double? scrInjectionRate,
     bool clearScrInjectionRate = false,
     double? scrVo2,
@@ -482,6 +549,7 @@ class DivePlan extends Equatable {
       name: name ?? this.name,
       notes: notes ?? this.notes,
       siteId: clearSiteId ? null : (siteId ?? this.siteId),
+      diverId: clearDiverId ? null : (diverId ?? this.diverId),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       mode: mode ?? this.mode,
@@ -514,6 +582,7 @@ class DivePlan extends Equatable {
       airBreaksExplicitlyOff:
           airBreaksExplicitlyOff ?? this.airBreaksExplicitlyOff,
       stopMinimums: stopMinimums ?? this.stopMinimums,
+      annotations: annotations ?? this.annotations,
       sacBottom: clearSacBottom ? null : (sacBottom ?? this.sacBottom),
       sacDeco: clearSacDeco ? null : (sacDeco ?? this.sacDeco),
       sacStressed: clearSacStressed ? null : (sacStressed ?? this.sacStressed),
@@ -565,6 +634,13 @@ class DivePlan extends Equatable {
           : (linkedDiveId ?? this.linkedDiveId),
       startCns: startCns ?? this.startCns,
       startOtu: startOtu ?? this.startOtu,
+      startOtuRunDays: startOtuRunDays ?? this.startOtuRunDays,
+      startOtuRunPrior: startOtuRunPrior ?? this.startOtuRunPrior,
+      startOtuEarlierDays: startOtuEarlierDays ?? this.startOtuEarlierDays,
+      startEsot: startEsot ?? this.startEsot,
+      startEsotRun: clearStartEsotRun
+          ? null
+          : (startEsotRun ?? this.startEsotRun),
       setpointLow: clearSetpointLow ? null : (setpointLow ?? this.setpointLow),
       setpointHigh: clearSetpointHigh
           ? null
@@ -572,6 +648,7 @@ class DivePlan extends Equatable {
       setpointSwitchDepth: clearSetpointSwitchDepth
           ? null
           : (setpointSwitchDepth ?? this.setpointSwitchDepth),
+      setpointSwitchOff: setpointSwitchOff ?? this.setpointSwitchOff,
       scrInjectionRate: clearScrInjectionRate
           ? null
           : (scrInjectionRate ?? this.scrInjectionRate),
@@ -609,6 +686,7 @@ class DivePlan extends Equatable {
     name,
     notes,
     siteId,
+    diverId,
     createdAt,
     updatedAt,
     mode,
@@ -629,6 +707,7 @@ class DivePlan extends Equatable {
     airBreaks?.breakSeconds,
     airBreaksExplicitlyOff,
     stopMinimums,
+    annotations,
     sacBottom,
     sacDeco,
     sacStressed,
@@ -653,9 +732,15 @@ class DivePlan extends Equatable {
     linkedDiveId,
     startCns,
     startOtu,
+    startOtuRunDays,
+    startOtuRunPrior,
+    startOtuEarlierDays,
+    startEsot,
+    startEsotRun,
     setpointLow,
     setpointHigh,
     setpointSwitchDepth,
+    setpointSwitchOff,
     scrInjectionRate,
     scrVo2,
     pscrVo2,
@@ -682,6 +767,10 @@ class DivePlanSummary extends Equatable {
   final double? maxDepth;
   final int? runtimeSeconds;
   final int? ttsSeconds;
+
+  /// The runtime its own table prints, in minutes (#5240); null if saved
+  /// before v411. Show [listedRuntimeMinutes].
+  final int? printedRuntimeMinutes;
   final PlanMode mode;
 
   /// The dive this plan is linked to (issue #4003), and what the saved plans
@@ -708,6 +797,7 @@ class DivePlanSummary extends Equatable {
     this.maxDepth,
     this.runtimeSeconds,
     this.ttsSeconds,
+    this.printedRuntimeMinutes,
     this.mode = PlanMode.oc,
     this.linkedDiveId,
     this.linkedDiveNumber,
@@ -719,6 +809,15 @@ class DivePlanSummary extends Equatable {
     this.diveName,
   });
 
+  /// The runtime a list shows, in minutes: [printedRuntimeMinutes], else the
+  /// total as one line from the surface; null with no summary.
+  int? get listedRuntimeMinutes =>
+      printedRuntimeMinutes ??
+      switch (runtimeSeconds) {
+        final seconds? => printedPlanRuntimeMinutes(seconds),
+        null => null,
+      };
+
   @override
   List<Object?> get props => [
     id,
@@ -727,6 +826,7 @@ class DivePlanSummary extends Equatable {
     maxDepth,
     runtimeSeconds,
     ttsSeconds,
+    printedRuntimeMinutes,
     mode,
     linkedDiveId,
     linkedDiveNumber,

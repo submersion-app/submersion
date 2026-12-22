@@ -135,8 +135,9 @@ final labRequestInputsProvider = FutureProvider.autoDispose
         ascentRateCritical: ref.watch(ascentRateCriticalProvider),
         lastStopDepth: ref.watch(lastStopDepthProvider),
         stopIncrement: ref.watch(decoStopIncrementProvider),
-        altitudeMeters: dive.altitude,
-        waterType: dive.waterType,
+        // The dive's own conditions, else its site's (issues #1427, #5040).
+        altitudeMeters: dive.effectiveAltitude,
+        waterType: dive.effectiveWaterType,
         surfacePressureBar: dive.surfacePressure,
         cnsMethod: ref.watch(cnsCalculationMethodProvider),
         gasModel: ref.watch(gasModelProvider),
@@ -144,6 +145,7 @@ final labRequestInputsProvider = FutureProvider.autoDispose
         buddyFactor: engineConfig.buddyFactor,
         defaultScrInjectionRateLpm: engineConfig.scrInjectionRateLpm,
         defaultScrVo2Lpm: engineConfig.scrVo2Lpm,
+        ccrSetpointSwitchDepth: engineConfig.ccrSetpointSwitchDepth,
       );
 
       final timestamps = [for (final p in profile) p.timestamp];

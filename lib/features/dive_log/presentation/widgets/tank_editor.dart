@@ -25,6 +25,7 @@ import 'package:submersion/features/cylinder_passports/presentation/utils/scan_c
 import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_scan_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
+import 'package:submersion/features/tank_presets/domain/services/tank_preset_size_match.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/computer_recorded_tank.dart';
@@ -32,7 +33,9 @@ import 'package:submersion/features/dive_log/domain/services/logged_tank_mod.dar
 import 'package:submersion/features/dive_log/presentation/widgets/tank_surface_breathing_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/computer_mix_note.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/own_cylinder_picker_sheet.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_editor_header.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_field_grid.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_mnd_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_preset_dropdown.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_regulator_pickers.dart';
@@ -117,6 +120,11 @@ class TankEditor extends ConsumerStatefulWidget {
   /// is shown at (issue #3752). Open circuit where the editor has no dive.
   final DiveMode diveMode;
 
+  /// Draws the editor on its own card. False where the host already frames
+  /// it, such as the outlined `TankRow` of the Cylinders card: a card inside
+  /// that outline left a phone too little width (issue #4962).
+  final bool framed;
+
   const TankEditor({
     super.key,
     required this.tank,
@@ -135,6 +143,7 @@ class TankEditor extends ConsumerStatefulWidget {
     this.suggested = false,
     this.diveId,
     this.diveMode = DiveMode.oc,
+    this.framed = true,
   });
 
   @override
@@ -207,6 +216,17 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   late LiveNumber _workingPressure;
   late LiveNumber _startPressure;
   late LiveNumber _endPressure;
+
+  /// Each number field as it was first filled from the tank: the text it
+  /// showed and the stored value behind it. A field that still reads so
+  /// keeps that value exactly. Its text is rounded (a transmitter's 206.84
+  /// bar shows as 207), and writing the rounding back would change a value
+  /// the diver never touched, which the dive page's Save then marks as set
+  /// by hand (issue #5057).
+  late ({String text, double? value}) _shownVolume;
+  late ({String text, double? value}) _shownWorkingPressure;
+  late ({String text, double? value}) _shownStartPressure;
+  late ({String text, double? value}) _shownEndPressure;
 
   @override
   void initState() {
@@ -286,24 +306,57 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       ..resolve(_workingPressureController.text);
     _startPressure = LiveNumber(null)..resolve(_startPressureController.text);
     _endPressure = LiveNumber(null)..resolve(_endPressureController.text);
+    _shownVolume = (text: _volumeController.text, value: widget.tank.volume);
+    _shownWorkingPressure = (
+      text: _workingPressureController.text,
+      value: widget.tank.workingPressure,
+    );
+    _shownStartPressure = (
+      text: _startPressureController.text,
+      value: widget.tank.startPressure,
+    );
+    _shownEndPressure = (
+      text: _endPressureController.text,
+      value: widget.tank.endPressure,
+    );
     _role = widget.tank.role;
     _material = widget.tank.material;
     _regulatorIds = widget.tank.regulatorIds;
     _passportId = widget.tank.passportId;
     _surfaceBreathing = widget.tank.surfaceBreathingDuration;
     _twinPassportId = widget.tank.twinPassportId;
-    // Initialize selected preset from tank's presetName
-    // Check built-in presets first, async lookup for custom presets happens in build
+    // Initialize selected preset from tank's presetName: a built-in one,
+    // else the diver's own preset of that name and the tank's size, if the
+    // presets are loaded (build resolves it once they arrive).
     // Reset on every read, not only set: a re-read after a fill from a
     // slot with no preset must not keep the old preset, or the next
     // keystroke would write it (and in cuft its volume) back.
+    _leftStoredPreset = false;
     final builtIn = widget.tank.presetName == null
         ? null
         : TankPresets.byName(widget.tank.presetName!);
     _selectedPreset = builtIn == null
-        ? null
+        ? _ownPresetOf(ref.read(tankPresetsProvider).value)
         : TankPresetEntity.fromBuiltIn(builtIn);
   }
+
+  /// Whether the diver moved off the preset the tank was read with: typed a
+  /// new size, chose no preset, or took a size from a cylinder or tag. Until
+  /// then the tank keeps naming its preset even while [_selectedPreset] is
+  /// unresolved (the diver's own presets still loading, or one resized
+  /// since), and a preset that loads later may still claim the fields.
+  bool _leftStoredPreset = false;
+
+  /// The diver's own preset [widget.tank] names, when it is still that
+  /// preset's size. It resolves like a built-in one (issue #800): its exact
+  /// litres stand behind a cuft field, and Save as preset keeps its rating.
+  TankPresetEntity? _ownPresetOf(List<TankPresetEntity>? presets) =>
+      ownPresetFor(
+        widget.tank.presetName,
+        widget.tank.volume,
+        widget.tank.workingPressure,
+        presets,
+      );
 
   @override
   void didUpdateWidget(TankEditor oldWidget) {
@@ -356,7 +409,11 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       _workingPressureController.text,
     );
     // Convert working pressure to bar first (needed for cuft->liters).
-    final workingPressureBar = workingPressureDisplay != null
+    final workingPressureUnchanged =
+        _workingPressureController.text == _shownWorkingPressure.text;
+    final workingPressureBar = workingPressureUnchanged
+        ? _shownWorkingPressure.value
+        : workingPressureDisplay != null
         ? units.pressureToBar(workingPressureDisplay)
         : null;
     // Tank volume: convert cuft (gas capacity) back to liters (water volume).
@@ -379,6 +436,13 @@ class _TankEditorState extends ConsumerState<TankEditor> {
         // Metric: value is already in liters.
         volumeLiters = volumeDisplay;
       }
+    }
+    // A size still reading as it was shown is the stored one: in cubic feet
+    // only while its working pressure is too, since the litres follow it.
+    if (_volumeController.text == _shownVolume.text &&
+        (settings.volumeUnit != VolumeUnit.cubicFeet ||
+            workingPressureUnchanged)) {
+      volumeLiters = _shownVolume.value;
     }
     return (volumeLiters: volumeLiters, workingPressureBar: workingPressureBar);
   }
@@ -411,6 +475,9 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       volumeLiters: volumeLiters,
       workingPressureBar: workingPressureBar,
       material: _material ?? TankMaterial.aluminum,
+      // Still on a preset, the fields show its specs (an edit clears it), so
+      // its maker's rating holds for the copy (issue #800).
+      ratedCapacityCuft: _selectedPreset?.ratedCapacityCuft,
     );
     try {
       final saved = await ref
@@ -502,10 +569,14 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       name: widget.tank.name,
       volume: specs.volumeLiters,
       workingPressure: specs.workingPressureBar,
-      startPressure: startPressureDisplay != null
+      startPressure: _startPressureController.text == _shownStartPressure.text
+          ? _shownStartPressure.value
+          : startPressureDisplay != null
           ? units.pressureToBar(startPressureDisplay)
           : null,
-      endPressure: endPressureDisplay != null
+      endPressure: _endPressureController.text == _shownEndPressure.text
+          ? _shownEndPressure.value
+          : endPressureDisplay != null
           ? units.pressureToBar(endPressureDisplay)
           : null,
       gasMix: _currentGasMix(),
@@ -515,7 +586,9 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       roleSource: _role == widget.tank.role ? widget.tank.roleSource : null,
       material: _material,
       order: widget.tank.order,
-      presetName: _selectedPreset?.name,
+      presetName:
+          _selectedPreset?.name ??
+          (_leftStoredPreset ? null : widget.tank.presetName),
       // Preserve source-computer attribution and transmitter identity
       // through edits; only consolidation/unlink flows may change them.
       computerId: widget.tank.computerId,
@@ -552,241 +625,228 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   @override
   Widget build(BuildContext context) {
     final units = ref.watch(unitFormatterProvider);
+    // The diver's own presets load after the first frame: resolve the
+    // tank's preset then, unless the size was edited in the meantime.
+    ref.listen(tankPresetsProvider, (_, next) {
+      if (_selectedPreset != null || _leftStoredPreset) return;
+      final own = _ownPresetOf(next.value);
+      if (own != null) setState(() => _selectedPreset = own);
+    });
 
     final gasMix = _currentGasMix();
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header with tank number, gas name, and remove button
-            _buildHeader(gasMix),
-            const SizedBox(height: 16),
+    final content = Padding(
+      padding: widget.framed
+          ? const EdgeInsets.all(16)
+          : const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header with tank number, gas name, and remove button
+          _buildHeader(gasMix),
+          const SizedBox(height: 16),
 
-            // Tank preset and role
-            _buildPresetAndRoleRow(units),
-            const SizedBox(height: 16),
+          // Tank preset and role
+          _buildPresetAndRoleRow(units),
+          const SizedBox(height: 16),
 
-            // Volume, material, working pressure
-            _buildTankSpecsRow(units),
-            const SizedBox(height: 4),
+          // Volume, material, working pressure
+          _buildTankSpecsRow(units),
+          const SizedBox(height: 4),
 
-            // Save the current specs as a reusable custom preset.
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: _saveAsPreset,
-                icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                label: Text(context.l10n.diveLog_tank_saveAsPreset),
-              ),
+          // Save the current specs as a reusable custom preset.
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: _saveAsPreset,
+              icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+              label: Text(context.l10n.diveLog_tank_saveAsPreset),
             ),
-            const SizedBox(height: 12),
+          ),
+          const SizedBox(height: 12),
 
-            // Regulator breathed from this cylinder (v202), so high-O2
-            // contact reaches the regulator's service clocks.
-            if (widget.tripCylinderStates case final states?)
-              _buildTripCylinderPicker(states),
-            TankRegulatorPickers(
-              regulatorIds: _regulatorIds,
-              onChanged: (ids) {
-                setState(() => _regulatorIds = ids);
-                _notifyChange();
-              },
-            ),
-            const SizedBox(height: 12),
+          // Regulator breathed from this cylinder (v202), so high-O2
+          // contact reaches the regulator's service clocks.
+          if (widget.tripCylinderStates case final states?)
+            _buildTripCylinderPicker(states),
+          TankRegulatorPickers(
+            regulatorIds: _regulatorIds,
+            onChanged: (ids) {
+              setState(() => _regulatorIds = ids);
+              _notifyChange();
+            },
+          ),
+          const SizedBox(height: 12),
 
-            // Gas mix with templates
-            _buildGasMixSection(),
+          // Gas mix with templates
+          _buildGasMixSection(),
 
-            // MND input for trimix planning
-            if (gasMix.he > 0) ...[
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: TankMndField(
-                      gas: gasMix,
-                      units: units,
-                      onHeChanged: _setHeFromMnd,
-                    ),
-                  ),
-                  const Spacer(flex: 2),
-                ],
-              ),
-            ],
-
-            if (widget.showPressures) ...[
-              const SizedBox(height: 16),
-
-              // Start/end pressure
-              _buildPressureRow(units),
-
-              // Breathed after the computer stopped logging (issue #2930); a
-              // suit inflation bottle is not breathed, and a transmitter's
-              // last reading holds none of that gas.
-              if (_showsSurfaceBreathing) ...[
-                const SizedBox(height: 12),
-                TankSurfaceBreathingField(
-                  value: _surfaceBreathing,
-                  onChanged: (value) {
-                    _surfaceBreathing = value;
-                    _notifyChange();
-                  },
+          // MND input for trimix planning
+          if (gasMix.he > 0) ...[
+            const SizedBox(height: 8),
+            // One column of the O2 / He / N2 row above.
+            TankFieldGrid(
+              slots: 3,
+              spacing: 16,
+              children: [
+                TankMndField(
+                  gas: gasMix,
+                  units: units,
+                  onHeChanged: _setHeFromMnd,
                 ),
               ],
-            ],
-
-            // MOD display: a suit inflation bottle is not breathed, so it
-            // has no MOD (issue #4243).
-            if (_role.isBreathingGas)
-              _buildModInfo(gasMix, units, units.settings),
+            ),
           ],
-        ),
+
+          if (widget.showPressures) ...[
+            const SizedBox(height: 16),
+
+            // Start/end pressure
+            _buildPressureRow(units),
+
+            // Breathed after the computer stopped logging (issue #2930); a
+            // suit inflation bottle is not breathed, and a transmitter's
+            // last reading holds none of that gas.
+            if (_showsSurfaceBreathing) ...[
+              const SizedBox(height: 12),
+              TankSurfaceBreathingField(
+                value: _surfaceBreathing,
+                onChanged: (value) {
+                  _surfaceBreathing = value;
+                  _notifyChange();
+                },
+              ),
+            ],
+          ],
+
+          // MOD display: a suit inflation bottle is not breathed, so it
+          // has no MOD (issue #4243).
+          if (_role.isBreathingGas)
+            _buildModInfo(gasMix, units, units.settings),
+        ],
       ),
     );
+    return widget.framed ? Card(child: content) : content;
   }
 
   Widget _buildHeader(GasMix gasMix) {
     final onContainer = Theme.of(context).colorScheme.onPrimaryContainer;
     final headerTitle = widget.headerTitle;
-    return Row(
-      children: [
-        CircleAvatar(
-          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          child: headerTitle != null
-              ? Icon(Icons.layers_outlined, color: onContainer)
-              : Text(
-                  '${widget.tankNumber}',
-                  style: TextStyle(
-                    color: onContainer,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                headerTitle ??
-                    context.l10n.diveLog_tank_title(widget.tankNumber),
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              Text(
-                gasMix.name,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w500,
+    final onRemove = widget.onRemove;
+    return TankEditorHeader(
+      leading: CircleAvatar(
+        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+        child: headerTitle != null
+            ? Icon(Icons.layers_outlined, color: onContainer)
+            : Text(
+                '${widget.tankNumber}',
+                style: TextStyle(
+                  color: onContainer,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ],
-          ),
-        ),
+      ),
+      title: headerTitle ?? context.l10n.diveLog_tank_title(widget.tankNumber),
+      subtitle: gasMix.name,
+      actions: [
         // The bridge from the diver's gear to this tank (issue #2599): only
         // offered where the host records the cylinder as dive gear too.
         // Retired and sold cylinders count too: the picker offers them on
         // request, for a dive that used one (#3210).
         if (widget.onOwnCylinderUsed != null &&
             (_ownCylinders().isNotEmpty || _leftKitCylinders().isNotEmpty))
-          IconButton(
+          TankHeaderAction(
             key: const Key('tank-from-own-cylinder'),
-            icon: const Icon(Icons.inventory_2_outlined),
-            tooltip: context.l10n.diveLog_tank_fromOwnCylinder,
+            icon: Icons.inventory_2_outlined,
+            label: context.l10n.diveLog_tank_fromOwnCylinder,
             onPressed: _pickOwnCylinder,
           ),
-        IconButton(
+        TankHeaderAction(
           key: const Key('tank-scan-tag'),
-          icon: const Icon(Icons.qr_code_scanner),
-          tooltip: context.l10n.passport_scan_title,
+          icon: Icons.qr_code_scanner,
+          label: context.l10n.passport_scan_title,
           onPressed: _scanCylinder,
         ),
-        if (widget.canRemove && widget.onRemove != null)
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            color: Theme.of(context).colorScheme.error,
-            onPressed: widget.onRemove,
-            tooltip: context.l10n.diveLog_tank_tooltip_remove,
+        if (widget.canRemove && onRemove != null)
+          TankHeaderAction(
+            key: const Key('tank-remove'),
+            icon: Icons.delete_outline,
+            label: context.l10n.diveLog_tank_tooltip_remove,
+            onPressed: onRemove,
+            destructive: true,
           ),
       ],
     );
   }
 
   Widget _buildPresetAndRoleRow(UnitFormatter units) {
-    return Row(
+    return TankFieldGrid(
+      spacing: 16,
       children: [
-        Expanded(
-          child: TankPresetDropdown(
-            key: const Key('tank-preset-dropdown'),
-            presetName: _selectedPreset?.name ?? widget.tank.presetName,
-            // Like the "My cylinders" button, only where the host records
-            // the cylinder as dive gear too.
-            cylinders: widget.onOwnCylinderUsed == null
-                ? const []
-                : cylindersWithSpec(_ownCylinders()),
-            onPresetChanged: (preset) {
-              if (preset != null) {
-                _applyPreset(preset);
-              } else {
-                _specChoice++;
-                setState(() {
-                  _selectedPreset = null;
-                  _nameCylinders(null);
-                });
-                _notifyChange();
-              }
-            },
-            onCylinderChosen: _chooseOwnCylinder,
-          ),
+        TankPresetDropdown(
+          key: const Key('tank-preset-dropdown'),
+          presetName: _selectedPreset?.name ?? widget.tank.presetName,
+          // Like the "My cylinders" button, only where the host records
+          // the cylinder as dive gear too.
+          cylinders: widget.onOwnCylinderUsed == null
+              ? const []
+              : cylindersWithSpec(_ownCylinders()),
+          onPresetChanged: (preset) {
+            if (preset != null) {
+              _applyPreset(preset);
+            } else {
+              _specChoice++;
+              _leftStoredPreset = true;
+              setState(() {
+                _selectedPreset = null;
+                _nameCylinders(null);
+              });
+              _notifyChange();
+            }
+          },
+          onCylinderChosen: _chooseOwnCylinder,
         ),
-        if (widget.showRole) ...[
-          const SizedBox(width: 16),
-          _buildRoleDropdown(),
-        ],
+        if (widget.showRole) _buildRoleDropdown(),
       ],
     );
   }
 
   Widget _buildRoleDropdown() {
-    return Expanded(
-      child: DropdownButtonFormField<TankRole>(
-        // Keyed by the role, so a role set by a twin set pick (issue
-        // #4242) shows; initialValue is read once per field.
-        key: ValueKey('tank-role-${_role.name}'),
-        initialValue: _role,
-        isExpanded: true,
-        decoration: InputDecoration(
-          labelText: context.l10n.diveLog_tank_label_role,
-          isDense: true,
-        ),
-        items: TankRole.values
-            .map(
-              (role) => DropdownMenuItem(
-                value: role,
-                child: TankRoleOption(role: role),
-              ),
-            )
-            .toList(),
-        onChanged: (value) {
-          if (value != null) {
-            setState(() {
-              _role = value;
-              // A CCR oxygen supply cylinder feeds pure O2 into the loop
-              // by definition, so there's nothing to analyze -- default
-              // it instead of making the diver enter 100% by hand (#726).
-              if (value == TankRole.oxygenSupply) {
-                _lastValidO2 = 100.0;
-                _lastValidHe = 0.0;
-                _o2Controller.text = formatDecimalForInput(_lastValidO2);
-                _heController.text = formatDecimalForInput(_lastValidHe);
-              }
-            });
-            _notifyChange();
-          }
-        },
+    return DropdownButtonFormField<TankRole>(
+      // Keyed by the role, so a role set by a twin set pick (issue
+      // #4242) shows; initialValue is read once per field.
+      key: ValueKey('tank-role-${_role.name}'),
+      initialValue: _role,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: context.l10n.diveLog_tank_label_role,
+        isDense: true,
       ),
+      items: TankRole.values
+          .map(
+            (role) => DropdownMenuItem(
+              value: role,
+              child: TankRoleOption(role: role),
+            ),
+          )
+          .toList(),
+      onChanged: (value) {
+        if (value != null) {
+          setState(() {
+            _role = value;
+            // A CCR oxygen supply cylinder feeds pure O2 into the loop
+            // by definition, so there's nothing to analyze -- default
+            // it instead of making the diver enter 100% by hand (#726).
+            if (value == TankRole.oxygenSupply) {
+              _lastValidO2 = 100.0;
+              _lastValidHe = 0.0;
+              _o2Controller.text = formatDecimalForInput(_lastValidO2);
+              _heController.text = formatDecimalForInput(_lastValidHe);
+            }
+          });
+          _notifyChange();
+        }
+      },
     );
   }
 
@@ -867,68 +927,60 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   }
 
   Widget _buildTankSpecsRow(UnitFormatter units) {
-    return Row(
+    return TankFieldGrid(
       children: [
         // Volume
-        Expanded(
-          child: NumberField(
-            controller: _volumeController,
-            decoration: InputDecoration(
-              labelText: context.l10n.diveLog_tank_label_volume,
-              suffixText: _effectiveVolumeSuffix(units),
-              isDense: true,
-            ),
-            onChanged: (_) {
-              _clearPreset();
-              _notifyChange();
-            },
+        NumberField(
+          controller: _volumeController,
+          decoration: InputDecoration(
+            labelText: context.l10n.diveLog_tank_label_volume,
+            suffixText: _effectiveVolumeSuffix(units),
+            isDense: true,
           ),
+          onChanged: (_) {
+            _clearPreset();
+            _notifyChange();
+          },
         ),
-        const SizedBox(width: 12),
         // Material
-        Expanded(
-          child: DropdownButtonFormField<TankMaterial?>(
-            key: ValueKey(_material?.name),
-            initialValue: _material,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: context.l10n.diveLog_tank_label_material,
-              isDense: true,
-            ),
-            items: [
-              DropdownMenuItem<TankMaterial?>(
-                value: null,
-                child: Text(context.l10n.diveLog_edit_notSpecified),
-              ),
-              ...TankMaterial.values.map(
-                (mat) => DropdownMenuItem(
-                  value: mat,
-                  child: Text(mat.localizedName(context.l10n)),
-                ),
-              ),
-            ],
-            onChanged: (value) {
-              setState(() => _material = value);
-              _clearPreset();
-              _notifyChange();
-            },
+        DropdownButtonFormField<TankMaterial?>(
+          key: ValueKey(_material?.name),
+          initialValue: _material,
+          isExpanded: true,
+          decoration: InputDecoration(
+            labelText: context.l10n.diveLog_tank_label_material,
+            isDense: true,
           ),
+          items: [
+            DropdownMenuItem<TankMaterial?>(
+              value: null,
+              child: Text(context.l10n.diveLog_edit_notSpecified),
+            ),
+            ...TankMaterial.values.map(
+              (mat) => DropdownMenuItem(
+                value: mat,
+                child: Text(mat.localizedName(context.l10n)),
+              ),
+            ),
+          ],
+          onChanged: (value) {
+            setState(() => _material = value);
+            _clearPreset();
+            _notifyChange();
+          },
         ),
-        const SizedBox(width: 12),
         // Working pressure
-        Expanded(
-          child: NumberField(
-            controller: _workingPressureController,
-            decoration: InputDecoration(
-              labelText: context.l10n.diveLog_tank_label_workingPressure,
-              suffixText: units.pressureSymbol,
-              isDense: true,
-            ),
-            onChanged: (_) {
-              _clearPreset();
-              _notifyChange();
-            },
+        NumberField(
+          controller: _workingPressureController,
+          decoration: InputDecoration(
+            labelText: context.l10n.diveLog_tank_label_workingPressure,
+            suffixText: units.pressureSymbol,
+            isDense: true,
           ),
+          onChanged: (_) {
+            _clearPreset();
+            _notifyChange();
+          },
         ),
       ],
     );
@@ -955,64 +1007,57 @@ class _TankEditorState extends ConsumerState<TankEditor> {
         ),
         const SizedBox(height: 12),
         // Manual gas entry
-        Row(
+        TankFieldGrid(
+          spacing: 16,
           children: [
-            Expanded(
-              child: TextFormField(
-                controller: _o2Controller,
-                decoration: InputDecoration(
-                  labelText: context.l10n.diveLog_tank_label_o2,
-                  suffixText: '%',
-                  isDense: true,
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: _validateGasPercent,
-                onChanged: (value) {
-                  if (readNumber(value) case NumberValue(:final value)) {
-                    _lastValidO2 = value;
-                  }
-                  setState(() {});
-                  _notifyChange();
-                },
+            TextFormField(
+              controller: _o2Controller,
+              decoration: InputDecoration(
+                labelText: context.l10n.diveLog_tank_label_o2,
+                suffixText: '%',
+                isDense: true,
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: TextFormField(
-                controller: _heController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.diveLog_tank_label_he,
-                  suffixText: '%',
-                  isDense: true,
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: _validateGasPercent,
-                onChanged: (value) {
-                  if (readNumber(value) case NumberValue(:final value)) {
-                    _lastValidHe = value;
-                  }
-                  setState(() {});
-                  _notifyChange();
-                },
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: _validateGasPercent,
+              onChanged: (value) {
+                if (readNumber(value) case NumberValue(:final value)) {
+                  _lastValidO2 = value;
+                }
+                setState(() {});
+                _notifyChange();
+              },
             ),
-            const SizedBox(width: 16),
+            TextFormField(
+              controller: _heController,
+              decoration: InputDecoration(
+                labelText: context.l10n.diveLog_tank_label_he,
+                suffixText: '%',
+                isDense: true,
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: _validateGasPercent,
+              onChanged: (value) {
+                if (readNumber(value) case NumberValue(:final value)) {
+                  _lastValidHe = value;
+                }
+                setState(() {});
+                _notifyChange();
+              },
+            ),
             // N2 display (computed)
-            Expanded(
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  labelText: context.l10n.diveLog_tank_label_n2,
-                  suffixText: '%',
-                  isDense: true,
-                ),
-                child: Text(_currentGasMix().n2.toStringAsFixed(0)),
+            InputDecorator(
+              decoration: InputDecoration(
+                labelText: context.l10n.diveLog_tank_label_n2,
+                suffixText: '%',
+                isDense: true,
               ),
+              child: Text(_currentGasMix().n2.toStringAsFixed(0)),
             ),
           ],
         ),
@@ -1050,30 +1095,26 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   }
 
   Widget _buildPressureRow(UnitFormatter units) {
-    return Row(
+    return TankFieldGrid(
+      spacing: 16,
       children: [
-        Expanded(
-          child: NumberField(
-            controller: _startPressureController,
-            decoration: InputDecoration(
-              labelText: context.l10n.diveLog_tank_label_startPressure,
-              suffixText: units.pressureSymbol,
-              isDense: true,
-            ),
-            onChanged: (_) => _notifyChange(),
+        NumberField(
+          controller: _startPressureController,
+          decoration: InputDecoration(
+            labelText: context.l10n.diveLog_tank_label_startPressure,
+            suffixText: units.pressureSymbol,
+            isDense: true,
           ),
+          onChanged: (_) => _notifyChange(),
         ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: NumberField(
-            controller: _endPressureController,
-            decoration: InputDecoration(
-              labelText: context.l10n.diveLog_tank_label_endPressure,
-              suffixText: units.pressureSymbol,
-              isDense: true,
-            ),
-            onChanged: (_) => _notifyChange(),
+        NumberField(
+          controller: _endPressureController,
+          decoration: InputDecoration(
+            labelText: context.l10n.diveLog_tank_label_endPressure,
+            suffixText: units.pressureSymbol,
+            isDense: true,
           ),
+          onChanged: (_) => _notifyChange(),
         ),
       ],
     );
@@ -1147,22 +1188,34 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   }
 
   /// Prefill the regulators from the last dive that paired any with this
-  /// preset, but never overwrite a choice already made on this tank.
+  /// preset, but never overwrite a choice already made on this tank. Only
+  /// the active diver's dives: another diver's regulator was not theirs.
+  /// Dropped once a newer spec choice than this preset came in while it
+  /// loaded: a lookup for a preset the diver has since left must not land
+  /// on the tank they picked after it.
   void _prefillRegulatorFor(String presetName) {
     if (_regulatorIds.isNotEmpty) return;
+    final choice = _specChoice;
     // A convenience, not a requirement: a host without a database (widget
     // tests, previews) must not break preset selection.
     Future<List<String>> lookup;
     try {
+      final repository = ref.read(equipmentRepositoryProvider);
       lookup = ref
-          .read(equipmentRepositoryProvider)
-          .getLastRegulatorsForPreset(presetName);
+          .read(validatedCurrentDiverIdProvider.future)
+          .then(
+            (diverId) => repository.getLastRegulatorsForPreset(
+              presetName,
+              diverId: diverId,
+            ),
+          );
     } catch (_) {
       return;
     }
     lookup
         .then((regs) {
-          if (!mounted || regs.isEmpty || _regulatorIds.isNotEmpty) return;
+          if (!mounted || choice != _specChoice) return;
+          if (regs.isEmpty || _regulatorIds.isNotEmpty) return;
           setState(() => _regulatorIds = regs);
           _notifyChange();
         })
@@ -1347,11 +1400,12 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   }
 
   /// The diver's own cylinder, scanned or picked, fills the tank with its
-  /// spec, newest of [fills] and [passportId] (issue #2650), then goes to
-  /// the host to join the dive's gear: a copy, never a link
-  /// (`DiveTank.equipmentId` belongs to the transmitter registry). Throws
-  /// what the host's gear add throws. Like its callers, it stops when a
-  /// newer spec choice than [choice] comes in while it reads the pairing.
+  /// spec, the mix of the newest of [fills] while the tank is still on air
+  /// (issue #5509), and [passportId] (issue #2650), then goes to the host to
+  /// join the dive's gear: a copy, never a link (`DiveTank.equipmentId`
+  /// belongs to the transmitter registry). Throws what the host's gear add
+  /// throws. Like its callers, it stops when a newer spec choice than
+  /// [choice] comes in while it reads the pairing.
   Future<void> _useOwnCylinder(
     EquipmentItem item,
     List<CylinderFill> fills,
@@ -1481,11 +1535,12 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     );
   }
 
-  /// Fills the spec fields (and the mix, when given) the way choosing a
-  /// preset does, in the diver's units, and records [passportId], the
-  /// cylinder they came from (issue #2650), then reports the tank. Returns
-  /// false, changing only the passport id, when there is nothing to fill: a
-  /// tag that carries only its identity must not clear the tank's preset.
+  /// Fills the spec fields (and the mix, when given and the tank is still on
+  /// air) the way choosing a preset does, in the diver's units, and records
+  /// [passportId], the cylinder they came from (issue #2650), then reports
+  /// the tank. Returns false, changing only the passport id, when the source
+  /// carries nothing to fill: a tag that carries only its identity must not
+  /// clear the tank's preset.
   bool _applyScannedSpec({
     required String? passportId,
     String? twinPassportId,
@@ -1497,13 +1552,20 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     final idChanged =
         passportId != _passportId || twinPassportId != _twinPassportId;
     setState(() => _nameCylinders(passportId, twin: twinPassportId));
-    // A computer logged what this tank breathed; the cylinder's last fill
-    // does not replace it (issue #3021).
-    final fillMix = isComputerRecordedTank(widget.tank) ? null : mix;
+    // The fill's mix only goes into a tank still on air, the new-tank
+    // default. A computer logged what this tank breathed (issue #3021), and
+    // a nitrox or trimix typed or imported is the diver's: the cylinder adds
+    // its size, not an older or later fill (issue #5509).
+    final fillMix =
+        isComputerRecordedTank(widget.tank) || !_currentGasMix().isAir
+        ? null
+        : mix;
+    // What the source carries, not what the tank takes: a fill kept out of
+    // a nitrox tank is still more than the tag's identity.
     if (volumeL == null &&
         workingPressureBar == null &&
         material == null &&
-        fillMix == null) {
+        mix == null) {
       // Nothing to fill, but the tag still says which cylinder this is.
       if (idChanged) _notifyChange();
       return false;
@@ -1523,6 +1585,7 @@ class _TankEditorState extends ConsumerState<TankEditor> {
         : null;
     // The preset follows the size; a tag that leaves the size alone leaves it.
     final sizeChanged = volumeL != null || workingPressureBar != null;
+    if (sizeChanged) _leftStoredPreset = true;
     setState(() {
       if (sizeChanged) {
         _selectedPreset = match == null
@@ -1538,21 +1601,27 @@ class _TankEditorState extends ConsumerState<TankEditor> {
           final value =
               match?.volumeCuft ??
               (hasPressure ? liters * pressureBar / 28.3168 : liters);
-          _volumeController.text = formatRoundedForInput(
-            value,
-            hasPressure ? 1 : UnitFormatter.tankVolumeLiterDecimals(liters),
+          _showVolume(
+            formatRoundedForInput(
+              value,
+              hasPressure ? 1 : UnitFormatter.tankVolumeLiterDecimals(liters),
+            ),
+            liters,
           );
         } else {
-          _volumeController.text = formatRoundedForInput(
+          _showVolume(
+            formatRoundedForInput(
+              liters,
+              UnitFormatter.tankVolumeLiterDecimals(liters),
+            ),
             liters,
-            UnitFormatter.tankVolumeLiterDecimals(liters),
           );
         }
       }
       if (workingPressureBar != null) {
-        _workingPressureController.text = formatRoundedForInput(
-          units.convertPressure(workingPressureBar),
-          0,
+        _showWorkingPressure(
+          formatRoundedForInput(units.convertPressure(workingPressureBar), 0),
+          workingPressureBar,
         );
       }
       if (material != null) _material = material;
@@ -1594,17 +1663,21 @@ class _TankEditorState extends ConsumerState<TankEditor> {
       // For volume: use cuft (gas capacity) for imperial, liters (water volume) for metric
       // This is because "tank size" in imperial is rated by gas capacity (e.g., AL80 = 80 cuft),
       // while metric uses physical water volume (e.g., 11.1L)
-      if (settings.volumeUnit == VolumeUnit.cubicFeet) {
-        _volumeController.text = formatRoundedForInput(preset.volumeCuft, 1);
-      } else {
-        _volumeController.text = formatRoundedForInput(
-          preset.volumeLiters,
-          UnitFormatter.tankVolumeLiterDecimals(preset.volumeLiters),
-        );
-      }
-      _workingPressureController.text = formatRoundedForInput(
-        units.convertPressure(preset.workingPressureBar),
-        0,
+      _showVolume(
+        settings.volumeUnit == VolumeUnit.cubicFeet
+            ? formatRoundedForInput(preset.volumeCuft, 1)
+            : formatRoundedForInput(
+                preset.volumeLiters,
+                UnitFormatter.tankVolumeLiterDecimals(preset.volumeLiters),
+              ),
+        preset.volumeLiters,
+      );
+      _showWorkingPressure(
+        formatRoundedForInput(
+          units.convertPressure(preset.workingPressureBar),
+          0,
+        ),
+        preset.workingPressureBar,
       );
       // Don't overwrite startPressure with workingPressure — a tank's rated
       // pressure is its physical spec, not the actual fill pressure for a dive.
@@ -1614,8 +1687,24 @@ class _TankEditorState extends ConsumerState<TankEditor> {
     _notifyChange();
   }
 
+  /// Puts [text] in the size field with [liters] behind it. A preset, a
+  /// cylinder or a tag writes the size rounded, and the text may read as the
+  /// stored size did; the exact value it came from must then stand behind
+  /// it, not the stored one. Call inside setState.
+  void _showVolume(String text, double liters) {
+    _volumeController.text = text;
+    _shownVolume = (text: text, value: liters);
+  }
+
+  /// [_showVolume] for the working pressure, [bar] behind [text].
+  void _showWorkingPressure(String text, double bar) {
+    _workingPressureController.text = text;
+    _shownWorkingPressure = (text: text, value: bar);
+  }
+
   /// Clears the selected preset when tank specs are manually modified
   void _clearPreset() {
+    _leftStoredPreset = true;
     if (_selectedPreset != null) {
       setState(() => _selectedPreset = null);
     }

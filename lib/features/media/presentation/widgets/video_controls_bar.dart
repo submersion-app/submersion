@@ -3,11 +3,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/presentation/helpers/elapsed_time_format.dart';
+import 'package:submersion/features/media/presentation/helpers/video_diver_moves.dart';
 import 'package:submersion/features/media/presentation/helpers/playhead_glide.dart';
+import 'package:submersion/features/media/presentation/helpers/viewer_audio.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/video_tag_marks.dart';
+import 'package:submersion/features/media/presentation/widgets/video_volume_control.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/species_id/domain/services/species_crops.dart';
+import 'package:submersion/features/species_id/presentation/providers/video_sighting_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/video_analysed_stretches.dart';
+import 'package:submersion/features/species_id/presentation/widgets/video_sighting_marks.dart';
 
 /// Video playback controls: elapsed time, a scrub bar, and total time.
 ///
@@ -30,11 +38,26 @@ class VideoControlsBar extends StatefulWidget {
   final String mediaId;
 
   /// Whether a host that hides its controls on a timer should hold them up:
-  /// true while a drag scrub is under way or the mouse rests on the bar,
-  /// false once both are over. A tap or a screen-reader step is a seek that
-  /// settles at once, so it reports false alone (unless the mouse is on the
-  /// bar), letting the host restart its clock.
+  /// true while a drag scrub is under way, the mouse rests on the bar, or the
+  /// volume slider is in use (keyboard focus in it, or a drag on it), false
+  /// once all are over. A tap or a screen-reader step is a seek that settles
+  /// at once, so it reports false alone (unless one of those still holds),
+  /// letting the host restart its clock.
   final ValueChanged<bool>? onHoldChanged;
+
+  /// The viewer's sound: when set, a mute button and volume slider follow the
+  /// total time (issue #4817). The slider shows on hover, keyboard focus or a
+  /// drag, and [onHoldChanged] holds the controls up for each.
+  final ViewerAudio? audio;
+
+  /// The species the viewer follows, when it was opened from a sighting
+  /// row (issue #5084): its sightings are marked on the bar, and with two
+  /// or more a button steps to the next. Null shows neither.
+  final String? speciesId;
+
+  /// The Next sighting button, for tests.
+  @visibleForTesting
+  static const nextSightingKey = ValueKey('videoControlsBar.nextSighting');
 
   /// The bar's touch area, for tests that tap or drag along it.
   @visibleForTesting
@@ -55,6 +78,8 @@ class VideoControlsBar extends StatefulWidget {
     required this.controller,
     required this.mediaId,
     this.onHoldChanged,
+    this.audio,
+    this.speciesId,
   });
 
   @override
@@ -77,6 +102,11 @@ class _VideoControlsBarState extends State<VideoControlsBar>
 
   /// Whether the mouse rests on the bar, which holds the host's controls.
   bool _hovered = false;
+
+  /// Whether the volume slider is in use (keyboard focus in it, or a drag
+  /// that may have strayed off the bar), which holds them too: a hidden bar
+  /// would take the slider from under the arrow keys or the pointer.
+  bool _volumeHeld = false;
 
   /// Whether the video was playing when the current scrub began.
   bool _resumeAfterScrub = false;
@@ -119,7 +149,7 @@ class _VideoControlsBarState extends State<VideoControlsBar>
       final onHoldChanged = widget.onHoldChanged;
       if (_scrubFraction != null && onHoldChanged != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) onHoldChanged(_hovered);
+          if (mounted) onHoldChanged(_hovered || _volumeHeld);
         });
       }
       _scrubId++;
@@ -141,16 +171,22 @@ class _VideoControlsBarState extends State<VideoControlsBar>
     // a drag): release the host's hold, or its controls never hide again.
     // After this frame, since the host may rebuild in answer.
     final onHoldChanged = widget.onHoldChanged;
-    if ((_scrubFraction != null || _hovered) && onHoldChanged != null) {
+    if ((_scrubFraction != null || _hovered || _volumeHeld) &&
+        onHoldChanged != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => onHoldChanged(false));
     }
     super.dispose();
   }
 
-  /// Tells the host whether to hold its controls: while [scrubbing], or
-  /// while the mouse rests on the bar.
+  /// Tells the host whether to hold its controls: while [scrubbing], while
+  /// the mouse rests on the bar, or while the volume slider is in use.
   void _reportHold({required bool scrubbing}) =>
-      widget.onHoldChanged?.call(scrubbing || _hovered);
+      widget.onHoldChanged?.call(scrubbing || _hovered || _volumeHeld);
+
+  void _onVolumeHold(bool held) {
+    _volumeHeld = held;
+    _reportHold(scrubbing: _scrubFraction != null);
+  }
 
   void _onPointerOver(bool hovered) {
     _hovered = hovered;
@@ -174,6 +210,16 @@ class _VideoControlsBarState extends State<VideoControlsBar>
   /// else where it is. Steps build on this, so quick steps add up.
   Duration get _heading =>
       _seeking != null ? _seekTarget : widget.controller.value.position;
+
+  /// Steps to the next of [stretches] after where the video is headed,
+  /// wrapping to the first, keeping the play state (issue #5084).
+  void _nextSighting(List<VideoStretch> stretches) {
+    final target = nextStretchStart(stretches, _heading.inMilliseconds);
+    if (target == null) return;
+    unawaited(_seekTo(Duration(milliseconds: target)));
+    setState(() {});
+    _reportHold(scrubbing: false);
+  }
 
   void _step(Duration delta) {
     unawaited(_seekTo(_stepped(_heading, delta)));
@@ -207,6 +253,8 @@ class _VideoControlsBarState extends State<VideoControlsBar>
   /// Seeks to [target], coalescing with any seek already in flight. The
   /// returned future completes once the player has reached the newest target.
   Future<void> _seekTo(Duration target) {
+    // Every seek the bar makes is the diver's own.
+    markDiverMoved(widget.controller);
     _pendingSeek = target;
     _seekTarget = target;
     _glide.expectSeek(target);
@@ -333,6 +381,24 @@ class _VideoControlsBarState extends State<VideoControlsBar>
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final width = constraints.maxWidth;
+                    // Analysed for marine life (#4825). Made once here, not
+                    // on each tick of the playhead below: the same widget
+                    // handed back is not built again.
+                    final analysed = VideoAnalysedStretches(
+                      mediaId: widget.mediaId,
+                      width: width,
+                    );
+                    // The followed species' sightings (#5084), made once
+                    // here for the same reason.
+                    final speciesId = widget.speciesId;
+                    final sightings = speciesId == null
+                        ? null
+                        : VideoSightingMarks(
+                            mediaId: widget.mediaId,
+                            speciesId: speciesId,
+                            duration: duration,
+                            width: width,
+                          );
                     // A slider to assistive tech, stepping by a few seconds,
                     // since a screen reader cannot tap a point or drag.
                     return Semantics(
@@ -406,6 +472,7 @@ class _VideoControlsBarState extends State<VideoControlsBar>
                                         borderRadius: BorderRadius.circular(2),
                                       ),
                                     ),
+                                    analysed,
                                     // Progress track
                                     FractionallySizedBox(
                                       widthFactor: progress,
@@ -419,6 +486,8 @@ class _VideoControlsBarState extends State<VideoControlsBar>
                                         ),
                                       ),
                                     ),
+                                    // The species' sightings (issue #5084)
+                                    ?sightings,
                                     // Tagged moments (issue #1745)
                                     tagMarks!,
                                     // Thumb indicator
@@ -459,10 +528,45 @@ class _VideoControlsBarState extends State<VideoControlsBar>
                   textAlign: TextAlign.center,
                 ),
               ),
+              if (widget.speciesId case final speciesId?)
+                _nextSightingButton(speciesId),
+              if (widget.audio case final audio?)
+                VideoVolumeControl(audio: audio, onHoldChanged: _onVolumeHold),
             ],
           ),
         ),
       ),
     );
   }
+
+  /// The Next sighting button's size: an icon button at compact density.
+  static const double _nextSightingSize = 40;
+
+  /// Steps to the species' next sighting; shown only with two or more,
+  /// since with one there is nowhere else to go.
+  Widget _nextSightingButton(String speciesId) => Consumer(
+    builder: (context, ref, _) {
+      final sightings = ref.watch(
+        videoSpeciesSightingsProvider((
+          mediaId: widget.mediaId,
+          speciesId: speciesId,
+        )),
+      );
+      // Its place is held while they load, so the track does not shrink
+      // under the playhead when they arrive; a failed read holds nothing.
+      if (sightings.isLoading && !sightings.hasValue) {
+        return const SizedBox.square(dimension: _nextSightingSize);
+      }
+      final stretches = sightings.value ?? const <VideoStretch>[];
+      if (stretches.length < 2) return const SizedBox.shrink();
+      return IconButton(
+        key: VideoControlsBar.nextSightingKey,
+        icon: const Icon(Icons.skip_next),
+        color: Colors.white,
+        visualDensity: VisualDensity.compact,
+        tooltip: context.l10n.media_species_nextSighting,
+        onPressed: () => _nextSighting(stretches),
+      );
+    },
+  );
 }

@@ -8,12 +8,23 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/services/storage/gc/storage_gc_coordinator.dart';
 import 'package:submersion/core/utils/system_sheet_lifecycle.dart';
+import 'package:submersion/features/pop_out/domain/window_focus_arbiter.dart';
+import 'package:submersion/features/pop_out/presentation/providers/pop_out_host.dart';
+import 'package:submersion/features/pop_out/presentation/providers/pop_out_providers.dart';
 import 'package:submersion/features/data_quality/presentation/providers/launch_gas_mix_repair_provider.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_scheduler.dart';
+import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
+import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_gap_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
+import 'package:submersion/features/firmware/presentation/providers/firmware_catalogue_providers.dart';
+import 'package:submersion/features/firmware/presentation/providers/firmware_notification_providers.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/core/app/app_exit.dart';
@@ -27,6 +38,7 @@ import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'package:submersion/core/theme/display_zoom.dart';
 import 'package:submersion/core/theme/display_zoom_shortcuts.dart';
 import 'package:submersion/core/router/app_router.dart';
+import 'package:submersion/core/ui/app_actions.dart';
 import 'package:submersion/features/gps_log/presentation/dive_mark_action_bridge.dart';
 import 'package:submersion/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
@@ -48,6 +60,8 @@ import 'package:submersion/features/cylinder_passports/presentation/services/rec
 import 'package:submersion/features/cylinder_passports/presentation/utils/scan_cylinder_tag.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
+import 'package:submersion/features/media/presentation/providers/subscription_polling.dart';
+import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_origin_republish_provider.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_import_review_page.dart';
 import 'package:submersion/core/services/suunto_cloud/suunto_json_file_reader.dart';
@@ -55,6 +69,11 @@ import 'package:submersion/features/import_wizard/presentation/suunto_file_impor
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_batch_app_notices.dart';
 import 'package:submersion/features/agent_access/presentation/providers/agent_access_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/nearby_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -69,6 +88,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/window_fullscreen.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
 import 'package:submersion/features/import_wizard/presentation/providers/import_job_provider.dart';
@@ -117,6 +137,13 @@ bool _isUsableSystemLocale(Locale locale) {
       !_invalidSystemLocaleLanguageCodes.contains(languageCode);
 }
 
+/// The app's locale for the diver's language setting: null follows the
+/// system. Shared with the desktop pop-out window (issue #5078).
+Locale? resolveLocaleSetting(String localeSetting) {
+  if (localeSetting == 'system') return null;
+  return Locale(localeSetting);
+}
+
 class SubmersionApp extends ConsumerStatefulWidget {
   const SubmersionApp({super.key});
 
@@ -144,8 +171,35 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
 
   /// Lock screen Entered water and Surfaced taps (issue #637).
   late final StreamSubscription<void> _diveMarks;
+
+  /// Re-checks the firmware catalogue while the app stays open (issue
+  /// #5104): a desktop app may never be hidden and resumed for days. The
+  /// refresh itself is day-gated, so most ticks do nothing.
+  Timer? _firmwareTimer;
   final _staleDrafts = StaleOpenDraftPrompter();
   final _healthImports = HealthAutoImportThrottle();
+
+  /// Saves dives to Apple Health after they change, on launch and on resume
+  /// (issue #2931). Null off iOS.
+  HealthExportScheduler? _healthExports;
+
+  /// Keeps [_healthExports] on the database open now (see
+  /// [followHealthExportChanges]).
+  StreamSubscription<int>? _healthExportDatabase;
+
+  /// Find species over many dives, told whatever screen is up (#5127).
+  late final _speciesBatchNotices = SpeciesBatchAppNotices(
+    ref: ref,
+    messenger: _scaffoldMessengerKey,
+    openReview: () => _linkRouter.push('/species/review'),
+  );
+
+  /// Tells a click into the profile pop-out apart from leaving the app
+  /// (issue #5078); with no pop-out open it passes every change through.
+  late final WindowFocusArbiter _focusArbiter = WindowFocusArbiter(
+    onLeft: _onAppBackgrounded,
+    onReturned: _onAppResumed,
+  );
 
   @override
   void initState() {
@@ -155,7 +209,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _lifecycleListener = AppLifecycleListener(
       onExitRequested: () => exitGuard.answer(_closeDatabases),
     );
-    registerUpdateMenuChannel(ref);
+    registerUpdateMenuChannel(ref, messenger: _scaffoldMessengerKey);
     registerDisplayZoomMenuChannel(ref);
     // Each share waits until the app can open the page it leads to (see
     // _updateNavigationReady): one that cold-started the app arrives ahead
@@ -200,6 +254,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // through a relation. The keeper runs each cache writer while a filter
     // names its field, and leaves the engines idle otherwise (#2365, #4461).
     ref.listenManual(queryCachesKeeperProvider, (_, _) {});
+    // Offline copies of the diver's photos and videos (issue #5443): the
+    // keeper runs while the app does, and the watch reconciles when the
+    // store becomes available while a switch is on.
+    ref.listenManual(offlineCopiesKeeperProvider, (_, _) {});
+    ref.listenManual(offlineCopiesRuntimeWatchProvider, (_, _) {});
     // A delete that takes a diver's current medical clearance, on any path,
     // hands its reminders back to the one it superseded (#4609).
     ref.listenManual(clearanceDeleteRearmProvider, (_, _) {});
@@ -214,7 +273,14 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     if (hasDesktopWindow()) {
       ref.listenManual(agentAccessControllerProvider, (_, _) {});
     }
+    // Firmware update notifications (issue #5104): one per item and new
+    // release, re-run as the catalogue, the gear or the switches change.
+    ref.listenManual(firmwareNotificationSyncProvider, (_, _) {});
     _diveMarks = startDiveMarkActionBridge(ref);
+    _firmwareTimer = Timer.periodic(
+      const Duration(hours: 6),
+      (_) => _refreshFirmwareCatalogue(),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final launchSync = _maybeSyncOnLaunch();
       _runStorageCleanupAfter(launchSync, StorageGcTrigger.launch);
@@ -224,11 +290,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _republishOwnedMedia();
       _convertGearFiles();
       _importSiteCatalogue();
-      unawaited(
-        sweepIdentificationOrphansAtLaunch(
-          ref.read(identificationCleanupProvider),
-        ),
-      );
+      _refreshEquipmentCatalogue();
+      _startCatalogueSeenCatchUps();
+      _refreshFirmwareCatalogue();
+      unawaited(runIdentificationLaunchSteps(ref.container));
+      unawaited(_speciesBatchNotices.resume());
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
@@ -239,9 +305,22 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       DerivedMetricsScheduler.instance.scheduleStaleSweep();
       ChangeLogSettleScheduler.instance.start();
       _pruneChangeLog();
+      startSubscriptionPolling(ref);
       unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
       unawaited(_runHealthImport());
+      _startHealthExports();
     });
+  }
+
+  void _startHealthExports() {
+    if (ref.read(healthExportSweepProvider) == null) return;
+    final scheduler = ref.read(healthExportSchedulerProvider);
+    _healthExports = scheduler;
+    _healthExportDatabase = followHealthExportChanges(
+      scheduler,
+      DatabaseService.instance,
+    );
+    unawaited(scheduler.poke());
   }
 
   /// Apple Watch dives imported without the wizard (issue #637).
@@ -254,7 +333,11 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
 
   @override
   void dispose() {
+    _focusArbiter.dispose();
     unawaited(_diveMarks.cancel());
+    _firmwareTimer?.cancel();
+    unawaited(_healthExportDatabase?.cancel());
+    _healthExports?.unfollow();
     ChangeLogSettleScheduler.instance.stop();
     _linkRouter.routeInformationProvider.removeListener(_updateNavigationReady);
     _shares.release();
@@ -297,6 +380,26 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     ref.invalidate(deviceRegionProvider);
   }
 
+  /// The diver left the app (both windows, with a pop-out open).
+  void _onAppBackgrounded() {
+    ref.read(appLockNotifierProvider.notifier).noteBackgrounded();
+  }
+
+  /// The diver came back to the app.
+  void _onAppResumed() {
+    ref.read(appLockNotifierProvider.notifier).noteResumed();
+    _runStorageCleanupAfter(_maybeSyncOnResume(), StorageGcTrigger.resume);
+    _resumeMediaTransfers();
+    _refreshEquipmentCatalogue();
+    _refreshFirmwareCatalogue();
+    unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
+    unawaited(_runHealthImport());
+    unawaited(_healthExports?.poke());
+    // NFC may have been turned on in the system settings meanwhile, as
+    // the passport screens tell the diver to do.
+    ref.invalidate(nfcSupportProvider);
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // The iOS NFC sheet over the app is not the diver leaving it.
@@ -306,16 +409,20 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     );
     switch (meaning) {
       case LifecycleMeaning.backgrounded:
-        ref.read(appLockNotifierProvider.notifier).noteBackgrounded();
+        _focusArbiter.mainLeft();
       case LifecycleMeaning.resumed:
-        ref.read(appLockNotifierProvider.notifier).noteResumed();
-        _runStorageCleanupAfter(_maybeSyncOnResume(), StorageGcTrigger.resume);
-        _resumeMediaTransfers();
-        unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
-        unawaited(_runHealthImport());
-        // NFC may have been turned on in the system settings meanwhile, as
-        // the passport screens tell the diver to do.
-        ref.invalidate(nfcSupportProvider);
+        _focusArbiter.mainReturned();
+        // Downloads stop while the app is away; carry on from the partial.
+        unawaited(
+          ref
+              .read(offlineCopiesKeeperProvider.future)
+              .then((keeper) => keeper?.reconcile(), onError: (Object _) {}),
+        );
+        // Scans carried on in the background stopped there (issue #5334).
+        if (marineLifeIdEnabled &&
+            ref.exists(mediaIdentificationServiceProvider)) {
+          ref.read(mediaIdentificationServiceProvider).appResumed();
+        }
       case LifecycleMeaning.none:
         break;
     }
@@ -358,6 +465,29 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// argument as [_resumeMediaTransfers].
   void _importSiteCatalogue() {
     unawaited(ref.read(siteCatalogueImportProvider)());
+  }
+
+  /// Downloads a newer equipment catalogue when one is due (at most daily,
+  /// never in a browser or with the diver's switch off) and reloads the
+  /// catalogue when it kept one (issue #5118). Contains its own failures.
+  void _refreshEquipmentCatalogue() {
+    unawaited(ref.read(equipmentCatalogueRefreshProvider)());
+  }
+
+  /// Starts the one-time catch-ups that remember what the catalogues say
+  /// for links made before that was remembered (issue #5218). Each waits
+  /// for its catalogue and, with sync set up, for a completed pull, then
+  /// runs again after each later pull. Contains its own failures.
+  void _startCatalogueSeenCatchUps() {
+    ref
+      ..read(gearCatalogueSeenCatchUpProvider)
+      ..read(siteCatalogueSeenCatchUpProvider);
+  }
+
+  /// Reads the public firmware catalogue at most once a day (issue #5104).
+  /// The notifier decides whether it is due and contains its own failures.
+  void _refreshFirmwareCatalogue() {
+    unawaited(ref.read(firmwareCatalogueProvider.notifier).refreshIfDue());
   }
 
   /// Runs the storage cleanup coordinator (issue #3396) once [syncs] end:
@@ -462,6 +592,18 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   Future<void> _maybeSyncOnResume() async {
     final settings = ref.read(syncBehaviorProvider);
     if (!settings.autoSyncEnabled || !settings.syncOnResume) return;
+    // A species run over the logbook holds auto sync (issue #5406): coming
+    // back to the app asks for a sync like a change does, run at the hold's
+    // interval or once it is released. Shared libraries are not written by
+    // that work, so their changes are still pulled now.
+    if (ref.read(autoSyncHoldsProvider).isHeld) {
+      ref.read(syncStateProvider.notifier).requestAutoSync();
+      await ref
+          .read(sharedLibrarySyncProvider.notifier)
+          .syncAll(auto: true)
+          .catchError((Object _) {});
+      return;
+    }
     await _syncAll();
   }
 
@@ -585,7 +727,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final navContext = rootNavigatorKey.currentContext;
       if (navContext == null) return;
-      RestoreCompletePage.show(navContext);
+      RestoreCompletePage.show(navContext, restoredFrom: next.restoredFrom);
     });
   }
 
@@ -774,13 +916,19 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     return true;
   }
 
-  Locale? _resolveLocale(String localeSetting) {
-    if (localeSetting == 'system') return null;
-    return Locale(localeSetting);
-  }
+  Locale? _resolveLocale(String localeSetting) =>
+      resolveLocaleSetting(localeSetting);
 
   @override
   Widget build(BuildContext context) {
+    // Keeps the profile pop-out's host listening for the life of the app,
+    // and tells the focus arbiter when a pop-out opens or takes focus.
+    ref.listen<bool>(popOutHostNotifierProvider, (_, open) {
+      _focusArbiter.popOutOpen = open;
+    });
+    ref.listen<bool>(popOutFocusedProvider, (_, focused) {
+      _focusArbiter.popOutFocus(focused);
+    });
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
     final themePreset = ref.watch(themePresetProvider);
@@ -818,6 +966,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _onBackgroundImportEnded,
     );
 
+    // Find species over many dives (#5127) runs on whatever screen the
+    // diver moved to, so its end is told here too.
+    ref.listen<SpeciesBatchRunState?>(
+      speciesBatchRunProvider,
+      _speciesBatchNotices.onChanged,
+    );
+
     return MaterialApp.router(
       title: 'Submersion',
       debugShowCheckedModeBanner: false,
@@ -836,6 +991,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         ...AppLocalizations.localizationsDelegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
+      actions: appActions(),
       routerConfig: router,
       builder: (context, child) {
         Intl.defaultLocale = Localizations.localeOf(context).toLanguageTag();

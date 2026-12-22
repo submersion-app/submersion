@@ -44,7 +44,7 @@ void main() {
         isNot(key),
         reason:
             '$key is missing from query_label_lookup.dart; '
-            'run python3 scripts/gen_query_label_lookup.py',
+            'run python3 scripts/codegen/gen_query_label_lookup.py',
       );
     }
   });
@@ -105,6 +105,51 @@ void main() {
       labels.enumValue(species.field('category')!, 'plant'),
       'Plant/Algae',
     );
+  });
+
+  testWidgets("a cylinder's role labels with its translated name (#5495)", (
+    tester,
+  ) async {
+    late AppQueryLabels labels;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) {
+            labels = AppQueryLabels(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final role = appQueryRegistry.entityFor(QuerySubject.tanks).field('role')!;
+    expect(labels.field(role), 'Role');
+    expect(labels.enumValue(role, 'backGas'), 'Back Gas');
+    expect(labels.enumValue(role, 'sidemountLeft'), 'Sidemount Left');
+    // A newer app's role keeps its stored name, never "Back Gas".
+    expect(labels.enumValue(role, 'futureRole'), 'futureRole');
+  });
+
+  testWidgets("a dive's gas class labels with its translated name (#5510)", (
+    tester,
+  ) async {
+    late AppQueryLabels labels;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) {
+            labels = AppQueryLabels(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final gas = appQueryRegistry.entityFor(QuerySubject.dives).field('gas')!;
+    expect(labels.field(gas), 'Gas mix');
+    expect(labels.enumValue(gas, 'air'), 'Air');
+    expect(labels.enumValue(gas, 'nitrox'), 'Nitrox');
+    expect(labels.enumValue(gas, 'trimix'), 'Trimix');
   });
 
   testWidgets('a custom agency or level labels with its name (issue #690)', (

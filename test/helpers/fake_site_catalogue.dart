@@ -199,6 +199,12 @@ class FakeSiteCatalogue implements SiteCatalogue {
 
   @override
   Future<CatalogueWithdrawal?> withdrawal(String id) async => withdrawals[id];
+
+  /// The date [generatedAt] answers.
+  DateTime? generated;
+
+  @override
+  Future<DateTime?> generatedAt() async => generated;
 }
 
 /// The real catalogue's order: folded name first (the search text begins

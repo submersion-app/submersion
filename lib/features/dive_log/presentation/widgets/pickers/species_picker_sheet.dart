@@ -56,20 +56,24 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
     // own language sees "No species found" and is offered a duplicate custom
     // species by the empty state.
     final catalog = ref.watch(allSpeciesProvider);
-    final speciesAsync = _searchQuery.isEmpty && _selectedCategory == null
-        ? catalog
-        : _selectedCategory != null
-        ? ref.watch(speciesByCategoryProvider(_selectedCategory!))
-        : ref
-              .watch(speciesSearchProvider(_searchQuery))
-              .whenData(
-                (results) => withLocalizedSpeciesMatches(
-                  results: results,
-                  catalog: catalog.value ?? const [],
-                  query: _searchQuery,
-                  l10n: context.l10n,
-                ),
-              );
+    final speciesAsync =
+        (_searchQuery.isEmpty && _selectedCategory == null
+                ? catalog
+                : _selectedCategory != null
+                ? ref.watch(speciesByCategoryProvider(_selectedCategory!))
+                : ref
+                      .watch(speciesSearchProvider(_searchQuery))
+                      .whenData(
+                        (results) => withLocalizedSpeciesMatches(
+                          results: results,
+                          catalog: catalog.value ?? const [],
+                          query: _searchQuery,
+                          l10n: context.l10n,
+                        ),
+                      ))
+            // The repository orders by the stored English names; list by
+            // the names on screen (issue #656).
+            .whenData((list) => speciesInDisplayOrder(list, context.l10n));
 
     return Column(
       children: [

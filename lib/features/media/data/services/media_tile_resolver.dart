@@ -3,7 +3,9 @@ import 'dart:ui' show Size;
 import 'package:submersion/features/media/data/resolvers/media_store_resolver.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media_store/data/kept_copies_lookup.dart';
 
 /// Looks up the store-backed resolver for this device, or null when no media
 /// store is attached. Deferred so building it (keychain read, store
@@ -68,9 +70,11 @@ class MediaTileResolver {
     required MediaSourceResolverRegistry registry,
     required RemoteResolverLookup remote,
     RemoteResolverLookup? probeRemote,
+    KeptFind? kept,
   }) : _registry = registry,
        _remote = remote,
-       _probeRemote = probeRemote ?? remote;
+       _probeRemote = probeRemote ?? remote,
+       _kept = kept;
 
   final MediaSourceResolverRegistry _registry;
   final RemoteResolverLookup _remote;
@@ -82,19 +86,39 @@ class MediaTileResolver {
   /// resolver built on the store adapter alone. Defaults to [_remote].
   final RemoteResolverLookup _probeRemote;
 
+  /// This device's offline copy of an item (issue #5443), asked after the
+  /// native source and before the store: it needs no store and no network.
+  final KeptFind? _kept;
+
   Future<TileResolution> resolve(
     MediaItem item, {
     required bool thumbnail,
     required Size thumbnailTarget,
   }) async {
     final resolver = _registry.resolverFor(item.sourceType);
-    final native = thumbnail
-        ? await resolver.resolveThumbnail(item, target: thumbnailTarget)
-        : await resolver.resolve(item);
+    final native = switch (resolver) {
+      _ when !thumbnail => await resolver.resolve(item),
+      // A resolver that keeps its own tile thumbnails serves them here
+      // (issue #5332); resolveThumbnail stays what the upload paths read.
+      final TileThumbnailResolver tiles => await tiles.resolveTileThumbnail(
+        item,
+        target: thumbnailTarget,
+      ),
+      _ => await resolver.resolveThumbnail(item, target: thumbnailTarget),
+    };
     if (native is! UnavailableData) {
       return TileResolution(data: native);
     }
     final nativeFailure = native.kind;
+    final kept = await _kept?.call(item, thumbnail: thumbnail);
+    if (kept != null) {
+      return TileResolution(
+        data: kept,
+        documentRenderable: thumbnail && _isPoster(kept),
+        storeFallbackUsed: true,
+        nativeFailure: nativeFailure,
+      );
+    }
     if (!storeConfirmed(item, thumbnail: thumbnail)) {
       // A foreign row whose stamps have not reached this device (late, or
       // lost in a merge) may still be in the store this device is attached

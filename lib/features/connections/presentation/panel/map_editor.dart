@@ -84,7 +84,7 @@ class _MapEditorState extends ConsumerState<MapEditor> {
       childrenPadding: EdgeInsets.zero,
       initiallyExpanded: view.presetId == null && view.savedMapId == null,
       title: Text(
-        l10n.connections_editor_title,
+        l10n.connections_editor_buildTitle,
         style: theme.textTheme.labelLarge,
       ),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,

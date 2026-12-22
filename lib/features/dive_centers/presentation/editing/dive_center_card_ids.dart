@@ -6,7 +6,19 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 ///
 /// A value's name is the card's id. It is stored in the History label of
 /// every sitting that changed the card, so it must never be renamed.
-enum DiveCenterCardId { header, map, contact, notes, documents, rentalGear }
+enum DiveCenterCardId {
+  header,
+  map,
+  contact,
+  notes,
+  documents,
+  rentalGear,
+  prices,
+  tags,
+  // Issue #1744: the center's own photos. Added last: names are stored in
+  // History and the page body, not this order, places the card.
+  photos,
+}
 
 /// What each card of the dive centre page is called.
 extension DiveCenterCardIdNames on DiveCenterCardId {
@@ -19,5 +31,8 @@ extension DiveCenterCardIdNames on DiveCenterCardId {
     DiveCenterCardId.notes => l.diveCenters_section_notes,
     DiveCenterCardId.documents => l.documents_section_title,
     DiveCenterCardId.rentalGear => l.diveCenters_rental_sectionTitle,
+    DiveCenterCardId.prices => l.diveCenters_prices_sectionTitle,
+    DiveCenterCardId.tags => l.diveLog_detail_section_tags,
+    DiveCenterCardId.photos => l.diveCenters_photos_title,
   };
 }

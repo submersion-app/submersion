@@ -61,6 +61,12 @@ void main() {
       expect(content.summary, isNotEmpty);
       expect(labels(content), contains(label(DiveTerm.decoStops)));
       expect(labels(content), contains(label(DiveTerm.end)));
+      expect(labels(content), isNot(contains(label(DiveTerm.decoZone))));
+    });
+
+    test('the deco schedule explains the deco zone when it shows it', () {
+      final content = planDecoScheduleInfo(l10n, units, hasDecoZone: true);
+      expect(labels(content), contains(label(DiveTerm.decoZone)));
     });
 
     test('the gas section explains turn pressure and minimum gas', () {

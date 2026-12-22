@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/domain/ranges/metre_range.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
@@ -220,6 +221,18 @@ void main() {
 
     test('swellHeight returns swell height', () {
       expect(DiveField.swellHeight.extractFromDive(testDive), 0.5);
+    });
+
+    test('swellHeight returns a band pick as its range (#5197)', () {
+      final banded = testDive.copyWith(
+        clearSwellHeight: true,
+        swellMinMeters: 0.5,
+        swellMaxMeters: 1.25,
+      );
+      expect(
+        DiveField.swellHeight.extractFromDive(banded),
+        const MetreRange(minM: 0.5, maxM: 1.25),
+      );
     });
 
     test('entryMethod returns display name', () {

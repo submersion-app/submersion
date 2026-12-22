@@ -322,21 +322,27 @@ class _TripDayPickerState extends State<TripDayPicker> {
                         ),
                       ),
                       // A short fade over an edge the strip continues past.
-                      ValueListenableBuilder(
-                        valueListenable: _more,
-                        builder: (context, more, _) => Stack(
-                          children: [
-                            if (more.before)
-                              const _EdgeFade(
-                                key: TripDayPicker.moreBeforeKey,
-                                atStart: true,
-                              ),
-                            if (more.after)
-                              const _EdgeFade(
-                                key: TripDayPicker.moreAfterKey,
-                                atStart: false,
-                              ),
-                          ],
+                      // Filled to the strip: a Stack of positioned fades
+                      // alone has nothing to size by and takes all the room
+                      // it is offered, which under the story's Column is an
+                      // unbounded height (issue #5293).
+                      Positioned.fill(
+                        child: ValueListenableBuilder(
+                          valueListenable: _more,
+                          builder: (context, more, _) => Stack(
+                            children: [
+                              if (more.before)
+                                const _EdgeFade(
+                                  key: TripDayPicker.moreBeforeKey,
+                                  atStart: true,
+                                ),
+                              if (more.after)
+                                const _EdgeFade(
+                                  key: TripDayPicker.moreAfterKey,
+                                  atStart: false,
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ],

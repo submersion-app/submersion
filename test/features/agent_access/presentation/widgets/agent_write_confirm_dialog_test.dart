@@ -68,6 +68,7 @@ Future<void> _pump(
   Widget? home,
   AppSettings settings = const AppSettings(),
   double textScale = 1,
+  Locale locale = const Locale('en'),
 }) async {
   final overrides = await getBaseOverrides(
     settingsNotifier: MockSettingsNotifier(settings),
@@ -81,7 +82,7 @@ Future<void> _pump(
       ],
       child: MaterialApp(
         navigatorKey: _navigator,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -301,6 +302,57 @@ void main() {
     expect(find.textContaining('Merge into Wreck'), findsOneWidget);
     expect(find.textContaining('Moves'), findsWidgets);
     expect(find.textContaining('3'), findsWidgets);
+    await _close(tester);
+  });
+
+  // Issue #656: a built-in species reads in the diver's language, as a
+  // record, as a sighting's title and as a reference.
+  testWidgets('built-in species are named in the locale', (tester) async {
+    await _pump(tester, locale: const Locale('de'));
+    unawaited(
+      _confirmer().confirm(
+        _request(
+          items: [
+            const PlanItem(
+              operation: 0,
+              kind: ChangeKind.update,
+              entity: 'species',
+              id: 'sp_whale_shark',
+              diverId: 'diver-a',
+              title: 'Whale Shark',
+              fields: {'notes': FieldChange('a', 'b')},
+            ),
+            const PlanItem(
+              operation: 1,
+              kind: ChangeKind.update,
+              entity: 'sightings',
+              id: 'sighting-1',
+              diverId: 'diver-a',
+              title: 'Great White Shark',
+              context: {'species_id': 'sp_great_white_shark'},
+              fields: {'count': FieldChange(1, 2)},
+            ),
+            const PlanItem(
+              operation: 2,
+              kind: ChangeKind.create,
+              entity: 'sightings',
+              diverId: 'diver-a',
+              fields: {'species_id': FieldChange(null, 'sp_nurse_shark')},
+              names: {'sp_nurse_shark': 'Nurse Shark'},
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AgentWriteConfirmDialog.detailsKey));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Walhai'), findsOneWidget);
+    expect(find.textContaining('Weißer Hai'), findsOneWidget);
+    expect(find.textContaining('Ammenhai'), findsOneWidget);
+    expect(find.textContaining('Whale Shark'), findsNothing);
+    expect(find.textContaining('Nurse Shark'), findsNothing);
     await _close(tester);
   });
 

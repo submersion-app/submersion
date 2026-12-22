@@ -601,6 +601,60 @@ void main() {
     });
   });
 
+  test('uncrossPressureSeries moves the series and keeps each record '
+      '(#5500)', () async {
+    final tankRepo = TankPressureRepository();
+    await diveRepo.createDive(
+      domain.Dive(
+        id: 'd1',
+        dateTime: DateTime.utc(2026, 7, 1),
+        tanks: const [
+          domain.DiveTank(id: 't1', startPressure: 207, endPressure: 63),
+          domain.DiveTank(id: 't2', startPressure: 201, endPressure: 76),
+        ],
+      ),
+    );
+    // Crossed: t1's record is 207 -> 63 but it holds the 201 -> 76 series.
+    await tankRepo.insertTankPressures('d1', {
+      't1': const [(timestamp: 0, pressure: 201.0)],
+      't2': const [(timestamp: 0, pressure: 207.0)],
+    });
+    final finding = await seedFindingForDive('d1');
+
+    final result = await executor.uncrossPressureSeries(
+      diveId: 'd1',
+      tankIdA: 't1',
+      tankIdB: 't2',
+      findingId: finding.id,
+    );
+
+    Future<(double?, double?)> record(String id) async {
+      final tank = (await diveRepo.getDiveById(
+        'd1',
+      ))!.tanks.firstWhere((t) => t.id == id);
+      return (tank.startPressure, tank.endPressure);
+    }
+
+    expect(
+      (await tankRepo.getPressuresForTank('d1', 't1')).single.pressure,
+      207,
+    );
+    expect(
+      (await tankRepo.getPressuresForTank('d1', 't2')).single.pressure,
+      201,
+    );
+    expect(await record('t1'), (207.0, 63.0));
+    expect(await record('t2'), (201.0, 76.0));
+    expect(await statusOf('d1'), QualityStatus.resolved);
+
+    await result.undo!();
+    expect(
+      (await tankRepo.getPressuresForTank('d1', 't1')).single.pressure,
+      201,
+    );
+    expect(await record('t1'), (207.0, 63.0));
+  });
+
   test('swapPressureSeries exchanges the two series, undo restores', () async {
     final tankRepo = TankPressureRepository();
     await diveRepo.createDive(

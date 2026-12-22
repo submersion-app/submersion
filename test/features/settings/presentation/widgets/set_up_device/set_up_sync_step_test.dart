@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/platform/page_reload.dart';
+import 'package:submersion/core/platform/web_database_status.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/account_provider_adapter.dart';
@@ -130,6 +133,7 @@ void main() {
     SetUpLibrary library, {
     _Actions? withActions,
     bool offerNewLogbook = false,
+    List<Override> overrides = const [],
   }) async {
     actions = withActions ?? _Actions();
     nav = [];
@@ -146,6 +150,7 @@ void main() {
             probes++;
             return library;
           }),
+          ...overrides,
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -500,6 +505,31 @@ void main() {
 
     expect(actions.calls, contains('adopt'));
     expect(nav, ['next']);
+  });
+
+  group('a database that stopped working', () {
+    testWidgets('offers to reload the page', (tester) async {
+      var reloads = 0;
+      await pump(
+        tester,
+        const LibraryFound(localDives: 0),
+        overrides: [
+          webDatabaseStoppedProvider.overrideWithValue(true),
+          pageReloaderProvider.overrideWithValue(() => reloads++),
+        ],
+      );
+
+      await tester.tap(find.text('Reload page'));
+      await tester.pump();
+
+      expect(reloads, 1);
+    });
+
+    testWidgets('a working database offers no reload', (tester) async {
+      await pump(tester, const LibraryFound(localDives: 0));
+
+      expect(find.text('Reload page'), findsNothing);
+    });
   });
 
   testWidgets('Back and Not now leave the step', (tester) async {

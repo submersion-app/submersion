@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_input.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -88,11 +89,12 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
   }
 
   /// The measured distance in the diver's unit, or nothing when the dive
-  /// has none. No decimals, as the dive form shows it.
+  /// has none. At the precision the dive's displays use, so a stored 0.5 m
+  /// reopens as "0.5" rather than "1" (issue #5214).
   String _format(StoredVisibility value) {
     final meters = value.meters;
     if (meters == null) return '';
-    return formatFixedForInput(_units.convertDepth(meters), 0);
+    return _units.visibilityInputText(meters);
   }
 
   /// The number the row shows for a distance of [meters].
@@ -197,11 +199,19 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
       _bound?.resync();
     });
     final units = ref.watch(unitFormatterProvider);
-    final scale = ref.watch(settingsProvider.select((s) => s.visibilityScale));
+    final scales = ref.watch(
+      settingsProvider.select((s) => s.visibilityScales),
+    );
     final session = widget.session;
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
+        // The water type the sitting holds, else its site's (issue #5212):
+        // the chips stand for bands on that water's scale.
+        final scale = scales.forWaterType(
+          session.valueOf(diveWaterTypeField) ??
+              session.valueOf(diveSiteField)?.waterType,
+        );
         final value = session.valueOf(diveVisibilityField);
         final range = value.range;
         // The chip whose range the sitting holds. A range stored under

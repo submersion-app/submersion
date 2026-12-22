@@ -111,7 +111,8 @@ class ComputePlanTool implements AgentTool {
         'type': 'string',
         'description':
             'Whose planner Settings to compute with; omitted means the '
-            'active profile, or for a recalled series its own diver.',
+            'active profile, or for a recalled plan or series its own '
+            'diver.',
       },
       'plan_id': {
         'type': 'string',

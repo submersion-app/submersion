@@ -66,7 +66,8 @@ extension DiveFieldExtractor on DiveField {
       case DiveField.currentStrength:
         return dive.currentStrength?.displayName;
       case DiveField.swellHeight:
-        return dive.swellHeight;
+        // A band pick (issue #5197) yields its range, as visibility's does.
+        return dive.swellHeight ?? dive.swellRange;
       case DiveField.entryMethod:
         return dive.effectiveEntryMethod?.displayName;
       case DiveField.exitMethod:
@@ -74,7 +75,7 @@ extension DiveFieldExtractor on DiveField {
       case DiveField.waterType:
         return dive.effectiveWaterType?.displayName;
       case DiveField.altitude:
-        return dive.altitude;
+        return dive.effectiveAltitude;
       case DiveField.surfacePressure:
         return dive.surfacePressure;
       case DiveField.windSpeed:

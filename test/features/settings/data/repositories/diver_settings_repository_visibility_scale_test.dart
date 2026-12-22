@@ -8,24 +8,24 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import '../../../../helpers/test_database.dart';
 
 void main() {
-  group('AppSettings.visibilityScale derivation', () {
+  group('AppSettings.visibilityScales.salt derivation', () {
     test('defaults to tropical so no logbook re-labels on upgrade', () {
       const settings = AppSettings();
       expect(settings.visibilityScalePreset, VisibilityScalePreset.tropical);
-      expect(settings.visibilityScale, VisibilityScale.tropical);
+      expect(settings.visibilityScales.salt, VisibilityScale.tropical);
     });
 
     test('derives the named preset scales', () {
       expect(
         const AppSettings(
           visibilityScalePreset: VisibilityScalePreset.coldWater,
-        ).visibilityScale,
+        ).visibilityScales.salt,
         VisibilityScale.coldWater,
       );
       expect(
         const AppSettings(
           visibilityScalePreset: VisibilityScalePreset.temperate,
-        ).visibilityScale,
+        ).visibilityScales.salt,
         VisibilityScale.temperate,
       );
     });
@@ -37,15 +37,18 @@ void main() {
         visibilityScaleGoodM: 9,
         visibilityScaleModerateM: 3,
       );
-      expect(settings.visibilityScale.bandFor(9), VisibilityBand.good);
-      expect(settings.visibilityScale.bandFor(18), VisibilityBand.excellent);
+      expect(settings.visibilityScales.salt.bandFor(9), VisibilityBand.good);
+      expect(
+        settings.visibilityScales.salt.bandFor(18),
+        VisibilityBand.excellent,
+      );
     });
 
     test('custom with missing thresholds degrades to tropical', () {
       const settings = AppSettings(
         visibilityScalePreset: VisibilityScalePreset.custom,
       );
-      expect(settings.visibilityScale, VisibilityScale.tropical);
+      expect(settings.visibilityScales.salt, VisibilityScale.tropical);
     });
   });
 
@@ -78,7 +81,7 @@ void main() {
       final loaded = await repository.getSettingsForDiver('d1');
       expect(loaded, isNotNull);
       expect(loaded!.visibilityScalePreset, VisibilityScalePreset.tropical);
-      expect(loaded.visibilityScale, VisibilityScale.tropical);
+      expect(loaded.visibilityScales.salt, VisibilityScale.tropical);
     });
 
     test('round-trips the cold-water preset', () async {
@@ -91,9 +94,9 @@ void main() {
       );
       final loaded = await repository.getSettingsForDiver('d1');
       expect(loaded!.visibilityScalePreset, VisibilityScalePreset.coldWater);
-      expect(loaded.visibilityScale, VisibilityScale.coldWater);
+      expect(loaded.visibilityScales.salt, VisibilityScale.coldWater);
       // The calibration is what makes a 6 m day read as a good day.
-      expect(loaded.visibilityScale.bandFor(6), VisibilityBand.good);
+      expect(loaded.visibilityScales.salt.bandFor(6), VisibilityBand.good);
     });
 
     test('round-trips custom thresholds', () async {
@@ -112,7 +115,7 @@ void main() {
       expect(loaded.visibilityScaleExcellentM, 18);
       expect(loaded.visibilityScaleGoodM, 9);
       expect(loaded.visibilityScaleModerateM, 3);
-      expect(loaded.visibilityScale.bandFor(9), VisibilityBand.good);
+      expect(loaded.visibilityScales.salt.bandFor(9), VisibilityBand.good);
     });
 
     test('an unrecognized stored preset falls back to tropical', () async {
@@ -124,7 +127,7 @@ void main() {
       final loaded = await repository.getSettingsForDiver('d1');
       // A corrupt preference must degrade, not throw.
       expect(loaded!.visibilityScalePreset, VisibilityScalePreset.tropical);
-      expect(loaded.visibilityScale, VisibilityScale.tropical);
+      expect(loaded.visibilityScales.salt, VisibilityScale.tropical);
     });
   });
 }

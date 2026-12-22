@@ -241,10 +241,6 @@ const List<String> kBuiltInSpeciesIds = [
   'sp_blue_striped_grunt',
   'sp_french_grunt',
   'sp_convict_tang',
-  'sp_great_hammerhead',
-  'sp_wobbegong',
-  'sp_manta_ray',
-  'sp_oceanic_manta',
   'sp_undulated_moray',
   'sp_whitemouth_moray',
   'sp_dragon_moray',
@@ -688,4 +684,7 @@ const List<String> kBuiltInSpeciesIds = [
   'sp_curly_leaf_pondweed',
   'sp_water_hyacinth',
   'sp_common_reed',
+  'sp_red_scorpionfish',
+  'sp_mediterranean_parrotfish',
+  'sp_two_banded_seabream',
 ];

@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/data/services/estimated_tank_pressure_synthesizer.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -11,6 +13,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_event.dart'
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
+import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show ChartSourceOverlay;
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -45,8 +48,10 @@ class StripLayerStyle {
   final Brightness brightness;
   final ColorScheme colorScheme;
 
-  /// The name of [tank], the [index]th in the dive's order (null when the
-  /// series names a tank the dive no longer has).
+  /// The name of [tank]'s pressure line. [tank] is null when the series
+  /// names a cylinder the dive no longer has, and [index] is then its place
+  /// (from 0) among such series; for a cylinder the dive holds it is the
+  /// line's place among all of them.
   final String Function(DiveTank? tank, int index) tankLabel;
 }
 
@@ -67,7 +72,8 @@ class StripLayerInputs {
     this.findings = const [],
     this.plan,
     this.otherSources = const [],
-    this.sacScale = 1,
+    this.species,
+    this.hiddenComputerMetrics = const {},
   });
 
   /// The series the chart draws (the active source's).
@@ -88,9 +94,11 @@ class StripLayerInputs {
   final ChartSourceOverlay? plan;
   final List<ChartSourceOverlay> otherSources;
 
-  /// What the SAC curve is scaled by so it agrees with the dive's own SAC,
-  /// as the full chart scales it (`calculateSacNormalizationFactor`).
-  final double sacScale;
+  /// The species selected in the Marine life card, or null (issue #5092).
+  final SpeciesProfileHighlight? species;
+
+  /// The lines the full chart leaves out for this source (#5299).
+  final Set<ComputerMetric> hiddenComputerMetrics;
 
   /// Whether every input is the same object as [other]'s, so data built
   /// from one serves the other.
@@ -106,7 +114,8 @@ class StripLayerInputs {
       identical(computerEvents, other.computerEvents) &&
       identical(findings, other.findings) &&
       identical(plan, other.plan) &&
-      sacScale == other.sacScale &&
+      identical(species, other.species) &&
+      setEquals(hiddenComputerMetrics, other.hiddenComputerMetrics) &&
       _sameList(otherSources, other.otherSources);
 
   static bool _sameList<T>(List<T> a, List<T> b) {
@@ -127,6 +136,7 @@ PinnedStripLayerData buildStripLayerData(
   final profile = inputs.profile;
   if (profile.length < 2) return PinnedStripLayerData.empty;
   final analysis = inputs.analysis;
+  final hidden = inputs.hiddenComputerMetrics;
   final end = profile.last.timestamp;
   Color colorOf(ProfileMetric metric) => style.palette.colorOf(metric);
 
@@ -169,8 +179,9 @@ PinnedStripLayerData buildStripLayerData(
     indexed(
       StripLayer.cns,
       ProfileMetric.cns,
-      analysis?.cnsCurve,
+      hidden.contains(ComputerMetric.cns) ? null : analysis?.displayCnsCurve,
       min: ProfileMetricBands.cns.min,
+      breakAtNull: true,
     ),
     indexed(
       StripLayer.surfaceGf,
@@ -184,7 +195,12 @@ PinnedStripLayerData buildStripLayerData(
     indexed(
       StripLayer.gtr,
       ProfileMetric.gtr,
-      [for (final s in analysis?.gtrCurve ?? const <int?>[]) s?.toDouble()],
+      hidden.contains(ComputerMetric.gtr)
+          ? null
+          : [
+              for (final s in analysis?.gtrCurve ?? const <int?>[])
+                s?.toDouble(),
+            ],
       min: ProfileMetricBands.gtr.min,
       max: ProfileMetricBands.gtr.fixedMax,
       breakAtNull: true,
@@ -193,14 +209,20 @@ PinnedStripLayerData buildStripLayerData(
     // sample to sample. A sample with no rate is a gap, not a zero.
     indexed(StripLayer.sac, ProfileMetric.sac, [
       for (final v in analysis?.smoothedSacCurve ?? const <double>[])
-        v > 0 ? v * inputs.sacScale : null,
+        v > 0 ? v : null,
     ]),
     indexed(
       StripLayer.tts,
       ProfileMetric.tts,
-      [for (final s in analysis?.ttsCurve ?? const <int>[]) s.toDouble()],
+      hidden.contains(ComputerMetric.tts)
+          ? null
+          : [
+              for (final s in analysis?.displayTtsCurve ?? const <int?>[])
+                s?.toDouble(),
+            ],
       min: ProfileMetricBands.tts.min,
       maxFloor: ProfileMetricBands.tts.fixedMax,
+      breakAtNull: true,
     ),
     indexed(StripLayer.heartRate, ProfileMetric.heartRate, [
       for (final p in profile) p.heartRate?.toDouble(),
@@ -212,6 +234,7 @@ PinnedStripLayerData buildStripLayerData(
     bands: List.unmodifiable([
       ..._phaseBands(inputs.phases, style),
       ..._findingBands(inputs.findings, style),
+      ..._speciesBands(inputs.species),
     ]),
     ticks: List.unmodifiable(_ticks(inputs, style)),
     dots: List.unmodifiable([
@@ -342,8 +365,15 @@ List<StripLine> _tankLines(
   ];
   final min = all.reduce(math.min);
   final max = all.reduce(math.max);
-  return [
+  // A line of no cylinder the dive holds is counted among its kind alone,
+  // so its fallback name numbers on from the dive's own (see tankLabel).
+  var orphans = 0;
+  final labelIndex = {
     for (final (i, id) in runs.keys.indexed)
+      id: _tank(inputs.diveTanks, id) == null ? orphans++ : i,
+  };
+  return [
+    for (final id in runs.keys)
       ?_line(
         StripLayer.tankPressure,
         id,
@@ -352,7 +382,7 @@ List<StripLine> _tankLines(
         min: min,
         max: max,
         estimated: series.estimatedTankIds.contains(id),
-        label: style.tankLabel(_tank(inputs.diveTanks, id), i),
+        label: style.tankLabel(_tank(inputs.diveTanks, id), labelIndex[id]!),
         // Read whole, as the Cylinders card reads it at the cursor.
         pressures: series.pressures[id],
       ),
@@ -413,6 +443,19 @@ List<StripBand> _findingBands(
       ),
 ];
 
+/// The stretches the selected species was in view (issue #5092).
+List<StripBand> _speciesBands(SpeciesProfileHighlight? species) => [
+  if (species != null)
+    for (final s in species.positions.spans)
+      StripBand(
+        layer: StripLayer.species,
+        start: s.start,
+        end: s.end,
+        color: species.color,
+        alpha: kStripFindingAlpha,
+      ),
+];
+
 List<StripTick> _ticks(StripLayerInputs inputs, StripLayerStyle style) {
   const annotationColor = ProfileMetricColors.annotation;
   return [
@@ -447,6 +490,14 @@ List<StripTick> _ticks(StripLayerInputs inputs, StripLayerStyle style) {
           layer: StripLayer.safetyFindings,
           seconds: f.startTimestamp!,
           color: safetySeverityColor(f.severity, style.colorScheme),
+          edge: StripTickEdge.top,
+        ),
+    if (inputs.species case final species?)
+      for (final m in species.positions.moments)
+        StripTick(
+          layer: StripLayer.species,
+          seconds: m.seconds,
+          color: species.color,
           edge: StripTickEdge.top,
         ),
   ];

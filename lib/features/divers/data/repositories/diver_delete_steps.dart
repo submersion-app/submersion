@@ -159,6 +159,23 @@ const List<DiverDeleteStep> diverTripAndSiteSteps = [
     where: _ofDiverTrips,
   ),
   (table: 'trip_equipment', entityType: 'tripEquipment', where: _ofDiverTrips),
+  // The wishes on the diver's trips, and any other trip's wishes for the
+  // diver's sites: they would cascade, which logs nothing.
+  (
+    table: 'trip_site_wishes',
+    entityType: 'tripSiteWishes',
+    where:
+        '$_ofDiverTrips OR '
+        'site_id IN (SELECT id FROM dive_sites WHERE diver_id = ?1)',
+  ),
+  // The diver's own cost lines, and every profile's lines on the diver's
+  // trips (issue #5286); the trip side would otherwise be left pointing at
+  // a deleted trip.
+  (
+    table: 'trip_costs',
+    entityType: 'tripCosts',
+    where: 'diver_id = ?1 OR $_ofDiverTrips',
+  ),
   // The diver's own hides, and every profile's hides of the diver's trips
   // and sites (issue #2594). They would cascade; deleting them first
   // tombstones them.
@@ -241,6 +258,13 @@ const List<DiverDeleteStep> diverGearSteps = [
   (
     table: 'equipment_tags',
     entityType: 'equipmentTags',
+    where: 'equipment_id IN ($_diverGear)',
+  ),
+  // Photos linked to the diver's gear (issue #5046): a photo that survives
+  // the delete loses the link, tombstoned.
+  (
+    table: 'media_equipment',
+    entityType: 'mediaEquipment',
     where: 'equipment_id IN ($_diverGear)',
   ),
   // Shares of the diver's gear, and the diver's own shares of other
@@ -336,8 +360,27 @@ const List<DiverDeleteStep> diverLibrarySteps = [
     where:
         'dive_center_id IN (SELECT id FROM dive_centers WHERE diver_id = ?1)',
   ),
+  (
+    table: 'dive_center_prices',
+    entityType: 'diveCenterPrices',
+    where:
+        'dive_center_id IN (SELECT id FROM dive_centers WHERE diver_id = ?1)',
+  ),
+  (
+    table: 'dive_center_tags',
+    entityType: 'diveCenterTags',
+    where:
+        'dive_center_id IN (SELECT id FROM dive_centers WHERE diver_id = ?1)',
+  ),
   (table: 'dive_centers', entityType: 'diveCenters', where: 'diver_id = ?1'),
   (table: 'tags', entityType: 'tags', where: 'diver_id = ?1'),
+  // The diver's site type to dive type mapping (v422, issue #2026); it
+  // would cascade, which logs nothing.
+  (
+    table: 'site_type_dive_types',
+    entityType: 'siteTypeDiveTypes',
+    where: 'diver_id = ?1',
+  ),
   (
     table: 'dive_types',
     entityType: 'diveTypes',
@@ -366,6 +409,17 @@ const List<DiverDeleteStep> diverLibrarySteps = [
   (
     table: 'insight_observation_dismissals',
     entityType: 'insightObservationDismissals',
+    where: 'diver_id = ?1',
+  ),
+  // Species covers and practice records (#5027) would cascade too.
+  (
+    table: 'species_covers',
+    entityType: 'speciesCovers',
+    where: 'diver_id = ?1',
+  ),
+  (
+    table: 'species_practice',
+    entityType: 'speciesPractice',
     where: 'diver_id = ?1',
   ),
 ];

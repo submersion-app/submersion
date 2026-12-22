@@ -26,13 +26,14 @@ domain.Trip tripFromRow(Trip row) {
     diversSharingCylinders: row.diversSharingCylinders,
     divesPerDayTarget: row.divesPerDayTarget,
     parentTripId: row.parentTripId,
+    coverMediaId: row.coverMediaId,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
   );
 }
 
-/// Shared mapper for customSelect rows (searchTrips, findTripForDate,
-/// getAllTripsWithStats) so a new trips column cannot silently miss one
+/// Shared mapper for customSelect rows (searchTrips, readTripForDate in
+/// trip_reads.dart, getAllTripsWithStats) so a new trips column cannot silently miss one
 /// of the hand-written sites.
 domain.Trip tripFromData(Map<String, Object?> data) {
   return domain.Trip(
@@ -60,6 +61,7 @@ domain.Trip tripFromData(Map<String, Object?> data) {
     diversSharingCylinders: (data['divers_sharing_cylinders'] as int?) ?? 1,
     divesPerDayTarget: data['dives_per_day_target'] as int?,
     parentTripId: data['parent_trip_id'] as String?,
+    coverMediaId: data['cover_media_id'] as String?,
     createdAt: DateTime.fromMillisecondsSinceEpoch(data['created_at'] as int),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(data['updated_at'] as int),
   );

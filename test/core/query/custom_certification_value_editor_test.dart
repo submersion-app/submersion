@@ -56,6 +56,15 @@ void main() {
     );
     await tester.tap(find.byType(DropdownButton<String>));
     await tester.pumpAndSettle();
+    // About 80 built-ins come first (issue #1648); scroll the lazy menu to
+    // the custom agency after them.
+    await tester.scrollUntilVisible(
+      find.text('Club X'),
+      200.0,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Club X').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Club X').last);
     await tester.pumpAndSettle();
     expect(out, const EnumValue(clubId));

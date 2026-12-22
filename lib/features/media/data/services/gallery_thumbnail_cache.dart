@@ -36,17 +36,30 @@ const Duration kGalleryThumbnailSlotBudget = Duration(seconds: 5);
 /// lookup miss, which is what made gallery thumbnails uncacheable before.
 class GalleryThumbnailCache {
   GalleryThumbnailCache({
-    this.maxBytes = 32 * 1024 * 1024,
+    int maxBytes = 32 * 1024 * 1024,
     this.maxConcurrent = 4,
     this.slotBudget = kGalleryThumbnailSlotBudget,
     int? maxDetached,
   }) : assert(maxBytes > 0),
        assert(maxConcurrent > 0),
+       _maxBytes = maxBytes,
        maxDetached = maxDetached ?? maxConcurrent * 3;
 
   /// Total retained thumbnail bytes before least-recently-used eviction.
-  /// Thumbnails run tens of KB each, so the default holds a large library.
-  final int maxBytes;
+  ///
+  /// Production sets it from the diver's in-memory cache size (issue #5332):
+  /// a fixed 32 MB was about what the library grid keeps built at its
+  /// smallest thumbnail size, so scrolling back a few screens found the
+  /// bytes gone and asked the photo library for them again.
+  int get maxBytes => _maxBytes;
+  int _maxBytes;
+
+  /// Changes the budget. Lowering it evicts down to it at once.
+  set maxBytes(int value) {
+    assert(value > 0);
+    _maxBytes = value;
+    _evictToBudget();
+  }
 
   /// Ceiling on simultaneous [getOrFetch] fetches.
   final int maxConcurrent;
@@ -83,6 +96,9 @@ class GalleryThumbnailCache {
   int _detached = 0;
 
   bool containsKey(String key) => _entries.containsKey(key);
+
+  /// Whether a fetch for [key] is running, which a request now would join.
+  bool isFetching(String key) => _inFlight.containsKey(key);
 
   int get byteCount => _bytesHeld;
 
@@ -125,6 +141,13 @@ class GalleryThumbnailCache {
   void invalidate(String key) {
     final removed = _entries.remove(key);
     if (removed != null) _bytesHeld -= removed.lengthInBytes;
+  }
+
+  /// Drops every entry whose key passes [test].
+  void invalidateWhere(bool Function(String key) test) {
+    for (final key in _entries.keys.where(test).toList()) {
+      invalidate(key);
+    }
   }
 
   /// Drops every entry. In-flight fetches are unaffected and will repopulate.
@@ -175,6 +198,10 @@ class GalleryThumbnailCache {
     if (bytes.lengthInBytes > maxBytes) return;
     _entries[key] = bytes;
     _bytesHeld += bytes.lengthInBytes;
+    _evictToBudget();
+  }
+
+  void _evictToBudget() {
     while (_bytesHeld > maxBytes && _entries.isNotEmpty) {
       final oldest = _entries.keys.first;
       final evicted = _entries.remove(oldest);

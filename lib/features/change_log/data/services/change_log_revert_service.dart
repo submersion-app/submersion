@@ -6,16 +6,21 @@ import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/database/change_log/change_log_rewrites.dart';
 import 'package:submersion/core/database/change_log/change_log_trigger_sql.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/lone_download_source_repair.dart';
+import 'package:submersion/core/database/source_duration_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/services/sync/parent_clock_children.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_documents.dart';
+import 'package:submersion/features/change_log/data/services/change_log_restored_tank_names.dart';
+import 'package:submersion/features/change_log/data/services/change_log_shared_documents.dart';
 import 'package:submersion/features/change_log/domain/change_log_entities.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
@@ -107,7 +112,7 @@ class ChangeLogRevertService {
     final operation = await _repository.getOperation(event.operationId);
     return ChangeLogRevertPlan(
       operationId: event.operationId,
-      items: items,
+      items: await blockSharedDocumentItems(_db, items),
       wholeOperation:
           operation?.eventCount == events.length &&
           events.every((other) => other.action == ChangeLogAction.update) &&
@@ -117,15 +122,32 @@ class ChangeLogRevertService {
 
   /// Undoing the entry [operationId], or as a diver who sees only
   /// [onlyRoots] of it ([ChangeLogOperation.shownRoots]) the rows about
-  /// those. Only a revert of every row marks the entry reverted.
+  /// those, or only the dives chosen (issue #5127). Only a revert of every
+  /// row marks the entry reverted, counting what earlier undos of some of
+  /// it took back already.
+  ///
+  /// [leaveOutUndone] leaves out the records an undo of some dives of a
+  /// bulk entry took back whole. Not for one record's entry: there an undo
+  /// of one field takes back only that field, and the record's other
+  /// fields stay to undo.
   Future<ChangeLogRevertPlan> planOperation(
     String operationId, {
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) async {
+    // Roots are filled in when events settle: an entry just written is
+    // settled first, so a choice of dives sees all of their records. Only
+    // then: the entry page plans a shared entry's rows on every rebuild,
+    // and a settle pass is a write.
+    if (onlyRoots != null && leaveOutUndone) await _repository.settleAll();
+    // Noted before the events are read: whatever comes after it was not
+    // planned, so the entry is not marked reverted over it.
+    final newest = await _repository.newestEventId(operationId);
     final events = await _repository.getEvents(
       operationId,
       includeMachineRows: true,
       onlyRoots: onlyRoots,
+      leaveOutUndone: leaveOutUndone,
     );
     return ChangeLogRevertPlan(
       operationId: operationId,
@@ -133,7 +155,9 @@ class ChangeLogRevertService {
       wholeOperation:
           onlyRoots == null ||
           (await _repository.getOperation(operationId))?.eventCount ==
-              events.length,
+              events.length ||
+          !await _repository.hasOpenEventsOutside(operationId, onlyRoots),
+      newestEventId: newest,
     );
   }
 
@@ -161,14 +185,93 @@ class ChangeLogRevertService {
       dependencies: dependencies,
       restoring: restoring,
     );
-    return [
-      ...restores,
-      ...edits,
-      ...await planner.planRemovals(
+    final paired = await planner.pairReadings(
+      restores,
+      await planner.planRemovals(
         events,
         releasing: ChangeLogRecordPlanner.releasedLinks(edits),
       ),
-    ];
+    );
+    final profiles = await planner.pairProfileActivations(
+      edits,
+      paired.removals,
+    );
+    final held = await _holdWithRestores(
+      paired.restores,
+      profiles.edits,
+      dependencies: dependencies,
+      restoring: restoring,
+    );
+    return blockSharedDocumentItems(_db, [
+      ...held.restores,
+      ...held.edits,
+      ...profiles.removals,
+    ]);
+  }
+
+  /// [restores] and [edits], with what needs a record whose restore is held
+  /// back as changed since held too: a restore that needs that record, as a
+  /// series' lineage row needs its series, an edit to it, or a link to it.
+  /// A revert of only the rest could not write them without it (issue
+  /// #4848).
+  Future<
+    ({List<ChangeLogRevertItem> restores, List<ChangeLogRevertItem> edits})
+  >
+  _holdWithRestores(
+    List<ChangeLogRevertItem> restores,
+    List<ChangeLogRevertItem> edits, {
+    required ChangeLogDependencyIndex dependencies,
+    required Set<String> restoring,
+  }) async {
+    String keyOf(ChangeLogRevertItem item) =>
+        changeLogRecordKey(item.event.table, item.event.recordId);
+    bool holdable(ChangeLogRevertItem item) =>
+        !item.isBlocked && !item.changedSince;
+    final held = {
+      for (final item in restores)
+        if (!item.isBlocked && item.changedSince) keyOf(item),
+    };
+    if (held.isEmpty) return (restores: restores, edits: edits);
+    Future<bool> needsHeld(
+      ChangeLogRevertItem item,
+      Map<String, Object?> row,
+    ) async =>
+        held.contains(keyOf(item)) ||
+        (await dependencies.missingParents(
+          item.event.table,
+          row,
+          restoring.difference(held),
+        )).any(held.contains);
+
+    // Holding a restore can hold another that needs it, so this repeats.
+    var grew = true;
+    while (grew) {
+      grew = false;
+      for (final item in restores) {
+        if (!holdable(item) || held.contains(keyOf(item))) continue;
+        final row = {for (final f in item.event.fields) f.column: f.oldValue};
+        if (!await needsHeld(item, row)) continue;
+        held.add(keyOf(item));
+        grew = true;
+      }
+    }
+    return (
+      restores: [
+        for (final item in restores)
+          if (holdable(item) && held.contains(keyOf(item)))
+            item.copyWith(changedSince: true)
+          else
+            item,
+      ],
+      edits: [
+        for (final item in edits)
+          if (holdable(item) &&
+              await needsHeld(item, {item.column!: item.target}))
+            item.copyWith(changedSince: true)
+          else
+            item,
+      ],
+    );
   }
 
   ChangeLogRecordPlanner _plannerWith(ChangeLogDependencyIndex dependencies) =>
@@ -203,6 +306,7 @@ class ChangeLogRevertService {
         event.table,
         column,
         field.oldValue,
+        schemaVersion: event.schemaVersion,
         rewrittenValues: _rewrittenValues,
       );
       final returning = restoring.contains(
@@ -236,6 +340,7 @@ class ChangeLogRevertService {
         event.table,
         column,
         logged,
+        schemaVersion: event.schemaVersion,
         rewrittenValues: _rewrittenValues,
       );
       final current = returning
@@ -351,6 +456,8 @@ class ChangeLogRevertService {
             for (final item in applying)
               if (item.removesRecord) item.event,
           ], dependencies);
+          await _repairRestoredSources(applying);
+          await clearRestoredTankLabels(_db, applying);
         });
         await _evictTrackGeometryOf(applying);
         await _documents.afterRevert(applying, removedDocuments);
@@ -408,6 +515,7 @@ class ChangeLogRevertService {
             table,
             field.column,
             field.oldValue,
+            schemaVersion: event.schemaVersion,
             rewrittenValues: _rewrittenValues,
           ),
       if (columns.contains('updated_at')) 'updated_at': now,
@@ -427,6 +535,53 @@ class ChangeLogRevertService {
       localUpdatedAt: now,
       alsoStamp: SyncFactGroups.of(entity),
     );
+    await _markParentPending(table, event.recordId, now);
+  }
+
+  /// A row with no clock of its own reaches other devices through its
+  /// parent's ([syncRidesParentClockTables]): a finding's dismissal put back
+  /// is exported only once its gear item is marked too, as the dismissal
+  /// itself was.
+  Future<void> _markParentPending(
+    String table,
+    String recordId,
+    int now,
+  ) async {
+    if (!syncRidesParentClockTables.contains(table)) return;
+    final parent = changeLogParents[table];
+    final column = parent?.column;
+    if (parent == null || column == null) return;
+    final match = changeLogKeyMatch(_repository.specOf(table)!, recordId);
+    final row = await _db
+        .customSelect(
+          'SELECT "$column" AS parent FROM "$table" WHERE ${match.where}',
+          variables: match.variables,
+        )
+        .getSingleOrNull();
+    final parentId = row?.data['parent'] as String?;
+    if (parentId == null) return;
+    await _sync.markRecordPending(
+      entityType: changeLogEntityType(parent.rootTable),
+      recordId: parentId,
+      localUpdatedAt: now,
+    );
+  }
+
+  /// A source logged before v419 can hold a bottom time as its duration, and
+  /// `duration` is not a rewritten column (issue #5325), so a source put back
+  /// gets the same repairs the rung gave it: its duration first, then the
+  /// lone-download check that reads it.
+  Future<void> _repairRestoredSources(List<ChangeLogRevertItem> applied) async {
+    final diveIds = {
+      for (final item in applied)
+        if (!item.removesRecord &&
+            item.event.table == 'dive_data_sources' &&
+            item.event.root.table == 'dives')
+          item.event.root.id,
+    };
+    if (diveIds.isEmpty) return;
+    await repairSourceBottomTimeDurations(_db, diveIds: diveIds);
+    await repairLoneDownloadSources(_db, diveIds: diveIds);
   }
 
   /// What the delete queued may already have taken the media's blobs, so
@@ -515,6 +670,9 @@ class ChangeLogRevertService {
     List<ChangeLogRevertItem> edits,
     int now,
   ) async {
+    // A series' lineage row is raw SQL and never syncs, as in
+    // [_restoreRecord]: no Drift table to notify and nothing to stage.
+    final deviceLocal = changeLogDeviceLocalTables.contains(table);
     final hasUpdatedAt = (await _repository.liveColumns(
       table,
     )).contains('updated_at');
@@ -527,8 +685,9 @@ class ChangeLogRevertService {
         if (hasUpdatedAt) Variable<Object>(now),
         ...match.variables,
       ],
-      updates: {_infoOf(table)},
+      updates: deviceLocal ? const {} : {_infoOf(table)},
     );
+    if (deviceLocal) return;
 
     final entity = changeLogEntityType(table);
     final columns = {for (final edit in edits) edit.column!};
@@ -546,6 +705,7 @@ class ChangeLogRevertService {
       alsoStamp: groups,
       stampClock: !onlyFacts,
     );
+    await _markParentPending(table, recordId, now);
 
     // A dive put back on its old trip keeps no tank link into the trip it
     // leaves, as every other trip change does.
@@ -577,19 +737,48 @@ class ChangeLogRevertService {
     });
     SyncEventBus.notifyLocalChange();
     if (!plan.wholeOperation || kept.isNotEmpty || operationId == null) return;
-    await _db.customUpdate(
-      'UPDATE change_log_operations SET reverted_by_id = ? WHERE id = ?',
-      variables: [
-        Variable<String>(operationId),
-        Variable<String>(plan.operationId),
-      ],
-      updates: {_db.changeLogOperations},
-    );
-    await _db.customUpdate(
-      'UPDATE change_log_operations SET reverted_by_id = NULL WHERE id = '
-      '(SELECT revert_of_id FROM change_log_operations WHERE id = ?)',
-      variables: [Variable<String>(plan.operationId)],
-      updates: {_db.changeLogOperations},
-    );
+    // One transaction, as ChangeLogScope checks and reopens an entry in
+    // one: a reopen lands wholly before this or wholly after it.
+    await _db.transaction(() async {
+      // Filed under since it was planned, or being filed under now (a run
+      // over many dives reopens its entry dive by dive, issue #5127): that
+      // is still there to undo.
+      final planned = plan.newestEventId;
+      if (planned != null &&
+          (await _repository.newestEventId(plan.operationId) ?? 0) > planned) {
+        return;
+      }
+      if (await _isLiveScope(plan.operationId)) return;
+      await _db.customUpdate(
+        'UPDATE change_log_operations SET reverted_by_id = ? WHERE id = ?',
+        variables: [
+          Variable<String>(operationId),
+          Variable<String>(plan.operationId),
+        ],
+        updates: {_db.changeLogOperations},
+      );
+      await _db.customUpdate(
+        'UPDATE change_log_operations SET reverted_by_id = NULL WHERE id = '
+        '(SELECT revert_of_id FROM change_log_operations WHERE id = ?)',
+        variables: [Variable<String>(plan.operationId)],
+        updates: {_db.changeLogOperations},
+      );
+    });
+  }
+
+  /// Whether a scope that has not lapsed is filing under [operationId]
+  /// now: what it writes next would land in an entry shown as undone.
+  Future<bool> _isLiveScope(String operationId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT 1 AS live FROM change_log_context WHERE id = 1 '
+          'AND operation_id = ? AND scope_expires_at > ?',
+          variables: [
+            Variable<String>(operationId),
+            Variable<int>(DateTime.now().millisecondsSinceEpoch),
+          ],
+        )
+        .getSingleOrNull();
+    return row != null;
   }
 }

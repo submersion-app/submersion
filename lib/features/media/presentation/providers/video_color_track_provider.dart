@@ -19,7 +19,7 @@ import 'package:submersion/features/media/domain/color/video_color_track.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
-import 'package:submersion/features/media/data/services/local_media_platform.dart';
+import 'package:submersion/features/media/data/services/bookmark_refresh.dart';
 
 final _log = LoggerService.forClass(VideoTrackKey);
 
@@ -74,16 +74,48 @@ final videoBookmarksApplyProvider = Provider<bool>(
   (ref) => HostPlatform.isIOS || HostPlatform.isMacOS,
 );
 
-final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
+/// A video's file opened for as long as the holder needs it: [path] is the
+/// file to open, and [release] lets go of the access taken for it (a
+/// security-scoped bookmark's), when there is any. Release it once.
+class VideoFileLease {
+  const VideoFileLease(this.path, {Future<void> Function()? release})
+    : _release = release;
+
+  final String path;
+  final Future<void> Function()? _release;
+
+  Future<void> release() async => _release?.call();
+}
+
+/// Opens a video's file as [VideoFileAccess] does, but holds the access
+/// until the lease is released rather than for one read: a player keeps
+/// reading the file for as long as it plays (issue #5492). The file itself
+/// is not opened, so a lease is no proof that it reads. Null only when no
+/// bookmark resolves and there is no [path] to fall back on.
+typedef VideoFileLeaser =
+    Future<VideoFileLease?> Function({String? path, String? bookmarkRef});
+
+final videoFileLeaseProvider = Provider<VideoFileLeaser>((ref) {
   final storage = ref.watch(localBookmarkStorageProvider);
   final platform = ref.watch(localMediaPlatformProvider);
   final bookmarksApply = ref.watch(videoBookmarksApplyProvider);
-  return <T>({path, bookmarkRef, required read}) async {
+  return ({path, bookmarkRef}) async {
     if (bookmarksApply && bookmarkRef != null && bookmarkRef.isNotEmpty) {
-      ResolvedBookmark? lease;
       try {
         final blob = await storage.read(bookmarkRef);
-        if (blob != null) lease = await platform.resolveBookmark(blob);
+        if (blob != null) {
+          final resolved = await platform.resolveBookmark(blob);
+          // A stale bookmark comes back with a fresh one to keep (#5502).
+          await storeRefreshedBookmark(
+            storage,
+            bookmarkRef,
+            resolved.refreshedBookmark,
+          );
+          return VideoFileLease(
+            resolved.filePath,
+            release: () => platform.releaseBookmark(resolved.bookmarkRef),
+          );
+        }
       } on Object catch (e, stackTrace) {
         // An unreadable bookmark is not fatal: the plain path may still open.
         _log.warning(
@@ -92,15 +124,78 @@ final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
           stackTrace: stackTrace,
         );
       }
-      if (lease != null) {
-        try {
-          return await read(lease.filePath);
-        } finally {
-          await platform.releaseBookmark(lease.bookmarkRef);
-        }
-      }
     }
-    return path == null ? null : read(path);
+    return path == null ? null : VideoFileLease(path);
+  };
+});
+
+/// [leasing] if it answers within [timeout], else a [TimeoutException]:
+/// resolving a bookmark touches the volume it points at, and a share that
+/// dropped can leave it waiting for good (issue #5492). A lease that
+/// arrives after the timeout is let go at once, so no access is left held.
+Future<VideoFileLease?> leaseWithin(
+  Future<VideoFileLease?> leasing,
+  Duration timeout,
+) => leasing.timeout(
+  timeout,
+  onTimeout: () {
+    unawaited(_releaseLate(leasing));
+    throw TimeoutException('The video file did not open in time', timeout);
+  },
+);
+
+/// Lets go of a lease [leaseWithin] gave up on, once it arrives.
+Future<void> _releaseLate(Future<VideoFileLease?> leasing) async {
+  final VideoFileLease? arrived;
+  try {
+    arrived = await leasing;
+  } on Object catch (e, stackTrace) {
+    _log.warning(
+      'A video file lease failed after its timeout',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return;
+  }
+  try {
+    await arrived?.release();
+  } on Object catch (e, stackTrace) {
+    _log.warning(
+      'A late video file lease could not be released',
+      error: e,
+      stackTrace: stackTrace,
+    );
+  }
+}
+
+/// How long [videoFileAccessProvider] waits on a bookmark before it reads
+/// the plain path instead (issue #5492). The frame extraction gate runs one
+/// read at a time across the app and bounds only the read itself, so a
+/// resolve waiting on a share that dropped would hold every clip behind it.
+final videoFileLeaseTimeoutProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 30),
+);
+
+final videoFileAccessProvider = Provider<VideoFileAccess>((ref) {
+  final lease = ref.watch(videoFileLeaseProvider);
+  final timeout = ref.watch(videoFileLeaseTimeoutProvider);
+  return <T>({path, bookmarkRef, required read}) async {
+    VideoFileLease? held;
+    try {
+      held = await leaseWithin(
+        lease(path: path, bookmarkRef: bookmarkRef),
+        timeout,
+      );
+    } on TimeoutException {
+      _log.warning('A video file\'s bookmark did not resolve in time');
+      held = path == null ? null : VideoFileLease(path);
+    }
+    if (held == null) return null;
+    try {
+      return await read(held.path);
+    } finally {
+      await held.release();
+    }
   };
 });
 
@@ -111,12 +206,75 @@ final videoFrameTimeoutProvider = Provider<Duration>(
 
 /// One extraction at a time across the app: each decodes a whole clip's
 /// worth of seeks, and a grid of videos must not start them all at once.
-Future<void> _gate = Future.value();
+Future<void> _gate = Future<void>.value();
 
-Future<T> _serially<T>(Future<T> Function() work) {
-  final run = _gate.then((_) => work());
+/// The zone [_gate] was chained in, the turns queued on it, and those of
+/// them running. A future runs its listeners in the zone it was made in,
+/// and a widget test's fake async zone stops running them when the test
+/// ends. CI and the pre-push hook share one isolate across many test files,
+/// so a gate a widget test left behind held every later extraction there.
+///
+/// A caller from another zone starts a fresh gate when nothing is queued.
+/// When turns are, it waits for them, so turns that overlap still run one
+/// at a time whatever their zone. A turn that has started holds the gate
+/// until it finishes, however long. Only when none is running and those
+/// queued still have not started after [timeout] are they let go: a turn
+/// queued in a zone that stopped never starts. A turn let go is abandoned
+/// for good: should its zone run again, it answers [abandoned] instead of
+/// starting, so it never runs beside the turns after it.
+Zone? _gateZone;
+final Set<Object> _pending = {};
+final Set<Object> _running = {};
+final Set<Object> _abandoned = {};
+
+Future<T> _serially<T>(
+  Future<T> Function() work, {
+  required Duration timeout,
+  required T Function() abandoned,
+}) {
+  if (!identical(_gateZone, Zone.current)) {
+    _gateZone = Zone.current;
+    _gate = _pending.isEmpty
+        ? Future<void>.value()
+        : _afterOtherZone(_gate, {..._pending}, timeout);
+  }
+  final turn = Object();
+  _pending.add(turn);
+  final run = _gate.then((_) async {
+    if (_abandoned.remove(turn)) return abandoned();
+    _running.add(turn);
+    try {
+      return await work();
+    } finally {
+      // Let go by the turn itself, while its caller still awaits it.
+      _running.remove(turn);
+      _pending.remove(turn);
+    }
+  });
   _gate = run.then((_) {}, onError: (_) {});
   return run;
+}
+
+/// [gate], chained in another zone, once it opens, or once the turns
+/// [ahead] on it are found not started after [timeout] with none running,
+/// when those turns are let go.
+Future<void> _afterOtherZone(
+  Future<void> gate,
+  Set<Object> ahead,
+  Duration timeout,
+) async {
+  while (true) {
+    try {
+      await gate.timeout(timeout);
+      return;
+    } on TimeoutException {
+      if (_running.any(ahead.contains)) continue;
+      final unstarted = ahead.intersection(_pending);
+      _pending.removeAll(unstarted);
+      _abandoned.addAll(unstarted);
+      return;
+    }
+  }
 }
 
 /// One frame extraction behind the app's one-at-a-time gate, given up
@@ -137,20 +295,26 @@ Future<List<Uint8List?>> extractFramesGated(
   int maxDimension = 160,
   bool exact = false,
   bool Function()? stillWanted,
-}) => _serially(() async {
-  final none = List<Uint8List?>.filled(times.length, null);
-  if (stillWanted != null && !stillWanted()) return none;
-  Future<List<Uint8List?>> read(String file) => engine
-      .extractFrames(
-        source: File(file),
-        times: times,
-        maxDimension: maxDimension,
-        exact: exact,
-      )
-      .timeout(timeout);
-  if (access == null) return path == null ? none : read(path);
-  return await access(path: path, bookmarkRef: bookmarkRef, read: read) ?? none;
-});
+}) => _serially(
+  timeout: timeout,
+  // A turn let go of answers as one with no frames.
+  abandoned: () => List<Uint8List?>.filled(times.length, null),
+  () async {
+    final none = List<Uint8List?>.filled(times.length, null);
+    if (stillWanted != null && !stillWanted()) return none;
+    Future<List<Uint8List?>> read(String file) => engine
+        .extractFrames(
+          source: File(file),
+          times: times,
+          maxDimension: maxDimension,
+          exact: exact,
+        )
+        .timeout(timeout);
+    if (access == null) return path == null ? none : read(path);
+    return await access(path: path, bookmarkRef: bookmarkRef, read: read) ??
+        none;
+  },
+);
 
 /// The colour of one frame sampled [seconds] into a clip.
 typedef VideoFrameStats = ({double seconds, ChannelStats stats});

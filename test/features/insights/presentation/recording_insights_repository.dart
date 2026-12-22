@@ -1,5 +1,5 @@
 import 'package:submersion/core/constants/units.dart';
-import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/suit_type.dart';
@@ -44,7 +44,7 @@ class RecordingInsightsRepository extends InsightsRepository {
 
   @override
   Future<List<String>> getVisibilityDiveIds({
-    required VisibilityScale scale,
+    required VisibilityScales scales,
     required String bucket,
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
+
 /// Theme-derived colors for the plan profile chart. Every color comes from
 /// the active [ColorScheme] so all theme presets, light and dark, render
-/// coherently (no hard-coded values).
+/// coherently (no hard-coded values), except [decoZoneLine], which is the
+/// diver's own colour for that line.
 class PlanChartPalette {
   final Color backdrop;
   final Color gridLine;
@@ -12,12 +15,20 @@ class PlanChartPalette {
   final Color profileFillBottom;
   final Color ceilingLine;
   final Color ceilingFill;
+
+  /// The diver's own colour for the deco zone line.
+  final Color decoZoneLine;
   final Color meanDepthLine;
   final Color gasFlag;
   final Color gasFlagBackground;
   final Color stopTagBackground;
   final Color stopTagBorder;
   final Color stopTagText;
+
+  /// A previewed stop's change against the base plan, and a new stop.
+  final Color stopTagChangeBackground;
+  final Color stopTagChangeBorder;
+  final Color stopTagChangeText;
   final Color ghostLine;
 
   /// Dashed logged profile of the dive a What-if plan came from.
@@ -36,12 +47,16 @@ class PlanChartPalette {
     required this.profileFillBottom,
     required this.ceilingLine,
     required this.ceilingFill,
+    required this.decoZoneLine,
     required this.meanDepthLine,
     required this.gasFlag,
     required this.gasFlagBackground,
     required this.stopTagBackground,
     required this.stopTagBorder,
     required this.stopTagText,
+    required this.stopTagChangeBackground,
+    required this.stopTagChangeBorder,
+    required this.stopTagChangeText,
     required this.ghostLine,
     required this.sourceDiveLine,
     required this.scrubCursor,
@@ -50,7 +65,10 @@ class PlanChartPalette {
     required this.readoutText,
   });
 
-  factory PlanChartPalette.of(ThemeData theme) {
+  factory PlanChartPalette.of(
+    ThemeData theme, {
+    Color decoZone = ProfileMetricColors.decoZone,
+  }) {
     final scheme = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
     Color tint(Color base, Color over, double amount) =>
@@ -70,12 +88,16 @@ class PlanChartPalette {
       profileFillBottom: scheme.primary.withValues(alpha: dark ? 0.30 : 0.18),
       ceilingLine: scheme.error.withValues(alpha: 0.75),
       ceilingFill: scheme.error.withValues(alpha: 0.07),
+      decoZoneLine: decoZone,
       meanDepthLine: scheme.outline.withValues(alpha: 0.5),
       gasFlag: scheme.tertiary,
       gasFlagBackground: tint(scheme.surface, scheme.tertiary, 0.18),
       stopTagBackground: tint(scheme.surface, scheme.primary, 0.10),
       stopTagBorder: scheme.primary.withValues(alpha: 0.45),
       stopTagText: Color.lerp(scheme.primary, scheme.onSurface, 0.45)!,
+      stopTagChangeBackground: tint(scheme.surface, scheme.error, 0.14),
+      stopTagChangeBorder: scheme.error.withValues(alpha: 0.6),
+      stopTagChangeText: Color.lerp(scheme.error, scheme.onSurface, 0.15)!,
       ghostLine: scheme.outline.withValues(alpha: 0.6),
       sourceDiveLine: scheme.tertiary.withValues(alpha: 0.85),
       scrubCursor: scheme.onSurfaceVariant,
@@ -96,12 +118,16 @@ class PlanChartPalette {
       other.profileFillBottom == profileFillBottom &&
       other.ceilingLine == ceilingLine &&
       other.ceilingFill == ceilingFill &&
+      other.decoZoneLine == decoZoneLine &&
       other.meanDepthLine == meanDepthLine &&
       other.gasFlag == gasFlag &&
       other.gasFlagBackground == gasFlagBackground &&
       other.stopTagBackground == stopTagBackground &&
       other.stopTagBorder == stopTagBorder &&
       other.stopTagText == stopTagText &&
+      other.stopTagChangeBackground == stopTagChangeBackground &&
+      other.stopTagChangeBorder == stopTagChangeBorder &&
+      other.stopTagChangeText == stopTagChangeText &&
       other.ghostLine == ghostLine &&
       other.sourceDiveLine == sourceDiveLine &&
       other.scrubCursor == scrubCursor &&
@@ -119,12 +145,16 @@ class PlanChartPalette {
     profileFillBottom,
     ceilingLine,
     ceilingFill,
+    decoZoneLine,
     meanDepthLine,
     gasFlag,
     gasFlagBackground,
     stopTagBackground,
     stopTagBorder,
     stopTagText,
+    stopTagChangeBackground,
+    stopTagChangeBorder,
+    stopTagChangeText,
     ghostLine,
     sourceDiveLine,
     scrubCursor,

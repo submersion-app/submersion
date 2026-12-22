@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
@@ -35,6 +36,7 @@ import 'package:submersion/features/certifications/presentation/certification_ti
 import 'package:submersion/features/certifications/presentation/widgets/certification_attention_filter_bar.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_query_providers.dart';
 import 'package:submersion/features/certifications/query/certification_query_entity.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
@@ -45,6 +47,7 @@ import 'package:submersion/features/certifications/presentation/providers/certif
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
 import 'package:submersion/shared/widgets/section_title_toggle.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
@@ -871,7 +874,7 @@ class _CertificationListContentState
                   final routerState = GoRouterState.of(context);
                   context.go('${routerState.uri.path}?mode=new');
                 } else {
-                  context.push('/certifications/new');
+                  openNewCertification(context);
                 }
               },
               icon: const Icon(Icons.add_card),
@@ -989,27 +992,12 @@ class CertificationListTile extends ConsumerWidget {
   }
 
   Widget _buildLeadingIcon(BuildContext context) {
-    return Container(
+    return AgencyLogoTile(
+      agency: context.certificationCatalog.agency(certification.agency),
       width: 48,
       height: 48,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Center(
-        child: Text(
-          _agencyBadge(
-            context.certificationCatalog
-                .agency(certification.agency)
-                .localizedName(context.l10n),
-          ),
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onPrimaryContainer,
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
-          ),
-        ),
-      ),
+      radius: Radii.r8,
+      badgeFontSize: 12,
     );
   }
 
@@ -1069,8 +1057,4 @@ class CertificationListTile extends ConsumerWidget {
     }
     return null;
   }
-
-  /// The first four characters of an agency name, for the badge.
-  String _agencyBadge(String name) =>
-      name.length > 4 ? name.substring(0, 4) : name;
 }

@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
@@ -21,7 +22,6 @@ import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/grid_sampling.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
 import 'package:submersion/features/dive_3d/application/career_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/career_terrain_page.dart';
 import 'package:submersion/features/dive_sites/presentation/info/site_altitude_info.dart';
@@ -32,14 +32,19 @@ import 'package:submersion/features/site_scape/presentation/site_feature_sheet.d
 import 'package:submersion/features/site_scape/presentation/site_features_section.dart';
 import 'package:submersion/features/site_scape/presentation/site_scape_view.dart';
 import 'package:submersion/features/site_scape/presentation/site_seascape_section.dart';
-import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
+import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_contact_card.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_pin_directions_button.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_opening_hours_card.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_delete_usage.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_tags_card.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_dives/site_dives_section.dart';
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/features/dive_sites/presentation/site_difficulty_display.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
@@ -48,9 +53,7 @@ import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_
 import 'package:submersion/features/dive_sites/presentation/widgets/site_rating_stars.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_section_list.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
@@ -524,7 +527,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
       ),
       SiteDetailSectionId.description: () =>
           (context) => _buildDescriptionSection(context, site),
-      // Photos from the dives logged here (issue #4502). Decided from a
+      // Media from the dives logged here (issue #4502). Decided from a
       // count, so a site without any leaves no gap and no folded header,
       // and the photos themselves load only once the card is laid out.
       // Selected down to the number, so a media write that reloads the
@@ -547,6 +550,18 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
       },
       SiteDetailSectionId.location: () =>
           watching((context, ref) => _buildLocationSection(context, ref, site)),
+      SiteDetailSectionId.contact: () => _shownWhileLaidOut(
+        SiteDetailSectionId.contact,
+        laidOut: laidOut,
+        site: site,
+        build: (context) => SiteContactCard(site: site),
+      ),
+      SiteDetailSectionId.openingHours: () => _shownWhileLaidOut(
+        SiteDetailSectionId.openingHours,
+        laidOut: laidOut,
+        site: site,
+        build: (context) => SiteOpeningHoursCard(site: site),
+      ),
       // The terrain needs coordinates to look up. A site whose bathymetry
       // comes back empty keeps the card and shows the pane's no-data state,
       // so the cards below never jump once the lookup finishes.
@@ -613,10 +628,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               context,
               ref,
               item,
+              // The attachment opens under its own lock (issue #4527).
               editableSiteId: site.id,
-              // The page edits in place, so the attachment opens under its
-              // own lock (issue #4527, phase 2).
-              attachmentLock: true,
             ),
           ),
       // Tags (issue #1765), after media as on a dive. Shown only when the
@@ -794,9 +807,21 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     WidgetRef ref,
     DiveSite site,
   ) async {
-    final membership = await ref.read(
-      currentMembershipProvider(site.sharedLibraryId!).future,
-    );
+    // The prefix only prefills the connect form: a membership that cannot
+    // be read opens it empty rather than not at all.
+    SharedLibraryMembership? membership;
+    try {
+      membership = await ref.read(
+        currentMembershipProvider(site.sharedLibraryId!).future,
+      );
+    } catch (e, stack) {
+      _editLog.warning(
+        'Could not read the library membership for Connect',
+        error: e,
+        stackTrace: stack,
+      );
+      membership = null;
+    }
     final prefix = membership?.prefixHint ?? '';
     if (!context.mounted) return;
     context.push(
@@ -1125,15 +1150,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                   ),
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
-                    ),
+                  const SubmersionMapLayers(
+                    overlays: MapOverlayScope.depthOnly,
                   ),
-                  BathymetryDepthOverlayLayer(location: site.location),
                   SiteFeatureMarkerLayer(
                     siteId: site.id,
                     // The page edits features only in their open card.
@@ -1173,7 +1192,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                       ),
                     ],
                   ),
-                  const MapAttribution(),
+                  const MapAttribution(overlays: MapOverlayScope.none),
                 ],
               ),
             ),
@@ -1268,6 +1287,31 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     );
   }
 
+  /// The dive types the site adds to a dive, shown only when the site has
+  /// its own list (issue #2026): one that follows its types adds what the
+  /// Site Types row and the diver's mapping say.
+  Widget _buildSiteDiveTypesRow(
+    BuildContext context,
+    WidgetRef ref,
+    DiveSite site,
+  ) {
+    final l10n = context.l10n;
+    final diveTypes = ref.watch(diveTypesProvider).value;
+    // Until the dive types are read the list names nothing yet.
+    if (diveTypes == null) return const SizedBox.shrink();
+    final wanted = site.diveTypeIds?.toSet() ?? const <String>{};
+    final names = [
+      for (final type in diveTypes)
+        if (wanted.contains(type.id)) type.localizedName(l10n),
+    ];
+    return _buildDetailRow(
+      context,
+      Icons.scuba_diving_outlined,
+      l10n.diveSites_diveTypesHere,
+      names.isEmpty ? l10n.diveSites_diveTypesNoneFromSite : names.join(', '),
+    );
+  }
+
   Widget _buildLocationSection(
     BuildContext context,
     WidgetRef ref,
@@ -1342,27 +1386,43 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               // What kind of place this is (issue #1765), beside the body of
               // water it overlaps with: "Lake, Wreck".
               _buildSiteTypesRow(context, ref, site),
-              _buildDetailRow(
-                context,
-                Icons.gps_fixed,
-                context.l10n.diveSites_detail_location_gpsCoordinates,
-                site.hasCoordinates
-                    ? coordinates
-                    : context.l10n.diveSites_detail_location_notSet,
-                isEmpty: !site.hasCoordinates,
-                onTap: site.hasCoordinates
-                    ? () {
-                        Clipboard.setData(ClipboardData(text: coordinates));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              context.l10n.diveSites_detail_coordinatesCopied,
-                            ),
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      }
-                    : null,
+              if (site.diveTypeIds != null)
+                _buildSiteDiveTypesRow(context, ref, site),
+              // Directions from the pin when there is no address to take
+              // the diver there instead (issue #5073).
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildDetailRow(
+                      context,
+                      Icons.gps_fixed,
+                      context.l10n.diveSites_detail_location_gpsCoordinates,
+                      site.hasCoordinates
+                          ? coordinates
+                          : context.l10n.diveSites_detail_location_notSet,
+                      isEmpty: !site.hasCoordinates,
+                      onTap: site.hasCoordinates
+                          ? () {
+                              Clipboard.setData(
+                                ClipboardData(text: coordinates),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    context
+                                        .l10n
+                                        .diveSites_detail_coordinatesCopied,
+                                  ),
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          : null,
+                    ),
+                  ),
+                  // It decides for itself, from the section settings.
+                  if (site.hasCoordinates) SitePinDirectionsButton(site: site),
+                ],
               ),
             ],
           ),
@@ -1660,14 +1720,14 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     final units = ref.watch(unitFormatterProvider);
     final statsAsync = ref.watch(siteDiveStatisticsProvider(site.id));
 
-    // The headline count and the footer link both describe the dive list this
-    // card opens, which is not scoped by DiveStatsScope, so they come from the
-    // unscoped provider. Sourcing them from SiteDiveStatistics.diveCount would
-    // promise fewer dives than the list then shows for any diver who has
-    // excluded a dive from statistics.
+    // The headline count describes the dives listed below it and in the Dives
+    // tab it opens, which DiveStatsScope does not narrow, so it counts the
+    // logbook (issue #5365). The site list's count applies the statistics
+    // scope and would promise fewer dives than the list shows for a diver
+    // with an excluded, planned or draft dive at the site.
     // `.value` for the same reason as the depth card: it retains the last
     // known count across a reload instead of dropping to the placeholder.
-    final countAsync = ref.watch(siteDiveCountProvider(site.id));
+    final countAsync = ref.watch(siteLogbookDiveCountProvider(site.id));
     final totalDiveCount = countAsync.value;
 
     // Null while the count is still in flight. Defaulting it to 0 would make
@@ -1705,20 +1765,6 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
         style: style,
       );
     }
-
-    Widget footer() => Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: TextButton.icon(
-        key: const ValueKey('siteViewAllDivesButton'),
-        onPressed: () {
-          openDiveList(context, ref, DiveFilterState(siteId: site.id));
-        },
-        icon: const Icon(Icons.list_alt, size: 18),
-        label: Text(
-          context.l10n.diveSites_detail_stats_viewAllDives(totalDiveCount ?? 0),
-        ),
-      ),
-    );
 
     // Unlike the statistics rows, the card itself is unconditional: it carries
     // the dive count, which a site with no dives still needs to state.
@@ -1766,10 +1812,16 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               const SizedBox(height: 8),
               countLine(),
               ...statisticsRows,
-              if ((totalDiveCount ?? 0) > 0) ...[
-                const Divider(height: 16),
-                footer(),
-              ],
+              // The dives themselves, with their profiles (issue #5365). A
+              // failed count still shows them and the way through to Dives,
+              // with no Show all, since the total is unknown.
+              if ((totalDiveCount ?? 0) > 0 ||
+                  (totalDiveCount == null && countAsync.hasError))
+                SiteDivesSection(
+                  key: ValueKey('siteDives-${site.id}'),
+                  siteId: site.id,
+                  totalCount: totalDiveCount ?? 0,
+                ),
             ],
           ),
         ),

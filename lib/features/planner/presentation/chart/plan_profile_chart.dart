@@ -7,8 +7,9 @@ import 'package:flutter/services.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_annotation_layer.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_chart_annotation_gestures.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_backdrop_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_empty_state.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_edit_controller.dart';
@@ -18,8 +19,11 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_overla
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_series_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_top_readouts.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_chart_waypoint_actions.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_provider.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_issue_marker_layer.dart';
-import 'package:submersion/features/planner/presentation/chart/plan_waypoint_menu.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_plot_clipper.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_worst_case_marker_layer.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_issue_marker_providers.dart';
@@ -32,13 +36,17 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// frequency (backdrop / series / overlay), a scrub readout, waypoint handles,
 /// and full on-chart editing (drag, double-click add, gas menu, keyboard).
 class PlanProfileChart extends ConsumerStatefulWidget {
-  const PlanProfileChart({super.key});
+  const PlanProfileChart({super.key, this.showStopTags = true});
+
+  /// False on a phone, where the readouts list the stops instead (#4981).
+  final bool showStopTags;
 
   @override
   ConsumerState<PlanProfileChart> createState() => _PlanProfileChartState();
 }
 
-class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
+class _PlanProfileChartState extends ConsumerState<PlanProfileChart>
+    with PlanChartWaypointActions, PlanChartAnnotationGestures {
   final _focusNode = FocusNode();
   int? _dragVertex;
 
@@ -57,7 +65,6 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
   bool _moved = false;
   Duration? _lastTapAt;
   Offset? _lastTapPosition;
-  var _idCounter = 0;
 
   /// Touch has no right button, so holding a finger still on a waypoint
   /// opens its menu instead (issue #3564).
@@ -92,16 +99,6 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
   void _cancelLongPress() {
     _longPressTimer?.cancel();
     _longPressTimer = null;
-  }
-
-  String _newId() =>
-      'seg_${DateTime.now().microsecondsSinceEpoch}_${_idCounter++}';
-
-  List<PlanSegment> get _orderedSegments {
-    final segments = List<PlanSegment>.from(
-      ref.read(divePlanNotifierProvider).segments,
-    )..sort((a, b) => a.order.compareTo(b.order));
-    return segments;
   }
 
   void _scrubTo(PlanChartGeometry geometry, Offset local) {
@@ -140,7 +137,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
   void _applyDrag(PlanChartGeometry geometry, Offset local) {
     final dragId = _dragSegmentId;
     if (dragId == null) return;
-    final ordered = _orderedSegments;
+    final ordered = orderedSegments;
     final vertexIndex = ordered.indexWhere((s) => s.id == dragId);
     if (vertexIndex < 0) {
       // The dragged waypoint is gone: end the drag instead of editing
@@ -168,95 +165,17 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
         ordered[vertexIndex].id;
   }
 
-  void _doubleTapAt(PlanChartGeometry geometry, Offset local) {
-    final split = splitSegmentAt(
-      ordered: _orderedSegments,
-      timeSeconds: geometry.timeAtDx(local.dx),
-      depthMeters: geometry.depthAtDy(local.dy),
-      depthUnitScale: geometry.depthUnitScale,
-      idGen: _newId,
-    );
-    if (split == null) return;
-    final notifier = ref.read(divePlanNotifierProvider.notifier);
-    if (split.replaceId.isEmpty) {
-      notifier.addSegment(split.replacements.single);
-    } else {
-      notifier.replaceSegment(split.replaceId, split.replacements);
-    }
-  }
-
-  /// The menu for the waypoint at the end of [segmentId]. It is keyed by
-  /// segment, not index, because the plan can change while the menu is open.
-  Future<void> _showWaypointMenu(
-    BuildContext context,
-    String segmentId,
-    Offset globalPosition,
-  ) async {
-    final action = await showWaypointMenu(
-      context: context,
-      globalPosition: globalPosition,
-      tanks: ref.read(divePlanNotifierProvider).tanks,
-    );
-    if (action == null || !mounted || _readOnly) return;
-
-    switch (action) {
-      case RemoveWaypointAction():
-        _removeWaypoint(segmentId);
-      case SwitchGasAction(:final tank):
-        final ordered = _orderedSegments;
-        final index = ordered.indexWhere((s) => s.id == segmentId);
-        if (index < 0) return;
-        // A gas switch at vertex i applies to the FOLLOWING segment; fall
-        // back to the vertex's own segment when it is the last one.
-        final target = index + 1 < ordered.length
-            ? ordered[index + 1]
-            : ordered[index];
-        ref
-            .read(divePlanNotifierProvider.notifier)
-            .updateSegment(
-              target.id,
-              target.copyWith(gasMix: tank.gasMix, tankId: tank.id),
-            );
-    }
-  }
-
-  /// Removes the waypoint at the end of [segmentId], leaving every other
-  /// waypoint in place (see [removeVertex]).
-  void _removeWaypoint(String segmentId) {
-    final ordered = _orderedSegments;
-    final index = ordered.indexWhere((s) => s.id == segmentId);
-    if (index < 0) return;
-    final removal = removeVertex(ordered: ordered, vertexIndex: index);
-    final notifier = ref.read(divePlanNotifierProvider.notifier);
-    // Update before removing: removal renumbers the orders, and the update
-    // carries the next leg's order from before it.
-    for (final (id, segment) in removal.updates) {
-      notifier.updateSegment(id, segment);
-    }
-    notifier.removeSegment(removal.removeId);
-    final selected = ref.read(selectedSegmentIdProvider.notifier);
-    if (selected.state == removal.removeId) selected.state = null;
-  }
-
   KeyEventResult _onKey(KeyEvent event, PlanChartGeometry geometry) {
-    if (_readOnly) return KeyEventResult.ignored;
+    if (chartReadOnly) return KeyEventResult.ignored;
     return planChartKeyEdit(
       event,
-      ordered: _orderedSegments,
+      ordered: orderedSegments,
       selectedId: ref.read(selectedSegmentIdProvider),
       depthUnitScale: geometry.depthUnitScale,
       updateSegment: ref.read(divePlanNotifierProvider.notifier).updateSegment,
-      removeWaypoint: _removeWaypoint,
+      removeWaypoint: removeWaypoint,
     );
   }
-
-  /// A DPV mission generates the profile from its route, so the chart only
-  /// scrubs it: an edit here would disagree with the route and be replaced
-  /// by the next mission edit. A plan whose dive has been dived is locked
-  /// (issue #3565).
-  bool get _readOnly =>
-      ref.read(divePlanNotifierProvider).mission != null ||
-      ref.read(planLockedProvider);
 
   @override
   Widget build(BuildContext context) {
@@ -265,7 +184,8 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
     final sourceDive = ref.watch(sourceDiveOverlaySeriesProvider);
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
-    final palette = PlanChartPalette.of(theme);
+    final decoZone = ref.watch(planChartDecoZoneProvider);
+    final palette = PlanChartPalette.of(theme, decoZone: decoZone.color);
 
     if (series.isEmpty) {
       // The Listener goes with the chart, so a drag in progress never sees
@@ -276,6 +196,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
       _hoverVertex = null;
       _hoverMarker = null;
       _markerPress = null;
+      notePress = null;
       _hoverWorstCase = false;
       _worstCasePress = false;
       _worstCasePinnedFor = null;
@@ -285,13 +206,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
 
     // Axes stretch to cover every drawn series: plan, ghost and the source
     // dive's actual profile.
-    var maxTime = series.maxTimeSeconds;
-    var maxDepth = series.maxDepth;
-    for (final extra in [ghost, sourceDive]) {
-      if (extra == null) continue;
-      if (extra.maxTimeSeconds > maxTime) maxTime = extra.maxTimeSeconds;
-      if (extra.maxDepth > maxDepth) maxDepth = extra.maxDepth;
-    }
+    var (:maxTime, :maxDepth) = planChartExtent([series, ghost, sourceDive]);
     final labelStyle =
         theme.textTheme.labelSmall ?? const TextStyle(fontSize: 10);
     final tagStyle = (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
@@ -300,11 +215,9 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
     );
     final direction = Directionality.of(context);
 
-    final stopTagLabels = [
-      for (final marker in series.stopLabels)
-        "${units.formatDepth(marker.depth, decimals: 0)} "
-            "${marker.durationSeconds ~/ 60}'",
-    ];
+    final stopTags = widget.showStopTags
+        ? ref.watch(planChartStopTagsProvider)
+        : const <PlanStopTag>[];
     final meanDepthLabel = context.l10n.plannerCanvas_chart_meanDepth(
       units.formatDepth(
         PlanChartGeometry.meanDepthMeters(series.profile),
@@ -363,14 +276,18 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
           if (picked >= 0) activeMarker = picked;
         }
 
-        // On the line that is drawn, live plan or bailout picture alike.
+        // On the line of the dive it belongs to: a previewed deviation's
+        // (#5020) on the ghost, the plan's on the plan's line.
+        final worstCaseLine = worstCase != null && worstCase.onDeviation
+            ? ghost ?? series
+            : series;
         final placedWorstCase = worstCase == null
             ? null
             : placeWorstCaseMarker(
                 worstCase: worstCase,
                 geometry: geometry,
-                depthAt: series.depthAt,
-                profileEndSeconds: series.profile.last.timeSeconds,
+                depthAt: worstCaseLine.depthAt,
+                profileEndSeconds: worstCaseLine.profile.last.timeSeconds,
                 pillSize: worstCasePillSize(
                   worstCaseLabel,
                   tagStyle,
@@ -378,6 +295,13 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                 ),
               );
         // A marker gone takes its card along; one out of frozen axes, not.
+        final notes = placePlanAnnotations(
+          annotations: plan.annotations,
+          geometry: geometry,
+          tagStyle: tagStyle,
+          textDirection: direction,
+          avoid: [?placedWorstCase?.pill],
+        );
         if (placedWorstCase == null && frozen == null) {
           _worstCasePinnedFor = null;
           _hoverWorstCase = false;
@@ -432,21 +356,26 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
           _focusNode.requestFocus();
           _cancelLongPress();
           _pressHandled = false;
-          if (event.buttons & kSecondaryButton != 0 && !_readOnly) {
-            // Off a waypoint no menu opens, so the pointer-up still arrives;
-            // two quick right-clicks there must not add a waypoint.
+          if (event.buttons & kSecondaryButton != 0 &&
+              (!chartReadOnly || notesEditable)) {
+            // Off a waypoint the click opens a note there, and the pointer-up
+            // still arrives; it must not also count as a tap.
             _pressHandled = true;
-            final hit = hitTestVertex(
-              vertices: vertices,
-              geometry: geometry,
-              position: event.localPosition,
-            );
+            final hit = chartReadOnly
+                ? null
+                : hitTestVertex(
+                    vertices: vertices,
+                    geometry: geometry,
+                    position: event.localPosition,
+                  );
             if (hit != null) {
-              _showWaypointMenu(
+              showWaypointMenuFor(
                 context,
                 vertices[hit].segmentId,
                 event.position,
               );
+            } else {
+              openNoteAt(geometry, notes, event.localPosition);
             }
             return;
           }
@@ -473,17 +402,44 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                   event.localPosition,
                   radius: mouse ? 16 : 24,
                 );
+          // A note is hit before a waypoint, as the warning markers are: a
+          // tap opens it, a drag still moves the waypoint under it.
+          notePress = _markerPress == null && !_worstCasePress
+              ? hitTestPlanAnnotation(
+                  notes,
+                  event.localPosition,
+                  radius: mouse ? 4 : 16,
+                )
+              : null;
           if (hit == null) {
-            if (_markerPress != null || _worstCasePress) {
+            if (_markerPress != null || _worstCasePress || notePress != null) {
               _clearScrub();
             } else {
               _scrubTo(geometry, event.localPosition);
+            }
+            // Touch has no right-click: holding still on an empty spot adds
+            // a note there. A hold on a warning marker or the worst-case
+            // pill stays a tap on it.
+            if (!mouse &&
+                notesEditable &&
+                notePress == null &&
+                _markerPress == null &&
+                !_worstCasePress) {
+              final local = event.localPosition;
+              _longPressTimer = Timer(kLongPressTimeout, () {
+                _longPressTimer = null;
+                if (!mounted || _moved) return;
+                _pressHandled = true;
+                _clearScrub();
+                Feedback.forLongPress(context);
+                openNoteAt(geometry, notes, local);
+              });
             }
           } else {
             _frozenAxes = (time: maxTime, depth: maxDepth);
             // A mouse has right-click, and holding its button still on a
             // handle is just a drag that has not moved yet.
-            if (event.kind != PointerDeviceKind.mouse && !_readOnly) {
+            if (event.kind != PointerDeviceKind.mouse && !chartReadOnly) {
               final segmentId = vertices[hit].segmentId;
               final globalPosition = event.position;
               _longPressTimer = Timer(kLongPressTimeout, () {
@@ -495,7 +451,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                 endDrag();
                 _clearScrub();
                 Feedback.forLongPress(context);
-                _showWaypointMenu(context, segmentId, globalPosition);
+                showWaypointMenuFor(context, segmentId, globalPosition);
               });
             }
           }
@@ -508,6 +464,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
               (event.localPosition - down).distance > 6) {
             _markerPress = null;
             _worstCasePress = false;
+            notePress = null;
             _cancelLongPress();
             // The warnings go before the waypoint moves. A touch shows them
             // only once it lifts, so a drag never flashes them up.
@@ -516,7 +473,9 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
               if (_dragVertex != null) _hoverMarker = null;
             });
           }
-          if (_markerPress != null || _worstCasePress) return;
+          if (_markerPress != null || _worstCasePress || notePress != null) {
+            return;
+          }
           // A touch still inside the slop may yet become a long-press, so
           // finger jitter must not edit the waypoint. The drag maps the
           // absolute position, so nothing is lost once it starts.
@@ -533,14 +492,19 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
           final wasDrag = _dragVertex != null;
           final markerTap = _markerPress;
           final worstCaseTap = _worstCasePress && placedWorstCase != null;
+          final noteTap = _pressHandled ? null : notePress;
           _markerPress = null;
           _worstCasePress = false;
+          notePress = null;
           endDrag();
           _clearScrub();
           if (worstCaseTap ||
+              (noteTap != null && noteTap < notes.length) ||
               (markerTap != null && markerTap < placedMarkers.length)) {
             if (worstCaseTap) {
               _toggleWorstCase();
+            } else if (noteTap != null) {
+              openNote(notes[noteTap]);
             } else {
               _toggleMarker(placedMarkers[markerTap!]);
             }
@@ -556,7 +520,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
               setState(() => _worstCasePinnedFor = null);
             }
           }
-          if (wasDrag || _moved || _readOnly || _pressHandled) {
+          if (wasDrag || _moved || chartReadOnly || _pressHandled) {
             _pressHandled = false;
             _downPosition = null;
             return;
@@ -565,7 +529,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
           // double-tap window adds a waypoint (selecting first is harmless).
           final time = geometry.timeAtDx(event.localPosition.dx);
           ref.read(selectedSegmentIdProvider.notifier).state = segmentIdAtTime(
-            _orderedSegments,
+            orderedSegments,
             time,
           );
           final now = event.timeStamp;
@@ -575,7 +539,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
               lastPos != null &&
               now - last < const Duration(milliseconds: 300) &&
               (event.localPosition - lastPos).distance < 24) {
-            _doubleTapAt(geometry, event.localPosition);
+            doubleTapAt(geometry, event.localPosition);
             _lastTapAt = null;
             _lastTapPosition = null;
           } else {
@@ -649,6 +613,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                 _cancelLongPress();
                 _pressHandled = false;
                 _worstCasePress = false;
+                notePress = null;
                 endDrag();
                 _clearScrub();
                 _downPosition = null;
@@ -687,7 +652,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                         // While the axes are frozen the plan can outgrow
                         // them; keep it inside the plot until they refit.
                         child: ClipRect(
-                          clipper: _PlotClipper(geometry.plotRect),
+                          clipper: PlanPlotClipper(geometry.plotRect),
                           clipBehavior: frozen == null
                               ? Clip.none
                               : Clip.hardEdge,
@@ -699,7 +664,9 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                               series: series,
                               ghost: ghost,
                               sourceDive: sourceDive,
-                              stopTagLabels: stopTagLabels,
+                              stopTags: stopTags,
+                              decoZone: decoZone.line,
+                              decoZoneEntry: decoZone.entry,
                               meanDepthLabel: meanDepthLabel,
                               labelStyle: labelStyle,
                               tagStyle: tagStyle,
@@ -736,7 +703,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                                 // handle on the plot edge (a surface
                                 // waypoint) whole.
                                 child: ClipRect(
-                                  clipper: _PlotClipper(
+                                  clipper: PlanPlotClipper(
                                     geometry.plotRect.inflate(8),
                                   ),
                                   clipBehavior: frozen == null
@@ -757,6 +724,17 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                                       selectedHandle: selectedHandleIndex,
                                     ),
                                   ),
+                                ),
+                              ),
+                              Positioned.fill(
+                                child: PlanAnnotationLayer(
+                                  placed: notes,
+                                  palette: palette,
+                                  units: units,
+                                  tagStyle: tagStyle,
+                                  onActivate: notesEditable
+                                      ? (i) => openNote(notes[i])
+                                      : null,
                                 ),
                               ),
                               Positioned.fill(
@@ -789,16 +767,4 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
       },
     );
   }
-}
-
-class _PlotClipper extends CustomClipper<Rect> {
-  const _PlotClipper(this.plot);
-
-  final Rect plot;
-
-  @override
-  Rect getClip(Size size) => plot;
-
-  @override
-  bool shouldReclip(_PlotClipper oldClipper) => oldClipper.plot != plot;
 }

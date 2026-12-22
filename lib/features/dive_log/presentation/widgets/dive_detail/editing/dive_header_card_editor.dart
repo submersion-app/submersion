@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -22,6 +23,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/record_number_row.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// The header block as a card of the dive page (issue #4527). It is never
 /// absent, and it is not a section the diver can hide or move, so the Add
@@ -92,14 +95,22 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
           in ref.watch(diveTypesProvider).value ?? const <DiveTypeEntity>[])
         type.id: type,
     };
+    final typeOrder = watchDiveTypeIdOrder(ref);
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // The dive's cover photo (issue #2023), held until Save.
+          CoverEditor<Dive>(
+            session: session,
+            field: diveCoverField,
+            owner: CoverOwner.dive,
+            ownerId: session.stored.id,
+          ),
           ..._identity(l10n, units),
-          ..._shownElsewhere(l10n, typesById),
+          ..._shownElsewhere(l10n, typesById, typeOrder),
           ..._numbers(l10n, units),
           ..._flags(l10n, hasPrimarySource),
         ],
@@ -141,9 +152,12 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         stored: diveEntryField.read(session.stored),
         onPicked: (time) => setEntryTime(session, time),
         firstDate: DateTime(1950),
-        // As the form, up to tomorrow; a planned dive further ahead keeps
-        // its own day.
-        lastDate: _later(DateTime.now().add(const Duration(days: 1)), entryDay),
+        // A logged dive has happened: up to tomorrow, and one already dated
+        // further ahead keeps its own day. A plan is dated as far ahead as
+        // the dive it is for (issue #5166).
+        lastDate: working.isPlanned
+            ? _planHorizon
+            : _later(DateTime.now().add(const Duration(days: 1)), entryDay),
       ),
       DiveTimeRow(
         label: l10n.diveLog_edit_row_exit,
@@ -168,11 +182,16 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
 
   static DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
 
+  /// The latest day a planned dive's entry can be picked for: as far as
+  /// the trip editor's own dates reach.
+  static final DateTime _planHorizon = DateTime(2100);
+
   /// The dive mode (edited on the Tanks card) and the dive types (edited
   /// on Details): the hero shows both, so the open card keeps them.
   List<Widget> _shownElsewhere(
     AppLocalizations l10n,
     Map<String, DiveTypeEntity> typesById,
+    DiveTypeIdOrder typeOrder,
   ) {
     final working = widget.session.working;
     return [
@@ -184,7 +203,8 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         FormRow.display(
           label: l10n.diveLog_edit_label_diveTypes,
           value: [
-            for (final id in working.diveTypeIds)
+            // The diver's own order (issue #5418); the dive keeps its own.
+            for (final id in typeOrder(working.diveTypeIds))
               diveTypeShortLabel(l10n, id, typesById: typesById),
           ].join(', '),
         ),
@@ -299,6 +319,11 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   /// Favourite, and the planned switch where the dive can take it.
   List<Widget> _flags(AppLocalizations l10n, bool? hasPrimarySource) {
     final session = widget.session;
+    final planned = session.valueOf(divePlannedField);
+    // A plan dated after tomorrow cannot have been dived: it stays planned
+    // until its entry is moved (issue #5166).
+    final heldPlanned =
+        planned && datedAfterTomorrow(session.valueOf(diveEntryField));
     return [
       FormRow.toggle(
         label: l10n.diveLog_bulkEdit_fieldFavorite,
@@ -312,8 +337,11 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         FormRow.toggle(
           key: const Key('dive_edit_planned_switch'),
           label: l10n.diveLog_edit_planned_switch,
-          helpText: l10n.diveLog_edit_planned_switchSubtitle,
-          value: session.valueOf(divePlannedField),
+          helpText: heldPlanned
+              ? l10n.diveLog_planned_datedAhead
+              : l10n.diveLog_edit_planned_switchSubtitle,
+          value: planned,
+          enabled: !heldPlanned,
           onChanged: (planned) =>
               setPlanned(session, planned, nextNumber: _nextNumber),
         )

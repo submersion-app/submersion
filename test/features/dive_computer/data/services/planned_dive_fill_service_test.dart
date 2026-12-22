@@ -4,8 +4,10 @@ import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart'
     hide Dive, DiveTank, Diver;
+import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart';
 import 'package:submersion/features/dive_computer/data/services/planned_dive_fill_service.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
@@ -62,6 +64,8 @@ void main() {
     bool reportsDecoSettings = true,
     DateTime? startTime,
     double? surfacePressure,
+    List<ProfileSample>? profile,
+    int? bottomTimeSeconds,
   }) => DownloadedDive(
     startTime: startTime ?? DateTime(2026, 6, 1, 9, 3),
     durationSeconds: 2700,
@@ -69,10 +73,13 @@ void main() {
     avgDepth: 11.2,
     minTemperature: 17,
     surfacePressure: surfacePressure,
-    profile: [
-      for (var t = 0; t <= 2700; t += 30)
-        ProfileSample(timeSeconds: t, depth: t < 2400 ? 15 : 3),
-    ],
+    bottomTimeSeconds: bottomTimeSeconds,
+    profile:
+        profile ??
+        [
+          for (var t = 0; t <= 2700; t += 30)
+            ProfileSample(timeSeconds: t, depth: t < 2400 ? 15 : 3),
+        ],
     tanks:
         tanks ??
         const [
@@ -97,6 +104,7 @@ void main() {
       id: '',
       diverId: eric,
       dateTime: dateTime ?? DateTime(2026, 6, 1, 9),
+      bottomTime: const Duration(minutes: 30),
       surfacePressure: 0.9,
       name: 'Blue Hole plan',
       notes: 'bring the camera',
@@ -151,6 +159,30 @@ void main() {
     },
   );
 
+  // Marks the diver made on the plan (issue #4909): the download replaces
+  // the measured values, so their marks go; a value it leaves stays marked.
+  test('fill clears the marks of the values it measured', () async {
+    final planned = await plannedDive();
+    await db.customStatement(
+      'UPDATE dives SET gradient_factor_low = 30, hand_set_fields = '
+      "'[\"gradientFactorLow\",\"heartRate\",\"maxDepth\",\"waterTemp\"]' "
+      'WHERE id = ?',
+      [planned.id],
+    );
+
+    await service.fill(
+      targetDiveId: planned.id,
+      dive: download(reportsDecoSettings: false),
+      computerId: computerId,
+    );
+
+    final row = await (db.select(
+      db.dives,
+    )..where((t) => t.id.equals(planned.id))).getSingle();
+    expect(row.handSetFields, '["gradientFactorLow","heartRate"]');
+    expect(row.gradientFactorLow, 30);
+  });
+
   test(
     'fill takes the surface pressure the computer measured (#4208)',
     () async {
@@ -180,6 +212,107 @@ void main() {
       expect((await dives.getDiveById(planned.id))?.surfacePressure, 0.9);
     },
   );
+
+  group('the bottom time of a fill (issue #5184)', () {
+    test('is worked out from the downloaded profile, not the runtime', () async {
+      final planned = await plannedDive();
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(),
+        computerId: computerId,
+      );
+
+      final filled = await dives.getDiveById(planned.id);
+      expect(filled?.runtime, const Duration(seconds: 2700));
+      // 15 m until t=2400, then a stop at 3 m: the last sample at or deeper than
+      // the 6 m threshold is t=2370, so the final ascent starts there.
+      expect(filled?.bottomTime, const Duration(seconds: 2370));
+    });
+
+    test('is the one the computer reported when it reports one', () async {
+      final planned = await plannedDive();
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(bottomTimeSeconds: 2100),
+        computerId: computerId,
+      );
+
+      final filled = await dives.getDiveById(planned.id);
+      expect(filled?.bottomTime, const Duration(seconds: 2100));
+    });
+
+    test('a reported one is bounded by the runtime', () async {
+      final planned = await plannedDive();
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(bottomTimeSeconds: 9000),
+        computerId: computerId,
+      );
+
+      final filled = await dives.getDiveById(planned.id);
+      expect(filled?.bottomTime, const Duration(seconds: 2700));
+    });
+
+    test('is left unset, not the plan\'s or the runtime, when the profile '
+        'gives none', () async {
+      final planned = await plannedDive();
+      expect(planned.bottomTime, const Duration(minutes: 30));
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(profile: const []),
+        computerId: computerId,
+      );
+
+      final filled = await dives.getDiveById(planned.id);
+      expect(filled?.runtime, const Duration(seconds: 2700));
+      expect(filled?.bottomTime, isNull);
+    });
+
+    test('keeps one the diver set by hand, mark and all, when the profile '
+        'gives none', () async {
+      final planned = await plannedDive();
+      await db.customStatement(
+        'UPDATE dives SET hand_set_fields = \'["bottomTime"]\' WHERE id = ?',
+        [planned.id],
+      );
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(profile: const []),
+        computerId: computerId,
+      );
+
+      final row = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals(planned.id))).getSingle();
+      expect(row.bottomTime, 30 * 60);
+      expect(row.handSetFields, '["bottomTime"]');
+    });
+
+    test('replaces one the diver set by hand when it measures one', () async {
+      final planned = await plannedDive();
+      await db.customStatement(
+        'UPDATE dives SET hand_set_fields = \'["bottomTime"]\' WHERE id = ?',
+        [planned.id],
+      );
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(),
+        computerId: computerId,
+      );
+
+      final row = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals(planned.id))).getSingle();
+      expect(row.bottomTime, 2370);
+      expect(row.handSetFields, isNull);
+    });
+  });
 
   // Dive times are the wall clock flagged UTC, in the app and so here: a local
   // DateTime reads back as another day in a zone far from UTC.
@@ -387,6 +520,91 @@ void main() {
     expect(filled?.tanks.single.startPressure, 200);
     expect(filled?.tanks.single.endPressure, 60);
     expect(filled?.tanks.single.volume, 12);
+  });
+
+  // A cylinder value the diver planned by hand is the computer's once the
+  // download reports it, as the dive's own values are (issue #5057).
+  group('cylinder marks', () {
+    Future<String?> marksAfterFill(List<DownloadedTank> tanks) async {
+      final planned = await plannedDive();
+      await db.customStatement(
+        "UPDATE dive_tanks SET start_pressure = 220, hand_set_fields = "
+        "'[\"gasMix\",\"startPressure\",\"volume\"]' WHERE dive_id = ?",
+        [planned.id],
+      );
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(tanks: tanks),
+        computerId: computerId,
+      );
+      final row = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.diveId.equals(planned.id))).getSingle();
+      return row.handSetFields;
+    }
+
+    test('a planned value the download reports loses its mark', () async {
+      expect(
+        await marksAfterFill(const [
+          DownloadedTank(
+            index: 0,
+            o2Percent: 32,
+            startPressure: 200,
+            endPressure: 60,
+          ),
+        ]),
+        '["gasMix","volume"]',
+      );
+    });
+
+    test('a planned value the download does not report keeps it', () async {
+      expect(
+        await marksAfterFill(const [
+          DownloadedTank(index: 0, o2Percent: 32, endPressure: 60),
+        ]),
+        '["gasMix","startPressure","volume"]',
+      );
+    });
+  });
+
+  test('end pressures follow the switch of the diver the plan belongs '
+      'to', () async {
+    // A live download is parsed with the active diver's "Tank pressure at
+    // surfacing" switch; the plan's own diver decides (issue #5000).
+    final asked = <String?>[];
+    final owned = PlannedDiveFillService(
+      importService: DiveImportService(
+        repository: DiveComputerRepository(),
+        diveRepository: dives,
+        trimTankPressureAtSurfacingForImports: (diverId) async {
+          asked.add(diverId);
+          return false;
+        },
+      ),
+    );
+    final planned = await plannedDive();
+
+    await owned.fill(
+      targetDiveId: planned.id,
+      dive: download(
+        tanks: const [
+          DownloadedTank(
+            index: 0,
+            o2Percent: 32,
+            startPressure: 200,
+            endPressure: 61,
+            volumeLiters: 12,
+            surfacingEnd: SurfacingEndPressure(asLogged: 4, atSurfacing: 61),
+          ),
+        ],
+      ),
+      computerId: computerId,
+    );
+
+    final filled = await dives.getDiveById(planned.id);
+    expect(filled?.tanks.single.endPressure, 4);
+    expect(asked, isNotEmpty);
+    expect(asked.toSet(), {eric});
   });
 
   test('an unmatched downloaded tank is added', () async {

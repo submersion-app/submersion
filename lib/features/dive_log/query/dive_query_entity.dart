@@ -4,11 +4,14 @@ import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/registry/query_relation.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/derived_metrics.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/dive_log/query/dive_child_query_entities.dart';
 import 'package:submersion/features/dive_log/query/dive_number_query.dart';
 import 'package:submersion/features/dive_log/query/dive_word_meanings.dart';
@@ -107,6 +110,7 @@ QueryField _num(
   String? emptySql,
   ({String low, String high})? rangeSql,
   int? displayDecimals,
+  double? finerBelow,
   List<String> tables = const [],
 }) => QueryField(
   key: key,
@@ -119,6 +123,7 @@ QueryField _num(
   sanity: sanity,
   rangeSql: rangeSql,
   displayDecimals: displayDecimals,
+  finerBelow: finerBelow,
   tables: tables,
 );
 
@@ -241,7 +246,8 @@ String _derived(String column) =>
 /// average depth, and on a CCR or SCR dive (issue #3673).
 final String kDiveSacSql =
     '(CASE WHEN ${measuredRuntimeSecondsSql('{r}')} > 0 '
-    'AND {r}.avg_depth > 0 THEN ${diveSacPressureSql('{r}')} END)';
+    'AND ${gasUseDepthKnownSql('{r}')} '
+    'THEN ${diveSacPressureSql('{r}')} END)';
 
 /// [measuredRuntimeTables] as a field's table list (issue #3537).
 const List<String> _measuredRuntimeTables = [...measuredRuntimeTables];
@@ -261,9 +267,13 @@ final QueryEntity diveQueryEntity = QueryEntity(
     "search_fold({r}.boat_name) LIKE ? ESCAPE '\\'",
     "search_fold({r}.boat_captain) LIKE ? ESCAPE '\\'",
     "search_fold({r}.surface_conditions) LIKE ? ESCAPE '\\'",
+    // The city and island lead the site's location in the dive list
+    // (#5277), so a search for the town finds the dive.
     'EXISTS (SELECT 1 FROM dive_sites ts WHERE ts.id = {r}.site_id '
         "AND (search_fold(ts.name) LIKE ? ESCAPE '\\' OR search_fold(ts.country) LIKE ? ESCAPE '\\' "
-        "OR search_fold(ts.region) LIKE ? ESCAPE '\\'))",
+        "OR search_fold(ts.region) LIKE ? ESCAPE '\\' "
+        "OR search_fold(ts.city) LIKE ? ESCAPE '\\' "
+        "OR search_fold(ts.island) LIKE ? ESCAPE '\\'))",
     'EXISTS (SELECT 1 FROM dive_centers tc WHERE tc.id = {r}.dive_center_id '
         "AND search_fold(tc.name) LIKE ? ESCAPE '\\')",
     'EXISTS (SELECT 1 FROM dive_buddies tdb JOIN buddies tb '
@@ -451,8 +461,10 @@ final QueryEntity diveQueryEntity = QueryEntity(
       'visibility',
       '{r}.visibility_meters',
       dimension: FieldDimension.depth,
-      // Listed in whole metres or feet, not a depth's tenth.
+      // Listed in whole metres or feet from 2 up, with a tenth below
+      // (issue #5214), not a depth's tenth throughout.
       displayDecimals: 0,
+      finerBelow: visibilityDecimalBelow,
       // A band pick stores a range instead (issue #3226).
       rangeSql: (
         low: '{r}.visibility_min_meters',
@@ -463,6 +475,20 @@ final QueryEntity diveQueryEntity = QueryEntity(
           'AND {r}.visibility_min_meters IS NULL '
           'AND {r}.visibility_max_meters IS NULL '
           "AND ({r}.visibility IS NULL OR TRIM({r}.visibility) = ''))",
+    ),
+    _num(
+      'swell',
+      '{r}.swell_height',
+      dimension: FieldDimension.depth,
+      // Shown and typed to a tenth (issue #5197).
+      displayDecimals: 1,
+      sanity: (min: 0, max: 30),
+      // A band pick stores a range instead.
+      rangeSql: (low: '{r}.swell_min_meters', high: '{r}.swell_max_meters'),
+      emptySql:
+          '({r}.swell_height IS NULL '
+          'AND {r}.swell_min_meters IS NULL '
+          'AND {r}.swell_max_meters IS NULL)',
     ),
     _num(
       'rating',
@@ -522,6 +548,17 @@ final QueryEntity diveQueryEntity = QueryEntity(
       tables: kTankConfigurationTables,
     ),
     for (final extra in TankConfigurationExtra.values) _tankExtra(extra),
+    // The dive's gas class from its bottom gas (issue #5510), as Insights
+    // counts it: a deco or stage bottle does not make an air dive nitrox.
+    QueryField(
+      key: 'gas',
+      type: FieldType.enumName,
+      sql: diveGasClassSql('{r}'),
+      emptySql: "${diveGasClassSql('{r}')} IS NULL",
+      labelKey: _label('gas'),
+      enumValues: _names(DiveGasClass.values),
+      tables: kDiveGasClassTables,
+    ),
     _num(
       'sac',
       kDiveSacSql,

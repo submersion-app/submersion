@@ -415,7 +415,7 @@ void main() {
         .insert(
           DocumentsCompanion.insert(
             id: 'doc',
-            diverId: 'd1',
+            diverId: const Value('d1'),
             equipmentId: const Value('from'),
             type: 'receipt',
             createdAt: 0,
@@ -535,6 +535,137 @@ void main() {
 
       expect(await coverOf('into'), 'm-from');
     });
+  });
+
+  group('seller (issue #5140)', () {
+    Future<EquipmentData> row(String id) =>
+        (db.select(db.equipment)..where((t) => t.id.equals(id))).getSingle();
+
+    Future<void> retailer(String id, String name) => db
+        .into(db.equipmentAttributes)
+        .insert(
+          EquipmentAttributesCompanion.insert(
+            id: 'attr_${id}_retailer',
+            equipmentId: id,
+            attrKey: 'retailer',
+            valueText: Value(name),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+
+    Future<void> soldBy(String id, String buddyId) =>
+        (db.update(db.equipment)..where((t) => t.id.equals(id))).write(
+          EquipmentCompanion(sellerBuddyId: Value(buddyId)),
+        );
+
+    test('fold takes the folded seller when the survivor has none', () async {
+      await soldBy('from', 'anna');
+      await retailer('from', 'Anna Berg');
+
+      await fold();
+
+      expect((await row('into')).sellerBuddyId, 'anna');
+    });
+
+    test('fold keeps the survivor typed seller', () async {
+      await retailer('into', 'Dive Shop Ltd');
+      await soldBy('from', 'anna');
+      await retailer('from', 'Anna Berg');
+
+      await fold();
+
+      expect((await row('into')).sellerBuddyId, isNull);
+    });
+
+    test('fold keeps the survivor linked seller', () async {
+      await soldBy('into', 'lars');
+      await retailer('into', 'Lars Holm');
+      await soldBy('from', 'anna');
+
+      await fold();
+
+      expect((await row('into')).sellerBuddyId, 'lars');
+    });
+  });
+
+  test('a configuration cylinder naming the folded transmitter names the '
+      'surviving one, staged (issue #5323)', () async {
+    await db
+        .into(db.cylinderConfigs)
+        .insert(
+          CylinderConfigsCompanion.insert(
+            id: 'cfg',
+            diverId: const Value('d1'),
+            name: 'Doubles',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await db
+        .into(db.cylinderConfigItems)
+        .insert(
+          CylinderConfigItemsCompanion.insert(
+            id: 'cyl',
+            configId: 'cfg',
+            tankRole: 'twinSet',
+            transmitterEquipmentId: const Value('from'),
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+
+    expect(await fold(), isTrue);
+
+    final cylinder = await (db.select(
+      db.cylinderConfigItems,
+    )..where((t) => t.id.equals('cyl'))).getSingle();
+    expect(cylinder.transmitterEquipmentId, 'into');
+    expect(cylinder.updatedAt, greaterThan(0));
+    expect(await pending('cylinderConfigItems'), contains('cyl'));
+  });
+
+  test('a configuration that already names the surviving transmitter drops '
+      'the folded one rather than naming it twice', () async {
+    await db
+        .into(db.cylinderConfigs)
+        .insert(
+          CylinderConfigsCompanion.insert(
+            id: 'cfg',
+            diverId: const Value('d1'),
+            name: 'Sidemount',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    for (final (id, item, order) in [
+      ('left', 'from', 0),
+      ('right', 'into', 1),
+    ]) {
+      await db
+          .into(db.cylinderConfigItems)
+          .insert(
+            CylinderConfigItemsCompanion.insert(
+              id: id,
+              configId: 'cfg',
+              sortOrder: Value(order),
+              tankRole: 'sidemountLeft',
+              transmitterEquipmentId: Value(item),
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+    }
+
+    expect(await fold(), isTrue);
+
+    final cylinders = {
+      for (final row in await db.select(db.cylinderConfigItems).get())
+        row.id: row.transmitterEquipmentId,
+    };
+    expect(cylinders, {'left': null, 'right': 'into'});
+    expect(await pending('cylinderConfigItems'), contains('left'));
+    expect(await tombstones('cylinderConfigItems'), isEmpty);
   });
 
   test("another diver's item is never folded", () async {

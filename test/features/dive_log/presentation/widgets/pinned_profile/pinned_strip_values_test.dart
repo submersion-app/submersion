@@ -170,6 +170,30 @@ void main() {
       expect((v.deco as StopSlot).depthMeters, 6);
     });
 
+    // On DC the strip draws no NDL in a gap of the computer's readings, so
+    // the readout does not show the model's there either (#5299).
+    test("a gap in the computer's NDL gives unknown", () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(
+          ndlCurve: [5940, 5940, 2400, 1320, 5940],
+          recordedNdlCurve: [5940, 5940, 2400, null, 5940],
+        ),
+        cursorIndex: 3,
+      )!;
+      expect(v.deco, isA<UnknownDecoSlot>());
+    });
+
+    test('a hidden NDL gives unknown', () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(ndlCurve: [5940, 5940, 2400, 1320, 5940]),
+        cursorIndex: 3,
+        hidesNdl: true,
+      )!;
+      expect(v.deco, isA<UnknownDecoSlot>());
+    });
+
     test('in deco with no stops listed gives unknown', () {
       final inDeco = analysis.copyWith(
         decoStatuses: [for (var i = 0; i < 5; i++) _status(ndl: -1)],
@@ -348,6 +372,19 @@ void main() {
       expect(rows[4].value, '5.1m');
       expect(rows[3].bulletColor, decoStopBandColor);
       expect(rows[4].bulletColor, ProfileMetricColors.ceiling);
+    });
+
+    test('hidden stops leave out the Deco stop row, as the chart does '
+        '(#5288)', () {
+      const v = PinnedStripValues(
+        runtimeSeconds: 1860,
+        depthMeters: 6,
+        ppO2Bar: 0.34,
+        deco: StopSlot(depthMeters: 6, durationSeconds: 210),
+        ceilingMeters: 5.1,
+      );
+      final rows = pinnedStripTooltipRows(v, metric, l10n, hidesStops: true);
+      expect(labels(rows), ['Time', 'Depth', 'ppO2', 'Ceiling']);
     });
 
     test('a stop shows its depth and rounded-up minutes', () {

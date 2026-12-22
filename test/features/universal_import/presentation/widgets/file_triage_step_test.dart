@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -55,6 +57,41 @@ void main() {
     );
     expect(find.text('Import with Suunto importer'), findsOneWidget);
     expect(find.textContaining('CSV files'), findsNothing);
+  });
+
+  // A browser pick has no path, only the bytes it was read into (#5439).
+  testWidgets('offers the Suunto importer for path-less picks', (tester) async {
+    PickedImportFile inMemory(String name) => PickedImportFile(
+      name: name,
+      bytes: Uint8List.fromList('{}'.codeUnits),
+      detection: const DetectionResult(
+        format: ImportFormat.suuntoJson,
+        confidence: 1,
+      ),
+      status: ImportFileStatus.excludedCsv,
+    );
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container
+        .read(universalImportNotifierProvider.notifier)
+        .debugSetFilesForTest([inMemory('a.json'), inMemory('b.json')]);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: FileTriageStep()),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey('triage-import-with-suunto')),
+      findsOneWidget,
+    );
   });
 
   // A hand-off file is excluded from the batch like a CSV, but it is not a

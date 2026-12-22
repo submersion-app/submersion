@@ -279,9 +279,11 @@ void main() {
       );
       expect(rows[ids.edit]!.isPrimary, isFalse);
       expect(rows[ids.edit]!.isEdit, isTrue);
-      expect(rows.containsKey(ids.original), isFalse);
+      expect(rows[ids.original]!.isPrimary, isFalse);
+      expect(await series.parentSeriesIdOf(ids.edit), ids.original);
       final fresh = rows.values.where(
-        (r) => r.id != ids.edit && r.sourceId == 'comp-a',
+        (r) =>
+            r.id != ids.original && r.id != ids.edit && r.sourceId == 'comp-a',
       );
       expect(fresh.single.sampleCount, 4);
       expect(fresh.single.isPrimary, isTrue);
@@ -291,7 +293,7 @@ void main() {
     test('a re-parse keeps an older demoted edit beneath a live one', () async {
       await seedDive();
       await seedSource('comp-a', withRawData: true);
-      await seedParse('comp-a');
+      final original = await seedParse('comp-a');
       final first = await saveEdit();
       final second = await saveEdit();
 
@@ -308,7 +310,12 @@ void main() {
       final rows = await rowsById();
       expect(rows[first]!.isPrimary, isFalse);
       expect(rows[second]!.isPrimary, isTrue);
-      final fresh = rows.values.where((r) => r.isEdit == false);
+      expect(rows[original]!.isPrimary, isFalse);
+      expect(await series.parentSeriesIdOf(first), original);
+      expect(await series.parentSeriesIdOf(second), first);
+      final fresh = rows.values.where(
+        (r) => r.isEdit == false && r.id != original,
+      );
       expect(fresh.single.isPrimary, isFalse);
     });
 

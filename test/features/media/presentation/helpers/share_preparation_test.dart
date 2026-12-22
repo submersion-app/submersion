@@ -48,6 +48,8 @@ class _FakeEncoder implements ColorEncoder {
     required ColorTimeline timeline,
     ColorEncodeCancel? cancel,
     void Function(double fraction)? onProgress,
+    OverlayTimeline? overlay,
+    int? outputShortSide,
   }) async {
     calls.add((source: source.path, output: output.path, timeline: timeline));
     final outcome = outcomes[calls.length - 1];

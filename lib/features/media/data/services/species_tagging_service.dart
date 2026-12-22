@@ -1,3 +1,5 @@
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
@@ -53,7 +55,7 @@ class SpeciesTaggingService {
     if (diveId == null) {
       return _tags.addTag(mediaId: mediaId, speciesId: speciesId);
     }
-    final sightingId = await _sightingIdFor(diveId, speciesId);
+    final sightingId = await sightingIdFor(diveId, speciesId);
     return _tags.addTag(
       mediaId: mediaId,
       speciesId: speciesId,
@@ -143,7 +145,7 @@ class SpeciesTaggingService {
     String? sightingId;
     if (tag.sightingId == null) {
       final diveId = (await _media.getMediaById(mediaId))?.diveId;
-      if (diveId != null) sightingId = await _sightingIdFor(diveId, speciesId);
+      if (diveId != null) sightingId = await sightingIdFor(diveId, speciesId);
     }
     await _tags.confirmTag(
       mediaId: mediaId,
@@ -234,6 +236,39 @@ class SpeciesTaggingService {
     }
   }
 
+  /// Moves [mediaIds] onto [diveId] (`MediaRepository.reassignMediaToDive`)
+  /// and takes their species tags along (issue #5122), as one History entry
+  /// labelled as a move.
+  ///
+  /// A confirmed or hand tag gets the new dive's sighting of its species,
+  /// found or created: the rule [tagPhoto] follows for a photo already on a
+  /// dive. An unconfirmed tag the app applied links only to a sighting the
+  /// diver logged on the new dive, else to none, so confirming it later
+  /// creates one there. Sightings on the old dive stay: untagging never
+  /// removes a sighting, and neither does a move.
+  Future<void> moveMediaToDive(List<String> mediaIds, String diveId) async {
+    if (mediaIds.isEmpty) return;
+    await ChangeLogScope.bulk(
+      DatabaseService.instance.databaseOrNull,
+      label: ChangeLogLabels.moveMedia,
+      body: () async {
+        await _media.reassignMediaToDive(mediaIds, diveId);
+        for (final mediaId in mediaIds) {
+          for (final tag in await _tags.getTagsForMedia(mediaId)) {
+            final sightingId = tag.unconfirmed
+                ? await _existingSightingId(diveId, tag.speciesId)
+                : await sightingIdFor(diveId, tag.speciesId);
+            await _tags.setTagSighting(
+              mediaId: mediaId,
+              speciesId: tag.speciesId,
+              sightingId: sightingId,
+            );
+          }
+        }
+      },
+    );
+  }
+
   Future<String?> _existingSightingId(String diveId, String speciesId) async {
     final sightings = await _species.getSightingsForDive(diveId);
     for (final sighting in sightings) {
@@ -242,12 +277,21 @@ class SpeciesTaggingService {
     return null;
   }
 
-  Future<String> _sightingIdFor(String diveId, String speciesId) async {
+  /// The sighting of [speciesId] on [diveId], logged now when the dive has
+  /// none: what a tag on a dive photo links, by hand or confirmed. [newId]
+  /// is the id a sighting logged now gets, for a caller every device runs
+  /// alike (a merge); otherwise a new one.
+  Future<String> sightingIdFor(
+    String diveId,
+    String speciesId, {
+    String? newId,
+  }) async {
     final existing = await _existingSightingId(diveId, speciesId);
     if (existing != null) return existing;
     final created = await _species.addSighting(
       diveId: diveId,
       speciesId: speciesId,
+      id: newId,
     );
     return created.id;
   }

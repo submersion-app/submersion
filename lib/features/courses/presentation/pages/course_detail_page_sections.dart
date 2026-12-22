@@ -1,26 +1,26 @@
 part of 'course_detail_page.dart';
 
 /// The course page's read sections, each a card that the editing host
-/// frames where the page edits in place (issue #4527, phase 3).
+/// frames (issue #4527, phase 3).
 extension _CourseDetailSections on _CourseDetailContent {
-  Widget _buildStatusCard(BuildContext context) {
+  Widget _buildStatusCard(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final statusAccent = courseStatusAccent(
       colorScheme,
       completed: course.isCompleted,
     );
-    final statusLabel = course.isCompleted
-        ? context.l10n.courses_status_completed
-        : context.l10n.courses_status_inProgress;
-    final durationLabel = course.durationDays != null
-        ? context.l10n.courses_status_durationDays(course.durationDays!)
-        : context.l10n.courses_status_daysSinceStart(course.daysSinceStart);
+    final text = CourseStatusText(
+      context.l10n,
+      course,
+      today: ref.watch(courseTodayProvider),
+    );
+    final statusLabel = text.status;
+    final timingLabel = text.timing;
 
     return Semantics(
-      label: context.l10n.courses_status_semanticLabel(
-        statusLabel,
-        durationLabel,
-      ),
+      label: timingLabel == null
+          ? statusLabel
+          : context.l10n.courses_status_semanticLabel(statusLabel, timingLabel),
       child: Card(
         color: courseStatusSurface(colorScheme, completed: course.isCompleted),
         // The card colour above is already blended onto the theme surface;
@@ -47,21 +47,21 @@ extension _CourseDetailSections on _CourseDetailContent {
                         color: statusAccent,
                       ),
                     ),
-                    Text(
-                      durationLabel,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                    if (timingLabel != null)
+                      Text(
+                        timingLabel,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
-              if (_editing)
-                RecordCardPencil(
-                  cardTitle: CourseCardId.status.localizedDisplayName(
-                    context.l10n,
-                  ),
+              RecordCardPencil(
+                cardTitle: CourseCardId.status.localizedDisplayName(
+                  context.l10n,
                 ),
+              ),
             ],
           ),
         ),
@@ -81,7 +81,7 @@ extension _CourseDetailSections on _CourseDetailContent {
                 context,
                 context.l10n.courses_section_details,
                 Icons.school,
-                editing: _editing,
+                editing: true,
               ),
               const SizedBox(height: 12),
               _buildDetailRow(
@@ -119,21 +119,20 @@ extension _CourseDetailSections on _CourseDetailContent {
     );
   }
 
-  /// Whether the Instructor card is on the page. Where the page edits in
-  /// place, any of its values shows it (issue #4527); before, only a name.
-  bool _showsInstructor() => _editing
-      ? course.instructorName != null ||
-            course.instructorNumber != null ||
-            course.instructorId != null ||
-            _shows(CourseCardId.instructor)
-      : course.instructorName != null;
+  /// Whether the Instructor card is on the page: any of its values shows
+  /// it (issue #4527).
+  bool _showsInstructor() =>
+      course.instructorName != null ||
+      course.instructorNumber != null ||
+      course.instructorId != null ||
+      _shows(CourseCardId.instructor);
 
   Widget _buildInstructorCard(BuildContext context, WidgetRef ref) {
     final instructorId = course.instructorId;
     // With no name written, the buddy picked names the instructor.
     final name =
         course.instructorName ??
-        (_editing && instructorId != null
+        (instructorId != null
             ? ref.watch(buddyByIdProvider(instructorId)).value?.name
             : null);
     return Card(
@@ -147,7 +146,7 @@ extension _CourseDetailSections on _CourseDetailContent {
                 context,
                 context.l10n.courses_section_instructor,
                 Icons.person,
-                editing: _editing,
+                editing: true,
               ),
               const SizedBox(height: 12),
               if (name != null)
@@ -254,7 +253,7 @@ extension _CourseDetailSections on _CourseDetailContent {
               context,
               context.l10n.courses_section_notes,
               Icons.notes,
-              editing: _editing,
+              editing: true,
             ),
             const SizedBox(height: 12),
             MarkdownNotesView(course.notes),
@@ -290,7 +289,7 @@ extension _CourseDetailSections on _CourseDetailContent {
   }
 
   Widget _buildCertificationSection(BuildContext context, WidgetRef ref) {
-    final session = host?.maybeEditController?.session;
+    final session = host.maybeEditController?.session;
     if (session == null) return _certificationCard(context, ref);
     // What the sitting holds is drawn as it changes, and only then: not on
     // every keystroke in another card.
@@ -305,10 +304,7 @@ extension _CourseDetailSections on _CourseDetailContent {
     // The retained value, so a reload after a link change keeps the rows on
     // screen; nothing on the very first load, since an empty course shows no
     // section at all. In a sitting, the sitting's list once it is read.
-    final host = this.host;
-    final certs = host != null
-        ? host._certificationsInSitting(certsAsync.value)
-        : certsAsync.value;
+    final certs = host._certificationsInSitting(certsAsync.value);
     final failed = certs == null && certsAsync.hasError;
     final showsEmpty = _shows(CourseCardId.earnedCertifications);
     if (!failed && (certs == null || certs.isEmpty) && !showsEmpty) {
@@ -330,7 +326,7 @@ extension _CourseDetailSections on _CourseDetailContent {
                     context,
                     context.l10n.courses_section_earnedCertifications,
                     Icons.card_membership,
-                    editing: _editing,
+                    editing: true,
                   ),
                   const SizedBox(height: 12),
                   if (failed)
@@ -365,10 +361,7 @@ extension _CourseDetailSections on _CourseDetailContent {
       // photo keeps its last frame while new bytes decode.
       key: ValueKey(cert.id),
       contentPadding: EdgeInsets.zero,
-      leading: CourseCertificationThumbnail(
-        certification: cert,
-        agencyName: agency,
-      ),
+      leading: CourseCertificationThumbnail(certification: cert),
       // Not cert.name: a certification with no custom title stores an empty
       // name and is titled by its level (#3436).
       title: Text(

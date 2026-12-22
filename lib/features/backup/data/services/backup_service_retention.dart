@@ -153,7 +153,15 @@ extension BackupServiceRetention on BackupService {
   ///
   /// Only cloud copies are deleted. A record in this device's history whose
   /// cloud copy went keeps its local copy, or is removed when it had none.
-  Future<int> applyCrossDeviceRetention(CrossDeviceRetentionPlan plan) async {
+  ///
+  /// Runs one at a time with this device's other prunes, as it updates the
+  /// same history (PR #5305 review).
+  Future<int> applyCrossDeviceRetention(CrossDeviceRetentionPlan plan) =>
+      _oneAtATime(() => _applyCrossDeviceRetention(plan));
+
+  /// [applyCrossDeviceRetention] for a caller that already runs under
+  /// [BackupServicePruning._oneAtATime]: taking it again would wait on itself.
+  Future<int> _applyCrossDeviceRetention(CrossDeviceRetentionPlan plan) async {
     final provider = _cloudProvider;
     if (provider == null || (plan.isEmpty && plan.orphanMarkers.isEmpty)) {
       return 0;
@@ -246,7 +254,8 @@ extension BackupServiceRetention on BackupService {
         keepCount,
         listing: listing,
       );
-      if (plan != null) await applyCrossDeviceRetention(plan);
+      // Called from a prune that already runs one at a time.
+      if (plan != null) await _applyCrossDeviceRetention(plan);
     } catch (e, st) {
       _log.warning(
         'Cross-device prune failed; retried next prune',

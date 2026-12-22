@@ -81,6 +81,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_ccrSetpointLow,
     FieldKind.partialPressure,
   ),
+  'ccrSetpointSwitchDepth': ConflictField(
+    (l) => l.settings_conflict_field_ccrSetpointSwitchDepth,
+    FieldKind.depth,
+  ),
   'certificationListViewMode': ConflictField(
     (l) => l.settings_appearance_listView_certifications,
     FieldKind.enumValue,
@@ -232,6 +236,14 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_defaultShowComputerRmv,
     FieldKind.boolean,
   ),
+  'defaultShowTrim': ConflictField(
+    (l) => l.settings_conflict_field_defaultShowTrim,
+    FieldKind.boolean,
+  ),
+  'defaultShowDecoZone': ConflictField(
+    (l) => l.settings_conflict_field_defaultShowDecoZone,
+    FieldKind.boolean,
+  ),
   'defaultShowO2CellMv': ConflictField(
     (l) => l.settings_conflict_field_defaultShowO2CellMv,
     FieldKind.boolean,
@@ -337,6 +349,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_equipmentDefaultStatuses,
     FieldKind.enumValue,
     enumLabel: equipmentDefaultStatusesLabeler,
+  ),
+  'equipmentDetailSections': ConflictField(
+    (l) => l.settings_conflict_field_equipmentDetailSections,
+    FieldKind.opaque,
   ),
   'equipmentListViewMode': ConflictField(
     (l) => l.settings_conflict_field_equipmentListViewMode,
@@ -447,8 +463,16 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_hasAcceptedPlanningDisclaimer,
     FieldKind.boolean,
   ),
+  'preferredCurrencyCodes': ConflictField(
+    (l) => l.settings_conflict_field_preferredCurrencyCodes,
+    FieldKind.opaque,
+  ),
   'favouriteDiveTypeIds': ConflictField(
     (l) => l.settings_conflict_field_favouriteDiveTypeIds,
+    FieldKind.opaque,
+  ),
+  'diveTypeOrder': ConflictField(
+    (l) => l.settings_conflict_field_diveTypeOrder,
     FieldKind.opaque,
   ),
   'hiddenBuiltInIds': ConflictField(
@@ -483,6 +507,14 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_appearance_mapStyle,
     FieldKind.enumValue,
     enumLabel: mapStyleLabeler,
+  ),
+  'mapNoaaCharts': ConflictField(
+    (l) => l.settings_conflict_field_mapNoaaCharts,
+    FieldKind.boolean,
+  ),
+  'mapSeamarks': ConflictField(
+    (l) => l.settings_conflict_field_mapSeamarks,
+    FieldKind.boolean,
   ),
   'maxO2DepthEnabled': ConflictField(
     (l) => l.settings_conflict_field_maxO2DepthEnabled,
@@ -654,6 +686,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_appearance_metricsFollowViewport,
     FieldKind.boolean,
   ),
+  'profileZoomTimeOnly': ConflictField(
+    (l) => l.settings_appearance_zoomTimeOnly_conflict,
+    FieldKind.boolean,
+  ),
   'pscrRatio': ConflictField(
     (l) => l.plannerCanvas_pscr_ratio,
     FieldKind.number,
@@ -762,6 +798,22 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_showCountryFlags,
     FieldKind.boolean,
   ),
+  'showDiveCountryFlags': ConflictField(
+    (l) => l.settings_conflict_field_showDiveCountryFlags,
+    FieldKind.boolean,
+  ),
+  'showBuddyCountryFlags': ConflictField(
+    (l) => l.settings_conflict_field_showBuddyCountryFlags,
+    FieldKind.boolean,
+  ),
+  'showTripCountryFlags': ConflictField(
+    (l) => l.settings_conflict_field_showTripCountryFlags,
+    FieldKind.boolean,
+  ),
+  'showDiveCenterCountryFlags': ConflictField(
+    (l) => l.settings_conflict_field_showDiveCenterCountryFlags,
+    FieldKind.boolean,
+  ),
   'showMaxDepthMarker': ConflictField(
     (l) => l.settings_conflict_field_showMaxDepthMarker,
     FieldKind.boolean,
@@ -852,9 +904,45 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_useDiveComputerCnsData,
     FieldKind.boolean,
   ),
+  'visibilityScaleBrackishExcellentM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleBrackishExcellentM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleBrackishGoodM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleBrackishGoodM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleBrackishModerateM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleBrackishModerateM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleBrackishPreset': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleBrackishPreset,
+    FieldKind.enumValue,
+    enumLabel: visibilityScalePresetLabeler,
+    nullLabel: (l) => l.settings_visibilityScale_sameAsSalt,
+  ),
   'visibilityScaleExcellentM': ConflictField(
     (l) => l.settings_conflict_field_visibilityScaleExcellentM,
     FieldKind.distance,
+  ),
+  'visibilityScaleFreshExcellentM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleFreshExcellentM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleFreshGoodM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleFreshGoodM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleFreshModerateM': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleFreshModerateM,
+    FieldKind.distance,
+  ),
+  'visibilityScaleFreshPreset': ConflictField(
+    (l) => l.settings_conflict_field_visibilityScaleFreshPreset,
+    FieldKind.enumValue,
+    enumLabel: visibilityScalePresetLabeler,
+    nullLabel: (l) => l.settings_visibilityScale_sameAsSalt,
   ),
   'visibilityScaleGoodM': ConflictField(
     (l) => l.settings_conflict_field_visibilityScaleGoodM,

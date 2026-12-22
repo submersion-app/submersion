@@ -1,10 +1,13 @@
-import 'dart:typed_data';
+import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
-import 'package:submersion/features/certifications/presentation/pages/certification_edit_page.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_form_widgets.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../helpers/mock_providers.dart';
 import '../../helpers/test_app.dart';
@@ -15,97 +18,225 @@ Uint8List _jpeg(int width, int height) {
   return Uint8List.fromList(img.encodeJpg(image, quality: 90));
 }
 
-/// Pumps the edit page with the platform picker replaced.
-Future<void> _pump(
+/// One card photo pick: whether the platform picker was reached, and what
+/// the pick returned.
+typedef _Pick = ({Future<void> reached, Future<Uint8List?> photo});
+
+/// Pumps a button that picks a card photo through [pick], as the card
+/// photos editor does.
+Future<_Pick> _pump(
   WidgetTester tester,
-  Future<({Uint8List bytes, String name})?> Function(ImageSource)? pick,
+  Future<({Uint8List bytes, String name})?> Function(ImageSource) pick,
 ) async {
+  final reached = Completer<void>();
+  final photo = Completer<Uint8List?>();
   await tester.pumpWidget(
     testApp(
       overrides: await getBaseOverrides(),
       locale: const Locale('en'),
-      child: CertificationEditPage(pickPhotoOverride: pick),
+      child: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => photo.complete(
+              pickCertificationCardPhoto(
+                context,
+                pickOverride: (source) {
+                  reached.complete();
+                  return pick(source);
+                },
+              ),
+            ),
+            child: const Text('pick'),
+          ),
+        ),
+      ),
     ),
   );
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 300));
+  return (reached: reached.future, photo: photo.future);
 }
 
-/// Taps the front card-photo slot, chooses Gallery from the source sheet, and
-/// settles the encode isolate.
-///
-/// The card tap only opens the camera/gallery sheet; the injected picker is
-/// not reached until a source is chosen.
-Future<void> _pickFront(WidgetTester tester) async {
-  await tester.ensureVisible(find.text('Front').first);
-  await tester.pump();
-  await tester.tap(find.text('Front').first, warnIfMissed: false);
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 400));
-
+/// Opens the source sheet, chooses Gallery, and waits for the encode, which
+/// runs on a real isolate: what the pick returned.
+Future<Uint8List?> _pickFromGallery(WidgetTester tester, _Pick pick) async {
+  await tester.tap(find.text('pick'));
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Choose from Gallery'));
+  await tester.pump();
 
-  // runAsync: the encode runs on a real isolate via compute, which fakeAsync
-  // cannot drive.
-  for (var i = 0; i < 20; i++) {
+  // The pick's own steps run in the test's fake zone and its encode on a
+  // real isolate, so real waits (runAsync) alternate with pumps. A loaded
+  // runner can take seconds over the encode: the bound is generous, and
+  // the wait ends as soon as the pick does.
+  Uint8List? photo;
+  var done = false;
+  unawaited(
+    pick.photo.then((p) {
+      photo = p;
+      done = true;
+    }),
+  );
+  for (var i = 0; i < 500 && !done; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
     await tester.pump();
   }
+  expect(done, isTrue, reason: 'the pick finished');
+  return photo;
 }
 
+/// A certification card photo is picked, then encoded to the stored size,
+/// on every platform (issue #4527, phase 3: the card photos editor's pick).
 void main() {
-  testWidgets('a cancelled pick leaves the card photo unset', (tester) async {
-    var called = 0;
-    await _pump(tester, (source) async {
-      called++;
-      return null;
-    });
+  final l = AppLocalizationsEn();
 
-    await _pickFront(tester);
+  testWidgets('a cancelled pick returns no photo', (tester) async {
+    final pick = await _pump(tester, (source) async => null);
+
+    final photo = await _pickFromGallery(tester, pick);
 
     // The override was reached and its null return handled cleanly.
-    expect(called, 1);
+    var reached = false;
+    unawaited(pick.reached.then((_) => reached = true));
+    await tester.pump();
+    expect(reached, isTrue);
+    expect(photo, isNull);
     expect(tester.takeException(), isNull);
-    expect(find.byType(Image), findsNothing);
   });
 
-  testWidgets('a successful pick applies the encoded photo to the card', (
-    tester,
-  ) async {
-    // The bytes handed back are deliberately larger than the 2000px ceiling;
-    // what matters here is that the page routes them through the codec and
-    // shows the result, since image_picker's own caps are ignored on desktop.
-    await _pump(
+  testWidgets('a successful pick returns the photo encoded to the stored '
+      'size', (tester) async {
+    // Larger than the 2000px ceiling: image_picker's own caps are ignored on
+    // desktop, so the pick must route the bytes through the codec.
+    final pick = await _pump(
       tester,
       (source) async => (bytes: _jpeg(2400, 1500), name: 'card.jpg'),
     );
 
-    expect(find.byType(Image), findsNothing);
+    final photo = await _pickFromGallery(tester, pick);
 
-    await _pickFront(tester);
-
-    expect(tester.takeException(), isNull);
-    expect(
-      find.byType(Image),
-      findsWidgets,
-      reason: 'the encoded card photo should now render',
-    );
+    final decoded = img.decodeImage(photo!)!;
+    expect(decoded.width, 2000);
+    expect(decoded.height, 1250);
   });
 
-  testWidgets('an undecodable pick reports an error and stores nothing', (
+  testWidgets('an undecodable pick says so and returns no photo', (
     tester,
   ) async {
-    await _pump(
+    final pick = await _pump(
       tester,
       (source) async =>
           (bytes: Uint8List.fromList([0, 1, 2, 3, 4]), name: 'broken.jpg'),
     );
 
-    await _pickFront(tester);
+    final photo = await _pickFromGallery(tester, pick);
 
-    // The page must survive undecodable bytes without throwing.
+    expect(photo, isNull);
+    expect(find.text(l.profilePhoto_error_undecodable), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  // image_picker has no camera on macOS, Windows, Linux or web without a
+  // cameraDelegate, so ImageSource.camera threw there (issue #5422).
+  for (final platform in [
+    TargetPlatform.macOS,
+    TargetPlatform.windows,
+    TargetPlatform.linux,
+  ]) {
+    testWidgets('on ${platform.name} the pick opens the file chooser at once, '
+        'never the camera', (tester) async {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        final sources = <ImageSource>[];
+        final pick = await _pump(tester, (source) async {
+          sources.add(source);
+          return null;
+        });
+
+        await tester.tap(find.text('pick'));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l.certifications_edit_photo_takePhoto), findsNothing);
+        expect(
+          find.text(l.certifications_edit_photo_chooseFromGallery),
+          findsNothing,
+        );
+        expect(sources, [ImageSource.gallery]);
+        expect(await pick.photo, isNull);
+        expect(tester.takeException(), isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+    testWidgets('on ${platform.name} the sheet offers the camera', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = platform;
+      try {
+        final sources = <ImageSource>[];
+        final pick = await _pump(tester, (source) async {
+          sources.add(source);
+          return null;
+        });
+
+        await tester.tap(find.text('pick'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(l.certifications_edit_photo_chooseFromGallery),
+          findsOneWidget,
+        );
+        await tester.tap(find.text(l.certifications_edit_photo_takePhoto));
+        await tester.pumpAndSettle();
+
+        expect(sources, [ImageSource.camera]);
+        expect(await pick.photo, isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+  }
+
+  // A failed pick says what happened in the diver's words, never the raw
+  // exception (the #5422 snackbar read "Bad state: This implementation of
+  // ImagePickerPlatform requires a cameraDelegate ...").
+  testWidgets('a camera that cannot open says so, without the raw error', (
+    tester,
+  ) async {
+    final pick = await _pump(
+      tester,
+      (source) async =>
+          throw PlatformException(code: 'camera_access_denied', message: 'x'),
+    );
+
+    await tester.tap(find.text('pick'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.certifications_edit_photo_takePhoto));
+    await tester.pumpAndSettle();
+
+    expect(await pick.photo, isNull);
+    expect(find.text(l.common_camera_unavailable), findsOneWidget);
+    expect(find.textContaining('camera_access_denied'), findsNothing);
+  });
+
+  testWidgets('a pick that fails says so, without the raw error', (
+    tester,
+  ) async {
+    final pick = await _pump(
+      tester,
+      (source) async => throw StateError('picker exploded'),
+    );
+
+    await tester.tap(find.text('pick'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.certifications_edit_photo_chooseFromGallery));
+    await tester.pumpAndSettle();
+
+    expect(await pick.photo, isNull);
+    expect(find.text(l.common_photo_pickFailed), findsOneWidget);
+    expect(find.textContaining('picker exploded'), findsNothing);
   });
 }

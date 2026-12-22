@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_check_ins_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/gear_photo_providers.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
+import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
+import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
 import 'package:submersion/features/media/presentation/pages/photo_picker_page.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// Adds photos to a gear item (issue #3355), and to one of its check-ins
 /// when [observationId] is given. Mirrors `SiteMediaImportHelper`: the
@@ -53,6 +58,86 @@ class GearPhotoImportHelper {
       observationId: observationId,
       selectedAssets: selectedAssets,
     );
+  }
+
+  /// Opens the photo picker for the item's own photos in [session], its
+  /// sitting, and holds what is picked there until Save: the Photos card's
+  /// Add and a photo dropped on the item (issue #5374) alike.
+  /// [initialFilePaths] are files already in hand (a desktop drop), opened
+  /// in the picker's Files tab for review.
+  static Future<bool> holdPhotosInSitting({
+    required BuildContext context,
+    required WidgetRef ref,
+    required EditSession<EquipmentItem> session,
+    List<String>? initialFilePaths,
+  }) => holdPhotos(
+    context: context,
+    ref: ref,
+    equipmentId: session.stored.id,
+    initialFilePaths: initialFilePaths,
+    // What the sitting unlinks here or on a check-in is gone at Save.
+    ignoringMediaIds: {
+      ...sittingMedia(session).unlinked,
+      ...checkInPhotoUnlinks(session),
+    },
+    // A photo a check-in in the sitting holds is on the item already.
+    onHold: (adds) => addMediaToSitting(
+      session,
+      photosNotHeld(adds, checkInPhotoKeys(session)),
+    ),
+  );
+
+  /// Opens the photo picker for a sitting on the item (issue #4527, phase 3,
+  /// plan 6) and hands [onHold] what it would link, for a check-in
+  /// [observationId] when given: the rows are built now and written at Save.
+  /// [ignoringMediaIds] are photos the sitting has unlinked, which may be
+  /// picked again; [initialFilePaths] are files already in hand. Returns
+  /// true if anything was handed over.
+  static Future<bool> holdPhotos({
+    required BuildContext context,
+    required WidgetRef ref,
+    required String equipmentId,
+    String? observationId,
+    Set<String> ignoringMediaIds = const {},
+    List<String>? initialFilePaths,
+    required MediaHoldSink onHold,
+  }) async {
+    final importService = ref.read(mediaImportServiceProvider);
+    final alreadyLinkedIds = await ref
+        .read(linkedGalleryAssetsProvider)
+        .idsOnThisDevice([
+          for (final row
+              in await ref
+                  .read(gearPhotoRepositoryProvider)
+                  .galleryLinksFor(equipmentId))
+            if (!ignoringMediaIds.contains(row.id)) row,
+        ]);
+    if (!context.mounted) return false;
+    // coverage:ignore-start
+    // showPhotoPicker drives a full-screen page tied to photo_manager and the
+    // platform photo library; not unit-testable from flutter_test. Its Files
+    // and URL tabs hand their own rows to [onHold].
+    final selectedAssets = await showPhotoPicker(
+      context: context,
+      diveStartTime: DateTime.fromMillisecondsSinceEpoch(0),
+      diveEndTime: DateTime.now().add(const Duration(days: 1)),
+      buffer: Duration.zero,
+      alreadyLinkedIds: alreadyLinkedIds,
+      target: EquipmentAttachTarget(equipmentId, observationId: observationId),
+      onHold: onHold,
+      initialFilePaths: initialFilePaths,
+    );
+    // coverage:ignore-end
+    if (selectedAssets == null || selectedAssets.isEmpty) return false;
+    final prepared = await importService.prepareForEquipment(
+      selectedAssets: selectedAssets,
+      equipmentId: equipmentId,
+      observationId: observationId,
+      ignoringMediaIds: ignoringMediaIds,
+    );
+    if (prepared.isEmpty) return false;
+    onHold([for (final p in prepared) HeldMediaRow(p)]);
+    return true;
   }
 
   /// Links [selectedAssets] to the item, refreshes the gear photo providers

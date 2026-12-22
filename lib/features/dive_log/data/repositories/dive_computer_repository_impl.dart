@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/profile/event_depth_at_time.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/features/dive_log/data/services/orphaned_source_relinker.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
@@ -24,6 +25,7 @@ import 'package:submersion/core/database/dive_water_temp_fill.dart';
 import 'package:submersion/core/database/imported_computer_identity.dart';
 import 'package:submersion/core/database/snapshot_serial_heal.dart';
 import 'package:submersion/core/matching/match_scorer.dart';
+import 'package:submersion/core/profile/surfacing_pressure.dart';
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -35,6 +37,7 @@ import 'package:submersion/features/dive_computer/data/services/libdc_sample_uni
 import 'package:submersion/features/dive_computer/domain/services/dive_computer_merge_rules.dart'
     show computerModelsCompatible, identityPartsCompatible;
 import 'package:submersion/features/dive_import/data/services/imported_file_reclaimer.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_computer_dive_counts.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
@@ -67,6 +70,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart';
 import 'package:submersion/features/dive_log/data/repositories/stored_tank_serial_fill.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/equipment/data/services/dive_set_bundle_applier.dart';
 
 /// A `dive_profile_series` row [DiveComputerRepository.findComputerDivesContainingTime]
@@ -108,8 +112,18 @@ class DiveComputerRepository {
   /// inside a download that also writes dives, profiles, tanks, and data
   /// sources, so an un-debounced tick would rebuild the pickers repeatedly
   /// mid-download instead of once on the settled state.
+  ///
+  /// Data sources and dives tick it too: "Dives imported" is counted from
+  /// both (issue #4846), and a dive can change its computer_id without any
+  /// source changing.
   Stream<void> watchComputersChanges() => _db
-      .tableUpdates(TableUpdateQuery.onTable(_db.diveComputers))
+      .tableUpdates(
+        TableUpdateQuery.allOf([
+          TableUpdateQuery.onTable(_db.diveComputers),
+          TableUpdateQuery.onTable(_db.diveDataSources),
+          TableUpdateQuery.onTable(_db.dives),
+        ]),
+      )
       .debounce(DiveRepository.changeTickDebounce);
 
   /// The same refcounted sweep the dive-deletion cascade uses (issue #478):
@@ -144,7 +158,7 @@ class DiveComputerRepository {
                 (t) => OrderingTerm.asc(t.id),
               ]))
             .get();
-    return rows.map(_mapRowToComputer).toList();
+    return await _toComputers(rows);
   }
 
   /// Get all dive computers
@@ -161,11 +175,9 @@ class DiveComputerRepository {
       }
 
       final rows = await query.get();
-      return sortedByText(
-        rows,
-        (r) => r.name,
-        groupOf: (r) => r.isFavorite,
-      ).map((row) => _mapRowToComputer(row)).toList();
+      return await _toComputers(
+        sortedByText(rows, (r) => r.name, groupOf: (r) => r.isFavorite),
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get all dive computers',
@@ -183,7 +195,7 @@ class DiveComputerRepository {
         ..where((t) => t.id.equals(id));
 
       final row = await query.getSingleOrNull();
-      return row != null ? _mapRowToComputer(row) : null;
+      return row != null ? await _toComputer(row) : null;
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get dive computer by id: $id',
@@ -206,7 +218,7 @@ class DiveComputerRepository {
       }
 
       final row = await query.getSingleOrNull();
-      return row != null ? _mapRowToComputer(row) : null;
+      return row != null ? await _toComputer(row) : null;
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get favorite dive computer',
@@ -244,7 +256,7 @@ class DiveComputerRepository {
       }
 
       final row = await query.getSingleOrNull();
-      return row != null ? _mapRowToComputer(row) : null;
+      return row != null ? await _toComputer(row) : null;
     } catch (e, stackTrace) {
       _log.error(
         'Failed to find dive computer by bluetooth address: $address',
@@ -305,7 +317,7 @@ class DiveComputerRepository {
           serialNumber,
           shearwater: shearwater,
         )) {
-          return _mapRowToComputer(row);
+          return await _toComputer(row);
         }
       }
       return null;
@@ -391,6 +403,9 @@ class DiveComputerRepository {
                 diveCount: Value(computer.diveCount),
                 isFavorite: Value(computer.isFavorite),
                 autoDownloadDisabled: Value(computer.autoDownloadDisabled),
+                sidemountStandIn: Value(computer.sidemountStandIn),
+                standInRealSlot: Value(computer.standInRealSlot),
+                standInLeftSlot: Value(computer.standInLeftSlot),
                 notes: Value(computer.notes),
                 createdAt: Value(now),
                 updatedAt: Value(now),
@@ -481,6 +496,9 @@ class DiveComputerRepository {
           diveCount: Value(computer.diveCount),
           isFavorite: Value(computer.isFavorite),
           autoDownloadDisabled: Value(computer.autoDownloadDisabled),
+          sidemountStandIn: Value(computer.sidemountStandIn),
+          standInRealSlot: Value(computer.standInRealSlot),
+          standInLeftSlot: Value(computer.standInLeftSlot),
           notes: Value(computer.notes),
           updatedAt: Value(now),
         ),
@@ -575,7 +593,9 @@ class DiveComputerRepository {
         _db.diveComputers,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (row != null) {
-        await _backfillProvenanceSnapshots(_mapRowToComputer(row));
+        await _backfillProvenanceSnapshots(
+          _mapRowToComputer(row, diveCount: row.diveCount),
+        );
         // A source saved before the computer knew its serial still has an
         // empty serial copy unless a heal has run since. Fill it while the
         // link still says which computer it is, or nothing would identify
@@ -784,7 +804,46 @@ class DiveComputerRepository {
   void _notifyRelinked() => _db.notifyUpdates({
     TableUpdate.onTable(_db.diveDataSources, kind: UpdateKind.update),
     TableUpdate.onTable(_db.dives, kind: UpdateKind.update),
+    // The relink also puts the computer's item on the dives (issue #4846).
+    TableUpdate.onTable(_db.diveEquipment, kind: UpdateKind.update),
   });
+
+  /// Set one computer's sidemount stand-in setting (issue #5484), leaving
+  /// every other column as it is. The picks are written whether it is on or
+  /// off, so turning it on again starts from them.
+  Future<void> setSidemountStandIn(
+    String id, {
+    required bool enabled,
+    required int realSlot,
+    required int leftSlot,
+  }) async {
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await (_db.update(
+        _db.diveComputers,
+      )..where((t) => t.id.equals(id))).write(
+        DiveComputersCompanion(
+          sidemountStandIn: Value(enabled),
+          standInRealSlot: Value(realSlot),
+          standInLeftSlot: Value(leftSlot),
+          updatedAt: Value(now),
+        ),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'diveComputers',
+        recordId: id,
+        localUpdatedAt: now,
+      );
+      SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to set the sidemount stand-in setting of dive computer: $id',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
 
   /// Set or clear one computer's opt-out from auto-download (issue #3361),
   /// leaving every other column as it is.
@@ -994,7 +1053,7 @@ class DiveComputerRepository {
         ..where((t) => t.id.isIn(computerIds));
 
       final rows = await query.get();
-      return rows.map((row) => _mapRowToComputer(row)).toList();
+      return await _toComputers(rows);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get computers for dive: $diveId',
@@ -1640,6 +1699,11 @@ class DiveComputerRepository {
     // dive matched to an existing row keeps the trip the diver gave it, or
     // left it out of.
     String? tripId,
+    // The diver's "Tank pressure at surfacing" setting: a cylinder whose end
+    // pressure is derived from its own series below takes the reading at
+    // surfacing rather than whatever the computer logged on the surface
+    // afterwards, such as a closed valve's 0 bar (issue #5000).
+    bool trimTankPressureAtSurfacing = true,
   }) async {
     try {
       _log.info('Importing profile from computer $computerId');
@@ -1661,14 +1725,6 @@ class DiveComputerRepository {
       // computer's own tanks are written.
       String? defaultSetId;
       var computerSetIds = const <String>[];
-
-      // A bottom time the source reported, bounded by the runtime so it
-      // cannot come out longer than the dive (issue #1642).
-      final reportedBottomTimeSeconds = bottomTimeSeconds == null
-          ? null
-          : (bottomTimeSeconds < durationSeconds
-                ? bottomTimeSeconds
-                : durationSeconds);
 
       if (isNewDive) {
         // Create a new dive for this profile
@@ -1699,9 +1755,12 @@ class DiveComputerRepository {
         // otherwise calculate it from the profile, bounded by that runtime
         // so it cannot come out longer than the dive (issue #1642).
         final effectiveBottomTimeSeconds =
-            reportedBottomTimeSeconds ??
-            _calculateBottomTimeFromPoints(
-              points,
+            BottomTimeCalculator.secondsForRecordedDive(
+              reportedSeconds: bottomTimeSeconds,
+              samples: [
+                for (final point in points)
+                  (timestamp: point.timestamp, depth: point.depth),
+              ],
               totalDurationSeconds: durationSeconds,
             );
 
@@ -2036,6 +2095,13 @@ class DiveComputerRepository {
       // first of them: a switch to that gas is to the primary cylinder, not
       // to whichever of its partners happened to be listed last.
       final tankIdByGas = <(double, double), String>{};
+      // Parsed indices whose cylinder this computer's own reading was
+      // matched to by source index, or that this import inserted: a switch
+      // to one of them goes to that cylinder, whatever its mix, since the
+      // computer named the transmitter. A sidemount pair on one gas, or a
+      // stand-in mix the stored row no longer holds, cannot be told apart
+      // by mix (issue #5484).
+      final slotMatched = <int>{};
       // Parsed indices of the tanks this import inserted, whose start and end
       // pressures may still need deriving from their own series.
       final insertedTankIndices = <int>{};
@@ -2114,10 +2180,12 @@ class DiveComputerRepository {
               for (final tank in tanks)
                 (index: tank.index, startPressure: tank.startPressure),
             ],
+            computerId: computerId,
           );
           final serialNow = DateTime.now().millisecondsSinceEpoch;
           for (final MapEntry(key: index, value: row) in matches.entries) {
             tankIdsByIndex[index] = row.id;
+            slotMatched.add(index);
             // A cylinder a file import left without its transmitter takes
             // this reading's, once the start pressures agree (#4388).
             final reading = tanks.firstWhere((t) => t.index == index);
@@ -2160,6 +2228,7 @@ class DiveComputerRepository {
                 .map((t) => t.tankOrder)
                 .fold(-1, math.max);
             await insertTanks(missing, firstOrder: lastOrder + 1);
+            slotMatched.addAll(missing.map((t) => t.index));
           }
         } else {
           for (final tank in existingTanks) {
@@ -2247,6 +2316,10 @@ class DiveComputerRepository {
         // tanks this import inserted: a stored tank's pressures are the
         // diver's to keep.
         if (tanks != null) {
+          // Where the dive ended, read once for every tank's surfacing rule.
+          final depths = [
+            for (final p in points) (t: p.timestamp, depth: p.depth),
+          ];
           for (final entry in insertEntries) {
             final tankIndex = entry.key;
             final pressurePoints = entry.value;
@@ -2256,11 +2329,15 @@ class DiveComputerRepository {
             final tank = tanks.firstWhere((t) => t.index == tankIndex);
             if (tank.startPressure == null || tank.endPressure == null) {
               // Signal dropouts at either end of the series must not become
-              // the recorded pressure (#2441).
-              final endpoints = cleanSeriesEndpoints([
+              // the recorded pressure (#2441), nor a valve closed on the
+              // surface after the dive (#5000).
+              final readings = [
                 for (final p in pressurePoints)
                   (t: p.timestamp, bar: p.pressure),
-              ]);
+              ];
+              final endpoints = trimTankPressureAtSurfacing
+                  ? seriesEndpointsAtSurfacing(readings, depths: depths)
+                  : cleanSeriesEndpoints(readings);
               if (endpoints == null) continue;
               final tankId = tankIdsByIndex[tankIndex]!;
               await (_db.update(
@@ -2296,8 +2373,10 @@ class DiveComputerRepository {
       // where several cylinders share the mix (a sidemount pair, #2517). An
       // existing dive's stored tank order can differ from the parsed index
       // (replace-source re-downloads keep pre-existing, possibly user-edited,
-      // tanks), so it matches by gas mix instead. Switches that match no
-      // cylinder are dropped rather than risk a wrong-tank link.
+      // tanks), so it goes by the row this reading was matched to by source
+      // index, and by gas mix only where there is none (issue #5484).
+      // Switches that match no cylinder are dropped rather than risk a
+      // wrong-tank link.
       if (gasSwitches != null && gasSwitches.isNotEmpty) {
         final gasByIndex = {
           if (tanks != null)
@@ -2323,9 +2402,14 @@ class DiveComputerRepository {
         await _db.batch((batch) {
           for (final sw in gasSwitches) {
             final gas = gasByIndex[sw.toTankIndex];
+            // An existing dive links by the slot this reading was matched
+            // to, else by mix.
+            final bySlot = slotMatched.contains(sw.toTankIndex)
+                ? tankIdsByIndex[sw.toTankIndex]
+                : null;
             final tankId = isNewDive
                 ? tankIdsByIndex[sw.toTankIndex]
-                : (gas != null ? tankIdByGas[gas] : null);
+                : bySlot ?? (gas != null ? tankIdByGas[gas] : null);
             if (tankId == null) continue;
             if (heldSwitches.contains((tankId, sw.timestamp))) continue;
             inserted++;
@@ -2363,7 +2447,12 @@ class DiveComputerRepository {
             if (eventType == null) continue;
 
             // Find depth at event time from profile points
-            final depthAtEvent = _findDepthAtTime(points, event.timestamp);
+            final depthAtEvent = eventDepthAtTime(
+              points,
+              event.timestamp,
+              time: (p) => p.timestamp,
+              depth: (p) => p.depth,
+            );
 
             batch.insert(
               _db.diveProfileEvents,
@@ -2450,11 +2539,17 @@ class DiveComputerRepository {
           cnsEnd: exposure(cnsEnd),
           otu: exposure(otu),
         );
+        // A deco setting the diver set by hand stays, as a re-parse keeps it
+        // (issue #4909).
+        final stored = await (_db.select(
+          _db.dives,
+        )..where((t) => t.id.equals(diveId))).getSingle();
+        final guarded = keepHandSetFields(diveUpdate, stored).companion;
         // One write: the companion's columns, plus the surface pressure as
         // an expression, since a fill reads the stored value in SQL.
         await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
           RawValuesInsertable({
-            ...diveUpdate.toColumns(false),
+            ...guarded.toColumns(false),
             _db.dives.surfacePressure.name: ?surfacePressureWrite,
           }),
         );
@@ -2603,7 +2698,7 @@ class DiveComputerRepository {
         ),
       );
       if (match != null) {
-        return _mapRowToComputer(rows.firstWhere((r) => r.id == match.id));
+        return await _toComputer(rows.firstWhere((r) => r.id == match.id));
       }
 
       // Deterministic, so the import and the beforeOpen self-heal agree and a
@@ -2622,7 +2717,7 @@ class DiveComputerRepository {
       final byDerivedId = await (_db.select(
         _db.diveComputers,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
-      if (byDerivedId != null) return _mapRowToComputer(byDerivedId);
+      if (byDerivedId != null) return await _toComputer(byDerivedId);
 
       final trimmedModel = model.trim();
       final trimmedManufacturer = manufacturer?.trim();
@@ -2677,7 +2772,7 @@ class DiveComputerRepository {
 
       final existing = await query.getSingleOrNull();
       if (existing != null) {
-        return _mapRowToComputer(existing);
+        return await _toComputer(existing);
       }
 
       // Create new computer
@@ -2855,7 +2950,27 @@ class DiveComputerRepository {
   // Mapping Helpers
   // ============================================================================
 
-  domain.DiveComputer _mapRowToComputer(db.DiveComputer row) {
+  /// [row] as a domain computer whose `diveCount` is counted from the dives
+  /// it recorded (see [diveComputerDiveCounts]).
+  Future<domain.DiveComputer> _toComputer(db.DiveComputer row) async =>
+      (await _toComputers([row])).single;
+
+  /// [rows] in order, each with its counted `diveCount`, in one query.
+  Future<List<domain.DiveComputer>> _toComputers(
+    List<db.DiveComputer> rows,
+  ) async {
+    final counts = await diveComputerDiveCounts(_db, [
+      for (final r in rows) r.id,
+    ]);
+    return [
+      for (final r in rows) _mapRowToComputer(r, diveCount: counts[r.id] ?? 0),
+    ];
+  }
+
+  domain.DiveComputer _mapRowToComputer(
+    db.DiveComputer row, {
+    required int diveCount,
+  }) {
     return domain.DiveComputer(
       id: row.id,
       diverId: row.diverId,
@@ -2870,9 +2985,12 @@ class DiveComputerRepository {
       lastDownload: row.lastDownloadTimestamp != null
           ? DateTime.fromMillisecondsSinceEpoch(row.lastDownloadTimestamp!)
           : null,
-      diveCount: row.diveCount,
+      diveCount: diveCount,
       isFavorite: row.isFavorite,
       autoDownloadDisabled: row.autoDownloadDisabled,
+      sidemountStandIn: row.sidemountStandIn,
+      standInRealSlot: row.standInRealSlot,
+      standInLeftSlot: row.standInLeftSlot,
       notes: row.notes,
       equipmentId: row.equipmentId,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
@@ -2915,25 +3033,8 @@ class DiveComputerRepository {
         aveloBuoyancy: p.aveloBuoyancy,
         aveloGasRemaining: p.aveloGasRemaining,
         computerRmv: p.computerRmv,
+        trim: p.trim,
       );
-
-  /// Calculate bottom time (seconds) from profile points.
-  ///
-  /// Delegates to [BottomTimeCalculator]: bottom time runs from surface
-  /// departure to the start of the final ascent, so multilevel dives
-  /// count their shallower segments. The result never exceeds
-  /// [totalDurationSeconds], the computer's own reported runtime.
-  ///
-  /// Returns null if profile data is insufficient for calculation.
-  int? _calculateBottomTimeFromPoints(
-    List<ProfilePointData> points, {
-    required int totalDurationSeconds,
-  }) {
-    return BottomTimeCalculator.secondsFromSamples([
-      for (final point in points)
-        (timestamp: point.timestamp, depth: point.depth),
-    ], totalDurationSeconds: totalDurationSeconds);
-  }
 
   /// Map libdivecomputer event type strings to ProfileEventType enum names.
   ///
@@ -3013,46 +3114,6 @@ class DiveComputerRepository {
   /// Time-weighted mean depth of [points], or null without any.
   double? _meanDepthOf(List<ProfilePointData> points) =>
       timeWeightedMean(points, time: (p) => p.timestamp, value: (p) => p.depth);
-
-  /// Find the depth at a given timestamp by interpolating between profile
-  /// points.
-  ///
-  /// Returns the depth of the closest point, or null if no points exist.
-  double? _findDepthAtTime(List<ProfilePointData> points, int timestamp) {
-    if (points.isEmpty) return null;
-
-    // Find the two bracketing points
-    ProfilePointData? before;
-    ProfilePointData? after;
-
-    for (final point in points) {
-      if (point.timestamp <= timestamp) {
-        before = point;
-      }
-      if (point.timestamp >= timestamp && after == null) {
-        after = point;
-      }
-    }
-
-    // Exact match or only one side available
-    if (before != null && before.timestamp == timestamp) {
-      return before.depth;
-    }
-    if (after != null && after.timestamp == timestamp) {
-      return after.depth;
-    }
-
-    // Interpolate between the two points
-    if (before != null && after != null) {
-      final timeDelta = after.timestamp - before.timestamp;
-      if (timeDelta == 0) return before.depth;
-      final fraction = (timestamp - before.timestamp) / timeDelta;
-      return before.depth + (after.depth - before.depth) * fraction;
-    }
-
-    // Only one side available
-    return (before ?? after)?.depth;
-  }
 }
 
 /// Data class for importing profile points
@@ -3139,6 +3200,9 @@ class ProfilePointData {
   final int? aveloGasRemaining;
   final double? computerRmv;
 
+  /// The computer's own pitch in degrees, positive head up (issue #5098).
+  final double? trim;
+
   const ProfilePointData({
     required this.timestamp,
     required this.depth,
@@ -3176,6 +3240,7 @@ class ProfilePointData {
     this.aveloBuoyancy,
     this.aveloGasRemaining,
     this.computerRmv,
+    this.trim,
   });
 }
 

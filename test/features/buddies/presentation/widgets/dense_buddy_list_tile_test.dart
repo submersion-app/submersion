@@ -151,7 +151,7 @@ void main() {
       });
 
       testWidgets(
-        'tapping the star toggles favorite without triggering onTap',
+        'tapping the star makes the buddy a favourite and stays on the list (issue #5298)',
         (tester) async {
           final notifier = FakeBuddyListNotifier();
           var tapped = false;
@@ -170,7 +170,9 @@ void main() {
           await tester.tap(find.byIcon(Icons.star_border));
           await tester.pump();
 
-          expect(notifier.toggledFavoriteIds, ['dense-1']);
+          // The star saves at once, locked or not, and the tap is not the
+          // row's (issue #5298).
+          expect(notifier.favoriteWrites.single.$2, isTrue);
           expect(tapped, isFalse);
         },
       );

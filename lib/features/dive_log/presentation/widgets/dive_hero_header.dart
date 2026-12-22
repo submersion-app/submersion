@@ -11,11 +11,16 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_badg
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/header_map_backdrop.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/ink_centered_text_style.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_site_badge.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// A dive's hero header: map backdrop, number badge, name and site, entry and
 /// exit times, rating/mode/type badges, and the depth, runtime, bottom-time
@@ -32,8 +37,13 @@ class DiveHeroHeader extends ConsumerWidget {
   /// Max depth to show in place of the dive's own (a viewed source's).
   final double? maxDepth;
 
-  /// Water temperature to show in place of the dive's own.
+  /// Water temperature to show in place of the dive's own. Like the dive's
+  /// own, it is the minimum the computer logged, and is labelled so.
   final double? waterTemp;
+
+  /// The profile's coldest temperature, shown as the minimum when the dive
+  /// stores none (issue #5273).
+  final double? profileMinimumTemp;
 
   /// Runtime text in place of [formatRuntime] of the dive.
   final String? runtimeText;
@@ -48,20 +58,32 @@ class DiveHeroHeader extends ConsumerWidget {
   /// card is a button; when null the map is purely decorative.
   final VoidCallback? onSiteTap;
 
-  /// Drawn at the end of the title row, such as the header card's pencil
-  /// on a dive page that offers editing.
-  final Widget? titleTrailing;
+  /// Drawn at the top right of the card, after the rating and badges, such
+  /// as the header card's pencil on a dive page that offers editing. Every
+  /// other card's pencil sits at the far right of its title row, so this one
+  /// does too rather than following the name (issue #4888).
+  final Widget? trailing;
+
+  /// The size [trailing] takes; [Size.zero] while it draws nothing. It is
+  /// laid over the card's corner, so the rating/mode row keeps its width at
+  /// its end, clear of the rating and mode badge. Only the width: keeping
+  /// its height as well would make that row taller than its text and the
+  /// card grow on unlock. The type badges start below the row and its gap,
+  /// under the trailing widget, which is no taller than a title's line.
+  final Size trailingSize;
 
   const DiveHeroHeader({
     required this.dive,
     required this.units,
     this.maxDepth,
     this.waterTemp,
+    this.profileMinimumTemp,
     this.runtimeText,
     this.bottomTimeText,
     this.belowTitle,
     this.onSiteTap,
-    this.titleTrailing,
+    this.trailing,
+    this.trailingSize = Size.zero,
     super.key,
   });
 
@@ -88,6 +110,7 @@ class DiveHeroHeader extends ConsumerWidget {
     final hasLocation = siteLoc != null || hasGps;
     final colorScheme = Theme.of(context).colorScheme;
     final cardColor = Theme.of(context).cardColor;
+    final trailing = this.trailing;
     final diveTypesById = {
       for (final t
           in ref.watch(diveTypesProvider).value ?? const <DiveTypeEntity>[])
@@ -96,9 +119,12 @@ class DiveHeroHeader extends ConsumerWidget {
     // A type absent from diveTypesById (not yet loaded, or deleted out from
     // under a still-referencing dive) stays shown -- unknown is not the same
     // as explicitly hidden.
-    final visibleHeaderTypeIds = dive.diveTypeIds
-        .where((id) => diveTypesById[id]?.showInDetailHeader ?? true)
-        .toList();
+    // In the diver's own order of dive types (issue #5418), display only.
+    final visibleHeaderTypeIds = watchDiveTypeIdOrder(ref)(
+      dive.diveTypeIds.where(
+        (id) => diveTypesById[id]?.showInDetailHeader ?? true,
+      ),
+    );
 
     final content = Padding(
       padding: const EdgeInsets.all(16),
@@ -115,7 +141,7 @@ class DiveHeroHeader extends ConsumerWidget {
                 120.0,
                 280.0,
               );
-              return Row(
+              final header = Row(
                 children: [
                   CircleAvatar(
                     radius: 24,
@@ -156,7 +182,6 @@ class DiveHeroHeader extends ConsumerWidget {
                             // name it shows as (issue #2567).
                             if (dive.effectiveName == null && dive.site != null)
                               LibrarySiteBadge(site: dive.site!),
-                            ?titleTrailing,
                           ],
                         ),
                         ?belowTitle,
@@ -177,6 +202,7 @@ class DiveHeroHeader extends ConsumerWidget {
                           ),
                         if (dive.site?.locationString.isNotEmpty == true)
                           LocationWithFlag(
+                            section: FlagSection.dives,
                             country: dive.site!.country,
                             countryCode: dive.site!.countryCode,
                             text: Text(
@@ -231,6 +257,12 @@ class DiveHeroHeader extends ConsumerWidget {
                             const SizedBox(width: 8),
                           ],
                           DiveModeBadge(mode: dive.diveMode),
+                          // Keeps the trailing widget's room at the end of
+                          // this row, where it is laid over the card's top
+                          // right corner (see below), so the two never
+                          // collide and only this row gives up width.
+                          if (trailing != null && trailingSize.width > 0)
+                            SizedBox(width: trailingSize.width),
                         ],
                       ),
                       if (visibleHeaderTypeIds.isNotEmpty) ...[
@@ -259,11 +291,26 @@ class DiveHeroHeader extends ConsumerWidget {
                   ),
                 ],
               );
+              if (trailing == null) return header;
+              // Pinned to the top right like every other card's pencil,
+              // whatever the name's length and however the columns below it
+              // are centred. Laid over the header rather than given a column
+              // of its own, so the text lines keep their width (issue #4888).
+              return Stack(
+                children: [
+                  header,
+                  // At the end, where the row keeps its room: the left in
+                  // a right-to-left language.
+                  PositionedDirectional(top: 0, end: 0, child: trailing),
+                ],
+              );
             },
           ),
           const SizedBox(height: 16),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            // Top-aligned: a label that wraps in another language makes its
+            // column a line longer than the others.
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _statItem(
                 context,
@@ -286,8 +333,10 @@ class DiveHeroHeader extends ConsumerWidget {
               _statItem(
                 context,
                 Icons.thermostat,
-                units.formatTemperature(waterTemp ?? dive.waterTemp),
-                context.l10n.diveLog_detail_stat_waterTemp,
+                units.formatTemperature(
+                  waterTemp ?? dive.waterTemp ?? profileMinimumTemp,
+                ),
+                context.l10n.diveLog_detail_stat_minWaterTemp,
               ),
             ],
           ),
@@ -295,8 +344,32 @@ class DiveHeroHeader extends ConsumerWidget {
       ),
     );
 
+    // The photo the diver chose to stand for the dive (issue #2023), a band
+    // across the top of the card above the stats; the map stays behind them.
+    final cover = watchShownCover<Dive>(
+      ref,
+      context,
+      owner: CoverOwner.dive,
+      ownerId: dive.id,
+      storedId: dive.coverMediaId,
+      field: diveCoverField,
+    );
+    Widget withCover(Widget body) => cover == null
+        ? body
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CoverBand(
+                item: cover,
+                onTap: () => openCoverPhoto(context, cover),
+              ),
+              body,
+            ],
+          );
+
     if (!hasLocation) {
-      return Card(clipBehavior: Clip.antiAlias, child: content);
+      return Card(clipBehavior: Clip.antiAlias, child: withCover(content));
     }
 
     final LatLng mapCenter = entryLoc != null
@@ -330,38 +403,49 @@ class DiveHeroHeader extends ConsumerWidget {
     final onTap = onSiteTap;
     return Card(
       clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? mapped
-          : Semantics(
-              button: true,
-              label:
-                  '${context.l10n.diveLog_detail_viewSite} '
-                  '${dive.site?.name ?? ''}',
-              child: InkWell(onTap: onTap, child: mapped),
-            ),
+      child: withCover(
+        onTap == null
+            ? mapped
+            : Semantics(
+                button: true,
+                label:
+                    '${context.l10n.diveLog_detail_viewSite} '
+                    '${dive.site?.name ?? ''}',
+                child: InkWell(onTap: onTap, child: mapped),
+              ),
+      ),
     );
   }
 
+  /// One stat column: icon, value, label. Each column takes an equal share
+  /// of the row and wraps its text, so a long label in another language or
+  /// unit stays inside its share at a phone's width rather than overflowing
+  /// the card.
   Widget _statItem(
     BuildContext context,
     IconData icon,
     String value,
     String label,
   ) {
-    return Column(
-      children: [
-        ExcludeSemantics(
-          child: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        ),
-        const SizedBox(height: 4),
-        Text(value, style: Theme.of(context).textTheme.titleMedium),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Expanded(
+      child: Column(
+        children: [
+          ExcludeSemantics(child: Icon(icon, color: theme.colorScheme.primary)),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
           ),
-        ),
-      ],
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     );
   }
 }

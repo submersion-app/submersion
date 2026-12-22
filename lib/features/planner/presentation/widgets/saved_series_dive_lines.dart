@@ -20,7 +20,12 @@ String savedPlanRowSubtitle(
   UnitFormatter units,
 ) {
   final depth = row.maxDepth;
-  final runtime = row.runtimeSeconds;
+  // Each dive's runtime as the planner prints it, added up, so a series row
+  // reads the sum of its dive lines (#5038).
+  final runtimes = [for (final dive in row.dives) ?dive.listedRuntimeMinutes];
+  final runtime = runtimes.isEmpty
+      ? null
+      : runtimes.fold(0, (sum, minutes) => sum + minutes);
   // Dived: linked to an entry still in the log that is no longer planned.
   final dived = row.dives
       .where(
@@ -39,7 +44,7 @@ String savedPlanRowSubtitle(
               row.dives.length,
             ),
     if (depth != null) units.formatDepth(depth),
-    if (runtime != null) '${(runtime / 60).ceil()}′',
+    if (runtime != null) '$runtime′',
   ].join(' · ');
 }
 
@@ -85,8 +90,8 @@ class SavedSeriesDiveLines extends ConsumerWidget {
                     [
                       if (dive.maxDepth != null)
                         units.formatDepth(dive.maxDepth!),
-                      if (dive.runtimeSeconds != null)
-                        '${(dive.runtimeSeconds! / 60).ceil()}′',
+                      if (dive.listedRuntimeMinutes case final minutes?)
+                        '$minutes′',
                     ].join(' · '),
                   ),
                   if (planLinkBadge(context.l10n, dive, units)

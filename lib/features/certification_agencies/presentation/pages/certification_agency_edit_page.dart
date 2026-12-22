@@ -3,12 +3,15 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/certification_agencies/domain/built_in_match.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_level.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/iart_course_category.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/tdi_course_category.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_plate.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_merge_banner.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_delete_dialogs.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_level_dialog.dart';
@@ -38,6 +41,9 @@ class CertificationAgencyEditPage extends ConsumerWidget {
     // custom agency's levels belong to its owner.
     final canAdd = entry.isBuiltIn || ownsAgency;
     final custom = entry.custom;
+    // A custom agency named like a built-in from issue #1648 can be folded
+    // into it.
+    final match = custom == null ? null : builtInMatching(custom.name);
 
     return Scaffold(
       appBar: AppBar(
@@ -61,6 +67,12 @@ class CertificationAgencyEditPage extends ConsumerWidget {
         padding: kFabListPadding,
         children: [
           _AgencyHeader(entry: entry),
+          if (custom != null && match != null)
+            AgencyMergeBanner(
+              custom: custom,
+              target: match,
+              canMerge: ownsAgency,
+            ),
           if (entry.isBuiltIn)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -213,7 +225,8 @@ List<Widget> _levelSectionsByCategory<C>({
 }
 
 /// The agency's card gradient with its name: the live preview of a custom
-/// agency's colour.
+/// agency's colour, or a built-in agency's logo on a white plate
+/// (issue #5349).
 class _AgencyHeader extends StatelessWidget {
   const _AgencyHeader({required this.entry});
 
@@ -221,6 +234,13 @@ class _AgencyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final builtIn = entry.builtIn;
+    final hasLogo = builtIn?.logoAsset != null;
+    final dot = AgencySwatch(
+      primary: Colors.white.withValues(alpha: 0.9),
+      secondary: Colors.white.withValues(alpha: 0.6),
+      size: 20,
+    );
     return Container(
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
@@ -234,11 +254,13 @@ class _AgencyHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AgencySwatch(
-            primary: Colors.white.withValues(alpha: 0.9),
-            secondary: Colors.white.withValues(alpha: 0.6),
-            size: 20,
-          ),
+          // A built-in shows its logo on a white plate, as the e-card does
+          // (issue #5349); a custom agency keeps the white dot. The name
+          // beside it is what screen readers hear.
+          if (hasLogo)
+            AgencyLogoPlate(agency: builtIn!, fallback: dot)
+          else
+            dot,
           const SizedBox(width: 12),
           Expanded(
             child: Text(

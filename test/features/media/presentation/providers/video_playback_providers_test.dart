@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
@@ -13,6 +15,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_stream_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media/presentation/providers/video_playback_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
@@ -61,6 +64,202 @@ void main() {
     ]);
     final plan = await container.read(videoPlaybackProvider(_video).future);
     expect((plan as FilePlayback).path, '/v.mp4');
+  });
+
+  group('a row linked through a bookmark (issue #5492)', () {
+    // The sandboxed macOS build may stat a linked file by its path after a
+    // relaunch but not open it, and an iOS row keeps no path at all: the
+    // player is given the file the bookmark opens.
+    final linked = _video.copyWith(
+      localPath: '/Users/diver/Desktop/clip.mp4',
+      bookmarkRef: 'bm-1',
+    );
+
+    late String scoped;
+    late List<String> released;
+
+    setUp(() {
+      final dir = Directory.systemTemp.createTempSync('bookmarked_video');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      scoped = p.join(dir.path, 'clip.mp4');
+      File(scoped).writeAsBytesSync([0, 0, 0, 24]);
+      released = [];
+    });
+
+    /// A lease on [leaseTo] for the row's bookmark, recording its release;
+    /// none when [leaseTo] is null (the bookmark did not resolve). No media
+    /// store is attached, so a copy off this device is none.
+    ProviderContainer linkedContainer({
+      String? leaseTo,
+      String? found,
+      List extra = const [],
+    }) {
+      return containerWith([
+        ...extra,
+        mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+        videoBookmarksApplyProvider.overrideWithValue(true),
+        videoFileLeaseProvider.overrideWithValue(({
+          String? path,
+          String? bookmarkRef,
+        }) async {
+          if (leaseTo == null || bookmarkRef != 'bm-1') return null;
+          return VideoFileLease(
+            leaseTo,
+            release: () async => released.add(leaseTo),
+          );
+        }),
+        resolvedFilePathProvider(linked).overrideWith((ref) async => found),
+      ]);
+    }
+
+    test('plays the file its bookmark opens, and says so', () async {
+      final container = linkedContainer(
+        leaseTo: scoped,
+        found: linked.localPath,
+      );
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      final file = plan as FilePlayback;
+      expect(file.path, scoped);
+      expect(file.bookmarkRef, 'bm-1');
+      // Only probed here: the player takes its own access for as long as
+      // it holds the file.
+      expect(released, [scoped]);
+    });
+
+    test('a bookmark that does not resolve plays as before', () async {
+      final container = linkedContainer(leaseTo: null, found: '/found.mp4');
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      final file = plan as FilePlayback;
+      expect(file.path, '/found.mp4');
+      expect(file.bookmarkRef, isNull);
+    });
+
+    test('a bookmarked file that does not open plays as before', () async {
+      final gone = p.join(p.dirname(scoped), 'gone.mp4');
+      final container = linkedContainer(leaseTo: gone, found: '/store.mp4');
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      expect((plan as FilePlayback).path, '/store.mp4');
+      expect(released, [gone]);
+    });
+
+    test('a bookmarked file that never answers skips its plain path', () async {
+      // A share that dropped can leave an open waiting for good, and the
+      // plain path is on the same share: only a copy off it is tried.
+      final container = linkedContainer(
+        leaseTo: scoped,
+        found: '/store.mp4',
+        extra: [
+          videoFileProbeProvider.overrideWithValue(
+            (_) => Completer<void>().future,
+          ),
+          videoFileProbeTimeoutProvider.overrideWithValue(
+            const Duration(milliseconds: 20),
+          ),
+        ],
+      );
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      expect((plan as NoPlayback).reason, NoPlaybackReason.notFound);
+      // Let go at the timeout, not left to a read that may never answer.
+      expect(released, [scoped]);
+    });
+
+    test('a probe still running is waited on by the next open', () async {
+      var probes = 0;
+      final container = linkedContainer(
+        leaseTo: scoped,
+        found: '/store.mp4',
+        extra: [
+          videoFileProbeProvider.overrideWithValue((_) {
+            probes++;
+            return Completer<void>().future;
+          }),
+          videoFileProbeTimeoutProvider.overrideWithValue(
+            const Duration(milliseconds: 20),
+          ),
+        ],
+      );
+      await container.read(videoPlaybackProvider(linked).future);
+      await pumpEventQueue();
+      await container.read(videoPlaybackProvider(linked).future);
+      expect(probes, 1);
+      // Each open let go of its own access when it gave up.
+      expect(released, [scoped, scoped]);
+    });
+
+    test('a bookmark that never resolves skips its plain path', () async {
+      final container = containerWith([
+        mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+        videoBookmarksApplyProvider.overrideWithValue(true),
+        videoFileLeaseProvider.overrideWithValue(
+          ({String? path, String? bookmarkRef}) =>
+              Completer<VideoFileLease?>().future,
+        ),
+        videoFileProbeTimeoutProvider.overrideWithValue(
+          const Duration(milliseconds: 20),
+        ),
+        resolvedFilePathProvider(
+          linked,
+        ).overrideWith((ref) async => linked.localPath),
+      ]);
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      expect((plan as NoPlayback).reason, NoPlaybackReason.notFound);
+    });
+
+    test('a probe access that will not release still plays', () async {
+      final container = containerWith([
+        videoBookmarksApplyProvider.overrideWithValue(true),
+        videoFileLeaseProvider.overrideWithValue(
+          ({String? path, String? bookmarkRef}) async => VideoFileLease(
+            scoped,
+            release: () async => throw StateError('no session'),
+          ),
+        ),
+        resolvedFilePathProvider(linked).overrideWith((ref) async => null),
+      ]);
+      final plan = await container.read(videoPlaybackProvider(linked).future);
+      expect((plan as FilePlayback).path, scoped);
+    });
+
+    test('where bookmarks do not apply the path plays as before', () async {
+      final here = linked.copyWith(localPath: scoped);
+      final container = containerWith([
+        videoBookmarksApplyProvider.overrideWithValue(false),
+        videoFileLeaseProvider.overrideWithValue(
+          ({String? path, String? bookmarkRef}) =>
+              throw StateError('no bookmark here'),
+        ),
+        resolvedFilePathProvider(here).overrideWith((ref) async => scoped),
+      ]);
+      final plan = await container.read(videoPlaybackProvider(here).future);
+      expect((plan as FilePlayback).path, scoped);
+    });
+
+    test('a linked file that stats but does not open is not played', () async {
+      // A row whose bookmark is not on this device: the sandbox lets the
+      // app stat its path but not open it, so another copy is looked for.
+      final here = linked.copyWith(localPath: scoped);
+      final container = containerWith([
+        mediaStoreRuntimeProvider.overrideWith((ref) async => null),
+        videoBookmarksApplyProvider.overrideWithValue(true),
+        videoFileLeaseProvider.overrideWithValue(
+          ({String? path, String? bookmarkRef}) async => null,
+        ),
+        videoFileProbeProvider.overrideWithValue(
+          (path) async => throw FileSystemException('denied', path),
+        ),
+        resolvedFilePathProvider(here).overrideWith((ref) async => scoped),
+      ]);
+      await expectLater(
+        container.read(videoPlaybackProvider(here).future),
+        completion(
+          isA<NoPlayback>().having(
+            (p) => p.reason,
+            'reason',
+            NoPlaybackReason.notFound,
+          ),
+        ),
+      );
+    });
   });
 
   test('outside a browser no file is not found', () async {

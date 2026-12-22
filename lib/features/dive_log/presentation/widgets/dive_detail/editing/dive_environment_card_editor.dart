@@ -10,6 +10,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_text_suggestion_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_altitude_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_swell_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_environment_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_assignment.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/suggested_text_row.dart';
@@ -350,16 +351,7 @@ class _DiveEnvironmentCardEditorState
         displayName: (value) => value.localizedName(l10n),
         onChanged: (value) => session.set(diveCurrentStrengthField, value),
       ),
-      RecordNumberRow<Dive>(
-        session: session,
-        field: diveSwellHeightField,
-        label: l10n.diveLog_edit_label_swellHeight,
-        suffixText: units.depthSymbol,
-        toDisplay: units.convertDepth,
-        fromDisplay: units.depthToMeters,
-        fractionDigits: 1,
-        allowNegative: false,
-      ),
+      DiveSwellRow(session: session),
       SuggestedTextRow(
         label: l10n.diveLog_edit_label_surfaceConditions,
         controller: _surfaceConditions.controller,

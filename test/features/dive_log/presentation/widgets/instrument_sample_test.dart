@@ -91,6 +91,30 @@ void main() {
       expect(sample.ttsSeconds, (60 - 30) * 10);
     });
 
+    test('reads NDL, TTS and CNS as the profile draws them on DC (#5299)', () {
+      final analysis = _techAnalysis().copyWith(
+        recordedNdlCurve: List<int?>.filled(61, null),
+        recordedTtsCurve: List<int?>.filled(61, null),
+        recordedCnsCurve: [for (var i = 0; i < 61; i++) i < 40 ? null : 12.0],
+      );
+
+      final early = resolveSample(
+        profile: _techDive().profile,
+        analysis: analysis,
+        timestamp: 300,
+      );
+      final late = resolveSample(
+        profile: _techDive().profile,
+        analysis: analysis,
+        timestamp: 500,
+      );
+
+      expect(early.ndlSeconds, isNull);
+      expect(early.ttsSeconds, isNull);
+      expect(early.cnsPercent, isNull);
+      expect(late.cnsPercent, 12.0);
+    });
+
     test('null-at-position values stay null (temperature gap)', () {
       final sample = resolveSample(
         profile: _recDiveNoTemp().profile,

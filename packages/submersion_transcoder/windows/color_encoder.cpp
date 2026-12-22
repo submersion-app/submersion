@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <memory>
 #include <thread>
 
 namespace submersion_transcoder {
@@ -122,8 +123,17 @@ Mat3 Invert(const Mat3& a) {
 
 const Mat3 kTo709 = Invert(kTo2020);
 
-// Applies the 4x5 matrix to encoded R'G'B' (0..1) in place.
-void Correct(double rgb[3], const std::array<float, 20>& m, Transfer t) {
+// Applies the 4x5 matrix to encoded R'G'B' (0..1) in place, then blends
+// the overlay pixel `ov` (premultiplied sRGB RGBA, 0..255) over it when
+// given: on the corrected values for SDR, and where 1.0 is SDR reference
+// white for HDR, so the overlay's white is the frame's paper white.
+void Correct(double rgb[3], const std::array<float, 20>& m, Transfer t,
+             const uint8_t* ov = nullptr) {
+  const double ov_keep = ov ? 1.0 - ov[3] / 255.0 : 1.0;
+  auto blend = [&](double v[3]) {
+    if (!ov) return;
+    for (int c = 0; c < 3; ++c) v[c] = v[c] * ov_keep + ov[c] / 255.0;
+  };
   auto apply = [&m](const double in[3], double out[3]) {
     for (int r = 0; r < 3; ++r) {
       out[r] = m[r * 5] * in[0] + m[r * 5 + 1] * in[1] + m[r * 5 + 2] * in[2] +
@@ -134,6 +144,7 @@ void Correct(double rgb[3], const std::array<float, 20>& m, Transfer t) {
     double out[3];
     apply(rgb, out);
     for (int c = 0; c < 3; ++c) rgb[c] = std::clamp(out[c], 0.0, 1.0);
+    blend(rgb);
     return;
   }
   double lin[3], l709[3], enc[3], k[3], dec[3], l2020[3];
@@ -144,6 +155,7 @@ void Correct(double rgb[3], const std::array<float, 20>& m, Transfer t) {
   kTo709.Apply(lin, l709);
   for (int c = 0; c < 3; ++c) enc[c] = SrgbEncode(l709[c]);
   apply(enc, k);
+  blend(k);
   for (int c = 0; c < 3; ++c) dec[c] = SrgbDecode(k[c]);
   kTo2020.Apply(dec, l2020);
   for (int c = 0; c < 3; ++c) {
@@ -217,8 +229,10 @@ void Store(uint8_t* row, UINT32 i, int code, bool ten_bit) {
   std::memcpy(row + i * 2, &v, 2);
 }
 
+// `overlay`, when given, is a premultiplied RGBA canvas of the frame's size.
 void CorrectRows(const Planes& f, UINT32 from, UINT32 to,
-                 const std::array<float, 20>& m, Transfer t, const Ycc& ycc) {
+                 const std::array<float, 20>& m, Transfer t, const Ycc& ycc,
+                 const uint8_t* overlay) {
   for (UINT32 by = from; by < to; ++by) {
     uint8_t* uv = f.uv + by * f.pitch;
     for (UINT32 bx = 0; bx < f.width / 2; ++bx) {
@@ -231,7 +245,11 @@ void CorrectRows(const Planes& f, UINT32 from, UINT32 to,
           const UINT32 x = bx * 2 + dx;
           double rgb[3];
           ycc.ToRgb(ycc.ToY(Sample(yrow, x, ycc.ten_bit)), cb0, cr0, rgb);
-          Correct(rgb, m, t);
+          const uint8_t* ov =
+              overlay ? overlay + (static_cast<size_t>(by * 2 + dy) * f.width +
+                                   x) * 4
+                      : nullptr;
+          Correct(rgb, m, t, ov && ov[3] != 0 ? ov : nullptr);
           double y, cb, cr;
           ycc.FromRgb(rgb, &y, &cb, &cr);
           Store(yrow, x, ycc.FromY(y), ycc.ten_bit);
@@ -246,7 +264,7 @@ void CorrectRows(const Planes& f, UINT32 from, UINT32 to,
 }
 
 void CorrectFrame(const Planes& f, const std::array<float, 20>& m, Transfer t,
-                  const Ycc& ycc) {
+                  const Ycc& ycc, const uint8_t* overlay) {
   const UINT32 block_rows = f.height / 2;
   const unsigned workers =
       std::max(1u, std::min(std::thread::hardware_concurrency(), 16u));
@@ -257,7 +275,7 @@ void CorrectFrame(const Planes& f, const std::array<float, 20>& m, Transfer t,
     const UINT32 to = std::min(block_rows, from + per);
     if (from >= to) break;
     threads.emplace_back(CorrectRows, std::cref(f), from, to, std::cref(m), t,
-                         std::cref(ycc));
+                         std::cref(ycc), overlay);
   }
   for (auto& th : threads) th.join();
 }
@@ -308,7 +326,9 @@ ColorEncodeResult EncodeWithColor(const std::wstring& source,
                                   const std::wstring& output,
                                   const std::vector<TimelineKey>& unsorted_keys,
                                   const std::function<void(double)>& progress,
-                                  const std::atomic<bool>& cancelled) {
+                                  const std::atomic<bool>& cancelled,
+                                  const OverlaySpec* overlay,
+                                  int short_side) {
   std::vector<TimelineKey> keys = unsorted_keys;
   std::sort(keys.begin(), keys.end(),
             [](const TimelineKey& a, const TimelineKey& b) {
@@ -339,7 +359,12 @@ ColorEncodeResult EncodeWithColor(const std::wstring& source,
 
     ComPtr<IMFAttributes> reader_attrs;
     MFCreateAttributes(&reader_attrs, 2);
-    reader_attrs->SetUINT32(MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING, TRUE);
+    // Bringing the frames down (issue #5143) takes the advanced processor,
+    // which scales; otherwise the plain one, as before.
+    reader_attrs->SetUINT32(short_side > 0
+                                ? MF_SOURCE_READER_ENABLE_ADVANCED_VIDEO_PROCESSING
+                                : MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING,
+                            TRUE);
     hr = MFCreateSourceReaderFromURL(source.c_str(), reader_attrs.Get(),
                                      &s.reader);
     if (FAILED(hr)) return hr_fail("opening the source", hr);
@@ -421,12 +446,40 @@ ColorEncodeResult EncodeWithColor(const std::wstring& source,
 
     // Decode to the matching 4:2:0 format, so no colour conversion of Media
     // Foundation's own sits between the decoder, the formula and the encoder.
+    // The copy's size: the source's, or its short side brought down to
+    // short_side, both sides even, as the Dart scaledOutputSize does.
+    const UINT64 source_pixels = static_cast<UINT64>(width) * height;
+    if (short_side > 0 &&
+        std::min(width, height) > static_cast<UINT32>(short_side)) {
+      const double scale =
+          static_cast<double>(short_side) / std::min(width, height);
+      auto even = [](double v) {
+        return static_cast<UINT32>(std::lround(v / 2)) * 2;
+      };
+      if (width <= height) {
+        height = even(height * scale);
+        width = static_cast<UINT32>(short_side);
+      } else {
+        width = even(width * scale);
+        height = static_cast<UINT32>(short_side);
+      }
+    }
     ComPtr<IMFMediaType> decoded;
     MFCreateMediaType(&decoded);
     decoded->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
     decoded->SetGUID(MF_MT_SUBTYPE, frame_format);
+    if (short_side > 0) {
+      MFSetAttributeSize(decoded.Get(), MF_MT_FRAME_SIZE, width, height);
+      decoded->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);
+      CopyAttr(native.Get(), decoded.Get(), MF_MT_FRAME_RATE);
+      CopyAttr(native.Get(), decoded.Get(), MF_MT_PIXEL_ASPECT_RATIO);
+    }
     hr = s.reader->SetCurrentMediaType(video_stream, nullptr, decoded.Get());
     if (FAILED(hr)) return hr_fail("decoding the video", hr);
+    std::unique_ptr<OverlayCanvas> canvas;
+    if (overlay && !overlay->empty()) {
+      canvas = std::make_unique<OverlayCanvas>(*overlay, width, height);
+    }
     // The decoder's buffer layout: its coded (possibly padded) size and row
     // stride. Read again whenever the decoder changes its output type.
     UINT32 coded_w = width, coded_h = height;
@@ -446,6 +499,18 @@ ColorEncodeResult EncodeWithColor(const std::wstring& source,
     // Bitrate from the source, between 4 and 100 Mbit/s.
     UINT32 bitrate = MFGetAttributeUINT32(native.Get(), MF_MT_AVG_BITRATE, 0);
     bitrate = std::clamp<UINT32>(bitrate, 4'000'000u, 100'000'000u);
+    // A copy brought down (issue #5143) gets a bitrate in proportion to its
+    // pixels, not under what keeps its short side clean (2.5 Mbit/s to
+    // 720p, 5 above), nor over the source's. Mirrors Apple's and Android's.
+    const UINT64 out_pixels = static_cast<UINT64>(width) * height;
+    if (out_pixels < source_pixels && source_pixels > 0) {
+      const UINT32 rate_floor =
+          std::min(width, height) <= 720 ? 2'500'000u : 5'000'000u;
+      const auto scaled = static_cast<UINT32>(
+          static_cast<double>(bitrate) * static_cast<double>(out_pixels) /
+          static_cast<double>(source_pixels));
+      bitrate = std::min(bitrate, std::max(scaled, rate_floor));
+    }
 
     PROPVARIANT duration_var;
     PropVariantInit(&duration_var);
@@ -671,7 +736,8 @@ ColorEncodeResult EncodeWithColor(const std::wstring& source,
       // the app's timeline is sampled against.
       const Planes planes{dst, dst + plane * height, static_cast<LONG>(plane),
                           width, height};
-      CorrectFrame(planes, MatrixAt(keys, time / 10000.0), transfer, ycc);
+      CorrectFrame(planes, MatrixAt(keys, time / 10000.0), transfer, ycc,
+                   canvas ? canvas->At(time / 10000.0) : nullptr);
       out_buffer->Unlock();
       out_buffer->SetCurrentLength(frame_size);
       ComPtr<IMFSample> out_sample;

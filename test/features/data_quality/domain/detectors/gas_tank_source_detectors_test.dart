@@ -522,5 +522,86 @@ void main() {
       expect(out, hasLength(2));
       expect(out.map((f) => f.severity).toSet(), {QualitySeverity.info});
     });
+
+    test('a short surface fragment listed first is not the reference', () {
+      // A computer logged a 13 s, 1.7 m blip before the real descent, and no
+      // source is marked primary. The two real recordings agree.
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'blip', maxDepth: 1.6764, duration: 13),
+          source(id: 'black', maxDepth: 20.08632, duration: 2094),
+          source(id: 'bronze', maxDepth: 19.9644, duration: 2067),
+        ],
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('with no primary, the longest recording is the reference', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'short', maxDepth: 12, duration: 900),
+          source(id: 'long', maxDepth: 30, duration: 2400),
+        ],
+      );
+      final out = det.detect(ctx);
+      final depth = out.singleWhere(
+        (f) => f.severity == QualitySeverity.warning,
+      );
+      expect(depth.params['sourceId'], 'short');
+      expect(depth.params['primaryMaxDepth'], 30);
+      final duration = out.singleWhere(
+        (f) => f.severity == QualitySeverity.info,
+      );
+      expect(duration.params['primarySeconds'], 2400);
+    });
+
+    test('with no primary, equal lengths fall to the deeper recording', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'shallow', maxDepth: 10, duration: 2400),
+          source(id: 'deep', maxDepth: 30, duration: 2400),
+        ],
+      );
+      final out = det.detect(ctx);
+      expect(out.single.params['sourceId'], 'shallow');
+      expect(out.single.params['primaryMaxDepth'], 30);
+    });
+
+    test('a primary that is only a fragment gives way to a real recording', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'blip', primary: true, maxDepth: 1.7, duration: 13),
+          source(id: 'a', maxDepth: 20, duration: 2094),
+          source(id: 'b', maxDepth: 20.1, duration: 2067),
+        ],
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
+
+    test('a recording of unknown length is still compared', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'p', primary: true, maxDepth: 30, duration: 2400),
+          source(id: 's', maxDepth: 36),
+        ],
+      );
+      expect(det.detect(ctx), hasLength(1));
+    });
+
+    test('nothing is compared when every recording is a fragment', () {
+      final ctx = makeContext(
+        dive: makeTestDive(),
+        sources: [
+          source(id: 'a', maxDepth: 1.7, duration: 13),
+          source(id: 'b', maxDepth: 6, duration: 40),
+        ],
+      );
+      expect(det.detect(ctx), isEmpty);
+    });
   });
 }

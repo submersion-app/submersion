@@ -1,5 +1,12 @@
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
+import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_trip_links.dart';
 
 /// What an unlink actually did, so the caller can report it.
 ///
@@ -55,6 +62,23 @@ class EquipmentUnlinkOutcome {
   int get total => deleted + keptLinked;
 }
 
+/// What a dive center unlink did (issue #1744). The carve-out names what
+/// still needs the row: a dive, a site or a piece of gear.
+class DiveCenterUnlinkOutcome {
+  const DiveCenterUnlinkOutcome({
+    required this.deleted,
+    required this.keptLinked,
+  });
+
+  final int deleted;
+
+  /// Rows a dive, site or piece of gear still needed, kept with only the
+  /// center link cleared.
+  final int keptLinked;
+
+  int get total => deleted + keptLinked;
+}
+
 /// The single implementation of "unlink media from a dive or a site",
 /// shared by the Media section's selection bar and the dive and site detail
 /// pages, so they can never drift apart on what unlinking means.
@@ -75,13 +99,30 @@ class MediaUnlinkService {
   MediaUnlinkService({
     required this.repository,
     required this.deleteMedia,
+    this.deleteMediaUndrained,
+    this.deleteMediaHeld,
+    this.drainDeletes,
     GearPhotoRepository? gearPhotos,
-  }) : _gearPhotos = gearPhotos;
+    DiveCenterMediaRepository? diveCenterMedia,
+    CoverPhotoRepository? covers,
+  }) : _gearPhotos = gearPhotos,
+       _diveCenterMedia = diveCenterMedia,
+       _covers = covers;
 
   final MediaRepository repository;
 
   /// Clears a gear item's cover when its photo leaves (issue #3355).
   final GearPhotoRepository? _gearPhotos;
+
+  /// Clears a site's, dive's or trip's cover when its photo leaves the
+  /// record it stands for (issue #2023).
+  final CoverPhotoRepository? _covers;
+
+  Future<void> _clearCovers(List<String> mediaIds) =>
+      (_covers ?? CoverPhotoRepository()).clearCoversNaming(mediaIds);
+
+  /// The center partition (issue #1744); defaults to the app's.
+  final DiveCenterMediaRepository? _diveCenterMedia;
 
   /// The destructive half, injected rather than called directly: the real
   /// wiring is MediaDeletionCoordinator, which enqueues the remote blob
@@ -89,6 +130,21 @@ class MediaUnlinkService {
   /// so no cross-DB transaction exists and this ordering makes the only
   /// crash window harmless).
   final Future<void> Function(List<String> ids) deleteMedia;
+
+  /// [deleteMedia] without the media store's drain, for a delete filed as
+  /// one History entry: the worker's other transfers must not be filed
+  /// under it. [drainDeletes] runs once the entry has closed. Without
+  /// these, [deleteMedia] is used and nothing more is drained. The drain is
+  /// started, not awaited.
+  final Future<void> Function(List<String> ids)? deleteMediaUndrained;
+
+  /// [deleteMedia] for a delete inside a transaction that can still roll
+  /// back: it leaves the worker for [drainDeletes] and purges only what this
+  /// device remakes. A final delete's purge waits for a running species
+  /// analysis of those photos, which writes outside the transaction, so it
+  /// would wait on the transaction's lock forever.
+  final Future<void> Function(List<String> ids)? deleteMediaHeld;
+  final Future<void> Function()? drainDeletes;
 
   Future<UnlinkOutcome> unlinkFromDive(List<String> mediaIds) async {
     if (mediaIds.isEmpty) {
@@ -105,6 +161,7 @@ class MediaUnlinkService {
     if (split.deletable.isNotEmpty) {
       await deleteMedia(split.deletable);
     }
+    await _clearCovers(mediaIds);
 
     return UnlinkOutcome(
       deleted: split.deletable.length,
@@ -140,17 +197,180 @@ class MediaUnlinkService {
     if (split.deletable.isNotEmpty) {
       await deleteMedia(split.deletable);
     }
+    await _clearCovers(mediaIds);
     return SiteUnlinkOutcome(
       deleted: split.deletable.length,
       keptLinked: split.keptIds.length,
     );
   }
 
+  /// The trip twin of [unlinkFromSite] (issue #1746): rows a dive, site or
+  /// gear item still links keep their row with the trip cleared, the rest
+  /// leave the library through the same destructive path.
+  Future<void> unlinkFromTrip(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    final db = DatabaseService.instance.database;
+    final split = await partitionForTripUnlink(db, mediaIds);
+    if (split.keptIds.isNotEmpty) {
+      await unlinkMediaFromTrip(db, SyncRepository(), split.keptIds);
+    }
+    if (split.deletable.isNotEmpty) await deleteMedia(split.deletable);
+    await _clearCovers(mediaIds);
+  }
+
+  /// The trip viewer's and the trip sitting's Unlink (issue #1746): each of
+  /// [mediaIds] leaves its home on the trip, a dive photo its dive
+  /// ([unlinkFromDive]) and a photo on the trip itself the trip
+  /// ([unlinkFromTrip]).
+  Future<void> unlinkFromTripPhotos(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    final rows = [
+      for (final id in mediaIds) ?await repository.getMediaById(id),
+    ];
+    final onTrip = [
+      for (final r in rows)
+        if (r.diveId == null && r.tripId != null) r.id,
+    ];
+    final onDive = [
+      for (final r in rows)
+        if (r.diveId != null) r.id,
+    ];
+    if (onDive.isNotEmpty) await unlinkFromDive(onDive);
+    if (onTrip.isNotEmpty) await unlinkFromTrip(onTrip);
+  }
+
+  /// [idsWithUserMetadataAtRisk] for the trip viewer's Unlink
+  /// ([unlinkFromTripPhotos]): a dive photo the dive unlink would delete,
+  /// or a trip photo the trip unlink would delete, with details saved only
+  /// in Submersion.
+  Future<Set<String>> idsWithUserMetadataAtRiskForTripPhotos(
+    List<String> mediaIds,
+  ) async {
+    if (mediaIds.isEmpty) return {};
+    final rows = [
+      for (final id in mediaIds) ?await repository.getMediaById(id),
+    ];
+    final onDive = [
+      for (final r in rows)
+        if (r.diveId != null) r.id,
+    ];
+    final onTrip = [
+      for (final r in rows)
+        if (r.diveId == null && r.tripId != null) r.id,
+    ];
+    final deletable = [
+      if (onDive.isNotEmpty)
+        ...(await repository.partitionForDiveUnlink(onDive)).deletable,
+      if (onTrip.isNotEmpty)
+        ...(await partitionForTripUnlink(
+          DatabaseService.instance.database,
+          onTrip,
+        )).deletable,
+    ];
+    if (deletable.isEmpty) return {};
+    return repository.idsWithUserMetadata(deletable);
+  }
+
+  /// The dive center twin of [unlinkFromSite] (issue #1744): rows a dive,
+  /// site or piece of gear still references keep their row with the center
+  /// link cleared, everything else leaves the library through the same
+  /// destructive path. The original file is never touched.
+  ///
+  /// With [centerId], a row another center has taken since is left alone.
+  Future<DiveCenterUnlinkOutcome> unlinkFromDiveCenter(
+    List<String> mediaIds, {
+    String? centerId,
+  }) async {
+    if (mediaIds.isEmpty) {
+      return const DiveCenterUnlinkOutcome(deleted: 0, keptLinked: 0);
+    }
+    final split = await (_diveCenterMedia ?? DiveCenterMediaRepository())
+        .partitionForDiveCenterUnlink(mediaIds, centerId: centerId);
+    if (split.keptIds.isNotEmpty) {
+      await repository.unlinkFromDiveCenter(split.keptIds);
+    }
+    if (split.deletable.isNotEmpty) {
+      await deleteMedia(split.deletable);
+    }
+    await _clearCovers(mediaIds);
+    return DiveCenterUnlinkOutcome(
+      deleted: split.deletable.length,
+      keptLinked: split.keptIds.length,
+    );
+  }
+
+  /// The media library's Unlink: every link of every row goes, through the
+  /// injected [deleteMedia], as one labelled entry in History (issue #4527).
+  /// A gear item whose cover was one of them loses that cover, as the Gear
+  /// tab's Remove clears it. Only the library's own bulk action comes here;
+  /// the other callers of the deletion path keep their History as it is.
+  Future<void> unlinkFromLibrary(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    await ChangeLogScope.bulk(
+      DatabaseService.instance.databaseOrNull,
+      label: ChangeLogLabels.unlinkMedia,
+      body: () async {
+        await (deleteMediaUndrained ?? deleteMedia)(mediaIds);
+        await (_gearPhotos ?? GearPhotoRepository()).clearCoversNaming(
+          mediaIds,
+        );
+        await _clearCovers(mediaIds);
+      },
+    );
+    _drainAfterEntry();
+  }
+
+  /// [unlinkFromLibrary]'s work with no History entry of its own: for a
+  /// write already inside one, the photo viewer's held Unlink saved with the
+  /// photo's other changes (issue #5126). Every link of every row goes
+  /// through [deleteMedia], and a gear item whose cover was one of them
+  /// loses that cover.
+  Future<void> unlinkEverywhere(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    await deleteMedia(mediaIds);
+    await (_gearPhotos ?? GearPhotoRepository()).clearCoversNaming(mediaIds);
+    await _clearCovers(mediaIds);
+  }
+
+  /// The Media screen's Gear tab Remove: [unlinkFromEquipment] as one
+  /// labelled entry in History (issue #4527), written in one transaction so
+  /// a delete that fails leaves no photo half removed.
+  Future<EquipmentUnlinkOutcome> removeGearPhotos(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) {
+      return const EquipmentUnlinkOutcome(deleted: 0, keptLinked: 0);
+    }
+    final db = DatabaseService.instance.databaseOrNull;
+    Future<EquipmentUnlinkOutcome> work() =>
+        _unlinkFromEquipment(mediaIds, deleteMediaHeld ?? deleteMedia);
+    final outcome = await ChangeLogScope.bulk(
+      db,
+      label: ChangeLogLabels.removeGearPhotos,
+      body: () => db == null ? work() : db.transaction(work),
+    );
+    _drainAfterEntry();
+    return outcome;
+  }
+
+  /// Starts the media store's drain once the History entry has closed, and
+  /// does not wait for it: the drain takes the whole transfer queue, uploads
+  /// included, and the diver's action is done once the rows are.
+  void _drainAfterEntry() {
+    final drain = drainDeletes;
+    if (drain == null) return;
+    // Future.sync: a drain that throws before returning its future is logged
+    // too, rather than failing an action whose rows are already gone.
+    logFailure(Future.sync(drain), MediaUnlinkService, 'drain the media store');
+  }
+
   /// The equipment twin of [unlinkFromSite]: rows a dive or site still
   /// references keep their row with the equipment link cleared, everything
   /// else leaves the library through the same destructive path.
-  Future<EquipmentUnlinkOutcome> unlinkFromEquipment(
+  Future<EquipmentUnlinkOutcome> unlinkFromEquipment(List<String> mediaIds) =>
+      _unlinkFromEquipment(mediaIds, deleteMedia);
+
+  Future<EquipmentUnlinkOutcome> _unlinkFromEquipment(
     List<String> mediaIds,
+    Future<void> Function(List<String> ids) delete,
   ) async {
     if (mediaIds.isEmpty) {
       return const EquipmentUnlinkOutcome(deleted: 0, keptLinked: 0);
@@ -160,9 +380,10 @@ class MediaUnlinkService {
       await repository.unlinkFromEquipment(split.keptIds);
     }
     if (split.deletable.isNotEmpty) {
-      await deleteMedia(split.deletable);
+      await delete(split.deletable);
     }
     await (_gearPhotos ?? GearPhotoRepository()).clearCoversNaming(mediaIds);
+    await _clearCovers(mediaIds);
     return EquipmentUnlinkOutcome(
       deleted: split.deletable.length,
       keptLinked: split.keptIds.length,
@@ -170,12 +391,25 @@ class MediaUnlinkService {
   }
 
   /// [idsWithUserMetadataAtRisk] for the site path: only rows the site
-  /// unlink would delete can lose a caption or favorite.
+  /// unlink would delete can lose the details saved only in Submersion.
   Future<Set<String>> idsWithUserMetadataAtRiskForSite(
     List<String> mediaIds,
   ) async {
     if (mediaIds.isEmpty) return {};
     final split = await repository.partitionForSiteUnlink(mediaIds);
+    if (split.deletable.isEmpty) return {};
+    return repository.idsWithUserMetadata(split.deletable);
+  }
+
+  /// [idsWithUserMetadataAtRisk] for the dive center path (issue #1744):
+  /// only rows the center unlink would delete can lose the details saved
+  /// only in Submersion.
+  Future<Set<String>> idsWithUserMetadataAtRiskForDiveCenter(
+    List<String> mediaIds,
+  ) async {
+    if (mediaIds.isEmpty) return {};
+    final split = await (_diveCenterMedia ?? DiveCenterMediaRepository())
+        .partitionForDiveCenterUnlink(mediaIds);
     if (split.deletable.isEmpty) return {};
     return repository.idsWithUserMetadata(split.deletable);
   }

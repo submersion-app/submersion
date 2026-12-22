@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -199,6 +200,95 @@ void main() {
           expect(find.text('Alice Instructor'), findsOneWidget);
         },
       );
+
+      testWidgets('a linked course still to come reads Upcoming (#5281)', (
+        tester,
+      ) async {
+        final overrides = await getBaseOverrides();
+        await withClock(Clock.fixed(DateTime(2026, 5, 24, 20)), () async {
+          await pumpDetail(tester, [
+            ...overrides,
+            certificationByIdProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith((ref) async => certificationWithIdOnly),
+            courseForCertificationProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith(
+              (ref) async => Course(
+                id: 'k1',
+                diverId: 'd1',
+                name: 'Rescue',
+                agency: 'padi',
+                startDate: DateTime(2026, 5, 27),
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ),
+            buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
+          ]);
+
+          expect(find.text('PADI - Upcoming'), findsOneWidget);
+        });
+      });
+
+      testWidgets('a linked course under way reads In Progress', (
+        tester,
+      ) async {
+        final overrides = await getBaseOverrides();
+        await withClock(Clock.fixed(DateTime(2026, 5, 28, 8)), () async {
+          await pumpDetail(tester, [
+            ...overrides,
+            certificationByIdProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith((ref) async => certificationWithIdOnly),
+            courseForCertificationProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith(
+              (ref) async => Course(
+                id: 'k1',
+                diverId: 'd1',
+                name: 'Rescue',
+                agency: 'padi',
+                startDate: DateTime(2026, 5, 27),
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ),
+            buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
+          ]);
+
+          expect(find.text('PADI - In Progress'), findsOneWidget);
+        });
+      });
+
+      testWidgets('a completed linked course reads Completed', (tester) async {
+        final overrides = await getBaseOverrides();
+        await withClock(Clock.fixed(DateTime(2026, 5, 28, 8)), () async {
+          await pumpDetail(tester, [
+            ...overrides,
+            certificationByIdProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith((ref) async => certificationWithIdOnly),
+            courseForCertificationProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith(
+              (ref) async => Course(
+                id: 'k1',
+                diverId: 'd1',
+                name: 'Rescue',
+                agency: 'padi',
+                startDate: DateTime(2026, 5, 27),
+                completionDate: DateTime(2026, 5, 27),
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ),
+            buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
+          ]);
+
+          expect(find.text('PADI - Completed'), findsOneWidget);
+        });
+      });
 
       testWidgets(
         'hides the instructor section when instructorId does not resolve to a buddy',

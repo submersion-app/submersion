@@ -7,7 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// The Manage Tags scope editor shows `tags_manage_scopeRequired` when every
 /// scope checkbox is cleared (issue #1942). The message must name every scope
 /// the editor offers, in the words its checkboxes use, so adding a scope
-/// (equipment in #1942, media and documents in #1970) cannot leave a message
+/// (equipment in #1942, media and documents in #1970, dive centres in
+/// #5286) cannot leave a message
 /// that still lists the old ones.
 void main() {
   const scopeLabelKeys = [
@@ -16,6 +17,7 @@ void main() {
     'tags_manage_scope_equipment',
     'tags_manage_scope_media',
     'tags_manage_scope_documents',
+    'tags_manage_scope_centers',
   ];
 
   final arbFiles = Directory(

@@ -86,6 +86,24 @@ void main() {
   });
 
   group('formatMeasuredVisibility', () {
+    // Issue #5214: 0.5 m showed as 1 m on the dive.
+    test('a distance under 2 m keeps its decimal', () {
+      expect(
+        formatMeasuredVisibility(0.5, VisibilityScale.coldWater, en, metric),
+        startsWith('0.5m'),
+      );
+      expect(
+        formatDiveVisibilityPlain(
+          meters: 0.5,
+          range: null,
+          legacy: null,
+          l10n: en,
+          units: metric,
+        ),
+        '0.5m',
+      );
+    });
+
     test('shows the distance and the calibrated adjective', () {
       final text = formatMeasuredVisibility(
         6,
@@ -307,6 +325,22 @@ void main() {
       expect(
         formatVisibilityRange(const VisibilityRange(minM: 12), en, metric),
         '12 m+',
+      );
+    });
+
+    // Issue #5214: a custom edge at 1.5 m read as "under 2 m".
+    test('an end under 2 keeps its decimal', () {
+      expect(
+        formatVisibilityRange(const VisibilityRange(maxM: 1.5), en, metric),
+        'under 1.5 m',
+      );
+      expect(
+        formatVisibilityRange(
+          const VisibilityRange(minM: 0.5, maxM: 1.5),
+          en,
+          metric,
+        ),
+        '0.5-1.5 m',
       );
     });
 

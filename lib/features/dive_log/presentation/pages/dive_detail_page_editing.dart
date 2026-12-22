@@ -125,6 +125,26 @@ mixin _DiveDetailPageEditing
   /// `build`.
   void followStoredDive() => followStored(diveProvider(diveId));
 
+  /// A dive with weather moving to another located site asks whether the
+  /// weather is replaced (#5427): before the sitting is frozen for the
+  /// write, and the save goes ahead whatever the answer. The answer goes to
+  /// [saveSitting] through the session.
+  @override
+  Future<bool> beforeSave() async {
+    final session = maybeEditController?.session;
+    if (session == null || session.isNew) return true;
+    final newSite = session.working.site;
+    final replace =
+        newSite != null &&
+        shouldAskToReplaceWeather(
+          stored: session.stored,
+          working: session.working,
+        ) &&
+        await askToReplaceWeather(context, newSite);
+    session.remember(replaceSiteWeatherKey, replace);
+    return true;
+  }
+
   @override
   Future<void> saveSitting(EditSession<Dive> session) async {
     if (session.isNew) return _createSitting(session);
@@ -152,6 +172,9 @@ mixin _DiveDetailPageEditing
       ])
         b.buddy.id,
     };
+    // The diver's answer in [beforeSave]; a save that did not ask keeps the
+    // weather and fills only its gaps.
+    final replaceWeather = session.recall<bool>(replaceSiteWeatherKey) ?? false;
     // A save that did not commit may have noted sites it located.
     forgetSitesLocated(session);
     // A write that does not commit takes back what the sitting's media
@@ -215,6 +238,7 @@ mixin _DiveDetailPageEditing
       planLinksAdopted:
           session.recall<List<(String, String?)>>(planLinkAdoptKey) ?? const [],
       sitesLocated: sitesLocatedInSave(session),
+      replaceWeather: replaceWeather,
     );
   }
 

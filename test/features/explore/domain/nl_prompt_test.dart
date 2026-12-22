@@ -18,6 +18,7 @@ void main() {
     // instructions plus schema, so the text itself stays under 7,000 chars.
     expect(text.length, lessThan(7000));
     expect(text, isNot(contains(String.fromCharCode(0x2014))));
+    expect(text, contains('swell: wave height at the surface.'));
   });
 
   test('the vocabulary mirrors the Dart enums', () {
@@ -33,6 +34,8 @@ void main() {
   test('enum values are listed from the catalog, as prose', () {
     final text = NlPrompt.instructions();
     expect(text, contains('waterType: salt, fresh or brackish.'));
+    // "my nitrox dives" names the gas class, as Insights counts it (#5510).
+    expect(text, contains('gas: air, nitrox or trimix'));
     expect(text, contains('diveMode: oc, ccr, scr or gauge.'));
     expect(
       text,

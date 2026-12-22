@@ -3,7 +3,9 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/dive_3d_page.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_progress.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/esot_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_deco_status_card.dart';
@@ -12,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/di
 import 'package:submersion/features/dive_log/presentation/widgets/gas_switch_efficiency_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/o2_toxicity_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_loading_withheld_card.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The Deco Status section: the deco card with the O2 exposure card beneath
@@ -36,14 +39,20 @@ class DiveDecoStatusSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cards = _decoPanelCards(context, ref, dive, retention);
     if (cards == null) return const SizedBox.shrink();
+    // The page's gap between sections in the layout it is in, so the
+    // column's cards sit as far apart as any two cards on the page
+    // (issue #5242).
+    final cardGap = ref
+        .watch(settingsProvider.select((s) => s.diveDetailLayout))
+        .sectionGap;
     return Column(
       mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
       children: [
         if (stretch) Expanded(child: cards.deco) else cards.deco,
-        const SizedBox(height: 8),
+        SizedBox(height: cardGap),
         cards.o2,
         if (cards.gasSwitches != null) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: cardGap),
           cards.gasSwitches!,
         ],
       ],
@@ -130,9 +139,13 @@ _decoPanelCards(
         )
       : null;
 
-  final weeklyOtuAsync = ref.watch(weeklyOtuProvider(dive.id));
-  final weeklyOtu = weeklyOtuAsync.valueOrNull;
+  final otuRun = ref.watch(otuRunProvider(dive.id)).valueOrNull;
+  final esotStatus = ref.watch(esotStatusProvider(dive.id)).valueOrNull;
+  final esotCurve = analysis.esotCurve;
 
+  // As the profile draws it: on DC, blank before the computer's first CNS
+  // reading rather than calculated (#5299).
+  final cnsCurve = analysis.displayCnsCurve;
   final o2Card = CompactO2ToxicityPanel(
     exposure: analysis.o2Exposure,
     selectedPpO2:
@@ -142,9 +155,9 @@ _decoPanelCards(
         : null,
     selectedCns:
         selectedPointIndex != null &&
-            analysis.cnsCurve != null &&
-            selectedPointIndex < analysis.cnsCurve!.length
-        ? analysis.cnsCurve![selectedPointIndex]
+            cnsCurve != null &&
+            selectedPointIndex < cnsCurve.length
+        ? cnsCurve[selectedPointIndex]
         : null,
     selectedOtu:
         selectedPointIndex != null &&
@@ -153,7 +166,15 @@ _decoPanelCards(
         ? analysis.otuCurve![selectedPointIndex]
         : null,
     subtitle: timeSubtitle,
-    weeklyOtu: weeklyOtu,
+    otuRun: otuRun,
+    esotStatus: esotStatus,
+    selectedEsot:
+        selectedPointIndex != null &&
+            esotCurve != null &&
+            selectedPointIndex < esotCurve.length
+        ? esotCurve[selectedPointIndex]
+        : null,
+    selectedProgress: profileProgressAt(chartProfile, selectedPointIndex),
   );
 
   // A rebreather loop the analysis could not model (#2593): say why in place
@@ -205,6 +226,10 @@ _decoPanelCards(
     status: status,
     gfSource: analysis.gfSource,
     subtitle: timeSubtitle,
+    // Every moment's stops, so the card keeps the height of the tallest as
+    // the cursor moves (issue #5217).
+    diveStatuses: analysis.decoStatuses,
+    decoZoneMeters: analysis.decoZoneCurve.elementAtOrNull(index),
   );
 
   final efficiency = analysis.gasSwitchEfficiency;

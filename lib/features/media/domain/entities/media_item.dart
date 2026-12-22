@@ -82,9 +82,17 @@ class MediaItem extends Equatable {
   /// receipts and warranty paperwork filed against a piece of gear.
   final String? equipmentId;
 
+  /// Dive center this item is a photo of (issue #1744): the diver's own
+  /// pictures of the shop, the boats or the team, linked to the center.
+  final String? diveCenterId;
+
   /// The gear check-in this photo backs up (issue #3355); null for an
   /// identification photo. May name a check-in this device does not have.
   final String? observationId;
+
+  /// The trip this item belongs to when it belongs to no dive (issue
+  /// #1746). Never set together with [diveId].
+  final String? tripId;
   final String? platformAssetId;
   final String? filePath;
   final String? originalFilename;
@@ -162,7 +170,9 @@ class MediaItem extends Equatable {
     this.diveId,
     this.siteId,
     this.equipmentId,
+    this.diveCenterId,
     this.observationId,
+    this.tripId,
     this.platformAssetId,
     this.filePath,
     this.originalFilename,
@@ -330,7 +340,9 @@ class MediaItem extends Equatable {
     Object? diveId = _undefined,
     Object? siteId = _undefined,
     Object? equipmentId = _undefined,
+    Object? diveCenterId = _undefined,
     Object? observationId = _undefined,
+    Object? tripId = _undefined,
     Object? platformAssetId = _undefined,
     Object? filePath = _undefined,
     Object? originalFilename = _undefined,
@@ -384,9 +396,13 @@ class MediaItem extends Equatable {
       equipmentId: equipmentId == _undefined
           ? this.equipmentId
           : equipmentId as String?,
+      diveCenterId: diveCenterId == _undefined
+          ? this.diveCenterId
+          : diveCenterId as String?,
       observationId: observationId == _undefined
           ? this.observationId
           : observationId as String?,
+      tripId: tripId == _undefined ? this.tripId : tripId as String?,
       platformAssetId: platformAssetId == _undefined
           ? this.platformAssetId
           : platformAssetId as String?,
@@ -499,7 +515,9 @@ class MediaItem extends Equatable {
     diveId,
     siteId,
     equipmentId,
+    diveCenterId,
     observationId,
+    tripId,
     platformAssetId,
     filePath,
     originalFilename,
