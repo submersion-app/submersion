@@ -21,6 +21,8 @@ class LakeListPage extends ConsumerWidget {
       body: manifest.when(
         // The list waits for the lake pack on a first start (issue #6036).
         loading: () => const LakePackPendingMessage(
+          // A failed load shows as this page's own error, with its retry.
+          offerRetry: false,
           child: Center(child: CircularProgressIndicator()),
         ),
         error: (_, _) => LakeMapMessage(

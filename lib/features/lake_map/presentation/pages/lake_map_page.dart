@@ -163,6 +163,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     }
     // The lake waits for the lake pack on a first start (issue #6036).
     return const LakePackPendingMessage(
+      // A failed load shows as this page's own error, with its retry.
+      offerRetry: false,
       child: Center(child: CircularProgressIndicator()),
     );
   }

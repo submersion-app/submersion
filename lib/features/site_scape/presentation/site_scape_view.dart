@@ -50,10 +50,12 @@ class SiteScapeModeToggle extends ConsumerWidget {
         gridAsync != null && gridAsync.hasValue && gridAsync.value == null;
     // A grid missing while the lake pack is still on its way may be a lake
     // the pack brings (issue #6036): 3D stays open and says it is loading.
-    final packPending = ref.watch(lakePackPendingProvider);
+    // A failed load does not: without the pack nothing says the site is in
+    // a lake, and an ocean site would offer 3D for no data.
+    final packLoading =
+        ref.watch(lakePackPendingProvider) == LakePackCheck.running;
     final canEnter3d =
-        selectedSiteId != null &&
-        (!gridKnownAbsent || packPending != LakePackCheck.idle);
+        selectedSiteId != null && (!gridKnownAbsent || packLoading);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -71,7 +73,7 @@ class SiteScapeModeToggle extends ConsumerWidget {
           isSelected: mode == SiteScapeMode.terrain3d,
           tooltip: !canEnter3d
               ? context.l10n.dive3d_seascape_noData
-              : gridKnownAbsent && packPending == LakePackCheck.running
+              : gridKnownAbsent && packLoading
               ? context.l10n.lakeMap_pack_loading
               : context.l10n.siteScape_mode3d,
           onPressed: canEnter3d

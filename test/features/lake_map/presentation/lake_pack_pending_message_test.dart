@@ -25,7 +25,11 @@ void main() {
   const english = Locale('en');
   const noData = Text('No bathymetry');
 
-  Future<void> show(WidgetTester tester, LakePackCheck pending) async {
+  Future<void> show(
+    WidgetTester tester,
+    LakePackCheck pending, {
+    bool offerRetry = true,
+  }) async {
     await tester.pumpWidget(
       testApp(
         locale: english,
@@ -33,7 +37,7 @@ void main() {
           lakeLocatorProvider.overrideWith(_CountingCoverage.new),
           lakePackPendingProvider.overrideWithValue(pending),
         ],
-        child: const LakePackPendingMessage(child: noData),
+        child: LakePackPendingMessage(offerRetry: offerRetry, child: noData),
       ),
     );
     await tester.pump();
@@ -60,9 +64,20 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(LinearProgressIndicator), findsNothing);
+      // Without the pack nothing says the place is in a lake: its own
+      // message stays, the retry goes below it.
+      expect(find.text('No bathymetry'), findsOneWidget);
       await tester.tap(find.text('Retry'));
       await tester.pump();
       expect(_CountingCoverage.retries, 1);
+    });
+
+    testWidgets('a screen with its own error leaves a failed load to it', (
+      tester,
+    ) async {
+      await show(tester, LakePackCheck.failed, offerRetry: false);
+      expect(find.text('No bathymetry'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
     });
 
     testWidgets('with nothing loading, the place has no data', (tester) async {

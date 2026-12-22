@@ -350,7 +350,7 @@ void main() {
     );
   });
 
-  testWidgets('no data after the lake pack failed offers to try again', (
+  testWidgets('no data after the lake pack failed keeps it, with a retry', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -363,6 +363,11 @@ void main() {
         'The lake data could not be loaded. Check the connection and try '
         'again.',
       ),
+      findsOneWidget,
+    );
+    // Without the pack nothing says the site is in a lake.
+    expect(
+      find.text('No bathymetry available for this location'),
       findsOneWidget,
     );
     expect(find.text('Retry'), findsOneWidget);

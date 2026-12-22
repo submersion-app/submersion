@@ -144,7 +144,7 @@ void main() {
     );
   });
 
-  testWidgets('after a failed load, 3D stays open to try again', (
+  testWidgets('after a failed load, 3D stays closed: no pack, no lake known', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -161,8 +161,8 @@ void main() {
     final button = tester.widget<IconButton>(
       find.byKey(const ValueKey('siteScape3dButton')),
     );
-    expect(button.onPressed, isNotNull);
-    expect(button.tooltip, '3D');
+    expect(button.onPressed, isNull);
+    expect(button.tooltip, 'No bathymetry available for this location');
   });
 
   testWidgets('with a grid the toggle enters 3D and Offstage hides the map', (
