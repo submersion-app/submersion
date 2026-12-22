@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Unit tests for review_depth.py."""
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -318,6 +320,28 @@ class MainTest(unittest.TestCase):
             with self.assertRaises(SystemExit) as raised:
                 depth.main(["--pr", "7"])
         self.assertIn("gh", str(raised.exception.code))
+
+    def test_git_mode(self):
+        with mock.patch.object(depth, "files_from_git", return_value=[entry("lib/a.dart")]) as fetch:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                depth.main(["--git", "a...b"])
+        fetch.assert_called_once_with("a...b")
+        self.assertEqual(json.loads(out.getvalue())["depth"], "high")
+
+    def test_unreadable_answer(self):
+        with mock.patch.object(depth, "files_from_pr", side_effect=ValueError("bad page")):
+            with self.assertRaises(SystemExit) as raised:
+                depth.main(["--pr", "7"])
+        self.assertIn("bad page", str(raised.exception.code))
+
+    def test_stdin_that_is_not_a_list(self):
+        script = os.path.join(_HERE, "review_depth.py")
+        done = subprocess.run(
+            [sys.executable, "-I", script], input="{}", capture_output=True, text=True, encoding="utf-8"
+        )
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("JSON list", done.stderr)
 
     def test_pr_and_git_together_are_refused(self):
         with mock.patch("sys.stderr"):

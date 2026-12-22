@@ -148,6 +148,8 @@ def load(root, hours, session, now=None):
             meta = json.loads(path.with_suffix("").with_suffix(".meta.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             meta = {}
+        if not isinstance(meta, dict):
+            meta = {}
         calls, ended, first = parse_log(path)
         state = state_of(meta.get("finished"), ended, now - stat.st_mtime)
         start = _started(stat, first)

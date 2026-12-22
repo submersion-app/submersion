@@ -9,6 +9,7 @@ import os
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(
@@ -176,6 +177,27 @@ class TreeTest(unittest.TestCase):
         self.assertFalse(status.newest_child(self.agents, "nope")["found"])
 
 
+class StartedTest(unittest.TestCase):
+    class Stat:
+        def __init__(self, **values):
+            self.st_ctime = values.get("ctime", 10.0)
+            self.st_mtime = values.get("mtime", 20.0)
+            if "birth" in values:
+                self.st_birthtime = values["birth"]
+
+    def test_birth_time_wins(self):
+        self.assertEqual(status._started(self.Stat(birth=5.0), 7.0), 5.0)
+
+    def test_windows_uses_ctime(self):
+        with mock.patch.object(status.os, "name", "nt"):
+            self.assertEqual(status._started(self.Stat(), 7.0), 10.0)
+
+    def test_elsewhere_the_first_entry_then_mtime(self):
+        with mock.patch.object(status.os, "name", "posix"):
+            self.assertEqual(status._started(self.Stat(), 7.0), 7.0)
+            self.assertEqual(status._started(self.Stat(), None), 20.0)
+
+
 class LoadTest(unittest.TestCase):
     def test_reads_logs_and_metadata(self):
         with tempfile.TemporaryDirectory() as root:
@@ -191,11 +213,40 @@ class LoadTest(unittest.TestCase):
                 fh.write("")
             os.utime(old, (time.time() - 7200, time.time() - 7200))
 
+            broken = os.path.join(folder, "agent-list.jsonl")
+            with open(broken, "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(assistant()) + "\n")
+            with open(os.path.join(folder, "agent-list.meta.json"), "w", encoding="utf-8") as fh:
+                json.dump(["not", "an", "object"], fh)
+
             agents = status.load(root, hours=1, session="*")
+            self.assertEqual(sorted(a["id"] for a in agents), ["abc", "list"])
+            agents = [a for a in agents if a["id"] == "abc"]
             self.assertEqual(len(agents), 1)
             self.assertEqual(agents[0]["id"], "abc")
             self.assertEqual(agents[0]["description"], "PR review 12")
             self.assertEqual(agents[0]["state"], "done")
+
+    def test_main_with_agents(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, "projects", "p", "s", "subagents")
+            os.makedirs(folder)
+            with open(os.path.join(folder, "agent-r.jsonl"), "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(assistant([("Bash", {"command": "gh pr diff 12"})])) + "\n")
+            with open(os.path.join(folder, "agent-r.meta.json"), "w", encoding="utf-8") as fh:
+                json.dump({"description": "PR review 12"}, fh)
+            with open(os.path.join(folder, "agent-c.jsonl"), "w", encoding="utf-8") as fh:
+                fh.write("")
+            with open(os.path.join(folder, "agent-c.meta.json"), "w", encoding="utf-8") as fh:
+                json.dump({"description": "child", "parentAgentId": "r"}, fh)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status.main(["--root", root])
+            self.assertIn("PR review 12 / Bash gh pr diff 12", out.getvalue())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status.main(["--root", root, "--newest-child", "PR review 12"])
+            self.assertEqual(json.loads(out.getvalue())["agents"][0]["id"], "c")
 
     def test_main_prints_a_table_or_json(self):
         with tempfile.TemporaryDirectory() as root:

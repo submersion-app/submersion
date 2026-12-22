@@ -237,6 +237,9 @@ class MainTest(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("finding 1: example", out.getvalue())
 
+    def test_a_finding_that_is_not_an_object(self):
+        self.assertEqual(post.missing_keys(result(["text"])), ["finding 1 is not an object"])
+
     def test_findings_null_is_a_problem(self):
         with tempfile.TemporaryDirectory() as folder:
             path = self._write(folder, result(None))
