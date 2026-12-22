@@ -95,6 +95,9 @@ jobs:
   upload-macos:
     name: Upload macOS to App Store
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     needs: build
     timeout-minutes: 20
 
@@ -163,6 +166,9 @@ jobs:
   upload-ios:
     name: Upload iOS to App Store
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     needs: build
     timeout-minutes: 20
 
@@ -237,6 +243,9 @@ jobs:
   upload-android:
     name: Upload Android to Google Play
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     needs: build
     timeout-minutes: 15
 
