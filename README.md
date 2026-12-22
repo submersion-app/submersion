@@ -591,8 +591,9 @@ sudo zypper install ./Submersion-*-Linux-x86_64.rpm
 
 Both packages install a desktop entry, icons, and udev rules that let dive
 computers connected by USB be reached without any group membership or
-`usermod` step. Video compression is optional and needs `ffmpeg`, which the
-packages recommend but do not require.
+`usermod` step. Video compression is optional and needs `ffmpeg`, and
+thumbnails for local videos need `ffmpegthumbnailer`. The packages recommend
+both but do not require them.
 
 **Everything else (Arch, NixOS, and anyone who prefers not to install packages)**
 
