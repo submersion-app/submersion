@@ -11,6 +11,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/data/services/plan_file_names.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    as domain;
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -47,7 +49,7 @@ class _FakeSharePlatform extends SharePlatform {
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _TestSettingsNotifier() : super(const AppSettings());
+  _TestSettingsNotifier([super.state = const AppSettings()]);
 
   @override
   Future<void> setMapStyle(MapStyle style) async =>
@@ -91,10 +93,10 @@ void main() {
     documents.deleteSync(recursive: true);
   });
 
-  Widget harness() => testApp(
+  Widget harness({AppSettings settings = const AppSettings()}) => testApp(
     overrides: [
       ...plannerResultsInline(),
-      settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+      settingsProvider.overrideWith((ref) => _TestSettingsNotifier(settings)),
     ],
     locale: const Locale('en'),
     child: const PlanCanvasPage(),
@@ -202,6 +204,40 @@ void main() {
     await exportFromOverflow(tester, 'Export slate (PDF)');
 
     expect(sharePlatform.calls.single.sharePositionOrigin, overflowRect);
+  });
+
+  testWidgets('slate export covers mode-specific planner settings', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 1000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final settings = const AppSettings().copyWith(
+      ppO2DecoBandsEnabled: true,
+      maxO2DepthEnabled: true,
+      plannerTurnPressureRule: domain.TurnPressureRule.custom,
+      plannerTurnPressureFraction: 0.25,
+      plannerAirBreakO2Seconds: 600,
+      plannerAirBreakBreakSeconds: 300,
+    );
+    await tester.pumpWidget(harness(settings: settings));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanCanvasPage)),
+    );
+
+    loadPlan(container, ccrWithBailoutPlan());
+    await tester.pumpAndSettle();
+    await exportFromOverflow(tester, 'Export slate (PDF)');
+    expect(sharePlatform.calls, hasLength(1));
+
+    sharePlatform.calls.clear();
+    loadPlan(container, ordinaryOcPlan().copyWith(mode: domain.PlanMode.scr));
+    await tester.pumpAndSettle();
+    await exportFromOverflow(tester, 'Export slate (PDF)');
+    expect(sharePlatform.calls, hasLength(1));
   });
 
   testWidgets('leaving the canvas while the slate waits still delivers it', (
