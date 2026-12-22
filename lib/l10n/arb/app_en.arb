@@ -43432,5 +43432,18 @@
   "training_flags_beachPurple_means": "Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks",
   "@training_flags_beachPurple_means": {"description": "What the beachPurple entry means, from its named source"},
   "training_flags_beachPurple_where": "US",
+  "settings_appleHealth_bodyComposition_title": "Body composition from Apple Health",
+  "settings_appleHealth_bodyComposition_subtitle": "Imports weight, height, body fat and lean body mass for this diver.",
+  "bodyWeight_healthHistory_title": "Apple Health measurements",
+  "bodyWeight_healthMeasurement_bodyMass": "Weight: {value}",
+  "@bodyWeight_healthMeasurement_bodyMass": {"placeholders": {"value": {"type": "String"}}},
+  "bodyWeight_healthMeasurement_bodyFat": "Body fat: {value}",
+  "@bodyWeight_healthMeasurement_bodyFat": {"placeholders": {"value": {"type": "String"}}},
+  "bodyWeight_healthMeasurement_height": "Height: {value}",
+  "@bodyWeight_healthMeasurement_height": {"placeholders": {"value": {"type": "String"}}},
+  "bodyWeight_healthMeasurement_leanMass": "Lean body mass: {value}",
+  "@bodyWeight_healthMeasurement_leanMass": {"placeholders": {"value": {"type": "String"}}},
+  "bodyWeight_healthMeasurement_source": "Source: {source}",
+  "@bodyWeight_healthMeasurement_source": {"placeholders": {"source": {"type": "String"}}},
   "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"}
 }

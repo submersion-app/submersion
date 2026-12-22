@@ -107,6 +107,7 @@ part 'helpers/trip_site_wish_migrations.dart';
 part 'helpers/site_dive_type_migrations.dart';
 part 'helpers/visibility_scale_water_type_migrations.dart';
 part 'helpers/dive_center_prices_migrations.dart';
+part 'helpers/diver_health_measurement_migrations.dart';
 part 'helpers/dive_media_time_offset_migrations.dart';
 part 'helpers/dive_migrations.dart';
 part 'helpers/dive_weather_conditions_migrations.dart';

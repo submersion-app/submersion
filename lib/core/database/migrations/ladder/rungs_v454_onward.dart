@@ -74,5 +74,10 @@ extension RungsFromV454 on AppDatabase {
     // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
+
+    // v463: normalized Apple Health body measurements (issue #5786). Each
+    // metric has its own dated row so partial samples remain independent.
+    if (from < 463) await _assertDiverHealthMeasurementsTable();
+    if (from < 463) await reportProgress();
   }
 }

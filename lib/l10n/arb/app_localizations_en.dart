@@ -74153,4 +74153,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'US';
+
+  @override
+  String get settings_appleHealth_bodyComposition_title =>
+      'Body composition from Apple Health';
+
+  @override
+  String get settings_appleHealth_bodyComposition_subtitle =>
+      'Imports weight, height, body fat and lean body mass for this diver.';
+
+  @override
+  String get bodyWeight_healthHistory_title => 'Apple Health measurements';
+
+  @override
+  String bodyWeight_healthMeasurement_bodyMass(String value) {
+    return 'Weight: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_bodyFat(String value) {
+    return 'Body fat: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_height(String value) {
+    return 'Height: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_leanMass(String value) {
+    return 'Lean body mass: $value';
+  }
+
+  @override
+  String bodyWeight_healthMeasurement_source(String source) {
+    return 'Source: $source';
+  }
 }

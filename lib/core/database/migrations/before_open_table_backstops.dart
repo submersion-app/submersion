@@ -231,5 +231,8 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v442 backstop: nullable trip dates and checklist due offsets (issue
     // #5287; idempotent, the rebuild is skipped once both are nullable).
     await _assertUndatedTripsSchema();
+
+    // v463 backstop: normalized Apple Health body measurements (issue #5786).
+    await _assertDiverHealthMeasurementsTable();
   }
 }

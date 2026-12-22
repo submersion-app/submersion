@@ -1,4 +1,5 @@
 import 'package:submersion/features/dive_import/domain/entities/health_sample.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 
 /// What the platform health API will tell us about read access.
@@ -111,6 +112,21 @@ abstract class HealthImportService {
     required DateTime start,
     required DateTime end,
   });
+
+  /// Read dated body measurements without writing anything to the logbook.
+  ///
+  /// Implementations must return canonical metric units and preserve the
+  /// source metadata and stable sample id. A caller may safely retry this
+  /// query and upsert the returned values.
+  Future<List<HealthBodyMeasurement>> fetchBodyMeasurements({
+    required DateTime start,
+    required DateTime end,
+  });
+
+  /// Request read access to body mass, body fat, height and lean body mass.
+  /// Like the other HealthKit permission request, a true result means the
+  /// request completed, not that Apple disclosed read access.
+  Future<bool> requestBodyCompositionPermissions();
 
   /// Get the import source type for this service.
   ImportSource get source;

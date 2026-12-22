@@ -116842,6 +116842,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// No description provided for @settings_appleHealth_bodyComposition_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Body composition from Apple Health'**
+  String get settings_appleHealth_bodyComposition_title;
+
+  /// No description provided for @settings_appleHealth_bodyComposition_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Imports weight, height, body fat and lean body mass for this diver.'**
+  String get settings_appleHealth_bodyComposition_subtitle;
+
+  /// No description provided for @bodyWeight_healthHistory_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple Health measurements'**
+  String get bodyWeight_healthHistory_title;
+
+  /// No description provided for @bodyWeight_healthMeasurement_bodyMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight: {value}'**
+  String bodyWeight_healthMeasurement_bodyMass(String value);
+
+  /// No description provided for @bodyWeight_healthMeasurement_bodyFat.
+  ///
+  /// In en, this message translates to:
+  /// **'Body fat: {value}'**
+  String bodyWeight_healthMeasurement_bodyFat(String value);
+
+  /// No description provided for @bodyWeight_healthMeasurement_height.
+  ///
+  /// In en, this message translates to:
+  /// **'Height: {value}'**
+  String bodyWeight_healthMeasurement_height(String value);
+
+  /// No description provided for @bodyWeight_healthMeasurement_leanMass.
+  ///
+  /// In en, this message translates to:
+  /// **'Lean body mass: {value}'**
+  String bodyWeight_healthMeasurement_leanMass(String value);
+
+  /// No description provided for @bodyWeight_healthMeasurement_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String bodyWeight_healthMeasurement_source(String source);
 }
 
 class _AppLocalizationsDelegate

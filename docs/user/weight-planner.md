@@ -28,6 +28,10 @@ The rig composer is the top half of the tool:
 - **Body Weight (optional):** improves the prediction and is required for the
   highest confidence rating. **Save weight to profile** records it as a dated
   entry, so your weighting history stays meaningful as your body weight changes.
+  If **Body composition from Apple Health** is enabled, the planner can use the
+  latest imported weight and height when they are newer than the manual profile
+  measurement. Imported body-fat and lean-body-mass history is retained with its
+  source and timestamp for later body-composition views.
 - **Height (optional):** with your body weight, gives your BMI. A higher BMI
   usually means more buoyant tissue and a little more lead, and the breakdown
   shows that term as **Body composition**.

@@ -74,6 +74,10 @@ the two figures stay distinct.
 
 A dated record of your weight and height. **Add measurement** each time it
 changes; the [Weight Planner](weight-planner.md) uses the most recent one.
+On iPhone and iPad, you can also opt in to **Body composition from Apple
+Health** in Settings. Imported weight, height, body-fat and lean-body-mass
+samples retain their Health source and timestamps; manual measurements remain
+editable and win ties with an imported sample.
 
 ### Notes
 

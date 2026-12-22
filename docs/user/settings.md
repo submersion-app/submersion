@@ -371,6 +371,24 @@ another diver (merging two of your own diver profiles keeps the workouts). Only 
 recorded stays in Health. To remove one saved dive and keep it in your log,
 delete its workout in the Health app; editing the dive later saves it again.
 
+### Body composition from Apple Health
+
+The optional **Body composition from Apple Health** switch imports dated
+**weight**, **height**, **body fat** and **lean body mass** measurements for the
+currently selected diver. It reads HealthKit only; Submersion never writes or
+deletes Apple Health data. Enabling the switch imports the available history and
+later refreshes recent measurements when the app runs. Each measurement keeps
+its source, device, original unit and timestamps, so repeated imports are
+deduplicated and a measurement can be traced back to Health.
+
+The four measurement types are independent. A missing body-fat or lean-mass
+sample does not discard a weight or height sample. Manual profile measurements
+remain editable and take precedence over an imported value at the same time;
+newer imported values are used when they are the latest available. If HealthKit
+cannot establish whether access is granted, existing imported history is kept
+unchanged rather than being treated as deleted. Turning the switch off stops
+future imports but does not alter the diver's existing manual records.
+
 ## About
 
 | Item | What it does |

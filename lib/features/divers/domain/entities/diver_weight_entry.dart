@@ -15,6 +15,17 @@ class DiverWeightEntry extends Equatable {
   /// Measured body fat as a percentage, 3 to 60 (issue #4525). Null when
   /// not measured: the weight prediction then estimates it.
   final double? bodyFatPercent;
+
+  /// Retained for future validated body-composition uses.
+  final double? leanBodyMassKg;
+
+  /// Null for legacy/manual rows. Imported rows expose their provenance.
+  final String? sourceKind;
+  final String? sourceId;
+  final String? sourceName;
+  final String? sourceDeviceId;
+  final String? sourceUnit;
+  final DateTime? sourceMeasuredAt;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -25,6 +36,13 @@ class DiverWeightEntry extends Equatable {
     required this.weightKg,
     this.heightCm,
     this.bodyFatPercent,
+    this.leanBodyMassKg,
+    this.sourceKind,
+    this.sourceId,
+    this.sourceName,
+    this.sourceDeviceId,
+    this.sourceUnit,
+    this.sourceMeasuredAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -42,6 +60,13 @@ class DiverWeightEntry extends Equatable {
     double? weightKg,
     double? heightCm,
     Object? bodyFatPercent = _unset,
+    Object? leanBodyMassKg = _unset,
+    Object? sourceKind = _unset,
+    Object? sourceId = _unset,
+    Object? sourceName = _unset,
+    Object? sourceDeviceId = _unset,
+    Object? sourceUnit = _unset,
+    Object? sourceMeasuredAt = _unset,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -56,6 +81,27 @@ class DiverWeightEntry extends Equatable {
           // Any number: a whole-number literal is an int once the parameter
           // is no longer typed double.
           : (bodyFatPercent as num?)?.toDouble(),
+      leanBodyMassKg: identical(leanBodyMassKg, _unset)
+          ? this.leanBodyMassKg
+          : (leanBodyMassKg as num?)?.toDouble(),
+      sourceKind: identical(sourceKind, _unset)
+          ? this.sourceKind
+          : sourceKind as String?,
+      sourceId: identical(sourceId, _unset)
+          ? this.sourceId
+          : sourceId as String?,
+      sourceName: identical(sourceName, _unset)
+          ? this.sourceName
+          : sourceName as String?,
+      sourceDeviceId: identical(sourceDeviceId, _unset)
+          ? this.sourceDeviceId
+          : sourceDeviceId as String?,
+      sourceUnit: identical(sourceUnit, _unset)
+          ? this.sourceUnit
+          : sourceUnit as String?,
+      sourceMeasuredAt: identical(sourceMeasuredAt, _unset)
+          ? this.sourceMeasuredAt
+          : sourceMeasuredAt as DateTime?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -69,6 +115,13 @@ class DiverWeightEntry extends Equatable {
     weightKg,
     heightCm,
     bodyFatPercent,
+    leanBodyMassKg,
+    sourceKind,
+    sourceId,
+    sourceName,
+    sourceDeviceId,
+    sourceUnit,
+    sourceMeasuredAt,
     createdAt,
     updatedAt,
   ];
