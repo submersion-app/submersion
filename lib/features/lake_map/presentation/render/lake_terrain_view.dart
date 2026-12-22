@@ -16,6 +16,7 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_budget.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
 import 'package:submersion/features/lake_map/presentation/render/two_finger_turn.dart';
@@ -53,6 +54,7 @@ class LakeTerrainView extends StatefulWidget {
     super.key,
     required this.water,
     required this.readTile,
+    required this.rejectTile,
     required this.pool,
     required this.controls,
     this.markers = const [],
@@ -63,6 +65,10 @@ class LakeTerrainView extends StatefulWidget {
 
   final LakeWater water;
   final TileBytesReader readTile;
+
+  /// Drops a tile's cached bytes that did not decode, so a retry fetches
+  /// them again.
+  final TileBytesRejected rejectTile;
 
   /// Worker isolates for the mesh builds, shared by every lake view.
   final Future<TileMeshPool?> pool;
@@ -217,6 +223,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       scene: scene,
       selector: selector,
       readTile: widget.readTile,
+      rejectTile: widget.rejectTile,
       waterLevel: water.waterLevelM,
       pool: await widget.pool,
       maxDropped: HostPlatform.isMobile ? 60 : 120,
@@ -262,22 +269,28 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     super.dispose();
   }
 
+  void _keepAboveGround(TerrainStreamer terrain) {
+    final p = _camera.position;
+    final ground = terrain.groundAt(p.x, p.z);
+    if (ground != null && p.y < ground + 3) {
+      _camera.position = vm.Vector3(p.x, ground + 3, p.z);
+    }
+  }
+
   void _onTick(Duration elapsed, double dt) {
     final t = _terrain;
     if (t == null) return;
     // Keep the camera over the lake and above the terrain.
     _camera.clampToBounds();
-    final p = _camera.position;
-    final ground = t.groundAt(p.x, p.z);
-    if (ground != null && p.y < ground + 3) {
-      _camera.position = vm.Vector3(p.x, ground + 3, p.z);
-    }
+    _keepAboveGround(t);
     t.update(
       eye: _camera.position,
       viewportHeight: _viewport.height,
       fovY: _projection.fovRadiansY,
     );
     t.applyReady();
+    // The update may have changed which tiles are drawn.
+    _keepAboveGround(t);
     if (_status != LakeViewStatus.ready) {
       switch (t.firstView) {
         case FirstViewState.drawn:

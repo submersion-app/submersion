@@ -13615,6 +13615,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "Een gaswissel brak de vijfderegel",
+  "safetySettings_rule_gasSharing": "Gas delen",
+  "safetyReview_gasSharing_donor_title": "Gas gegeven aan een buddy gedurende {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Gas van een buddy geademd gedurende {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x normaal verbruik",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "fles niet gebruikt",
+  "info_term_gasSharing_body": "Twee duikers ademen uit één fles, bijvoorbeeld bij een zonder-gas-oefening of om het gas van het team gelijk te trekken. De analyse vindt dit wanneer twee duikerprofielen dezelfde duik met flesdruk hebben gelogd: de ene fles daalt niet meer terwijl de andere veel sneller daalt dan gewoonlijk, en beide duikers zijn op dezelfde diepte.",
   "safetySettings_rule_highSurfaceGf": "Hoge gradiëntfactor bij opduiken",
   "safetySettings_analyzeAll": "Alle duiken analyseren",
   "safetySettings_analyzeAll_subtitle": "Voer de veiligheidscontrole uit op alle duiken met een profiel die nog niet geanalyseerd zijn",
@@ -17846,10 +17873,6 @@
   "media_species_confirm": "Bevestigen",
   "media_species_confirmTag": "{name} bevestigen",
   "speciesReview_title": "Te controleren soorten",
-  "speciesReview_tagged": "De app heeft deze getagd",
-  "speciesReview_suggested": "De app denkt dat dit deze kunnen zijn",
-  "speciesReview_taggedInDives": "{species, plural, =1{1 gelabelde soort} other{{species} gelabelde soorten}} in {dives, plural, =1{1 duik} other{{dives} duiken}}",
-  "speciesReview_suggestedInDives": "{species, plural, =1{1 voorgestelde soort} other{{species} voorgestelde soorten}} in {dives, plural, =1{1 duik} other{{dives} duiken}}",
   "speciesReview_onPhotos": "{count, plural, =1{op 1 foto} other{op {count} foto's}}",
   "speciesReview_onVideos": "{count, plural, =1{in 1 video} other{in {count} video's}}",
   "speciesReview_onPhotosAndVideos": "op {count} foto's en video's",
@@ -17885,10 +17908,15 @@
   "speciesReview_searchAllSpecies": "Alle soorten doorzoeken",
   "speciesReview_resultNamedAs": "Getagd als {name}",
   "speciesReview_resultAnother": "Andere soort op {count} van de {total} foto's",
-  "speciesReview_yesToAll": "Ja voor alle",
-  "speciesReview_yesToAllDives": "Ja voor alle duiken",
-  "speciesReview_noToAll": "Nee voor alle",
-  "speciesReview_noToAllDives": "Nee voor alle duiken",
+  "speciesReview_rightSpecies": "Is dit de juiste soort?",
+  "speciesReview_progress": "{done} van {total} beantwoord",
+  "speciesReview_answerAll": "Alles beantwoorden",
+  "speciesReview_yesToTags": "Ja voor alle tags van de app",
+  "speciesReview_yesToSuggestions": "Ja voor alle suggesties",
+  "speciesReview_noToSuggestions": "Nee voor alle suggesties",
+  "speciesReview_yesToTagsAllDives": "Ja voor de tags van de app in alle duiken",
+  "speciesReview_yesToSuggestionsAllDives": "Ja voor de suggesties in alle duiken",
+  "speciesReview_noToSuggestionsAllDives": "Nee voor de suggesties in alle duiken",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{nog 1 foto} other{nog {count} foto's}}",
   "speciesReview_photoOf": "{name}, foto {index} van {total}",

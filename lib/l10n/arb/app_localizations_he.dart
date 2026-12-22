@@ -25063,6 +25063,31 @@ class AppLocalizationsHe extends AppLocalizations {
       'החלפת גז הפרה את כלל החמישיות';
 
   @override
+  String get safetySettings_rule_gasSharing => 'שיתוף גז';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'נתן גז לבן זוג למשך $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'נשם מהגז של בן זוג למשך $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return 'פי $ratio מהרגיל';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'המכל לא בשימוש';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'שני צוללים נושמים ממכל אחד, למשל בתרגול אוזל גז או כדי לאזן את הגז בצוות. הסקירה מזהה זאת כאשר שני פרופילי צולל תיעדו את אותה צלילה עם לחץ מכל: לחץ מכל אחד מפסיק לרדת בעוד השני יורד מהר בהרבה מהרגיל, ושני הצוללים באותו עומק.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'פקטור גרדיאנט גבוה בעלייה לפני השטח';
 
@@ -60325,46 +60350,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesReview_title => 'מינים לבדיקה';
 
   @override
-  String get speciesReview_tagged => 'האפליקציה תייגה את אלה';
-
-  @override
-  String get speciesReview_suggested => 'האפליקציה חושבת שאלה עשויים להיות';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species מינים מתויגים',
-      one: 'מין מתויג אחד',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '־$dives צלילות',
-      one: 'צלילה אחת',
-    );
-    return '$_temp0 ב$_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species מינים מוצעים',
-      one: 'מין מוצע אחד',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '־$dives צלילות',
-      one: 'צלילה אחת',
-    );
-    return '$_temp0 ב$_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -60548,16 +60533,34 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'כן לכולם';
+  String get speciesReview_rightSpecies => 'האם זה המין הנכון?';
 
   @override
-  String get speciesReview_yesToAllDives => 'כן לכל הצלילות';
+  String speciesReview_progress(int done, int total) {
+    return 'נענו $done מתוך $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'לא לכולם';
+  String get speciesReview_answerAll => 'לענות על הכול';
 
   @override
-  String get speciesReview_noToAllDives => 'לא לכל הצלילות';
+  String get speciesReview_yesToTags => 'כן לכל התיוגים של האפליקציה';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'כן לכל ההצעות';
+
+  @override
+  String get speciesReview_noToSuggestions => 'לא לכל ההצעות';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'כן לתיוגים של האפליקציה בכל הצלילות';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives => 'כן להצעות בכל הצלילות';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives => 'לא להצעות בכל הצלילות';
 
   @override
   String speciesReview_more(int count) {

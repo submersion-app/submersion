@@ -138,6 +138,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           ),
           water: water,
           readTile: (z, x, y) => repository.tile(water, z, x, y),
+          rejectTile: (z, x, y) => repository.forget(water, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
           controls: controls,
           markers: markers,

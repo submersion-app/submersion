@@ -125,7 +125,11 @@ TileMeshData buildTileMesh(TileMeshJob job) {
   final rgba = job.rgba;
   for (var i = 0; i < n * n; i++) {
     final o = i * 4;
-    heights[i] = terrariumElevation(rgba[o], rgba[o + 1], rgba[o + 2]);
+    // A fully transparent pixel is no data whatever its colour, as for the
+    // bathymetry grid read from the same archive.
+    heights[i] = rgba[o + 3] == 0
+        ? double.nan
+        : terrariumElevation(rgba[o], rgba[o + 1], rgba[o + 2]);
   }
 
   final pad = job.pad;
@@ -180,10 +184,18 @@ TileMeshData buildTileMesh(TileMeshJob job) {
   var minY = double.infinity;
   var maxY = double.negativeInfinity;
 
-  double yAt(int ix, int iz, double fallback) {
-    if (ix < 0 || iz < 0 || ix > r || iz > r) return fallback;
-    final y = ys[iz * stride + ix];
-    return y.isNaN ? fallback : y;
+  double yOf(int ix, int iz) =>
+      ix < 0 || iz < 0 || ix > r || iz > r ? double.nan : ys[iz * stride + ix];
+
+  // Slope from vertex a to vertex b, the neighbours on either side of one
+  // whose own height is [here]. A neighbour past the tile border or without
+  // data takes [here], and the slope is then taken over the one cell left,
+  // not two: halving it drew a lighting seam along every tile border.
+  double slope(int ax, int az, int bx, int bz, double here) {
+    final a = yOf(ax, az), b = yOf(bx, bz);
+    final span = (a.isNaN ? 0 : 1) + (b.isNaN ? 0 : 1);
+    if (span == 0) return 0;
+    return ((b.isNaN ? here : b) - (a.isNaN ? here : a)) / (span * cell);
   }
 
   for (var iz = 0; iz < stride; iz++) {
@@ -200,9 +212,9 @@ TileMeshData buildTileMesh(TileMeshJob job) {
         if (y < minY) minY = y;
         if (y > maxY) maxY = y;
       }
-      final dx = (yAt(ix + 1, iz, yy) - yAt(ix - 1, iz, yy)) / (2 * cell);
-      // iz grows southward (-Z), so the north slope flips sign.
-      final dz = (yAt(ix, iz - 1, yy) - yAt(ix, iz + 1, yy)) / (2 * cell);
+      final dx = slope(ix - 1, iz, ix + 1, iz, yy);
+      // iz grows southward (-Z), so north is iz - 1.
+      final dz = slope(ix, iz + 1, ix, iz - 1, yy);
       final len = math.sqrt(dx * dx + 1 + dz * dz);
       normals[i * 3] = -dx / len;
       normals[i * 3 + 1] = 1 / len;
@@ -239,7 +251,9 @@ TileMeshData buildTileMesh(TileMeshJob job) {
     }
   }
 
-  final skirtDepth = math.max(cell, 2.0 * job.exaggeration);
+  // The steps between levels of detail grow with the exaggeration, so the
+  // skirt does too (never shallower than at exaggeration one).
+  final skirtDepth = math.max(cell, 2.0) * math.max(job.exaggeration, 1.0);
   final edges = <List<int>>[
     [for (var ix = 0; ix < stride; ix++) ix], // north
     [for (var ix = 0; ix < stride; ix++) r * stride + ix], // south

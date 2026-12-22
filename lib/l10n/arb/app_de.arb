@@ -13791,6 +13791,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "Ein Gaswechsel verletzte die Fünftelregel",
+  "safetySettings_rule_gasSharing": "Gemeinsame Gasnutzung",
+  "safetyReview_gasSharing_donor_title": "Gas an Buddy abgegeben für {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Gas des Buddys geatmet für {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x Normalverbrauch",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "Flasche ungenutzt",
+  "info_term_gasSharing_body": "Zwei Taucher atmen aus einer Flasche, zum Beispiel bei einer Ohne-Luft-Übung oder um das Gas im Team auszugleichen. Die Auswertung erkennt das, wenn zwei Taucherprofile denselben Tauchgang mit Flaschendruck aufgezeichnet haben: Eine Flasche fällt nicht mehr, die andere fällt deutlich schneller als üblich, und beide Taucher sind auf gleicher Tiefe.",
   "safetySettings_rule_highSurfaceGf": "Hoher Gradientenfaktor beim Auftauchen",
   "safetySettings_analyzeAll": "Alle Tauchgänge analysieren",
   "safetySettings_analyzeAll_subtitle": "Sicherheitsüberprüfung für alle noch nicht analysierten Tauchgänge mit Profil ausführen",
@@ -18029,10 +18056,6 @@
   "media_species_confirm": "Bestätigen",
   "media_species_confirmTag": "{name} bestätigen",
   "speciesReview_title": "Zu prüfende Arten",
-  "speciesReview_tagged": "Von der App markiert",
-  "speciesReview_suggested": "Die App vermutet diese",
-  "speciesReview_taggedInDives": "{species, plural, =1{1 markierte Art} other{{species} markierte Arten}} in {dives, plural, =1{1 Tauchgang} other{{dives} Tauchgängen}}",
-  "speciesReview_suggestedInDives": "{species, plural, =1{1 vorgeschlagene Art} other{{species} vorgeschlagene Arten}} in {dives, plural, =1{1 Tauchgang} other{{dives} Tauchgängen}}",
   "speciesReview_onPhotos": "{count, plural, =1{auf 1 Foto} other{auf {count} Fotos}}",
   "speciesReview_onVideos": "{count, plural, =1{in 1 Video} other{in {count} Videos}}",
   "speciesReview_onPhotosAndVideos": "auf {count} Fotos und Videos",
@@ -18068,10 +18091,15 @@
   "speciesReview_searchAllSpecies": "Alle Arten durchsuchen",
   "speciesReview_resultNamedAs": "Als {name} markiert",
   "speciesReview_resultAnother": "Andere Art auf {count} von {total} Fotos",
-  "speciesReview_yesToAll": "Ja zu allen",
-  "speciesReview_yesToAllDives": "Ja zu allen Tauchgängen",
-  "speciesReview_noToAll": "Nein zu allen",
-  "speciesReview_noToAllDives": "Nein zu allen Tauchgängen",
+  "speciesReview_rightSpecies": "Ist das die richtige Art?",
+  "speciesReview_progress": "{done} von {total} beantwortet",
+  "speciesReview_answerAll": "Alle beantworten",
+  "speciesReview_yesToTags": "Ja zu allen Markierungen der App",
+  "speciesReview_yesToSuggestions": "Ja zu allen Vorschlägen",
+  "speciesReview_noToSuggestions": "Nein zu allen Vorschlägen",
+  "speciesReview_yesToTagsAllDives": "Ja zu den Markierungen der App in allen Tauchgängen",
+  "speciesReview_yesToSuggestionsAllDives": "Ja zu den Vorschlägen in allen Tauchgängen",
+  "speciesReview_noToSuggestionsAllDives": "Nein zu den Vorschlägen in allen Tauchgängen",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{1 weiteres Foto} other{{count} weitere Fotos}}",
   "speciesReview_photoOf": "{name}, Foto {index} von {total}",

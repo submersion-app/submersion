@@ -16,10 +16,14 @@ class _MemorySource implements RangeSource {
   final Uint8List bytes;
   int reads = 0;
 
+  /// Ends the file one byte before every read's end: an archive shorter
+  /// than its directories say.
+  bool short = false;
+
   @override
   Future<Uint8List> read(int offset, int length) async {
     reads++;
-    final end = (offset + length).clamp(0, bytes.length);
+    final end = (offset + length - (short ? 1 : 0)).clamp(0, bytes.length);
     return Uint8List.sublistView(bytes, offset.clamp(0, bytes.length), end);
   }
 
@@ -104,6 +108,75 @@ void main() {
       // A tile in a cached leaf costs one read, the tile's own.
       expect(_text(await reader.tile(2, 0, 0)), 'tile ${tileId(2, 0, 0)}');
       expect(source.reads, reads + 1);
+    });
+
+    test('an archive that ends before a tile or leaf is unreadable', () async {
+      // A source returns fewer bytes only at the end of the file (one that
+      // cannot tell refuses the read as transient), so a short read is an
+      // archive shorter than its directories say: asking again would fail
+      // every resolve for good. A cut tile is not returned either.
+      final tiny = _MemorySource(_fixture('tiny.pmtiles'));
+      final reader = await PmTilesReader.open(tiny);
+      tiny.short = true;
+      await expectLater(reader.tile(1, 0, 0), throwsA(isA<PmTilesException>()));
+      final leaves = _MemorySource(_withLeaves());
+      final leafReader = await PmTilesReader.open(leaves);
+      leaves.short = true;
+      await expectLater(
+        leafReader.tile(2, 1, 1),
+        throwsA(isA<PmTilesException>()),
+      );
+    });
+
+    test('an archive that ends in its header or root is unreadable', () async {
+      final archive = _fixture('tiny.pmtiles');
+      // Inside the header, and inside the root directory (127 + 31 bytes)
+      // of an archive whose header says it goes on to byte 404.
+      for (final cut in [100, 150]) {
+        await expectLater(
+          PmTilesReader.open(_MemorySource(archive.sublist(0, cut))),
+          throwsA(isA<PmTilesException>()),
+          reason: 'cut at $cut',
+        );
+      }
+    });
+
+    test('an empty archive is unreadable, not cut short', () async {
+      await expectLater(
+        PmTilesReader.open(_MemorySource(Uint8List(0))),
+        throwsA(isA<PmTilesException>()),
+      );
+    });
+
+    test(
+      'a root past the bytes probed is unreadable, however much follows',
+      () async {
+        // The whole probe arrived, so asking again brings the same bytes: as
+        // a read cut short, the archive was opened again on every resolve.
+        const probe = PmTilesHeader.headerAndRootMax;
+        final archive = Uint8List(probe * 3)
+          ..setAll(0, _fixture('tiny.pmtiles'));
+        ByteData.sublistView(archive)
+          ..setUint64(8, probe + 100, Endian.little) // root directory offset
+          ..setUint64(56, probe + 200, Endian.little) // tile data offset
+          ..setUint64(64, probe, Endian.little); // tile data length
+        final source = _MemorySource(archive);
+        await expectLater(
+          PmTilesReader.open(source),
+          throwsA(isA<PmTilesException>()),
+        );
+        expect(source.reads, 1);
+      },
+    );
+
+    test('an archive that ends where it says stays unreadable', () async {
+      // The root directory runs past the end the header itself gives.
+      final archive = Uint8List.fromList(_fixture('tiny.pmtiles'));
+      ByteData.sublistView(archive).setUint32(16, 1000, Endian.little);
+      await expectLater(
+        PmTilesReader.open(_MemorySource(archive)),
+        throwsA(isA<PmTilesException>()),
+      );
     });
 
     test('tiles asked for together share one read of their leaf', () async {

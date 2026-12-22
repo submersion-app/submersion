@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
@@ -124,6 +125,55 @@ void main() {
     expect(sel!.limiting, isFalse);
   });
 
+  test('the wanted set never exceeds the live budget, not even once', () {
+    // The camera of the test above: uncapped it wants thousands of tiles on
+    // the first call, and still more than the budget at the largest error
+    // scale, so the renderer would fetch and keep them all.
+    final s = selector(maxLive: 40);
+    const eye = Vec3(0, 30, 0);
+    final known = <TileId, TileState>{};
+    for (var i = 0; i < 80; i++) {
+      final sel = pick(s, eye, known);
+      expect(sel.load.length, lessThanOrEqualTo(40), reason: 'call $i');
+      expect(sel.limiting, isTrue);
+      final missing = s.missing(
+        sel,
+        eye,
+        (id) => known[id] ?? TileState.absent,
+      );
+      expect(missing.length, lessThanOrEqualTo(40));
+      for (final id in sel.load) {
+        known[id] = TileState.loaded;
+      }
+    }
+  });
+
+  test('a tight budget spends its detail under the camera', () {
+    final s = selector(maxLive: 40);
+    final sel = pick(s, const Vec3(0, 30, 0), {});
+    final deepest = sel.load.map((t) => t.z).reduce((a, b) => a > b ? a : b);
+    expect(deepest, greaterThan(s.roots.first.z + 2));
+    final (underEye, _, _) = s.frame.tileAt(0, 0, deepest);
+    expect(sel.load, contains(underEye));
+  });
+
+  test('a camera close above high shore ground gets detail there', () {
+    // 50 m above ground that lies 1000 m above the lake: measured to the
+    // water, the ground under the camera counted as 1050 m away.
+    const eye = Vec3(0, 1050, 0);
+    final overWater = pick(selector(maxLive: 100000, pixelError: 8), eye, {});
+    final s = selector(maxLive: 100000, pixelError: 8);
+    // Only the root has a range: its descendants take it.
+    final overCliff = s.select(
+      eye: eye,
+      viewportHeight: 1000,
+      fovY: 1.0,
+      stateOf: (_) => TileState.absent,
+      heightsOf: (t) => t == s.roots.first ? (min: 990.0, max: 1000.0) : null,
+    );
+    expect(overCliff.load.length, greaterThan(overWater.load.length * 2));
+  });
+
   test('virtual levels are cut from the finest archive tile', () {
     final s = selector();
     const real = TileId(17, 1000, 2000);
@@ -170,15 +220,61 @@ void main() {
     // 150 m deep, just above the bed, with the budget forcing a coarser
     // error: measured to the surface, the bed below looked 150 m away.
     const eye = Vec3(0, -150, 0);
-    int finest(TerrainLodSelector s) {
-      final sel = pick(s, eye, {});
-      return sel.load.map((t) => t.z).reduce((a, b) => a > b ? a : b);
-    }
+    int finest(TerrainLodSelector s, [TileHeights? bed]) => s
+        .select(
+          eye: eye,
+          viewportHeight: 1000,
+          fovY: 1.0,
+          stateOf: (_) => TileState.absent,
+          heightsOf: (_) => bed,
+        )
+        .load
+        .map((t) => t.z)
+        .reduce((a, b) => a > b ? a : b);
 
-    final bySurface = selector(pixelError: 20);
-    final byBed = selector(pixelError: 20)
-      ..heightRange = (_) => (min: -155.0, max: -140.0);
-    expect(finest(byBed), byBed.detailZoom);
-    expect(finest(bySurface), lessThan(byBed.detailZoom));
+    final s = selector(maxLive: 100000, pixelError: 20);
+    expect(finest(s, (min: -155.0, max: -140.0)), s.detailZoom);
+    expect(
+      finest(selector(maxLive: 100000, pixelError: 20)),
+      lessThan(s.detailZoom),
+    );
+  });
+
+  group('a tile with data too thin to draw', () {
+    const eye = Vec3(0, 2000, 0);
+
+    test('keeps its drawable children on screen while one is missing', () {
+      final s = selector(maxLive: 100000);
+      final root = s.roots.first;
+      final kids = root.children;
+      final sel = pick(s, eye, {
+        root: TileState.thin,
+        for (final k in kids.take(3)) k: TileState.loaded,
+      });
+      expect(sel.load.containsAll(kids), isTrue);
+      expect(sel.render, unorderedEquals(kids.take(3)));
+    });
+
+    test('is never drawn itself', () {
+      final s = selector();
+      final root = s.roots.first;
+      expect(pick(s, eye, {root: TileState.thin}).render, isEmpty);
+      // Too far to subdivide: nothing to show, and nothing more to load.
+      final far = pick(s, const Vec3(0, 5000000, 0), {root: TileState.thin});
+      expect(far.render, isEmpty);
+      expect(far.load, {root});
+    });
+
+    test('does not hold back its siblings when nothing finer is wanted', () {
+      final s = selector(maxLive: 5); // the budget allows one split
+      final root = s.roots.first;
+      final kids = root.children;
+      final sel = pick(s, eye, {
+        root: TileState.loaded,
+        kids.first: TileState.thin,
+        for (final k in kids.skip(1)) k: TileState.loaded,
+      });
+      expect(sel.render, unorderedEquals(kids.skip(1)));
+    });
   });
 }

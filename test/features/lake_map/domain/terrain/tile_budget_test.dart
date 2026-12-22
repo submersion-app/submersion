@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:submersion/features/lake_map/domain/terrain/tile_budget.dart';
 
 /// Feeds one second of frames at [ms] each.
@@ -58,6 +59,42 @@ void main() {
     expect(b.value, 680);
     second(b, 8.3, rss: 900); // within 15 % of the ceiling: no growth
     expect(b.value, 680);
+  });
+
+  test('a memory shrink is given time to show before the next', () {
+    // Freed tiles rarely lower the resident size at once: shrinking every
+    // second while it lagged took the budget to its minimum.
+    final b = warm(
+      TileBudget(start: 800, min: 250, max: 1500, memoryCeilingBytes: 1000),
+    );
+    second(b, 8.3, rss: 1100);
+    expect(b.value, 680);
+    for (var i = 0; i < TileBudget.memorySettleWindows; i++) {
+      second(b, 8.3, rss: 1100);
+      expect(b.value, 680, reason: 'settling window $i');
+    }
+    second(b, 8.3, rss: 1100); // still above the ceiling: shrink again
+    expect(b.value, 578);
+  });
+
+  test('a small rise in memory while settling does not end the settle', () {
+    // Ordinary allocation moves the resident size a little either way; a
+    // settle that ended on any rise shrank the budget every second.
+    final b = warm(
+      TileBudget(start: 800, min: 250, max: 1500, memoryCeilingBytes: 1000),
+    );
+    second(b, 8.3, rss: 1100);
+    second(b, 8.3, rss: 1101);
+    expect(b.value, 680);
+  });
+
+  test('memory still growing after a shrink shrinks again at once', () {
+    final b = warm(
+      TileBudget(start: 800, min: 250, max: 1500, memoryCeilingBytes: 1000),
+    );
+    second(b, 8.3, rss: 1100);
+    second(b, 8.3, rss: 1200);
+    expect(b.value, 578);
   });
 
   test('stays within min and max', () {

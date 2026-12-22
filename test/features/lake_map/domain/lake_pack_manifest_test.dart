@@ -180,6 +180,17 @@ void main() {
       expect(() => _parse(json), _fails(LakePackManifestFailure.malformed));
     });
 
+    test('rejects a source id that would break a grid id', () {
+      // Grid ids are lakepack:<source>:<water>:<revision>, split on ':'.
+      final json = _manifest(waters: [_water(sourceId: 'bev:lakes')]);
+      final sources = json['sources']! as List<Object?>;
+      json['sources'] = [
+        ...sources,
+        {...sources.first! as Map<String, Object?>, 'id': 'bev:lakes'},
+      ];
+      expect(() => _parse(json), _fails(LakePackManifestFailure.malformed));
+    });
+
     test('rejects a malformed id', () {
       expect(
         () => _parse(_manifest(waters: [_water(id: '../etc')])),

@@ -13615,6 +13615,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "Egy gázváltás megsértette az ötödszabályt",
+  "safetySettings_rule_gasSharing": "Gázmegosztás",
+  "safetyReview_gasSharing_donor_title": "Gázt adott egy társnak {duration} ideig",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "Egy társ gázát lélegezte {duration} ideig",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio}x a szokásos",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "palack használatlan",
+  "info_term_gasSharing_body": "Két búvár egy palackból lélegzik, például gázhiány-gyakorlat során vagy a csapat gázának kiegyenlítésére. Az elemzés akkor találja meg, ha két búvárprofil ugyanazt a merülést palacknyomással rögzítette: az egyik palack nyomása nem csökken tovább, a másiké a szokásosnál sokkal gyorsabban csökken, és a két búvár azonos mélységben van.",
   "safetySettings_rule_highSurfaceGf": "Magas gradiens faktor felszínre érkezéskor",
   "safetySettings_analyzeAll": "Összes merülés elemzése",
   "safetySettings_analyzeAll_subtitle": "A biztonsági áttekintés futtatása minden olyan profillal rendelkező merülésen, amely még nincs elemezve",
@@ -17846,10 +17873,6 @@
   "media_species_confirm": "Megerősítés",
   "media_species_confirmTag": "{name} megerősítése",
   "speciesReview_title": "Ellenőrizendő fajok",
-  "speciesReview_tagged": "Ezeket az alkalmazás jelölte meg",
-  "speciesReview_suggested": "Az alkalmazás szerint ezek lehetnek",
-  "speciesReview_taggedInDives": "{species, plural, =1{1 megjelölt faj} other{{species} megjelölt faj}} {dives, plural, =1{1 merülésben} other{{dives} merülésben}}",
-  "speciesReview_suggestedInDives": "{species, plural, =1{1 javasolt faj} other{{species} javasolt faj}} {dives, plural, =1{1 merülésben} other{{dives} merülésben}}",
   "speciesReview_onPhotos": "{count, plural, =1{1 fotón} other{{count} fotón}}",
   "speciesReview_onVideos": "{count, plural, =1{1 videóban} other{{count} videóban}}",
   "speciesReview_onPhotosAndVideos": "{count} fotón és videóban",
@@ -17885,10 +17908,15 @@
   "speciesReview_searchAllSpecies": "Keresés az összes faj között",
   "speciesReview_resultNamedAs": "Megjelölve: {name}",
   "speciesReview_resultAnother": "Másik faj {count} / {total} fotón",
-  "speciesReview_yesToAll": "Igen mindre",
-  "speciesReview_yesToAllDives": "Igen minden merülésre",
-  "speciesReview_noToAll": "Nem mindre",
-  "speciesReview_noToAllDives": "Nem minden merülésre",
+  "speciesReview_rightSpecies": "Ez a helyes faj?",
+  "speciesReview_progress": "Megválaszolva: {done} / {total}",
+  "speciesReview_answerAll": "Mind megválaszolása",
+  "speciesReview_yesToTags": "Igen az alkalmazás összes jelölésére",
+  "speciesReview_yesToSuggestions": "Igen az összes javaslatra",
+  "speciesReview_noToSuggestions": "Nem az összes javaslatra",
+  "speciesReview_yesToTagsAllDives": "Igen az alkalmazás jelöléseire minden merülésben",
+  "speciesReview_yesToSuggestionsAllDives": "Igen a javaslatokra minden merülésben",
+  "speciesReview_noToSuggestionsAllDives": "Nem a javaslatokra minden merülésben",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{még 1 fotó} other{még {count} fotó}}",
   "speciesReview_photoOf": "{name}, {index}. fotó / {total}",

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
+
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 /// What the renderer knows about a tile.
@@ -12,6 +14,10 @@ enum TileState {
 
   /// Loaded, but the archive has no data there: covered, nothing to draw.
   empty,
+
+  /// Loaded with data too thin for a single triangle at this level: never
+  /// drawn and no stand-in for its children, which may be able to draw it.
+  thin,
 }
 
 /// Where the pixels of a (possibly virtual) tile come from.
@@ -96,13 +102,6 @@ class TerrainLodSelector {
 
   double get effectivePixelError => pixelError * errorScale;
 
-  /// Height range (local y, metres) of a tile's terrain where it is known,
-  /// from the tile itself or a loaded coarser tile above it; null measures
-  /// to the water surface. Under water the bed below the camera is close,
-  /// while the surface can be 150 m up: measured to the surface, near tiles
-  /// were coarsened with the far ones whenever the budget raised the error.
-  ({double min, double max})? Function(TileId id)? heightRange;
-
   /// Finest level the quadtree descends to.
   int get detailZoom => maxZoom + fineLevels;
 
@@ -122,22 +121,35 @@ class TerrainLodSelector {
     );
   }
 
-  /// Computes the cut for the camera at [eye] (local metres) and steers
+  /// Computes the cut for the camera at [eye] (local metres), never more
+  /// than [maxLive] tiles (unless the roots alone are more), and steers
   /// [errorScale] towards 80 % of [maxLive]. A plain hysteresis (raise above
   /// 90 %, relax below 70 %) got stuck on a phone: the raised error itself
   /// kept the set between the two marks, so it is a proportional control.
+  /// The control only takes effect from the next call; the cap holds in this
+  /// one, so a renderer never fetches or keeps more than its budget.
+  ///
+  /// [heightsOf] gives a loaded tile's height range in the frame's units
+  /// (the mesh's minY and maxY); see [TileHeights].
   LodSelection select({
     required Vec3 eye,
     required double viewportHeight,
     required double fovY,
     required TileState Function(TileId) stateOf,
+    TileHeights? Function(TileId)? heightsOf,
   }) {
-    final load = <TileId>{};
-    final render = <TileId>[];
     final halfViewport = viewportHeight / 2;
     final tanHalf = math.tan(fovY / 2);
+    final (:load, :split, :capped) = _refine(
+      eye,
+      halfViewport,
+      tanHalf,
+      stateOf,
+      heightsOf,
+    );
+    final render = <TileId>[];
     for (final root in roots) {
-      _cover(root, eye, halfViewport, tanHalf, stateOf, load, render);
+      _draw(root, split, stateOf, render);
     }
     final fill = load.length / (maxLive * 0.8);
     var limiting = errorScale > 1.0;
@@ -146,7 +158,11 @@ class TerrainLodSelector {
       errorScale = (errorScale * step).clamp(1.0, 32.0);
       limiting = errorScale > 1.0;
     }
-    return LodSelection(load: load, render: render, limiting: limiting);
+    return LodSelection(
+      load: load,
+      render: render,
+      limiting: limiting || capped,
+    );
   }
 
   /// The wanted tiles that are still to fetch, coarse first, nearest first
@@ -154,15 +170,16 @@ class TerrainLodSelector {
   List<TileId> missing(
     LodSelection selection,
     Vec3 eye,
-    TileState Function(TileId) stateOf,
-  ) {
+    TileState Function(TileId) stateOf, {
+    TileHeights? Function(TileId)? heightsOf,
+  }) {
     final out = [
       for (final id in selection.load)
         if (stateOf(id) == TileState.absent) id,
     ];
     out.sort((a, b) {
       if (a.z != b.z) return a.z - b.z;
-      return _dist(a, eye).compareTo(_dist(b, eye));
+      return _dist(a, eye, heightsOf).compareTo(_dist(b, eye, heightsOf));
     });
     return out;
   }
@@ -178,42 +195,72 @@ class TerrainLodSelector {
     return false;
   }
 
-  bool _cover(
-    TileId node,
+  /// The tiles to keep and the ones to split, within [maxLive]: a tile is
+  /// split while its screen error exceeds the target, the largest error
+  /// first, and only while its four children still fit. With a tight budget
+  /// the detail goes where the error is largest (in front of the camera,
+  /// not at the horizon); [capped] says the budget stopped a wanted split.
+  ({Set<TileId> load, Set<TileId> split, bool capped}) _refine(
     Vec3 eye,
     double halfViewport,
     double tanHalf,
     TileState Function(TileId) stateOf,
-    Set<TileId> load,
+    TileHeights? Function(TileId)? heightsOf,
+  ) {
+    final load = <TileId>{...roots};
+    final split = <TileId>{};
+    final queue = HeapPriorityQueue<(TileId, double)>(
+      (a, b) => b.$2.compareTo(a.$2),
+    );
+    void consider(TileId tile) {
+      // An empty tile is covered: nothing to draw, no children.
+      if (stateOf(tile) == TileState.empty) return;
+      final error = _screenError(tile, eye, halfViewport, tanHalf, heightsOf);
+      if (error > effectivePixelError) queue.add((tile, error));
+    }
+
+    roots.forEach(consider);
+    var capped = false;
+    while (queue.isNotEmpty) {
+      final (tile, _) = queue.removeFirst();
+      if (load.length + 4 > maxLive) {
+        capped = true;
+        break;
+      }
+      split.add(tile);
+      for (final child in tile.children) {
+        load.add(child);
+        consider(child);
+      }
+    }
+    return (load: load, split: split, capped: capped);
+  }
+
+  /// Draws the cut under [node]: a split tile shows its children once all
+  /// of them are ready, and stands in for them until then.
+  bool _draw(
+    TileId node,
+    Set<TileId> split,
+    TileState Function(TileId) stateOf,
     List<TileId> render,
   ) {
-    load.add(node);
     final state = stateOf(node);
     if (state == TileState.empty) {
       return true; // covered, nothing to draw, no children
     }
     final live = state == TileState.loaded;
-    if (!_shouldSubdivide(node, eye, halfViewport, tanHalf)) {
+    if (!split.contains(node)) {
       if (live) {
         render.add(node);
         return true;
       }
-      return false;
+      // A thin tile has nothing to show at the level asked for.
+      return state == TileState.thin;
     }
     final childRender = <TileId>[];
     var allReady = true;
     for (final child in node.children) {
-      if (!_cover(
-        child,
-        eye,
-        halfViewport,
-        tanHalf,
-        stateOf,
-        load,
-        childRender,
-      )) {
-        allReady = false;
-      }
+      if (!_draw(child, split, stateOf, childRender)) allReady = false;
     }
     if (allReady) {
       render.addAll(childRender);
@@ -227,22 +274,25 @@ class TerrainLodSelector {
     return false;
   }
 
-  bool _shouldSubdivide(
+  /// Screen-space error of [t] in pixels; 0 at the finest level.
+  double _screenError(
     TileId t,
     Vec3 eye,
     double halfViewport,
     double tanHalf,
+    TileHeights? Function(TileId)? heightsOf,
   ) {
-    if (t.z >= detailZoom) return false;
-    final d = math.max(_dist(t, eye), 1.0);
+    if (t.z >= detailZoom) return 0;
+    final d = math.max(_dist(t, eye, heightsOf), 1.0);
     final geometricError = frame.tileGroundSize(t.z) / resolution;
-    return geometricError * halfViewport / (d * tanHalf) > effectivePixelError;
+    return geometricError * halfViewport / (d * tanHalf);
   }
 
-  /// Distance from the eye to the tile's footprint (closest point in XZ,
-  /// height difference to the tile's terrain range, or to the water surface
-  /// where that is not known).
-  double _dist(TileId t, Vec3 eye) {
+  /// Distance from the eye to the tile: the closest point of its footprint
+  /// in XZ, and in height its range of heights, so a camera close above
+  /// high shore ground counts as close to it. A tile without a range takes
+  /// its nearest ancestor's (which bounds it), else the water surface.
+  double _dist(TileId t, Vec3 eye, TileHeights? Function(TileId)? heightsOf) {
     final (x0, z0) = frame.tileNorthWest(t);
     final size = frame.tileGroundSize(t.z);
     final dx = eye.x < x0
@@ -251,15 +301,26 @@ class TerrainLodSelector {
     final dz = eye.z > z0
         ? eye.z - z0
         : (eye.z < z0 - size ? z0 - size - eye.z : 0.0);
-    final range = heightRange?.call(t);
-    final dy = range == null
-        ? eye.y.abs()
-        : (eye.y < range.min
-              ? range.min - eye.y
-              : (eye.y > range.max ? eye.y - range.max : 0.0));
+    final range = _heightsAt(t, heightsOf);
+    final low = range?.min ?? 0.0, high = range?.max ?? 0.0;
+    final dy = eye.y < low ? low - eye.y : (eye.y > high ? eye.y - high : 0.0);
     return math.sqrt(dx * dx + dy * dy + dz * dz);
   }
+
+  TileHeights? _heightsAt(TileId t, TileHeights? Function(TileId)? heightsOf) {
+    if (heightsOf == null) return null;
+    for (var tile = t; ; tile = TileId(tile.z - 1, tile.x >> 1, tile.y >> 1)) {
+      final range = heightsOf(tile);
+      if (range != null) return range;
+      if (tile.z <= roots.first.z) return null;
+    }
+  }
 }
+
+/// The range of heights a loaded tile covers, in the frame's units (the
+/// mesh's minY and maxY, exaggeration included): its terrain can lie far
+/// above the water, on the shore ring.
+typedef TileHeights = ({double min, double max});
 
 /// A point in the lake's local frame (+X east, +Y up, +Z north), metres. A
 /// plain value so the selection needs no vector library.

@@ -13615,6 +13615,33 @@
     }
   },
   "safetyReview_isobaricCounterdiffusion_switch_title": "خالف تبديل غاز قاعدة الأخماس",
+  "safetySettings_rule_gasSharing": "مشاركة الغاز",
+  "safetyReview_gasSharing_donor_title": "أعطى الغاز لرفيق لمدة {duration}",
+  "@safetyReview_gasSharing_donor_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyReview_gasSharing_receiver_title": "تنفّس من غاز رفيق لمدة {duration}",
+  "@safetyReview_gasSharing_receiver_title": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_donor": "{ratio} ضعف المعتاد",
+  "@diveLog_tooltip_gasSharing_donor": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "diveLog_tooltip_gasSharing_receiver": "الأسطوانة غير مستخدمة",
+  "info_term_gasSharing_body": "يتنفس غواصان من أسطوانة واحدة، مثلاً في تمرين نفاد الغاز أو لموازنة غاز الفريق. تكتشف المراجعة ذلك عندما يسجل ملفا غواصين الغطسة نفسها مع ضغط الأسطوانة: يتوقف ضغط إحدى الأسطوانتين عن الهبوط بينما يهبط ضغط الأخرى أسرع بكثير من المعتاد، والغواصان على العمق نفسه.",
   "safetySettings_rule_highSurfaceGf": "عامل تدرج مرتفع عند الصعود",
   "safetySettings_analyzeAll": "تحليل جميع الغطسات",
   "safetySettings_analyzeAll_subtitle": "تشغيل مراجعة السلامة على كل غطسة ذات ملف لم تُحلل بعد",
@@ -17846,10 +17873,6 @@
   "media_species_confirm": "تأكيد",
   "media_species_confirmTag": "تأكيد {name}",
   "speciesReview_title": "الأنواع المطلوب مراجعتها",
-  "speciesReview_tagged": "وسمها التطبيق",
-  "speciesReview_suggested": "يعتقد التطبيق أنها قد تكون هذه",
-  "speciesReview_taggedInDives": "{species, plural, =1{نوع موسوم واحد} two{نوعان موسومان} few{{species} أنواع موسومة} many{{species} نوعًا موسومًا} other{{species} نوع موسوم}} في {dives, plural, =1{غطسة واحدة} two{غطستين} few{{dives} غطسات} many{{dives} غطسةً} other{{dives} غطسة}}",
-  "speciesReview_suggestedInDives": "{species, plural, =1{نوع مقترح واحد} two{نوعان مقترحان} few{{species} أنواع مقترحة} many{{species} نوعًا مقترحًا} other{{species} نوع مقترح}} في {dives, plural, =1{غطسة واحدة} two{غطستين} few{{dives} غطسات} many{{dives} غطسةً} other{{dives} غطسة}}",
   "speciesReview_onPhotos": "{count, plural, =1{في صورة واحدة} two{في صورتين} few{في {count} صور} many{في {count} صورة} other{في {count} صورة}}",
   "speciesReview_onVideos": "{count, plural, =1{في مقطع فيديو واحد} two{في مقطعي فيديو} few{في {count} مقاطع فيديو} many{في {count} مقطع فيديو} other{في {count} مقطع فيديو}}",
   "speciesReview_onPhotosAndVideos": "في {count} من الصور ومقاطع الفيديو",
@@ -17885,10 +17908,15 @@
   "speciesReview_searchAllSpecies": "البحث في كل الأنواع",
   "speciesReview_resultNamedAs": "موسوم كـ {name}",
   "speciesReview_resultAnother": "نوع آخر في {count} من {total}",
-  "speciesReview_yesToAll": "نعم للكل",
-  "speciesReview_yesToAllDives": "نعم لكل الغطسات",
-  "speciesReview_noToAll": "لا للكل",
-  "speciesReview_noToAllDives": "لا لكل الغطسات",
+  "speciesReview_rightSpecies": "هل هذا هو النوع الصحيح؟",
+  "speciesReview_progress": "تمت الإجابة على {done} من {total}",
+  "speciesReview_answerAll": "الإجابة عن الكل",
+  "speciesReview_yesToTags": "نعم لكل وسوم التطبيق",
+  "speciesReview_yesToSuggestions": "نعم لكل الاقتراحات",
+  "speciesReview_noToSuggestions": "لا لكل الاقتراحات",
+  "speciesReview_yesToTagsAllDives": "نعم لوسوم التطبيق في كل الغطسات",
+  "speciesReview_yesToSuggestionsAllDives": "نعم للاقتراحات في كل الغطسات",
+  "speciesReview_noToSuggestionsAllDives": "لا للاقتراحات في كل الغطسات",
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{صورة واحدة أخرى} two{صورتان أخريان} few{{count} صور أخرى} many{{count} صورة أخرى} other{{count} صورة أخرى}}",
   "speciesReview_photoOf": "{name}، الصورة {index} من {total}",

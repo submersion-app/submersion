@@ -39,18 +39,32 @@ Uint8List _tile() {
 }
 
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail, Uint8List? bytes})
+  _Repo({this.fail, Uint8List? bytes, this.damaged = false})
     : _bytes = bytes ?? _tile(),
       super(cache: LakeTileCache(Directory.systemTemp));
 
   final Exception? fail;
+
+  /// Every other tile is damaged: bytes the decoder throws on.
+  final bool damaged;
   int reads = 0;
   final Uint8List _bytes;
+
+  /// The tiles dropped from the cache, as z/x/y.
+  final forgotten = <String>[];
+
+  @override
+  Future<void> forget(LakeWater water, int z, int x, int y) async {
+    forgotten.add('$z/$x/$y');
+  }
 
   @override
   Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
     reads++;
     if (fail != null) throw fail!;
+    if (damaged && (x + y).isOdd) {
+      return Uint8List.fromList(_bytes)..fillRange(60, 200, 0xff);
+    }
     return _bytes;
   }
 }
@@ -201,10 +215,60 @@ void main() {
     expect(s.zoomFor(1e7, 47, w), w.minZoom);
   });
 
-  test('a tile that does not decode is left out, not a failure', () async {
+  test('a cut-off tile fails the grid for now and is fetched again', () async {
     // Cut off in the middle of its image data: the decoder answers null.
+    // Left as unknown cells, its holes passed for no data, and the grid
+    // was cached as final with the bad bytes kept in the tile cache.
+    final cut = _tile();
+    final repo = _Repo(bytes: Uint8List.sublistView(cut, 0, 60));
+    await expectLater(
+      source(repo: repo).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    expect(repo.forgotten, hasLength(repo.reads));
+  });
+
+  test('a damaged tile fails the grid for now and is fetched again', () async {
+    // Bytes the decoder throws on, among good tiles: only those go.
+    final repo = _Repo(damaged: true);
+    await expectLater(
+      source(repo: repo).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    expect(repo.forgotten, isNotEmpty);
+    expect(
+      repo.forgotten.every((t) {
+        final [_, x, y] = t.split('/').map(int.parse).toList();
+        return (x + y).isOdd;
+      }),
+      isTrue,
+    );
+  });
+
+  test('a tile still damaged when fetched again is left out', () async {
+    // Bad in the archive itself (or in an offline copy, which is never
+    // cached): failing every time, the lake never got its grid and the
+    // tiles were downloaded again on every resolve.
+    final repo = _Repo(damaged: true);
+    final s = source(repo: repo);
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    final dropped = repo.forgotten.length;
+    final grid = await s.fetch(inLake, spanMeters: 2000);
+    expect(grid.knownFraction, greaterThan(0));
+    expect(grid.knownFraction, lessThan(1));
+    expect(repo.forgotten, hasLength(dropped)); // not dropped again
+  });
+
+  test('a cut-off tile still cut when fetched again is no data', () async {
     final cut = _tile();
     final s = source(repo: _Repo(bytes: Uint8List.sublistView(cut, 0, 60)));
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
     final grid = await s.fetch(inLake, spanMeters: 2000);
     expect(grid.knownFraction, 0);
   });
