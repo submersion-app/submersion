@@ -103,8 +103,8 @@ clears an owed mark; those wait for a launch of the app itself.
 
 - **Tables and columns** come from drift's own definitions: name, type, NOT NULL
   and primary key.
-- **What drift does not declare** (raw SQL indexes, `dive_profile_series_history`)
-  comes from a checked-in list. A test compares the list with a freshly created
+- **What drift does not declare** (raw SQL indexes, the triggers that guard the
+  legacy owner columns, `dive_profile_series_history`) comes from a checked-in list. A test compares the list with a freshly created
   database and prints the lines to add.
 - **Leftovers** that must be gone come from a second short list: retired columns
   and tables that the pass drops today, `backup_info` among them.
@@ -112,7 +112,8 @@ clears an owed mark; those wait for a launch of the app itself.
   added it.
 
 The live side is read with one joined query over `sqlite_master` and
-`pragma_table_info`, plus one for indexes.
+`pragma_table_info`, plus one for indexes and triggers. The change log's triggers
+are left out, since that step already compares its own.
 
 The **stamp** is a hash of the schema version, `BUILD_DATE`, the expected
 structure, and a revision constant to raise when a routine changes without
@@ -144,7 +145,8 @@ They run:
 
 - in every full pass;
 - after a file import, a dive computer download, and a sync or library
-  adoption, once per run and in the background, when the rows are in place;
+  adoption, once per run, when the rows are in place and before the run reports
+  that it is done;
 - from the button.
 
 Some code counts on "the next open" to finish its work, the UDDF importer for
