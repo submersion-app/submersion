@@ -45,6 +45,7 @@ extension EquipmentTypeGrouping on EquipmentType {
     EquipmentType.wetsuit ||
     EquipmentType.drysuit ||
     EquipmentType.vest ||
+    EquipmentType.shorts ||
     EquipmentType.hood ||
     EquipmentType.gloves ||
     EquipmentType.boots ||

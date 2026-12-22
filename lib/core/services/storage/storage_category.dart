@@ -40,6 +40,12 @@ abstract final class StorageCategoryId {
 
   /// The crops of identified animals (issue #4668).
   static const identificationCrops = 'identificationCrops';
+
+  /// Lake depth tiles fetched for the lake pack (issue #1511), a cache.
+  static const lakeTiles = 'lakeTiles';
+
+  /// Whole lakes downloaded for offline use (issue #1511).
+  static const offlineLakes = 'offlineLakes';
 }
 
 /// One place on disk where the app accumulates bytes.

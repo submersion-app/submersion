@@ -71,15 +71,14 @@ void main() {
     expect(find.byKey(const ValueKey('video_analysed_0')), findsNothing);
   });
 
-  testWidgets('draws nothing on Linux, where video labels never show '
-      '(issue #4876)', (tester) async {
+  testWidgets('draws on Linux too, which plays videos (#5195)', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     try {
       await pump(tester, (
         scanned: ScannedRanges.of([(startMs: 0, endMs: 10000)]),
         durationMs: 25000,
       ));
-      expect(find.byKey(const ValueKey('video_analysed_0')), findsNothing);
+      expect(find.byKey(const ValueKey('video_analysed_0')), findsOneWidget);
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }

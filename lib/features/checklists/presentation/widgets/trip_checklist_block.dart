@@ -54,6 +54,10 @@ class TripChecklistBlock extends ConsumerWidget {
   final void Function(String, bool)? onTogglePacked;
   final ValueChanged<bool>? onAddGear;
 
+  /// A tick while [writes] is null: the trip page unlocks and holds it
+  /// (issue #5666). Null, a locked checklist's boxes do nothing.
+  final void Function(TripChecklistItem item, bool isDone)? onLockedToggle;
+
   const TripChecklistBlock({
     super.key,
     required this.trip,
@@ -66,6 +70,7 @@ class TripChecklistBlock extends ConsumerWidget {
     this.packedStates = const {},
     this.onTogglePacked,
     this.onAddGear,
+    this.onLockedToggle,
   });
 
   bool get readOnly => writes == null;
@@ -460,7 +465,8 @@ class TripChecklistBlock extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Text(
-        trip.isUpcoming
+        // A trip not dated yet is still being planned (issue #5287).
+        !trip.hasDates || trip.isUpcoming
             ? context.l10n.checklists_empty_upcoming
             : context.l10n.checklists_empty_past,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -510,9 +516,12 @@ class TripChecklistBlock extends ConsumerWidget {
       final isDone = _isDone(item);
       return ChecklistItemTile(
         item: isDone == item.isDone ? item : item.copyWith(isDone: isDone),
-        showOverdue: trip.isUpcoming,
+        showOverdue: !trip.hasDates || trip.isUpcoming,
         onToggle: readOnly
-            ? null
+            ? switch (onLockedToggle) {
+                final toggle? => (value) => toggle(item, value),
+                null => null,
+              }
             : switch (gearId) {
                 null => (value) => repository!.toggleDone(
                   item.id,

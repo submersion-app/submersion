@@ -74,6 +74,7 @@ void main() {
     precipitation: 'rain',
     humidity: 90.0,
     weatherCode: 61,
+    weatherConditions: null,
   );
   const noWeather = (
     windSpeed: null,
@@ -82,6 +83,7 @@ void main() {
     precipitation: null,
     humidity: null,
     weatherCode: null,
+    weatherConditions: null,
   );
 
   test('overwrites the weather with every value the fetch returned', () async {

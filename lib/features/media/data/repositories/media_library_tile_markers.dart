@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/database/media_owner_sql.dart';
+
 import 'package:submersion/features/media/domain/entities/media_dive_window.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
@@ -38,12 +40,12 @@ abstract final class LibraryTileMarkers {
   /// slack after the dive dwarfs the difference between the two. A dive with no runtime
   /// checks only the lower bound rather than marking nothing.
   ///
-  /// Keyed on `media.dive_id` so a row left behind for a previous dive by a
-  /// re-link does not count.
+  /// Keyed on the photo's first dive link (issue #5272) so a row left behind
+  /// for a previous dive by a re-link does not count.
   static final hasTimeInDive = CustomExpression<bool>(
     'EXISTS (SELECT 1 FROM media_enrichment me '
     'WHERE me.media_id = media.id '
-    'AND me.dive_id = media.dive_id '
+    "AND me.dive_id = ${mediaFirstOwnerSql('media', 'dive_id')} "
     'AND me.elapsed_seconds IS NOT NULL '
     'AND me.depth_meters IS NOT NULL '
     "AND me.match_confidence <> '${MatchConfidence.noProfile.name}' "

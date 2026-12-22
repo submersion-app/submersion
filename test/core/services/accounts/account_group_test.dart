@@ -18,6 +18,7 @@ ConnectedAccount _row(
   String label = 'x',
   AccountLocation? location,
   String? identifier,
+  String? providerAccountId,
 }) => ConnectedAccount(
   id: id,
   kind: kind,
@@ -26,6 +27,7 @@ ConnectedAccount _row(
   createdAt: _t,
   updatedAt: _t,
   location: location,
+  providerAccountId: providerAccountId,
 );
 
 S3AccountLocation _s3(String prefix, {String host = 'minio.home'}) =>
@@ -302,5 +304,24 @@ void main() {
       _row('lr', AccountKind.adobeLightroom, label: 'Jane Doe (Dive Club)'),
     ]).single;
     expect(g.label, 'Jane Doe (Dive Club)');
+  });
+
+  test('a Dropbox account carries the id it signed in to', () {
+    final g = _group([
+      _row(
+        'db',
+        AccountKind.dropbox,
+        label: 'Dropbox',
+        identifier: 'diver@example.com',
+        providerAccountId: 'dbid:personal',
+      ),
+    ]).single;
+    expect(g.identifier, 'diver@example.com');
+    expect(g.providerAccountId, 'dbid:personal');
+  });
+
+  test('an account with no id on record has none', () {
+    final g = _group([_row('db', AccountKind.dropbox)]).single;
+    expect(g.providerAccountId, isNull);
   });
 }

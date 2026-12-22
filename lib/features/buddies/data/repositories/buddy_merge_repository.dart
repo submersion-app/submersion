@@ -8,6 +8,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_card_columns.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_country_columns.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_merge_snapshot.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -49,6 +50,7 @@ class BuddyMergeRepository {
       diverId: row.diverId,
       linkedDiverId: row.linkedDiverId,
       name: row.name,
+      nameSuffix: row.nameSuffix,
       email: row.email,
       phone: row.phone,
       country: row.country,
@@ -194,6 +196,7 @@ class BuddyMergeRepository {
       // Document id -> the duplicate buddy it was filed under (#2613).
       final documentOwners = <String, String>{};
       var mediaPeople = const MediaPeopleMergeSnapshot();
+      var affiliations = const BuddyAffiliationMergeSnapshot();
       var placeLinks = const <String, String>{};
       var sellerLinks = const <String, SellerLinkSnapshot>{};
 
@@ -382,6 +385,16 @@ class BuddyMergeRepository {
           ),
         );
 
+        // Their group memberships and tag links move to the survivor (issue
+        // #5814), before the delete, whose cascade would drop them
+        // untombstoned.
+        affiliations = await repointBuddyAffiliationsForMerge(
+          _db,
+          _syncRepository,
+          fromBuddyIds: duplicateIds,
+          toBuddyId: survivorId,
+          now: now,
+        );
         // Their people tags move to the survivor, and albums filtered on a
         // duplicate follow (issue #1745). Before the delete, whose cascade
         // would drop the tags untombstoned.
@@ -470,6 +483,7 @@ class BuddyMergeRepository {
           roleDiveIds: roleDiveIds,
           documentOriginalBuddyIds: documentOwners,
           mediaPeople: mediaPeople,
+          affiliations: affiliations,
           placeOriginalBuddyIds: placeLinks,
           sellerOriginals: sellerLinks,
         ),
@@ -518,6 +532,7 @@ class BuddyMergeRepository {
                   diverId: Value(buddy.diverId),
                   linkedDiverId: Value(buddy.linkedDiverId),
                   name: Value(buddy.name),
+                  nameSuffix: Value(buddy.nameSuffix),
                   email: Value(buddy.email),
                   phone: Value(buddy.phone),
                   country: Value(buddy.country),
@@ -616,6 +631,15 @@ class BuddyMergeRepository {
           now: now,
         );
 
+        // 5. Group memberships and tag links back to the re-created buddies
+        // (issue #5814).
+        await undoBuddyAffiliationMerge(
+          _db,
+          _syncRepository,
+          snapshot.affiliations,
+          now: now,
+        );
+
         // 5a. People tags back to the re-created buddies (issue #1745).
         await undoMediaPeopleMerge(
           _db,
@@ -628,6 +652,7 @@ class BuddyMergeRepository {
         await DocumentRepository().restoreOwners(
           DocumentOwnerKind.buddy,
           snapshot.documentOriginalBuddyIds,
+          movedTo: snapshot.originalSurvivor.id,
         );
 
         // 6. Restore certification buddy-owner links (issue #553). The deleted
@@ -690,6 +715,8 @@ class BuddyMergeRepository {
         await documents.deleteForOwners(DocumentOwnerKind.buddy, ids);
         // Their people tags too (issue #1745).
         await MediaPeopleRepository().deleteForBuddies(ids);
+        // Their group memberships and tag links (issue #5814), tombstoned.
+        await tombstoneBuddyAffiliations(_db, _syncRepository, ids);
         // Their gear places stay, without the link (issue #3790).
         await clearEquipmentLocationBuddyLinks(
           _db,
@@ -759,6 +786,7 @@ class BuddyMergeRepository {
         diverId: Value(buddy.diverId),
         linkedDiverId: Value(buddy.linkedDiverId),
         name: Value(buddy.name),
+        nameSuffix: Value(domain.Buddy.normalizeNameSuffix(buddy.nameSuffix)),
         email: Value(buddy.email),
         phone: Value(buddy.phone),
         country: country.country,

@@ -6,7 +6,9 @@ import 'package:submersion/features/equipment/data/repositories/gear_photo_repos
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_diver_dismissal_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
+import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
@@ -20,6 +22,8 @@ import 'package:submersion/features/species_id/domain/services/identification_ru
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart'
     show TagScope;
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:uuid/uuid.dart';
 
 /// The id of the species tag a merge carries onto [twinId] (issue #5404).
@@ -42,6 +46,15 @@ String mergedPersonTagId(String twinId, String person, int? positionMs) =>
       'submersion:merged-person-tag:$twinId:$person:${positionMs ?? '-'}',
     );
 
+/// The id of the diver dismissal a merge carries onto [twinId] (issue
+/// #5887), the same on every polling device as [mergedSpeciesTagId] is:
+/// one per dismissal of the missing row ([dismissalId]). The name string
+/// is frozen.
+String mergedDismissalId(String twinId, String dismissalId) => const Uuid().v5(
+  Namespace.url.value,
+  'submersion:merged-diver-dismissal:$twinId:$dismissalId',
+);
+
 /// The id of the sighting a merge logs for [speciesId] on [diveId] (issue
 /// #5404), when a confirmed tag moves to a dive without one: the same on
 /// every polling device as [mergedSpeciesTagId] is, so sync keeps one
@@ -62,8 +75,8 @@ String mergedSightingId(String diveId, String speciesId) => const Uuid().v5(
 ///   confirmed tag otherwise links the twin dive's sighting, as tagging by
 ///   hand does, and what an app tag created on another dive goes as
 ///   dismissing it would take it;
-/// - people (a box only fills a tag of the twin's without one), tags and
-///   gear;
+/// - people (a box only fills a tag of the twin's without one), the
+///   divers the diver asked not to be asked about, tags and gear;
 /// - caption when the twin has none, favourite when either is, and the
 ///   moment set on the profile when both rows are on the same dive;
 /// - the site and gear item the row stands for, when the twin has none,
@@ -89,6 +102,7 @@ class ManifestDuplicateMerger {
     MediaRepository? media,
     MediaSpeciesRepository? species,
     MediaPeopleRepository? people,
+    MediaDiverDismissalRepository? dismissals,
     TagLinkRepository? tags,
     MediaGearRepository? gear,
     MediaIdentificationRepository? identifications,
@@ -103,6 +117,7 @@ class ManifestDuplicateMerger {
        _media = media ?? MediaRepository(),
        _species = species ?? MediaSpeciesRepository(),
        _people = people ?? MediaPeopleRepository(),
+       _dismissals = dismissals ?? MediaDiverDismissalRepository(),
        _tags = tags ?? TagLinkRepository(TagScope.media),
        _gear = gear ?? MediaGearRepository(),
        _identifications = identifications ?? MediaIdentificationRepository(),
@@ -140,6 +155,7 @@ class ManifestDuplicateMerger {
   final MediaRepository _media;
   final MediaSpeciesRepository _species;
   final MediaPeopleRepository _people;
+  final MediaDiverDismissalRepository _dismissals;
   final TagLinkRepository _tags;
   final MediaGearRepository _gear;
   final MediaIdentificationRepository _identifications;
@@ -247,6 +263,7 @@ class ManifestDuplicateMerger {
 
     await _carrySpeciesTags(missing, twin, sameDive: sameDive);
     if (db != null) await _carryPeople(db, missing, twin);
+    await _carryDismissals(missing, twin);
 
     final tagIds = (await _tags.getTagIdsByItem([missing.id]))[missing.id];
     if (tagIds != null && tagIds.isNotEmpty) {
@@ -292,33 +309,46 @@ class ManifestDuplicateMerger {
     final carried = sameDive ? tag.sightingId : null;
     // A tag the diver confirmed links its dive's sighting, as one tagged by
     // hand does: the twin's own, the missing row's on the same dive, or the
-    // one the twin's dive has or logs now.
-    Future<String?> confirmedLink() async {
+    // one the twin's dive has or logs now. [logged] says the merge logged
+    // it for this tag (issue #5845): only a sighting logged here carries
+    // the merge's id, so finding that id back means it was.
+    Future<({String? id, bool logged})> confirmedLink() async {
       final link = had?.sightingId ?? carried;
       final diveId = twin.diveId;
-      if (link != null || diveId == null) return link;
-      return _sightingFor(diveId, tag.speciesId);
+      if (link != null || diveId == null) return (id: link, logged: false);
+      final id = await _sightingFor(diveId, tag.speciesId);
+      return (id: id, logged: id == mergedSightingId(diveId, tag.speciesId));
     }
 
     if (had == null) {
+      final link = tag.unconfirmed
+          ? (id: carried, logged: false)
+          : await confirmedLink();
       await _species.addTag(
         id: mergedSpeciesTagId(twin.id, tag.speciesId),
         mediaId: twin.id,
         speciesId: tag.speciesId,
-        sightingId: tag.unconfirmed ? carried : await confirmedLink(),
+        sightingId: link.id,
         unconfirmed: tag.unconfirmed,
-        createdSighting: carried != null && tag.createdSighting,
+        createdSighting:
+            link.logged || (carried != null && tag.createdSighting),
         createdSpecies: tag.createdSpecies,
       );
       return;
     }
     // The twin's own link stays; the missing row's fills one it lacks.
     final linked = had.sightingId ?? carried;
+    // The missing row's "created the sighting" mark goes with a link it
+    // hands the twin (issue #5845), so removing the twin's tag takes it.
+    final carriesMark = carried != null && tag.createdSighting;
     if (had.unconfirmed && !tag.unconfirmed) {
+      final link = had.sightingId == null ? await confirmedLink() : null;
       await _species.confirmTag(
         mediaId: twin.id,
         speciesId: tag.speciesId,
-        sightingId: had.sightingId == null ? await confirmedLink() : null,
+        sightingId: link?.id,
+        createdSighting:
+            (link?.logged ?? false) || (carriesMark && link?.id == carried),
       );
       return;
     }
@@ -327,6 +357,7 @@ class ManifestDuplicateMerger {
         mediaId: twin.id,
         speciesId: tag.speciesId,
         sightingId: carried,
+        createdSighting: carriesMark,
       );
     }
     if (had.unconfirmed && tag.unconfirmed) {
@@ -391,6 +422,23 @@ class ManifestDuplicateMerger {
     }
   }
 
+  /// The missing row's diver dismissals that match none of the twin's
+  /// by overlap, as a device matches its own marks to them.
+  Future<void> _carryDismissals(MediaItem missing, MediaItem twin) async {
+    final carried = await _dismissals.forMedia(missing.id);
+    if (carried.isEmpty) return;
+    final onTwin = [for (final d in await _dismissals.forMedia(twin.id)) d.box];
+    for (final d in carried) {
+      if (onTwin.any((b) => b.iou(d.box) >= diverMatchOverlap)) continue;
+      await _dismissals.add(
+        twin.id,
+        d.box,
+        id: mergedDismissalId(twin.id, d.id),
+      );
+      onTwin.add(d.box);
+    }
+  }
+
   static String _personOf(MediaPeopleData p) =>
       p.buddyId ?? 'diver:${p.diverId}';
 
@@ -440,10 +488,24 @@ class ManifestDuplicateMerger {
         manualElapsedSeconds: takeMoment
             ? missing.manualElapsedSeconds
             : twin.manualElapsedSeconds,
-        siteId: takeSite ? missing.siteId : twin.siteId,
-        equipmentId: takeGearItem ? missing.equipmentId : twin.equipmentId,
       ),
     );
+    // Owners are links, which updateMedia leaves alone (issue #5272).
+    final links = MediaOwnerLinkRepository();
+    if (takeSite) {
+      await links.link(
+        twin.id,
+        MediaOwnerRef(MediaOwnerKind.site, missing.siteId!),
+        notify: false,
+      );
+    }
+    if (takeGearItem) {
+      await links.link(
+        twin.id,
+        MediaOwnerRef(MediaOwnerKind.equipment, missing.equipmentId!),
+        notify: false,
+      );
+    }
   }
 
   /// The covers that name the missing row move to the twin: a species'

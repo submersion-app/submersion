@@ -121,6 +121,11 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
   Widget build(BuildContext context) {
     final mediaList = widget.mediaList;
     final people = widget.people;
+    // A browser's player sends no request headers, so no API key: there an
+    // Immich video opens in Immich instead.
+    final immichSignedIn = ref.watch(deviceCapabilitiesProvider).isBrowser
+        ? null
+        : ref.watch(immichSignedInIdsProvider).value;
     final gallery = PhotoViewGallery.builder(
       // Tag mode holds the page still, so dragging a box never swipes.
       scrollPhysics: people.active || widget.pagingLocked
@@ -144,8 +149,12 @@ class _PhotoGalleryState extends ConsumerState<_PhotoGallery> {
           // Lightroom-linked videos are poster-only (the original is never
           // downloaded), so show the poster with an Open-in-Lightroom play
           // affordance instead of the local player, which would otherwise
-          // fail with "video file not found".
-          if (item.sourceType == MediaSourceType.serviceConnector) {
+          // fail with "video file not found". An Immich video streams its
+          // original on a device with the account's key, outside a browser.
+          final immichPlays =
+              immichSignedIn?.contains(item.connectorAccountId) ?? false;
+          if (item.sourceType == MediaSourceType.serviceConnector &&
+              !immichPlays) {
             return PhotoViewGalleryPageOptions.customChild(
               minScale: PhotoViewComputedScale.contained,
               maxScale: PhotoViewComputedScale.contained,
@@ -332,20 +341,23 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
     final item = widget.item;
     final people = widget.people;
     final imageSize = people.imageSizeOf(item);
+    // The sitting's photo is drawn as the sitting has it (issue #4527).
+    final drawn = sittingIsOver(people.sitting, item.id)
+        ? item
+        : _withLiveRow(ref, item);
     // Inside the PhotoView child, so the boxes zoom with the photo and a
     // tag-mode tap lands in the photo's own coordinates.
     return Stack(
       fit: StackFit.expand,
       children: [
         MediaItemView(
-          // The sitting's photo is drawn as the sitting has it (issue #4527).
-          item: sittingIsOver(people.sitting, item.id)
-              ? item
-              : _withLiveRow(ref, item),
+          item: drawn,
           fit: BoxFit.contain,
           showAccessActions: true,
           onImageSize: (size) => people.onImageSize(item.id, size),
         ),
+        // An Immich photo sharpens to its original as the diver zooms in.
+        ConnectorOriginalLayer(item: drawn, zoom: _zoom),
         if (people.active && imageSize != null)
           PeopleTagEditor(
             sitting: people.sitting,
@@ -376,14 +388,37 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
             editable: widget.identificationsEditable,
             bottomInset: widget.controlsInset,
           ),
+        // Person dots on the divers found (issue #5887), under the same
+        // conditions, while diver finding is on.
+        if (diverDetectionEnabled &&
+            widget.isCurrent &&
+            !people.active &&
+            !widget.hideIdentifications)
+          PhotoDiverLayer(
+            item: item,
+            imageSize: imageSize,
+            zoom: _zoom,
+            sitting: people.sitting,
+            editable: widget.identificationsEditable,
+            bottomInset: widget.controlsInset,
+            onTapMark: (mark, _) => people.onNameDiver?.call(
+              item,
+              FaceBox(
+                x: mark.box.x,
+                y: mark.box.y,
+                width: mark.box.width,
+                height: mark.box.height,
+              ),
+            ),
+          ),
       ],
     );
   }
 }
 
-/// A Lightroom-linked video: the original is never downloaded (only a poster
-/// rendition is stored), so this shows the poster with a play badge that
-/// opens the video in Lightroom rather than attempting local playback.
+/// A connector video this device cannot play: a Lightroom one (only a
+/// poster is stored) or an Immich one without the key here. Shows the
+/// poster with a play badge that opens it in Lightroom or Immich.
 class _ConnectorVideoItem extends ConsumerWidget {
   final MediaItem item;
 
@@ -409,13 +444,16 @@ class _ConnectorVideoItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final catalogId = ref
-        .watch(lightroomAccountProvider)
-        .value
-        ?.accountIdentifier;
-    final url = (catalogId != null && item.remoteAssetId != null)
-        ? LightroomApiClient.assetWebUrl(catalogId, item.remoteAssetId!)
-        : null;
+    final immichAccounts = ref.watch(immichAccountsProvider).value;
+    final isImmich = ref
+        .watch(immichAccountIdsProvider)
+        .contains(item.connectorAccountId);
+    final url = isImmich
+        ? immichWebUrlOf(immichAccounts, item)
+        : lightroomWebUrlOf(ref.watch(lightroomAccountProvider).value, item);
+    final openLabel = isImmich
+        ? context.l10n.media_immich_openInImmich
+        : context.l10n.media_lightroom_openInLightroom;
     // Shared open action: drives both the pointer tap (GestureDetector) and the
     // semantic activation on the labeled play button so screen readers can
     // actually trigger it, not just announce it.
@@ -429,7 +467,7 @@ class _ConnectorVideoItem extends ConsumerWidget {
       children: [
         Semantics(
           button: url != null,
-          label: context.l10n.media_lightroom_openInLightroom,
+          label: openLabel,
           onTap: onOpen,
           child: Container(
             width: 72,
@@ -446,7 +484,7 @@ class _ConnectorVideoItem extends ConsumerWidget {
           // Label already voiced by the Semantics button above.
           ExcludeSemantics(
             child: Text(
-              context.l10n.media_lightroom_openInLightroom,
+              openLabel,
               style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
             ),
           ),

@@ -171,6 +171,9 @@ update pages outside the app.
   submersion.app.
 - `scripts/bots/wiki_howto_index.py`: keeps the how-to list on the wiki
   home page current.
+- `scripts/bots/rerun_failed_ci.py`: re-runs a pull request's failed CI
+  jobs when its author or anyone with triage access or higher comments
+  `/rerun-failed`.
 - `scripts/bots/export_support_matrix_catalog.py`: exports the dive computer
   support matrix for submersion.app/computers (reads
   `support_matrix_platform_rules.json`).
@@ -226,6 +229,10 @@ with its inputs and fixtures.
   an equipment catalogue release into the app.
 - `scripts/datasets/geography/generate_country_names.py`: generates the
   country name table for site countries.
+- `scripts/datasets/species_names/check_catalogue_names.py`: compares the species
+  catalogue's localized names with GBIF and iNaturalist vernacular names.
+- `scripts/datasets/species_names/check_catalogue_names_test.py`: tests for that
+  check, with stubbed fetches.
 - `scripts/datasets/tide/extract_fes_grid.py`: extracts the bundled FES2022
   tide grid ([tide/README.md](datasets/tide/README.md) has the steps).
 - `scripts/datasets/tide/fes_grid_format.py`: the binary format of that

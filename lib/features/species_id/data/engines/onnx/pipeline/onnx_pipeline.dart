@@ -31,15 +31,36 @@ class PipelineResult {
     required this.mergedBoxes,
     required this.detectMs,
     required this.embedMs,
+    this.people,
+    this.peopleFailure,
   });
 
   final VisionAnalysis analysis;
+
+  /// The people found (issue #5887); null when no people detector ran.
+  final List<PipelineBox>? people;
+
+  /// Why the people detector did not run, when it failed.
+  final String? peopleFailure;
   final List<List<PipelineBox>> detectorBoxes;
   final List<PipelineBox> mergedBoxes;
   final double detectMs;
 
   /// One entry per detection, in order.
   final List<double> embedMs;
+}
+
+/// What the detectors found in a video frame: the animal boxes, merged
+/// when there are two, and the people (issue #5887), null when no people
+/// detector ran.
+class FrameBoxes {
+  const FrameBoxes({required this.boxes, this.people, this.peopleFailure});
+
+  final List<PipelineBox> boxes;
+  final List<PipelineBox>? people;
+
+  /// Why the people detector did not run, when it failed.
+  final String? peopleFailure;
 }
 
 /// Finds the animals in an image, crops and embeds each one: the Swift
@@ -50,8 +71,12 @@ class OnnxPipeline {
     required this.models,
     required List<ModelRunner> detectors,
     required ModelRunner classifier,
+    ModelRunner? people,
+    String? peopleFailure,
   }) : _detectors = detectors,
-       _classifier = classifier {
+       _classifier = classifier,
+       _people = peopleFailure == null ? people : null,
+       _peopleFailure = peopleFailure {
     if (detectors.length != models.detectors.length) {
       throw ArgumentError.value(
         detectors,
@@ -65,14 +90,24 @@ class OnnxPipeline {
   final List<ModelRunner> _detectors;
   final ModelRunner _classifier;
 
+  /// The people model (issue #5887); null when there is none, it could not
+  /// be opened, or it has failed: it stays off until the models load again.
+  ModelRunner? _people;
+  String? _peopleFailure;
+
+  /// Why the people detector does not run, once it has failed or could not
+  /// be opened.
+  String? get peopleFailure => _peopleFailure;
+
   /// Detects, crops and embeds, in sRGB ([inSrgb]: a photo's own colour
   /// profile applied first). A box too small to crop is left out.
   PipelineResult analyze(RgbaImage photo) {
     final image = inSrgb(photo);
     final detectWatch = Stopwatch()..start();
-    final runs = _detectEach(image);
+    final (runs, peopleInput) = _detectEach(image);
     final boxes = _combined(runs);
     final detectMs = detectWatch.elapsedMicroseconds / 1000;
+    final people = _detectPeople(peopleInput);
     final detections = <VisionDetection>[];
     final embedMs = <double>[];
     for (final box in boxes) {
@@ -99,17 +134,43 @@ class OnnxPipeline {
         imageWidth: image.width,
         imageHeight: image.height,
         detections: detections,
+        people: people == null ? null : [for (final b in people) b.detected],
+        peopleFailure: _peopleFailure,
       ),
       detectorBoxes: runs,
       mergedBoxes: boxes,
       detectMs: detectMs,
       embedMs: embedMs,
+      people: people,
+      peopleFailure: _peopleFailure,
     );
   }
 
-  /// The detectors over a video frame, merged when there are two.
-  List<PipelineBox> detectFrame(RgbaImage frame) =>
-      _combined(_detectEach(frame));
+  /// The people in [photo] and nothing else (issue #5887), in sRGB as
+  /// [analyze] reads it: no animal detector, classifier or crop runs.
+  PeopleAnalysis detectPeopleOnly(RgbaImage photo) {
+    final image = inSrgb(photo);
+    final people = _people == null ? null : models.peopleDetector;
+    final input = people == null
+        ? null
+        : _peopleInput(CanvasDrawer(image), people);
+    final found = _detectPeople(input);
+    return PeopleAnalysis(
+      imageWidth: image.width,
+      imageHeight: image.height,
+      people: found == null ? null : [for (final b in found) b.detected],
+      peopleFailure: _peopleFailure,
+    );
+  }
+
+  /// The detectors over a video frame, merged when there are two. The
+  /// people detector does not run (issue #5887): no video tracker reads
+  /// its boxes yet, and each sampled frame would pay for one more
+  /// inference.
+  FrameBoxes detectFrame(RgbaImage frame) {
+    final (runs, _) = _detectEach(frame, withPeople: false);
+    return FrameBoxes(boxes: _combined(runs), peopleFailure: _peopleFailure);
+  }
 
   /// [box] of a video frame [image] cropped and embedded; null when too
   /// small to crop. A small box takes more of its surroundings than a
@@ -127,20 +188,38 @@ class OnnxPipeline {
         ),
       );
 
-  List<List<PipelineBox>> _detectEach(RgbaImage image) {
-    final inputs = _detectorInputs(image);
-    return [
-      for (var i = 0; i < _detectors.length; i++)
-        _detect(image, inputs[i], models.detectors[i], _detectors[i]),
-    ];
+  /// Each animal detector's boxes, and the people detector's input when
+  /// it is to run ([withPeople] and a people detector loaded).
+  (List<List<PipelineBox>>, RgbaImage?) _detectEach(
+    RgbaImage image, {
+    bool withPeople = true,
+  }) {
+    final (inputs, peopleInput) = _detectorInputs(
+      image,
+      withPeople: withPeople,
+    );
+    return (
+      [
+        for (var i = 0; i < _detectors.length; i++)
+          _detect(image, inputs[i], models.detectors[i], _detectors[i]),
+      ],
+      peopleInput,
+    );
   }
 
   /// Every detector's input drawn before any model runs, from one drawer:
   /// the square and the letterbox share most of their resampling, and the
-  /// shared work is let go before inference.
-  List<RgbaImage> _detectorInputs(RgbaImage image) {
+  /// shared work is let go before inference. The people detector's square
+  /// is drawn too, when it is to run.
+  (List<RgbaImage>, RgbaImage?) _detectorInputs(
+    RgbaImage image, {
+    required bool withPeople,
+  }) {
     final drawer = CanvasDrawer(image);
-    return [
+    final people = !withPeople || _people == null
+        ? null
+        : models.peopleDetector;
+    final animals = [
       for (final detector in models.detectors)
         detector.format == DetectorFormat.yolo
             ? drawer.draw(
@@ -161,6 +240,65 @@ class OnnxPipeline {
                 height: detector.inputSize.toDouble(),
               ), canvas: detector.inputSize),
     ];
+    return (animals, people == null ? null : _peopleInput(drawer, people));
+  }
+
+  /// The people detector's square, or null with the detector turned off
+  /// when it cannot be drawn: a failure there never costs the animals.
+  RgbaImage? _peopleInput(CanvasDrawer drawer, VisionPeopleDetector people) {
+    try {
+      final size = people.detector.inputSize;
+      return drawer.draw((
+        left: 0,
+        top: 0,
+        width: size.toDouble(),
+        height: size.toDouble(),
+      ), canvas: size);
+    } on Object catch (e) {
+      _turnPeopleOff(e);
+      return null;
+    }
+  }
+
+  /// The people in [input] (issue #5887); null when the people detector
+  /// does not run. A failure of any kind turns it off until the models load
+  /// again, and never costs the animal result.
+  List<PipelineBox>? _detectPeople(RgbaImage? input) {
+    final runner = _people;
+    final people = models.peopleDetector;
+    if (input == null || runner == null || people == null) return null;
+    try {
+      final size = people.detector.inputSize;
+      final outputs = runner.run(_tensor(input, people.detector), [
+        1,
+        3,
+        size,
+        size,
+      ]);
+      final read = _rfdetrOutputs(outputs);
+      return readPeople(
+        boxes: read.boxes,
+        logits: read.logits,
+        queries: read.queries,
+        classes: read.classes,
+        classIndex: people.classIndex,
+        scoreThreshold: people.detector.scoreThreshold,
+        suppressIoU: people.suppressIoU,
+        maxBoxes: people.detector.maxBoxes,
+      );
+    } on Object catch (e) {
+      _turnPeopleOff(e);
+      return null;
+    }
+  }
+
+  /// Turns the people detector off until the models load again, keeping
+  /// why.
+  void _turnPeopleOff(Object e) {
+    _people = null;
+    _peopleFailure = e is VisionEngineException
+        ? '${e.code}: ${e.message}'
+        : '$e';
   }
 
   /// One detector's boxes as they are; two detectors' merged.
@@ -204,7 +342,21 @@ class OnnxPipeline {
         maxBoxes: detector.maxBoxes,
       );
     }
-    final outputs = runner.run(_tensor(square, detector), shape);
+    final read = _rfdetrOutputs(runner.run(_tensor(square, detector), shape));
+    return readRfdetr(
+      boxes: read.boxes,
+      logits: read.logits,
+      queries: read.queries,
+      classes: read.classes,
+      scoreThreshold: detector.scoreThreshold,
+      maxBoxes: detector.maxBoxes,
+    );
+  }
+
+  /// An RF-DETR model's two outputs, found by their shape and checked to
+  /// agree.
+  static ({Float32List boxes, Float32List logits, int queries, int classes})
+  _rfdetrOutputs(List<ModelOutput> outputs) {
     ModelOutput? boxes, scores;
     for (final output in outputs) {
       if (output.shape.length != 3) continue;
@@ -231,13 +383,11 @@ class OnnxPipeline {
         'detector outputs do not match',
       );
     }
-    return readRfdetr(
+    return (
       boxes: boxes.data,
       logits: scores.data,
       queries: queries,
       classes: classes,
-      scoreThreshold: detector.scoreThreshold,
-      maxBoxes: detector.maxBoxes,
     );
   }
 
@@ -302,4 +452,12 @@ class OnnxPipeline {
     }
     return Float32List.fromList(values);
   }
+}
+
+extension on PipelineBox {
+  /// This box as a detected box of the domain.
+  DetectedBox get detected => DetectedBox(
+    box: IdentificationBox(x: x, y: y, width: w, height: h),
+    score: score,
+  );
 }

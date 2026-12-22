@@ -7,10 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_export_units.dart';
@@ -110,6 +110,7 @@ import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.da
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/link_session_picker.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/settings/presentation/providers/csv_unit_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/export_providers.dart';
@@ -132,6 +133,7 @@ import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
+import 'package:submersion/shared/widgets/private_capture_boundary.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:uuid/uuid.dart';
 
@@ -588,8 +590,18 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
 
     final body = SingleChildScrollView(
       controller: DetailScrollController.maybeOf(context),
-      padding: EdgeInsets.all(layout.pagePadding),
-      child: RepaintBoundary(
+      // In the master-detail pane the scrolling cards start one card gap
+      // under whatever is pinned above them; the pinned header makes up the
+      // rest of the page margin under its toolbar (issue #5539).
+      padding: EdgeInsets.fromLTRB(
+        layout.pagePadding,
+        widget.embedded ? CardSpacing.gap : layout.pagePadding,
+        layout.pagePadding,
+        layout.pagePadding,
+      ),
+      // Near-miss reports never leave the device, so they stand aside while
+      // the page is captured as an image.
+      child: PrivateCaptureBoundary(
         key: _pageExportKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -603,7 +615,8 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
               onDownloadDraft: _downloadForDraft,
               onSurfaceDraft: () => _runOperation(() => _surfaceDraft(dive)),
             ),
-            SizedBox(height: layout.headerGap),
+            // No gap here: the section list puts one card gap above every
+            // section, the first included (issue #5539).
             // Configurable sections in user-defined order, the dive profile
             // chart among them, with the card pairs (Deco+Tissue,
             // Cylinders+Gas consumption, Details+Conditions, GPS+Tide,
@@ -628,13 +641,13 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
     );
 
     // Once the profile card scrolls away, a thin scrubbable copy pins to the
-    // top (#4423). Only in the detailed layout, where the card is a full card
-    // rather than a folded row, and only for a dive with a curve to draw.
+    // top (#4423), for a dive with a curve to draw. In either layout: the
+    // list layout builds the card only while its Profile row is unfolded, so
+    // a folded row leaves nothing on the page to pin, and an open one pins
+    // as the detailed layout's card does (#5866).
     // Keyed by dive so the master-detail pane starts afresh on a new dive.
     final pinProfile =
-        ref.watch(pinProfileOnScrollProvider) &&
-        layout == DiveDetailLayout.detailed &&
-        _chartPointCount(dive) >= 2;
+        ref.watch(pinProfileOnScrollProvider) && _chartPointCount(dive) >= 2;
     // The list's mini profile shares this dive's cursor in seconds (#5223).
     // Only this Consumer rebuilds when the chart's series changes.
     final content = Consumer(

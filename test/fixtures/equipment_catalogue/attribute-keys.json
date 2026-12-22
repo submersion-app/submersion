@@ -7,6 +7,14 @@
         "yoke"
       ]
     },
+    "din_thread": {
+      "kind": "choice",
+      "choices": [
+        "g58_200",
+        "g58_300",
+        "m26x2"
+      ]
+    },
     "cold_water_rated": {
       "kind": "flag"
     },
@@ -32,6 +40,14 @@
       "choices": [
         "din",
         "yoke"
+      ]
+    },
+    "din_thread": {
+      "kind": "choice",
+      "choices": [
+        "g58_200",
+        "g58_300",
+        "m26x2"
       ]
     },
     "cold_water_rated": {
@@ -332,6 +348,25 @@
         "front_zip",
         "side_zip",
         "pullover"
+      ]
+    },
+    "buoyancy_kg": {
+      "kind": "number"
+    },
+    "dry_weight_kg": {
+      "kind": "number"
+    }
+  },
+  "shorts": {
+    "thickness_mm": {
+      "kind": "thickness"
+    },
+    "shorts_type": {
+      "kind": "choice",
+      "choices": [
+        "neoprene",
+        "tech",
+        "board"
       ]
     },
     "buoyancy_kg": {

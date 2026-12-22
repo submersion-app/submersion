@@ -254,6 +254,10 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(counterdiffusionShowAll: value);
 
   @override
+  Future<void> setHapticFeedbackEnabled(bool value) async =>
+      state = state.copyWith(hapticFeedbackEnabled: value);
+
+  @override
   Future<void> setDefaultShowGtr(bool value) async =>
       state = state.copyWith(defaultShowGtr: value);
 
@@ -375,6 +379,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setApplyDefaultTankToImports(bool value) async =>
       state = state.copyWith(applyDefaultTankToImports: value);
+  @override
+  Future<void> setSuggestRegulatorFromLastDive(bool value) async =>
+      state = state.copyWith(suggestRegulatorFromLastDive: value);
   @override
   Future<void> setGfLow(int value) async =>
       state = state.copyWith(gfLow: value);
@@ -931,6 +938,13 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     List<DiveDetailSectionConfig> sections,
   ) async => state = state.copyWith(diveDetailSections: sections);
   @override
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) async => state = state.copyWith(
+    diveDetailSections: sections,
+    diveDetailOrderCustomised: true,
+  );
+  @override
   Future<void> resetDiveDetailSections() async =>
       state = state.copyWith(clearDiveDetailSections: true);
   @override
@@ -977,6 +991,14 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(clearDiveTypeOrder: true);
 
   @override
+  Future<void> setDiveRoleOrder(List<String> ids) async =>
+      state = state.copyWith(diveRoleOrder: List.unmodifiable(ids));
+
+  @override
+  Future<void> resetDiveRoleOrder() async =>
+      state = state.copyWith(clearDiveRoleOrder: true);
+
+  @override
   Future<void> setSiteDetailLayout(DiveDetailLayout layout) async =>
       state = state.copyWith(siteDetailLayout: layout);
 
@@ -996,6 +1018,10 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setProfileMetricsFollowViewport(bool value) async =>
       state = state.copyWith(profileMetricsFollowViewport: value);
+
+  @override
+  Future<void> setMarineLifeNamingLevel(String id) async =>
+      state = state.copyWith(marineLifeNamingLevel: id);
 
   @override
   Future<void> setProfileZoomMode(ProfileZoomMode mode) async =>
@@ -2490,6 +2516,17 @@ void main() {
       expect(find.text('10 days before a trip'), findsOneWidget);
       // The persisted value appears in the dropdown's options.
       expect(find.byType(DropdownButton<int>), findsOneWidget);
+    });
+
+    testWidgets('ends with the Haptics group (issue #5715)', (tester) async {
+      await tester.pumpWidget(buildNotificationsWidget(getOverrides()));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Haptic feedback'), 200);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Haptics'), findsOneWidget);
+      expect(find.text('Haptic feedback'), findsOneWidget);
     });
   });
 

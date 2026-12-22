@@ -56,8 +56,8 @@ void main() {
           TripsCompanion.insert(
             id: id,
             name: id,
-            startDate: t,
-            endDate: t,
+            startDate: Value(t),
+            endDate: Value(t),
             createdAt: t,
             updatedAt: t,
             diverId: Value(diverId),

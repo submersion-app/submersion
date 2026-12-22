@@ -19,6 +19,8 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
 
 /// Provider for the platform-appropriate PhotoPickerService.
 ///
@@ -313,6 +315,10 @@ final mediaImportServiceProvider = Provider<MediaImportService>((ref) {
     // screen that only holds the service needs no dive repository.
     primarySourceEntry: (diveId) =>
         ref.read(diveRepositoryProvider).getPrimarySourceEntry(diveId),
+    // A pick the diver already has is linked, not copied (issue #5272).
+    linkExisting: (item) => ExistingMediaLinker(
+      DatabaseService.instance.database,
+    ).linkExisting(item),
   );
 });
 

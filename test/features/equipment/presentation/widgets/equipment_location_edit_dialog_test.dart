@@ -79,6 +79,8 @@ void main() {
   );
   final anna = buddy('anna', 'Anna Lindqvist');
   final sam = buddy('sam', 'Sam Okafor');
+  // A buddy with a name suffix (issue #5795).
+  final kim = buddy('kim', 'Kim Berg').copyWith(nameSuffix: 'Egypt');
 
   EquipmentLocation linked({String? centerId = 'reef'}) => EquipmentLocation(
     id: 'p',
@@ -116,9 +118,10 @@ void main() {
           diveCenterByIdProvider('reef').overrideWith((ref) async => reef),
           diveCenterByIdProvider('bay').overrideWith((ref) async => bay),
           diveCenterByIdProvider('gone').overrideWith((ref) async => null),
-          allBuddiesProvider.overrideWith((ref) async => [anna, sam]),
+          allBuddiesProvider.overrideWith((ref) async => [anna, sam, kim]),
           buddyByIdProvider('anna').overrideWith((ref) async => anna),
           buddyByIdProvider('sam').overrideWith((ref) async => sam),
+          buddyByIdProvider('kim').overrideWith((ref) async => kim),
           buddyByIdProvider('gone').overrideWith((ref) async => null),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
         ],
@@ -369,6 +372,28 @@ void main() {
 
       expect(repository.createdName, 'Sam Okafor');
       expect(repository.createdBuddyId, 'sam');
+    });
+
+    testWidgets('the field names a picked buddy with its suffix, while the '
+        'place name stays bare (#5795)', (tester) async {
+      final repository = await pumpDialog(tester);
+      await chooseKind(tester, 'Person');
+      await pick(tester, 'Kim Berg (Egypt)');
+
+      expect(
+        find.descendant(
+          of: buddyField,
+          matching: find.text('Kim Berg (Egypt)'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<TextFormField>(nameField).controller?.text,
+        'Kim Berg',
+      );
+      await save(tester);
+      expect(repository.createdName, 'Kim Berg');
+      expect(repository.createdBuddyId, 'kim');
     });
 
     testWidgets('a Person place saves with no buddy', (tester) async {

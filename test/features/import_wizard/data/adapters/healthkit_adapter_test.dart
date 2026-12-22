@@ -763,6 +763,15 @@ void main() {
       expect(adapter.acquisitionSteps, hasLength(3));
     });
 
+    test('steps are named in the diver\'s language (issue #5945)', () {
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(adapter.acquisitionSteps.map((s) => s.labelFor(de)), [
+        de.importWizard_step_permissions,
+        de.importWizard_step_dateRange,
+        de.importWizard_step_fetch,
+      ]);
+    });
+
     test('first step is Permissions with autoAdvance false', () {
       final step = adapter.acquisitionSteps[0];
       expect(step.label, equals('Permissions'));

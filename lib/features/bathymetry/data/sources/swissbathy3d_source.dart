@@ -563,13 +563,19 @@ class SwissBathy3dSource implements BathymetrySource {
   /// version cannot be relied on here, and for what [isCancelled] can and
   /// cannot stop. [onLakeStart], if given, is the UI-facing counterpart of
   /// the log lines this already writes -- see `swissbathy3d_lake_warm.dart`.
+  ///
+  /// A site [skipSite] answers true for is left out: another source serves
+  /// it (the lake pack, issue #1511), so warming its tiles would download
+  /// what is not read.
   Future<void> warmKnownSites({
     bool Function()? isCancelled,
     void Function(String lakeName, int index, int total)? onLakeStart,
+    bool Function(GeoPoint site)? skipSite,
   }) => _warmKnownSitesImpl(
     this,
     isCancelled: isCancelled,
     onLakeStart: onLakeStart,
+    skipSite: skipSite,
   );
 }
 

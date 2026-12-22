@@ -31,6 +31,7 @@ extension EquipmentTypeDisplay on EquipmentType {
     EquipmentType.baselayer => l10n.enum_equipmentType_baselayer,
     EquipmentType.rashGuard => l10n.enum_equipmentType_rashGuard,
     EquipmentType.vest => l10n.enum_equipmentType_vest,
+    EquipmentType.shorts => l10n.enum_equipmentType_shorts,
     EquipmentType.fins => l10n.enum_equipmentType_fins,
     EquipmentType.mask => l10n.enum_equipmentType_mask,
     EquipmentType.snorkel => l10n.enum_equipmentType_snorkel,

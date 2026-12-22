@@ -6,6 +6,10 @@ part of 'agent_write_coverage_test.dart';
 /// checks each call is still made, so a writer that stops calling it, or
 /// calls another, fails here.
 final reachedThrough = <String, String>{
+  // An agent changes a sighting's species through the sightings writer's
+  // own update of the same row (issue #5884).
+  'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
+      'updateSighting',
   // A move takes the media's species tags along (issue #5122).
   'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDive':
       'moveMediaToDive',
@@ -158,11 +162,16 @@ final reachedThrough = <String, String>{
       'setColorAdjustment',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointMediaPeopleForMerge':
       'mergeBuddies',
+  // The memberships and tags a buddy merge moves (issue #5814).
+  'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:repointBuddyAffiliationsForMerge':
+      'mergeBuddies',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointSmartAlbumBuddies':
       'mergeBuddies',
   'lib/features/media/data/repositories/media_repository.dart:deleteMedia':
       'deleteMediaItems',
   'lib/features/media/data/repositories/media_repository.dart:deleteMultipleMedia':
+      'deleteMediaItems',
+  'lib/features/media/data/repositories/media_repository.dart:deleteMultipleMediaSparing':
       'deleteMediaItems',
   'lib/features/media/data/repositories/site_attachment_repository.dart:setSiteCategory':
       'setAttachmentDetails',
@@ -253,6 +262,10 @@ final covered = <String, String>{
   'lib/features/marine_life/data/repositories/species_repository.dart:updateSighting':
       'sightings',
   'lib/features/marine_life/data/repositories/species_repository.dart:deleteSighting':
+      'sightings',
+  // Issue #5884: a sighting's species changes in place; the sightings
+  // entity's writer edits the same row.
+  'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
       'sightings',
   'lib/features/dive_log/data/repositories/dive_child_row_repository.dart:addCustomField':
       'dive_custom_fields',
@@ -520,6 +533,8 @@ final covered = <String, String>{
     'createCertification',
     'updateCertification',
     'deleteCertification',
+    // Archive and Restore (issue #5601), through the write family's update.
+    'setArchived',
   ])
     '$certs/certification_repository.dart:$method': 'certifications',
   for (final (method, entity) in const [
@@ -749,6 +764,7 @@ final covered = <String, String>{
     ('media_repository.dart', 'unlinkFromDive'),
     ('media_repository.dart', 'deleteMedia'),
     ('media_repository.dart', 'deleteMultipleMedia'),
+    ('media_repository.dart', 'deleteMultipleMediaSparing'),
     ('media_people_repository.dart', 'addTag'),
     ('media_people_repository.dart', 'updateTag'),
     ('media_people_repository.dart', 'removeTag'),
@@ -782,6 +798,18 @@ final covered = <String, String>{
     'repointSmartAlbumBuddies',
   ])
     '$media/media_people_buddy_merge.dart:$method': 'buddies',
+  'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:'
+          'repointBuddyAffiliationsForMerge':
+      'buddies',
+  // Buddy groups (issue #5814).
+  for (final method in const [
+    'createGroup',
+    'updateGroup',
+    'deleteGroup',
+    'setMembers',
+  ])
+    'lib/features/buddies/data/repositories/buddy_group_repository.dart:$method':
+        'buddy_groups',
   '$diveLog/dive_computer_merge_repository.dart:mergeComputers':
       'dive_computers',
   for (final method in const ['cloneTemplate', 'updateItemEquipment'])

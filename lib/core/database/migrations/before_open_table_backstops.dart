@@ -53,6 +53,8 @@ extension TableBackstopsFromV217 on AppDatabase {
     await _assertDerivedMetricsTable();
     // v348 backstop: its gas-use window columns (local, idempotent).
     await _assertDerivedMetricsGasUseColumns();
+    // v439 backstop: its temperature columns (local, idempotent).
+    await _assertDerivedMetricsInWaterTempColumn();
     // v362 backstop: the computed deco verdicts (local, idempotent).
     await _assertDiveDecoStatusTable();
     // v364 backstop: what an equipment set carries besides gear (issue
@@ -143,6 +145,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v326 backstop: the media_people table and its indexes (idempotent).
     await _assertMediaPeopleSchema();
 
+    // v462 backstop: found divers not to be asked about (synced,
+    // idempotent, issue #5887).
+    await _assertMediaDiverDismissalSchema();
+
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
     // issue #3356).
@@ -193,6 +199,14 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent).
     await _assertMediaEquipmentSchema();
 
+    // v433 backstop: the owner link tables (issue #5272; synced,
+    // idempotent), then the fold of any owner a legacy column still holds:
+    // a database that reached v434 on a build without the v433 rung skipped
+    // it, and would otherwise open with every photo and document on no
+    // record. A no-op once the columns are empty.
+    await _assertOwnerLinkSchema();
+    await foldLegacyOwnerColumns(this);
+
     // v399 backstop: shared library documents (issue #4713; idempotent,
     // the rebuild is skipped once diver_id is nullable). After the v289
     // backstop, which creates the library tables.
@@ -209,5 +223,13 @@ extension TableBackstopsFromV217 on AppDatabase {
     // prices-as-of columns, and the centre tag junction (synced,
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
+
+    // v451 backstop: buddy groups, their members, buddy tags and the
+    // Buddies list's grouping column (synced, idempotent, issue #5814).
+    await _assertBuddyGroupSchema();
+
+    // v442 backstop: nullable trip dates and checklist due offsets (issue
+    // #5287; idempotent, the rebuild is skipped once both are nullable).
+    await _assertUndatedTripsSchema();
   }
 }

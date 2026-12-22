@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -38,11 +40,18 @@ void main() {
     expect(read.diveId, isNull);
   });
 
-  test('updateMedia writes a cleared tripId', () async {
+  // Issue #5272: a trip is a link; updateMedia writes the row, never its
+  // owners, and an unlink takes the photo off the trip.
+  test('updateMedia leaves the trip alone; an unlink clears it', () async {
     final saved = await media.createMedia(photo(tripId: 't1'));
     await media.updateMedia(saved.copyWith(tripId: null));
-    final read = await media.getMediaById(saved.id);
-    expect(read!.tripId, isNull);
+    expect((await media.getMediaById(saved.id))!.tripId, 't1');
+
+    await MediaOwnerLinkRepository().unlink(
+      saved.id,
+      const MediaOwnerRef(MediaOwnerKind.trip, 't1'),
+    );
+    expect((await media.getMediaById(saved.id))!.tripId, isNull);
   });
 
   test('copyWith keeps tripId unless told otherwise', () {

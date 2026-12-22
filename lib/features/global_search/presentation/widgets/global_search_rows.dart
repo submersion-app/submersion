@@ -25,7 +25,7 @@ import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_tile.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
-import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_set_tile.dart';
 import 'package:submersion/features/global_search/domain/global_search_models.dart';
 import 'package:submersion/features/global_search/presentation/providers/global_search_providers.dart';
@@ -360,7 +360,8 @@ class _DiveRows extends ConsumerWidget {
 }
 
 /// As the Equipment list: the rows are labelled as one list, so two identical
-/// items read differently from each other (#1549). Compact, so no tag chips.
+/// items read differently from each other (#1549). Compact, like the other
+/// kinds' rows, so no tag chips.
 class _EquipmentRows extends ConsumerWidget {
   const _EquipmentRows({required this.items, required this.onOpen});
 
@@ -375,7 +376,7 @@ class _EquipmentRows extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final item in items)
-          EquipmentListTile(
+          CompactEquipmentListTile(
             key: globalSearchRowKey(GlobalSearchKind.equipment, item.id),
             item: item,
             label: labels[item.id],

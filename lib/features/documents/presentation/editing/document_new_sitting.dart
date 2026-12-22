@@ -102,7 +102,10 @@ void applyNewDocumentPrefill(
   if (request.ownerFixed) markDocumentOwnerFixed(session);
   final owner = request.owner;
   if (owner != null && !request.ownerFixed) {
-    session.set(documentOwnerField, owner);
+    session.set(
+      documentOwnersField,
+      owner.isPersonal ? const <DocumentOwner>[] : [owner],
+    );
   }
   final type = request.type;
   if (type != null) setDocumentType(session, type);

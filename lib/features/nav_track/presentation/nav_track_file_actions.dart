@@ -11,6 +11,7 @@ import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/nav_track/data/services/nav_track_import_service.dart';
 import 'package:submersion/features/nav_track/data/services/parsers/parsed_nav_track.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/nav_track_parse_error_text.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_import_flow_providers.dart';
@@ -31,8 +32,8 @@ class NavTrackFileActions {
     Future<({Uint8List bytes, String name})?> Function()? pickFile,
     Future<void> Function(Uint8List bytes, String fileName, Rect? shareOrigin)?
     saveFile,
-  }) : _pickFile = pickFile ?? _pickCsv,
-       _saveFile = saveFile ?? _shareCsv;
+  }) : _pickFile = pickFile ?? _pickRouteFile,
+       _saveFile = saveFile ?? _shareFile;
 
   final Future<({Uint8List bytes, String name})?> Function() _pickFile;
   final Future<void> Function(
@@ -42,23 +43,23 @@ class NavTrackFileActions {
   )
   _saveFile;
 
-  static Future<({Uint8List bytes, String name})?> _pickCsv() async {
+  static Future<({Uint8List bytes, String name})?> _pickRouteFile() async {
     final file = await FilePicker.pickFile(
       type: FileType.custom,
-      allowedExtensions: const ['csv'],
+      allowedExtensions: const ['csv', 'dat', 'zip'],
     );
     if (file == null) return null;
     return (bytes: await file.readAsBytes(), name: file.name);
   }
 
-  static Future<void> _shareCsv(
+  static Future<void> _shareFile(
     Uint8List bytes,
     String fileName,
     Rect? shareOrigin,
   ) => saveAndShareFileBytes(
     bytes,
     fileName,
-    'text/csv',
+    isSeacraftEncBundleBytes(bytes) ? 'application/zip' : 'text/csv',
     sharePositionOrigin: shareOrigin,
   );
 
@@ -91,18 +92,47 @@ class NavTrackFileActions {
     final picked = pick;
 
     final service = ref.read(navTrackImportServiceProvider);
-    final ParsedNavTrack parsed;
+    final NavTrackFileRead read;
     try {
-      parsed = service.parseFile(picked.bytes);
+      read = await service.readFile(picked.bytes, fileName: picked.name);
     } on NavTrackParseException catch (e) {
       _log.warning('Route update rejected: ${e.message}');
       messenger.showSnackBar(
         SnackBar(content: Text(navTrackParseErrorText(l10n, e))),
       );
       return false;
+    } catch (e, stackTrace) {
+      // The detail goes to the log; the diver gets words, never an
+      // exception's text.
+      _log.error('Route file read failed', error: e, stackTrace: stackTrace);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.navTrack_importError_unreadable)),
+      );
+      return false;
     }
+    if (!context.mounted) return false;
+    final parsed = read.parsed;
+    // Keys rather than names (D15 of the plan and source names spec): a
+    // bundle may be kept under a name without its route number, on either
+    // side, and is then matched by the route it holds.
+    final routeKey = await navTrackStoredSourceKey(
+      ref.read(navTrackRepositoryProvider),
+      route,
+    );
+    if (!context.mounted) return false;
 
-    final warning = _updateWarning(l10n, ref, route, picked.name, parsed);
+    final warning = _updateWarning(
+      l10n,
+      ref,
+      route,
+      parsed,
+      routeKey: routeKey,
+      fileKey: navTrackFileKey(
+        sourceFile: read.sourceFile,
+        sourceRef: read.sourceRef,
+      ),
+      pickedName: picked.name,
+    );
     if (warning != null) {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -130,8 +160,8 @@ class NavTrackFileActions {
       final updated = await service.updateFromFile(
         routeId: route.id,
         parsed: parsed,
-        sourceFile: picked.bytes,
-        sourceRef: picked.name,
+        sourceFile: read.sourceFile,
+        sourceRef: read.sourceRef,
       );
       if (!updated) {
         messenger.showSnackBar(
@@ -154,17 +184,22 @@ class NavTrackFileActions {
     return true;
   }
 
-  /// Why updating [route] from [parsed] (picked as [fileName]) needs the
-  /// diver's confirmation, or null when it is plainly the same recording.
-  /// Another recording outranks another name: it is the stronger sign of a
-  /// different dive.
+  /// Why updating [route] from [parsed] needs the diver's confirmation, or
+  /// null when it is plainly the same recording. Another recording outranks
+  /// another name: it is the stronger sign of a different dive. The names
+  /// compare by key, [routeKey] (`navTrackStoredSourceKey`) against
+  /// [fileKey] (`navTrackFileKey`); the message names [pickedName], the
+  /// file the diver chose, which a bundle kept under its route (`014.zip`
+  /// holding route 024, as `024.zip`) does not match.
   ({String title, String message})? _updateWarning(
     AppLocalizations l10n,
     WidgetRef ref,
     NavTrack route,
-    String fileName,
-    ParsedNavTrack parsed,
-  ) {
+    ParsedNavTrack parsed, {
+    required String? routeKey,
+    required String fileKey,
+    required String pickedName,
+  }) {
     if (!NavTrackImportService.isSameRecording(route, parsed)) {
       final units = ref.read(unitFormatterProvider);
       String day(int epochMs) => units.formatDate(
@@ -179,12 +214,15 @@ class NavTrackFileActions {
       );
     }
     final expected = route.sourceRef;
-    if (expected != null && expected != fileName) {
+    // The same console recording under another of its names (`013.DAT`
+    // downloaded, `... 013.DAT.csv` exported, `reef-trip.zip` holding it)
+    // is no mismatch.
+    if (expected != null && routeKey != fileKey) {
       return (
         title: l10n.navTrack_detail_updateNameMismatchTitle,
         message: l10n.navTrack_detail_updateNameMismatchMessage(
           expected,
-          fileName,
+          pickedName,
         ),
       );
     }
@@ -192,7 +230,9 @@ class NavTrackFileActions {
   }
 
   /// Hands [route]'s original file back out, byte for byte, under the name
-  /// it was imported with. A route imported before the file was kept has
+  /// it was imported with: a CSV as it came, the console's files as the ZIP
+  /// bundle they are kept in, named after the route's file
+  /// (`013.DAT` -> `013.zip`). A route imported before the file was kept has
   /// none to give; the diver is told to update it from its file first.
   ///
   /// [shareOrigin] anchors the iPad share popover to the control that
@@ -216,12 +256,26 @@ class NavTrackFileActions {
         );
         return;
       }
-      await _saveFile(file, route.sourceRef ?? '${route.id}.csv', shareOrigin);
+      await _saveFile(file, exportFileName(route, file), shareOrigin);
     } catch (e, stackTrace) {
       _log.error('Route export failed', error: e, stackTrace: stackTrace);
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.navTrack_detail_exportFailed('$e'))),
       );
     }
+  }
+
+  /// The name [route]'s stored [file] is exported under. A bundle drops the
+  /// file endings it was imported under (`013.DAT`, `... 013.DAT.csv`,
+  /// `013.zip`) and nothing else, so dots inside the name stay.
+  static String exportFileName(NavTrack route, Uint8List file) {
+    final ref = route.sourceRef;
+    if (!isSeacraftEncBundleBytes(file)) return ref ?? '${route.id}.csv';
+    if (ref == null) return '${route.id}.zip';
+    final stem = ref.replaceFirst(
+      RegExp(r'(\.dat)?(\.csv|\.zip)?$', caseSensitive: false),
+      '',
+    );
+    return '${stem.isEmpty ? route.id : stem}.zip';
   }
 }

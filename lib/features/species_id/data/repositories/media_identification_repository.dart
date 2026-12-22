@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -392,6 +393,124 @@ class MediaIdentificationRepository {
     if (count > 0) await _marks?.decisionsWritten([identificationId]);
   }
 
+  /// A tag on [mediaId] changed species (issue #5884): the animals accepted
+  /// as a key of [renames] are accepted as its value instead, so the label
+  /// on the photo names the new species. Every row is read before any is
+  /// written, so changes that swap species do not undo each other. Returns
+  /// the ids written.
+  Future<List<String>> renameDecided(
+    String mediaId,
+    Map<String, String> renames,
+  ) async {
+    final moves = {...renames}..removeWhere((from, to) => from == to);
+    if (moves.isEmpty) return const [];
+    final written = await _transaction((db) async {
+      final table = db.mediaIdentifications;
+      final rows =
+          await (db.select(table)..where(
+                (r) =>
+                    r.mediaId.equals(mediaId) &
+                    r.decision.equals(IdentificationDecision.accepted.name) &
+                    r.decidedSpeciesId.isIn(moves.keys),
+              ))
+              .get();
+      final ids = <String>[];
+      for (final row in rows) {
+        final to = moves[row.decidedSpeciesId];
+        if (to == null) continue;
+        await _writeOver(
+          db,
+          row.id,
+          MediaIdentificationsCompanion(decidedSpeciesId: Value(to)),
+        );
+        ids.add(row.id);
+      }
+      return ids;
+    });
+    await _marks?.decisionsWritten(written);
+    return written;
+  }
+
+  /// The diver changed the species of a tag added in the open sitting from
+  /// [fromSpeciesId] to [toSpeciesId] before saving it (issue #5884): the
+  /// animals on [mediaId] still undecided and claimed for the old species
+  /// are claimed for the new one, so reconcile accepts them once that tag is
+  /// written. Returns the ids written.
+  Future<List<String>> moveClaims(
+    String mediaId,
+    String fromSpeciesId,
+    String toSpeciesId,
+  ) async {
+    if (fromSpeciesId == toSpeciesId) return const [];
+    final written = await _transaction((db) async {
+      final table = db.mediaIdentifications;
+      final ids =
+          await (db.selectOnly(table)
+                ..addColumns([table.id])
+                ..where(
+                  table.mediaId.equals(mediaId) &
+                      table.decision.equals(
+                        IdentificationDecision.undecided.name,
+                      ) &
+                      table.claimedSpeciesId.equals(fromSpeciesId),
+                ))
+              .map((r) => r.read(table.id)!)
+              .get();
+      for (final id in ids) {
+        await _writeOver(
+          db,
+          id,
+          MediaIdentificationsCompanion(claimedSpeciesId: Value(toSpeciesId)),
+        );
+      }
+      return ids;
+    });
+    await _marks?.decisionsWritten(written);
+    return written;
+  }
+
+  /// The diver said the animals accepted as [fromSpeciesId] on [mediaId]
+  /// are [toSpeciesId] (issue #5854): each is undecided again and claimed
+  /// for it, so reconcile accepts it as that species once its tag is
+  /// written. Not a reopened dismissal: the decision and its time go.
+  /// Returns the ids written.
+  Future<List<String>> reclaim(
+    String mediaId,
+    String fromSpeciesId,
+    String toSpeciesId,
+  ) async {
+    final written = await _transaction((db) async {
+      final table = db.mediaIdentifications;
+      final ids =
+          await (db.selectOnly(table)
+                ..addColumns([table.id])
+                ..where(
+                  table.mediaId.equals(mediaId) &
+                      table.decision.equals(
+                        IdentificationDecision.accepted.name,
+                      ) &
+                      table.decidedSpeciesId.equals(fromSpeciesId),
+                ))
+              .map((r) => r.read(table.id)!)
+              .get();
+      for (final id in ids) {
+        await _writeOver(
+          db,
+          id,
+          MediaIdentificationsCompanion(
+            decision: Value(IdentificationDecision.undecided.name),
+            decidedSpeciesId: const Value(null),
+            decidedAt: const Value(null),
+            claimedSpeciesId: Value(toSpeciesId),
+          ),
+        );
+      }
+      return ids;
+    });
+    await _marks?.decisionsWritten(written);
+    return written;
+  }
+
   /// Writes [bars] onto the runs [packVersion] named on this device that
   /// kept none (made before runs kept them, issue #4876), and publishes
   /// them, so a device with no pack names their rows at the diver's level.
@@ -585,7 +704,11 @@ class MediaIdentificationRepository {
     final variables = <Variable<Object>>[];
     if (!anyUndecided) where.add('i.suggestable = 1');
     if (diverId != null) {
-      where.add('(m.dive_id IS NULL OR d.diver_id = ?)');
+      where.add(
+        "(NOT ${mediaHasOwnerSql('m', 'dive_id')} OR EXISTS "
+        '(SELECT 1 FROM media_owner_links dl JOIN dives dd ON dd.id = '
+        'dl.dive_id WHERE dl.media_id = m.id AND dd.diver_id = ?))',
+      );
       // A photo on a trip itself shows where its trip does (issue #1746).
       where.add(VisibilityFilter.tripMediaVisibleSql('m', '?'));
       variables
@@ -604,7 +727,6 @@ class MediaIdentificationRepository {
             'SELECT DISTINCT i.media_id AS media_id '
             'FROM media_identifications i '
             'JOIN media m ON m.id = i.media_id '
-            'LEFT JOIN dives d ON d.id = m.dive_id '
             'WHERE ${clauses.join(' AND ')}',
             variables: [
               ...variables,

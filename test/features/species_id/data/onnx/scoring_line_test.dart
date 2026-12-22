@@ -101,6 +101,82 @@ void main() {
     });
   });
 
+  group('people (issue #5887)', () {
+    PipelineResult withPeople({
+      List<PipelineBox>? people,
+      String? peopleFailure,
+    }) {
+      final base = result();
+      return PipelineResult(
+        analysis: base.analysis,
+        detectorBoxes: base.detectorBoxes,
+        mergedBoxes: base.mergedBoxes,
+        detectMs: base.detectMs,
+        embedMs: base.embedMs,
+        people: people,
+        peopleFailure: peopleFailure,
+      );
+    }
+
+    test('the line carries people when the detector looked', () {
+      final line =
+          jsonDecode(
+                scoringLine(
+                  '/set/a.jpg',
+                  withPeople(
+                    people: const [PipelineBox(0.2, 0.1, 0.3, 0.6, 0.8)],
+                  ),
+                  withDetectorBoxes: false,
+                ),
+              )
+              as Map<String, Object?>;
+
+      expect(line['people'], [
+        {'x': 0.2, 'y': 0.1, 'w': 0.3, 'h': 0.6, 'score': 0.8},
+      ]);
+      expect(line.containsKey('peopleFailure'), isFalse);
+    });
+
+    test('an empty list when it looked and found nobody', () {
+      final line =
+          jsonDecode(
+                scoringLine(
+                  '/set/a.jpg',
+                  withPeople(people: const []),
+                  withDetectorBoxes: false,
+                ),
+              )
+              as Map<String, Object?>;
+
+      expect(line['people'], isEmpty);
+    });
+
+    test('no people when it did not look', () {
+      final line =
+          jsonDecode(
+                scoringLine('/set/a.jpg', result(), withDetectorBoxes: false),
+              )
+              as Map<String, Object?>;
+
+      expect(line.containsKey('people'), isFalse);
+    });
+
+    test('the line carries the failure', () {
+      final line =
+          jsonDecode(
+                scoringLine(
+                  '/set/a.jpg',
+                  withPeople(peopleFailure: 'will not open'),
+                  withDetectorBoxes: false,
+                ),
+              )
+              as Map<String, Object?>;
+
+      expect(line['peopleFailure'], 'will not open');
+      expect(line.containsKey('people'), isFalse);
+    });
+  });
+
   test('a failure is an error line', () {
     expect(jsonDecode(scoringErrorLine('/set/b.jpg', 'unreadable')), {
       'path': '/set/b.jpg',

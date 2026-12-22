@@ -9,6 +9,7 @@ import 'package:submersion/core/deco/max_operating_depth.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/features/dive_log/domain/services/computer_consumption_inputs.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_gas_drawdowns.dart';
 import 'package:submersion/core/deco/entities/gradient_factor_source.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
@@ -221,10 +222,13 @@ final _log = LoggerService.forClass(_ProfileAnalysisProvider);
 DiveTank? _selectOcPrimaryTank(List<DiveTank> tanks) {
   final breathing = breathingTanks(tanks);
   if (breathing.isEmpty) return null;
-  return breathing.firstWhere(
-    (t) => backmountRoles.contains(t.role),
-    orElse: () => breathing.first,
-  );
+  // A surface supply hose is the main supply wherever it is listed (issue
+  // #5753), as startingTankOf reads it.
+  return surfaceSupplyTankOf(breathing) ??
+      breathing.firstWhere(
+        (t) => backmountRoles.contains(t.role),
+        orElse: () => breathing.first,
+      );
 }
 
 /// [tanks] scopes which tank's mix seeds the first segment; defaults to
@@ -476,7 +480,8 @@ List<ProfileGasSegment>? buildRebreatherProfileGasSegments(
 /// it via [gasSwitchDepthMeters], in the dive's [environment] (issue #3958) and
 /// with the tolerance that keeps oxygen on a 6 m stop in seawater. No gases are
 /// invented -- only cylinders recorded on the dive. [gasSet] filters per the
-/// diver setting; the back gas is always retained as the ascent floor.
+/// diver setting; the back gas, or a surface supply hose, is always retained
+/// as the ascent floor.
 ///
 /// [forCcrBailout] is the gas set a CCR dive ascends on after a bailout: the
 /// diluent is left out (it is the loop's gas), and the O2 supply is kept under
@@ -502,7 +507,10 @@ List<AvailableGas> buildAvailableGases(
       if (role == TankRole.oxygenSupply) return true;
     }
     if (gasSet == AscentGasSet.allCarried) return true;
+    // A surface supply hose is the dive's bottom gas (issue #5753), so it is
+    // the floor as the back gas is.
     return backmountRoles.contains(role) ||
+        role == TankRole.surfaceSupply ||
         role == TankRole.deco ||
         role == TankRole.stage ||
         role == TankRole.bailout;
@@ -854,6 +862,7 @@ List<T> _filled<T extends num>(
     o2CellMvCurves: o2CellMvCurves,
     ppO2FromSensorAverage: resolvedPpO2 != null ? ppO2FromSensorAverage : null,
     computerStopsWithCalculatedCeiling: useDecoStop && !useCeiling,
+    decoStopsFromComputer: useDecoStop,
     decoStopFallback: useDecoStop && !hasComputerCeiling
         ? analysis.decoStopCurve
         : null,
@@ -1604,28 +1613,40 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     // split follows time and ambient pressure alone, so the curve would be
     // flat at the dive's mean by construction and look like a measured
     // trend. Its segment and phase rows still carry the same totals and
-    // mean. A computer's own analysis splits its own
-    // series' drop: the logged start and end pressures of a cylinder two
-    // computers shared are the primary's.
+    // mean. A computer's own analysis reads the cylinders as its segment
+    // card does ([computerConsumptionInputs]): its own series' drop on a
+    // cylinder it logged, and every cylinder only another computer logged
+    // too, so the curve is the diver's whole consumption (issue #5810). Its
+    // readings may all be another computer's: a computer that logged its
+    // cylinder by hand still draws the curve its partner's transmitter
+    // shapes.
     List<double>? consumptionPressures;
-    if (pressures != null &&
-        scopedTankPressures != null &&
-        dive.diveMode == DiveMode.oc) {
+    final consumption = computerId == null || dive.diveMode != DiveMode.oc
+        ? null
+        : computerConsumptionInputs(
+            tanks: dive.tanks,
+            computerId: computerId,
+            gasSwitches: await repository.getGasSwitchesForDive(diveId),
+            ownPressures: scopedTankPressures ?? const {},
+            sourceProfiles: (await ref.watch(
+              sourceProfilesProvider(diveId).future,
+            )).values,
+            divePressures:
+                cylindersOnlyOthersLogged(dive.tanks, computerId).isEmpty
+                ? const {}
+                : await ref
+                      .watch(tankPressureRepositoryProvider)
+                      .getTankPressuresForDive(diveId),
+          );
+    final shapedByReadings = consumption == null
+        ? pressures != null && scopedTankPressures != null
+        : consumption.tankPressures.isNotEmpty;
+    if (shapedByReadings && dive.diveMode == DiveMode.oc) {
       final drawdowns = DiveGasDrawdowns.of(
         profile: profile,
-        tanks: computerId == null
-            ? tanks
-            : [
-                for (final t in tanks)
-                  (scopedTankPressures[t.id]?.isNotEmpty ?? false)
-                      ? t.copyWith(
-                          clearStartPressure: true,
-                          clearEndPressure: true,
-                        )
-                      : t,
-              ],
-        gasSwitches: await scopedGasSwitches(),
-        tankPressures: scopedTankPressures,
+        tanks: consumption?.tanks ?? tanks,
+        gasSwitches: consumption?.gasSwitches ?? await scopedGasSwitches(),
+        tankPressures: consumption?.tankPressures ?? scopedTankPressures,
         environment: environment,
         gasModel: GasModel.ideal,
         runtimeSeconds: computerId == null
@@ -1894,17 +1915,11 @@ _lookBackPastUnknownDives<T extends Object>(
   Duration? unknownDiveAge;
   T? known;
   while (known == null) {
-    final previousDive = await repository.getPreviousDiveTimes(
-      cursor,
-      sameDiverOnly: true,
-    );
+    final previousDive = await repository.getPreviousDiveTimes(cursor);
     if (previousDive == null) break;
 
     // Null despite a previous dive means its query failed and was logged.
-    final interval = await repository.getSurfaceInterval(
-      cursor,
-      sameDiverOnly: true,
-    );
+    final interval = await repository.getSurfaceInterval(cursor);
     if (interval == null) throw StateError('No surface interval: $cursor');
     surfaceTime += interval;
     if (surfaceTime >= window) break;

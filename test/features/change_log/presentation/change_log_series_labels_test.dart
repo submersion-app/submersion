@@ -28,4 +28,11 @@ void main() {
       'Removed duplicate cylinders',
     );
   });
+
+  test('a resync from the original file is named in the change log', () {
+    expect(
+      changeLogStoredLabel(l, ChangeLogLabels.resync),
+      'Resynced a dive from its original file',
+    );
+  });
 }

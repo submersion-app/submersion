@@ -54,6 +54,13 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v389 backstop: diver_settings.profile_zoom_time_only (issue #5069).
     await _assertProfileZoomTimeOnlyColumn();
 
+    // v456 backstop: diver_settings.marine_life_naming_level (issue #5844).
+    await _assertMarineLifeNamingLevelColumn();
+
+    // v458 backstop: diver_settings.dive_detail_order_customised (issue
+    // #5940).
+    await _assertDiveDetailOrderCustomisedColumn();
+
     // v360 backstop: diver_settings.show_country_flags (issue #4426).
     await _assertShowCountryFlagsColumn();
 
@@ -83,6 +90,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // #5356).
     await _assertMapOverlayColumns();
 
+    // v434 backstop: diver_settings.suggest_regulator_from_last_dive (issue
+    // #5569).
+    await _assertRegulatorSuggestionColumn();
+
     // v387 backstop: diver_settings.ccr_setpoint_switch_depth and
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();
@@ -103,6 +114,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v420 backstop: diver_settings.dive_type_order (issue #5418).
     await _assertDiveTypeOrderColumn();
+
+    // v452 backstop: diver_settings.dive_role_order (issue #5581).
+    await _assertDiveRoleOrderColumn();
 
     // v424 backstop: the fresh and brackish visibility scale columns on
     // diver_settings (issue #5212).

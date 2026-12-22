@@ -8,11 +8,13 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 
+import '../../../../helpers/media_owner_test_helpers.dart';
 import '../../../../helpers/test_database.dart';
 
 /// Deleting a dive center takes its own photos with it (issue #1744): a
@@ -105,23 +107,17 @@ void main() {
     },
   );
 
-  test('deleting a center keeps a photo a dive still links, with '
-      'dive_center_id cleared and stamped', () async {
+  test('deleting a center keeps a photo a dive still links, with only '
+      'its center link gone', () async {
     final id = await photo(dive: 'd1');
     await SyncRepository().clearPendingRecords();
 
     await repository.deleteDiveCenter('c1');
 
-    final kept = await row(id);
-    expect(kept, isNotNull);
-    expect(kept!.diveCenterId, isNull);
-    expect(kept.diveId, 'd1');
+    expect(await row(id), isNotNull);
+    expect(await mediaOwner(db, id, 'dive_center_id'), isNull);
+    expect(await mediaOwner(db, id, 'dive_id'), 'd1');
     expect(await tombstones(id), 0);
-    final pending = await SyncRepository().getPendingRecords();
-    expect(
-      pending.any((r) => r.entityType == 'media' && r.recordId == id),
-      isTrue,
-    );
   });
 
   test('deleting a center keeps a photo the diver kept in the library, with '
@@ -136,14 +132,9 @@ void main() {
 
     final kept = await row(id);
     expect(kept, isNotNull);
-    expect(kept!.diveCenterId, isNull);
-    expect(kept.retainInLibrary, isTrue);
+    expect(await mediaOwner(db, id, 'dive_center_id'), isNull);
+    expect(kept!.retainInLibrary, isTrue);
     expect(await tombstones(id), 0);
-    final pending = await SyncRepository().getPendingRecords();
-    expect(
-      pending.any((r) => r.entityType == 'media' && r.recordId == id),
-      isTrue,
-    );
   });
 
   test('a center delete that fails leaves its photos as they were', () async {
@@ -154,8 +145,8 @@ void main() {
 
     await expectLater(repository.deleteDiveCenter('c1'), throwsA(anything));
 
-    expect((await row(only))?.diveCenterId, 'c1');
-    expect((await row(shared))?.diveCenterId, 'c1');
+    expect(await mediaOwner(db, only, 'dive_center_id'), 'c1');
+    expect(await mediaOwner(db, shared, 'dive_center_id'), 'c1');
     expect(await tombstones(only), 0);
   });
 
@@ -195,7 +186,7 @@ class _RecordingCoordinator extends MediaDeletionCoordinator {
   @override
   Future<void> deleteMediaItems(
     List<MediaItem> items, {
-    bool Function(MediaData row)? keepIf,
+    bool Function(MediaData row, MediaOwners owners)? keepIf,
     bool holdRemoteDelete = false,
   }) {
     holds.add(holdRemoteDelete);

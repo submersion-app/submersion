@@ -85,6 +85,10 @@ class FakeFrames implements FrameReader {
 }
 
 class FakeWorker implements OnnxWorkerHandle {
+  @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) =>
+      throw UnimplementedError();
+
   int detected = 0;
   int loads = 0;
   int unloads = 0;
@@ -111,10 +115,10 @@ class FakeWorker implements OnnxWorkerHandle {
   }
 
   @override
-  Future<List<PipelineBox>> detect(RgbaImage frame) async {
+  Future<FrameBoxes> detect(RgbaImage frame) async {
     detected++;
     calls.add('detect');
-    return const [PipelineBox(0.1, 0.2, 0.3, 0.4, 0.9)];
+    return const FrameBoxes(boxes: [PipelineBox(0.1, 0.2, 0.3, 0.4, 0.9)]);
   }
 
   @override
@@ -517,7 +521,7 @@ void main() {
     });
   });
 
-  test('Linux has no video', () async {
+  test('Linux without ffmpeg has no video', () async {
     final e = await engine(TargetPlatform.linux);
 
     await expectLater(

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show UpdateKind, Value;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/database_service.dart';
@@ -41,7 +41,10 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   Future<MediaItem> stored(WidgetTester tester) async =>
-      (await tester.runAsync(() => MediaRepository().getMediaById('doc2')))!;
+      (await databaseCall<MediaItem?>(
+        tester,
+        () => MediaRepository().getMediaById('doc2'),
+      ))!;
 
   Future<void> pumpPage(
     WidgetTester tester, {
@@ -67,7 +70,8 @@ void main() {
 
   Future<void> removeDocument(WidgetTester tester) async {
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => (db.delete(db.media)..where((t) => t.id.equals('doc2'))).go(),
     );
     await settleViewer(tester, rounds: 10);
@@ -269,9 +273,14 @@ void main() {
   /// dive still uses: the row stays, its site link cleared.
   Future<void> unlinkFromSite(WidgetTester tester) async {
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
-      () => (db.update(db.media)..where((t) => t.id.equals('doc2'))).write(
-        const MediaCompanion(siteId: Value(null)),
+    await databaseCall(
+      tester,
+      () => db.customUpdate(
+        // Off the site (issue #5272: a site link is a link row).
+        'DELETE FROM media_owner_links '
+        "WHERE media_id = 'doc2' AND site_id IS NOT NULL",
+        updates: {db.media, db.mediaOwnerLinks},
+        updateKind: UpdateKind.delete,
       ),
     );
     await settleViewer(tester, rounds: 10);
@@ -303,7 +312,8 @@ void main() {
       find.text('This document was removed. Your changes were not saved.'),
       findsOneWidget,
     );
-    final stored = await tester.runAsync(
+    final stored = await databaseCall(
+      tester,
       () => MediaRepository().getMediaById('doc2'),
     );
     expect(stored!.siteCategory, isNull);
@@ -379,7 +389,8 @@ void main() {
     expect(find.text('Uncategorized'), findsOneWidget);
 
     final db = DatabaseService.instance.database;
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => (db.update(db.media)..where((t) => t.id.equals('doc2'))).write(
         const MediaCompanion(siteCategory: Value('siteMap')),
       ),

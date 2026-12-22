@@ -23,6 +23,16 @@ class AppColors {
   /// for white, so a theme surface or the agency gradient would hide them.
   static const Color logoPlate = Color(0xFFFFFFFF);
 
+  /// The plate flag and shape artwork sits on in Training's Reference tab.
+  /// White in every theme on purpose: a white flag (Victor, half of Alpha)
+  /// drawn on a dark card would lose its edge, and a flag's colours are
+  /// fixed by its standard, not by the theme.
+  static const Color artworkPlate = Color(0xFFFFFFFF);
+
+  /// The plate for artwork seen at night, such as a dive boat's red, white,
+  /// red lights. Dark in every theme, as the lights are against a night sky.
+  static const Color nightArtworkPlate = Color(0xFF101418);
+
   // Dive-specific colors
   static const Color depthBlue = Color(0xFF0077B6);
   static const Color temperatureCold = Color(0xFF60A5FA);
@@ -40,6 +50,9 @@ class AppColors {
   static const Color chartTemperature = Color(0xFFF59E0B);
   static const Color chartPressure = Color(0xFF22C55E);
   static const Color chartHeartRate = Color(0xFFEF4444);
+
+  /// The Insights weather conditions card: fog, haze, storm (#5578).
+  static const Color chartWeatherConditions = Color(0xFF78909C);
 
   // Debug log viewer category tags
   static const Color logCategoryApp = Color(0xFF607D8B);

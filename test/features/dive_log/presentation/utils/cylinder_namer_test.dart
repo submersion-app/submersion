@@ -42,6 +42,17 @@ void main() {
     expect(n.size(left), 'AL80');
   });
 
+  test('two hoses go by their role and number, never as cylinders', () {
+    // A main and a standby umbilical (issue #5753).
+    const main = DiveTank(id: 'm', role: TankRole.surfaceSupply);
+    const standby = DiveTank(id: 's', role: TankRole.surfaceSupply, order: 1);
+    final n = namer([main, standby]);
+    expect(n.title(main), isNot(startsWith('Cylinder')));
+    expect(n.title(main), startsWith('Surface Supply'));
+    expect(n.title(standby), startsWith('Surface Supply'));
+    expect(n.title(main), isNot(n.title(standby)));
+  });
+
   test('a size another cylinder goes by as its own name is not used', () {
     const named = DiveTank(id: 'a', name: 'al80');
     const unnamed = DiveTank(id: 'b', presetName: 'al80', order: 1);
@@ -249,6 +260,24 @@ void main() {
       expect(n.title(oxygen), 'O2 Deco');
       // The gas is in the title already.
       expect(n.titleWithGas(oxygen), 'O2 Deco');
+    });
+
+    test('a role title names air in the app language (issue #5744)', () {
+      const air = DiveTank(id: 'a', role: TankRole.stage);
+      const ean50 = DiveTank(
+        id: 'b',
+        role: TankRole.stage,
+        gasMix: GasMix(o2: 50),
+        order: 1,
+      );
+      final de = CylinderNamer(
+        l10n: lookupAppLocalizations(const Locale('de')),
+        units: units,
+        tanks: [air, ean50],
+      );
+      expect(de.title(air), contains('Luft'));
+      expect(de.title(air), isNot(contains('Air')));
+      expect(de.title(ean50), contains('EAN50'));
     });
 
     test('and by number when the gas is the same too', () {

@@ -116,8 +116,9 @@ void main() {
       'dive alone, unmarked', () async {
     // The partition chose both rows while both were on d1; one has since
     // moved to d2, which survives. Only the row still on d1 is unlinked,
-    // and only it is marked for sync: a fresh mark on the other would
-    // claim a local change that never happened.
+    // and neither row is marked for sync (issue #5272): only the dying
+    // row's dive link goes, and a mark on either would claim a change to
+    // a row that never changed.
     await insertDive('d1');
     await insertDive('d2');
     final dying = await repo.createMedia(item('a.jpg', diveId: 'd1'));
@@ -131,7 +132,7 @@ void main() {
     final marked = await (db.select(
       db.syncRecords,
     )..where((t) => t.entityType.equals('media'))).get();
-    expect(marked.map((r) => r.recordId), [dying.id]);
+    expect(marked, isEmpty);
   });
 
   test('getSweepableOrphanIds honours linkage and age only', () async {

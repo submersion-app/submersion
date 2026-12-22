@@ -39,6 +39,11 @@ double normalizeUddfTankVolumeToLiters(
   return raw;
 }
 
+/// Set on a parsed trip map that Submersion exported with no dates (issue
+/// #5287): it stays undated on import, where a foreign trip with no dates
+/// takes them from its dives, its name or the import day.
+const tripDatesNotSetKey = 'datesNotSet';
+
 /// Static parser methods for UDDF entity elements.
 ///
 /// Used by [UddfFullImportService] to parse individual entity types
@@ -713,6 +718,23 @@ class UddfImportParsers {
     if (tripType != null) {
       trip['tripType'] = tripType;
     }
+    // A trip Submersion exported with no dates (issue #5287).
+    if (getElementText(tripExtElement, 'datesnotset') == 'true') {
+      trip[tripDatesNotSetKey] = true;
+    }
+    // A trip's own visibility scale (issue #5543).
+    final scale = getElementText(tripExtElement, 'visibilityscale');
+    if (scale != null) trip['visibilityScale'] = scale;
+    for (final (element, key) in const [
+      ('visibilityexcellent', 'visibilityExcellentM'),
+      ('visibilitygood', 'visibilityGoodM'),
+      ('visibilitymoderate', 'visibilityModerateM'),
+    ]) {
+      final value = double.tryParse(
+        getElementText(tripExtElement, element) ?? '',
+      );
+      if (value != null) trip[key] = value;
+    }
   }
 
   static Map<String, dynamic> parseTag(XmlElement tagElement) {
@@ -745,6 +767,10 @@ class UddfImportParsers {
     // Dive centre scope (issue #5286), the same way.
     tag['appliesToCenters'] = _parseBool(
       getElementText(tagElement, 'appliestocenters'),
+    );
+    // Buddy scope (issue #5814), the same way.
+    tag['appliesToBuddies'] = _parseBool(
+      getElementText(tagElement, 'appliestobuddies'),
     );
 
     return tag;
@@ -910,6 +936,15 @@ class UddfImportParsers {
       'instructornumber',
     );
     course['location'] = getElementText(courseElement, 'location');
+    final cost = getElementText(courseElement, 'cost');
+    if (cost != null) {
+      // Below zero is no cost, as the editor and the agent refuse one.
+      course['cost'] = switch (parseUddfDouble(cost)) {
+        final value? when value >= 0 => value,
+        _ => null,
+      };
+      course['costCurrency'] = getElementText(courseElement, 'currency');
+    }
     course['notes'] = getElementText(courseElement, 'notes') ?? '';
 
     // Parse link refs for the earned certifications (one link each since
@@ -1357,6 +1392,15 @@ class UddfImportParsers {
     final serviceDate = getElementText(recordElement, 'servicedate');
     if (serviceDate != null) {
       record['serviceDate'] = DateTime.tryParse(serviceDate);
+    }
+
+    // Wall-clock minutes after midnight (#5851); out-of-range text is no
+    // time at all.
+    final minutes = int.tryParse(
+      getElementText(recordElement, 'servicetimeminutes') ?? '',
+    );
+    if (minutes != null && minutes >= 0 && minutes < 24 * 60) {
+      record['serviceTimeMinutes'] = minutes;
     }
 
     record['provider'] = getElementText(recordElement, 'provider');

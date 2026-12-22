@@ -2,6 +2,13 @@ part of 'bulk_dive_edit_page.dart';
 
 /// Form rows of bulk edit: each row is gated by its own switch, and the sections that hold them.
 extension _BulkDiveEditForm on _BulkDiveEditPageState {
+  /// A gated picker's blank: "Not set" while the edit writes the field,
+  /// nothing while it leaves it alone, as a gated text row reads through
+  /// [BulkFieldGate] (issue #5936).
+  String? _gatePlaceholder(BulkField field) => _bulkEnabled.contains(field)
+      ? context.l10n.common_placeholder_notSet
+      : null;
+
   Widget _gatedRow(BulkField field, Widget child) {
     return BulkFieldGate(
       enabled: _bulkEnabled.contains(field),
@@ -34,7 +41,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
                 FormRow.picker(
                   label: l10n.diveLog_edit_row_site,
                   value: _selectedSite?.name,
-                  placeholder: l10n.diveLog_edit_row_notSet,
+                  placeholder: _gatePlaceholder(BulkField.site),
                   onTap: _showBulkSitePicker,
                   onClear: _selectedSite == null
                       ? null
@@ -46,7 +53,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
                 FormRow.picker(
                   label: l10n.diveLog_edit_row_diveCenter,
                   value: _selectedDiveCenter?.name,
-                  placeholder: l10n.diveLog_edit_row_notSet,
+                  placeholder: _gatePlaceholder(BulkField.diveCenter),
                   onTap: _showDiveCenterPicker,
                   onClear: _selectedDiveCenter == null
                       ? null
@@ -115,7 +122,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
                 FormRow.picker(
                   label: l10n.diveLog_edit_row_trip,
                   value: _selectedTrip?.name,
-                  placeholder: l10n.diveLog_edit_row_notSet,
+                  placeholder: _gatePlaceholder(BulkField.trip),
                   onTap: _showTripPicker,
                   onClear: _selectedTrip == null
                       ? null
@@ -227,17 +234,29 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
     required String Function(T) label,
     required ValueChanged<T?> onChanged,
   }) {
-    return DropdownButtonFormField<T?>(
-      initialValue: value,
-      items: <DropdownMenuItem<T?>>[
-        DropdownMenuItem<T?>(
-          value: null,
-          child: Text(context.l10n.diveLog_edit_notSpecified),
-        ),
-        for (final o in options)
-          DropdownMenuItem<T?>(value: o, child: Text(label(o))),
-      ],
-      onChanged: onChanged,
+    // Capped and expanded, so a long label beside it on a phone shortens
+    // the value with an ellipsis rather than overflowing the row.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: _bulkEnumWidth),
+      child: DropdownButtonFormField<T?>(
+        initialValue: value,
+        isExpanded: true,
+        items: <DropdownMenuItem<T?>>[
+          DropdownMenuItem<T?>(
+            value: null,
+            child: Text(
+              context.l10n.diveLog_edit_notSpecified,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          for (final o in options)
+            DropdownMenuItem<T?>(
+              value: o,
+              child: Text(label(o), overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: onChanged,
+      ),
     );
   }
 
@@ -258,6 +277,29 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
               onChanged: (v) => _update(() {
                 _waterType = v;
               }),
+            ),
+          ),
+        ),
+        _gatedRow(
+          BulkField.waterTemp,
+          _temperatureInput(
+            BulkField.waterTemp,
+            label: context.l10n.diveLog_edit_label_waterTemp,
+            controller: _waterTempController,
+            units: units,
+          ),
+        ),
+        // What was worn, for a suit that is not in the diver's gear
+        // (#5144), with the conditions as on a single dive.
+        _gatedRow(
+          BulkField.exposureProtection,
+          FormRow.custom(
+            label: context.l10n.diveLog_edit_label_exposureProtection,
+            child: _enumDropdown<ExposureProtection>(
+              value: _exposureProtection,
+              options: ExposureProtection.values,
+              label: (v) => v.localizedName(context.l10n),
+              onChanged: (v) => _update(() => _exposureProtection = v),
             ),
           ),
         ),
@@ -359,6 +401,16 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
       expanded: true,
       onToggle: null,
       children: [
+        // At the top of Weather, as on the single-dive editor (#5888).
+        _gatedRow(
+          BulkField.airTemp,
+          _temperatureInput(
+            BulkField.airTemp,
+            label: context.l10n.diveLog_edit_label_airTemp,
+            controller: _airTempController,
+            units: units,
+          ),
+        ),
         _gatedRow(
           BulkField.windSpeed,
           FormRow.text(
@@ -406,6 +458,14 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
           ),
         ),
         _gatedRow(
+          BulkField.weatherConditions,
+          WeatherConditionsRow(
+            label: context.l10n.diveLog_edit_label_weatherConditions,
+            value: _weatherConditions,
+            onChanged: (v) => _update(() => _weatherConditions = v),
+          ),
+        ),
+        _gatedRow(
           BulkField.humidity,
           FormRow.text(
             label: context.l10n.diveLog_edit_label_humidity,
@@ -426,6 +486,26 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
       ],
     );
   }
+
+  /// A temperature row in the diver's unit (#5888). Unlike the other bulk
+  /// numbers it names its unit: a bare 25 could be Celsius or Fahrenheit.
+  /// Signed, so a phone keyboard offers the minus of an ice dive.
+  Widget _temperatureInput(
+    BulkField field, {
+    required String label,
+    required TextEditingController controller,
+    required UnitFormatter units,
+  }) => FormRow.text(
+    label: label,
+    controller: controller,
+    suffixText: units.temperatureSymbol,
+    keyboardType: const TextInputType.numberWithOptions(
+      decimal: true,
+      signed: true,
+    ),
+    alwaysEditing: true,
+    inputValidator: _bulkValidator(field),
+  );
 
   /// The number validator for bulk row [field], or none while the row is
   /// switched off: text in a row that will not be written must not block
@@ -611,7 +691,7 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
     final l10n = context.l10n;
     return _diverRolesMixed
         ? l10n.diveLog_bulkEdit_buddyRoleMixed
-        : l10n.diveLog_edit_row_notSet;
+        : l10n.common_placeholder_notSet;
   }
 
   Future<void> _showBulkDiverRolePicker() async {
@@ -687,3 +767,6 @@ extension _BulkDiveEditForm on _BulkDiveEditPageState {
 /// Wide enough for a three-letter code and the picker's arrow, as the fill
 /// sheet's currency field is.
 const double _bulkCurrencyWidth = 120;
+
+/// The widest an enum dropdown grows in a bulk row.
+const double _bulkEnumWidth = 200;

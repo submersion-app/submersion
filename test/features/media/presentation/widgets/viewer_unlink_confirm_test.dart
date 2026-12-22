@@ -28,13 +28,16 @@ class _Unlink extends MediaUnlinkService {
   final Set<String> atRisk;
 
   @override
-  Future<Set<String>> idsWithUserMetadataAtRisk(List<String> ids) async =>
-      atRisk;
+  Future<Set<String>> idsWithUserMetadataAtRisk(
+    List<String> ids, {
+    required String diveId,
+  }) async => atRisk;
 
   @override
   Future<Set<String>> idsWithUserMetadataAtRiskForSite(
-    List<String> ids,
-  ) async => atRisk;
+    List<String> ids, {
+    required String siteId,
+  }) async => atRisk;
 }
 
 /// The question the media viewer asks before it holds an Unlink (#5126).
@@ -65,7 +68,7 @@ void main() {
             body: Consumer(
               builder: (context, ref, _) => TextButton(
                 onPressed: () async => answers.add(
-                  await confirmViewerUnlink(context, ref, scope, 'm1'),
+                  await confirmViewerUnlink(context, ref, scope, 'm1', 'o1'),
                 ),
                 child: const Text('ask'),
               ),

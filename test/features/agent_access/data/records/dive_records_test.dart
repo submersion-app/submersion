@@ -111,7 +111,7 @@ void main() {
             MediaCompanion.insert(
               id: id,
               filePath: 'path/$id.jpg',
-              diveId: Value(dive),
+              legacyDiveId: Value(dive),
               takenAt: const Value(t),
               createdAt: t,
               updatedAt: t,
@@ -449,7 +449,7 @@ void main() {
             MediaCompanion.insert(
               id: 'undated',
               filePath: 'path/undated.jpg',
-              diveId: const Value('a1'),
+              legacyDiveId: const Value('a1'),
               createdAt: t,
               updatedAt: t,
             ),
@@ -473,7 +473,7 @@ void main() {
               filePath: '',
               sourceType: const Value('manifestEntry'),
               url: const Value('https://example.test/a.jpg?token=secret'),
-              diveId: const Value('a1'),
+              legacyDiveId: const Value('a1'),
               createdAt: t,
               updatedAt: t,
             ),

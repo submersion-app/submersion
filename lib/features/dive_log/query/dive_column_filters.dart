@@ -3,7 +3,9 @@ import 'package:submersion/core/query/domain/query_node.dart';
 
 /// How a dive table column's menus filter it (#2984).
 enum DiveColumnFilterKind {
-  /// One related row (site, trip, center, computer).
+  /// One related row (site, trip, center, computer). The `computer` relation
+  /// is many-valued (#5703), but its cell shows and offers only the dive's
+  /// attributed computer.
   relation,
 
   /// Several related rows (dive types, buddies, tags): With / Without each.
@@ -20,6 +22,10 @@ enum DiveColumnFilterKind {
   date,
   text,
   enumValue,
+
+  /// A set of enum names (weather conditions, #5578): With / Without each
+  /// member, like [multiRelation].
+  enumSet,
   boolean,
 
   /// Header Add / Reset only: the cell shows something the field does not
@@ -87,6 +93,8 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
     DiveColumnFilterKind.number,
     decimals: 1,
   ),
+  // The dive's own altitude, else its site's, shown whole (#5783).
+  DiveField.altitude: DiveColumnFilter('altitude', DiveColumnFilterKind.number),
   DiveField.waterTemp: DiveColumnFilter(
     'waterTemp',
     DiveColumnFilterKind.number,
@@ -146,6 +154,14 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
     'entryMethod',
     DiveColumnFilterKind.enumValue,
   ),
+  DiveField.exposureProtection: DiveColumnFilter(
+    'exposureProtection',
+    DiveColumnFilterKind.enumValue,
+  ),
+  DiveField.weatherConditions: DiveColumnFilter(
+    'weatherConditions',
+    DiveColumnFilterKind.enumSet,
+  ),
   DiveField.exitMethod: DiveColumnFilter(
     'exitMethod',
     DiveColumnFilterKind.enumValue,
@@ -179,7 +195,6 @@ const Map<DiveField, DiveColumnFilter> kDiveColumnFilters = {
 /// Columns with no registry field: their header menu offers only Hide.
 const Set<DiveField> kUnfilterableDiveColumns = {
   DiveField.currentDirection,
-  DiveField.altitude,
   DiveField.surfacePressure,
   DiveField.windSpeed,
   DiveField.cloudCover,

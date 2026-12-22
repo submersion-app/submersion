@@ -31,7 +31,7 @@ Everything is under `lib/features/agent_access/`:
 | `data/sql/` | The SQL window: the denied set, the bytecode guard, the worker and its runner |
 | `data/writes/` | The write catalogue: change sets, field codecs, the planner, the plan store and the applier |
 | `data/writes/families/` | One file per family of writable entities, each going through its repository or service |
-| `data/tools/` | `list_divers`, `query`, `get_records`, `list_records`, `sql_query`, `compute_plan`, `preview_changes`, `apply_changes`, `revert_operation`, and the registry |
+| `data/tools/` | `list_divers`, `query`, `get_records`, `list_records`, `sql_query`, `compute_plan`, `preview_changes`, `fetch_conditions`, `apply_changes`, `revert_operation`, and the registry |
 | `data/planning/` | `compute_plan`'s request parser, the series it builds in memory, and its result document |
 | `data/resources/` | `submersion://query-language`, `submersion://units` and `submersion://schema` |
 | `data/server/` | The loopback listener, the bearer check, and the adapter onto `mcp_dart` |
@@ -128,7 +128,8 @@ own code and writes nothing (issue #4203). It never has a planner of its own:
   Every value it marks as one a plan can set is an input, so an agent can
   override any of them. That includes the ascent rate bands and the
   problem-solving allowance (`problem_solving_minutes` at the deepest point on
-  bottom SAC times `sac_factor`), reported per tank as
+  the stressed SAC, times `sac_factor` on an open-circuit plan only), reported
+  per tank as
   `problem_solving_litres` and not included in `litres_used` (#4475).
   Minimum gas is checked against `bottom_end_pressure_bar`, the cylinder as
   the diver leaves the deepest point: under `min_gas_ascent_bar` is critical,
@@ -243,13 +244,16 @@ A saved plan stores inputs, not results, so recalling one computes it again
   `carries_from_tank` (none for a pinned tank, which keeps its own
   pressure). Given back as `dives`, with `follow_dive_id` set to
   `followed_dive_id` for a series that still follows its logged dive, the
-  same object computes the same schedule again, with two exceptions. A
+  same object computes the same schedule again, with three exceptions. A
   dived dive's successors carry in what the log says it left, which inputs
   cannot say, so they compute again only as planned. A plan's settings that
   `compute_plan` does not take (stop minimums, deco ppO2 bands, setpoints, a
   segment's mode override)
   still compute the recall but are not in it, as the tool description says;
-  the `dive_plans` document has them.
+  the `dive_plans` document has them. An overhead (cave) plan's settings
+  are not in it either, and without them the dive ascends directly instead
+  of flying its way out, so each recalled dive says `replays_as_dives`:
+  false for such a plan, which only a recall computes (issue #5534).
 
 ## Writes
 
@@ -336,6 +340,48 @@ delete is queued as an intent that waits for a drain and does nothing if its
 row has come back, so a rollback or revert before the drain loses nothing.
 Dive and site deletes pass `holdRemoteMedia`, so a coordinator wired to start
 the worker would still wait.
+
+### Fetched conditions
+
+`fetch_conditions` is a second way to make a plan. It fetches weather for up
+to `kMaxConditionsFetchDives` named dives through the app's own
+`BulkConditionsService`: the same candidate query (site coordinates, else the
+dive's entry or exit fix; logged dives only), one archive request per place
+and day, and the dive's entry hour. `fetchEach` hands each dive's weather on
+without writing it; `run`, the app's bulk fill, writes it with
+`fillDiveConditions`.
+
+The tool turns the weather into `dives` updates with
+`conditionsFetchFields` and hands them to the planner, so the result is a
+`preview_changes` plan: `apply_changes` runs it, the change log records it,
+and `revert_operation` undoes it. By default it fills as the app's fetch
+does: empty columns only, and the source stamped only on a dive with none.
+`refetch` replaces as `replaceDiveConditions` does for a dive moved to another
+site: the fetched columns are set and a missing value clears one, air
+temperature and surface pressure are only filled, and a fetch with none of
+the replaced values is reported unavailable rather than clearing the dive.
+`weather_description` is never written.
+
+The archive can take a while, so a call starts no archive request after
+`kConditionsFetchBudget` and waits at most `kConditionsRequestTimeout` for
+each one, answering within the minute an MCP client commonly allows. Dives
+the budget did not reach, and dives whose place and day stalled, come back
+as `not_fetched` for the agent to send again; a stall is not reported as
+`unavailable`, which means the archive has nothing. What to write is decided
+on the rows as they are once the archive has answered: a column filled
+meanwhile is kept, and a dive moved, re-timed or (on a refetch) given other
+weather meanwhile is skipped as `changed`, as the app's own fetch drops it
+(#5427). The plan's own staleness check then covers the time between the
+preview and `apply_changes`. `conditionsGapColumns` is the one list of gap columns, used by the
+SQL queries and by the tool's `complete` skip. The weather columns are writable
+fields of `dives` for this, so a diver's hand-entered values can be written
+by `preview_changes` too. Such a write follows the editor's rules
+(`weatherEffects` in `dive_weather_fields.dart`): a cloud cover or
+precipitation that changes clears `weather_code`, since the dive page names
+the sky from the code first, and words in the description of fetched weather
+set `weather_source` to manual, since the dive page shows a stored
+description only for weather that was not fetched. A field the change names
+itself wins, which is how a fill that sets the sky keeps the stored code.
 
 ### Catalogs and merges
 
@@ -752,5 +798,5 @@ The server factory runs per MCP session, and per request on the stateless
 ## Status
 
 Shipped: the read tools, `compute_plan`, the write core (`preview_changes`, `apply_changes`,
-`revert_operation`, the confirmation dialog, change log source `agent`) and
+`revert_operation`, `fetch_conditions`, the confirmation dialog, change log source `agent`) and
 write coverage for every family, kept whole by the guard above.

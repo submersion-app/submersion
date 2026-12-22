@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -81,6 +82,12 @@ class _SiteMediaViewerPageState extends ConsumerState<SiteMediaViewerPage>
       ? ViewerUnlinkScope.site
       : ViewerUnlinkScope.dive;
 
+  /// The site's own media leave this site (issue #5272); a dive photo taken
+  /// here leaves its first dive.
+  @override
+  String? get unlinkOwnerId =>
+      widget.scope == SiteViewerScope.attachments ? widget.siteId : null;
+
   /// Whether this viewer has asked to close, once a saved Unlink left it
   /// nothing to show.
   bool _closing = false;
@@ -117,21 +124,15 @@ class _SiteMediaViewerPageState extends ConsumerState<SiteMediaViewerPage>
     _pageController = PageController();
 
     // Set immersive mode for full-screen experience
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
+    enterImmersiveSystemUi(this);
   }
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     disposePhotoEditing();
     _pageController.dispose();
-    // Restore system UI
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
     super.dispose();
   }
 

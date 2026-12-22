@@ -77,6 +77,10 @@ class FakeDocumentSave implements DocumentEditSaveService {
   /// Each new document the page asked to create, failed ones included.
   final creates = <({DocumentRecord record, Set<String> cards})>[];
 
+  /// Set: the diver already has the new document's pages, and create
+  /// answers with this one instead (issue #5272).
+  String? existingId;
+
   @override
   Future<DocumentRecord> create({
     required DocumentRecord record,
@@ -86,6 +90,10 @@ class FakeDocumentSave implements DocumentEditSaveService {
     creates.add((record: record, cards: changedCardIds.toSet()));
     if (fail) throw StateError('the create failed');
     await alsoWrite?.call();
+    final existing = existingId;
+    if (existing != null) {
+      return record.copyWith(document: record.document.copyWith(id: existing));
+    }
     return record;
   }
 

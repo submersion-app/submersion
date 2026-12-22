@@ -22,6 +22,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
 
 import '../../../../helpers/clock_expectations.dart';
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 void main() {
   late AppDatabase db;
@@ -50,12 +51,14 @@ void main() {
     double? start,
     double? end,
     int order = 0,
+    int? sourceTankIndex,
   }) => domain.DiveTank(
     id: id,
     gasMix: domain.GasMix(o2: o2, he: he),
     startPressure: start,
     endPressure: end,
     order: order,
+    sourceTankIndex: sourceTankIndex,
   );
 
   /// Seeds a dive via the repository (base row, tanks, profile) and, when
@@ -222,7 +225,7 @@ void main() {
             filePath: '/photos/$id.jpg',
             createdAt: 0,
             updatedAt: 0,
-          ).copyWith(diveId: Value(diveId)),
+          ).copyWith(legacyDiveId: Value(diveId)),
         );
   }
 
@@ -656,7 +659,8 @@ void main() {
         entry: DateTime.utc(2026, 7, 1, 9),
         computerId: 'comp-t',
         serial: 'SER-T',
-        tanks: [tank('tank-t1', o2: 21)],
+        // The download's cylinder: a download writes the parsed index.
+        tanks: [tank('tank-t1', o2: 21, sourceTankIndex: 0)],
       );
       await seedDive(
         's',
@@ -701,7 +705,8 @@ void main() {
         entry: DateTime.utc(2026, 7, 1, 9),
         computerId: 'comp-t',
         serial: 'SER-T',
-        tanks: [tank('tank-t1', o2: 21)],
+        // The download's cylinder: a download writes the parsed index.
+        tanks: [tank('tank-t1', o2: 21, sourceTankIndex: 0)],
       );
       await seedDive(
         's',
@@ -801,10 +806,7 @@ void main() {
 
       await service.apply(targetDiveId: 't', secondaryDiveIds: ['s']);
 
-      final media = await (db.select(
-        db.media,
-      )..where((t) => t.id.equals('media-s'))).getSingle();
-      expect(media.diveId, 't');
+      expect(await mediaOwners(db, 'media-s', 'dive_id'), ['t']);
     });
 
     // The secondary's media moves to the target, and the shift that media
@@ -1927,10 +1929,7 @@ void main() {
         expect(sources.every((s) => s.isPrimary), isTrue);
 
         // Media pointer restored to the secondary.
-        final media = await (db.select(
-          db.media,
-        )..where((t) => t.id.equals('media-s'))).getSingle();
-        expect(media.diveId, 's');
+        expect(await mediaOwners(db, 'media-s', 'dive_id'), ['s']);
 
         // Target dive was modified, not created: undo must not tombstone
         // it -- only the secondary's original tombstone (from apply) plus

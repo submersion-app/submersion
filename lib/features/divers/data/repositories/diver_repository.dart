@@ -574,7 +574,7 @@ class DiverRepository {
       try {
         await _mediaDeletionCoordinator.deleteMediaItems(
           batch,
-          keepIf: (row) => mediaRowLivesOn(row, plan.parents),
+          keepIf: (row, owners) => mediaRowLivesOn(row, owners, plan.parents),
         );
       } catch (e, stackTrace) {
         _log.error(
@@ -603,6 +603,8 @@ class DiverRepository {
       label: ChangeLogLabels.deletedRecord,
       body: () => _deleteDiverWithReassignment(id),
     );
+    // The settings rows went with the diver; logs its own failure.
+    await _settingsRepository.forgetIncidentsShown(id);
     // The delete is done by now, so a failure here must not report it as
     // failed. What survivors inherited stays in the log under their own name.
     try {

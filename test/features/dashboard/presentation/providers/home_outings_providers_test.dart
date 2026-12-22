@@ -31,7 +31,7 @@ void main() {
       .insert(
         MediaCompanion.insert(
           id: id,
-          diveId: Value(diveId),
+          legacyDiveId: Value(diveId),
           filePath: '/$id.jpg',
           isFavorite: Value(favorite),
           takenAt: const Value(1000),
@@ -49,8 +49,8 @@ void main() {
           TripsCompanion.insert(
             id: 't1',
             name: 'Bonaire',
-            startDate: 0,
-            endDate: 0,
+            startDate: const Value(0),
+            endDate: const Value(0),
             createdAt: 0,
             updatedAt: 0,
           ),
@@ -166,8 +166,8 @@ void main() {
           TripsCompanion.insert(
             id: 't2',
             name: 'Older trip',
-            startDate: 0,
-            endDate: 0,
+            startDate: const Value(0),
+            endDate: const Value(0),
             createdAt: 0,
             updatedAt: 0,
           ),

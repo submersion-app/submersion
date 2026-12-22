@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Variable;
+import 'package:submersion/core/database/media_owner_sql.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
@@ -240,9 +241,31 @@ class MediaWrites extends WritableEntry {
       };
       sightings = added.where((s) => !logged.contains(s)).length;
     }
+    // Untagging takes the sighting a tag logged (issue #5845). Tags the
+    // set's earlier untags remove are gone by then, and so are the tags of
+    // every photo the set deletes, before or after: a delete never lists
+    // what an untag shares, so the last untag lists what they take together.
+    final removed = update.relations['species_ids']?.remove ?? const {};
+    final soFar = update.soFar;
+    final deletedBefore = {
+      ...?soFar.deleted[name],
+      ...?update.deletedInSet[name],
+    };
     return SideEffects(
       parts: parts,
       created: {if (sightings > 0) 'sightings': sightings},
+      records: removed.isEmpty
+          ? const {}
+          : await _tagging.untagReach(
+              id,
+              removed,
+              leavesToo: (t) =>
+                  deletedBefore.contains(t.mediaId) ||
+                  (soFar.unlinked[('species', t.speciesId)]?[name]?.contains(
+                        t.mediaId,
+                      ) ??
+                      false),
+            ),
     );
   }
 
@@ -256,10 +279,28 @@ class MediaWrites extends WritableEntry {
       'id = ?1 AND remote_uploaded_at IS NOT NULL',
       id,
     );
+    // Deleting the photo takes the sightings its tags logged (issue #5845).
+    // Photos the set deletes with it go too: what they take together is
+    // listed once, on the last of them by id.
+    final tagged = [
+      for (final tag in await _speciesTags.getTagsForMedia(id)) tag.speciesId,
+    ];
+    final going = {id, ...?alongside[name]};
     return DeleteReach(
-      records: {if (cloud > 0) 'cloud_copies': cloud},
+      records: {
+        if (cloud > 0) 'cloud_copies': cloud,
+        if (tagged.isNotEmpty)
+          ...await _tagging.untagReach(
+            id,
+            tagged,
+            leavesToo: (t) => going.contains(t.mediaId),
+            countsHere: (holders) =>
+                holders.every((t) => t.mediaId.compareTo(id) <= 0),
+          ),
+      },
       parts: await countOwned(const {
         'media_people': 'media_id',
+        'media_diver_dismissals': 'media_id',
         'media_species': 'media_id',
         'media_tags': 'media_id',
         'media_equipment': 'media_id',
@@ -279,7 +320,9 @@ class MediaWrites extends WritableEntry {
     if (v.containsKey('dive_id')) {
       final dive = v['dive_id'] as String?;
       if (dive == null) {
-        await media.unlinkFromDive([id]);
+        // Clearing dive_id leaves the photo's first dive (issue #5272).
+        final first = (await media.getMediaById(id))?.diveId;
+        if (first != null) await media.unlinkFromDive([id], first);
       } else {
         await _tagging.moveMediaToDive([id], dive);
       }
@@ -354,8 +397,10 @@ class MediaWrites extends WritableEntry {
     final row = await _r.db
         .customSelect(
           'SELECT COALESCE('
-          '(SELECT d.diver_id FROM dives d WHERE d.id = m.dive_id), '
-          '(SELECT s.diver_id FROM dive_sites s WHERE s.id = m.site_id)'
+          '(SELECT d.diver_id FROM dives d '
+          "WHERE d.id = ${mediaFirstOwnerSql('m', 'dive_id')}), "
+          '(SELECT s.diver_id FROM dive_sites s '
+          "WHERE s.id = ${mediaFirstOwnerSql('m', 'site_id')})"
           ') AS owner FROM media m WHERE m.id = ?',
           variables: [Variable.withString(mediaId)],
         )

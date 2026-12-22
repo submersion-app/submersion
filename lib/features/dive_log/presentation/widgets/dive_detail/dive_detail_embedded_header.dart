@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_favorite_button.dart';
@@ -164,32 +168,55 @@ class DiveDetailEmbeddedHeader extends ConsumerWidget {
     );
     final unlockedRow = this.unlockedRow;
     final unlocked = editing?.isUnlocked == true && unlockedRow != null;
+    // The banners and the suggestion line up with the cards that scroll
+    // under them, which the page pads by its own side padding, and sit one
+    // card gap below each other and above the first card: the scrolling
+    // cards start one card gap under this header, and the space under the
+    // toolbar makes up the rest of the page margin, so the first card under
+    // the toolbar, banner or header card, sits the page margin below it
+    // whether or not anything is pinned (issue #5539).
+    final side = ref
+        .watch(settingsProvider.select((s) => s.diveDetailLayout))
+        .pagePadding;
+    final bannerPadding = EdgeInsets.fromLTRB(side, CardSpacing.gap, side, 0);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         RecordPaneRow(locked: row, unlocked: unlocked ? unlockedRow : null),
+        // Never below zero: a page padding under the card gap would make
+        // the box's height negative.
+        SizedBox(height: math.max(0, side - CardSpacing.gap)),
         if (dive.isPlanned && !creating)
-          PlannedDiveBanner(
-            diveId: dive.id,
-            onMarkLogged: onMarkLogged,
-            operationReason: operationReason,
+          Padding(
+            padding: bannerPadding,
+            child: PlannedDiveBanner(
+              diveId: dive.id,
+              onMarkLogged: onMarkLogged,
+              operationReason: operationReason,
+            ),
           ),
         if (dive.isDraft && !creating)
-          DraftDiveBanner(
-            dive: dive,
-            onMarkComplete: onMarkLogged,
-            onDownload: onDownloadDraft,
-            onSurfaced: onSurfaceDraft,
-            operationReason: operationReason,
+          Padding(
+            padding: bannerPadding,
+            child: DraftDiveBanner(
+              dive: dive,
+              onMarkComplete: onMarkLogged,
+              onDownload: onDownloadDraft,
+              onSurfaced: onSurfaceDraft,
+              operationReason: operationReason,
+            ),
           ),
+        // Collapses to nothing when there is no suggestion, so it carries
+        // its own gap.
         if (!creating)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: side),
             child: SiteSuggestionCard(
               diveId: dive.id,
               currentSite: dive.site,
               editing: siteSuggestionEditingOf(context),
+              margin: const EdgeInsets.only(top: CardSpacing.gap),
             ),
           ),
       ],

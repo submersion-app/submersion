@@ -34,6 +34,10 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
   /// issue #1445), is stored as-is and skips both fallbacks: the route's
   /// east/north are relative to that fix, not to the site or entry.
   ///
+  /// [headingOffsetDeg] and [scaleFactor] start the route with a rotation
+  /// and scale already set, as the alignment page would store them: a
+  /// Suunto route fitted to its dive's exit fix (issue #4235).
+  ///
   /// [sourceMetadata] is stored as-is (issue #3047).
   ///
   /// [sourceFile] is the original file [points] were parsed from, stored
@@ -51,6 +55,8 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
     String? diverId,
     double? anchorLatitude,
     double? anchorLongitude,
+    double headingOffsetDeg = 0,
+    double scaleFactor = 1,
     Map<String, Object?>? sourceMetadata,
     Uint8List? sourceFile,
   }) async {
@@ -128,6 +134,8 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
               durationSeconds: Value(stats.durationSeconds),
               anchorLatitude: Value(anchor?.latitude),
               anchorLongitude: Value(anchor?.longitude),
+              headingOffsetDeg: Value(headingOffsetDeg),
+              scaleFactor: Value(scaleFactor),
               sourceMetadata: Value(
                 encodeNavTrackSourceMetadata(sourceMetadata),
               ),
@@ -165,11 +173,23 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
   /// them, and [sourceFile], the original file they came from. A non-null
   /// [sourceRef] also records the new file's name. Returns false when the
   /// route no longer exists, so nothing was updated.
+  ///
+  /// [anchorIfMissing], the file's own anchor, is written only to a route
+  /// that has no anchor at all: one the diver set or the route inherited is
+  /// never overwritten. A site's pin counts as inherited, since [link] and
+  /// the import write it into the anchor columns; a site without
+  /// coordinates leaves them empty and the file's anchor fills them. A
+  /// non-null [sourceMetadata] replaces the stored one.
+  ///
+  /// A non-null [sourceRef] renames the route after the file it now comes
+  /// from (issue #5920); null keeps its name.
   Future<bool> updateImportedData(
     String routeId, {
     required List<NavTrackPoint> points,
     required Uint8List sourceFile,
     String? sourceRef,
+    GeoPoint? anchorIfMissing,
+    Map<String, Object?>? sourceMetadata,
   }) async {
     try {
       if (points.length < 2) {
@@ -181,28 +201,51 @@ mixin _NavTrackRouteImports on _NavTrackRouteLinks {
       }
       final now = DateTime.now().millisecondsSinceEpoch;
       final stats = NavTrackStats.of(points);
-      final rowsAffected =
-          await (_db.update(
-            _db.navTracks,
-          )..where((t) => t.id.equals(routeId))).write(
-            NavTracksCompanion(
-              sourceRef: sourceRef == null
-                  ? const Value.absent()
-                  : Value(sourceRef),
-              startTime: Value(points.first.timestamp * 1000),
-              endTime: Value(points.last.timestamp * 1000),
-              pointCount: Value(points.length),
-              totalDistance: Value(stats.totalDistance),
-              maxDepth: Value(stats.maxDepth),
-              maxSpeed: Value(stats.maxSpeed),
-              avgSpeed: Value(stats.avgSpeed),
-              durationSeconds: Value(stats.durationSeconds),
-              points: Value(encodeNavTrackPoints(points)),
-              sourceFile: Value(_encodeSourceFileOrNull(routeId, sourceFile)),
-              updatedAt: Value(now),
-            ),
-          );
-      if (rowsAffected == 0) return false;
+      // One transaction: the samples and the file's anchor land together or
+      // not at all, so a failed save never leaves half an update behind.
+      final updated = await _db.transaction(() async {
+        final rowsAffected =
+            await (_db.update(
+              _db.navTracks,
+            )..where((t) => t.id.equals(routeId))).write(
+              NavTracksCompanion(
+                sourceRef: sourceRef == null
+                    ? const Value.absent()
+                    : Value(sourceRef),
+                startTime: Value(points.first.timestamp * 1000),
+                endTime: Value(points.last.timestamp * 1000),
+                pointCount: Value(points.length),
+                totalDistance: Value(stats.totalDistance),
+                maxDepth: Value(stats.maxDepth),
+                maxSpeed: Value(stats.maxSpeed),
+                avgSpeed: Value(stats.avgSpeed),
+                durationSeconds: Value(stats.durationSeconds),
+                points: Value(encodeNavTrackPoints(points)),
+                sourceFile: Value(_encodeSourceFileOrNull(routeId, sourceFile)),
+                sourceMetadata: sourceMetadata == null
+                    ? const Value.absent()
+                    : Value(encodeNavTrackSourceMetadata(sourceMetadata)),
+                updatedAt: Value(now),
+              ),
+            );
+        if (rowsAffected == 0) return false;
+        if (anchorIfMissing != null) {
+          await (_db.update(_db.navTracks)..where(
+                (t) =>
+                    t.id.equals(routeId) &
+                    t.anchorLatitude.isNull() &
+                    t.anchorLongitude.isNull(),
+              ))
+              .write(
+                NavTracksCompanion(
+                  anchorLatitude: Value(anchorIfMissing.latitude),
+                  anchorLongitude: Value(anchorIfMissing.longitude),
+                ),
+              );
+        }
+        return true;
+      });
+      if (!updated) return false;
       await _markPending(routeId, now);
       return true;
     } catch (e, stackTrace) {

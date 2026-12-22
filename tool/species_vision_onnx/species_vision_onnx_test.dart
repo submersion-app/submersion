@@ -11,7 +11,9 @@
 //
 // The request is JSON: {manifest, detectors: [paths, in the manifest's
 // order], classifier, cropFit, detectorBoxes: bool, photos: [paths], out:
-// a JSON lines file to write, ortLibrary: ONNX Runtime's library}.
+// a JSON lines file to write, ortLibrary: ONNX Runtime's library}, and
+// optionally peopleDetector: the people model's path (issue #5887), when
+// the manifest has a people detector block.
 import 'dart:convert';
 import 'dart:io';
 
@@ -43,6 +45,7 @@ void main() {
           manifest,
           detectorPaths: (request['detectors']! as List).cast<String>(),
           classifierPath: request['classifier']! as String,
+          peopleDetectorPath: request['peopleDetector'] as String?,
         ).copyWith(cropFit: CropFit.fromManifest(request['cropFit']));
         final withDetectorBoxes = request['detectorBoxes'] == true;
         final worker = await OnnxWorker.spawn(

@@ -134,8 +134,9 @@ class SiteDetacher {
   Future<bool> _holdsPrivateDocuments(String siteId) async =>
       (await _db
               .customSelect(
-                'SELECT 1 FROM documents WHERE site_id = ? '
-                'AND shared_library_id IS NULL LIMIT 1',
+                'SELECT 1 FROM documents d JOIN document_owner_links l '
+                'ON l.document_id = d.id WHERE l.site_id = ? '
+                'AND d.shared_library_id IS NULL LIMIT 1',
                 variables: [Variable.withString(siteId)],
               )
               .get())
@@ -145,8 +146,9 @@ class SiteDetacher {
     for (final r
         in await _db
             .customSelect(
-              'SELECT id FROM documents WHERE site_id = ? '
-              'AND shared_library_id IS NOT NULL',
+              'SELECT d.id AS id FROM documents d JOIN document_owner_links l '
+              'ON l.document_id = d.id WHERE l.site_id = ? '
+              'AND d.shared_library_id IS NOT NULL',
               variables: [Variable.withString(siteId)],
             )
             .get())

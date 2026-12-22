@@ -88,6 +88,10 @@ void main() {
     expect(labels.enumValue(dives.field('weekday')!, 'monday'), 'Mon');
     expect(labels.enumValue(dives.field('sacTrend')!, 'rising'), 'Rising');
     expect(labels.enumValue(dives.field('finalStop')!, 'noStop'), 'No stop');
+    final suit = dives.field('exposureProtection')!;
+    expect(labels.field(suit), 'Exposure protection');
+    expect(labels.enumValue(suit, 'semiDry'), 'Semi-dry');
+    expect(labels.enumValue(suit, 'kilt'), 'kilt');
     final rule = appQueryRegistry
         .entityFor(QuerySubject.findings)
         .field('rule')!;
@@ -150,6 +154,32 @@ void main() {
     expect(labels.enumValue(gas, 'air'), 'Air');
     expect(labels.enumValue(gas, 'nitrox'), 'Nitrox');
     expect(labels.enumValue(gas, 'trimix'), 'Trimix');
+  });
+
+  testWidgets('time of day speaks as the Time Patterns chart (issue #5623)', (
+    tester,
+  ) async {
+    late AppQueryLabels labels;
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) {
+            labels = AppQueryLabels(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final timeOfDay = appQueryRegistry
+        .entityFor(QuerySubject.dives)
+        .field('timeOfDay')!;
+    expect(labels.field(timeOfDay), 'Time of day');
+    expect(
+      [for (final v in timeOfDay.enumValues!) labels.enumValue(timeOfDay, v)],
+      ['Dawn', 'Morning', 'Afternoon', 'Dusk', 'Night'],
+    );
+    expect(labels.enumValue(timeOfDay, 'twilight'), 'twilight');
   });
 
   testWidgets('a custom agency or level labels with its name (issue #690)', (

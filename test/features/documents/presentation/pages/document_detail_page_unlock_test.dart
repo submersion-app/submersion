@@ -145,18 +145,17 @@ void main() {
         find.byKey(const Key('document-type')),
       );
       expect(type.onChanged, isNull);
-      // The owner shows, locked to its certification.
+      // The owner shows, locked to its certification: nothing to add or
+      // take off (issue #5272).
       final owner = find.byKey(const ValueKey('document-owner-field'));
       expect(owner, findsOneWidget);
       expect(find.text(l.documents_owner_locked), findsOneWidget);
-      expect(
-        tester
-            .widget<InkWell>(
-              find.descendant(of: owner, matching: find.byType(InkWell)),
-            )
-            .onTap,
-        isNull,
-      );
+      expect(find.byKey(const ValueKey('document-owner-add')), findsNothing);
+      for (final chip in tester.widgetList<InputChip>(
+        find.descendant(of: owner, matching: find.byType(InputChip)),
+      )) {
+        expect(chip.onDeleted, isNull);
+      }
     },
   );
 
@@ -179,8 +178,9 @@ void main() {
     await openDetails(tester);
 
     final owner = find.byKey(const ValueKey('document-owner-field'));
-    await tester.ensureVisible(owner);
-    await tester.tap(owner);
+    final add = find.byKey(const ValueKey('document-owner-add'));
+    await tester.ensureVisible(add);
+    await tester.tap(add);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('owner-kind-trip')));
     await tester.pumpAndSettle();
@@ -433,8 +433,8 @@ void main() {
 
       final page = tester.state(find.byType(DocumentDetailPage)) as dynamic;
       (page.editController.session as EditSession<DocumentRecord>).set(
-        documentOwnerField,
-        const DocumentOwner.personal(),
+        documentOwnersField,
+        const <DocumentOwner>[],
       );
       await tester.pumpAndSettle();
 

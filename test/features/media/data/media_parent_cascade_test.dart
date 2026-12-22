@@ -7,8 +7,27 @@ import 'package:submersion/features/media/data/repositories/media_parent_cascade
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
+import '../../../helpers/media_owner_test_helpers.dart';
 import '../../../helpers/test_database.dart';
+
+/// The dying link of each kind a survivor loses (issue #5272).
+extension on MediaSurvivor {
+  String? _of(MediaOwnerKind kind) =>
+      dyingOwners.where((r) => r.kind == kind).firstOrNull?.id;
+  String? get diveId => _of(MediaOwnerKind.dive);
+  String? get siteId => _of(MediaOwnerKind.site);
+  String? get equipmentId => _of(MediaOwnerKind.equipment);
+  String? get diveCenterId => _of(MediaOwnerKind.diveCenter);
+}
+
+MediaSurvivor _survivor(String id, {String? dive, String? signerId}) =>
+    MediaSurvivor(
+      id,
+      dyingOwners: [if (dive != null) MediaOwnerRef(MediaOwnerKind.dive, dive)],
+      signerId: signerId,
+    );
 
 /// A deletion that removes several kinds of parent at once (a diver takes
 /// their dives, sites, gear and buddies) has to classify each media row
@@ -292,13 +311,13 @@ void main() {
         await SyncRepository().clearPendingRecords();
 
         await unlinkMediaFromDeletedParents(db, SyncRepository(), [
-          MediaSurvivor(id, diveId: 'd-dying', signerId: 'b-dying'),
+          _survivor(id, dive: 'd-dying', signerId: 'b-dying'),
         ]);
 
         final after = await row(id);
-        expect(after.diveId, isNull);
+        expect(await mediaOwner(db, id, 'dive_id'), isNull);
         expect(after.signerId, isNull);
-        expect(after.siteId, 's-kept');
+        expect(await mediaOwner(db, id, 'site_id'), 's-kept');
         expect(after.updatedAt, greaterThan(1));
         expect(await isPending(id), isTrue);
       },
@@ -306,8 +325,8 @@ void main() {
 
     test('a link that moved since the plan is kept', () async {
       // The plan is read before the deletion and applied after it, so a row
-      // can be relinked in between. Clearing by column would erase the new
-      // link.
+      // can be linked to another dive in between (issue #5272). Only the
+      // dying link goes.
       final id = await photo(dive: 'd-dying', site: 's-kept');
       await db.customStatement(
         "UPDATE media SET dive_id = 'd-kept' WHERE id = ?",
@@ -315,10 +334,10 @@ void main() {
       );
 
       await unlinkMediaFromDeletedParents(db, SyncRepository(), [
-        MediaSurvivor(id, diveId: 'd-dying'),
+        _survivor(id, dive: 'd-dying'),
       ]);
 
-      expect((await row(id)).diveId, 'd-kept');
+      expect(await mediaOwners(db, id, 'dive_id'), ['d-kept']);
     });
 
     test('one survivor failing does not undo the others', () async {
@@ -330,25 +349,24 @@ void main() {
 
       await expectLater(
         unlinkMediaFromDeletedParents(db, _PendingFailsFor(bad), [
-          MediaSurvivor(bad, diveId: 'd-dying'),
-          MediaSurvivor(good, diveId: 'd-dying'),
+          _survivor(bad, dive: 'd-dying'),
+          _survivor(good, dive: 'd-dying'),
         ]),
         throwsA(isA<StateError>()),
         reason: 'the caller still hears about the failure',
       );
 
-      expect((await row(good)).diveId, isNull);
-      expect(await isPending(good), isTrue);
+      expect(await mediaOwner(db, good, 'dive_id'), isNull);
       expect(
-        (await row(bad)).diveId,
+        await mediaOwner(db, bad, 'dive_id'),
         'd-dying',
-        reason: 'its own unlink rolled back with its failed mark',
+        reason: 'its own unlink rolled back with its failed tombstone',
       );
     });
 
     test('a row deleted since the plan is not marked', () async {
-      await unlinkMediaFromDeletedParents(db, SyncRepository(), const [
-        MediaSurvivor('gone', diveId: 'd-dying'),
+      await unlinkMediaFromDeletedParents(db, SyncRepository(), [
+        _survivor('gone', dive: 'd-dying'),
       ]);
 
       expect(await isPending('gone'), isFalse);
@@ -427,10 +445,8 @@ void main() {
       expect(plan.survivors.single.diveCenterId, 'c-dying');
       await unlinkMediaFromDeletedParents(db, SyncRepository(), plan.survivors);
 
-      final after = await row(id);
-      expect(after.diveCenterId, isNull);
-      expect(after.diveId, 'd-kept');
-      expect(await isPending(id), isTrue);
+      expect(await mediaOwner(db, id, 'dive_center_id'), isNull);
+      expect(await mediaOwner(db, id, 'dive_id'), 'd-kept');
     });
   });
 }
@@ -440,6 +456,19 @@ void main() {
 class _PendingFailsFor extends SyncRepository {
   _PendingFailsFor(this.failingId);
   final String failingId;
+
+  /// Removing a dying link writes its tombstone (issue #5272): fail that
+  /// write for [failingId]'s links.
+  @override
+  Future<void> logDeletions({
+    required String entityType,
+    required Iterable<String> recordIds,
+  }) {
+    if (recordIds.any((id) => id.startsWith('$failingId:'))) {
+      return Future<void>.error(StateError('could not log $failingId'));
+    }
+    return super.logDeletions(entityType: entityType, recordIds: recordIds);
+  }
 
   @override
   Future<void> markRecordPending({

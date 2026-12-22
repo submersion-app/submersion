@@ -148,6 +148,11 @@ void main() {
     mockTripRepo = MockTripRepository();
     mockEquipmentRepo = MockEquipmentRepository();
     mockEquipmentSetRepo = MockEquipmentSetRepository();
+    // The set import looks up the diver's sets by name (#5944); none by
+    // default.
+    when(
+      mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+    ).thenAnswer((_) async => const []);
     mockBuddyRepo = MockBuddyRepository();
     mockDiveCenterRepo = MockDiveCenterRepository();
     mockCertificationRepo = MockCertificationRepository();
@@ -573,6 +578,20 @@ void main() {
       expect(dive.weatherSource, isNull);
     });
 
+    test('keeps the weather code, source and fetch time a backup carries '
+        '(#5680)', () async {
+      final fetchedAt = DateTime.utc(2026, 3, 1, 12, 30, 5);
+      final dive = await importDive({
+        'weatherCode': 95,
+        'weatherSource': 'openMeteo',
+        'weatherFetchedAt': fetchedAt,
+      });
+
+      expect(dive.weatherCode, 95);
+      expect(dive.weatherSource, WeatherSource.openMeteo);
+      expect(dive.weatherFetchedAt, fetchedAt);
+    });
+
     test('leaves weather empty when the payload has none', () async {
       final dive = await importDive({});
 
@@ -582,6 +601,8 @@ void main() {
       expect(dive.precipitation, isNull);
       expect(dive.humidity, isNull);
       expect(dive.weatherDescription, isNull);
+      expect(dive.weatherCode, isNull);
+      expect(dive.weatherFetchedAt, isNull);
     });
 
     test('maps custom fields in payload order', () async {
@@ -2125,6 +2146,411 @@ void main() {
       final set = captured[0] as EquipmentSet;
       expect(set.equipmentIds, hasLength(2));
     });
+
+    test('links a repeated item to the set once (#5944)', () async {
+      when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments[0] as EquipmentItem,
+      );
+      when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as EquipmentSet,
+      );
+
+      const data = UddfImportResult(
+        equipment: [
+          {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+          {'name': 'BCD', 'type': EquipmentType.bcd, 'uddfId': 'eq-2'},
+        ],
+        equipmentSets: [
+          {
+            'name': 'My Set',
+            'equipmentRefs': ['eq-1', 'eq-2', 'eq-1'],
+          },
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: const UddfImportSelections(
+          equipment: {0, 1},
+          equipmentSets: {0},
+        ),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final set =
+          verify(mockEquipmentSetRepo.createSet(captureAny)).captured.single
+              as EquipmentSet;
+      expect(set.equipmentIds, hasLength(2));
+      expect(set.equipmentIds.toSet(), hasLength(2));
+    });
+
+    EquipmentSet existingSet(
+      String id,
+      String name, {
+      List<String> equipmentIds = const [],
+      List<String> includedSetIds = const [],
+    }) => EquipmentSet(
+      id: id,
+      diverId: diverId,
+      name: name,
+      equipmentIds: equipmentIds,
+      includedSetIds: includedSetIds,
+      createdAt: DateTime.utc(2025),
+      updatedAt: DateTime.utc(2025),
+    );
+
+    test('reuses a same-name set holding the same gear instead of a second '
+        'copy (#5944)', () async {
+      // Importing the same logbook again, say to pick up its photos, must
+      // not add every set a second time. Its gear matched the diver's own
+      // items, so the set it names is the one already here.
+      when(
+        mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+      ).thenAnswer(
+        (_) async => [
+          existingSet('existing-set', 'my set', equipmentIds: ['own-reg']),
+        ],
+      );
+
+      const data = UddfImportResult(
+        equipment: [
+          {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+        ],
+        equipmentSets: [
+          {
+            'name': ' My Set ',
+            'uddfId': 'set-1',
+            'equipmentRefs': ['eq-1'],
+          },
+        ],
+      );
+
+      final result = await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipmentSets: {0}),
+        preResolvedEquipmentIds: const {'eq-1': 'own-reg'},
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      verifyNever(mockEquipmentSetRepo.createSet(any));
+      expect(result.equipmentSets, 0);
+    });
+
+    test('imports a same-name set holding other gear as a set of its own '
+        '(#5944)', () async {
+      // A backup's "Travel" set is not the diver's own "Travel" set when
+      // they hold different gear: reusing it would drop the backup's
+      // members and point its dives at gear the set does not hold.
+      when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments[0] as EquipmentItem,
+      );
+      when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as EquipmentSet,
+      );
+      when(
+        mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+      ).thenAnswer(
+        (_) async => [
+          existingSet('own-travel', 'Travel', equipmentIds: ['own-bcd']),
+        ],
+      );
+
+      const data = UddfImportResult(
+        equipment: [
+          {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+        ],
+        equipmentSets: [
+          {
+            'name': 'Travel',
+            'uddfId': 'set-travel',
+            'description': 'from the backup',
+            'equipmentRefs': ['eq-1'],
+          },
+        ],
+      );
+
+      final result = await importer.import(
+        data: data,
+        selections: const UddfImportSelections(
+          equipment: {0},
+          equipmentSets: {0},
+        ),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final created =
+          verify(mockEquipmentSetRepo.createSet(captureAny)).captured.single
+              as EquipmentSet;
+      expect(created.id, isNot('own-travel'));
+      expect(created.description, 'from the backup');
+      expect(created.equipmentIds, hasLength(1));
+      expect(created.equipmentIds, isNot(contains('own-bcd')));
+      expect(result.equipmentSets, 1);
+    });
+
+    test('imports a same-name set that includes other sets as a set of its own '
+        '(#5944)', () async {
+      when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as EquipmentSet,
+      );
+      when(
+        mockEquipmentSetRepo.updateSet(any),
+      ).thenAnswer((_) async => (added: <String>[], removed: <String>[]));
+      when(
+        mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+      ).thenAnswer(
+        (_) async => [
+          existingSet('own-full', 'Full', equipmentIds: ['own-reg']),
+        ],
+      );
+
+      const data = UddfImportResult(
+        equipmentSets: [
+          {
+            'name': 'Full',
+            'uddfId': 'set-full',
+            'equipmentRefs': ['eq-1'],
+            'includedSetRefs': ['set-basic'],
+          },
+          {'name': 'Basic', 'uddfId': 'set-basic', 'equipmentRefs': []},
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipmentSets: {0, 1}),
+        preResolvedEquipmentIds: const {'eq-1': 'own-reg'},
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final created = verify(
+        mockEquipmentSetRepo.createSet(captureAny),
+      ).captured.cast<EquipmentSet>();
+      expect(created.map((s) => s.name), unorderedEquals(['Full', 'Basic']));
+    });
+
+    test('reuses an outer set and the set it includes when both repeat, '
+        'whichever the file lists first (#5944)', () async {
+      when(
+        mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+      ).thenAnswer(
+        (_) async => [
+          existingSet('own-basic', 'Basic', equipmentIds: ['own-fins']),
+          existingSet(
+            'own-full',
+            'Full',
+            equipmentIds: ['own-reg'],
+            includedSetIds: ['own-basic'],
+          ),
+        ],
+      );
+
+      const data = UddfImportResult(
+        equipmentSets: [
+          {
+            'name': 'Full',
+            'uddfId': 'set-full',
+            'equipmentRefs': ['eq-reg'],
+            'includedSetRefs': ['set-basic'],
+          },
+          {
+            'name': 'Basic',
+            'uddfId': 'set-basic',
+            'equipmentRefs': ['eq-fins'],
+          },
+        ],
+      );
+
+      final result = await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipmentSets: {0, 1}),
+        preResolvedEquipmentIds: const {
+          'eq-reg': 'own-reg',
+          'eq-fins': 'own-fins',
+        },
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      verifyNever(mockEquipmentSetRepo.createSet(any));
+      verifyNever(mockEquipmentSetRepo.updateSet(any));
+      expect(result.equipmentSets, 0);
+    });
+
+    // A chain three sets deep: Trip includes Cold water (which includes
+    // Drysuit kit) and Fins. The app holds one level of nesting, so Trip
+    // can include only the sets that include nothing themselves.
+    const chain = [
+      {
+        'name': 'Trip',
+        'uddfId': 'set-trip',
+        'equipmentRefs': ['eq-c'],
+        'includedSetRefs': ['set-cold', 'set-fins'],
+      },
+      {
+        'name': 'Cold water',
+        'uddfId': 'set-cold',
+        'equipmentRefs': ['eq-b'],
+        'includedSetRefs': ['set-dry'],
+      },
+      {
+        'name': 'Drysuit kit',
+        'uddfId': 'set-dry',
+        'equipmentRefs': ['eq-a'],
+      },
+      {
+        'name': 'Fins',
+        'uddfId': 'set-fins',
+        'equipmentRefs': ['eq-d'],
+      },
+    ];
+    const chainGear = {
+      'eq-a': 'own-a',
+      'eq-b': 'own-b',
+      'eq-c': 'own-c',
+      'eq-d': 'own-d',
+    };
+
+    for (final reversed in [false, true]) {
+      final order = reversed ? 'innermost first' : 'outermost first';
+      test('links a three-level chain the way the app holds it, '
+          '$order (#5944)', () async {
+        when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+          (invocation) async =>
+              invocation.positionalArguments[0] as EquipmentSet,
+        );
+        when(
+          mockEquipmentSetRepo.updateSet(any),
+        ).thenAnswer((_) async => (added: <String>[], removed: <String>[]));
+
+        await importer.import(
+          data: UddfImportResult(
+            equipmentSets: reversed ? chain.reversed.toList() : chain,
+          ),
+          selections: const UddfImportSelections(equipmentSets: {0, 1, 2, 3}),
+          preResolvedEquipmentIds: chainGear,
+          repositories: repos,
+          diverId: diverId,
+        );
+
+        final idByName = {
+          for (final set in verify(
+            mockEquipmentSetRepo.createSet(captureAny),
+          ).captured.cast<EquipmentSet>())
+            set.name: set.id,
+        };
+        final includesByName = {
+          for (final set in verify(
+            mockEquipmentSetRepo.updateSet(captureAny),
+          ).captured.cast<EquipmentSet>())
+            set.name: set.includedSetIds,
+        };
+        expect(includesByName, {
+          'Cold water': [idByName['Drysuit kit']],
+          'Trip': [idByName['Fins']],
+        });
+      });
+
+      test('reuses every set of a three-level chain on re-import, '
+          '$order (#5944)', () async {
+        when(
+          mockEquipmentSetRepo.getAllSets(diverId: anyNamed('diverId')),
+        ).thenAnswer(
+          (_) async => [
+            existingSet('own-dry', 'Drysuit kit', equipmentIds: ['own-a']),
+            existingSet(
+              'own-cold',
+              'Cold water',
+              equipmentIds: ['own-b'],
+              includedSetIds: ['own-dry'],
+            ),
+            existingSet('own-fins', 'Fins', equipmentIds: ['own-d']),
+            existingSet(
+              'own-trip',
+              'Trip',
+              equipmentIds: ['own-c'],
+              includedSetIds: ['own-fins'],
+            ),
+          ],
+        );
+
+        final result = await importer.import(
+          data: UddfImportResult(
+            equipmentSets: reversed ? chain.reversed.toList() : chain,
+          ),
+          selections: const UddfImportSelections(equipmentSets: {0, 1, 2, 3}),
+          preResolvedEquipmentIds: chainGear,
+          repositories: repos,
+          diverId: diverId,
+        );
+
+        verifyNever(mockEquipmentSetRepo.createSet(any));
+        verifyNever(mockEquipmentSetRepo.updateSet(any));
+        expect(result.equipmentSets, 0);
+      });
+    }
+
+    test('includes a set named twice once (#5944)', () async {
+      when(mockEquipmentSetRepo.createSet(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as EquipmentSet,
+      );
+      when(
+        mockEquipmentSetRepo.updateSet(any),
+      ).thenAnswer((_) async => (added: <String>[], removed: <String>[]));
+
+      const data = UddfImportResult(
+        equipmentSets: [
+          {'name': 'Basic', 'uddfId': 'set-a', 'equipmentRefs': <String>[]},
+          {
+            'name': 'Full',
+            'uddfId': 'set-b',
+            'equipmentRefs': <String>[],
+            'includedSetRefs': ['set-a', 'set-a'],
+          },
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipmentSets: {0, 1}),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final updated =
+          verify(mockEquipmentSetRepo.updateSet(captureAny)).captured.single
+              as EquipmentSet;
+      expect(updated.includedSetIds, hasLength(1));
+    });
+
+    test('returns the stored id of each imported item (#5944)', () async {
+      when(mockEquipmentRepo.createEquipment(any)).thenAnswer(
+        (invocation) async =>
+            invocation.positionalArguments[0] as EquipmentItem,
+      );
+
+      const data = UddfImportResult(
+        equipment: [
+          {'name': 'Reg', 'type': EquipmentType.regulator, 'uddfId': 'eq-1'},
+        ],
+      );
+
+      final result = await importer.import(
+        data: data,
+        selections: const UddfImportSelections(equipment: {0}),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      expect(result.equipmentIdByUddfId.keys, ['eq-1']);
+      expect(result.equipmentIdByUddfId['eq-1'], isNotEmpty);
+    });
   });
 
   group('Import dives', () {
@@ -3298,7 +3724,7 @@ void main() {
               {'uddfTankId': '1:AL80', 'name': 'AL80', 'volume': 11.094},
             ],
             'gasSwitches': [
-              {'timestamp': 10, 'tankRef': '0:D80'},
+              {'timestamp': 300, 'tankRef': '0:D80'},
               {'timestamp': 700, 'tankRef': '1:AL80'},
             ],
           },
@@ -3362,6 +3788,46 @@ void main() {
       ]);
     });
 
+    test('carries a role read off a transmitter name as such '
+        '(#2595, #5933)', () async {
+      when(mockDiveRepo.createDive(any)).thenAnswer(
+        (invocation) async => invocation.positionalArguments[0] as Dive,
+      );
+
+      final data = UddfImportResult(
+        dives: [
+          {
+            'dateTime': now,
+            'maxDepth': 30.0,
+            'tanks': [
+              {
+                'name': 'O2',
+                'role': TankRole.oxygenSupply.name,
+                'roleSource': TankRoleSource.transmitterName.name,
+              },
+              {'name': 'T1', 'role': TankRole.bailout.name},
+              {'name': 'T2', 'roleSource': 'aSourceFromANewerBuild'},
+            ],
+          },
+        ],
+      );
+
+      await importer.import(
+        data: data,
+        selections: UddfImportSelections.selectAll(data),
+        repositories: repos,
+        diverId: diverId,
+      );
+
+      final dive =
+          verify(mockDiveRepo.createDive(captureAny)).captured.first as Dive;
+      expect(dive.tanks.map((t) => t.roleSource), [
+        TankRoleSource.transmitterName,
+        null,
+        null,
+      ]);
+    });
+
     test('maps gas switches by tank index to created tank ids', () async {
       // FIT imports have no UDDF refs; switches address tanks positionally.
       when(mockDiveRepo.createDive(any)).thenAnswer(
@@ -3379,7 +3845,7 @@ void main() {
               {'gasMix': const GasMix(o2: 32, he: 0)},
             ],
             'gasSwitches': [
-              {'timestamp': 0, 'tankIndex': 0},
+              {'timestamp': 300, 'tankIndex': 0},
               {'timestamp': 2474, 'tankIndex': 1, 'depth': 21.0},
             ],
           },
@@ -5148,6 +5614,35 @@ void main() {
               as EquipmentItem;
       expect(record.equipmentId, equipment.id);
     });
+
+    test(
+      'a UTC-midnight service date imports as a date only (#5851)',
+      () async {
+        // DivingLog builds its dates as DateTime.utc(y, m, d); read as a
+        // local time it would look like a time of day the diver stated.
+        await importer.import(
+          data: dataWith([
+            {
+              'equipmentRef': 'gear-1',
+              'serviceDate': DateTime.utc(2025, 5, 12),
+            },
+          ]),
+          selections: const UddfImportSelections(equipment: {0}),
+          repositories: repos,
+          diverId: diverId,
+        );
+
+        final record =
+            verify(
+                  mockServiceRecordRepo.createRecord(
+                    captureAny,
+                    followFirmware: anyNamed('followFirmware'),
+                  ),
+                ).captured.single
+                as ServiceRecord;
+        expect(record.serviceDate, DateTime(2025, 5, 12));
+      },
+    );
 
     test('skips a record whose equipment was not imported', () async {
       await importer.import(

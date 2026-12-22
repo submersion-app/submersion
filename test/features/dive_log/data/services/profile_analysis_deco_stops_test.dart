@@ -66,64 +66,64 @@ void main() {
     expect(analysis.copyWith().decoStopCurve, [3.0]);
   });
 
-  test('analyze quantizes the real ceiling curve using the configured stop '
-      'increment', () {
-    // Non-default increment: if analyze() ever reads the wrong source
-    // (e.g. a hardcoded 3.0 instead of the service's configured value),
-    // this test fails even though a default-increment test would not.
-    const stopIncrement = 2.0;
-    final service = ProfileAnalysisService(decoStopIncrement: stopIncrement);
-
-    // Constant 45 m for 25 minutes puts the diver well into a
-    // decompression obligation with the service's default gradient
-    // factors, so the ceiling curve has real non-zero entries to quantize.
-    final depths = <double>[];
-    final timestamps = <int>[];
-    for (int t = 0; t <= 25 * 60; t += 60) {
+  group('analyze draws the stops of the ascent plan (#5296)', () {
+    // 28 m on air at GF 50/85, descent at 18 m/min, ascent at 9 m/min.
+    ProfileAnalysis analyzeSquare(int bottomMinutes) {
+      final depths = <double>[];
+      final timestamps = <int>[];
+      var t = 0;
+      for (var d = 0.0; d < 28; d += 3) {
+        depths.add(d);
+        timestamps.add(t);
+        t += 10;
+      }
+      final bottomEnd = t + bottomMinutes * 60;
+      while (t < bottomEnd) {
+        depths.add(28);
+        timestamps.add(t);
+        t += 10;
+      }
+      for (var d = 28.0; d > 0; d -= 1.5) {
+        depths.add(d);
+        timestamps.add(t);
+        t += 10;
+      }
+      depths.add(0);
       timestamps.add(t);
-      depths.add(45.0);
-    }
-
-    final analysis = service.analyze(
-      diveId: 'deco-stop-quantization',
-      depths: depths,
-      timestamps: timestamps,
-    );
-
-    expect(
-      analysis.hadDecoObligation,
-      isTrue,
-      reason:
-          'profile must actually incur deco stops to exercise '
-          'quantization',
-    );
-    expect(analysis.decoStopCurve.length, analysis.ceilingCurve.length);
-
-    var sawNonZeroStop = false;
-    for (var i = 0; i < analysis.ceilingCurve.length; i++) {
-      final ceiling = analysis.ceilingCurve[i];
-      final stop = analysis.decoStopCurve[i];
-
-      if (stop != 0.0) sawNonZeroStop = true;
-
-      // Every stop sits on a multiple of the configured increment.
-      expect(
-        stop % stopIncrement,
-        closeTo(0.0, 1e-9),
-        reason:
-            'stop $stop at index $i is not a multiple of '
-            '$stopIncrement',
+      return ProfileAnalysisService(gfLow: 0.5, gfHigh: 0.85).analyze(
+        diveId: 'square-$bottomMinutes',
+        depths: depths,
+        timestamps: timestamps,
       );
-      // The stop is the ceiling rounded up to that increment: it must
-      // cover the ceiling and never overshoot by more than one increment.
-      expect(stop, greaterThanOrEqualTo(ceiling - 1e-9));
-      expect(stop, lessThan(ceiling + stopIncrement + 1e-9));
     }
 
-    expect(
-      sawNonZeroStop,
-      isTrue,
-      reason: 'expected at least one quantized stop above zero',
-    );
+    test('no band where a ceiling exists but the ascent clears it', () {
+      final analysis = analyzeSquare(15);
+
+      expect(
+        analysis.ceilingCurve.any((c) => c > 0),
+        isTrue,
+        reason: 'the dive must be just past the no-deco limit',
+      );
+      expect(
+        analysis.decoStatuses.every((s) => s.decoStops.isEmpty),
+        isTrue,
+        reason: 'the ascent plan must hold no stop',
+      );
+      expect(analysis.decoStopCurve, everyElement(0.0));
+    });
+
+    test('the band is the deepest stop of the ascent plan', () {
+      final analysis = analyzeSquare(20);
+
+      expect(analysis.decoStopCurve.any((s) => s > 0), isTrue);
+      for (var i = 0; i < analysis.decoStatuses.length; i++) {
+        final stops = analysis.decoStatuses[i].decoStops;
+        final deepest = stops.isEmpty
+            ? 0.0
+            : stops.map((s) => s.depthMeters).reduce((a, b) => a > b ? a : b);
+        expect(analysis.decoStopCurve[i], deepest, reason: 'sample $i');
+      }
+    });
   });
 }

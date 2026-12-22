@@ -264,8 +264,9 @@ class ProfileAnalysis {
 
   /// Decompression stop level at each profile point (meters).
   ///
-  /// For calculated data this is [ceilingCurve] rounded up to the diver's stop
-  /// increment, which is what the chart draws as a stepped band. For
+  /// For calculated data this is the deepest stop of the ascent plan from each
+  /// point, 0 where the plan holds none even under a ceiling (#5296). The
+  /// chart draws it as a stepped band. For
   /// computer-sourced data the overlay in profile_analysis_provider.dart
   /// replaces it with the raw stop depths the computer reported.
   final List<double> decoStopCurve;
@@ -313,6 +314,15 @@ class ProfileAnalysis {
   /// Whether the recorded data says which stops the computer asked for, none
   /// included; null when no computer data was looked at.
   final bool? hasComputerStopInfo;
+
+  /// True when [decoStopCurve] is the computer's, not the ascent plan's.
+  final bool decoStopsFromComputer;
+
+  /// Whether a spent NDL over an empty [decoStopCurve] is the ascent plan
+  /// clearing the ceiling on the way up (#5296): the NDL and the stops are
+  /// both the calculation's. A computer's band is empty also where it was in
+  /// deco and named no stop, and its NDL says nothing of the plan's stops.
+  bool get decoIsPlanned => recordedNdlCurve == null && !decoStopsFromComputer;
 
   /// The calculated stops when [decoStopCurve] is the computer's but the
   /// computer recorded no stops; null otherwise. Never drawn.
@@ -477,6 +487,7 @@ class ProfileAnalysis {
     this.ppO2FromSensorAverage = false,
     this.computerStopsWithCalculatedCeiling = false,
     this.hasComputerStopInfo,
+    this.decoStopsFromComputer = false,
     this.decoStopFallback,
     this.recordedComputerMetrics,
     this.recordedNdlCurve,
@@ -593,6 +604,7 @@ class ProfileAnalysis {
     bool? ppO2FromSensorAverage,
     bool? computerStopsWithCalculatedCeiling,
     bool? hasComputerStopInfo,
+    bool? decoStopsFromComputer,
     List<double>? decoStopFallback,
     Set<ComputerMetric>? recordedComputerMetrics,
     List<int?>? recordedNdlCurve,
@@ -651,6 +663,9 @@ class ProfileAnalysis {
           computerStopsWithCalculatedCeiling ??
           this.computerStopsWithCalculatedCeiling,
       hasComputerStopInfo: hasComputerStopInfo ?? this.hasComputerStopInfo,
+      decoStopsFromComputer:
+          decoStopsFromComputer ??
+          (clearRecordedCurves ? false : this.decoStopsFromComputer),
       decoStopFallback: decoStopFallback ?? this.decoStopFallback,
       recordedComputerMetrics:
           recordedComputerMetrics ?? this.recordedComputerMetrics,
@@ -960,10 +975,7 @@ class ProfileAnalysisService {
             fHe: heFraction,
           );
     final ceilingCurve = decoStatuses.map((s) => s.ceilingMeters).toList();
-    final decoStopCurve = quantizeCeilingToStops(
-      ceilingCurve,
-      stopIncrement: _buhlmannAlgorithm.stopIncrement,
-    );
+    final decoStopCurve = decoStopCurveFromStatuses(decoStatuses);
     final ndlCurve = decoStatuses.map((s) => s.ndlSeconds).toList();
     final decoZoneCurve = ndlCurve.any((ndl) => ndl < 0)
         ? [

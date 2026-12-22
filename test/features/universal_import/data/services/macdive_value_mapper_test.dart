@@ -306,6 +306,44 @@ void main() {
       expect(MacDiveValueMapper.equipmentType('Sock bag'), EquipmentType.bag);
     });
 
+    test('reads shorts ahead of the suit they go over (#5548)', () {
+      const shorts = [
+        'Shorts',
+        'Neoprene shorts',
+        'Board shorts',
+        'Boardshorts',
+        'Tech shorts',
+        'Drysuit shorts',
+        'Wetsuit shorts',
+        '1.5mm shorts',
+        'Neosport 1.5mm Xspan Shorts',
+        'Kurze Neoprenhose',
+        'Badeshorts',
+      ];
+      for (final name in shorts) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          EquipmentType.shorts,
+          reason: name,
+        );
+      }
+      // A shorty and a short john are wetsuit styles, not shorts.
+      for (final name in ['Shorty', 'Shorty 3mm', 'Short john', 'Shortie']) {
+        expect(
+          MacDiveValueMapper.equipmentType(name),
+          EquipmentType.wetsuit,
+          reason: name,
+        );
+      }
+      // A bare "Neoprenhose" also names long neoprene trousers.
+      expect(
+        MacDiveValueMapper.equipmentType('Neoprenhose'),
+        isNot(EquipmentType.shorts),
+      );
+      // A bag named for what it holds is still a bag.
+      expect(MacDiveValueMapper.equipmentType('Shorts bag'), EquipmentType.bag);
+    });
+
     test('is case- and whitespace-insensitive', () {
       expect(
         MacDiveValueMapper.equipmentType('  WETSUIT  '),

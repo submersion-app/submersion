@@ -146,4 +146,16 @@ abstract final class SubmersionIcons {
   /// Two upright cylinders joined by a manifold, both solid: a twin set
   /// (issue #3374).
   static const IconData tankTwinSet = IconData(0xe91f, fontFamily: fontFamily);
+
+  /// Shorts face-on (#5548): a waistband over two flared legs split at the
+  /// crotch, so it reads apart from the vest and the suits at 20px.
+  static const IconData shorts = IconData(0xe920, fontFamily: fontFamily);
+
+  /// The surface as a wave line, a hose dropping from it and a second stage
+  /// face-on at its end: gas fed from the surface, with no cylinder (issue
+  /// #5753).
+  static const IconData tankSurfaceSupply = IconData(
+    0xe921,
+    fontFamily: fontFamily,
+  );
 }

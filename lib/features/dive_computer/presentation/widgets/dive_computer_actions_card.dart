@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/features/dive_computer/presentation/editing/dive_computer_settings_sitting.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -56,7 +57,9 @@ class DiveComputerActionsCard extends ConsumerWidget {
               icon: const Icon(Icons.list),
               label: Text(context.l10n.diveComputer_detail_viewDivesButton),
             ),
-            if (computer.lastDiveFingerprint != null) ...[
+            // Only a real marker makes a full re-import different from a
+            // normal download (issue #5820).
+            if (computer.resumeMarker != null) ...[
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => _confirmReimportAll(context),
@@ -174,6 +177,10 @@ class _RawDataActions extends ConsumerWidget {
             // A batch asks nothing per dive (issue #4909).
             const SizedBox(height: 12),
             Text(l10n.reparseBatch_confirmHandSetKept),
+            // No snapshot records these, so an older edit carries no sign
+            // (issue #5528).
+            const SizedBox(height: Spacing.s8),
+            Text(l10n.reparseBatch_confirmOlderEditsMayChange),
           ],
         ),
         actions: [

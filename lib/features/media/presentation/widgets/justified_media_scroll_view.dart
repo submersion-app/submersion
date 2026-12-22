@@ -113,7 +113,32 @@ class _JustifiedMediaScrollViewState extends State<JustifiedMediaScrollView> {
     _keepPlace(previous, next);
     _sections = sections;
     widget.onTableChanged?.call(next);
+    _checkFillAfterLayout();
     return _table = next;
+  }
+
+  bool _fillCheckScheduled = false;
+
+  /// Checks, once a new table is laid out, whether the end of the rows is in
+  /// reach (issue #5584). While the rows are shorter than the view, a page
+  /// that lands changes none of the scroll metrics (nothing before, the whole
+  /// view inside, nothing after), so no metrics notice follows it and only
+  /// this keeps the view loading until it is filled. Only a new table checks:
+  /// a failed page changes no table, so it cannot retry itself in a loop.
+  void _checkFillAfterLayout() {
+    if (_fillCheckScheduled) return;
+    _fillCheckScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _fillCheckScheduled = false;
+      final position = _position;
+      if (!mounted ||
+          position == null ||
+          !position.hasContentDimensions ||
+          !position.hasPixels) {
+        return;
+      }
+      _loadMoreIfNearEnd(position);
+    });
   }
 
   /// Moves the offset as [next] replaces [previous], before the new layout,
@@ -153,55 +178,73 @@ class _JustifiedMediaScrollViewState extends State<JustifiedMediaScrollView> {
     }
   }
 
+  /// Asks for the next page when the end of the loaded rows is within
+  /// [JustifiedMediaScrollView.loadMoreThreshold] of the bottom of the view.
+  bool _loadMoreIfNearEnd(ScrollMetrics metrics) {
+    if (widget.hasMore &&
+        metrics.pixels >=
+            metrics.maxScrollExtent -
+                JustifiedMediaScrollView.loadMoreThreshold) {
+      widget.onLoadMore();
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (widget.hasMore &&
-            notification.metrics.pixels >=
-                notification.metrics.maxScrollExtent -
-                    JustifiedMediaScrollView.loadMoreThreshold) {
-          widget.onLoadMore();
-        }
-        return false;
-      },
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final table = _tableFor(constraints.maxWidth);
-          return GridView.builder(
-            controller: widget.controller,
-            // Lets Ctrl + wheel resize instead of scroll (issue #3297).
-            physics: const MediaThumbnailWheelZoomPhysics(),
-            // Two pane heights beyond the visible area, not the default
-            // 250px: a fast scroll otherwise brings tiles on screen before
-            // their decode has finished (issue #3337).
-            scrollCacheExtent: const ScrollCacheExtent.viewport(2),
-            padding: widget.padding,
-            gridDelegate: JustifiedMediaGridDelegate(table),
-            itemCount: table.cellCount,
-            itemBuilder: (context, cell) {
-              _position = Scrollable.maybeOf(context)?.position;
-              final section = table.sectionOf(cell);
-              final tile = table.tileIndexOf(cell);
-              final built = widget.cellBuilder(
-                context,
-                JustifiedCell(
-                  section: section,
-                  header: table.headerIndexOf(cell),
-                  tile: tile,
-                  size: table.rectOf(cell).size,
-                ),
-              );
-              if (tile < 0) return built;
-              return MetaData(
-                metaData: MediaThumbnailSlot(row: section, index: tile),
-                behavior: HitTestBehavior.opaque,
-                child: built,
-              );
-            },
-          );
-        },
+    // A scroll is not the only way the end comes into reach (issue #5584).
+    // A taller window changes the metrics without a scroll, so the metrics
+    // notice checks too; a new table checks after its layout, see
+    // [_checkFillAfterLayout]. Only the gallery's own scroll view counts
+    // (depth 0), not a scrollable nested in a cell.
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (notification) =>
+          notification.depth == 0 && _loadMoreIfNearEnd(notification.metrics),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) =>
+            notification.depth == 0 && _loadMoreIfNearEnd(notification.metrics),
+        child: _buildGrid(),
       ),
+    );
+  }
+
+  Widget _buildGrid() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final table = _tableFor(constraints.maxWidth);
+        return GridView.builder(
+          controller: widget.controller,
+          // Lets Ctrl + wheel resize instead of scroll (issue #3297).
+          physics: const MediaThumbnailWheelZoomPhysics(),
+          // Two pane heights beyond the visible area, not the default
+          // 250px: a fast scroll otherwise brings tiles on screen before
+          // their decode has finished (issue #3337).
+          scrollCacheExtent: const ScrollCacheExtent.viewport(2),
+          padding: widget.padding,
+          gridDelegate: JustifiedMediaGridDelegate(table),
+          itemCount: table.cellCount,
+          itemBuilder: (context, cell) {
+            _position = Scrollable.maybeOf(context)?.position;
+            final section = table.sectionOf(cell);
+            final tile = table.tileIndexOf(cell);
+            final built = widget.cellBuilder(
+              context,
+              JustifiedCell(
+                section: section,
+                header: table.headerIndexOf(cell),
+                tile: tile,
+                size: table.rectOf(cell).size,
+              ),
+            );
+            if (tile < 0) return built;
+            return MetaData(
+              metaData: MediaThumbnailSlot(row: section, index: tile),
+              behavior: HitTestBehavior.opaque,
+              child: built,
+            );
+          },
+        );
+      },
     );
   }
 }

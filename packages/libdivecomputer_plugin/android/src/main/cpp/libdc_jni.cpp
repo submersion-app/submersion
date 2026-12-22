@@ -258,6 +258,16 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionReportedDe
     return result;
 }
 
+// Ends a newest-first download once its dives reach cutoffSeconds,
+// the dive's wall-clock fields read as UTC (issue #5820).
+extern "C" JNIEXPORT void JNICALL
+Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionSetCutoff(
+    JNIEnv *, jclass, jlong sessionPtr, jlong cutoffSeconds) {
+    auto *session = reinterpret_cast<libdc_download_session_t *>(sessionPtr);
+    libdc_download_session_set_cutoff(session,
+                                      static_cast<long long>(cutoffSeconds));
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionFree(
     JNIEnv *, jclass, jlong sessionPtr) {
@@ -895,7 +905,8 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
     // logcat output is captured by the platform-level logging infrastructure.
     libdc_set_log_callback(
         [](int level, const char *message, void *userdata) {
-            // Map dc_loglevel_t: ERROR=1, WARNING=2, INFO=3, DEBUG=4+
+            // Map dc_loglevel_t: ERROR=1, WARNING=2, INFO=3, DEBUG=4+, and
+            // the wrapper's own summary lines (issue #5820) at INFO.
             android_LogPriority priority;
             switch (level) {
             case 1:
@@ -905,6 +916,7 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
                 priority = ANDROID_LOG_WARN;
                 break;
             case 3:
+            case LIBDC_LOGLEVEL_SUMMARY:
                 priority = ANDROID_LOG_INFO;
                 break;
             default:
@@ -913,10 +925,13 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
             }
             __android_log_print(priority, "libdc", "%s", message);
 
-            // Forward WARNING/ERROR into the crash-survivable debug log so
-            // protocol-level failures reach user-exported logs.
+            // Forward WARNING/ERROR and the wrapper's once-per-download
+            // summary lines into the crash-survivable debug log, so
+            // protocol-level failures and the resume point reach
+            // user-exported logs; the per-packet INFO dumps stay in logcat.
             auto *fwd = static_cast<LogForwardContext *>(userdata);
-            if (fwd == nullptr || fwd->traceInstance == nullptr || level > 2)
+            if (fwd == nullptr || fwd->traceInstance == nullptr ||
+                !libdc_log_level_exported(level))
                 return;
             JNIEnv *cbEnv;
             if (fwd->jvm->GetEnv(reinterpret_cast<void **>(&cbEnv),
@@ -925,7 +940,7 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
                 // thread entered through JNI); logging must stay passive.
                 return;
             }
-            jstring jlevel = cbEnv->NewStringUTF(level == 1 ? "ERROR" : "WARN");
+            jstring jlevel = cbEnv->NewStringUTF(libdc_log_level_name(level));
             jstring jmessage = cbEnv->NewStringUTF(message);
             if (jlevel != nullptr && jmessage != nullptr) {
                 cbEnv->CallVoidMethod(fwd->traceInstance, fwd->writeLibdc,

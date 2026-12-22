@@ -23,15 +23,19 @@ class _RecordingUnlink extends MediaUnlinkService {
   final List<List<String>>? labelled;
 
   @override
-  Future<EquipmentUnlinkOutcome> removeGearPhotos(List<String> mediaIds) {
+  Future<EquipmentUnlinkOutcome> removeGearPhotos(
+    List<String> mediaIds, {
+    String? equipmentId,
+  }) {
     labelled?.add(mediaIds);
     return unlinkFromEquipment(mediaIds);
   }
 
   @override
   Future<EquipmentUnlinkOutcome> unlinkFromEquipment(
-    List<String> mediaIds,
-  ) async {
+    List<String> mediaIds, {
+    String? equipmentId,
+  }) async {
     calls.add(mediaIds);
     return EquipmentUnlinkOutcome(deleted: mediaIds.length, keptLinked: 0);
   }

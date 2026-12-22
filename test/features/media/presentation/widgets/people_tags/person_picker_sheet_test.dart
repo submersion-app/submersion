@@ -23,7 +23,11 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   /// Opens the picker for [diveId]; the chosen value lands in [result].
-  Future<List<PersonChoice?>> open(WidgetTester tester, String? diveId) async {
+  Future<List<PersonChoice?>> open(
+    WidgetTester tester,
+    String? diveId, {
+    bool allowDismiss = false,
+  }) async {
     final result = <PersonChoice?>[];
     await tester.runAsync(() async {
       await tester.pumpWidget(
@@ -32,7 +36,11 @@ void main() {
             body: Builder(
               builder: (context) => TextButton(
                 onPressed: () async => result.add(
-                  await showPersonPickerSheet(context, diveId: diveId),
+                  await showPersonPickerSheet(
+                    context,
+                    diveId: diveId,
+                    allowDismiss: allowDismiss,
+                  ),
                 ),
                 child: const Text('open'),
               ),
@@ -61,6 +69,40 @@ void main() {
     expect(find.text('Cal'), findsOneWidget);
   });
 
+  testWidgets('a found diver can be dismissed from the picker (issue #5887)', (
+    tester,
+  ) async {
+    final result = await open(tester, 'd1', allowDismiss: true);
+
+    await tester.ensureVisible(find.text("Don't ask about this one"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("Don't ask about this one"));
+    await tester.pumpAndSettle();
+
+    expect(result.single, isA<DismissChoice>());
+  });
+
+  testWidgets('the dismissal is in reach without scrolling past every buddy', (
+    tester,
+  ) async {
+    // An experienced diver's buddy list, longer than the sheet.
+    for (var i = 0; i < 60; i++) {
+      await insertTestBuddy(id: 'b$i', name: 'Buddy $i', diverId: 'A');
+    }
+    final result = await open(tester, 'd1', allowDismiss: true);
+
+    await tester.tap(find.text("Don't ask about this one"));
+    await tester.pumpAndSettle();
+
+    expect(result.single, isA<DismissChoice>());
+  });
+
+  testWidgets('a hand-placed tag offers no dismissal', (tester) async {
+    await open(tester, 'd1');
+
+    expect(find.text("Don't ask about this one"), findsNothing);
+  });
+
   testWidgets('without a dive there is no On this dive group', (tester) async {
     await open(tester, null);
     expect(find.text('On this dive'), findsNothing);
@@ -82,6 +124,19 @@ void main() {
     expect(find.text('Bea'), findsOneWidget);
     expect(find.text('Alex'), findsNothing);
     expect(find.text('Cal'), findsNothing);
+  });
+
+  testWidgets('search matches a buddy\'s name suffix (issue #5795)', (
+    tester,
+  ) async {
+    await db.customStatement(
+      "UPDATE buddies SET name_suffix = 'Dahab' WHERE id = 'cal'",
+    );
+    await open(tester, 'd1');
+    await tester.enterText(find.byType(TextField), 'dah');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cal'), findsOneWidget);
+    expect(find.text('Bea'), findsNothing);
   });
 
   testWidgets('searching for me still finds Me', (tester) async {

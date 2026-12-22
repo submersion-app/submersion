@@ -27,6 +27,7 @@ class TankPresetsPage extends ConsumerWidget {
         (s) => (
           defaultTankPreset: s.defaultTankPreset,
           applyDefaultTankToImports: s.applyDefaultTankToImports,
+          suggestRegulatorFromLastDive: s.suggestRegulatorFromLastDive,
           hiddenTankPresetIds: s.hiddenTankPresetIds,
         ),
       ),
@@ -102,6 +103,19 @@ class TankPresetsPage extends ConsumerWidget {
                   ref
                       .read(settingsProvider.notifier)
                       .setApplyDefaultTankToImports(value);
+                },
+              ),
+              SwitchListTile(
+                key: const Key('suggest-regulator-switch'),
+                title: Text(context.l10n.tankPresets_suggestRegulator),
+                subtitle: Text(
+                  context.l10n.tankPresets_suggestRegulator_subtitle,
+                ),
+                value: settings.suggestRegulatorFromLastDive,
+                onChanged: (value) {
+                  ref
+                      .read(settingsProvider.notifier)
+                      .setSuggestRegulatorFromLastDive(value);
                 },
               ),
               const DefaultStartPressureTile(),

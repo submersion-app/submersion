@@ -401,7 +401,9 @@ void main() {
       await pump(tester, DiveHeroHeader(dive: cold, units: units));
 
       expect(find.text('14°C'), findsOneWidget);
-      expect(find.text('Min Water Temp'), findsOneWidget);
+      // Short like its neighbours, still the minimum (issue #5549).
+      expect(find.text('Min Temp'), findsOneWidget);
+      expect(find.text('Min Water Temp'), findsNothing);
       expect(find.text('Water Temp'), findsNothing);
     });
 
@@ -417,7 +419,7 @@ void main() {
       expect(find.textContaining('max '), findsNothing);
       // The column is its icon, value and label, like the other stats.
       final column = find.ancestor(
-        of: find.text('Min Water Temp'),
+        of: find.text('Min Temp'),
         matching: find.byType(Column),
       );
       expect(

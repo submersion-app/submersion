@@ -313,6 +313,45 @@ void main() {
       },
     );
 
+    test(
+      'a batch closes on bytes before its row bound (issue #5971)',
+      () async {
+        final blob = 'A' * 2000;
+        final big = {
+          'exportedAt': 1,
+          'deletions': <String, dynamic>{},
+          'data': {
+            'diveProfileSeries': [
+              for (var i = 0; i < 12; i++) {'id': 's$i', 'samples': blob},
+            ],
+          },
+        };
+        final bounded = ComputeJobHandler(
+          files: files,
+          parseBatchSize: 500,
+          parseBatchBytes: 5000,
+        );
+        await store('big.json', utf8.encode(jsonEncode(big)));
+        final session = await bounded.handle(ComputeJob.baseParseStart, {
+          'path': 'opfs://submersion-sync-tmp/big.json',
+          'tables': ['diveProfileSeries'],
+        });
+        final sizes = <int>[];
+        while (true) {
+          final reply =
+              await bounded.handle(ComputeJob.baseParseNext, {
+                    'session': session,
+                  })
+                  as Map;
+          sizes.add((reply['rows'] as List).length);
+          if (reply['done'] == true) break;
+        }
+        await bounded.handle(ComputeJob.baseParseDispose, {'session': session});
+        // Each row is ~2 KB: two fit in 5,000 bytes and a third would not.
+        expect(sizes, [2, 2, 2, 2, 2, 2]);
+      },
+    );
+
     test('a file that is not JSON fails the pass instead of hanging', () async {
       await store('bad.json', utf8.encode('{ not json'));
       expect(

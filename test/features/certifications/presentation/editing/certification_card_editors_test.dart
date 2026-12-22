@@ -10,6 +10,8 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_agency_dropdown.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/editing/certification_card_editors.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_form_widgets.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_option.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -408,6 +410,172 @@ void main() {
     });
   });
 
+  group('extra credential card numbers (issue #5734)', () {
+    Certification dual() => cert().copyWith(
+      additionalCredentials: const [
+        CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+      ],
+      credentialCardNumbers: const {'cmas': 'GER-1'},
+    );
+
+    Finder numberField(int i, String agency) => find.descendant(
+      of: find.byKey(ValueKey('cert-edit-card-number-$i-$agency')),
+      matching: find.byType(TextField),
+    );
+
+    String numberText(WidgetTester tester, int i, String agency) =>
+        tester.widget<TextField>(numberField(i, agency)).controller!.text;
+
+    testWidgets('an extra row shows its own number; the primary does not', (
+      tester,
+    ) async {
+      final session = EditSession(dual());
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CertificationDetailsCardEditor(session: session),
+      );
+
+      expect(numberText(tester, 1, 'cmas'), 'GER-1');
+      // The label names the agency, so it does not read as the card's own.
+      expect(find.text('CMAS Card Number'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('cert-edit-card-number-0-padi')),
+        findsNothing,
+      );
+      expect(textOf(tester, 'cert-edit-card-number'), '123');
+    });
+
+    testWidgets('a number-only edit changes Details', (tester) async {
+      final session = EditSession(dual());
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CertificationDetailsCardEditor(session: session),
+      );
+
+      await tester.enterText(numberField(1, 'cmas'), 'GER-2');
+      await tester.pump();
+
+      expect(session.changedCardIds, {'details'});
+      expect(session.working.credentialCardNumbers, {'cmas': 'GER-2'});
+      expect(session.working.cardNumber, '123');
+
+      await tester.enterText(numberField(1, 'cmas'), 'GER-1');
+      await tester.pump();
+      expect(session.isDirty, isFalse);
+    });
+
+    testWidgets('a row added with another agency gets an empty number', (
+      tester,
+    ) async {
+      final session = EditSession(cert());
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CertificationDetailsCardEditor(session: session),
+      );
+
+      await tester.tap(find.byKey(const ValueKey('cert-edit-add-recognition')));
+      await tester.pumpAndSettle();
+      // Added rows start on the primary agency, which keeps one number.
+      expect(
+        find.byKey(const ValueKey('cert-edit-card-number-1-padi')),
+        findsNothing,
+      );
+
+      tester
+          .widget<CertificationAgencyDropdown>(
+            find.byKey(const ValueKey('cert-edit-agency-1')),
+          )
+          .onChanged('cmas');
+      await tester.pumpAndSettle();
+      expect(numberText(tester, 1, 'cmas'), isEmpty);
+
+      await tester.enterText(numberField(1, 'cmas'), 'GER-9');
+      await tester.pump();
+      expect(session.working.credentialCardNumbers, {'cmas': 'GER-9'});
+    });
+
+    testWidgets('changing an extra row agency moves its number', (
+      tester,
+    ) async {
+      final session = EditSession(dual());
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CertificationDetailsCardEditor(session: session),
+      );
+
+      tester
+          .widget<CertificationAgencyDropdown>(
+            find.byKey(const ValueKey('cert-edit-agency-1')),
+          )
+          .onChanged('ssi');
+      await tester.pumpAndSettle();
+
+      expect(session.working.credentialCardNumbers, {'ssi': 'GER-1'});
+      expect(numberText(tester, 1, 'ssi'), 'GER-1');
+    });
+
+    testWidgets('removing the primary row promotes the next row number', (
+      tester,
+    ) async {
+      final session = EditSession(dual());
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CertificationDetailsCardEditor(session: session),
+      );
+
+      await tester.tap(
+        find.byTooltip(l.certifications_edit_removeRecognition).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(session.working.agency, 'cmas');
+      expect(session.working.cardNumber, 'GER-1');
+      expect(session.working.credentialCardNumbers, isEmpty);
+      expect(textOf(tester, 'cert-edit-card-number'), 'GER-1');
+    });
+
+    testWidgets('a removed row number does not replace a moved row number', (
+      tester,
+    ) async {
+      final session = EditSession(
+        dual().copyWith(
+          additionalCredentials: const [
+            CertificationCredential(agency: 'cmas', level: 'cmas1StarDiver'),
+            CertificationCredential(agency: 'ssi'),
+          ],
+          credentialCardNumbers: const {'cmas': 'GER-1', 'ssi': 'SSI-9'},
+        ),
+      );
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CertificationDetailsCardEditor(session: session),
+      );
+
+      await tester.tap(
+        find.byTooltip(l.certifications_edit_removeRecognition).at(2),
+      );
+      await tester.pumpAndSettle();
+      expect(session.working.credentialCardNumbers, {'cmas': 'GER-1'});
+
+      tester
+          .widget<CertificationAgencyDropdown>(
+            find.byKey(const ValueKey('cert-edit-agency-1')),
+          )
+          .onChanged('ssi');
+      await tester.pumpAndSettle();
+
+      expect(session.working.credentialCardNumbers, {'ssi': 'GER-1'});
+      expect(numberText(tester, 1, 'ssi'), 'GER-1');
+      expect(session.working.cardNumber, '123');
+    });
+  });
+
   testWidgets('Instructor sets only Instructor', (tester) async {
     final session = EditSession(cert());
     addTearDown(session.dispose);
@@ -443,6 +611,24 @@ void main() {
 
     expect(session.changedCardIds, {'cardPhotos'});
     expect(session.working.photoFront, [5]);
+  });
+
+  testWidgets('Card photos caps each slot on a wide pane, as the locked view '
+      'does (issue #5791)', (tester) async {
+    final session = EditSession(cert());
+    addTearDown(session.dispose);
+    await pumpEditor(tester, CertificationCardPhotosEditor(session: session));
+    tester.view.physicalSize = const Size(1600, 1200);
+    await tester.pumpAndSettle();
+
+    final slots = find.byType(CertificationPhotoCard);
+    expect(slots, findsNWidgets(2));
+    final front = tester.getRect(slots.at(0));
+    final back = tester.getRect(slots.at(1));
+
+    expect(front.width, CertificationCardPhotosLayout.maxPhotoWidth);
+    expect(back.width, CertificationCardPhotosLayout.maxPhotoWidth);
+    expect(back.top, front.top);
   });
 
   testWidgets('Dates sets the issue date from the picker', (tester) async {

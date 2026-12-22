@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' show UpdateKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
@@ -37,7 +37,10 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   Future<MediaItem> stored(WidgetTester tester) async =>
-      (await tester.runAsync(() => MediaRepository().getMediaById('doc1')))!;
+      (await databaseCall<MediaItem?>(
+        tester,
+        () => MediaRepository().getMediaById('doc1'),
+      ))!;
 
   Future<void> pumpDocument(
     WidgetTester tester, {
@@ -56,7 +59,8 @@ void main() {
   }
 
   Future<void> removeDocument(WidgetTester tester) async {
-    await tester.runAsync(
+    await databaseCall(
+      tester,
       () => (db.delete(db.media)..where((t) => t.id.equals('doc1'))).go(),
     );
     await settleViewer(tester, rounds: 10);
@@ -94,12 +98,12 @@ void main() {
     tester,
   ) async {
     await pumpDocument(tester);
-    final mark = (await tester.runAsync(() => eventCount(db)))!;
+    final mark = await databaseCall(tester, () => eventCount(db));
 
     expect(find.byKey(unlockKey), findsOneWidget);
     expect(find.byTooltip('Edit details'), findsNothing);
     expect(find.byIcon(Icons.share), findsOneWidget);
-    expect((await tester.runAsync(() => eventCount(db)))!, mark);
+    expect(await databaseCall(tester, () => eventCount(db)), mark);
   });
 
   testWidgets('unlocked: held details, one entry on Save', (tester) async {
@@ -116,15 +120,16 @@ void main() {
 
     expect((await stored(tester)).siteCategory, SiteAttachmentCategory.siteMap);
     expect(find.byType(RecordEditBar), findsNothing);
-    await tester.runAsync(() => ChangeLogRepository().settleAll());
-    final ops = (await tester.runAsync(
+    await databaseCall(tester, () => ChangeLogRepository().settleAll());
+    final ops = await databaseCall(
+      tester,
       () => db
           .customSelect(
             'SELECT label FROM change_log_operations '
             'WHERE label IS NOT NULL',
           )
           .get(),
-    ))!;
+    );
     expect(ops.map((r) => r.read<String?>('label')), [
       'record_edit:media:details',
     ]);
@@ -202,9 +207,14 @@ void main() {
   ) async {
     await pumpDocument(tester, pushed: true);
 
-    await tester.runAsync(
-      () => (db.update(db.media)..where((t) => t.id.equals('doc1'))).write(
-        const MediaCompanion(siteId: Value(null)),
+    await databaseCall(
+      tester,
+      () => db.customUpdate(
+        // Off the site (issue #5272: a site link is a link row).
+        'DELETE FROM media_owner_links '
+        "WHERE media_id = 'doc1' AND site_id IS NOT NULL",
+        updates: {db.media, db.mediaOwnerLinks},
+        updateKind: UpdateKind.delete,
       ),
     );
     await settleViewer(tester, rounds: 10);
@@ -220,9 +230,14 @@ void main() {
     await unlock(tester);
     await holdCategory(tester, from: 'Uncategorized', category: 'Site map');
 
-    await tester.runAsync(
-      () => (db.update(db.media)..where((t) => t.id.equals('doc1'))).write(
-        const MediaCompanion(siteId: Value(null)),
+    await databaseCall(
+      tester,
+      () => db.customUpdate(
+        // Off the site (issue #5272: a site link is a link row).
+        'DELETE FROM media_owner_links '
+        "WHERE media_id = 'doc1' AND site_id IS NOT NULL",
+        updates: {db.media, db.mediaOwnerLinks},
+        updateKind: UpdateKind.delete,
       ),
     );
     await settleViewer(tester, rounds: 10);

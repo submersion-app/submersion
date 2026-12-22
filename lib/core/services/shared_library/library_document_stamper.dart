@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/shared_library/library_document_site.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/shared_library/library_document_record.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
@@ -102,7 +103,8 @@ class LibraryDocumentStamper {
       return;
     }
     final existing = await _store.getDocumentState(documentId);
-    final siteId = existing?.siteId ?? row.siteId;
+    final siteId =
+        existing?.siteId ?? await documentFirstSiteId(_db, documentId);
     if (siteId == null) return;
     await _stampState(
       existing ??
@@ -171,7 +173,11 @@ class LibraryDocumentStamper {
     required String actingDiverId,
   }) async {
     final row = await _row(documentId);
-    final siteId = row?.siteId;
+    // Only a document filed under the site alone: a library document
+    // belongs to nothing else (issue #5272).
+    final siteId = row == null
+        ? null
+        : await documentSoleSiteId(_db, documentId);
     if (row == null || siteId == null || row.sharedLibraryId != null) {
       return false;
     }
@@ -197,7 +203,9 @@ class LibraryDocumentStamper {
     String? actingDiverId,
   }) async {
     final row = await _row(documentId);
-    final siteId = row?.siteId;
+    final siteId = row == null
+        ? null
+        : await documentFirstSiteId(_db, documentId);
     if (row == null || siteId == null) {
       throw StateError('document $documentId is not filed on a site');
     }
@@ -270,7 +278,10 @@ class LibraryDocumentStamper {
         SharedDocumentState(
           documentId: documentId,
           libraryId: libraryId,
-          siteId: row.siteId ?? document.owner.id ?? '',
+          siteId:
+              await documentFirstSiteId(_db, documentId) ??
+              document.owner.id ??
+              '',
         );
     await _stampState(
       existing,
@@ -301,7 +312,7 @@ class LibraryDocumentStamper {
         SharedDocumentState(
           documentId: documentId,
           libraryId: libraryId,
-          siteId: row.siteId ?? '',
+          siteId: await documentFirstSiteId(_db, documentId) ?? '',
         );
     await _stampState(
       existing,

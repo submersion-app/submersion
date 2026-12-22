@@ -89,3 +89,146 @@ List<Map<String, dynamic>> withTransmitterSerials(
       },
   ];
 }
+
+/// [profile] with each pressure reading on the [metaTanks] position of the
+/// tank it was logged for (issue #5931).
+///
+/// libdivecomputer numbers the tanks of a raw log in slot order and leaves
+/// out a slot that never read a pressure, while the profile's
+/// `allTankPressures.tankIndex` names a position in [metaTanks], the tanks the
+/// export lists. The two agree unless the export lists a switched-on
+/// transmitter that never reported. Where [withTransmitterSerials] paired a
+/// listed tank with one of [parsedTanks], its readings move to that tank.
+///
+/// A reading whose tank was not paired goes to the one open listed tank (no
+/// serial, and no other tank's readings moved there) whose start pressure
+/// agrees with its transmitter's, and only when no other unpaired
+/// transmitter agrees with that tank too. Otherwise it is dropped, since
+/// nothing says which cylinder reported: a free position alone may be a
+/// switched-on transmitter that never read (review on #5934).
+///
+/// Returns [profile] itself when every paired tank is already where it is
+/// listed, which includes a log without transmitter serials.
+List<Map<String, dynamic>> readingsOnListedTanks(
+  List<Map<String, dynamic>> profile,
+  List<Map<String, dynamic>> metaTanks,
+  List<pigeon.TankInfo> parsedTanks,
+) {
+  final placed = _listedPlacement(metaTanks, parsedTanks);
+  if (placed == null) return profile;
+
+  Map<String, dynamic> moved(
+    Map<String, dynamic> point,
+    List<Map<String, dynamic>> readings,
+  ) {
+    final kept = [
+      for (final reading in readings)
+        if (placed(reading['tankIndex'] as int? ?? 0) case final at?)
+          {...reading, 'tankIndex': at},
+    ];
+    return {
+      for (final entry in point.entries)
+        if (entry.key != 'allTankPressures') entry.key: entry.value,
+      if (kept.isNotEmpty) 'allTankPressures': kept,
+    };
+  }
+
+  return [
+    for (final point in profile)
+      if (point['allTankPressures'] case final List<Map<String, dynamic>> all)
+        moved(point, all)
+      else
+        point,
+  ];
+}
+
+/// The key [withReadingsMovedOff] sets on a listed tank whose readings
+/// [readingsOnListedTanks] puts on another listed tank.
+const readingsMovedOffKey = 'readingsMovedOff';
+
+/// [metaTanks] with [readingsMovedOffKey] set on each tank whose position
+/// libdivecomputer gave to another transmitter, which
+/// [readingsOnListedTanks] now places on that transmitter's own listed tank.
+///
+/// An import from before that remap (issue #5931) stored those readings on
+/// the tank at their raw position, so a resync takes that copy off it. A
+/// reading the remap drops, where nothing says which cylinder reported, is
+/// no such evidence: the tank it sat on keeps it.
+///
+/// Returns [metaTanks] itself when no reading moves.
+List<Map<String, dynamic>> withReadingsMovedOff(
+  List<Map<String, dynamic>> metaTanks,
+  List<pigeon.TankInfo> parsedTanks,
+) {
+  final placed = _listedPlacement(metaTanks, parsedTanks);
+  if (placed == null) return metaTanks;
+  final vacated = {
+    for (final t in parsedTanks)
+      if (placed(t.index) case final at? when at != t.index) t.index,
+  };
+  if (vacated.isEmpty) return metaTanks;
+  return [
+    for (var i = 0; i < metaTanks.length; i++)
+      vacated.contains(i)
+          ? {...metaTanks[i], readingsMovedOffKey: true}
+          : metaTanks[i],
+  ];
+}
+
+/// The [metaTanks] position each of [parsedTanks] reads onto, by parsed tank
+/// index (see [readingsOnListedTanks]), or null when every serial-paired
+/// tank is already where it is listed and nothing moves.
+int? Function(int index)? _listedPlacement(
+  List<Map<String, dynamic>> metaTanks,
+  List<pigeon.TankInfo> parsedTanks,
+) {
+  final positionOf = <int, int>{};
+  for (final t in parsedTanks) {
+    final serial = t.transmitterSerial;
+    if (serial == null || serial <= 0) continue;
+    final position = metaTanks.indexWhere(
+      (m) => m['transmitterSerial'] == '$serial',
+    );
+    if (position >= 0) positionOf[t.index] = position;
+  }
+  if (positionOf.entries.every((e) => e.key == e.value)) return null;
+
+  final byStart = _unpairedByStartPressure(metaTanks, parsedTanks, positionOf);
+  return (index) => positionOf[index] ?? byStart[index];
+}
+
+/// The [metaTanks] position of each of [parsedTanks] no serial placed
+/// ([pairedPositions] holds those that one did), by parsed tank index: the
+/// one open listed tank whose start pressure agrees with the transmitter's,
+/// where no other unpaired transmitter agrees with it too.
+Map<int, int> _unpairedByStartPressure(
+  List<Map<String, dynamic>> metaTanks,
+  List<pigeon.TankInfo> parsedTanks,
+  Map<int, int> pairedPositions,
+) {
+  final claimed = pairedPositions.values.toSet();
+  final open = [
+    for (var i = 0; i < metaTanks.length; i++)
+      if (!claimed.contains(i) && metaTanks[i]['transmitterSerial'] == null) i,
+  ];
+  double? listedStart(int i) =>
+      (metaTanks[i]['startPressure'] as num?)?.toDouble();
+  final agreeing = {
+    for (final t in parsedTanks)
+      if (!pairedPositions.containsKey(t.index))
+        if (t.startPressureBar case final start?)
+          t.index: [
+            for (final i in open)
+              if (listedStart(i) case final listed?
+                  when sameCylinderStartPressure(listed, start))
+                i,
+          ],
+  };
+  return {
+    for (final MapEntry(key: index, value: positions) in agreeing.entries)
+      if (positions case [
+        final position,
+      ] when agreeing.values.where((p) => p.contains(position)).length == 1)
+        index: position,
+  };
+}

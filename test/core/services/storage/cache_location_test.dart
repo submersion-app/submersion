@@ -102,6 +102,25 @@ void main() {
       },
     );
 
+    // The app's own folder, never the system's shared temporary one, which
+    // a hardened macOS build is denied (issue #509) and other Linux users
+    // share.
+    test(
+      'videos downloaded for a scan sit with the regenerable caches',
+      () async {
+        expect((await phone()).scanVideos.path, inCache(['scan_videos']));
+        expect((await desktop()).scanVideos.path, inSupport(['scan_videos']));
+      },
+    );
+
+    test('lake tiles are a cache; offline lakes and the lake pack coverage '
+        'live in support (#1511)', () async {
+      final location = await phone();
+      expect(location.lakeTiles.path, inCache(['lake_tiles']));
+      expect(location.lakeOffline.path, inSupport(['lake_offline']));
+      expect(location.lakePack.path, inSupport(['lake_pack']));
+    });
+
     test('kept copies live in support on desktop too', () async {
       expect((await desktop()).mediaKept.path, inSupport(['media_kept']));
     });

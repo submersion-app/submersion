@@ -110,11 +110,19 @@ class RecordUpdate {
     this.values = const {},
     this.relations = const {},
     this.soFar = const SetSoFar(),
+    this.deletedInSet = const {},
     this.pass,
   });
 
   final Map<String, Object?> values;
   final Map<String, RelationDelta> relations;
+
+  /// Every record the set deletes, by entity, before or after this update,
+  /// as [WritableEntry.deleteReach] gets them in `alongside`: for a record
+  /// that goes only once everything holding it goes, so the update can list
+  /// it when it is the one change in the set a delete does not see. Empty
+  /// at apply.
+  final Map<String, Set<String>> deletedInSet;
 
   /// What the changes before this one in the set do, as the plan made it, so
   /// [WritableEntry.sideEffects] reads other records as the apply will find

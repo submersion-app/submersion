@@ -13,6 +13,7 @@ import 'package:submersion/features/media_store/data/media_transfer_queue_reposi
 import '../../../../helpers/test_database.dart';
 import '../records/record_harness.dart';
 import 'child_write_harness.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 /// A photo's edits, as the media viewer makes them: its moment on the dive,
 /// the dive it is on, who and what is in it, its colour, and its delete.
@@ -29,7 +30,7 @@ void main() {
           takenAt: const Value(kSeedTime),
           createdAt: kSeedTime,
           updatedAt: kSeedTime,
-          diveId: Value(dive),
+          legacyDiveId: Value(dive),
         ),
       );
 
@@ -184,6 +185,151 @@ void main() {
     expect(await db.select(db.sightings).get(), hasLength(1));
   });
 
+  // Issue #5845: removing a tag, or the photo, takes the sighting the tag
+  // logged, so the preview lists it.
+  group('the sighting a species tag logged', () {
+    late String fish;
+
+    setUp(() async {
+      fish = await ChildWriteHarness(db)
+          .run([
+            createOp('species', {
+              'common_name': 'Clownfish',
+              'category': 'fish',
+            }),
+          ])
+          .then((r) => r.created.single.id);
+      await h.run([
+        {
+          ...updateOp('media', 'm1', {}),
+          'relations': {
+            'species_ids': {
+              'add': [fish],
+            },
+          },
+        },
+      ]);
+    });
+
+    test('is listed and deleted when the tag is removed', () async {
+      final plan = await h.preview([
+        {
+          ...updateOp('media', 'm1', {}),
+          'relations': {
+            'species_ids': {
+              'remove': [fish],
+            },
+          },
+        },
+      ]);
+      expect(plan.items.single.reach.records, {'sightings': 1});
+      await h.apply(plan);
+
+      expect(await db.select(db.sightings).get(), isEmpty);
+    });
+
+    test('is listed and deleted with the photo', () async {
+      final plan = await h.preview([deleteOp('media', 'm1')]);
+      expect(plan.items.single.reach.records, {'sightings': 1});
+      await h.apply(plan);
+
+      expect(await db.select(db.sightings).get(), isEmpty);
+    });
+
+    group('with a second photo of the same sighting', () {
+      setUp(() async {
+        await photo('m2');
+        await h.run([
+          {
+            ...updateOp('media', 'm2', {}),
+            'relations': {
+              'species_ids': {
+                'add': [fish],
+              },
+            },
+          },
+        ]);
+      });
+
+      test('deleting both lists it once, on the last by id', () async {
+        final plan = await h.preview([
+          deleteOp('media', 'm2'),
+          deleteOp('media', 'm1'),
+        ]);
+        final byId = {
+          for (final item in plan.items) item.id: item.reach.records,
+        };
+        expect(byId, {
+          'm1': isEmpty,
+          'm2': {'sightings': 1},
+        });
+        await h.apply(plan);
+
+        expect(await db.select(db.sightings).get(), isEmpty);
+      });
+
+      test('untagging both lists it once, on the last of them', () async {
+        Map<String, Object?> untag(String id) => {
+          ...updateOp('media', id, {}),
+          'relations': {
+            'species_ids': {
+              'remove': [fish],
+            },
+          },
+        };
+        final plan = await h.preview([untag('m1'), untag('m2')]);
+        expect(plan.items.first.reach.records, isEmpty);
+        expect(plan.items.last.reach.records, {'sightings': 1});
+        await h.apply(plan);
+
+        expect(await db.select(db.sightings).get(), isEmpty);
+      });
+
+      test(
+        'untagging one and deleting the other lists it on the untag',
+        () async {
+          final plan = await h.preview([
+            {
+              ...updateOp('media', 'm1', {}),
+              'relations': {
+                'species_ids': {
+                  'remove': [fish],
+                },
+              },
+            },
+            deleteOp('media', 'm2'),
+          ]);
+          expect(plan.items.first.reach.records, {'sightings': 1});
+          expect(plan.items.last.reach.records, isEmpty);
+          await h.apply(plan);
+
+          expect(await db.select(db.sightings).get(), isEmpty);
+        },
+      );
+
+      test('deleting one lists nothing and keeps it', () async {
+        final plan = await h.preview([deleteOp('media', 'm1')]);
+        expect(plan.items.single.reach.records, isEmpty);
+        await h.apply(plan);
+
+        expect(await db.select(db.sightings).get(), hasLength(1));
+      });
+    });
+
+    test(
+      'a sighting the diver changed is neither listed nor deleted',
+      () async {
+        await db.customStatement("UPDATE sightings SET notes = 'Anemone'");
+
+        final plan = await h.preview([deleteOp('media', 'm1')]);
+        expect(plan.items.single.reach.records, isEmpty);
+        await h.apply(plan);
+
+        expect(await db.select(db.sightings).get(), hasLength(1));
+      },
+    );
+  });
+
   test('gear is linked to a photo and unlinked (issue #5046)', () async {
     await db.customStatement(
       'INSERT INTO equipment (id, name, type, created_at, updated_at, '
@@ -206,8 +352,11 @@ void main() {
       [for (final l in linked) (l.mediaId, l.equipmentId)],
       [('m1', 'e1')],
     );
-    final media = await db.select(db.media).get();
-    expect(media.single.equipmentId, isNull, reason: 'not a gear photo');
+    expect(
+      await mediaOwner(db, 'm1', 'equipment_id'),
+      isNull,
+      reason: 'not a gear photo',
+    );
 
     await h.run([
       {
@@ -361,7 +510,7 @@ void main() {
             takenAt: const Value(kSeedTime),
             createdAt: kSeedTime,
             updatedAt: kSeedTime,
-            diveId: const Value('d1'),
+            legacyDiveId: const Value('d1'),
           ),
         );
 

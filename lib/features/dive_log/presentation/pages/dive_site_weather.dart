@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -82,13 +83,15 @@ bool hasReplaceableWeather(Dive dive) =>
     dive.cloudCover != null ||
     dive.precipitation != null ||
     dive.humidity != null ||
-    dive.weatherCode != null;
+    dive.weatherCode != null ||
+    dive.weatherConditions.isNotEmpty;
 
 bool _weatherEdited(Dive stored, Dive working) =>
     stored.windSpeed != working.windSpeed ||
     stored.windDirection != working.windDirection ||
     stored.cloudCover != working.cloudCover ||
     stored.precipitation != working.precipitation ||
+    !setEquals(stored.weatherConditions, working.weatherConditions) ||
     stored.humidity != working.humidity ||
     stored.weatherDescription != working.weatherDescription ||
     stored.weatherCode != working.weatherCode ||
@@ -170,8 +173,10 @@ final diveWeatherFetchProvider = Provider<DiveWeatherFetch>(
       );
       return true;
     }
-    // An hour the archive has no values for yet (the last days) answers
-    // with an empty reading: that replaces nothing.
+    // An hour the archive's models hold no values for (outside their
+    // coverage) answers with an empty reading: that replaces nothing. Recent
+    // hours are not such a case: the default model blend reaches the
+    // present day (#5968).
     if (!_replacesAnything(data)) return false;
     await repository.replaceDiveConditions(
       dive.id,

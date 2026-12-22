@@ -39,7 +39,8 @@ const String kDiverDataExistsSql =
     'OR EXISTS (SELECT 1 FROM dive_custom_fields c '
     'WHERE c.dive_id = dives.id) '
     'OR EXISTS (SELECT 1 FROM sightings c WHERE c.dive_id = dives.id) '
-    'OR EXISTS (SELECT 1 FROM media c WHERE c.dive_id = dives.id)';
+    'OR EXISTS (SELECT 1 FROM media_owner_links c '
+    'WHERE c.dive_id = dives.id)';
 
 /// The same signals as a projection list, one column each: how much of every
 /// countable kind the dive carries, and a 1/0 for every kind that is simply
@@ -69,9 +70,11 @@ const String kDiverDataCountsSql =
     'AS custom_field_count, '
     '(SELECT COUNT(*) FROM sightings c WHERE c.dive_id = dives.id) '
     'AS sighting_count, '
-    '(SELECT COUNT(*) FROM media c WHERE c.dive_id = dives.id '
+    '(SELECT COUNT(*) FROM media c JOIN media_owner_links cl '
+    'ON cl.media_id = c.id WHERE cl.dive_id = dives.id '
     "AND c.file_type IN ('photo', 'video')) AS photo_video_count, "
-    '(SELECT COUNT(*) FROM media c WHERE c.dive_id = dives.id '
+    '(SELECT COUNT(*) FROM media c JOIN media_owner_links cl '
+    'ON cl.media_id = c.id WHERE cl.dive_id = dives.id '
     "AND COALESCE(c.file_type, '') NOT IN ('photo', 'video')) "
     'AS attachment_count, '
     "(dives.notes IS NOT NULL AND TRIM(dives.notes) != '') AS has_notes, "

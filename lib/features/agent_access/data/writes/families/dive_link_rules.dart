@@ -28,8 +28,8 @@ Future<PlanBlock?> buddyRolesProblem(
 ) async {
   final byBuddy = _decoded(parsed);
   final roles = {
-    for (final role in await r.diveRoles.getAllDiveRoles())
-      if (role.diverId == null || role.diverId == ownerId) role.id,
+    for (final role in await r.diveRoles.getAllDiveRoles(diverId: ownerId))
+      role.id,
   };
   for (final MapEntry(key: buddyId, value: ids) in byBuddy.entries) {
     final buddy = await r.buddies.getBuddyById(buddyId);
@@ -51,14 +51,17 @@ Future<PlanBlock?> buddyRolesProblem(
 }
 
 /// Makes [parsed] the dive's whole buddy list, as the dive edit page saves
-/// it. An empty role list is Buddy.
+/// it. An empty role list is Buddy. A role is one of [ownerId]'s, built-in
+/// or its own custom ones.
 Future<void> setBuddyRoles(
   RecordRepositories r,
   String diveId,
   Object? parsed,
+  String? ownerId,
 ) async {
   final roles = {
-    for (final role in await r.diveRoles.getAllDiveRoles()) role.id: role,
+    for (final role in await r.diveRoles.getAllDiveRoles(diverId: ownerId))
+      role.id: role,
   };
   final buddies = <BuddyWithRole>[];
   for (final MapEntry(key: buddyId, value: ids) in _decoded(parsed).entries) {

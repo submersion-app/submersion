@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/media_owner_sql.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
@@ -25,7 +26,7 @@ class CardPhotoRepository {
   /// missing. Both queries share it, so they cannot disagree on which
   /// photos count.
   static final _photoWhere =
-      'm.dive_id IS NOT NULL AND m.is_orphaned = 0 '
+      "${mediaHasOwnerSql('m', 'dive_id')} AND m.is_orphaned = 0 "
       'AND m.file_type NOT IN '
       '(${List.filled(kNonPhotoFileTypes.length, '?').join(', ')})';
 
@@ -39,7 +40,13 @@ class CardPhotoRepository {
   /// species writes do not rerun the whole-log queries.
   Stream<void> watchChanges() => _db
       .tableUpdates(
-        TableUpdateQuery.onAllTables([_db.media, _db.mediaPeople, _db.buddies]),
+        // The owner links too (issue #5272): a sync writes those alone.
+        TableUpdateQuery.onAllTables([
+          _db.media,
+          _db.mediaOwnerLinks,
+          _db.mediaPeople,
+          _db.buddies,
+        ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
 
@@ -60,9 +67,12 @@ class CardPhotoRepository {
     try {
       final photoRows = await _db
           .customSelect(
-            'SELECT m.id, m.dive_id FROM media m WHERE $_photoWhere',
+            // A photo on two dives is drawn on each card (issue #5272).
+            'SELECT m.id, ol.dive_id AS dive_id FROM media m '
+            'JOIN media_owner_links ol ON ol.media_id = m.id '
+            'AND ol.dive_id IS NOT NULL WHERE $_photoWhere',
             variables: _photoVariables,
-            readsFrom: {_db.media},
+            readsFrom: {_db.media, _db.mediaOwnerLinks},
           )
           .get();
       if (photoRows.isEmpty) return const {};

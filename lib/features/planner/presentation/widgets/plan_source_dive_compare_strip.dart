@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
@@ -65,11 +66,12 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
       ),
       // Breathing gas only: a plan never holds a suit inflation bottle
       // (issue #4243), so there is nothing to compare it with.
-      for (final tank in dive.breathingTanks)
+      // Nor a surface supply hose (issue #5753), which a plan never holds.
+      for (final tank in dive.plannableTanks)
         if (tank.pressureUsed != null && tank.volume != null)
           _CompareRow(
             label: context.l10n.plannerCanvas_compare_gas(
-              tank.name ?? tank.gasMix.name,
+              tank.name ?? tank.gasMix.localizedName(context.l10n),
             ),
             planned: _plannedGasFor(outcome, tank.id, units),
             // An Avelo Hydrotank's drop is no gas used (issue #4657): the

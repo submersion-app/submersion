@@ -44,6 +44,17 @@ Phones and tablets need 8 GB of memory at launch: the floor is `MemoryFloor`
 in `MemoryReading.swift`, 6.5 GiB as the device reports it, checked by
 `packages/submersion_vision/tool/check_floor.sh` in the Build iOS job.
 
+Diver detection (issue #5887) has its own flag, `diverDetectionEnabled` in
+`lib/core/constants/feature_flags.dart`, on by default on every engine:
+the engines get the installed pack's people detector wherever marine life
+identification runs, so devices under the memory floor never load it. A
+build made with `--dart-define=DIVER_DETECTION=false` turns it off; then
+the people model is never loaded, so memory use and scan time do not
+change. It was turned on after the memory was measured with the extra
+model loaded: on an iPhone 17 Pro Max with Core ML, and in ONNX Runtime on
+a Mac for the ONNX engine, which no 8 GB Android phone has run yet (see
+[the phone memory findings](../design/findings/2026-11-17-marine-life-phone-memory.md#with-the-diver-model-issue-5887)).
+
 The setting is Settings, Data, Photos and videos, Species identification,
 under its own Species header (issue #4773). Where the model can run and none
 is installed, the app also offers the download on a dive's Species card (for
@@ -94,6 +105,23 @@ What is stored:
   `android/app/src/main/res/xml/`, since no runtime call can exclude a
   folder there).
 
+**People.** When the models carry a people detector, each engine runs it on
+the photo the animal detectors already see and returns its boxes apart from
+theirs (`VisionAnalysis.people`): null means it did not look (none loaded,
+or it failed), an empty list that it looked and found nobody. A video
+frame's people (`FrameDetections.people`) stay null for now: no video
+tracker reads them yet, so neither engine runs the people model over a
+sampled frame. A query scores the sigmoid of its logit at
+`classIndex` alone (the animal reading takes the best class); boxes at or
+over the threshold are clamped, then taken best first, each dropped if it
+overlaps a kept one by `suppressIoU` or more, at most `maxBoxes`. That is
+`readPeople` in `pipeline/detector_reading.dart` and `detectPeople` in
+`VisionPipeline.swift`, which must agree. A people model that will not load
+or fails never costs the animal result: the people list is null, the reason
+travels with the result (`peopleFailure`), the engine logs it once per
+load, and it stays off until the models load again. On Windows it never
+moves the animal models to another device.
+
 ## The ONNX engine
 
 Android, Windows and Linux run the pack's models through ONNX Runtime 1.28
@@ -103,8 +131,13 @@ merging, cropping, fitting) is Dart, ported step for step from
 mirror species-pack's `merge_check.swift` case for case. The models run in a
 worker isolate; photos are decoded by Flutter's own decoder; video frames
 come from a small native reader on the `submersion_vision/frames` channel
-(Kotlin on Android, Media Foundation on Windows). Linux scans no video, since
-the app has no video player there. Pass 1 on Android decodes each chunk in
+(Kotlin on Android, Media Foundation on Windows). Linux reads frames through
+the `ffmpeg` command instead (`FfmpegFrameReader`): `ffprobe` gives a video's
+size, turn and length, and pass 1 keeps one `ffmpeg` per open video piping
+scaled RGBA to stdout, each frame's time read from the `showinfo` filter on
+stderr. Video scanning on Linux is on only while `ffmpeg` and `ffprobe` are on
+PATH (`linuxFfmpegFound`, looked for at startup and whenever the settings
+pages open). Pass 1 on Android decodes each chunk in
 order with one `MediaCodec` (`SequentialFrames.kt`), turning the decoder's
 YUV into RGBA itself; a video the decoder cannot read that way (a 10-bit
 stream on some phones) falls back to `MediaMetadataRetriever` a frame at a
@@ -259,6 +292,96 @@ for it again (Analyse again, or Check again on a dive's Find species,
 both a fresh request), and two devices with different limits can store
 different detections under the same detector set. A new limit loads the
 models again before the next photo or frame.
+
+#### The people detector (issue #5887)
+
+A pack may also carry a people detector, which finds divers in photos and
+videos. It is an optional top-level `peopleDetector` block, not an entry in
+`detectors`: those are merged, cropped and named as animals, and their ids
+make up the detector set that decides whether a library is scanned again.
+The block has an animal detector's fields (`format` must be `rfdetr`) and
+two of its own: `classIndex`, the class kept among the model's class scores
+(1 is "person" in the general-purpose RF-DETR models, whose outputs score
+91 classes), and `suppressIoU`, above 0 and at most 1.
+
+- **It never fails the pack.** A block this build cannot read (an unknown
+  format, a missing or bad field, an `inputSize` above 2048, a `file` that
+  matches a detector's or the classifier's, ignoring case) leaves the people detector absent and
+  the reason in `SpeciesPackManifest.peopleDetectorProblem`; the rest of
+  the pack reads as before. No format bump: older apps ignore the block,
+  and download the people model listed for their engine without unpacking
+  it.
+- **Older installs are repaired.** Since an older app leaves
+  `<file>.<engine>.zip` in the pack folder, `SpeciesPackStore.installed`
+  unpacks such a leftover zip, once per store, after checking its size and
+  SHA-256 against the manifest. A zip that does not match or will not
+  unpack is logged and left, and the pack is returned without a people
+  model while it remains: a model folder beside it is not trusted.
+- **Outside the detector set.** Its id is not part of `detectorSetId`, so
+  adding or changing it scans nothing again for animals. The `maxBoxes`
+  limit a diver sets for animals does not apply to it.
+
+**The measured block.** The pack's people detector is the general-purpose
+RF-DETR Nano trained on COCO (Roboflow, Apache-2.0), credited as "RF-DETR
+Nano (COCO)". Its numbers come from a judged test set of 566 openly licensed
+Commons photos and video frames (slice 2 of #5887, spec
+`docs/design/specs/2026-12-18-divers-in-media-pack-design.md`):
+`inputSize` 384, `scoreThreshold` 0.35, `suppressIoU` 0.5, `maxBoxes` 12,
+id `rfdetr-nano-coco-person-384-20261218`. At that bar 90.5% of marks are
+real divers (95% interval 88.0% to 92.5%) and 85.3% of divers are found
+(82.4% to 87.7%); the bar is the lowest score at which at least 9 marks in
+10 are real. On frames from a maintainer's own dive videos the marks were as
+clean (92.9% real) but only 68.2% of divers were found; the maintainer kept
+0.35. A 576 px
+input found no more divers. Ropes and bags need no filter of their own: 3
+of the 652 marks at the bar were on gear. The measurement, its labels and how
+to rerun it are in the pack repository's `testdata/people/`.
+
+**Divers on photos (slice 3, spec
+`docs/design/specs/2026-12-19-divers-in-media-photos-design.md`).**
+
+- **A photo's diver check** is its own record in the device cache
+  database (`DiverChecks` and `DiverMarks`, cache version 29): the people
+  detector id that looked, when, and the boxes it found, best first, at
+  most 12. A photo whose people model failed or did not run gets no check
+  and is looked at again; one with nobody in it gets a check with no
+  marks. A people model that fails is off until the models load again, in
+  the engines and in the service, so no photo is read for it meanwhile,
+  and a diver call that throws never fails the photo's fish work. Checks
+  never sync: each device makes its own. They go with the photo, through
+  `IdentificationCleanup`; one whose photo a sync delete took during the
+  call is dropped as it is stored, and one whose photo a sync delete took
+  later, fish rows and all, goes in the local cache sweep.
+- **When a photo is checked**: on opening, as fish are, through
+  `MediaIdentificationService`. A fish analysis stores its diver boxes as
+  the check from the same pass; a photo whose fish run is current but
+  whose check is missing, or made with another people detector id, runs
+  only the people detector (`VisionEngine.detectPeople`, both engines).
+  "Find species" stores the boxes of what it analyses but never visits a
+  photo for its diver check alone, and nothing that counts photos as
+  checked changes.
+- **Person dots** (`PhotoDiverLayer`) mark each found diver no people tag
+  covers (a tag sharing more than half of the smaller box, each tag
+  covering only the one mark it overlaps most by IoU) and no
+  dismissal matches (IoU 0.5 or more). A person dot hides an unnamed fish
+  dot on the same diver, and goes on hiding it once the diver is named; a
+  named fish keeps its pill. Tapping one opens
+  the "Who is this?" picker: a person picked is held as a people tag on
+  the mark's box, and "Don't ask about this one" holds a dismissal, both
+  written on Save.
+- **Dismissals** sync, in `media_diver_dismissals` (schema v462), and go
+  with their photo; a duplicate merge carries them to the twin. A device matches one to its own marks by overlap,
+  never by id. "Analyse again" does not bring them back.
+- **The diver model in an installed pack**: a same-version republish that
+  adds the people block and its model is taken as a names change would
+  be, but the model itself is only offered, on the Marine life page
+  (`DiverModelOfferRow`), and downloaded when the diver asks. A pack is
+  offered it when it holds no people model or one other than the model
+  listed; a republish that changes the listed model drops the old one
+  first, so it is never run with the new numbers. A new install takes the
+  diver model with the rest of its engine's files, so it never sees the
+  offer.
+
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin
@@ -402,6 +525,27 @@ repository's `contract_test.py` fails while the two copies differ.
 The diver chooses how readily the app suggests a species (issue #4721),
 in Settings, Data, Photos and videos, Species identification. Eager is the
 default until the diver picks a level (issue #4789).
+The choice is the diver's, synced with the logbook in
+`diver_settings.marine_life_naming_level` (v456, issue #5844), so every
+device suggests, and counts in Species to review, the same species. Null
+means never chosen and reads as the default. The level syncs under its own
+clock, `marine_life_naming_level_hlc` (`SyncFactGroups.diverSettingsNamingLevel`),
+not the row's: under the row clock a device whose row was newer for another
+setting refused the older row that carried the level, and the two devices
+kept different levels. A peer on an older build sends no clock and never
+takes the level. A level the diver chooses outranks one carried over from
+a device's old preference (`marine_life_naming_level_adopted`) whatever the
+clocks say, and when twin settings rows collapse the winning level moves to
+the row kept with the clock it was chosen under (the row is queued, and the
+export takes pending rows, so no new clock is needed). A level-only change or
+adoption on a row with no row clock gives the row an honest one, from when it
+was last written. A device adopts the level it
+held as its own preference before v456 only when that level is not the
+default and the row holds none (the rule in `SettingsNotifier`'s load);
+while no diver exists that preference is the store.
+`awaitLevelInForce` waits for the diver's settings to load before it reads
+the level, so a reconcile at startup never decides at the placeholder's
+default.
 The design is in
 [the naming levels design](../design/specs/2026-11-18-marine-life-naming-levels-design.md).
 

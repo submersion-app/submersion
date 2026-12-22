@@ -13,6 +13,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_pick.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_ownership_end_field.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -247,10 +249,12 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                     child: Text(status.localizedName(l10n)),
                   ),
               ],
+              // With it when the item left the diver's hands (issue #5588).
               onChanged: (value) {
-                if (value != null) _session.set(gearStatusField, value);
+                if (value != null) setGearStatus(_session, value);
               },
             ),
+            GearOwnershipEndField(session: _session, units: units),
             const SizedBox(height: 16),
             // What the item is fitted to, for the child types only (v202).
             // Wishlist gear (#2025) cannot be fitted into anything yet.
@@ -333,7 +337,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                   child: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: _currency,
                     builder: (context, value, _) {
-                      final symbol = currencySymbol(value.text);
+                      final symbol = moneySymbol(value.text);
                       return TextField(
                         key: const ValueKey('equipment-purchase-price'),
                         controller: _price,

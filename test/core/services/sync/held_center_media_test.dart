@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/core/services/sync/held_media_releaser.dart';
 
 import '../../../helpers/changeset_test_helpers.dart';
 import '../../../helpers/test_database.dart';
@@ -134,6 +135,33 @@ void main() {
 
     expect(await HeldMediaStore().heldIds(), isEmpty);
     expect(await freshDeviceHas(cloud, 'shop'), isTrue);
+  });
+
+  // Issue #5272: a photo's records are link rows, so they are held with it
+  // and stamped again when it is released; else a peer gets the photo with
+  // no record, and its orphan sweep deletes it.
+  test('a held photo\'s links are held with it', () {
+    expect(
+      isHeldMediaRow('mediaOwnerLinks', {'mediaId': 'shop'}, {'shop'}),
+      isTrue,
+    );
+  });
+
+  test('releasing a held photo stamps its links again', () async {
+    await centerPhoto('shop');
+    final db = DatabaseService.instance.database;
+    await HeldMediaStore().hold({'shop'}, at: DateTime(2026));
+    await db.customStatement('DELETE FROM sync_records');
+
+    await HeldMediaReleaser(
+      db: db,
+      sync: SyncRepository(),
+    ).release(holding: false);
+
+    final pending = await (db.select(
+      db.syncRecords,
+    )..where((t) => t.entityType.equals('mediaOwnerLinks'))).get();
+    expect(pending.map((r) => r.recordId), ['shop:diveCenter:c1']);
   });
 
   test('a center photo is known by its own state as held', () {

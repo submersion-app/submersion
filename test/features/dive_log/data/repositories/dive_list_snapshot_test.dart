@@ -326,8 +326,8 @@ Future<void> _linkEveryRelation(AppDatabase db) async {
         TripsCompanion.insert(
           id: 'trip',
           name: 'Trip',
-          startDate: 0,
-          endDate: 0,
+          startDate: const Value(0),
+          endDate: const Value(0),
           createdAt: 0,
           updatedAt: 0,
         ),

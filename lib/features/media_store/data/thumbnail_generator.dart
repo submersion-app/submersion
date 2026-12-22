@@ -12,6 +12,17 @@ import 'package:submersion/features/media_store/data/image_resize_job.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/media_store/data/native_image_resize.dart';
 
+/// How many times [ThumbnailGenerator] asks a source that answers
+/// [UnavailableKind.stillFetching] before it gives up on the thumbnail.
+///
+/// A tile settles for "still loading" once a request outlives its budget
+/// (30 s), and a thumbnail made off a slow network share can take longer
+/// (issue #5587). The upload is not a tile and is not watched: going up
+/// without a thumbnail leaves every other device a placeholder for good, so
+/// it waits through several budgets. Each ask joins the request still
+/// running rather than starting another.
+const int kThumbnailStillFetchingAttempts = 10;
+
 /// Best-effort thumbnail production for the upload pipeline (design spec
 /// section 9 step 4). Only the gallery source hands back genuinely
 /// pre-compressed thumbnail bytes; everything else (including bookmark
@@ -23,13 +34,17 @@ class ThumbnailGenerator {
     required MediaSourceResolverRegistry registry,
     required MediaCacheStore cache,
     PdfThumbRenderer? pdfRenderer,
-  }) : _registry = registry,
+    int stillFetchingAttempts = kThumbnailStillFetchingAttempts,
+  }) : assert(stillFetchingAttempts > 0),
+       _stillFetchingAttempts = stillFetchingAttempts,
+       _registry = registry,
        _cache = cache,
        _pdfRenderer = pdfRenderer ?? PdfPageRenderer.renderFirstPageJpeg;
 
   final MediaSourceResolverRegistry _registry;
   final MediaCacheStore _cache;
   final PdfThumbRenderer _pdfRenderer;
+  final int _stillFetchingAttempts;
   final _log = LoggerService.forClass(ThumbnailGenerator);
 
   static const int maxDimension = 512;
@@ -38,10 +53,17 @@ class ThumbnailGenerator {
   Future<File?> generateFor(MediaItem item) async {
     try {
       final resolver = _registry.resolverFor(item.sourceType);
-      final data = await resolver.resolveThumbnail(
-        item,
-        target: Size(maxDimension.toDouble(), maxDimension.toDouble()),
-      );
+      final target = Size(maxDimension.toDouble(), maxDimension.toDouble());
+      var data = await resolver.resolveThumbnail(item, target: target);
+      for (
+        var asked = 1;
+        asked < _stillFetchingAttempts &&
+            data is UnavailableData &&
+            data.kind == UnavailableKind.stillFetching;
+        asked++
+      ) {
+        data = await resolver.resolveThumbnail(item, target: target);
+      }
       if (item.isDocument) {
         // Opaque documents have no thumbnail; PDFs get a page-1 render.
         if (!item.isPdf) return null;
@@ -70,6 +92,11 @@ class ThumbnailGenerator {
           // iOS/macOS): resize and re-encode so full-size bytes and their
           // EXIF/GPS never masquerade as a thumb.
           return await _resizeToJpeg(b, item.originalFilename);
+        case FileData(isPoster: false) when item.isVideo:
+          // The video itself, not a frame of it (issue #5587): no decoder
+          // reads it, and trying would read all of it, off a network share
+          // perhaps. A poster comes back marked as one.
+          return null;
         case FileData(file: final f):
           // Pass the PATH, not the bytes: the isolate reads the file itself,
           // so a 40 MB original never crosses the message channel and is

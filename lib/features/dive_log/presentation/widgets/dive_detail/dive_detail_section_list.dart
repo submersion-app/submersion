@@ -47,8 +47,10 @@ import 'package:submersion/features/media/presentation/widgets/dive_media_sectio
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/nav_track/presentation/widgets/nav_track_section.dart';
 import 'package:submersion/features/safety/domain/services/altitude_flag.dart';
+import 'package:submersion/features/safety/presentation/widgets/dive_incidents_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/private_content_scope.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_fade.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
@@ -152,11 +154,16 @@ class DiveDetailSectionList extends ConsumerWidget {
       return stored.isGauge;
     }
 
+    // A page captured for an export leaves out what never leaves the
+    // device, folded row and all.
+    final hidesPrivate = PrivateContentScope.hides(context);
+
     // Visible sections in configured order, minus gauge-hidden ones.
     final visible = [
       for (final section in sections)
         if ((section.visible || added.contains(section.id.name)) &&
-            !gaugeHides(section.id))
+            !gaugeHides(section.id) &&
+            !(hidesPrivate && section.id.isPrivate))
           section.id,
     ];
     final visibleIds = visible.toSet();
@@ -235,6 +242,9 @@ class DiveDetailSectionList extends ConsumerWidget {
           open,
         );
         if (content == null) continue;
+        // The rows sit flush, the first one a card gap under the header
+        // card. Every row draws, so the first one here is the first shown.
+        if (children.isEmpty) children.add(SizedBox(height: layout.sectionGap));
         children.add(
           _foldSection(
             context,
@@ -252,12 +262,12 @@ class DiveDetailSectionList extends ConsumerWidget {
       }
       final selfSpacing = _selfSpacingSections.contains(id);
       // A card that places its own gap only learns after build whether it
-      // has anything to show, so it ends a held pair before it is built: the
-      // gap it places depends on what is above it. Any other card is built
-      // first, so an empty one is skipped and the card after it is the next
-      // card instead (issue #4583).
+      // has anything to show, so it ends a held pair before it is built: it
+      // cannot take the space under the pair's shorter half, where it might
+      // draw nothing. Any other card is built first, so an empty one is
+      // skipped and the card after it is the next card instead (issue #4583).
       if (selfSpacing) flushPair();
-      final gap = selfSpacing && children.isNotEmpty ? layout.sectionGap : 0.0;
+      final gap = selfSpacing ? layout.sectionGap : 0.0;
       final content = _framed(
         id,
         _sectionContent(ref, id, gap, presence, stored, edit),
@@ -310,18 +320,20 @@ class DiveDetailSectionList extends ConsumerWidget {
   /// content to place it above.
   static const _selfSpacingSections = {
     DiveDetailSectionId.safetyReview,
+    DiveDetailSectionId.incidents,
     DiveDetailSectionId.tide,
     DiveDetailSectionId.sightings,
   };
 
-  /// Adds the gap that separates the next section from the one before it.
+  /// Adds the gap that separates the next section from the card above it.
   ///
-  /// Nothing is added above the first section: the header block's own
-  /// trailing gap already separates it. Every later section gets exactly one
-  /// [DiveDetailLayout.sectionGap], so the spacing between cards is even
-  /// wherever the diver puts them.
+  /// Every section gets exactly one [DiveDetailLayout.sectionGap] above it,
+  /// the first one included: the header card is the card above that one.
+  /// No section is told whether it is first, since that would depend on
+  /// whether a card above it that decides after build, such as the safety
+  /// review, has anything to show: when it had not, the first card that drew
+  /// sat two gaps under the header card (issue #5539).
   void _addSectionGap(List<Widget> children, DiveDetailLayout layout) {
-    if (children.isEmpty) return;
     children.add(SizedBox(height: layout.sectionGap));
   }
 

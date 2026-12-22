@@ -122,6 +122,13 @@ bool sameComputerModelAndSerial({
   );
 }
 
+/// Whether [a] and [b] name one computer model: alike once normalized, or
+/// one adds a vendor prefix to the other ('Shearwater Perdix 2' and
+/// 'Perdix 2'). A blank model matches nothing. The rule
+/// [sameComputerModelAndSerial] reads, for matchers that judge the serial
+/// their own way.
+bool sameComputerModel(String? a, String? b) => _sameModel(a, b);
+
 bool _sameModel(String? a, String? b) {
   final left = normalizeComputerIdentityPart(a);
   final right = normalizeComputerIdentityPart(b);

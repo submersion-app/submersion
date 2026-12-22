@@ -31,6 +31,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../helpers/deco_zone_analysis.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/disposing_provider_scope.dart';
+import '../../../../helpers/system_ui_calls.dart';
 
 class _FakeSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
@@ -623,17 +624,73 @@ void main() {
     );
     expect(uiModeCalls.last.arguments, 'SystemUiMode.immersiveSticky');
 
+    final opened = calls.length;
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
 
     expect(
-      calls
-          .lastWhere((c) => c.method == 'SystemChrome.setEnabledSystemUIMode')
-          .arguments,
-      'SystemUiMode.edgeToEdge',
-      reason: 'leaving the page must hand the system bars back',
+      [
+        for (final call in calls.skip(opened))
+          if (call.method.startsWith('SystemChrome.setEnabledSystemUI'))
+            '${call.method} ${call.arguments}',
+      ],
+      restoreSystemUiCalls,
+      reason:
+          'leaving the page must hand the system bars back, on Android 8 '
+          'and 9 too (#5987)',
     );
   });
+
+  testWidgets('closing the fullscreen profile restores system orientation', (
+    tester,
+  ) async {
+    final orientations = <List<Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setPreferredOrientations') {
+          orientations.add(call.arguments as List<Object?>);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(_wrap(_defaultOverrides()));
+    await tester.pumpAndSettle();
+    expect(orientations.last, contains('DeviceOrientation.landscapeLeft'));
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    // Nothing locks the app to portrait at launch, so neither does leaving.
+    expect(orientations.last, isEmpty);
+  }, variant: TargetPlatformVariant.mobile());
+
+  // The page allows portrait, so the header must fit the narrowest phones.
+  // The folded iPhone Duo keeps its outer display in portrait and reserves
+  // a column on the right for its vertical bars.
+  for (final (name, size, rightInset) in [
+    ('a 320 pt phone', const Size(320, 568), 0.0),
+    ('an iPhone mini', const Size(375, 812), 0.0),
+    ('the folded iPhone Duo', const Size(466, 678), 95.0),
+  ]) {
+    testWidgets('the header fits in portrait on $name', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.padding = FakeViewPadding(right: rightInset);
+      tester.view.viewPadding = tester.view.padding;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(_wrap(_defaultOverrides()));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('a chart selection at time 0 seeks playback to 00:00', (
     tester,

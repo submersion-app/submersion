@@ -8,6 +8,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
+import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
@@ -753,7 +754,8 @@ class TripCylinderRepository {
           SELECT t.id AS tank_id, t.dive_id,
                  COALESCE(d.entry_time, d.dive_date_time) AS entry_ms,
                  d.diver_id, v.name AS diver_name, s.name AS site_name,
-                 t.tank_order, t.computer_id, t.source_id
+                 t.tank_order, t.computer_id, t.source_id,
+                 t.shared_computer_ids
           FROM dive_tanks t
           JOIN dives d ON d.id = t.dive_id
           LEFT JOIN divers v ON v.id = d.diver_id
@@ -763,6 +765,9 @@ class TripCylinderRepository {
             -- A suit inflation bottle breathes from no slot because it is
             -- not breathed at all, so it is no gap (issue #4243).
             AND ${breathingTankSql('t')}
+            -- Nor is a surface supply hose, which never holds a slot
+            -- (issue #5753).
+            AND t.tank_role IS NOT '${TankRole.surfaceSupply.name}'
             AND (t.trip_cylinder_id IS NULL
                  OR t.trip_cylinder_id NOT IN (${accountedSlotIdsSql('?1')}))
           ORDER BY entry_ms ASC, t.dive_id ASC, t.tank_order ASC
@@ -793,6 +798,9 @@ class TripCylinderRepository {
           tankOrder: r.read<int>('tank_order'),
           computerId: r.readNullable<String>('computer_id'),
           sourceId: r.readNullable<String>('source_id'),
+          sharedComputerIds: decodeSharedComputerIds(
+            r.readNullable<String>('shared_computer_ids'),
+          ),
         ),
     ];
   }

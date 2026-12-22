@@ -82,9 +82,7 @@ class AccountDeduplicator {
 
   Future<void> _run() async {
     final all = await _accounts.getAll();
-    final candidates = all
-        .where((a) => a.kind != AccountKind.adobeLightroom)
-        .toList();
+    final candidates = all.where((a) => !a.kind.isMediaConnector).toList();
     if (candidates.isEmpty) return;
 
     // Anchors first, so references are repointed before anything is deleted.
@@ -119,7 +117,7 @@ class AccountDeduplicator {
     final id = await _syncRepository.getSyncAccountId();
     if (id == null) return null;
     final row = await _accounts.getById(id);
-    if (row == null || row.kind == AccountKind.adobeLightroom) return null;
+    if (row == null || row.kind.isMediaConnector) return null;
     // A deterministic row is canonical for its own config: the legacy blob
     // may name another row (a switch cut short before the account was
     // persisted), and adopting onto that would overwrite a live row.
@@ -145,7 +143,7 @@ class AccountDeduplicator {
     final id = _prefs.getString(_mediaAccountIdKey);
     if (id == null) return null;
     final row = await _accounts.getById(id);
-    if (row == null || row.kind == AccountKind.adobeLightroom) return null;
+    if (row == null || row.kind.isMediaConnector) return null;
     if (isDeterministicAccountId(row.id)) return row.id;
 
     final canonical = await _canonicalIdFor(row, _mediaS3);
@@ -218,6 +216,21 @@ class AccountDeduplicator {
     if (nickname != null &&
         (await _accounts.getById(canonicalId))?.nickname == null) {
       await _accounts.setNickname(canonicalId, nickname);
+    }
+    // So does the account it signed in to, which a sign-in is checked
+    // against, unless the canonical row already has its own. Without a
+    // clock: this runs at launch, before the first pull, where a fresh stamp
+    // would let a stale copy of a row a peer already published undo the
+    // peer's newer edit. Every device collapses the same rows, so each
+    // carries the id itself.
+    final providerAccountId = row.providerAccountId;
+    if (providerAccountId != null) {
+      await _accounts.setProviderAccountId(
+        canonicalId,
+        providerAccountId,
+        onlyIfUnset: true,
+        stamp: false,
+      );
     }
     if (_established.contains(row.id)) {
       await _established.add(canonicalId);

@@ -53,6 +53,8 @@ When you log a dive, or unlock one to edit it, the dive's **Buddies** card has a
 
 **Add custom role...** creates your own role on the spot; **No role** leaves it blank. Custom roles are managed in **Settings > Manage > Dive Roles**, where you can also hide built-in roles you never use.
 
+On the same page you can put the roles in your own order: drag a role by its handle to move it, built-in and custom roles mixed, so the roles you use most sit at the top. The role pickers follow that order, and so does the **Buddies** card of a dive, which lists the people by their role and then by name (someone with several roles is listed under the one highest in your order). **Reset to default order** in the top bar puts the built-in roles first again; **Undo** in the message that follows brings your order back. Each diver profile keeps its own order.
+
 Your own role on the dive is set the same way, with **Set my role** (shown as **Me** in the picker).
 
 Selected buddies appear as chips on the **Buddies** card, each showing the person's name and roles. Tap a chip to change the roles; tap the X to remove the buddy from the dive. **Add New Buddy** creates a buddy record without leaving the dive.
@@ -164,7 +166,7 @@ The dive center detail page shows a list of all the dives you have logged with t
 
 ## How buddies and centers surface in Insights
 
-The **Social** dashboard in [Insights](statistics.md) shows your solo and buddy dives, the buddies you dive with most, and the dive centers you have dived with most. **Connections** maps how your buddies, sites and gear link through your dives.
+The **Social** dashboard in [Insights](statistics.md) shows your solo and buddy dives, your own role on your dives, the roles the people you dived with held, the buddies you dive with most, and the dive centers you have dived with most. **Connections** maps how your buddies, sites and gear link through your dives.
 
 ## See also
 

@@ -6,6 +6,7 @@ import 'package:submersion/features/courses/presentation/pages/course_edit_route
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -25,12 +26,12 @@ import 'package:submersion/shared/widgets/master_detail/list_position_restorer.d
 import 'package:submersion/shared/widgets/master_detail/master_detail_form_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
-import 'package:submersion/shared/widgets/section_title_toggle.dart';
 import 'package:submersion/shared/widgets/sort_bottom_sheet.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_card.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_status_filter_chips.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/shared/widgets/section_header_title.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
@@ -49,6 +50,10 @@ import 'package:submersion/features/settings/presentation/providers/list_arrange
 
 /// Content widget for the course list
 class CourseListContent extends ConsumerStatefulWidget {
+  /// How many actions the phone app bar shows, for Training to reserve room
+  /// for the widest of its tabs' bars (#5947).
+  static const int phoneActionCount = 4;
+
   final void Function(String?)? onItemSelected;
   final String? selectedId;
   final bool showAppBar;
@@ -259,74 +264,101 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
       selectableIds: visibleIds,
       child: ValueListenableBuilder<SelectionState>(
         valueListenable: _selection,
-        builder: (context, selection, _) => Scaffold(
-          appBar: _pinAppBar(
-            selection.isActive
-                ? _buildSelectionBar(visibleCourses, SelectionBarShell.appBar)
-                : _buildPhoneAppBar(
-                    context,
-                    actions: [
-                      IconButton(
-                        icon: const Icon(Icons.sort),
-                        tooltip: context.l10n.courses_action_sort,
-                        onPressed: () => _showSortSheet(context),
+        builder: (context, selection, _) => LayoutBuilder(
+          builder: (context, constraints) {
+            final actions = _phoneActions(context);
+            final header = widget.headerTitle;
+            final chips = _buildFilterChips(context, inBar: true);
+            final inlineChips = chips.asInline(context);
+            // At compact height the chips join the switch's row (#5947). They
+            // stay out of the body while selecting, when the selection bar
+            // has the row, so starting a selection does not push the list
+            // down under the finger.
+            final chipsLeaveBody =
+                header != null &&
+                sectionHeaderHoldsInline(
+                  context,
+                  header: header,
+                  actionCount: actions.length,
+                  width: constraints.maxWidth,
+                  inline: inlineChips,
+                );
+            return Scaffold(
+              appBar: _pinAppBar(
+                selection.isActive
+                    ? _buildSelectionBar(
+                        visibleCourses,
+                        SelectionBarShell.appBar,
+                      )
+                    : _buildPhoneAppBar(
+                        context,
+                        actions: actions,
+                        width: constraints.maxWidth,
+                        inline: chipsLeaveBody ? inlineChips : null,
                       ),
-                      EntitySearchAction(
-                        subject: QuerySubject.courses,
-                        active: ref.watch(courseFilterProvider).query != null,
-                      ),
-                      QueryFilterButton(
-                        active: ref.watch(courseFilterProvider).query != null,
-                        onPressed: _openQueryFilter,
-                      ),
-                      PopupMenuButton<String>(
-                        icon: const Icon(Icons.more_vert),
-                        onSelected: (value) {
-                          if (value.startsWith('view_')) {
-                            final mode = ListViewMode.fromName(
-                              value.replaceFirst('view_', ''),
-                            );
-                            ref
-                                .read(settingsProvider.notifier)
-                                .setCourseListViewMode(mode);
-                          }
-                        },
-                        itemBuilder: (context) {
-                          final currentMode = ref.read(
-                            courseListViewModeProvider,
-                          );
-                          return [
-                            ...selectItemsMenuEntries(
-                              context,
-                              onSelect: _selection.enterExplicit,
-                            ),
-                            ...ListViewModeToggle.menuItems(
-                              context,
-                              currentMode: currentMode,
-                              modes: const [
-                                ListViewMode.detailed,
-                                ListViewMode.table,
-                              ],
-                            ),
-                          ];
-                        },
-                      ),
-                    ],
-                  ),
-          ),
-          body: Column(
-            children: [
-              _buildFilterChips(context),
-              Expanded(child: buildContent()),
-            ],
-          ),
-          floatingActionButton: selection.isActive
-              ? null
-              : widget.floatingActionButton,
+              ),
+              body: Column(
+                children: [
+                  if (!chipsLeaveBody) _buildFilterChips(context),
+                  Expanded(child: buildContent()),
+                ],
+              ),
+              floatingActionButton: selection.isActive
+                  ? null
+                  : widget.floatingActionButton,
+            );
+          },
         ),
       ),
     );
   }
+
+  /// The phone app bar's actions, [CourseListContent.phoneActionCount] of
+  /// them.
+  List<Widget> _phoneActions(BuildContext context) {
+    final actions = _phoneActionList(context);
+    assert(actions.length == CourseListContent.phoneActionCount);
+    return actions;
+  }
+
+  List<Widget> _phoneActionList(BuildContext context) => [
+    IconButton(
+      icon: const Icon(Icons.sort),
+      tooltip: context.l10n.courses_action_sort,
+      onPressed: () => _showSortSheet(context),
+    ),
+    EntitySearchAction(
+      subject: QuerySubject.courses,
+      active: ref.watch(courseFilterProvider).query != null,
+    ),
+    QueryFilterButton(
+      active: ref.watch(courseFilterProvider).query != null,
+      onPressed: _openQueryFilter,
+    ),
+    PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert),
+      onSelected: (value) {
+        if (value.startsWith('view_')) {
+          final mode = ListViewMode.fromName(value.replaceFirst('view_', ''));
+          ref.read(settingsProvider.notifier).setCourseListViewMode(mode);
+        }
+      },
+      itemBuilder: (context) {
+        final currentMode = ref.read(courseListViewModeProvider);
+        return [
+          ...selectItemsMenuEntries(
+            context,
+            onSelect: _selection.enterExplicit,
+          ),
+          ...ListViewModeToggle.menuItems(
+            context,
+            currentMode: currentMode,
+            modes: const [ListViewMode.detailed, ListViewMode.table],
+          ),
+        ];
+      },
+    ),
+  ];
 
   /// The filtered courses, sorted. Shared by the list and by the pruning in
   /// [build] so the selection never holds a course the filter has hidden.
@@ -544,10 +576,13 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
       widget.headerTitle?.pinAppBar(bar) ?? bar;
 
   /// The phone app bar: the plain title with its actions beside it, or a
-  /// [SectionHeaderTitle] with the actions on a row under it.
+  /// [SectionHeaderTitle] laid out by [sectionHeaderPhoneAppBar], which
+  /// takes [inline] at compact height.
   AppBar _buildPhoneAppBar(
     BuildContext context, {
     required List<Widget> actions,
+    required double width,
+    SectionHeaderInline? inline,
   }) {
     final subtitle = courseListCountLabel(context, ref);
     final header = widget.headerTitle;
@@ -561,11 +596,13 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
         actions: actions,
       );
     }
-    return AppBar(
-      titleSpacing: SectionTitleToggle.appBarTitleSpacing,
-      toolbarHeight: header.appBarHeight(context, subtitle),
-      title: header.build(context, SectionHeaderSlot.appBar, subtitle),
-      bottom: sectionHeaderActionsRow(actions),
+    return sectionHeaderPhoneAppBar(
+      context,
+      header: header,
+      subtitle: subtitle,
+      actions: actions,
+      width: width,
+      inline: inline,
     );
   }
 
@@ -665,64 +702,22 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
     );
   }
 
-  Widget _buildFilterChips(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final status = ref.watch(courseFilterProvider).status;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            FilterChip(
-              label: Text(context.l10n.courses_filter_all),
-              selected: status == CourseStatusFilter.all,
-              onSelected: (selected) {
-                if (selected) _setStatus(CourseStatusFilter.all);
-              },
-            ),
-            const SizedBox(width: 8),
-            FilterChip(
-              avatar: Icon(
-                Icons.pending_outlined,
-                size: 18,
-                color: status == CourseStatusFilter.inProgress
-                    ? colorScheme.onPrimaryContainer
-                    : null,
-              ),
-              label: Text(context.l10n.courses_status_inProgress),
-              selected: status == CourseStatusFilter.inProgress,
-              onSelected: (selected) {
-                if (selected) _setStatus(CourseStatusFilter.inProgress);
-              },
-            ),
-            const SizedBox(width: 8),
-            FilterChip(
-              avatar: Icon(
-                Icons.check_circle_outline,
-                size: 18,
-                color: status == CourseStatusFilter.completed
-                    ? colorScheme.onPrimaryContainer
-                    : null,
-              ),
-              label: Text(context.l10n.courses_status_completed),
-              selected: status == CourseStatusFilter.completed,
-              onSelected: (selected) {
-                if (selected) _setStatus(CourseStatusFilter.completed);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  /// The status chips (#2365): a row of their own over the list, or with
+  /// [inBar] the strip the phone app bar holds at compact height (#5947).
+  CourseStatusFilterChips _buildFilterChips(
+    BuildContext context, {
+    bool inBar = false,
+  }) => CourseStatusFilterChips(
+    status: ref.watch(courseFilterProvider).status,
+    onSelected: _setStatus,
+    inBar: inBar,
+  );
 
   Widget _buildCourseList(BuildContext context, List<Course> courses) {
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.read(courseListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final c in courses) c.id],
         currentKey: widget.selectedId ?? ref.watch(highlightedCourseIdProvider),
@@ -768,56 +763,71 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
     if (filter.query != null) {
       return QueryNoMatchState(onClear: () => _setQuery(null));
     }
-    final colorScheme = Theme.of(context).colorScheme;
     final message = switch (filter.status) {
       CourseStatusFilter.inProgress => context.l10n.courses_empty_noInProgress,
       CourseStatusFilter.completed => context.l10n.courses_empty_noCompleted,
       CourseStatusFilter.all => context.l10n.courses_empty_title,
     };
 
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.school_outlined,
-            size: 64,
-            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            context.l10n.courses_empty_subtitle,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-            ),
-          ),
-          // Hidden beside an open form: it reads as the form's submit button
-          // but only reopens the create form (issue #3192).
-          if (filter.status == CourseStatusFilter.all &&
-              !MasterDetailFormScope.isFormOpenOf(context)) ...[
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: () {
-                if (ResponsiveBreakpoints.isMasterDetail(context)) {
-                  final routerState = GoRouterState.of(context);
-                  context.go('${routerState.uri.path}?mode=new');
-                } else {
-                  openNewCourse(context);
-                }
-              },
-              icon: const Icon(Icons.add),
-              label: Text(context.l10n.courses_empty_button),
-            ),
-          ],
-        ],
+    // Scrolls where it is taller than the room under the header, as on a
+    // phone in landscape (#5947), and stays centred where it fits.
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Center(child: _emptyStateColumn(context, filter, message)),
+        ),
       ),
+    );
+  }
+
+  Widget _emptyStateColumn(
+    BuildContext context,
+    CourseFilterState filter,
+    String message,
+  ) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.school_outlined,
+          size: 64,
+          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          message,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          context.l10n.courses_empty_subtitle,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+          ),
+        ),
+        // Hidden beside an open form: it reads as the form's submit button
+        // but only reopens the create form (issue #3192).
+        if (filter.status == CourseStatusFilter.all &&
+            !MasterDetailFormScope.isFormOpenOf(context)) ...[
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () {
+              if (ResponsiveBreakpoints.isMasterDetail(context)) {
+                final routerState = GoRouterState.of(context);
+                context.go('${routerState.uri.path}?mode=new');
+              } else {
+                openNewCourse(context);
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.courses_empty_button),
+          ),
+        ],
+      ],
     );
   }
 

@@ -3,9 +3,11 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/text_sort.dart';
@@ -60,7 +62,7 @@ class MediaPeopleRepository {
         _db.select(p).join([
             leftOuterJoin(b, b.id.equalsExp(p.buddyId), useColumns: false),
           ])
-          ..addColumns([b.name])
+          ..addColumns([b.name, b.nameSuffix])
           ..where(
             p.mediaId.equals(mediaId) & _namesSomeone & _ownedBy(diverId),
           );
@@ -68,7 +70,11 @@ class MediaPeopleRepository {
       for (final row in await query.get())
         MediaPersonChip(
           tag: _tagFromRow(row.readTable(p)),
-          buddyName: row.read(b.name),
+          // With the suffix, so same-named buddies are told apart (#5795).
+          buddyName: switch (row.read(b.name)) {
+            null => null,
+            final name => buddyLabel(name, row.read(b.nameSuffix)),
+          },
         ),
     ];
     chips.sort(_compareChips);
@@ -236,15 +242,7 @@ class MediaPeopleRepository {
               _db.mediaPeople.mediaId.equalsExp(m.id),
               useColumns: false,
             ),
-            leftOuterJoin(
-              _db.mediaEnrichment,
-              _db.mediaEnrichment.mediaId.equalsExp(m.id),
-            ),
-            leftOuterJoin(
-              _db.dives,
-              _db.dives.id.equalsExp(m.diveId),
-              useColumns: false,
-            ),
+            leftOuterJoin(_db.mediaEnrichment, enrichmentJoinOn(_db)),
           ])
           ..where(
             _db.mediaPeople.buddyId.equals(buddyId) & _diverScope(diverId),
@@ -316,7 +314,7 @@ class MediaPeopleRepository {
 
   Expression<bool> _diverScope(String? diverId) {
     if (diverId == null) return const Constant(true);
-    return (_db.media.diveId.isNull() | _db.dives.diverId.equals(diverId)) &
+    return MediaOwnerLinkRepository.onNoDiveOrDiversDive(_db, diverId) &
         VisibilityFilter.tripMediaVisibleTo(_db, _db.media, diverId);
   }
 

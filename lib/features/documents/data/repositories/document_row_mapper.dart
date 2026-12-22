@@ -4,7 +4,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/domain/entities/document_page.dart';
 
-/// SQL column of each non-personal owner kind.
+/// The `document_owner_links` column of each non-personal owner kind.
 const Map<DocumentOwnerKind, String> kDocumentOwnerColumns = {
   DocumentOwnerKind.dive: 'dive_id',
   DocumentOwnerKind.site: 'site_id',
@@ -19,30 +19,16 @@ const Map<DocumentOwnerKind, String> kDocumentOwnerColumns = {
 DateTime? _date(int? ms) =>
     ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
 
-/// The first owner link set on [r]; none means personal.
-DocumentOwner ownerOfRow(DocumentRow r) {
-  final links = <DocumentOwnerKind, String?>{
-    DocumentOwnerKind.dive: r.diveId,
-    DocumentOwnerKind.site: r.siteId,
-    DocumentOwnerKind.trip: r.tripId,
-    DocumentOwnerKind.equipment: r.equipmentId,
-    DocumentOwnerKind.course: r.courseId,
-    DocumentOwnerKind.certification: r.certificationId,
-    DocumentOwnerKind.buddy: r.buddyId,
-    DocumentOwnerKind.diveCenter: r.diveCenterId,
-  };
-  for (final e in links.entries) {
-    final id = e.value;
-    if (id != null) return DocumentOwner(e.key, id);
-  }
-  return const DocumentOwner.personal();
-}
-
-Document documentFromRow(DocumentRow r) => Document(
+/// The document of row [r], filed under [owners] (link rows, issue #5272;
+/// hydrate a list with `withDocumentOwners`).
+Document documentFromRow(
+  DocumentRow r, {
+  List<DocumentOwner> owners = const [],
+}) => Document(
   id: r.id,
   diverId: r.diverId,
   sharedLibraryId: r.sharedLibraryId,
-  owner: ownerOfRow(r),
+  owners: owners,
   type: DocumentType.fromStorage(r.type),
   title: r.title,
   issuer: r.issuer,
@@ -60,21 +46,14 @@ Document documentFromRow(DocumentRow r) => Document(
 
 /// The row for [d]. Insurance-only fields are dropped for other types, so
 /// a type change never leaves a stale primary flag or phone behind.
+///
+/// The owners are not columns: they are written as link rows (issue #5272).
 DocumentsCompanion documentCompanion(Document d, {required int updatedAt}) {
-  String? link(DocumentOwnerKind k) => d.owner.kind == k ? d.owner.id : null;
   final insurance = d.type == DocumentType.insurance;
   return DocumentsCompanion(
     id: Value(d.id),
     diverId: Value(d.diverId),
     sharedLibraryId: Value(d.sharedLibraryId),
-    diveId: Value(link(DocumentOwnerKind.dive)),
-    siteId: Value(link(DocumentOwnerKind.site)),
-    tripId: Value(link(DocumentOwnerKind.trip)),
-    equipmentId: Value(link(DocumentOwnerKind.equipment)),
-    courseId: Value(link(DocumentOwnerKind.course)),
-    certificationId: Value(link(DocumentOwnerKind.certification)),
-    buddyId: Value(link(DocumentOwnerKind.buddy)),
-    diveCenterId: Value(link(DocumentOwnerKind.diveCenter)),
     type: Value(d.type.storage),
     title: Value(d.title),
     issuer: Value(d.issuer),

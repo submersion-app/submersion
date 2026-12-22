@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -41,22 +42,63 @@ class DiveSignaturesSection extends ConsumerWidget {
   final Dive dive;
   final EditSession<Dive>? editing;
 
+  /// What [session] holds of [list]: in the open card ([open]) always,
+  /// elsewhere once the sitting has changed it. Null reads the stored rows.
+  static List<T>? _held<T>(
+    EditSession<Dive>? session,
+    SittingList<Dive, T> list, {
+    required bool open,
+  }) {
+    if (session == null) return null;
+    if (open || list.isChanged(session)) return list.current(session);
+    return null;
+  }
+
+  /// Whether the buddies' signatures draw anything for dive [diveId], as
+  /// the closed card in [session] (or the locked page, without one) draws
+  /// them.
+  ///
+  /// The buddy card draws nothing for a dive without buddies, or when
+  /// either of its reads fails. It draws a placeholder while the buddies
+  /// first load, so it counts as shown until then. A reload keeps the last
+  /// answer: `value` holds it through one driven by a dependency, where
+  /// `valueOrNull` reads as loading and the placeholder would flicker in
+  /// and out. The section list asks this too, so a Signatures card that
+  /// would draw nothing takes no gap (issue #5539).
+  ///
+  /// Watches providers, so call it from a widget's `build`.
+  static bool watchBuddiesShow(
+    WidgetRef ref,
+    String diveId,
+    EditSession<Dive>? session, {
+    bool open = false,
+  }) {
+    final heldBuddies = _held(session, diveBuddiesList, open: open);
+    final heldSignatures = _held(session, diveSignaturesList, open: open);
+    final hasBuddies = heldBuddies != null
+        ? heldBuddies.isNotEmpty
+        : ref.watch(
+            buddiesForDiveProvider(diveId).select(
+              (async) => !async.hasError && (async.value?.isNotEmpty ?? true),
+            ),
+          );
+    final signaturesFailed =
+        heldSignatures == null &&
+        ref.watch(
+          buddySignaturesForDiveProvider(
+            diveId,
+          ).select((async) => async.hasError),
+        );
+    return hasBuddies && !signaturesFailed;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final editing = this.editing;
     final session = editing ?? RecordEditScope.maybeOf<Dive>(context)?.session;
-    // What the sitting holds: in the open card always, elsewhere once it
-    // has changed them.
-    List<T>? held<T>(SittingList<Dive, T> list) {
-      if (session == null) return null;
-      if (editing != null || list.isChanged(session)) {
-        return list.current(session);
-      }
-      return null;
-    }
-
-    final heldBuddies = held(diveBuddiesList);
-    final heldSignatures = held(diveSignaturesList);
+    final open = editing != null;
+    final heldBuddies = _held(session, diveBuddiesList, open: open);
+    final heldSignatures = _held(session, diveSignaturesList, open: open);
     final buddies = _withoutPencil(
       editing != null,
       BuddySignaturesSection(
@@ -71,28 +113,9 @@ class DiveSignaturesSection extends ConsumerWidget {
     );
     if (dive.courseIds.isEmpty) return buddies;
 
-    // The buddy card draws nothing for a dive without buddies, or when
-    // either of its reads fails, so its gap must go with it or the
-    // instructor's card starts 24px down. It draws a placeholder while the
-    // buddies first load, so it counts as shown until then. A reload keeps
-    // the last answer: `value` holds it through one driven by a dependency,
-    // where `valueOrNull` reads as loading and the placeholder and its gap
-    // would flicker in and out.
-    final hasBuddies = heldBuddies != null
-        ? heldBuddies.isNotEmpty
-        : ref.watch(
-            buddiesForDiveProvider(dive.id).select(
-              (async) => !async.hasError && (async.value?.isNotEmpty ?? true),
-            ),
-          );
-    final signaturesFailed =
-        heldSignatures == null &&
-        ref.watch(
-          buddySignaturesForDiveProvider(
-            dive.id,
-          ).select((async) => async.hasError),
-        );
-    final buddiesShow = hasBuddies && !signaturesFailed;
+    // When the buddy card draws nothing its gap must go with it, or the
+    // instructor's card starts a card gap down.
+    final buddiesShow = watchBuddiesShow(ref, dive.id, session, open: open);
     // The card's pencil goes on the first title row shown: the buddies'
     // when they show, else the training signature's.
     final training = _withoutPencil(
@@ -111,7 +134,11 @@ class DiveSignaturesSection extends ConsumerWidget {
     );
     if (!buddiesShow) return training;
     return FillLastColumn(
-      children: [buddies, const SizedBox(height: 24), training],
+      children: [
+        buddies,
+        const SizedBox(height: CardSpacing.gap),
+        training,
+      ],
     );
   }
 }

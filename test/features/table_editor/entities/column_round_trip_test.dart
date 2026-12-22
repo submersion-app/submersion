@@ -134,6 +134,7 @@ void main() {
       setpointDeco: 1.4,
       diluentGas: const GasMix(o2: 18, he: 45),
       scrubber: const ScrubberInfo(type: 'Sofnolime', ratedMinutes: 180),
+      exposureProtection: ExposureProtection.semiDry,
       notes: 'A note',
       weights: const [
         DiveWeight(

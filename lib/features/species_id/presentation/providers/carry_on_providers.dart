@@ -23,12 +23,14 @@ import 'package:submersion/features/media_store/presentation/providers/kept_copi
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/species_id/data/services/background_holds.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/data/services/run_media_resolvers.dart';
 import 'package:submersion/features/species_id/data/services/unfinished_scan_sweep.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 const _log = LoggerService('CarryOnScans');
@@ -113,7 +115,9 @@ Future<String?> onDeviceVideoPathOf(Ref ref, MediaItem item) async {
 /// read through its bookmark, and one that no longer opens reads as
 /// nothing.
 Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) async {
-  final access = ref.read(videoFileAccessProvider);
+  // A scan carrying on is not the diver's request: it never mounts a share
+  // a bookmark points at (issue #5546).
+  final access = ref.read(backgroundVideoFileAccessProvider);
   final found = await storedVideoReaderOf(
     item,
     pathOf: (item) => onDeviceVideoPathOf(ref, item),
@@ -207,10 +211,16 @@ final unfinishedScanResumerProvider = Provider<Future<int> Function()>(
     final places = <String, Future<DivePlace>>{};
     return resumeUnfinishedScans(
       databaseGeneration: () => DatabaseService.instance.generation,
-      available: () async =>
-          marineLifeIdEnabled &&
-          visionVideoRuns(defaultTargetPlatform) &&
-          await ref.read(installedSpeciesPackProvider.future) != null,
+      available: () async {
+        // On Linux, video scanning waits on ffmpeg, looked for at startup
+        // without blocking it; look here too so this runs on the answer.
+        if (ref.read(isLinuxPlatformProvider)) {
+          await ref.read(ffmpegProbeProvider)();
+        }
+        return marineLifeIdEnabled &&
+            visionVideoRuns(defaultTargetPlatform) &&
+            await ref.read(installedSpeciesPackProvider.future) != null;
+      },
       deviceId: syncDeviceIdOrNull,
       cutoff: () => ref.read(carryOnCutoffProvider.future),
       unfinished: ref

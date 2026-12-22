@@ -31,7 +31,7 @@ Each entry carries a common name, optional scientific name, taxonomy class, desc
 
 ### Adding a custom species
 
-1. Open the catalog (**Settings > Manage > Species**, or **Manage catalog** on the Species page) and add a species. It opens on its own page, unlocked.
+1. Open the catalog (**Settings > Manage > Species**, or **Manage catalog** in the Species page's menu) and add a species. It opens on its own page, unlocked.
 2. In its header, **Look up online** searches iNaturalist by common or scientific name and fills in the details from the result.
 3. Enter or correct the common name (required), scientific name, taxonomy class, description and category.
 4. Tap **Save**. The species is immediately available when you log a sighting.
@@ -48,24 +48,45 @@ If you later realize the identification was wrong, open the species, tap the loc
 
 You can add as many sightings as you like to a single dive.
 
+### Changing the species of a sighting
+
+A sighting recorded under the wrong species can be corrected without logging it again.
+
+1. Unlock the dive and tap the sighting on the **Species** card.
+2. Tap the species name at the top of the sheet (it has a swap icon) and pick the right species.
+3. Tap **Save Changes**.
+
+Only the species changes. The count or abundance, the time, the notes and the links to photo tags stay. Photos and videos tagged through that sighting change species with it.
+
+If the dive already has a sighting of the new species, the two are merged, and Submersion asks first. It names the photos that are affected. Once you confirm, the list shows the species only once; the merge is kept when you save the dive and dropped if you cancel. The merged sighting gets:
+
+- the counts added together when both are exact counts; a **Seen** sighting gives way to the other one, and otherwise the larger of the two abundance groups (**Single**, **Few**, **Many**, **Abundant**) is kept, an exact count first counted in its group;
+- both notes, one under the other;
+- the earlier of the two times;
+- the photo tags of both.
+
 > [!TIP]
 > If you are not sure of the species, log it under **Other** and add a description in the notes. You can come back and update the species once you have confirmed the identification.
 
 ### The Species page
 
-**Species** in the navigation is your life list: every species you have seen, as a card showing its best picture. The picture is the cover you chose, else the largest crop the identification model cut from your photos and videos, else your newest tagged photo, else the category's colour and icon.
+**Species** in the navigation is your life list: every species you have seen, as a grid of small tiles, each its best picture with the name under it. The picture is the cover you chose, else the largest crop the identification model cut from your photos and videos, else your newest tagged photo, else the category's colour and icon.
 
-The header counts your species and the ones new this calendar year, with a line of how the list has grown. It always describes the whole list, whatever you search or filter.
+A row of chips stays at the top while the list scrolls: **All** and each category with species in it, each with how many tapping it shows. Tap a category to show only it, and tap it again to go back to All. At the end of the row, a chip counts the species that still have no picture; tap it to show only those.
 
-The search icon opens a search row, as on the other lists, and the filter narrows the cards with a query. Below the header, one row holds the rest: a chip with the number of species that still have no picture (tap it to show only those), the sort menu, **Group by** and the list button. **Group by** sets the cards out by **Category** (the default: a scrolling shelf per category), **Year first seen**, **Trip** or **Site**; a species seen on several trips or sites appears under each, marked **First seen here** where you first logged it. A shelf's **See all** shows that category as one grid, with a chip to clear it; your grouping comes back when you do. The list button switches to compact rows. This device remembers your grouping and the list choice.
+Under the chips, one line counts your species and the ones new this calendar year. It always describes the whole list, whatever you search or filter. Tap it to open the life list summary: your totals, how the list has grown, and your newest additions. On a wide window the summary sits beside the list, and the line brings it back after you open a species.
 
-A card's badge says what stands out: **New** (first seen in the last 90 days), **Seen once**, **Not seen lately** (over two years) or **Mastered** (see ID practice below).
+The search icon opens a search row, as on the other lists, and the filter narrows the tiles with a query. Below the life list line, **Sort** and **Group** each show what they are set to, and the last button switches between tiles and compact rows. **Group** sets the list out by **Year first seen**, **Trip** or **Site**, or not at all (the default); a species seen on several trips or sites appears under each, marked **First seen here** where you first logged it. This device remembers your grouping and the rows choice.
+
+A tile marks a species first seen in the last 90 days as **New**. Its other standing (**Seen once**, **Not seen lately** for over two years, or **Mastered**, see ID practice below) shows with the facts on its page.
+
+**Practice**, the **Species map** and **Manage catalog** are in the menu at the top of the page.
 
 ### A species' page
 
 A species' page opens on a large picture of the animal. For a crop of a photo, the page shows the original photo zoomed to the animal, so it stays sharp; when the original is not on this device it shows the stored crop. Below it, a strip holds every crop of the species, one per photo, newest first. Tap one to open the photo, or the video at the moment the animal appears. Long-press (or right-click) a crop to **Use as cover**, or to **Remove cover**. Covers are yours alone and sync to your other devices.
 
-Then come the facts (dives, sites, first and last seen), the description, **Where seen**, and **Depth and season**: a band of the depths you photographed it at (or, with no photo depths, the range of your dives' maximum depths, labelled as such) beside a bar of how many dives saw it in each month. A timeline shows every dive as a dot across the years; tap one to open the dive. The sightings list and **Photos** follow. On a wide window the page splits into two columns.
+Then come the facts (dives, sites, first and last seen), the description (a long one folds to its first lines, with **Show more**), **Where seen**, and **Depth and season**: a band of the depths you photographed it at (or, with no photo depths, the range of your dives' maximum depths, labelled as such) beside a bar of how many dives saw it in each month. A timeline shows every dive as a dot across the years; tap one to open the dive. The sightings list and **Photos** follow. On a wide window the page splits into two columns.
 
 A species with no picture offers **Find photos**, which opens the photos from the dives where you logged it, ready to tag.
 
@@ -73,9 +94,9 @@ The page's **Photos** card works as before: **Tag photos** picks photos from tha
 
 ### ID practice
 
-**Practice** on the Species page asks you to name your own animals: up to ten rounds, each one of your confirmed crops and four names, chosen from the same category where possible. A switch shows scientific names instead. Practice needs at least four species with a confirmed crop.
+**Practice**, in the Species page's menu, asks you to name your own animals: up to ten rounds, each one of your confirmed crops and four names, chosen from the same category where possible. A switch shows scientific names instead. Practice needs at least four species with a confirmed crop.
 
-Practice remembers how you do. A right answer moves a species up a box and rests it for 1, 3, 7 and then 21 days; a wrong one brings it back at once. Each session starts with the species that are due, then the ones you have not practised. A species in the top box shows **Mastered** on its card.
+Practice remembers how you do. A right answer moves a species up a box and rests it for 1, 3, 7 and then 21 days; a wrong one brings it back at once. Each session starts with the species that are due, then the ones you have not practised. A species in the top box shows **Mastered** on its page.
 
 ### Species on dive sites
 
@@ -153,6 +174,12 @@ In the full-screen photo viewer, tap the info panel (or swipe up on mobile) to:
 
 You can link a species sighting directly to a photo by tagging it in the image. Tags store a bounding box on the photo so the species region is marked. Tap the tag icon in the photo viewer and draw a box around the creature, then select the species from the picker. The tag is linked to the corresponding sighting if one exists for that dive.
 
+#### Changing the species of a tag
+
+Open the **Species** sheet in the photo viewer and find **Change species**: every tag on the photo is listed with a swap button. Pick the right species and tap **Save** in the viewer. The tag keeps its notes and whether you have confirmed it; only its species changes. If the photo already carries the new species, the two tags become one. The same happens when you change two tags to one species: the sheet shows it once, and at **Save** the two tags become one, with their notes joined and confirmed if either was. You can also tap the name label on an animal in the photo and choose **Change species** there; it works the same way and needs the photo unlocked. On a name the app only suggests, **Other species** tags the species you pick.
+
+On a dive photo the sighting follows. When the tag was the only photo of the old species on that dive and it had logged the sighting itself (and you have not edited that sighting), the sighting changes species too, or merges into the dive's own sighting of the new species. Otherwise the old sighting stays and the tag links the dive's sighting of the new species, which is added if the dive has none.
+
 ### Identifying species in media that is not on a dive
 
 You do not need a logged dive to find out what is in a photo or a clip. With marine life identification turned on, **Media** has an **Identify species** button.
@@ -220,6 +247,8 @@ Per-host **credentials** can be saved under **Network sources**: enter a hostnam
 ---
 
 ## The Media library
+
+The buttons for **Import**, **Identify**, **Transfers** and **Sources** close the row with the **Library** and **Equipment** tabs. On a narrow phone the ones that do not fit beside the tabs are under the **more** (three dots) button at the end of that row. On a phone held sideways the tabs and buttons share one row with the **Photos/Videos | Documents** switch, so the photos get as much of the screen as possible; the buttons that do not fit there are under **more** as well.
 
 **Media** in the navigation shows every photo and video you have linked, as a **Grid**, grouped **By dive**, on a **Timeline** or on a **Map**. Filter it (**Filter media**) by **Photos** or **Videos**, **Site**, **Trip**, **Species**, **Tags** (once a tag applies to media), **People**, **Source**, **Dates**, or **Missing files** (media whose file can no longer be found), and in **Grid** view sort it (**Sort media**). Within **Tags** or **People**, an item matches when it carries any of the ones you pick; the other filters all apply together. The filters in use show as chips above the library: tap a chip's **x** to remove that filter, or **Clear filters** to remove them all.
 

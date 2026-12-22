@@ -65,8 +65,8 @@ void main() {
             TripsCompanion.insert(
               id: 't-$id',
               name: 'Red Sea',
-              startDate: 0,
-              endDate: 0,
+              startDate: const Value(0),
+              endDate: const Value(0),
               createdAt: 0,
               updatedAt: 0,
             ),
@@ -235,7 +235,7 @@ void main() {
           .insert(
             MediaCompanion.insert(
               id: 'm-$id',
-              diveId: Value(id),
+              legacyDiveId: Value(id),
               filePath: '/photos/$id.jpg',
               createdAt: 0,
               updatedAt: 0,
@@ -252,7 +252,7 @@ void main() {
           .insert(
             MediaCompanion.insert(
               id: 'sig-$id',
-              diveId: Value(id),
+              legacyDiveId: Value(id),
               filePath: '',
               fileType: const Value('instructor_signature'),
               createdAt: 0,
@@ -327,7 +327,7 @@ void main() {
         .insert(
           MediaCompanion.insert(
             id: 'v1',
-            diveId: const Value('d1'),
+            legacyDiveId: const Value('d1'),
             filePath: '/clips/v1.mp4',
             fileType: const Value('video'),
             createdAt: 0,

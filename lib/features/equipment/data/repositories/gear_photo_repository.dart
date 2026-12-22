@@ -8,7 +8,9 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 /// One gear item's photos in the Gear gallery, newest first.
@@ -48,7 +50,12 @@ class GearPhotoRepository {
   /// sync, which touches no media row).
   Stream<void> watchGearPhotoChanges() => _db
       .tableUpdates(
-        TableUpdateQuery.onAllTables([_db.media, _db.equipmentObservations]),
+        // The gear links too (issue #5272): a sync writes those alone.
+        TableUpdateQuery.onAllTables([
+          _db.media,
+          _db.mediaOwnerLinks,
+          _db.equipmentObservations,
+        ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
 
@@ -60,6 +67,7 @@ class GearPhotoRepository {
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
+          _db.mediaOwnerLinks,
           _db.equipmentObservations,
           _db.equipment,
           _db.equipmentShares,
@@ -80,14 +88,24 @@ class GearPhotoRepository {
               ]))
             .get();
     return [
-      for (final row in rows)
-        if (mediaItemFromRow(row) case final item when item.isGearPhoto) item,
+      for (final item in await withOwners(_db, [
+        for (final row in rows) mediaItemFromRow(row),
+      ]))
+        if (item.isGearPhoto) item,
     ];
   }
 
+  /// Rows linked to [equipmentId] (issue #5272).
+  Expression<bool> _onGear(String equipmentId) =>
+      MediaOwnerLinkRepository.ownedBy(
+        _db,
+        MediaOwnerKind.equipment,
+        equipmentId,
+      );
+
   /// The item's identification photos: gear photos backing no check-in.
   Future<List<MediaItem>> identificationPhotos(String equipmentId) async {
-    final photos = await _photosOf((t) => t.equipmentId.equals(equipmentId));
+    final photos = await _photosOf((t) => _onGear(equipmentId));
     final living = await _existingCheckIns(photos);
     return [
       for (final item in photos)
@@ -123,7 +141,11 @@ class GearPhotoRepository {
   Future<List<MediaItem>> photosForObservation(String observationId) =>
       _photosOf(
         (t) =>
-            t.observationId.equals(observationId) & t.equipmentId.isNotNull(),
+            t.observationId.equals(observationId) &
+            MediaOwnerLinkRepository.hasOwnerOfKind(
+              _db,
+              MediaOwnerKind.equipment,
+            ),
       );
 
   /// Every check-in photo of [equipmentId], keyed by check-in, in one read
@@ -132,7 +154,7 @@ class GearPhotoRepository {
     String equipmentId,
   ) async {
     final photos = await _photosOf(
-      (t) => t.equipmentId.equals(equipmentId) & t.observationId.isNotNull(),
+      (t) => _onGear(equipmentId) & t.observationId.isNotNull(),
     );
     final living = await _existingCheckIns(photos);
     final byObservation = <String, List<MediaItem>>{};
@@ -150,8 +172,20 @@ class GearPhotoRepository {
   /// naming an item this device lacks (a peer's delete not yet reconciled),
   /// since it has no page to open.
   Future<List<GearPhotoGroup>> gearGallery({String? diverId}) async {
+    final l = _db.mediaOwnerLinks;
     final rows = await _photosOf(
-      (t) => VisibilityFilter.visibleEquipmentIds(_db, t.equipmentId, diverId),
+      (t) => existsQuery(
+        _db.selectOnly(l)
+          ..addColumns([l.id])
+          ..where(
+            l.mediaId.equalsExp(t.id) &
+                VisibilityFilter.visibleEquipmentIds(
+                  _db,
+                  l.equipmentId,
+                  diverId,
+                ),
+          ),
+      ),
     );
     if (rows.isEmpty) return const [];
     // A check-in id with no check-in counts as none here too, so the badge
@@ -164,8 +198,12 @@ class GearPhotoRepository {
             : m.copyWith(observationId: null),
     ];
     final byItem = <String, List<MediaItem>>{};
+    // Under each item the photo is linked to (issue #5272); an item the
+    // diver may not see has no name below and drops out.
     for (final item in photos) {
-      (byItem[item.equipmentId!] ??= []).add(item);
+      for (final gear in item.owners.idsOf(MediaOwnerKind.equipment)) {
+        (byItem[gear] ??= []).add(item);
+      }
     }
     final names = <String, String>{};
     for (final chunk in seriesIdChunks(byItem.keys.toList())) {
@@ -185,9 +223,7 @@ class GearPhotoRepository {
 
   /// Gallery rows already linked to [equipmentId], for the import dedupe.
   Future<List<MediaItem>> galleryLinksFor(String equipmentId) async => [
-    for (final item in await _photosOf(
-      (t) => t.equipmentId.equals(equipmentId),
-    ))
+    for (final item in await _photosOf((t) => _onGear(equipmentId)))
       if (item.platformAssetId?.isNotEmpty ?? false) item,
   ];
 
@@ -198,9 +234,7 @@ class GearPhotoRepository {
     String equipmentId, {
     Set<String> ignoring = const {},
   }) async => {
-    for (final item in await _photosOf(
-      (t) => t.equipmentId.equals(equipmentId),
-    ))
+    for (final item in await _photosOf((t) => _onGear(equipmentId)))
       if (!ignoring.contains(item.id))
         if (item.localPath case final path? when path.isNotEmpty) path,
   };
@@ -221,11 +255,13 @@ class GearPhotoRepository {
       _db.media,
     )..where((t) => t.id.equals(mediaId))).getSingleOrNull();
     if (row == null) return null;
-    final media = mediaItemFromRow(row);
+    final media = (await withOwnersOne(_db, mediaItemFromRow(row)))!;
     final belongs =
         media.isGearPhoto &&
         media.mediaType == MediaType.photo &&
-        media.equipmentId == equipmentId &&
+        media.owners.has(
+          MediaOwnerRef(MediaOwnerKind.equipment, equipmentId),
+        ) &&
         (await _existingCheckIns([media])).isEmpty;
     return belongs ? media : null;
   }

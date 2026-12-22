@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -104,7 +105,8 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
 
   /// Width the chart header leaves for the legend and its zoom controls
   /// (plus the page's side padding) before the title starts to ellipsize.
-  static const double _legendReservedWidth = 150;
+  /// The controls, with the series filter's badge, need about 166 of it.
+  static const double _legendReservedWidth = 176;
 
   late final AppLifecycleListener _lifecycleListener;
 
@@ -150,10 +152,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     // the chart owns the display (#811). Mirrors photo_viewer_page. The
     // call is a no-op on desktop platforms, where the window itself goes
     // fullscreen instead when the setting asks for it (#3178).
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
+    enterImmersiveSystemUi(this);
     _windowFullscreen = ref.read(viewerWindowFullscreenProvider);
     _windowFullscreen.enter(this);
     _lifecycleListener = AppLifecycleListener(
@@ -163,17 +162,18 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     final session = widget.session;
     if (session != null && !session.isDisposed) {
       session.removeListener(_onSession);
     }
     _removePlaybackListener();
     _lifecycleListener.dispose();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
+    // Hand orientation back to the platform. Nothing locks the app at
+    // launch, and the folded iPhone Duo's portrait lock lives in UIKit, so
+    // it still applies, and lifts again if the phone unfolds later.
+    SystemChrome.setPreferredOrientations(const []);
     _windowFullscreen.exit(this);
     // Riverpod forbids mutating provider state synchronously from a widget
     // lifecycle callback (dispose included), so the cleanup itself is
@@ -549,11 +549,15 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             // room beside it on the narrowest phones: there the
                             // title ellipsizes rather than the header
                             // overflowing (#1577 added the range toggle here).
+                            // The chart sits inside the SafeArea, so a side
+                            // inset (the folded iPhone Duo's bar column)
+                            // narrows the header too.
                             legendLeading: ConstrainedBox(
                               constraints: BoxConstraints(
                                 maxWidth: math.max(
                                   0,
                                   MediaQuery.sizeOf(context).width -
+                                      MediaQuery.paddingOf(context).horizontal -
                                       _legendReservedWidth,
                                 ),
                               ),
@@ -631,6 +635,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                                 analysis?.computerStopsWithCalculatedCeiling ??
                                 false,
                             hasComputerStopInfo: analysis?.hasComputerStopInfo,
+                            decoIsPlanned: analysis?.decoIsPlanned ?? true,
                             recordedComputerMetrics:
                                 analysis?.recordedComputerMetrics,
                             ascentRates: analysis?.ascentRates,

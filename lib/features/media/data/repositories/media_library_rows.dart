@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
@@ -41,10 +43,14 @@ class MediaLibraryRows {
     if (!filter.attachedTo.contains(MediaAttachmentKind.equipment)) {
       return galleryRow;
     }
-    final visibleGear = VisibilityFilter.visibleEquipmentIds(
-      _db,
-      _db.media.equipmentId,
-      diverId,
+    final l = _db.mediaOwnerLinks;
+    final visibleGear = existsQuery(
+      _db.selectOnly(l)
+        ..addColumns([l.id])
+        ..where(
+          l.mediaId.equalsExp(_db.media.id) &
+              VisibilityFilter.visibleEquipmentIds(_db, l.equipmentId, diverId),
+        ),
     );
     return _galleryFileType & (_gearOnly.not() | visibleGear);
   }
@@ -57,10 +63,11 @@ class MediaLibraryRows {
   /// the ordinary library views. A row a dive, site or trip (issue #1746)
   /// also holds is that one's photo as well, so it is not one.
   Expression<bool> get _gearOnly {
-    final m = _db.media;
-    return m.equipmentId.isNotNull() &
-        m.diveId.isNull() &
-        m.siteId.isNull() &
-        m.tripId.isNull();
+    Expression<bool> has(MediaOwnerKind kind) =>
+        MediaOwnerLinkRepository.hasOwnerOfKind(_db, kind);
+    return has(MediaOwnerKind.equipment) &
+        has(MediaOwnerKind.dive).not() &
+        has(MediaOwnerKind.site).not() &
+        has(MediaOwnerKind.trip).not();
   }
 }

@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_import/data/services/dive_reimport_serv
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
 import '../../../../helpers/test_database.dart';
 
 /// A resync gives a stored cylinder the transmitter serial its file now
@@ -120,6 +121,7 @@ void main() {
 
   test('a cylinder the file gained arrives with its serial', () async {
     await seedTank('tank-a', 0);
+    await markCylindersAccounted(db, diveId);
 
     await resync([
       {'order': 0, 'startPressure': 200.0},

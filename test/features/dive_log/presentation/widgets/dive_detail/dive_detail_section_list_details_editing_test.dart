@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/tide/entities/tide_extremes.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_details_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_environment_section.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_signatures_sitting.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/reef/domain/entities/reef_data_status.dart';
@@ -584,6 +586,53 @@ void main() {
       // Signatures has an editor since plan 6: once the editors close it
       // shows the sitting's course, as any card that gained a value does.
       expect(training, findsOneWidget);
+    });
+
+    // A Signatures card that would draw nothing leaves the page with its
+    // gap (issue #5539), but a buddy the sitting holds gives it something
+    // to draw before Save, as the card itself counts it.
+    testWidgets('a buddy added in the sitting keeps Signatures on the page '
+        'once the editors close', (tester) async {
+      sizeTo(tester, 600);
+      final controller = controllerOver(plain);
+      await tester.runAsync(() async {
+        await diveBuddiesList.load(controller.session!);
+        await diveSignaturesList.load(controller.session!);
+      });
+      final settings = _settings(const [
+        DiveDetailSectionId.signatures,
+        DiveDetailSectionId.details,
+      ]);
+      Future<void> repump() async {
+        await tester.pumpWidget(
+          harness(
+            dive: controller.session!.working,
+            settings: settings,
+            controller: controller,
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      final signatures = find.byKey(const ValueKey('diveSection_signatures'));
+      await repump();
+      expect(signatures, findsNothing);
+
+      final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+      diveBuddiesList.set(controller.session!, [
+        BuddyWithRole(
+          buddy: Buddy(
+            id: 'b1',
+            name: 'Ana',
+            createdAt: epoch,
+            updatedAt: epoch,
+          ),
+          roles: [DiveRole.synthetic(DiveRole.buddyId)],
+        ),
+      ]);
+      await repump();
+
+      expect(signatures, findsOneWidget);
     });
 
     testWidgets('the Buddies and Signatures pair does not form until Save', (

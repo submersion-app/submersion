@@ -207,10 +207,14 @@ class ConnectedAccountsRepository {
     return row == null ? null : _toDomain(row);
   }
 
+  /// Rewrites the row's label and the account it names, and marks the row
+  /// pending. With [stamp] false they are written without a new clock or a
+  /// pending mark, as for [setProviderAccountId].
   Future<void> updateLabels(
     String id, {
     String? label,
     String? accountIdentifier,
+    bool stamp = true,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await (_db.update(
@@ -221,10 +225,10 @@ class ConnectedAccountsRepository {
         accountIdentifier: accountIdentifier == null
             ? const Value.absent()
             : Value(accountIdentifier),
-        updatedAt: Value(now),
+        updatedAt: stamp ? Value(now) : const Value.absent(),
       ),
     );
-    await _markPending(id, now);
+    if (stamp) await _markPending(id, now);
   }
 
   /// Gives the account the short name the diver chose (issue #3522), or
@@ -245,6 +249,49 @@ class ConnectedAccountsRepository {
       ConnectedAccountsCompanion(nickname: Value(value), updatedAt: Value(now)),
     );
     await _markPending(id, now);
+  }
+
+  /// Records the provider's own id for the account the row signed in to (a
+  /// Dropbox `account_id`) and marks the row pending so every device can
+  /// check a sign-in against it. A new account replaces it; an unchanged or
+  /// blank id writes nothing, since a blank one is no answer and must not
+  /// clear the account the row was made for.
+  ///
+  /// With [onlyIfUnset], a row that already holds an id is left alone, and
+  /// the check is part of the write itself: an id a sign-in or a sync
+  /// records while the caller was asking the provider is never replaced by
+  /// the caller's older answer. True when the id was written.
+  ///
+  /// With [stamp] false the id is written without a new clock or a pending
+  /// mark: a device with no sync backend records it this way at launch, so
+  /// the row cannot later out-rank a peer's newer copy of it in the first
+  /// pull once sync is turned on. It spreads with the row's next edit.
+  Future<bool> setProviderAccountId(
+    String id,
+    String accountId, {
+    bool onlyIfUnset = false,
+    bool stamp = true,
+  }) async {
+    final value = accountId.trim();
+    if (value.isEmpty) return false;
+    final row = await (_db.select(
+      _db.connectedAccounts,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null || row.providerAccountId == value) return false;
+    if (onlyIfUnset && row.providerAccountId != null) return false;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final update = _db.update(_db.connectedAccounts)
+      ..where((t) => t.id.equals(id));
+    if (onlyIfUnset) update.where((t) => t.providerAccountId.isNull());
+    final written = await update.write(
+      ConnectedAccountsCompanion(
+        providerAccountId: Value(value),
+        updatedAt: stamp ? Value(now) : const Value.absent(),
+      ),
+    );
+    if (written == 0) return false;
+    if (stamp) await _markPending(id, now);
+    return true;
   }
 
   /// [setNickname] for every row of one account, in one transaction: one
@@ -301,6 +348,7 @@ class ConnectedAccountsRepository {
       ),
       location: AccountLocation.tryParse(row.location),
       nickname: row.nickname,
+      providerAccountId: row.providerAccountId,
     );
   }
 }

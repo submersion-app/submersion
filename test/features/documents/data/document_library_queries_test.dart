@@ -13,6 +13,7 @@ import 'package:submersion/features/divers/data/repositories/diver_repository.da
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/core/services/database_service.dart';
 
 import '../../../helpers/test_database.dart';
 
@@ -95,6 +96,29 @@ void main() {
     }
   });
   tearDown(tearDownTestDatabase);
+
+  // Issue #5272: a library document never touches personal sync, its links
+  // included; a personal one's link is tombstoned as before.
+  test('deleting a site\'s documents tombstones no library link', () async {
+    await repo.deleteForOwners(DocumentOwnerKind.site, ['lib']);
+
+    final db = DatabaseService.instance.database;
+    final tombstoned = {
+      for (final r
+          in await db
+              .customSelect(
+                'SELECT record_id FROM deletion_log '
+                "WHERE entity_type = 'documentOwnerLinks'",
+              )
+              .get())
+        r.read<String>('record_id'),
+    };
+    expect(tombstoned.any((id) => id.startsWith('club:')), isFalse);
+    expect(tombstoned, containsAll(['mine:site:lib', 'theirs:site:lib']));
+    for (final id in ['club', 'mine', 'theirs']) {
+      expect(await repo.getById(id), isNull, reason: id);
+    }
+  });
 
   test("a site's documents include shared ones for a member", () async {
     final docs = await repo.getForOwner(site, diverId: 'd1');

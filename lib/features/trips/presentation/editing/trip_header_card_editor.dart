@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:clock/clock.dart';
+
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
@@ -12,6 +15,9 @@ import 'package:submersion/features/equipment/presentation/helpers/gear_expansio
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_dives_sitting.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_visibility_scale_row.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_new_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_field.dart';
@@ -29,6 +35,7 @@ import 'package:submersion/shared/widgets/shared_items/shared_item_dialogs.dart'
 import 'package:submersion/shared/widgets/shared_items/share_target_dialog.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 
 /// The trip page's header block (issue #4527, phase 3): its line on the
@@ -65,11 +72,21 @@ Future<void> loadTripSharing(EditSession<Trip> session, ProviderRead read) =>
 /// It sits with the rest of the trip summary, on the Overview: under the
 /// dates on the story's Trip page and under the hero on the prepare page
 /// (issue #4927).
+///
+/// With a cover photo, the photo, this line and [footer] are one card, the
+/// photo across its top edge, as on the dive header (issue #5909).
 class TripHeaderRows extends ConsumerWidget {
-  const TripHeaderRows({super.key, required this.trip});
+  const TripHeaderRows({super.key, required this.trip, this.footer});
 
   /// The trip as the page shows it: the sitting's while unlocked.
   final Trip trip;
+
+  /// Drawn under the line: inside the card when there is a cover, on the
+  /// page when there is none. The story's Trip page puts its totals here.
+  final Widget? footer;
+
+  /// Finds the card a trip with a cover is drawn in, for tests.
+  static const coverCardKey = Key('trip-header-cover-card');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,6 +119,12 @@ class TripHeaderRows extends ConsumerWidget {
           label: l10n.trips_edit_label_liveaboardName,
           value: boat,
         ),
+      if (trip.visibilityScalePreset case final preset?)
+        _HeaderItem(
+          icon: Icons.visibility_outlined,
+          label: l10n.trips_edit_label_visibilityScale,
+          value: tripVisibilityChoiceLabel(l10n, preset),
+        ),
       ?sharing,
     ];
     // The photo the diver chose to stand for the trip (issue #2023), a band
@@ -114,11 +137,11 @@ class TripHeaderRows extends ConsumerWidget {
       storedId: trip.coverMediaId,
       field: tripCoverField,
     );
+    final footer = this.footer;
     // Locked, a trip with none of these draws nothing; unlocked the block
     // is always there, so its pencil is.
-    if (items.isEmpty && !unlocked && cover == null) {
-      return const SizedBox.shrink();
-    }
+    final showRows = items.isNotEmpty || unlocked;
+    if (!showRows && cover == null) return footer ?? const SizedBox.shrink();
     final title = TripCardId.header.localizedDisplayName(l10n);
     final rows = Padding(
       key: const Key('trip-header-rows'),
@@ -131,14 +154,47 @@ class TripHeaderRows extends ConsumerWidget {
         ],
       ),
     );
-    if (cover == null) return rows;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        HeaderCoverBand(item: cover, title: trip.name),
-        if (items.isNotEmpty || unlocked) rows,
-      ],
+    if (cover == null) {
+      if (footer == null) return rows;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [rows, footer],
+      );
+    }
+    // The card's shape rounds and clips the photo's top corners. Its pages
+    // pad this block by 12 so the line's icons sit 16 in; the side margins
+    // put the card on that edge too, with the cards under it. The gap below
+    // keeps its edge and shadow off what follows: a divider on the story's
+    // Trip page.
+    return Card(
+      key: coverCardKey,
+      margin: const EdgeInsets.fromLTRB(Spacing.s4, 0, Spacing.s4, Spacing.s12),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CoverBand(
+            item: cover,
+            title: trip.name,
+            onTap: () => openCoverPhoto(context, cover),
+          ),
+          if (showRows)
+            // With the rows' own inset of 4, the first icon sits under the
+            // band's title, Spacing.s16 in from the card's edge.
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                Spacing.s12,
+                Spacing.s8,
+                Spacing.s4,
+                0,
+              ),
+              child: rows,
+            ),
+          if (footer != null) footer else const SizedBox(height: Spacing.s8),
+        ],
+      ),
     );
   }
 
@@ -291,10 +347,50 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
     super.dispose();
   }
 
-  TripDates get _dates => _session.valueOf(tripDatesField);
+  TripDates? get _dates => _session.valueOf(tripDatesField);
+
+  /// A trip with no dates (issue #5287) gets them from the start the diver
+  /// picks: a week from it, or the one day of a Day trip.
+  Future<void> _pickFirstDates() async {
+    final picked = await showAppDatePicker(
+      context: context,
+      initialDate: clock.now(),
+      firstDate: DateTime(1950),
+      lastDate: DateTime(2100),
+    );
+    if (picked == null || !mounted) return;
+    _session.set(
+      tripDatesField,
+      tripFirstDatesPicked(picked, type: _session.valueOf(tripTypeField)),
+    );
+  }
+
+  /// Takes the trip's dates away (issue #5287), with its return flight,
+  /// which is anchored to them. Refused while the trip has dives, stored or
+  /// held by this sitting: dives win, and a trip with no dates holds none.
+  /// The stored dives are every diver's, not only the active one's: a shared
+  /// trip's dates are shared too.
+  Future<void> _clearDates() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final stored = await ref
+        .read(tripRepositoryProvider)
+        .getDiveIdsForTrip(_session.stored.id);
+    if (!mounted || _session.isDisposed) return;
+    if (stored.isNotEmpty || scannedDivesOf(_session).dives.isNotEmpty) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.trips_edit_clearDatesRefused)),
+      );
+      return;
+    }
+    _session
+      ..set(tripDatesField, null)
+      ..set(tripReturnFlightField, null);
+  }
 
   Future<void> _pickStart() async {
     final dates = _dates;
+    if (dates == null) return _pickFirstDates();
     final picked = await showAppDatePicker(
       context: context,
       initialDate: dates.start,
@@ -314,6 +410,7 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
 
   Future<void> _pickEnd() async {
     final dates = _dates;
+    if (dates == null) return _pickFirstDates();
     // As the form's did: a new trip's end is a placeholder until the diver
     // picks one (or a draft gives one), so the picker opens at the start; a
     // stored trip's end is the trip's own, and it opens there.
@@ -331,7 +428,9 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
   }
 
   Future<void> _pickReturnFlight() async {
-    final end = _dates.end;
+    // Offered only while the trip has dates (issue #5287).
+    final end = _dates?.end;
+    if (end == null) return;
     final initial =
         _session.valueOf(tripReturnFlightField) ??
         DateTime(end.year, end.month, end.day, 12);
@@ -387,7 +486,7 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
     final units = ref.watch(unitFormatterProvider);
     final type = _session.valueOf(tripTypeField);
     final dates = _dates;
-    final endLocked = tripEndLocked(type, dates);
+    final endLocked = dates != null && tripEndLocked(type, dates);
     final returnFlight = _session.valueOf(tripReturnFlightField);
     // One level deep: a trip with side trips of its own cannot be one
     // (issue #3658).
@@ -467,60 +566,89 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
           ),
         ],
         const SizedBox(height: 8),
-        ListTile(
-          key: const Key('trip-edit-start'),
-          leading: const Icon(Icons.calendar_today),
-          title: Text(l10n.trips_edit_label_startDate),
-          subtitle: Text(units.formatDate(dates.start)),
-          onTap: _pickStart,
-          contentPadding: EdgeInsets.zero,
-          trailing: const Icon(Icons.edit),
-        ),
-        // Locked on a one-day Day Trip.
-        ListTile(
-          key: const Key('trip-edit-end'),
-          leading: const Icon(Icons.event),
-          title: Text(l10n.trips_edit_label_endDate),
-          subtitle: Text(units.formatDate(dates.end)),
-          enabled: !endLocked,
-          onTap: endLocked ? null : _pickEnd,
-          contentPadding: EdgeInsets.zero,
-          trailing: Icon(endLocked ? Icons.lock_outline : Icons.edit),
-        ),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 40),
-          child: Text(
-            // Calendar days, as the itinerary counts them.
-            l10n.trips_edit_durationDays(
-              calendarDaysBetween(dates.start, dates.end) + 1,
-            ),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.primary,
-            ),
+        if (dates == null)
+          // A trip not dated yet (issue #5287): one row that dates it.
+          ListTile(
+            key: const Key('trip-edit-dates'),
+            leading: const Icon(Icons.calendar_today),
+            title: Text(l10n.trips_edit_label_dates),
+            subtitle: Text(l10n.trips_edit_datesNotSet),
+            onTap: _pickFirstDates,
+            contentPadding: EdgeInsets.zero,
+            trailing: const Icon(Icons.edit),
+          )
+        else ...[
+          ListTile(
+            key: const Key('trip-edit-start'),
+            leading: const Icon(Icons.calendar_today),
+            title: Text(l10n.trips_edit_label_startDate),
+            subtitle: Text(units.formatDate(dates.start)),
+            onTap: _pickStart,
+            contentPadding: EdgeInsets.zero,
+            trailing: const Icon(Icons.edit),
           ),
-        ),
-        // The return flight drives the no-fly countdown.
-        ListTile(
-          key: const Key('trip-edit-return-flight'),
-          leading: const Icon(Icons.flight_land),
-          title: Text(l10n.trips_edit_label_returnFlight),
-          subtitle: Text(
-            returnFlight == null
-                ? l10n.trips_edit_returnFlightNotSet
-                // The diver's time format, not the platform's (#1512).
-                : '${units.formatDate(returnFlight)}, '
-                      '${units.formatTime(returnFlight)}',
+          // Locked on a one-day Day Trip.
+          ListTile(
+            key: const Key('trip-edit-end'),
+            leading: const Icon(Icons.event),
+            title: Text(l10n.trips_edit_label_endDate),
+            subtitle: Text(units.formatDate(dates.end)),
+            enabled: !endLocked,
+            onTap: endLocked ? null : _pickEnd,
+            contentPadding: EdgeInsets.zero,
+            trailing: Icon(endLocked ? Icons.lock_outline : Icons.edit),
           ),
-          trailing: returnFlight == null
-              ? const Icon(Icons.edit)
-              : IconButton(
-                  tooltip: l10n.trips_edit_returnFlightClear,
-                  icon: const Icon(Icons.clear),
-                  onPressed: () => _session.set(tripReturnFlightField, null),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 40),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    // Calendar days, as the itinerary counts them.
+                    l10n.trips_edit_durationDays(
+                      calendarDaysBetween(dates.start, dates.end) + 1,
+                    ),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
                 ),
-          contentPadding: EdgeInsets.zero,
-          onTap: _pickReturnFlight,
-        ),
+                // Back to no dates, for a trip not booked after all
+                // (issue #5287).
+                TextButton.icon(
+                  key: const Key('trip-edit-clear-dates'),
+                  onPressed: _clearDates,
+                  icon: const Icon(Icons.event_busy),
+                  label: Text(l10n.trips_edit_clearDates),
+                ),
+              ],
+            ),
+          ),
+        ],
+        // The return flight drives the no-fly countdown, from the trip's
+        // last day: none for a trip with no dates.
+        if (dates != null)
+          ListTile(
+            key: const Key('trip-edit-return-flight'),
+            leading: const Icon(Icons.flight_land),
+            title: Text(l10n.trips_edit_label_returnFlight),
+            subtitle: Text(
+              returnFlight == null
+                  ? l10n.trips_edit_returnFlightNotSet
+                  // The diver's time format, not the platform's (#1512).
+                  : '${units.formatDate(returnFlight)}, '
+                        '${units.formatTime(returnFlight)}',
+            ),
+            trailing: returnFlight == null
+                ? const Icon(Icons.edit)
+                : IconButton(
+                    tooltip: l10n.trips_edit_returnFlightClear,
+                    icon: const Icon(Icons.clear),
+                    onPressed: () => _session.set(tripReturnFlightField, null),
+                  ),
+            contentPadding: EdgeInsets.zero,
+            onTap: _pickReturnFlight,
+          ),
         const SizedBox(height: 8),
         TextField(
           key: const Key('trip-edit-location'),
@@ -532,7 +660,11 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
             hintText: l10n.trips_edit_hint_location,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s4),
+        // What the trip's dives are rated on (issue #5543): where the trip
+        // is decides what Good visibility means.
+        TripVisibilityScaleRow(session: _session),
+        const SizedBox(height: Spacing.s4),
         TextField(
           key: const Key('trip-edit-resort'),
           controller: _resort.controller,

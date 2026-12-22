@@ -121,7 +121,8 @@ mixin _TripDetailPageCreating
 
   /// The story [_newTripStory] made, and the dates and day it was made
   /// for.
-  ({DateTime start, DateTime end, DateTime today, TripStory story})? _storyKept;
+  ({DateTime? start, DateTime? end, DateTime today, TripStory story})?
+  _storyKept;
 
   /// A new trip's story: its days, from [trip]'s dates as the sitting holds
   /// them, since nothing else is stored to tell. Kept until the dates or
@@ -172,7 +173,13 @@ mixin _TripDetailPageCreating
               parentId: parentId,
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             ),
-          Expanded(child: TripPrepareOverview(story: story, tabRows: false)),
+          Expanded(
+            child: TripPrepareOverview(
+              story: story,
+              tabRows: false,
+              showMap: false,
+            ),
+          ),
         ],
       ),
     );

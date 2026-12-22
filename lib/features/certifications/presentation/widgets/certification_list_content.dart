@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_edit_routes.dart';
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -28,6 +30,8 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/presentation/providers/certification_grouping_providers.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/certifications/presentation/utils/certification_grouping.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_inactive_badge.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_sort_sheet.dart';
 import 'package:submersion/features/certifications/presentation/widgets/certification_view_switch_selector.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
@@ -48,11 +52,14 @@ import 'package:submersion/features/certification_agencies/presentation/certific
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
-import 'package:submersion/shared/widgets/section_title_toggle.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Content widget for the certification list, used in master-detail layout.
 class CertificationListContent extends ConsumerStatefulWidget {
+  /// How many actions the phone app bar shows, for Training to reserve room
+  /// for the widest of its tabs' bars (#5947).
+  static const int phoneActionCount = 5;
+
   final void Function(String?)? onItemSelected;
   final String? selectedId;
   final bool showAppBar;
@@ -289,82 +296,86 @@ class _CertificationListContentState
       selectableIds: visibleIds,
       child: ValueListenableBuilder<SelectionState>(
         valueListenable: _selection,
-        builder: (context, selection, _) => Scaffold(
-          appBar: _pinAppBar(
-            selection.isActive
-                ? _buildSelectionBar(visibleCerts, SelectionBarShell.appBar)
-                : _buildPhoneAppBar(
-                    context,
-                    actions: [
-                      IconButton(
-                        icon: const Icon(Icons.wallet),
-                        tooltip:
-                            context.l10n.certifications_list_tooltip_walletView,
-                        onPressed: () => context.push('/certifications/wallet'),
-                      ),
-                      EntitySearchAction(
-                        subject: QuerySubject.certifications,
-                        active: ref.watch(certificationQueryProvider) != null,
-                        tooltip:
-                            context.l10n.certifications_list_tooltip_search,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.sort),
-                        tooltip: context.l10n.certifications_list_tooltip_sort,
-                        onPressed: () => showCertificationSortSheet(
-                          context,
-                          ref,
-                          currentView: CertificationView.list,
-                        ),
-                      ),
-                      QueryFilterAction(
-                        provider: certificationQueryProvider,
-                        subject: QuerySubject.certifications,
-                        root: certificationQueryEntity,
-                      ),
-                      PopupMenuButton<String>(
-                        icon: const Icon(Icons.more_vert),
-                        onSelected: (value) {
-                          if (value.startsWith('view_')) {
-                            final mode = ListViewMode.fromName(
-                              value.replaceFirst('view_', ''),
-                            );
-                            ref
-                                .read(settingsProvider.notifier)
-                                .setCertificationListViewMode(mode);
-                          }
-                        },
-                        itemBuilder: (context) {
-                          final currentMode = ref.read(
-                            certificationListViewModeProvider,
-                          );
-                          return [
-                            ...selectItemsMenuEntries(
-                              context,
-                              onSelect: _selection.enterExplicit,
-                            ),
-                            ...ListViewModeToggle.menuItems(
-                              context,
-                              currentMode: currentMode,
-                              modes: const [
-                                ListViewMode.detailed,
-                                ListViewMode.table,
-                              ],
-                            ),
-                          ];
-                        },
-                      ),
-                    ],
-                  ),
+        builder: (context, selection, _) => LayoutBuilder(
+          builder: (context, constraints) => Scaffold(
+            appBar: _pinAppBar(
+              selection.isActive
+                  ? _buildSelectionBar(visibleCerts, SelectionBarShell.appBar)
+                  : _buildPhoneAppBar(
+                      context,
+                      actions: _phoneActions(context),
+                      width: constraints.maxWidth,
+                    ),
+            ),
+            body: buildContent(),
+            floatingActionButton: selection.isActive
+                ? null
+                : widget.floatingActionButton,
           ),
-          body: buildContent(),
-          floatingActionButton: selection.isActive
-              ? null
-              : widget.floatingActionButton,
         ),
       ),
     );
   }
+
+  /// The phone app bar's actions, [CertificationListContent.phoneActionCount]
+  /// of them.
+  List<Widget> _phoneActions(BuildContext context) {
+    final actions = _phoneActionList(context);
+    assert(actions.length == CertificationListContent.phoneActionCount);
+    return actions;
+  }
+
+  List<Widget> _phoneActionList(BuildContext context) => [
+    IconButton(
+      icon: const Icon(Icons.wallet),
+      tooltip: context.l10n.certifications_list_tooltip_walletView,
+      onPressed: () => context.push('/certifications/wallet'),
+    ),
+    EntitySearchAction(
+      subject: QuerySubject.certifications,
+      active: ref.watch(certificationQueryProvider) != null,
+      tooltip: context.l10n.certifications_list_tooltip_search,
+    ),
+    IconButton(
+      icon: const Icon(Icons.sort),
+      tooltip: context.l10n.certifications_list_tooltip_sort,
+      onPressed: () => showCertificationSortSheet(
+        context,
+        ref,
+        currentView: CertificationView.list,
+      ),
+    ),
+    QueryFilterAction(
+      provider: certificationQueryProvider,
+      subject: QuerySubject.certifications,
+      root: certificationQueryEntity,
+    ),
+    PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert),
+      onSelected: (value) {
+        if (value.startsWith('view_')) {
+          final mode = ListViewMode.fromName(value.replaceFirst('view_', ''));
+          ref
+              .read(settingsProvider.notifier)
+              .setCertificationListViewMode(mode);
+        }
+      },
+      itemBuilder: (context) {
+        final currentMode = ref.read(certificationListViewModeProvider);
+        return [
+          ...selectItemsMenuEntries(
+            context,
+            onSelect: _selection.enterExplicit,
+          ),
+          ...ListViewModeToggle.menuItems(
+            context,
+            currentMode: currentMode,
+            modes: const [ListViewMode.detailed, ListViewMode.table],
+          ),
+        ];
+      },
+    ),
+  ];
 
   /// Build the full scaffold/layout for table mode.
   ///
@@ -505,12 +516,20 @@ class _CertificationListContentState
         final config = ref.watch(certificationTableConfigProvider);
         final notifier = ref.read(certificationTableConfigProvider.notifier);
         final units = ref.watch(unitFormatterProvider);
+        final superseding = ref.watch(certificationSupersessionProvider);
+        final l10n = context.l10n;
 
         return EntityTableView<Certification, CertificationField>(
           entities: certifications,
           idExtractor: (c) => c.id,
           adapter: CertificationFieldAdapter.withCatalog(
             context.certificationCatalog,
+            // An archived or superseded card's status column says so rather
+            // than "Expired" (issue #5601).
+            inactiveStatus: (c) => certificationActivityLabel(
+              l10n,
+              certificationActivity(c, superseding),
+            ),
           ),
           config: config,
           units: units,
@@ -543,10 +562,11 @@ class _CertificationListContentState
       widget.headerTitle?.pinAppBar(bar) ?? bar;
 
   /// The phone app bar: the plain title with its actions beside it, or a
-  /// [SectionHeaderTitle] with the actions on a row under it.
+  /// [SectionHeaderTitle] laid out by [sectionHeaderPhoneAppBar].
   AppBar _buildPhoneAppBar(
     BuildContext context, {
     required List<Widget> actions,
+    required double width,
   }) {
     final subtitle = certificationListCountLabel(context, ref);
     final header = widget.headerTitle;
@@ -560,11 +580,12 @@ class _CertificationListContentState
         actions: actions,
       );
     }
-    return AppBar(
-      titleSpacing: SectionTitleToggle.appBarTitleSpacing,
-      toolbarHeight: header.appBarHeight(context, subtitle),
-      title: header.build(context, SectionHeaderSlot.appBar, subtitle),
-      bottom: sectionHeaderActionsRow(actions),
+    return sectionHeaderPhoneAppBar(
+      context,
+      header: header,
+      subtitle: subtitle,
+      actions: actions,
+      width: width,
     );
   }
 
@@ -696,6 +717,12 @@ class _CertificationListContentState
         context.l10n.certifications_list_section_expiringSoon,
         Colors.orange,
       ),
+      // Archived and superseded cards (issue #5601): no status colour, they
+      // no longer warn.
+      certificationInactiveGroupKey => (
+        context.l10n.certifications_list_section_inactive,
+        null,
+      ),
       _ => (context.l10n.certifications_list_section_valid, Colors.green),
     };
     return _buildSectionHeader(context, title, color);
@@ -713,6 +740,7 @@ class _CertificationListContentState
       certifications,
       l10n: context.l10n,
       catalog: context.certificationCatalog,
+      superseding: ref.watch(certificationSupersessionProvider),
     );
 
     // Display order, which is the order the keyboard cursor walks.
@@ -733,9 +761,9 @@ class _CertificationListContentState
     );
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         await ref.read(certificationListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final c in ordered) c.id],
         currentKey: widget.selectedId ?? highlightedId,
@@ -935,8 +963,12 @@ class CertificationListTile extends ConsumerWidget {
     ref.watch(certificationCatalogSyncProvider);
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
+    final activity = watchCertificationActivity(ref, certification);
+    final inactiveLabel = certificationActivityLabel(context.l10n, activity);
 
-    final statusLabel = certification.isExpired
+    final statusLabel = inactiveLabel != null
+        ? ', $inactiveLabel'
+        : certification.isExpired
         ? ', Expired'
         : certification.expiresWithin(90)
         ? ', Expiring in ${certification.daysUntilExpiry} days'
@@ -953,39 +985,37 @@ class CertificationListTile extends ConsumerWidget {
     );
     final levelLabel = level != null ? ', $level' : '';
 
-    return Semantics(
+    return EntityListItem(
+      color: isSelected
+          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
+          : null,
       // Keep the agency: this label stands in for the whole tile, so dropping
       // it would leave "Open Water" with no issuing agency. The title is
       // derived rather than raw so the agency is not said twice.
-      label:
+      semanticsLabel:
           '${context.certificationCatalog.agency(certification.agency).localizedName(context.l10n)} '
           '${certificationTitleL10n(certification, context.l10n, catalog: context.certificationCatalog)}'
           '$levelLabel$issueDateLabel$statusLabel',
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        color: isSelected
-            ? theme.colorScheme.primaryContainer.withValues(alpha: 0.5)
-            : null,
-        child: RecordListChevronOverlay(
-          child: ListTile(
-            onTap: onTap,
-            contentPadding: kRecordListTileContentPadding,
-            leading: SelectionLeading(
-              isSelectionMode: isSelectionMode,
-              isChecked: isChecked,
-              onChanged: onCheckChanged,
-              child: _buildLeadingIcon(context),
-            ),
-            title: Text(
-              certificationTitleL10n(
-                certification,
-                context.l10n,
-                catalog: context.certificationCatalog,
-              ),
-            ),
-            subtitle: _buildSubtitle(context, units),
-            trailing: _buildTrailing(context),
+      ownsInk: false,
+      child: RecordListChevronOverlay(
+        child: ListTile(
+          onTap: onTap,
+          contentPadding: kRecordListTileContentPadding,
+          leading: SelectionLeading(
+            isSelectionMode: isSelectionMode,
+            isChecked: isChecked,
+            onChanged: onCheckChanged,
+            child: _buildLeadingIcon(context),
           ),
+          title: Text(
+            certificationTitleL10n(
+              certification,
+              context.l10n,
+              catalog: context.certificationCatalog,
+            ),
+          ),
+          subtitle: _buildSubtitle(context, units),
+          trailing: _buildTrailing(context, activity),
         ),
       ),
     );
@@ -1019,8 +1049,13 @@ class CertificationListTile extends ConsumerWidget {
   }
 
   /// The expiry badge, if any. The chevron is not in this slot: it follows
-  /// the badge at the card edge, as in every list (#4639).
-  Widget? _buildTrailing(BuildContext context) {
+  /// the badge at the card edge, as in every list (#4639). An archived or
+  /// superseded card shows its neutral state instead, never an expiry
+  /// (issue #5601).
+  Widget? _buildTrailing(BuildContext context, CertificationActivity activity) {
+    if (activity != CertificationActivity.active) {
+      return CertificationInactiveBadge(activity: activity);
+    }
     if (certification.isExpired) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

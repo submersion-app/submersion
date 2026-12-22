@@ -7,12 +7,42 @@ import 'package:http/http.dart' as http;
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
 
-/// Account labels from /users/get_current_account.
+/// The account /users/get_current_account answers for: its labels and its
+/// own [accountId], which is what identifies it.
 class DropboxAccount {
-  const DropboxAccount({this.email, this.displayName});
+  const DropboxAccount({
+    this.email,
+    this.displayName,
+    this.accountId,
+    this.teamName,
+  });
+
+  /// Reads a get_current_account answer, keeping only well-typed fields.
+  factory DropboxAccount.fromJson(Map<String, Object?> json) {
+    final name = json['name'];
+    final team = json['team'];
+    String? text(Object? value) =>
+        value is String && value.trim().isNotEmpty ? value : null;
+    return DropboxAccount(
+      email: text(json['email']),
+      displayName: name is Map<String, Object?>
+          ? text(name['display_name'])
+          : null,
+      accountId: text(json['account_id']),
+      teamName: team is Map<String, Object?> ? text(team['name']) : null,
+    );
+  }
 
   final String? email;
   final String? displayName;
+
+  /// Dropbox's `account_id`, stable for the account's life. Several
+  /// accounts can share an [email], so only this tells them apart.
+  final String? accountId;
+
+  /// The workspace (team) a work account belongs to; null for a personal
+  /// one. Tells apart two accounts that share an [email].
+  final String? teamName;
 }
 
 /// The subset of Dropbox file metadata the sync layer needs.
@@ -182,14 +212,7 @@ class DropboxApiClient {
     final response = await _send(
       () => _rpcRequest('/2/users/get_current_account', null),
     );
-    final decoded = _decodeMap(response!);
-    final name = decoded['name'];
-    return DropboxAccount(
-      email: decoded['email'] as String?,
-      displayName: name is Map<String, Object?>
-          ? name['display_name'] as String?
-          : null,
-    );
+    return DropboxAccount.fromJson(_decodeMap(response!));
   }
 
   /// Byte-range read of [path]: [start]..[endInclusive]. [totalLength] is

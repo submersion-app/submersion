@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/export/overlay_sources.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 /// What an export can draw for an item, read as the viewer reads it
 /// (issue #5143).
@@ -14,6 +15,40 @@ void main() {
     matchConfidence: MatchConfidence.values.first,
     createdAt: DateTime.utc(2026),
   );
+
+  // Issue #5272: a photo on two dives draws the dive it is shown on, the
+  // one its enrichment is for.
+  group('overlayDiveOf', () {
+    MediaItem onTwo({String? enrichedOn}) => MediaItem(
+      id: 'm1',
+      owners: const MediaOwners([
+        MediaOwnerRef(MediaOwnerKind.dive, 'first'),
+        MediaOwnerRef(MediaOwnerKind.dive, 'shown'),
+      ]),
+      mediaType: MediaType.photo,
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+      enrichment: enrichedOn == null
+          ? null
+          : MediaEnrichment(
+              id: 'e1',
+              mediaId: 'm1',
+              diveId: enrichedOn,
+              elapsedSeconds: 60,
+              matchConfidence: MatchConfidence.exact,
+              createdAt: DateTime.utc(2026),
+            ),
+    );
+
+    test('the dive its enrichment is for', () {
+      expect(overlayDiveOf(onTwo(enrichedOn: 'shown')), 'shown');
+    });
+
+    test('with no enrichment, its first dive', () {
+      expect(overlayDiveOf(onTwo()), 'first');
+    });
+  });
 
   group('resolveEnrichment', () {
     test('the item\'s own enrichment is used as it is', () async {

@@ -778,6 +778,59 @@ add(
     _twin_set(),
 )
 
+# Shorts (#5548): neoprene, tech or board shorts. The flared legs and the
+# crotch notch keep it from reading as a skirt or the vest at 20px, and the
+# waistband line, cut inside the single solid, reads as the band.
+add(
+    "shorts",
+    "Shorts",
+    "Shorts face-on: a waistband over two flared legs split at the crotch.",
+    g(
+        poly(
+            [
+                (4.6, 4.0),                            # left waist
+                (19.4, 4.0),                           # right waist
+                (21.2, 18.6),                          # right outer hem
+                (13.6, 19.6),                          # right inner hem
+                (12.0, 11.4),                          # crotch
+                (10.4, 19.6),                          # left inner hem
+                (2.8, 18.6),                           # left outer hem
+            ]
+        ),
+        rrect(5.2, 6.6, 13.6, 1.1, 0.5, solid=False),  # waistband
+    ),
+)
+
+# Surface supply (#5753): gas fed down a hose from the surface, with no
+# cylinder. A coil of hose alone read as two rings at 24 px, so the glyph is
+# the surface as a wave line along the top, a hose dropping from it, and a
+# second stage face-on at its end, drawn as the Second Stage glyph draws one.
+# Holes sit only inside the stage, which nothing else overlaps. Appended
+# last: code points are assigned in declaration order.
+def _surface_supply():
+    wave = [(1.0, 4.0), (4.0, 1.8), (7.0, 4.0), (10.0, 1.8), (13.0, 4.0),
+            (16.0, 1.8), (19.0, 4.0), (22.0, 1.8)]
+    cx, cy = 14.2, 15.6
+    return g(
+        *[bar(a, b, 1.8) for a, b in zip(wave, wave[1:])],  # the surface
+        bar((5.5, 3.2), (5.5, 13.4), 2.0),             # hose down
+        bar((5.5, 13.4), (7.6, 15.4), 2.0),            # into the fitting
+        rrect(20.4, 13.0, 2.8, 5.2, 0.8),              # mouthpiece, side-on
+        circle(cx, cy, 6.8),                           # second stage body
+        circle(cx, cy, 5.3, solid=False),              # gap round the cover
+        circle(cx, cy, 4.2),                           # purge cover
+        circle(cx, cy, 1.7, solid=False),              # button surround
+        circle(cx, cy, 0.9),                           # purge button
+    )
+
+
+add(
+    "tank_surface_supply",
+    "Surface Supply",
+    "The surface as a wave line, a hose dropping from it and a second stage.",
+    _surface_supply(),
+)
+
 # Private Use Area code points, assigned in declaration order and never
 # renumbered: they are baked into the committed font and into
 # lib/core/icons/submersion_icons.dart.

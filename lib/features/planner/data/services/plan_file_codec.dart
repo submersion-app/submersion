@@ -8,11 +8,14 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/data/services/plan_file_mission_codec.dart';
+import 'package:submersion/features/planner/data/services/plan_file_overhead_codec.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/entities/plan_setting_group.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 import 'package:submersion/features/planner/domain/services/plan_breathing_tanks.dart';
 
 /// The `.subplan` file format: versioned JSON around the plan aggregate.
@@ -157,9 +160,15 @@ Map<String, dynamic> _planToMap(domain.DivePlan plan) => {
         'diveModeOverride': segment.diveModeOverride?.name,
         'splitAtConfiguredRate': segment.splitAtConfiguredRate,
         'order': segment.order,
+        if (isOverheadGeneratedSegment(segment))
+          overheadGeneratedSegmentKey: true,
       },
   ],
   if (plan.mission != null) 'mission': missionToFileMap(plan.mission!),
+  // Overhead settings (issue #5534). Optional: an app that predates them
+  // ignores the key and imports the generated segments as its own.
+  if (plan.overhead != null)
+    'overhead': overheadToFileMap(plan.overhead!, plan.segments),
   // Profile notes (issue #3533). Optional: an app that predates them ignores
   // the key, so the file version does not move.
   if (plan.annotations.isNotEmpty)
@@ -361,6 +370,9 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
   }
 
   final segments = <PlanSegment>[];
+  // The segments an overhead plan generated: its returns and exit, rebuilt
+  // below when the file's overhead block can rebuild them (issue #5534).
+  final generatedIds = <String>{};
   for (final (index, raw) in (plan['segments'] as List? ?? const []).indexed) {
     final segment = raw as Map<String, dynamic>;
     // A segment must reference a tank the file actually carries; an unknown
@@ -378,9 +390,11 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
       throw const FormatException('Segment carries no target depth');
     }
     final diveModeOverride = segment['diveModeOverride'];
+    final id = _uuid.v4();
+    if (segment[overheadGeneratedSegmentKey] == true) generatedIds.add(id);
     segments.add(
       PlanSegment(
-        id: _uuid.v4(),
+        id: id,
         targetDepth: targetDepth.toDouble(),
         durationSeconds: (segment['durationSeconds'] as num).toInt(),
         tankId: tankId,
@@ -399,11 +413,43 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
     );
   }
 
-  final airBreaks = plan['airBreaks'];
   // A plan holds breathing gas only: a suit inflation bottle in the file is
   // left out (issue #4243).
   final breathing = breathingPlanParts(tanks, segments);
+  final own = [
+    for (final s in breathing.segments)
+      if (!generatedIds.contains(s.id)) s,
+  ]..sort((a, b) => a.order.compareTo(b.order));
 
+  final imported = _importedPlan(plan, timestamp, breathing.tanks, own);
+  // The returns and the exit of an overhead plan are generated again here,
+  // as every save does, so the stored plan carries the whole dive (issue
+  // #5534). A file with no overhead block this build can read whole cannot
+  // rebuild them, so the ones it carries stay, as the diver's own segments,
+  // rather than leaving the plan without its way out or swimming a route
+  // read in part; the block is dropped with them, as switching it on would
+  // add a second exit. A block it reads whole but that does not apply
+  // (switched off, a rebreather, a mission) drops them, as the planner does.
+  if (generatedIds.isNotEmpty &&
+      (imported.overhead == null ||
+          !overheadFileMapIsWhole(plan['overhead'], own.length))) {
+    final all = [...breathing.segments]
+      ..sort((a, b) => a.order.compareTo(b.order));
+    return imported.copyWith(
+      clearOverhead: true,
+      segments: [for (final (i, s) in all.indexed) s.copyWith(order: i)],
+    );
+  }
+  return withOverheadSegments(imported);
+}
+
+domain.DivePlan _importedPlan(
+  Map<String, dynamic> plan,
+  DateTime timestamp,
+  List<DiveTank> tanks,
+  List<PlanSegment> segments,
+) {
+  final airBreaks = plan['airBreaks'];
   return domain.DivePlan(
     id: _uuid.v4(),
     name: plan['name'] as String? ?? 'Imported plan',
@@ -470,8 +516,8 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
     turnPressureRule: domain.TurnPressureRule.values
         .asNameMap()[plan['turnPressureRule']],
     turnPressureFraction: (plan['turnPressureFraction'] as num?)?.toDouble(),
-    tanks: breathing.tanks,
-    segments: breathing.segments,
+    tanks: tanks,
+    segments: segments,
     // Only an absent or null block means no mission. A present block of the
     // wrong type fails the cast, which the caller turns into a
     // FormatException rather than importing the plan without it.
@@ -487,6 +533,7 @@ domain.DivePlan _planFromMap(Map<String, dynamic> plan, DateTime timestamp) {
           if (entry case final Map<Object?, Object?> fields)
             ?PlanAnnotation.tryFromJson({...fields, 'id': _uuid.v4()}),
     ]),
+    overhead: overheadFromFileMap(plan['overhead'], segments, _uuid.v4),
   );
 }
 

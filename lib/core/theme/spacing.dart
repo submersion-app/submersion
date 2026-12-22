@@ -23,6 +23,13 @@ abstract final class Spacing {
   static const double s48 = 48;
 }
 
+/// The gap between two cards on a page made of cards (issue #5539): the
+/// dashboard's panels across a row and between rows, and the dive page's
+/// banners and sections. One value, so the pages cannot drift apart.
+abstract final class CardSpacing {
+  static const double gap = Spacing.s8;
+}
+
 /// Corner radii (issue #4971), named after their values like [Spacing].
 ///
 /// An off-scale radius (the 13 of a form group, `FormStyle.groupRadius`)

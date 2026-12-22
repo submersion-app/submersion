@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/data/repositories/safety_findings_r
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
 import 'package:submersion/features/dive_log/data/services/dive_timeline_rezero.dart';
+import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
     as series;
 import 'package:submersion/features/dive_log/domain/services/source_bottom_time.dart';
@@ -94,6 +95,8 @@ Future<DivesCompanion> promoteAfterPrimaryLeaves({
     promotedOffset,
   );
 
+  final deco = carriedDecoSettings(promoted, diveRow);
+  final exposure = carriedExposure(promoted, diveRow);
   return DivesCompanion(
     updatedAt: Value(now),
     diveDateTime: Value(
@@ -106,7 +109,14 @@ Future<DivesCompanion> promoteAfterPrimaryLeaves({
       keptDepths?.maxDepth ?? promoted.maxDepth ?? diveRow.maxDepth,
     ),
     avgDepth: Value(
-      keptDepths?.avgDepth ?? promoted.avgDepth ?? diveRow.avgDepth,
+      keptDepths?.avgDepth ??
+          promoted.avgDepth ??
+          sourceAvgDepth(
+            remainingProfileSeries,
+            sourceId: promoted.id,
+            computerId: promoted.computerId,
+          ) ??
+          diveRow.avgDepth,
     ),
     bottomTime: Value(
       sourceBottomTimeSeconds(
@@ -118,20 +128,18 @@ Future<DivesCompanion> promoteAfterPrimaryLeaves({
           diveRow.bottomTime,
     ),
     runtime: Value(promotedTiming.runtimeSeconds ?? diveRow.runtime),
-    waterTemp: Value(promoted.waterTemp ?? diveRow.waterTemp),
+    waterTemp: Value(carriedWaterTemp(promoted, diveRow)),
     entryTime: Value(promotedTiming.entryMs),
     exitTime: Value(promotedTiming.exitMs),
     surfaceIntervalSeconds: Value(
       promoted.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
     ),
-    cnsEnd: Value(promoted.cns ?? diveRow.cnsEnd),
-    decoAlgorithm: Value(promoted.decoAlgorithm ?? diveRow.decoAlgorithm),
-    gradientFactorLow: Value(
-      promoted.gradientFactorLow ?? diveRow.gradientFactorLow,
-    ),
-    gradientFactorHigh: Value(
-      promoted.gradientFactorHigh ?? diveRow.gradientFactorHigh,
-    ),
+    cnsEnd: exposure.cnsEnd,
+    otu: exposure.otu,
+    decoAlgorithm: deco.algorithm,
+    gradientFactorLow: deco.gfLow,
+    gradientFactorHigh: deco.gfHigh,
+    decoConservatism: deco.conservatism,
   );
 }
 

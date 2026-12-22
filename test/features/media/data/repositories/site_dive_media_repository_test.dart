@@ -248,13 +248,15 @@ void main() {
       expect(sent.where(readsSeriesBlob), isEmpty);
     });
 
-    test('the media is one statement however many dives', () async {
+    // Plus one for the records the photos are on (issue #5272), read in a
+    // single statement however many there are.
+    test('the media is two statements however many dives', () async {
       late int length;
       final sent = await statementsOf(() async {
         length = (await repository.getMediaFromDivesAtSite('S')).length;
       });
       expect(length, 20);
-      expect(sent, hasLength(1));
+      expect(sent, hasLength(2));
       expect(sent.where(readsSeriesBlob), isEmpty);
     });
   });

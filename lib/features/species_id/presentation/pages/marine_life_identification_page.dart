@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/byte_format.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_downloader.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
+import 'package:submersion/features/species_id/presentation/widgets/diver_model_offer_row.dart';
 import 'package:submersion/features/species_id/presentation/widgets/naming_level_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/auto_apply_settings_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/box_limit_section.dart';
@@ -36,8 +39,14 @@ class _MarineLifeIdentificationPageState
   @override
   void initState() {
     super.initState();
+    // A page underneath, such as Photos & videos, may still hold the last
+    // ffmpeg answer (#5195): look again then. Otherwise this page's own
+    // first watch looks.
+    final heldBelow = ref.exists(linuxFfmpegCheckProvider);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(speciesPackControllerProvider.notifier).refresh();
+      if (!mounted) return;
+      ref.read(speciesPackControllerProvider.notifier).refresh();
+      if (heldBelow) ref.invalidate(linuxFfmpegCheckProvider);
     });
   }
 
@@ -49,6 +58,11 @@ class _MarineLifeIdentificationPageState
     final count = ref.watch(identificationCountProvider).value;
     final cropBytes = ref.watch(identificationCropBytesProvider).value;
     final credits = controller.credits;
+    // Linux scans videos only with ffmpeg (#5195): looked for on each open,
+    // and the page rebuilds with the answer.
+    final ffmpegMissing =
+        ref.watch(linuxFfmpegCheckProvider).value == false &&
+        ref.watch(isLinuxPlatformProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings_speciesId_title)),
@@ -63,6 +77,19 @@ class _MarineLifeIdentificationPageState
                   : l10n.settings_speciesId_introPhotos,
             ),
           ),
+          if (ffmpegMissing)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.s16,
+                0,
+                Spacing.s16,
+                Spacing.s8,
+              ),
+              child: Text(
+                l10n.settings_speciesId_linuxFfmpegHint,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
           ListTile(
             leading: const Icon(Icons.memory_outlined),
             title: Text(l10n.settings_speciesId_model),
@@ -88,6 +115,8 @@ class _MarineLifeIdentificationPageState
               children: _actions(context, l10n, state, controller),
             ),
           ),
+          // The diver model a republish adds, when there is one (#5887).
+          const DiverModelOfferRow(),
           const Divider(),
           SwitchListTile(
             key: const ValueKey('species_id_toggle'),

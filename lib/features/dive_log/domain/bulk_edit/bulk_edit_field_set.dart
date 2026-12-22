@@ -25,6 +25,9 @@ enum BulkField {
   excludedFromStats,
   excludedFromGasStats,
   waterType,
+
+  /// Water temperature, in Celsius, set or cleared on every dive (#5888).
+  waterTemp,
   visibility,
   currentDirection,
   currentStrength,
@@ -40,10 +43,17 @@ enum BulkField {
   decoAlgorithm,
   decoConservatism,
   diveComputerModel,
+
+  /// Air temperature, in Celsius (#5888). Cleared in bulk so Fetch
+  /// Conditions can fill the empty values.
+  airTemp,
   windSpeed,
   windDirection,
   cloudCover,
   precipitation,
+
+  /// Fog, haze, storm, thunderstorm (#5578): the whole set is replaced.
+  weatherConditions,
   humidity,
   weatherDescription,
   diveMode,
@@ -53,6 +63,10 @@ enum BulkField {
   diluentGas,
   scrubberType,
   scrubberDuration,
+
+  /// What the diver wore, for a suit that is not in their gear (#5144).
+  /// Lives with the equipment in the form, as on a single dive.
+  exposureProtection,
 
   /// The active diver's own roles on the dive. Lives in the Buddies group of
   /// the form, because that is where the single-dive editor puts it (#1220).
@@ -88,6 +102,7 @@ class BulkScalarInputs {
     this.excludedFromStats,
     this.excludedFromGasStats,
     this.waterType,
+    this.waterTemp,
     this.visibilityMeters,
     this.visibilityMinMeters,
     this.visibilityMaxMeters,
@@ -107,10 +122,12 @@ class BulkScalarInputs {
     this.decoAlgorithm,
     this.decoConservatism,
     this.diveComputerModel,
+    this.airTemp,
     this.windSpeed,
     this.windDirection,
     this.cloudCover,
     this.precipitation,
+    this.weatherConditions,
     this.humidity,
     this.weatherDescription,
     this.diveMode,
@@ -121,6 +138,7 @@ class BulkScalarInputs {
     this.diluentHe,
     this.scrubberType,
     this.scrubberDuration,
+    this.exposureProtection,
     this.notes,
   });
 
@@ -139,6 +157,7 @@ class BulkScalarInputs {
   final bool? excludedFromStats;
   final bool? excludedFromGasStats;
   final String? waterType;
+  final double? waterTemp; // celsius
 
   /// Measured visibility in meters. Replaces the pre-v144 bucket string:
   /// applying it also clears the legacy bucket on every touched dive, matching
@@ -168,10 +187,12 @@ class BulkScalarInputs {
   final String? decoAlgorithm;
   final int? decoConservatism;
   final String? diveComputerModel;
+  final double? airTemp; // celsius
   final double? windSpeed;
   final String? windDirection;
   final String? cloudCover;
   final String? precipitation;
+  final String? weatherConditions; // the column's JSON, null for none
   final double? humidity;
   final String? weatherDescription;
   final String? diveMode; // .code
@@ -182,6 +203,7 @@ class BulkScalarInputs {
   final double? diluentHe;
   final String? scrubberType;
   final int? scrubberDuration;
+  final String? exposureProtection; // .name
 
   final String? notes;
 }
@@ -223,6 +245,7 @@ DivesCompanion buildScalarCompanion(
         isFavorite: Value(i.isFavorite ?? false),
       ),
       BulkField.waterType => c.copyWith(waterType: Value(i.waterType)),
+      BulkField.waterTemp => c.copyWith(waterTemp: Value(i.waterTemp)),
       BulkField.visibility => c.copyWith(
         visibilityMeters: Value(i.visibilityMeters),
         visibilityMinMeters: Value(
@@ -275,6 +298,7 @@ DivesCompanion buildScalarCompanion(
       BulkField.diveComputerModel => c.copyWith(
         diveComputerModel: Value(i.diveComputerModel),
       ),
+      BulkField.airTemp => c.copyWith(airTemp: Value(i.airTemp)),
       BulkField.windSpeed => c.copyWith(windSpeed: Value(i.windSpeed)),
       BulkField.windDirection => c.copyWith(
         windDirection: Value(i.windDirection),
@@ -282,6 +306,9 @@ DivesCompanion buildScalarCompanion(
       BulkField.cloudCover => c.copyWith(cloudCover: Value(i.cloudCover)),
       BulkField.precipitation => c.copyWith(
         precipitation: Value(i.precipitation),
+      ),
+      BulkField.weatherConditions => c.copyWith(
+        weatherConditions: Value(i.weatherConditions),
       ),
       BulkField.humidity => c.copyWith(humidity: Value(i.humidity)),
       BulkField.weatherDescription => c.copyWith(
@@ -298,6 +325,9 @@ DivesCompanion buildScalarCompanion(
       BulkField.scrubberType => c.copyWith(scrubberType: Value(i.scrubberType)),
       BulkField.scrubberDuration => c.copyWith(
         scrubberDurationMinutes: Value(i.scrubberDuration),
+      ),
+      BulkField.exposureProtection => c.copyWith(
+        exposureProtection: Value(i.exposureProtection),
       ),
       // Rides DiverRolesOp: a role set lives in dive_diver_roles (#1221).
       BulkField.diverRole => c,

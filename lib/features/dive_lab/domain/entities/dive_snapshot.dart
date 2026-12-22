@@ -123,8 +123,26 @@ class DiveSnapshot extends Equatable {
       for (final t in tanks)
         if (!t.role.isBreathingGas) t.id,
     };
-    if (bottles.isEmpty) {
+    // A surface supply hose is breathed, so it stays, but it has no
+    // pressure (issue #5753): a series it kept from the cylinder it was
+    // converted from is left out, never read as its gas use.
+    final unpressured = {
+      ...bottles,
+      for (final t in tanks)
+        if (!t.role.isCylinder) t.id,
+    };
+    if (unpressured.isEmpty) {
       return (tanks: tanks, gasSwitches: switches, tankPressures: pressures);
+    }
+    if (bottles.isEmpty) {
+      return (
+        tanks: tanks,
+        gasSwitches: switches,
+        tankPressures: {
+          for (final e in pressures.entries)
+            if (!unpressured.contains(e.key)) e.key: e.value,
+        },
+      );
     }
     return (
       tanks: [
@@ -140,7 +158,7 @@ class DiveSnapshot extends Equatable {
       ),
       tankPressures: {
         for (final e in pressures.entries)
-          if (!bottles.contains(e.key)) e.key: e.value,
+          if (!unpressured.contains(e.key)) e.key: e.value,
       },
     );
   }

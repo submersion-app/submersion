@@ -4,6 +4,7 @@ import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_diver_dismissal_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
@@ -340,6 +341,40 @@ void main() {
     });
   });
 
+  group('diver dismissals (issue #5887)', () {
+    final dismissals = MediaDiverDismissalRepository();
+    const mark = IdentificationBox(x: 0.2, y: 0.1, width: 0.3, height: 0.6);
+    const beside = IdentificationBox(x: 0.6, y: 0.1, width: 0.3, height: 0.6);
+
+    test('a dismissal the twin lacks is carried with the same id on every '
+        'device', () async {
+      final p = await pair();
+      final d = await dismissals.add('old', mark);
+
+      await merger.merge([p]);
+
+      final carried = (await dismissals.forMedia('new')).single;
+      expect(carried.id, mergedDismissalId('new', d.id));
+      expect(carried.box, mark);
+    });
+
+    test(
+      'one the twin already has is not doubled; another is carried',
+      () async {
+        final p = await pair();
+        await dismissals.add('old', mark);
+        await dismissals.add('old', beside);
+        await dismissals.add('new', mark);
+
+        await merger.merge([p]);
+
+        final boxes = [for (final d in await dismissals.forMedia('new')) d.box];
+        expect(boxes, hasLength(2));
+        expect(boxes, containsAll([mark, beside]));
+      },
+    );
+  });
+
   test('a dismissed app tag is taken from the twin too, with the '
       'identification it accepted', () async {
     final p = await pair();
@@ -524,6 +559,50 @@ void main() {
       expect(tag.createdSighting, isTrue);
     });
 
+    // Issue #5845: a confirmed or hand tag that logged the sighting hands
+    // its mark on with the link, so removing the twin's tag takes it.
+    test('fill the twin\'s confirmed tag with the mark of the sighting the '
+        'missing row\'s tag logged', () async {
+      final p = await pair(twinDive: 'd1');
+      await species.addTag(
+        mediaId: 'old',
+        speciesId: 'sp_tang',
+        sightingId: 's1',
+        createdSighting: true,
+      );
+      await species.addTag(mediaId: 'new', speciesId: 'sp_tang');
+
+      await merger.merge([p]);
+
+      expect(
+        (await species.findTag('new', 'sp_tang'))!.createdSighting,
+        isTrue,
+      );
+    });
+
+    test('confirm the twin\'s app tag with the mark of the sighting the '
+        'missing row\'s confirmed tag logged', () async {
+      final p = await pair(twinDive: 'd1');
+      await species.addTag(
+        mediaId: 'old',
+        speciesId: 'sp_tang',
+        sightingId: 's1',
+        createdSighting: true,
+      );
+      await species.addTag(
+        mediaId: 'new',
+        speciesId: 'sp_tang',
+        unconfirmed: true,
+      );
+
+      await merger.merge([p]);
+
+      final tag = (await species.findTag('new', 'sp_tang'))!;
+      expect(tag.unconfirmed, isFalse);
+      expect(tag.sightingId, 's1');
+      expect(tag.createdSighting, isTrue);
+    });
+
     test('leave a link the twin has', () async {
       await insertTestSighting(id: 's2', diveId: 'd1', speciesId: 'sp_tang');
       final p = await pair(twinDive: 'd1');
@@ -564,9 +643,23 @@ void main() {
         final tag = (await species.findTag('new', 'sp_tang'))!;
         expect(tag.unconfirmed, isFalse);
         expect(tag.sightingId, isNotNull);
+        // Issue #5845: the sighting logged for the tag goes with it.
+        expect(tag.createdSighting, isTrue);
         expect(await speciesOnDive('d2'), ['sp_tang']);
       },
     );
+
+    test('marks nothing when the twin\'s dive has the sighting', () async {
+      await insertTestSighting(id: 's2', diveId: 'd2', speciesId: 'sp_tang');
+      final p = await pair();
+      await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+
+      await merger.merge([p]);
+
+      final tag = (await species.findTag('new', 'sp_tang'))!;
+      expect(tag.sightingId, 's2');
+      expect(tag.createdSighting, isFalse);
+    });
 
     test('confirms the twin\'s app tag with a sighting of its dive', () async {
       final p = await pair();
@@ -582,6 +675,7 @@ void main() {
       final tag = (await species.findTag('new', 'sp_tang'))!;
       expect(tag.unconfirmed, isFalse);
       expect(tag.sightingId, isNotNull);
+      expect(tag.createdSighting, isTrue);
       expect(await speciesOnDive('d2'), ['sp_tang']);
     });
 

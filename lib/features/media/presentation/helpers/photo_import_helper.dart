@@ -16,6 +16,7 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
+import 'package:submersion/features/media/presentation/helpers/import_result_message.dart';
 
 /// Helper for importing photos for a dive.
 ///
@@ -156,15 +157,12 @@ class PhotoImportHelper {
 
       // Show result
       if (context.mounted) {
-        _showResultSnackbar(
-          context,
-          result.imported.length,
-          result.failures.length,
-          result.skippedDuplicates,
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(importResultMessage(context.l10n, result))),
         );
       }
 
-      return result.imported.isNotEmpty;
+      return result.imported.isNotEmpty || result.linkedExisting > 0;
     } catch (e) {
       // Dismiss loading dialog safely
       if (context.mounted) {
@@ -213,30 +211,6 @@ class PhotoImportHelper {
         ),
       ),
     );
-  }
-
-  static void _showResultSnackbar(
-    BuildContext context,
-    int imported,
-    int failed,
-    int skipped,
-  ) {
-    String message;
-    if (failed == 0 && skipped == 0) {
-      message = context.l10n.media_import_importedPhotos(imported);
-    } else if (imported == 0 && skipped > 0 && failed == 0) {
-      message = context.l10n.media_import_allAlreadyLinked(skipped);
-    } else if (imported > 0 && skipped > 0 && failed == 0) {
-      message = context.l10n.media_import_importedAndSkipped(imported, skipped);
-    } else if (imported == 0 && failed > 0) {
-      message = context.l10n.media_import_failedToImport(failed);
-    } else {
-      message = context.l10n.media_import_importedAndFailed(imported, failed);
-    }
-
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

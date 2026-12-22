@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_edits.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_engine.dart';
@@ -421,19 +422,47 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       ..removeAt(index)
       ..insertAll(index, replacements);
     _updateSegmentOrders(segments);
+    // An overhead marker after the segment stays where the segment ended:
+    // after the last replacement (issue #5534).
+    final overhead = state.overhead;
+    final lastId = replacements.isEmpty ? null : replacements.last.id;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead == null || lastId == null || lastId == id
+          ? overhead
+          : overhead.copyWith(
+              markers: [
+                for (final m in overhead.markers)
+                  m.afterSegmentId == id
+                      ? m.copyWith(afterSegmentId: lastId)
+                      : m,
+              ],
+            ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
   }
 
   /// Remove a segment from the plan.
-  void removeSegment(String id) {
+  ///
+  /// [alsoRemoveMarkerIds] names overhead markers to remove with it: the
+  /// "back to" markers that led to a junction on the segment, when the diver
+  /// chose to remove them too (issue #5534).
+  void removeSegment(String id, {Set<String> alsoRemoveMarkerIds = const {}}) {
     final segments = state.segments.where((s) => s.id != id).toList();
     _updateSegmentOrders(segments);
+    // An overhead marker on the segment goes with it: nothing could show or
+    // remove it afterwards (issue #5534).
+    final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead?.copyWith(
+        markers: [
+          for (final m in overhead.markers)
+            if (m.afterSegmentId != id && !alsoRemoveMarkerIds.contains(m.id))
+              m,
+        ],
+      ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -495,9 +524,12 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     ];
 
     // A quick plan replaces the whole profile, so it also ends a DPV mission
-    // that was generating the old one.
+    // that was generating the old one, and the overhead markers between its
+    // segments go with them (issue #5534).
+    final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead?.copyWith(markers: const []),
       clearMission: true,
       isDirty: true,
       updatedAt: DateTime.now(),
@@ -511,7 +543,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   /// Add a new tank to the plan. A suit inflation bottle is not breathing
   /// gas, so it never joins a plan (issue #4243): the plan is left as it is.
   void addTank(DiveTank tank) {
-    if (!tank.role.isBreathingGas) return;
+    // Nor does a surface supply hose (issue #5753).
+    if (!tank.role.isPlannable) return;
     final tanks = [...state.tanks, tank];
     state = _withMissionSegments(
       state.copyWith(tanks: tanks, isDirty: true, updatedAt: DateTime.now()),
@@ -532,7 +565,9 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   void addSetCylinders(List<CylinderConfigItem> items) {
     final breathing = [
       for (final item in items)
-        if (item.tankRole.isBreathingGas) item,
+        // Nor a surface supply hose (issue #5753): a hose and pony set keeps
+        // the default tank, since the plan cannot hold the hose.
+        if (item.tankRole.isPlannable) item,
     ];
     if (breathing.isEmpty) return;
     const adapter = DiveTankConfigAdapter();
@@ -653,7 +688,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     final original = state.tanks.where((t) => t.id == id).firstOrNull;
     // A plan never holds a suit inflation bottle (issue #4243): an edit that
     // would make one keeps the tank's role.
-    if (!updated.role.isBreathingGas) {
+    // Nor a surface supply hose (issue #5753).
+    if (!updated.role.isPlannable) {
       updated = updated.copyWith(role: original?.role ?? TankRole.backGas);
     }
     if (state.mode == domain.PlanMode.ccr) {
@@ -1115,6 +1151,36 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   }
 
   // --------------------------------------------------------------------------
+  // Overhead (issue #5534)
+  // --------------------------------------------------------------------------
+
+  /// Switches overhead planning on or off. Switching off keeps the team and
+  /// the markers, so switching on again restores them.
+  void setOverheadEnabled(bool enabled) {
+    final current = state.overhead;
+    if ((current?.enabled ?? false) == enabled) return;
+    _setOverhead((current ?? const PlanOverhead()).copyWith(enabled: enabled));
+  }
+
+  /// Applies [edit] to the overhead settings as they are now. Does nothing
+  /// when the plan has none, or when the edit changes nothing.
+  void editOverhead(PlanOverhead Function(PlanOverhead current) edit) {
+    final current = state.overhead;
+    if (current == null) return;
+    final next = edit(current);
+    if (next == current) return;
+    _setOverhead(next);
+  }
+
+  void _setOverhead(PlanOverhead overhead) {
+    state = state.copyWith(
+      overhead: overhead,
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  // --------------------------------------------------------------------------
   // DPV mission (issue #2086)
   // --------------------------------------------------------------------------
 
@@ -1256,7 +1322,13 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     }
     final submitted = state;
     final persisted = _persisted;
-    var plan = divePlanFromState(submitted, existing: persisted);
+    // An overhead plan's generated segments at the rates the engine flies,
+    // so the stored cache matches the profile (issue #5534).
+    var plan = divePlanForStorage(
+      submitted,
+      _getEngineConfig(),
+      existing: persisted,
+    );
     // A plan not saved yet belongs to the diver saving it; a saved one keeps
     // its owner, which the repository enforces either way (issue #4074).
     if (persisted == null && plan.diverId == null) {

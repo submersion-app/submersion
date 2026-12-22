@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/shared_library/library_document_site.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/shared_library/crypto/canonical_json.dart';
 import 'package:submersion/core/services/shared_library/library_document_record.dart';
@@ -97,7 +98,7 @@ class LibraryDocumentBridge {
       final owner = row.sharedLibraryId;
       if (owner != null && owner != libraryId) return false;
       if (owner == null) {
-        final siteId = row.siteId;
+        final siteId = await documentFirstSiteId(_db, row.id);
         if (siteId == null) return false;
         final site = await (_db.select(
           _db.diveSites,
@@ -161,14 +162,6 @@ class LibraryDocumentBridge {
         id: Value(doc.id),
         diverId: const Value(null),
         sharedLibraryId: Value(libraryId),
-        siteId: Value(doc.siteId),
-        diveId: const Value(null),
-        tripId: const Value(null),
-        equipmentId: const Value(null),
-        courseId: const Value(null),
-        certificationId: const Value(null),
-        buddyId: const Value(null),
-        diveCenterId: const Value(null),
         isPrimary: const Value(false),
         emergencyPhone: const Value(null),
         phone: const Value(null),
@@ -182,6 +175,8 @@ class LibraryDocumentBridge {
       } else {
         await _db.into(_db.documents).insert(row);
       }
+      // Filed under its one site (issue #5272).
+      await fileLibraryDocumentUnderSite(_db, doc.id, doc.siteId);
       if (pageRefs != null) {
         await _replacePages(doc.id, pageRefs, pageBytes, now);
       }

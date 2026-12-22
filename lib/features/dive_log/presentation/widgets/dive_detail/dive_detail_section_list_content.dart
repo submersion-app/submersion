@@ -7,8 +7,8 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
   /// The widget for section [id], or null when it has nothing to show.
   ///
   /// Each case preserves the data-driven visibility conditions of the section,
-  /// and emits no gap of its own: [build] places one gap between consecutive
-  /// sections, so spacing is decided in one place. The exceptions are the
+  /// and emits no gap of its own: [build] places one gap above every
+  /// section, the first included, so spacing is decided in one place. The exceptions are the
   /// [DiveDetailSectionList._selfSpacingSections], which only learn whether they have anything to
   /// show after build; they take [topGap], the gap to put above themselves,
   /// and collapse to nothing when empty.
@@ -56,7 +56,7 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         return DiveTissueLoadingSection(
           dive: dive,
           retention: retention,
-          expand: false,
+          fillHeight: false,
         );
       case DiveDetailSectionId.safetyReview:
         // The review and the incidents chip collapse independently, so
@@ -69,6 +69,12 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           hasProfile: dive.profile.isNotEmpty,
           topGap: topGap,
         );
+      case DiveDetailSectionId.incidents:
+        // Not while the dive is being created: it is not stored yet, so a
+        // report logged against it could not be saved. Otherwise shown once
+        // enabled, empty or not.
+        if (edit?.isCreating ?? false) return null;
+        return DiveIncidentsSection(diveId: dive.id, topGap: topGap);
       case DiveDetailSectionId.sacSegments:
         if (dive.profile.isEmpty) return null;
         return DiveSacSegmentsSection(dive: dive, retention: retention);
@@ -154,6 +160,20 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
         // buddies' signatures: a course or a buddy added in a sitting must
         // not bring it in above an open editor.
         if (!_onPage(ref, id, presence, stored, edit)) return null;
+        // Without a course it is the buddies' signatures alone, which draw
+        // nothing for a dive without buddies or when a read fails: no card
+        // then, so no gap for one (issue #5539). The card's own answer, so
+        // the buddies a sitting holds count as they do on the card, and a
+        // placeholder while they first load counts as shown. Open, its frame
+        // draws the editor all the same.
+        if (presence.courseIds.isEmpty &&
+            !DiveSignaturesSection.watchBuddiesShow(
+              ref,
+              stored.id,
+              edit?.session,
+            )) {
+          return null;
+        }
         return DiveSignaturesSection(dive: dive);
       case DiveDetailSectionId.equipment:
         if (!_onPage(ref, id, presence, stored, edit)) return null;
@@ -244,20 +264,21 @@ extension _DiveDetailSectionContent on DiveDetailSectionList {
           retention: retention,
           stretch: stretch,
         );
-        Widget tissueCard({required bool expand}) => DiveTissueLoadingSection(
-          dive: dive,
-          retention: retention,
-          expand: expand,
-        );
+        Widget tissueCard({required bool fillHeight}) =>
+            DiveTissueLoadingSection(
+              dive: dive,
+              retention: retention,
+              fillHeight: fillHeight,
+            );
         return _PairCards(
           decoColumn(stretch: true),
-          tissueCard(expand: true),
+          tissueCard(fillHeight: true),
           // Stacked in a narrow pane there is no shared height to fill, and
-          // the stretching variants would collapse their flexible parts,
-          // the deco card, the heat map, to nothing. The combined panel
-          // stacked its natural-height cards for the same reason.
+          // the stretching deco column would collapse its flexible part, the
+          // deco card, to nothing. The combined panel stacked its
+          // natural-height cards for the same reason.
           stackedFirst: decoColumn(stretch: false),
-          stackedSecond: tissueCard(expand: false),
+          stackedSecond: tissueCard(fillHeight: false),
         );
 
       case DiveDetailSectionId.details:

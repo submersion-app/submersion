@@ -84,10 +84,10 @@ void main() {
         DocumentsCompanion.insert(
           id: id,
           diverId: const Value(kDiverA),
-          diveId: Value(diveId),
-          siteId: Value(siteId),
-          buddyId: Value(buddyId),
-          certificationId: Value(certificationId),
+          legacyDiveId: Value(diveId),
+          legacySiteId: Value(siteId),
+          legacyBuddyId: Value(buddyId),
+          legacyCertificationId: Value(certificationId),
           type: 'other',
           createdAt: t,
           updatedAt: t,
@@ -103,8 +103,8 @@ void main() {
           takenAt: const Value(t),
           createdAt: t,
           updatedAt: t,
-          diveId: Value(diveId),
-          siteId: Value(siteId),
+          legacyDiveId: Value(diveId),
+          legacySiteId: Value(siteId),
         ),
       );
 

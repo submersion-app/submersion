@@ -17,7 +17,7 @@ Home opens on the welcome banner: an animated ocean with a greeting for the time
 
 The **status lights** (see below) sit in a row under the banner: every light on a wider screen, the short form on a phone. The banner and the lights stay at the top while the panels scroll under them, so a safety warning is always in view. When no light has anything to show, the row is left out.
 
-The **Quick Actions** card at the top right of the panels holds **Log Dive** (log manually or download from a computer), **Plan Dive** (the [dive planner](planning.md)), **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card** (hotlines, chambers and your medical details; see [Safety](safety.md)).
+The **Quick Actions** card at the top right of the panels holds **Log Dive** (log manually or download from a computer), **Dive Planner** (see [Planning](planning.md)), **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card** (hotlines, chambers and your medical details; see [Safety](safety.md)).
 
 ## Status lights
 
@@ -53,8 +53,8 @@ Tap any panel to open the full screen behind it.
 |-------|---------------|
 | **Key numbers** | A row of headline numbers, each with a comparison and, where there is one, a small trend line: dives, time underwater, days since your last dive, average gas consumption, species seen (with how many are new this year) and days to your next trip. Deepest dive this year and average depth can be added. |
 | **Activity calendar** | One square per day for the last twelve months (six on a phone), darker on days with more dives. |
-| **Gear service** | The equipment nearest its service, each with a bar showing how far through its interval it is. Overdue gear comes first. |
-| **Coming due** | The next gear services, insurance renewal, certifications and documents, soonest first. |
+| **Gear service** | The equipment nearest its service, each with a bar showing how far through its interval it is, and the service that is due (for example `Reg · Annual service`). Overdue gear comes first. An item with an **Identifier** (the mark you write on it, such as `P1`) shows it on a second line under the name. When several items share a name, that line also shows what tells them apart, as the equipment list does: the serial number, else the size, else the purchase date (for example `S/N 4711 · Hydrostatic test`). |
+| **Coming due** | The next gear services, insurance renewal, certifications and documents, soonest first. A gear row names the service, and same-named gear is told apart as in **Gear service**. |
 | **Next trip** | Your next trip's dates, countdown and checklist progress. |
 | **Latest profile** | The depth profile of your most recent dive. |
 | **Latest dive vs average** | Your most recent dive's depth, runtime and gas consumption against your averages over the last twelve months. |
@@ -69,7 +69,7 @@ Tap any panel to open the full screen behind it.
 | **Recent sites** | A map of the sites you dived most recently. |
 | **On this day** | A dive you made on today's date in an earlier year. |
 | **Checklists**, **Courses in progress**, **Waiting for download** | Your pre-dive and trip checklists, courses under way, and logged dives waiting for your dive computer. |
-| **Quick Actions** | Large buttons for **Log Dive**, **Plan Dive**, **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card**. On in every layout, at the top right; hide or move it under **Panels**. |
+| **Quick Actions** | Large buttons for **Log Dive**, **Dive Planner**, **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card**. On in every layout, at the top right; hide or move it under **Panels**. |
 
 **Next trip**, **Species seen lately**, **Recent media**, **Recent sites**, **On this day**, **Checklists**, **Courses in progress** and **Waiting for download** appear only when they have something to show, so a layout never has empty boxes.
 

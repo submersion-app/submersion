@@ -58,6 +58,7 @@ Future<void> _pump(
   DiveTank tank = const DiveTank(id: 'tank-1'),
   void Function(DiveTank)? onChanged,
   EquipmentRepository? repository,
+  AppSettings settings = const AppSettings(),
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -69,7 +70,7 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier(settings)),
         currentDiverIdProvider.overrideWith(
           (ref) => MockCurrentDiverIdNotifier(),
         ),
@@ -633,6 +634,45 @@ void main() {
       await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
     }
+
+    // Issue #5569: a diver who swaps regulators often wants the field left
+    // empty, as a reminder to pick the right one.
+    testWidgets('with suggestions off, a preset leaves the regulator empty', (
+      tester,
+    ) async {
+      final repository = _LastRegulators(const ['reg-a']);
+      DiveTank? changed;
+      await _pump(
+        tester,
+        equipment: const [_apeks],
+        repository: repository,
+        settings: const AppSettings(suggestRegulatorFromLastDive: false),
+        onChanged: (t) => changed = t,
+      );
+
+      await pickPreset(tester, 'AL80');
+
+      expect(repository.diverIds, isEmpty);
+      expect(changed?.regulatorIds ?? const <String>[], isEmpty);
+    });
+
+    testWidgets('with suggestions off, a preset keeps a chosen regulator', (
+      tester,
+    ) async {
+      DiveTank? changed;
+      await _pump(
+        tester,
+        equipment: const [_apeks, _reg2],
+        tank: const DiveTank(id: 'tank-1', regulatorEquipmentId: 'reg-b'),
+        repository: _LastRegulators(const ['reg-a']),
+        settings: const AppSettings(suggestRegulatorFromLastDive: false),
+        onChanged: (t) => changed = t,
+      );
+
+      await pickPreset(tester, 'AL80');
+
+      expect(changed?.regulatorIds, ['reg-b']);
+    });
 
     testWidgets('looks up only the active diver\'s dives', (tester) async {
       final repository = _LastRegulators(const ['reg-a']);

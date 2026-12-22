@@ -9,9 +9,9 @@ import 'package:video_player/video_player.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/section_navigation.dart';
-import 'package:submersion/core/services/lightroom/lightroom_api_client.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
@@ -41,6 +41,7 @@ import 'package:submersion/features/media/presentation/helpers/video_diver_moves
 import 'package:submersion/features/media/presentation/helpers/media_share_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/set_time_seed.dart';
 import 'package:submersion/features/media/presentation/helpers/viewer_audio.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_prepare.dart';
@@ -50,6 +51,7 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/perdix_resolver_provider.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/connector_original_layer.dart';
 import 'package:submersion/features/media/presentation/widgets/media_fullscreen_controls.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/motion_photo_layer.dart';
@@ -95,6 +97,7 @@ import 'package:submersion/features/species_id/presentation/widgets/identificati
 import 'package:submersion/features/species_id/presentation/providers/video_sighting_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_trigger.dart';
 import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
+import 'package:submersion/features/species_id/presentation/widgets/photo_diver_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/photo_identification_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_identification_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_playhead_reporter.dart';
@@ -152,6 +155,10 @@ class MediaViewerPage extends ConsumerStatefulWidget {
 
   /// What Unlink unlinks the item from (issue #5126); null offers none.
   final ViewerUnlinkScope? unlinkScope;
+
+  /// The record the viewer was opened from, which its Unlink removes the
+  /// photo from (issue #5272); null: the photo's first link of the scope.
+  final String? unlinkOwnerId;
   const MediaViewerPage({
     super.key,
     required this.mediaList,
@@ -162,6 +169,7 @@ class MediaViewerPage extends ConsumerStatefulWidget {
     this.focusSpeciesId,
     this.scratch,
     this.unlinkScope,
+    this.unlinkOwnerId,
   });
 
   @override
@@ -188,6 +196,9 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
 
   @override
   ViewerUnlinkScope? get unlinkScope => widget.unlinkScope;
+
+  @override
+  String? get unlinkOwnerId => widget.unlinkOwnerId;
   @override
   void onPhotoUnlinked(String mediaId) => _closeWhenEmptied();
 
@@ -294,25 +305,19 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
     _pageController = PageController(initialPage: _currentIndex);
 
     // Set immersive mode for full-screen experience
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
+    enterImmersiveSystemUi(this);
   }
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     for (final sitting in _scratchSittings.values) {
       sitting.dispose();
     }
     disposePhotoEditing();
     _pageController.dispose();
     _audio.dispose();
-    // Restore system UI
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
     super.dispose();
   }
 

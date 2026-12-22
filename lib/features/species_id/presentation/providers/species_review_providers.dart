@@ -9,6 +9,7 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/data/repositories/species_review_repository.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/review_save_gate.dart';
 import 'package:submersion/features/species_id/data/services/species_review_saver.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
@@ -25,12 +26,21 @@ final speciesReviewRepositoryProvider = Provider<SpeciesReviewRepository>(
   ),
 );
 
+/// Shared by the saver and the review it reloads (issue #5996).
+final reviewSaveGateProvider = Provider<ReviewSaveGate>(
+  (ref) => ReviewSaveGate(),
+);
+
 /// What Species to review lists for [scope] (issue #4727). Suggestions
 /// only where marine life identification runs; the app's tags everywhere.
 final speciesReviewProvider = FutureProvider.autoDispose
     .family<List<ReviewGroup>, ReviewScope>((ref, scope) async {
       final repository = ref.watch(speciesReviewRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchChanges());
+      // A save's writes come back as one reload once it is over, not one
+      // per write while it runs (issue #5996).
+      ref.invalidateSelfWhen(
+        ref.watch(reviewSaveGateProvider).quiet(repository.watchChanges()),
+      );
       return repository.load(
         scope,
         withSuggestions: marineLifeLabelsShown,
@@ -56,10 +66,19 @@ final speciesReviewCountProvider = FutureProvider.autoDispose
 /// runs: elsewhere there are none on this device.
 final speciesReviewSaverProvider = Provider<SpeciesReviewSaver>(
   (ref) => SpeciesReviewSaver(
+    gate: ref.watch(reviewSaveGateProvider),
     tagging: ref.watch(speciesTaggingServiceProvider),
     acceptor: ref.watch(suggestionAcceptorProvider),
     dismiss: (mediaId, ids) =>
         ref.read(mediaIdentificationServiceProvider).reject(mediaId, ids),
+    claim: (mediaId, ids, speciesId) async {
+      final identification = ref.read(mediaIdentificationServiceProvider);
+      for (final id in ids) {
+        await identification.claim(mediaId, id, speciesId);
+      }
+    },
+    reclaim: (mediaId, from, to) =>
+        ref.read(mediaIdentificationServiceProvider).reclaim(mediaId, from, to),
     reconcile: (mediaId) => marineLifeLabelsShown
         ? ref.read(mediaIdentificationServiceProvider).reconcile(mediaId)
         : Future<void>.value(),

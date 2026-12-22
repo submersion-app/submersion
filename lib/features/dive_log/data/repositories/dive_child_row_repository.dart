@@ -5,7 +5,10 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/weight_label.dart';
+import 'package:submersion/features/dive_log/data/services/hose_row_values.dart';
 
 /// Writes one tank or weight row of a dive, leaving the dive's other rows as
 /// they were. The bulk operations replace a whole list under fresh ids, which
@@ -37,10 +40,13 @@ class DiveChildRowRepository {
     await _db
         .into(_db.diveTanks)
         .insert(
-          values.copyWith(
-            id: Value(id),
-            diveId: Value(diveId),
-            tankOrder: order,
+          // A hose row stores no cylinder data (issue #5753).
+          withHoseRowRule(
+            values.copyWith(
+              id: Value(id),
+              diveId: Value(diveId),
+              tankOrder: order,
+            ),
           ),
         );
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -56,14 +62,36 @@ class DiveChildRowRepository {
   /// Writes the columns [values] names on [tankId]. A role set here is the
   /// diver's, whatever a transmitter's name said (issue #2595). False when the
   /// tank has gone.
-  Future<bool> updateTank(String tankId, DiveTanksCompanion values) async {
+  ///
+  /// With [byDiver], the diver chose these values (an agent writing what the
+  /// diver asked for), so each cylinder value the write changes is marked as
+  /// set by hand and a re-parse or resync keeps it (issue #5057). A fill from
+  /// an equipment set or a rule, or an undo, leaves it off: those values are
+  /// not the diver's own, and a mark would stop a parse correcting them. The
+  /// mark is written in the caller's transaction, so it reverts with the
+  /// write.
+  Future<bool> updateTank(
+    String tankId,
+    DiveTanksCompanion values, {
+    bool byDiver = false,
+  }) async {
     final row = await _tank(tankId);
     if (row == null) return false;
     await (_db.update(_db.diveTanks)..where((t) => t.id.equals(tankId))).write(
-      values.tankRole.present
-          ? values.copyWith(roleSource: const Value(null))
-          : values,
+      // A hose row stores no cylinder data (issue #5753), whether this
+      // write makes it one or it already was.
+      withHoseRowRule(
+        values.tankRole.present
+            ? values.copyWith(roleSource: const Value(null))
+            : values,
+        storedRole: row.tankRole,
+      ),
     );
+    if (byDiver) {
+      await markCylinderHandSetChanges(_db, [
+        row,
+      ], issueRowClock: _sync.issueRowClock);
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     await _sync.markRecordPending(
       entityType: 'diveTanks',
@@ -80,9 +108,22 @@ class DiveChildRowRepository {
   /// repository, which tombstones each, and the switches' tombstones are
   /// logged here, as a dive save does (issue #32). False when the tank has
   /// gone.
-  Future<bool> deleteTank(String tankId) async {
+  ///
+  /// With [recordRemoval], the diver removed the cylinder, so it is recorded
+  /// as removed and a resync or re-parse that still reads it does not add it
+  /// back (issue #5520). A merge of duplicates or an undo leaves it off.
+  Future<bool> deleteTank(String tankId, {bool recordRemoval = false}) async {
     final row = await _tank(tankId);
     if (row == null) return false;
+    if (recordRemoval) {
+      await recordRemovedCylinders(
+        _db,
+        _sync,
+        diveId: row.diveId,
+        rows: [row],
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
     await _series.deleteForTank(row.diveId, tankId);
     final switches = await (_db.select(
       _db.gasSwitches,

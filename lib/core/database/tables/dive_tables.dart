@@ -96,6 +96,9 @@ class Dives extends Table {
   TextColumn get exitMethod => text().nullable()();
   // The dive's own water type; null reads dive_sites.water_type
   TextColumn get waterType => text().nullable()();
+  // v437: the exposure protection worn, an [ExposureProtection] name (issue
+  // #5144). Null when not recorded.
+  TextColumn get exposureProtection => text().nullable()();
   // The dive's own altitude in meters; null reads dive_sites.altitude
   RealColumn get altitude => real().nullable()();
   // Surface pressure for altitude/weather corrections
@@ -148,6 +151,11 @@ class Dives extends Table {
   // and resync (issue #4909). A JSON list of HandSetField keys, written by
   // the dive page's Save and by bulk edit; null when none is marked.
   TextColumn get handSetFields => text().nullable()();
+  // v432: the cylinders the diver removed, so a resync or re-parse does not
+  // add them back (issue #5520), and the sources whose cylinders a resync or
+  // re-parse has accounted for. JSON written by RemovedCylinders; null on a
+  // dive no source has been checked against since the column arrived.
+  TextColumn get removedCylinders => text().nullable()();
   // v367: seconds added to each photo's capture time before it is placed on
   // the dive (issue #4539). Negative for a camera running ahead of the dive
   // computer, positive for one behind; 0 places media unshifted.
@@ -236,6 +244,9 @@ class Dives extends Table {
       text().nullable()(); // enum: CurrentDirection.name
   TextColumn get cloudCover => text().nullable()();
   TextColumn get precipitation => text().nullable()();
+  // v441: fog, haze, storm, thunderstorm, as a JSON array of WeatherCondition
+  // names written by weather_conditions.dart (issue #5578). Null for none.
+  TextColumn get weatherConditions => text().nullable()();
   RealColumn get humidity => real().nullable()(); // 0-100
   TextColumn get weatherDescription => text().nullable()();
   TextColumn get weatherSource =>
@@ -268,9 +279,9 @@ class Dives extends Table {
   /// dive-computer GPS). Null = never dismissed. Synced with the row.
   IntColumn get siteSuggestionDismissedAt => integer().nullable()();
 
-  /// The photo the diver chose to stand for this dive (issue #2023):
-  /// a soft reference to a media row, no foreign key. A reader treats an id
-  /// that no longer names a qualifying photo as no cover.
+  /// The photo or video the diver chose to stand for this dive (issue
+  /// #2023): a soft reference to a media row, no foreign key. A reader treats
+  /// an id that no longer names a qualifying photo or video as no cover.
   TextColumn get coverMediaId => text().nullable()();
 
   @override

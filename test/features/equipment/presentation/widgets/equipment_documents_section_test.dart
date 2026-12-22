@@ -35,8 +35,9 @@ class _RecordingUnlinkService extends MediaUnlinkService {
 
   @override
   Future<EquipmentUnlinkOutcome> unlinkFromEquipment(
-    List<String> mediaIds,
-  ) async {
+    List<String> mediaIds, {
+    String? equipmentId,
+  }) async {
     calls.add(List<String>.of(mediaIds));
     return EquipmentUnlinkOutcome(deleted: mediaIds.length, keptLinked: 0);
   }
@@ -234,7 +235,10 @@ void main() {
       const EquipmentItem(id: 'e1', name: 'Reg', type: EquipmentType.regulator),
     );
     addTearDown(session.dispose);
-    holdLegacyFiles(session, SittingMediaWriters.forEquipment(container.read));
+    holdLegacyFiles(
+      session,
+      SittingMediaWriters.forEquipment(container.read, equipmentId: 'e1'),
+    );
     final calls = <List<String>>[];
     await tester.pumpWidget(
       await host(

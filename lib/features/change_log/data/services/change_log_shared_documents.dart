@@ -4,7 +4,13 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 
 /// The tables a document's rows live in.
-const _documentTables = {'documents', 'document_pages', 'document_tags'};
+const _documentTables = {
+  'documents',
+  'document_pages',
+  'document_tags',
+  // The records it is filed under (issue #5272).
+  'document_owner_links',
+};
 
 /// [items] with every one about a document shared through a shared site
 /// library (issue #4713) blocked. Such a document changes only through its

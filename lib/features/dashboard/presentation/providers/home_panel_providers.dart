@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/local_day_changes.dart';
+import 'package:submersion/features/certifications/domain/services/certification_supersession.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
@@ -283,7 +284,8 @@ final homeComingDueProvider = FutureProvider<List<ComingDueItem>>((ref) async {
     clocks: clocks,
     insurance: gauges.insurance,
     certifications: [
-      for (final c in certs)
+      // Archived and superseded cards never come due (issue #5601).
+      for (final c in activeCertifications(certs))
         if (c.expiryDate != null)
           (id: c.id, name: c.name, expiry: c.expiryDate!),
     ],
@@ -345,9 +347,9 @@ final homeNewSpeciesThisYearProvider = FutureProvider<int>((ref) async {
 });
 
 /// The deepest dive this calendar year, which the deepest tile names by its
-/// site and opens.
+/// own name, or its site's name when it has none, and opens.
 final homeDeepestThisYearProvider =
-    FutureProvider<({String id, String? site})?>((ref) async {
+    FutureProvider<({String id, String? title})?>((ref) async {
       final repository = ref.watch(insightsRepositoryProvider);
       ref.invalidateSelfWhen(repository.watchInsightsChanges());
       // The year is read once per build, so New Year must rebuild it too.
@@ -424,7 +426,8 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
     monthlySeries: [for (final m in months) m.count.toDouble()],
     daysSinceLastDive: latest == null ? null : days,
     lastDiveId: latest?.id,
-    lastDiveSite: latest?.site?.name ?? latest?.name,
+    // A named dive goes by its name, as its card does (issue #5470).
+    lastDiveTitle: latest?.effectiveName ?? latest?.site?.name,
     lastDiveDate: latest?.effectiveEntryTime,
     lastDiveMaxDepth: latest?.maxDepth,
     lastDiveRuntime: latest?.measuredRuntime,
@@ -435,7 +438,7 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
     deepestThisYear: year?.current.maxDepth,
     deepestLastYear: year?.previous.maxDepth,
     deepestDiveId: deepest?.id,
-    deepestDiveSite: deepest?.site,
+    deepestDiveTitle: deepest?.title,
     nextTrip: trip,
     tripChecklistDone: checklist != null && checklist.trip.id == trip?.id
         ? checklist.done

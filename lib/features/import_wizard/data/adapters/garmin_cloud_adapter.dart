@@ -12,19 +12,16 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/garmin_connect/garmin_connect_client.dart';
 import 'package:submersion/core/services/garmin_connect/garmin_dive_mapper.dart';
 import 'package:submersion/core/services/garmin_connect/garmin_session_store.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart'
     hide DiveMatchResult;
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/import_wizard/data/adapters/cloud_computer_identity.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_number_conflict_notice.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
@@ -39,6 +36,7 @@ import 'package:submersion/features/import_wizard/presentation/widgets/garmin_cl
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
+import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 
 /// Signals that the sign-in step can advance (a usable session was obtained).
 final garminCloudSignedInProvider = StateProvider<bool>((ref) => false);
@@ -210,6 +208,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Sign In',
+      localizedLabel: (l10n) => l10n.importWizard_step_signIn,
       icon: Icons.login,
       builder: (context) => GarminCloudSignInStep(
         onSignedIn: setClient,
@@ -220,6 +219,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Fetch',
+      localizedLabel: (l10n) => l10n.importWizard_step_fetch,
       icon: Icons.cloud_download,
       builder: (context) =>
           GarminCloudFetchStep(client: _client, onDivesFetched: setParsedDives),
@@ -492,9 +492,10 @@ class GarminCloudAdapter implements ImportSourceAdapter {
     final written = {...importedDiveIds, ...consolidatedDiveIds};
     if (written.isNotEmpty) await _settleTransmitters(written);
 
-    scheduleQualityScan(importedDiveIds);
-    scheduleSensorSummaryRefresh(importedDiveIds);
-    scheduleDerivedMetricsRefresh(importedDiveIds);
+    scheduleImportRefresh(
+      importedIds: importedDiveIds,
+      updatedExistingIds: updatedExistingDiveIds,
+    );
 
     final numberConflict = await diveNumberConflictNotice(
       retainSourceDiveNumbers: retainSourceDiveNumbers,

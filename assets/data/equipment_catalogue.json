@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-11-30T00:47:57Z",
+  "generatedAt": "2026-12-13T23:50:13Z",
   "records": [
     {
       "id": "aeris-500-ai",
@@ -22196,6 +22196,37 @@
       ]
     },
     {
+      "id": "de-profundis-aluminium-backplate-3-mm",
+      "manufacturer": "De Profundis",
+      "model": "Aluminium Backplate 3 mm",
+      "aliases": [
+        "Aluminium Backplate 3 mm 450 g"
+      ],
+      "equipmentType": "backplate",
+      "attributes": {
+        "plate_material": "aluminum",
+        "dry_weight_kg": 0.45
+      },
+      "links": {
+        "product": "https://deprofundis.es/en/backplates/540-2372-backplate-aluminio-3mm-450gr.html"
+      },
+      "sources": [
+        {
+          "url": "https://deprofundis.es/en/backplates/540-2372-backplate-aluminio-3mm-450gr.html",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.plate_material",
+            "attributes.dry_weight_kg",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
       "id": "deep-six-excursion",
       "manufacturer": "Deep Six",
       "model": "Excursion",
@@ -27855,6 +27886,32 @@
       ]
     },
     {
+      "id": "fourth-element-technical-shorts",
+      "manufacturer": "Fourth Element",
+      "model": "Technical Shorts",
+      "equipmentType": "shorts",
+      "attributes": {
+        "shorts_type": "tech"
+      },
+      "links": {
+        "product": "https://fourthelement.com/product/technical-shorts/"
+      },
+      "sources": [
+        {
+          "url": "https://fourthelement.com/product/technical-shorts/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.shorts_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
       "id": "fourth-element-thermocline-fin-socks",
       "manufacturer": "Fourth Element",
       "model": "Thermocline Fin Socks",
@@ -31209,6 +31266,65 @@
             "model",
             "equipmentType",
             "attributes.lens_config",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hollis-neotek-4-3",
+      "manufacturer": "Hollis",
+      "model": "Neotek 4/3",
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "4/3",
+        "suit_style": "semi_dry"
+      },
+      "links": {
+        "product": "https://www.hollis.com/product/neotek-4-3/"
+      },
+      "sources": [
+        {
+          "url": "https://www.hollis.com/product/neotek-4-3/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hollis-neotek-8-7-6-v2-semi-dry",
+      "manufacturer": "Hollis",
+      "model": "Neotek 8/7/6 V2 Semi-Dry",
+      "aliases": [
+        "Neotek V2"
+      ],
+      "equipmentType": "wetsuit",
+      "attributes": {
+        "thickness_mm": "8/7/6",
+        "suit_style": "semi_dry"
+      },
+      "links": {
+        "product": "https://www.hollis.com/product/neotek-semi-drysuit-2/"
+      },
+      "sources": [
+        {
+          "url": "https://www.hollis.com/product/neotek-semi-drysuit-2/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.suit_style",
             "links.product"
           ]
         }
@@ -42799,6 +42915,119 @@
             "model",
             "equipmentType",
             "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-motion-sola-dive-1200-s-f",
+      "manufacturer": "Light & Motion",
+      "model": "Sola Dive 1200 S/F",
+      "aliases": [
+        "Sola Dive 1200"
+      ],
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 1200,
+        "beam_type": "adjustable",
+        "burn_time_h": 1.1667,
+        "depth_rating_m": 100,
+        "dry_weight_kg": 0.254
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20220817021942/https://lightandmotion.com/collections/dive-lights/products/sola-dive-1200-s-f",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-motion-sola-dive-1200-spot",
+      "manufacturer": "Light & Motion",
+      "model": "Sola Dive 1200 Spot",
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 1200,
+        "burn_time_h": 1.0,
+        "dry_weight_kg": 0.265
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20150223084939/http://www.lightandmotion.com/choose-your-light/sola/sola-dive-1200-spot",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.dry_weight_kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-motion-sola-photo-1200",
+      "manufacturer": "Light & Motion",
+      "model": "Sola Photo 1200",
+      "equipmentType": "videoLight",
+      "attributes": {
+        "lumens": 1200,
+        "beam_type": "flood",
+        "depth_rating_m": 100,
+        "dry_weight_kg": 0.254
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20231004102123/https://lightandmotion.com/collections/all-underwater-lights/products/sola-photo-1200",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light-motion-sola-video-1200",
+      "manufacturer": "Light & Motion",
+      "model": "Sola Video 1200",
+      "equipmentType": "videoLight",
+      "attributes": {
+        "lumens": 1200,
+        "beam_type": "adjustable",
+        "dry_weight_kg": 0.254
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20140412060106/http://www.lightandmotion.com/choose-your-light/sola-imaging/sola-video-1200",
+          "publisher": "manufacturer",
+          "checked": "2026-12-13",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.beam_type",
+            "attributes.dry_weight_kg"
           ]
         }
       ]
@@ -57576,6 +57805,34 @@
       ]
     },
     {
+      "id": "neosport-1-5mm-xspan-shorts",
+      "manufacturer": "Neosport",
+      "model": "1.5mm XSPAN Shorts",
+      "equipmentType": "shorts",
+      "attributes": {
+        "thickness_mm": "1.5",
+        "shorts_type": "neoprene"
+      },
+      "links": {
+        "product": "https://neosportusa.com/product/1-5mm-xspan-shorts/"
+      },
+      "sources": [
+        {
+          "url": "https://neosportusa.com/product/1-5mm-xspan-shorts/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.shorts_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
       "id": "o-three-3mm-wetsuit-3-x-3-gbs-one-piece",
       "manufacturer": "O'Three",
       "model": "3mm Wetsuit 3 X 3 GBS One Piece",
@@ -63229,6 +63486,64 @@
             "manufacturer",
             "model",
             "equipmentType",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pacific-scuba-industries-psi-press-lock-qcp",
+      "manufacturer": "Pacific Scuba Industries",
+      "model": "PSI Press Lock QCP",
+      "aliases": [
+        "PSI QCP"
+      ],
+      "equipmentType": "gloves",
+      "attributes": {
+        "glove_type": "dry"
+      },
+      "links": {
+        "product": "https://www.pacific-scuba.com/psi-press-lock"
+      },
+      "sources": [
+        {
+          "url": "https://www.pacific-scuba.com/psi-press-lock",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.glove_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pacific-scuba-industries-psi-press-lock-qcs",
+      "manufacturer": "Pacific Scuba Industries",
+      "model": "PSI Press Lock QCS",
+      "aliases": [
+        "PSI QCS"
+      ],
+      "equipmentType": "gloves",
+      "attributes": {
+        "glove_type": "dry"
+      },
+      "links": {
+        "product": "https://www.pacific-scuba.com/psi-press-lock"
+      },
+      "sources": [
+        {
+          "url": "https://www.pacific-scuba.com/psi-press-lock",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.glove_type",
             "links.product"
           ]
         }
@@ -81247,6 +81562,34 @@
       ]
     },
     {
+      "id": "waterproof-t30-neoprene-shorts",
+      "manufacturer": "Waterproof",
+      "model": "T30 Neoprene Shorts",
+      "equipmentType": "shorts",
+      "attributes": {
+        "thickness_mm": "2",
+        "shorts_type": "neoprene"
+      },
+      "links": {
+        "product": "https://waterproof.eu/products/accessories/swimsuit-rashguard/t30-men/"
+      },
+      "sources": [
+        {
+          "url": "https://waterproof.eu/products/accessories/swimsuit-rashguard/t30-men/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.shorts_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
       "id": "waterproof-u30-undervest",
       "manufacturer": "Waterproof",
       "model": "U30 Undervest",
@@ -84586,6 +84929,501 @@
             "attributes.instrument_type",
             "attributes.gauge_max_pressure_bar",
             "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al06",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL06",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 0.8,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 1.2
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al08",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL08",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 1.5,
+        "working_pressure_bar": 139,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 1.72
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al100",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL100",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 12.9,
+        "working_pressure_bar": 228,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 19.1
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al13",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL13",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 1.8,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 2.7
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al19",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL19",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 2.6,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 3.6
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al30",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL30",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 4.2,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 5.6
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al40",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL40",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 5.5,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 6.9
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al50",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL50",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 7.1,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 9.8
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al63",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL63",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 8.7,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 12.3
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al72",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL72",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 10.0,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 12.6
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-al80",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington AL80",
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 11.1,
+        "working_pressure_bar": 207,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 14.5
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "xs-scuba-worthington-aln80",
+      "manufacturer": "XS Scuba",
+      "model": "Worthington ALN80",
+      "aliases": [
+        "Worthington Neutral 80"
+      ],
+      "equipmentType": "tank",
+      "attributes": {
+        "volume_l": 10.0,
+        "working_pressure_bar": 228,
+        "tank_material": "aluminum",
+        "dry_weight_kg": 15.2
+      },
+      "links": {
+        "manual": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+        "support": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets"
+      },
+      "sources": [
+        {
+          "url": "https://static1.squarespace.com/static/55031996e4b0562b390e52e4/t/6670530781e6ad7de5e3c08d/1718637319690/Worthington-Aluminum-Cylinder-Specs.pdf",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.volume_l",
+            "attributes.working_pressure_bar",
+            "attributes.tank_material",
+            "attributes.dry_weight_kg",
+            "links.manual"
+          ]
+        },
+        {
+          "url": "https://www.xsscuba.com/aluminum-cylinder-spec-sheets",
+          "publisher": "manufacturer",
+          "checked": "2026-12-09",
+          "fields": [
+            "links.support"
           ]
         }
       ]

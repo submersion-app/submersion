@@ -49,6 +49,7 @@ bool hasLoggedEnvironmentData(Dive dive) {
       dive.windDirection != null ||
       dive.cloudCover != null ||
       dive.precipitation != null ||
+      dive.weatherConditions.isNotEmpty ||
       dive.humidity != null ||
       dive.weatherDescription != null ||
       dive.currentDirection != null ||
@@ -56,7 +57,8 @@ bool hasLoggedEnvironmentData(Dive dive) {
       dive.swellHeight != null ||
       dive.swellRange != null ||
       dive.effectiveEntryMethod != null ||
-      dive.exitMethod != null;
+      dive.exitMethod != null ||
+      dive.exposureProtection != null;
 }
 
 /// Satellite water conditions on the date of this dive, or null when there

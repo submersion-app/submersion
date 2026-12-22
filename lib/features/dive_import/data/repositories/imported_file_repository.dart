@@ -7,6 +7,18 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 
+/// One stored original file: its bytes and the name it was stored under.
+class StoredImportedFile {
+  const StoredImportedFile({required this.bytes, this.fileName});
+
+  final Uint8List bytes;
+
+  /// The basename the file was first stored under; null when the picked file
+  /// had no usable name. The row is content-addressed, so a later import of
+  /// the same bytes under another name keeps this first one.
+  final String? fileName;
+}
+
 /// The `imported_files` rows that hold the original logbook file a dive was
 /// imported from, so a later parser fix can be replayed onto it (issue #478).
 ///
@@ -89,12 +101,18 @@ class ImportedFileRepository {
 
   /// The stored file's original bytes, or null when this device does not hold
   /// the row. The blob column's converter inflates it.
-  Future<Uint8List?> read(String id) async {
+  Future<Uint8List?> read(String id) async => (await readFile(id))?.bytes;
+
+  /// The stored file's original bytes with the name it was stored under, in
+  /// one read, or null when this device does not hold the row.
+  Future<StoredImportedFile?> readFile(String id) async {
     final db = _database();
     final row = await (db.select(
       db.importedFiles,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
-    return row?.bytes;
+    return row == null
+        ? null
+        : StoredImportedFile(bytes: row.bytes, fileName: row.fileName);
   }
 
   /// Whether this device holds the row [id] names, without loading the blob.

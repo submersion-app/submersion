@@ -44,7 +44,7 @@ Size displaySizeInPointsOf(BuildContext context) {
 /// Two times the screen's long side is 5736 px on an iPhone 17 Pro Max: a
 /// 50 MP photo keeps about 70% of its pixels, sharp to about 4x zoom, and
 /// holds about 146 MiB (#4699). The cost grows with the square of this.
-const double _viewerZoomHeadroom = 2.0;
+const double viewerZoomHeadroom = 2.0;
 
 /// Universal display widget for any [MediaItem] regardless of its source
 /// type.
@@ -507,6 +507,14 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     );
   }
 
+  /// The movie placeholder for a video with no poster frame here, reported
+  /// to [MediaItemView.onImageFailed] as no image, so a caller waiting on
+  /// one (a card behind a video cover, issue #5767) falls back.
+  Widget _videoPlaceholderReportingFailure() {
+    _reportFailed(widget.item.id);
+    return const _VideoThumbnailPlaceholder();
+  }
+
   /// Draws [file], and notes that it did so the next mount of this item can
   /// find the decoded image without waiting on resolution.
   Widget _fileImage(MediaTileImageMemo memo, File file, int cacheWidth) {
@@ -623,7 +631,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ? (target.longestSide * dpr).round()
             : (MediaQuery.sizeOf(context).longestSide *
                       dpr *
-                      _viewerZoomHeadroom)
+                      viewerZoomHeadroom)
                   .round();
         if (!snapshot.hasData) {
           // A tile scrolling back into view: resolution is asynchronous, but
@@ -648,7 +656,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
         }
         final resolution = snapshot.data!;
         if (resolution.videoPosterMissing) {
-          return const _VideoThumbnailPlaceholder();
+          return _videoPlaceholderReportingFailure();
         }
         final data = resolution.data;
         // A document resolves to raw document bytes (PDF, docx, ...), which
@@ -668,7 +676,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           // tell the two apart. (Connector video posters arrive as BytesData
           // JPEGs below and render normally.)
           FileData(isPoster: false) when widget.item.isVideo =>
-            const _VideoThumbnailPlaceholder(),
+            _videoPlaceholderReportingFailure(),
           FileData(file: final f) => _fileImage(memo, f, cacheWidth),
           NetworkData(url: final u, headers: final h) => CachedNetworkImage(
             imageUrl: u.toString(),
