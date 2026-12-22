@@ -71,7 +71,8 @@ starts.
    but do not post).
 2. Start the review agent with the Agent tool:
    - `subagent_type: general-purpose`, `model: opus` (always, whatever the
-     session's model, so every review is run the same way), in the background
+     session's model, so every review is run the same way; the alias without
+     a version always means the newest opus), in the background
    - `description: "PR review <target> <HHMM>"`, with the current time, so two
      reviews of the same target never read each other's logs
    - prompt: "Read `<SKILL>/workflow.md` and follow it exactly. Target:

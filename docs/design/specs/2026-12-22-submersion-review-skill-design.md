@@ -48,6 +48,9 @@ the assistant's version.
   the status can be queried.
 - Its model is set when it is started, so the session's model does not matter
   and nobody can pick the cheapest model by accident.
+- Models are named only by alias (`opus`, `sonnet`), never by version, so
+  every review uses the newest version of that model without a change here.
+  The header reports the version that actually ran.
 - `/code-review` inherits the model of its caller. When a run's model equals
   the review agent's, the agent calls it directly; otherwise a wrapper agent
   with that model calls it and does nothing else.
@@ -183,7 +186,7 @@ Automated review · 8 changed files · 5 comments (1 Critical, 3 Medium, 1 Low) 
 
 A model or depth chosen by the user is marked `(user-selected)`. The model is
 named so readers know what produced the review, by family and version only
-(`opus-5-5`): the vendor prefix of the model ID is dropped, and the pre-send
+(for example `opus-<version>`): the vendor prefix of the model ID is dropped, and the pre-send
 check covers the header as well. This touches the attribution
 rule in `CLAUDE.md`; the switch `MODEL_IN_HEADER` in `SKILL.md` (on by default)
 removes it, and the maintainer decides which way it goes.

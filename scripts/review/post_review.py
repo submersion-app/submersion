@@ -16,7 +16,9 @@ turns them into the payload for `POST repos/OWNER/NAME/pulls/N/reviews`:
   posted;
 * a header line in the style of the Copilot review that names the depth
   and, unless --without-model is given, the model. The model is named by
-  family and version only (`opus-5-5`), without the vendor prefix of its ID.
+  family and version only (for example `opus-<version>`), without the vendor
+  prefix of its ID. The skill picks models by alias, so this is the newest
+  version at the time of the review.
 
 Sending is left to the caller (`gh api ... --input <payload>`), so the
 skill can show what will be posted and stop on a problem. Every comment is

@@ -39,7 +39,7 @@ def result(findings, **extra):
         "head": "abc1234" + "0" * 33,
         "depth": "high",
         "depth_user_selected": False,
-        "model": "vendor-opus-5-5",
+        "model": "vendor-opus-x-y",
         "model_user_selected": False,
         "files_changed": 3,
         "xhigh_files": [],
@@ -93,7 +93,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(
             built["header"],
             "Automated review · 3 changed files · 2 comments (1 Critical, 0 Medium, 1 Low)"
-            " · model: opus-5-5 · depth: high",
+            " · model: opus-x-y · depth: high",
         )
 
     def test_header_singular_user_selected_and_xhigh(self):
@@ -109,7 +109,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(
             built["header"],
             "Automated review · 1 changed file · 1 comment (0 Critical, 1 Medium, 0 Low)"
-            " · model: opus-5-5 (user-selected) · depth: high (user-selected),"
+            " · model: opus-x-y (user-selected) · depth: high (user-selected),"
             " plus xhigh on 2 risk-flagged files",
         )
 
@@ -127,7 +127,7 @@ class BuildTest(unittest.TestCase):
 
 class HelpersTest(unittest.TestCase):
     def test_model_name_drops_the_vendor_prefix(self):
-        self.assertEqual(post.model_name("vendor-sonnet-5-5"), "sonnet-5-5")
+        self.assertEqual(post.model_name("vendor-sonnet-x-y"), "sonnet-x-y")
         self.assertEqual(post.model_name("opus"), "opus")
         self.assertEqual(post.model_name("my-model"), "my-model")
 

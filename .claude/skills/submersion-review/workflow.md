@@ -81,8 +81,9 @@ Model of the review runs (the only place with this mapping):
 | main run `high` | opus |
 | extra run `xhigh` | opus |
 
-`--depth` replaces the depth, `--model` the model of all review runs; record
-both as user-selected.
+Models are given by alias only, never with a version, so every run uses the
+newest version of that model. `--depth` replaces the depth, `--model` the
+model of all review runs; record both as user-selected.
 
 ## 3. Risk checklist
 
