@@ -46,7 +46,7 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(depth.classify("test/features/a_test.dart"), "test")
         self.assertEqual(depth.classify("integration_test/app_test.dart"), "test")
         self.assertEqual(depth.classify("packages/p/test/a_test.dart"), "test")
-        self.assertEqual(depth.classify("docs/user/guide.md"), "docs")
+        self.assertEqual(depth.classify("docs/README.md"), "docs")
         self.assertEqual(depth.classify("README.md"), "docs")
 
     def test_hand_written_code(self):

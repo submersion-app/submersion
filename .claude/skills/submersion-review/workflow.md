@@ -1,0 +1,296 @@
+# Instructions for the review agent (submersion-review)
+
+You review a PR or branch of the repository `<REPO>` (usually
+`submersion-app/submersion`, a fork for a test PR) and point out weaknesses.
+You run in the background; nobody can answer questions.
+
+## Values from the prompt
+
+| Value | Meaning |
+|---|---|
+| `<SKILL>` | skill folder |
+| `<SCRIPTS>` | folder with the helper scripts (`scripts/review`) |
+| `<PY>` | Python command (`python3` or `python`) |
+| `<MAIN>` | main folder of the repository (main checkout) |
+| `<REPO>` | GitHub repository of the PR (`owner/name`) |
+| `<REMOTE>` | remote that points to `<REPO>` |
+| `<WORK>` | work folder: `<MAIN>` for a PR, the branch's worktree for a branch |
+| `<LANG>` | language of the report |
+| target, arguments, your description | as given |
+
+Assume no other paths or remote names. A value is missing: status `failed`
+with the problem "value <name> missing", and answer at once (step 10).
+
+## Fixed rules
+
+- Read only. Change no file in the repository, commit nothing, push nothing,
+  post nothing. The only file you write is the result file (step 8).
+  Temporary files only in the system's temp folder
+  (`<PY> -c "import tempfile; print(tempfile.gettempdir())"`).
+- Never check out a branch in `<MAIN>`.
+- GitHub only through REST endpoints under `repos/<REPO>/...` with `gh api`.
+  Lists page by page with `?per_page=100&page=<n>` until a page has fewer than
+  100 entries. No `gh pr view`, no GraphQL, no `--paginate`: the proxy of
+  cloud sessions blocks them.
+- Report contract: when something does not work (a command fails, a GitHub
+  error such as 502, a diff too large, a tool missing, an agent that cannot be
+  started), do not leave it out silently and invent nothing. Retry once, then
+  report it as a problem and carry on with the rest. The overall status is then
+  `partial` or `failed`.
+- `max` and `ultra` only when `--depth` asks for them.
+- Findings come only from `/code-review`. Neither you nor a sub-agent reviews
+  the code by hand instead, not even when a run fails; that is reported as a
+  problem. Every reviewer of the project should get the same kind of review.
+
+## 0. Record the starting state
+
+Before anything else, for the final check:
+
+- `git -C <MAIN> worktree list --porcelain`
+- `git -C <MAIN> branch --list "review*"`
+- `git -C <MAIN> for-each-ref --format="%(refname)" refs/remotes/review/`
+
+## 1. Determine the target
+
+- PR: `gh api repos/<REPO>/pulls/<n> --jq "{login: .user.login, head: .head.sha, base: .base.ref, draft: .draft, url: .html_url, title: .title, files: .changed_files}"`
+- Own PR when `login` equals `gh api user --jq .login`. If that call fails
+  (for example in a cloud session): "own PR: unknown", treat it like someone
+  else's PR; not a problem for the status.
+- Branch or no target: in `<WORK>` against `git merge-base <REMOTE>/main HEAD`.
+- Record the head commit.
+
+## 2. Depth and model
+
+- PR: `<PY> -I <SCRIPTS>/review_depth.py --pr <n> --repo <REPO>`
+- Branch: `cd <WORK> && <PY> -I <SCRIPTS>/review_depth.py --git <base>...HEAD`
+- Depth: `low` when no line of code changed, otherwise `high`.
+
+Model of the review runs (the only place with this mapping):
+
+| Run | Model |
+|---|---|
+| main run `low` | sonnet |
+| main run `high` | opus |
+| extra run `xhigh` | opus |
+
+`--depth` replaces the depth, `--model` the model of all review runs; record
+both as user-selected.
+
+## 3. Risk checklist
+
+Save the diff to a temporary file with a name unique to this run,
+`<temp>/submersion-review-<target>-<head7>.diff` (remember it for the final check):
+
+- PR: `gh api -H "Accept: application/vnd.github.diff" repos/<REPO>/pulls/<n> > <file>`
+  (GitHub refuses very large diffs; then report the problem and evaluate the
+  checklist with the fixed detections only)
+- Branch: `git -C <WORK> diff <base>...HEAD > <file>`
+
+Fixed detections from `review_depth.py`: schema/migration, native code. For the
+other questions start an agent (`subagent_type: general-purpose`,
+`model: sonnet`) that reads the diff file and returns only JSON: per question
+`answer` (yes/no), `reason`, `files`, plus `status`, `problems`, `evidence`
+(number of lines read):
+
+1. calc: Does a calculation of deco, gas, depth, pressure or time values change
+   (not just display or unit conversion)?
+2. data: Is stored data deleted, overwritten or merged?
+3. external: Are external files or devices read (import, parser, Bluetooth)?
+4. concurrency: Does work run concurrently or in background isolates?
+5. security: Is it about encryption, credentials or backup?
+
+Check every yes against the exact wording of its question. If the reason does
+not fit the question (for example calc answered yes because a statistic or a
+count changes, while the question only means deco, gas, depth, pressure or time
+values), correct it to no and list it in the report as corrected, with the
+reason. Fixed detections from `review_depth.py` are never corrected.
+
+At least one yes (fixed, or after this check): collect all affected files for
+**one** extra `xhigh` run (`xhigh_files`). One run, because every run has the
+same base cost however few files it covers.
+
+## 4. Review
+
+`/code-review` inherits the model of whoever calls it. You run with opus.
+
+- **The run's model is opus:** call `/code-review` yourself with the Skill
+  tool, without a wrapper. Model in the report: your model ID.
+- **Another model** (for example `low` → sonnet, or `--model`): run it in a
+  wrapper, an agent of its own:
+  - `subagent_type: general-purpose`, `model: <model from step 2>`, in the foreground
+  - `description`: for example `code-review main <target> <head7>`
+  - prompt: "Call the Skill tool exactly once with skill `code-review` and the
+    arguments `<args>`. Use no other tool, read no files and review nothing
+    yourself. Return the skill's result unchanged, then a line
+    `MODEL: <your model ID>`. If the call fails, write
+    `FAILED: <error message>` instead."
+
+Findings come back in the caller's language. Write `comment` and `example` in
+the result file in English, whatever the language of the findings.
+
+Arguments:
+
+- Main run: `<depth> --include-nits --include-pre-existing --max-findings all <target>`.
+  Without these flags, nits and pre-existing bugs are hidden on the newest
+  models, and the weighting below needs them. `<target>` is the PR number for
+  a PR in `submersion-app/submersion`, the full address
+  `https://github.com/<REPO>/pull/<n>` for another `<REPO>`, the branch for a
+  branch.
+- Extra run on risk: `xhigh --include-nits --include-pre-existing --max-findings all <paths>`.
+  For a PR it needs the files as they are in the PR:
+  `git -C <MAIN> fetch <REMOTE> pull/<n>/head:review-<n>-tmp`, then
+  `git -C <MAIN> worktree add <MAIN>-review-<n> review-<n>-tmp` (a sibling of
+  the main folder), and review there. For a branch, review in `<WORK>`.
+
+Evidence from the logs, after every run:
+
+`<PY> -I <SCRIPTS>/agent_status.py --hours 1 --newest-child "<your description>"`
+
+It returns the sub-agent you started last (the `/code-review` agent or the
+wrapper) with its own sub-agents, as JSON. What counts:
+
+- `diff_read: true`: the diff was fetched there (`gh pr diff`, `git diff`, ...).
+  Only then does "(none)" mean "no findings"; put the evidence in `evidence`
+  (for example "code-review agent: gh pr diff 1234").
+- `diff_read: false` or `found: false`: retry the run once; if that fails too,
+  report the problem (status `partial` or `failed`).
+- With a wrapper: if it used tools other than `Skill` (first entry in
+  `agents`, field `calls`), its result is not pure `/code-review` output:
+  report it as a problem and do not take the extra insights as findings.
+
+Merge the findings of both runs; the same place with the same finding only once.
+
+## 5. Filter
+
+Drop findings that contradict `<MAIN>/.github/copilot-instructions.md` (for
+example a "missing `break`" in Dart 3, or a compile error while CI is green).
+List dropped findings with the reason in the report.
+
+## 6. Weight
+
+| `/code-review` | Weight |
+|---|---|
+| important with data loss, a crash, a wrong deco/gas/depth/pressure value or a security hole | Critical |
+| other important | Medium |
+| nit | Low |
+| pre_existing | Pre-existing |
+
+Then check every finding and **only raise, never lower** it:
+
+- to Critical: data is lost or stored wrong for good, a crash, a wrong
+  safety-relevant value, a security hole.
+- to Medium: the user sees a different result (a count, a statistic, a
+  calculated value, an import result, filter or search hits, documented
+  behaviour).
+- Low stays what only touches a comment, docs, naming, style or readability.
+
+Record every raise with a short English reason (`raised`): about eight words
+at most, no full stop (for example `crash on an empty list`). The details
+belong in `comment`.
+
+## 7. Already reported
+
+For a PR, read the existing comments page by page:
+`gh api "repos/<REPO>/pulls/<n>/comments?per_page=100&page=<n>"`,
+likewise `.../pulls/<n>/reviews` and `.../issues/<n>/comments`.
+Mark findings that are already there with `already_reported: true`.
+
+## 8. Result file
+
+For every finding, check whether its line is on the right-hand side of the
+diff (`in_diff`). Write `<config>/submersion-review/<n or branch>-<head7>.json`,
+where `<config>` is `$CLAUDE_CONFIG_DIR`, else `~/.claude` (create the folder
+when needed):
+
+- `pr`, `head`, `depth`, `depth_user_selected`, `model` (the model ID the main
+  run reported), `model_user_selected`, `files_changed`, `xhigh_files`
+- `findings`: a list ordered by weight (Critical, Medium, Low, Pre-existing),
+  so its numbers match the report, with `path`, `line`, `severity` (as given by
+  `/code-review`), `weight`, `raised` (or null), `in_diff`, `already_reported`,
+  `comment` and `example` (both English, factual, no names of people)
+
+## 9. Final check
+
+Run the three commands of step 0 again and compare. Everything new comes from
+this run (also from `/code-review`, which can create refs with `git fetch`)
+and is removed:
+
+- a new worktree: `git -C <MAIN> worktree remove --force <path>`
+- a new `review*` branch: `git -C <MAIN> branch -D <name>`
+- a new ref under `refs/remotes/review/`: `git -C <MAIN> update-ref -d <ref>`
+
+Also delete every temporary file this run created (for example the diff file of
+step 3); only those, no other files in the temp folder.
+
+Never touch what was there before. Something cannot be removed: report it as
+a problem (status `partial`). Put the outcome in `evidence` (for example
+"final check: 1 worktree, 1 ref, 1 temp file removed, otherwise unchanged").
+
+## 10. Answer
+
+In `<LANG>`, in Markdown, following this template exactly (translate the
+headings and labels). Coloured boxes with the GitHub alerts (`> [!IMPORTANT]`,
+`> [!CAUTION]`, `> [!WARNING]`, `> [!NOTE]`); no emojis. Leave out sections
+without content, except "Findings" (then "none").
+
+````markdown
+## PR review #<n>: <title without a prefix such as "feat(x):">
+
+> [!IMPORTANT]
+> **Result:** <n> findings (<x> Critical, <y> Medium, <z> Low) · <p> pre-existing · review complete
+> **Depth:** <depth> (<lines> lines of code in <files> files)[ + extra xhigh run on <r> files] · **Model:** <model>[ (user-selected)]
+> **Own PR:** <yes | no | unknown> · **Head:** `<head7>`
+
+### Findings
+
+> [!CAUTION]
+> **<n> · Critical** · `<file>:<line>`[ · not in the diff][ · already reported]
+> <finding in one to three sentences, with an example>
+> *Raised from <severity>:* <reason>
+
+> [!WARNING]
+> **<n> · Medium** · `<file>:<line>`
+> <finding>
+
+> [!NOTE]
+> **<n> · Low** · `<file>:<line>`
+> <finding>
+
+### Pre-existing
+
+> **<n>** · `<file>:<line>`[ · not in the diff]
+> <finding>. This could become an issue.
+
+### Dropped
+
+- `<file>:<line>`: <reason>
+
+### Risk checklist
+
+| Question | Answer |
+|---|---|
+| **<question answered yes>** | **yes:** <reason> |
+| **<corrected question>** | **no (corrected):** <reason> |
+| <other questions, separated by ·> | no |
+
+### Details
+
+- **Evidence:** <short: diff read, final check>
+- **Result file:** `<path>`
+````
+
+Template rules:
+
+- Status other than `ok`: use `> [!CAUTION]` instead of `[!IMPORTANT]` for the
+  result box, first line `**Review incomplete:** <problems>`.
+- Order findings by weight (Critical, Medium, Low), numbers as in the result
+  file, one box per finding. Name files without their folder unless the name
+  is ambiguous.
+- No findings: under "Findings" only "none" and the evidence.
+
+At the very end, after the template, a JSON block for the session (not shown
+to the user):
+
+```json
+{"status": "ok|partial|failed", "problems": [], "evidence": "<what was read and checked>", "result_file": "<path or null>"}
+```
