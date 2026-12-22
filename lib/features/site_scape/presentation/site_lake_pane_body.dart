@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_site_pr
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_column.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The body of `SiteTerrainPane` for a site in a lake of the lake pack
@@ -30,6 +32,7 @@ class SiteLakePaneBody extends ConsumerWidget {
     required this.water,
     required this.visible,
     required this.scrub,
+    required this.dock,
     required this.chips,
     this.activePathRequest,
     this.playbackContext,
@@ -43,6 +46,9 @@ class SiteLakePaneBody extends ConsumerWidget {
   final Set<SceneOverlay> visible;
   final ValueListenable<double> scrub;
 
+  /// The pane's docked card, which the captions keep clear of.
+  final ValueListenable<SiteTerrainDockSize?> dock;
+
   /// The pane's overlay chips; `hasLinkedRoute` adds the measured-route
   /// toggle for a dive.
   final Widget Function(bool hasLinkedRoute) chips;
@@ -50,8 +56,8 @@ class SiteLakePaneBody extends ConsumerWidget {
   final SeascapePlaybackContext? playbackContext;
   final ScenePlayer? player;
 
-  /// Called when the played-back dive turns out to have no usable path: the
-  /// timeline then has nothing to move along.
+  /// Called when the played-back dive turns out to have no usable path, or
+  /// one that cannot be read: the timeline then has nothing to move along.
   final VoidCallback? onNoPath;
   final bool insideScrollingPage;
 
@@ -63,7 +69,7 @@ class SiteLakePaneBody extends ConsumerWidget {
         : ref.watch(lakeActivePathProvider(request));
     if (request != null) {
       ref.listen(lakeActivePathProvider(request), (_, next) {
-        if (next.hasValue && next.value == null) onNoPath?.call();
+        if (next.hasSettled && next.value == null) onNoPath?.call();
       });
     }
     final active = activeAsync?.value;
@@ -97,16 +103,24 @@ class SiteLakePaneBody extends ConsumerWidget {
                   }
                 },
               ),
-              // A dive with no usable path says so, as the seascape does.
+              // As in the seascape: only a dive has a provenance to caption
+              // (a route IS the recorded path), and one with no usable path
+              // says so instead of silently showing the site.
               if (playbackContext is DivePlaybackContext &&
-                  (activeAsync?.hasValue ?? false) &&
-                  active == null)
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: SeascapeCaptionChip(
-                    label: context.l10n.dive3d_spatial_noPath,
-                  ),
+                  (activeAsync?.hasSettled ?? false))
+                SiteTerrainOverlayColumn(
+                  dock: dock,
+                  children: [
+                    SeascapeCaptionChip(
+                      label: active == null
+                          ? context.l10n.dive3d_spatial_noPath
+                          : pathProvenanceLabel(
+                              context,
+                              active.provenance,
+                              active.sourceLabel,
+                            ),
+                    ),
+                  ],
                 ),
             ],
           ),

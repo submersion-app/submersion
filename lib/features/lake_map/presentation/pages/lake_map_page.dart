@@ -12,6 +12,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
@@ -184,6 +185,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           ),
           water: water,
           readTile: (z, x, y) => repository.tile(water, z, x, y),
+          forgetTile: (z, x, y) => repository.forget(water, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
           controls: controls,
           markers: markers,

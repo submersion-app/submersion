@@ -17,6 +17,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
@@ -119,9 +120,19 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     if (overlayAsync.hasError || repositoryAsync.hasError) {
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
-        onRetry: () => ref
-          ..invalidate(lakeSiteOverlayProvider(request))
-          ..invalidate(lakeTileRepositoryProvider),
+        onRetry: () {
+          if (overlayAsync.hasError) {
+            ref.invalidate(lakeSiteOverlayProvider(request));
+          }
+          // Down to its source: the repository waits on the cache and the
+          // offline store, and an error there would come back unchanged.
+          if (repositoryAsync.hasError) {
+            ref
+              ..invalidate(lakeTileCacheProvider)
+              ..invalidate(lakeOfflineStoreProvider)
+              ..invalidate(lakeTileRepositoryProvider);
+          }
+        },
       );
     }
     if (overlay == null || repository == null) {
@@ -153,7 +164,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
-    final staticMarkers = _markers(overlay);
+    final staticMarkers = _markers(overlay, paths);
 
     return Stack(
       fit: StackFit.expand,
@@ -168,6 +179,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               ),
               water: water,
               readTile: (z, x, y) => repository.tile(water, z, x, y),
+              forgetTile: (z, x, y) => repository.forget(water, z, x, y),
               pool: ref.read(lakeMeshPoolProvider.future),
               controls: ref.watch(lakeMapControlsNotifierProvider),
               focus: LakeOverlayPoint(
@@ -196,6 +208,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               insideScrollingPage: widget.insideScrollingPage,
               markerBuilder: (context, marker) =>
                   _marker(context, marker, overlay.features),
+              onFeatureTap: (marker) => _openFeature(marker, overlay.features),
             );
           },
         ),
@@ -229,7 +242,22 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     );
   }
 
-  List<LakeMarker> _markers(LakeSiteOverlay overlay) => [
+  List<LakeMarker> _markers(
+    LakeSiteOverlay overlay,
+    List<LakeOverlayPath> paths,
+  ) => [
+    // First, so a name or a glyph is never hidden behind a dot.
+    if (widget.visible.contains(SceneOverlay.markers))
+      for (final path in paths)
+        for (final (i, marker) in path.markers.indexed)
+          LakeMarker(
+            id: '${path.id}#$i',
+            label: marker.label,
+            longitude: marker.point.longitude,
+            latitude: marker.point.latitude,
+            depthMeters: marker.point.depthMeters,
+            kind: LakeMarkerKind.pathMarker,
+          ),
     if (widget.visible.contains(SceneOverlay.markers))
       for (final site in overlay.sites)
         if (site.location case final location?)
@@ -247,10 +275,16 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
           label: feature.name,
           longitude: feature.longitude,
           latitude: feature.latitude,
-          depthMeters: feature.depthMeters ?? 0,
+          depthMeters: feature.depthMeters,
           kind: LakeMarkerKind.feature,
         ),
   ];
+
+  void _openFeature(LakeMarker marker, List<SiteFeature> features) {
+    final feature = features.where((f) => f.id == marker.id).firstOrNull;
+    if (feature == null) return;
+    unawaited(showSiteFeatureInfoSheet(context, ref, feature));
+  }
 
   Widget _marker(
     BuildContext context,
@@ -273,44 +307,67 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
           button: true,
           label: marker.label,
           child: GestureDetector(
-            onTap: feature == null
-                ? null
-                : () => showSiteFeatureInfoSheet(context, ref, feature),
+            onTap: () => _openFeature(marker, features),
             child: SiteFeatureGlyph(
               typeName: feature?.typeName ?? '',
-              size: 16,
+              size: LakeMarkerLayer.featureIconSize,
             ),
           ),
         );
+      case LakeMarkerKind.pathMarker:
+        // The colours a route's markers have on its 2D map.
+        final scheme = Theme.of(context).colorScheme;
+        return Semantics(
+          label: marker.label,
+          child: _Dot(
+            key: ValueKey('lakePathMarker_${marker.id}'),
+            size: 10,
+            color: scheme.tertiary,
+            edge: scheme.onTertiary,
+          ),
+        );
       case LakeMarkerKind.diver:
-        return const _DiverDot();
+        final scheme = Theme.of(context).colorScheme;
+        return _Dot(
+          key: const ValueKey('lakeDiverMarker'),
+          size: 14,
+          color: scheme.error,
+          edge: scheme.surface,
+        );
     }
   }
 }
 
-/// The diver's position while a dive is played back.
-class _DiverDot extends StatelessWidget {
-  const _DiverDot();
+/// A spot on a path: the diver's position while a dive is played back, or a
+/// marker set along a route. Nothing to tap, so a touch passes through to
+/// what lies under it.
+class _Dot extends StatelessWidget {
+  const _Dot({
+    super.key,
+    required this.size,
+    required this.color,
+    required this.edge,
+  });
 
-  static const double _size = 14;
+  final double size;
+  final Color color;
+  final Color edge;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Transform.translate(
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Transform.translate(
       // The view puts a marker's bottom on its spot: half a dot down
       // centres the dot there.
-      offset: const Offset(0, _size / 2),
+      offset: Offset(0, size / 2),
       child: Container(
-        key: const ValueKey('lakeDiverMarker'),
-        width: _size,
-        height: _size,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
-          color: scheme.error,
+          color: color,
           shape: BoxShape.circle,
-          border: Border.all(color: scheme.surface, width: 2),
+          border: Border.all(color: edge, width: 2),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

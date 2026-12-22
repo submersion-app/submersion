@@ -4,17 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_bar.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 
 import '../../lake_map/presentation/lake_map_fixtures.dart';
 import 'site_terrain_pane_test_support.dart';
@@ -120,5 +125,124 @@ void main() {
     expect(viewport.chartMode, isTrue);
     // The lake map stays one tap away.
     expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
+  });
+
+  /// With the renderer still loading the pane keeps the lake view.
+  group('a dive played back in the lake', () {
+    setUp(withRendererLoading);
+
+    LakeActivePath path(PathProvenance provenance, {String? sourceLabel}) => (
+      path: const LakeOverlayPath(
+        id: 'd1',
+        active: true,
+        points: [
+          LakeOverlayPoint(longitude: 9.05, latitude: 47.05),
+          LakeOverlayPoint(longitude: 9.06, latitude: 47.06, depthMeters: 30),
+        ],
+        timesSeconds: [0, 600],
+      ),
+      provenance: provenance,
+      sourceLabel: sourceLabel,
+      hasLinkedRoute: false,
+    );
+
+    Future<void> pumpDive(
+      WidgetTester tester, {
+      required Map<String, LakeActivePath?> paths,
+      String diveId = 'd1',
+      List<Widget> leadingActions = const [],
+    }) async {
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          playbackContext: DivePlaybackContext(diveId),
+          leadingActions: leadingActions,
+          extraOverrides: [
+            ...await lakeOverrides(inLake: true),
+            lakeActivePathProvider.overrideWith((ref, request) async {
+              // A dive that is not listed cannot be read.
+              if (!paths.containsKey(request.pathId)) {
+                throw Exception('unreadable');
+              }
+              return paths[request.pathId];
+            }),
+          ],
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+      }
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+    }
+
+    const noPath = 'Not enough data to reconstruct the dive path';
+
+    testWidgets('says where the shape of its path came from', (tester) async {
+      await pumpDive(tester, paths: {'d1': path(PathProvenance.deadReckoned)});
+      expect(find.text('Estimated path (dead reckoning)'), findsOneWidget);
+      expect(find.byType(ScenePlayerBar), findsOneWidget);
+    });
+
+    testWidgets('names the device of a recorded one', (tester) async {
+      await pumpDive(
+        tester,
+        paths: {
+          'd1': path(PathProvenance.measured, sourceLabel: 'Seacraft ENC'),
+        },
+      );
+      expect(find.text('Recorded track (Seacraft ENC)'), findsOneWidget);
+    });
+
+    for (final width in const [240.0, 320.0, 360.0]) {
+      testWidgets('its caption clears the docked card, '
+          '${width.round()}px wide', (tester) async {
+        await tester.binding.setSurfaceSize(Size(width, 520));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await pumpDive(
+          tester,
+          paths: {'d1': null},
+          leadingActions: const [
+            IconButton(onPressed: null, icon: Icon(Icons.map_outlined)),
+            IconButton(onPressed: null, icon: Icon(Icons.terrain)),
+          ],
+        );
+        expect(tester.takeException(), isNull);
+        final caption = tester.getRect(find.text(noPath));
+        final dock = tester.getRect(
+          find
+              .ancestor(
+                of: find.byKey(const ValueKey('seascapeAppearanceButton')),
+                matching: find.byType(Card),
+              )
+              .first,
+        );
+        expect(caption.overlaps(dock), isFalse, reason: '$caption on $dock');
+        expect(caption.right, lessThanOrEqualTo(width));
+        expect(find.byType(ScenePlayerBar), findsNothing);
+      });
+    }
+
+    testWidgets('one that cannot be read says so and stops the playback', (
+      tester,
+    ) async {
+      final paths = {'d1': path(PathProvenance.measured)};
+      double position() => tester
+          .widget<SiteLakePaneBody>(find.byType(SiteLakePaneBody))
+          .scrub
+          .value;
+      await pumpDive(tester, paths: paths);
+      await tester.tap(find.byIcon(Icons.play_arrow));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(position(), isPositive);
+
+      // On to a dive whose path cannot be read, the timeline still running.
+      await pumpDive(tester, paths: paths, diveId: 'd2');
+      expect(find.text(noPath), findsOneWidget);
+      expect(find.byType(ScenePlayerBar), findsNothing);
+      final stopped = position();
+      await tester.pump(const Duration(seconds: 1));
+      expect(position(), stopped);
+    });
   });
 }

@@ -93,13 +93,23 @@ final lakeSiteOverlayProvider = FutureProvider.autoDispose
       );
     });
 
-/// The path being played back in the lake renderer, and whether the dive
-/// has a linked route to switch to; null without a usable path.
+/// The path being played back in the lake renderer: the line itself, where
+/// its shape came from, for the caption that says so, and whether the dive
+/// has a linked route to switch to.
+typedef LakeActivePath = ({
+  LakeOverlayPath path,
+  PathProvenance provenance,
+  String? sourceLabel,
+  bool hasLinkedRoute,
+});
+
+/// The path being played back in the lake renderer; null without a usable
+/// one.
 final lakeActivePathProvider = FutureProvider.autoDispose
-    .family<
-      ({LakeOverlayPath path, bool hasLinkedRoute})?,
-      SiteActivePathOverlayRequest
-    >((ref, request) async {
+    .family<LakeActivePath?, SiteActivePathOverlayRequest>((
+      ref,
+      request,
+    ) async {
       final site = await ref.watch(siteProvider(request.siteId).future);
       final center = site?.location;
       if (center == null) return null;
@@ -116,12 +126,14 @@ final lakeActivePathProvider = FutureProvider.autoDispose
           start: source.anchorPoint ?? center,
           active: true,
         ),
+        provenance: source.path.provenance,
+        sourceLabel: source.path.sourceLabel,
         hasLinkedRoute: source.hasLinkedRoute,
       );
     });
 
 /// [path] (metres east and north of its start, depth) as WGS84 points
-/// starting at [start], with its timeline.
+/// starting at [start], with its timeline and its markers.
 LakeOverlayPath lakePathOf({
   required String id,
   required ReckonedPath path,
@@ -146,5 +158,11 @@ LakeOverlayPath lakePathOf({
     points: points,
     active: active,
     timesSeconds: times,
+    markers: [
+      for (final marker in path.markers)
+        // One pointing past the path's samples has no place on the line.
+        if (marker.pointIndex >= 0 && marker.pointIndex < points.length)
+          (point: points[marker.pointIndex], label: marker.label),
+    ],
   );
 }

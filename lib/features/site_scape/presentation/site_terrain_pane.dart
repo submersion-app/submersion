@@ -21,6 +21,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_site_pr
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_column.dart';
 import 'package:submersion/features/site_scape/presentation/patch_aware_hover_picker.dart';
 import 'package:submersion/features/site_scape/presentation/seascape_source_chip.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
@@ -82,10 +83,6 @@ class SiteTerrainPane extends ConsumerStatefulWidget {
   ConsumerState<SiteTerrainPane> createState() => _SiteTerrainPaneState();
 }
 
-/// Narrowest the top-left overlay column may get beside the docked card
-/// before it moves below the card instead.
-const double _minOverlayColumnWidth = 160;
-
 class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     with TickerProviderStateMixin {
   /// A playbackContext means this pane is showing one dive's or route's own
@@ -127,8 +124,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   /// width depends on the host's [SiteTerrainPane.leadingActions]; the
   /// scene's top-left overlays lay out around it, and stay hidden until it
   /// has been measured in its ready form.
-  final ValueNotifier<({Size size, bool withOwnActions})?> _dock =
-      ValueNotifier(null);
+  final ValueNotifier<SiteTerrainDockSize?> _dock = ValueNotifier(null);
   final ValueNotifier<ScenePick?> _hoverPick = ValueNotifier(null);
 
   /// Which grid the CURRENT [_hoverPick] value's row/col indices refer to
@@ -240,6 +236,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
             water: lake,
             visible: {..._visible},
             scrub: _scrub,
+            dock: _dock,
             activePathRequest: activePathRequest,
             playbackContext: widget.playbackContext,
             insideScrollingPage: widget.insideScrollingPage,
@@ -509,93 +506,54 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                             right: 8,
                             child: _detailLimitHint(context),
                           ),
-                        // One column, so a caption that wraps on a narrow
-                        // pane pushes the others down rather than running
-                        // into them. It sits beside the docked card (see
-                        // build() above, which paints over this Stack), or
-                        // below it on a pane too narrow for both, and is
-                        // hidden until the card is measured with the pane's
-                        // own actions, so no frame draws it underneath.
-                        ValueListenableBuilder(
-                          valueListenable: _dock,
-                          builder: (context, dock, column) => Positioned(
-                            top: 8,
-                            left: 8,
-                            right: 8,
-                            child: dock == null || !dock.withOwnActions
-                                ? const SizedBox.shrink()
-                                : LayoutBuilder(
-                                    builder: (context, constraints) {
-                                      final dockWidth = dock.size.width + 8;
-                                      final beside =
-                                          constraints.maxWidth - dockWidth >=
-                                          _minOverlayColumnWidth;
-                                      return Padding(
-                                        padding: beside
-                                            ? EdgeInsets.only(right: dockWidth)
-                                            : EdgeInsets.only(
-                                                top: dock.size.height + 8,
-                                              ),
-                                        child: column,
-                                      );
-                                    },
-                                  ),
-                          ),
-                          // Lined up on the physical left, as the docked card
-                          // and the zoom column are fixed to the physical
-                          // right; only the alignment, not the text inside.
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            textDirection: TextDirection.ltr,
-                            children: [
-                              SeascapeSourceChip(
-                                sourceId: patch?.grid.sourceId ?? sourceId,
-                                resolutionMeters:
-                                    patch?.grid.resolutionMeters ??
-                                    resolutionMeters,
-                                stage: stage,
-                                depthUnit: depthUnit,
-                              ),
-                              // Only the dive variant has a provenance to
-                              // caption; a route IS the recorded path. A dive
-                              // with no usable path says so, as the standalone
-                              // view does, instead of silently showing the site.
-                              if (playbackContext is DivePlaybackContext &&
-                                  (activePathAsync?.hasSettled ?? false)) ...[
-                                const SizedBox(height: 8),
-                                activePath == null
-                                    ? SeascapeCaptionChip(
-                                        label:
-                                            context.l10n.dive3d_spatial_noPath,
-                                      )
-                                    : PathProvenanceChip(
-                                        overlay: activePath.overlay,
-                                      ),
-                              ],
-                              // The legend describes the depth ramp; a
-                              // photographed surface has no ramp to explain.
-                              // It sits LEFT because the viewport's zoom column
-                              // owns the right edge, and on a phone-sized pane
-                              // a right-hand legend covers the +/- buttons
-                              // outright (issue #1188).
-                              if (appearance.surfaceMode !=
-                                  SeascapeSurfaceMode.imagery) ...[
-                                const SizedBox(height: 8),
-                                SeascapeDepthLegend(
-                                  maxDepthMeters: axisInputs.maxDepth,
-                                  hasLand: grid.depthsMeters.any(
-                                    (d) => d == null || d <= 0,
-                                  ),
-                                  appearance: appearance,
-                                  displayUnitInMeters:
-                                      depthUnit == DepthUnit.feet
-                                      ? 0.3048
-                                      : 1.0,
-                                  depthSymbol: depthUnit.symbol,
-                                ),
-                              ],
+                        SiteTerrainOverlayColumn(
+                          dock: _dock,
+                          children: [
+                            SeascapeSourceChip(
+                              sourceId: patch?.grid.sourceId ?? sourceId,
+                              resolutionMeters:
+                                  patch?.grid.resolutionMeters ??
+                                  resolutionMeters,
+                              stage: stage,
+                              depthUnit: depthUnit,
+                            ),
+                            // Only the dive variant has a provenance to
+                            // caption; a route IS the recorded path. A dive
+                            // with no usable path says so, as the standalone
+                            // view does, instead of silently showing the site.
+                            if (playbackContext is DivePlaybackContext &&
+                                (activePathAsync?.hasSettled ?? false)) ...[
+                              const SizedBox(height: 8),
+                              activePath == null
+                                  ? SeascapeCaptionChip(
+                                      label: context.l10n.dive3d_spatial_noPath,
+                                    )
+                                  : PathProvenanceChip(
+                                      overlay: activePath.overlay,
+                                    ),
                             ],
-                          ),
+                            // The legend describes the depth ramp; a
+                            // photographed surface has no ramp to explain.
+                            // It sits LEFT because the viewport's zoom column
+                            // owns the right edge, and on a phone-sized pane
+                            // a right-hand legend covers the +/- buttons
+                            // outright (issue #1188).
+                            if (appearance.surfaceMode !=
+                                SeascapeSurfaceMode.imagery) ...[
+                              const SizedBox(height: 8),
+                              SeascapeDepthLegend(
+                                maxDepthMeters: axisInputs.maxDepth,
+                                hasLand: grid.depthsMeters.any(
+                                  (d) => d == null || d <= 0,
+                                ),
+                                appearance: appearance,
+                                displayUnitInMeters: depthUnit == DepthUnit.feet
+                                    ? 0.3048
+                                    : 1.0,
+                                depthSymbol: depthUnit.symbol,
+                              ),
+                            ],
+                          ],
                         ),
                         if (imagery != null)
                           Positioned(

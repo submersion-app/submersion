@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
@@ -16,6 +18,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
@@ -45,6 +48,14 @@ void main() {
     longitude: 9.051,
     depthMeters: 18,
   );
+  const buoy = SiteFeature(
+    id: 'buoy',
+    siteId: 'here',
+    typeName: 'mooring',
+    name: 'Buoy',
+    latitude: 47.052,
+    longitude: 9.052,
+  );
   final overlay = LakeSiteOverlay(
     water: lakeWater(shoreSourceId: 'shore'),
     center: const GeoPoint(47.05, 9.05),
@@ -54,7 +65,7 @@ void main() {
       DiveSite(id: 'there', name: 'Hafen', location: GeoPoint(47.06, 9.06)),
       DiveSite(id: 'nowhere', name: 'No position'),
     ],
-    features: const [wreck],
+    features: const [wreck, buoy],
   );
 
   const playedBack = (
@@ -73,6 +84,7 @@ void main() {
     SiteActivePathOverlayRequest? activePath,
     ValueNotifier<double>? scrub,
     Future<LakeSiteOverlay?> Function()? load,
+    Future<LakeTileCache?> Function()? openCache,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -128,14 +140,33 @@ void main() {
                   ),
                 ],
                 timesSeconds: [0, 600],
+                markers: [
+                  (
+                    point: LakeOverlayPoint(
+                      longitude: 9.06,
+                      latitude: 47.06,
+                      depthMeters: 30,
+                    ),
+                    label: '1',
+                  ),
+                ],
               ),
+              provenance: PathProvenance.measured,
+              sourceLabel: null,
               hasLinkedRoute: false,
             ),
           ),
-          lakeTileRepositoryProvider.overrideWith(
-            (ref) async =>
-                LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
-          ),
+          if (openCache == null)
+            lakeTileRepositoryProvider.overrideWith(
+              (ref) async => LakeTileRepository(
+                cache: LakeTileCache(Directory.systemTemp),
+              ),
+            )
+          else ...[
+            // The real repository, waiting on the cache and the store.
+            lakeTileCacheProvider.overrideWith((ref) => openCache()),
+            lakeOfflineStoreProvider.overrideWith((ref) async => null),
+          ],
           lakeMeshPoolProvider.overrideWith((ref) async => null),
         ],
       ),
@@ -172,10 +203,15 @@ void main() {
     expect(v.focus?.latitude, 47.05);
     expect(v.focus?.longitude, 9.05);
     // The site without a position has no marker.
-    expect(v.markers.map((m) => m.id), ['here', 'there', 'wreck']);
+    expect(v.markers.map((m) => m.id), ['here', 'there', 'wreck', 'buoy']);
     expect(v.markers.where((m) => m.highlighted).single.id, 'here');
-    expect(v.markers.last.kind, LakeMarkerKind.feature);
-    expect(v.markers.last.depthMeters, 18);
+    expect(v.markers[2].kind, LakeMarkerKind.feature);
+    expect(v.markers[2].depthMeters, 18);
+    expect(
+      v.markers.last.depthMeters,
+      isNull,
+      reason: 'no recorded depth: on the bed, not on the surface',
+    );
   });
 
   testWidgets('switched off overlays leave their markers out', (tester) async {
@@ -225,6 +261,34 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(const ValueKey('siteFeatureInfoSheet')), findsOneWidget);
     expect(find.text('Old barge'), findsOneWidget);
+  });
+
+  testWidgets('a tap beside a feature opens it too', (tester) async {
+    await pumpScene(tester);
+    final v = view(tester);
+    v.onFeatureTap!(v.markers.singleWhere((m) => m.id == 'buoy'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const ValueKey('siteFeatureInfoSheet')), findsOneWidget);
+    expect(find.text('Buoy'), findsOneWidget);
+  });
+
+  testWidgets('markers set along the route stand on it, under the Markers '
+      'overlay', (tester) async {
+    await pumpScene(tester, activePath: playedBack);
+    final marker = view(
+      tester,
+    ).markers.singleWhere((m) => m.kind == LakeMarkerKind.pathMarker);
+    expect(marker.label, '1');
+    expect(marker.latitude, 47.06);
+    expect(marker.depthMeters, 30);
+    await showMarker(tester, marker.id);
+    expect(find.bySemanticsLabel('1'), findsOneWidget);
+  });
+
+  testWidgets('without the Markers overlay the route has none', (tester) async {
+    await pumpScene(tester, visible: const {}, activePath: playedBack);
+    expect(view(tester).markers.map((m) => m.kind), [LakeMarkerKind.diver]);
   });
 
   testWidgets('the diver marker follows the playback', (tester) async {
@@ -288,5 +352,42 @@ void main() {
       await tester.pump();
     }
     expect(find.byType(LakeTerrainView), findsOneWidget);
+  });
+
+  testWidgets('a retry opens a tile cache that failed once', (tester) async {
+    final temp = Directory.systemTemp.createTempSync('lake_scene_');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    var fail = true;
+    await pumpScene(
+      tester,
+      // An Error, which Riverpod does not retry on its own: an exception
+      // only gets here once its retries have run out.
+      openCache: () async =>
+          fail ? throw StateError('no cache folder') : LakeTileCache(temp),
+    );
+    expect(find.byType(LakeTerrainView), findsNothing);
+    fail = false;
+    await tester.tap(find.text('Retry'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump();
+    }
+    expect(find.byType(LakeTerrainView), findsOneWidget);
+  });
+
+  testWidgets('a damaged tile is dropped from the tile cache', (tester) async {
+    final temp = Directory.systemTemp.createTempSync('lake_scene_');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    final water = overlay.water;
+    late final LakeTileCache cache;
+    await tester.runAsync(() async {
+      cache = LakeTileCache(temp);
+      await cache.put(water, 12, 1, 2, Uint8List.fromList([0]));
+      expect(await cache.get(water, 12, 1, 2), isNotNull);
+    });
+    await pumpScene(tester, openCache: () async => cache);
+    await tester.runAsync(() async {
+      await view(tester).forgetTile(12, 1, 2);
+      expect(await cache.get(water, 12, 1, 2), isNull);
+    });
   });
 }

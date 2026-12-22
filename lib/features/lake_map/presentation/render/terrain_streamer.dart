@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter_scene/gpu.dart' as gpu;
 import 'package:flutter_scene/scene.dart';
@@ -14,11 +13,9 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
+import 'package:submersion/features/lake_map/presentation/render/terrain_tile_reader.dart';
 
 const _log = LoggerService('lakeTerrain');
-
-/// Reads the bytes of an archive tile, null where the archive has none.
-typedef TileBytesReader = Future<Uint8List?> Function(int z, int x, int y);
 
 /// The terrain material, built by flutter_scene's material hook from
 /// `assets/materials/lake_terrain.fmat`.
@@ -84,7 +81,7 @@ class TerrainStreamer {
   TerrainStreamer({
     required this.scene,
     required this.selector,
-    required this.readTile,
+    required this.tiles,
     required this.waterLevel,
     this.exaggeration = 1.0,
     LakeTerrainLook look = const LakeTerrainLook(),
@@ -96,7 +93,7 @@ class TerrainStreamer {
 
   final Scene scene;
   final TerrainLodSelector selector;
-  final TileBytesReader readTile;
+  final TerrainTileReader tiles;
 
   /// The lake's reference water level, metres above sea level (y = 0).
   final double waterLevel;
@@ -115,9 +112,9 @@ class TerrainStreamer {
   /// fetched again either.
   final Set<TileId> _waiting = {};
 
-  /// Tiles whose last fetch failed, with when to try again and how often it
-  /// failed: an unreachable tile is asked for again after 1, 2, 4 ... up to
-  /// 60 seconds, not every frame.
+  /// Tiles whose last fetch or upload failed, with when to try again and how
+  /// often it failed: an unreachable tile is asked for again after 1, 2,
+  /// 4 ... up to 60 seconds, not every frame.
   final Map<TileId, ({DateTime retryAt, int failures})> _failed = {};
   final List<_Ready> _ready = [];
   Set<TileId> _render = {};
@@ -167,7 +164,7 @@ class TerrainStreamer {
   /// True until the first tile has been drawn.
   bool get loading => _render.isEmpty;
 
-  /// Failed fetches of a root tile after which it counts as out of reach.
+  /// Failed tries at a root tile after which it counts as out of reach.
   static const int unreachableAfterFailures = 2;
 
   /// True when nothing is drawn and nothing can be: every root tile holds no
@@ -250,7 +247,7 @@ class TerrainStreamer {
       _decoded[id] = cached; // most recently used
       return cached;
     }
-    final future = _decodeUncached(id);
+    final future = tiles.tile(id);
     if (id.z == selector.maxZoom) {
       _decoded[id] = future;
       // A failed read must not stay cached: the tile is tried again later.
@@ -265,12 +262,6 @@ class TerrainStreamer {
       }
     }
     return future;
-  }
-
-  Future<DecodedTile?> _decodeUncached(TileId id) async {
-    final bytes = await readTile(id.z, id.x, id.y);
-    if (bytes == null) return null;
-    return decodeWithPlatformCodec(bytes);
   }
 
   Future<void> _fetch(TileId id) async {
@@ -311,28 +302,29 @@ class TerrainStreamer {
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
       if (_disposed) return;
-      _failed.remove(id);
       _waiting.add(id);
       _ready.add(_Ready(id, mesh, material));
     } on Object catch (e) {
-      // A tile that fails stays absent and is asked for again later; the
-      // coarser stand-in keeps the view covered meanwhile.
-      stats.failed++;
-      final failures = (_failed[id]?.failures ?? 0) + 1;
-      final wait = Duration(seconds: 1 << (failures - 1).clamp(0, 6));
-      _failed[id] = (
-        retryAt: DateTime.now().add(
-          wait > const Duration(seconds: 60)
-              ? const Duration(seconds: 60)
-              : wait,
-        ),
-        failures: failures,
-      );
-      // One line per tile, not one per retry.
-      if (failures == 1) _log.warning('Lake tile $id failed', error: e);
+      _noteFailure(id, e);
     } finally {
       _inFlight.remove(id);
     }
+  }
+
+  /// A tile that fails stays absent and is asked for again later; the
+  /// coarser stand-in keeps the view covered meanwhile.
+  void _noteFailure(TileId id, Object error) {
+    stats.failed++;
+    final failures = (_failed[id]?.failures ?? 0) + 1;
+    final wait = Duration(seconds: 1 << (failures - 1).clamp(0, 6));
+    _failed[id] = (
+      retryAt: DateTime.now().add(
+        wait > const Duration(seconds: 60) ? const Duration(seconds: 60) : wait,
+      ),
+      failures: failures,
+    );
+    // One line per tile, not one per retry.
+    if (failures == 1) _log.warning('Lake tile $id failed', error: error);
   }
 
   /// Uploads up to [applyBudget] meshes to the GPU. Call once per frame.
@@ -343,10 +335,21 @@ class TerrainStreamer {
       _waiting.remove(r.id);
       if (_live.containsKey(r.id)) continue;
       applied++;
-      _upload(r);
+      try {
+        _upload(r);
+        // Only now: a tile that is fetched fine but never fits on the GPU
+        // has to add up its failures too.
+        _failed.remove(r.id);
+      } on Object catch (e) {
+        // Short of graphics memory. This runs in the scene's tick, and a
+        // ticker whose callback throws schedules no further frame: the view
+        // would stay frozen for good.
+        _noteFailure(r.id, e);
+      }
     }
   }
 
+  /// Adds nothing to the scene unless all of the tile could be created.
   void _upload(_Ready r) {
     final geometry = MeshGeometry.fromArrays(
       positions: r.mesh.positions,
@@ -384,8 +387,8 @@ class TerrainStreamer {
       waterNode = Node(name: 'water_${r.id}', mesh: Mesh(water, _waterMaterial))
         ..localTransform = vm.Matrix4.translationValues(x, 0, z)
         ..visible = _waterVisible(r.id);
-      scene.add(waterNode);
     }
+    if (waterNode != null) scene.add(waterNode);
     scene.add(node);
     final verts = r.mesh.positions.length ~/ 3;
     final tris = r.mesh.indices.length ~/ 3;
@@ -462,36 +465,6 @@ class TerrainStreamer {
     _waiting.clear();
     _failed.clear();
     _decoded.clear();
-  }
-}
-
-/// Decodes tile bytes with the platform codec (WebP in 4 to 10 ms on a
-/// phone in the spike, far faster than pure Dart). Returns null for bytes
-/// that are no image or not square.
-Future<DecodedTile?> decodeWithPlatformCodec(Uint8List bytes) async {
-  final ui.Codec codec;
-  try {
-    codec = await ui.instantiateImageCodec(bytes);
-  } on Object {
-    return null;
-  }
-  try {
-    final frame = await codec.getNextFrame();
-    final image = frame.image;
-    try {
-      if (image.width != image.height || image.width < 1) return null;
-      final data = await image.toByteData(
-        format: ui.ImageByteFormat.rawStraightRgba,
-      );
-      if (data == null) return null;
-      return DecodedTile(data.buffer.asUint8List(), image.width);
-    } finally {
-      image.dispose();
-    }
-  } on Object {
-    return null;
-  } finally {
-    codec.dispose();
   }
 }
 

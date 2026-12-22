@@ -23,38 +23,13 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
+import 'package:submersion/features/lake_map/presentation/render/terrain_tile_reader.dart';
 import 'package:submersion/features/lake_map/presentation/render/two_finger_turn.dart';
 
 const _log = LoggerService('lakeMap');
-
-/// What a [LakeMarker] stands for, so the builder can draw it.
-enum LakeMarkerKind { site, feature, diver }
-
-/// A marker the view places over the scene: a point on the water surface,
-/// or [depthMeters] below it.
-class LakeMarker {
-  const LakeMarker({
-    required this.id,
-    required this.label,
-    required this.longitude,
-    required this.latitude,
-    this.depthMeters = 0,
-    this.kind = LakeMarkerKind.site,
-    this.highlighted = false,
-  });
-
-  final String id;
-  final String label;
-  final double longitude;
-  final double latitude;
-  final double depthMeters;
-  final LakeMarkerKind kind;
-
-  /// The site the view is about, among the others.
-  final bool highlighted;
-}
 
 /// Where the view stands: still starting (until the first terrain tile is
 /// drawn), drawing, unable to draw at all (no Flutter GPU), or able to draw
@@ -84,10 +59,12 @@ class LakeTerrainView extends StatefulWidget {
     super.key,
     required this.water,
     required this.readTile,
+    required this.forgetTile,
     required this.pool,
     required this.controls,
     this.markers = const [],
     required this.markerBuilder,
+    this.onFeatureTap,
     this.onStatus,
     this.homeRequests,
     this.paths = const [],
@@ -102,11 +79,17 @@ class LakeTerrainView extends StatefulWidget {
   final LakeWater water;
   final TileBytesReader readTile;
 
+  /// Drops a tile that would not decode, so the next read is a fresh one.
+  final TileForgetter forgetTile;
+
   /// Worker isolates for the mesh builds, shared by every lake view.
   final Future<TileMeshPool?> pool;
   final LakeMapControls controls;
   final List<LakeMarker> markers;
-  final Widget Function(BuildContext context, LakeMarker marker) markerBuilder;
+  final LakeMarkerBuilder markerBuilder;
+
+  /// See [LakeMarkerLayer.onFeatureTap].
+  final ValueChanged<LakeMarker>? onFeatureTap;
   final ValueChanged<LakeViewStatus>? onStatus;
 
   /// Each notification puts the camera back on its start pose.
@@ -156,8 +139,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   /// rebuild of the scene.
   final ValueNotifier<List<Offset?>> _markerPositions = ValueNotifier(const []);
 
-  /// Local positions of the markers on the water surface.
-  List<vm.Vector3> _markerPoints = const [];
+  /// Where the markers are in the lake's local frame.
+  late LakeMarkerPlacement _markerPlacement;
 
   @override
   void initState() {
@@ -251,13 +234,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   static const double _focusDistance = 320;
 
   void _placeMarkers() {
-    _markerPoints = [
-      for (final m in widget.markers)
-        () {
-          final (x, z) = _frame.toLocal(m.longitude, m.latitude);
-          return vm.Vector3(x, -m.depthMeters * widget.exaggeration, z);
-        }(),
-    ];
+    _markerPlacement = LakeMarkerPlacement(
+      widget.markers,
+      frame: _frame,
+      exaggeration: widget.exaggeration,
+    );
   }
 
   void _goHome() => _camera.goHome();
@@ -295,7 +276,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     final terrain = TerrainStreamer(
       scene: scene,
       selector: selector,
-      readTile: widget.readTile,
+      tiles: TerrainTileReader(
+        read: widget.readTile,
+        forget: widget.forgetTile,
+      ),
       waterLevel: water.waterLevelM,
       exaggeration: widget.exaggeration,
       look: widget.look,
@@ -397,10 +381,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     )) {
       t.selector.maxLive = _budget.value;
     }
-    if (_markerPoints.isNotEmpty) {
-      _markerPositions.value = [
-        for (final point in _markerPoints) _camera.project(point),
-      ];
+    if (!_markerPlacement.isEmpty) {
+      _markerPositions.value = _markerPlacement.project(
+        _camera.project,
+        groundAt: t.groundAt,
+      );
     }
   }
 
@@ -479,54 +464,34 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         _viewport = constraints.biggest;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Listener(
-              // The buttons are read on every event, so pressing the left
-              // button and releasing the middle one mid-drag switches back
-              // to looking, and a lost button-up cannot leave the grab on.
-              onPointerDown: _trackPointer,
-              onPointerMove: _trackPointer,
-              onPointerHover: (e) {
-                _camera
-                  ..grabPan = false
-                  // The wheel zooms towards the mouse pointer.
-                  ..zoomFocus = e.localPosition;
-              },
-              onPointerUp: _releasePointer,
-              onPointerCancel: _releasePointer,
-              onPointerSignal: _onPointerSignal,
-              child: CameraControls(
-                controller: _camera,
-                // Not in a page's card: the keys belong to the page there.
-                autofocus: !widget.insideScrollingPage,
-                child: SceneView(scene, onTick: _onTick),
-              ),
+        return Listener(
+          // The buttons are read on every event, so pressing the left
+          // button and releasing the middle one mid-drag switches back
+          // to looking, and a lost button-up cannot leave the grab on.
+          onPointerDown: _trackPointer,
+          onPointerMove: _trackPointer,
+          onPointerHover: (e) {
+            _camera
+              ..grabPan = false
+              // The wheel zooms towards the mouse pointer.
+              ..zoomFocus = e.localPosition;
+          },
+          onPointerUp: _releasePointer,
+          onPointerCancel: _releasePointer,
+          onPointerSignal: _onPointerSignal,
+          child: CameraControls(
+            controller: _camera,
+            // Not in a page's card: the keys belong to the page there.
+            autofocus: !widget.insideScrollingPage,
+            // The markers inside, so a drag on one still moves the view.
+            child: LakeMarkerLayer(
+              markers: widget.markers,
+              positions: _markerPositions,
+              markerBuilder: widget.markerBuilder,
+              onFeatureTap: widget.onFeatureTap,
+              child: SceneView(scene, onTick: _onTick),
             ),
-            if (widget.markers.isNotEmpty)
-              ValueListenableBuilder<List<Offset?>>(
-                valueListenable: _markerPositions,
-                builder: (context, positions, _) => Stack(
-                  children: [
-                    for (var i = 0; i < positions.length; i++)
-                      if (i < widget.markers.length && positions[i] != null)
-                        Positioned(
-                          left: positions[i]!.dx,
-                          top: positions[i]!.dy,
-                          child: FractionalTranslation(
-                            // The marker's bottom centre sits on the spot.
-                            translation: const Offset(-0.5, -1),
-                            child: widget.markerBuilder(
-                              context,
-                              widget.markers[i],
-                            ),
-                          ),
-                        ),
-                  ],
-                ),
-              ),
-          ],
+          ),
         );
       },
     );

@@ -54,6 +54,34 @@ void main() {
       GeoPoint(lake.points[2].latitude, lake.points[2].longitude),
     );
     expect(third.north, closeTo(-50, 0.01));
+    expect(lake.markers, isEmpty);
+  });
+
+  test('markers of a recorded route keep their place on the line', () {
+    final lake = lakePathOf(
+      id: 'route-1',
+      start: const GeoPoint(47.25, 8.66),
+      path: const ReckonedPath(
+        points: [
+          ReckonedPoint(east: 0, north: 0, depth: 0, timeSeconds: 0),
+          ReckonedPoint(east: 100, north: 0, depth: 12, timeSeconds: 300),
+        ],
+        provenance: PathProvenance.measured,
+        minEast: 0,
+        maxEast: 100,
+        minNorth: 0,
+        maxNorth: 0,
+        maxDepth: 12,
+        durationSeconds: 300,
+        markers: [
+          PathMarker(pointIndex: 1, label: '1'),
+          // Past the path's samples: nowhere on the line.
+          PathMarker(pointIndex: 2, label: '2'),
+          PathMarker(pointIndex: -1, label: '3'),
+        ],
+      ),
+    );
+    expect(lake.markers, [(point: lake.points[1], label: '1')]);
   });
 
   group('site providers', () {
@@ -68,7 +96,8 @@ void main() {
         ReckonedPoint(east: 0, north: 0, depth: 0, timeSeconds: 0),
         ReckonedPoint(east: 20, north: 10, depth: 15, timeSeconds: 600),
       ],
-      provenance: PathProvenance.deadReckoned,
+      provenance: PathProvenance.measured,
+      sourceLabel: 'Seacraft ENC',
       minEast: 0,
       maxEast: 20,
       minNorth: 0,
@@ -162,6 +191,9 @@ void main() {
       expect(anchored!.path.active, isTrue);
       expect(anchored.path.points.first.latitude, 47.06);
       expect(anchored.hasLinkedRoute, isTrue);
+      // For the caption that says where the shape came from.
+      expect(anchored.provenance, PathProvenance.measured);
+      expect(anchored.sourceLabel, 'Seacraft ENC');
 
       final atSite = await container(
         activeSource: (path: path, anchorPoint: null, hasLinkedRoute: false),
