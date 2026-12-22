@@ -75179,6 +75179,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lakeMap_action_openFull => 'Ouvrir dans la carte 3D des lacs';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return 'Téléchargement incomplet · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove =>
+      'Supprimer le téléchargement incomplet';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage =>
+      'La partie déjà téléchargée est supprimée.';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return 'Copie hors ligne ancienne · mise à jour : $size';
   }

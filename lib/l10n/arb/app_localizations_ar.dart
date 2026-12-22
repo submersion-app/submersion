@@ -76257,6 +76257,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return 'تنزيل غير مكتمل · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove => 'حذف التنزيل غير المكتمل';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage =>
+      'يُحذف الجزء الذي تم تنزيله حتى الآن.';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return 'نسخة دون اتصال أقدم · تحديث: $size';
   }

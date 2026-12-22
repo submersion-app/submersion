@@ -6,6 +6,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 const _log = LoggerService('lakeOffline');
@@ -45,8 +46,8 @@ final lakeOfflineLakesProvider =
       if (manifest == null) return const {};
       final store = await ref.watch(lakeOfflineStoreProvider.future);
       if (store == null) return const {};
-      // Read from the store, not offlineLakesProvider: a folder that cannot
-      // be listed would leave that provider retrying, and the list waiting.
+      // Read from the store, not through a provider: a folder that cannot be
+      // listed would leave that provider retrying, and the list waiting.
       final LakePackManifest? offline;
       try {
         offline = await store.offlineManifest();
@@ -79,9 +80,24 @@ final lakeOfflineLakesProvider =
             );
           }
         }
-        if (ref.mounted) ref.invalidate(offlineLakesProvider);
+        if (ref.mounted) ref.invalidate(offlineLakeCopyProvider);
       }
       return states;
+    });
+
+/// Bytes kept of lake downloads that stopped before their end, by lake id
+/// (see [LakeOfflineStore.partialBytes]): hundreds of megabytes at worst, so
+/// the list shows them and lets the diver delete them. Empty when they cannot
+/// be listed.
+final lakePartialDownloadsProvider =
+    FutureProvider.autoDispose<Map<String, int>>((ref) async {
+      final store = await ref.watch(lakeOfflineStoreProvider.future);
+      try {
+        return await store?.partialBytes() ?? const {};
+      } on FileSystemException catch (e) {
+        _log.warning('Could not list the partial lake downloads', error: e);
+        return const {};
+      }
     });
 
 /// Bytes the lake map keeps on this device: tiles cached while viewing, and
@@ -123,14 +139,22 @@ class LakeDownloadsNotifier
   /// failed ([LakeDownloadFailure.cancelled] after [cancel]).
   Future<LakeDownloadFailure?> download(LakeWater water) async {
     if (state.containsKey(water.id)) return null; // already running
-    final repository = await ref.read(lakeTileRepositoryProvider.future);
-    final store = await ref.read(lakeOfflineStoreProvider.future);
-    if (repository == null || store == null) {
-      return LakeDownloadFailure.storage;
-    }
     _cancelled.remove(water.id);
+    // Shown before the storage is opened, which may take a while to fail.
     _set(water.id, LakeDownloadProgress(0, water.asset.size));
     try {
+      final LakeTileRepository? repository;
+      final LakeOfflineStore? store;
+      try {
+        repository = await ref.read(lakeTileRepositoryProvider.future);
+        store = await ref.read(lakeOfflineStoreProvider.future);
+      } on Object catch (e) {
+        _log.warning('Lake storage unavailable', error: e);
+        return LakeDownloadFailure.storage;
+      }
+      if (repository == null || store == null) {
+        return LakeDownloadFailure.storage;
+      }
       final LakePackManifest? manifest;
       try {
         manifest = await ref.read(lakePackManifestProvider.future);
@@ -175,14 +199,15 @@ class LakeDownloadsNotifier
   }
 
   /// Removes the offline copy of [water] (every revision); the lake is read
-  /// over the network again. False when a file could not be deleted (in
-  /// use); it goes with a later removal.
+  /// over the network again. Takes a partial download with it. False when a
+  /// file could not be deleted (in use) or the storage could not be opened;
+  /// it goes with a later removal.
   Future<bool> remove(LakeWater water) async {
     try {
       final repository = await ref.read(lakeTileRepositoryProvider.future);
       await repository?.removeOffline(water);
       return true;
-    } on LakeDownloadException catch (e) {
+    } on Object catch (e) {
       _log.warning('Could not remove an offline lake', error: e);
       return false;
     } finally {
@@ -194,19 +219,22 @@ class LakeDownloadsNotifier
   /// listed as offline and the bytes they take.
   void _invalidateOffline() {
     ref
-      ..invalidate(offlineLakesProvider)
+      ..invalidate(offlineLakeCopyProvider)
       ..invalidate(lakeOfflineLakesProvider)
+      ..invalidate(lakePartialDownloadsProvider)
       ..invalidate(lakeStorageUsageProvider);
   }
 
   /// Removes every tile cached while viewing lakes. False when some could
-  /// not be removed (in use); what is left stays counted.
+  /// not be removed (in use, or the cache could not be opened); what is left
+  /// stays counted.
   Future<bool> clearCache() async {
     try {
       final cache = await ref.read(lakeTileCacheProvider.future);
       await cache?.clear();
       return true;
-    } on FileSystemException {
+    } on Object catch (e) {
+      _log.warning('Could not clear the lake tile cache', error: e);
       return false;
     } finally {
       ref.invalidate(lakeStorageUsageProvider);

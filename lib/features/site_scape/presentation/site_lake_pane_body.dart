@@ -12,6 +12,7 @@ import 'package:submersion/features/lake_map/presentation/lake_map_availability.
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
+import 'package:submersion/features/site_scape/presentation/dock_aware_overlay.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -30,6 +31,7 @@ class SiteLakePaneBody extends ConsumerWidget {
     required this.water,
     required this.visible,
     required this.scrub,
+    required this.dock,
     required this.chips,
     this.activePathRequest,
     this.playbackContext,
@@ -44,6 +46,9 @@ class SiteLakePaneBody extends ConsumerWidget {
   final LakeWater water;
   final Set<SceneOverlay> visible;
   final ValueListenable<double> scrub;
+
+  /// The pane's docked controls, which the caption is laid out around.
+  final ValueListenable<DockMeasure?> dock;
 
   /// The pane's overlay chips; `hasLinkedRoute` adds the measured-route
   /// toggle for a dive.
@@ -103,15 +108,21 @@ class SiteLakePaneBody extends ConsumerWidget {
                   }
                 },
               ),
-              // A dive with no usable path says so, as the seascape does.
+              // As the seascape captions it: whether a dive's path was
+              // recorded or is an estimate, or that it has none. A route IS
+              // the recorded path.
               if (playbackContext is DivePlaybackContext &&
-                  (activeAsync?.hasValue ?? false) &&
-                  active == null)
-                Positioned(
-                  top: 8,
-                  left: 8,
+                  (activeAsync?.hasValue ?? false))
+                DockAwareOverlay(
+                  dock: dock,
                   child: SeascapeCaptionChip(
-                    label: context.l10n.dive3d_spatial_noPath,
+                    label: active == null
+                        ? context.l10n.dive3d_spatial_noPath
+                        : pathProvenanceLabel(
+                            context,
+                            active.provenance,
+                            active.sourceLabel,
+                          ),
                   ),
                 ),
             ],

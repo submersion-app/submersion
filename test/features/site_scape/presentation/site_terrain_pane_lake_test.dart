@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
@@ -13,12 +15,14 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -56,7 +60,7 @@ void main() {
       }),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
       // The real offline store would reach the device's cache folder.
-      offlineLakesProvider.overrideWith((ref) async => null),
+      offlineLakeCopyProvider.overrideWith((ref, id) async => null),
     ];
   }
 
@@ -200,6 +204,44 @@ void main() {
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
     expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
   });
+
+  for (final (provenance, sourceLabel, caption) in [
+    (null, null, 'Not enough data to reconstruct the dive path'),
+    (PathProvenance.deadReckoned, null, 'Estimated path (dead reckoning)'),
+    (PathProvenance.measured, 'Seacraft ENC', 'Recorded track (Seacraft ENC)'),
+  ]) {
+    testWidgets('a dive played back in a lake on a phone is captioned clear '
+        'of the controls: $caption', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 520));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          playbackContext: const DivePlaybackContext('d1'),
+          extraOverrides: [
+            ...await lakeOverrides(inLake: true),
+            lakeActivePathProvider.overrideWith(
+              (ref, request) async => provenance == null
+                  ? null
+                  : LakeActivePath(
+                      path: const LakeOverlayPath(id: 'd1', points: []),
+                      provenance: provenance,
+                      sourceLabel: sourceLabel,
+                    ),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+      final text = tester.getRect(find.text(caption));
+      final dock = tester.getRect(find.byType(SiteTerrainDock));
+      expect(text.overlaps(dock), isFalse, reason: '$text under $dock');
+      expect(text.right, lessThanOrEqualTo(360));
+    });
+  }
 
   testWidgets('chart mode in a lake shows the seascape chart', (tester) async {
     await tester.pumpWidget(

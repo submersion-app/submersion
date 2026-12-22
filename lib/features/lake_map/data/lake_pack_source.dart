@@ -14,7 +14,6 @@ import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 
 const _log = LoggerService('lakePackSource');
 
@@ -38,14 +37,17 @@ class LakePackSource implements BathymetrySource {
   LakePackSource({
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
-    Future<LakePackManifest?> Function()? offline,
+    Future<LakeWater?> Function(String waterId)? offlineCopy,
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
     this.reachMeters = 4000,
+    this.goneAfter = const Duration(minutes: 10),
+    DateTime Function()? clock,
   }) : _locator = locator,
        _tiles = tiles,
-       _offline = offline;
+       _offlineCopy = offlineCopy,
+       _clock = clock ?? DateTime.now;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
@@ -55,11 +57,16 @@ class LakePackSource implements BathymetrySource {
   /// with its own span.
   final double reachMeters;
 
+  /// How long an archive has to stay missing (HTTP 404) before it counts as
+  /// gone: the pack replaces a release's files in place, and for a few
+  /// minutes the file is not there.
+  final Duration goneAfter;
+
   /// The grid source id of [water]: origin source (for the caption), water
   /// and revision (archive and reference level, so grids of an old revision
   /// can be dropped; see [LakePackCoverage.revisionOf]). [read] is the copy
   /// the tiles came from, when that is not [water] itself (an older offline
-  /// download, see [lakeWaterToRead]).
+  /// download).
   static String gridSourceId(LakeWater water, {LakeWater? read}) =>
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
       '${LakePackCoverage.revisionOf(read ?? water)}';
@@ -79,9 +86,13 @@ class LakePackSource implements BathymetrySource {
   final Future<LakeLocator?> Function() _locator;
   final Future<LakeTileRepository?> Function() _tiles;
 
-  /// The entries of the lakes downloaded for offline use (see
-  /// [lakeWaterToRead]); null keeps none.
-  final Future<LakePackManifest?> Function()? _offline;
+  /// A lake's copy downloaded for offline use, by lake id; null keeps none.
+  final Future<LakeWater?> Function(String waterId)? _offlineCopy;
+
+  final DateTime Function() _clock;
+
+  /// When each archive now missing (by its URL) was first found missing.
+  final Map<Uri, DateTime> _missingSince = {};
 
   /// Cells across the span the zoom level is chosen for.
   final int targetCells;
@@ -158,7 +169,7 @@ class LakePackSource implements BathymetrySource {
     // A revision downloaded for offline use still serves a lake whose
     // manifest has moved on. Its own zoom range and reference level go with
     // its tiles: a newer revision may cover other zooms.
-    final read = lakeWaterToRead(water, await _offlineSafely());
+    final read = await _copySafely(water.id) ?? water;
     final half = spanMeters / 2;
     // The span in degrees, and the tile range covering it.
     final dLat = half / _metresPerDegree;
@@ -196,13 +207,17 @@ class LakePackSource implements BathymetrySource {
               }
             }),
       ]);
+      _missingSince.remove(read.asset.url);
     } on RangeReadException catch (e) {
       // An archive that is gone (a moved release) stays so: falling through
       // without a failure lets the source behind it be cached, instead of
       // every lookup in the pack's lakes retrying for good. A refusal (403)
-      // may be lifted, so it stays a failure and caches nothing: a
-      // fallback cached for it would stay after the archive is back.
-      if (!e.transient && e.unreadable) {
+      // may be lifted, and one only just missing may be a file being
+      // replaced, so these stay a failure and cache nothing: a fallback
+      // cached for them would stay after the archive is back.
+      if (!e.transient &&
+          e.unreadable &&
+          (e.status != 404 || _staysMissing(read.asset.url))) {
         _log.warning('Lake archive unreachable', error: e);
         throw BathymetryNoDataException('lake archive unreachable: $e');
       }
@@ -295,16 +310,24 @@ class LakePackSource implements BathymetrySource {
     );
   }
 
-  /// The entries of the lakes downloaded for offline use, or null. Never
+  /// The copy of lake [waterId] downloaded for offline use, or null. Never
   /// throws: a folder that cannot be listed offers no downloaded copy, and
   /// the lake is read over the network.
-  Future<LakePackManifest?> _offlineSafely() async {
+  Future<LakeWater?> _copySafely(String waterId) async {
     try {
-      return await _offline?.call();
+      return await _offlineCopy?.call(waterId);
     } on Object catch (e) {
       _log.debug('Offline lakes unreadable', error: e);
       return null;
     }
+  }
+
+  /// Notes that the archive at [url] is missing now, and tells whether it
+  /// already was [goneAfter] ago, with no read of it since.
+  bool _staysMissing(Uri url) {
+    final now = _clock();
+    final since = _missingSince.putIfAbsent(url, () => now);
+    return now.difference(since) >= goneAfter;
   }
 
   /// Decodes on a background isolate. Static, so the closure sent there

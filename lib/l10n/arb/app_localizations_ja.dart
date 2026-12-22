@@ -71888,6 +71888,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_action_openFull => '3D湖沼マップで開く';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return '未完了のダウンロード · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove => '未完了のダウンロードを削除';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage => 'これまでにダウンロードした部分は削除されます。';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return '古いオフラインコピー · 更新: $size';
   }

@@ -89,13 +89,33 @@ final lakeSiteOverlayProvider = FutureProvider.autoDispose
       );
     });
 
-/// The path being played back in the lake renderer, and whether the dive
-/// has a linked route to switch to; null without a usable path.
+/// The path being played back in the lake renderer.
+class LakeActivePath {
+  const LakeActivePath({
+    required this.path,
+    required this.provenance,
+    this.sourceLabel,
+    this.hasLinkedRoute = false,
+  });
+
+  final LakeOverlayPath path;
+
+  /// Where the path's shape came from, for the caption that tells a recorded
+  /// route from an estimate; [sourceLabel] names a recorded route's source.
+  final PathProvenance provenance;
+  final String? sourceLabel;
+
+  /// Whether the dive has a linked route to switch to.
+  final bool hasLinkedRoute;
+}
+
+/// The path being played back in the lake renderer; null without a usable
+/// path.
 final lakeActivePathProvider = FutureProvider.autoDispose
-    .family<
-      ({LakeOverlayPath path, bool hasLinkedRoute})?,
-      SiteActivePathOverlayRequest
-    >((ref, request) async {
+    .family<LakeActivePath?, SiteActivePathOverlayRequest>((
+      ref,
+      request,
+    ) async {
       final site = await ref.watch(siteProvider(request.siteId).future);
       final center = site?.location;
       if (center == null) return null;
@@ -103,7 +123,7 @@ final lakeActivePathProvider = FutureProvider.autoDispose
         siteActivePathSourceProvider(request).future,
       );
       if (source == null) return null;
-      return (
+      return LakeActivePath(
         path: lakePathOf(
           id: request.pathId,
           path: source.path,
@@ -112,12 +132,15 @@ final lakeActivePathProvider = FutureProvider.autoDispose
           start: source.anchorPoint ?? center,
           active: true,
         ),
+        provenance: source.path.provenance,
+        sourceLabel: source.path.sourceLabel,
         hasLinkedRoute: source.hasLinkedRoute,
       );
     });
 
 /// [path] (metres east and north of its start, depth) as WGS84 points
-/// starting at [start], with its timeline.
+/// starting at [start], with its timeline and the markers set along it. A
+/// marker pointing past the path's samples is left out, as in the seascape.
 LakeOverlayPath lakePathOf({
   required String id,
   required ReckonedPath path,
@@ -142,5 +165,10 @@ LakeOverlayPath lakePathOf({
     points: points,
     active: active,
     timesSeconds: times,
+    marks: [
+      for (final marker in path.markers)
+        if (marker.pointIndex >= 0 && marker.pointIndex < points.length)
+          LakePathMark(label: marker.label, point: points[marker.pointIndex]),
+    ],
   );
 }

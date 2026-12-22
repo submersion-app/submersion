@@ -114,10 +114,10 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         return ref.read(lakeLocatorProvider.future);
       },
       tiles: () => ref.read(lakeTileRepositoryProvider.future),
-      // From the store itself: offlineLakesProvider retries a folder that
+      // From the store itself: offlineLakeCopyProvider retries a folder that
       // cannot be listed, and a depth lookup must not wait for that.
-      offline: () async =>
-          (await ref.read(lakeOfflineStoreProvider.future))?.offlineManifest(),
+      offlineCopy: (waterId) async =>
+          (await ref.read(lakeOfflineStoreProvider.future))?.copyOf(waterId),
     );
     final repository = BathymetryRepository(
       db: db,

@@ -18,11 +18,13 @@ class _Downloads extends LakeDownloadsNotifier {
     this.running = const {},
     this.failure,
     this.clearSucceeds = true,
+    this.removeSucceeds = true,
   });
 
   final Map<String, LakeDownloadProgress> running;
   final LakeDownloadFailure? failure;
   final bool clearSucceeds;
+  final bool removeSucceeds;
   final calls = <String>[];
 
   @override
@@ -40,7 +42,7 @@ class _Downloads extends LakeDownloadsNotifier {
   @override
   Future<bool> remove(LakeWater water) async {
     calls.add('remove ${water.id}');
-    return true;
+    return removeSucceeds;
   }
 
   @override
@@ -53,14 +55,17 @@ class _Downloads extends LakeDownloadsNotifier {
 void main() {
   const english = Locale('en');
 
-  List<Object> overrides({Map<String, LakeOfflineState> offline = const {}}) =>
-      [
-        lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
-        lakeOfflineLakesProvider.overrideWith((ref) async => offline),
-        lakeStorageUsageProvider.overrideWith(
-          (ref) async => (cacheBytes: 2048, offlineBytes: 0),
-        ),
-      ];
+  List<Object> overrides({
+    Map<String, LakeOfflineState> offline = const {},
+    Map<String, int> partial = const {},
+  }) => [
+    lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+    lakeOfflineLakesProvider.overrideWith((ref) async => offline),
+    lakePartialDownloadsProvider.overrideWith((ref) async => partial),
+    lakeStorageUsageProvider.overrideWith(
+      (ref) async => (cacheBytes: 2048, offlineBytes: 0),
+    ),
+  ];
 
   Widget page(List<Object> overrides) => testApp(
     locale: english,
@@ -112,6 +117,9 @@ void main() {
         lakeOfflineLakesProvider.overrideWith(
           (ref) async => const <String, LakeOfflineState>{},
         ),
+        lakePartialDownloadsProvider.overrideWith(
+          (ref) async => const <String, int>{},
+        ),
         lakeStorageUsageProvider.overrideWith(
           (ref) async => (cacheBytes: 0, offlineBytes: 0),
         ),
@@ -136,6 +144,52 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Remove offline copy'));
     await tester.pumpAndSettle();
     expect(downloads.calls, ['remove ch-test']);
+  });
+
+  testWidgets('a removal that fails says so', (tester) async {
+    final downloads = _Downloads(removeSucceeds: false);
+    await tester.pumpWidget(
+      page([
+        ...overrides(offline: {'ch-test': LakeOfflineState.current}),
+        lakeDownloadsProvider.overrideWith(() => downloads),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove offline copy'));
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['remove ch-test']);
+    expect(find.textContaining('were not deleted'), findsOneWidget);
+  });
+
+  testWidgets('a stopped download shows what it keeps and can be resumed or '
+      'deleted', (tester) async {
+    final downloads = _Downloads();
+    await tester.pumpWidget(
+      page([
+        ...overrides(partial: {'ch-test': 350 * 1024 * 1024}),
+        lakeDownloadsProvider.overrideWith(() => downloads),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Unfinished download · 350.0 MB'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('lakeOfflineRemovePartial_ch-alpha')),
+      findsNothing,
+    );
+    await tester.tap(find.byKey(const ValueKey('lakeOfflineDownload_ch-test')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('lakeOfflineRemovePartial_ch-test')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('The part downloaded so far is deleted.'), findsOneWidget);
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Delete unfinished download'),
+    );
+    await tester.pumpAndSettle();
+    expect(downloads.calls, ['download ch-test', 'remove ch-test']);
   });
 
   for (final (failure, told) in [

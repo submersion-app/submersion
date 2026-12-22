@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
@@ -164,6 +164,14 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     LakeTileRepository repository,
     List<LakeSource> sources,
   ) {
+    // A copy downloaded for offline use is read instead of the published
+    // release. Waited for: a view started on the release would fail offline,
+    // or start over and lose the camera once the copy is known.
+    final copy = ref.watch(offlineLakeCopyProvider(water.id));
+    if (!copy.hasSettled) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final read = copy.value ?? water;
     final controls = ref.watch(lakeMapControlsNotifierProvider);
     final focusSiteId = widget.focusSiteId;
     LakeSiteOverlay? focus;
@@ -213,9 +221,6 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     );
     final center = focus?.center;
     final imagery = ref.watch(lakeImageryClientProvider);
-    // A revision downloaded for offline use still opens the lake offline,
-    // drawn with its own box, zoom range and reference level.
-    final read = lakeWaterToRead(water, ref.watch(offlineLakesProvider).value);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -269,12 +274,19 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
           ),
           Positioned(
+            // Bounded on both sides, so a long credit wraps on a phone.
             left: Spacing.s8,
+            right: Spacing.s8,
             bottom: Spacing.s8,
             child: SafeArea(
-              child: LakeMapAttribution(
-                sources: sources,
-                imageryCredit: look.wantsImagery ? imagery?.attribution : null,
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: LakeMapAttribution(
+                  sources: sources,
+                  imageryCredit: look.wantsImagery
+                      ? imagery?.attribution
+                      : null,
+                ),
               ),
             ),
           ),

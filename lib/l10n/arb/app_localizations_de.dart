@@ -74877,6 +74877,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lakeMap_action_openFull => 'In der 3D-Seekarte öffnen';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return 'Unvollständiger Download · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove =>
+      'Unvollständigen Download löschen';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage =>
+      'Der bisher geladene Teil wird gelöscht.';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return 'Ältere Offline-Kopie · Update: $size';
   }

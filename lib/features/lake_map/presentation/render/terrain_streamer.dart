@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.d
 import 'package:submersion/features/lake_map/domain/terrain/imagery_tile.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
+import 'package:submersion/features/lake_map/domain/terrain/terrain_unavailable.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
@@ -54,6 +55,7 @@ class _Live {
     this.size = 0,
     this.water,
     this.material,
+    this.range,
   ]) : sparse = false;
 
   /// A tile without a mesh: no data there, or none that a mesh at its level
@@ -65,7 +67,8 @@ class _Live {
       heights = null,
       size = 0,
       water = null,
-      material = null;
+      material = null,
+      range = null;
 
   /// Null for a tile without a mesh.
   final Node? node;
@@ -89,6 +92,9 @@ class _Live {
   final int triangles;
   final Float32List? heights;
   final int size;
+
+  /// The lowest and highest point of the mesh, null without one.
+  final TileHeights? range;
 }
 
 class _Ready {
@@ -267,6 +273,7 @@ class TerrainStreamer {
       viewportHeight: viewportHeight,
       fovY: fovY,
       stateOf: _stateOf,
+      heightsOf: _heightsOf,
     );
     _limiting = selection.limiting;
     _render = selection.render.toSet();
@@ -283,7 +290,13 @@ class TerrainStreamer {
 
     if (_live.length >= selector.maxLive) return;
     final now = DateTime.now();
-    for (final id in selector.missing(selection, at, _stateOf)) {
+    final missing = selector.missing(
+      selection,
+      at,
+      _stateOf,
+      heightsOf: _heightsOf,
+    );
+    for (final id in missing) {
       if (_inFlight.contains(id) || _waiting.contains(id)) continue;
       final failed = _failed[id];
       if (failed != null && now.isBefore(failed.retryAt)) continue;
@@ -303,6 +316,11 @@ class TerrainStreamer {
     if (live.node != null) return TileState.loaded;
     return live.sparse ? TileState.sparse : TileState.empty;
   }
+
+  /// The heights a live tile's mesh spans. Without them the selector would
+  /// measure down to the water, and the shore high above it would stay
+  /// coarse under a camera close to it.
+  TileHeights? _heightsOf(TileId id) => _live[id]?.range;
 
   /// A live tile at the water zoom carries the surface unless a coarser
   /// stand-in above it already does; coarser tiles only when drawn.
@@ -526,7 +544,7 @@ class TerrainStreamer {
         // pixels wide in a coarse tile, is sparse: its finer tiles may draw
         // it. A tile without any data is empty and not looked into.
         _failed.remove(id);
-        _live[id] = _Live.empty(sparse: terrariumHasData(rgba));
+        _live[id] = _Live.empty(sparse: terrariumHasData(rgba, size, pad: pad));
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
@@ -620,6 +638,7 @@ class TerrainStreamer {
       r.mesh.gridSize,
       waterNode,
       material,
+      (min: r.mesh.minY, max: r.mesh.maxY),
     );
     // Imagery queued with the tile before a source swap is not drawn.
     final imagery = r.imagery?.generation == _generation ? r.imagery : null;
@@ -695,25 +714,6 @@ class TerrainStreamer {
     _imageryTextures.clear();
     _imageryRetryAt.clear();
   }
-}
-
-/// Whether a terrain can draw nothing and has nothing left to wait for:
-/// nothing [drawn], and every root tile either holds no data or [failed] at
-/// its last try (it is retried meanwhile). A root that is loaded, still
-/// loading or not asked for yet keeps the terrain waiting.
-bool terrainUnavailable({
-  required Iterable<TileId> roots,
-  required TileState Function(TileId id) stateOf,
-  required bool Function(TileId id) failed,
-  required bool drawn,
-}) {
-  if (drawn) return false;
-  for (final root in roots) {
-    if (stateOf(root) == TileState.empty) continue;
-    // Loaded (drawn next frame), still loading, or not asked for yet.
-    if (!failed(root)) return false;
-  }
-  return true;
 }
 
 /// The shader's `imagery_mode` for a surface mode (see `lake_terrain.fmat`):

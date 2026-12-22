@@ -74577,6 +74577,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_action_openFull => 'Openen in de 3D-merenkaart';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return 'Onvoltooide download · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove =>
+      'Onvoltooide download verwijderen';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage =>
+      'Het tot nu toe gedownloade deel wordt verwijderd.';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return 'Oudere offline kopie · update: $size';
   }

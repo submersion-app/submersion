@@ -1,10 +1,21 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_seascape_page.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -12,6 +23,7 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_pane.da
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../lake_map/presentation/lake_map_fixtures.dart';
 import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
     show readyState;
 
@@ -73,6 +85,73 @@ void main() {
       expect((pane.playbackContext as NavTrackPlaybackContext).trackId, 't1');
     },
   );
+
+  testWidgets('a route at a site in a pack lake opens the lake without '
+      'waiting for the seascape, and falls back when neither has terrain', (
+    tester,
+  ) async {
+    final overrides = await getBaseOverrides();
+    final water = lakeWater();
+    final seascape = Completer<SiteSeascapeState>();
+    var seascapeBuilds = 0;
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...overrides,
+          navTrackByIdProvider(
+            't1',
+          ).overrideWith((ref) async => _track(id: 't1', siteId: 'site-1')),
+          lakeMapOfferedProvider.overrideWithValue(true),
+          siteLakeProvider.overrideWith((ref, id) async => water),
+          lakeSiteOverlayProvider.overrideWith(
+            (ref, request) async => LakeSiteOverlay(
+              water: water,
+              center: const GeoPoint(47.05, 9.05),
+              paths: const [],
+              sites: const [],
+              features: const [],
+            ),
+          ),
+          lakeActivePathProvider.overrideWith((ref, request) async => null),
+          lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+          lakeTileRepositoryProvider.overrideWith(
+            (ref) async =>
+                LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
+          ),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+          // The real offline store would reach the device's cache folder.
+          offlineLakeCopyProvider.overrideWith((ref, id) async => null),
+          siteSeascapeProvider((
+            siteId: 'site-1',
+            isolatePaths: true,
+          )).overrideWith((ref) {
+            seascapeBuilds++;
+            return seascape.future;
+          }),
+          siteFeaturesProvider('site-1').overrideWith((ref) async => []),
+        ],
+        child: const NavTrackSeascapePage(trackId: 't1'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+    expect(seascapeBuilds, 0);
+
+    // The lake cannot be read, and the seascape that may stand in has no
+    // terrain either.
+    seascape.complete(const SiteSeascapeNoData());
+    tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(SiteTerrainPane), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
 
   testWidgets('a route with no site keeps the standalone implementation', (
     tester,

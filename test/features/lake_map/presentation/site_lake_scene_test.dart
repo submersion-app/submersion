@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
@@ -14,6 +16,7 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
@@ -84,6 +87,9 @@ void main() {
     SiteActivePathOverlayRequest? activePath,
     LakeOverlayPath? path,
     ValueChanged<LakeViewStatus>? onStatus,
+    Future<LakeWater?> Function()? copy,
+    LakePackManifest? manifest,
+    bool settle = true,
   }) async {
     withoutGpu();
     final settings = TestSettingsNotifier();
@@ -128,22 +134,36 @@ void main() {
             ),
           ),
           lakeActivePathProvider.overrideWith(
-            (ref, request) async =>
-                path == null ? null : (path: path, hasLinkedRoute: false),
+            (ref, request) async => path == null
+                ? null
+                : LakeActivePath(
+                    path: path,
+                    provenance: PathProvenance.deadReckoned,
+                  ),
           ),
-          lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+          lakePackManifestProvider.overrideWith(
+            (ref) async => manifest ?? lakeManifest(),
+          ),
           lakeTileRepositoryProvider.overrideWith(
             (ref) async =>
                 LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
           ),
           lakeMeshPoolProvider.overrideWith((ref) async => null),
           // The real offline store would reach the device's cache folder.
-          offlineLakesProvider.overrideWith((ref) async => null),
+          offlineLakeCopyProvider.overrideWith(
+            (ref, id) async => await copy?.call(),
+          ),
           lakeMapControlsNotifierProvider.overrideWith(_Controls.new),
         ],
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      // A spinner never settles.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+    }
     return settings;
   }
 
@@ -243,6 +263,108 @@ void main() {
       ['bathy', 'shore'],
     );
     expect(reports.last, LakeViewStatus.ready);
+  });
+
+  testWidgets('the numbered markers of a recorded route are drawn with the '
+      'markers overlay', (tester) async {
+    const route = LakeOverlayPath(
+      id: 'route-1',
+      active: true,
+      timesSeconds: [0, 100],
+      points: [
+        LakeOverlayPoint(longitude: 9.05, latitude: 47.05),
+        LakeOverlayPoint(longitude: 9.05, latitude: 47.06, depthMeters: 20),
+      ],
+      marks: [
+        LakePathMark(
+          label: '7',
+          point: LakeOverlayPoint(
+            longitude: 9.05,
+            latitude: 47.06,
+            depthMeters: 20,
+          ),
+        ),
+      ],
+    );
+    const request = (
+      siteId: 'site-1',
+      pathId: 'route-1',
+      source: PathOverlaySource.navTrack,
+      isolatePaths: true,
+    );
+    await open(tester, activePath: request, path: route);
+    final mark = view(
+      tester,
+    ).markers.singleWhere((m) => m.kind == LakeMarkerKind.pathMark);
+    expect((mark.label, mark.latitude, mark.depthMeters), ('7', 47.06, 20));
+    final dot = built(tester, LakeMarkerKind.pathMark);
+    await open(
+      tester,
+      visible: const {SceneOverlay.paths},
+      activePath: request,
+      path: route,
+    );
+    expect(view(tester).markers.map((m) => m.kind), [LakeMarkerKind.diver]);
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: dot)));
+    expect(find.text('7'), findsOneWidget);
+  });
+
+  testWidgets('a lake downloaded in another release waits for that copy and '
+      'opens it', (tester) async {
+    // Started on the published release, the view would fail offline and hand
+    // the site over before the copy is known.
+    final copy = Completer<LakeWater?>();
+    await open(tester, copy: () => copy.future, settle: false);
+    expect(find.byType(LakeTerrainView), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    final older = lakeWater().copyWith(
+      maxZoom: 15,
+      asset: lakeWater().asset.copyWith(sha256: 'b' * 64),
+    );
+    copy.complete(older);
+    await tester.pumpAndSettle();
+    expect(view(tester).water, older);
+  });
+
+  testWidgets('offline copies that cannot be listed leave the published '
+      'release', (tester) async {
+    await open(
+      tester,
+      copy: () async => throw const FileSystemException('denied'),
+      settle: false,
+    );
+    expect(view(tester).water.asset.sha256, 'a' * 64);
+    // Riverpod keeps asking for a while; take the page down first.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('a long credit wraps beside the legend on a phone', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 440)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await open(
+      tester,
+      manifest: lakeManifest().copyWith(
+        sources: [
+          lakeSource('bathy', 'Bundesamt für Landestopografie swisstopo'),
+          lakeSource('shore', 'Kantonale Verwaltung, Amt für Geoinformation'),
+        ],
+      ),
+    );
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    final credit = tester.getRect(
+      find.byKey(const ValueKey('lakeMapAttribution')),
+    );
+    final legend = tester.getRect(find.byType(LakeMapLegend));
+    expect(credit.left, 8);
+    expect(credit.right, lessThanOrEqualTo(legend.left));
+    expect(legend.right, 352);
+    expect(credit.bottom, legend.bottom);
   });
 
   testWidgets('terrain that failed starts over on retry', (tester) async {

@@ -114,6 +114,7 @@ class _LakeTile extends ConsumerWidget {
       lakeDownloadsProvider.select((s) => s[water.id]),
     );
     final offline = ref.watch(lakeOfflineLakesProvider).value?[water.id];
+    final partial = ref.watch(lakePartialDownloadsProvider).value?[water.id];
     final size = formatBytes(water.asset.size);
     final Widget subtitle;
     final Widget trailing;
@@ -150,7 +151,12 @@ class _LakeTile extends ConsumerWidget {
         key: ValueKey('lakeOfflineRemove_${water.id}'),
         icon: const Icon(Icons.delete_outline),
         tooltip: l10n.lakeMap_offline_remove,
-        onPressed: () => _remove(context, ref),
+        onPressed: () => _remove(
+          context,
+          ref,
+          message: l10n.lakeMap_offline_removeMessage,
+          action: l10n.lakeMap_offline_remove,
+        ),
       );
       trailing = outdated
           ? Row(
@@ -167,13 +173,37 @@ class _LakeTile extends ConsumerWidget {
             )
           : remove;
     } else {
-      subtitle = Text(size);
-      trailing = IconButton(
+      final download = IconButton(
         key: ValueKey('lakeOfflineDownload_${water.id}'),
         icon: const Icon(Icons.download_outlined),
         tooltip: l10n.lakeMap_offline_download,
         onPressed: () => _download(context, ref),
       );
+      if (partial == null) {
+        subtitle = Text(size);
+        trailing = download;
+      } else {
+        // A stopped download keeps what it has, so that the next one
+        // resumes; the diver may want the space back instead.
+        subtitle = Text(l10n.lakeMap_offline_partial(formatBytes(partial)));
+        trailing = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            download,
+            IconButton(
+              key: ValueKey('lakeOfflineRemovePartial_${water.id}'),
+              icon: const Icon(Icons.delete_outline),
+              tooltip: l10n.lakeMap_offline_partial_remove,
+              onPressed: () => _remove(
+                context,
+                ref,
+                message: l10n.lakeMap_offline_partial_removeMessage,
+                action: l10n.lakeMap_offline_partial_remove,
+              ),
+            ),
+          ],
+        );
+      }
     }
     return ListTile(
       leading: Icon(offline == null ? Icons.water : Icons.offline_pin_outlined),
@@ -193,13 +223,23 @@ class _LakeTile extends ConsumerWidget {
     messenger.showSnackBar(SnackBar(content: Text(failedText)));
   }
 
-  Future<void> _remove(BuildContext context, WidgetRef ref) async {
+  /// Removes what is kept of the lake, behind a confirmation that says so
+  /// with [message] and [action].
+  Future<void> _remove(
+    BuildContext context,
+    WidgetRef ref, {
+    required String message,
+    required String action,
+  }) async {
     final l10n = context.l10n;
+    // Taken now: the list may be gone when the removal ends.
+    final messenger = ScaffoldMessenger.of(context);
+    final downloads = ref.read(lakeDownloadsProvider.notifier);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.lakeMap_offline_removeTitle(water.name)),
-        content: Text(l10n.lakeMap_offline_removeMessage),
+        content: Text(message),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -207,12 +247,15 @@ class _LakeTile extends ConsumerWidget {
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.lakeMap_offline_remove),
+            child: Text(action),
           ),
         ],
       ),
     );
     if (confirmed != true) return;
-    await ref.read(lakeDownloadsProvider.notifier).remove(water);
+    if (await downloads.remove(water)) return;
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.lakeMap_offline_cache_clearFailed)),
+    );
   }
 }

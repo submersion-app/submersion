@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 
@@ -33,9 +34,15 @@ void main() {
         maxNorth: 0,
         maxDepth: 20,
         durationSeconds: 900,
+        markers: [
+          PathMarker(pointIndex: 1, label: '3'),
+          PathMarker(pointIndex: 9, label: '4'),
+        ],
       ),
     );
     expect(lake.id, 'dive-1');
+    // On the line; one past the path's samples is left out.
+    expect(lake.marks, [LakePathMark(label: '3', point: lake.points[1])]);
     expect(lake.active, isTrue);
     expect(lake.timesSeconds, [0, 300, 900]);
     expect(lake.points.first.latitude, start.latitude);
@@ -179,6 +186,7 @@ void main() {
       expect(anchored!.path.active, isTrue);
       expect(anchored.path.points.first.latitude, 47.06);
       expect(anchored.hasLinkedRoute, isTrue);
+      expect(anchored.provenance, PathProvenance.deadReckoned);
 
       final atSite = await container(
         activeSource: (path: path, anchorPoint: null, hasLinkedRoute: false),

@@ -389,6 +389,8 @@ void main() {
       expect(await store.fileFor(ober), isNotNull);
       final left = await store.offlineManifest();
       expect(left!.waters, [ober]);
+      expect(await store.copyOf('ch-see'), isNull);
+      expect(await store.copyOf('ch-see-ober'), ober);
     });
 
     test('removing a lake stops its running download', () async {

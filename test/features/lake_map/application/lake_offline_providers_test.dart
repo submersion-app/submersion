@@ -15,7 +15,6 @@ import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart'
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 
 import '../presentation/lake_map_fixtures.dart';
 
@@ -265,10 +264,62 @@ void main() {
         current.id: LakeOfflineState.outdated,
       });
       // The lake is read from the copy until it is updated.
-      final read = lakeWaterToRead(current, await store.offlineManifest());
-      expect(read.asset.sha256, older.asset.sha256);
+      final copy = await published.read(
+        offlineLakeCopyProvider(current.id).future,
+      );
+      expect(copy?.asset.sha256, older.asset.sha256);
     },
   );
+
+  test('a stopped download is listed with what it keeps, until the lake is '
+      'removed', () async {
+    final water = _water();
+    final part = File(
+      p.join(
+        temp.path,
+        'offline',
+        '${water.id}-${water.asset.sha256.substring(0, 12)}.pmtiles.part',
+      ),
+    );
+    await part.create(recursive: true);
+    await part.writeAsBytes(Uint8List(1200));
+    expect(await container.read(lakePartialDownloadsProvider.future), {
+      water.id: 1200,
+    });
+    final notifier = container.read(lakeDownloadsProvider.notifier);
+    expect(await notifier.remove(water), isTrue);
+    expect(await container.read(lakePartialDownloadsProvider.future), isEmpty);
+    expect(await part.exists(), isFalse);
+  });
+
+  test('storage that cannot be opened fails a download, a removal and a '
+      'clear instead of throwing', () async {
+    final closed = ProviderContainer(
+      // Riverpod would try again for a while before it gives the error out.
+      retry: (_, _) => null,
+      overrides: [
+        lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+        lakeOfflineStoreProvider.overrideWith(
+          (ref) async => throw const FileSystemException('no cache folder'),
+        ),
+        lakeTileCacheProvider.overrideWith(
+          (ref) async => throw const FileSystemException('no cache folder'),
+        ),
+      ],
+    );
+    addTearDown(closed.dispose);
+    final water = _water();
+    final shown = <bool>[];
+    closed.listen(
+      lakeDownloadsProvider.select((s) => s.containsKey(water.id)),
+      (_, next) => shown.add(next),
+    );
+    final notifier = closed.read(lakeDownloadsProvider.notifier);
+    expect(await notifier.download(water), LakeDownloadFailure.storage);
+    expect(shown, [true, false], reason: 'the row shows the attempt');
+    expect(await notifier.remove(water), isFalse);
+    expect(await notifier.clearCache(), isFalse);
+  });
 
   test('a cache that cannot be cleared reports it', () async {
     final failing = ProviderContainer(

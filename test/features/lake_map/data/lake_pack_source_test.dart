@@ -43,7 +43,7 @@ class _Repo extends LakeTileRepository {
     : _bytes = bytes ?? _tile(),
       super(cache: LakeTileCache(Directory.systemTemp));
 
-  final Exception? fail;
+  Exception? fail;
 
   /// Every other tile is damaged: bytes the decoder throws on.
   final bool damaged;
@@ -135,14 +135,16 @@ void main() {
   LakePackSource source({
     _Repo? repo,
     Object? locatorError,
-    Future<LakePackManifest?> Function()? offline,
+    Future<LakeWater?> Function(String waterId)? offlineCopy,
+    DateTime Function()? clock,
   }) => LakePackSource(
     locator: () async {
       if (locatorError != null) throw locatorError;
       return _locator();
     },
     tiles: () async => repo ?? _Repo(),
-    offline: offline,
+    offlineCopy: offlineCopy,
+    clock: clock,
   );
 
   test('declines outside its lakes, names the survey inside', () async {
@@ -300,21 +302,61 @@ void main() {
     );
   });
 
-  test('a missing archive is "no data", so the source behind it can be '
-      'cached instead of every lookup retrying for good', () async {
-    final s = source(
-      repo: _Repo(
-        fail: const RangeReadException(
-          'HTTP 404',
-          transient: false,
-          status: 404,
-        ),
+  group('a missing archive', () {
+    const missing = RangeReadException(
+      'HTTP 404',
+      transient: false,
+      status: 404,
+    );
+    final failsForNow = throwsA(
+      isA<BathymetryFetchException>().having(
+        (e) => e is BathymetryNoDataException,
+        'no data',
+        isFalse,
       ),
     );
-    await expectLater(
-      s.fetch(inLake, spanMeters: 2000),
-      throwsA(isA<BathymetryNoDataException>()),
-    );
+    final noData = throwsA(isA<BathymetryNoDataException>());
+
+    test('is a failure at first: a release being replaced answers that way '
+        'for a few minutes, and a fallback cached then would stay', () async {
+      var now = DateTime(2026);
+      final repo = _Repo(fail: missing);
+      final s = source(repo: repo, clock: () => now);
+      await expectLater(s.fetch(inLake, spanMeters: 2000), failsForNow);
+      now = now.add(const Duration(minutes: 5));
+      await expectLater(s.fetch(inLake, spanMeters: 2000), failsForNow);
+      // Back again: the wait starts over at the next time it is missing.
+      repo.fail = null;
+      expect((await s.fetch(inLake, spanMeters: 2000)).wetFraction, isPositive);
+      repo.fail = missing;
+      now = now.add(const Duration(minutes: 30));
+      await expectLater(s.fetch(inLake, spanMeters: 2000), failsForNow);
+    });
+
+    test('that stays so is "no data", so the source behind it can be cached '
+        'instead of every lookup retrying for good', () async {
+      var now = DateTime(2026);
+      final s = source(
+        repo: _Repo(fail: missing),
+        clock: () => now,
+      );
+      await expectLater(s.fetch(inLake, spanMeters: 2000), failsForNow);
+      now = now.add(s.goneAfter);
+      await expectLater(s.fetch(inLake, spanMeters: 2000), noData);
+    });
+
+    test('is "no data" at once when the server says it is gone', () async {
+      final s = source(
+        repo: _Repo(
+          fail: const RangeReadException(
+            'HTTP 410',
+            transient: false,
+            status: 410,
+          ),
+        ),
+      );
+      await expectLater(s.fetch(inLake, spanMeters: 2000), noData);
+    });
   });
 
   test('a refused archive stays a failure: a fallback cached for it would '
@@ -344,10 +386,15 @@ void main() {
       'provisional; from the current one it is final', () async {
     final older = _water(sha: 'b');
     final repo = _Repo();
+    final asked = <String>[];
     final stale = await source(
       repo: repo,
-      offline: () async => _locator().manifest.copyWith(waters: [older]),
+      offlineCopy: (waterId) async {
+        asked.add(waterId);
+        return older;
+      },
     ).fetch(inLake, spanMeters: 2000);
+    expect(asked, ['ch-test'], reason: 'only the lake being read');
     expect(repo.readFrom, {'b' * 64}, reason: 'read from the downloaded copy');
     expect(
       stale.sourceId,
@@ -367,7 +414,7 @@ void main() {
     final repo = _Repo();
     await source(
       repo: repo,
-      offline: () async => _locator().manifest.copyWith(waters: [older]),
+      offlineCopy: (_) async => older,
     ).fetch(inLake, spanMeters: 200);
     expect(repo.readFrom, {'b' * 64});
     expect(repo.zooms, {12});
@@ -378,7 +425,7 @@ void main() {
     final repo = _Repo();
     final grid = await source(
       repo: repo,
-      offline: () async => throw const FileSystemException('denied'),
+      offlineCopy: (_) async => throw const FileSystemException('denied'),
     ).fetch(inLake, spanMeters: 2000);
     expect(repo.readFrom, {'a' * 64});
     expect(grid.provisional, isFalse);

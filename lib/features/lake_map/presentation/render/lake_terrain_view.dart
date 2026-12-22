@@ -30,7 +30,7 @@ import 'package:submersion/features/lake_map/presentation/render/two_finger_turn
 const _log = LoggerService('lakeMap');
 
 /// What a [LakeMarker] stands for, so the builder can draw it.
-enum LakeMarkerKind { site, feature, diver }
+enum LakeMarkerKind { site, feature, pathMark, diver }
 
 /// A marker the view places over the scene: a point on the water surface,
 /// or [depthMeters] below it.
@@ -331,7 +331,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     // didUpdateWidget cannot hand a change to a streamer not built yet, so
     // values read before this wait would be stale.
     final pool = await widget.pool;
-    if (!mounted) return;
+    if (!mounted) {
+      scene.dispose();
+      return;
+    }
     final terrain = TerrainStreamer(
       scene: scene,
       selector: selector,
@@ -400,6 +403,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     widget.flyRequests?.removeListener(_fly);
     _paths?.dispose();
     _terrain?.dispose();
+    // The view's own: its render targets are held until it lets them go.
+    _scene?.dispose();
     _markerPositions.dispose();
     super.dispose();
   }

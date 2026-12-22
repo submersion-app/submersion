@@ -406,6 +406,43 @@ void main() {
     expect(offline?.waters.single.asset.url, water.asset.url);
   });
 
+  test('the copy of one lake is found without reading the others', () async {
+    final other = _water().copyWith(id: 'ch-tiny-ober');
+    await root.create(recursive: true);
+    for (final water in [_water(), other]) {
+      final archive = _archiveOf(root, water);
+      await archive.writeAsBytes(_archive);
+      await File(
+        '${archive.path.substring(0, archive.path.length - 8)}.json',
+      ).writeAsString(encodeLakeOfflineMetadata(_manifestFor(water), water));
+    }
+    // Damaged, which only a check of the whole archive finds: it is deleted
+    // then, so a file still there was not read.
+    final damaged = _archiveOf(root, other);
+    await damaged.writeAsBytes(Uint8List(_archive.length));
+
+    final store = LakeOfflineStore(root);
+    expect(await store.copyOf('ch-tiny'), _water());
+    expect(await damaged.exists(), isTrue);
+    expect(await store.copyOf('ch-tiny-ober'), isNull);
+    expect(await damaged.exists(), isFalse);
+  });
+
+  test('the bytes of stopped downloads are counted by lake and freed by a '
+      'removal', () async {
+    final store = LakeOfflineStore(root);
+    expect(await store.partialBytes(), isEmpty, reason: 'no folder yet');
+    await root.create(recursive: true);
+    final other = _water().copyWith(id: 'ch-tiny-ober');
+    await _partOf(root, _water()).writeAsBytes(Uint8List(300));
+    await _partOf(root, other).writeAsBytes(Uint8List(20));
+    // A finished copy is no partial one.
+    await _archiveOf(root, _water()).writeAsBytes(_archive);
+    expect(await store.partialBytes(), {'ch-tiny': 300, 'ch-tiny-ober': 20});
+    await store.remove(_water());
+    expect(await store.partialBytes(), {'ch-tiny-ober': 20});
+  });
+
   test('a file that vanishes while it is read counts as absent', () async {
     final water = _water();
     await root.create(recursive: true);

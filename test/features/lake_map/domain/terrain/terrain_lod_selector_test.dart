@@ -129,6 +129,31 @@ void main() {
     expect(sel.render, isNotEmpty);
   });
 
+  test('a sparse tile at the finest level does not hold back the tiles '
+      'beside it', () {
+    // A single data pixel at the shore: no mesh, and no finer level that
+    // could ever bring one.
+    final s = selector(maxLive: 100000);
+    const eye = Vec3(0, 5, 0);
+    final known = <TileId, TileState>{};
+    LodSelection sel = pick(s, eye, known);
+    for (var round = 0; round < 12; round++) {
+      for (final id in sel.load) {
+        known.putIfAbsent(id, () => TileState.loaded);
+      }
+      sel = pick(s, eye, known);
+    }
+    final finest = sel.render.firstWhere((t) => t.z == s.detailZoom);
+    final parent = TileId(finest.z - 1, finest.x >> 1, finest.y >> 1);
+    known[finest] = TileState.sparse;
+    final after = pick(s, eye, known).render;
+    expect(after, isNot(contains(parent)));
+    expect(
+      after,
+      containsAll(parent.children.where((child) => child != finest)),
+    );
+  });
+
   test('a far sparse tile draws nothing and asks for no children', () {
     final s = selector();
     final r = s.roots.first;

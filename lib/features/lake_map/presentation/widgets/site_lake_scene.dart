@@ -6,13 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
@@ -22,6 +22,7 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_path_mark_dot.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
@@ -147,7 +148,12 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         },
       );
     }
-    if (overlay == null || repository == null) {
+    // A copy downloaded for offline use is read instead of the published
+    // release. Waited for: a view started on the release would read it over
+    // the network first, and offline give the lake up before the copy is
+    // known.
+    final copy = ref.watch(offlineLakeCopyProvider(widget.water.id));
+    if (overlay == null || repository == null || !copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -176,10 +182,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
-    // A revision downloaded for offline use still opens the lake offline,
-    // drawn with its own box, zoom range and reference level.
-    final read = lakeWaterToRead(water, ref.watch(offlineLakesProvider).value);
-    final staticMarkers = _markers(overlay);
+    final read = copy.value ?? water;
+    final staticMarkers = _markers(overlay, paths);
     final imagery = ref.watch(lakeImageryClientProvider);
 
     return Stack(
@@ -241,19 +245,32 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             opaque: true,
           ),
         if (_status == LakeViewStatus.ready) ...[
-          Positioned(
-            right: Spacing.s8,
-            bottom: Spacing.s8,
-            child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
-          ),
+          // One row, so a long credit wraps beside the legend instead of
+          // running under it or off a narrow pane.
           Positioned(
             left: Spacing.s8,
+            right: Spacing.s8,
             bottom: Spacing.s8,
-            child: LakeMapAttribution(
-              sources: manifest == null
-                  ? const <LakeSource>[]
-                  : lakeSourcesOf(manifest, water),
-              imageryCredit: look.wantsImagery ? imagery?.attribution : null,
+            child: Row(
+              textDirection: TextDirection.ltr,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: LakeMapAttribution(
+                      sources: manifest == null
+                          ? const <LakeSource>[]
+                          : lakeSourcesOf(manifest, water),
+                      imageryCredit: look.wantsImagery
+                          ? imagery?.attribution
+                          : null,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Spacing.s8),
+                LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+              ],
             ),
           ),
         ],
@@ -261,8 +278,21 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     );
   }
 
-  List<LakeMarker> _markers(LakeSiteOverlay overlay) => [
-    if (widget.visible.contains(SceneOverlay.markers))
+  List<LakeMarker> _markers(
+    LakeSiteOverlay overlay,
+    List<LakeOverlayPath> paths,
+  ) => [
+    if (widget.visible.contains(SceneOverlay.markers)) ...[
+      for (final path in paths)
+        for (final (i, mark) in path.marks.indexed)
+          LakeMarker(
+            id: 'mark_${path.id}_$i',
+            label: mark.label,
+            longitude: mark.point.longitude,
+            latitude: mark.point.latitude,
+            depthMeters: mark.point.depthMeters,
+            kind: LakeMarkerKind.pathMark,
+          ),
       for (final site in overlay.sites)
         if (site.location case final location?)
           LakeMarker(
@@ -272,6 +302,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             latitude: location.latitude,
             highlighted: site.id == widget.siteId,
           ),
+    ],
     if (widget.visible.contains(SceneOverlay.features))
       for (final feature in overlay.features)
         LakeMarker(
@@ -314,6 +345,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             ),
           ),
         );
+      case LakeMarkerKind.pathMark:
+        return LakePathMarkDot(label: marker.label);
       case LakeMarkerKind.diver:
         return const _DiverDot();
     }

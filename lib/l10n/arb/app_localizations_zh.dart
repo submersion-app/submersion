@@ -70318,6 +70318,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_action_openFull => '在 3D 湖泊地图中打开';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return '未完成的下载 · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove => '删除未完成的下载';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage => '已下载的部分将被删除。';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return '较旧的离线副本 · 更新：$size';
   }

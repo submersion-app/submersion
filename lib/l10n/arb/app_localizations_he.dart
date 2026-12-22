@@ -73492,6 +73492,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_action_openFull => 'פתיחה במפת האגמים בתלת-ממד';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return 'הורדה שלא הושלמה · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove => 'מחיקת ההורדה שלא הושלמה';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage => 'החלק שהורד עד כה יימחק.';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return 'עותק לא מקוון ישן · עדכון: $size';
   }

@@ -256,8 +256,10 @@ class TerrainLodSelector {
         return true;
       }
       // A sparse tile has nothing to draw from here: a coarser tile that
-      // has a mesh keeps drawing in its place.
-      return false;
+      // has a mesh keeps drawing in its place. Not at the finest level,
+      // where nothing better will ever come: waiting there would keep the
+      // three tiles beside it coarse for good.
+      return state == TileState.sparse && node.z >= detailZoom;
     }
     final childRender = <TileId>[];
     var allReady = true;

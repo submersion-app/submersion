@@ -116435,6 +116435,24 @@ abstract class AppLocalizations {
   /// **'Open in the 3D lake map'**
   String get lakeMap_action_openFull;
 
+  /// Offline maps page, 3D lake map section: subtitle of a lake whose download stopped before its end, with the size kept on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Unfinished download · {size}'**
+  String lakeMap_offline_partial(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip and confirm button deleting the kept part of a stopped lake download
+  ///
+  /// In en, this message translates to:
+  /// **'Delete unfinished download'**
+  String get lakeMap_offline_partial_remove;
+
+  /// Offline maps page, 3D lake map section: message of the dialog confirming the deletion of the kept part of a stopped lake download
+  ///
+  /// In en, this message translates to:
+  /// **'The part downloaded so far is deleted.'**
+  String get lakeMap_offline_partial_removeMessage;
+
   /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
   ///
   /// In en, this message translates to:

@@ -41,13 +41,20 @@ final lakeOfflineStoreProvider = FutureProvider<LakeOfflineStore?>((ref) async {
   return store;
 });
 
-/// The lakes downloaded on this device and the sources they credit, read
-/// without the network (issue #1511): the published manifest needs a
-/// connection, so a cold start offline finds its lakes here. Null on the web
-/// or with none downloaded; invalidate it after a download or a removal.
-final offlineLakesProvider = FutureProvider<LakePackManifest?>((ref) async {
+/// The copy of one lake downloaded on this device, by lake id (issue #1511);
+/// null without one, or on the web. Invalidate it after a download or a
+/// removal.
+///
+/// A lake is read from its copy, drawn with the copy's own box, zoom range
+/// and reference level, even when the published release has moved on: the
+/// copy is there without a connection, and the settings offer the update.
+/// So a view waits for this answer before it picks the archive to read.
+final offlineLakeCopyProvider = FutureProvider.family<LakeWater?, String>((
+  ref,
+  waterId,
+) async {
   final store = await ref.watch(lakeOfflineStoreProvider.future);
-  return store?.offlineManifest();
+  return store?.copyOf(waterId);
 });
 
 /// Reads lake tiles from the cache, an offline copy or the network; null on

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -28,13 +30,15 @@ void main() {
   Future<List<Object>> overrides({
     bool pack = true,
     LakeTileRepository Function()? repository,
+    Future<LakeWater?> Function()? copy,
+    LakePackManifest? manifest,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
       lakePackManifestProvider.overrideWith(
-        (ref) async => pack ? lakeManifest() : null,
+        (ref) async => pack ? manifest ?? lakeManifest() : null,
       ),
       lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
       lakeTileRepositoryProvider.overrideWith(
@@ -44,7 +48,9 @@ void main() {
       ),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
       // The real offline store would reach the device's cache folder.
-      offlineLakesProvider.overrideWith((ref) async => null),
+      offlineLakeCopyProvider.overrideWith(
+        (ref, id) async => await copy?.call(),
+      ),
     ];
   }
 
@@ -108,6 +114,9 @@ void main() {
     List<Object> extra = const [],
     LakeTileRepository Function()? repository,
     String? focusSiteId,
+    Future<LakeWater?> Function()? copy,
+    LakePackManifest? manifest,
+    bool settle = true,
   }) async {
     Scene.debugFailNextStaticResourcesLoad(
       UnsupportedError('Flutter GPU is not available'),
@@ -131,13 +140,23 @@ void main() {
         locale: english,
         router: router,
         overrides: [
-          ...await overrides(repository: repository),
+          ...await overrides(
+            repository: repository,
+            copy: copy,
+            manifest: manifest,
+          ),
           lakeSitesProvider.overrideWith((ref, id) async => sites),
           ...extra,
         ],
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      // A spinner never settles.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+    }
   }
 
   Future<void> report(WidgetTester tester, LakeViewStatus status) async {
@@ -157,6 +176,43 @@ void main() {
     );
     expect(credit.sources.map((s) => s.id), ['bathy', 'shore']);
     expect(view(tester).markers.map((m) => m.id), ['near', 'far']);
+  });
+
+  testWidgets('a long credit stays on a phone\'s screen', (tester) async {
+    tester.view
+      ..physicalSize = const Size(360, 700)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await open(
+      tester,
+      manifest: lakeManifest().copyWith(
+        sources: [
+          lakeSource('bathy', 'Bundesamt für Landestopografie swisstopo'),
+          lakeSource('shore', 'Kantonale Verwaltung, Geoinformation'),
+        ],
+      ),
+    );
+    await report(tester, LakeViewStatus.ready);
+    final credit = tester.getRect(
+      find.byKey(const ValueKey('lakeMapAttribution')),
+    );
+    expect(credit.left, 8);
+    expect(credit.right, lessThanOrEqualTo(352));
+    expect(credit.bottom, 692);
+  });
+
+  testWidgets('a lake downloaded in another release waits for that copy and '
+      'opens it', (tester) async {
+    final copy = Completer<LakeWater?>();
+    await open(tester, copy: () => copy.future, settle: false);
+    expect(find.byType(LakeTerrainView), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    final older = lakeWater().copyWith(
+      asset: lakeWater().asset.copyWith(sha256: 'b' * 64),
+    );
+    copy.complete(older);
+    await tester.pumpAndSettle();
+    expect(view(tester).water, older);
   });
 
   testWidgets('a site picked from the list is flown to and highlighted', (

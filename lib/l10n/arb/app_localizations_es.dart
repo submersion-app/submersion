@@ -75065,6 +75065,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lakeMap_action_openFull => 'Abrir en el mapa 3D de lagos';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return 'Descarga incompleta · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove =>
+      'Eliminar la descarga incompleta';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage =>
+      'Se elimina la parte descargada hasta ahora.';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return 'Copia sin conexión antigua · actualización: $size';
   }

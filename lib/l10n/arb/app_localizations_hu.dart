@@ -74571,6 +74571,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_action_openFull => 'Megnyitás a 3D tótérképen';
 
   @override
+  String lakeMap_offline_partial(String size) {
+    return 'Befejezetlen letöltés · $size';
+  }
+
+  @override
+  String get lakeMap_offline_partial_remove => 'Befejezetlen letöltés törlése';
+
+  @override
+  String get lakeMap_offline_partial_removeMessage =>
+      'Az eddig letöltött rész törlődik.';
+
+  @override
   String lakeMap_offline_outdated(String size) {
     return 'Régebbi offline példány · frissítés: $size';
   }

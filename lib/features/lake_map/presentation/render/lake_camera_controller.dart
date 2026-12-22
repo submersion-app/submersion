@@ -389,8 +389,20 @@ class LakeCameraController extends FlyCameraController {
     if (c != p) position = c;
   }
 
+  /// Whether a key pressed now belongs to a shortcut of the app or the
+  /// system (Cmd+W, Ctrl+Shift+D) and not to the camera.
+  static bool _shortcutHeld() =>
+      zoomModifierHeld() || HardwareKeyboard.instance.isAltPressed;
+
   @override
   bool handleKeyEvent(KeyEvent event) {
+    // A key released still ends its movement, whatever is held with it.
+    if (event is! KeyUpEvent && _shortcutHeld()) {
+      // macOS reports no release of a letter while Cmd is held: a key held
+      // from before would keep the camera flying.
+      if (HardwareKeyboard.instance.isMetaPressed) releaseInput();
+      return false;
+    }
     if (event is KeyDownEvent) stopFlight();
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.home &&

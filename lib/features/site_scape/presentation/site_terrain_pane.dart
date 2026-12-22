@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_featu
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/site_scape/presentation/dock_aware_overlay.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_dock.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_chips.dart';
@@ -88,10 +89,6 @@ class SiteTerrainPane extends ConsumerStatefulWidget {
   ConsumerState<SiteTerrainPane> createState() => _SiteTerrainPaneState();
 }
 
-/// Narrowest the top-left overlay column may get beside the docked card
-/// before it moves below the card instead.
-const double _minOverlayColumnWidth = 160;
-
 class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     with TickerProviderStateMixin {
   /// A playbackContext means this pane is showing one dive's or route's own
@@ -128,13 +125,10 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
   // single-ticker mixin: [_syncPlayer] can create a player more than once.
   final ValueNotifier<double> _scrub = ValueNotifier(0);
 
-  /// The docked control card's laid-out size, and whether it held the
-  /// pane's own actions then (it gains them when the scene is ready). Its
-  /// width depends on the host's [SiteTerrainPane.leadingActions]; the
-  /// scene's top-left overlays lay out around it, and stay hidden until it
-  /// has been measured in its ready form.
-  final ValueNotifier<({Size size, bool withOwnActions})?> _dock =
-      ValueNotifier(null);
+  /// The docked control card as laid out, for the overlays around it (see
+  /// [DockAwareOverlay]). Its width depends on the host's
+  /// [SiteTerrainPane.leadingActions].
+  final ValueNotifier<DockMeasure?> _dock = ValueNotifier(null);
   final ValueNotifier<ScenePick?> _hoverPick = ValueNotifier(null);
 
   /// Which grid the CURRENT [_hoverPick] value's row/col indices refer to
@@ -267,6 +261,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
             water: lake,
             visible: {..._visible},
             scrub: _scrub,
+            dock: _dock,
             activePathRequest: activePathRequest,
             playbackContext: widget.playbackContext,
             insideScrollingPage: widget.insideScrollingPage,
@@ -552,36 +547,9 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                           ),
                         // One column, so a caption that wraps on a narrow
                         // pane pushes the others down rather than running
-                        // into them. It sits beside the docked card (see
-                        // build() above, which paints over this Stack), or
-                        // below it on a pane too narrow for both, and is
-                        // hidden until the card is measured with the pane's
-                        // own actions, so no frame draws it underneath.
-                        ValueListenableBuilder(
-                          valueListenable: _dock,
-                          builder: (context, dock, column) => Positioned(
-                            top: 8,
-                            left: 8,
-                            right: 8,
-                            child: dock == null || !dock.withOwnActions
-                                ? const SizedBox.shrink()
-                                : LayoutBuilder(
-                                    builder: (context, constraints) {
-                                      final dockWidth = dock.size.width + 8;
-                                      final beside =
-                                          constraints.maxWidth - dockWidth >=
-                                          _minOverlayColumnWidth;
-                                      return Padding(
-                                        padding: beside
-                                            ? EdgeInsets.only(right: dockWidth)
-                                            : EdgeInsets.only(
-                                                top: dock.size.height + 8,
-                                              ),
-                                        child: column,
-                                      );
-                                    },
-                                  ),
-                          ),
+                        // into them, laid out around the docked card.
+                        DockAwareOverlay(
+                          dock: _dock,
                           // Lined up on the physical left, as the docked card
                           // and the zoom column are fixed to the physical
                           // right; only the alignment, not the text inside.
