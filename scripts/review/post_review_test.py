@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Unit tests for post_review.py."""
+
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import tempfile
+import unittest
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location(
+    "post_review", os.path.join(_HERE, "post_review.py")
+)
+post = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(post)
+
+
+def finding(weight="Medium", **extra):
+    base = {
+        "path": "lib/a.dart",
+        "line": 10,
+        "severity": "important",
+        "weight": weight,
+        "raised": None,
+        "in_diff": True,
+        "already_reported": False,
+        "comment": "The list can be empty here.",
+        "example": "A diver with no dives opens the screen.",
+    }
+    base.update(extra)
+    return base
+
+
+def result(findings, **extra):
+    base = {
+        "pr": 12,
+        "head": "abc1234def",
+        "depth": "high",
+        "depth_user_selected": False,
+        "model": "model-x",
+        "model_user_selected": False,
+        "files_changed": 3,
+        "xhigh_files": [],
+        "findings": findings,
+    }
+    base.update(extra)
+    return base
+
+
+class CommentBodyTest(unittest.TestCase):
+    def test_plain(self):
+        self.assertEqual(
+            post.comment_body(finding()),
+            "**Medium**: The list can be empty here.\n\n"
+            "Example: A diver with no dives opens the screen.",
+        )
+
+    def test_raised(self):
+        body = post.comment_body(finding(severity="nit", raised="changes a count"))
+        self.assertTrue(body.startswith("**Medium** (raised from nit: changes a count): "))
+
+
+class BuildTest(unittest.TestCase):
+    def test_skips_pre_existing_and_already_reported(self):
+        built = post.build(
+            result(
+                [
+                    finding("Critical"),
+                    finding("Pre-existing"),
+                    finding("Low", already_reported=True),
+                ]
+            )
+        )
+        self.assertEqual(len(built["selected"]), 1)
+        self.assertEqual(built["inline"][0]["side"], "RIGHT")
+
+    def test_outside_the_diff_goes_to_the_body(self):
+        built = post.build(result([finding(in_diff=False), finding(line="12")]))
+        self.assertEqual(built["inline"], [])
+        self.assertEqual(len(built["outside"]), 2)
+        self.assertIn("Findings outside the changed lines", built["body"])
+
+    def test_only_selects_by_number(self):
+        built = post.build(
+            result([finding("Critical"), finding("Medium"), finding("Low")]), only={1, 3}
+        )
+        self.assertEqual([f["weight"] for f in built["selected"]], ["Critical", "Low"])
+
+    def test_header_plural_and_model(self):
+        built = post.build(result([finding("Critical"), finding("Low")]))
+        self.assertEqual(
+            built["header"],
+            "Automated review · 3 changed files · 2 comments (1 Critical, 0 Medium, 1 Low)"
+            " · model: model-x · depth: high",
+        )
+
+    def test_header_singular_user_selected_and_xhigh(self):
+        built = post.build(
+            result(
+                [finding()],
+                files_changed=1,
+                model_user_selected=True,
+                depth_user_selected=True,
+                xhigh_files=["lib/a.dart", "lib/b.dart"],
+            )
+        )
+        self.assertEqual(
+            built["header"],
+            "Automated review · 1 changed file · 1 comment (0 Critical, 1 Medium, 0 Low)"
+            " · model: model-x (user-selected) · depth: high (user-selected),"
+            " plus xhigh on 2 risk-flagged files",
+        )
+
+    def test_header_without_model(self):
+        built = post.build(result([finding()]), with_model=False)
+        self.assertNotIn("model:", built["header"])
+
+    def test_nothing_to_post(self):
+        self.assertEqual(post.build(result([finding("Pre-existing")]))["selected"], [])
+
+    def test_findings_must_be_a_list(self):
+        with self.assertRaises(ValueError):
+            post.build(result(None))
+
+
+class ProblemsTest(unittest.TestCase):
+    def test_flags_tool_names_paths_mails_and_mentions(self):
+        for text in (
+            "Generated with some tool",
+            "co-authored-by: x",
+            "see C:\\Users\\someone\\x",
+            "see /Users/someone/x",
+            "mail a.b@example.org",
+            "ask @someone",
+        ):
+            with self.subTest(text=text):
+                self.assertTrue(post.problems([text]))
+
+    def test_code_span_mentions_are_fine(self):
+        self.assertEqual(post.problems(["use `@override` here"]), [])
+
+
+class MainTest(unittest.TestCase):
+    def _write(self, folder, data):
+        path = os.path.join(folder, "12-abc1234.json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+        return path
+
+    def test_writes_the_payload(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self._write(folder, result([finding()]))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = post.main([path])
+            self.assertEqual(code, 0)
+            with open(os.path.join(folder, "12-abc1234.payload.json"), encoding="utf-8") as fh:
+                payload = json.load(fh)
+            self.assertEqual(payload["commit_id"], "abc1234def")
+            self.assertEqual(payload["event"], "COMMENT")
+            self.assertEqual(len(payload["comments"]), 1)
+
+    def test_problem_fails_but_still_writes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self._write(folder, result([finding(comment="ask @someone")]))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = post.main([path])
+            self.assertEqual(code, 1)
+            self.assertIn("PROBLEM", out.getvalue())
+
+    def test_as_text_prints_one_comment(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self._write(folder, result([finding("Critical"), finding("Low")]))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = post.main([path, "--as-text", "--without-model"])
+            self.assertEqual(code, 0)
+            text = out.getvalue()
+            self.assertEqual(text.count("\n---\n"), 2)
+            self.assertIn("`lib/a.dart:10`", text)
+            self.assertNotIn("model:", text)
+            self.assertFalse(os.path.exists(os.path.join(folder, "12-abc1234.payload.json")))
+
+    def test_nothing_to_post_exits_with_2(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self._write(folder, result([finding("Pre-existing")]))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = post.main([path])
+            self.assertEqual(code, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

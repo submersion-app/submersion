@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Build a GitHub review from a submersion-review result file; never send it (#6027).
+
+Part of the submersion-review skill (.claude/skills/submersion-review/); see
+docs/design/specs/2026-12-22-submersion-review-skill-design.md.
+
+The review agent writes its findings to a JSON result file. This script
+turns them into the payload for `POST repos/OWNER/NAME/pulls/N/reviews`:
+
+* one review with event COMMENT, pinned to the reviewed head commit, so it
+  cannot land on code that changed after the review;
+* an inline comment per finding on a changed line, each starting with its
+  weight; findings outside the changed lines go into the review body,
+  because GitHub rejects inline comments there;
+* pre-existing findings and points other reviewers already raised are never
+  posted;
+* a header line in the style of the Copilot review that names the depth
+  and, unless --without-model is given, the model.
+
+Sending is left to the caller (`gh api ... --input <payload>`), so the
+skill can show what will be posted and stop on a problem. Every comment is
+checked for text that must not reach GitHub in this project: tool
+attribution, local home paths, e-mail addresses and bare @mentions.
+
+Usage:
+  post_review.py RESULT.json [--only 1,3] [--without-model] [--as-text]
+
+Writes RESULT.payload.json next to the result file. --as-text prints one
+Markdown comment to paste by hand instead, for sessions without GitHub
+access. Exit code 0 when fine, 1 when a problem was found (the payload is
+still written, but must not be sent), 2 when there is nothing to post.
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+WEIGHTS = ("Critical", "Medium", "Low")
+FORBIDDEN = re.compile(
+    r"(claude|anthropic|generated (with|by)|co-authored|[A-Za-z]:\\Users|/Users/|"
+    r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|(?<![\w`])@[A-Za-z])",
+    re.IGNORECASE,
+)
+
+
+def comment_body(finding):
+    head = "**%s**" % finding["weight"]
+    if finding.get("raised"):
+        head += " (raised from %s: %s)" % (finding["severity"], finding["raised"])
+    return "%s: %s\n\nExample: %s" % (head, finding["comment"], finding["example"])
+
+
+def _plural(count, word):
+    return "%s %s%s" % (count, word, "" if count == 1 else "s")
+
+
+def header(result, selected, with_model=True):
+    counts = {w: sum(1 for f in selected if f["weight"] == w) for w in WEIGHTS}
+    text = "Automated review · %s · %s (%d Critical, %d Medium, %d Low)" % (
+        _plural(result["files_changed"], "changed file"),
+        _plural(len(selected), "comment"),
+        counts["Critical"],
+        counts["Medium"],
+        counts["Low"],
+    )
+    if with_model:
+        text += " · model: %s%s" % (
+            result["model"],
+            " (user-selected)" if result.get("model_user_selected") else "",
+        )
+    text += " · depth: %s%s" % (
+        result["depth"],
+        " (user-selected)" if result.get("depth_user_selected") else "",
+    )
+    if result.get("xhigh_files"):
+        text += ", plus xhigh on %d risk-flagged files" % len(result["xhigh_files"])
+    return text
+
+
+def build(result, only=None, with_model=True):
+    findings = result.get("findings")
+    if not isinstance(findings, list):
+        raise ValueError("result file has no list of findings")
+    selected, inline, outside = [], [], []
+    for number, finding in enumerate(findings, 1):
+        if finding.get("weight") not in WEIGHTS or finding.get("already_reported"):
+            continue
+        if only is not None and number not in only:
+            continue
+        selected.append(finding)
+        body = comment_body(finding)
+        if finding.get("in_diff") and finding.get("path") and isinstance(finding.get("line"), int):
+            inline.append(
+                {"path": finding["path"], "line": finding["line"], "side": "RIGHT", "body": body}
+            )
+        else:
+            outside.append("- `%s:%s`: %s" % (finding.get("path"), finding.get("line"), body))
+    head = header(result, selected, with_model) if selected else ""
+    body = head
+    if outside:
+        body += "\n\nFindings outside the changed lines:\n\n" + "\n\n".join(outside)
+    return {"selected": selected, "inline": inline, "outside": outside, "header": head, "body": body}
+
+
+def problems(texts):
+    found = []
+    for text in texts:
+        for match in FORBIDDEN.finditer(text):
+            found.append("forbidden text %r in: %s" % (match.group(0), text[:60]))
+    return found
+
+
+def as_text(built):
+    parts = [built["header"]]
+    for finding in built["selected"]:
+        parts.append("`%s:%s`\n\n%s" % (finding.get("path"), finding.get("line"), comment_body(finding)))
+    return "\n\n---\n\n".join(parts)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("result")
+    parser.add_argument("--only", help="comma-separated finding numbers")
+    parser.add_argument("--without-model", action="store_true")
+    parser.add_argument("--as-text", action="store_true")
+    args = parser.parse_args(argv)
+
+    path = Path(args.result)
+    result = json.loads(path.read_text(encoding="utf-8"))
+    only = {int(x) for x in args.only.split(",")} if args.only else None
+    built = build(result, only, with_model=not args.without_model)
+    if not built["selected"]:
+        print("Nothing to post.")
+        return 2
+    found = problems([c["body"] for c in built["inline"]] + built["outside"])
+
+    if args.as_text:
+        print(as_text(built))
+        for problem in found:
+            print("PROBLEM:", problem, file=sys.stderr)
+        return 1 if found else 0
+
+    payload = {
+        "commit_id": result["head"],
+        "event": "COMMENT",
+        "body": built["body"],
+        "comments": built["inline"],
+    }
+    target = path.with_suffix(".payload.json")
+    target.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    print("Payload:", target)
+    print("Header:", built["header"])
+    print("Inline: %d, in the review body: %d" % (len(built["inline"]), len(built["outside"])))
+    for problem in found:
+        print("PROBLEM:", problem)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

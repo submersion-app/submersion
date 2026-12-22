@@ -304,6 +304,19 @@ Building, serving and testing the browser app.
 - `scripts/web/check_junit_ran.py`: fails when a JUnit report ran no tests
   or skipped any.
 
+## review/
+
+Helpers of the `submersion-review` skill in `.claude/skills/submersion-review/`,
+which reviews a PR or branch with weighted findings. None of them changes code
+or posts anything.
+
+- `scripts/review/review_depth.py`: counts a diff's lines of code, flags
+  schema and native changes, and picks the review depth.
+- `scripts/review/post_review.py`: builds the GitHub review payload from a
+  result file and checks it for text that must not be posted.
+- `scripts/review/agent_status.py`: shows whether the agents of a review are
+  working, waiting or stuck, and whether the review read the diff.
+
 ## tool/
 
 Dart developer tools. Run them with `dart run <path>`.

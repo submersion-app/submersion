@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Unit tests for agent_status.py."""
+
+import contextlib
+import importlib.util
+import io
+import json
+import os
+import tempfile
+import time
+import unittest
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location(
+    "agent_status", os.path.join(_HERE, "agent_status.py")
+)
+status = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(status)
+
+
+def assistant(tools=(), stop="tool_use", ts="2026-12-22T10:00:00.000Z"):
+    content = [{"type": "tool_use", "name": n, "input": i} for n, i in tools]
+    return {"type": "assistant", "timestamp": ts, "message": {"content": content, "stop_reason": stop}}
+
+
+def user(ts="2026-12-22T10:00:01.000Z"):
+    return {"type": "user", "timestamp": ts, "message": {"content": "ok"}}
+
+
+def agent(id_, parent=None, state="done", description=None, calls=()):
+    return {
+        "id": id_,
+        "parent": parent,
+        "description": description,
+        "model": "m",
+        "depth": 1,
+        "state": state,
+        "duration": "0:01",
+        "start": float(len(id_)),
+        "calls": list(calls),
+    }
+
+
+class ParseLogTest(unittest.TestCase):
+    def _log(self, entries, extra=""):
+        handle = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False, encoding="utf-8")
+        with handle:
+            for e in entries:
+                handle.write(json.dumps(e) + "\n")
+            handle.write(extra)
+        self.addCleanup(os.unlink, handle.name)
+        return handle.name
+
+    def test_collects_calls_and_sees_the_end(self):
+        path = self._log(
+            [
+                assistant([("Bash", {"command": "gh pr diff 12"})]),
+                user(),
+                assistant(stop="end_turn", ts="2026-12-22T10:05:00.000Z"),
+            ],
+            extra="not json\n",
+        )
+        calls, done, first = status.parse_log(path)
+        self.assertEqual(calls, ["Bash gh pr diff 12"])
+        self.assertTrue(done)
+        self.assertAlmostEqual(first, status.parse_timestamp("2026-12-22T10:00:00.000Z"))
+
+    def test_a_new_user_turn_reopens(self):
+        path = self._log([assistant(stop="end_turn"), user()])
+        self.assertFalse(status.parse_log(path)[1])
+
+    def test_detail_falls_back_through_the_input_fields(self):
+        path = self._log([assistant([("Skill", {"skill": "code-review"}), ("Read", {"file_path": "a b\nc"})])])
+        self.assertEqual(status.parse_log(path)[0], ["Skill code-review", "Read a b c"])
+
+
+class HelpersTest(unittest.TestCase):
+    def test_duration(self):
+        self.assertEqual(status.fmt_duration(125.9), "2:05")
+
+    def test_bad_timestamp(self):
+        self.assertIsNone(status.parse_timestamp("yesterday"))
+        self.assertIsNone(status.parse_timestamp(None))
+
+    def test_state_of(self):
+        self.assertEqual(status.state_of(True, False, 999), "done")
+        self.assertEqual(status.state_of(False, True, 999), "done")
+        self.assertEqual(status.state_of(False, False, 30), "working")
+        self.assertEqual(status.state_of(False, False, 300), "silent for 5:00")
+
+    def test_mark_waiting_walks_up_the_tree(self):
+        agents = [
+            agent("a", state="silent for 9:00"),
+            agent("bb", parent="a", state="silent for 3:00"),
+            agent("ccc", parent="bb", state="working"),
+            agent("dddd", state="silent for 9:00"),
+        ]
+        status.mark_waiting(agents)
+        self.assertEqual(
+            [a["state"] for a in agents],
+            ["waiting on sub-agent", "waiting on sub-agent", "working", "silent for 9:00"],
+        )
+
+
+class TreeTest(unittest.TestCase):
+    def setUp(self):
+        self.agents = [
+            agent("r", description="PR review 12"),
+            agent("w1", parent="r", calls=["Skill code-review"]),
+            agent("cr1", parent="w1", calls=["Bash git log"]),
+            agent("w2x", parent="r", calls=["Skill code-review"]),
+            agent("cr2x", parent="w2x", calls=["Bash gh pr diff 12"], state="working"),
+        ]
+
+    def test_tree_includes_every_descendant(self):
+        out = status.tree(self.agents, "PR review 12")
+        self.assertEqual([a["id"] for a in out["agents"]], ["r", "w1", "w2x", "cr2x", "cr1"])
+        self.assertTrue(out["diff_read"])
+        self.assertFalse(out["all_done"])
+        self.assertNotIn("start", out["agents"][0])
+
+    def test_newest_child_only_looks_at_the_last_run(self):
+        out = status.newest_child(self.agents, "PR review 12")
+        self.assertEqual([a["id"] for a in out["agents"]], ["w2x", "cr2x"])
+        self.assertTrue(out["diff_read"])
+
+    def test_newest_child_without_a_diff(self):
+        agents = self.agents[:3]
+        self.assertFalse(status.newest_child(agents, "PR review 12")["diff_read"])
+
+    def test_unknown_description(self):
+        self.assertFalse(status.tree(self.agents, "nope")["found"])
+        self.assertFalse(status.newest_child(self.agents, "nope")["found"])
+
+
+class LoadTest(unittest.TestCase):
+    def test_reads_logs_and_metadata(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, "projects", "p", "session1", "subagents")
+            os.makedirs(folder)
+            log = os.path.join(folder, "agent-abc.jsonl")
+            with open(log, "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(assistant(stop="end_turn")) + "\n")
+            with open(os.path.join(folder, "agent-abc.meta.json"), "w", encoding="utf-8") as fh:
+                json.dump({"description": "PR review 12", "model": "m1", "spawnDepth": 1}, fh)
+            old = os.path.join(folder, "agent-old.jsonl")
+            with open(old, "w", encoding="utf-8") as fh:
+                fh.write("")
+            os.utime(old, (time.time() - 7200, time.time() - 7200))
+
+            agents = status.load(root, hours=1, session="*")
+            self.assertEqual(len(agents), 1)
+            self.assertEqual(agents[0]["id"], "abc")
+            self.assertEqual(agents[0]["description"], "PR review 12")
+            self.assertEqual(agents[0]["state"], "done")
+
+    def test_main_prints_a_table_or_json(self):
+        with tempfile.TemporaryDirectory() as root:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status.main(["--root", root])
+            self.assertIn("No agents", out.getvalue())
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status.main(["--root", root, "--tree", "x"])
+            self.assertFalse(json.loads(out.getvalue())["found"])
+
+
+if __name__ == "__main__":
+    unittest.main()

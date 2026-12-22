@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Show whether the agents of a submersion-review run are working, waiting or stuck (#6027).
+
+Part of the submersion-review skill (.claude/skills/submersion-review/); see
+docs/design/specs/2026-12-22-submersion-review-skill-design.md.
+
+The review runs as a background agent that starts further agents (the risk
+checklist and one or two code reviews). A review can take ten minutes and
+more, so the session needs a way to tell a busy agent from a stuck one,
+and the review agent needs proof that a code review really read the diff:
+an empty answer from it looks the same whether it found nothing or failed.
+Both come from the agents' own logs, read here; nothing is written.
+
+An agent is
+  done                  its metadata says finished, or its last answer ended the turn
+  working               its log changed in the last two minutes
+  waiting on sub-agent  one of its descendants is working (not stuck)
+  silent for M:SS       none of the above
+
+Usage:
+  agent_status.py [--hours 2] [--session ID] [--root DIR]
+      table of all agents
+  agent_status.py --tree "DESCRIPTION"
+      JSON: the newest agent with this description and all its descendants,
+      their tool calls, and whether one of them fetched a diff
+  agent_status.py --newest-child "DESCRIPTION"
+      JSON: the same for the newest direct child of that agent only, which is
+      the code review the review agent started last
+
+--root defaults to $CLAUDE_CONFIG_DIR, else ~/.claude; logs are read from
+<root>/projects/*/<session>/subagents/agent-*.jsonl.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ACTIVE_SECONDS = 120
+DIFF_FETCHED = re.compile(r"(gh pr diff|git diff|git show|pulls/\d+/files)")
+RUNNING = ("working", "waiting on sub-agent")
+
+
+def parse_timestamp(value):
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def parse_log(path):
+    """Tool calls, whether the last answer ended the turn, earliest timestamp."""
+    calls, done, first = [], False, None
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            stamp = parse_timestamp(entry.get("timestamp")) if entry.get("timestamp") else None
+            if stamp is not None and (first is None or stamp < first):
+                first = stamp
+            if entry.get("type") == "user":
+                done = False
+            message = entry.get("message") or {}
+            content = message.get("content")
+            if entry.get("type") != "assistant" or not isinstance(content, list):
+                continue
+            done = message.get("stop_reason") == "end_turn"
+            for block in content:
+                if isinstance(block, dict) and block.get("type") == "tool_use":
+                    tool_input = block.get("input") or {}
+                    detail = (
+                        tool_input.get("command")
+                        or tool_input.get("file_path")
+                        or tool_input.get("description")
+                        or tool_input.get("skill")
+                        or tool_input.get("pattern")
+                        or ""
+                    )
+                    calls.append("%s %s" % (block.get("name"), " ".join(str(detail).split())[:120]))
+    return calls, done, first
+
+
+def fmt_duration(seconds):
+    seconds = int(seconds)
+    return "%d:%02d" % (seconds // 60, seconds % 60)
+
+
+def state_of(finished, ended_turn, silent_seconds):
+    if finished or ended_turn:
+        return "done"
+    if silent_seconds < ACTIVE_SECONDS:
+        return "working"
+    return "silent for %s" % fmt_duration(silent_seconds)
+
+
+def _started(stat, first_timestamp):
+    # The log is created when the agent starts. Only some platforms keep the
+    # creation time: st_birthtime (macOS, some Linux builds), st_ctime on
+    # Windows. Elsewhere st_ctime is the last metadata change, so fall back
+    # to the log's earliest entry.
+    birth = getattr(stat, "st_birthtime", None)
+    if birth:
+        return birth
+    if os.name == "nt":
+        return stat.st_ctime
+    return first_timestamp or stat.st_mtime
+
+
+def load(root, hours, session, now=None):
+    now = now or time.time()
+    agents = []
+    for path in Path(root, "projects").glob("*/%s/subagents/agent-*.jsonl" % session):
+        stat = path.stat()
+        if now - stat.st_mtime >= hours * 3600:
+            continue
+        try:
+            meta = json.loads(path.with_suffix("").with_suffix(".meta.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        calls, ended, first = parse_log(path)
+        state = state_of(meta.get("finished"), ended, now - stat.st_mtime)
+        start = _started(stat, first)
+        # A waiting agent writes nothing, so a running one counts until now.
+        end = stat.st_mtime if state == "done" else now
+        agents.append(
+            {
+                "id": path.stem[len("agent-"):],
+                "parent": meta.get("parentAgentId"),
+                "description": meta.get("description"),
+                "model": meta.get("model"),
+                "depth": meta.get("spawnDepth"),
+                "state": state,
+                "duration": fmt_duration(max(0, end - start)),
+                "start": start,
+                "calls": calls,
+            }
+        )
+    agents.sort(key=lambda a: a["start"])
+    mark_waiting(agents)
+    return agents
+
+
+def mark_waiting(agents):
+    """An agent with a running descendant waits; it is not stuck."""
+    changed = True
+    while changed:
+        changed = False
+        for parent in agents:
+            if parent["state"] in ("done", "waiting on sub-agent"):
+                continue
+            if any(a["parent"] == parent["id"] and a["state"] in RUNNING for a in agents):
+                parent["state"] = "waiting on sub-agent"
+                changed = True
+
+
+def subtree(agents, root):
+    selected, pending = [root], [root["id"]]
+    while pending:
+        parent = pending.pop()
+        for a in agents:
+            if a["parent"] == parent:
+                selected.append(a)
+                pending.append(a["id"])
+    return selected
+
+
+def _report(selected, checked):
+    read = any(DIFF_FETCHED.search(call) for a in checked for call in a["calls"])
+    clean = [{k: v for k, v in a.items() if k != "start"} for a in selected]
+    return {
+        "found": True,
+        "agents": clean,
+        "diff_read": read,
+        "all_done": all(a["state"] == "done" for a in selected),
+    }
+
+
+def _by_description(agents, description):
+    matches = [a for a in agents if a["description"] == description]
+    return matches[-1] if matches else None  # the newest of equal names
+
+
+def tree(agents, description):
+    root = _by_description(agents, description)
+    if root is None:
+        return {"found": False, "agents": [], "diff_read": False}
+    selected = subtree(agents, root)
+    return _report(selected, selected[1:])
+
+
+def newest_child(agents, description):
+    parent = _by_description(agents, description)
+    children = [a for a in agents if parent and a["parent"] == parent["id"]]
+    if not children:
+        return {"found": False, "agents": [], "diff_read": False}
+    selected = subtree(agents, children[-1])
+    return _report(selected, selected)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--hours", type=float, default=2)
+    parser.add_argument("--session", default="*")
+    parser.add_argument(
+        "--root", default=os.environ.get("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")
+    )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--tree")
+    group.add_argument("--newest-child")
+    args = parser.parse_args(argv)
+
+    agents = load(args.root, args.hours, args.session)
+    if args.tree is not None:
+        print(json.dumps(tree(agents, args.tree), indent=2, ensure_ascii=False))
+        return
+    if args.newest_child is not None:
+        print(json.dumps(newest_child(agents, args.newest_child), indent=2, ensure_ascii=False))
+        return
+    if not agents:
+        print("No agents in the last %g hours." % args.hours)
+        return
+    print("State                  | Model             | Depth | Time  | Steps | Description / last step")
+    for a in agents:
+        last = a["calls"][-1][:55] if a["calls"] else "-"
+        print(
+            "%-22s | %-17s | %5s | %5s | %5d | %s / %s"
+            % (
+                a["state"],
+                str(a["model"] or "?")[:17],
+                a["depth"] or "?",
+                a["duration"],
+                len(a["calls"]),
+                str(a["description"] or "-")[:40],
+                last,
+            )
+        )
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    main()

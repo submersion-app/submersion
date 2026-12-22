@@ -51,7 +51,9 @@ test/web/assets/
 *.db
 *.log
 .env
-.claude/
+# Local assistant state stays out; the shared project skills are versioned.
+.claude/*
+!.claude/skills/
 .agents/
 coverage/
 devtools_options.yaml
