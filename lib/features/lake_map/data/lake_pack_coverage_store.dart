@@ -28,7 +28,8 @@ class LakePackCoverageStore {
     try {
       if (!await _manifest.exists()) return null;
       final source = await _manifest.readAsString();
-      final manifest = LakePackManifest.parse(source);
+      // Off the UI isolate: it runs at every start (#6032).
+      final manifest = await LakePackManifest.parseOffIsolate(source);
       final asset = manifest.outlines;
       if (asset == null) {
         return LakePackRelease(

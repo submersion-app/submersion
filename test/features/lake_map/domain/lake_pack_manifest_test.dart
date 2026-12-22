@@ -2,7 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/utils/off_isolate.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+
+import '../../../helpers/isolate_hops.dart';
 
 const _sha = 'e8c9e5bfa643fe27706372bd595419b04ba1fe1d070ae06f25fa5b5d19e1ab19';
 
@@ -206,6 +209,89 @@ void main() {
         () => _parse(_manifest(waters: [w])),
         _fails(LakePackManifestFailure.malformed),
       );
+    });
+  });
+
+  group('LakePackManifest.parseOffIsolate', () {
+    // Large enough to pass the off-isolate threshold, like a real release.
+    String bigSource() => jsonEncode(
+      _manifest(
+        waters: [for (var i = 0; i < 1500; i++) _water(id: 'ch-lake-$i')],
+      ),
+    );
+
+    test('a large manifest is parsed on another isolate', () async {
+      final source = bigSource();
+      expect(source.length, greaterThan(kOffIsolateMinBytes));
+      final hops = IsolateHops();
+      final m = await LakePackManifest.parseOffIsolate(
+        source,
+        runner: hops.run,
+      );
+      expect(hops.count, 1);
+      expect(hops.failures, isEmpty);
+      expect(m, LakePackManifest.parse(source));
+      expect(m.waterById('ch-lake-1499')!.id, 'ch-lake-1499');
+    });
+
+    test('a small manifest stays on this isolate', () async {
+      final hops = IsolateHops();
+      final m = await LakePackManifest.parseOffIsolate(
+        jsonEncode(_manifest()),
+        runner: hops.run,
+      );
+      expect(hops.count, 0);
+      expect(m.waters.single.id, 'ch-walensee');
+    });
+
+    test('a failure reaches the caller unchanged from the isolate', () async {
+      final json = _manifest(
+        waters: [for (var i = 0; i < 1500; i++) _water(id: 'ch-lake-$i')],
+      )..['schemaVersion'] = 1;
+      final hops = IsolateHops();
+      await expectLater(
+        LakePackManifest.parseOffIsolate(jsonEncode(json), runner: hops.run),
+        _fails(LakePackManifestFailure.unsupportedFormat),
+      );
+      expect(hops.count, 1);
+    });
+
+    test('not JSON is malformed, also through the isolate', () async {
+      final source = '<html>${' ' * kOffIsolateMinBytes}';
+      await expectLater(
+        LakePackManifest.parseOffIsolate(source, runner: IsolateHops().run),
+        _fails(LakePackManifestFailure.malformed),
+      );
+    });
+  });
+
+  group('waterById', () {
+    test('finds every water of a large manifest', () {
+      final m = _parse(
+        _manifest(
+          waters: [for (var i = 0; i < 3000; i++) _water(id: 'ch-lake-$i')],
+        ),
+      );
+      for (final w in m.waters) {
+        expect(identical(m.waterById(w.id), w), isTrue);
+      }
+      expect(m.waterById('ch-missing'), isNull);
+    });
+
+    test('with a duplicate id the first water wins, as before', () {
+      final first = _parse(_manifest()).waters.single;
+      final second = first.copyWith(name: 'Other');
+      final m = _parse(_manifest()).copyWith(waters: [first, second]);
+      expect(m.waterById(first.id)!.name, 'Walensee');
+    });
+
+    test('a copy with other waters looks up its own waters', () {
+      final m = _parse(_manifest());
+      final other = m.waters.single.copyWith(id: 'ch-other');
+      final copy = m.copyWith(waters: [other]);
+      expect(m.waterById('ch-other'), isNull);
+      expect(copy.waterById('ch-other'), other);
+      expect(copy.waterById('ch-walensee'), isNull);
     });
   });
 

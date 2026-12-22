@@ -103,7 +103,7 @@ class LakePackClient {
   Future<LakePackManifest?> fetchManifest() async {
     final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
     if (bytes == null) return null;
-    return _parseManifest(_manifestText(bytes));
+    return await _parseManifest(_manifestText(bytes));
   }
 
   /// The outlines of [manifest], verified against its size and checksum;
@@ -126,7 +126,7 @@ class LakePackClient {
     final bytes = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
     if (bytes == null) return null;
     var source = _manifestText(bytes);
-    var manifest = _parseManifest(source);
+    var manifest = await _parseManifest(source);
     List<int>? outlines;
     try {
       outlines = await _outlinesBytes(manifest);
@@ -138,7 +138,10 @@ class LakePackClient {
       final again = await _get(_url, maxBytes: kLakePackManifestMaxBytes);
       if (again == null) return null;
       final againSource = _manifestText(again);
-      final replaced = _parseManifest(againSource);
+      // The same text is the same manifest: no second parse, no deep
+      // comparison of thousands of waters.
+      if (againSource == source) rethrow;
+      final replaced = await _parseManifest(againSource);
       if (replaced == manifest) rethrow;
       source = againSource;
       manifest = replaced;
@@ -157,9 +160,10 @@ class LakePackClient {
   static String _manifestText(List<int> bytes) =>
       utf8.decode(bytes, allowMalformed: true);
 
-  static LakePackManifest _parseManifest(String source) {
+  /// Off the UI isolate: a release manifest is over a megabyte (#6032).
+  static Future<LakePackManifest> _parseManifest(String source) async {
     try {
-      return LakePackManifest.parse(source);
+      return await LakePackManifest.parseOffIsolate(source);
     } on LakePackManifestException catch (e) {
       throw LakePackException(
         e.reason == LakePackManifestFailure.unsupportedFormat

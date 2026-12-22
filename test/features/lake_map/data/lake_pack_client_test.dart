@@ -214,6 +214,21 @@ void main() {
     expect(manifests, 2);
   });
 
+  test('a manifest only written out anew also keeps the failure', () async {
+    // Other whitespace, same manifest: not a replaced release.
+    var manifests = 0;
+    final client = _client((req) async {
+      if (req.url == _outlinesUrl) return http.Response('', 404);
+      manifests++;
+      final text = manifests == 1
+          ? _manifest()
+          : const JsonEncoder.withIndent('  ').convert(jsonDecode(_manifest()));
+      return http.Response.bytes(utf8.encode(text), 200);
+    });
+    await expectLater(client.fetchRelease(), _fails(LakePackFailure.missing));
+    expect(manifests, 2);
+  });
+
   test('outlines that do not match the manifest are rejected', () async {
     final client = _client((req) async {
       if (req.url == _outlinesUrl) return http.Response.bytes(_outlines, 200);
