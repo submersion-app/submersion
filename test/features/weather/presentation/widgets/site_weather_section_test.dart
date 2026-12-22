@@ -205,6 +205,19 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the credit is tall enough to hit', (tester) async {
+    await pump(tester, snapshot: _full());
+
+    final link = find.ancestor(
+      of: find.text('Weather data by Open-Meteo.com'),
+      matching: find.byType(InkWell),
+    );
+    expect(
+      tester.getSize(link).height,
+      greaterThanOrEqualTo(kMinInteractiveDimension),
+    );
+  });
+
   testWidgets('follows the units of the diver', (tester) async {
     await pump(
       tester,

@@ -22,6 +22,7 @@ import 'package:submersion/features/dive_sites/presentation/widgets/catalogue_pa
 import 'package:submersion/features/reef/presentation/widgets/reef_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tides/presentation/widgets/tide_section.dart';
+import 'package:submersion/features/weather/presentation/widgets/site_weather/site_weather_section.dart';
 
 import 'catalogue_site_page_harness.dart';
 
@@ -60,6 +61,11 @@ void main() {
       expect(find.text('Caribbean Sea'), findsOneWidget);
 
       expect(find.byType(TideSection), findsOneWidget);
+      // Whether to dive in the next days, then when: weather comes first.
+      expect(
+        tester.getTopLeft(find.byType(SiteWeatherSection)).dy,
+        lessThan(tester.getTopLeft(find.byType(TideSection)).dy),
+      );
       expect(find.byType(ReefSection), findsOneWidget);
       expect(find.byType(CatalogueNearbyCard), findsOneWidget);
 
@@ -204,6 +210,12 @@ void main() {
     await pumpCataloguePage(tester, id: quarry.id, records: const [quarry]);
 
     expect(find.byType(TideSection), findsNothing);
+    expect(
+      tester
+          .widget<SiteWeatherSection>(find.byType(SiteWeatherSection))
+          .waterType,
+      WaterType.fresh,
+    );
     expect(find.byType(ReefSection), findsOneWidget);
     expect(find.byType(CatalogueAboutCard), findsOneWidget);
     expect(find.text('Fresh Water'), findsOneWidget);
@@ -259,6 +271,7 @@ void main() {
     expect(find.text('Blue Hole'), findsNWidgets(2));
     expect(find.byType(CatalogueSiteMapStrip), findsNothing);
     expect(find.byType(TideSection), findsNothing);
+    expect(find.byType(SiteWeatherSection), findsNothing);
     expect(find.byType(ReefSection), findsNothing);
     expect(find.byType(CatalogueNearbyCard), findsNothing);
     expect(find.byType(CatalogueSourceCard), findsOneWidget);
@@ -462,9 +475,9 @@ void main() {
       expect(find.byType(TideSection), findsNothing);
       expect(find.text('Tides'), findsNothing);
       // The cards around where it would be keep the page's one gap.
-      final location = tester.getRect(find.byType(CatalogueLocationCard));
+      final weather = tester.getRect(find.byType(SiteWeatherSection));
       final reef = tester.getRect(find.byType(ReefSection));
-      expect(reef.top - location.bottom, closeTo(12, 0.5));
+      expect(reef.top - weather.bottom, closeTo(12, 0.5));
     });
 
     testWidgets('while that is still being found out the card holds its '

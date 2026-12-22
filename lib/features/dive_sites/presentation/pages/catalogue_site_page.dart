@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_
 import 'package:submersion/features/reef/presentation/widgets/reef_section.dart';
 import 'package:submersion/features/tides/presentation/providers/tide_providers.dart';
 import 'package:submersion/features/tides/presentation/widgets/tide_section.dart';
+import 'package:submersion/features/weather/presentation/widgets/site_weather/site_weather_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The widest a built-in site's page lays its content out. On a wide
@@ -223,6 +224,8 @@ class _CatalogueSiteContent extends ConsumerWidget {
         CatalogueHazardsCard(site: site),
       if (CatalogueLocationCard.hasContent(site))
         CatalogueLocationCard(site: site),
+      if (location != null)
+        SiteWeatherSection(location: location, waterType: site.waterType),
       if (showTides) TideSection(location: location),
       if (location != null)
         ReefSection(location: location, waterType: site.waterType),

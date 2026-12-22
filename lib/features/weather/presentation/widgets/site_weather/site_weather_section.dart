@@ -263,11 +263,18 @@ class _Footer extends StatelessWidget {
               Uri.parse('https://open-meteo.com/'),
               mode: LaunchMode.externalApplication,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
-              child: Text(
-                l10n.siteWeather_credit,
-                style: small?.copyWith(color: theme.colorScheme.primary),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: kMinInteractiveDimension,
+              ),
+              child: Align(
+                widthFactor: 1,
+                heightFactor: 1,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  l10n.siteWeather_credit,
+                  style: small?.copyWith(color: theme.colorScheme.primary),
+                ),
               ),
             ),
           ),

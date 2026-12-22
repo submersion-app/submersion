@@ -131,6 +131,7 @@ import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_fold_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/weather/presentation/widgets/site_weather/site_weather_section.dart';
 
 part 'site_detail_page_bars.dart';
 part 'site_detail_page_creating.dart';
@@ -605,6 +606,12 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ? (_) => SiteFeaturesSection(
               siteId: site.id,
               features: _heldList(siteFeaturesList),
+            )
+          : null,
+      SiteDetailSectionId.weather: () => site.hasCoordinates
+          ? (_) => SiteWeatherSection(
+              location: site.location!,
+              waterType: site.waterType,
             )
           : null,
       // A quarry or lake has no tides, and a nearby ocean station must not
