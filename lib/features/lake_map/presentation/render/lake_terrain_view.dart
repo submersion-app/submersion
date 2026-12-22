@@ -107,6 +107,7 @@ class LakeTerrainView extends StatefulWidget {
     this.markers = const [],
     required this.markerBuilder,
     this.onStatus,
+    this.tilesLoading,
     this.homeRequests,
     this.flyRequests,
     this.paths = const [],
@@ -131,6 +132,10 @@ class LakeTerrainView extends StatefulWidget {
   final List<LakeMarker> markers;
   final Widget Function(BuildContext context, LakeMarker marker) markerBuilder;
   final ValueChanged<LakeViewStatus>? onStatus;
+
+  /// Set to whether tiles are on their way, every frame it changes; a host
+  /// shows it with a LakeTileActivity.
+  final ValueNotifier<bool>? tilesLoading;
 
   /// Each notification puts the camera back on its start pose.
   final Listenable? homeRequests;
@@ -424,6 +429,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     // Ready once terrain is drawn, failed while none can be: an archive that
     // cannot be read must not leave a blank scene with live controls. Both
     // follow the streamer, so a retry that succeeds turns the view ready.
+    final tilesLoading = widget.tilesLoading;
+    if (tilesLoading != null && tilesLoading.value != t.busy) {
+      tilesLoading.value = t.busy;
+    }
     if (!t.loading) {
       _setStatus(LakeViewStatus.ready);
     } else if (t.unavailable) {

@@ -71829,6 +71829,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_error_noPack => '利用できる湖のデータがありません。';
 
   @override
+  String get lakeMap_pack_loading => '湖のデータを読み込んでいます…';
+
+  @override
+  String get lakeMap_pack_loadFailed => '湖のデータを読み込めませんでした。接続を確認してもう一度お試しください。';
+
+  @override
   String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';
 
   @override

@@ -21575,6 +21575,8 @@
   "lakeMap_attribution": "Tiefendaten: {sources}",
   "lakeMap_error_load": "Der See konnte nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
   "lakeMap_error_noPack": "Keine Seedaten verfügbar.",
+  "lakeMap_pack_loading": "Seedaten werden geladen …",
+  "lakeMap_pack_loadFailed": "Die Seedaten konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
   "lakeMap_error_unsupported": "Dieses Gerät kann die 3D-Seekarte nicht darstellen.",
   "lakeMap_offline_section": "3D-Seekarte",
   "lakeMap_offline_cache_title": "Angesehene Seekacheln",

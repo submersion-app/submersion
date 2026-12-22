@@ -21450,6 +21450,8 @@
   "lakeMap_attribution": "水深数据：{sources}",
   "lakeMap_error_load": "无法加载湖泊。请检查网络连接后重试。",
   "lakeMap_error_noPack": "没有可用的湖泊数据。",
+  "lakeMap_pack_loading": "正在加载湖泊数据…",
+  "lakeMap_pack_loadFailed": "无法加载湖泊数据。请检查网络连接后重试。",
   "lakeMap_error_unsupported": "此设备无法显示3D湖泊地图。",
   "lakeMap_offline_section": "3D 湖泊地图",
   "lakeMap_offline_cache_title": "已查看的湖泊瓦片",

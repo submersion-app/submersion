@@ -73838,6 +73838,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lakeMap_error_noPack => 'No lake data is available.';
 
   @override
+  String get lakeMap_pack_loading => 'Loading lake data…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'The lake data could not be loaded. Check the connection and try again.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'This device cannot draw the 3D lake map.';
 

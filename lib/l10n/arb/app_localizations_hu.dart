@@ -74510,6 +74510,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_error_noPack => 'Nincs elérhető tóadat.';
 
   @override
+  String get lakeMap_pack_loading => 'Tóadatok betöltése…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'A tóadatok nem tölthetők be. Ellenőrizd a kapcsolatot, és próbáld újra.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'Ez az eszköz nem tudja megjeleníteni a 3D tótérképet.';
 

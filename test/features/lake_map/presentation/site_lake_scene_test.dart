@@ -20,6 +20,7 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -243,6 +244,25 @@ void main() {
       ['bathy', 'shore'],
     );
     expect(reports.last, LakeViewStatus.ready);
+  });
+
+  testWidgets('tiles on their way show a small spinner beside the legend', (
+    tester,
+  ) async {
+    await open(tester);
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    Finder spinner() => find.descendant(
+      of: find.byType(LakeTileActivity),
+      matching: find.byType(CircularProgressIndicator),
+    );
+    expect(spinner(), findsNothing);
+    view(tester).tilesLoading!.value = true;
+    await tester.pump();
+    expect(spinner(), findsOneWidget);
+    view(tester).tilesLoading!.value = false;
+    await tester.pump(const Duration(seconds: 1));
+    expect(spinner(), findsNothing);
   });
 
   testWidgets('terrain that failed starts over on retry', (tester) async {

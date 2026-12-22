@@ -21450,6 +21450,8 @@
   "lakeMap_attribution": "Mélységi adatok: {sources}",
   "lakeMap_error_load": "A tó nem tölthető be. Ellenőrizd a kapcsolatot, és próbáld újra.",
   "lakeMap_error_noPack": "Nincs elérhető tóadat.",
+  "lakeMap_pack_loading": "Tóadatok betöltése…",
+  "lakeMap_pack_loadFailed": "A tóadatok nem tölthetők be. Ellenőrizd a kapcsolatot, és próbáld újra.",
   "lakeMap_error_unsupported": "Ez az eszköz nem tudja megjeleníteni a 3D tótérképet.",
   "lakeMap_offline_section": "3D tótérkép",
   "lakeMap_offline_cache_title": "Megtekintett tócsempék",

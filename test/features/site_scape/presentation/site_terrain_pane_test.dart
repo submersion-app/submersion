@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_3d/domain/geometry/marker_layout.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'site_terrain_pane_test_support.dart';
@@ -331,6 +332,40 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('no data while the lake pack loads says it is loading', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page(const SiteSeascapeNoData(), lakePack: LakePackCheck.running),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Loading lake data…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(
+      find.text('No bathymetry available for this location'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('no data after the lake pack failed offers to try again', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page(const SiteSeascapeNoData(), lakePack: LakePackCheck.failed),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.text(
+        'The lake data could not be loaded. Check the connection and try '
+        'again.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   // Bug 7: navigating from one dive site's 3D view to another's, within the

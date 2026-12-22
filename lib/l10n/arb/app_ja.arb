@@ -21449,6 +21449,8 @@
   "lakeMap_attribution": "水深データ: {sources}",
   "lakeMap_error_load": "湖を読み込めませんでした。接続を確認してもう一度お試しください。",
   "lakeMap_error_noPack": "利用できる湖のデータがありません。",
+  "lakeMap_pack_loading": "湖のデータを読み込んでいます…",
+  "lakeMap_pack_loadFailed": "湖のデータを読み込めませんでした。接続を確認してもう一度お試しください。",
   "lakeMap_error_unsupported": "このデバイスでは3D湖マップを表示できません。",
   "lakeMap_offline_section": "3D湖沼マップ",
   "lakeMap_offline_cache_title": "表示済みの湖タイル",

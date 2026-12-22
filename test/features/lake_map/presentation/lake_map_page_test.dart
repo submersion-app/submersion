@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -17,6 +19,7 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_tile_activity.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/test_app.dart';
@@ -27,6 +30,7 @@ void main() {
 
   Future<List<Object>> overrides({
     bool pack = true,
+    bool packArrived = true,
     LakeTileRepository Function()? repository,
   }) async {
     SharedPreferences.setMockInitialValues({});
@@ -34,7 +38,10 @@ void main() {
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
       lakePackManifestProvider.overrideWith(
-        (ref) async => pack ? lakeManifest() : null,
+        // Not yet arrived: the first start, before the pack is on the device.
+        (ref) => packArrived
+            ? Future.value(pack ? lakeManifest() : null)
+            : Completer<LakePackManifest?>().future,
       ),
       lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
       lakeTileRepositoryProvider.overrideWith(
@@ -157,6 +164,40 @@ void main() {
     );
     expect(credit.sources.map((s) => s.id), ['bathy', 'shore']);
     expect(view(tester).markers.map((m) => m.id), ['near', 'far']);
+  });
+
+  testWidgets('tiles on their way show a small spinner beside the legend', (
+    tester,
+  ) async {
+    await open(tester);
+    await report(tester, LakeViewStatus.ready);
+    Finder spinner() => find.descendant(
+      of: find.byType(LakeTileActivity),
+      matching: find.byType(CircularProgressIndicator),
+    );
+    expect(spinner(), findsNothing);
+    view(tester).tilesLoading!.value = true;
+    await tester.pump();
+    expect(spinner(), findsOneWidget);
+    view(tester).tilesLoading!.value = false;
+    await tester.pump(const Duration(seconds: 1));
+    expect(spinner(), findsNothing);
+  });
+
+  testWidgets('while the lake pack loads the page says so', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [
+          ...await overrides(packArrived: false),
+          lakePackPendingProvider.overrideWithValue(LakePackCheck.running),
+        ],
+        child: const LakeMapPage(waterId: 'ch-test'),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Loading lake data…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
   testWidgets('a site picked from the list is flown to and highlighted', (

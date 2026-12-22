@@ -73431,6 +73431,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get lakeMap_error_noPack => 'אין נתוני אגם זמינים.';
 
   @override
+  String get lakeMap_pack_loading => 'טוען נתוני אגמים…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'לא ניתן לטעון את נתוני האגמים. בדקו את החיבור ונסו שוב.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'מכשיר זה אינו יכול להציג את מפת האגם בתלת־ממד.';
 

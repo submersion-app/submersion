@@ -136,7 +136,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
         now.difference(failedAt) < ref.read(lakePackRetryIntervalProvider)) {
       return;
     }
-    _running = _refresh().whenComplete(() => _running = null);
+    _running = _check();
   }
 
   /// Fetches the published release now, whatever the intervals since the
@@ -144,7 +144,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   /// the fetch to wait on (the one running, if any).
   Future<void> retry() {
     if (kIsWeb) return Future<void>.value();
-    return _running ??= _refresh().whenComplete(() => _running = null);
+    return _running ??= _check();
   }
 
   /// [refreshIfDue], and the fetch it started (or the one running) to wait
@@ -153,6 +153,23 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
     refreshIfDue();
     return _running ?? Future<void>.value();
   }
+
+  /// [_refresh], told to [lakePackCheckProvider] as it starts and ends.
+  Future<void> _check() {
+    _report(LakePackCheck.running);
+    return _refresh().whenComplete(() {
+      _running = null;
+      _report(lastCheckFailed ? LakePackCheck.failed : LakePackCheck.idle);
+    });
+  }
+
+  /// In a microtask: a check starts from within other providers' builds
+  /// ([lakePackManifestProvider]), which must not change a provider. The
+  /// two reports of one check keep their order.
+  void _report(LakePackCheck check) => scheduleMicrotask(() {
+    if (!ref.mounted) return;
+    ref.read(lakePackCheckProvider.notifier).report(check);
+  });
 
   Future<void> _refresh() async {
     // The kept copy first, so it never replaces a fetched release.
@@ -243,6 +260,45 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   static LakeLocator _locatorOf(LakePackRelease release) =>
       LakeLocator(manifest: release.manifest, outlines: release.outlines);
 }
+
+/// Where the check of the published lake pack stands (issue #6036).
+enum LakePackCheck {
+  /// No check is running, and the last one answered (or none ran yet).
+  idle,
+
+  /// A check is fetching the published release.
+  running,
+
+  /// The last check could not reach the release, or was refused.
+  failed,
+}
+
+/// The check of the published release as [LakeCoverageNotifier] runs it.
+/// Screens read [lakePackPendingProvider], which leaves out the checks of a
+/// pack already known.
+final lakePackCheckProvider =
+    NotifierProvider<LakePackCheckNotifier, LakePackCheck>(
+      LakePackCheckNotifier.new,
+    );
+
+class LakePackCheckNotifier extends Notifier<LakePackCheck> {
+  @override
+  LakePackCheck build() => LakePackCheck.idle;
+
+  void report(LakePackCheck check) => state = check;
+}
+
+/// Whether a screen without lake coverage is waiting for the lake pack
+/// (issue #6036): [LakePackCheck.running] while the kept copy is read or the
+/// published release is fetched, [LakePackCheck.failed] when that fetch
+/// failed, so "still loading" is not shown as "no data here". Idle as soon
+/// as any coverage is known: the daily recheck of a known pack stays silent.
+final lakePackPendingProvider = Provider<LakePackCheck>((ref) {
+  final known = ref.watch(lakeLocatorProvider);
+  if (known.value != null) return LakePackCheck.idle;
+  if (!known.hasValue && !known.hasError) return LakePackCheck.running;
+  return ref.watch(lakePackCheckProvider);
+});
 
 /// The lake pack manifest the lake map shows (issue #5327): the coverage
 /// known on the device ([lakeLocatorProvider]), kept current by starting the

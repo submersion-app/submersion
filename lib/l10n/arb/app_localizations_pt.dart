@@ -74936,6 +74936,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lakeMap_error_noPack => 'Não há dados do lago disponíveis.';
 
   @override
+  String get lakeMap_pack_loading => 'A carregar os dados dos lagos…';
+
+  @override
+  String get lakeMap_pack_loadFailed =>
+      'Não foi possível carregar os dados dos lagos. Verifique a ligação e tente novamente.';
+
+  @override
   String get lakeMap_error_unsupported =>
       'Este dispositivo não consegue mostrar o mapa 3D do lago.';
 

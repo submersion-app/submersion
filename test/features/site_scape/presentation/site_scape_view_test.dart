@@ -7,6 +7,7 @@ import 'package:submersion/features/bathymetry/application/bathymetry_providers.
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_scape_view.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
@@ -63,7 +64,11 @@ class _HostState extends State<_Host> {
   }
 }
 
-Widget _app(Widget child, {List<Override> overrides = const []}) {
+Widget _app(
+  Widget child, {
+  List<Override> overrides = const [],
+  LakePackCheck lakePack = LakePackCheck.idle,
+}) {
   return ProviderScope(
     overrides: [
       settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
@@ -72,6 +77,8 @@ Widget _app(Widget child, {List<Override> overrides = const []}) {
       siteSeascapeProvider.overrideWith(
         (ref, id) async => const SiteSeascapeNoData(),
       ),
+      // The lake pack is known (or not used): nothing is loading.
+      lakePackPendingProvider.overrideWithValue(lakePack),
       ...overrides,
     ],
     child: MaterialApp(
@@ -104,6 +111,58 @@ void main() {
       find.byKey(const ValueKey('siteScape3dButton')),
     );
     expect(disabled.onPressed, isNull);
+  });
+
+  testWidgets('while the lake pack loads, 3D stays open and says so', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const _Host(selectedSiteId: 'site-1', selectedSiteLocation: _loc),
+        overrides: [
+          bathymetryGridProvider.overrideWith((ref, key) async => null),
+        ],
+        lakePack: LakePackCheck.running,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final button = tester.widget<IconButton>(
+      find.byKey(const ValueKey('siteScape3dButton')),
+    );
+    expect(button.onPressed, isNotNull);
+    expect(button.tooltip, 'Loading lake data…');
+    await tester.tap(find.byKey(const ValueKey('siteScape3dButton')));
+    await tester.pump();
+    await tester.pump();
+    // No terrain yet: the pane says the lake data is on its way.
+    expect(find.text('Loading lake data…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(
+      find.text('No bathymetry available for this location'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('after a failed load, 3D stays open to try again', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const _Host(selectedSiteId: 'site-1', selectedSiteLocation: _loc),
+        overrides: [
+          bathymetryGridProvider.overrideWith((ref, key) async => null),
+        ],
+        lakePack: LakePackCheck.failed,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final button = tester.widget<IconButton>(
+      find.byKey(const ValueKey('siteScape3dButton')),
+    );
+    expect(button.onPressed, isNotNull);
+    expect(button.tooltip, '3D');
   });
 
   testWidgets('with a grid the toggle enters 3D and Offstage hides the map', (

@@ -236,6 +236,14 @@ class TerrainStreamer {
   int get renderCount => _render.length;
   int get pendingCount => _inFlight.length + _ready.length;
 
+  /// Tiles or their imagery are being fetched, built or uploaded: parts of
+  /// the view may still be missing.
+  bool get busy =>
+      _inFlight.isNotEmpty ||
+      _waiting.isNotEmpty ||
+      _ready.isNotEmpty ||
+      _imageryInFlight.isNotEmpty;
+
   /// The budget made the detail coarser than asked for.
   bool get limiting => _limiting;
 

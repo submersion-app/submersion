@@ -6,6 +6,7 @@ import 'package:submersion/features/bathymetry/application/bathymetry_providers.
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_overlay_image.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -47,7 +48,12 @@ class SiteScapeModeToggle extends ConsumerWidget {
           );
     final gridKnownAbsent =
         gridAsync != null && gridAsync.hasValue && gridAsync.value == null;
-    final canEnter3d = selectedSiteId != null && !gridKnownAbsent;
+    // A grid missing while the lake pack is still on its way may be a lake
+    // the pack brings (issue #6036): 3D stays open and says it is loading.
+    final packPending = ref.watch(lakePackPendingProvider);
+    final canEnter3d =
+        selectedSiteId != null &&
+        (!gridKnownAbsent || packPending != LakePackCheck.idle);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -63,9 +69,11 @@ class SiteScapeModeToggle extends ConsumerWidget {
           key: const ValueKey('siteScape3dButton'),
           icon: const Icon(Icons.terrain, size: 20),
           isSelected: mode == SiteScapeMode.terrain3d,
-          tooltip: canEnter3d
-              ? context.l10n.siteScape_mode3d
-              : context.l10n.dive3d_seascape_noData,
+          tooltip: !canEnter3d
+              ? context.l10n.dive3d_seascape_noData
+              : gridKnownAbsent && packPending == LakePackCheck.running
+              ? context.l10n.lakeMap_pack_loading
+              : context.l10n.siteScape_mode3d,
           onPressed: canEnter3d
               ? () => onModeChanged(SiteScapeMode.terrain3d)
               : null,
