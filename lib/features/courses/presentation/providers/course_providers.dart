@@ -101,7 +101,7 @@ List<Course> applyCourseSorting(
       case CourseSortField.name:
         comparison = compareTextForSort(a.name, b.name);
       case CourseSortField.startDate:
-        comparison = a.startDate.compareTo(b.startDate);
+        comparison = _compareNullableDates(a.startDate, b.startDate);
       case CourseSortField.agency:
         comparison = cat
             .agency(a.agency)
@@ -116,7 +116,7 @@ List<Course> applyCourseSorting(
         } else if (a.completionDate != null && b.completionDate != null) {
           comparison = a.completionDate!.compareTo(b.completionDate!);
         } else {
-          comparison = a.startDate.compareTo(b.startDate);
+          comparison = _compareNullableDates(a.startDate, b.startDate);
         }
     }
 
@@ -129,6 +129,13 @@ List<Course> applyCourseSorting(
   });
 
   return sorted;
+}
+
+int _compareNullableDates(DateTime? a, DateTime? b) {
+  if (a == null && b == null) return 0;
+  if (a == null) return -1;
+  if (b == null) return 1;
+  return a.compareTo(b);
 }
 
 /// Single course by ID provider

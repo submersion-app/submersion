@@ -224,7 +224,10 @@ class _CourseMultiPickerSheetState
                       if (a.isInProgress != b.isInProgress) {
                         return a.isInProgress ? -1 : 1;
                       }
-                      return b.startDate.compareTo(a.startDate);
+                      if (a.startDate == null && b.startDate == null) return 0;
+                      if (a.startDate == null) return 1;
+                      if (b.startDate == null) return -1;
+                      return b.startDate!.compareTo(a.startDate!);
                     });
                   return ListView(
                     shrinkWrap: true,
@@ -262,7 +265,9 @@ class _CourseMultiPickerSheetState
       today: ref.watch(courseTodayProvider),
     );
     final started = text.start(
-      ref.watch(unitFormatterProvider).formatDate(course.startDate),
+      course.startDate == null
+          ? l10n.trips_list_datesNotSet
+          : ref.watch(unitFormatterProvider).formatDate(course.startDate!),
     );
     final chip = text.isUpcoming
         ? l10n.courses_status_upcoming

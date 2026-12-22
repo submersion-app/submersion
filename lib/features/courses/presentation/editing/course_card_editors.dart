@@ -168,7 +168,7 @@ class _CourseDetailsCardEditorState
     final course = _session.working;
     final bounds = courseDatePickerBounds(
       isStart: isStart,
-      start: course.startDate,
+      start: course.startDate ?? DateTime.now(),
       completion: course.completionDate,
     );
     final picked = await showAppDatePicker(
@@ -212,9 +212,27 @@ class _CourseDetailsCardEditorState
               leading: const Icon(Icons.calendar_today),
               title: Text(l10n.courses_label_startDate),
               subtitle: Text(
-                formatter.formatDate(_session.valueOf(courseStartDateField)),
+                _session.valueOf(courseStartDateField) == null
+                    ? l10n.trips_list_datesNotSet
+                    : formatter.formatDate(
+                        _session.valueOf(courseStartDateField)!,
+                      ),
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_session.valueOf(courseStartDateField) != null)
+                    IconButton(
+                      tooltip: l10n.trips_list_datesNotSet,
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => _session.set(
+                        courseStartDateField,
+                        null,
+                      ),
+                    ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
               onTap: () => _pickDate(isStart: true),
             ),
             SwitchListTile(

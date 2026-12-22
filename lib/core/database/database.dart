@@ -380,7 +380,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 462;
+  static const int currentSchemaVersion = 463;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -621,7 +621,7 @@ class AppDatabase extends _$AppDatabase {
   /// 442 are held until they update. Their own payloads still arrive here:
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
-  static const int minimumCompatibleSchemaVersion = 442;
+  static const int minimumCompatibleSchemaVersion = 463;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2201,6 +2201,10 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,
     // #5735); numbered 462: open #5962 claims 460 and #5975 461.
     462,
+    // v463: courses may be planned before their start date is known
+    // (issue #5677). The start date becomes nullable, so older readers are
+    // held below this floor.
+    463,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

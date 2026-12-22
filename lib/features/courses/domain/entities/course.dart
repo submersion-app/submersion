@@ -5,6 +5,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart'
     show calendarDaysBetween;
 
+const Object _keepCourseValue = Object();
+
 /// Represents a training course (e.g., "Advanced Open Water", "Rescue Diver")
 class Course extends Equatable {
   final String id;
@@ -13,7 +15,7 @@ class Course extends Equatable {
 
   /// A built-in agency's enum name or a custom agency id (issue #690).
   final String agency;
-  final DateTime startDate;
+  final DateTime? startDate;
   final DateTime? completionDate;
   final String? instructorId; // FK to buddy
   final String? instructorName; // Text fallback
@@ -36,7 +38,7 @@ class Course extends Equatable {
     required this.diverId,
     required this.name,
     required this.agency,
-    required this.startDate,
+    this.startDate,
     this.completionDate,
     this.instructorId,
     this.instructorName,
@@ -57,6 +59,9 @@ class Course extends Equatable {
   /// in progress here: the lists know only these two groups.
   bool get isInProgress => completionDate == null;
 
+  /// Whether this is a course being planned before its dates are known.
+  bool get isUndated => !isCompleted && startDate == null;
+
   /// Display name for the instructor
   String get instructorDisplay => instructorName ?? 'Unknown Instructor';
 
@@ -67,18 +72,19 @@ class Course extends Equatable {
   /// 3 training days (27, 28, 29), not 2.
   int? get durationDays {
     if (completionDate == null) return null;
-    final days = calendarDaysBetween(startDate, completionDate!) + 1;
+    if (startDate == null) return null;
+    final days = calendarDaysBetween(startDate!, completionDate!) + 1;
     return days > 0 ? days : null;
   }
 
   /// Calendar days from [today] until the course starts: 0 on the day,
   /// negative once it began.
-  int daysUntilStartFrom(DateTime today) =>
-      calendarDaysBetween(today, startDate);
+  int? daysUntilStartFrom(DateTime today) =>
+      startDate == null ? null : calendarDaysBetween(today, startDate!);
 
   /// Whether the course has yet to start on [today].
   bool isUpcomingOn(DateTime today) =>
-      !isCompleted && daysUntilStartFrom(today) > 0;
+      !isCompleted && (daysUntilStartFrom(today) ?? 0) > 0;
 
   /// Whether the course has yet to start.
   bool get isUpcoming => isUpcomingOn(clock.now());
@@ -89,7 +95,7 @@ class Course extends Equatable {
     String? diverId,
     String? name,
     String? agency,
-    DateTime? startDate,
+    Object? startDate = _keepCourseValue,
     DateTime? completionDate,
     String? instructorId,
     String? instructorName,
@@ -107,7 +113,9 @@ class Course extends Equatable {
       diverId: diverId ?? this.diverId,
       name: name ?? this.name,
       agency: agency ?? this.agency,
-      startDate: startDate ?? this.startDate,
+      startDate: identical(startDate, _keepCourseValue)
+          ? this.startDate
+          : startDate as DateTime?,
       completionDate: completionDate ?? this.completionDate,
       instructorId: instructorId ?? this.instructorId,
       instructorName: instructorName ?? this.instructorName,
@@ -168,7 +176,7 @@ class Course extends Equatable {
       diverId: diverId,
       name: '',
       agency: CertificationAgency.padi.name,
-      startDate: now,
+      startDate: null,
       createdAt: now,
       updatedAt: now,
     );

@@ -67,6 +67,21 @@ void main() {
     ));
   });
 
+  test('an undated course has no invented timing', () {
+    final c = Course(
+      id: 'k1',
+      diverId: 'd1',
+      name: 'Rescue',
+      agency: 'padi',
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    final text = CourseStatusText(en, c, today: today);
+    expect(text.status, 'Not Dated Yet');
+    expect(text.timing, isNull);
+    expect(text.start('fake date'), 'Dates not set');
+  });
+
   test('reads the day it is given, not the clock', () {
     final late = withClock(
       Clock.fixed(DateTime(2026, 5, 28, 8)),

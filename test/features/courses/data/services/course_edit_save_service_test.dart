@@ -139,7 +139,7 @@ void main() {
     ),
     'start date': (
       sql: 'UPDATE courses SET start_date = 5000',
-      kept: (c) => c.startDate.millisecondsSinceEpoch == 5000,
+      kept: (c) => c.startDate?.millisecondsSinceEpoch == 5000,
     ),
     'completion date': (
       sql: 'UPDATE courses SET completion_date = 9000',

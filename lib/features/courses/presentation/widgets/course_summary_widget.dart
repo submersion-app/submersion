@@ -179,7 +179,10 @@ class CourseSummaryWidget extends ConsumerWidget {
         if (a.isInProgress && !b.isInProgress) return -1;
         if (!a.isInProgress && b.isInProgress) return 1;
         // Then by start date descending
-        return b.startDate.compareTo(a.startDate);
+        if (a.startDate == null && b.startDate == null) return 0;
+        if (a.startDate == null) return 1;
+        if (b.startDate == null) return -1;
+        return b.startDate!.compareTo(a.startDate!);
       });
     final previewCourses = sortedCourses.take(3).toList();
 

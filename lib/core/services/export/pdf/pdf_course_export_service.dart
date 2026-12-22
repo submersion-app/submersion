@@ -120,7 +120,9 @@ class PdfCourseExportService {
                     pw.SizedBox(height: 10),
                     _buildInfoRow(
                       l10n.pdf_startDate,
-                      localDates.date(course.startDate),
+                      course.startDate == null
+                          ? l10n.trips_list_datesNotSet
+                          : localDates.date(course.startDate!),
                     ),
                     if (course.completionDate != null)
                       _buildInfoRow(

@@ -51,6 +51,21 @@ void main() {
       });
     });
 
+    test('an undated course is a plan, not an upcoming course', () {
+      final course = Course(
+        id: 'c1',
+        diverId: 'd1',
+        name: 'Rescue',
+        agency: CertificationAgency.padi.name,
+        createdAt: midnight,
+        updatedAt: midnight,
+      );
+      expect(course.isUndated, isTrue);
+      expect(course.isInProgress, isTrue);
+      expect(course.daysUntilStartFrom(midnight), isNull);
+      expect(course.isUpcomingOn(midnight), isFalse);
+    });
+
     test('counts over a clock change', () {
       withClock(Clock.fixed(DateTime(2026, 3, 28, 12)), () {
         expect(

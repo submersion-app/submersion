@@ -305,7 +305,7 @@ class CourseRepository {
               diverId: Value(course.diverId),
               name: Value(course.name),
               agency: Value(course.agency),
-              startDate: Value(course.startDate.millisecondsSinceEpoch),
+              startDate: Value(course.startDate?.millisecondsSinceEpoch),
               completionDate: Value(
                 course.completionDate?.millisecondsSinceEpoch,
               ),
@@ -355,7 +355,7 @@ class CourseRepository {
             CoursesCompanion(
               name: Value(course.name),
               agency: Value(course.agency),
-              startDate: Value(course.startDate.millisecondsSinceEpoch),
+              startDate: Value(course.startDate?.millisecondsSinceEpoch),
               completionDate: Value(
                 course.completionDate?.millisecondsSinceEpoch,
               ),
@@ -604,7 +604,7 @@ class CourseRepository {
       diverId: row.diverId,
       name: row.name,
       agency: row.agency,
-      startDate: DateTime.fromMillisecondsSinceEpoch(row.startDate),
+      startDate: _parseDateTime(row.startDate),
       completionDate: _parseDateTime(row.completionDate),
       instructorId: row.instructorId,
       instructorName: row.instructorName,
@@ -625,9 +625,7 @@ class CourseRepository {
       diverId: row.data['diver_id'] as String,
       name: row.data['name'] as String,
       agency: row.data['agency'] as String,
-      startDate: DateTime.fromMillisecondsSinceEpoch(
-        row.data['start_date'] as int,
-      ),
+      startDate: _parseDateTime(row.data['start_date'] as int?),
       completionDate: _parseDateTime(row.data['completion_date'] as int?),
       instructorId: row.data['instructor_id'] as String?,
       instructorName: row.data['instructor_name'] as String?,

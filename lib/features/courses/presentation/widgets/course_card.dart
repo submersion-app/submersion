@@ -48,7 +48,9 @@ class CourseCard extends ConsumerWidget {
     ref.watch(certificationCatalogSyncProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final formatter = ref.watch(unitFormatterProvider);
-    final startDateStr = formatter.formatDate(course.startDate);
+    final startDateStr = course.startDate == null
+        ? context.l10n.trips_list_datesNotSet
+        : formatter.formatDate(course.startDate!);
     final agencyName = context.certificationCatalog
         .agency(course.agency)
         .localizedName(context.l10n);

@@ -95,7 +95,9 @@ extension _CourseDetailSections on _CourseDetailContent {
               _buildDetailRow(
                 context,
                 context.l10n.courses_label_startDate,
-                formatter.formatDate(course.startDate),
+                course.startDate == null
+                    ? context.l10n.trips_list_datesNotSet
+                    : formatter.formatDate(course.startDate!),
                 Icons.calendar_today,
               ),
               if (course.completionDate != null)

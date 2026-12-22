@@ -74,5 +74,11 @@ extension RungsFromV454 on AppDatabase {
     // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
+
+    // v463 (issue #5677): a course may be planned before its start date is
+    // known. Existing dates are preserved; the nullable schema is reasserted
+    // in beforeOpen for databases that skipped this numbered rung.
+    if (from < 463) await _assertUndatedCoursesSchema();
+    if (from < 463) await reportProgress();
   }
 }
