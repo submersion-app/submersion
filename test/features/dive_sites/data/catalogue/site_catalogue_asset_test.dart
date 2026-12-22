@@ -379,22 +379,19 @@ void main() {
     }
   });
 
-  test('the researched cenote additions retain their requested names', () {
+  test('the OpenCaves additions retain their source names', () {
     const expectedNames = {
-      'curated_mexico_carwash': 'Cenote Car Wash (Aktun Ha)',
-      'curated_mexico_chan_aktun_ha': "Chan Aktun Ha (Regina's Backdoor)",
-      'curated_mexico_concha': 'Cenote Concha (Aktun-Hu)',
-      'curated_mexico_hatzutz_actun': 'Cenote Hatzutz Actun (Hatzutz Aktun)',
-      'curated_mexico_kalimba': 'Cenote Kalimba (Calimba)',
-      'curated_mexico_pedrin_fenomeno':
-          'Cenote Pedrín Fenómeno (Pedrin Phenomenon)',
-      'curated_mexico_tak_be_lum': "Cenote Tak Be Lum (Taak Be Lu'um)",
-      'curated_mexico_xulo': 'Cenote Xulo (Dzulo)',
-      'curated_mexico_caracol': 'Cenote Caracol (Dzonot Tucha)',
-      'curated_mexico_chun_ya': 'Cenote Chun-Ya',
-      'curated_mexico_otoch_ha': 'Cenote Otoch Ha (Nariz)',
-      'curated_mexico_outland': 'Cenote Outland',
-      'curated_mexico_white_river': 'Cenote White River',
+      'curated_mexico_caracol': 'Caracol',
+      'curated_mexico_chan_aktun_ha': 'Chac Àaktun Ja',
+      'curated_mexico_chan_hol': 'Chan Hol',
+      'curated_mexico_chun_ya': 'Chun-Ya',
+      'curated_mexico_concha': 'Concha',
+      'curated_mexico_hatzutz_actun': 'Hatzutz Actun',
+      'curated_mexico_otoch_ha': 'Nariz',
+      'curated_mexico_outland': 'Outland',
+      'curated_mexico_pedrin_fenomeno': 'Fenomeno',
+      'curated_mexico_white_river': 'White River',
+      'curated_mexico_xulo': 'Dzulo',
     };
 
     for (final MapEntry(:key, :value) in expectedNames.entries) {
