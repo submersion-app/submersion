@@ -225,10 +225,7 @@ class _CourseDetailsCardEditorState
                     IconButton(
                       tooltip: l10n.trips_list_datesNotSet,
                       icon: const Icon(Icons.clear),
-                      onPressed: () => _session.set(
-                        courseStartDateField,
-                        null,
-                      ),
+                      onPressed: () => _session.set(courseStartDateField, null),
                     ),
                   const Icon(Icons.chevron_right),
                 ],
