@@ -27,6 +27,7 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/domain/models/entry_exit_suggestion.dart';
 import 'package:submersion/features/dive_sites/domain/utils/location_options.dart';
@@ -60,6 +61,10 @@ class SiteFilterState {
   final domain.SiteDifficulty? difficulty;
   final double? minDepth;
   final double? maxDepth;
+
+  /// Inclusive altitude bounds in metres (#5783).
+  final double? minAltitude;
+  final double? maxAltitude;
   final double? minRating;
   final bool? hasCoordinates;
   final bool? hasDives;
@@ -87,6 +92,8 @@ class SiteFilterState {
     this.difficulty,
     this.minDepth,
     this.maxDepth,
+    this.minAltitude,
+    this.maxAltitude,
     this.minRating,
     this.hasCoordinates,
     this.hasDives,
@@ -103,6 +110,8 @@ class SiteFilterState {
       difficulty != null ||
       minDepth != null ||
       maxDepth != null ||
+      minAltitude != null ||
+      maxAltitude != null ||
       minRating != null ||
       hasCoordinates != null ||
       hasDives != null ||
@@ -117,6 +126,8 @@ class SiteFilterState {
     domain.SiteDifficulty? difficulty,
     double? minDepth,
     double? maxDepth,
+    double? minAltitude,
+    double? maxAltitude,
     double? minRating,
     bool? hasCoordinates,
     bool? hasDives,
@@ -130,6 +141,8 @@ class SiteFilterState {
     bool clearDifficulty = false,
     bool clearMinDepth = false,
     bool clearMaxDepth = false,
+    bool clearMinAltitude = false,
+    bool clearMaxAltitude = false,
     bool clearMinRating = false,
     bool clearHasCoordinates = false,
     bool clearHasDives = false,
@@ -143,6 +156,8 @@ class SiteFilterState {
       difficulty: clearDifficulty ? null : (difficulty ?? this.difficulty),
       minDepth: clearMinDepth ? null : (minDepth ?? this.minDepth),
       maxDepth: clearMaxDepth ? null : (maxDepth ?? this.maxDepth),
+      minAltitude: clearMinAltitude ? null : (minAltitude ?? this.minAltitude),
+      maxAltitude: clearMaxAltitude ? null : (maxAltitude ?? this.maxAltitude),
       minRating: clearMinRating ? null : (minRating ?? this.minRating),
       hasCoordinates: clearHasCoordinates
           ? null
@@ -166,6 +181,8 @@ class SiteFilterState {
           other.difficulty == difficulty &&
           other.minDepth == minDepth &&
           other.maxDepth == maxDepth &&
+          other.minAltitude == minAltitude &&
+          other.maxAltitude == maxAltitude &&
           other.minRating == minRating &&
           other.hasCoordinates == hasCoordinates &&
           other.hasDives == hasDives &&
@@ -181,6 +198,8 @@ class SiteFilterState {
     difficulty,
     minDepth,
     maxDepth,
+    minAltitude,
+    maxAltitude,
     minRating,
     hasCoordinates,
     hasDives,
@@ -194,6 +213,7 @@ class SiteFilterState {
   String toString() =>
       'SiteFilterState(country: $country, region: $region, '
       'difficulty: $difficulty, depth: $minDepth..$maxDepth, '
+      'altitude: $minAltitude..$maxAltitude, '
       'minRating: $minRating, hasCoordinates: $hasCoordinates, '
       'hasDives: $hasDives, types: $siteTypeIds, tags: $tagIds, '
       'query: $query, libraryId: $libraryId)';
@@ -463,18 +483,6 @@ final siteSearchWithDiveCountProvider =
           byId[site.id] ?? SiteWithDiveCount(site: site, diveCount: 0),
       ];
     });
-
-/// Dive count for a specific site
-final siteDiveCountProvider = FutureProvider.family<int, String>((
-  ref,
-  siteId,
-) async {
-  final sitesWithCounts = await ref.watch(sitesWithCountsProvider.future);
-  final siteWithCount = sitesWithCounts
-      .where((s) => s.site.id == siteId)
-      .firstOrNull;
-  return siteWithCount?.diveCount ?? 0;
-});
 
 /// The entry/exit pairing most often logged at [siteId], or null when the
 /// site has no dives that record an entry method (issue #1104).
@@ -792,10 +800,11 @@ class SiteListNotifier
     _ref.invalidate(sitesWithCountsProvider);
     _ref.invalidate(divesProvider);
     _ref.invalidate(diveListNotifierProvider);
+    _ref.invalidate(siteDiveSummariesProvider);
 
     for (final siteId in siteIds) {
       _ref.invalidate(siteProvider(siteId));
-      _ref.invalidate(siteDiveCountProvider(siteId));
+      _ref.invalidate(siteLogbookDiveCountProvider(siteId));
       _ref.invalidate(siteExpectedSpeciesProvider(siteId));
       _ref.invalidate(siteExpectedSpeciesNotifierProvider(siteId));
       _ref.invalidate(siteSpottedSpeciesProvider(siteId));

@@ -77,6 +77,22 @@ void main() {
     expect(gases.any((g) => (g.fO2 - 1.0).abs() < 1e-9), isTrue);
   });
 
+  test('decoStageOnly keeps a surface supply hose as the floor (#5753)', () {
+    const bailout = DiveTank(
+      id: 'b',
+      gasMix: GasMix(o2: 32),
+      role: TankRole.bailout,
+    );
+    const hose = DiveTank(id: 'h', order: 1, role: TankRole.surfaceSupply);
+    final gases = buildAvailableGases(
+      _diveWith([bailout, hose]),
+      maxPpO2: 1.6,
+      gasSet: AscentGasSet.decoStageOnly,
+    );
+    expect(gases.any((g) => (g.fO2 - 0.21).abs() < 1e-9), isTrue);
+    expect(gases.any((g) => (g.fO2 - 0.32).abs() < 1e-9), isTrue);
+  });
+
   group('a twin set (issue #3374)', () {
     const twinAir = DiveTank(
       id: 't1',

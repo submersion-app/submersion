@@ -368,7 +368,8 @@ void main() {
       );
     });
 
-    test('toggleFavorite flips the flag and refreshes the list', () async {
+    test('setFavorite saves the favourite and refreshes the buddy '
+        '(issue #5298)', () async {
       final diver = await seedCurrentDiver();
       final buddy = await buddyRepo.createBuddy(
         _makeBuddy(name: 'Fave Buddy', diverId: diver.id),
@@ -376,13 +377,26 @@ void main() {
 
       final container = makeContainer();
       addTearDown(container.dispose);
+      expect(
+        (await container.read(buddyByIdProvider(buddy.id).future))!.isFavorite,
+        isFalse,
+      );
 
       await container
           .read(buddyListNotifierProvider.notifier)
-          .toggleFavorite(buddy.id);
+          .setFavorite(buddy.id, true);
 
-      final updated = await buddyRepo.getBuddyById(buddy.id);
-      expect(updated!.isFavorite, isTrue);
+      expect((await buddyRepo.getBuddyById(buddy.id))!.isFavorite, isTrue);
+      expect(
+        (await container.read(buddyByIdProvider(buddy.id).future))!.isFavorite,
+        isTrue,
+      );
+
+      await container
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorite(buddy.id, false);
+
+      expect((await buddyRepo.getBuddyById(buddy.id))!.isFavorite, isFalse);
     });
   });
 

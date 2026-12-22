@@ -102,4 +102,34 @@ void main() {
     expect(counts.solo, 0);
     expect(counts.notRecorded, 0);
   });
+
+  test('each buddy carries the date of the latest shared dive', () async {
+    await buddyWithDives('anna', dives: 1);
+    final later = DateTime.utc(2026, 4, 3, 8);
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion(
+            id: const Value('anna-late'),
+            diveDateTime: Value(later.millisecondsSinceEpoch),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+    await db
+        .into(db.diveBuddies)
+        .insert(
+          DiveBuddiesCompanion(
+            id: const Value('anna-late-link'),
+            diveId: const Value('anna-late'),
+            buddyId: const Value('anna'),
+            createdAt: Value(now),
+          ),
+        );
+
+    final top = await repository.getTopBuddies();
+
+    expect(top.single.count, 2);
+    expect(top.single.date, later);
+  });
 }

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/data/services/contact_photo_loader.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/services/name_suffix_split.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_edit_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/contact_import_support.dart';
@@ -9,9 +12,11 @@ import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The buddy header block's editor (issue #4527, phase 3): the photo, the
-/// name, which is required, and the favourite star.
+/// name, which is required, its optional suffix (issue #5795), and the
+/// favourite star.
 class BuddyHeaderCardEditor extends StatefulWidget {
   const BuddyHeaderCardEditor({super.key, required this.session});
 
@@ -31,10 +36,25 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
     parse: FieldValue<String>.new,
   );
 
+  late final _suffix = FieldTextBinding<Buddy, String?>(
+    session: _session,
+    field: buddyNameSuffixField,
+    format: (v) => v ?? '',
+    parse: FieldValue<String?>.new,
+  );
+
   @override
   void dispose() {
     _name.dispose();
+    _suffix.dispose();
     super.dispose();
+  }
+
+  /// Moves a trailing bracketed hint out of the name into the suffix, as an
+  /// ordinary edit the diver then saves (issue #5795).
+  void _moveToSuffix(({String name, String suffix}) split) {
+    _session.set(buddyNameField, split.name);
+    _session.set(buddyNameSuffixField, split.suffix);
   }
 
   Future<void> _pickPhoto() async {
@@ -57,6 +77,10 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
       builder: (context, _) {
         final name = _session.valueOf(buddyNameField);
         final favorite = _session.valueOf(buddyFavoriteField);
+        // Offered only while the suffix is empty, so it never overwrites one.
+        final split = _session.valueOf(buddyNameSuffixField) == null
+            ? splitTrailingSuffix(name)
+            : null;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -109,7 +133,7 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
                   child: TextField(
                     key: const ValueKey('buddy-edit-name'),
                     controller: _name.controller,
-                    autofocus: true,
+                    autofocus: RecordCardFrameScope.autofocusOf(context),
                     textCapitalization: TextCapitalization.words,
                     decoration: InputDecoration(
                       labelText: l10n.buddies_field_nameRequired,
@@ -133,6 +157,30 @@ class _BuddyHeaderCardEditorState extends State<BuddyHeaderCardEditor> {
                   onPressed: () => _session.set(buddyFavoriteField, !favorite),
                 ),
               ],
+            ),
+            if (split != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const ValueKey('buddy-edit-move-to-suffix'),
+                  icon: const Icon(Icons.call_split),
+                  label: Text(l10n.buddies_edit_moveToSuffix(split.suffix)),
+                  onPressed: () => _moveToSuffix(split),
+                ),
+              ),
+            const SizedBox(height: Spacing.s12),
+            TextField(
+              key: const ValueKey('buddy-edit-name-suffix'),
+              controller: _suffix.controller,
+              textCapitalization: TextCapitalization.words,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(buddyNameSuffixMaxLength),
+              ],
+              decoration: InputDecoration(
+                labelText: l10n.buddies_field_nameSuffix,
+                prefixIcon: const Icon(Icons.label_outline),
+                helperText: l10n.buddies_field_nameSuffix_hint,
+              ),
             ),
           ],
         );

@@ -15,6 +15,17 @@ typedef DecimatedCurveIndices = List<int> Function(List<num> values);
 /// Signature of `_DiveProfileChartState._decimatedNullableCurveIndices`.
 typedef DecimatedNullableCurveIndices = List<int> Function(List<int?> curve);
 
+/// Signature of `_DiveProfileChartState._gappedCurveIndices`: decimated
+/// indices of the samples a curve with gaps has.
+typedef GappedCurveIndices = List<int> Function(List<num?> curve);
+
+/// [spots] with a break before the next spot, unless it already ends in one.
+void _addBreak(List<FlSpot> spots) {
+  if (spots.isNotEmpty && spots.last != FlSpot.nullSpot) {
+    spots.add(FlSpot.nullSpot);
+  }
+}
+
 /// Signature of `_DiveProfileChartState._withFlatSurfaceLeadIn`.
 typedef WithFlatSurfaceLeadIn = List<FlSpot> Function(List<FlSpot> spots);
 
@@ -184,28 +195,33 @@ LineChartBarData buildCeilingLine(
 LineChartBarData buildNdlLine(
   Color color,
   MetricBand band,
-  List<int> ndlCurve,
+  List<int?> ndlCurve,
   List<DiveProfilePoint> profile,
-  DecimatedCurveIndices decimatedCurveIndices,
+  GappedCurveIndices curveIndices,
   WithFlatSurfaceLeadIn withFlatSurfaceLeadIn,
 ) {
   // Map NDL to chart: max NDL (~60 min) at top, 0 at bottom
   final maxNdlSeconds = ProfileMetricBands.ndl.fixedMax;
 
   final spots = <FlSpot>[];
-  for (final i in decimatedCurveIndices(ndlCurve)) {
+  var previous = -1;
+  for (final i in curveIndices(ndlCurve)) {
+    // A gap in the computer's readings breaks the line too.
+    if (previous >= 0 && gtrGapBetween(ndlCurve, previous, i)) {
+      _addBreak(spots);
+    }
+    previous = i;
     // Draw NDL only while there is actually no-deco time left. Once it is
     // spent (zero, or negative in deco) the line simply ends -- a flat line
     // pinned at zero through the deco phase carries no information. A null
     // spot breaks the series so it does not bridge straight across the gap.
-    if (ndlCurve[i] <= 0) {
-      if (spots.isNotEmpty && spots.last != FlSpot.nullSpot) {
-        spots.add(FlSpot.nullSpot);
-      }
+    final value = ndlCurve[i]!;
+    if (value <= 0) {
+      _addBreak(spots);
       continue;
     }
     // Clamp values > 60 min to the top of the display range.
-    final ndl = ndlCurve[i].clamp(0, maxNdlSeconds.toInt()).toDouble();
+    final ndl = value.clamp(0, maxNdlSeconds.toInt()).toDouble();
     final normalized = ndl / maxNdlSeconds;
     final yValue = band.mapNormalized(normalized);
     spots.add(FlSpot(profile[i].timestamp.toDouble(), -yValue));
@@ -436,10 +452,10 @@ LineChartBarData buildMeanDepthLine(
 LineChartBarData buildTtsLine(
   Color color,
   MetricBand band,
-  List<int> ttsCurve,
+  List<int?> ttsCurve,
   double ttsMaxScale,
   List<DiveProfilePoint> profile,
-  DecimatedCurveIndices decimatedCurveIndices,
+  GappedCurveIndices curveIndices,
   WithFlatSurfaceLeadIn withFlatSurfaceLeadIn,
   SeriesGetsLeadIn seriesGetsLeadIn,
 ) {
@@ -447,8 +463,13 @@ LineChartBarData buildTtsLine(
   final maxTtsSeconds = ttsMaxScale;
 
   final spots = <FlSpot>[];
-  for (final i in decimatedCurveIndices(ttsCurve)) {
-    final tts = ttsCurve[i].toDouble().clamp(0, maxTtsSeconds);
+  var previous = -1;
+  for (final i in curveIndices(ttsCurve)) {
+    if (previous >= 0 && gtrGapBetween(ttsCurve, previous, i)) {
+      _addBreak(spots);
+    }
+    previous = i;
+    final tts = ttsCurve[i]!.toDouble().clamp(0, maxTtsSeconds);
     final normalized = tts / maxTtsSeconds;
     final yValue = band.mapNormalized(normalized);
     spots.add(FlSpot(profile[i].timestamp.toDouble(), -yValue));
@@ -530,10 +551,10 @@ LineChartBarData buildGtrLine(
 LineChartBarData buildCnsLine(
   Color color,
   MetricBand band,
-  List<double> cnsCurve,
+  List<double?> cnsCurve,
   double cnsMaxScale,
   List<DiveProfilePoint> profile,
-  DecimatedCurveIndices decimatedCurveIndices,
+  GappedCurveIndices curveIndices,
   WithFlatSurfaceLeadIn withFlatSurfaceLeadIn,
   SeriesGetsLeadIn seriesGetsLeadIn,
 ) {
@@ -541,8 +562,13 @@ LineChartBarData buildCnsLine(
   final maxCns = cnsMaxScale;
 
   final spots = <FlSpot>[];
-  for (final i in decimatedCurveIndices(cnsCurve)) {
-    final cns = cnsCurve[i].clamp(minCns, maxCns);
+  var previous = -1;
+  for (final i in curveIndices(cnsCurve)) {
+    if (previous >= 0 && gtrGapBetween(cnsCurve, previous, i)) {
+      _addBreak(spots);
+    }
+    previous = i;
+    final cns = cnsCurve[i]!.clamp(minCns, maxCns);
     final yValue = band.map(cns, minCns, maxCns);
     spots.add(FlSpot(profile[i].timestamp.toDouble(), -yValue));
   }

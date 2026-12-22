@@ -16,6 +16,8 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/services/url_metadata_extractor.dart';
@@ -59,9 +61,21 @@ class NetworkInsertRequest {
     this.siteId,
     this.equipmentId,
     this.observationId,
+    this.tripId,
+    this.diveCenterId,
+    this.id,
+    this.unplaced = false,
   }) : assert(
-         [diveId, siteId, equipmentId].where((id) => id != null).length == 1,
-         'exactly one of diveId / siteId / equipmentId',
+         [
+               diveId,
+               siteId,
+               equipmentId,
+               tripId,
+               diveCenterId,
+             ].where((id) => id != null).length ==
+             (unplaced ? 0 : 1),
+         'exactly one of diveId / siteId / equipmentId / tripId / '
+         'diveCenterId, or none when unplaced',
        );
 
   final ResolvedNetworkMedia media;
@@ -71,6 +85,34 @@ class NetworkInsertRequest {
   /// A gear photo's item and check-in (issue #3355).
   final String? equipmentId;
   final String? observationId;
+
+  /// The trip the photo belongs to itself, with no dive (issue #1746).
+  final String? tripId;
+
+  /// A dive center's own photo (issue #1744).
+  final String? diveCenterId;
+
+  /// Kept in the library with no dive, site or gear (issue #5122): the row
+  /// goes in with `retain_in_library` set.
+  final bool unplaced;
+
+  /// The id the row is written under; a fresh one when null. A sitting that
+  /// holds the request until Save sets it (issue #4527), so the photo it
+  /// draws meanwhile is the row Save writes.
+  final String? id;
+
+  /// This request, written under [id].
+  NetworkInsertRequest withId(String id) => NetworkInsertRequest(
+    media: media,
+    diveId: diveId,
+    siteId: siteId,
+    equipmentId: equipmentId,
+    observationId: observationId,
+    tripId: tripId,
+    diveCenterId: diveCenterId,
+    id: id,
+    unplaced: unplaced,
+  );
 }
 
 /// Metadata fetch and row insert for HTTP(S) media, as two separate calls.
@@ -145,7 +187,9 @@ class NetworkFetchPipeline {
 
   /// Inserts one row per request, already linked. A failed fetch still
   /// gets its row (orphaned, with a diagnostics record) because the caller
-  /// chose a target for it; nothing here ever inserts an unlinked row.
+  /// chose a target for it. Nothing here inserts an unlinked row unless the
+  /// diver kept it with no place ([NetworkInsertRequest.unplaced]), which
+  /// marks it `retain_in_library`.
   ///
   /// Manifest-supplied fields take precedence over extracted ones: the feed
   /// publisher has more context than EXIF inference does.
@@ -159,7 +203,7 @@ class NetworkFetchPipeline {
       final media = request.media;
       final entry = media.entry;
       final result = media.result;
-      final id = _uuid.v4();
+      final id = request.id ?? _uuid.v4();
       await _db
           .into(_db.media)
           .insert(
@@ -171,9 +215,7 @@ class NetworkFetchPipeline {
               subscriptionId: Value(entry == null ? null : subscriptionId),
               entryKey: Value(entry?.entryKey),
               url: Value(result?.url ?? media.uri.toString()),
-              diveId: Value(request.diveId),
-              siteId: Value(request.siteId),
-              equipmentId: Value(request.equipmentId),
+              retainInLibrary: Value(request.unplaced),
               observationId: Value(request.observationId),
               latitude: Value(entry?.latitude ?? result?.lat),
               longitude: Value(entry?.longitude ?? result?.lon),
@@ -182,6 +224,7 @@ class NetworkFetchPipeline {
               height: Value(entry?.height ?? result?.height),
               durationSeconds: Value(entry?.durationSeconds),
               caption: Value(entry?.caption),
+              originalFilename: Value(entry?.filename),
               isOrphaned: Value(media.failed),
               lastVerifiedAt: Value(media.failed ? null : nowMillis),
               createdAt: nowMillis,
@@ -200,7 +243,20 @@ class NetworkFetchPipeline {
               ),
             );
       }
-      // The link is part of the row from its first synced version.
+      // The owner link lands with the row (issue #5272).
+      await MediaOwnerLinkRepository(
+        db: _db,
+        syncRepository: _syncRepository,
+      ).addAll(
+        id,
+        MediaOwners.fromColumns(
+          diveId: request.diveId,
+          siteId: request.siteId,
+          equipmentId: request.equipmentId,
+          tripId: request.tripId,
+          diveCenterId: request.diveCenterId,
+        ),
+      );
       await _syncRepository.markRecordPending(
         entityType: 'media',
         recordId: id,
@@ -315,17 +371,20 @@ class _FillSpec {
   _FillSpec({required this.uri}) : entry = null, skipExtract = false;
 
   /// The extractor populates `takenAt`, `width`, `height`, and `lat`/`lon`.
-  /// The skip is safe iff the manifest already provided all of those;
-  /// partial prefill still goes through extraction, with manifest fields
-  /// winning at insert time.
+  /// The skip is safe iff the manifest already provided all of those, or
+  /// declared itself complete ([ManifestEntry.metadataComplete]): a source
+  /// that never has GPS would otherwise download every original. Partial
+  /// prefill still goes through extraction, with manifest fields winning at
+  /// insert time.
   _FillSpec.fromManifest({required this.uri, required ManifestEntry entry})
     : entry = entry,
       skipExtract =
-          entry.takenAt != null &&
-          entry.width != null &&
-          entry.height != null &&
-          entry.latitude != null &&
-          entry.longitude != null;
+          entry.metadataComplete ||
+          (entry.takenAt != null &&
+              entry.width != null &&
+              entry.height != null &&
+              entry.latitude != null &&
+              entry.longitude != null);
 
   final Uri uri;
   final ManifestEntry? entry;

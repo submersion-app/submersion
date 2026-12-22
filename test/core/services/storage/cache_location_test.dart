@@ -89,6 +89,42 @@ void main() {
       expect(location.pdfThumbnails.path, inCache(['pdf_thumbnails']));
     });
 
+    test(
+      'kept copies live in support, out of the OS cache, on a phone',
+      () async {
+        final location = await phone();
+
+        expect(location.mediaKept.path, inSupport(['media_kept']));
+        expect(
+          p.isWithin(location.mediaPools.path, location.mediaKept.path),
+          isFalse,
+        );
+      },
+    );
+
+    // The app's own folder, never the system's shared temporary one, which
+    // a hardened macOS build is denied (issue #509) and other Linux users
+    // share.
+    test(
+      'videos downloaded for a scan sit with the regenerable caches',
+      () async {
+        expect((await phone()).scanVideos.path, inCache(['scan_videos']));
+        expect((await desktop()).scanVideos.path, inSupport(['scan_videos']));
+      },
+    );
+
+    test('lake tiles are a cache; offline lakes and the lake pack coverage '
+        'live in support (#1511)', () async {
+      final location = await phone();
+      expect(location.lakeTiles.path, inCache(['lake_tiles']));
+      expect(location.lakeOffline.path, inSupport(['lake_offline']));
+      expect(location.lakePack.path, inSupport(['lake_pack']));
+    });
+
+    test('kept copies live in support on desktop too', () async {
+      expect((await desktop()).mediaKept.path, inSupport(['media_kept']));
+    });
+
     test('desktop keeps everything under support and never asks for the cache '
         'directory', () async {
       final location = await desktop();

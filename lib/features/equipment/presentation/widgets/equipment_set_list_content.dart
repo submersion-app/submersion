@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/presentation/pages/equipment_set_edit_routes.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_set_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_bar.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_set_tile.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
 /// Content widget for the equipment set list, used in master-detail layout.
@@ -99,7 +101,7 @@ class EquipmentSetListContent extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: () => context.push('/equipment/sets/new'),
+              onPressed: () => openNewEquipmentSet(context),
               icon: const Icon(Icons.add),
               label: Text(
                 context.l10n.equipment_sets_emptyState_createFirstButton,
@@ -125,9 +127,9 @@ class EquipmentSetListContent extends ConsumerWidget {
     }
 
     return RefreshIndicator(
-      onRefresh: () async {
+      onRefresh: AppHaptics.of(context).refreshing(() async {
         ref.read(equipmentSetListNotifierProvider.notifier).refresh();
-      },
+      }),
       child: KeyboardListNavigator(
         keys: [for (final s in sets) s.id],
         currentKey: selectedId,

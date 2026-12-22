@@ -80,6 +80,7 @@ void main() {
     final shared = {
       ...EquipmentAttributeCatalog.universal,
       ...EquipmentAttributeCatalog.purchase,
+      ...EquipmentAttributeCatalog.ownership,
       ...EquipmentAttributeCatalog.appearance,
     }.map((d) => d.key).toSet();
     List<String> keysFor(EquipmentType t) =>
@@ -103,6 +104,9 @@ void main() {
       expect(keysFor(EquipmentType.strobe), [
         'depth_rating_m',
         'guide_number_m',
+        // Firmware (issue #5104): a strobe's maker publishes updates.
+        'firmware_version',
+        'firmware_page_url',
       ]);
     });
 
@@ -164,7 +168,7 @@ void main() {
   });
 
   test('a video light shows the battery installed in it', () {
-    // The edit page offers a battery these hosts, and the detail page shows
+    // The Details editor offers a battery these hosts, and the page shows
     // the Children card for the same set, so the battery is never hidden.
     expect(childHostTypes, contains(EquipmentType.videoLight));
   });

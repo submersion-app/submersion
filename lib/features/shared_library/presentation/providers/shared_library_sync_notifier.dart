@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
@@ -80,18 +81,8 @@ class SharedLibrarySyncNotifier extends StateNotifier<SharedLibrarySyncState> {
     });
   }
 
-  Future<bool> _hasLocalWork() async {
-    for (final library in await _store.getLibraries()) {
-      if ((await _store.dirtySites(library.id)).isNotEmpty) return true;
-      final pending = await _store.suggestions(
-        library.id,
-        direction: SharedSiteSuggestion.outgoing,
-        status: SharedSiteSuggestion.pending,
-      );
-      if (pending.isNotEmpty) return true;
-    }
-    return false;
-  }
+  // Shared documents count too (issue #4713).
+  Future<bool> _hasLocalWork() => _store.hasLocalLibraryWork();
 
   /// Every library the active profile belongs to and that is connected on
   /// this device, one after the other. A call made while one runs is
@@ -178,7 +169,10 @@ class SharedLibrarySyncNotifier extends StateNotifier<SharedLibrarySyncState> {
     try {
       await backups.backUpIfDue(libraryId: m.libraryId, diverId: m.diverId);
     } catch (e) {
-      _log.warning('Automatic backup of ${m.libraryId} failed: $e');
+      _log.warning(
+        'Automatic backup of ${m.libraryId} failed: $e',
+        category: LogCategory.backup,
+      );
     }
   }
 

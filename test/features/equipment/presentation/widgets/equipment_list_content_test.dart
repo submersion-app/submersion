@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_location.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_group_header.dart';
@@ -21,12 +22,14 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_field.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_type_order.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_arranger.dart';
 import 'package:submersion/features/settings/data/repositories/app_settings_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_component.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
@@ -35,6 +38,9 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_a
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_query_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_fold_strip.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_part_row.dart';
+import 'package:submersion/features/equipment/presentation/widgets/assembly_row_frame.dart';
 import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_fold_header.dart';
 import 'package:submersion/features/settings/domain/list_arrangements.dart';
@@ -62,7 +68,9 @@ import '../../../../helpers/bulk_delete_contract.dart';
 import '../../../../helpers/keyboard_navigation_contract.dart';
 import '../../../../helpers/selection_contract.dart';
 
+part 'equipment_list_content_assembly.dart';
 part 'equipment_list_content_folds.dart';
+part 'equipment_list_content_hose_length.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -1812,9 +1820,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Detailed and compact both use EquipmentListTile for equipment.
+        // Compact mode draws the compact card (issue #5542).
         final tiles = tester
-            .widgetList<EquipmentListTile>(find.byType(EquipmentListTile))
+            .widgetList<CompactEquipmentListTile>(
+              find.byType(CompactEquipmentListTile),
+            )
             .toList();
         final alpha = tiles.firstWhere((t) => t.item.id == 'e1');
         final bravo = tiles.firstWhere((t) => t.item.id == 'e2');
@@ -2681,6 +2691,8 @@ void main() {
   });
 
   _foldableGroupTests();
+  _assemblyViewTests();
+  _hoseLengthSortTests();
 
   group('filter panel (#1274, PR #1435 review)', () {
     final items = [

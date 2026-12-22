@@ -1,14 +1,17 @@
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 
 /// The canonical rank of a role id expression in SQL, as
-/// `DiveRoleSet.compare` ranks it: built-in ids in [DiveRole.builtInIds]
-/// order, every other id after them, and the generic Buddy role last.
+/// `DiveRoleSet.compare` ranks it: Other Diver first, the other built-in ids
+/// in [DiveRole.builtInIds] order, every other id after them, and the
+/// generic Buddy role last.
 String _rankSql(String id) {
   final cases = StringBuffer();
   for (final (index, builtIn) in DiveRole.builtInIds.indexed) {
-    final rank = builtIn == DiveRole.buddyId
-        ? DiveRole.builtInIds.length + 1
-        : index;
+    final rank = switch (builtIn) {
+      DiveRole.otherDiverId => -1,
+      DiveRole.buddyId => DiveRole.builtInIds.length + 1,
+      _ => index,
+    };
     cases.write(" WHEN '$builtIn' THEN $rank");
   }
   return '(CASE $id$cases ELSE ${DiveRole.builtInIds.length} END)';
@@ -23,7 +26,8 @@ String diverRoleUnsetSql(String scalar) => "($scalar IS NULL OR $scalar = '')";
 /// A `SELECT` of the diver's own role ids on one dive (issue #4409), read by
 /// the same rule as `DiveRoleSet.resolve`: a null or blank [scalar] is no
 /// role; the `dive_diver_roles` rows count only when their normalized
-/// primary role is [scalar]; otherwise the set is [scalar] alone.
+/// primary role is [scalar] (Buddy dropped beside Other Diver, as
+/// `normalize` drops it); otherwise the set is [scalar] alone.
 ///
 /// [diveId] and [scalar] are SQL expressions for the dive's id and its
 /// `diver_role` column (`'{from}.id'` and `'{from}.diver_role'` inside a
@@ -31,6 +35,8 @@ String diverRoleUnsetSql(String scalar) => "($scalar IS NULL OR $scalar = '')";
 /// The result has one column, `role_id`, and binds no parameters.
 String diverRoleIdsOfDiveSql({required String diveId, required String scalar}) {
   const solo = DiveRole.soloId;
+  const buddy = DiveRole.buddyId;
+  const other = DiveRole.otherDiverId;
   final rows = 'FROM dive_diver_roles j WHERE j.dive_id = $diveId';
   // A row normalize keeps beside another role: Solo is dropped there.
   const kept = "j.role_id NOT IN ('', '$solo')";
@@ -46,9 +52,14 @@ String diverRoleIdsOfDiveSql({required String diveId, required String scalar}) {
       '(EXISTS (SELECT 1 $rows AND j.role_id = $scalar) '
       "AND ($scalar <> '$solo' OR NOT EXISTS (SELECT 1 $rows AND $kept)) "
       'AND NOT EXISTS (SELECT 1 $rows AND $kept AND $ranksBefore))';
+  // normalize drops Buddy beside Other Diver (#5361).
+  final buddyKept =
+      "(j.role_id <> '$buddy' OR NOT EXISTS (SELECT 1 FROM dive_diver_roles o "
+      "WHERE o.dive_id = $diveId AND o.role_id = '$other'))";
   return 'SELECT $scalar AS role_id WHERE $hasRole AND NOT $current '
       'UNION SELECT j.role_id AS role_id $rows AND $hasRole AND $current '
-      "AND j.role_id <> '' AND (j.role_id <> '$solo' OR $scalar = '$solo')";
+      "AND j.role_id <> '' AND (j.role_id <> '$solo' OR $scalar = '$solo') "
+      'AND $buddyKept';
 }
 
 /// Whether the `dive_roles` row [role] (a table alias) is one a dive owned

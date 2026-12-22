@@ -15,9 +15,6 @@ mixin _DiveCenterDetailPageEditing
   String recordIdOf(DiveCenter record) => record.id;
 
   @override
-  bool get hostsEditing => widget.unlockEditing;
-
-  @override
   bool openUnlockedOf(DiveCenterDetailPage widget) => widget.openUnlocked;
 
   @override
@@ -49,12 +46,16 @@ mixin _DiveCenterDetailPageEditing
     // Read now, so the Rental gear card shows the sitting's list once it
     // changes.
     diveCenterRentalList.load(session);
+    diveCenterPriceList.load(session);
+    diveCenterTagsList.load(session);
     holdDocumentLinks(
       session,
       container.read,
       owner: DocumentOwner(DocumentOwnerKind.diveCenter, session.stored.id),
       cardId: DiveCenterCardId.documents.name,
     );
+    // The center's own photos (issue #1744), held until Save.
+    holdDiveCenterPhotos(session, container.read);
   }
 
   /// Writes the sitting through the centre's save service: its changed
@@ -63,14 +64,20 @@ mixin _DiveCenterDetailPageEditing
   Future<void> saveSitting(EditSession<DiveCenter> session) async {
     // Read before the write: the page can be gone by the time it is done.
     final service = ref.read(diveCenterEditSaveServiceProvider);
-    final result = await service.save(
-      centerId: session.stored.id,
-      apply: session.applyTo,
-      changedCardIds: session.changedCardIds,
-      alsoWrite: session.hasHeldWrites ? session.runHeldWrites : null,
-      alsoWriteIsAChange: session.hasHeldChanges,
+    // A failed write takes back what the photo writes did outside the
+    // database (issue #1744).
+    final result = await undoMediaOnFailure(
+      session,
+      () => service.save(
+        centerId: session.stored.id,
+        apply: session.applyTo,
+        changedCardIds: session.changedCardIds,
+        alsoWrite: session.hasHeldWrites ? session.runHeldWrites : null,
+        alsoWriteIsAChange: session.hasHeldChanges,
+      ),
     );
     justSavedRecord = result?.after ?? session.working;
+    await diveCenterPhotosAfterCommit(session);
   }
 
   @override
@@ -108,32 +115,19 @@ mixin _DiveCenterDetailPageEditing
         controller.addedCardIds.contains(id.name);
   }
 
-  /// [child] as the card [id], framed for editing in place while the page
-  /// offers it; as it is otherwise.
-  Widget _framed(DiveCenterCardId id, Widget child) => hostsEditing
-      ? RecordCardFrame<DiveCenter>(
-          card: diveCenterEditCards[id]!,
-          child: child,
-        )
-      : child;
+  /// [child] as the card [id], framed for editing in place.
+  Widget _framed(DiveCenterCardId id, Widget child) =>
+      RecordCardFrame<DiveCenter>(card: diveCenterEditCards[id]!, child: child);
 
-  /// The pencil of the card [id], where the page edits in place.
-  Widget? _pencil(DiveCenterCardId id) => hostsEditing
-      ? RecordCardPencil(cardTitle: id.localizedDisplayName(context.l10n))
-      : null;
+  /// The pencil of the card [id].
+  Widget _pencil(DiveCenterCardId id) =>
+      RecordCardPencil(cardTitle: id.localizedDisplayName(context.l10n));
 
   /// [child], a section the page calculates, faded while unlocked.
-  Widget _calculated(Widget child) => hostsEditing
-      ? RecordCardFade<DiveCenter>(
-          reason: RecordCardFadeReason.calculated,
-          child: child,
-        )
-      : child;
-
-  /// The controller its operations wait on; none where the page edits
-  /// nothing in place, so they act as they always have.
-  RecordEditController<DiveCenter>? get _operationsController =>
-      hostsEditing ? editController : null;
+  Widget _calculated(Widget child) => RecordCardFade<DiveCenter>(
+    reason: RecordCardFadeReason.calculated,
+    child: child,
+  );
 
   /// The list pane's header row; while unlocked the shared pane header
   /// (Cancel, the title, the menu and Save) is laid over it. [stored] is
@@ -195,27 +189,11 @@ mixin _DiveCenterDetailPageEditing
             ),
             const SizedBox(width: 8),
           ],
-          if (hostsEditing) lockButton(center, compact: true),
-          IconButton(
-            icon: const Icon(Icons.edit_outlined, size: 20),
-            // Where the page edits in place, Edit unlocks it as the lock
-            // does.
-            onPressed: hostsEditing
-                ? () => editController.unlock(center)
-                : () {
-                    final state = GoRouterState.of(context);
-                    final currentPath = state.uri.path;
-                    context.go(
-                      '$currentPath?selected=${widget.centerId}&mode=edit',
-                    );
-                  },
-            tooltip: context.l10n.common_action_edit,
-          ),
+          lockButton(center, compact: true),
           _buildMoreMenu(context, center),
         ],
       ),
     );
-    if (!hostsEditing) return locked;
     return RecordPaneRow(
       locked: locked,
       unlocked: isSittingOpen
@@ -225,6 +203,8 @@ mixin _DiveCenterDetailPageEditing
   }
 
   Widget _buildMoreMenu(BuildContext context, DiveCenter center) {
+    // Nothing acts on a centre not yet created (plan 11, call 3).
+    if (isCreating) return const SizedBox.shrink();
     return PopupMenuButton<String>(
       onSelected: (value) async {
         if (value == kOpenInConnectionsAction) {
@@ -244,10 +224,10 @@ mixin _DiveCenterDetailPageEditing
         ),
         openInConnectionsMenuItem(context),
         // Delete is a whole-record operation, under the lock.
-        ...recordOperationMenuCaption<String>(context, _operationsController),
+        ...recordOperationMenuCaption<String>(context, editController),
         PopupMenuItem(
           value: 'delete',
-          enabled: recordOperationsAvailable(_operationsController),
+          enabled: recordOperationsAvailable(editController),
           child: Row(
             children: [
               Icon(
@@ -266,12 +246,8 @@ mixin _DiveCenterDetailPageEditing
     );
   }
 
-  /// Delete, through the sitting where the page edits in place.
+  /// Delete, through the sitting.
   void _requestDelete(BuildContext context, DiveCenter center) {
-    if (!hostsEditing) {
-      _delete(context, center);
-      return;
-    }
     recordOperationRunnerOf(editController, record: 'dive centre ${center.id}')(
       () => _delete(context, center),
     );

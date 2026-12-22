@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/shared/widgets/record_editing/unlock_record_editing_flag.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
+import 'package:submersion/core/theme/backdrop_color.dart';
+import 'package:submersion/core/theme/legible_hue.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/buddies/presentation/buddy_field_adapter_l10n.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
@@ -76,7 +81,10 @@ class BuddyListTile extends ConsumerWidget {
         ? null
         : context.certificationCatalog.agency(agencyId).primaryColor;
 
-    final adapter = BuddyFieldAdapter.withCatalog(context.certificationCatalog);
+    final adapter = localizedBuddyFieldAdapter(
+      context.certificationCatalog,
+      l10n,
+    );
     final slots = config.slots;
 
     String? slotText(BuddyField field) {
@@ -86,14 +94,48 @@ class BuddyListTile extends ConsumerWidget {
       return text.isEmpty || text == '--' ? null : text;
     }
 
-    final title =
-        slotText(resolveCardSlot(slots, 'title', BuddyField.buddyName)) ??
-        buddy.name;
+    final titleField = resolveCardSlot(slots, 'title', BuddyField.buddyName);
+    // The name draws its suffix muted after it (issue #5795), whether the
+    // title slot shows the name or falls back to it when its value is empty.
+    // Another slot's value is shown as it is.
+    final slotTitle = titleField == BuddyField.buddyName
+        ? null
+        : slotText(titleField);
+    final title = slotTitle ?? buddy.name;
+    final suffixSpan = slotTitle == null
+        ? buddyNameSuffixSpan(context, buddy.nameSuffix)
+        : null;
     final subtitleField = resolveCardSlot(slots, 'subtitle', BuddyField.email);
     final subtitle = slotText(subtitleField);
-    // A subtitle naming the country gets its flag, as a site row's does
-    // (issue #4457).
-    final flagBuddy = subtitleField == BuddyField.country ? buddy : null;
+    // The buddy's flag follows the name, as a trip's does, whatever the
+    // subtitle shows (issue #5542, in place of #5001's avatar badge), so the
+    // subtitle draws none and the row never shows two. With no country text
+    // to name there is no flag.
+    final country = buddy.country?.trim() ?? '';
+    final flagCode = country.isEmpty
+        ? null
+        : shownFlagCode(
+            ref,
+            section: FlagSection.buddies,
+            country: country,
+            code: buddy.countryCode,
+          );
+    // The flag may be the row's only sign of the country, so the label
+    // names it, unless a spoken slot or extra field already shows it.
+    final rowShowsCountry =
+        [
+          resolveCardSlot(slots, 'title', BuddyField.buddyName),
+          subtitleField,
+          resolveCardSlot(slots, 'stat1', BuddyField.diveCount),
+          resolveCardSlot(slots, 'stat2', BuddyField.lastDive),
+        ].contains(BuddyField.country) ||
+        config.extraFields.contains(BuddyField.country);
+    final label = flagCode != null && !rowShowsCountry
+        ? l10n.buddies_listTile_semanticsWithCountry(
+            buddy.labelWithSuffix,
+            country,
+          )
+        : buddy.labelWithSuffix;
 
     String formatStat(BuddyField field, dynamic value) {
       if (field == BuddyField.diveCount) {
@@ -160,140 +202,154 @@ class BuddyListTile extends ConsumerWidget {
         ),
     ];
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    final statLine = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Spacing.s16,
+      runSpacing: Spacing.s6,
+      children: [
+        stat('stat1', BuddyField.diveCount),
+        stat('stat2', BuddyField.lastDive),
+      ],
+    );
+
+    return EntityListItem(
       color: isChecked
           ? colorScheme.primaryContainer.withValues(alpha: 0.3)
           : isSelected
           ? colorScheme.primaryContainer.withValues(alpha: 0.5)
           : null,
-      child: Semantics(
-        button: true,
-        selected: isSelected,
-        label: buddy.name,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.all(kRecordCardDetailedPadding),
-            child: RecordListChevronRow(
-              showChevron: !isSelectionMode,
-              chevronColor: colorScheme.outline,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      SelectionLeading(
-                        isSelectionMode: isSelectionMode,
-                        isChecked: isChecked,
-                        onChanged: (_) => onTap?.call(),
-                        child: SizedBox(
-                          width: 40,
-                          height: 40,
-                          child: Center(
-                            child: _BuddyAvatar(
-                              buddy: buddy,
-                              backgroundColor:
-                                  accent?.withValues(alpha: 0.15) ??
-                                  colorScheme.primaryContainer,
-                              foregroundColor:
-                                  accent ?? colorScheme.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
+      onTap: onTap,
+      semanticsLabel: label,
+      selected: isSelected,
+      child: RecordListChevronRow(
+        showChevron: !isSelectionMode,
+        chevronColor: colorScheme.outline,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                SelectionLeading(
+                  isSelectionMode: isSelectionMode,
+                  isChecked: isChecked,
+                  onChanged: (_) => onTap?.call(),
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Center(
+                      child: _BuddyAvatar(
+                        buddy: buddy,
+                        backgroundColor:
+                            accent?.withValues(alpha: 0.15) ??
+                            colorScheme.primaryContainer,
+                        foregroundColor:
+                            accent ?? colorScheme.onPrimaryContainer,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Spacing.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // The flag rides inline after the name's last word,
+                      // as on a trip row, so a name that wraps keeps it on
+                      // its last line rather than cutting it off. The title
+                      // slot takes any field, a long note too, so it stops
+                      // at three lines.
+                      Text.rich(
+                        TextSpan(
+                          text: title,
                           children: [
-                            Text(
-                              title,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            if (subtitle != null) ...[
-                              const SizedBox(height: 2),
-                              LocationWithFlag(
-                                country: flagBuddy?.country,
-                                countryCode: flagBuddy?.countryCode,
-                                text: Text(
-                                  subtitle,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: secondaryTextColor,
+                            ?suffixSpan,
+                            if (flagCode != null)
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.middle,
+                                child: Padding(
+                                  key: const ValueKey('buddy-name-flag'),
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: Spacing.s6,
                                   ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  child: CountryFlag(code: flagCode),
                                 ),
                               ),
-                            ],
                           ],
                         ),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      // Favoriting (issue #1336) is independent of bulk
-                      // selection, unlike the chevron after the content, so
-                      // it stays visible and tappable in every mode.
-                      BuddyFavoriteButton(
-                        // Set on the buddy's page where buddies edit in place.
-                        readOnly: kUnlockRecordEditing,
-                        buddyId: buddy.id,
-                        isFavorite: buddy.isFavorite,
-                        iconSize: 20,
-                        unselectedColor: secondaryTextColor,
-                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: Spacing.s2),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: secondaryTextColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      // With no subtitle the stat line takes its place
+                      // beside the avatar, so the row has no blank line.
+                      if (subtitle == null) ...[
+                        const SizedBox(height: Spacing.s2),
+                        statLine,
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  SelectionInset(
-                    isSelectionMode: isSelectionMode,
-                    start: _contentInset,
-                    child: Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 16,
-                      runSpacing: 6,
-                      children: [
-                        stat('stat1', BuddyField.diveCount),
-                        stat('stat2', BuddyField.lastDive),
-                      ],
-                    ),
-                  ),
-                  if (trailer.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    SelectionInset(
-                      isSelectionMode: isSelectionMode,
-                      start: _contentInset,
-                      child: Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: trailer,
-                      ),
-                    ),
-                  ],
-                  if (config.extraFields.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    SelectionInset(
-                      isSelectionMode: isSelectionMode,
-                      start: _contentInset,
-                      child:
-                          EntityCardExtraFields<BuddyWithDiveCount, BuddyField>(
-                            adapter: adapter,
-                            entity: entry,
-                            fields: config.extraFields,
-                            units: units,
-                            labelColor: secondaryTextColor,
-                            valueColor: colorScheme.onSurface,
-                          ),
-                    ),
-                  ],
-                ],
-              ),
+                ),
+                // The favorite (issue #1336) shows and saves at once
+                // whatever the bulk selection, unlike the chevron after
+                // the content.
+                BuddyFavoriteButton(
+                  buddyId: buddy.id,
+                  isFavorite: buddy.isFavorite,
+                  iconSize: 20,
+                  unselectedColor: secondaryTextColor,
+                ),
+              ],
             ),
-          ),
+            if (subtitle != null) ...[
+              const SizedBox(height: Spacing.s6),
+              SelectionInset(
+                isSelectionMode: isSelectionMode,
+                start: _contentInset,
+                child: statLine,
+              ),
+            ],
+            if (trailer.isNotEmpty) ...[
+              const SizedBox(height: Spacing.s6),
+              SelectionInset(
+                isSelectionMode: isSelectionMode,
+                start: _contentInset,
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: Spacing.s8,
+                  runSpacing: Spacing.s4,
+                  children: trailer,
+                ),
+              ),
+            ],
+            if (config.extraFields.isNotEmpty) ...[
+              const SizedBox(height: Spacing.s4),
+              SelectionInset(
+                isSelectionMode: isSelectionMode,
+                start: _contentInset,
+                child: EntityCardExtraFields<BuddyWithDiveCount, BuddyField>(
+                  adapter: adapter,
+                  entity: entry,
+                  fields: config.extraFields,
+                  units: units,
+                  labelColor: secondaryTextColor,
+                  valueColor: colorScheme.onSurface,
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -342,18 +398,33 @@ class _BuddyChip extends StatelessWidget {
     required this.color,
   });
 
+  /// Deliberately above the 3:1 that docs/developer/ui-conventions.md asks
+  /// of icons: it matches a tag chip's label, because this icon is the
+  /// chip's only colour cue and the agency colour behind it is often a dark
+  /// brand navy (issue #5809).
+  static const double _minIconContrast = 4.5;
+
   @override
   Widget build(BuildContext context) {
+    final tint = color.withValues(alpha: 0.12);
+    // The icon is checked against the tint as it lands on this card, so a
+    // dark agency colour lightens on a dark card and keeps its hue
+    // (issue #5809). A theme colour that already reads comes back unchanged.
+    final iconColor = legibleHueOn(
+      color,
+      Color.alphaBlend(tint, backdropColorOf(context)),
+      minContrast: _minIconContrast,
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: tint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(child: Icon(icon, size: 12, color: color)),
+          ExcludeSemantics(child: Icon(icon, size: 12, color: iconColor)),
           const SizedBox(width: 4),
           Flexible(
             child: Text(

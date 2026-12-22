@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/router/back_navigation.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_health_metrics_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -14,8 +15,10 @@ import 'package:submersion/features/import_wizard/data/adapters/dive_computer_ad
 import 'package:submersion/features/import_wizard/data/adapters/divelogs_import_adapter.dart';
 import 'package:submersion/features/import_wizard/data/adapters/universal_adapter.dart';
 import 'package:submersion/features/import_wizard/domain/adapters/import_source_adapter.dart';
+import 'package:submersion/features/import_wizard/domain/adapters/localized_import_title.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_step_failure.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 import 'package:submersion/features/import_wizard/domain/services/step_skip_calculator.dart';
 import 'package:submersion/features/import_wizard/presentation/providers/import_job_provider.dart';
@@ -151,7 +154,7 @@ class _UnifiedImportWizardBodyState
     final l10n = context.l10n;
     final steps = _acquisitionSteps;
     return stepIndicatorView(
-      acquisitionLabels: [for (final s in steps) s.label],
+      acquisitionLabels: [for (final s in steps) s.labelFor(l10n)],
       hidden: [
         for (final s in steps)
           if (s.hiddenWhen case final hidden?) ref.watch(hidden) else false,
@@ -452,6 +455,16 @@ class _UnifiedImportWizardBodyState
 
   @override
   Widget build(BuildContext context) {
+    // The diver watches the import finish here, so it ends with a haptic
+    // (issue #5715). Only the arrival of a result counts, not a reset.
+    ref.listen<UnifiedImportResult?>(
+      importWizardNotifierProvider.select((s) => s.importResult),
+      (previous, next) {
+        if (previous != null || next == null) return;
+        final haptics = AppHaptics.of(context);
+        next.errorMessage == null ? haptics.success() : haptics.warning();
+      },
+    );
     final indicator = _buildStepIndicator();
     final currentStepDef = _currentPage < _acquisitionSteps.length
         ? _acquisitionSteps[_currentPage]
@@ -462,7 +475,7 @@ class _UnifiedImportWizardBodyState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.adapter.displayName),
+        title: Text(importWizardTitle(widget.adapter, context.l10n)),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: _onClosePressed,

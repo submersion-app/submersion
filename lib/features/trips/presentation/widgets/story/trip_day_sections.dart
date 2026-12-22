@@ -73,7 +73,8 @@ class TripDayPhotoStrip extends StatelessWidget {
                   child: MediaItemView(
                     item: media[index],
                     thumbnail: true,
-                    targetSize: const Size(128, 128),
+                    // The tile's size in points.
+                    targetSize: const Size(64, 64),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -131,7 +132,9 @@ class TripDaySightingChips extends StatelessWidget {
     // up, Seen gives way, otherwise the larger REEF group wins.
     final l10n = context.l10n;
     final merged = <String, ({String name, SightingAmount amount})>{};
-    for (final sighting in day.sightings) {
+    // Each dive's run read by the names shown (issue #656); the day keeps
+    // its dives' order.
+    for (final sighting in sightingsInDisplayOrder(day.sightings, l10n)) {
       final existing = merged[sighting.speciesId];
       merged[sighting.speciesId] = (
         name: localizedSpeciesName(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' hide Visibility;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -11,17 +12,26 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/services/photo_gps_point_selector.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import '../../../../../../helpers/counting_location_service.dart';
+import '../../../../../../helpers/fake_site_catalogue.dart';
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
 
@@ -61,6 +71,7 @@ void main() {
     AppSettings settings = const AppSettings(),
     Future<List<DiveDataSource>> Function()? sources,
     SiteAreaAnchorRepository? anchors,
+    List<Override> extra = const [],
   }) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1;
@@ -79,6 +90,7 @@ void main() {
             diveDataSourcesProvider(dive.id).overrideWith((ref) => sources()),
           if (anchors != null)
             siteAreaAnchorRepositoryProvider.overrideWithValue(anchors),
+          ...extra,
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -132,6 +144,24 @@ void main() {
 
   Dive working(RecordEditController<Dive> c) => c.session!.working;
 
+  testWidgets('the unlocked header offers the cover controls (issue #2023)', (
+    tester,
+  ) async {
+    await pumpEditor(tester, Dive(id: 'd1', dateTime: DateTime.utc(2026, 5)));
+    final l10n = l10nOf(tester);
+    // No photos to choose from: nothing to offer.
+    expect(find.text(l10n.media_cover_choose), findsNothing);
+    expect(find.text(l10n.media_cover_remove), findsNothing);
+
+    await pumpEditor(
+      tester,
+      Dive(id: 'd1', dateTime: DateTime.utc(2026, 5), coverMediaId: 'm1'),
+    );
+    // A cover held: it can be removed, or another chosen.
+    expect(find.text(l10n.media_cover_remove), findsOneWidget);
+    expect(find.text(l10n.media_cover_choose), findsOneWidget);
+  });
+
   testWidgets('rows show in the order of the hero', (tester) async {
     await pumpEditor(tester, full);
     final l = l10nOf(tester);
@@ -154,6 +184,90 @@ void main() {
     ];
     expect(order, orderedEquals([...order]..sort()));
     expect(order.toSet(), hasLength(order.length));
+  });
+
+  // The open card stands in for the hero, so it keeps the dive mode, but
+  // as a row that goes where the mode is changed rather than one that
+  // looks editable and does nothing (issue #5577).
+  group('dive mode', () {
+    FormRow modeRow(WidgetTester tester, AppLocalizations l) =>
+        tester.widget<FormRow>(
+          find.ancestor(
+            of: find.text(l.diveLog_diveMode_title),
+            matching: find.byType(FormRow),
+          ),
+        );
+
+    testWidgets('reads as a row that can be tapped', (tester) async {
+      await pumpEditor(tester, full.copyWith(diveMode: DiveMode.ccr));
+      final l = l10nOf(tester);
+
+      expect(find.text(diveModeLabel(l, DiveMode.ccr)), findsOneWidget);
+      expect(modeRow(tester, l).onTap, isNotNull);
+      expect(
+        find.descendant(
+          of: find.byWidget(modeRow(tester, l)),
+          matching: find.byIcon(Icons.chevron_right),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tapped, opens the cylinders card and asks for it to be '
+        'shown', (tester) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      expect(controller.openCardIds, isNot(contains(diveTanksCardId)));
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.openCardIds, contains(diveTanksCardId));
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+      // Going there changes nothing.
+      expect(controller.isDirty, isFalse);
+    });
+
+    // Brought in from the Add strip and still open: a second tap must still
+    // scroll there (PR review).
+    testWidgets('tapped with the cylinders card already added, asks again', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      controller.addCard(diveTanksCardId);
+      await tester.pump();
+      final first = controller.revealRequest!.serial;
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+      expect(controller.revealRequest!.serial, greaterThan(first));
+    });
+
+    testWidgets('tapped with the cylinders card already open, still asks '
+        'for it to be shown', (tester) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      controller.openCard(diveTanksCardId);
+      await tester.pump();
+      expect(controller.revealRequest, isNull);
+
+      await tester.tap(find.text(l.diveLog_diveMode_title));
+      await tester.pump();
+
+      expect(controller.revealRequest?.cardId, diveTanksCardId);
+    });
+  });
+
+  // Edited on the Details card, a card of its own: a copy here was a row
+  // that looked editable and did nothing (issue #5577).
+  testWidgets('the dive types are not shown', (tester) async {
+    await pumpEditor(tester, full.copyWith(diveTypeIds: const ['cave']));
+    final l = l10nOf(tester);
+
+    expect(find.text(l.diveLog_edit_label_diveTypes), findsNothing);
   });
 
   for (final (name, settings) in [
@@ -344,12 +458,103 @@ void main() {
       expect(controller.isDirty, isFalse);
     });
 
-    testWidgets('a stored plan shows a row that cannot be changed', (
+    // Issue #5166: a plan dated today can be moved to the day it is for.
+    testWidgets('a plan dated today can be dated a year ahead', (tester) async {
+      final today = DateTime.now().toUtc();
+      await pumpEditor(
+        tester,
+        full.copyWith(
+          dateTime: today,
+          entryTime: today,
+          clearExitTime: true,
+          isPlanned: true,
+        ),
+      );
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 365))),
+        isTrue,
+      );
+    });
+
+    testWidgets('a logged dive is still dated no later than tomorrow', (
+      tester,
+    ) async {
+      await pumpEditor(tester, full);
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 2))),
+        isFalse,
+      );
+    });
+
+    testWidgets('turning the switch on lets the entry go further ahead', (
+      tester,
+    ) async {
+      await pumpEditor(tester, full);
+      final switchRow = find.byKey(const Key('dive_edit_planned_switch'));
+
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+      );
+      await tester.pump();
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 365))),
+        isTrue,
+      );
+    });
+
+    testWidgets('a plan dated next month cannot be switched to logged', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      final switchRow = find.byKey(const Key('dive_edit_planned_switch'));
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+      );
+      await tester.pump();
+
+      final ahead = DateTime.now().add(const Duration(days: 40));
+      setEntryTime(
+        controller.session!,
+        DateTime.utc(ahead.year, ahead.month, ahead.day, 9),
+      );
+      await tester.pump();
+
+      expect(tester.widget<FormRow>(switchRow).enabled, isFalse);
+      expect(find.text(l.diveLog_planned_datedAhead), findsOneWidget);
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(working(controller).isPlanned, isTrue);
+    });
+
+    // Logged with "Mark as logged", not here. Drawn as a switch that is on
+    // and cannot be moved, with the reason in full, not as a row that looks
+    // editable and does nothing (issue #5577).
+    testWidgets('a stored plan shows a switch that cannot be changed', (
       tester,
     ) async {
       await pumpEditor(tester, full.copyWith(isPlanned: true));
+      final l = l10nOf(tester);
       expect(find.byKey(const Key('dive_edit_planned_switch')), findsNothing);
-      expect(find.byType(Switch), findsOneWidget); // the favourite only
+
+      final planned = tester.widget<Switch>(
+        find.descendant(
+          of: find.widgetWithText(FormRow, l.diveLog_edit_planned_switch),
+          matching: find.byType(Switch),
+        ),
+      );
+      expect(planned.value, isTrue);
+      expect(planned.onChanged, isNull);
+      expect(find.text(l.diveLog_edit_planned_switchSubtitle), findsOneWidget);
     });
 
     // PR review: the sources load after the card opens, and a dive whose
@@ -423,7 +628,9 @@ void main() {
       const DiveSite(id: 'salt', name: 'Reef', waterType: WaterType.salt),
     );
     await tester.pumpAndSettle();
-    expect(session.valueOf(diveWaterTypeField), WaterType.salt);
+    // Read through from the site, not set on the dive (issue #5040).
+    expect(session.valueOf(diveWaterTypeField), isNull);
+    expect(working(controller).effectiveWaterType, WaterType.salt);
 
     await tester.tap(
       find.descendant(
@@ -435,6 +642,7 @@ void main() {
 
     expect(working(controller).site, isNull);
     expect(session.valueOf(diveWaterTypeField), isNull);
+    expect(working(controller).effectiveWaterType, isNull);
   });
 
   // PR review: the area lookup runs before the picker opens, so a sitting
@@ -456,6 +664,165 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SitePickerSheet), findsNothing);
+  });
+
+  group('the picker opens where the dive was (issue #5627)', () {
+    const photo = GeoPoint(20.5, -87.25);
+
+    /// What the site picker needs, with the dive's photos placed by
+    /// [photos] and a device GPS that counts its asks.
+    List<Override> pickerOverrides(
+      CountingLocationService gps,
+      _PhotoFixes photos,
+    ) => [
+      mediaRepositoryProvider.overrideWithValue(photos),
+      locationServiceProvider.overrideWithValue(gps),
+      sitesProvider.overrideWith((ref) async => const []),
+      siteCatalogueProvider.overrideWithValue(FakeSiteCatalogue()),
+    ];
+
+    SitePickerSheet sheetOf(WidgetTester tester) =>
+        tester.widget<SitePickerSheet>(find.byType(SitePickerSheet));
+
+    testWidgets('a dive with no GPS of its own opens at its photos\' '
+        'location, not the device\'s', (tester) async {
+      final gps = CountingLocationService();
+      final photos = _PhotoFixes(() async => photo);
+      final dive = full.copyWith(clearSite: true);
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pumpAndSettle();
+
+      expect(sheetOf(tester).diveLocation, photo);
+      expect(gps.asked, 0);
+    });
+
+    // Review: the photos count whatever the dive's site suggestion says; a
+    // dive with a located site (or a dismissed suggestion) has none.
+    testWidgets('a dive with a located site still opens at its photos\' '
+        'location', (tester) async {
+      final gps = CountingLocationService();
+      final photos = _PhotoFixes(() async => photo);
+      final dive = full.copyWith(
+        site: const DiveSite(
+          id: 'wall',
+          name: 'North Wall',
+          location: GeoPoint(-8.27, 115.59),
+        ),
+      );
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
+
+      await tester.tap(find.text('North Wall'));
+      await tester.pumpAndSettle();
+
+      expect(sheetOf(tester).diveLocation, photo);
+      expect(gps.asked, 0);
+    });
+
+    testWidgets('a tap while the photos are looked up waits for them', (
+      tester,
+    ) async {
+      final found = Completer<GeoPoint?>();
+      final gps = CountingLocationService();
+      final dive = full.copyWith(clearSite: true);
+      await pumpEditor(
+        tester,
+        dive,
+        extra: pickerOverrides(gps, _PhotoFixes(() => found.future)),
+      );
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pump();
+      expect(find.byType(SitePickerSheet), findsNothing);
+      found.complete(photo);
+      await tester.pumpAndSettle();
+
+      expect(sheetOf(tester).diveLocation, photo);
+      expect(gps.asked, 0);
+    });
+
+    // Review: GPS that reaches the dive while the tap waits comes first.
+    testWidgets('GPS arriving while the photos are looked up comes first', (
+      tester,
+    ) async {
+      const own = GeoPoint(-8.27, 115.59);
+      final found = Completer<GeoPoint?>();
+      final gps = CountingLocationService();
+      final dive = full.copyWith(clearSite: true);
+      final controller = await pumpEditor(
+        tester,
+        dive,
+        extra: pickerOverrides(gps, _PhotoFixes(() => found.future)),
+      );
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pump();
+      controller.storedChanged(dive.copyWith(entryLocation: own));
+      found.complete(photo);
+      await tester.pumpAndSettle();
+
+      expect(sheetOf(tester).diveLocation, own);
+    });
+
+    // Review: the lookup runs under the one-sheet guard, so a second tap
+    // while it runs does nothing, even once the first sheet has closed.
+    testWidgets('a second tap while the photos are looked up does nothing', (
+      tester,
+    ) async {
+      final answers = [Completer<GeoPoint?>(), Completer<GeoPoint?>()];
+      var call = 0;
+      final photos = _PhotoFixes(() => answers[call++].future);
+      final gps = CountingLocationService();
+      final dive = full.copyWith(clearSite: true);
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
+
+      final row = find.text(l10nOf(tester).diveLog_edit_row_addSite);
+      await tester.tap(row);
+      await tester.pump();
+      await tester.tap(row);
+      await tester.pump();
+      expect(photos.asked, 1);
+
+      answers[0].complete(photo);
+      await tester.pumpAndSettle();
+      expect(find.byType(SitePickerSheet), findsOneWidget);
+      Navigator.of(tester.element(find.byType(SitePickerSheet))).pop();
+      await tester.pumpAndSettle();
+      if (!answers[1].isCompleted) answers[1].complete(photo);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SitePickerSheet), findsNothing);
+    });
+
+    testWidgets('a failed lookup still opens the picker', (tester) async {
+      final gps = CountingLocationService();
+      final photos = _PhotoFixes(() async => throw StateError('no media'));
+      final dive = full.copyWith(clearSite: true);
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pumpAndSettle();
+
+      expect(sheetOf(tester).diveLocation, isNull);
+    });
+
+    testWidgets('the dive\'s own GPS comes before its photos\' location', (
+      tester,
+    ) async {
+      const own = GeoPoint(-8.27, 115.59);
+      final gps = CountingLocationService();
+      final photos = _PhotoFixes(() async => photo);
+      final dive = full.copyWith(clearSite: true, entryLocation: own);
+      await pumpEditor(tester, dive, extra: pickerOverrides(gps, photos));
+
+      await tester.tap(find.text(l10nOf(tester).diveLog_edit_row_addSite));
+      await tester.pumpAndSettle();
+
+      expect(sheetOf(tester).diveLocation, own);
+      expect(photos.asked, 0);
+      expect(gps.asked, 0);
+    });
   });
 
   testWidgets('the exit row shows the estimate for a dive with no exit', (
@@ -512,4 +879,25 @@ class _HeldAnchors extends SiteAreaAnchorRepository {
     String? diverId,
     List<String> excludeDiveIds = const [],
   }) => answer.future;
+}
+
+/// Photo fixes from [answer], counting the lookups.
+class _PhotoFixes extends MediaRepository {
+  _PhotoFixes(this.answer);
+
+  final Future<GeoPoint?> Function() answer;
+  int asked = 0;
+
+  @override
+  Future<Map<String, PhotoGpsPoint>> getBestPhotoGpsForDives(
+    List<String> diveIds,
+  ) async {
+    asked++;
+    final point = await answer();
+    if (point == null) return const {};
+    return {
+      for (final id in diveIds)
+        id: (mediaId: 'photo', location: point, takenAt: DateTime.utc(2026)),
+    };
+  }
 }

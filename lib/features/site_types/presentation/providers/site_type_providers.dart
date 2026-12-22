@@ -2,7 +2,9 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/site_types/data/repositories/site_type_dive_type_repository.dart';
 import 'package:submersion/features/site_types/data/repositories/site_type_repository.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 
 final siteTypeRepositoryProvider = Provider<SiteTypeRepository>((ref) {
@@ -24,6 +26,22 @@ final siteTypesByIdProvider = FutureProvider<Map<String, SiteTypeEntity>>((
   final types = await ref.watch(siteTypesProvider.future);
   return {for (final t in types) t.id: t};
 });
+
+final siteTypeDiveTypeRepositoryProvider = Provider<SiteTypeDiveTypeRepository>(
+  (ref) {
+    return SiteTypeDiveTypeRepository();
+  },
+);
+
+/// The current diver's edits to which dive types each site type adds
+/// (issue #2026); empty when the diver has made none.
+final siteTypeDiveTypeLinksProvider =
+    FutureProvider<List<SiteTypeDiveTypeLink>>((ref) async {
+      final repository = ref.watch(siteTypeDiveTypeRepositoryProvider);
+      final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+      ref.invalidateSelfWhen(repository.watchChanges());
+      return repository.getLinks(diverId);
+    });
 
 /// Every visible type with the number of sites that carry it.
 final siteTypeStatisticsProvider = FutureProvider<List<SiteTypeStatistic>>((

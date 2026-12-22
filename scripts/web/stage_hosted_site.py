@@ -3,10 +3,11 @@
 
 `.github/workflows/deploy-web.yml` publishes each stable release's
 `Submersion-<tag>-Web.zip` to GitHub Pages at https://web.submersion.app
-(issue #4161). This script does the parts worth testing:
+(issue #4161), and each beta's to https://beta.web.submersion.app (issue
+#4481). This script does the parts worth testing, for either site:
 
 `stage` unzips the bundle into an empty folder, refusing any entry that
-would land outside it, runs `scripts/check_web_bundle.py` on the result,
+would land outside it, runs `scripts/checks/check_web_bundle.py` on the result,
 and adds the two files Pages needs: `CNAME`, which keeps the custom domain
 across a force-pushed deploy, and `.nojekyll`, which serves the files as
 they are. It also looks for Submersion's Google web client and the site's
@@ -18,7 +19,7 @@ client id until the next release.
 
 `check-newer` compares the staged bundle's `version.json` with the one the
 site serves and refuses an older bundle unless `--force` (spec decision 8):
-every visitor's library lives in their browser on the one origin, already
+every visitor's library lives in their browser on the site's origin, already
 moved to the newer schema, and an older release cannot open it. A deployed
 version that cannot be read (an empty Pages repository, the first deploy)
 lets the deploy go ahead.
@@ -40,7 +41,7 @@ import zipfile
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location(
     "check_web_bundle",
-    os.path.join(os.path.dirname(_HERE), "check_web_bundle.py"),
+    os.path.join(os.path.dirname(_HERE), "checks", "check_web_bundle.py"),
 )
 check_web_bundle = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_web_bundle)

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/database/database.dart';
@@ -41,10 +42,17 @@ abstract final class ChangeLogLabels {
   static const bulkEdit = 'bulk_edit';
   static const bulkDelete = 'bulk_delete';
   static const deletedRecord = 'deleted_record';
+
+  /// A certification archived or restored from its page (issue #5601).
+  static const archiveCertification = 'archive_certification';
+  static const restoreCertification = 'restore_certification';
   static const merge = 'merge';
   static const undoMerge = 'undo_merge';
   static const undoRule = 'undo_rule';
   static const reparse = 'reparse';
+
+  /// A dive rewritten from the file it was imported from (issue #5518).
+  static const resync = 'resync';
   static const splitDive = 'split_dive';
   static const gearTransfer = 'gear_transfer';
   static const mediaRepair = 'media_repair';
@@ -52,6 +60,9 @@ abstract final class ChangeLogLabels {
   static const speciesReview = 'species_review';
   static const gearFileConversion = 'gear_file_conversion';
   static const galleryBackfill = 'gallery_backfill';
+
+  /// A connector's background poll linking new photos to dives (Immich).
+  static const connectorPoll = 'connector_poll';
   static const mediaCleanup = 'media_cleanup';
   static const accountMigration = 'account_migration';
   static const qualityRepair = 'quality_repair';
@@ -62,42 +73,139 @@ abstract final class ChangeLogLabels {
   static const removeSource = 'remove_source';
   static const removeDuplicateCylinders = 'remove_duplicate_cylinders';
   static const updatePlannedDives = 'update_planned_dives';
+
+  /// A computer's dives made sidemount pairs by its stand-in setting (issue
+  /// #5484).
+  static const sidemountStandIn = 'sidemount_stand_in';
+
+  /// The media library's bulk actions (issue #4527).
+  static const moveMedia = 'move_media';
+  static const unlinkMedia = 'unlink_media';
+  static const removeGearPhotos = 'remove_gear_photos';
+
+  /// A trip's chip-rated dives moved to its new visibility scale (issue
+  /// #5543).
+  static const visibilityReRate = 'visibility_re_rate';
 }
 
 /// Tells the change log triggers what is happening (issue #3922).
 ///
 /// Logging must never block work, so a null database or a failure here costs
-/// only the log entry: the body still runs. Call these outside any
+/// only the log entry: the body still runs. A writer that must keep every
+/// other writer out of its entry opens the scope inside its own write
+/// transaction instead, as a re-parse and a resync do, so the operation and
+/// the context roll back with a failed body. Otherwise call these outside any
 /// transaction the body opens, so a failed body cannot discard the operation
 /// row or the context reset.
 abstract final class ChangeLogScope {
   /// In a scope's zone, so a bulk action can tell it is part of one.
   static final _scopeKey = Object();
 
+  /// Set inside a [suppressed] body to the token of the suppression it
+  /// runs under, so a suppression started there can tell its caller's from
+  /// another job's or one a job that died left in the shared row.
+  static final _suppressionKey = Object();
+
+  /// The tokens of the suppressions this process holds, by database. A
+  /// database's shared row ends only when its last one does: a job ending
+  /// while another still runs would otherwise log the rest of the other's
+  /// body. Replaced whole on each change, never changed in place.
+  static Map<AppDatabase, Set<Object>> _holders = const {};
+
+  static Set<Object> _heldOn(AppDatabase db) => _holders[db] ?? const {};
+
+  /// Files [token] as a holder of [db]'s suppression.
+  static void _hold(AppDatabase db, Object token) =>
+      _holders = Map.unmodifiable({
+        ..._holders,
+        db: Set<Object>.unmodifiable({..._heldOn(db), token}),
+      });
+
+  /// Takes [token] off [db]'s holders; true when none is left.
+  static bool _letGo(AppDatabase db, Object token) {
+    final rest = {
+      for (final held in _heldOn(db))
+        if (!identical(held, token)) held,
+    };
+    _holders = Map.unmodifiable({
+      for (final MapEntry(:key, :value) in _holders.entries)
+        if (!identical(key, db)) key: value,
+      if (rest.isNotEmpty) db: Set<Object>.unmodifiable(rest),
+    });
+    return rest.isEmpty;
+  }
+
   /// The operation of the scope running in this zone.
   static String? get currentOperationId => Zone.current[_scopeKey] as String?;
 
   /// Runs [body] with its changes filed under one new operation.
+  ///
+  /// Given [reopenId], the scope files under that operation instead: it is
+  /// created when missing and reopened when it exists, so several short
+  /// scopes make one entry (a batch of Find species runs, issue #5127)
+  /// while each holds the context only for its own body.
   static Future<T> run<T>(
     AppDatabase? db, {
     required ChangeLogSource source,
     String? label,
     String? deviceId,
     String? revertOfId,
+    String? reopenId,
     Duration lease = kChangeLogLease,
     required Future<T> Function() body,
   }) async {
     if (db == null) return body();
-    final operationId = const Uuid().v4();
-    final previous = await _open(
-      db,
-      operationId: operationId,
-      source: source,
-      label: label,
-      deviceId: deviceId,
-      revertOfId: revertOfId,
-      lease: lease,
-    );
+    // An operation the diver undid is never added to: that would file new
+    // changes under an entry shown as undone, out of reach of its undo. Nor
+    // is one whose state cannot be read: a batch may then split into more
+    // than one entry, each still undoable, rather than add to an undone one.
+    Future<({String id, ({String? id})? previous})> openAs(
+      String? reuse,
+    ) async {
+      final reopen = reuse != null && !await _isReverted(db, reuse);
+      final operationId = reopen ? reuse : const Uuid().v4();
+      final previous = await _open(
+        db,
+        operationId: operationId,
+        reopen: reopen,
+        source: source,
+        label: label,
+        deviceId: deviceId,
+        revertOfId: revertOfId,
+        lease: lease,
+      );
+      return (id: operationId, previous: previous);
+    }
+
+    final ({String id, ({String? id})? previous}) opened;
+    if (reopenId == null) {
+      opened = await openAs(null);
+    } else {
+      // Checked and reopened in one transaction: an undo marks the entry
+      // in one of its own (the revert service's _finish), so it lands
+      // wholly before (and this files under a new operation) or wholly
+      // after, when it sees the scope live and leaves the entry open.
+      try {
+        opened = await db.transaction(() => openAs(reopenId));
+      } catch (error, stackTrace) {
+        _log.warning(
+          'Could not reopen a change log operation',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return run(
+          db,
+          source: source,
+          label: label,
+          deviceId: deviceId,
+          revertOfId: revertOfId,
+          lease: lease,
+          body: body,
+        );
+      }
+    }
+    final operationId = opened.id;
+    final previous = opened.previous;
     final renewal = previous == null
         ? null
         : Timer.periodic(
@@ -114,55 +222,95 @@ abstract final class ChangeLogScope {
 
   /// A diver's bulk action: one operation of its own, or part of the scope
   /// already running, so that undoing an import through `bulkDeleteDives`
-  /// files under the undo.
+  /// files under the undo. A batch can pass [reopenId] to group several
+  /// short write transactions under one operation.
   static Future<T> bulk<T>(
     AppDatabase? db, {
     required String label,
+    String? reopenId,
     required Future<T> Function() body,
   }) {
     if (Zone.current[_scopeKey] != null) return body();
-    return run(db, source: ChangeLogSource.manual, label: label, body: body);
+    return run(
+      db,
+      source: ChangeLogSource.manual,
+      label: label,
+      reopenId: reopenId,
+      body: body,
+    );
   }
 
   /// A background job: one [ChangeLogSource.automatic] operation, or part of
   /// the scope already running. Without this a job's writes would look like
   /// the diver's. Keep [body] to the writes: anything the diver saves while
-  /// it runs gets its label.
+  /// it runs gets its label. [operationId] files it under that operation,
+  /// created or reopened ([run]'s `reopenId`).
   static Future<T> automatic<T>(
     AppDatabase? db, {
     required String label,
+    String? operationId,
     required Future<T> Function() body,
   }) {
     if (Zone.current[_scopeKey] != null) return body();
-    return run(db, source: ChangeLogSource.automatic, label: label, body: body);
+    return run(
+      db,
+      source: ChangeLogSource.automatic,
+      label: label,
+      reopenId: operationId,
+      body: body,
+    );
   }
 
   /// Runs [body] with the triggers silenced, then records one summary
   /// operation. For a full library write on a device with none of its own,
   /// which would otherwise log the whole library.
+  ///
+  /// With [recordSummary] false nothing is recorded at all: for a write the
+  /// diver did not make and would not recognise, such as remembering what
+  /// the catalogue said for links they already have (issue #5218).
   static Future<T> suppressed<T>(
     AppDatabase? db, {
     required String label,
     required ChangeLogSource source,
     int? Function(T result)? summaryCount,
     Duration lease = kChangeLogLease,
+    bool recordSummary = true,
     required Future<T> Function() body,
   }) async {
     if (db == null) return body();
-    final held = await _suppress(db, lease);
+    // Inside the body of another suppression still in place, such as a
+    // library adoption running a data repair that silences its own writes
+    // (issue #5702), that one is left as it stands: ending it here would log
+    // the rest of its body. Work left over from a suppression that ended
+    // holds its own, as does a caller meeting another job's lease or one a
+    // job that died left behind.
+    final outer = Zone.current[_suppressionKey];
+    final nested =
+        outer != null && _heldOn(db).contains(outer) && await _isSuppressed(db);
+    final token = Object();
+    final held = !nested && await _suppress(db, lease);
+    if (held) _hold(db, token);
     final renewal = held
         ? Timer.periodic(_renewEvery, (_) => _suppress(db, lease))
         : null;
+    Future<void> release() async {
+      renewal?.cancel();
+      if (!held) return;
+      if (_letGo(db, token)) await _endSuppression(db);
+    }
+
     final T result;
     try {
-      result = await body();
+      result = await runZoned(
+        body,
+        zoneValues: {_suppressionKey: held ? token : outer},
+      );
     } catch (_) {
-      renewal?.cancel();
-      if (held) await _endSuppression(db);
+      await release();
       rethrow;
     }
-    renewal?.cancel();
-    if (held) await _endSuppression(db);
+    await release();
+    if (!recordSummary) return result;
     await summary(
       db,
       label: label,
@@ -170,6 +318,28 @@ abstract final class ChangeLogScope {
       count: summaryCount?.call(result),
     );
     return result;
+  }
+
+  @visibleForTesting
+  static Future<bool> isRevertedForTesting(AppDatabase db, String id) =>
+      _isReverted(db, id);
+
+  /// Whether [operationId] was undone; true when it cannot be read, so an
+  /// operation of unknown state is never reopened (a new one is filed).
+  static Future<bool> _isReverted(AppDatabase db, String operationId) async {
+    try {
+      final row = await (db.select(
+        db.changeLogOperations,
+      )..where((o) => o.id.equals(operationId))).getSingleOrNull();
+      return row?.revertedById != null;
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not read a change log operation',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return true;
+    }
   }
 
   static int _now() => DateTime.now().millisecondsSinceEpoch;
@@ -181,6 +351,7 @@ abstract final class ChangeLogScope {
   static Future<({String? id})?> _open(
     AppDatabase db, {
     required String operationId,
+    bool reopen = false,
     required ChangeLogSource source,
     required String? label,
     required String? deviceId,
@@ -201,6 +372,15 @@ abstract final class ChangeLogScope {
               startedAt: now,
               endedAt: now,
             ),
+            // Reopened: it keeps when it started and what it holds.
+            onConflict: reopen
+                ? DoUpdate(
+                    (_) => ChangeLogOperationsCompanion(
+                      closed: const Value(false),
+                      endedAt: Value(now),
+                    ),
+                  )
+                : null,
           );
       // A lapsed lease is a job that died, so it is not handed back later.
       final context = await db
@@ -293,6 +473,28 @@ abstract final class ChangeLogScope {
     } catch (error, stackTrace) {
       _log.warning(
         'Could not suppress the change log',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+  }
+
+  /// Whether a suppression whose lease has not lapsed is in place. False
+  /// when it cannot be read, so the caller suppresses as it would alone.
+  static Future<bool> _isSuppressed(AppDatabase db) async {
+    try {
+      final row = await db
+          .customSelect(
+            'SELECT COALESCE(suppressed_until, 0) > ? AS live '
+            'FROM change_log_context WHERE id = 1',
+            variables: [Variable<int>(_now())],
+          )
+          .getSingleOrNull();
+      return row?.read<int>('live') == 1;
+    } catch (error, stackTrace) {
+      _log.warning(
+        'Could not read the change log suppression',
         error: error,
         stackTrace: stackTrace,
       );

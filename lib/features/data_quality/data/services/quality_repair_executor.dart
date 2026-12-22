@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart'
     show BooleanExpressionOperators, Value, Variable;
 
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -11,17 +12,26 @@ import 'package:submersion/features/data_quality/data/repositories/quality_findi
 import 'package:submersion/features/data_quality/data/services/hundredfold_gas_mix_repair.dart';
 import 'package:submersion/features/data_quality/data/services/profile_repair_service.dart';
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
+import 'package:submersion/features/data_quality/domain/detectors/tank_assignment_detector.dart';
+import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
 import 'package:submersion/features/data_quality/domain/repairs/quality_repair_action.dart'
     show SwitchToAdd;
 import 'package:submersion/features/data_quality/domain/repairs/repair_predicates.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/repositories/source_clock_repository.dart';
 import 'package:submersion/features/dive_log/data/services/source_timeline_shift.dart';
+import 'package:submersion/features/dive_log/data/services/dive_clock_shift.dart';
+import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart'
+    show restoreStretchedTripDates;
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_role_repair_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/starter_cylinder.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
@@ -34,6 +44,9 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:uuid/uuid.dart';
+
+part 'quality_repair_executor_copied_series.dart';
+part 'quality_repair_executor_starter_cylinder.dart';
 
 const _uuid = Uuid();
 
@@ -165,19 +178,29 @@ class QualityRepairExecutor {
     required String findingId,
   }) async {
     final snapshot = await _diveRepo.getDiveTimesSnapshot(diveIds);
-    final primaries = await _sourceClocks.snapshot(
-      await _sourceClocks.primarySourceIds(diveIds),
+    // A dive moved to another day stretches its trip, as a resync does.
+    final moved = await _db.transaction(
+      () => shiftDiveClocks(
+        _db,
+        diveIds: diveIds,
+        offset: offset,
+        shiftDiveRows: _diveRepo.bulkShiftDiveTimes,
+        sourceClocks: _sourceClocks,
+      ),
     );
-    await _db.transaction(() async {
-      await _diveRepo.bulkShiftDiveTimes(diveIds, offset);
-      await _sourceClocks.shift(primaries, offset);
-    });
     SyncEventBus.notifyLocalChange();
     await _finish(findingId, diveIds);
     return RepairResult.applied(() async {
       await _db.transaction(() async {
         await _diveRepo.restoreDiveTimes(snapshot);
-        await _sourceClocks.restore(primaries);
+        await _sourceClocks.restore(moved.primaries);
+        // Latest first: each stretch of a trip starts where the last ended.
+        await restoreStretchedTripDates(
+          _db,
+          SyncRepository(database: _db),
+          moved.tripStretches.reversed,
+          now: DateTime.now().millisecondsSinceEpoch,
+        );
       });
       SyncEventBus.notifyLocalChange();
       _rescan(diveIds);
@@ -407,29 +430,101 @@ class QualityRepairExecutor {
     required double newEndBar,
     required String findingId,
   }) async {
-    await _db.transaction(
-      () => _diveRepo.updateTankRecordPressures(
-        diveId: diveId,
-        tankId: tankId,
-        startPressure: newStartBar,
-        endPressure: newEndBar,
-      ),
+    final priorMarks = await _writeTankPressures(
+      diveId: diveId,
+      tankId: tankId,
+      startPressure: newStartBar,
+      endPressure: newEndBar,
     );
     SyncEventBus.notifyLocalChange();
     await _finish(findingId, [diveId]);
     return RepairResult.applied(() async {
-      await _db.transaction(
-        () => _diveRepo.updateTankRecordPressures(
-          diveId: diveId,
-          tankId: tankId,
-          startPressure: newEndBar,
-          endPressure: newStartBar,
-        ),
+      await _undoTankPressures(
+        diveId: diveId,
+        tankId: tankId,
+        startPressure: newEndBar,
+        endPressure: newStartBar,
+        priorMarks: priorMarks,
       );
       SyncEventBus.notifyLocalChange();
       _rescan([diveId]);
     });
   }
+
+  /// Writes a tank record's pressures as a repair the diver chose, marking
+  /// the values it changes as set by hand: a re-parse or resync then keeps
+  /// them rather than writing back the source values the repair corrected
+  /// (issue #5057). The mark is in the write's transaction, as the dive
+  /// page's Save puts it. Returns the cylinder's marks as they were before,
+  /// for [_undoTankPressures].
+  Future<Set<String>> _writeTankPressures({
+    required String diveId,
+    required String tankId,
+    double? startPressure,
+    double? endPressure,
+  }) => _db.transaction(() async {
+    final before = await (_db.select(
+      _db.diveTanks,
+    )..where((t) => t.id.equals(tankId))).get();
+    await _diveRepo.updateTankRecordPressures(
+      diveId: diveId,
+      tankId: tankId,
+      startPressure: startPressure,
+      endPressure: endPressure,
+    );
+    await markCylinderHandSetChanges(
+      _db,
+      before,
+      issueRowClock: SyncRepository(database: _db).issueRowClock,
+    );
+    return {
+      for (final row in before) ...HandSetMarks.decode(row.handSetFields),
+    };
+  });
+
+  /// Undoes [_writeTankPressures]: writes [startPressure] and [endPressure]
+  /// back, and gives the pressures it writes the marks [priorMarks] gave
+  /// them. The values are the source's reading again, so the marks the
+  /// repair added go, or a later re-parse or resync would keep them as the
+  /// diver's. A mark on any other value, one set since included, stays.
+  Future<void> _undoTankPressures({
+    required String diveId,
+    required String tankId,
+    double? startPressure,
+    double? endPressure,
+    required Set<String> priorMarks,
+  }) => _db.transaction(() async {
+    await _diveRepo.updateTankRecordPressures(
+      diveId: diveId,
+      tankId: tankId,
+      startPressure: startPressure,
+      endPressure: endPressure,
+    );
+    final row = await (_db.select(
+      _db.diveTanks,
+    )..where((t) => t.id.equals(tankId))).getSingleOrNull();
+    if (row == null) return;
+    final written = {
+      if (startPressure != null) CylinderHandSetField.startPressure.name,
+      if (endPressure != null) CylinderHandSetField.endPressure.name,
+    };
+    final current = HandSetMarks.decode(row.handSetFields);
+    final restored = {
+      ...current.difference(written),
+      ...priorMarks.intersection(written),
+    };
+    if (restored.length == current.length && restored.containsAll(current)) {
+      return;
+    }
+    await (_db.update(_db.diveTanks)..where((t) => t.id.equals(tankId))).write(
+      DiveTanksCompanion(
+        handSetFields: Value(HandSetMarks.encode(restored)),
+        // A fresh clock, so a peer's copy with the repair's marks cannot
+        // put them back (#2644).
+        hlc: Value(await SyncRepository(database: _db).issueRowClock()),
+      ),
+    );
+  });
 
   /// Set ONE endpoint of a tank record from its sensor series (the
   /// endpoint-mismatch repair). Never touches the other endpoint.
@@ -444,20 +539,23 @@ class QualityRepairExecutor {
     final tank = dive?.tanks.where((t) => t.id == tankId).firstOrNull;
     if (tank == null) return const RepairResult.noChange();
     final prior = endpoint == 'start' ? tank.startPressure : tank.endPressure;
-    Future<void> write(double? value) => _db.transaction(
-      () => _diveRepo.updateTankRecordPressures(
-        diveId: diveId,
-        tankId: tankId,
-        startPressure: endpoint == 'start' ? value : null,
-        endPressure: endpoint == 'end' ? value : null,
-      ),
+    final priorMarks = await _writeTankPressures(
+      diveId: diveId,
+      tankId: tankId,
+      startPressure: endpoint == 'start' ? bar : null,
+      endPressure: endpoint == 'end' ? bar : null,
     );
-    await write(bar);
     SyncEventBus.notifyLocalChange();
     await _finish(findingId, [diveId]);
     if (prior == null) return const RepairResult.applied();
     return RepairResult.applied(() async {
-      await write(prior);
+      await _undoTankPressures(
+        diveId: diveId,
+        tankId: tankId,
+        startPressure: endpoint == 'start' ? prior : null,
+        endPressure: endpoint == 'end' ? prior : null,
+        priorMarks: priorMarks,
+      );
       SyncEventBus.notifyLocalChange();
       _rescan([diveId]);
     });
@@ -602,6 +700,34 @@ class QualityRepairExecutor {
           tankIdB: tankIdB,
         ),
       );
+      SyncEventBus.notifyLocalChange();
+      _rescan([diveId]);
+    });
+  }
+
+  /// Move each of two cylinders' series to the other, leaving each record's
+  /// start and end in place (#5500): the computer bundle without its
+  /// pressures, as an editing sitting exchanges it. Its own inverse, so undo
+  /// runs it again.
+  Future<RepairResult> uncrossPressureSeries({
+    required String diveId,
+    required String tankIdA,
+    required String tankIdB,
+    required String findingId,
+  }) async {
+    Future<void> exchange() => _db.transaction(
+      () => _tankRepo.exchangeTankSources(
+        diveId: diveId,
+        tankIdA: tankIdA,
+        tankIdB: tankIdB,
+        includePressures: false,
+      ),
+    );
+    await exchange();
+    SyncEventBus.notifyLocalChange();
+    await _finish(findingId, [diveId]);
+    return RepairResult.applied(() async {
+      await exchange();
       SyncEventBus.notifyLocalChange();
       _rescan([diveId]);
     });

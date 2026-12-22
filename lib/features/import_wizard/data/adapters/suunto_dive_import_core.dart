@@ -11,17 +11,14 @@ import 'package:submersion/core/domain/models/incoming_dive_data.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/suunto_cloud/suunto_dive_parser.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart';
 import 'package:submersion/features/dive_import/domain/services/dive_matcher.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart'
     hide DiveMatchResult;
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/data/services/dive_consolidation_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 import 'package:submersion/features/dive_log/domain/services/unreadable_series_exception.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/import_wizard/data/adapters/cloud_computer_identity.dart';
 import 'package:submersion/features/import_wizard/data/adapters/dive_number_conflict_notice.dart';
 import 'package:submersion/features/import_wizard/data/adapters/suunto_route_writer.dart';
@@ -33,6 +30,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_phase.dar
 import 'package:submersion/features/import_wizard/domain/models/unified_import_result.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/downloaded_dive_summary.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 
 /// Outcome of a single `SuuntoDiveImportCore._consolidateDive` call. Mirrors
 /// `DiveComputerAdapter`'s outcome type -- see that class for the rationale.
@@ -429,9 +427,10 @@ abstract class SuuntoDiveImportCore implements ImportSourceAdapter {
       );
     }
 
-    scheduleQualityScan(importedDiveIds);
-    scheduleSensorSummaryRefresh(importedDiveIds);
-    scheduleDerivedMetricsRefresh(importedDiveIds);
+    scheduleImportRefresh(
+      importedIds: importedDiveIds,
+      updatedExistingIds: updatedExistingDiveIds,
+    );
 
     final numberConflict = await diveNumberConflictNotice(
       retainSourceDiveNumbers: retainSourceDiveNumbers,
@@ -460,7 +459,7 @@ abstract class SuuntoDiveImportCore implements ImportSourceAdapter {
       diveId,
       parsed,
       _diverId,
-      scale: settings.visibilityScale,
+      scales: settings.visibilityScales,
     );
   }
 

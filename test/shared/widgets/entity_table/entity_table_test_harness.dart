@@ -120,6 +120,7 @@ Widget buildTestTable({
   TestAdapter? adapter,
   UnitFormatter? units,
   String? highlightedId,
+  Widget Function(TestEntity, Widget, bool)? rowStartDecorator,
 }) {
   return testApp(
     locale: locale,
@@ -143,6 +144,7 @@ Widget buildTestTable({
       onCellTap: onCellTap,
       cellBuilder: cellBuilder,
       cellBackground: cellBackground,
+      rowStartDecorator: rowStartDecorator,
     ),
   );
 }

@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 
 import 'harness.dart';
 
-/// Phase 1 of scripts/run_color_encode_it.sh (issue #3521): synthesizes the
+/// Phase 1 of scripts/testing/run_color_encode_it.sh (issue #3521): synthesizes the
 /// input clips into the folder the in-app encode test reads.
 void main() {
   test('synthesize colour-encode inputs', () async {
@@ -20,8 +20,24 @@ void main() {
     for (final c in colorCases) {
       await synthesize(ffmpeg!, inputs, c);
     }
-    await synthesize(
+    for (final c in overlayCases) {
+      await synthesize(
+        ffmpeg!,
+        inputs,
+        c.clip,
+        width: c.width,
+        height: c.height,
+      );
+    }
+    await solidPng(
       ffmpeg!,
+      File(p.join(inputs.path, whiteSprite)),
+      'white',
+      rightHalf: 'black',
+    );
+    await solidPng(ffmpeg, File(p.join(inputs.path, redSprite)), 'red');
+    await synthesize(
+      ffmpeg,
       inputs,
       longCase,
       seconds: 20,

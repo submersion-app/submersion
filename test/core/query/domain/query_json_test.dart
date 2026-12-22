@@ -75,6 +75,19 @@ void main() {
     );
   });
 
+  // Issue #5214: a saved `visibility = 2` keeps its narrower lower edge.
+  test('keeps a lower grain beside its grain', () {
+    final edge = ConditionNode(
+      FieldPath(['visibility']),
+      QueryOp.eq,
+      const NumberValue(2, null, grain: 1, shown: 2, belowGrain: 0.1),
+    );
+    final back = queryNodeFromJson(
+      jsonDecode(jsonEncode(queryNodeToJson(edge))) as Map<String, Object?>,
+    );
+    expect(back, equals(edge));
+  });
+
   test('carries the version', () {
     expect(queryNodeToJson(tree)['version'], kQueryJsonVersion);
   });
@@ -160,6 +173,20 @@ void main() {
           'op': 'gt',
           'value': {'k': 'num', 'v': 1, 'g': g},
         },
+      // a lower grain that is not a positive width, or has no grain (#5214)
+      for (final gb in <Object>['wide', 0, -0.1])
+        {
+          't': 'cond',
+          'path': ['visibility'],
+          'op': 'eq',
+          'value': {'k': 'num', 'v': 2, 'g': 1, 'gb': gb},
+        },
+      {
+        't': 'cond',
+        'path': ['visibility'],
+        'op': 'eq',
+        'value': {'k': 'num', 'v': 2, 'gb': 0.1},
+      },
       // a shown number that is not one
       {
         't': 'cond',

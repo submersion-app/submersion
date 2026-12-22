@@ -4,18 +4,21 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_group_tile.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
 const kRefineNoEntryMethodSwitchKey = ValueKey('refine-no-entry-method');
+const kRefineWaterTypeAllChipKey = ValueKey('refine-water-type-all');
 
-/// The Refine panel's Conditions group (#2773): depth, bottom time, deco,
+/// The Refine panel's Conditions group (#2773): depth, altitude, bottom time, deco,
 /// water temperature, visibility, water type and the dives with no entry
 /// method. Bounds are typed in the diver's units and stored metric; a bound
 /// is written only when its field changes, so an untouched one never drifts
@@ -34,6 +37,8 @@ class RefineConditionsGroup extends ConsumerStatefulWidget {
   static const fields = {
     'minDepth',
     'maxDepth',
+    'minAltitude',
+    'maxAltitude',
     'minBottomTimeMinutes',
     'maxBottomTimeMinutes',
     'decoOnly',
@@ -48,6 +53,7 @@ class RefineConditionsGroup extends ConsumerStatefulWidget {
 
   static int activeCount(DiveFilterState f) => [
     f.minDepth != null || f.maxDepth != null,
+    f.minAltitude != null || f.maxAltitude != null,
     f.minBottomTimeMinutes != null || f.maxBottomTimeMinutes != null,
     f.decoOnly != null,
     f.minWaterTemp != null || f.maxWaterTemp != null,
@@ -67,6 +73,8 @@ class RefineConditionsGroup extends ConsumerStatefulWidget {
 class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
   final _minDepth = TextEditingController();
   final _maxDepth = TextEditingController();
+  final _minAltitude = TextEditingController();
+  final _maxAltitude = TextEditingController();
   final _minDuration = TextEditingController();
   final _maxDuration = TextEditingController();
   final _minTemp = TextEditingController();
@@ -89,10 +97,15 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
         v == null ? '' : formatRoundedForInput(convert(v), 0);
     _minDepth.text = shown(d.minDepth, units.convertDepth);
     _maxDepth.text = shown(d.maxDepth, units.convertDepth);
+    _minAltitude.text = shown(d.minAltitude, units.convertAltitude);
+    _maxAltitude.text = shown(d.maxAltitude, units.convertAltitude);
     _minTemp.text = shown(d.minWaterTemp, units.convertTemperature);
     _maxTemp.text = shown(d.maxWaterTemp, units.convertTemperature);
-    _minVis.text = shown(d.minVisibility, units.convertDepth);
-    _maxVis.text = shown(d.maxVisibility, units.convertDepth);
+    // Visibility keeps a decimal below 2, so a 0.5 m bound reopens as 0.5
+    // (issue #5214).
+    String vis(double? v) => v == null ? '' : units.visibilityInputText(v);
+    _minVis.text = vis(d.minVisibility);
+    _maxVis.text = vis(d.maxVisibility);
     _minDuration.text = d.minBottomTimeMinutes?.toString() ?? '';
     _maxDuration.text = d.maxBottomTimeMinutes?.toString() ?? '';
   }
@@ -102,6 +115,8 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
     for (final c in [
       _minDepth,
       _maxDepth,
+      _minAltitude,
+      _maxAltitude,
       _minDuration,
       _maxDuration,
       _minTemp,
@@ -174,7 +189,9 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
   Widget build(BuildContext context) {
     // A unit change while open re-reads the bounds in the new unit.
     ref.listen(
-      settingsProvider.select((s) => (s.depthUnit, s.temperatureUnit)),
+      settingsProvider.select(
+        (s) => (s.depthUnit, s.altitudeUnit, s.temperatureUnit),
+      ),
       (_, _) => _seed(),
     );
     final l10n = context.l10n;
@@ -206,6 +223,27 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
           onMax: (r) {
             final v = _bound(r, d.maxDepth, units.depthToMeters);
             write(d.copyWith(maxDepth: v, clearMaxDepth: v == null));
+          },
+        ),
+        // Typed in the altitude unit, which can differ from the depth unit;
+        // a lake below sea level (the Dead Sea) takes a negative bound.
+        RefineSubLabel(
+          l10n.diveLog_filter_sectionAltitudeRangeUnit(units.altitudeSymbol),
+        ),
+        _pair(
+          keyPrefix: 'refine-altitude',
+          icon: Icons.landscape,
+          suffix: units.altitudeSymbol,
+          min: _minAltitude,
+          max: _maxAltitude,
+          allowNegative: true,
+          onMin: (r) {
+            final v = _bound(r, d.minAltitude, units.altitudeToMeters);
+            write(d.copyWith(minAltitude: v, clearMinAltitude: v == null));
+          },
+          onMax: (r) {
+            final v = _bound(r, d.maxAltitude, units.altitudeToMeters);
+            write(d.copyWith(maxAltitude: v, clearMaxAltitude: v == null));
           },
         ),
         RefineSubLabel(l10n.diveLog_filter_sectionDuration),
@@ -299,6 +337,14 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
         Wrap(
           spacing: 8,
           children: [
+            // Not recorded counts too: All means the row does not filter.
+            AllFilterChip(
+              key: kRefineWaterTypeAllChipKey,
+              selected: d.waterTypes.isEmpty && d.noWaterType != true,
+              onClear: () => write(
+                d.copyWith(waterTypes: const [], clearNoWaterType: true),
+              ),
+            ),
             for (final type in WaterType.values)
               FilterChip(
                 label: Text(type.localizedName(l10n)),

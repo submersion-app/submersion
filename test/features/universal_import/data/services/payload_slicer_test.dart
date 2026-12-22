@@ -113,6 +113,36 @@ void main() {
       expect(ids(slices[1]), ['k-clock', 'k-record']);
     });
 
+    test('the site type to dive type mapping goes to the first slice only '
+        '(issue #2026)', () {
+      // The mapping is one diver's own: the file carries the exporting
+      // diver's, which lands with the active profile alongside the full
+      // definitions, never on every profile the file holds.
+      const payload = ImportPayload(
+        entities: {
+          ImportEntityType.dives: [
+            {_key: 'diver:a'},
+            {_key: 'new:b'},
+          ],
+        },
+        metadata: {
+          ImportPayload.siteTypeDiveTypesKey: [
+            {'siteTypeId': 'quarry', 'diveTypeId': 'training', 'linked': true},
+          ],
+        },
+      );
+      final slices = PayloadSlicer.slice(payload, firstTargetKey: 'diver:a');
+      expect(slices[0].payload.metadata[ImportPayload.siteTypeDiveTypesKey], [
+        {'siteTypeId': 'quarry', 'diveTypeId': 'training', 'linked': true},
+      ]);
+      expect(
+        slices[1].payload.metadata.containsKey(
+          ImportPayload.siteTypeDiveTypesKey,
+        ),
+        isFalse,
+      );
+    });
+
     test('custom roles and site types reach only the slices that use them', () {
       const payload = ImportPayload(
         entities: {

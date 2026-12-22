@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/data/repositories/connected_accounts_repository.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/background_service.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
@@ -18,6 +20,7 @@ import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/entities/extra_cloud_copy.dart';
 
 import '../../helpers/mock_channels.dart';
+import '../../helpers/test_database.dart';
 import '../../support/fake_cloud_storage_provider.dart';
 
 /// Writes a stand-in backup file so the service has real bytes to upload.
@@ -193,6 +196,19 @@ void main() {
     instanceFor: (CloudProviderType type) => cloud,
   );
 
+  group('backgroundTaskLogger (#5462)', () {
+    test('files the backup task under Backup', () {
+      expect(backgroundTaskLogger(kBackupTask).category, LogCategory.backup);
+    });
+
+    test('leaves the notification task under App', () {
+      expect(
+        backgroundTaskLogger(kNotificationRefreshTask).category,
+        LogCategory.app,
+      );
+    });
+  });
+
   group('when a backup runs', () {
     test(
       'it uploads to the cloud when the user turned cloud backup on',
@@ -215,6 +231,25 @@ void main() {
         expect(notifications.single.cloudCopyMissing, isFalse);
       },
     );
+
+    test('its progress is logged under Backup (#5462)', () async {
+      final prefs = await seedPrefs(cloudBackupEnabled: false);
+      final seen = <LogEntry>[];
+      final sub = LoggerService.logStream.listen(seen.add);
+      addTearDown(sub.cancel);
+
+      await run(prefs);
+      await Future<void>.delayed(Duration.zero);
+
+      final categories = {
+        for (final e in seen.where(
+          (e) => e.message.contains('utomatic backup'),
+        ))
+          e.message: e.category,
+      };
+      expect(categories, isNotEmpty);
+      expect(categories.values.toSet(), {LogCategory.backup});
+    });
 
     test('it stays local when the user has not enabled cloud backup', () async {
       final prefs = await seedPrefs(cloudBackupEnabled: false);
@@ -594,6 +629,45 @@ void main() {
 
       expect(backup.location, BackupLocation.both);
       expect(backup.cloudFileId, isNotNull);
+    });
+
+    // Issue #5675: an old extra copy in an account no longer copied to is
+    // reached through the roster, so the scheduled prune deletes it too.
+    test('deletes an old extra copy through the roster', () async {
+      await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      await ConnectedAccountsRepository().create(
+        kind: AccountKind.googledrive,
+        label: 'old',
+        id: 'gd-old',
+      );
+      final prefs = await seedPrefs();
+      const name = 'submersion_backup_old.db';
+      final stored = await cloud.uploadFile(
+        Uint8List.fromList([1, 2, 3]),
+        name,
+        folderId: 'Submersion Backups',
+      );
+      final old = BackupRecord(
+        id: 'old',
+        filename: name,
+        timestamp: DateTime(2026),
+        sizeBytes: 3,
+        location: BackupLocation.local,
+        extraCloudCopies: [
+          ExtraCloudCopy(accountId: 'gd-old', fileId: stored.fileId),
+        ],
+      );
+      await BackupPreferences(prefs).addRecord(old);
+
+      final service = await buildScheduledBackupService(
+        prefs: prefs,
+        dbAdapter: _FakeBackupDatabaseAdapter(),
+        instanceFor: (CloudProviderType type) => cloud,
+      );
+      await service.deleteBackup(old);
+
+      expect(await uploadedBackups(), isEmpty);
     });
   });
 }

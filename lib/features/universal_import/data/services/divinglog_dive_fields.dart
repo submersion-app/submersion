@@ -1,6 +1,8 @@
 import 'package:submersion/features/universal_import/data/services/divemate_values.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_cylinder_systems.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_place_values.dart';
 import 'package:submersion/features/universal_import/data/services/divinglog_raw_types.dart';
+import 'package:submersion/features/universal_import/data/services/divinglog_weather_values.dart';
 
 /// Optional Dive Log fields. Text parsers are shared with DiveMate, but
 /// source-specific codes and column names are kept separate.
@@ -43,7 +45,17 @@ abstract final class DivingLogDiveFields {
     } else if (raw.entryCode != null && raw.entryCode != 0) {
       notes.add('Entry type (Dive Log): ${raw.entryCode}');
     }
-    if (raw.weather != null) dive['weatherDescription'] = raw.weather;
+    // Recognised weather words fill the structured fields; any word that is
+    // not recognised keeps the whole text, so nothing is lost (#5578).
+    final weather = divingLogWeather(raw.weather);
+    if (weather.cloudCover case final c?) dive['cloudCover'] = c.name;
+    if (weather.precipitation case final p?) dive['precipitation'] = p.name;
+    if (weather.conditions.isNotEmpty) {
+      dive['weatherConditions'] = weather.conditions;
+    }
+    if (weather.leftoverText case final text?) {
+      dive['weatherDescription'] = text;
+    }
     if (raw.surface != null) dive['surfaceConditions'] = raw.surface;
     if (raw.boat != null) dive['boatName'] = raw.boat;
     final current = DiveMateValues.current(raw.current);
@@ -87,16 +99,16 @@ abstract final class DivingLogDiveFields {
       }
     }
 
-    final supply = int.tryParse(raw.supplyType ?? '');
-    // Dive Log also exports an unset supply type as code 5.
-    if (supply != null && supply != 0 && supply != 5) {
-      notes.add('Supply type (Dive Log): $supply');
-    }
     final gas = raw.gasDescription?.trim();
     if (gas != null && gas.isNotEmpty) {
+      // A computer that names only Buhlmann (a Halcyon Symbios writes
+      // `BUHLMANN GF: 20/85`, #5278) gives no ZHL-16 variant; it maps to the
+      // generic `buhlmann` that libdivecomputer imports also record. The
+      // umlaut may arrive precomposed or as U plus a combining diaeresis.
       final factors = RegExp(
-        r'^(ZHL-16[ABC])\s+GF:\s*(\d{1,3})\s*/\s*(\d{1,3})$',
+        r'^(ZHL-16[ABC]|B(?:U\u0308?|\u00DC|UE)HLMANN)\s+GF:\s*(\d{1,3})\s*/\s*(\d{1,3})$',
         caseSensitive: false,
+        unicode: true,
       ).firstMatch(gas);
       final low = factors == null ? null : int.parse(factors.group(2)!);
       final high = factors == null ? null : int.parse(factors.group(3)!);
@@ -107,13 +119,18 @@ abstract final class DivingLogDiveFields {
           low > 0 &&
           low <= high &&
           high <= 100) {
-        dive['decoAlgorithm'] = factors!.group(1)!.toUpperCase();
+        final algorithm = factors!.group(1)!.toUpperCase();
+        dive['decoAlgorithm'] = algorithm.startsWith('ZHL')
+            ? algorithm
+            : 'buhlmann';
         dive['gradientFactorLow'] = low;
         dive['gradientFactorHigh'] = high;
       } else {
         notes.add('Gas / computer settings: $gas');
       }
     }
+    // After the computer settings, so a gauge-mode dive stays gauge.
+    notes.addAll(DivingLogCylinderSystems.apply(dive, raw));
     if (notes.isNotEmpty) {
       dive['notes'] = [
         if (dive['notes'] case final String previous when previous.isNotEmpty)

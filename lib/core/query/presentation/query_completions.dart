@@ -34,6 +34,8 @@ const kMaxQueryCompletions = 8;
 ///
 /// * at the start of a term, the field and relation keys of the root, and
 ///   after a dot, the keys of the entity the path so far reaches;
+/// * inside a scoped group (`tanks[role = `), all of these against the
+///   group's entity rather than the root;
 /// * after `:`, `none`, `any` and the enum values of the field;
 /// * after an operator (or inside `in [...]`), the enum values of the field
 ///   or the ref names of the relation, quoted;
@@ -66,6 +68,8 @@ List<Completion> completionsAt(
       : null;
   final prior = partial == null ? body : body.sublist(0, body.length - 1);
   final typed = partial?.text ?? '';
+  final root = _scopeAt(context, prior);
+  if (root == null) return const [];
   final replaceStart = partial?.offset ?? head.length;
   final replaceLength = partial?.length ?? 0;
 
@@ -94,6 +98,7 @@ List<Completion> completionsAt(
     final segments = partial.text.split('.');
     final entity = _entityAtEnd(
       context,
+      root,
       segments.sublist(0, segments.length - 1),
     );
     if (entity == null) return const [];
@@ -108,19 +113,19 @@ List<Completion> completionsAt(
 
   // `path:` or `path:val`.
   if (before != null && _isSymbol(before, ':')) {
-    final field = _fieldAt(context, prior, prior.length - 2);
+    final field = _fieldAt(context, root, prior, prior.length - 2);
     return emit(['none', 'any', ...?field?.enumValues]);
   }
 
-  // `path op`, `path in [`, `path in [a, `.
+  // `path op`, `path in [`, `path in [a, `; not the `[` of a scoped group.
   if (before != null &&
       before.kind == TokenKind.symbol &&
       (_valueOperators.contains(before.text) ||
-          before.text == '[' ||
+          (before.text == '[' && !_opensScope(prior, prior.length - 1)) ||
           before.text == ',')) {
     final anchor = _pathIndexBeforeValue(prior);
     if (anchor == null) return const [];
-    final resolved = _resolveWord(context, prior[anchor].text);
+    final resolved = _resolveWord(context, root, prior[anchor].text);
     if (resolved?.field case final field? when field.enumValues != null) {
       // Custom agencies and levels (issue #690) lead: the list is capped,
       // and the diver's own entries are the likelier pick.
@@ -147,16 +152,17 @@ List<Completion> completionsAt(
     return const [];
   }
 
-  // A bare word: a key of the root at the start of a term, or a keyword
-  // after a complete condition.
+  // A bare word: a key of the root (or the open group's entity) at the
+  // start of a term, or a keyword after a complete condition.
   if (partial != null && partial.kind == TokenKind.word) {
     final atTermStart =
         before == null ||
         _isSymbol(before, '(') ||
+        (_isSymbol(before, '[') && _opensScope(prior, prior.length - 1)) ||
         _isKeyword(before, 'and') ||
         _isKeyword(before, 'or') ||
         _isKeyword(before, 'not');
-    if (atTermStart) return emit(_keysOf(context.root, typed));
+    if (atTermStart) return emit(_keysOf(root, typed));
     return emit(const ['and', 'or']);
   }
   return const [];
@@ -178,29 +184,76 @@ List<String> _keysOf(QueryEntity entity, String prefix) {
   ].take(kMaxQueryCompletions).toList();
 }
 
-QueryEntity? _entityAtEnd(QueryEditorContext context, List<String> segments) {
-  if (segments.isEmpty) return context.root;
-  final res = resolvePath(context.registry, context.root, FieldPath(segments));
+/// Whether the `[` at [i] opens a scoped group (`tanks[`), not a value list
+/// (`in [`): it follows a path word other than `in`.
+bool _opensScope(List<Token> tokens, int i) =>
+    i >= 1 &&
+    tokens[i - 1].kind == TokenKind.word &&
+    !_isKeyword(tokens[i - 1], 'in');
+
+/// The entity a term at the end of [tokens] is written against: the root,
+/// or the target of the innermost `path[` group still open, resolved from
+/// the group around it. Null when a group names no relation.
+QueryEntity? _scopeAt(QueryEditorContext context, List<Token> tokens) {
+  final scopes = <QueryEntity>[context.root];
+  final opened = <bool>[];
+  for (var i = 0; i < tokens.length; i++) {
+    final t = tokens[i];
+    if (_isSymbol(t, '[')) {
+      final opensScope = _opensScope(tokens, i);
+      if (opensScope) {
+        final entity = _entityAtEnd(
+          context,
+          scopes.last,
+          tokens[i - 1].text.split('.'),
+        );
+        if (entity == null) return null;
+        scopes.add(entity);
+      }
+      opened.add(opensScope);
+    } else if (_isSymbol(t, ']') && opened.isNotEmpty) {
+      if (opened.removeLast()) scopes.removeLast();
+    }
+  }
+  return scopes.last;
+}
+
+QueryEntity? _entityAtEnd(
+  QueryEditorContext context,
+  QueryEntity root,
+  List<String> segments,
+) {
+  if (segments.isEmpty) return root;
+  final res = resolvePath(context.registry, root, FieldPath(segments));
   return res.error == null && res.terminalRelation != null
       ? res.entities.last
       : null;
 }
 
-PathResolution? _resolveWord(QueryEditorContext context, String pathText) {
+PathResolution? _resolveWord(
+  QueryEditorContext context,
+  QueryEntity root,
+  String pathText,
+) {
   if (pathText.isEmpty) return null;
   final res = resolvePath(
     context.registry,
-    context.root,
+    root,
     FieldPath(pathText.split('.')),
   );
   return res.error == null ? res : null;
 }
 
-QueryField? _fieldAt(QueryEditorContext context, List<Token> tokens, int i) {
+QueryField? _fieldAt(
+  QueryEditorContext context,
+  QueryEntity root,
+  List<Token> tokens,
+  int i,
+) {
   if (i < 0 || i >= tokens.length) return null;
   final t = tokens[i];
   if (t.kind != TokenKind.word) return null;
-  return _resolveWord(context, t.text)?.field;
+  return _resolveWord(context, root, t.text)?.field;
 }
 
 /// The index of the path token that owns the value being typed: the word

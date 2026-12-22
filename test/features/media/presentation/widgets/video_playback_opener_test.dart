@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/video_playback_opener.dart';
 import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
@@ -22,6 +23,11 @@ class _FakePlatform extends VideoPlayerPlatform {
   final Map<int, Duration> seeks = {};
   final Set<int> playing = {};
   final Set<int> disposed = {};
+
+  /// Volume and play calls in order, as `(playerId, 'volume' | 'play',
+  /// volume)`, so a test can tell what a player's volume was when it began
+  /// to play.
+  final List<(int, String, double?)> calls = [];
   int _next = 0;
 
   /// When set, every player waits for it before it is created.
@@ -71,11 +77,29 @@ class _FakePlatform extends VideoPlayerPlatform {
   @override
   Future<void> setLooping(int playerId, bool looping) async {}
   @override
-  Future<void> play(int playerId) async => playing.add(playerId);
+  Future<void> play(int playerId) async {
+    calls.add((playerId, 'play', null));
+    playing.add(playerId);
+  }
+
   @override
   Future<void> pause(int playerId) async => playing.remove(playerId);
   @override
-  Future<void> setVolume(int playerId, double volume) async {}
+  Future<void> setVolume(int playerId, double volume) async =>
+      calls.add((playerId, 'volume', volume));
+
+  /// The volume [playerId] was last given before its first play, or null
+  /// when it never played.
+  double? volumeAtFirstPlay(int playerId) {
+    double? volume;
+    for (final (id, call, value) in calls) {
+      if (id != playerId) continue;
+      if (call == 'play') return volume;
+      volume = value;
+    }
+    return null;
+  }
+
   @override
   Future<void> setPlaybackSpeed(int playerId, double speed) async {}
   @override
@@ -89,8 +113,13 @@ class _FakePlatform extends VideoPlayerPlatform {
   @override
   Future<Duration> getPosition(int playerId) async =>
       seeks[playerId] ?? Duration.zero;
+
+  /// Every mix-with-others setting a player asked for, oldest first.
+  final List<bool> mixWithOthers = [];
+
   @override
-  Future<void> setMixWithOthers(bool mixWithOthers) async {}
+  Future<void> setMixWithOthers(bool mixWithOthers) async =>
+      this.mixWithOthers.add(mixWithOthers);
   @override
   Widget buildView(int playerId) => const SizedBox.expand();
 
@@ -128,12 +157,14 @@ void main() {
   late _FakePlatform platform;
   late List<Future<void>> releasing;
   late List<VideoPlayerController> created;
+  final sentHeaders = <Map<String, String>>[];
 
   setUp(() {
     final original = VideoPlayerPlatform.instance;
     addTearDown(() => VideoPlayerPlatform.instance = original);
     platform = _FakePlatform();
     VideoPlayerPlatform.instance = platform;
+    sentHeaders.clear();
     // Runs before the restore above: a release still running after it
     // would reach the real platform.
     releasing = [];
@@ -147,7 +178,8 @@ void main() {
     });
   });
 
-  VideoPlayerController network(Uri url) {
+  VideoPlayerController network(Uri url, Map<String, String> headers) {
+    sentHeaders.add(headers);
     final controller = VideoPlayerController.networkUrl(url);
     created.add(controller);
     return controller;
@@ -346,6 +378,78 @@ void main() {
     expect(original.closed, original.opened);
   });
 
+  group('volume', () {
+    test('an opened stream takes the volume', () async {
+      final opener = VideoPlaybackOpener(
+        StreamPlayback([_Candidate('original', ServedTier.original).candidate]),
+        release: release,
+        network: network,
+        volume: () => 0,
+      );
+      final controller = await opener.open();
+      expect(controller.value.volume, 0.0);
+    });
+
+    test('an opened file takes the volume', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4'),
+        release: release,
+        network: network,
+        file: file,
+        volume: () => 0.4,
+      );
+      final controller = await opener.open();
+      expect(controller.value.volume, 0.4);
+    });
+
+    test('reopen applies the volume before play', () async {
+      var volume = 0.0;
+      final opener = VideoPlaybackOpener(
+        StreamPlayback([_Candidate('original', ServedTier.original).candidate]),
+        release: release,
+        network: network,
+        volume: () => volume,
+      );
+      final first = await opener.open();
+      await first.play();
+      // The viewer's sound changed while the first player played.
+      volume = 0.7;
+      final next = await opener.reopenAfterError(first);
+      final id = platform.idOf(next!);
+      expect(platform.playing, contains(id));
+      expect(platform.volumeAtFirstPlay(id), 0.7);
+      expect(next.value.volume, 0.7);
+    });
+
+    // Issue #4817: a muted dive video must not stop the diver's music or
+    // podcast, so players mix with other audio rather than take it over.
+    test('a streamed player mixes with other audio', () async {
+      final opener = VideoPlaybackOpener(
+        StreamPlayback([_Candidate('original', ServedTier.original).candidate]),
+        release: release,
+      );
+      final controller = await opener.open();
+      addTearDown(controller.dispose);
+      expect(platform.mixWithOthers, [true]);
+    });
+
+    test('a file player mixes with other audio', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4'),
+        release: release,
+      );
+      final controller = await opener.open();
+      addTearDown(controller.dispose);
+      expect(platform.mixWithOthers, [true]);
+    });
+
+    test('without a volume a player keeps its default', () async {
+      final opener = openerFor([_Candidate('original', ServedTier.original)]);
+      final controller = await opener.open();
+      expect(controller.value.volume, 1.0);
+    });
+  });
+
   test('a file plays from its path and is not reopened', () async {
     final opener = VideoPlaybackOpener(
       const FilePlayback('/videos/clip.mp4'),
@@ -357,6 +461,176 @@ void main() {
     expect(controller.dataSource, endsWith('/videos/clip.mp4'));
     expect(await opener.reopenAfterError(controller), isNull);
   });
+
+  group('a file opened through its bookmark (issue #5492)', () {
+    late List<String> leased;
+    late List<String> released;
+
+    setUp(() {
+      leased = [];
+      released = [];
+    });
+
+    Future<VideoFileLease?> lease({String? path, String? bookmarkRef}) async {
+      leased.add(bookmarkRef ?? '');
+      return VideoFileLease(
+        '/scoped/clip.mp4',
+        release: () async => released.add('/scoped/clip.mp4'),
+      );
+    }
+
+    test('plays the leased file and holds it until dispose', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: lease,
+      );
+      final controller = await opener.open();
+      expect(controller.dataSource, endsWith('/scoped/clip.mp4'));
+      expect(leased, ['bm-1']);
+      expect(released, isEmpty);
+      opener.dispose();
+      await pumpEventQueue();
+      expect(released, ['/scoped/clip.mp4']);
+    });
+
+    test(
+      'an opener disposed while it opens lets the lease go at once',
+      () async {
+        final gate = platform.createGate = Completer<void>();
+        final opener = VideoPlaybackOpener(
+          const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+          release: release,
+          file: file,
+          lease: lease,
+        );
+        final opening = opener.open();
+        await pumpEventQueue();
+        expect(leased, ['bm-1']);
+        opener.dispose();
+        expect(released, isEmpty);
+        gate.complete();
+        await opening;
+        await pumpEventQueue();
+        expect(released, ['/scoped/clip.mp4']);
+        // Not held for a dispose that already came.
+        opener.dispose();
+        await pumpEventQueue();
+        expect(released, ['/scoped/clip.mp4']);
+      },
+    );
+
+    test('a release that throws is logged, not left unhandled', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) async => VideoFileLease(
+          '/scoped/clip.mp4',
+          release: () async => throw StateError('no session'),
+        ),
+      );
+      await opener.open();
+      opener.dispose();
+      await pumpEventQueue();
+    });
+
+    test('a file that fails to open lets its lease go', () async {
+      // As video_player names a file: a drive letter on Windows.
+      platform.failing.add(
+        Uri.file(File('/scoped/clip.mp4').absolute.path).toString(),
+      );
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: lease,
+      );
+      await expectLater(opener.open(), throwsA(isA<PlatformException>()));
+      expect(released, ['/scoped/clip.mp4']);
+    });
+
+    test('a file with no bookmark takes no lease', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4'),
+        release: release,
+        file: file,
+        lease: lease,
+      );
+      final controller = await opener.open();
+      expect(controller.dataSource, endsWith('/videos/clip.mp4'));
+      expect(leased, isEmpty);
+    });
+
+    test('a bookmark that never resolves fails rather than waits', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) =>
+            Completer<VideoFileLease?>().future,
+        fileOpenTimeout: const Duration(milliseconds: 20),
+      );
+      await expectLater(opener.open(), throwsA(isA<TimeoutException>()));
+      expect(created, isEmpty);
+    });
+
+    test('the resolve and the player share one time limit', () async {
+      // The bookmark takes 40 ms of a 50 ms limit and the player opens 30 ms
+      // after that: within a limit of its own it would open, but only 10 ms
+      // of the shared one is left.
+      final gate = platform.createGate = Completer<void>();
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) =>
+            Future.delayed(const Duration(milliseconds: 40), () {
+              Timer(const Duration(milliseconds: 30), gate.complete);
+              return const VideoFileLease('/scoped/clip.mp4');
+            }),
+        fileOpenTimeout: const Duration(milliseconds: 50),
+      );
+      await expectLater(opener.open(), throwsA(isA<TimeoutException>()));
+    });
+
+    test('no lease to be had plays the plain path', () async {
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) async => null,
+      );
+      final controller = await opener.open();
+      expect(controller.dataSource, endsWith('/videos/clip.mp4'));
+    });
+  });
+
+  test(
+    'a file that never opens fails rather than waits (issue #5492)',
+    () async {
+      // The viewer shows "Failed to load video" for a throw; a player that
+      // never answers would leave it spinning.
+      final gate = platform.createGate = Completer<void>();
+      // Let the hung player finish creating, so it can be disposed.
+      addTearDown(gate.complete);
+      final released = <String>[];
+      final opener = VideoPlaybackOpener(
+        const FilePlayback('/videos/clip.mp4', bookmarkRef: 'bm-1'),
+        release: release,
+        file: file,
+        lease: ({String? path, String? bookmarkRef}) async => VideoFileLease(
+          '/scoped/clip.mp4',
+          release: () async => released.add('/scoped/clip.mp4'),
+        ),
+        fileOpenTimeout: const Duration(milliseconds: 20),
+      );
+      await expectLater(opener.open(), throwsA(isA<TimeoutException>()));
+      expect(releasing, hasLength(1));
+      expect(released, ['/scoped/clip.mp4']);
+    },
+  );
 
   test('a second error in a row moves on to the rendition', () async {
     // The original's metadata parses but it will not decode: reopening it
@@ -397,5 +671,25 @@ void main() {
     gate.complete();
     await expectLater(opening, throwsA(isA<StateError>()));
     expect(closed, [Uri.parse('https://store.test/late')]);
+  });
+
+  test("a stream sends its candidate's headers", () async {
+    final opener = VideoPlaybackOpener(
+      StreamPlayback([
+        StreamCandidate(
+          tier: ServedTier.original,
+          open: () async => Uri.parse('https://media.test/a/video/playback'),
+          close: (_) {},
+          headers: const {'x-api-key': 'REPLACE_ME'},
+        ),
+      ]),
+      release: release,
+      network: network,
+      file: file,
+    );
+    await opener.open();
+    expect(sentHeaders, [
+      {'x-api-key': 'REPLACE_ME'},
+    ]);
   });
 }

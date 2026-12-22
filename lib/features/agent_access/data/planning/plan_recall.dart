@@ -12,6 +12,8 @@ import 'package:submersion/features/planner/data/services/plan_engine_settings.d
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart'
+    show overheadApplies;
 import 'package:submersion/features/planner/domain/services/plan_series_calculator.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart'
@@ -95,7 +97,7 @@ class PlanRecall {
         : await _plan(planId!);
     final diverId = await _diverFor(
       optionalIdArg(args, 'diver_id'),
-      owner: seriesId == null ? null : stored.diverId,
+      owner: stored.diverId,
     );
     final config = planEngineConfigFromSettings(
       await _settings.getSettingsForDiver(diverId) ?? const AppSettings(),
@@ -151,6 +153,11 @@ class PlanRecall {
             'plan_id': plans[i].id,
             'name': recalled.dives[i].name ?? plans[i].name,
             ...planLogFields(plans[i], logged),
+            // resolved_inputs carry no overhead (cave) settings, which
+            // compute_plan does not take (issue #5534): computed again as
+            // dives, an overhead plan ascends directly instead of flying
+            // its way out, so only a recall computes it.
+            'replays_as_dives': !overheadApplies(plans[i]),
             ...planResultDocument(
               result,
               plan: plans[i],
@@ -180,7 +187,7 @@ class PlanRecall {
   }
 
   /// A plan in no series, as a series of one, which is how the planner
-  /// opens it.
+  /// opens it, carrying the plan's own diver (issue #4074).
   Future<StoredSeries> _plan(String id) async {
     final plan = await _r.divePlans.getPlan(id);
     if (plan == null) {
@@ -203,13 +210,15 @@ class PlanRecall {
     return StoredSeries(
       id: id,
       name: plan.name,
+      diverId: plan.diverId,
       dives: [StoredSeriesDive(plan: plan)],
     );
   }
 
-  /// Whose Settings compute it: [requested], else [owner], a series' own
-  /// diver while that profile is still on the device, else the active one,
-  /// as the planned dives action does.
+  /// Whose Settings compute it: [requested], else [owner], the plan's or
+  /// series' own diver while that profile is still on the device, else the
+  /// active one (a plan saved before plans had owners has none), as the
+  /// planned dives action does.
   Future<String> _diverFor(String? requested, {required String? owner}) async {
     if (requested != null || owner == null) {
       return _loader.resolveDiverId(requested);

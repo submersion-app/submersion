@@ -813,6 +813,28 @@ void main() {
     expect((await t.readManifest())!['id'], lib.id);
   });
 
+  test("create refuses a folder named after a library's own subfolder, "
+      'including the documents and pages ones', () async {
+    for (final prefix in ['documents', 'pages/survey', 'sites']) {
+      await expectLater(
+        service.create(
+          account: account,
+          prefix: prefix,
+          name: 'Reef Survey',
+          diverId: 'd1',
+          displayName: 'Ann',
+        ),
+        throwsArgumentError,
+        reason: prefix,
+      );
+      // The transport itself refuses the older names; the newer ones still
+      // open, so nothing may have been written there.
+      if (prefix == 'sites') continue;
+      final t = SharedLibraryTransport(cloud, prefix: prefix);
+      expect(await t.readManifest(), isNull, reason: prefix);
+    }
+  });
+
   test(
     'setRole builds on the roles in the folder, not the cached copy',
     () async {

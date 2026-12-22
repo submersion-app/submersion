@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
@@ -12,8 +13,9 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 
 /// Asks for the photo or video on screen to be analysed for marine life
 /// (issues #4668, #4675), once it has been shown a moment. Draws nothing.
-/// A video is scanned a chunk at a time; leaving it stops the scan, and
-/// coming back resumes it.
+/// A video is scanned a chunk at a time; leaving it part-way hands the scan
+/// to the background, where it carries on from a copy on this device (issue
+/// #5334), and coming back takes it over again.
 ///
 /// The viewer mounts one for the current item only, never for the
 /// neighbouring pages the gallery builds ahead of a swipe. A photo swiped
@@ -59,10 +61,13 @@ class _IdentificationTriggerState extends ConsumerState<IdentificationTrigger>
   /// read.
   MediaIdentificationService? _service;
 
+  /// Photos, and videos where they are scanned (not Linux, which has no
+  /// video player).
   bool get _applies =>
       marineLifeIdEnabled &&
       (widget.item.mediaType == MediaType.photo ||
-          widget.item.mediaType == MediaType.video);
+          (widget.item.mediaType == MediaType.video &&
+              visionVideoRuns(defaultTargetPlatform)));
 
   @override
   void initState() {

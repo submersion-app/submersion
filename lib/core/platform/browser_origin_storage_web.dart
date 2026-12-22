@@ -59,6 +59,11 @@ abstract final class BrowserOriginStorage {
   /// no longer the one in use (issue #4121).
   static void announceLibraryChanged() => _announce('library-changed');
 
+  /// Tells every other tab of this site that the database engine stopped
+  /// working (issue #5174). Tabs can share one database worker, so this
+  /// page reloading alone may leave the broken engine running for them.
+  static void announceDatabaseStopped() => _announce('database-stopped');
+
   static void _announce(String what) {
     final channel = web.BroadcastChannel(reloadChannel);
     channel.postMessage('$what|$_pageId'.toJS);

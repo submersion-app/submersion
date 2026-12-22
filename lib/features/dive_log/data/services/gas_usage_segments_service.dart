@@ -14,6 +14,10 @@ class GasUsageSegment {
   final int startSeconds;
   final int endSeconds;
   final GasMix gasMix;
+
+  /// The gas's English [GasMix.name], a stable identifier. Screens name the
+  /// gas with `gasMix.localizedName(l10n)` instead, so air reads in the app
+  /// language (issue #5744).
   final String label;
   final String? tankName;
 
@@ -150,7 +154,11 @@ DiveTank _startingTankOf(List<DiveTank> tanks, {bool onLoop = true}) {
   final diluent = onLoop
       ? byOrder.firstWhereOrNull((t) => t.role == TankRole.diluent)
       : null;
-  return diluent ?? sacReferenceTankOf(byOrder)!;
+  // A surface supply hose next (issue #5753): a bailout listed before it
+  // is carried, not the gas the dive started on.
+  return diluent ??
+      surfaceSupplyTankOf(byOrder) ??
+      sacReferenceTankOf(byOrder)!;
 }
 
 /// Index into [sorted] of the switch that declares the dive's starting gas, or

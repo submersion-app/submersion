@@ -30,24 +30,41 @@ int? parseFigureColor(String? hex) {
 /// the body by a cylinder. [sidemountRig] says the rig is sidemount when the items alone do
 /// not, as on a dive whose tanks carry sidemount roles but are not linked
 /// to the cylinders.
+///
+/// An item with [FigureItemInput.partOf] is a part drawn for a camera tray
+/// or another camera mount (issue #5922): it is placed like any item
+/// and wears the assembly's number, and with no free zone it is left out.
 FigureModel composeFigure(
   List<FigureItemInput> items, {
   bool sidemountRig = false,
 }) {
   final topLevel = [
     for (final item in items)
-      if (!item.isChild) item,
+      if (!item.isChild && item.partOf == null) item,
   ];
   final numberById = <String, int>{
     for (var i = 0; i < topLevel.length; i++) topLevel[i].id: i + 1,
   };
+  // Parts drawn for a camera tray (issue #5922) wear its number; one whose assembly is not here has nothing to stand
+  // for and is left out.
+  final parts = [
+    for (final item in items)
+      if (!item.isChild && numberById.containsKey(item.partOf)) item,
+  ];
+  for (final part in parts) {
+    numberById[part.id] = numberById[part.partOf]!;
+  }
+  final drawn = [...topLevel, ...parts];
+  final inputOrder = <String, int>{
+    for (var i = 0; i < drawn.length; i++) drawn[i].id: i,
+  };
   final preferences = {
-    for (final item in topLevel) item.id: _Preferences.of(item),
+    for (final item in drawn) item.id: _Preferences.of(item),
   };
   final context = FigureContext(
     sidemountRig:
         sidemountRig ||
-        topLevel.any(
+        drawn.any(
           (item) =>
               FigurePlacement.contributesSidemountRig(
                 item.type,
@@ -67,7 +84,7 @@ FigureModel composeFigure(
   // so a plain tank listed first cannot take the side the other names.
   int placedFirst(FigureItemInput item) =>
       preferences[item.id]!.tankZones.isEmpty ? 1 : 0;
-  final ordered = [...topLevel]
+  final ordered = [...drawn]
     ..sort((a, b) {
       final byType = equipmentTypeRank(
         a.type,
@@ -77,9 +94,12 @@ FigureModel composeFigure(
       final byRig = rigFirst(a).compareTo(rigFirst(b));
       if (byRig != 0) return byRig;
       final byPlace = placedFirst(a).compareTo(placedFirst(b));
-      return byPlace != 0
-          ? byPlace
-          : numberById[a.id]!.compareTo(numberById[b.id]!);
+      if (byPlace != 0) return byPlace;
+      final byNumber = numberById[a.id]!.compareTo(numberById[b.id]!);
+      // Parts share their assembly's number; input order settles them.
+      return byNumber != 0
+          ? byNumber
+          : inputOrder[a.id]!.compareTo(inputOrder[b.id]!);
     });
   final specs = [
     for (final item in ordered)
@@ -121,6 +141,8 @@ FigureModel composeFigure(
     final item = ordered[i];
     final spec = specs[i];
     final zone = zones[i];
+    // A part with no free zone is not listed: its assembly stands for it.
+    if (zone == null && item.partOf != null) continue;
     final placedItem = PlacedItem(
       number: numberById[item.id]!,
       item: item,
@@ -198,6 +220,10 @@ List<FigureZone> _zonesForTankRole(TankRole role) => switch (role) {
   TankRole.hydrotank ||
   TankRole.diluent ||
   TankRole.oxygenSupply => const [FigureZone.backTank],
+  // A surface supply hose is no cylinder on the diver (issue #5753), so it
+  // names no zone of its own and is placed as an untagged tank would be. No
+  // gear reaches here with it: a hose row links no equipment.
+  TankRole.surfaceSupply => const [],
 };
 
 /// Two tanks in the back tank zone are one manifolded pair: the first draws

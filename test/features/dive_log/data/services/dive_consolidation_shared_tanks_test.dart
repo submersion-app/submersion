@@ -126,6 +126,38 @@ void main() {
     );
   });
 
+  // A cylinder's hand-set marks follow its values (issue #5057).
+  test('a folded cylinder gains a secondary\'s mark only where the values '
+      'agree', () async {
+    await seedDive('t', 'suunto', [21, 50]);
+    await seedDive('s', 'garmin', [21, 50, 100]);
+    Future<void> mark(String tankId, String marks, {double? end}) =>
+        (db.update(db.diveTanks)..where((t) => t.id.equals(tankId))).write(
+          DiveTanksCompanion(
+            handSetFields: Value(marks),
+            endPressure: end == null ? const Value.absent() : Value(end),
+          ),
+        );
+    // The target's own mark stays; the secondary's end pressure is not
+    // the one the folded cylinder keeps.
+    await mark('t-t0', '["gasMix"]');
+    await mark('s-t0', '["endPressure"]', end: 60);
+    // The diver set the secondary's EAN50, the mix both computers agree on.
+    await mark('s-t1', '["gasMix"]');
+    // A cylinder only the secondary logged is copied with its marks.
+    await mark('s-t2', '["gasMix"]');
+
+    await consolidation.apply(targetDiveId: 't', secondaryDiveIds: ['s']);
+
+    final rows = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.diveId.equals('t'))).get();
+    expect(
+      {for (final r in rows) r.o2Percent: r.handSetFields},
+      {21: '["gasMix"]', 50: '["gasMix"]', 100: '["gasMix"]'},
+    );
+  });
+
   test('the fold marks the cylinders nobody shares as recorded, so the '
       'open-time inference never guesses for them', () async {
     await consolidateSuuntoAndGarmin();
@@ -172,6 +204,28 @@ void main() {
 
     final air = (await tanksOf('t')).firstWhere((t) => t.gasMix.o2 == 21);
     expect(air.sharedComputerIds, ['garmin']);
+  });
+
+  // A split copies a cylinder's values as they are, so its marks go with
+  // them (issue #5057).
+  test('a cylinder a split copies keeps its hand-set marks', () async {
+    await consolidateSuuntoAndGarmin();
+    await (db.update(db.diveTanks)..where((t) => t.diveId.equals('t'))).write(
+      const DiveTanksCompanion(handSetFields: Value('["gasMix"]')),
+    );
+
+    final garminSource = (await diveRepo.getDataSources(
+      't',
+    )).firstWhere((s) => s.computerId == 'garmin');
+    final newDiveId = await DiveSplitService(
+      diveRepo,
+    ).split(diveId: 't', sourceId: garminSource.id);
+
+    final rows = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.diveId.isIn(['t', newDiveId]))).get();
+    expect(rows, hasLength(5));
+    expect([for (final r in rows) r.handSetFields], everyElement('["gasMix"]'));
   });
 
   test(

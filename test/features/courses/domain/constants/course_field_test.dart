@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
@@ -421,6 +422,7 @@ void main() {
         equals('Instructor Number'),
       );
       expect(CourseField.location.displayName, equals('Location'));
+      expect(CourseField.cost.displayName, equals('Cost'));
       expect(CourseField.isCompleted.displayName, equals('Completed'));
       expect(CourseField.notes.displayName, equals('Notes'));
     });
@@ -434,6 +436,7 @@ void main() {
       expect(CourseField.instructorName.shortLabel, equals('Instructor'));
       expect(CourseField.instructorNumber.shortLabel, equals('Instr. #'));
       expect(CourseField.location.shortLabel, equals('Location'));
+      expect(CourseField.cost.shortLabel, equals('Cost'));
       expect(CourseField.isCompleted.shortLabel, equals('Done'));
       expect(CourseField.notes.shortLabel, equals('Notes'));
     });
@@ -520,10 +523,13 @@ void main() {
       expect(CourseField.notes.categoryName, equals('other'));
     });
 
-    test('isRightAligned is only true for durationDays', () {
-      expect(CourseField.durationDays.isRightAligned, isTrue);
+    test('isRightAligned is only true for the numeric columns', () {
+      const numeric = {CourseField.durationDays, CourseField.cost};
+      for (final field in numeric) {
+        expect(field.isRightAligned, isTrue, reason: field.name);
+      }
       for (final field in CourseField.values) {
-        if (field != CourseField.durationDays) {
+        if (!numeric.contains(field)) {
           expect(field.isRightAligned, isFalse, reason: field.name);
         }
       }
@@ -544,5 +550,62 @@ void main() {
       ),
       'Unknown agency',
     );
+  });
+
+  group('CourseField.cost (#5912)', () {
+    final adapter = CourseFieldAdapter.instance;
+    Course costed({double? cost, String? currency}) =>
+        testCourse.copyWith(cost: cost, costCurrency: currency);
+
+    test('extracts the cost with its currency', () {
+      expect(
+        adapter.extractValue(
+          CourseField.cost,
+          costed(cost: 450.5, currency: 'EUR'),
+        ),
+        const MoneyAmount(450.5, 'EUR'),
+      );
+    });
+
+    test('no cost extracts null and formats as --', () {
+      final value = adapter.extractValue(CourseField.cost, testCourse);
+      expect(value, isNull);
+      expect(adapter.formatValue(CourseField.cost, value, units), '--');
+    });
+
+    test('formats in its own currency', () {
+      final value = adapter.extractValue(
+        CourseField.cost,
+        costed(cost: 450.5, currency: 'EUR'),
+      );
+      expect(
+        adapter.formatValue(CourseField.cost, value, units),
+        formatMoney(450.5, 'EUR'),
+      );
+    });
+
+    test('no currency formats in the default currency', () {
+      const euroUnits = UnitFormatter(AppSettings(defaultCurrency: 'EUR'));
+      final value = adapter.extractValue(CourseField.cost, costed(cost: 99));
+      expect(
+        adapter.formatValue(CourseField.cost, value, euroUnits),
+        formatMoney(99, 'EUR'),
+      );
+    });
+
+    test('a bare number formats in the default currency', () {
+      const euroUnits = UnitFormatter(AppSettings(defaultCurrency: 'EUR'));
+      expect(
+        adapter.formatValue(CourseField.cost, 99, euroUnits),
+        formatMoney(99, 'EUR'),
+      );
+    });
+
+    test('is a sortable, right-aligned core column', () {
+      expect(CourseField.cost.sortable, isTrue);
+      expect(CourseField.cost.isRightAligned, isTrue);
+      expect(CourseField.cost.categoryName, 'core');
+      expect(CourseField.cost.icon, Icons.payments_outlined);
+    });
   });
 }

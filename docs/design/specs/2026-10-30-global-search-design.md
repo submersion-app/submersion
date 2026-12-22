@@ -171,7 +171,9 @@ behind who can see a row (shares, hides, shared library memberships).
   still finds the documents and certifications that read it.
 - **Keyboard:** Cmd/Ctrl+K, from anywhere, listed in the shortcuts help.
   Cmd/Ctrl+F stays the Dives search. Pressing it again on the page refocuses
-  the field and selects the text.
+  the field and selects the text. (Later swapped: Cmd/Ctrl+F opens global
+  search and Cmd/Ctrl+K the Dives search, see
+  `2026-11-29-search-shortcuts-swap-design.md`.)
 - **Field:** focused on open. Esc clears it. Results live in the page, so
   leaving the section starts fresh and Back from a result keeps them.
 
@@ -216,8 +218,8 @@ courses, species (the logbook page and the catalog) and documents.
   `search_everywhere_row.dart`: the shared list search row and its parts;
   `providers/entity_search_providers.dart` holds its open and focus state per
   subject.
-- `presentation/providers/`: results provider, focus tick, and each section's
-  records by id (`global_search_record_providers.dart`).
+- `presentation/providers/`: results provider, pending focus request, and
+  each section's records by id (`global_search_record_providers.dart`).
 - `presentation/pages/global_search_page.dart`, plus `widgets/`, where
   `global_search_rows.dart` draws each type's own row.
 

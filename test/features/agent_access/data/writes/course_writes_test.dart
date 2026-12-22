@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
+import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
+import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'child_write_harness.dart';
@@ -137,6 +139,32 @@ void main() {
     expect(await h.one('course_requirements', dives), isNull);
   });
 
+  test('agent writes leave derived requirement conditions read-only', () async {
+    final id = await course();
+    final row = await CourseRequirementRepository().createRequirement(
+      courseId: id,
+      name: 'CCR time',
+      kind: RequirementKind.ccrHours,
+      targetCount: 50,
+      equipmentId: 'rebreather-1',
+    );
+    final document = (await h.one('course_requirements', row.id))!;
+    expect(document['equipment_id'], 'rebreather-1');
+
+    for (final operation in [
+      createOp('course_requirements', {
+        'course_id': id,
+        'name': 'Matching dives',
+        'kind': 'diveQuery',
+      }),
+      updateOp('course_requirements', row.id, {'kind': 'dive'}),
+      updateOp('course_requirements', row.id, {'target_count': 25}),
+    ]) {
+      final plan = await h.preview([operation]);
+      expect(plan.items.single.block?.reason, BlockReason.invalidValue);
+    }
+  });
+
   test('a dive credits one requirement per course', () async {
     final id = await course();
     final first = await requirement(id, 'dive');
@@ -180,5 +208,64 @@ void main() {
 
     expect((await h.one('courses', second))!['certification_id'], card);
     expect((await h.one('courses', first))!['certification_id'], isNull);
+  });
+
+  group('cost (#5912)', () {
+    test('a course is created with a cost', () async {
+      final id = await make('courses', {
+        'name': 'Rescue',
+        'start_date': '2024-03-01',
+        'cost': 450.5,
+        'cost_currency': 'eur',
+      });
+      final row = (await h.one('courses', id))!;
+      expect([row['cost'], row['cost_currency']], [450.5, 'EUR']);
+    });
+
+    test('an edit of another field keeps the cost', () async {
+      final id = await make('courses', {
+        'name': 'Rescue',
+        'start_date': '2024-03-01',
+        'cost': 450.5,
+        'cost_currency': 'EUR',
+      });
+      await h.run([
+        updateOp('courses', id, {'location': 'Reef Shop'}),
+      ]);
+      final row = (await h.one('courses', id))!;
+      expect([row['cost'], row['cost_currency']], [450.5, 'EUR']);
+    });
+
+    test('a null cost clears it', () async {
+      final id = await make('courses', {
+        'name': 'Rescue',
+        'start_date': '2024-03-01',
+        'cost': 450.5,
+      });
+      await h.run([
+        updateOp('courses', id, {'cost': null}),
+      ]);
+      expect((await h.one('courses', id))!['cost'], isNull);
+    });
+
+    test('a large cost in a small-unit currency is taken', () async {
+      // An instructor course in Bali runs to tens of millions of rupiah.
+      final id = await make('courses', {
+        'name': 'IDC',
+        'start_date': '2024-03-01',
+        'cost': 35000000,
+        'cost_currency': 'IDR',
+      });
+      final row = (await h.one('courses', id))!;
+      expect([row['cost'], row['cost_currency']], [35000000.0, 'IDR']);
+    });
+
+    test('a negative cost is refused', () async {
+      final id = await course();
+      final plan = await h.preview([
+        updateOp('courses', id, {'cost': -1}),
+      ]);
+      expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    });
   });
 }

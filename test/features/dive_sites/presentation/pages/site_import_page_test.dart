@@ -410,6 +410,19 @@ void main() {
     expect(search.searches, ['Red Sea']);
   });
 
+  testWidgets('a quick-search chip searches the Mediterranean (#4990)', (
+    tester,
+  ) async {
+    final search = await _pump(tester, const ExternalSiteSearchState());
+
+    final chip = find.text('Mediterranean');
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+
+    expect(search.searches, ['Mediterranean']);
+  });
+
   testWidgets('a search with no match says so', (tester) async {
     await _pump(tester, const ExternalSiteSearchState(query: 'Atlantis'));
 

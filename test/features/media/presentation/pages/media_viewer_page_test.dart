@@ -17,6 +17,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/marine_life_id_off.dart';
+import '../../../../helpers/system_ui_calls.dart';
 
 class _UnavailableResolver implements MediaSourceResolver {
   _UnavailableResolver(this.sourceType);
@@ -47,6 +49,8 @@ MediaItem item(String id, {String? diveId}) => MediaItem(
 );
 
 void main() {
+  turnOffMarineLifeIdForEachTest();
+
   late SharedPreferences prefs;
 
   setUp(() async {
@@ -314,6 +318,76 @@ void main() {
 
     expect(find.byType(MediaViewerPage), findsNothing);
     expect(find.text('Open viewer'), findsOneWidget);
+  });
+
+  testWidgets('closing hands the system bars back, on Android 8 and 9 too', (
+    tester,
+  ) async {
+    final calls = recordSystemUiCalls(tester);
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MediaViewerPage(
+                  mediaList: [item('a'), item('b')],
+                  initialMediaId: 'a',
+                ),
+              ),
+            ),
+            child: const Text('Open viewer'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open viewer'));
+    await tester.pumpAndSettle();
+    expect(calls.last, contains('SystemUiMode.immersiveSticky'));
+
+    final opened = calls.length;
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    // edgeToEdge alone is skipped below Android 10 (#5987).
+    expect(calls.skip(opened), restoreSystemUiCalls);
+  });
+
+  testWidgets('a viewer reopened while the last one closes keeps the bars '
+      'hidden', (tester) async {
+    final calls = recordSystemUiCalls(tester);
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MediaViewerPage(
+                  mediaList: [item('a'), item('b')],
+                  initialMediaId: 'a',
+                ),
+              ),
+            ),
+            child: const Text('Open viewer'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open viewer'));
+    await tester.pumpAndSettle();
+
+    // Close the viewer and open the next one while the first is still
+    // animating out: the first viewer's dispose then runs after the second
+    // viewer has entered immersive mode.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Open viewer'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MediaViewerPage), findsOneWidget);
+    expect(calls.last, contains('SystemUiMode.immersiveSticky'));
   });
 
   testWidgets('empty list shows the localized empty message', (tester) async {

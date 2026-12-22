@@ -7,6 +7,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/providers/table_details_pane_provider.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
+import 'package:submersion/shared/widgets/master_detail/master_detail_summary_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/title_with_subtitle.dart';
 import 'package:submersion/shared/models/subtitle_text.dart';
@@ -558,9 +559,13 @@ class _TableModeMasterState extends State<_TableModeMaster> {
             toolbarHeight: widget.appBarToolbarHeight,
             title:
                 widget.appBarTitleWidget ??
-                TitleWithSubtitle(
-                  title: Text(widget.appBarTitle),
-                  subtitle: widget.appBarSubtitle,
+                // Back to the summary while the pane beside the table shows
+                // a record (#5330).
+                MasterDetailSummaryLink(
+                  child: TitleWithSubtitle(
+                    title: Text(widget.appBarTitle),
+                    subtitle: widget.appBarSubtitle,
+                  ),
                 ),
             actions: widget.toggleActions,
           ),

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
+import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge.dart';
@@ -758,5 +762,58 @@ void main() {
       bounds: recordCardBounds(tester),
       padding: kRecordCardDetailedPadding,
     );
+  });
+
+  group('cover photo (issue #2023)', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      CardPhoto? cover,
+      bool mapBackground = false,
+      bool isSelected = false,
+    }) async {
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...await _overrides(mapBackground: mapBackground),
+            coverCardPhotoProvider.overrideWith((ref, key) => cover),
+            mediaByIdProvider.overrideWith((ref, id) async => null),
+          ],
+          locale: const Locale('en'),
+          child: SiteListTile(
+            entry: _richEntry,
+            isSelected: isSelected,
+            onTap: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('a cover draws the photo background, over the map setting', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        cover: const CardPhoto(mediaId: 'c1'),
+        mapBackground: true,
+      );
+      expect(find.byType(DiveCardPhotoBackground), findsOneWidget);
+      expect(find.byType(FlutterMap), findsNothing);
+      expect(find.text('Blue Hole'), findsOneWidget);
+    });
+
+    testWidgets('no cover keeps the card as before', (tester) async {
+      await pump(tester);
+      expect(find.byType(DiveCardPhotoBackground), findsNothing);
+    });
+
+    testWidgets('a selected card shows no cover', (tester) async {
+      await pump(
+        tester,
+        cover: const CardPhoto(mediaId: 'c1'),
+        isSelected: true,
+      );
+      expect(find.byType(DiveCardPhotoBackground), findsNothing);
+    });
   });
 }

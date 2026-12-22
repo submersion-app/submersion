@@ -35,44 +35,84 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  test(
-    'setDiveOwner files documents under a dive and back to Personal',
-    () async {
-      final doc = await repo.save(personal(), const []);
-      await repo.setDiveOwner([doc.id], 'dive-1');
-      expect(
-        (await repo.getById(doc.id))!.owner,
-        const DocumentOwner(DocumentOwnerKind.dive, 'dive-1'),
-      );
+  test('linkOwner files a document under a dive and unlinkOwner makes it '
+      'Personal again', () async {
+    final doc = await repo.save(personal(), const []);
+    const dive = DocumentOwner(DocumentOwnerKind.dive, 'dive-1');
+    await repo.linkOwner(dive, [doc.id]);
+    expect((await repo.getById(doc.id))!.owners, [dive]);
 
-      await repo.setDiveOwner([doc.id], null);
-      expect(
-        (await repo.getById(doc.id))!.owner,
-        const DocumentOwner.personal(),
-      );
-    },
-  );
+    await repo.unlinkOwner(dive, [doc.id]);
+    expect((await repo.getById(doc.id))!.owner, const DocumentOwner.personal());
+  });
 
-  test('setOwner files documents under a site and back to Personal', () async {
+  // Issue #5272: a document filed under a second record keeps the first.
+  test('attaching from a second record keeps the first link', () async {
     await db.customStatement(
       'INSERT INTO dive_sites (id, name, created_at, updated_at) '
       "VALUES ('site-1', 'Reef', 0, 0)",
     );
     final doc = await repo.save(personal(), const []);
-    await repo.setDiveOwner([doc.id], 'dive-1');
+    const dive = DocumentOwner(DocumentOwnerKind.dive, 'dive-1');
+    const site = DocumentOwner(DocumentOwnerKind.site, 'site-1');
+    await repo.linkOwner(dive, [doc.id]);
 
-    await repo.setOwner(DocumentOwnerKind.site, [doc.id], 'site-1');
-    // One owner: filed under the site, it is no longer the dive's.
-    expect(
-      (await repo.getById(doc.id))!.owner,
+    await repo.linkOwner(site, [doc.id]);
+    expect((await repo.getById(doc.id))!.owners, [dive, site]);
+    expect((await repo.getForOwner(dive)).map((d) => d.id), [doc.id]);
+    expect((await repo.getForOwner(site)).map((d) => d.id), [doc.id]);
+
+    await repo.unlinkOwner(site, [doc.id]);
+    expect((await repo.getById(doc.id))!.owners, [dive]);
+  });
+
+  test('deleting one owner keeps a document that has another link', () async {
+    await db.customStatement(
+      'INSERT INTO dive_sites (id, name, created_at, updated_at) '
+      "VALUES ('site-1', 'Reef', 0, 0)",
+    );
+    final doc = await repo.save(personal(), const []);
+    await repo.linkOwner(
+      const DocumentOwner(DocumentOwnerKind.dive, 'dive-1'),
+      [doc.id],
+    );
+    await repo.linkOwner(
       const DocumentOwner(DocumentOwnerKind.site, 'site-1'),
+      [doc.id],
     );
 
-    await repo.setOwner(DocumentOwnerKind.site, [doc.id], null);
-    expect((await repo.getById(doc.id))!.owner, const DocumentOwner.personal());
+    await repo.deleteForOwner(DocumentOwnerKind.dive, 'dive-1');
+
+    expect((await repo.getById(doc.id))!.owners, [
+      const DocumentOwner(DocumentOwnerKind.site, 'site-1'),
+    ]);
+  });
+
+  test('deleting the only owner deletes the document as today', () async {
+    final doc = await repo.save(personal(), const []);
+    await repo.linkOwner(
+      const DocumentOwner(DocumentOwnerKind.dive, 'dive-1'),
+      [doc.id],
+    );
+
+    await repo.deleteForOwner(DocumentOwnerKind.dive, 'dive-1');
+
+    expect(await repo.getById(doc.id), isNull);
+  });
+
+  test('a document with no links is Personal', () async {
+    final doc = await repo.save(personal(), const []);
+
+    expect(
+      (await repo.getForOwner(const DocumentOwner.personal())).map((d) => d.id),
+      [doc.id],
+    );
   });
 
   test('no ids writes nothing', () async {
-    await repo.setDiveOwner(const [], 'dive-1');
+    await repo.linkOwner(
+      const DocumentOwner(DocumentOwnerKind.dive, 'dive-1'),
+      const [],
+    );
   });
 }

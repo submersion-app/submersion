@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
+import 'package:submersion/core/services/sync/held_references.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 
 void main() {
   group('withoutDeviceLocalColumns', () {
@@ -37,6 +39,13 @@ void main() {
     expect(deviceLocalSettingsKeys, contains('active_diver_id'));
   });
 
+  test('the held references stay on each device', () {
+    expect(
+      deviceLocalSettingsKeys,
+      containsAll([heldLinksSettingsKey, heldOrphansSettingsKey]),
+    );
+  });
+
   test('the notification settings and theme mode are device-local', () {
     expect(deviceLocalSyncColumns['diverSettings'], {
       'notificationsEnabled',
@@ -49,6 +58,14 @@ void main() {
     expect(isDeviceLocalColumn('diverSettings', 'theme_preset'), isFalse);
     expect(isDeviceLocalColumn('diverSettings', 'map_style'), isFalse);
     expect(isDeviceLocalColumn('diverSettings', 'locale'), isFalse);
+  });
+
+  test('the media library thumbnail size is a device-local settings key', () {
+    // A stop's size depends on the pane it is shown in (issue #5583).
+    expect(
+      deviceLocalSettingsKeys,
+      contains(MediaThumbnailScaleNotifier.settingKey),
+    );
   });
 
   test('the nav layout keys are device-local settings keys', () {

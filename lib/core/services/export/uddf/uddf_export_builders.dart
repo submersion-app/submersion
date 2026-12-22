@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
+import 'package:submersion/core/services/export/uddf/uddf_buddy_name_suffixes.dart';
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/constants/enums.dart' hide Visibility;
 import 'package:submersion/core/constants/enums.dart' as enums;
 import 'package:submersion/core/services/export/models/currency_backup_data.dart';
@@ -9,15 +11,19 @@ import 'package:submersion/core/services/export/models/export_service_record.dar
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_certification_currency.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
+import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
+import 'package:submersion/core/services/export/uddf/uddf_swell_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_logistics.dart';
+import 'package:submersion/core/services/export/uddf/uddf_dive_weather.dart';
 import 'package:submersion/core/services/export/uddf/uddf_fill_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gas_mix_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_gear_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_participant_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_rebreather_writers.dart';
+import 'package:submersion/core/services/export/uddf/uddf_removed_cylinders.dart';
 import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_site_classification_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_site_feature_writers.dart';
@@ -50,6 +56,7 @@ import 'package:submersion/features/equipment/domain/entities/service_kind.dart'
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -121,6 +128,30 @@ class UddfExportBuilders {
         if (site.parkingInfo != null && site.parkingInfo!.isNotEmpty) {
           builder.element('parkinginfo', nest: site.parkingInfo);
         }
+        // Contact details and opening hours (issue #5073), in Submersion's
+        // own elements; UDDF's <address> belongs to people, not sites.
+        // The pretty-printed file reflows text, so the address's lines are
+        // joined to stay readable as one.
+        for (final (element, value) in [
+          (
+            'siteaddress',
+            site.address
+                ?.split(RegExp(r'\s*\n\s*'))
+                .where((line) => line.trim().isNotEmpty)
+                .join(', '),
+          ),
+          ('sitephone', site.phone),
+          ('siteemail', site.email),
+          ('sitewebsite', site.website),
+        ]) {
+          if (value != null && value.trim().isNotEmpty) {
+            builder.element(element, nest: value);
+          }
+        }
+        final openingHours = encodeOpeningHours(site.openingHours);
+        if (openingHours != null) {
+          builder.element('openinghours', nest: openingHours);
+        }
         // The built-in catalogue record the site was adopted from. Nothing
         // else in the file can rebuild it.
         if (site.catalogueId != null && site.catalogueId!.isNotEmpty) {
@@ -142,6 +173,10 @@ class UddfExportBuilders {
           builder,
           siteTypeIds: siteTypeIds,
           tagIds: tagIds,
+        );
+        UddfSiteClassificationWriters.writeSiteDiveTypes(
+          builder,
+          site.diveTypeIds,
         );
         UddfSiteFeatureWriters.writeSiteFeatures(builder, siteFeatures);
       },
@@ -178,6 +213,8 @@ class UddfExportBuilders {
     List<GasSwitchWithTank> gasSwitches, {
     Map<String, List<TankPressurePoint>>? tankPressures,
     List<DiveSourceExport> sources = const [],
+    // The dive's stored removed_cylinders record (issue #5520).
+    String? removedCylinders,
   }) {
     // Find the trip this dive belongs to
     Trip? diveTrip;
@@ -217,8 +254,13 @@ class UddfExportBuilders {
                 nest: (dive.airTemp! + 273.15).toString(),
               );
             }
-            if (dive.altitude != null) {
-              builder.element('altitude', nest: dive.altitude.toString());
+            // The effective altitude, as the water type below: a reader
+            // of the file has no site fallback (issue #5040).
+            if (dive.effectiveAltitude != null) {
+              builder.element(
+                'altitude',
+                nest: dive.effectiveAltitude.toString(),
+              );
             }
             if (dive.surfacePressure != null) {
               // UDDF stores pressure in Pascal (bar * 100000)
@@ -229,34 +271,7 @@ class UddfExportBuilders {
             }
             // Custom weather extension elements (not UDDF standard, but
             // consistent with existing custom elements in informationbeforedive)
-            if (dive.windSpeed != null) {
-              builder.element(
-                'windspeed',
-                nest: dive.windSpeed!.toStringAsFixed(1),
-              );
-            }
-            if (dive.windDirection != null) {
-              builder.element('winddirection', nest: dive.windDirection!.name);
-            }
-            if (dive.cloudCover != null) {
-              builder.element('cloudcover', nest: dive.cloudCover!.name);
-            }
-            if (dive.precipitation != null &&
-                dive.precipitation != Precipitation.none) {
-              builder.element('precipitation', nest: dive.precipitation!.name);
-            }
-            if (dive.humidity != null) {
-              builder.element(
-                'humidity',
-                nest: dive.humidity!.toStringAsFixed(0),
-              );
-            }
-            if (dive.weatherDescription != null) {
-              builder.element(
-                'weatherdescription',
-                nest: dive.weatherDescription!,
-              );
-            }
+            UddfDiveWeather.write(builder, dive);
             // Surface interval before dive
             if (dive.surfaceInterval != null) {
               builder.element(
@@ -407,7 +422,7 @@ class UddfExportBuilders {
         }
 
         // Tank data (complete tank information)
-        writeTankData(builder, dive);
+        writeTankData(builder, dive, includeHandSetFields: true);
 
         // Rebreather configuration (CCR/SCR data)
         UddfRebreatherWriters.writeConfiguration(builder, dive);
@@ -465,6 +480,12 @@ class UddfExportBuilders {
             if (dive.swellHeight != null) {
               builder.element('swellheight', nest: dive.swellHeight.toString());
             }
+            if (dive.exposureProtection != null) {
+              builder.element(
+                'exposureprotection',
+                nest: dive.exposureProtection!.name,
+              );
+            }
             if (dive.exitMethod != null) {
               builder.element('exittype', nest: dive.exitMethod!.name);
             }
@@ -493,6 +514,7 @@ class UddfExportBuilders {
                       attributes: {
                         'speciesref': 'species_${sighting.speciesId}',
                         ...UddfSightingAmount.attributes(sighting.amount),
+                        ...UddfSightingTime.attributes(sighting.seenAtSeconds),
                       },
                       nest: () {
                         if (sighting.notes.isNotEmpty) {
@@ -530,6 +552,12 @@ class UddfExportBuilders {
             if (dive.gasSwitchesEdited) {
               builder.element('gasswitchesedited', nest: 'true');
             }
+            // The values the diver set by hand (issue #4909): without them
+            // a restored dive's next re-parse would overwrite those values.
+            final handSetFields = dive.handSetFields;
+            if (handSetFields != null && handSetFields.isNotEmpty) {
+              builder.element('handsetfields', nest: handSetFields);
+            }
             // The correction for the camera's clock (issue #4539): without
             // it a restored dive's media goes back to where the camera put
             // it.
@@ -539,6 +567,10 @@ class UddfExportBuilders {
                 nest: dive.mediaTimeOffsetSeconds.toString(),
               );
             }
+            // The cylinders the diver removed (issue #5520): without them a
+            // restored dive's next re-parse pairs a removed computer
+            // cylinder onto whatever now sits at its order.
+            UddfRemovedCylinders.write(builder, removedCylinders, sources);
             if (dive.photoIds.isNotEmpty) {
               builder.element(
                 'photos',
@@ -574,6 +606,10 @@ class UddfExportBuilders {
                         }
                         if (weight.label.isNotEmpty) {
                           builder.element('label', nest: weight.label);
+                        }
+                        // App-specific; absent means both sides (#5028).
+                        if (weight.side != null) {
+                          builder.element('side', nest: weight.side!.name);
                         }
                       },
                     );
@@ -638,6 +674,14 @@ class UddfExportBuilders {
                         if (event.tankId != null) {
                           builder.element('tankref', nest: event.tankId);
                         }
+                        // The computer that logged it, named as a gas
+                        // switch names its own: a restore without it read
+                        // every event as the primary computer's.
+                        UddfSourceAttribution.writeSwitchComputer(
+                          builder,
+                          event.computerId,
+                          sources,
+                        );
                       },
                     );
                   }
@@ -710,6 +754,9 @@ class UddfExportBuilders {
     // Each item's tag ids (issue #1942); an item absent from it writes none.
     Map<String, List<String>> equipmentTagIdsByItem = const {},
     List<Certification>? certifications,
+    // The backup's buddies, whose name suffixes have no UDDF element
+    // (issue #5795). Left null by an export shared with other people.
+    List<Buddy>? buddies,
     // Certification currency rows (issue #2267); built-ins are dropped.
     CurrencyBackupData currency = const CurrencyBackupData(),
     // Names custom agencies and levels on export (issue #690).
@@ -730,6 +777,7 @@ class UddfExportBuilders {
     List<Tag>? tags,
     List<DiveTypeEntity>? customDiveTypes,
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     List<DiveRole>? customDiveRoles,
     List<DiveComputer>? diveComputers,
     List<EquipmentSet>? equipmentSets,
@@ -753,9 +801,10 @@ class UddfExportBuilders {
     // The dives whose computer-reported tissue state goes in the
     // <computertissue> block (issue #2557); a dive without any writes none.
     List<Dive>? computerTissueDives,
-    // The dives whose visibility range goes in the <visibilityranges> block
-    // (issue #3226); a dive without one writes none.
-    List<Dive>? visibilityRangeDives,
+    // Every exported dive, read for its band picks: a visibility range goes
+    // in the <visibilityranges> block (issue #3226) and a swell range in the
+    // <swellranges> block (issue #5197); a dive without one writes none.
+    List<Dive>? bandPickDives,
     // A streamed backup (issue #4249) has already written the sections that
     // carry the dives' recordings: the computer tissue, the data sources and
     // the attribution blocks. When given, those go in as its slots, and
@@ -800,7 +849,8 @@ class UddfExportBuilders {
         linkDives.isNotEmpty ||
         roleRows.isNotEmpty ||
         (computerTissueDives?.any(UddfComputerTissue.hasData) ?? false) ||
-        (visibilityRangeDives?.any(UddfVisibilityRange.hasData) ?? false) ||
+        (bandPickDives?.any(UddfVisibilityRange.hasData) ?? false) ||
+        (bandPickDives?.any(UddfSwellRange.hasData) ?? false) ||
         (certifications?.isNotEmpty ?? false) ||
         !currency.isEmpty ||
         (diveCenters?.isNotEmpty ?? false) ||
@@ -814,6 +864,7 @@ class UddfExportBuilders {
         (tags?.isNotEmpty ?? false) ||
         (customDiveTypes?.isNotEmpty ?? false) ||
         (customSiteTypes?.any((t) => !t.isBuiltIn) ?? false) ||
+        (siteTypeDiveTypeLinks?.isNotEmpty ?? false) ||
         (customDiveRoles?.isNotEmpty ?? false) ||
         (diveComputers?.isNotEmpty ?? false) ||
         (equipmentSets?.isNotEmpty ?? false) ||
@@ -823,6 +874,10 @@ class UddfExportBuilders {
         // records would write no <applicationdata> at all, and the dumps in
         // <divecomputercontrol> would lose their descriptors.
         (dataSources?.isNotEmpty ?? false) ||
+        // A backup whose only extra payload is a buddy's name suffix
+        // (issue #5795).
+        (buddies?.any((b) => Buddy.normalizeNameSuffix(b.nameSuffix) != null) ??
+            false) ||
         UddfSourceAttribution.hasSeries(
           dives: attributedDives,
           pressures: diveTankPressures,
@@ -922,6 +977,18 @@ class UddfExportBuilders {
                             when itemIds.contains(parent)) {
                           builder.element('parentref', nest: 'equip_$parent');
                         }
+                        // The equipment catalogue record the item is and
+                        // what the diver settled about catalogue records
+                        // for it (issue #5118). Nothing else in the file
+                        // can rebuild either.
+                        if (item.catalogueId case final id?
+                            when id.isNotEmpty) {
+                          builder.element('catalogueid', nest: id);
+                        }
+                        if (item.catalogueAnswers.encode()
+                            case final answers?) {
+                          builder.element('catalogueanswers', nest: answers);
+                        }
                         final mine =
                             observationsByItem[item.id] ??
                             const <EquipmentObservation>[];
@@ -1020,6 +1087,10 @@ class UddfExportBuilders {
             }
 
             UddfCertificationCurrency.write(builder, currency);
+
+            if (buddies != null) {
+              UddfBuddyNameSuffixes.write(builder, buddies);
+            }
 
             // Dive Centers
             if (diveCenters != null && diveCenters.isNotEmpty) {
@@ -1164,6 +1235,13 @@ class UddfExportBuilders {
                           'servicedate',
                           nest: record.serviceDate.toIso8601String(),
                         );
+                        // Wall-clock minutes after midnight (#5851).
+                        if (record.serviceTimeMinutes case final minutes?) {
+                          builder.element(
+                            'servicetimeminutes',
+                            nest: '$minutes',
+                          );
+                        }
                         if (record.provider != null) {
                           builder.element('provider', nest: record.provider);
                         }
@@ -1179,6 +1257,10 @@ class UddfExportBuilders {
                         }
                         if (record.notes.isNotEmpty) {
                           builder.element('notes', nest: record.notes);
+                        }
+                        // The version a firmware update installed (#5104).
+                        if (record.firmwareVersion case final version?) {
+                          builder.element('firmwareversion', nest: version);
                         }
                       },
                     );
@@ -1241,6 +1323,14 @@ class UddfExportBuilders {
                           'appliestodocuments',
                           nest: tag.appliesTo(TagScope.documents).toString(),
                         );
+                        builder.element(
+                          'appliestocenters',
+                          nest: tag.appliesTo(TagScope.centers).toString(),
+                        );
+                        builder.element(
+                          'appliestobuddies',
+                          nest: tag.appliesTo(TagScope.buddies).toString(),
+                        );
                       },
                     );
                   }
@@ -1252,6 +1342,12 @@ class UddfExportBuilders {
             UddfSiteClassificationWriters.writeCustomSiteTypeDefinitions(
               builder,
               customSiteTypes ?? const [],
+            );
+
+            // The diver's site type to dive type mapping (issue #2026).
+            UddfSiteClassificationWriters.writeSiteTypeDiveTypeLinks(
+              builder,
+              siteTypeDiveTypeLinks ?? const [],
             );
 
             // Custom Dive Types (no UDDF equivalent - UDDF has fixed types)
@@ -1514,10 +1610,9 @@ class UddfExportBuilders {
 
             // Each band-picked dive's visibility range, which the standard
             // <visibility> element cannot hold.
-            UddfVisibilityRange.write(
-              builder,
-              visibilityRangeDives ?? const <Dive>[],
-            );
+            UddfVisibilityRange.write(builder, bandPickDives ?? const <Dive>[]);
+            // And each band-picked swell (issue #5197), for the same reason.
+            UddfSwellRange.write(builder, bandPickDives ?? const <Dive>[]);
 
             // Courses (no UDDF equivalent)
             if (courses != null && courses.isNotEmpty) {
@@ -1558,6 +1653,17 @@ class UddfExportBuilders {
                         }
                         if (course.location != null) {
                           builder.element('location', nest: course.location);
+                        }
+                        // What the course cost (#5912); no currency is the
+                        // diver's default.
+                        if (course.cost != null) {
+                          builder.element('cost', nest: course.cost.toString());
+                          if (course.costCurrency != null) {
+                            builder.element(
+                              'currency',
+                              nest: course.costCurrency,
+                            );
+                          }
                         }
                         if (course.notes.isNotEmpty) {
                           builder.element('notes', nest: course.notes);
@@ -1706,14 +1812,20 @@ class UddfExportBuilders {
               );
             }
 
-            // Trip extended data (resort/liveaboard names, trip type - not in UDDF standard)
+            // Trip extended data (resort/liveaboard names, trip type, and
+            // the mark of a trip not dated yet - not in UDDF standard)
             if (trips != null && trips.isNotEmpty) {
               final tripsWithExtendedData = trips.where(
                 (t) =>
                     (t.resortName != null && t.resortName!.isNotEmpty) ||
                     (t.liveaboardName != null &&
                         t.liveaboardName!.isNotEmpty) ||
-                    t.tripType != TripType.shore,
+                    t.tripType != TripType.shore ||
+                    !t.hasDates ||
+                    t.visibilityScalePreset != null ||
+                    t.visibilityExcellentM != null ||
+                    t.visibilityGoodM != null ||
+                    t.visibilityModerateM != null,
               );
               if (tripsWithExtendedData.isNotEmpty) {
                 builder.element(
@@ -1743,6 +1855,28 @@ class UddfExportBuilders {
                               'triptype',
                               nest: trip.tripType.name,
                             );
+                          }
+                          // Deliberately undated (issue #5287), told apart
+                          // from a foreign trip that simply has no dates.
+                          if (!trip.hasDates) {
+                            builder.element('datesnotset', nest: 'true');
+                          }
+                          // The trip's own visibility scale (issue #5543),
+                          // and its kept Custom thresholds in metres.
+                          if (trip.visibilityScalePreset case final preset?) {
+                            builder.element(
+                              'visibilityscale',
+                              nest: preset.name,
+                            );
+                          }
+                          for (final (name, value) in [
+                            ('visibilityexcellent', trip.visibilityExcellentM),
+                            ('visibilitygood', trip.visibilityGoodM),
+                            ('visibilitymoderate', trip.visibilityModerateM),
+                          ]) {
+                            if (value != null) {
+                              builder.element(name, nest: value.toString());
+                            }
                           }
                         },
                       );
@@ -2006,10 +2140,16 @@ class UddfExportBuilders {
   /// [includeIdentity] false leaves out what identifies the diver's own
   /// cylinder (its name and air-integration transmitter serial), for a
   /// dives-only share without gear; the dive data is written either way.
+  ///
+  /// [includeHandSetFields] writes the values the diver set by hand (issue
+  /// #5057), for the full backup only: they say who set the values, so a
+  /// file shared with other people leaves them out, as it leaves out the
+  /// dive's own.
   static void writeTankData(
     XmlBuilder builder,
     Dive dive, {
     bool includeIdentity = true,
+    bool includeHandSetFields = false,
   }) {
     for (final tank in dive.tanks) {
       builder.element(
@@ -2080,6 +2220,24 @@ class UddfExportBuilders {
           );
           if (includeIdentity && transmitterSerial != null) {
             builder.element('transmitterserial', nest: transmitterSerial);
+          }
+          // The computer's index of this cylinder (app-specific): once the
+          // diver removes or reorders a cylinder its order no longer says
+          // which cylinder of the computer's it is, and a restore without
+          // this pairs the next re-parse by order, writing the computer's
+          // other cylinder over this one. Absent means "same as order".
+          final sourceTankIndex = tank.sourceTankIndex;
+          if (sourceTankIndex != null) {
+            builder.element('sourcetankindex', nest: '$sourceTankIndex');
+          }
+          // The values the diver set by hand (app-specific, issue #5057):
+          // without them a restored dive's next re-parse or resync would
+          // overwrite those values.
+          final handSetFields = tank.handSetFields;
+          if (includeHandSetFields &&
+              handSetFields != null &&
+              handSetFields.isNotEmpty) {
+            builder.element('handsetfields', nest: handSetFields);
           }
         },
       );

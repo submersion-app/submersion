@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/gear_display_names.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/gear_alert_marks.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_severity_colors.dart';
 import 'package:submersion/features/trips/domain/entities/scrubber_margin.dart';
 import 'package:submersion/features/trips/presentation/info/scrubber_margin_info.dart';
@@ -34,7 +37,34 @@ Future<void> showTripGearAlertSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(item.name, style: theme.textTheme.titleLarge),
+            // What tells same-named gear apart goes under the name (issue
+            // #5622). Only active gear is compared, so a retired item shows
+            // only its Identifier, if it has one.
+            Consumer(
+              builder: (context, ref, _) {
+                final name = gearDisplayName(
+                  item,
+                  ref.watch(gearDisplayNamesProvider).value,
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name.name, style: theme.textTheme.titleLarge),
+                    if (name.marks.isNotEmpty)
+                      Text(
+                        gearMarksText(
+                          context.l10n,
+                          ref.watch(unitFormatterProvider),
+                          name.marks,
+                        ),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
             if (alerts.isNotEmpty) ...[
               const SizedBox(height: 12),
               TripServiceAlertList(alerts: alerts, showItemName: false),

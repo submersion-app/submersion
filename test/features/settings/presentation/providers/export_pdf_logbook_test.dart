@@ -68,7 +68,7 @@ Future<void> _storeSignature(
       .insert(
         MediaCompanion(
           id: Value('sig-$diveId'),
-          diveId: Value(diveId),
+          legacyDiveId: Value(diveId),
           filePath: const Value(''),
           fileType: const Value('instructor_signature'),
           imageData: Value(_onePixelPng),

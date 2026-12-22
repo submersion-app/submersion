@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
@@ -7,37 +8,59 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/data/services/plan_file_names.dart';
+import 'package:submersion/features/planner/data/services/plan_slate_overhead.dart';
 import 'package:submersion/features/planner/data/services/plan_slate_pdf_service.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_actions.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_issue_text.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
-/// [plan] as a `.subplan` file.
-PlanExportFile subplanExport(DivePlan plan) => (
-  bytes: utf8.encode(planToSubplanJson(plan)),
+/// [plan] as a `.subplan` file. An overhead plan's generated segments are
+/// built again at the rates [config] flies, as a save builds them: a plan
+/// stored before the diver's rates changed carries them at the old ones,
+/// and an older build reads them in place of the route (issue #5534).
+PlanExportFile subplanExport(DivePlan plan, PlanEngineConfig config) => (
+  bytes: utf8.encode(planToSubplanJson(planForStorage(plan, config))),
   fileName: subplanFileName(plan.name),
   mimeType: 'application/json',
 );
 
-/// [series] as a `.subplan` file.
-PlanExportFile seriesExport(StoredSeries series) => (
-  bytes: utf8.encode(seriesToSubplanJson(series)),
+/// [series] as a `.subplan` file, each dive's generated segments built as
+/// [subplanExport] builds them.
+PlanExportFile seriesExport(StoredSeries series, PlanEngineConfig config) => (
+  bytes: utf8.encode(
+    seriesToSubplanJson(
+      series.copyWith(
+        dives: [
+          for (final dive in series.dives)
+            dive.copyWith(plan: planForStorage(dive.plan, config)),
+        ],
+      ),
+    ),
+  ),
   fileName: subplanFileName(series.name),
   mimeType: 'application/json',
 );
 
 /// The open plan as a `.subplan` file, read from the plan as it is now.
-PlanExportFile planFileExport(WidgetRef ref) =>
-    subplanExport(divePlanFromState(ref.read(divePlanNotifierProvider)));
+PlanExportFile planFileExport(WidgetRef ref) {
+  final config = ref.read(planEngineConfigProvider);
+  return subplanExport(
+    divePlanForStorage(ref.read(divePlanNotifierProvider), config),
+    config,
+  );
+}
 
 /// The slate's headings in the active locale. Read before the destination
 /// sheet opens, since the export builds after it closes and must not reach
 /// back into a context across that gap.
 PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
+  gasName: (gas) => gas.localizedName(l10n),
   runtimeTable: l10n.divePlanner_label_decoSchedule,
   gasPlan: l10n.divePlanner_label_gasConsumption,
   contingencies: l10n.plannerCanvas_contingency_title,
@@ -55,9 +78,32 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   noStartPressure: l10n.plannerCanvas_slate_noStartPressure,
   noVolume: l10n.plannerCanvas_slate_noVolume,
   base: l10n.plannerCanvas_range_base,
+  notes: l10n.planAnnotation_slate_title,
+  note: l10n.planAnnotation_slate_note,
   minutes: l10n.pdf_minutes,
   maxPrefix: l10n.pdf_slateMax,
   noEligibleBailoutGas: l10n.plannerCanvas_issue_noEligibleBailoutGas,
+  overhead: PlanSlateOverheadLabels(
+    team: l10n.plannerOverhead_team_title,
+    diver: l10n.plannerOverhead_col_diver,
+    start: l10n.plannerOverhead_col_start,
+    turn: l10n.plannerOverhead_col_turn,
+    atTurn: l10n.plannerOverhead_col_atTurn,
+    worstCase: l10n.plannerOverhead_col_worstCase,
+    you: l10n.plannerOverhead_team_you,
+    defaultName: l10n.plannerOverhead_team_defaultName,
+    sketch: l10n.plannerOverhead_sketch_title,
+    entrance: l10n.plannerOverhead_sketch_entrance,
+    turnMark: l10n.plannerOverhead_sketch_turn,
+    assumptions: l10n.plannerOverhead_slate_assumptions,
+    noRule: l10n.plannerOverhead_slate_noRule,
+    turnAt: l10n.plannerOverhead_result_turnAt,
+    turnEnd: l10n.plannerOverhead_result_turnEnd,
+    turnNoRule: l10n.plannerOverhead_result_noRule,
+    adjusted: l10n.plannerOverhead_result_adjusted,
+    disclaimer: l10n.plannerOverhead_slate_disclaimer,
+    warning: (issue, units) => planIssueText(l10n, issue, units),
+  ),
 );
 
 /// The open plan's slate PDF, rendered from the plan as it is now. Null when

@@ -31,6 +31,12 @@ class Transmitter extends Equatable {
   /// False for an entry the app created from a download and the diver has
   /// not saved yet (issue #3676).
   final bool isConfigured;
+
+  /// Whether a cylinder of one of the diver's configurations names this
+  /// transmitter (issue #5323). Read alongside the entry, never stored on
+  /// it: such a transmitter moves between cylinders, so downloads set it up
+  /// from the configuration the dive fits rather than from this entry.
+  final bool onConfiguration;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -49,6 +55,7 @@ class Transmitter extends Equatable {
     this.equipmentId,
     this.transmitterEquipmentId,
     this.isConfigured = true,
+    this.onConfiguration = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -61,10 +68,12 @@ class Transmitter extends Equatable {
   bool get hasChannel => diveComputerId != null && channelIndex != null;
 
   /// Whether the diver set this transmitter up (issue #3676): saved it, and
-  /// named the cylinder it feeds by a gear link or a size. A transmitter that
-  /// is not set up is what the unknown-transmitter nudge asks about.
+  /// named the cylinder it feeds by a gear link or a size, or placed it on a
+  /// configuration's cylinder (issue #5323). A transmitter that is not set
+  /// up is what the unknown-transmitter nudge asks about.
   bool get isSetUp =>
-      isConfigured && (equipmentId != null || (volumeL ?? 0) > 0);
+      onConfiguration ||
+      (isConfigured && (equipmentId != null || (volumeL ?? 0) > 0));
 
   /// The canonical serials of [entries], for membership checks against tank
   /// serials that are normalized the same way. Rows can arrive raw through a
@@ -73,6 +82,20 @@ class Transmitter extends Equatable {
   static Set<String> knownSerials(Iterable<Transmitter> entries) => {
     for (final t in entries) ?normalizeTransmitterSerial(t.transmitterSerial),
   };
+
+  /// The canonical serials of each Transmitter gear item's keys, for
+  /// matching a configuration cylinder that names a transmitter to the tank
+  /// it reported (issue #5323).
+  static Map<String, Set<String>> serialsByItem(Iterable<Transmitter> entries) {
+    final byItem = <String, Set<String>>{};
+    for (final t in entries) {
+      final item = t.transmitterEquipmentId;
+      final serial = normalizeTransmitterSerial(t.transmitterSerial);
+      if (item == null || serial == null) continue;
+      byItem.putIfAbsent(item, () => <String>{}).add(serial);
+    }
+    return byItem;
+  }
 
   /// The canonical serials of the entries in [entries] that are set up.
   static Set<String> setUpSerials(Iterable<Transmitter> entries) => {
@@ -105,6 +128,7 @@ class Transmitter extends Equatable {
     String? transmitterEquipmentId,
     bool clearTransmitterEquipmentId = false,
     bool? isConfigured,
+    bool? onConfiguration,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Transmitter(
@@ -132,6 +156,7 @@ class Transmitter extends Equatable {
         ? null
         : (transmitterEquipmentId ?? this.transmitterEquipmentId),
     isConfigured: isConfigured ?? this.isConfigured,
+    onConfiguration: onConfiguration ?? this.onConfiguration,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -189,5 +214,6 @@ class Transmitter extends Equatable {
     equipmentId,
     transmitterEquipmentId,
     isConfigured,
+    onConfiguration,
   ];
 }

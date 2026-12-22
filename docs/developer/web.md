@@ -83,7 +83,7 @@ and the bundle check refuses them.
 ## Building
 
 ```bash
-scripts/build_web.sh
+scripts/web/build_web.sh
 ```
 
 That is the one entry: fetch `sqlite3.wasm`, compile the workers,
@@ -91,7 +91,7 @@ That is the one entry: fetch `sqlite3.wasm`, compile the workers,
 `flutter_service_worker.js` (Flutter writes it whatever the strategy; the
 bootstrap registers nothing, and a cached bundle is what a self-hoster who
 replaces the files must not get), copy the hosting files from
-`web_hosting/`, and run `scripts/check_web_bundle.py`. The check fails on a
+`web_hosting/`, and run `scripts/checks/check_web_bundle.py`. The check fails on a
 missing file, a `sqlite3.wasm` that is not the lock's build, a service
 worker, or a source or sidecar in the bundle.
 
@@ -100,7 +100,7 @@ Submersion's own site builds in its Google web client:
 ```bash
 GOOGLE_WEB_CLIENT_ID=<id>.apps.googleusercontent.com \
 GOOGLE_WEB_CLIENT_ORIGINS=https://<the site's address> \
-  scripts/build_web.sh
+  scripts/web/build_web.sh
 ```
 
 The client must be a "Web application" client in the same Google Cloud
@@ -111,8 +111,11 @@ build uses it only at those addresses; anywhere else, and in a build
 without it, the connect step asks for a client id of the user's own.
 
 The release build does this: `build-all.yml` passes the repository
-variable `GOOGLE_WEB_CLIENT_ID` with `https://web.submersion.app` as the
-origin, so every release zip carries the client and uses it only there.
+variable `GOOGLE_WEB_CLIENT_ID` with `https://web.submersion.app` and
+`https://beta.web.submersion.app` as the origins, so every release zip
+carries the client and uses it only on Submersion's two sites. Promotion
+copies the beta's bundle unchanged, so a stable bundle lists the beta
+origin too.
 
 To run the app in a browser during development:
 
@@ -144,6 +147,18 @@ an older release than the site serves unless `force` is set, since an
 older release cannot open the newer schema visitors' browsers already
 hold. Setup, the deploy token and rolling back:
 [Submersion's Own Web Site](web-site-setup.md).
+
+Every published beta deploys the same way to
+<https://beta.web.submersion.app> (issue #4481): `beta.yml` calls
+`deploy-web.yml` with `site: beta`, which downloads the bundle from the
+`submersion-app/beta-builds` release and pushes it to the Pages repository
+`submersion-app/web-beta`. The two sites are separate origins, so each
+keeps its own libraries. The app tells them apart by the page's address
+(`lib/features/auto_update/domain/hosted_web_site.dart`), never by a
+build-time value, because promotion re-hosts the beta's files; it spells
+host names only, and `test/architecture/hosted_web_site_literals_test.dart`
+keeps full `https://` addresses out of `lib/` so the staging script's
+origin check stays meaningful.
 
 ## Storage
 
@@ -302,7 +317,7 @@ changing how the web app uses its database.
 
 ## CI
 
-- `web-build` runs `scripts/build_web.sh`, builds the bundle's Dockerfile
+- `web-build` runs `scripts/web/build_web.sh`, builds the bundle's Dockerfile
   once so it cannot rot (never pushed) and uploads `build/web` as the
   `web-bundle` artifact.
 - `web-tests` starts two MinIO containers (one admitting every origin, one

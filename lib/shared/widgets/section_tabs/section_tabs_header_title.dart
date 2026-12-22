@@ -22,11 +22,14 @@ TextStyle _paneTitleStyle(BuildContext context) =>
 /// bar still so only the body under it moves (#3465).
 ///
 /// [toggleKey] keys the switch's [TabBar], so tests can find it.
+/// [appBarTrailingWidth] is the host's widest tab's room beside the switch,
+/// see [SectionHeaderTitle.appBarTrailingWidth].
 SectionHeaderTitle sectionTabsHeaderTitle({
   required TabController controller,
   required SectionTab tab,
   required List<String> Function(BuildContext context) labels,
   required Key toggleKey,
+  double Function(BuildContext context)? appBarTrailingWidth,
 }) => SectionHeaderTitle(
   build: (context, slot, subtitle) => _SectionTabsHeader(
     controller: controller,
@@ -60,9 +63,21 @@ SectionHeaderTitle sectionTabsHeaderTitle({
               );
     return math.max(kToolbarHeight, toggle + count);
   },
+  // Measured at the app bar's clamped text scale, as the bar lays the names
+  // out. Counts the accent icon whether or not it shows, like the pane's.
+  appBarTitleWidth: (context) => SectionTitleToggle.naturalWidth(
+    context,
+    SectionTitleToggle.toolbarTitleStyle(context),
+    labels: labels(context),
+    withAccentIcon: true,
+    textScaler: MediaQuery.textScalerOf(
+      context,
+    ).clamp(maxScaleFactor: SectionTitleToggle.appBarTitleMaxTextScale),
+  ),
   // Counts the accent icon whether or not it shows: the pane bar only needs
   // to know whether the names and its icons fit one row, and erring wide
   // costs a second row, never a clipped name.
+  appBarTrailingWidth: appBarTrailingWidth,
   paneTitleWidth: (context) => SectionTitleToggle.naturalWidth(
     context,
     _paneTitleStyle(context),

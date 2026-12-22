@@ -1,0 +1,229 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
+import 'package:latlong2/latlong.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
+import 'package:submersion/features/insights/presentation/map/layers/site_map_paint.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_options.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
+import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The Sites layer's id in the catalogue and the on/off state.
+const String kSitesLayerId = 'sites';
+
+/// How close two bubbles get, in pixels, before they merge. Small enough
+/// that sized bubbles stay apart at regional zoom.
+const int _clusterRadius = 36;
+
+/// One bubble per site, sized by one choice and colored by another.
+class SitesLayer extends InsightsMapLayer {
+  const SitesLayer();
+
+  @override
+  String get id => kSitesLayerId;
+
+  @override
+  InsightsMapLayerGroup get group => InsightsMapLayerGroup.yourDives;
+
+  @override
+  bool get onByDefault => true;
+
+  @override
+  int get drawOrder => 30;
+
+  @override
+  String title(AppLocalizations l10n) => l10n.insights_map_layer_sites;
+
+  @override
+  Widget buildMapLayer(BuildContext context) => const _SitesMapLayer();
+
+  @override
+  Widget buildOptions(BuildContext context) => const SitesOptions();
+
+  @override
+  Widget buildLegend(BuildContext context) => const SitesLegend();
+}
+
+class _SitesMapLayer extends ConsumerStatefulWidget {
+  const _SitesMapLayer();
+
+  @override
+  ConsumerState<_SitesMapLayer> createState() => _SitesMapLayerState();
+}
+
+class _SitesMapLayerState extends ConsumerState<_SitesMapLayer> {
+  /// What the cached [_options] were built from. The cluster plugin rebuilds
+  /// its whole tree when it gets a new marker list, so the list is reused
+  /// until the data, the paint or the language changes; a selection change
+  /// reaches only the bubbles, which watch it themselves.
+  List<SiteMapAggregate>? _sites;
+  SiteMapPaint? _paint;
+  AppLocalizations? _l10n;
+  bool? _spiderfy;
+  List<Marker>? _markers;
+  MarkerClusterLayerOptions? _options;
+
+  @override
+  Widget build(BuildContext context) {
+    final paint = ref.watch(siteMapPaintProvider).value;
+    final sites = ref.watch(siteMapSitesProvider).value;
+    if (paint == null || sites == null || sites.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final l10n = context.l10n;
+    // Below the zoom a tapped cluster frames to, a tap always zooms in, so
+    // the plugin must not also fan the cluster's sites out (it would build
+    // every one of them, then fold them back as the camera moves). From
+    // there in, spreading them in place is the only way to reach them.
+    final spiderfy = MapCamera.of(context).zoom >= kInsightsClusterMaxZoom;
+    // The plugin re-clusters every marker whenever it gets a new marker
+    // list, so the list is rebuilt only for new data, paint or language;
+    // crossing the spread-in-place zoom swaps the options, not the list.
+    if (!identical(sites, _sites) ||
+        !identical(paint, _paint) ||
+        l10n != _l10n ||
+        _markers == null) {
+      _sites = sites;
+      _paint = paint;
+      _l10n = l10n;
+      _markers = _buildMarkers(sites, paint, l10n);
+      _options = null;
+    }
+    if (spiderfy != _spiderfy || _options == null) {
+      _spiderfy = spiderfy;
+      _options = _buildOptions(
+        sites,
+        paint,
+        l10n,
+        _markers!,
+        spiderfy: spiderfy,
+      );
+    }
+    return WorldWrappedMarkerClusterLayer(options: _options!);
+  }
+
+  /// One marker per site, each holding its own selectable bubble.
+  List<Marker> _buildMarkers(
+    List<SiteMapAggregate> sites,
+    SiteMapPaint paint,
+    AppLocalizations l10n,
+  ) => [
+    for (final site in sites)
+      Marker(
+        key: ValueKey(site.siteId),
+        point: LatLng(site.latitude, site.longitude),
+        width: SiteBubble.extentFor(paint.radiusOf(site.values)),
+        height: SiteBubble.extentFor(paint.radiusOf(site.values)),
+        child: _SelectableSiteBubble(
+          siteId: site.siteId,
+          radius: paint.radiusOf(site.values),
+          color: paint.colorOf(site.values, paint.counts[site.siteId]),
+          semanticsLabel: l10n.insights_map_semantics_site(
+            site.name,
+            l10n.insights_map_card_dives(site.values.diveCount),
+          ),
+        ),
+      ),
+  ];
+
+  MarkerClusterLayerOptions _buildOptions(
+    List<SiteMapAggregate> sites,
+    SiteMapPaint paint,
+    AppLocalizations l10n,
+    List<Marker> markers, {
+    required bool spiderfy,
+  }) {
+    final byId = {for (final s in sites) s.siteId: s};
+
+    List<SiteMapAggregate> membersOf(List<Marker> markers) => [
+      for (final m in markers) ?byId[(m.key! as ValueKey<String>).value],
+    ];
+
+    ({SiteMapValues values, Map<String, int> keys}) merged(
+      List<SiteMapAggregate> members,
+    ) => (
+      values: SiteMapValues.combine(members.map((s) => s.values)),
+      keys: combineKeyCounts([
+        for (final s in members) paint.counts[s.siteId] ?? const {},
+      ]),
+    );
+
+    return MarkerClusterLayerOptions(
+      markers: markers,
+      maxClusterRadius: _clusterRadius,
+      size: Size.square(SiteBubble.extentFor(kSiteBubbleMaxRadius)),
+      computeSize: (markers) {
+        final m = merged(membersOf(markers));
+        return Size.square(
+          SiteBubble.extentFor(paint.radiusOfMerged(m.values)),
+        );
+      },
+      markerChildBehavior: true,
+      showPolygon: false,
+      // The plugin's own zoom frames the cluster with no padding, leaving
+      // its outer sites on the map's edges; the page frames it instead,
+      // like every other map in the app.
+      zoomToBoundsOnClick: false,
+      spiderfyCluster: spiderfy,
+      onClusterTap: (node) =>
+          InsightsMapFrame.maybeOf(context)?.zoomToBounds(node.bounds),
+      builder: (context, markers) {
+        final members = membersOf(markers);
+        final m = merged(members);
+        return SiteBubble(
+          radius: paint.radiusOfMerged(m.values),
+          color: paint.colorOf(m.values, m.keys),
+          siteCount: members.length,
+          semanticsLabel: l10n.insights_map_semantics_site(
+            l10n.insights_map_cluster_sites(members.length),
+            l10n.insights_map_card_dives(m.values.diveCount),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// One site's bubble, watching only whether its own site is selected, so a
+/// tap rebuilds two bubbles rather than the marker list.
+class _SelectableSiteBubble extends ConsumerWidget {
+  const _SelectableSiteBubble({
+    required this.siteId,
+    required this.radius,
+    required this.color,
+    required this.semanticsLabel,
+  });
+
+  final String siteId;
+  final double radius;
+  final Color color;
+  final String semanticsLabel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(
+      selectedMapSiteIdProvider.select((id) => id == siteId),
+    );
+    return SiteBubble(
+      key: ValueKey('site_bubble_$siteId'),
+      radius: radius,
+      color: color,
+      selected: selected,
+      semanticsLabel: semanticsLabel,
+      onTap: () {
+        final selection = ref.read(selectedMapSiteIdProvider.notifier);
+        selection.state = selection.state == siteId ? null : siteId;
+      },
+    );
+  }
+}

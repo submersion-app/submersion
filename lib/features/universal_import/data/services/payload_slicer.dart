@@ -193,7 +193,11 @@ class PayloadSlicer {
     }
 
     return {
-      ...metadata,
+      // The site type to dive type mapping (issue #2026) is one diver's
+      // own, the exporting diver's: it stays with the first slice and never
+      // reaches the other profiles a file holds.
+      for (final MapEntry(:key, :value) in metadata.entries)
+        if (key != ImportPayload.siteTypeDiveTypesKey) key: value,
       ImportPayload.customDiveRolesKey: ?keep(
         ImportPayload.customDiveRolesKey,
         roleIds,

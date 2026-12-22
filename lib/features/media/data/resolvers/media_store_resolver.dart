@@ -11,6 +11,7 @@ import 'package:submersion/features/media/data/resolvers/media_store_fetches.dar
 import 'package:submersion/features/media/data/resolvers/memory_media_store_fetches.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media_store/data/kept_copy_store.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 
 /// Store-backed fallback resolution (design spec section 10). Deliberately
@@ -22,12 +23,13 @@ class MediaStoreResolver {
   MediaStoreResolver({
     required MediaObjectStore store,
     required MediaCacheStore cache,
+    Future<KeptCopyStore?> Function()? kept,
     MediaFetchGate? gate,
     Duration probeBudget = kMediaFetchSlotBudget,
     int maxConcurrentProbes = 4,
   }) : this._(
          store: store,
-         fetches: DiskMediaStoreFetches(store: store, cache: cache),
+         fetches: DiskMediaStoreFetches(store: store, cache: cache, kept: kept),
          gate: gate,
          probeBudget: probeBudget,
          maxConcurrentProbes: maxConcurrentProbes,

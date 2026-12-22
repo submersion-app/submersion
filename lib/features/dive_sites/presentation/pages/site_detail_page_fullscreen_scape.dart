@@ -212,21 +212,11 @@ class _FullscreenSiteScapePageState
                   initialZoom: 14.0,
                   minZoom: 2.0,
                   maxZoom: 18.0,
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                  ),
+                  interactionOptions: northUpMapInteraction(),
                   onTap: (_, latLng) => _onMapTap(context, latLng),
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
-                    ),
-                  ),
-                  BathymetryDepthOverlayLayer(location: site.location),
+                  const SubmersionMapLayers(overlays: MapOverlayScope.all),
                   _markers(context, site),
                   MarkerLayer(
                     markers: [

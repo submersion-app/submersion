@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -15,7 +16,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 class UpcomingTripBanner extends ConsumerWidget {
   final Trip trip;
 
-  const UpcomingTripBanner({super.key, required this.trip});
+  /// The date the countdown counts from. The trip list passes the date it
+  /// split its sections by, so a row built lazily after midnight still reads
+  /// the same as the section it sits in (#5384). Defaults to the clock.
+  final DateTime? today;
+
+  const UpcomingTripBanner({super.key, required this.trip, this.today});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,9 +45,18 @@ class UpcomingTripBanner extends ConsumerWidget {
         ? StatusColors.of(context).alert.accent
         : StatusColors.of(context).warn.accent;
 
-    final countdown = trip.isInProgress
+    // A trip with no dates has no countdown (issue #5287); the list never
+    // shows it this banner.
+    final startDate = trip.startDate;
+    if (startDate == null) return const SizedBox.shrink();
+    final now = today ?? clock.now();
+    final inProgress = !trip.startsAfter(now) && !trip.endsBefore(now);
+    final daysUntilStart = calendarDaysBetween(now, startDate);
+    final countdown = inProgress
         ? context.l10n.trips_list_inProgress
-        : context.l10n.trips_list_countdown(trip.daysUntilStart);
+        : context.l10n.trips_list_countdown(
+            daysUntilStart < 0 ? 0 : daysUntilStart,
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

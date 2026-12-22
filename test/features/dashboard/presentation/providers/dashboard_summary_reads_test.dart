@@ -51,7 +51,12 @@ class _CountingRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
-  }) => _inner.getDiveSummaries(diverId: diverId, limit: limit);
+    bool loggedOnly = false,
+  }) => _inner.getDiveSummaries(
+    diverId: diverId,
+    limit: limit,
+    loggedOnly: loggedOnly,
+  );
 
   @override
   Future<List<String>> getOnThisDayDiveIds({
@@ -143,6 +148,33 @@ void main() {
     expect(repo.sampleFreeReads, [
       ['d4', 'd3', 'd2'],
     ]);
+  });
+
+  // Issue #5166: a plan can be dated months ahead.
+  test('a plan dated next month is not a recent dive', () async {
+    await dives.createDive(
+      Dive(id: 'logged', diveNumber: 1, dateTime: DateTime.utc(2026, 3, 1, 12)),
+    );
+    await dives.createPlannedDive(
+      Dive(id: 'plan', dateTime: DateTime.utc(2026, 4, 1, 12)),
+    );
+
+    final container = makeContainer();
+    final recent = await withClock(
+      Clock.fixed(DateTime(2026, 3, 11, 12)),
+      () async {
+        final recent = await container.read(recentDivesProvider.future);
+        // Counted back to the logged dive, not forward to the plan, which
+        // would make it negative.
+        expect(
+          await container.read(daysSinceLastDiveProvider.future),
+          isPositive,
+        );
+        return recent;
+      },
+    );
+
+    expect(recent.map((d) => d.id), ['logged']);
   });
 
   test('recent dives keep the summary order, not the read order', () async {

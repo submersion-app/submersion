@@ -7,13 +7,14 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
-import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/core/constants/dive_search.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/profile/tank_pressure_glitches.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/performance/perf_timer.dart';
+import 'package:submersion/core/database/changed_columns.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
@@ -34,6 +35,7 @@ import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/latest_ended_dive.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_site_snap.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/dive_log/data/services/hose_row_values.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_reduction.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
@@ -43,6 +45,9 @@ import 'package:submersion/features/dive_log/data/repositories/source_profile_gr
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
+import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample_point.dart';
 import 'package:submersion/features/dive_log/domain/codecs/tank_pressure_series_codec.dart'
@@ -56,6 +61,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/tank_extra_regulators.dart';
 import 'package:submersion/features/dive_log/domain/entities/tank_shared_computers.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/domain/entities/weight_label.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_source_export.dart';
@@ -78,6 +84,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series_revi
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_water_temperature.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
@@ -122,6 +129,8 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart' as domain;
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
+import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart'
+    show storedTripDay, tripVisibilityPresetFrom;
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/buddies/domain/entities/buddy.dart'
     as domain;
@@ -134,14 +143,47 @@ import 'package:submersion/features/equipment/data/repositories/equipment_visibi
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 
 part 'dive_repository_gear_preview.dart';
 part 'dive_repository_conditions.dart';
 part 'dive_repository_gear_sets.dart';
 part 'dive_repository_surface_intervals.dart';
 
-/// A dive that a conditions fetch can still do something for: it has a
-/// location and at least one weather column is empty.
+/// The site and entry time a weather fetch was made for: a write of its
+/// result checks the dive is still there (#5427).
+typedef WeatherFetchedFor = ({String? siteId, DateTime entryTime});
+
+/// The weather columns a replace overwrites, as the dive held them when the
+/// fetch started, in their stored form. A replace writes nothing once any of
+/// them changed, so a weather edit saved while the fetch was in flight is
+/// kept (#5427).
+typedef ReplacedWeather = ({
+  double? windSpeed,
+  String? windDirection,
+  String? cloudCover,
+  String? precipitation,
+  double? humidity,
+  int? weatherCode,
+  String? weatherConditions,
+});
+
+/// The weather of [dive] a replace would overwrite, for
+/// [DiveRepository.replaceDiveConditions].
+ReplacedWeather replacedWeatherOf(domain.Dive dive) => (
+  windSpeed: dive.windSpeed,
+  windDirection: dive.windDirection?.name,
+  cloudCover: dive.cloudCover?.name,
+  precipitation: dive.precipitation?.name,
+  humidity: dive.humidity,
+  weatherCode: dive.weatherCode,
+  weatherConditions: encodeWeatherConditions(dive.weatherConditions),
+);
+
+/// A logged dive a conditions fetch has a location for. From
+/// [DiveRepository.getDivesNeedingConditions] it also has at least one empty
+/// weather column; from [DiveRepository.getConditionsCandidates] with
+/// `missingOnly: false` its weather may already be complete.
 ///
 /// [latitude] and [longitude] are the site's coordinates when it has them,
 /// otherwise the dive's own entry GPS fix, otherwise its exit fix (#4329).
@@ -157,7 +199,8 @@ typedef ConditionsCandidate = ({
 
 /// `dives.weather_fetched_at` holds Unix seconds, where most columns here hold
 /// milliseconds (issue #4119), so every read and write goes through this pair.
-int? _weatherStamp(DateTime? fetchedAt) =>
+/// Public so an agent's dive writes stamp the column the same way.
+int? weatherStamp(DateTime? fetchedAt) =>
     fetchedAt == null ? null : fetchedAt.millisecondsSinceEpoch ~/ 1000;
 
 DateTime? _weatherStampTime(int? stamp) =>
@@ -357,6 +400,15 @@ class DiveRepository {
     ...measuredRuntimeTickTables,
   };
 
+  /// The tables [getRecords] reads before any filter joins: the
+  /// [statisticsTickTables] plus `dive_derived_metrics`, whose in-water
+  /// temperature ranks the Warmest dive (issue #5579), so the record follows
+  /// the sweep that fills it in.
+  static const Set<String> recordsTickTables = {
+    ...statisticsTickTables,
+    'dive_derived_metrics',
+  };
+
   /// The tables a dive comparison reads, by SQL name: the dive and its site
   /// for the label, the series and source rows for the profile. Narrower than
   /// the detail tick, so viewing a photo elsewhere does not reload the
@@ -548,34 +600,40 @@ class DiveRepository {
       )
       .debounce(changeTickDebounce);
 
-  /// Emits when the water type of [diveId]'s site changes, the deco fallback
-  /// [getDiveForAnalysis] reads for a dive with none of its own (issue
-  /// #3196). Deliberately not part of [watchAnalysisInputChanges]: that tick
-  /// fans out to every analysis input provider, and `dive_sites` is written
-  /// in bulk (a sync, the altitude backfill after site matching). This query
-  /// re-reads one value on such a write and emits only when it changed.
+  /// Emits when the water type or altitude of [diveId]'s site changes, the
+  /// values the dive reads through for its deco environment when it has none
+  /// of its own (issues #3196, #5040). Deliberately not part of
+  /// [watchAnalysisInputChanges]: that tick fans out to every analysis input
+  /// provider, and `dive_sites` is written in bulk (a sync, the altitude
+  /// backfill after site matching). This query re-reads the two values on
+  /// such a write and emits only when one changed.
   ///
   /// Built on table updates, not a query stream, which would emit on
   /// subscribe (see test/architecture/query_stream_tick_test.dart). A change
   /// of the dive's own site link already ticks through `dives`.
-  Stream<void> watchSiteWaterTypeChanges(String diveId) => whenValueChanges(
+  Stream<void> watchSiteAnalysisValueChanges(String diveId) => whenValueChanges(
     _db
         .tableUpdates(TableUpdateQuery.onTable(_db.diveSites))
         .debounce(changeTickDebounce),
-    () => _siteWaterTypeOf(diveId),
+    () => _siteAnalysisValuesOf(diveId),
   );
 
-  // stats-scope-exempt: reads one dive's site water type for its analysis
-  Future<String?> _siteWaterTypeOf(String diveId) async {
+  // stats-scope-exempt: reads one dive's site values for its analysis
+  Future<({String? waterType, double? altitude})> _siteAnalysisValuesOf(
+    String diveId,
+  ) async {
     final row = await _db
         .customSelect(
-          'SELECT s.water_type AS water_type FROM dives d '
-          'JOIN dive_sites s ON s.id = d.site_id WHERE d.id = ?',
+          'SELECT s.water_type AS water_type, s.altitude AS altitude '
+          'FROM dives d JOIN dive_sites s ON s.id = d.site_id WHERE d.id = ?',
           variables: [Variable.withString(diveId)],
           readsFrom: {_db.dives, _db.diveSites},
         )
         .getSingleOrNull();
-    return row?.readNullable<String>('water_type');
+    return (
+      waterType: row?.readNullable<String>('water_type'),
+      altitude: row?.readNullable<double>('altitude'),
+    );
   }
 
   /// Get all dives, ordered by date (newest first)
@@ -922,8 +980,7 @@ class DiveRepository {
   /// The stored gas-use window of each of [diveIds] that has one (issue
   /// #2930): what `Dive.sac` and `Dive.rmvFor` divide by on a dive read
   /// without its samples, so a list row reports the rate the detail page
-  /// works out from the profile. Only dives with surface time at the ends of
-  /// their recording have a window.
+  /// works out from the profile.
   // stats-scope-exempt: hydrates the dives of a list, and aggregates nothing
   Future<Map<String, ({GasUse? use, SurfaceBreathing? breathing})>> _gasUsesFor(
     List<String> diveIds,
@@ -1345,6 +1402,12 @@ class DiveRepository {
     }
   }
 
+  /// Ticks on any write that can change [countDivesNeedingConditions]: a
+  /// dive's weather, GPS fix or site, or a site's coordinates (#5336).
+  Stream<void> watchConditionsInputs() => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([_db.dives, _db.diveSites]),
+  );
+
   /// How many dives a conditions fetch could still fill something in for:
   /// those with an empty weather column and a location, restricted to
   /// [diveIds] when given.
@@ -1430,6 +1493,16 @@ class DiveRepository {
   Future<List<ConditionsCandidate>> getDivesNeedingConditions({
     String? diverId,
     Set<String>? diveIds,
+  }) => getConditionsCandidates(diverId: diverId, diveIds: diveIds);
+
+  /// Logged dives a conditions fetch has a location for, restricted to
+  /// [diveIds] when given, newest first. With [missingOnly], only those with
+  /// an empty weather column, as [getDivesNeedingConditions]; without it,
+  /// complete ones too, for a fetch that replaces their weather.
+  Future<List<ConditionsCandidate>> getConditionsCandidates({
+    String? diverId,
+    Set<String>? diveIds,
+    bool missingOnly = true,
   }) async {
     try {
       final sites = _db.diveSites;
@@ -1450,7 +1523,11 @@ class DiveRepository {
             sites.longitude,
           ])
           ..where(
-            _conditionsScope(diverId: diverId, diveIds: chunk) &
+            _conditionsScope(
+                  diverId: diverId,
+                  diveIds: chunk,
+                  missingOnly: missingOnly,
+                ) &
                 _hasConditionsLocation(sites),
           );
         query.join([leftOuterJoin(sites, sites.id.equalsExp(dives.siteId))]);
@@ -1498,9 +1575,12 @@ class DiveRepository {
   ///
   /// The provenance stamp is only applied when the dive carries no
   /// [WeatherSource] yet, so hand-entered weather is never relabelled as
-  /// provider data. Returns whether anything was written.
+  /// provider data. With [fetchedFor], nothing is written when the dive is no
+  /// longer at that site and entry time. Returns whether anything was
+  /// written.
   Future<bool> fillDiveConditions(
     String diveId, {
+    WeatherFetchedFor? fetchedFor,
     double? windSpeed,
     CurrentDirection? windDirection,
     CloudCover? cloudCover,
@@ -1518,6 +1598,9 @@ class DiveRepository {
           _db.dives,
         )..where((t) => t.id.equals(diveId))).getSingleOrNull();
         if (row == null) return false;
+        if (fetchedFor != null && !_stillFetchedFor(row, fetchedFor)) {
+          return false;
+        }
 
         Value<T> fill<T extends Object>(T? current, T? incoming) =>
             current == null && incoming != null
@@ -1545,6 +1628,19 @@ class DiveRepository {
         ].any((value) => value.present);
         if (!filledAny) return false;
 
+        // Fog or thunderstorm the forecast's code implies join the dive's
+        // own conditions, only beside a code this fill writes and only on a
+        // dive with no sky of its own: a code already set, or a cloud cover
+        // or precipitation stored (a sky the diver set drops the code), keeps
+        // the conditions as they are (issue #5578).
+        final skyStored = row.cloudCover != null || row.precipitation != null;
+        final conditions = code.present && !skyStored
+            ? _withConditions(
+                row.weatherConditions,
+                add: weatherConditionsForCode(weatherCode),
+              )
+            : const Value<String?>.absent();
+
         final stampProvenance = row.weatherSource == null;
         final now = DateTime.now().millisecondsSinceEpoch;
         await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
@@ -1555,13 +1651,14 @@ class DiveRepository {
             precipitation: precip,
             humidity: hum,
             weatherCode: code,
+            weatherConditions: conditions,
             airTemp: air,
             surfacePressure: pressure,
             weatherSource: stampProvenance
                 ? Value(source.name)
                 : const Value.absent(),
             weatherFetchedAt: stampProvenance
-                ? Value(_weatherStamp(fetchedAt))
+                ? Value(weatherStamp(fetchedAt))
                 : const Value.absent(),
             updatedAt: Value(now),
           ),
@@ -1582,6 +1679,134 @@ class DiveRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to fill conditions on dive: $diveId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Whether [row] is still at the site and entry time a weather fetch was
+  /// made for. A dive saved again since, at another site or time, would be
+  /// given weather for a place it is no longer at (#5427).
+  bool _stillFetchedFor(Dive row, WeatherFetchedFor fetchedFor) =>
+      row.siteId == fetchedFor.siteId &&
+      (row.entryTime ?? row.diveDateTime) ==
+          fetchedFor.entryTime.millisecondsSinceEpoch;
+
+  /// [stored] conditions less [remove] plus [add], as the column's value:
+  /// absent when that changes nothing, so an unchanged column is not
+  /// rewritten.
+  Value<String?> _withConditions(
+    String? stored, {
+    Set<WeatherCondition> remove = const {},
+    Set<WeatherCondition> add = const {},
+  }) {
+    final before = decodeWeatherConditions(stored);
+    final after = {...before.difference(remove), ...add};
+    final encoded = encodeWeatherConditions(after);
+    return encoded == encodeWeatherConditions(before) && encoded == stored
+        ? const Value.absent()
+        : Value(encoded);
+  }
+
+  ReplacedWeather _storedReplacedWeather(Dive row) => (
+    windSpeed: row.windSpeed,
+    windDirection: row.windDirection,
+    cloudCover: row.cloudCover,
+    precipitation: row.precipitation,
+    humidity: row.humidity,
+    weatherCode: row.weatherCode,
+    // In the form replacedWeatherOf gives it, so a set stored out of order
+    // (a peer, a hand edit) still matches the snapshot.
+    weatherConditions: encodeWeatherConditions(
+      decodeWeatherConditions(row.weatherConditions),
+    ),
+  );
+
+  /// Replaces a dive's weather with fetched conditions, for a dive the diver
+  /// moved to another site and asked to have the weather there (#5427).
+  ///
+  /// The fetched columns (wind, direction, cloud, precipitation, humidity,
+  /// code) are set to what the fetch returned, a missing value clearing the
+  /// stored one. Air temperature and surface pressure are only filled when
+  /// empty, as the manual fetch does: they are often the dive computer's own
+  /// readings. The description is never touched. The source and fetch time
+  /// are stamped with the write. Writes nothing when the dive is gone, when
+  /// it is no longer where [fetchedFor] says (saved again meanwhile), or when
+  /// its weather is no longer [replacing], the weather it held when the fetch
+  /// started: a weather edit saved meanwhile is the diver's newer word.
+  /// Returns whether it wrote.
+  Future<bool> replaceDiveConditions(
+    String diveId, {
+    required WeatherFetchedFor fetchedFor,
+    required ReplacedWeather replacing,
+    double? windSpeed,
+    CurrentDirection? windDirection,
+    CloudCover? cloudCover,
+    Precipitation? precipitation,
+    double? humidity,
+    int? weatherCode,
+    double? airTemp,
+    double? surfacePressure,
+    required WeatherSource source,
+    required DateTime fetchedAt,
+  }) async {
+    try {
+      final wrote = await _db.transaction(() async {
+        final row = await (_db.select(
+          _db.dives,
+        )..where((t) => t.id.equals(diveId))).getSingleOrNull();
+        if (row == null) return false;
+        if (!_stillFetchedFor(row, fetchedFor)) return false;
+        if (_storedReplacedWeather(row) != replacing) return false;
+
+        Value<T> fill<T extends Object>(T? current, T? incoming) =>
+            current == null && incoming != null
+            ? Value(incoming)
+            : const Value.absent();
+
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
+          DivesCompanion(
+            // The new site's weather whole: a column the archive had
+            // nothing for is cleared, not left with the old site's value.
+            windSpeed: Value(windSpeed),
+            windDirection: Value(windDirection?.name),
+            cloudCover: Value(cloudCover?.name),
+            precipitation: Value(precipitation?.name),
+            humidity: Value(humidity),
+            weatherCode: Value(weatherCode),
+            // The conditions the old code implied came from the forecast
+            // being replaced: a hand edit to the conditions drops the code.
+            // They go, the new code's come in, the diver's own stay (#5578).
+            weatherConditions: _withConditions(
+              row.weatherConditions,
+              remove: weatherConditionsForCode(row.weatherCode),
+              add: weatherConditionsForCode(weatherCode),
+            ),
+            airTemp: fill(row.airTemp, airTemp),
+            surfacePressure: fill(row.surfacePressure, surfacePressure),
+            weatherSource: Value(source.name),
+            weatherFetchedAt: Value(weatherStamp(fetchedAt)),
+            updatedAt: Value(now),
+          ),
+        );
+        // Inside the transaction so the row and its pending marker either both
+        // land or neither does.
+        await _syncRepository.markRecordPending(
+          entityType: 'dives',
+          recordId: diveId,
+          localUpdatedAt: now,
+        );
+        return true;
+      });
+
+      if (wrote) SyncEventBus.notifyLocalChange();
+      return wrote;
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to replace conditions on dive: $diveId',
         error: e,
         stackTrace: stackTrace,
       );
@@ -1610,10 +1835,18 @@ class DiveRepository {
           // time, so a row without one yields no point. Counting it here
           // would inflate the post-import offer and then hand the review
           // page a dive it cannot place.
+          final ownerLinks = _db.mediaOwnerLinks;
           final hasPhotoGps = existsQuery(
             _db.select(_db.media)..where(
               (m) =>
-                  m.diveId.equalsExp(t.id) &
+                  existsQuery(
+                    _db.selectOnly(ownerLinks)
+                      ..addColumns([ownerLinks.id])
+                      ..where(
+                        ownerLinks.mediaId.equalsExp(m.id) &
+                            ownerLinks.diveId.equalsExp(t.id),
+                      ),
+                  ) &
                   m.latitude.isNotNull() &
                   m.longitude.isNotNull() &
                   m.takenAt.isNotNull() &
@@ -2530,9 +2763,19 @@ class DiveRepository {
                 currentDirection: Value(dive.currentDirection?.name),
                 currentStrength: Value(dive.currentStrength?.name),
                 swellHeight: Value(dive.swellHeight),
+                // One swell shape per dive (issue #5197): a height wins over
+                // a range, written as Value(null) for the same reason as
+                // visibility above.
+                swellMinMeters: Value(
+                  dive.swellHeight == null ? dive.swellMinMeters : null,
+                ),
+                swellMaxMeters: Value(
+                  dive.swellHeight == null ? dive.swellMaxMeters : null,
+                ),
                 entryMethod: Value(dive.entryMethod?.name),
                 exitMethod: Value(dive.exitMethod?.name),
                 waterType: Value(dive.waterType?.name),
+                exposureProtection: Value(dive.exposureProtection?.name),
                 altitude: Value(dive.altitude),
                 surfacePressure: Value(dive.surfacePressure),
                 // Entry/exit GPS (previously dropped on create, so file-imported
@@ -2546,11 +2789,14 @@ class DiveRepository {
                 windDirection: Value(dive.windDirection?.name),
                 cloudCover: Value(dive.cloudCover?.name),
                 precipitation: Value(dive.precipitation?.name),
+                weatherConditions: Value(
+                  encodeWeatherConditions(dive.weatherConditions),
+                ),
                 humidity: Value(dive.humidity),
                 weatherDescription: Value(dive.weatherDescription),
                 weatherCode: Value(dive.weatherCode),
                 weatherSource: Value(dive.weatherSource?.name),
-                weatherFetchedAt: Value(_weatherStamp(dive.weatherFetchedAt)),
+                weatherFetchedAt: Value(weatherStamp(dive.weatherFetchedAt)),
                 // Surface interval and deco settings
                 surfaceIntervalSeconds: Value(dive.surfaceInterval?.inSeconds),
                 gradientFactorLow: Value(dive.gradientFactorLow),
@@ -2566,6 +2812,8 @@ class DiveRepository {
                 weightType: Value(dive.weightType?.name),
                 weightingFeedback: Value(dive.weightingFeedback?.name),
                 weightingFeedbackKg: Value(dive.weightingFeedbackKg),
+                cost: Value(dive.cost),
+                costCurrency: Value(dive.costCurrency),
                 // Favorite flag
                 isFavorite: Value(dive.isFavorite),
                 excludedFromStats: Value(dive.excludedFromStats),
@@ -2573,6 +2821,8 @@ class DiveRepository {
                 // A restored backup brings the diver-owned switch list
                 // flag with it (issue #32); an edit never rewrites it.
                 gasSwitchesEdited: Value(dive.gasSwitchesEdited),
+                // And the values the diver set by hand (issue #4909).
+                handSetFields: Value(dive.handSetFields),
                 // As is the media time shift (issue #4539).
                 mediaTimeOffsetSeconds: Value(dive.mediaTimeOffsetSeconds),
                 // CCR/SCR rebreather fields (v1.5)
@@ -2647,40 +2897,46 @@ class DiveRepository {
             final regs = _regulatorValues(tank);
             batch.insert(
               _db.diveTanks,
-              DiveTanksCompanion(
-                id: Value(tankIds[i]),
-                diveId: Value(id),
-                volume: Value(tank.volume),
-                workingPressure: Value(tank.workingPressure),
-                startPressure: Value(tank.startPressure),
-                endPressure: Value(tank.endPressure),
-                o2Percent: Value(tank.gasMix.o2),
-                hePercent: Value(tank.gasMix.he),
-                tankOrder: Value(tank.order),
-                tankRole: Value(tank.role.name),
-                // Whoever built the tank says where its role came from:
-                // null for one the diver made (issue #2595).
-                roleSource: Value(tank.roleSource?.name),
-                tankMaterial: Value(tank.material?.name),
-                tankName: Value(tank.name),
-                presetName: Value(tank.presetName),
-                computerId: Value(tank.computerId),
-                transmitterSerial: Value(tank.transmitterSerial),
-                regulatorEquipmentId: regs.first,
-                extraRegulatorIds: regs.extras,
-                tripCylinderId: Value(
-                  validTripCylinderLink(tank.tripCylinderId, validSlots),
-                ),
-                passportId: Value(tank.passportId),
-                twinPassportId: Value(tank.twinPassportId),
-                sourceTankIndex: Value(tank.sourceTankIndex),
-                sharedComputerIds: Value(
-                  encodeSharedComputerIds(tank.sharedComputerIds),
-                ),
-                // What the source log recorded (issue #1496).
-                usageDuration: Value(tank.usageDuration?.inSeconds),
-                surfaceBreathingDuration: Value(
-                  tank.surfaceBreathingDuration?.inSeconds,
+              // A hose row stores no cylinder data (issue #5753).
+              withHoseRowRule(
+                DiveTanksCompanion(
+                  id: Value(tankIds[i]),
+                  diveId: Value(id),
+                  volume: Value(tank.volume),
+                  workingPressure: Value(tank.workingPressure),
+                  startPressure: Value(tank.startPressure),
+                  endPressure: Value(tank.endPressure),
+                  o2Percent: Value(tank.gasMix.o2),
+                  hePercent: Value(tank.gasMix.he),
+                  tankOrder: Value(tank.order),
+                  tankRole: Value(tank.role.name),
+                  // Whoever built the tank says where its role came from:
+                  // null for one the diver made (issue #2595).
+                  roleSource: Value(tank.roleSource?.name),
+                  tankMaterial: Value(tank.material?.name),
+                  tankName: Value(tank.name),
+                  presetName: Value(tank.presetName),
+                  computerId: Value(tank.computerId),
+                  transmitterSerial: Value(tank.transmitterSerial),
+                  regulatorEquipmentId: regs.first,
+                  extraRegulatorIds: regs.extras,
+                  tripCylinderId: Value(
+                    validTripCylinderLink(tank.tripCylinderId, validSlots),
+                  ),
+                  passportId: Value(tank.passportId),
+                  twinPassportId: Value(tank.twinPassportId),
+                  sourceTankIndex: Value(tank.sourceTankIndex),
+                  sharedComputerIds: Value(
+                    encodeSharedComputerIds(tank.sharedComputerIds),
+                  ),
+                  // What the source log recorded (issue #1496).
+                  usageDuration: Value(tank.usageDuration?.inSeconds),
+                  surfaceBreathingDuration: Value(
+                    tank.surfaceBreathingDuration?.inSeconds,
+                  ),
+                  // A restored backup brings the values the diver set by
+                  // hand with it (issue #5057); an edit never rewrites them.
+                  handSetFields: Value(tank.handSetFields),
                 ),
               ),
             );
@@ -2698,6 +2954,7 @@ class DiveRepository {
                 amountKg: Value(weight.amountKg),
                 notes: Value(weight.notes),
                 label: Value(normalizeWeightLabel(weight.label)),
+                side: Value(weight.side?.name),
                 createdAt: Value(now),
               ),
             );
@@ -2881,9 +3138,17 @@ class DiveRepository {
             currentDirection: Value(dive.currentDirection?.name),
             currentStrength: Value(dive.currentStrength?.name),
             swellHeight: Value(dive.swellHeight),
+            // One swell shape per dive (issue #5197).
+            swellMinMeters: Value(
+              dive.swellHeight == null ? dive.swellMinMeters : null,
+            ),
+            swellMaxMeters: Value(
+              dive.swellHeight == null ? dive.swellMaxMeters : null,
+            ),
             entryMethod: Value(dive.entryMethod?.name),
             exitMethod: Value(dive.exitMethod?.name),
             waterType: Value(dive.waterType?.name),
+            exposureProtection: Value(dive.exposureProtection?.name),
             altitude: Value(dive.altitude),
             surfacePressure: Value(dive.surfacePressure),
             // Weather conditions
@@ -2891,11 +3156,14 @@ class DiveRepository {
             windDirection: Value(dive.windDirection?.name),
             cloudCover: Value(dive.cloudCover?.name),
             precipitation: Value(dive.precipitation?.name),
+            weatherConditions: Value(
+              encodeWeatherConditions(dive.weatherConditions),
+            ),
             humidity: Value(dive.humidity),
             weatherDescription: Value(dive.weatherDescription),
             weatherCode: Value(dive.weatherCode),
             weatherSource: Value(dive.weatherSource?.name),
-            weatherFetchedAt: Value(_weatherStamp(dive.weatherFetchedAt)),
+            weatherFetchedAt: Value(weatherStamp(dive.weatherFetchedAt)),
             // Surface interval and deco settings
             surfaceIntervalSeconds: Value(dive.surfaceInterval?.inSeconds),
             gradientFactorLow: Value(dive.gradientFactorLow),
@@ -2911,6 +3179,8 @@ class DiveRepository {
             weightType: Value(dive.weightType?.name),
             weightingFeedback: Value(dive.weightingFeedback?.name),
             weightingFeedbackKg: Value(dive.weightingFeedbackKg),
+            cost: Value(dive.cost),
+            costCurrency: Value(dive.costCurrency),
             // Favorite flag
             isFavorite: Value(dive.isFavorite),
             excludedFromStats: Value(dive.excludedFromStats),
@@ -2985,47 +3255,50 @@ class DiveRepository {
             await (_db.update(
               _db.diveTanks,
             )..where((t) => t.id.equals(tankId))).write(
-              DiveTanksCompanion(
-                volume: Value(tank.volume),
-                workingPressure: Value(tank.workingPressure),
-                startPressure: Value(tank.startPressure),
-                endPressure: Value(tank.endPressure),
-                o2Percent: Value(tank.gasMix.o2),
-                hePercent: Value(tank.gasMix.he),
-                tankOrder: Value(tank.order),
-                tankRole: Value(tank.role.name),
-                // A role the diver changed is theirs, whatever the computer
-                // read off the transmitter's name (issue #2595); one left
-                // alone keeps its source, so the rebuilt tank need not carry
-                // it.
-                roleSource: storedRoles[tankId] != tank.role.name
-                    ? const Value(null)
-                    : const Value.absent(),
-                tankMaterial: Value(tank.material?.name),
-                tankName: Value(tank.name),
-                presetName: Value(tank.presetName),
-                // computerId and transmitterSerial are computer-owned identity
-                // and deliberately not written here: edit flows rebuild the
-                // tank field by field, and a rebuild that forgot them must not
-                // wipe what the download recorded. The recorded usage
-                // duration (#1496) is import-owned for the same reason.
-                // The regulator link is user-authored, unlike the two above,
-                // so an edit does write it.
-                regulatorEquipmentId: regs.first,
-                extraRegulatorIds: regs.extras,
-                // The slot link is user-authored like the regulator, so an
-                // edit writes it; every rebuild site must carry it.
-                tripCylinderId: Value(
-                  validTripCylinderLink(tank.tripCylinderId, validSlots),
-                ),
-                // The tagged cylinder is user-authored like the slot, so an
-                // edit writes it (issue #2650).
-                passportId: Value(tank.passportId),
-                twinPassportId: Value(tank.twinPassportId),
-                // Minutes the diver entered for breathing at the surface
-                // (issue #2930): user-authored, so an edit writes them.
-                surfaceBreathingDuration: Value(
-                  tank.surfaceBreathingDuration?.inSeconds,
+              // A hose row stores no cylinder data (issue #5753).
+              withHoseRowRule(
+                DiveTanksCompanion(
+                  volume: Value(tank.volume),
+                  workingPressure: Value(tank.workingPressure),
+                  startPressure: Value(tank.startPressure),
+                  endPressure: Value(tank.endPressure),
+                  o2Percent: Value(tank.gasMix.o2),
+                  hePercent: Value(tank.gasMix.he),
+                  tankOrder: Value(tank.order),
+                  tankRole: Value(tank.role.name),
+                  // A role the diver changed is theirs, whatever the computer
+                  // read off the transmitter's name (issue #2595); one left
+                  // alone keeps its source, so the rebuilt tank need not carry
+                  // it.
+                  roleSource: storedRoles[tankId] != tank.role.name
+                      ? const Value(null)
+                      : const Value.absent(),
+                  tankMaterial: Value(tank.material?.name),
+                  tankName: Value(tank.name),
+                  presetName: Value(tank.presetName),
+                  // computerId and transmitterSerial are computer-owned identity
+                  // and deliberately not written here: edit flows rebuild the
+                  // tank field by field, and a rebuild that forgot them must not
+                  // wipe what the download recorded. The recorded usage
+                  // duration (#1496) is import-owned for the same reason.
+                  // The regulator link is user-authored, unlike the two above,
+                  // so an edit does write it.
+                  regulatorEquipmentId: regs.first,
+                  extraRegulatorIds: regs.extras,
+                  // The slot link is user-authored like the regulator, so an
+                  // edit writes it; every rebuild site must carry it.
+                  tripCylinderId: Value(
+                    validTripCylinderLink(tank.tripCylinderId, validSlots),
+                  ),
+                  // The tagged cylinder is user-authored like the slot, so an
+                  // edit writes it (issue #2650).
+                  passportId: Value(tank.passportId),
+                  twinPassportId: Value(tank.twinPassportId),
+                  // Minutes the diver entered for breathing at the surface
+                  // (issue #2930): user-authored, so an edit writes them.
+                  surfaceBreathingDuration: Value(
+                    tank.surfaceBreathingDuration?.inSeconds,
+                  ),
                 ),
               ),
             );
@@ -3040,39 +3313,41 @@ class DiveRepository {
             await _db
                 .into(_db.diveTanks)
                 .insert(
-                  DiveTanksCompanion(
-                    id: Value(tankId),
-                    diveId: Value(dive.id),
-                    volume: Value(tank.volume),
-                    workingPressure: Value(tank.workingPressure),
-                    startPressure: Value(tank.startPressure),
-                    endPressure: Value(tank.endPressure),
-                    o2Percent: Value(tank.gasMix.o2),
-                    hePercent: Value(tank.gasMix.he),
-                    tankOrder: Value(tank.order),
-                    tankRole: Value(tank.role.name),
-                    // As in createDive: a tank the diver added carries none,
-                    // a downloaded one appended by a fill carries its own.
-                    roleSource: Value(tank.roleSource?.name),
-                    tankMaterial: Value(tank.material?.name),
-                    tankName: Value(tank.name),
-                    presetName: Value(tank.presetName),
-                    computerId: Value(tank.computerId),
-                    transmitterSerial: Value(tank.transmitterSerial),
-                    regulatorEquipmentId: regs.first,
-                    extraRegulatorIds: regs.extras,
-                    tripCylinderId: Value(
-                      validTripCylinderLink(tank.tripCylinderId, validSlots),
-                    ),
-                    passportId: Value(tank.passportId),
-                    twinPassportId: Value(tank.twinPassportId),
-                    sourceTankIndex: Value(tank.sourceTankIndex),
-                    sharedComputerIds: Value(
-                      encodeSharedComputerIds(tank.sharedComputerIds),
-                    ),
-                    usageDuration: Value(tank.usageDuration?.inSeconds),
-                    surfaceBreathingDuration: Value(
-                      tank.surfaceBreathingDuration?.inSeconds,
+                  withHoseRowRule(
+                    DiveTanksCompanion(
+                      id: Value(tankId),
+                      diveId: Value(dive.id),
+                      volume: Value(tank.volume),
+                      workingPressure: Value(tank.workingPressure),
+                      startPressure: Value(tank.startPressure),
+                      endPressure: Value(tank.endPressure),
+                      o2Percent: Value(tank.gasMix.o2),
+                      hePercent: Value(tank.gasMix.he),
+                      tankOrder: Value(tank.order),
+                      tankRole: Value(tank.role.name),
+                      // As in createDive: a tank the diver added carries none,
+                      // a downloaded one appended by a fill carries its own.
+                      roleSource: Value(tank.roleSource?.name),
+                      tankMaterial: Value(tank.material?.name),
+                      tankName: Value(tank.name),
+                      presetName: Value(tank.presetName),
+                      computerId: Value(tank.computerId),
+                      transmitterSerial: Value(tank.transmitterSerial),
+                      regulatorEquipmentId: regs.first,
+                      extraRegulatorIds: regs.extras,
+                      tripCylinderId: Value(
+                        validTripCylinderLink(tank.tripCylinderId, validSlots),
+                      ),
+                      passportId: Value(tank.passportId),
+                      twinPassportId: Value(tank.twinPassportId),
+                      sourceTankIndex: Value(tank.sourceTankIndex),
+                      sharedComputerIds: Value(
+                        encodeSharedComputerIds(tank.sharedComputerIds),
+                      ),
+                      usageDuration: Value(tank.usageDuration?.inSeconds),
+                      surfaceBreathingDuration: Value(
+                        tank.surfaceBreathingDuration?.inSeconds,
+                      ),
                     ),
                   ),
                 );
@@ -3087,6 +3362,19 @@ class DiveRepository {
         // Delete tanks that are no longer present
         // This will cascade to both tank_pressure_series and gas_switches for removed tanks
         final tanksToDelete = existingTankIds.difference(updatedTankIds);
+        // A cylinder the diver removed stays removed through a resync or
+        // re-parse that still reads it (issue #5520).
+        if (tanksToDelete.isNotEmpty) {
+          await recordRemovedCylinders(
+            _db,
+            _syncRepository,
+            diveId: dive.id,
+            rows: await (_db.select(
+              _db.diveTanks,
+            )..where((t) => t.id.isIn(tanksToDelete))).get(),
+            now: now,
+          );
+        }
         for (final tankId in tanksToDelete) {
           // SQLite cascades the cylinder's gas switches without Drift seeing
           // a write, so their tombstones are logged here, whichever computer
@@ -3479,6 +3767,10 @@ class DiveRepository {
   // stats-scope-exempt: the logbook list itself. It SELECTS the exclusion
   // columns so the row can render its badge, but must never filter on them:
   // an excluded dive is still in the logbook and still shown.
+  //
+  // [loggedOnly] leaves planned dives out, for a reader that wants the
+  // diver's newest dives that happened: a plan can be dated months ahead
+  // (issue #5166), so it would otherwise always come first.
   Future<List<DiveSummary>> getDiveSummaries({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -3487,6 +3779,7 @@ class DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) async {
     try {
       return await PerfTimer.measure('getDiveSummaries', () async {
@@ -3497,6 +3790,7 @@ class DiveRepository {
           whereClauses.add('d.diver_id = ?');
           args.add(Variable(diverId));
         }
+        if (loggedOnly) whereClauses.add('d.is_planned = 0');
 
         // Cursor-based pagination only works with default date sort.
         // For other sorts, use offset-based pagination instead.
@@ -3555,7 +3849,8 @@ class DiveRepository {
             'd.dive_type, d.dive_mode, '
             'COALESCE(d.entry_time, d.dive_date_time) AS sort_timestamp, '
             's.name AS site_name, s.country AS site_country, s.country_code AS site_country_code, '
-            's.region AS site_region, s.latitude AS site_latitude, '
+            's.region AS site_region, s.city AS site_city, s.island AS site_island, '
+            's.latitude AS site_latitude, '
             's.longitude AS site_longitude, '
             // Trip identity for the list's group headers (#1193). Four
             // scalars off a primary-key lookup, not a hydrated Trip.
@@ -3715,14 +4010,10 @@ class DiveRepository {
             'd.bottom_time, d.rating, d.is_favorite, '
             'COALESCE(d.entry_time, d.dive_date_time) AS sort_timestamp, '
             's.name AS site_name, '
-            // Correlated on d.id so SQLite reads only the kept dives' tanks
-            // through idx_dive_tanks_dive_id, rather than grouping the whole
-            // table for every diver.
-            // A suit inflation bottle is not the dive's gas (issue #4243).
-            '(SELECT MAX(dt.o2_percent) FROM dive_tanks dt '
-            'WHERE dt.dive_id = d.id AND ${breathingTankSql('dt')}) AS max_o2, '
-            '(SELECT MAX(dt.he_percent) FROM dive_tanks dt '
-            'WHERE dt.dive_id = d.id AND ${breathingTankSql('dt')}) AS max_he '
+            // The dive's gas class from its bottom gas (issue #5510),
+            // correlated on d.id so SQLite reads only the kept dives' tanks
+            // through idx_dive_tanks_dive_id.
+            '${diveGasClassSql('d')} AS gas_class '
             'FROM dives d '
             'LEFT JOIN dive_sites s ON d.site_id = s.id '
             'LEFT JOIN trips t ON d.trip_id = t.id '
@@ -3759,10 +4050,12 @@ class DiveRepository {
               },
               rating: row.readNullable<int>('rating'),
               isFavorite: row.read<int>('is_favorite') == 1,
-              gas: DiveScrubberGas.of(
-                maxO2: row.readNullable<double>('max_o2'),
-                maxHe: row.readNullable<double>('max_he'),
-              ),
+              gas: DiveScrubberGas.ofClass(switch (row.readNullable<String>(
+                'gas_class',
+              )) {
+                final name? => DiveGasClass.values.asNameMap()[name],
+                null => null,
+              }),
             ),
         ];
       });
@@ -3939,7 +4232,9 @@ class DiveRepository {
   /// recently used first, for the dive editor's suggestions (#3229). Values
   /// that differ only by surrounding whitespace collapse into one.
   // stats-scope-exempt: a suggestion list, not an aggregate; an excluded
-  // dive's boat is still one the diver may type again.
+  // dive's boat is still one the diver may type again. So is a plan's, but
+  // a plan can be dated months ahead (issue #5166): a value's last logged
+  // use ranks it, and one only ever planned follows those.
   Future<List<String>> getRecentTextValues(
     DiveTextSuggestionField field, {
     String? diverId,
@@ -3952,7 +4247,8 @@ class DiveRepository {
           'SELECT TRIM($column) AS value FROM dives '
           "WHERE $column IS NOT NULL AND TRIM($column) <> '' $diverFilter "
           'GROUP BY TRIM($column) '
-          'ORDER BY MAX(dive_date_time) DESC, value '
+          'ORDER BY MAX(CASE WHEN is_planned = 0 THEN dive_date_time END) '
+          'DESC, MAX(dive_date_time) DESC, value '
           'LIMIT ?',
           variables: [if (diverId != null) Variable(diverId), Variable(limit)],
           readsFrom: {_db.dives},
@@ -4074,6 +4370,8 @@ class DiveRepository {
   /// or less, which SQLite would otherwise read as no limit at all.
   // stats-scope-exempt: backs a displayed set (the career terrain's ribbons),
   // not a statistic; an excluded dive is still a dive the diver made there.
+  // A planned dive is not one the diver made, and can be dated months ahead
+  // (issue #5166), so it is left out.
   Future<List<domain.DiveStart>> getNewestDiveStarts({
     String? diverId,
     String? siteId,
@@ -4084,7 +4382,7 @@ class DiveRepository {
     if (limit <= 0) return const [];
     try {
       final start = diveStartMillisSql('d');
-      final clauses = <String>[];
+      final clauses = <String>['d.is_planned = 0'];
       final args = <Variable<Object>>[];
       if (diverId != null) {
         clauses.add('d.diver_id = ?');
@@ -4107,7 +4405,7 @@ class DiveRepository {
       final rows = await _db
           .customSelect(
             'SELECT d.id, $start AS start_ms FROM dives d '
-            '${clauses.isEmpty ? '' : 'WHERE ${clauses.join(' AND ')} '}'
+            'WHERE ${clauses.join(' AND ')} '
             'ORDER BY start_ms DESC, d.dive_number DESC LIMIT ?',
             variables: args,
             readsFrom: {_db.dives},
@@ -4207,10 +4505,15 @@ class DiveRepository {
   /// pre-dive templates, checklists, safety records -- do fall back to
   /// isNull() for their own diverId columns, but that convention was never
   /// applied to the dives table itself.)
+  ///
+  /// A planned dive is left out: it has not happened, and it can be dated
+  /// months ahead (issue #5166).
   Future<DateTime?> getNewestDiveDateTime({required String diverId}) async {
     final row =
         await (_db.select(_db.dives)
-              ..where((t) => t.diverId.equals(diverId))
+              ..where(
+                (t) => t.diverId.equals(diverId) & t.isPlanned.equals(false),
+              )
               ..orderBy([(t) => OrderingTerm.desc(t.diveDateTime)])
               ..limit(1))
             .getSingleOrNull();
@@ -4472,7 +4775,8 @@ class DiveRepository {
           'd.dive_type, d.dive_mode, '
           'COALESCE(d.entry_time, d.dive_date_time) AS sort_timestamp, '
           's.name AS site_name, s.country AS site_country, s.country_code AS site_country_code, '
-          's.region AS site_region, s.latitude AS site_latitude, '
+          's.region AS site_region, s.city AS site_city, s.island AS site_island, '
+          's.latitude AS site_latitude, '
           's.longitude AS site_longitude, '
           // Trip identity for the list's group headers (#1193).
           't.id AS trip_id, t.name AS trip_name, '
@@ -4594,6 +4898,8 @@ class DiveRepository {
         siteCountry: row.readNullable<String>('site_country'),
         siteCountryCode: row.readNullable<String>('site_country_code'),
         siteRegion: row.readNullable<String>('site_region'),
+        siteCity: row.readNullable<String>('site_city'),
+        siteIsland: row.readNullable<String>('site_island'),
         siteLatitude: row.readNullable<double>('site_latitude'),
         siteLongitude: row.readNullable<double>('site_longitude'),
         tripId: row.readNullable<String>('trip_id'),
@@ -4770,7 +5076,8 @@ class DiveRepository {
       SELECT
         s.id as site_id,
         s.name as site_name,
-        COUNT(*) as dive_count
+        COUNT(*) as dive_count,
+        MAX(d.dive_date_time) as last_dive_date
       FROM dives d
       INNER JOIN dive_sites s ON d.site_id = s.id
       $siteWhereClause
@@ -4785,6 +5092,13 @@ class DiveRepository {
               siteId: row.data['site_id'] as String,
               siteName: row.data['site_name'] as String,
               diveCount: row.data['dive_count'] as int,
+              lastDiveDate: switch (row.data['last_dive_date']) {
+                final int ms => DateTime.fromMillisecondsSinceEpoch(
+                  ms,
+                  isUtc: true,
+                ),
+                _ => null,
+              },
             ),
           )
           .toList();
@@ -4876,23 +5190,33 @@ class DiveRepository {
       LIMIT 1
     ''', variables: vars).getSingleOrNull();
 
-      // Coldest dive
+      // Coldest dive, by the temperature its page shows: the stored one,
+      // else the profile's coldest reading (issues #5273, #5663).
       final coldestResult = await _db.customSelect('''
-      SELECT d.*, s.name as site_name
+      SELECT d.*, s.name as site_name,
+        ${_coldestTempOf('cdm.profile_min_temp_c')} as coldest_temp
       FROM dives d
       LEFT JOIN dive_sites s ON d.site_id = s.id
-      WHERE d.water_temp IS NOT NULL $diverFilter $filterClause
-      ORDER BY d.water_temp ASC
+      LEFT JOIN dive_derived_metrics cdm ON cdm.dive_id = d.id
+      WHERE coldest_temp IS NOT NULL $diverFilter $filterClause
+      ORDER BY coldest_temp ASC
       LIMIT 1
     ''', variables: vars).getSingleOrNull();
 
-      // Warmest dive
+      // Warmest dive, by the water the dive was spent in: the stored water
+      // temperature is the coldest reading, which for a dive that warms
+      // with depth is the moment at the surface (issue #5579). A dive with
+      // no profile, or not yet swept, keeps its stored temperature.
+      // The metrics row is joined once rather than looked up per reference:
+      // the alias below is evaluated again by the WHERE and the ORDER BY.
       final warmestResult = await _db.customSelect('''
-      SELECT d.*, s.name as site_name
+      SELECT d.*, s.name as site_name,
+        ${_warmestTempOf('wdm.in_water_temp_c')} as warmest_temp
       FROM dives d
       LEFT JOIN dive_sites s ON d.site_id = s.id
-      WHERE d.water_temp IS NOT NULL $diverFilter $filterClause
-      ORDER BY d.water_temp DESC
+      LEFT JOIN dive_derived_metrics wdm ON wdm.dive_id = d.id
+      WHERE warmest_temp IS NOT NULL $diverFilter $filterClause
+      ORDER BY warmest_temp DESC
       LIMIT 1
     ''', variables: vars).getSingleOrNull();
 
@@ -4934,10 +5258,10 @@ class DiveRepository {
             ? _mapRecordRow(longestResult)
             : null,
         coldestDive: coldestResult != null
-            ? _mapRecordRow(coldestResult)
+            ? _mapRecordRow(coldestResult, waterTempColumn: 'coldest_temp')
             : null,
         warmestDive: warmestResult != null
-            ? _mapRecordRow(warmestResult)
+            ? _mapRecordRow(warmestResult, waterTempColumn: 'warmest_temp')
             : null,
         firstDive: firstResult != null ? _mapRecordRow(firstResult) : null,
         lastDive: lastResult != null ? _mapRecordRow(lastResult) : null,
@@ -4955,7 +5279,13 @@ class DiveRepository {
     }
   }
 
-  DiveRecord _mapRecordRow(QueryRow row) {
+  /// [waterTempColumn] names the column the record's temperature is read
+  /// from: the Warmest and Coldest dives show the temperature they were
+  /// ranked by.
+  DiveRecord _mapRecordRow(
+    QueryRow row, {
+    String waterTempColumn = 'water_temp',
+  }) {
     return DiveRecord(
       diveId: row.data['id'] as String,
       diveNumber: row.data['dive_number'] as int?,
@@ -4972,9 +5302,28 @@ class DiveRepository {
         final int seconds => Duration(seconds: seconds),
         _ => null,
       },
-      waterTemp: row.data['water_temp'] as double?,
+      waterTemp: row.data[waterTempColumn] as double?,
     );
   }
+
+  /// The temperature the Coldest dive record ranks the `dives` row aliased
+  /// `d` by, given [profileMin], an SQL expression for its
+  /// `dive_derived_metrics.profile_min_temp_c`: the stored water
+  /// temperature, else the profile's coldest reading, the Min Temp the dive
+  /// page shows either way (issues #5273, #5663).
+  static String _coldestTempOf(String profileMin) =>
+      '(COALESCE(d.water_temp, $profileMin))';
+
+  /// The temperature the Warmest dive record ranks the `dives` row aliased
+  /// `d` by, given [inWater], an SQL expression for its
+  /// `dive_derived_metrics.in_water_temp_c`: the water its profile says the
+  /// dive was spent in, or its stored water temperature when that is warmer
+  /// (a hand-entered value, or a computer's own summary), so the record
+  /// never reads colder than the dive's page. Either alone when the other is
+  /// missing (issue #5579).
+  static String _warmestTempOf(String inWater) =>
+      '(MAX(COALESCE($inWater, d.water_temp), '
+      'COALESCE(d.water_temp, $inWater)))';
 
   /// Number of dives strictly after [since] (dashboard month / year-to-date
   /// counters): one COUNT statement instead of hydrating every dive.
@@ -5077,7 +5426,11 @@ class DiveRepository {
             'SELECT d.id FROM dives d WHERE $where $diverFilter '
             'ORDER BY $orderBy LIMIT 1',
             variables: vars,
-            readsFrom: {_db.dives, _db.diveProfileSeries},
+            readsFrom: {
+              _db.dives,
+              _db.diveProfileSeries,
+              _db.diveDerivedMetricsRows,
+            },
           )
           .getSingleOrNull();
       return row?.read<String>('id');
@@ -5105,13 +5458,22 @@ class DiveRepository {
         )
         .getSingleOrNull();
     final longestId = longestRow?.read<String>('id');
+    // The winner statement has no join, so the metrics row is looked up.
+    final coldestTemp = _coldestTempOf(
+      '(SELECT m.profile_min_temp_c FROM dive_derived_metrics m '
+      'WHERE m.dive_id = d.id)',
+    );
     final coldestId = await winner(
-      'd.water_temp IS NOT NULL',
-      'd.water_temp ASC, $_recencyTieBreak',
+      '$coldestTemp IS NOT NULL',
+      '$coldestTemp ASC, $_recencyTieBreak',
+    );
+    final warmestTemp = _warmestTempOf(
+      '(SELECT m.in_water_temp_c FROM dive_derived_metrics m '
+      'WHERE m.dive_id = d.id)',
     );
     final warmestId = await winner(
-      'd.water_temp IS NOT NULL',
-      'd.water_temp DESC, $_recencyTieBreak',
+      '$warmestTemp IS NOT NULL',
+      '$warmestTemp DESC, $_recencyTieBreak',
     );
 
     // On a count tie, keep the site whose most recent dive is latest -- the
@@ -5208,14 +5570,20 @@ class DiveRepository {
       domainTrip = domain.Trip(
         id: trip.id,
         name: trip.name,
-        startDate: DateTime.fromMillisecondsSinceEpoch(trip.startDate),
-        endDate: DateTime.fromMillisecondsSinceEpoch(trip.endDate),
+        startDate: storedTripDay(trip.startDate, trip.endDate),
+        endDate: storedTripDay(trip.endDate, trip.startDate),
         location: trip.location,
         resortName: trip.resortName,
         liveaboardName: trip.liveaboardName,
         notes: trip.notes,
         expectedDives: trip.expectedDives,
         expectedRuntimeMinutes: trip.expectedRuntimeMinutes,
+        // The trip's own visibility scale (issue #5543), which the dive
+        // form stands in while the trip's resolved scale is read.
+        visibilityScalePreset: tripVisibilityPresetFrom(trip.visibilityScale),
+        visibilityExcellentM: trip.visibilityExcellentM,
+        visibilityGoodM: trip.visibilityGoodM,
+        visibilityModerateM: trip.visibilityModerateM,
         createdAt: DateTime.fromMillisecondsSinceEpoch(trip.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(trip.updatedAt),
       );
@@ -5290,6 +5658,9 @@ class DiveRepository {
             )
           : null,
       swellHeight: row.swellHeight,
+      // A height beside a range (an older device's sync) reads as a height.
+      swellMinMeters: row.swellHeight == null ? row.swellMinMeters : null,
+      swellMaxMeters: row.swellHeight == null ? row.swellMaxMeters : null,
       entryMethod: row.entryMethod != null
           ? EntryMethod.values.firstWhere(
               (e) => e.name == row.entryMethod,
@@ -5305,6 +5676,8 @@ class DiveRepository {
       // A legacy empty string reads as none recorded, as the query fields and
       // the statistics read it, so the dive takes its site's.
       waterType: WaterType.values.asNameMap()[row.waterType],
+      exposureProtection: ExposureProtection.values
+          .asNameMap()[row.exposureProtection],
       altitude: row.altitude,
       surfacePressure: row.surfacePressure,
       surfaceInterval: row.surfaceIntervalSeconds != null
@@ -5333,6 +5706,8 @@ class DiveRepository {
             )
           : null,
       weightingFeedbackKg: row.weightingFeedbackKg,
+      cost: row.cost,
+      costCurrency: row.costCurrency,
       // Weather conditions
       windSpeed: row.windSpeed,
       windDirection: row.windDirection != null
@@ -5353,6 +5728,7 @@ class DiveRepository {
               orElse: () => Precipitation.none,
             )
           : null,
+      weatherConditions: decodeWeatherConditions(row.weatherConditions),
       humidity: row.humidity,
       weatherDescription: row.weatherDescription,
       weatherCode: row.weatherCode,
@@ -5384,6 +5760,7 @@ class DiveRepository {
                     )
                   : null,
               roleSource: TankRoleSource.fromName(t.roleSource),
+              handSetFields: t.handSetFields,
               order: t.tankOrder,
               presetName: t.presetName,
               computerId: t.computerId,
@@ -5414,7 +5791,9 @@ class DiveRepository {
       excludedFromStats: row.excludedFromStats,
       excludedFromGasStats: row.excludedFromGasStats,
       gasSwitchesEdited: row.gasSwitchesEdited,
+      handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
+      coverMediaId: row.coverMediaId,
       tags: tags,
       // CCR/SCR rebreather fields (v1.5)
       diveMode: DiveMode.fromCode(row.diveMode),
@@ -5453,35 +5832,6 @@ class DiveRepository {
       // User-defined custom fields
       customFields: customFields,
     );
-  }
-
-  /// The band a sample temperature has to fall in to be believed, Celsius.
-  ///
-  /// The same one every other temperature path applies (the v36 water_temp
-  /// backfill in database.dart, and the four UDDF import checks): a computer
-  /// with no thermistor, or a transmitter standing in for one, reports a
-  /// sentinel such as -128, and taking the raw minimum would put that on the
-  /// dive. `isFinite` covers the decoder's own NaN/infinity.
-  static const double _minPlausibleWaterTempC = -2;
-  static const double _maxPlausibleWaterTempC = 40;
-
-  /// Minimum plausible sample temperature across [points], for a dive whose
-  /// `water_temp` column is unset. Some imports populate per-sample
-  /// temperature but miss the dive-level field. Returns null when [points]
-  /// carries no usable temperature.
-  static double? _minProfileTemp(List<domain.DiveProfilePoint> points) {
-    double? min;
-    for (final point in points) {
-      final temp = point.temperature;
-      if (temp == null ||
-          !temp.isFinite ||
-          temp < _minPlausibleWaterTempC ||
-          temp > _maxPlausibleWaterTempC) {
-        continue;
-      }
-      if (min == null || temp < min) min = temp;
-    }
-    return min;
   }
 
   /// Legacy method that loads all related data for a single dive (used for detail views)
@@ -5677,14 +6027,22 @@ class DiveRepository {
         trip = domain.Trip(
           id: tripRow.id,
           name: tripRow.name,
-          startDate: DateTime.fromMillisecondsSinceEpoch(tripRow.startDate),
-          endDate: DateTime.fromMillisecondsSinceEpoch(tripRow.endDate),
+          startDate: storedTripDay(tripRow.startDate, tripRow.endDate),
+          endDate: storedTripDay(tripRow.endDate, tripRow.startDate),
           location: tripRow.location,
           resortName: tripRow.resortName,
           liveaboardName: tripRow.liveaboardName,
           notes: tripRow.notes,
           expectedDives: tripRow.expectedDives,
           expectedRuntimeMinutes: tripRow.expectedRuntimeMinutes,
+          // The trip's own visibility scale (issue #5543), which the dive
+          // form stands in while the trip's resolved scale is read.
+          visibilityScalePreset: tripVisibilityPresetFrom(
+            tripRow.visibilityScale,
+          ),
+          visibilityExcellentM: tripRow.visibilityExcellentM,
+          visibilityGoodM: tripRow.visibilityGoodM,
+          visibilityModerateM: tripRow.visibilityModerateM,
           createdAt: DateTime.fromMillisecondsSinceEpoch(tripRow.createdAt),
           updatedAt: DateTime.fromMillisecondsSinceEpoch(tripRow.updatedAt),
         );
@@ -5706,7 +6064,8 @@ class DiveRepository {
 
     // Derive waterTemp from the profile if not set on the dive row. Some
     // imports populate per-sample temperature but miss the dive-level field.
-    final effectiveWaterTemp = row.waterTemp ?? _minProfileTemp(seriesProfile);
+    final effectiveWaterTemp =
+        row.waterTemp ?? ProfileWaterTemperature.minimumOf(seriesProfile);
 
     final dive = domain.Dive(
       id: row.id,
@@ -5774,6 +6133,9 @@ class DiveRepository {
             )
           : null,
       swellHeight: row.swellHeight,
+      // A height beside a range (an older device's sync) reads as a height.
+      swellMinMeters: row.swellHeight == null ? row.swellMinMeters : null,
+      swellMaxMeters: row.swellHeight == null ? row.swellMaxMeters : null,
       entryMethod: row.entryMethod != null
           ? EntryMethod.values.firstWhere(
               (e) => e.name == row.entryMethod,
@@ -5789,6 +6151,8 @@ class DiveRepository {
       // A legacy empty string reads as none recorded, as the query fields and
       // the statistics read it, so the dive takes its site's.
       waterType: WaterType.values.asNameMap()[row.waterType],
+      exposureProtection: ExposureProtection.values
+          .asNameMap()[row.exposureProtection],
       altitude: row.altitude,
       surfacePressure: row.surfacePressure,
       surfaceInterval: row.surfaceIntervalSeconds != null
@@ -5818,6 +6182,8 @@ class DiveRepository {
             )
           : null,
       weightingFeedbackKg: row.weightingFeedbackKg,
+      cost: row.cost,
+      costCurrency: row.costCurrency,
       // Weather conditions
       windSpeed: row.windSpeed,
       windDirection: row.windDirection != null
@@ -5838,6 +6204,7 @@ class DiveRepository {
               orElse: () => Precipitation.none,
             )
           : null,
+      weatherConditions: decodeWeatherConditions(row.weatherConditions),
       humidity: row.humidity,
       weatherDescription: row.weatherDescription,
       weatherCode: row.weatherCode,
@@ -5868,6 +6235,7 @@ class DiveRepository {
                 )
               : null,
           roleSource: TankRoleSource.fromName(t.roleSource),
+          handSetFields: t.handSetFields,
           order: t.tankOrder,
           presetName: t.presetName,
           computerId: t.computerId,
@@ -5897,7 +6265,9 @@ class DiveRepository {
       excludedFromStats: row.excludedFromStats,
       excludedFromGasStats: row.excludedFromGasStats,
       gasSwitchesEdited: row.gasSwitchesEdited,
+      handSetFields: row.handSetFields,
       mediaTimeOffsetSeconds: row.mediaTimeOffsetSeconds,
+      coverMediaId: row.coverMediaId,
       tags: tags,
       // CCR/SCR rebreather fields (v1.5)
       diveMode: DiveMode.fromCode(row.diveMode),
@@ -6014,9 +6384,21 @@ class DiveRepository {
     try {
       _log.info('Setting favorite=$isFavorite for dive: $diveId');
       final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-        DivesCompanion(isFavorite: Value(isFavorite), updatedAt: Value(now)),
-      );
+      final updated =
+          await (_db.update(
+            _db.dives,
+          )..where((t) => t.id.equals(diveId))).write(
+            DivesCompanion(
+              isFavorite: Value(isFavorite),
+              updatedAt: Value(now),
+            ),
+          );
+      // A stale or deleted diveId updates nothing; marking it pending would
+      // leave a sync record pointing at a row that does not exist.
+      if (updated == 0) {
+        _log.info('No dive matched id, skipping favorite update: $diveId');
+        return;
+      }
       await _syncRepository.markRecordPending(
         entityType: 'dives',
         recordId: diveId,
@@ -6290,7 +6672,9 @@ class DiveRepository {
 
   /// The type of the weight row on [diverId]'s most recent dive that has one,
   /// or null when they have none (issue #3422). Asks the log rather than a
-  /// sheet, since a sheet filtered to weightless dives holds no answer.
+  /// sheet, since a sheet filtered to weightless dives holds no answer. A
+  /// logged dive's weight comes before a plan's, which can be dated months
+  /// ahead (issue #5166); a plan answers only when nothing logged does.
   Future<WeightType?> latestWeightType(String? diverId) async {
     final query =
         _db.select(_db.diveWeights).join([
@@ -6299,7 +6683,10 @@ class DiveRepository {
               _db.dives.id.equalsExp(_db.diveWeights.diveId),
             ),
           ])
-          ..orderBy([OrderingTerm.desc(_db.dives.diveDateTime)])
+          ..orderBy([
+            OrderingTerm.asc(_db.dives.isPlanned),
+            OrderingTerm.desc(_db.dives.diveDateTime),
+          ])
           ..limit(1);
     if (diverId != null) query.where(_db.dives.diverId.equals(diverId));
     final row = await query.getSingleOrNull();
@@ -6355,6 +6742,7 @@ class DiveRepository {
     amountKg: row.amountKg,
     notes: row.notes,
     label: row.label,
+    side: weightSideFromName(row.side),
   );
 
   /// Load custom fields for a dive
@@ -6461,7 +6849,7 @@ class DiveRepository {
         createdAt: DateTime.fromMillisecondsSinceEpoch(gs.createdAt),
         computerId: gs.computerId,
       ),
-      tankName: tank.tankName ?? 'Tank ${tank.tankOrder + 1}',
+      tankName: tank.tankName ?? 'Cylinder ${tank.tankOrder + 1}',
       gasMix: _formatGasMixName(tank.o2Percent, tank.hePercent),
       o2Fraction: tank.o2Percent / 100.0,
       heFraction: tank.hePercent / 100.0,
@@ -6877,22 +7265,16 @@ class DiveRepository {
   /// only timestamps and effective runtime, and this method sits on the
   /// residual-decompression lookback hot path (WS2, large-DB performance).
   ///
-  /// [sameDiverOnly] measures from the dive's own diver's previous dive, as
-  /// [getPreviousDiveTimes] picks it. The lookback passes it: that interval
-  /// off-gasses one person's tissues.
+  /// It measures from the dive's own diver's previous dive, as
+  /// [getPreviousDiveTimes] picks it: the interval off-gasses one person's
+  /// tissues, and a buddy's paired dive is not the diver's previous dive.
   // stats-scope-exempt: physiological interval between real dives, not a statistic
-  Future<Duration?> getSurfaceInterval(
-    String diveId, {
-    bool sameDiverOnly = false,
-  }) async {
+  Future<Duration?> getSurfaceInterval(String diveId) async {
     try {
       final current = await getDiveTimes(diveId);
       if (current == null) return null;
 
-      final previous = await getPreviousDiveTimes(
-        diveId,
-        sameDiverOnly: sameDiverOnly,
-      );
+      final previous = await getPreviousDiveTimes(diveId);
       if (previous == null) return null;
 
       // Calculate interval: from previous dive exit to current dive entry
@@ -7004,8 +7386,8 @@ class DiveRepository {
   /// link meant for the real dive) whose effective start (entryTime,
   /// falling back to the legacy diveDateTime) is at or after [notBefore].
   /// Mirrors [getPreviousDiveTimes]'s predicate and ordering in reverse, with
-  /// an explicit diver filter: [getPreviousDiveTimes] has none by default,
-  /// because the surface interval a shared logbook shows spans every diver.
+  /// an explicit diver filter where [getPreviousDiveTimes] takes the dive's
+  /// own diver.
   ///
   /// Returns only the id, not a hydrated [domain.Dive]: the sole caller,
   /// [ChecklistDiveLinker], only compares identity, and that linker runs
@@ -7053,15 +7435,13 @@ class DiveRepository {
   /// A plan nobody has dived ([diveUndivedSql]) is the previous dive of another
   /// such plan only: a dive that happened looks past it (issue #3924).
   ///
-  /// By default this is any diver's dive: the gap a shared logbook shows. A
-  /// residual load is one person's, so the lookback passes [sameDiverOnly] and
-  /// reads the dive's own diver's dives, whichever diver is active (#3923).
-  /// `IS` matches a null owner: unassigned dives are one implicit diver's, as
-  /// in `quality_prefilters.dart`, and never pair with an assigned diver's.
-  Future<domain.DiveTimes?> getPreviousDiveTimes(
-    String diveId, {
-    bool sameDiverOnly = false,
-  }) async {
+  /// It is the dive's own diver's previous dive, whichever diver is active
+  /// (#3923): a surface interval and a residual load are one person's, and a
+  /// buddy's copy of the same dive, logged a minute earlier, would otherwise
+  /// make the gap zero. `IS` matches a null owner: unassigned dives are one
+  /// implicit diver's, as in `quality_prefilters.dart`, and never pair with an
+  /// assigned diver's.
+  Future<domain.DiveTimes?> getPreviousDiveTimes(String diveId) async {
     final current = await getDiveTimes(diveId);
     if (current == null) return null;
 
@@ -7071,14 +7451,14 @@ class DiveRepository {
           '$_diveTimesSelect '
           'WHERE d.id != ? AND (d.entry_time < ? OR '
           '(d.entry_time IS NULL AND d.dive_date_time < ?)) '
-          '${sameDiverOnly ? 'AND d.diver_id IS ? ' : ''}'
+          'AND d.diver_id IS ? '
           '${current.isUndivedPlan ? '' : 'AND NOT ${diveUndivedSql('d')} '}'
           'ORDER BY d.entry_time DESC, d.dive_date_time DESC LIMIT 1',
           variables: [
             Variable<String>(diveId),
             Variable<int>(cutoff),
             Variable<int>(cutoff),
-            if (sameDiverOnly) Variable<String>(current.diverId),
+            Variable<String>(current.diverId),
           ],
           readsFrom: {_db.dives, _db.diveProfileSeries},
         )
@@ -7273,9 +7653,11 @@ class DiveRepository {
   /// timestamp (one SQL statement, two for an edited dive). Matches the shape
   /// of `Dive.profile`.
   ///
-  /// Every source is kept -- this is NOT the `isPrimary`-filtered view used by
-  /// [getDiveProfile] -- except for the originals a profile edit superseded,
-  /// which [dropSupersededSeries] removes. It mirrors the profile read in
+  /// Every source is kept (this is NOT the `isPrimary`-filtered view used by
+  /// [getDiveProfile]), except for the demoted series an active one
+  /// superseded in the primary family (a saved edit's originals, or the
+  /// revisions an activated one replaced), which [dropSupersededSeries]
+  /// removes. It mirrors the profile read in
   /// [getDiveById] exactly: [getDiveForAnalysis] must feed the analysis
   /// pipeline the same samples the `diveProvider` -> [getDiveById] path
   /// shows, which the parity test locks in. Any change to that merge
@@ -7296,8 +7678,8 @@ class DiveRepository {
   /// series at all, which would render a blank chart for exactly the dives
   /// imported from another logbook. Sharing [mergedPointsReduction] with
   /// [getMergedProfile] is what keeps the export and the on-screen chart on
-  /// the same samples: every source, minus the originals a saved edit
-  /// superseded.
+  /// the same samples: every source, minus the demoted series an active one
+  /// superseded in the primary family.
   ///
   /// Dives with no samples are absent from the result rather than mapped to an
   /// empty list. [ProfileSeriesRepository.getSeriesForDives] chunks the id
@@ -7341,6 +7723,8 @@ class DiveRepository {
       final reduce = mergedPointsReduction(
         hasSources: primary?.hasSources ?? true,
         primaryComputerId: primary?.computerId,
+        sourceRowIds: primary?.sourceRowIds ?? const {},
+        primarySourceRowIds: primary?.primarySourceRowIds ?? const {},
       );
       final points = reduce([
         for (final s in entry.value)
@@ -7357,7 +7741,7 @@ class DiveRepository {
   /// Shared by [getMergedProfile] and [_mapRowToDive] so `getDiveById`,
   /// [getMergedProfile], and [getDiveForAnalysis] return the same list by
   /// construction (the parity test locks this in). Every source is kept,
-  /// except the demoted originals a saved edit superseded
+  /// except the demoted series an active one superseded in the primary family
   /// ([dropSupersededSeries]). [profileSpanSecondsSql] drops the same series,
   /// hidden revisions too, so a change here goes there as well.
   ///
@@ -7385,18 +7769,16 @@ class DiveRepository {
       for (final r in rows)
         if (!hiddenRevisionIds.contains(r.id)) r,
     ];
-    var hasSources = true;
-    String? primaryComputerId;
-    if (_needsPrimarySource(shown.map((r) => r.isPrimary))) {
-      final primary = await _primarySourceComputer(diveId);
-      hasSources = primary.hasSources;
-      primaryComputerId = primary.computerId;
-    }
+    final primary = _needsPrimarySource(shown.map((r) => r.isPrimary))
+        ? await _primarySourceComputer(diveId)
+        : null;
     return _reduceRows(
       shown,
       mergedPointsReduction(
-        hasSources: hasSources,
-        primaryComputerId: primaryComputerId,
+        hasSources: primary?.hasSources ?? true,
+        primaryComputerId: primary?.computerId,
+        sourceRowIds: primary?.sourceRowIds ?? const {},
+        primarySourceRowIds: primary?.primarySourceRowIds ?? const {},
       ),
       offUiIsolate: offUiIsolate,
     );
@@ -7443,11 +7825,10 @@ class DiveRepository {
   bool _needsPrimarySource(Iterable<bool> primaryFlags) =>
       primaryFlags.contains(true) && primaryFlags.contains(false);
 
-  /// The computer owning [diveId]'s primary data source, and whether the dive
-  /// has any `dive_data_sources` rows to read that from.
-  Future<({bool hasSources, String? computerId})> _primarySourceComputer(
-    String diveId,
-  ) async {
+  /// The computer owning [diveId]'s primary data source, whether the dive
+  /// has any `dive_data_sources` rows to read that from, and which of those
+  /// rows show as the primary source.
+  Future<PrimarySourceFamily> _primarySourceComputer(String diveId) async {
     return _primaryFromRows(await _sourceRowsInShownOrder(diveId));
   }
 
@@ -7460,8 +7841,9 @@ class DiveRepository {
   /// Every requested id gets an entry: a dive with no `dive_data_sources` rows
   /// answers `hasSources: false`, which is what decides family membership, so
   /// a missing key would silently read as "has sources".
-  Future<Map<String, ({bool hasSources, String? computerId})>>
-  _primarySourceComputers(List<String> diveIds) async {
+  Future<Map<String, PrimarySourceFamily>> _primarySourceComputers(
+    List<String> diveIds,
+  ) async {
     if (diveIds.isEmpty) return const {};
 
     final byDive = await _sourceRowsInShownOrderForDives(diveIds);
@@ -7476,12 +7858,28 @@ class DiveRepository {
   /// the batched and the single-dive reads share, so both pick the same row:
   /// that is what keeps the export and the on-screen chart on the same
   /// samples. The first row in shown order is always the one the dive's
-  /// first source shows, so no strand pass is needed to find it.
-  ({bool hasSources, String? computerId}) _primaryFromRows(
-    List<DiveDataSourcesData> rows,
-  ) {
-    if (rows.isEmpty) return (hasSources: false, computerId: null);
-    return (hasSources: true, computerId: rows.first.computerId);
+  /// first source shows, and the rows of its strand are the ones
+  /// `_liveSeriesByShownSource` files under the primary source, which is what
+  /// keeps the merged read and the per-source read on one family.
+  PrimarySourceFamily _primaryFromRows(List<DiveDataSourcesData> rows) {
+    if (rows.isEmpty) {
+      return (
+        hasSources: false,
+        computerId: null,
+        sourceRowIds: const {},
+        primarySourceRowIds: const {},
+      );
+    }
+    final shownIdByRow = _shownIdByRow(rows);
+    return (
+      hasSources: true,
+      computerId: rows.first.computerId,
+      sourceRowIds: shownIdByRow.keys.toSet(),
+      primarySourceRowIds: {
+        for (final MapEntry(key: row, value: shown) in shownIdByRow.entries)
+          if (shown == rows.first.id) row,
+      },
+    );
   }
 
   /// Lean hydration for decompression/exposure analysis: the dive row's
@@ -7533,10 +7931,13 @@ class DiveRepository {
   // ============================================================================
 
   /// Get all dive numbers with gaps detected
-  /// Returns a list of DiveNumberInfo including gaps
+  /// Returns a list of DiveNumberInfo including gaps. A planned dive or a
+  /// draft holds no number until it is logged or filled, so both are left
+  /// out, as [renumberAllDives] leaves them out.
   Future<DiveNumberingInfo> getDiveNumberingInfo({String? diverId}) async {
     try {
       final query = _db.select(_db.dives)
+        ..where((t) => t.isPlanned.equals(false) & t.isDraft.equals(false))
         ..orderBy([
           (t) => OrderingTerm.asc(t.entryTime),
           (t) => OrderingTerm.asc(t.diveDateTime),
@@ -8489,7 +8890,8 @@ class DiveRepository {
           current.weightType == weight.weightType.name &&
           current.amountKg == weight.amountKg &&
           current.notes == weight.notes &&
-          current.label == label) {
+          current.label == label &&
+          current.side == weight.side?.name) {
         continue;
       }
       final rowId = weight.id.isNotEmpty ? weight.id : _uuid.v4();
@@ -8502,6 +8904,7 @@ class DiveRepository {
             amountKg: Value(weight.amountKg),
             notes: Value(weight.notes),
             label: Value(label),
+            side: Value(weight.side?.name),
           ),
         );
       } else {
@@ -8515,6 +8918,7 @@ class DiveRepository {
                 amountKg: Value(weight.amountKg),
                 notes: Value(weight.notes),
                 label: Value(label),
+                side: Value(weight.side?.name),
                 createdAt: Value(now),
               ),
             );
@@ -9026,25 +9430,28 @@ class DiveRepository {
     int order,
   ) {
     final regs = _regulatorValues(t);
-    return DiveTanksCompanion(
-      id: Value(id),
-      diveId: Value(diveId),
-      volume: Value(t.volume),
-      workingPressure: Value(t.workingPressure),
-      startPressure: Value(t.startPressure),
-      endPressure: Value(t.endPressure),
-      o2Percent: Value(t.gasMix.o2),
-      hePercent: Value(t.gasMix.he),
-      tankOrder: Value(order),
-      tankRole: Value(t.role.name),
-      tankMaterial: Value(t.material?.name),
-      tankName: Value(t.name),
-      presetName: Value(t.presetName),
-      computerId: Value(t.computerId),
-      transmitterSerial: Value(t.transmitterSerial),
-      regulatorEquipmentId: regs.first,
-      extraRegulatorIds: regs.extras,
-      sourceTankIndex: Value(t.sourceTankIndex),
+    // A hose row stores no cylinder data (issue #5753).
+    return withHoseRowRule(
+      DiveTanksCompanion(
+        id: Value(id),
+        diveId: Value(diveId),
+        volume: Value(t.volume),
+        workingPressure: Value(t.workingPressure),
+        startPressure: Value(t.startPressure),
+        endPressure: Value(t.endPressure),
+        o2Percent: Value(t.gasMix.o2),
+        hePercent: Value(t.gasMix.he),
+        tankOrder: Value(order),
+        tankRole: Value(t.role.name),
+        tankMaterial: Value(t.material?.name),
+        tankName: Value(t.name),
+        presetName: Value(t.presetName),
+        computerId: Value(t.computerId),
+        transmitterSerial: Value(t.transmitterSerial),
+        regulatorEquipmentId: regs.first,
+        extraRegulatorIds: regs.extras,
+        sourceTankIndex: Value(t.sourceTankIndex),
+      ),
     );
   }
 
@@ -9181,15 +9588,27 @@ class DiveRepository {
     final changed = <String>{};
     for (final row in existing) {
       final role = roleOf[row.id];
-      final write = role == null
-          ? companion
-          : companion.copyWith(
-              tankRole: Value(role.name),
-              // A role the diver set is no longer the transmitter name's.
-              roleSource: const Value(null),
-            );
+      // A hose row, or one this write makes a hose, stores no cylinder
+      // data (issue #5753): a size ticked for every dive skips it.
+      final write = withHoseRowRule(
+        role == null
+            ? companion
+            : companion.copyWith(
+                tankRole: Value(role.name),
+                // A role the diver set is no longer the transmitter name's.
+                roleSource: const Value(null),
+              ),
+        storedRole: row.tankRole,
+      );
       // A mismatched dive with only the role ticked has nothing to write.
       if (write.toColumns(false).isEmpty) continue;
+      // Nor does a hose row the rule left as it was (issue #5753).
+      final writtenRole = write.tankRole.present
+          ? write.tankRole.value
+          : row.tankRole;
+      if (writtenRole == TankRole.surfaceSupply.name) {
+        if (changedColumns(write, row).isEmpty) continue;
+      }
       await (_db.update(
         _db.diveTanks,
       )..where((t) => t.id.equals(row.id))).write(write);
@@ -9219,9 +9638,11 @@ class DiveRepository {
     TankRole? onlyFrom,
   }) async {
     if (tankIds.isEmpty) return 0;
-    final companion = _tankSpecsCompanion(
-      domain.DiveTank(id: '', role: role),
-      const {domain.TankSpecField.role},
+    // A row made a hose stores no cylinder data (issue #5753).
+    final companion = withHoseRowRule(
+      _tankSpecsCompanion(domain.DiveTank(id: '', role: role), const {
+        domain.TankSpecField.role,
+      }),
     );
     final now = DateTime.now().millisecondsSinceEpoch;
     final changed = await _db.transaction(() async {
@@ -9361,6 +9782,15 @@ class DiveRepository {
       final existing = await (_db.select(
         _db.diveTanks,
       )..where((t) => t.diveId.equals(diveId))).get();
+      // The replaced cylinders stay gone through a resync or re-parse that
+      // still reads them (issue #5520).
+      await recordRemovedCylinders(
+        _db,
+        _syncRepository,
+        diveId: diveId,
+        rows: existing,
+        now: now,
+      );
       await (_db.delete(
         _db.diveTanks,
       )..where((t) => t.diveId.equals(diveId))).go();
@@ -9397,6 +9827,7 @@ class DiveRepository {
     amountKg: Value(w.amountKg),
     notes: Value(w.notes),
     label: Value(normalizeWeightLabel(w.label)),
+    side: Value(w.side?.name),
     createdAt: Value(now),
   );
 
@@ -9850,6 +10281,7 @@ class DiveRepository {
                 isPrimary: s.isPrimary,
                 sourceId: s.sourceId,
                 computerId: s.computerId,
+                isEdit: s.isEdit == true,
               ),
           ];
         }
@@ -10154,6 +10586,17 @@ class DiveRepository {
     }
   }
 
+  /// Records [diveId]'s cylinders as accounted for against [sourceId], the
+  /// source an import just wrote them all from (issue #5520).
+  Future<void> recordCylindersAccounted(String diveId, String sourceId) =>
+      recordSourceAccounted(
+        _db,
+        _syncRepository,
+        diveId: diveId,
+        sourceId: sourceId,
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
+
   /// Insert a new computer reading snapshot.
   Future<void> saveComputerReading(DiveDataSourcesCompanion reading) async {
     try {
@@ -10262,6 +10705,36 @@ class DiveRepository {
     >
     series,
   ) async {
+    await restoreProfileSeries(diveId, [
+      for (final s in series)
+        (
+          sourceId: s.sourceId,
+          computerId: s.computerId,
+          isPrimary: s.isPrimary,
+          isEdit: null,
+          samples: s.samples,
+        ),
+    ]);
+  }
+
+  /// [restoreSourceProfiles] with each series' edit mark, as the backup
+  /// recorded it: a dive whose live profile was the diver's edit comes back
+  /// with that edit marked, so a re-parse keeps it rather than replacing it
+  /// as the computer's recording. A null mark leaves the series' kind to its
+  /// shape, as for a series written before the mark existed (issue #4386).
+  Future<void> restoreProfileSeries(
+    String diveId,
+    List<
+      ({
+        String? sourceId,
+        String? computerId,
+        bool isPrimary,
+        bool? isEdit,
+        List<ProfileSample> samples,
+      })
+    >
+    series,
+  ) async {
     if (series.isEmpty) return;
     try {
       await _db.transaction(() async {
@@ -10271,6 +10744,7 @@ class DiveRepository {
             computerId: s.computerId,
             sourceId: s.sourceId,
             isPrimary: s.isPrimary,
+            isEdit: s.isEdit,
             samples: s.samples,
           );
         }
@@ -10651,36 +11125,65 @@ class DiveRepository {
     // Bottom time is derived from the new primary's own profile, never
     // taken from its duration, which is the runtime it measured (issue
     // #2421). With no profile to derive from, the dive keeps its own.
+    final allSeries = await _profileSeries.getSeriesForDive(diveId);
     final derivedBottomTime = sourceBottomTimeSeconds(
-      await _profileSeries.getSeriesForDive(diveId),
+      allSeries,
       sourceId: newPrimary.id,
       computerId: newPrimary.computerId,
       runtimeSeconds: runtime,
     );
+
+    // The summary follows the rules a promotion, split and uncombine share
+    // (source_summary_carry.dart): a glitched temperature stays off the
+    // dive, the deco settings and the CNS with its OTU each come as one
+    // computer's set (#1798), an average the row lacks comes from its own
+    // samples, and a value the row does not report stays the dive's. The
+    // timeline is not re-zeroed, unlike a
+    // promotion's: every strand stays on the dive and diveDateTime, the
+    // zero they are measured from, is not moved.
+    final diveRow = await (_db.select(
+      _db.dives,
+    )..where((t) => t.id.equals(diveId))).getSingle();
+    final deco = carriedDecoSettings(newPrimary, diveRow);
+    final exposure = carriedExposure(newPrimary, diveRow);
 
     // Update the dives record with the new primary's metadata.
     await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
       DivesCompanion(
         diveComputerModel: Value(newPrimary.computerModel),
         diveComputerSerial: Value(newPrimary.computerSerial),
-        maxDepth: Value(newPrimary.maxDepth),
-        avgDepth: Value(newPrimary.avgDepth),
+        maxDepth: Value(newPrimary.maxDepth ?? diveRow.maxDepth),
+        avgDepth: Value(
+          newPrimary.avgDepth ??
+              sourceAvgDepth(
+                allSeries,
+                sourceId: newPrimary.id,
+                computerId: newPrimary.computerId,
+              ) ??
+              diveRow.avgDepth,
+        ),
         bottomTime: derivedBottomTime != null
             ? Value(derivedBottomTime)
             : const Value.absent(),
         runtime: Value(runtime),
-        waterTemp: Value(newPrimary.waterTemp),
+        waterTemp: Value(carriedWaterTemp(newPrimary, diveRow)),
         entryTime: Value(timing.entryMs),
         exitTime: Value(timing.exitMs),
-        surfaceIntervalSeconds: Value(newPrimary.surfaceInterval),
-        cnsEnd: Value(newPrimary.cns),
-        otu: Value(newPrimary.otu),
-        decoAlgorithm: Value(newPrimary.decoAlgorithm),
-        gradientFactorLow: Value(newPrimary.gradientFactorLow),
-        gradientFactorHigh: Value(newPrimary.gradientFactorHigh),
+        surfaceIntervalSeconds: Value(
+          newPrimary.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
+        ),
+        cnsEnd: exposure.cnsEnd,
+        otu: exposure.otu,
+        decoAlgorithm: deco.algorithm,
+        gradientFactorLow: deco.gfLow,
+        gradientFactorHigh: deco.gfHigh,
+        decoConservatism: deco.conservatism,
         updatedAt: Value(now),
       ),
     );
+    // A value the switch replaced is no longer the one the diver set, so
+    // its mark goes, as after a promotion (issue #4909).
+    await carryHandSetMarks(_db, diveId, [diveRow]);
 
     // Publish the change: nothing was marked here, so a primary chosen
     // on this device never reached another one (#2644). Every source of
@@ -10950,10 +11453,15 @@ class TopSiteStat {
   final String siteName;
   final int diveCount;
 
+  /// When the diver last dived the site, in the dives' stored wall-clock
+  /// time. Null where a caller built the stat without it.
+  final DateTime? lastDiveDate;
+
   TopSiteStat({
     required this.siteId,
     required this.siteName,
     required this.diveCount,
+    this.lastDiveDate,
   });
 }
 
@@ -11052,12 +11560,4 @@ class DiveNumberGap {
 
   /// Number of missing dive numbers in this gap
   int get count => missingEnd - missingStart + 1;
-
-  /// Human-readable description of the gap
-  String get description {
-    if (missingStart == missingEnd) {
-      return 'Missing dive #$missingStart';
-    }
-    return 'Missing dives #$missingStart-$missingEnd';
-  }
 }

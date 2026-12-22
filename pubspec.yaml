@@ -1,10 +1,14 @@
 name: submersion
 description: An open-source dive logging application for scuba divers.
 publish_to: 'none'
-version: 1.8.5+133
+version: 1.8.9+137
 
 environment:
+  # The language version stays at 3.10: raising this floor moves every file
+  # to 3.13 and its lints. The toolchain floor is set by the flutter line.
   sdk: ^3.10.0
+  # pdfrx 2.13.1 and its pdfium packages need Flutter 3.47 (Dart 3.13).
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
@@ -63,9 +67,14 @@ dependencies:
   # video_player has no Windows player of its own; this federated
   # implementation plays through Windows Media Foundation (#3548).
   video_player_win: ^3.3.1
+  # Nor one for Linux; this one plays through libmpv, registered on Linux
+  # only at startup (#5195). media_kit_video's Linux plugin links the
+  # system libmpv; the libs package switches that build on.
+  video_player_media_kit: ^2.0.0
+  media_kit_libs_linux: ^1.2.1
 
   # Networking
-  http: ^1.2.2
+  http: ^1.5.0
   web: ^1.1.0  # Browser APIs (navigator, OPFS) for the web build
   # In-app MCP server for agent access (Streamable HTTP on loopback).
   mcp_dart: ^2.4.3
@@ -99,6 +108,10 @@ dependencies:
     path: packages/submersion_transcoder
   permission_handler: ^13.0.1
   file_picker: ^12.0.0
+  # file_picker's Android implementation, named for AndroidPlatformFile: its
+  # safHandle is the only place a pick's content:// URI reaches Dart, which is
+  # how a picked photo is linked to the photo library (issue #5400).
+  android_file_picker: ^1.0.1
   image_picker: ^1.1.2
   share_plus: ^13.3.0
   desktop_drop: ^0.7.0
@@ -117,6 +130,9 @@ dependencies:
 
   # Storage
   shared_preferences: ^2.3.2
+  # The pop-out window's in-memory prefs (#5078): it never writes the main
+  # window's store.
+  shared_preferences_platform_interface: ^2.4.1
   # v11 removed the legacy Android ciphers (RSA_ECB_PKCS1Padding,
   # AES_CBC_PKCS7Padding). v10 rewrites existing entries to the new ciphers on
   # first access (migrateOnAlgorithmChange defaults to true, and we pass no
@@ -177,7 +193,13 @@ dependencies:
   universal_ble: ^3.1.0
   flutter_web_auth_2: ^5.0.3
   local_auth: ^3.0.2
-  pdfrx: ^2.4.7
+  # 2.6.0 (pdfrx_engine 0.6.0) fixed a lost wake-up in pdfium's on-demand
+  # reads on Windows that hung the PDF worker for good (issue #4785). The app
+  # also loads PDF bytes up to 64 MB in memory through the
+  # maxSizeToCacheOnMemory option of PdfDocumentRefData and
+  # PdfDocument.openData, which 2.4.7 lacked; 2.13.1 is the release that
+  # change was tested against.
+  pdfrx: ^2.13.1
   # Keeps the screen awake while a blocking sync-maintenance dialog is up: a
   # phone that locks mid-wipe suspends the work behind it (issue #1194).
   wakelock_plus: ^1.7.0
@@ -192,9 +214,17 @@ dependencies:
   nfc_manager_ndef: ^1.1.0
   ndef_record: ^1.4.2
   window_manager: ^0.5.2
+  # Pop-out windows on desktop (#5078). Vendored so the macOS runner can hand
+  # each new window's engine the app's renderer choice (#3531); see
+  # packages/desktop_multi_window/PATCHES.md.
+  desktop_multi_window:
+    path: packages/desktop_multi_window
+  # Where a pop-out window may open: the connected displays (#5078).
+  screen_retriever: ^0.2.2
   markdown: ^7.3.1  # Markdown formatting in notes (#3683)
   country_flags: ^4.1.2  # Flags beside site locations and trips (#4426)
   jovial_svg: ^1.1.31  # Draws country_flags' assets with a cache (#4426)
+  camera: ^0.12.2
 
 dev_dependencies:
   flutter_test:
@@ -211,7 +241,6 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   build_runner: ^2.10.4
   drift_dev: ^2.35.2
-  json_serializable: ^6.11.2
   # 4.0.8 is the generator that matches riverpod_annotation 4.0.6, and the
   # reason the analyzer floor below is ^13.
   riverpod_generator: ^4.0.8
@@ -241,6 +270,10 @@ dependency_overrides:
   # platform channel threading requirement.
   auto_updater_windows:
     path: packages/auto_updater_windows
+  # Vendored so Check for Updates waits out a background Sparkle session
+  # instead of being dropped (#5346); see packages/auto_updater_macos/PATCHES.md.
+  auto_updater_macos:
+    path: packages/auto_updater_macos
 
 # Selects the SQLCipher build of SQLite for `package:sqlite3`, replacing the
 # retired `sqlcipher_flutter_libs`. sqlite3 downloads prebuilt SQLCipher
@@ -264,7 +297,12 @@ flutter:
     - assets/data/tide/
     - assets/data/tide/fes/
     - assets/data/tide/fes/coastal/
+    - assets/certification_agencies/
+    - assets/signals/
+    - assets/flags/
+    - assets/connectors/
     - assets/icon/
+    - assets/licenses/
 
   shaders:
     - shaders/heatmap.frag
@@ -278,9 +316,42 @@ flutter:
         - asset: assets/fonts/materialdesignicons-webfont.ttf
     # Dive-gear glyphs that no icon font has (wetsuit, drysuit, BCD,
     # rebreather, hood, gloves, bootie, reel, DPV, regulator). Drawn in
-    # tool/equipment_glyphs.py and compiled by
-    # tool/build_equipment_icon_font.py; referenced via
+    # scripts/artwork/equipment_glyphs.py and compiled by
+    # scripts/artwork/build_equipment_icon_font.py; referenced via
     # lib/core/icons/submersion_icons.dart.
     - family: Submersion Equipment
       fonts:
         - asset: assets/fonts/submersion-equipment.ttf
+    # The logo's face (Inter Display ExtraBold, as scripts/brand draws the
+    # wordmark), for the app name beside the icon only. SIL OFL 1.1; the
+    # licence is in assets/licenses/ and on the license page.
+    - family: Inter Display
+      fonts:
+        - asset: assets/fonts/InterDisplay-ExtraBold.ttf
+          weight: 800
+
+flutter_launcher_icons:
+  image_path: "assets/icon/icon.png"
+
+  ios: true
+  remove_alpha_ios: true
+
+  android: true
+  adaptive_icon_background: "assets/icon/icon_adaptive_background.png"
+  adaptive_icon_foreground: "assets/icon/icon_adaptive_foreground.png"
+  min_sdk_android: 21
+
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    background_color: "#002D50"
+    theme_color: "#006994"
+
+  windows:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    icon_size: 256
+
+  macos:
+    generate: true
+    image_path: "assets/icon/icon_macos.png"

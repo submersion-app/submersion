@@ -287,9 +287,26 @@ CsvAttribute? _readCurated(
       return code == null || !hasColor
           ? (key: def.key, isCustom: true, valueText: value, valueNum: null)
           : (key: def.key, isCustom: false, valueText: code, valueNum: null);
+    case AttributeKind.choice:
+      // A choice the row's type does not list (an SPG's `naked` mount on a
+      // computer row, issue #1808, or a hand-edited word) stays the diver's
+      // own field, as a stray colour does: nothing is lost, and the editor
+      // never meets a choice its dropdown cannot show. Without a row type
+      // the key-only definition, every choice any type offers, decides.
+      final choices = type == null
+          ? def.choiceKeys
+          : EquipmentAttributeCatalog.attributesFor(
+                  type,
+                ).where((d) => d.key == def.key).firstOrNull?.choiceKeys ??
+                def.choiceKeys;
+      return (
+        key: def.key,
+        isCustom: !choices.contains(value),
+        valueText: value,
+        valueNum: null,
+      );
     case AttributeKind.text:
     case AttributeKind.url:
-    case AttributeKind.choice:
       return (key: def.key, isCustom: false, valueText: value, valueNum: null);
   }
 }

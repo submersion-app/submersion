@@ -373,4 +373,39 @@ void main() {
       );
     });
   });
+
+  // Issue #1808: a choice is checked against the row's type. A value that
+  // type does not list stays the diver's own field, as a stray colour does,
+  // so nothing is lost and the editor never meets a choice it cannot show.
+  group('choice values', () {
+    test('a naked mount on an instrument row is the curated choice', () {
+      expect(
+        parseAttributePair('mount=naked', type: EquipmentType.instrument),
+        (key: 'mount', isCustom: false, valueText: 'naked', valueNum: null),
+      );
+    });
+
+    test('a naked mount on a computer row is kept as a custom field', () {
+      for (final type in [EquipmentType.computer, EquipmentType.compass]) {
+        expect(parseAttributePair('mount=naked', type: type), (
+          key: 'mount',
+          isCustom: true,
+          valueText: 'naked',
+          valueNum: null,
+        ), reason: type.name);
+      }
+    });
+
+    test('a word no type lists is kept as a custom field', () {
+      expect(
+        parseAttributePair('mount=lanyard', type: EquipmentType.instrument),
+        (key: 'mount', isCustom: true, valueText: 'lanyard', valueNum: null),
+      );
+    });
+
+    test('without a row type a choice is checked against every type', () {
+      expect(parseAttributePair('mount=naked')!.isCustom, isFalse);
+      expect(parseAttributePair('mount=lanyard')!.isCustom, isTrue);
+    });
+  });
 }

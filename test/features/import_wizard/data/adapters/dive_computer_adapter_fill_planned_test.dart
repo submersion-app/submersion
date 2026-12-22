@@ -389,6 +389,32 @@ void main() {
       expect(notice.count, 1);
     });
 
+    // Issue #5323: a fill skips the import service's own registry step, so
+    // the dive is checked against the cylinder configurations on its own,
+    // for the notice when none fits.
+    test(
+      'a filled dive is checked against the cylinder configurations',
+      () async {
+        await adapter.performImport(
+          bundleWithPlannedRow(),
+          {
+            ImportEntityType.dives: {0},
+          },
+          {
+            ImportEntityType.dives: {0: DuplicateAction.fillPlanned},
+          },
+        );
+
+        verify(
+          mockImportService.noteConfigurationFit(
+            any,
+            computerId: anyNamed('computerId'),
+            diverId: anyNamed('diverId'),
+          ),
+        ).called(1);
+      },
+    );
+
     test('a fill with no such role adds no notice', () async {
       final result = await adapter.performImport(
         bundleWithPlannedRow(),

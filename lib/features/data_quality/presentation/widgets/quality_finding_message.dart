@@ -81,19 +81,24 @@ String detectorTitle(AppLocalizations l10n, String detectorId) =>
       'unknown_transmitter' => l10n.dataQuality_detector_unknown_transmitter,
       'transmitter_gear_serial_mismatch' =>
         l10n.dataQuality_detector_transmitter_gear_serial_mismatch,
+      'teric_serial_order' => l10n.dataQuality_detector_teric_serial_order,
       'source_conflict' => l10n.dataQuality_detector_source_conflict,
       'shared_gear_overlap' => l10n.dataQuality_detector_shared_gear_overlap,
+      'starter_cylinder' => l10n.dataQuality_detector_starter_cylinder,
       _ => detectorId,
     };
 
 /// Renders a finding's numeric params into localized copy. Facts in, prose
 /// out -- the row itself never stores prose, so a finding synced from a
 /// metric German desktop renders correctly on an imperial English phone.
+/// [sourceName] names the source a source finding is about, as the card's
+/// "Recorded by" line does.
 QualityFindingMessage buildFindingMessage(
   AppLocalizations l10n,
   QualityFinding f,
-  QualityUnitFormatters fmt,
-) {
+  QualityUnitFormatters fmt, {
+  String? sourceName,
+}) {
   final p = f.params;
   double d(String key) => (p[key] as num?)?.toDouble() ?? 0;
   int i(String key) => (p[key] as num?)?.toInt() ?? 0;
@@ -183,7 +188,12 @@ QualityFindingMessage buildFindingMessage(
         }
       }
     case 'pressure_anomaly':
-      if (p.containsKey('startBar') && p.containsKey('endBar')) {
+      if (p.containsKey('crossedTankIdB')) {
+        detail = l10n.dataQuality_msg_pressureCrossed(
+          i('tankPositionA') + 1,
+          i('tankPositionB') + 1,
+        );
+      } else if (p.containsKey('startBar') && p.containsKey('endBar')) {
         detail = l10n.dataQuality_msg_pressureSwap(
           fmt.pressure(d('endBar')),
           fmt.pressure(d('startBar')),
@@ -223,6 +233,11 @@ QualityFindingMessage buildFindingMessage(
       }
     case 'impossible_gas_mix':
       detail = _impossibleGasMixDetail(l10n, p);
+    case 'starter_cylinder':
+      // Stored 0-based, as the other cylinder findings store it.
+      detail = l10n.dataQuality_msg_starterCylinder(
+        ((p['tankPosition'] as num?)?.toInt() ?? 0) + 1,
+      );
     case 'unknown_transmitter':
       detail = l10n.dataQuality_msg_unknownTransmitter(
         (p['serial'] as String?) ?? '',
@@ -231,6 +246,15 @@ QualityFindingMessage buildFindingMessage(
       detail = l10n.dataQuality_msg_transmitterGearSerialMismatch(
         (p['serial'] as String?) ?? '',
       );
+    case 'teric_serial_order':
+      final serials = p['serials'];
+      detail = l10n.dataQuality_msg_tericSerialOrder(
+        [
+          if (serials is Map)
+            for (final MapEntry(:key, :value) in serials.entries)
+              l10n.dataQuality_msg_tericSerialPair('$key', '$value'),
+        ].join(l10n.dataQuality_msg_tericSerialListSeparator),
+      );
     case 'missing_gas_switch':
       detail = _missingSwitchDetail(l10n, p, fmt);
     case 'tank_assignment':
@@ -238,6 +262,10 @@ QualityFindingMessage buildFindingMessage(
           ? l10n.dataQuality_msg_tankInactive(
               fmt.pressure(d('inactiveDropBar')),
             )
+          : p['copiedSeries'] == true
+          ? (_copiedOntoOneGas(p)
+                ? l10n.dataQuality_msg_copiedSeriesRoles
+                : l10n.dataQuality_msg_copiedSeries)
           : l10n.dataQuality_msg_twinTanks;
     case 'transmitter_role':
       final role = TankRole.values.asNameMap()[p['role']];
@@ -247,23 +275,40 @@ QualityFindingMessage buildFindingMessage(
         fmt.pressure(d('ocDropBar')),
       );
     case 'source_conflict':
+      // With the source's name known, each value says whose it is, so the
+      // diver can tell the plausible side at a glance (issue #4574).
+      // A reference that is only the longest source (no source is marked
+      // primary) is not called primary. A depth read within a partial
+      // recording's window is the primary's over that stretch only.
+      String primary(String value) {
+        if (sourceName == null || p['referenceIsPrimary'] == false) {
+          return value;
+        }
+        return p['primaryWindowed'] == true
+            ? l10n.dataQuality_msg_sourceValuePrimaryWindow(value)
+            : l10n.dataQuality_msg_sourceValuePrimary(value);
+      }
+
+      String other(String value) => sourceName == null
+          ? value
+          : l10n.dataQuality_msg_sourceValueNamed(value, sourceName);
       if (p.containsKey('primaryMaxDepth')) {
         detail = l10n.dataQuality_msg_sourceDepth(
-          fmt.depth(d('primaryMaxDepth')),
-          fmt.depth(d('sourceMaxDepth')),
+          primary(fmt.depth(d('primaryMaxDepth'))),
+          other(fmt.depth(d('sourceMaxDepth'))),
         );
         if (p['salinitySettingSuspected'] == true) {
           detail = '$detail ${l10n.dataQuality_msg_salinityHint}';
         }
       } else if (p.containsKey('primarySeconds')) {
         detail = l10n.dataQuality_msg_sourceDuration(
-          qualityDurationLabel(l10n, i('primarySeconds')),
-          qualityDurationLabel(l10n, i('sourceSeconds')),
+          primary(qualityDurationLabel(l10n, i('primarySeconds'))),
+          other(qualityDurationLabel(l10n, i('sourceSeconds'))),
         );
       } else {
         detail = l10n.dataQuality_msg_sourceTemp(
-          fmt.temperature(d('primaryTempC')),
-          fmt.temperature(d('sourceTempC')),
+          primary(fmt.temperature(d('primaryTempC'))),
+          other(fmt.temperature(d('sourceTempC'))),
         );
       }
     case 'shared_gear_overlap':
@@ -272,6 +317,38 @@ QualityFindingMessage buildFindingMessage(
       detail = '';
   }
   return QualityFindingMessage(title: title, detail: detail);
+}
+
+/// Whether a copied-series finding's two cylinders hold one gas, so only
+/// their roles told them apart (issue #5608).
+bool _copiedOntoOneGas(Map<String, Object?> p) {
+  double mix(String key) => (p[key] as num?)?.toDouble() ?? 0;
+  return (mix('o2PercentA') - mix('o2PercentB')).abs() <= 0.5 &&
+      (mix('hePercentA') - mix('hePercentB')).abs() <= 0.5;
+}
+
+/// What making a Conflicting sources finding's source primary changes: the
+/// value the finding compares becomes that source's (issue #4574). Null for
+/// any other finding.
+String? setPrimarySourceEffect(
+  AppLocalizations l10n,
+  QualityFinding f,
+  QualityUnitFormatters fmt,
+) {
+  if (f.detectorId != 'source_conflict') return null;
+  final p = f.params;
+  return switch (p) {
+    {'sourceMaxDepth': final num depth} =>
+      l10n.dataQuality_setPrimary_effectDepth(fmt.depth(depth.toDouble())),
+    {'sourceSeconds': final num seconds} =>
+      l10n.dataQuality_setPrimary_effectDuration(
+        qualityDurationLabel(l10n, seconds.toInt()),
+      ),
+    {'sourceTempC': final num temp} => l10n.dataQuality_setPrimary_effectTemp(
+      fmt.temperature(temp.toDouble()),
+    ),
+    _ => null,
+  };
 }
 
 /// A duration in a finding message: seconds while that is the natural unit,

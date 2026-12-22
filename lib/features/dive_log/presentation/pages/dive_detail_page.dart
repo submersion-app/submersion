@@ -7,10 +7,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_export_units.dart';
@@ -24,6 +24,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_profile_series.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/pop_out/presentation/widgets/shown_dive_reporter.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -40,16 +41,20 @@ import 'package:submersion/features/dive_import/presentation/providers/dive_heal
 import 'package:submersion/features/dive_import/presentation/providers/dive_resync_providers.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/dive_log/presentation/helpers/open_profile_editor.dart';
+import 'package:submersion/features/dive_log/presentation/helpers/refresh_after_source_removal.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_health_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/download_target_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/flight_window_warning_banner.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_header_block.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_list_cursor_bridge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_health_section.dart';
 import 'package:submersion/features/dive_lab/presentation/what_if_entry.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/new_dive_request.dart';
 import 'package:submersion/features/dive_log/presentation/pages/new_dive_after_create.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/new_dive_prefill.dart';
@@ -79,7 +84,9 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/di
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_profile_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_section_list.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_profile_overlay.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_favorite_button.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_nav_buttons.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/hand_set_review_dialog.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/mirror_dive_dialog.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_chip.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
@@ -103,12 +110,14 @@ import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.da
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/link_session_picker.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/settings/presentation/providers/csv_unit_mode_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/export_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/transfer/presentation/widgets/pdf_export_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/dive_log/presentation/pages/dive_site_weather.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_sitting_follow_up.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_edit_save_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_card_presence.dart';
@@ -124,6 +133,7 @@ import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
+import 'package:submersion/shared/widgets/private_capture_boundary.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:uuid/uuid.dart';
 
@@ -435,7 +445,13 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ShownDiveReporter(
+    // The profile pop-out follows the dive shown here (issue #5078).
+    diveId: widget.newDiveRequest != null ? '' : widget.diveId,
+    child: _buildPage(context),
+  );
+
+  Widget _buildPage(BuildContext context) {
     // A new dive has no stored row to read, review or redirect for.
     if (widget.newDiveRequest != null) return buildNewDive(context);
     final embeddedSiteId = widget.embeddedSiteId;
@@ -574,8 +590,18 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
 
     final body = SingleChildScrollView(
       controller: DetailScrollController.maybeOf(context),
-      padding: EdgeInsets.all(layout.pagePadding),
-      child: RepaintBoundary(
+      // In the master-detail pane the scrolling cards start one card gap
+      // under whatever is pinned above them; the pinned header makes up the
+      // rest of the page margin under its toolbar (issue #5539).
+      padding: EdgeInsets.fromLTRB(
+        layout.pagePadding,
+        widget.embedded ? CardSpacing.gap : layout.pagePadding,
+        layout.pagePadding,
+        layout.pagePadding,
+      ),
+      // Near-miss reports never leave the device, so they stand aside while
+      // the page is captured as an image.
+      child: PrivateCaptureBoundary(
         key: _pageExportKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,7 +615,8 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
               onDownloadDraft: _downloadForDraft,
               onSurfaceDraft: () => _runOperation(() => _surfaceDraft(dive)),
             ),
-            SizedBox(height: layout.headerGap),
+            // No gap here: the section list puts one card gap above every
+            // section, the first included (issue #5539).
             // Configurable sections in user-defined order, the dive profile
             // chart among them, with the card pairs (Deco+Tissue,
             // Cylinders+Gas consumption, Details+Conditions, GPS+Tide,
@@ -614,36 +641,46 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
     );
 
     // Once the profile card scrolls away, a thin scrubbable copy pins to the
-    // top (#4423). Only in the detailed layout, where the card is a full card
-    // rather than a folded row, and only for a dive with a curve to draw.
+    // top (#4423), for a dive with a curve to draw. In either layout: the
+    // list layout builds the card only while its Profile row is unfolded, so
+    // a folded row leaves nothing on the page to pin, and an open one pins
+    // as the detailed layout's card does (#5866).
     // Keyed by dive so the master-detail pane starts afresh on a new dive.
     final pinProfile =
-        ref.watch(pinProfileOnScrollProvider) &&
-        layout == DiveDetailLayout.detailed &&
-        _chartPointCount(dive) >= 2;
-    // Always in the tree, switched by `enabled`, so turning the strip on or
-    // off never rebuilds the scroll view under a new parent and resets it.
-    final content = PinnedProfileOverlay(
-      key: ValueKey('pinnedProfile_${dive.id}'),
-      dive: dive,
-      profileKey: _profileSectionKey,
-      enabled: pinProfile,
-      chartViewport: _profileViewport,
-      // A live copy of the card, squashed as it pins: the same section, its
-      // chart filling whatever height is left and showing the zoom window
-      // the overlay hands it.
-      squashedCard: (context, onPlotFrame, viewport) =>
-          DiveDetailProfileSection(
-            diveId: dive.id,
-            exportKey: _pinnedProfileExportKey,
-            onSafetyFindingDetails: _scrollToSafetySection,
-            onSetPrimarySource: _setPrimarySourceOperation,
-            onOpenInNotes: _scrollToNotes,
-            fillHeight: true,
-            onPlotFrame: onPlotFrame,
-            viewport: viewport,
-          ),
-      child: body,
+        ref.watch(pinProfileOnScrollProvider) && _chartPointCount(dive) >= 2;
+    // The list's mini profile shares this dive's cursor in seconds (#5223).
+    // Only this Consumer rebuilds when the chart's series changes.
+    final content = Consumer(
+      builder: (context, ref, child) => DiveListCursorBridge(
+        diveId: dive.id,
+        chartProfile: watchChartProfile(ref, dive),
+        child: child!,
+      ),
+      // Always in the tree, switched by `enabled`, so turning the strip on
+      // or off never rebuilds the scroll view under a new parent and resets
+      // it.
+      child: PinnedProfileOverlay(
+        key: ValueKey('pinnedProfile_${dive.id}'),
+        dive: dive,
+        profileKey: _profileSectionKey,
+        enabled: pinProfile,
+        chartViewport: _profileViewport,
+        // A live copy of the card, squashed as it pins: the same section, its
+        // chart filling whatever height is left and showing the zoom window
+        // the overlay hands it.
+        squashedCard: (context, onPlotFrame, viewport) =>
+            DiveDetailProfileSection(
+              diveId: dive.id,
+              exportKey: _pinnedProfileExportKey,
+              onSafetyFindingDetails: _scrollToSafetySection,
+              onSetPrimarySource: _setPrimarySourceOperation,
+              onOpenInNotes: _scrollToNotes,
+              fillHeight: true,
+              onPlotFrame: onPlotFrame,
+              viewport: viewport,
+            ),
+        child: body,
+      ),
     );
 
     // Embedded mode: Return content with a compact header bar (no Scaffold)

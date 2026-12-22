@@ -84,7 +84,8 @@ class LinkPlanSheet extends ConsumerWidget {
     final subtitleParts = <String>[
       units.formatDate(plan.updatedAt),
       if (plan.maxDepth != null) units.formatDepth(plan.maxDepth!),
-      if (plan.runtimeSeconds != null) '${(plan.runtimeSeconds! / 60).ceil()}′',
+      // As the plan's own table prints it (#5038, #5240).
+      if (plan.listedRuntimeMinutes case final minutes?) '$minutes′',
       if (elsewhere) ?planLinkBadge(context.l10n, plan, units),
     ];
     return ListTile(

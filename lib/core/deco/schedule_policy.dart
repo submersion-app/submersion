@@ -137,7 +137,9 @@ class SchedulePolicy {
   /// is lengthened (issue #4160).
   final int gasSwitchStopSeconds;
 
-  /// Extend each stop so it ends on a whole minute of the ascent clock.
+  /// Extend each stop so it ends on a whole minute of the dive clock: the
+  /// planner hands in the dive's runtime at the start of the ascent through
+  /// `DecoModel.schedule(runtimeSeconds:)` (#5160).
   ///
   /// Travel between stops rarely takes a whole number of minutes (3 m at
   /// 6 m/min is thirty seconds), so without this every stop would start and

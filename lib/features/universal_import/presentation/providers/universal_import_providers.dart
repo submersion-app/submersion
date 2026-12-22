@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/platform/device_capabilities.dart';
@@ -26,6 +26,8 @@ import 'package:submersion/features/universal_import/data/csv/presets/preset_reg
 import 'package:submersion/features/universal_import/presentation/providers/csv_preset_providers.dart';
 import 'package:submersion/features/universal_import/data/parsers/csv_import_parser.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_route_reader.dart';
 import 'package:submersion/features/universal_import/data/services/format_detector.dart';
 import 'package:submersion/features/universal_import/data/models/picked_import_file.dart';
 import 'package:submersion/features/universal_import/data/parsers/parser_registry.dart';
@@ -46,8 +48,7 @@ import 'package:submersion/features/universal_import/data/services/payload_diver
 import 'package:submersion/features/universal_import/data/services/payload_merger.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_db_reader.dart';
 import 'package:submersion/features/universal_import/data/services/payload_dive_rewrite.dart';
-import 'package:submersion/features/universal_import/data/services/surfacing_pressure_normalizer.dart';
-import 'package:submersion/features/universal_import/data/services/tank_pressure_glitch_normalizer.dart';
+import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
 import 'package:submersion/features/universal_import/data/services/zip_expansion_service.dart';
 import 'package:submersion/features/universal_import/domain/services/bundled_photo_exporter.dart';
 import 'package:submersion/features/universal_import/domain/services/import_media_resolver.dart';
@@ -79,7 +80,9 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     GarminDownloadHistory? garminDownloadHistory,
     FitParserService fitParserService = const FitParserService(),
     Future<bool> Function(String path) folderWriteProbe = folderAcceptsWrites,
+    bool readPicksInMemory = kIsWeb,
   }) : _folderWriteProbe = folderWriteProbe,
+       _readPicksInMemory = readPicksInMemory,
        _batchParseService = batchParseService,
        _parserForFormat = parserFor,
        _zipExpansion = zipExpansionService,
@@ -112,6 +115,12 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
   /// zone that never completes real IO, so an awaited probe would park
   /// forever.
   final Future<bool> Function(String path) _folderWriteProbe;
+
+  /// Whether picked files are read through their handles rather than copied
+  /// to the temp directory first. A browser hands a pick over with no path
+  /// and has no temp directory to copy it to (#5439). Injectable because
+  /// [kIsWeb] is a constant a test cannot change.
+  final bool _readPicksInMemory;
 
   /// Injectable so tests can drive deterministic batch-parse outcomes
   /// (progress, cancellation) without real file timing.
@@ -175,7 +184,21 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
   ///
   /// Shared by [loadFileFromBytes] and [pickFile] to avoid duplicating the
   /// detection + Shearwater special-casing logic.
-  Future<DetectionResult> _detectFormat(Uint8List bytes) async {
+  ///
+  /// [fileName] tells a navigation console's own files (a `NNN.DAT`, or a
+  /// ZIP of one recording's files), which carry no signature of their own,
+  /// apart from other files: they are routes, handed off like the console's
+  /// CSV (issue #5586).
+  Future<DetectionResult> _detectFormat(
+    Uint8List bytes, {
+    String? fileName,
+  }) async {
+    if (fileName != null && isSeacraftEncConsoleFile(fileName, bytes)) {
+      return const DetectionResult(
+        format: ImportFormat.navTrack,
+        confidence: 1.0,
+      );
+    }
     const detector = FormatDetector();
     var detection = detector.detect(bytes);
 
@@ -306,15 +329,43 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     String filePath, {
     bool Function()? stillWanted,
   }) async {
-    final bytes = await File(filePath).readAsBytes();
-    final detection = await _detectFormat(bytes);
+    await _loadSingle(
+      name: p.basename(filePath),
+      path: filePath,
+      bytes: await File(filePath).readAsBytes(),
+      stillWanted: stillWanted,
+    );
+  }
+
+  /// Picks read through their handles, never through a path (#5439): one
+  /// keeps the classic single-file flow, several enter batch triage with
+  /// their bytes in hand.
+  Future<void> _loadPicksInMemory(List<PlatformFile> picks) async {
+    if (picks.length == 1) {
+      final pick = picks.single;
+      await _loadSingle(name: pick.name, bytes: await pick.readAsBytes());
+      return;
+    }
+    await _loadBatch([
+      for (final pick in picks)
+        (name: pick.name, path: null, read: pick.readAsBytes),
+    ]);
+  }
+
+  Future<void> _loadSingle({
+    required String name,
+    required Uint8List bytes,
+    String? path,
+    bool Function()? stillWanted,
+  }) async {
+    final detection = await _detectFormat(bytes, fileName: name);
     if (stillWanted != null && !stillWanted()) return;
     state = state.copyWith(
       isLoading: false,
       files: [
         PickedImportFile(
-          name: p.basename(filePath),
-          path: filePath,
+          name: name,
+          path: path,
           bytes: bytes,
           detection: detection,
           status: ImportFileStatus.pending,
@@ -350,7 +401,9 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     _deleteTempDirs(staleTempDirs);
 
     try {
-      if (ZipExpansionService.isZipBytes(bytes)) {
+      // A console's ZIP is one route, detected below as a whole.
+      if (ZipExpansionService.isZipBytes(bytes) &&
+          !isSeacraftEncBundleOnly(bytes)) {
         final expansion = await _zipExpansion.expandZipBytes(bytes, fileName);
         applyExpansionExtras(expansion);
         if (expansion.filePaths.isEmpty) {
@@ -372,7 +425,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
             const DetectionResult(format: ImportFormat.unknown, confidence: 0);
       }
 
-      final detection = await _detectFormat(bytes);
+      final detection = await _detectFormat(bytes, fileName: fileName);
 
       // Don't advance to sourceConfirmation for unsupported formats so the
       // wizard isn't left holding stale bytes if the caller shows a snackbar
@@ -438,6 +491,11 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
         return;
       }
 
+      if (_readPicksInMemory) {
+        await _loadPicksInMemory(result);
+        return;
+      }
+
       // Copy in any handle without a local path (Android SAF picks) rather
       // than filtering it out: dropping them silently would shrink the
       // selection and then report "no importable files" for a pick the user
@@ -476,13 +534,22 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
   Future<void> _loadBatchFromPaths(
     List<String> paths, {
     bool Function()? stillWanted,
+  }) => _loadBatch([
+    for (final path in paths)
+      (name: p.basename(path), path: path, read: File(path).readAsBytes),
+  ], stillWanted: stillWanted);
+
+  /// Detects each entry's format, keeping the bytes only of an entry with no
+  /// path: one with a path is read again when the batch is parsed.
+  Future<void> _loadBatch(
+    List<_BatchEntry> entries, {
+    bool Function()? stillWanted,
   }) async {
     final files = <PickedImportFile>[];
-    for (final path in paths) {
-      final name = p.basename(path);
+    for (final (:name, :path, :read) in entries) {
       try {
-        final bytes = await File(path).readAsBytes();
-        final detection = await _detectFormat(bytes);
+        final bytes = await read();
+        final detection = await _detectFormat(bytes, fileName: name);
         // A hand-off file (a Seacraft ENC route, a Suunto JSON export) is
         // excluded from the batch exactly like a CSV needing the single-file
         // mapping wizard: it needs its own import flow, not the universal
@@ -499,6 +566,7 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
           PickedImportFile(
             name: name,
             path: path,
+            bytes: path == null ? bytes : null,
             detection: detection,
             status: status,
           ),
@@ -1315,10 +1383,11 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     ImportCancellationToken? cancelToken,
   }) {
     final trim = _ref.read(settingsProvider).trimTankPressureAtSurfacing;
-    return rewriteDivesInSlices(payload, (dive) {
-      final deglitched = deglitchDiveTankPressures(dive);
-      return trim ? trimDiveTankPressuresAtSurfacing(deglitched) : deglitched;
-    }, cancelToken: cancelToken);
+    return rewriteDivesInSlices(
+      payload,
+      (dive) => importedDiveTankPressures(dive, trimAtSurfacing: trim),
+      cancelToken: cancelToken,
+    );
   }
 
   // -- Step 3: Review (Selection Management) --
@@ -1422,6 +1491,14 @@ class UniversalImportNotifier extends StateNotifier<UniversalImportState> {
     _deleteTempDirs(staleTempDirs);
   }
 }
+
+/// One file of a batch: its name, its path when it has one, and how to read
+/// it.
+typedef _BatchEntry = ({
+  String name,
+  String? path,
+  Future<Uint8List> Function() read,
+});
 
 // ============================================================================
 // Provider

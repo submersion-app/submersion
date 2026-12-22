@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/source_dive_deco_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -27,10 +30,12 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final theme = Theme.of(context);
 
+    // The plan's figures in its runtime table's minutes (#5038).
+    final planned = planScheduleMinutes(outcome);
     final rows = <_CompareRow>[
       _CompareRow(
         label: context.l10n.plannerCanvas_compare_runtime,
-        planned: '${(outcome.runtimeSeconds / 60).round()}′',
+        planned: '${planned.runtime}′',
         actual: dive.measuredRuntime == null
             ? '--'
             : '${dive.measuredRuntime!.inMinutes}′',
@@ -42,7 +47,7 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
       ),
       _CompareRow(
         label: context.l10n.divePlanner_label_tts,
-        planned: '${(outcome.ttsAtBottom / 60).round()}′',
+        planned: '${planned.tts}′',
         actual: actualTtsSeconds == null
             ? '--'
             : '${(actualTtsSeconds / 60).round()}′',
@@ -52,18 +57,21 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
       // here to vary, so the deco figure is the one that isolates the change.
       _CompareRow(
         label: context.l10n.plannerCanvas_compare_deco,
-        planned: '${(outcome.totalDecoSeconds / 60).round()}′',
+        // Time at the stops, as the logged dive's deco is measured, not the
+        // table's stop lines with their travel: like is compared with like.
+        planned: '${ScheduleLine.minutesOf(outcome.totalDecoSeconds)}′',
         actual: actualDecoSeconds == null
             ? '--'
             : '${(actualDecoSeconds / 60).round()}′',
       ),
       // Breathing gas only: a plan never holds a suit inflation bottle
       // (issue #4243), so there is nothing to compare it with.
-      for (final tank in dive.breathingTanks)
+      // Nor a surface supply hose (issue #5753), which a plan never holds.
+      for (final tank in dive.plannableTanks)
         if (tank.pressureUsed != null && tank.volume != null)
           _CompareRow(
             label: context.l10n.plannerCanvas_compare_gas(
-              tank.name ?? tank.gasMix.name,
+              tank.name ?? tank.gasMix.localizedName(context.l10n),
             ),
             planned: _plannedGasFor(outcome, tank.id, units),
             // An Avelo Hydrotank's drop is no gas used (issue #4657): the

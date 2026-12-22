@@ -208,6 +208,9 @@ struct ProfileSample {
   var aveloBuoyancy: Double? = nil
   var aveloGasRemaining: Int64? = nil
   var computerRmv: Double? = nil
+  /// The computer's own pitch in degrees, positive head up, as the Halcyon
+  /// Symbios logs it (issue #5098). Null when the computer logs none.
+  var trim: Double? = nil
   /// Active gas mix index at this sample (from DC_SAMPLE_GASMIX), carried forward
   /// from the most recent gas switch; null if the computer reported no gas.
   var gasMixIndex: Int64? = nil
@@ -246,7 +249,8 @@ struct ProfileSample {
     let aveloBuoyancy: Double? = nilOrValue(pigeonVar_list[28])
     let aveloGasRemaining: Int64? = nilOrValue(pigeonVar_list[29])
     let computerRmv: Double? = nilOrValue(pigeonVar_list[30])
-    let gasMixIndex: Int64? = nilOrValue(pigeonVar_list[31])
+    let trim: Double? = nilOrValue(pigeonVar_list[31])
+    let gasMixIndex: Int64? = nilOrValue(pigeonVar_list[32])
 
     return ProfileSample(
       timeSeconds: timeSeconds,
@@ -280,6 +284,7 @@ struct ProfileSample {
       aveloBuoyancy: aveloBuoyancy,
       aveloGasRemaining: aveloGasRemaining,
       computerRmv: computerRmv,
+      trim: trim,
       gasMixIndex: gasMixIndex
     )
   }
@@ -316,6 +321,7 @@ struct ProfileSample {
       aveloBuoyancy,
       aveloGasRemaining,
       computerRmv,
+      trim,
       gasMixIndex,
     ]
   }
@@ -711,7 +717,11 @@ protocol DiveComputerHostApi {
   func getDeviceDescriptors(completion: @escaping (Result<[DeviceDescriptor], Error>) -> Void)
   func startDiscovery(transport: TransportType, completion: @escaping (Result<Void, Error>) -> Void)
   func stopDiscovery() throws
-  func startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool, completion: @escaping (Result<Void, Error>) -> Void)
+  /// [cutoffSeconds], when set, ends a newest-first download once its dives
+  /// reach it (two in a row starting on or before it): the dive's wall-clock
+  /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+  /// backends ignore it.
+  func startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool, cutoffSeconds: Int64?, completion: @escaping (Result<Void, Error>) -> Void)
   func cancelDownload() throws
   func submitPinCode(pinCode: String) throws
   func getLibdivecomputerVersion() throws -> String
@@ -769,6 +779,10 @@ class DiveComputerHostApiSetup {
     } else {
       stopDiscoveryChannel.setMessageHandler(nil)
     }
+    /// [cutoffSeconds], when set, ends a newest-first download once its dives
+    /// reach it (two in a row starting on or before it): the dive's wall-clock
+    /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+    /// backends ignore it.
     let startDownloadChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.libdivecomputer_plugin.DiveComputerHostApi.startDownload\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       startDownloadChannel.setMessageHandler { message, reply in
@@ -776,7 +790,8 @@ class DiveComputerHostApiSetup {
         let deviceArg = args[0] as! DiscoveredDevice
         let fingerprintArg: String? = nilOrValue(args[1])
         let syncClockArg = args[2] as! Bool
-        api.startDownload(device: deviceArg, fingerprint: fingerprintArg, syncClock: syncClockArg) { result in
+        let cutoffSecondsArg: Int64? = nilOrValue(args[3])
+        api.startDownload(device: deviceArg, fingerprint: fingerprintArg, syncClock: syncClockArg, cutoffSeconds: cutoffSecondsArg) { result in
           switch result {
           case .success:
             reply(wrapResult(nil))

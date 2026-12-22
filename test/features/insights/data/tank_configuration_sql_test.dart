@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/domain/services/tank_source_index.dart';
 import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration_classifier.dart';
@@ -26,6 +27,8 @@ class _Tank {
     this.computerId,
     this.sourceId,
     this.shared,
+    this.sourceTankIndex,
+    this.serial,
   });
 
   final String role;
@@ -39,6 +42,8 @@ class _Tank {
   final String? computerId;
   final String? sourceId;
   final String? shared;
+  final int? sourceTankIndex;
+  final String? serial;
 }
 
 /// Issue #3804: the classifier reached through its SQL functions gives what
@@ -85,6 +90,8 @@ void main() {
           computerId: Value(t.computerId),
           sourceId: Value(t.sourceId),
           sharedComputerIds: Value(t.shared),
+          sourceTankIndex: Value(t.sourceTankIndex),
+          transmitterSerial: Value(t.serial),
         ),
       );
 
@@ -162,8 +169,11 @@ void main() {
     String mode = 'oc',
     bool profile = false,
     List<(int, int)> switches = const [],
+    bool sidemountRebreather = false,
+    Future<void> Function()? gear,
   }) async {
     await insertDive(id, mode: mode);
+    await gear?.call();
     for (final (i, t) in tanks.indexed) {
       await insertTank('$id-$i', id, i, t);
     }
@@ -187,6 +197,8 @@ void main() {
               gasMix: domain.GasMix(o2: t.o2, he: t.he),
               role: TankRole.values.asNameMap()[t.role] ?? TankRole.backGas,
               order: i,
+              computerId: t.computerId,
+              sourceTankIndex: t.sourceTankIndex,
             ),
         ],
         gasSwitches: [
@@ -194,6 +206,7 @@ void main() {
             (tankId: '$id-$tank', timestamp: at),
         ],
         hasProfile: profile,
+        hasSidemountRebreather: sidemountRebreather,
       ),
     );
     expect(direct.base, base, reason: 'classifier, base');
@@ -202,6 +215,235 @@ void main() {
     expect(sql.base, base, reason: 'SQL, base');
     expect(sql.extras, extras, reason: 'SQL, extras');
   }
+
+  // Issue #5785: the linked rebreather item's mount, read the way the gear
+  // figure reads it.
+  group('sidemount rebreather (issue #5785)', () {
+    Future<void> insertEquipment(
+      String id, {
+      String type = 'rebreather',
+      String? parent,
+    }) => db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion(
+            id: Value(id),
+            name: Value(id),
+            type: Value(type),
+            parentEquipmentId: Value(parent),
+            createdAt: const Value(now),
+            updatedAt: const Value(now),
+          ),
+        );
+
+    Future<void> insertMount(
+      String equipmentId,
+      String value, {
+      bool custom = false,
+    }) => db
+        .into(db.equipmentAttributes)
+        .insert(
+          EquipmentAttributesCompanion(
+            id: Value('attr_${equipmentId}_$custom'),
+            equipmentId: Value(equipmentId),
+            attrKey: const Value('mount_configuration'),
+            isCustom: Value(custom),
+            valueText: Value(value),
+            createdAt: const Value(now),
+            updatedAt: const Value(now),
+          ),
+        );
+
+    Future<void> linkGear(String diveId, String equipmentId, {String? via}) =>
+        db
+            .into(db.diveEquipment)
+            .insert(
+              DiveEquipmentCompanion(
+                diveId: Value(diveId),
+                equipmentId: Value(equipmentId),
+                viaEquipmentId: Value(via),
+              ),
+            );
+
+    /// Classifies a dive with no gear yet, then links [gear] and classifies
+    /// it again, so each case proves the link is what moved it.
+    Future<TankConfigurationResult> afterLinking(
+      String diveId,
+      Future<void> Function() gear,
+    ) async {
+      await gear();
+      return viaSql(diveId);
+    }
+
+    test('ccr dive with a sidemount rebreather linked', () async {
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      await expectClassified(
+        'a',
+        const [_Tank('diluent'), _Tank('oxygenSupply', o2: 100)],
+        mode: 'ccr',
+        sidemountRebreather: true,
+        gear: () => linkGear('a', 'r'),
+        base: TankBaseConfiguration.sidemountRebreather,
+      );
+    });
+
+    test('back mounted rebreather stays rebreather', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('r');
+      await insertMount('r', 'back');
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('a sidemount link moves a rebreather dive', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test(
+      'back and sidemount rebreathers count as sidemount rebreather',
+      () async {
+        await expectClassified(
+          'a',
+          const [_Tank('diluent')],
+          mode: 'scr',
+          base: TankBaseConfiguration.rebreather,
+        );
+        await insertEquipment('back');
+        await insertMount('back', 'back');
+        await insertEquipment('side');
+        await insertMount('side', 'sidemount');
+        final r = await afterLinking('a', () async {
+          await linkGear('a', 'back');
+          await linkGear('a', 'side');
+        });
+        expect(r.base, TankBaseConfiguration.sidemountRebreather);
+      },
+    );
+
+    test('custom attribute row does not count', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount', custom: true);
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('assembly part does not count', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('rig', type: 'other');
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () async {
+        await linkGear('a', 'rig');
+        await linkGear('a', 'r', via: 'rig');
+      });
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    // The dive figure does not read "installed in", so neither does this.
+    test('installed child linked to the dive counts', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('host', type: 'other');
+      await insertEquipment('r', parent: 'host');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    // An assembly part whose assembly is not on the dive is promoted to
+    // the top level, as GearTree places it for the dive figure.
+    test('orphaned assembly part counts', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('rig', type: 'other');
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'r', via: 'rig'));
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('a mount changed on a linked item reclassifies the dive', () async {
+      await insertEquipment('r');
+      await insertMount('r', 'back');
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        gear: () => linkGear('a', 'r'),
+        base: TankBaseConfiguration.rebreather,
+      );
+      await db.customStatement(
+        "UPDATE equipment_attributes SET value_text = 'sidemount' "
+        "WHERE equipment_id = 'r'",
+      );
+      final r = await viaSql('a');
+      expect(r.base, TankBaseConfiguration.sidemountRebreather);
+    });
+
+    test('another type with a sidemount mount does not count', () async {
+      await expectClassified(
+        'a',
+        const [_Tank('diluent')],
+        mode: 'ccr',
+        base: TankBaseConfiguration.rebreather,
+      );
+      await insertEquipment('w', type: 'bcd');
+      await insertMount('w', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'w'));
+      expect(r.base, TankBaseConfiguration.rebreather);
+    });
+
+    test('oc dive with item stays single', () async {
+      await expectClassified('a', const [
+        _Tank('backGas'),
+      ], base: TankBaseConfiguration.singleBackmount);
+      await insertEquipment('r');
+      await insertMount('r', 'sidemount');
+      final r = await afterLinking('a', () => linkGear('a', 'r'));
+      expect(r.base, TankBaseConfiguration.singleBackmount);
+    });
+
+    test('kTankConfigurationTables lists the equipment tables', () {
+      expect(
+        kTankConfigurationTables,
+        containsAll(['dive_equipment', 'equipment', 'equipment_attributes']),
+      );
+    });
+  });
 
   group('bases', () {
     test('rebreather by dive mode', () async {
@@ -369,6 +611,103 @@ void main() {
     );
   });
 
+  // Issue #5730: a stage the diver added by hand to a downloaded dive, with
+  // no pressures and no switch, was carried to be breathed.
+  group('a cylinder added by hand to a downloaded dive', () {
+    test('counts as breathed beside a computer\'s cylinder', () async {
+      await insertComputer('perdix');
+      await expectClassified(
+        'a',
+        const [
+          _Tank(
+            'backGas',
+            o2: 25,
+            volume: 15,
+            start: 223,
+            end: 86,
+            computerId: 'perdix',
+            sourceTankIndex: 0,
+          ),
+          _Tank('stage', o2: 46, volume: 10),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {
+          TankConfigurationExtra.stages,
+          TankConfigurationExtra.multiGas,
+        },
+      );
+    });
+
+    test('counts beside a cylinder stamped only by its source index', () async {
+      await expectClassified(
+        'a',
+        const [
+          _Tank('backGas', volume: 12, start: 200, end: 90, sourceTankIndex: 0),
+          _Tank('deco', o2: 50, volume: 7),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {
+          TankConfigurationExtra.decoGas,
+          TankConfigurationExtra.multiGas,
+        },
+      );
+    });
+
+    test('a computer row a series exchange left at -1 is not added by '
+        'hand', () async {
+      await expectClassified(
+        'a',
+        const [
+          _Tank('backGas', volume: 12, start: 200, end: 90, sourceTankIndex: 0),
+          _Tank('deco', o2: 50, volume: 7, sourceTankIndex: kNoSourceTankIndex),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {TankConfigurationExtra.decoGas},
+      );
+    });
+
+    test('an unstamped row listed before the stamped ones is not added by '
+        'hand', () async {
+      await expectClassified(
+        'a',
+        const [
+          _Tank('backGas', volume: 12, start: 200, end: 90),
+          _Tank('deco', o2: 50, volume: 7),
+          _Tank('stage', volume: 7, sourceTankIndex: 2),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {
+          TankConfigurationExtra.stages,
+          TankConfigurationExtra.decoGas,
+        },
+      );
+    });
+
+    test('does not count when its pressure did not change', () async {
+      await insertComputer('perdix');
+      await expectClassified(
+        'a',
+        const [
+          _Tank(
+            'backGas',
+            volume: 12,
+            start: 200,
+            end: 90,
+            computerId: 'perdix',
+          ),
+          _Tank('stage', o2: 50, volume: 7, start: 200, end: 200),
+        ],
+        profile: true,
+        base: TankBaseConfiguration.singleBackmount,
+        extras: const {TankConfigurationExtra.stages},
+      );
+    });
+  });
+
   group('stored values this build cannot read', () {
     test('an unknown role reads as back gas', () async {
       await expectClassified('a', const [
@@ -388,7 +727,7 @@ void main() {
     test('a NULL mode reads as open circuit', () async {
       final row = await db
           .customSelect(
-            "SELECT $kTankConfigBaseFunction(NULL, 0, NULL, NULL, '[]', '[]') "
+            "SELECT $kTankConfigBaseFunction(NULL, 0, NULL, NULL, '[]', '[]', 0) "
             'AS base',
           )
           .getSingle();
@@ -453,6 +792,41 @@ void main() {
 
       final result = await viaSql('a');
       expect(result.base, TankBaseConfiguration.singleBackmount);
+    });
+
+    test('another computer\'s cylinder on a transmitter of its own counts '
+        '(#5810)', () async {
+      // A stage on the primary's gas: a copy by gas alone, but a second
+      // transmitter makes it a second cylinder.
+      await insertDive('a');
+      await insertSource('s', 'a', 'primary');
+      await insertTank(
+        'a-0',
+        'a',
+        0,
+        const _Tank(
+          'backGas',
+          volume: 12,
+          o2: 32,
+          computerId: 'primary',
+          serial: '1',
+        ),
+      );
+      await insertTank(
+        'a-1',
+        'a',
+        1,
+        const _Tank(
+          'stage',
+          volume: 7,
+          o2: 32,
+          computerId: 'other',
+          serial: '2',
+        ),
+      );
+
+      final result = await viaSql('a');
+      expect(result.extras, contains(TankConfigurationExtra.stages));
     });
 
     test('a cylinder naming no computer belongs to its source', () async {

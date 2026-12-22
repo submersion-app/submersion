@@ -29,11 +29,25 @@ class ScanResult {
   /// Count of photos that were already linked and filtered out.
   final int alreadyLinkedCount;
 
+  /// Photos stored on the trip itself (issue #1746) whose capture time now
+  /// falls in a dive's window, keyed by that dive: offered to move there.
+  final Map<Dive, List<MediaItem>> movable;
+
+  /// Whether the trip has dives. With none, every photo found is off the
+  /// dives, and the Scan does not tick them for the diver.
+  final bool tripHasDives;
+
   const ScanResult({
     required this.matchedByDive,
     required this.unmatched,
     required this.alreadyLinkedCount,
+    this.movable = const {},
+    this.tripHasDives = true,
   });
+
+  /// Total count of stored trip photos offered to move to a dive.
+  int get totalMovable =>
+      movable.values.fold(0, (sum, items) => sum + items.length);
 
   /// Total count of photos matched to dives.
   int get totalMatchedPhotos {
@@ -226,14 +240,7 @@ class TripMediaScanner {
     );
 
     // Build DiveBounds from each dive (normalised to wall-clock-as-UTC).
-    final bounds = dives.map((dive) {
-      final (rawEntry, rawExit) = diveBounds(dive);
-      return DiveBounds(
-        diveId: dive.id,
-        entryTime: toWallClockUtc(rawEntry),
-        exitTime: toWallClockUtc(rawExit),
-      );
-    }).toList();
+    final bounds = [for (final dive in dives) _boundsOf(dive)];
 
     final assets = await _assetsForTrip(
       photoPickerService: photoPickerService,
@@ -346,7 +353,45 @@ class TripMediaScanner {
       matchedByDive: matchedByDive,
       unmatched: unmatched,
       alreadyLinkedCount: alreadyLinkedCount,
+      movable: _movable(linked, dives, bounds),
+      tripHasDives: dives.isNotEmpty,
     );
+  }
+
+  /// The [linked] rows on the trip itself (no dive) that [DivePhotoMatcher]
+  /// gives to one of [dives]: a dive logged after they were kept on the trip
+  /// (issue #1746).
+  static Map<Dive, List<MediaItem>> _movable(
+    List<MediaItem> linked,
+    List<Dive> dives,
+    List<DiveBounds> bounds,
+  ) {
+    final tripRows = {
+      for (final m in linked)
+        if (m.diveId == null && m.tripId != null) m.id: m,
+    };
+    if (tripRows.isEmpty || dives.isEmpty) return const {};
+    final selection = const DivePhotoMatcher().match(
+      files: [
+        for (final m in tripRows.values)
+          ExtractedFile(
+            sourcePath: m.id,
+            file: File(m.id),
+            metadata: MediaSourceMetadata(
+              takenAt: toWallClockUtc(m.takenAt),
+              mimeType: 'image/jpeg',
+            ),
+          ),
+      ],
+      dives: bounds,
+    );
+    final diveById = {for (final d in dives) d.id: d};
+    return {
+      for (final entry in selection.matched.entries)
+        ?diveById[entry.key]: [
+          for (final file in entry.value) tripRows[file.sourcePath]!,
+        ],
+    };
   }
 
   /// The gallery assets a trip scan matches against: the trip's own range,
@@ -395,8 +440,18 @@ class TripMediaScanner {
   ///
   /// Uses the dive's entry/exit times with [DivePhotoMatcher.preBuffer] before
   /// entry and [DivePhotoMatcher.postBuffer] after exit as the dive window that
-  /// [DiveGalleryLookup] searches. Filters out photos the dive's [linked] rows
+  /// [DiveGalleryLookup] searches. Filters out photos the [linked] rows
   /// already stand for.
+  ///
+  /// [neighbours] are the dives near this one (see [neighboursOf]). A dive
+  /// half an hour after this one sits inside its 60-minute post-buffer, so
+  /// the window alone would take that dive's photos too (issue #5355). Each
+  /// photo found is matched against this dive and its neighbours the way a
+  /// trip scan matches it, and only the ones this dive wins are offered.
+  /// [linked] should hold the neighbours' rows as well, so a photo already
+  /// on one of them is never linked a second time. A file dialog's picks
+  /// (no gallery to browse) are the diver's choice for this dive and are all
+  /// kept.
   ///
   /// Returns a list of new [AssetInfo] found, or null if permission is denied.
   static Future<List<AssetInfo>?> scanGalleryForDive({
@@ -404,6 +459,7 @@ class TripMediaScanner {
     required List<MediaItem> linked,
     required LinkedGalleryAssets linkedGalleryAssets,
     required PhotoPickerService photoPickerService,
+    List<Dive> neighbours = const [],
   }) async {
     final permission = await photoPickerService.requestPermission();
     if (permission != PhotoPermissionStatus.authorized &&
@@ -415,11 +471,14 @@ class TripMediaScanner {
     final rangeStart = entryTime.subtract(DivePhotoMatcher.preBuffer);
     final rangeEnd = exitTime.add(DivePhotoMatcher.postBuffer);
 
-    final assets = await DiveGalleryLookup.find(
+    final found = await DiveGalleryLookup.find(
       windowStart: rangeStart,
       windowEnd: rangeEnd,
       photoPickerService: photoPickerService,
     );
+    final assets = photoPickerService.supportsGalleryBrowsing
+        ? _matchingDive(dive, found, neighbours)
+        : found;
 
     // Not a synced-id comparison: a row linked on another device carries
     // that device's asset id, so it would never match and the photo would
@@ -427,6 +486,76 @@ class TripMediaScanner {
     return linkedGalleryAssets.withoutLinked(
       candidates: assets,
       linked: linked,
+    );
+  }
+
+  /// The dives in [candidates], other than [dive] itself, whose match window
+  /// (`[entry - preBuffer, exit + postBuffer]` on the camera clock, see
+  /// [diveBounds]) overlaps [dive]'s: the dives a photo found for [dive]
+  /// could belong to instead.
+  ///
+  /// Only logged dives of [dive]'s own diver count. A plan is never where a
+  /// photo was taken, and a buddy's dive at the same time would otherwise
+  /// split this dive's photos with it.
+  static List<Dive> neighboursOf(Dive dive, Iterable<Dive> candidates) {
+    final (entry, exit) = _matchWindow(dive);
+    return [
+      for (final other in candidates)
+        if (other.id != dive.id &&
+            !other.isPlanned &&
+            other.diverId == dive.diverId)
+          if (_matchWindow(other) case (
+            final otherEntry,
+            final otherExit,
+          ) when !otherEntry.isAfter(exit) && !otherExit.isBefore(entry))
+            other,
+    ];
+  }
+
+  /// [dive]'s match window in wall-clock-as-UTC.
+  static (DateTime, DateTime) _matchWindow(Dive dive) {
+    final (entry, exit) = diveBounds(dive);
+    return (
+      toWallClockUtc(entry).subtract(DivePhotoMatcher.preBuffer),
+      toWallClockUtc(exit).add(DivePhotoMatcher.postBuffer),
+    );
+  }
+
+  /// The [assets] that [DivePhotoMatcher] gives to [dive] rather than to one
+  /// of [neighbours].
+  static List<AssetInfo> _matchingDive(
+    Dive dive,
+    List<AssetInfo> assets,
+    List<Dive> neighbours,
+  ) {
+    final others = [
+      for (final other in neighbours)
+        if (other.id != dive.id) other,
+    ];
+    if (others.isEmpty || assets.isEmpty) return assets;
+    final selection = const DivePhotoMatcher().match(
+      files: [for (final asset in assets) _toExtractedFile(asset)],
+      dives: [
+        for (final d in [dive, ...others]) _boundsOf(d),
+      ],
+    );
+    final ours = {
+      for (final file in selection.matched[dive.id] ?? const <ExtractedFile>[])
+        file.sourcePath,
+    };
+    return [
+      for (final asset in assets)
+        if (ours.contains(asset.id)) asset,
+    ];
+  }
+
+  /// [dive]'s [DiveBounds] in wall-clock-as-UTC, as the trip scan builds it.
+  static DiveBounds _boundsOf(Dive dive) {
+    final (entry, exit) = diveBounds(dive);
+    return DiveBounds(
+      diveId: dive.id,
+      entryTime: toWallClockUtc(entry),
+      exitTime: toWallClockUtc(exit),
     );
   }
 

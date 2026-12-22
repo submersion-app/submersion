@@ -17,42 +17,67 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 
-/// One document (issue #2613). At most one owner link is set; none means a
-/// personal document. Owner links use SET NULL only as a safety net: every
-/// owner's delete path calls DocumentRepository.deleteForOwner, which
-/// deletes and tombstones the documents first.
+/// One document (issue #2613). The records it is filed under live in
+/// `document_owner_links` (v433, issue #5272); none means a personal
+/// document. A document shared with a shared site library (issue #4713) has
+/// [sharedLibraryId] set and no [diverId]: it belongs to the library, as a
+/// library site does, and is filed under that one site.
+///
+/// The eight `legacy*` columns are the pre-v433 single owner. A trigger
+/// folds whatever is written to them into links and clears them, as when a
+/// peer below v433 sends them; their JSON keys keep the old names for that.
+/// They are null but for an owner a sync has not brought yet, kept until it
+/// arrives or is known deleted (issue #5719, see foldArrivedLegacyOwners).
 @DataClassName('DocumentRow')
 class Documents extends Table {
   TextColumn get id => text()();
-  TextColumn get diverId => text().references(Divers, #id)();
-  TextColumn get diveId =>
-      text().nullable().references(Dives, #id, onDelete: KeyAction.setNull)();
-  TextColumn get siteId => text().nullable().references(
-    DiveSites,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-  TextColumn get tripId =>
-      text().nullable().references(Trips, #id, onDelete: KeyAction.setNull)();
-  TextColumn get equipmentId => text().nullable().references(
-    Equipment,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-  TextColumn get courseId =>
-      text().nullable().references(Courses, #id, onDelete: KeyAction.setNull)();
-  TextColumn get certificationId => text().nullable().references(
-    Certifications,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-  TextColumn get buddyId =>
-      text().nullable().references(Buddies, #id, onDelete: KeyAction.setNull)();
-  TextColumn get diveCenterId => text().nullable().references(
-    DiveCenters,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+
+  /// Null exactly when [sharedLibraryId] is set (v399).
+  TextColumn get diverId => text().nullable().references(Divers, #id)();
+
+  /// The shared site library this document belongs to; never on the
+  /// personal-sync wire (v399, issue #4713).
+  TextColumn get sharedLibraryId => text().nullable()();
+  @JsonKey('diveId')
+  TextColumn get legacyDiveId => text()
+      .named('dive_id')
+      .nullable()
+      .references(Dives, #id, onDelete: KeyAction.setNull)();
+  @JsonKey('siteId')
+  TextColumn get legacySiteId => text()
+      .named('site_id')
+      .nullable()
+      .references(DiveSites, #id, onDelete: KeyAction.setNull)();
+  @JsonKey('tripId')
+  TextColumn get legacyTripId => text()
+      .named('trip_id')
+      .nullable()
+      .references(Trips, #id, onDelete: KeyAction.setNull)();
+  @JsonKey('equipmentId')
+  TextColumn get legacyEquipmentId => text()
+      .named('equipment_id')
+      .nullable()
+      .references(Equipment, #id, onDelete: KeyAction.setNull)();
+  @JsonKey('courseId')
+  TextColumn get legacyCourseId => text()
+      .named('course_id')
+      .nullable()
+      .references(Courses, #id, onDelete: KeyAction.setNull)();
+  @JsonKey('certificationId')
+  TextColumn get legacyCertificationId => text()
+      .named('certification_id')
+      .nullable()
+      .references(Certifications, #id, onDelete: KeyAction.setNull)();
+  @JsonKey('buddyId')
+  TextColumn get legacyBuddyId => text()
+      .named('buddy_id')
+      .nullable()
+      .references(Buddies, #id, onDelete: KeyAction.setNull)();
+  @JsonKey('diveCenterId')
+  TextColumn get legacyDiveCenterId => text()
+      .named('dive_center_id')
+      .nullable()
+      .references(DiveCenters, #id, onDelete: KeyAction.setNull)();
 
   /// DocumentType storage name.
   TextColumn get type => text()();
@@ -93,6 +118,11 @@ class DocumentPages extends Table {
   BlobColumn get bytes => blob()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
+
+  /// The `pages/<id>.bin` file of a shared library that holds these bytes
+  /// (v399, issue #4713); cleared when the bytes change, so a new scan is
+  /// uploaded as a new file. Device-local: never on the personal-sync wire.
+  TextColumn get libraryFileId => text().nullable()();
 
   /// This page's own clock: exported on it, so a stale page from a peer
   /// cannot overwrite a newer one (the diveProfileSeries pattern).

@@ -21,9 +21,21 @@ enum TripCardId {
   packedGear,
   cylinders,
   checklists,
+  siteWishes,
   dives,
   photos,
+  costs,
 }
+
+/// The cards the story's Trip page draws: while one is open there, the day
+/// picker folds to leave the editor the room (issue #4927).
+const tripStoryTripPageCards = {
+  TripCardId.header,
+  TripCardId.vessel,
+  TripCardId.plan,
+  TripCardId.notes,
+  TripCardId.documents,
+};
 
 /// What each card of the trip page and its cylinder board is called.
 extension TripCardIdNames on TripCardId {
@@ -39,14 +51,16 @@ extension TripCardIdNames on TripCardId {
     TripCardId.packedGear => l.trips_gear_section_packed,
     TripCardId.cylinders => l.trips_gear_section_cylinders,
     TripCardId.checklists => l.trips_detail_tab_checklist,
+    TripCardId.siteWishes => l.trips_siteWishes_title,
     TripCardId.dives => l.trips_detail_tab_dives,
     TripCardId.photos => l.trips_photos_sectionTitle,
+    TripCardId.costs => l.trips_detail_tab_costs,
   };
 
-  /// The tab the card is on; null for the header block, which is on
-  /// every tab.
+  /// The tab the card is on. The header block is on the Overview, with the
+  /// rest of the trip summary (issue #4927).
   TripDetailTab? get tab => switch (this) {
-    TripCardId.header => null,
+    TripCardId.header => TripDetailTab.overview,
     TripCardId.plan => TripDetailTab.overview,
     TripCardId.vessel => TripDetailTab.overview,
     TripCardId.notes => TripDetailTab.overview,
@@ -55,7 +69,9 @@ extension TripCardIdNames on TripCardId {
     TripCardId.packedGear => TripDetailTab.gear,
     TripCardId.cylinders => TripDetailTab.gear,
     TripCardId.checklists => TripDetailTab.checklist,
+    TripCardId.siteWishes => TripDetailTab.dives,
     TripCardId.dives => TripDetailTab.dives,
     TripCardId.photos => TripDetailTab.photos,
+    TripCardId.costs => TripDetailTab.costs,
   };
 }

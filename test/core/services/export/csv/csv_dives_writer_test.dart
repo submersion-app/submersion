@@ -131,6 +131,44 @@ void main() {
     expect(r['Visibility Max (m)'], '');
   });
 
+  test('swell writes a height or a range, never both (#5197)', () {
+    final base = goldenDives().first;
+    final measured = rowOf(
+      CsvDivesWriter(
+        CsvExportUnits.metric,
+      ).write([base.copyWith(swellHeight: 0.8, swellMinMeters: 0.5)]),
+      1,
+    );
+    expect(measured['Swell Height (m)'], '0.8');
+    expect(measured['Swell Min (m)'], '');
+    expect(measured['Swell Max (m)'], '');
+
+    final banded = rowOf(
+      CsvDivesWriter(CsvExportUnits.metric).write([
+        base.copyWith(
+          clearSwellHeight: true,
+          swellMinMeters: 0.5,
+          swellMaxMeters: 1.25,
+        ),
+      ]),
+      1,
+    );
+    expect(banded['Swell Height (m)'], '');
+    expect(banded['Swell Min (m)'], '0.5');
+    expect(banded['Swell Max (m)'], '1.25');
+  });
+
+  test('swell columns follow the depth unit in My units (#5197)', () {
+    final r = rowOf(
+      CsvDivesWriter(
+        CsvExportUnits.fromSettings(imperial),
+      ).write([goldenDives().first.copyWith(swellHeight: 1)]),
+      1,
+    );
+    expect(r['Swell Height (ft)'], '3.3');
+    expect(r.containsKey('Swell Min (ft)'), isTrue);
+  });
+
   test('the gas columns skip a suit inflation bottle listed first (#4243)', () {
     final dive = goldenDives().first;
     final withSuit = dive.copyWith(

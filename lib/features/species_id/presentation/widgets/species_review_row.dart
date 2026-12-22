@@ -1,165 +1,191 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
-import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
+import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/recorded_nearby_line.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_another.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 /// The name a review row shows: the species the app tagged, else the app's
-/// name for the suggestion.
-String reviewRowName(AppLocalizations l10n, ReviewRow row) {
+/// name for the suggestion, in the app's language when the pack has one
+/// ([names], issue #5448).
+String reviewRowName(AppLocalizations l10n, ReviewRow row, PackNames names) {
   final species = row.species;
   if (species != null) {
     return localizedSpeciesName(l10n, species.id, species.commonName);
   }
-  return candidateDisplayName(l10n, row.candidate!);
+  return candidateDisplayName(l10n, row.candidate!, names);
 }
 
-/// One species on one dive, with its decision buttons; expands to one line
-/// per photo or video (issue #4727).
-class SpeciesReviewRowTile extends StatelessWidget {
+/// A group's id among the page's groups: its dive, else its kind.
+String reviewGroupId(ReviewGroup group) => group.diveId ?? group.kind.name;
+
+/// What a row comes to once every photo has an answer (issue #5340): Tagged,
+/// Not tagged, or on how many it is tagged; null while any is open. A row
+/// answered with another species (issue #5854) reads as the species named,
+/// by [nameOf], when every photo is that one species, else on how many.
+String? reviewRowResult(
+  AppLocalizations l10n,
+  ReviewRow row,
+  SpeciesReviewEdits edits, {
+  String Function(NamedSpecies named)? nameOf,
+}) {
+  if (!edits.isRowSettled(row)) return null;
+  final another = [
+    for (final i in row.items) ?edits.namedFor(row.key, i.media.id),
+  ];
+  if (another.isNotEmpty) {
+    if (another.length == row.items.length && another.toSet().length == 1) {
+      final named = another.first;
+      return l10n.speciesReview_resultNamedAs(
+        nameOf?.call(named) ??
+            named.species?.commonName ??
+            named.candidate!.commonName,
+      );
+    }
+    return l10n.speciesReview_resultAnother(another.length, row.items.length);
+  }
+  final kept = row.items
+      .where((i) => edits.decisionFor(row.key, i.media.id)!.keeps)
+      .length;
+  if (kept == row.items.length) return l10n.speciesReview_resultTagged;
+  if (kept == 0) return l10n.speciesReview_resultNotTagged;
+  return l10n.speciesReview_resultSplit(kept, row.items.length);
+}
+
+/// One species on one dive, as a card (issues #4727 and #5996): its photos
+/// first, at a size that shows the animal, then whether the app tagged or
+/// only suggests it, its name, and one question with Yes as the plain
+/// answer. Yes means the same on every card, keep or add, which a heading
+/// above a list of rows used to have to say. Answered, the card folds to a
+/// line with what it comes to and Undo, so what is left stands out.
+class SpeciesReviewRowTile extends ConsumerWidget {
   const SpeciesReviewRowTile({
     super.key,
     required this.row,
+    required this.tagged,
     required this.edits,
-    required this.expanded,
-    required this.onToggle,
     required this.onRow,
-    required this.onItem,
+    required this.onAnother,
     required this.onOpen,
   });
 
   final ReviewRow row;
-  final SpeciesReviewEdits edits;
-  final bool expanded;
-  final VoidCallback onToggle;
 
-  /// Keep or drop the whole row; null undoes it.
+  /// The app tagged this species on the dive, rather than suggesting it.
+  final bool tagged;
+  final SpeciesReviewEdits edits;
+
+  /// Yes or No for every photo not yet answered; null undoes the row.
   final void Function(bool? keep) onRow;
 
-  /// Keep or drop one item; null undoes it.
-  final void Function(ReviewItem item, bool? keep) onItem;
-  final void Function(ReviewItem item) onOpen;
+  /// Another species for every photo not yet answered (issue #5854).
+  final VoidCallback onAnother;
+
+  /// Opens the preview at a photo, by its place in [reviewOrder].
+  final void Function(int index) onOpen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final name = reviewRowName(l10n, row);
-    final settled = edits.isRowSettled(row);
-    final best = row.best;
-    final score = row.bestScore;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ListTile(
-          key: ValueKey('species_review_row_${row.key}_${best.media.id}'),
-          onTap: onToggle,
-          leading: _ReviewThumb(
-            item: best,
-            size: 56,
-            label: name,
-            onTap: () => onOpen(best),
-          ),
-          title: Text(name),
-          subtitle: Text(
-            [
-              _counts(l10n, row),
-              if (row.isTagged && row.suggestedCount > 0)
-                l10n.speciesReview_mixed(row.taggedCount, row.suggestedCount),
-              if (score != null) _percent(context, score),
-            ].join(' '),
-          ),
-          trailing: settled
-              ? _Settled(
-                  label: _rowLabel(l10n),
-                  onUndo: () => onRow(null),
-                  undoKey: ValueKey('species_review_undo_${row.key}'),
-                )
-              : _Buttons(
-                  keepLabel: row.isTagged
-                      ? l10n.speciesReview_confirm
-                      : l10n.speciesReview_add,
-                  keepKey: ValueKey('species_review_keep_${row.key}'),
-                  dropKey: ValueKey('species_review_drop_${row.key}'),
-                  dropLabel: row.isTagged ? l10n.speciesReview_remove : null,
-                  dropTooltip: l10n.speciesReview_dismiss(name),
-                  onKeep: () => onRow(true),
-                  onDrop: () => onRow(false),
-                ),
-        ),
-        if (expanded)
-          for (final item in row.items) _itemLine(context, item),
-      ],
-    );
-  }
-
-  Widget _itemLine(BuildContext context, ReviewItem item) {
-    final l10n = context.l10n;
-    final decision = edits.decisionFor(row.key, item.media.id);
-    final score = item.score;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 32),
-      child: ListTile(
-        dense: true,
-        leading: _ReviewThumb(
-          item: item,
-          size: 40,
-          label: reviewRowName(l10n, row),
-          onTap: () => onOpen(item),
-        ),
-        title: Text(
-          item.isTagged
-              ? l10n.speciesReview_itemTagged
-              : l10n.speciesReview_itemSuggested,
-        ),
-        subtitle: score == null ? null : Text(_percent(context, score)),
-        trailing: decision != null
-            ? _Settled(
-                label: _decisionLabel(l10n, decision),
-                onUndo: () => onItem(item, null),
-              )
-            : _Buttons(
-                keepLabel: item.isTagged
-                    ? l10n.speciesReview_confirm
-                    : l10n.speciesReview_add,
-                dropLabel: item.isTagged ? l10n.speciesReview_remove : null,
-                dropTooltip: l10n.speciesReview_dismiss(
-                  reviewRowName(l10n, row),
-                ),
-                keepKey: ValueKey(
-                  'species_review_item_keep_${row.key}_${item.media.id}',
-                ),
-                dropKey: ValueKey(
-                  'species_review_item_drop_${row.key}_${item.media.id}',
-                ),
-                onKeep: () => onItem(item, true),
-                onDrop: () => onItem(item, false),
+    final names = packNamesNow(ref);
+    final name = reviewRowName(l10n, row, names);
+    String nameOf(NamedSpecies named) => namedSpeciesName(l10n, named, names);
+    final result = reviewRowResult(l10n, row, edits, nameOf: nameOf);
+    return Card.outlined(
+      key: ValueKey('species_review_row_${row.key}_${row.best.media.id}'),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: result != null
+          ? _Answered(
+              row: row,
+              name: name,
+              result: result,
+              edits: edits,
+              nameOf: nameOf,
+              onOpen: onOpen,
+              onUndo: () => onRow(null),
+            )
+          : Padding(
+              padding: const EdgeInsets.all(Spacing.s12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SpeciesReviewStrip(
+                    row: row,
+                    name: name,
+                    edits: edits,
+                    onOpen: onOpen,
+                    nameOf: nameOf,
+                    tile: kReviewCardCrop,
+                  ),
+                  const SizedBox(height: Spacing.s12),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _Origin(tagged: tagged),
+                  ),
+                  const SizedBox(height: Spacing.s6),
+                  Text(name, style: Theme.of(context).textTheme.titleMedium),
+                  // One style for the counts and the nearby marker: the
+                  // marker adds no colour of its own (issue #4668).
+                  DefaultTextStyle.merge(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_counts(l10n, row)),
+                        RecordedNearbyLine(
+                          request: _nearbyRequest(row.best),
+                          gbifKeys: row.gbifKeys,
+                          catalogId:
+                              row.species?.id ?? row.candidate?.catalogId,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: Spacing.s12),
+                  Text(
+                    l10n.speciesReview_rightSpecies,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: Spacing.s8),
+                  _Answers(
+                    keepKey: ValueKey('species_review_keep_${row.key}'),
+                    dropKey: ValueKey('species_review_drop_${row.key}'),
+                    anotherKey: ValueKey('species_review_another_${row.key}'),
+                    dropTooltip: l10n.speciesReview_notSpecies(name),
+                    anotherTooltip: l10n.speciesReview_anotherTooltip(name),
+                    onKeep: () => onRow(true),
+                    onDrop: () => onRow(false),
+                    onAnother: onAnother,
+                  ),
+                ],
               ),
-      ),
+            ),
     );
   }
 
-  /// The row's one decision, or Decided when its items differ.
-  String _rowLabel(AppLocalizations l10n) {
-    final decisions = {
-      for (final i in row.items) edits.decisionFor(row.key, i.media.id),
-    };
-    return decisions.length == 1
-        ? _decisionLabel(l10n, decisions.single!)
-        : l10n.speciesReview_decided;
-  }
-
-  /// A score as the locale writes a percentage, as the species sheet does.
-  static String _percent(BuildContext context, double score) =>
-      NumberFormat.percentPattern(
-        Localizations.localeOf(context).toString(),
-      ).format(score);
+  /// Whose nearby list a row reads: its dive's, so one list serves every
+  /// row of a dive; photos in no dive read the shown photo's own position.
+  static NearbyListRequest _nearbyRequest(ReviewItem best) =>
+      best.media.diveId != null
+      ? (diveId: best.media.diveId, photo: null, siteId: null)
+      : nearbyRequestForMedia(best.media);
 
   static String _counts(AppLocalizations l10n, ReviewRow row) {
     final videos = row.items
@@ -170,122 +196,203 @@ class SpeciesReviewRowTile extends StatelessWidget {
     if (photos == 0) return l10n.speciesReview_onVideos(videos);
     return l10n.speciesReview_onPhotosAndVideos(row.items.length);
   }
-
-  static String _decisionLabel(AppLocalizations l10n, ReviewDecision d) =>
-      switch (d) {
-        ReviewDecision.confirm => l10n.speciesReview_confirmed,
-        ReviewDecision.remove => l10n.speciesReview_removed,
-        ReviewDecision.add => l10n.speciesReview_added,
-        ReviewDecision.dismiss => l10n.speciesReview_dismissed,
-      };
 }
 
-/// A crop when this device holds one, else the photo or video's thumbnail.
-class _ReviewThumb extends StatelessWidget {
-  const _ReviewThumb({
-    required this.item,
-    required this.size,
-    required this.label,
-    required this.onTap,
-  });
+/// Whether the app tagged the species or only suggests it: a tinted label,
+/// with the words, so it reads without its colour.
+class _Origin extends StatelessWidget {
+  const _Origin({required this.tagged});
 
-  final ReviewItem item;
-  final double size;
-
-  /// The species, read out for the button that opens the photo.
-  final String label;
-  final VoidCallback onTap;
+  final bool tagged;
 
   @override
   Widget build(BuildContext context) {
-    final crop = item.cropIdentificationId;
-    return Semantics(
-      button: true,
-      label: label,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: SizedBox.square(
-            dimension: size,
-            child: crop != null
-                ? IdentificationCrop(
-                    mediaId: item.media.id,
-                    identificationId: crop,
-                  )
-                : MediaItemView(
-                    item: item.media,
-                    thumbnail: true,
-                    fit: BoxFit.cover,
-                  ),
-          ),
+    final scheme = Theme.of(context).colorScheme;
+    final (fill, onFill) = tagged
+        ? (scheme.secondaryContainer, scheme.onSecondaryContainer)
+        : (scheme.tertiaryContainer, scheme.onTertiaryContainer);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(Radii.r4),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Spacing.s6,
+          vertical: Spacing.s2,
+        ),
+        child: Text(
+          tagged
+              ? context.l10n.speciesReview_previewTagged
+              : context.l10n.speciesReview_previewSuggested,
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: onFill),
         ),
       ),
     );
   }
 }
 
-class _Buttons extends StatelessWidget {
-  const _Buttons({
-    required this.keepLabel,
-    required this.dropLabel,
+/// Yes, No and Another species. Yes is filled: the answer most cards get.
+/// Each shares the width, so a long translation wraps inside its button
+/// rather than pushing the others off a small phone.
+class _Answers extends StatelessWidget {
+  const _Answers({
     required this.dropTooltip,
+    required this.anotherTooltip,
     required this.keepKey,
     required this.dropKey,
+    required this.anotherKey,
     required this.onKeep,
     required this.onDrop,
+    required this.onAnother,
   });
 
-  final String keepLabel;
-
-  /// Shown as a text button (Remove); null shows a dismiss icon instead.
-  final String? dropLabel;
   final String dropTooltip;
+  final String anotherTooltip;
   final Key keepKey;
   final Key dropKey;
+  final Key anotherKey;
   final VoidCallback onKeep;
   final VoidCallback onDrop;
+  final VoidCallback onAnother;
 
   @override
   Widget build(BuildContext context) {
-    final drop = dropLabel;
+    final l10n = context.l10n;
+    Widget label(String text) => Text(text, textAlign: TextAlign.center);
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        TextButton(key: keepKey, onPressed: onKeep, child: Text(keepLabel)),
-        if (drop != null)
-          TextButton(key: dropKey, onPressed: onDrop, child: Text(drop))
-        else
-          IconButton(
-            key: dropKey,
-            tooltip: dropTooltip,
-            icon: const Icon(Icons.close),
-            onPressed: onDrop,
+        Expanded(
+          child: FilledButton(
+            key: keepKey,
+            onPressed: onKeep,
+            child: label(l10n.speciesReview_yes),
           ),
+        ),
+        const SizedBox(width: Spacing.s8),
+        Expanded(
+          child: Tooltip(
+            message: dropTooltip,
+            child: OutlinedButton(
+              key: dropKey,
+              onPressed: onDrop,
+              child: label(l10n.speciesReview_no),
+            ),
+          ),
+        ),
+        const SizedBox(width: Spacing.s8),
+        Expanded(
+          child: Tooltip(
+            message: anotherTooltip,
+            child: TextButton(
+              key: anotherKey,
+              onPressed: onAnother,
+              child: label(l10n.speciesReview_another),
+            ),
+          ),
+        ),
       ],
     );
   }
 }
 
-class _Settled extends StatelessWidget {
-  const _Settled({required this.label, required this.onUndo, this.undoKey});
+/// An answered card: one crop, the species, what the answers come to with
+/// an icon that says it too, and Undo.
+class _Answered extends StatelessWidget {
+  const _Answered({
+    required this.row,
+    required this.name,
+    required this.result,
+    required this.edits,
+    required this.nameOf,
+    required this.onOpen,
+    required this.onUndo,
+  });
 
-  final String label;
+  final ReviewRow row;
+  final String name;
+  final String result;
+  final SpeciesReviewEdits edits;
+  final String Function(NamedSpecies named) nameOf;
+  final void Function(int index) onOpen;
   final VoidCallback onUndo;
-  final Key? undoKey;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.labelLarge),
-      TextButton(
-        key: undoKey,
-        onPressed: onUndo,
-        child: Text(context.l10n.speciesReview_undo),
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final status = StatusColors.of(context);
+    final items = reviewOrder(row);
+    final decisions = [
+      for (final i in row.items) edits.decisionFor(row.key, i.media.id),
+    ];
+    final kept = decisions.where((d) => d?.keeps ?? false).length;
+    final named = decisions.where((d) => d == ReviewDecision.another).length;
+    // The marks a decided crop's badge uses: a check kept, a cross dropped,
+    // a swap named as another species; answers that differ, a rule.
+    final (icon, color) = kept == decisions.length
+        ? (Icons.check_circle, status.ok.accent)
+        : named == decisions.length
+        ? (Icons.change_circle, status.ok.accent)
+        : kept == 0 && named == 0
+        ? (Icons.cancel, status.alert.accent)
+        : (Icons.rule, theme.colorScheme.onSurfaceVariant);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Spacing.s8,
+        Spacing.s8,
+        Spacing.s4,
+        Spacing.s8,
       ),
-    ],
-  );
+      child: Row(
+        children: [
+          SpeciesReviewCrop(
+            key: ValueKey(
+              'species_review_crop_${row.key}_${items.first.media.id}',
+            ),
+            item: items.first,
+            label: reviewCropLabel(
+              context,
+              row: row,
+              name: name,
+              edits: edits,
+              index: 0,
+              nameOf: nameOf,
+            ),
+            decision: null,
+            onTap: () => onOpen(0),
+          ),
+          const SizedBox(width: Spacing.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(name, style: theme.textTheme.titleSmall),
+                const SizedBox(height: Spacing.s2),
+                Row(
+                  children: [
+                    Icon(icon, size: kReviewBadge, color: color),
+                    const SizedBox(width: Spacing.s4),
+                    // Flexible: "Tagged on 12 of 15" in a long language
+                    // wraps rather than pushing Undo off a small phone.
+                    Flexible(
+                      child: Text(result, style: theme.textTheme.labelLarge),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            key: ValueKey('species_review_undo_${row.key}'),
+            onPressed: onUndo,
+            child: Text(context.l10n.speciesReview_undo),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -78,6 +78,16 @@ void main() {
         HealthReason.librariesEditsHeld,
       );
       expect(findingFor(libs, reasons, subjectId: 'c'), isNull);
+      // A row that leads to several subjects takes the worst among them.
+      expect(
+        findingFor(libs, reasons, subjectIds: {'a', 'b'})?.reason,
+        HealthReason.librariesFailed,
+      );
+      expect(
+        findingFor(libs, reasons, subjectIds: {'b', 'c'})?.reason,
+        HealthReason.librariesEditsHeld,
+      );
+      expect(findingFor(libs, reasons, subjectIds: {'c'}), isNull);
     });
   });
 

@@ -3,13 +3,11 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/connections/domain/layout/connections_layout.dart';
 import 'package:submersion/features/connections/domain/views/connections_display.dart';
 import 'package:submersion/features/connections/domain/views/connections_view_state.dart';
-import 'package:submersion/features/connections/presentation/info/connections_info.dart';
 import 'package:submersion/features/connections/presentation/providers/connections_display_provider.dart';
 import 'package:submersion/features/connections/presentation/providers/connections_view_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
-import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 String layoutLabel(AppLocalizations l10n, ConnectionsLayout layout) =>
     switch (layout) {
@@ -22,7 +20,7 @@ String layoutLabel(AppLocalizations l10n, ConnectionsLayout layout) =>
     };
 
 /// How the graph is drawn: layout, labels, node size, lines, unconnected
-/// nodes and spacing. Shown in the View tab while the Graph view is on.
+/// nodes and spacing. Shown inside Appearance while the Graph view is on.
 class DisplaySection extends ConsumerStatefulWidget {
   const DisplaySection({super.key});
 
@@ -52,20 +50,6 @@ class _DisplaySectionState extends ConsumerState<DisplaySection> {
       key: const ValueKey('connections-display'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InfoTitleRow(
-          title: Text(
-            l10n.connections_display_title,
-            style: theme.textTheme.titleSmall,
-          ),
-          label: l10n.connections_display_title,
-          height: 20,
-          info: (context) => connectionsInfo(
-            context.l10n,
-            infoUnits(context),
-            showsHops: around,
-          ),
-        ),
-        const SizedBox(height: 8),
         Text(l10n.connections_layout_title, style: theme.textTheme.labelLarge),
         const SizedBox(height: 6),
         Wrap(
@@ -137,7 +121,12 @@ class _DisplaySectionState extends ConsumerState<DisplaySection> {
                 max: ConnectionsDisplay.maxSpacing,
                 divisions: 14,
                 value: _dragSpacing ?? display.spacing,
-                onChanged: (v) => setState(() => _dragSpacing = v),
+                onChanged: AppHaptics.of(context).slider(
+                  (v) => setState(() => _dragSpacing = v),
+                  min: ConnectionsDisplay.minSpacing,
+                  max: ConnectionsDisplay.maxSpacing,
+                  stepped: true,
+                ),
                 onChangeEnd: (v) {
                   setState(() => _dragSpacing = null);
                   notifier.update((d) => d.copyWith(spacing: v));

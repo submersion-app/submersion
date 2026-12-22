@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/core/performance/perf_timer.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -18,15 +20,18 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/buddies/domain/services/legacy_name_parser.dart';
+import 'package:submersion/features/dashboard/domain/home_outings.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
+import 'package:submersion/features/dive_log/domain/weather_conditions.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_weight_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/gas_use_sql.dart';
+import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
@@ -35,6 +40,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
 import 'package:submersion/features/dive_log/domain/services/ccr_cylinder_use.dart';
 import 'package:submersion/features/dive_log/data/sql/analysis_inputs_stamp_sql.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
+import 'package:submersion/features/dive_roles/data/buddy_link_counts_sql.dart';
 import 'package:submersion/features/dive_roles/data/diver_role_set_sql.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
@@ -50,10 +56,15 @@ import 'package:submersion/features/insights/data/series_profile_aggregates.dart
 import 'package:submersion/features/insights/data/tank_configuration_sql.dart';
 import 'package:submersion/features/insights/domain/calendar_day_matrix.dart';
 import 'package:submersion/features/insights/domain/ccr_gas_use_trend.dart';
+import 'package:submersion/features/insights/domain/map/site_map_money.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
+import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/domain/conditions/conditions_row.dart';
 import 'package:submersion/features/insights/domain/entities/species_insights.dart';
 import 'package:submersion/features/insights/domain/focus/focus_factor_row.dart';
 import 'package:submersion/features/insights/domain/logbook_dive_counts.dart';
+import 'package:submersion/features/insights/domain/others_roles.dart';
 import 'package:submersion/features/insights/domain/role_consumption.dart';
 import 'package:submersion/features/insights/domain/role_consumption_trend.dart';
 import 'package:submersion/features/insights/domain/suit_type.dart';
@@ -75,6 +86,11 @@ part 'insights_repository_chart_dives.dart';
 part 'insights_repository_conditions.dart';
 part 'insights_repository_focus.dart';
 part 'insights_repository_focus_series.dart';
+part 'insights_repository_home.dart';
+part 'insights_repository_map.dart';
+part 'insights_repository_map_measures.dart';
+part 'insights_repository_others_roles.dart';
+part 'insights_repository_outings.dart';
 part 'insights_repository_role_consumption.dart';
 part 'insights_repository_roles.dart';
 part 'insights_repository_tank_configuration.dart';
@@ -415,16 +431,24 @@ class InsightsRepository with InsightsChartDives {
   ///
   /// Gas used is summed across a dive's tanks first, so a twinset or a stage
   /// dive yields one SAC value rather than one per cylinder.
+  ///
+  /// With [limit], only the newest [limit] dives that have a cylinder with a
+  /// volume are read, chosen in SQL so every tank of each chosen dive stays
+  /// in (a row limit would split a twinset).
   Future<List<TrendDataPoint>> getSacVolumePerDive({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
+    int? limit,
   }) async {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
       final df = _diveFilter(filter, alias: 'd', consumptionRate: true);
-      final params = diverId != null ? [diverId, ...df.params] : [...df.params];
+      final baseParams = diverId != null
+          ? [diverId, ...df.params]
+          : [...df.params];
 
-      final results = await _db.customSelect('''
+      final inner =
+          '''
         SELECT
           d.id AS dive_id,
           d.dive_date_time,
@@ -440,10 +464,28 @@ class InsightsRepository with InsightsChartDives {
         WHERE 1 = 1 $diverFilter ${df.clause}
           AND NOT ${diveBreathesUnmeasuredTankSql('d')}
           AND ${measuredRuntimeSecondsSql('d')} > 0
-          AND d.avg_depth > 0
+          AND ${gasUseDepthKnownSql('d')}
           AND t.start_pressure > t.end_pressure
-        ORDER BY d.dive_date_time
-        ''', variables: params.map((p) => Variable(p)).toList()).get();
+        ''';
+      final sql = limit == null
+          ? '$inner ORDER BY d.dive_date_time'
+          : '''
+        SELECT * FROM ($inner) AS r
+        WHERE r.dive_id IN (
+          SELECT q.dive_id FROM ($inner) AS q
+          WHERE q.volume IS NOT NULL
+          GROUP BY q.dive_id
+          ORDER BY MAX(q.dive_date_time) DESC
+          LIMIT ?
+        )
+        ORDER BY r.dive_date_time''';
+      final params = limit == null
+          ? baseParams
+          : [...baseParams, ...baseParams, limit];
+
+      final results = await _db
+          .customSelect(sql, variables: params.map((p) => Variable(p)).toList())
+          .get();
 
       // Sum gas across each dive's tanks before dividing, so a twinset is one
       // SAC value and not two.
@@ -527,16 +569,20 @@ class InsightsRepository with InsightsChartDives {
   /// Does not require tank volume: the back-gas pressure drop plus every
   /// other breathed cylinder's converted to it, normalised to surface
   /// pressure, as `Dive.sac` computes it (issue #3109).
+  ///
+  /// With [limit], only the newest [limit] dives with a SAC are read.
   Future<List<TrendDataPoint>> getSacPressurePerDive({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
+    int? limit,
   }) async {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
       final df = _diveFilter(filter, alias: 'd', consumptionRate: true);
       final params = diverId != null ? [diverId, ...df.params] : [...df.params];
 
-      final results = await _db.customSelect('''
+      final results = await _db.customSelect(
+        '''
         SELECT * FROM (
           SELECT
             d.id AS dive_id,
@@ -545,13 +591,16 @@ class InsightsRepository with InsightsChartDives {
           FROM dives d
           WHERE 1 = 1 $diverFilter ${df.clause}
             AND ${measuredRuntimeSecondsSql('d')} > 0
-            AND d.avg_depth > 0
+            AND ${gasUseDepthKnownSql('d')}
         )
         WHERE sac IS NOT NULL
-        ORDER BY dive_date_time
-        ''', variables: params.map((p) => Variable(p)).toList()).get();
+        ORDER BY dive_date_time ${limit == null ? '' : 'DESC LIMIT ?'}
+        ''',
+        variables: [...params, ?limit].map((p) => Variable(p)).toList(),
+      ).get();
 
-      return results
+      final rows = limit == null ? results : results.reversed;
+      return rows
           .map(
             (row) => TrendDataPoint(
               date: DateTime.fromMillisecondsSinceEpoch(
@@ -575,11 +624,10 @@ class InsightsRepository with InsightsChartDives {
 
   /// Get gas mix distribution (Air, Nitrox, Trimix).
   ///
-  /// A dive breathing more than one mix (air back gas with a nitrox deco
-  /// tank, say) counts once under each, so the counts can sum to more than
-  /// the number of dives. `percentage` is each mix's share of those summed
-  /// counts, not of dives, which is why the Gas page draws bars rather than
-  /// a pie (issue #3048).
+  /// Each dive counts once, under the gas class of its bottom gas
+  /// (`diveGasClassSql`, issue #5510): an air dive with a nitrox deco bottle
+  /// is Air, as a rule's `gas = air` finds it. A dive no cylinder can name
+  /// is left out. `percentage` is each class's share of the dives counted.
   Future<List<DistributionSegment>> getGasMixDistribution({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -590,12 +638,14 @@ class InsightsRepository with InsightsChartDives {
       final params = diverId != null ? [diverId, ...df.params] : [...df.params];
 
       final results = await _db.customSelect('''
-        SELECT
-          $_gasTypeSql AS gas_type,
-          COUNT(DISTINCT d.id) AS dive_count
-        FROM dives d
-        JOIN dive_tanks t ON t.dive_id = d.id AND ${breathingTankSql('t')}
-        WHERE 1=1 $diverFilter ${df.clause}
+        SELECT gas_type, COUNT(*) AS dive_count
+        FROM (
+          -- Each dive classed once, then counted (issue #5510).
+          SELECT ${_gasTypeSql('d')} AS gas_type
+          FROM dives d
+          WHERE 1=1 $diverFilter ${df.clause}
+        )
+        WHERE gas_type IS NOT NULL
         GROUP BY gas_type
         ORDER BY dive_count DESC
         ''', variables: params.map((p) => Variable(p)).toList()).get();
@@ -653,7 +703,7 @@ class InsightsRepository with InsightsChartDives {
         LEFT JOIN dive_sites ds ON ds.id = d.site_id
         WHERE NOT ${diveBreathesUnmeasuredTankSql('d')}
           AND ${measuredRuntimeSecondsSql('d')} > 0
-          AND d.avg_depth > 0
+          AND ${gasUseDepthKnownSql('d')}
           AND t.start_pressure > t.end_pressure
          
           $diverFilter ${df.clause}
@@ -773,7 +823,7 @@ class InsightsRepository with InsightsChartDives {
           FROM dives d
           LEFT JOIN dive_sites ds ON ds.id = d.site_id
           WHERE ${measuredRuntimeSecondsSql('d')} > 0
-            AND d.avg_depth > 0
+            AND ${gasUseDepthKnownSql('d')}
             $diverFilter ${df.clause}
         )
         WHERE sac IS NOT NULL
@@ -1007,7 +1057,8 @@ class InsightsRepository with InsightsChartDives {
         SELECT
           COUNT(*) AS dive_count,
           COALESCE(SUM(${measuredRuntimeSecondsSql('dives')}), 0) AS total_seconds,
-          MAX(max_depth) AS max_depth
+          MAX(max_depth) AS max_depth,
+          AVG(max_depth) AS avg_max_depth
         FROM dives
         WHERE dive_date_time >= ? AND dive_date_time < ?
         $diverFilter${DiveStatsScope.and(alias: 'dives')}
@@ -1024,6 +1075,7 @@ class InsightsRepository with InsightsChartDives {
         diveCount: results.read<int>('dive_count'),
         totalSeconds: results.read<int>('total_seconds'),
         maxDepth: results.readNullable<double>('max_depth'),
+        avgMaxDepth: results.readNullable<double>('avg_max_depth'),
       );
     } catch (e, stackTrace) {
       _log.error(
@@ -1037,8 +1089,10 @@ class InsightsRepository with InsightsChartDives {
 
   /// Dives grouped by the type of exposure suit linked to them (issues
   /// #1824, #4490): a bucket per wetsuit thickness and style pair, either
-  /// of which may be missing, and one for every drysuit. COUNT(DISTINCT) so
-  /// a dive with two suits of the same type counts once there.
+  /// of which may be missing, and one for every drysuit. A dive with no suit
+  /// in its gear counts under the protection recorded on it, if any, with a
+  /// bucket for no suit (issue #5144). A dive with several suits counts
+  /// once, under the warmest.
   Future<SuitTypeStats> getDivesBySuitType({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -1050,20 +1104,23 @@ class InsightsRepository with InsightsChartDives {
 
       final results = await _db.customSelect('''
         SELECT
-          e.type = 'drysuit' AS is_drysuit,
-          ea.value_num AS mm,
-          TRIM(es.value_text) AS style,
+          su.is_none AS is_none,
+          su.is_drysuit AS is_drysuit,
+          su.mm AS mm,
+          su.style AS style,
           COUNT(DISTINCT d.id) AS count
         FROM dives d
         $_suitJoinsSql
         WHERE 1=1 $diverFilter ${df.clause}
-        GROUP BY is_drysuit, ea.value_num, TRIM(es.value_text)
+        GROUP BY su.is_none, su.is_drysuit, su.mm, su.style
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       final stats = [
         for (final row in results)
           (
-            type: row.read<int>('is_drysuit') == 1
+            type: row.read<int>('is_none') == 1
+                ? const SuitType.none()
+                : row.read<int>('is_drysuit') == 1
                 ? const SuitType.drysuit()
                 : SuitType.wetsuit(
                     mm: row.read<double?>('mm'),
@@ -1142,13 +1199,13 @@ class InsightsRepository with InsightsChartDives {
   /// dive fell, so it cannot be assigned a calibrated adjective. The page
   /// turns these keys into localized text.
   Future<List<DistributionSegment>> getVisibilityDistribution({
-    required VisibilityScale scale,
+    required VisibilityScales scales,
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
   }) async {
     try {
       final perDive = _visibilityBucketQuery(
-        scale: scale,
+        scales: scales,
         diverId: diverId,
         filter: filter,
       );
@@ -1749,7 +1806,8 @@ class InsightsRepository with InsightsChartDives {
   ///
   /// A buddy excluded from the rankings is left out here rather than dropped
   /// by the caller, so the [limit] is filled by buddies who rank (issue
-  /// #3624).
+  /// #3624). A dive where the person was an Other Diver is not a buddy dive
+  /// (issue #5361).
   ///
   /// A null [limit] returns every row.
   Future<List<RankingItem>> getTopBuddies({
@@ -1766,21 +1824,32 @@ class InsightsRepository with InsightsChartDives {
         SELECT
           b.id,
           b.name,
-          COUNT(DISTINCT db.dive_id) AS dive_count
+          b.name_suffix,
+          COUNT(DISTINCT db.dive_id) AS dive_count,
+          MAX(d.dive_date_time) AS last_dive_date
         FROM buddies b
         JOIN dive_buddies db ON db.buddy_id = b.id
         JOIN dives d ON d.id = db.dive_id
-        WHERE b.excluded_from_rankings = 0 $diverFilter ${df.clause}
+        WHERE b.excluded_from_rankings = 0
+          AND ${buddyLinkCountsSql('db')} $diverFilter ${df.clause}
         GROUP BY b.id
         ORDER BY dive_count DESC
         ${limit == null ? '' : 'LIMIT ?'}
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       return results.map((row) {
+        final last = row.readNullable<int>('last_dive_date');
         return RankingItem(
           id: row.read<String>('id'),
-          name: row.read<String>('name'),
+          // With the suffix, so same-named buddies rank apart (#5795).
+          name: buddyLabel(
+            row.read<String>('name'),
+            row.readNullable<String>('name_suffix'),
+          ),
           count: row.read<int>('dive_count'),
+          date: last == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(last, isUtc: true),
         );
       }).toList();
     } catch (e, stackTrace) {
@@ -2027,6 +2096,52 @@ class InsightsRepository with InsightsChartDives {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get regions explored',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Get dives per body of water (#5580), one row per body of water
+  /// whatever country its sites are in: a sea or lake often borders
+  /// several. Grouped like [getCountriesVisited], so a row opens the dives
+  /// `site.bodyOfWater` matches for it.
+  ///
+  /// A null [limit] returns every row.
+  Future<List<RankingItem>> getBodiesOfWater({
+    String? diverId,
+    int? limit = 10,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    try {
+      final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
+      final df = _diveFilter(filter, alias: 'd');
+      final params = [?diverId, ...df.params, ?limit];
+
+      final results = await _db.customSelect('''
+        SELECT
+          MIN(TRIM(ds.body_of_water, $dartWhitespaceSqlChars)) AS body_of_water,
+          COUNT(d.id) AS dive_count
+        FROM dive_sites ds
+        JOIN dives d ON d.site_id = ds.id
+        WHERE TRIM(ds.body_of_water, $dartWhitespaceSqlChars) != '' $diverFilter ${df.clause}
+        GROUP BY unicode_lower(TRIM(ds.body_of_water, $dartWhitespaceSqlChars))
+        ORDER BY dive_count DESC, unicode_lower(body_of_water)
+        ${limit == null ? '' : 'LIMIT ?'}
+        ''', variables: params.map((p) => Variable(p)).toList()).get();
+
+      return results.map((row) {
+        final water = row.read<String>('body_of_water');
+        return RankingItem(
+          id: water,
+          name: water,
+          count: row.read<int>('dive_count'),
+        );
+      }).toList();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get bodies of water',
         error: e,
         stackTrace: stackTrace,
       );
@@ -2435,6 +2550,14 @@ class InsightsRepository with InsightsChartDives {
   /// Get most used gear
   ///
   /// A null [limit] returns every item. `value` holds the item's hours.
+  ///
+  /// An assembly put on a dive brings a row for itself and one per part, so
+  /// on a dive where any row hangs beneath it the assembly's own row is left
+  /// out and the parts stand for it (#5295). A part whose assembly has no
+  /// gear-list row on the dive is an orphan and hides nothing, matching the
+  /// dive's gear tree. An assembly dived with no part rows (logged before it
+  /// had a template) still counts on that dive. A row whose via chain leads back to itself, a corrupt loop a sync merge
+  /// can leave, is never left out, so a loop hides none of its members.
   Future<List<RankingItem>> getMostUsedGear({
     String? diverId,
     int? limit = 10,
@@ -2446,6 +2569,16 @@ class InsightsRepository with InsightsChartDives {
       final params = [?diverId, ...df.params, ?limit];
 
       final results = await _db.customSelect('''
+        WITH RECURSIVE up(dive_id, start_id, via_id) AS (
+          SELECT dive_id, equipment_id, via_equipment_id
+            FROM dive_equipment WHERE via_equipment_id IS NOT NULL
+          UNION
+          SELECT up.dive_id, up.start_id, de.via_equipment_id
+            FROM up
+            JOIN dive_equipment de
+              ON de.dive_id = up.dive_id AND de.equipment_id = up.via_id
+            WHERE de.via_equipment_id IS NOT NULL
+        )
         SELECT
           e.id,
           e.name,
@@ -2456,9 +2589,28 @@ class InsightsRepository with InsightsChartDives {
         FROM equipment e
         JOIN ($distinctDiveGearPairsSql) u ON u.equipment_id = e.id
         JOIN dives d ON d.id = u.dive_id
-        WHERE 1=1 $diverFilter ${df.clause}
+        WHERE (NOT EXISTS (
+            SELECT 1 FROM dive_equipment part
+            WHERE part.dive_id = u.dive_id
+              AND part.via_equipment_id = u.equipment_id
+              -- Only under the assembly's own gear-list row: a part whose
+              -- assembly row is gone is an orphan, top-level gear.
+              AND EXISTS (
+                SELECT 1 FROM dive_equipment own
+                WHERE own.dive_id = u.dive_id
+                  AND own.equipment_id = u.equipment_id
+              )
+          )
+          OR EXISTS (
+            SELECT 1 FROM up
+            WHERE up.dive_id = u.dive_id
+              AND up.start_id = u.equipment_id
+              AND up.via_id = u.equipment_id
+          )) $diverFilter ${df.clause}
         GROUP BY e.id
-        ORDER BY use_count DESC
+        -- Ties break by name, then id, so the order and the limited list
+        -- hold steady between reloads.
+        ORDER BY use_count DESC, e.name COLLATE NOCASE, e.id
         ${limit == null ? '' : 'LIMIT ?'}
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
@@ -3013,9 +3165,13 @@ class YearStats {
   final int totalSeconds;
   final double? maxDepth;
 
+  /// Mean of the year's maximum depths, for the Home average depth tile.
+  final double? avgMaxDepth;
+
   const YearStats({
     required this.diveCount,
     required this.totalSeconds,
     this.maxDepth,
+    this.avgMaxDepth,
   });
 }

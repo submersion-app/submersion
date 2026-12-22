@@ -315,10 +315,19 @@ class DatabaseLocationService {
     }
   }
 
-  /// Check if a database file exists at the given folder path
+  /// Whether a database file is at [folderPath]: false only when it is not
+  /// there. Any other failure, such as a folder that cannot be read or a
+  /// share that drops the request, throws a [FileSystemException] rather than
+  /// read as "no database" (as [File.exists] would), so a caller about to
+  /// write there can refuse instead of overwriting one it could not see.
   Future<bool> databaseExistsAt(String folderPath) async {
     final dbPath = p.join(folderPath, databaseFilename);
-    return File(dbPath).exists();
+    try {
+      await (await File(dbPath).open()).close();
+      return true;
+    } on PathNotFoundException {
+      return false;
+    }
   }
 
   /// Update the last verified timestamp for the current config
@@ -565,7 +574,11 @@ class DatabaseLocationService {
   /// - The bookmark is invalid or cannot be resolved
   /// - The platform doesn't support security-scoped bookmarks
   ///
-  /// If the bookmark is stale, it will be logged but access may still work.
+  /// A stale bookmark (the folder moved, or an OS upgrade aged it) still
+  /// resolves, so its folder is returned, and a fresh bookmark is made from
+  /// that folder while access is held and stored in its place, as the backup
+  /// folder's is (issue #5502). Best-effort: a failed refresh keeps the old
+  /// bookmark, which works for now.
   Future<String?> resolveStoredBookmark() async {
     if (!SecurityScopedBookmarkService.isSupported) {
       return null;
@@ -593,8 +606,15 @@ class DatabaseLocationService {
       }
 
       if (result.isStale) {
-        debugPrint('Security-scoped bookmark is stale, may need recreation');
-        // Note: Stale bookmarks often still work, so we continue
+        debugPrint('Security-scoped bookmark is stale, re-creating it');
+        try {
+          if (!await createAndStoreBookmark(result.path)) {
+            debugPrint('Stale bookmark kept: a fresh one could not be made');
+          }
+        } catch (e) {
+          // The stale bookmark resolved, so the folder is still reachable.
+          debugPrint('Stale bookmark kept: $e');
+        }
       }
 
       debugPrint('Security-scoped bookmark resolved to: ${result.path}');

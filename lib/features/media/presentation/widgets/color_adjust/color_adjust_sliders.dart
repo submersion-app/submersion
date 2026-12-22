@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 /// One labelled slider row of the Adjust color panel (issue #3520).
 ///
@@ -44,7 +45,9 @@ class ColorAdjustSlider extends StatelessWidget {
             value: value.clamp(min, max),
             min: min,
             max: max,
-            onChanged: onChanged,
+            onChanged: AppHaptics.of(
+              context,
+            ).slider(onChanged, min: min, max: max),
             onChangeEnd: onChanged == null ? null : onChangeEnd,
           ),
         ),

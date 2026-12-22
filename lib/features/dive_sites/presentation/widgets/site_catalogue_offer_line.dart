@@ -51,6 +51,9 @@ class SiteCatalogueOfferLine extends ConsumerWidget {
           Text(
             pair.addsLink
                 ? l10n.diveSites_gapLine_unlinked
+                : pair.hasUpdates
+                // The record changed a value the site holds (issue #5218).
+                ? l10n.diveSites_gapLine_updated
                 : l10n.diveSites_gapLine_linked,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
@@ -101,7 +104,7 @@ Future<void> _review(
     switch (result) {
       case ComparisonApply(:final fields):
         final applied = await service.apply([
-          CatalogueApplyRequest(pair, fields),
+          catalogueComparisonRequest(pair, fields),
         ], diverId: diverId);
         messenger.showSnackBar(
           SnackBar(content: Text(catalogueApplyResultMessage(applied, l10n))),

@@ -27,11 +27,21 @@ class SpeciesPickerSheet extends ConsumerStatefulWidget {
   /// off: a tag only needs the species.
   final bool showAbundance;
 
+  /// Whether a pick asks for the amount and notes first. Changing the species
+  /// of a sighting or a photo tag turns it off: only the species is wanted,
+  /// so a tap picks it at once (issue #5884).
+  final bool askDetails;
+
+  /// The heading; "Add species" when null.
+  final String? title;
+
   const SpeciesPickerSheet({
     super.key,
     required this.scrollController,
     required this.onSpeciesSelected,
     this.showAbundance = true,
+    this.askDetails = true,
+    this.title,
   });
 
   @override
@@ -56,20 +66,24 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
     // own language sees "No species found" and is offered a duplicate custom
     // species by the empty state.
     final catalog = ref.watch(allSpeciesProvider);
-    final speciesAsync = _searchQuery.isEmpty && _selectedCategory == null
-        ? catalog
-        : _selectedCategory != null
-        ? ref.watch(speciesByCategoryProvider(_selectedCategory!))
-        : ref
-              .watch(speciesSearchProvider(_searchQuery))
-              .whenData(
-                (results) => withLocalizedSpeciesMatches(
-                  results: results,
-                  catalog: catalog.value ?? const [],
-                  query: _searchQuery,
-                  l10n: context.l10n,
-                ),
-              );
+    final speciesAsync =
+        (_searchQuery.isEmpty && _selectedCategory == null
+                ? catalog
+                : _selectedCategory != null
+                ? ref.watch(speciesByCategoryProvider(_selectedCategory!))
+                : ref
+                      .watch(speciesSearchProvider(_searchQuery))
+                      .whenData(
+                        (results) => withLocalizedSpeciesMatches(
+                          results: results,
+                          catalog: catalog.value ?? const [],
+                          query: _searchQuery,
+                          l10n: context.l10n,
+                        ),
+                      ))
+            // The repository orders by the stored English names; list by
+            // the names on screen (issue #656).
+            .whenData((list) => speciesInDisplayOrder(list, context.l10n));
 
     return Column(
       children: [
@@ -79,7 +93,7 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                context.l10n.diveLog_speciesPicker_title,
+                widget.title ?? context.l10n.diveLog_speciesPicker_title,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               IconButton(
@@ -301,6 +315,13 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
   }
 
   void _showSightingDetails(Species species) {
+    if (!widget.askDetails) {
+      widget.onSpeciesSelected(species, (
+        abundance: SightingAbundance.seen,
+        count: 1,
+      ), '');
+      return;
+    }
     // Seen by default: the dialog shows no number the diver did not pick
     // (issue #4337).
     SightingAmount amount = (abundance: SightingAbundance.seen, count: 1);

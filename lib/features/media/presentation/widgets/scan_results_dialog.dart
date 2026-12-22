@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
@@ -16,9 +17,18 @@ class ScanDialogResult {
   /// Only includes dives the user has checked.
   final Map<Dive, List<AssetInfo>> selectedPhotos;
 
+  /// Photos taken off the dives that go on the trip itself (issue #1746);
+  /// empty when the diver unticked them.
+  final List<AssetInfo> tripPhotos;
+
+  /// Stored trip photos to move to a dive, by media id.
+  final Map<String, Dive> moves;
+
   const ScanDialogResult({
     required this.confirmed,
     required this.selectedPhotos,
+    this.tripPhotos = const [],
+    this.moves = const {},
   });
 
   /// Result when user cancels the dialog.
@@ -45,6 +55,14 @@ class _ScanResultsDialogState extends ConsumerState<ScanResultsDialog> {
   /// Track which dives are selected for linking.
   late Map<Dive, bool> _selectedDives;
 
+  /// Which dives' stored trip photos are moved to them (issue #1746).
+  late Map<Dive, bool> _selectedMoves;
+
+  /// Whether the photos off the dives go on the trip itself: ticked when
+  /// the trip has dives, unticked when it has none (every photo in the
+  /// trip's dates would otherwise be taken).
+  late bool _keepOffDive;
+
   @override
   void initState() {
     super.initState();
@@ -52,15 +70,24 @@ class _ScanResultsDialogState extends ConsumerState<ScanResultsDialog> {
     _selectedDives = Map.fromEntries(
       widget.scanResult.matchedByDive.keys.map((dive) => MapEntry(dive, true)),
     );
+    _selectedMoves = {
+      for (final dive in widget.scanResult.movable.keys) dive: true,
+    };
+    _keepOffDive = widget.scanResult.tripHasDives;
   }
 
-  /// Count total photos from selected dives.
+  /// Count of photos chosen: the selected dives', the off-dive group's and
+  /// the moves'.
   int get _selectedCount {
     int count = 0;
     for (final entry in widget.scanResult.matchedByDive.entries) {
       if (_selectedDives[entry.key] == true) {
         count += entry.value.length;
       }
+    }
+    if (_keepOffDive) count += widget.scanResult.unmatched.length;
+    for (final entry in widget.scanResult.movable.entries) {
+      if (_selectedMoves[entry.key] == true) count += entry.value.length;
     }
     return count;
   }
@@ -80,6 +107,12 @@ class _ScanResultsDialogState extends ConsumerState<ScanResultsDialog> {
     final result = ScanDialogResult(
       confirmed: true,
       selectedPhotos: _buildSelectedPhotos(),
+      tripPhotos: _keepOffDive ? widget.scanResult.unmatched : const [],
+      moves: {
+        for (final entry in widget.scanResult.movable.entries)
+          if (_selectedMoves[entry.key] == true)
+            for (final item in entry.value) item.id: entry.key,
+      },
     );
     Navigator.of(context).pop(result);
   }
@@ -95,7 +128,7 @@ class _ScanResultsDialogState extends ConsumerState<ScanResultsDialog> {
     final scanResult = widget.scanResult;
 
     // Check for empty state
-    if (scanResult.totalNewPhotos == 0) {
+    if (scanResult.totalNewPhotos == 0 && scanResult.movable.isEmpty) {
       return _buildEmptyState(colorScheme, textTheme);
     }
 
@@ -146,9 +179,12 @@ class _ScanResultsDialogState extends ConsumerState<ScanResultsDialog> {
                   // Matched dives
                   ..._buildDiveItems(colorScheme, textTheme),
 
-                  // Unmatched photos warning
+                  // Photos off the dives, kept on the trip (issue #1746)
                   if (scanResult.unmatched.isNotEmpty)
-                    _buildUnmatchedWarning(colorScheme, textTheme),
+                    _buildOffDiveItem(textTheme),
+
+                  // Stored trip photos that now fall in a dive
+                  ..._buildMoveItems(textTheme),
                 ],
               ),
             ),
@@ -257,33 +293,47 @@ class _ScanResultsDialogState extends ConsumerState<ScanResultsDialog> {
     }).toList();
   }
 
-  Widget _buildUnmatchedWarning(ColorScheme colorScheme, TextTheme textTheme) {
-    final unmatchedCount = widget.scanResult.unmatched.length;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: colorScheme.tertiaryContainer.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.info_outline, size: 20, color: colorScheme.tertiary),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                context.l10n.media_scanResults_unmatchedWarning(unmatchedCount),
-                style: textTheme.bodySmall?.copyWith(
-                  color: colorScheme.tertiary,
-                ),
-              ),
-            ),
-          ],
-        ),
+  Widget _buildOffDiveItem(TextTheme textTheme) {
+    final count = widget.scanResult.unmatched.length;
+    return CheckboxListTile(
+      value: _keepOffDive,
+      onChanged: (value) => setState(() => _keepOffDive = value ?? false),
+      title: Text(
+        context.l10n.media_scanResults_offDiveTitle,
+        style: textTheme.titleMedium,
       ),
+      subtitle: Text(context.l10n.media_scanResults_offDiveSubtitle),
+      secondary: _CountBadge(count: count, selected: _keepOffDive),
+      controlAffinity: ListTileControlAffinity.leading,
     );
+  }
+
+  List<Widget> _buildMoveItems(TextTheme textTheme) {
+    final movable = widget.scanResult.movable;
+    final dives = movable.keys.toList()
+      ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+    return [
+      for (final dive in dives)
+        CheckboxListTile(
+          value: _selectedMoves[dive] == true,
+          onChanged: (value) =>
+              setState(() => _selectedMoves[dive] = value ?? false),
+          title: Text(
+            dive.diveNumber != null
+                ? context.l10n.media_scanResults_diveNumber(dive.diveNumber!)
+                : dive.site?.name ?? context.l10n.media_scanResults_unknownSite,
+            style: textTheme.titleMedium,
+          ),
+          subtitle: Text(
+            context.l10n.media_scanResults_moveSubtitle(movable[dive]!.length),
+          ),
+          secondary: _CountBadge(
+            count: movable[dive]!.length,
+            selected: _selectedMoves[dive] == true,
+          ),
+          controlAffinity: ListTileControlAffinity.leading,
+        ),
+    ];
   }
 
   Widget _buildActionButtons(ColorScheme colorScheme) {
@@ -410,4 +460,39 @@ Future<ScanDialogResult> showScanResultsDialog({
   );
 
   return result ?? ScanDialogResult.cancelled;
+}
+
+/// The count pill at the end of a scan result row.
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count, required this.selected});
+
+  final int count;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Spacing.s12,
+        vertical: Spacing.s6,
+      ),
+      decoration: BoxDecoration(
+        color: selected
+            ? colorScheme.primaryContainer
+            : colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(Radii.r16),
+      ),
+      child: Text(
+        '$count',
+        style: textTheme.labelLarge?.copyWith(
+          color: selected
+              ? colorScheme.onPrimaryContainer
+              : colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
 }

@@ -11,6 +11,7 @@ import 'package:meta/meta.dart';
 import 'package:submersion/core/platform/compute/compute_protocol.dart';
 import 'package:submersion/core/platform/compute/opfs_files.dart';
 import 'package:submersion/core/platform/zlib/platform_zlib.dart';
+import 'package:submersion/core/services/sync/changeset_log/base_apply_batch.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_chunker.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_json_stream_reader.dart';
 import 'package:submersion/core/services/sync/changeset_log/byte_progress_stream.dart';
@@ -26,14 +27,19 @@ import 'package:submersion/core/utils/concat_bytes.dart';
 class ComputeJobHandler {
   ComputeJobHandler({
     required this.files,
-    this.parseBatchSize = 500,
+    this.parseBatchSize = kBaseApplyBatchRows,
+    this.parseBatchBytes = kBaseApplyBatchBytes,
     this.readChunkBytes = 1 << 20,
   });
 
   final OpfsFiles files;
 
-  /// Rows per `baseParseNext` reply; the isolate worker's 500.
+  /// Rows per `baseParseNext` reply; the isolate worker's bound.
   final int parseBatchSize;
+
+  /// Bytes of row JSON per `baseParseNext` reply, whichever of this and
+  /// [parseBatchSize] fills first (issue #5971); the isolate worker's bound.
+  final int parseBatchBytes;
 
   /// Bytes read from a temp file per step while parsing.
   final int readChunkBytes;
@@ -323,7 +329,10 @@ class _ParseSession {
   Completer<Map<String, Object?>>? _waiting;
   Completer<void>? _resume;
   Future<void>? _running;
-  List<Map<String, Object?>> _batch = [];
+  late final BaseRowBatcher<Map<String, Object?>> _batch = BaseRowBatcher(
+    maxRows: _handler.parseBatchSize,
+    maxBytes: _handler.parseBatchBytes,
+  );
   bool _started = false;
   bool _done = false;
   bool _disposed = false;
@@ -365,16 +374,19 @@ class _ParseSession {
           // A dispose that landed mid-batch left no caller to deliver to
           // or to resume the parse: stop at this row.
           if (_disposed) throw StateError('parse session is disposed');
-          _batch.add(<String, Object?>{
-            'table': table,
-            'row': jsonDecode(utf8.decode(rowBytes)),
-          });
-          if (_batch.length >= _handler.parseBatchSize) {
+          Future<void> deliverAndWait() async {
             _deliver(done: false);
             final resume = _resume = Completer<void>();
             await resume.future;
             if (_disposed) throw StateError('parse session is disposed');
           }
+
+          if (_batch.wouldOverflow(rowBytes.length)) await deliverAndWait();
+          final full = _batch.add(<String, Object?>{
+            'table': table,
+            'row': jsonDecode(utf8.decode(rowBytes)),
+          }, rowBytes.length);
+          if (full) await deliverAndWait();
         },
       );
       _done = true;
@@ -390,8 +402,7 @@ class _ParseSession {
   }
 
   void _deliver({required bool done}) {
-    final rows = _batch;
-    _batch = [];
+    final rows = _batch.take();
     final waiting = _waiting;
     _waiting = null;
     waiting?.complete(_reply(rows, done: done));

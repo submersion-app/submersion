@@ -4,6 +4,7 @@ import 'package:submersion/core/utils/geo_math.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_name_key.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_offer.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_pair.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_site_visibility.dart';
@@ -34,7 +35,12 @@ typedef _Reach = ({CatalogueSite record, double meters});
 ///
 /// [claimed] holds the records no site may be offered: every record one of
 /// the diver's sites is linked to or stands for. [sitesWithTypes] names
-/// the sites that have a site type.
+/// the sites that have a site type, and [siteTypeIds] gives a linked site's
+/// types, which its updates compare (issue #5218).
+///
+/// A linked site is listed while its record has a field to fill or an
+/// update to a value it holds, offered only by a catalogue dated
+/// [catalogueDate] no older than the one the diver last saw.
 ///
 /// A record goes to one site. Sure claims are settled first, then nearby
 /// ones, then named ones; among sites after one record the nearer wins.
@@ -45,6 +51,8 @@ List<CataloguePair> pairSitesWithCatalogue({
   required Set<String> sitesWithTypes,
   required Set<String> claimed,
   required PairingCandidates candidates,
+  Map<String, Set<String>> siteTypeIds = const {},
+  DateTime? catalogueDate,
 }) {
   final taken = <String>{};
   final pairs = <CataloguePair>[];
@@ -70,13 +78,14 @@ List<CataloguePair> pairSitesWithCatalogue({
       !claimed.contains(record.id) &&
       !site.catalogueAnswers.notSame.contains(record.id);
 
-  // Linked sites: the record is given, and only a non-empty offer lists it.
+  // Linked sites: the record is given, and only a non-empty offer lists it:
+  // a field to fill or an update.
   for (final site in sites.where((site) => site.catalogueId != null)) {
     final record = candidates.linkedRecords[site.id];
     if (record == null) continue;
     final siteAt = site.location;
     final recordAt = record.location;
-    final pair = pairOf(
+    final gaps = pairOf(
       site,
       record,
       CataloguePairKind.linked,
@@ -84,7 +93,23 @@ List<CataloguePair> pairSitesWithCatalogue({
           ? distanceMeters(siteAt, recordAt)
           : null,
     );
-    if (pair.fields.isNotEmpty) pairs.add(pair);
+    final updates = catalogueUpdatesFor(
+      site,
+      record: record,
+      siteTypeIds: siteTypeIds[site.id] ?? const {},
+      catalogueDate: catalogueDate,
+    );
+    if (gaps.fields.isEmpty && updates.isEmpty) continue;
+    pairs.add(
+      CataloguePair(
+        site: site,
+        record: record,
+        kind: CataloguePairKind.linked,
+        fields: gaps.fields,
+        distanceMeters: gaps.distanceMeters,
+        updates: updates,
+      ),
+    );
   }
 
   // Unlinked sites with a position: what lies within reach of each, a dive

@@ -142,6 +142,7 @@ class ProfileSample {
     this.aveloBuoyancy,
     this.aveloGasRemaining,
     this.computerRmv,
+    this.trim,
     this.gasMixIndex,
   });
 
@@ -227,6 +228,10 @@ class ProfileSample {
 
   double? computerRmv;
 
+  /// The computer's own pitch in degrees, positive head up, as the Halcyon
+  /// Symbios logs it (issue #5098). Null when the computer logs none.
+  double? trim;
+
   /// Active gas mix index at this sample (from DC_SAMPLE_GASMIX), carried forward
   /// from the most recent gas switch; null if the computer reported no gas.
   int? gasMixIndex;
@@ -264,6 +269,7 @@ class ProfileSample {
       aveloBuoyancy,
       aveloGasRemaining,
       computerRmv,
+      trim,
       gasMixIndex,
     ];
   }
@@ -302,7 +308,8 @@ class ProfileSample {
       aveloBuoyancy: result[28] as double?,
       aveloGasRemaining: result[29] as int?,
       computerRmv: result[30] as double?,
-      gasMixIndex: result[31] as int?,
+      trim: result[31] as double?,
+      gasMixIndex: result[32] as int?,
     );
   }
 }
@@ -798,10 +805,15 @@ class DiveComputerHostApi {
     }
   }
 
+  /// [cutoffSeconds], when set, ends a newest-first download once its dives
+  /// reach it (two in a row starting on or before it): the dive's wall-clock
+  /// fields read as UTC, in seconds since 1970 (issue #5820). Oldest-first
+  /// backends ignore it.
   Future<void> startDownload(
     DiscoveredDevice device,
     String? fingerprint,
     bool syncClock,
+    int? cutoffSeconds,
   ) async {
     final String pigeonVar_channelName =
         'dev.flutter.pigeon.libdivecomputer_plugin.DiveComputerHostApi.startDownload$pigeonVar_messageChannelSuffix';
@@ -812,7 +824,12 @@ class DiveComputerHostApi {
           binaryMessenger: pigeonVar_binaryMessenger,
         );
     final List<Object?>? pigeonVar_replyList =
-        await pigeonVar_channel.send(<Object?>[device, fingerprint, syncClock])
+        await pigeonVar_channel.send(<Object?>[
+              device,
+              fingerprint,
+              syncClock,
+              cutoffSeconds,
+            ])
             as List<Object?>?;
     if (pigeonVar_replyList == null) {
       throw _createConnectionError(pigeonVar_channelName);

@@ -111,8 +111,8 @@ void main() {
           TripsCompanion.insert(
             id: 't1',
             name: 'Red Sea 2026',
-            startDate: now,
-            endDate: now,
+            startDate: Value(now),
+            endDate: Value(now),
             createdAt: now,
             updatedAt: now,
           ),
@@ -204,6 +204,8 @@ void main() {
           InsightsRepository().watchInsightsChanges(
             filter: DiveFilterState(query: TextNode(const ['reef'])),
           ),
+      'InsightsRepository.watchOutingChanges': () =>
+          InsightsRepository().watchOutingChanges(),
       'ServiceRecordRepository.watchServiceRecordsChanges': () =>
           ServiceRecordRepository().watchServiceRecordsChanges(),
       'ServiceKindRepository.watchServiceKindsChanges': () =>
@@ -1197,7 +1199,7 @@ void main() {
           .insert(
             MediaCompanion.insert(
               id: 'm1',
-              diveId: const Value('d1'),
+              legacyDiveId: const Value('d1'),
               filePath: '/photos/m1.jpg',
               fileType: const Value('photo'),
               sourceType: const Value('localFile'),

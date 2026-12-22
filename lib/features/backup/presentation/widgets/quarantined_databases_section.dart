@@ -177,16 +177,17 @@ class _QuarantinedDatabaseTile extends ConsumerWidget {
     final offerReplace = ref.read(cloudStorageProviderProvider) != null;
     final container = ProviderScope.containerOf(context, listen: false);
 
+    final record = BackupRecord(
+      id: 'quarantined',
+      filename: copy.filename,
+      timestamp: copy.quarantinedAt.toLocal(),
+      sizeBytes: copy.sizeBytes,
+      location: BackupLocation.local,
+      // Unknown, not zero: counting would mean opening the copy here.
+    );
     final mode = await RestoreConfirmationDialog.show(
       context,
-      BackupRecord(
-        id: 'quarantined',
-        filename: copy.filename,
-        timestamp: copy.quarantinedAt.toLocal(),
-        sizeBytes: copy.sizeBytes,
-        location: BackupLocation.local,
-        // Unknown, not zero: counting would mean opening the copy here.
-      ),
+      record,
       currentSchemaVersion: AppDatabase.currentSchemaVersion,
       offerReplace: offerReplace,
     );
@@ -194,7 +195,11 @@ class _QuarantinedDatabaseTile extends ConsumerWidget {
 
     // A successful restore restarts the app; a failed one reports through
     // the operation status on the Backups page.
-    await notifier.restoreFromDatabaseCopy(copy.path, mode: mode);
+    await notifier.restoreFromDatabaseCopy(
+      copy.path,
+      mode: mode,
+      restoredFrom: RestoredBackup.fromRecord(record),
+    );
     // Re-read either way: folding the copy's journal in changes its size
     // even when the restore then fails.
     container.invalidate(quarantinedDatabasesProvider);

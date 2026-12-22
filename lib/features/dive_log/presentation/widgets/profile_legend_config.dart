@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/computer_metric_visibility.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/right_axis_metric_menu.dart';
 
 /// A metric an overlaid source can draw its own trace of, alongside the
 /// active source's. Metrics missing here (heart rate, SAC, markers, tank
@@ -45,12 +49,20 @@ class LegendOverlaySource {
   /// calculated, so its ceiling entry says so (issue #2552).
   final bool labelCeilingAsCalculated;
 
+  /// See [ProfileLegendConfig.hasComputerStopInfo].
+  final bool? hasComputerStopInfo;
+
+  /// See [ProfileLegendConfig.recordedComputerMetrics].
+  final Set<ComputerMetric>? recordedComputerMetrics;
+
   const LegendOverlaySource({
     required this.name,
     required this.metrics,
     this.tintByMetric = true,
     this.color = Colors.transparent,
     this.labelCeilingAsCalculated = false,
+    this.hasComputerStopInfo,
+    this.recordedComputerMetrics,
   });
 }
 
@@ -71,10 +83,38 @@ class ProfileLegendConfig {
   final bool hasSacCurve;
   final bool hasCeilingCurve;
 
+  /// The dive owed deco, so the deco zone line can be offered (#5275).
+  final bool hasDecoZone;
+
   /// The active source's band is the computer's stops while its ceiling line
   /// is calculated, so the ceiling is named "Ceiling (calc)" (issue #2552).
   final bool labelCeilingAsCalculated;
+
+  /// Whether the active source says which stops its computer asked for; null
+  /// when unknown.
+  final bool? hasComputerStopInfo;
+
+  /// Whether the deco stops can be switched to the computer (#5288).
+  bool get canUseComputerDecoStops =>
+      (hasComputerStopInfo ?? true) ||
+      overlays.any((o) => o.hasComputerStopInfo ?? false);
   final bool hasDecoStopCurve;
+
+  /// The active source's stops are left out of the chart (#5288).
+  final bool hidesActiveDecoStops;
+
+  /// The lines the active source's computer recorded; null when unknown.
+  final Set<ComputerMetric>? recordedComputerMetrics;
+
+  /// The active source's lines left out of the chart (#5299).
+  final Set<ComputerMetric> hiddenActiveComputerMetrics;
+
+  /// Whether [metric] can be switched to the computer (#5299).
+  bool canUseComputer(ComputerMetric metric) => canUseComputerMetric(
+    metric,
+    recorded: recordedComputerMetrics,
+    others: [for (final o in overlays) o.recordedComputerMetrics],
+  );
   final bool hasAscentRates;
   final bool hasEvents;
 
@@ -117,6 +157,10 @@ class ProfileLegendConfig {
   final bool hasAveloBuoyancy;
   final bool hasAveloGasRemaining;
   final bool hasComputerRmv;
+
+  /// The samples carry the trim angle the computer logged, so the trim line
+  /// can be offered (#5098).
+  final bool hasTrim;
   final bool hasPhotoMarkers;
   final bool hasMultiTankPressure;
   final bool hasGasData;
@@ -158,6 +202,17 @@ class ProfileLegendConfig {
   /// Whether the dive carries both units, so the unit is a real choice. A dive
   /// with only one renders that one and offers no switch.
   final bool hasBothO2CellUnits;
+
+  /// The metrics the right axis can show on this dive, with their line
+  /// colours, for the chart options' Right axis row (issue #5069). Empty when
+  /// there is nothing to choose, and then the row is left out.
+  final List<RightAxisChoice> rightAxisChoices;
+
+  /// The metric the right axis shows (null when it shows none, chosen or
+  /// because no line besides depth is drawn), for the Right axis row. A
+  /// listenable, so an options dialog left open follows the chart.
+  final ValueListenable<ProfileRightAxisMetric?>? shownRightAxisMetric;
+
   const ProfileLegendConfig({
     this.activeSourceName,
     this.overlays = const [],
@@ -166,8 +221,13 @@ class ProfileLegendConfig {
     this.hasHeartRateData = false,
     this.hasSacCurve = false,
     this.hasCeilingCurve = false,
+    this.hasDecoZone = false,
     this.labelCeilingAsCalculated = false,
+    this.hasComputerStopInfo,
     this.hasDecoStopCurve = false,
+    this.hidesActiveDecoStops = false,
+    this.recordedComputerMetrics,
+    this.hiddenActiveComputerMetrics = const {},
     this.hasAscentRates = false,
     this.hasEvents = false,
     this.hasComputedEvents = false,
@@ -184,6 +244,7 @@ class ProfileLegendConfig {
     this.hasAveloBuoyancy = false,
     this.hasAveloGasRemaining = false,
     this.hasComputerRmv = false,
+    this.hasTrim = false,
     this.hasPhotoMarkers = false,
     this.hasMultiTankPressure = false,
     this.hasGasData = false,
@@ -206,6 +267,8 @@ class ProfileLegendConfig {
     this.hasOtuData = false,
     this.hasO2CellData = false,
     this.hasBothO2CellUnits = false,
+    this.rightAxisChoices = const [],
+    this.shownRightAxisMetric,
   });
 
   bool get hasTankListSection =>
@@ -218,6 +281,7 @@ class ProfileLegendConfig {
   /// Whether any secondary toggles should be shown
   bool get hasSecondaryToggles =>
       hasCeilingCurve ||
+      hasDecoZone ||
       hasDecoStopCurve ||
       hasHeartRateData ||
       hasSacCurve ||
@@ -231,6 +295,7 @@ class ProfileLegendConfig {
       hasAveloBuoyancy ||
       hasAveloGasRemaining ||
       hasComputerRmv ||
+      hasTrim ||
       hasPhotoMarkers ||
       hasTankListSection ||
       hasGasData ||

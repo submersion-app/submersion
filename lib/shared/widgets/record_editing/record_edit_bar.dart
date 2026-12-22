@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/widgets/app_bar_text_action.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_action.dart';
 
 /// The top bar of a record page while it is unlocked: Cancel, what is being
 /// edited, and Save.
 ///
 /// It is tinted and underlined in the accent colour so an unlocked page
 /// cannot be mistaken for a locked one, and it has no back arrow: the only
-/// ways out of a sitting are Cancel and Save.
+/// ways out of a sitting are Cancel and Save. Those wear the pencil's amber
+/// (Save filled, Cancel a ring) so the way out is as easy to find as the
+/// way in (issue #5034).
 class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
   const RecordEditBar({
     super.key,
@@ -47,9 +50,16 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => _bar(context, constraints),
+  );
+
+  Widget _bar(BuildContext context, BoxConstraints constraints) {
     final style = unlockedRecordBarStyle(Theme.of(context).colorScheme);
     final l10n = context.l10n;
+    // Measured from the bar, not the window: a pane beside a list is
+    // narrower than the window it sits in.
+    final actionMaxWidth = constraints.maxWidth * kRecordEditActionMaxShare;
     return AppBar(
       automaticallyImplyLeading: false,
       titleSpacing: 4,
@@ -61,11 +71,15 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
       // translation takes the width it needs instead of a fixed slot.
       title: Row(
         children: [
-          AppBarTextAction(
-            label: l10n.forms_cancel,
-            onPressed: isSaving || isBusy ? null : onCancel,
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: actionMaxWidth),
+            child: RecordEditAction(
+              label: l10n.forms_cancel,
+              onPressed: isSaving || isBusy ? null : onCancel,
+              style: RecordEditActionStyle.ring,
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: Spacing.s8),
           Expanded(
             child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
@@ -73,12 +87,15 @@ class RecordEditBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         ...actions,
-        AppBarTextAction(
-          label: saveLabel ?? l10n.forms_save,
-          onPressed: canSave && !isSaving && !isBusy ? onSave : null,
-          busy: isSaving,
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: actionMaxWidth),
+          child: RecordEditAction(
+            label: saveLabel ?? l10n.forms_save,
+            onPressed: canSave && !isSaving && !isBusy ? onSave : null,
+            busy: isSaving,
+          ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: Spacing.s4),
       ],
     );
   }

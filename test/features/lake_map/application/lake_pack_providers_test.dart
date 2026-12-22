@@ -1,0 +1,394 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_coverage_store.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
+
+final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
+final _outlinesUrl = Uri.parse('https://example.org/v0/outlines.geojson');
+const _inLake = GeoPoint(47.05, 9.05);
+
+List<int> _outlines(String id) => utf8.encode(
+  jsonEncode({
+    'type': 'FeatureCollection',
+    'features': [
+      {
+        'type': 'Feature',
+        'id': id,
+        'properties': {'name': id},
+        'geometry': {
+          'type': 'Polygon',
+          'coordinates': [
+            [
+              [9.0, 47.0],
+              [9.1, 47.0],
+              [9.1, 47.1],
+              [9.0, 47.1],
+              [9.0, 47.0],
+            ],
+          ],
+        },
+      },
+    ],
+  }),
+);
+
+String _manifest(String id, List<int> outlines) => jsonEncode({
+  'schemaVersion': 0,
+  'release': 'v0',
+  'outlines': {
+    'url': _outlinesUrl.toString(),
+    'size': outlines.length,
+    'sha256': sha256.convert(outlines).toString(),
+  },
+  'sources': [
+    {
+      'id': 'src',
+      'name': 'Source',
+      'attribution': '© Source',
+      'license': 'OGD',
+      'url': 'https://example.org',
+    },
+  ],
+  'waters': [
+    {
+      'id': id,
+      'name': id,
+      'country': 'CH',
+      'sourceId': 'src',
+      'bbox': [9.0, 47.0, 9.1, 47.1],
+      'waterLevelM': 400.0,
+      'minZoom': 10,
+      'maxZoom': 17,
+      'asset': {
+        'url': 'https://example.org/v0/$id.pmtiles',
+        'size': 1,
+        'sha256': sha256.convert([1]).toString(),
+      },
+    },
+  ],
+});
+
+/// A host publishing water [id] (both the manifest and its outlines).
+Future<http.Response> Function(http.Request) _publishing(String id) {
+  final outlines = _outlines(id);
+  final manifest = utf8.encode(_manifest(id, outlines));
+  return (req) async => req.url == _outlinesUrl
+      ? http.Response.bytes(outlines, 200)
+      : http.Response.bytes(manifest, 200);
+}
+
+void main() {
+  late Directory temp;
+
+  setUp(() async {
+    temp = await Directory.systemTemp.createTemp('lake_pack_');
+    final previous = LakePackCoverage.locator;
+    addTearDown(() => LakePackCoverage.locator = previous);
+  });
+
+  tearDown(() async {
+    if (await temp.exists()) await temp.delete(recursive: true);
+  });
+
+  /// Keeps water [id] on the device, as an earlier session would have.
+  Future<void> keep(String id) async {
+    final release = await LakePackClient(
+      client: MockClient(_publishing(id)),
+      url: _manifestUrl,
+    ).fetchRelease();
+    await LakePackCoverageStore(temp).save(release!);
+  }
+
+  ProviderContainer container(
+    Future<http.Response> Function(http.Request) host, {
+    Duration retryInterval = const Duration(minutes: 10),
+    Duration recheckInterval = const Duration(days: 1),
+  }) {
+    final c = ProviderContainer(
+      overrides: [
+        lakePackClientProvider.overrideWithValue(
+          LakePackClient(client: MockClient(host), url: _manifestUrl),
+        ),
+        lakePackCoverageStoreProvider.overrideWith(
+          (ref) async => LakePackCoverageStore(temp),
+        ),
+        lakePackRetryIntervalProvider.overrideWithValue(retryInterval),
+        lakePackRecheckIntervalProvider.overrideWithValue(recheckInterval),
+      ],
+      // No automatic retry in tests: the first outcome is what is checked.
+      retry: (retryCount, error) => null,
+    );
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  String? knownWater(ProviderContainer c) =>
+      c.read(lakeLocatorProvider).value?.manifest.waters.single.id;
+
+  test('reading the coverage alone sends no request', () async {
+    var requests = 0;
+    final c = container((req) async {
+      requests++;
+      return http.Response('', 404);
+    });
+    expect(await c.read(lakeLocatorProvider.future), isNull);
+    expect(requests, 0);
+  });
+
+  test('a fetched release is published and kept on the device', () async {
+    final c = container(_publishing('ch-a'));
+    await c.read(lakeLocatorProvider.future);
+    await c.read(lakeLocatorProvider.notifier).refresh();
+    expect(knownWater(c), 'ch-a');
+    // Process-wide, so the bathymetry cache key can ask at once.
+    expect(LakePackCoverage.waterAt(_inLake)?.id, 'ch-a');
+    final kept = await LakePackCoverageStore(temp).load();
+    expect(kept?.manifest.waters.single.id, 'ch-a');
+  });
+
+  test('a kept copy is known at once, before the host answers', () async {
+    await keep('ch-kept');
+    final c = container((req) => Completer<http.Response>().future);
+    expect(
+      (await c.read(lakeLocatorProvider.future))?.manifest.waters.single.id,
+      'ch-kept',
+    );
+    // A fetch that hangs changes nothing and holds nobody up.
+    c.read(lakeLocatorProvider.notifier).refreshIfDue();
+    expect(knownWater(c), 'ch-kept');
+    expect(LakePackCoverage.waterAt(_inLake)?.id, 'ch-kept');
+  });
+
+  test(
+    'a failed fetch keeps the known coverage and is tried again later',
+    () async {
+      await keep('ch-kept');
+      var calls = 0;
+      final publishing = _publishing('ch-new');
+      final c = container((req) async {
+        if (calls++ == 0) throw http.ClientException('offline');
+        return publishing(req);
+      }, retryInterval: Duration.zero);
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      await notifier.refresh();
+      expect(c.read(lakeLocatorProvider).hasError, isFalse);
+      expect(knownWater(c), 'ch-kept');
+      await notifier.refresh();
+      expect(knownWater(c), 'ch-new');
+    },
+  );
+
+  test('a failed fetch is not repeated within the interval', () async {
+    var requests = 0;
+    final c = container((req) async {
+      requests++;
+      throw http.ClientException('offline');
+    });
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh();
+    await notifier.refresh();
+    expect(requests, 1);
+  });
+
+  test('an answered release is not asked for again within a day', () async {
+    var manifests = 0;
+    final publishing = _publishing('ch-a');
+    final c = container((req) {
+      if (req.url == _manifestUrl) manifests++;
+      return publishing(req);
+    }, retryInterval: Duration.zero);
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh();
+    await notifier.refresh();
+    expect(manifests, 1);
+  });
+
+  test('an app left open asks again once the answer is old', () async {
+    // A desktop app can stay open for days: a release corrected meanwhile
+    // must still reach it.
+    final hosts = [_publishing('ch-old'), _publishing('ch-new')];
+    var calls = 0;
+    final c = container((req) {
+      final host = hosts[calls < 2 ? 0 : 1];
+      calls++;
+      return host(req);
+    }, recheckInterval: Duration.zero);
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh();
+    expect(knownWater(c), 'ch-old');
+    await notifier.refresh();
+    expect(knownWater(c), 'ch-new');
+  });
+
+  test('a server error is tried again after the interval', () async {
+    await keep('ch-kept');
+    var calls = 0;
+    final publishing = _publishing('ch-new');
+    final c = container((req) async {
+      if (calls++ == 0) return http.Response('', 503);
+      return publishing(req);
+    }, retryInterval: Duration.zero);
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh();
+    expect(knownWater(c), 'ch-kept');
+    await notifier.refresh();
+    expect(knownWater(c), 'ch-new');
+  });
+
+  test(
+    'a refused fetch keeps the coverage and waits for the recheck',
+    () async {
+      // A 403 from a proxy says nothing about the pack, and asking again at
+      // once will not change it.
+      await keep('ch-kept');
+      var requests = 0;
+      final c = container((req) async {
+        requests++;
+        return http.Response('', 403);
+      }, retryInterval: Duration.zero);
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      await notifier.refresh();
+      await notifier.refresh();
+      expect(requests, 1);
+      expect(knownWater(c), 'ch-kept');
+      expect(
+        (await LakePackCoverageStore(temp).load())?.manifest.waters.single.id,
+        'ch-kept',
+      );
+    },
+  );
+
+  test('nothing published twice forgets the kept coverage', () async {
+    await keep('ch-kept');
+    final c = container(
+      (req) async => http.Response('', 404),
+      retryInterval: Duration.zero,
+    );
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh();
+    await notifier.refresh();
+    expect(c.read(lakeLocatorProvider).value, isNull);
+    expect(LakePackCoverage.locator, isNull);
+    expect(await LakePackCoverageStore(temp).load(), isNull);
+  });
+
+  group('while the pack re-uploads its release', () {
+    // The pack updates its release in place: for a few minutes the manifest
+    // can be missing, or name outlines that are gone or not yet replaced.
+    Future<void> expectKept(
+      Future<http.Response> Function(http.Request) host,
+    ) async {
+      await keep('ch-kept');
+      var requests = 0;
+      final c = container((req) {
+        requests++;
+        return host(req);
+      }, retryInterval: const Duration(hours: 1));
+      await c.read(lakeLocatorProvider.future);
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      expect(knownWater(c), 'ch-kept');
+      expect(LakePackCoverage.waterAt(_inLake)?.id, 'ch-kept');
+      expect(
+        (await LakePackCoverageStore(temp).load())?.manifest.waters.single.id,
+        'ch-kept',
+      );
+      // Asked again after the retry interval, not a day later.
+      final before = requests;
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      expect(requests, before);
+    }
+
+    test('a missing manifest keeps the coverage', () async {
+      await expectKept((req) async => http.Response('', 404));
+    });
+
+    test('missing outlines keep the coverage', () async {
+      final publishing = _publishing('ch-new');
+      await expectKept(
+        (req) async =>
+            req.url == _outlinesUrl ? http.Response('', 404) : publishing(req),
+      );
+    });
+
+    test('outlines not yet replaced keep the coverage', () async {
+      final publishing = _publishing('ch-new');
+      await expectKept(
+        (req) async => req.url == _outlinesUrl
+            ? http.Response.bytes(_outlines('ch-other'), 200)
+            : publishing(req),
+      );
+    });
+
+    test('is asked again after the retry interval', () async {
+      await keep('ch-kept');
+      var calls = 0;
+      final publishing = _publishing('ch-new');
+      final c = container((req) async {
+        if (calls++ == 0) return http.Response('', 404);
+        return publishing(req);
+      }, retryInterval: Duration.zero);
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      await notifier.refresh();
+      expect(knownWater(c), 'ch-kept');
+      await notifier.refresh();
+      expect(knownWater(c), 'ch-new');
+    });
+
+    test('a release in between starts the count again', () async {
+      await keep('ch-kept');
+      Future<http.Response> absent(http.Request req) async =>
+          http.Response('', 404);
+      var host = absent;
+      final c = container(
+        (req) => host(req),
+        retryInterval: Duration.zero,
+        recheckInterval: Duration.zero,
+      );
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      await notifier.refresh(); // a first absence: kept
+      host = _publishing('ch-new');
+      await notifier.refresh();
+      expect(knownWater(c), 'ch-new');
+      host = absent;
+      await notifier.refresh(); // a first absence again: kept
+      expect(knownWater(c), 'ch-new');
+    });
+  });
+
+  test('a broken manifest means no pack, not an error', () async {
+    final c = container((req) async => http.Response('<html>', 200));
+    await c.read(lakeLocatorProvider.future);
+    await c.read(lakeLocatorProvider.notifier).refresh();
+    expect(c.read(lakeLocatorProvider).hasError, isFalse);
+    expect(c.read(lakeLocatorProvider).value, isNull);
+  });
+
+  test('disposing the container takes its coverage back', () async {
+    final c = container(_publishing('ch-a'));
+    await c.read(lakeLocatorProvider.future);
+    await c.read(lakeLocatorProvider.notifier).refresh();
+    expect(LakePackCoverage.locator, isNotNull);
+    c.dispose();
+    expect(LakePackCoverage.locator, isNull);
+  });
+}

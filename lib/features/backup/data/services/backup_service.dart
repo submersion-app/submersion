@@ -15,6 +15,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/backup_bookmark_service.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/security/database_security_sidecar.dart'
     show isEncryptedDatabaseFile;
@@ -168,6 +169,17 @@ class BackupService {
   /// [_cloudProvider] when this service is built.
   final List<ExtraCopyDestination> _extraCopies;
 
+  /// Reaches an old backup's copy in an account no extra destination or the
+  /// main copy reaches now (issue #5675): an extra copy, or a main copy in a
+  /// former account, or in the current one while no main provider is here.
+  /// So it is read, re-encrypted or deleted rather than left behind.
+  final CopyAccountResolver? _copyAccountResolver;
+
+  /// The providers [_copyAccountResolver] gave, reused while the roster
+  /// still has their rows so one account is one provider: its deferred
+  /// deletes are pushed once, not once per record.
+  final Map<String, CloudStorageProvider> _resolvedCopyAccounts = {};
+
   /// SAF write/read/delete seam for Android custom (`content://`) backup
   /// locations. Defaults to the real platform channel; injectable for tests.
   final BackupSafPort _safPort;
@@ -192,11 +204,21 @@ class BackupService {
   /// network, and well inside the 10 minutes Android gives a background
   /// worker after its upload.
   static const Duration defaultCloudListingTimeout = Duration(seconds: 60);
-  final _log = LoggerService.forClass(BackupService);
+
+  /// The end of the last prune of each history store in this isolate, so the
+  /// next one waits for it (PR #5305 review). Kept per store rather than per
+  /// service, since the provider may build a new service while a prune is
+  /// still running.
+  static final _pruneTails = Expando<Future<void>>('backup prune');
+
+  final _log = LoggerService.forClass(
+    BackupService,
+    category: LogCategory.backup,
+  );
   final _uuid = const Uuid();
 
   static const List<String> _localBackupFolder = ['Submersion', 'Backups'];
-  static const String _cloudBackupFolder = 'Submersion Backups';
+  static const String cloudBackupFolderName = 'Submersion Backups';
 
   BackupService({
     required BackupDatabaseAdapter dbAdapter,
@@ -213,6 +235,7 @@ class BackupService {
     BuiltInSpeciesSeedVersionStore? seedVersionStore,
     String? copyAccountId,
     List<ExtraCopyDestination> extraCopies = const [],
+    CopyAccountResolver? copyAccountResolver,
     Future<String> Function(
       Uint8List image, {
       void Function(int currentStep, int totalSteps)? onMigrationProgress,
@@ -234,6 +257,7 @@ class BackupService {
        _seedVersionStore = seedVersionStore,
        _pinnedCopyAccountId = copyAccountId,
        _extraCopies = List.unmodifiable(extraCopies),
+       _copyAccountResolver = copyAccountResolver,
        _restoreImage = restoreImage ?? DatabaseService.instance.restoreImage,
        _retireLibrary =
            retireLibrary ?? DatabaseService.instance.retireWebLibrary,
@@ -665,6 +689,10 @@ class BackupService {
         // the record still points at the intact plaintext .db and its old cloud
         // object, so the next run re-encrypts it -- resumability is preserved.
         String? newCloudFileId = record.cloudFileId;
+        // A main copy the main provider does not reach (a former account,
+        // or no main provider here) is replaced where it is, through the
+        // roster (issue #5675), and pushed with the extra copies.
+        CloudStorageProvider? formerAccount;
         if (record.cloudFileId != null) {
           // The record has a cloud copy that must be re-encrypted too. If the
           // provider is unavailable (signed out, or a custom local folder makes
@@ -672,11 +700,24 @@ class BackupService {
           // cloud copy stays plaintext -- otherwise the success tally would
           // falsely imply that copy is protected.
           if (!await _cloudCopyHere(record)) {
-            throw const BackupException(
-              'Cloud copy cannot be re-encrypted: its account is not reachable',
-            );
+            formerAccount = await _mainCopyElsewhereProvider(record);
+            if (formerAccount == null) {
+              throw const BackupException(
+                'Cloud copy cannot be re-encrypted: its account is not '
+                'reachable',
+              );
+            }
           }
-          newCloudFileId = await _uploadToCloud(newPath, newName);
+          newCloudFileId = await _uploadToCloud(
+            newPath,
+            newName,
+            via: formerAccount,
+          );
+          if (formerAccount != null && newCloudFileId != null) {
+            extraDeletesByAccount
+                .putIfAbsent(formerAccount, () => {})
+                .add(record.id);
+          }
           // A null result means the folder could not be created; treat it as a
           // failed migration. Committing here would (via copyWith's null-keeps-
           // old semantics) leave history on the OLD id while the delete branch
@@ -740,11 +781,12 @@ class BackupService {
         // id. Path-based providers (S3/Dropbox/iCloud) reuse the id for the same
         // name, so an unconditional delete would remove the object we just
         // uploaded.
+        final oldAccount = formerAccount ?? _cloudProvider;
         if (record.cloudFileId != null &&
-            _cloudProvider != null &&
+            oldAccount != null &&
             newCloudFileId != record.cloudFileId) {
           try {
-            await _cloudProvider.deleteFile(record.cloudFileId!);
+            await oldAccount.deleteFile(record.cloudFileId!);
           } catch (e, stack) {
             residualExposure = true;
             _log.error(
@@ -755,7 +797,9 @@ class BackupService {
             );
           }
         }
-        if (record.cloudFileId != null) replacedInCloud.add(record.id);
+        if (record.cloudFileId != null && formerAccount == null) {
+          replacedInCloud.add(record.id);
+        }
         if (residualExposure) {
           failed++;
         } else {
@@ -1375,12 +1419,29 @@ class BackupService {
   ///
   /// Records with no localPath (legacy), a cloud backup or an extra copy are
   /// kept.
+  ///
+  /// A record whose file has moved with the app's own container is repointed
+  /// rather than pruned (see [_relocatedIntoDefaultFolder]).
   Future<List<BackupRecord>> getValidatedBackupHistory() async {
     final history = _preferences.getHistory();
     final validRecords = <BackupRecord>[];
-    var pruned = false;
+    var changed = false;
 
-    for (final record in history) {
+    for (var record in history) {
+      final ref = record.localPath;
+      // The shape test comes first so that no other record costs a disk read
+      // here: cloud-backed records were never checked for a local file.
+      if (ref != null &&
+          _endsInDefaultFolder(ref) &&
+          !await File(ref).exists()) {
+        final relocated = await _relocatedIntoDefaultFolder(ref);
+        if (relocated != null) {
+          _log.info('Repointing moved backup record: ${record.filename}');
+          record = record.copyWith(localPath: relocated);
+          changed = true;
+        }
+      }
+
       // Extra copies (issue #3782) keep a record too: they may be the only
       // copies left.
       if (record.localPath != null &&
@@ -1392,19 +1453,62 @@ class BackupService {
             : await File(ref).exists();
         if (!stillThere) {
           _log.info('Pruning stale backup record: ${record.filename}');
-          pruned = true;
+          changed = true;
           continue;
         }
       }
       validRecords.add(record);
     }
 
-    if (pruned) {
+    if (changed) {
       await _preferences.setHistory(validRecords);
     }
 
     return [...validRecords]
       ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+  }
+
+  /// Where a missing default-folder backup now lives, or null.
+  ///
+  /// Records hold absolute paths, and iOS moves the app's container (and so
+  /// every path into it) across updates and restores, while the files move
+  /// with it. Pruning on the old path would drop every local record at once:
+  /// the Backups page would lose them, retention would stop covering them, and
+  /// they would turn up as unrecognized files instead.
+  ///
+  /// Only a path that ended in the default folder
+  /// (`.../Submersion/Backups/<name>`, see [_endsInDefaultFolder]) is
+  /// relocated, and only to the same name in today's default folder. A custom
+  /// folder lives outside the container and does not move this way, and a
+  /// backup name carries its timestamp and device tag, so a file found there
+  /// is the same backup.
+  Future<String?> _relocatedIntoDefaultFolder(String stalePath) async {
+    final String candidate;
+    try {
+      candidate = p.join(
+        await defaultBackupsDirectoryPath(),
+        p.basename(stalePath),
+      );
+    } catch (e) {
+      _log.warning('Could not resolve the default backups folder: $e');
+      return null;
+    }
+    if (p.equals(candidate, stalePath)) return null;
+    return await File(candidate).exists() ? candidate : null;
+  }
+
+  /// Whether [path] names a file directly inside a `Submersion/Backups`
+  /// folder, the shape of a path into the default backups folder wherever the
+  /// container currently is. A SAF `content://` reference never matches.
+  static bool _endsInDefaultFolder(String path) {
+    if (isSafRef(path)) return false;
+    final segments = p.split(path);
+    final tail = segments.length - 1 - _localBackupFolder.length;
+    if (tail < 0) return false;
+    for (var i = 0; i < _localBackupFolder.length; i++) {
+      if (segments[tail + i] != _localBackupFolder[i]) return false;
+    }
+    return true;
   }
 
   /// Delete a specific backup (local file + cloud file + metadata).
@@ -1414,17 +1518,19 @@ class BackupService {
   /// [deleteBackup]. Without [deleteCloud] the cloud copy is left to the
   /// caller, which has already deleted it (pruning batches those deletes).
   /// With [extraFlushes], the extra copies' deletes are left for the caller
-  /// to push, as [_deleteExtraCopies] says.
+  /// to push, as [_deleteExtraCopies] says, and [pins] keeps the copies
+  /// outside the main folder another device has pinned.
   Future<void> _deleteBackup(
     BackupRecord record, {
     required bool deleteCloud,
     Set<CloudStorageProvider>? extraFlushes,
+    _AccountPins? pins,
   }) async {
     _log.info('Deleting backup: ${record.filename}');
 
     await _deleteLocalCopy(record);
 
-    // Delete cloud file; a copy in another account is left where it is.
+    // Delete cloud file; one the main provider does not reach goes below.
     if (deleteCloud && await _cloudCopyHere(record)) {
       try {
         await _cloudProvider!.deleteFile(record.cloudFileId!);
@@ -1442,9 +1548,15 @@ class BackupService {
       }
     }
 
-    // Extra copies go with the record whoever removes it: pruning batches
-    // only the main copy's deletes (issue #3782).
-    await _deleteExtraCopies(record, deferFlushTo: extraFlushes);
+    // A main copy the main provider does not reach, and the extra copies,
+    // go with the record whoever removes it: pruning batches only the
+    // main provider's deletes (issues #3782, #5675).
+    await _deleteMainCopyElsewhere(
+      record,
+      deferFlushTo: extraFlushes,
+      pins: pins,
+    );
+    await _deleteExtraCopies(record, deferFlushTo: extraFlushes, pins: pins);
 
     // Remove from history
     await _preferences.removeRecord(record.id);
@@ -1861,15 +1973,27 @@ class BackupService {
   /// to tell the user why a backup stayed on the device (issue #3089). Backup
   /// encryption exempts the device: its .sbe backups upload regardless.
   Future<bool> isCloudBackupBlockedByEncryptionLock() async {
-    if (_cloudProvider == null && _reachableExtraProviders.isEmpty) {
-      return false;
-    }
     final settings = _preferences.getSettings();
     if (!settings.cloudBackupEnabled || settings.backupEncryptionEnabled) {
       return false;
     }
     if (!(_syncPreferences?.syncEncryptionEnabled ?? false)) return false;
+    if (!await _reachesAnyCloudAccount()) return false;
     return await _unlockedSyncKey() == null;
+  }
+
+  /// True when a backup would upload anywhere: the main provider, or an
+  /// extra destination this device reaches. A pending destination counts
+  /// once the roster confirms its row (issue #5675), as the backup asks the
+  /// roster for it too; a row it no longer has, or cannot look up, gets no
+  /// copy, so the lock is not why the backup stayed on the device.
+  Future<bool> _reachesAnyCloudAccount() async {
+    if (_cloudProvider != null) return true;
+    for (final destination in _extraCopies) {
+      if (destination.provider != null) return true;
+      if (await _copyProviderFor(destination.accountId) != null) return true;
+    }
+    return false;
   }
 
   /// The sync-encryption key and its keyslot mirror, or null when either is
@@ -2020,9 +2144,13 @@ class BackupService {
   /// artifacts are left alone. Returns the number deleted.
   Future<int> deletePlaintextCloudBackups() async {
     var deleted = 0;
-    // The main copy's folder, then each extra account's (issue #3782).
-    // One account failing leaves the others to be cleared.
-    for (final provider in [?_cloudProvider, ..._reachableExtraProviders]) {
+    // The main copy's folder, then each account extra copies go or went to,
+    // and each a main copy was left in (issues #3782, #5675). One account
+    // failing leaves the others.
+    final extras = await _accountsHoldingCopies();
+    final accounts = Set<CloudStorageProvider>.identity()
+      ..addAll([?_cloudProvider, ...extras]);
+    for (final provider in accounts) {
       try {
         deleted += await _deletePlaintextIn(provider);
       } catch (e, stack) {
@@ -2069,7 +2197,7 @@ class BackupService {
     if (provider == null) return null;
 
     try {
-      return await provider.createFolder(_cloudBackupFolder);
+      return await provider.createFolder(cloudBackupFolderName);
     } catch (e, stack) {
       if (rethrowRefused && isAccessRefused(e)) rethrow;
       _log.error(

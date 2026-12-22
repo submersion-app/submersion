@@ -26,10 +26,11 @@ typedef BailoutClaim = ({
 ///
 /// A claimer is a bailout with a transmitter serial, no role source and no
 /// recorded mix. It claims the open-circuit gas the timeline says it was
-/// breathed as; without timeline evidence, the dive's only pressureless
-/// bailout cylinder. Each cylinder is claimed at most once, and none in
-/// [keep] (a stored cylinder the diver edited) is ever claimed. [tanks] must
-/// be one computer's tanks.
+/// breathed as; without timeline evidence, the dive's bottom bailout: the
+/// pressureless bailout cylinder with the leanest mix (see [_bottomBailouts]),
+/// and only when exactly one free cylinder holds it. Each cylinder is claimed
+/// at most once, and none in [keep] (a stored cylinder the diver edited) is
+/// ever claimed. [tanks] must be one computer's tanks.
 BailoutClaim claimBailoutGases({
   required List<TankData> tanks,
   required List<GasSwitchEvent> switches,
@@ -104,11 +105,44 @@ TankData? _targetFor(
   final fromTimeline = byIndex[breathedAs[claimer.index]];
   if (fromTimeline != null) return free(fromTimeline) ? fromTimeline : null;
 
-  final bailouts = tanks
-      .where((t) => t.role == TankRole.bailout.name && free(t))
-      .toList();
-  return bailouts.length == 1 ? bailouts.single : null;
+  final bottom = _bottomBailouts(tanks).where(free).toList();
+  return bottom.length == 1 ? bottom.single : null;
 }
+
+/// The bailout cylinders with a recorded mix at the lowest O2 percentage
+/// among them, a tie broken by the higher helium percentage.
+///
+/// Every open-circuit gas of a CCR dive is a bailout (issue #5801), so the
+/// transmitter on the bottom bailout is told by its mix. Before #5801 the
+/// importer made only that gas a bailout, so the claim took the only
+/// bailout cylinder; this keeps that target. A transmitter that holds the
+/// leanest mix itself takes part, so a cylinder with a richer mix is never
+/// taken for the bottom bailout in its place.
+List<TankData> _bottomBailouts(List<TankData> tanks) {
+  final bailouts = [
+    for (final t in tanks)
+      if (t.role == TankRole.bailout.name && t.mixRecorded) t,
+  ];
+  if (bailouts.isEmpty) return const [];
+  final lowestO2 = bailouts
+      .map((t) => t.o2Percent)
+      .reduce((a, b) => a < b ? a : b);
+  final atLowestO2 = [
+    for (final t in bailouts)
+      if (_samePercent(t.o2Percent, lowestO2)) t,
+  ];
+  final highestHe = atLowestO2
+      .map((t) => t.hePercent)
+      .reduce((a, b) => a > b ? a : b);
+  return [
+    for (final t in atLowestO2)
+      if (_samePercent(t.hePercent, highestHe) && _isGasCylinder(t)) t,
+  ];
+}
+
+/// Whether two gas percentages are the same value within the floating-point
+/// noise of the platform converters' `fraction * 100.0`.
+bool _samePercent(double a, double b) => (a - b).abs() < 1e-6;
 
 /// [claimBailoutGases] for one computer's share of a CCR dive, with the
 /// timeline built from its samples. Any other dive mode is returned as is.

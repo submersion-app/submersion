@@ -27,6 +27,12 @@ class ProfileSeriesRevision extends Equatable {
   final int createdAt;
   final bool isActive;
 
+  /// Includes the edit labels written before the synced series edit marker.
+  bool get isManualEdit {
+    final kind = revisionKind.toLowerCase();
+    return kind == 'edit' || kind.startsWith('edit:');
+  }
+
   /// The `dive_data_sources` row the series belongs to, as the dive's
   /// source list shows it (a row that collapsed into its strand reads as the
   /// row shown for that strand). Null for a series that predates source

@@ -11,8 +11,12 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
+import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart'
+    show planForStorage;
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
+    show planEngineConfigProvider;
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_store.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_export_actions.dart';
@@ -226,6 +230,9 @@ class _SavedPlansSheetState extends ConsumerState<SavedPlansSheet> {
 
     try {
       final source = await File(path).readAsString();
+      // An overhead plan's generated segments are stored at the importing
+      // diver's rates, as a save stores them (issue #5534).
+      final config = ref.read(planEngineConfigProvider);
       // A version 4 file can hold a whole series (issue #3565).
       final series = seriesFromSubplanJson(source);
       final String planId;
@@ -235,11 +242,24 @@ class _SavedPlansSheetState extends ConsumerState<SavedPlansSheet> {
         final stored = await ref
             .read(divePlanSeriesRepositoryProvider)
             .saveSeries(
-              series.copyWith(diverId: ref.read(currentDiverIdProvider)),
+              series.copyWith(
+                diverId: ref.read(currentDiverIdProvider),
+                dives: [
+                  for (final dive in series.dives)
+                    dive.copyWith(plan: planForStorage(dive.plan, config)),
+                ],
+              ),
             );
         planId = stored.dives.first.plan.id;
       } else {
-        final plan = subplanFromJson(source);
+        // As a series: the file names no diver, and an imported plan is a
+        // first save, so it belongs to the diver importing it (issue #4074).
+        final plan = planForStorage(
+          subplanFromJson(
+            source,
+          ).copyWith(diverId: ref.read(currentDiverIdProvider)),
+          config,
+        );
         await ref.read(divePlanRepositoryProvider).savePlan(plan);
         planId = plan.id;
       }
@@ -368,9 +388,16 @@ class _PlanTile extends ConsumerWidget {
                 } else if (value == 'duplicate' && seriesId != null) {
                   await ref
                       .read(divePlanSeriesRepositoryProvider)
-                      .duplicateSeries(seriesId);
+                      .duplicateSeries(
+                        seriesId,
+                        diverId: ref.read(currentDiverIdProvider),
+                      );
                 } else if (value == 'duplicate') {
-                  await repository.duplicatePlan(summary.id);
+                  // The copy is the active diver's, whoever owns the source.
+                  await repository.duplicatePlan(
+                    summary.id,
+                    diverId: ref.read(currentDiverIdProvider),
+                  );
                 } else if (value == 'share') {
                   // Resolved before the await: the popover anchor has to be
                   // read while the button is certainly mounted and at its
@@ -385,16 +412,23 @@ class _PlanTile extends ConsumerWidget {
                       savedMessage: context.l10n.plannerCanvas_share_saved,
                       shareAnchor: anchor,
                       build: () async {
+                        // A plan's generated segments at the diver's rates
+                        // (issue #5534).
+                        final config = ref.read(planEngineConfigProvider);
                         // One dive saved as a series is shared as the plan
                         // it is; several go together, with what they carry.
                         if (row.showsDives) {
                           final series = await ref
                               .read(divePlanSeriesRepositoryProvider)
                               .getSeries(seriesId!);
-                          return series == null ? null : seriesExport(series);
+                          return series == null
+                              ? null
+                              : seriesExport(series, config);
                         }
                         final plan = await repository.getPlan(summary.id);
-                        return plan == null ? null : subplanExport(plan);
+                        return plan == null
+                            ? null
+                            : subplanExport(plan, config);
                       },
                     ),
                     _PlanTile,

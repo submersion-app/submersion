@@ -78,4 +78,30 @@ void main() {
   test('an unterminated quote offers nothing', () {
     expect(texts('notes ~ "night'), isEmpty);
   });
+
+  // `tanks[role = ` completes against the cylinder, not the dive (#5495).
+  test('inside a scoped group, keys and values come from its entity', () {
+    const types = ['wetsuit', 'drysuit', 'bcd', 'regulator'];
+    expect(texts('gear[t'), ['type']);
+    expect(texts('gear[type = '), types);
+    expect(texts('gear[type:'), ['none', 'any', ...types]);
+    expect(texts('gear[type in [bcd, '), types);
+    expect(texts('gear[type = bcd and t'), ['type']);
+    expect(texts('buddies[certifications.l'), ['level']);
+    expect(texts('buddies[certifications[l'), ['level']);
+  });
+
+  test('a closed group completes against the root again', () {
+    expect(texts('gear[type = bcd] and dep'), ['depth']);
+    expect(texts('gear[type = bcd] and waterType = '), [
+      'salt',
+      'fresh',
+      'brackish',
+    ]);
+    expect(texts('waterType in [salt] and dep'), ['depth']);
+  });
+
+  test('a group over something that is not a relation offers nothing', () {
+    expect(texts('depth[t'), isEmpty);
+  });
 }

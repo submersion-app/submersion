@@ -728,7 +728,7 @@ class QueryParser {
               ),
             );
           }
-          if (dimensionOfUnit(unit) != field.dimension) {
+          if (!unitFitsDimension(unit, field.dimension)) {
             throw _Abort(
               _err(
                 QueryErrorCode.wrongUnitForField,
@@ -751,12 +751,23 @@ class QueryParser {
           field.dimension,
           context.prefs,
           decimals: field.displayDecimals,
+          finerBelow: field.finerBelow,
         );
         return NumberValue(
           groundToStorage(raw, unit, field.dimension, context.prefs),
           unit,
           grain: grain,
           shown: grain == null ? null : raw.toDouble(),
+          belowGrain: grain == null
+              ? null
+              : displayGrainBelow(
+                  raw,
+                  unit,
+                  field.dimension,
+                  context.prefs,
+                  decimals: field.displayDecimals,
+                  finerBelow: field.finerBelow,
+                ),
         );
       case FieldType.text:
       case FieldType.id:

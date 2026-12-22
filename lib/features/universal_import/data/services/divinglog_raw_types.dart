@@ -142,6 +142,12 @@ class DivingLogRawTank {
   /// imported volume doubles.
   final bool isDouble;
 
+  /// `Tank.SupplyType`, the cylinder's System in Dive Log (#5279), as
+  /// `DivingLogCylinderSystems` reads it. Null for the first cylinder taken
+  /// from `Logbook`, whose code is the dive's own `SupplyType`, and for a
+  /// DiveMate row, whose code lives in [diveMate].
+  final int? systemCode;
+
   /// DiveMate's extra columns, null for a Diving Log row.
   final DiveMateTankExtras? diveMate;
 
@@ -155,6 +161,7 @@ class DivingLogRawTank {
     this.o2Percent,
     this.hePercent,
     this.isDouble = false,
+    this.systemCode,
     this.diveMate,
   });
 }
@@ -301,6 +308,14 @@ class DivingLogLogbook {
   /// Whether DiveMate wrote the file (see `DiveMateSchema`).
   final bool isDiveMate;
 
+  /// DiveMate's `Personal` row, the logbook's own diver (#5944).
+  final DiveMatePersonal? diveMatePersonal;
+
+  /// DiveMate pictures attached to a `Place` or an `Equipment` row, by its
+  /// id (#5944). Diving Log attaches pictures to dives only.
+  final Map<int, List<DiveMateOwnerPicture>> picturesByPlaceId;
+  final Map<int, List<DiveMateOwnerPicture>> picturesByEquipmentId;
+
   const DivingLogLogbook({
     required this.dives,
     required this.capabilities,
@@ -320,6 +335,9 @@ class DivingLogLogbook {
     this.picturesByLogId = const {},
     this.discardedDiveCount = 0,
     this.isDiveMate = false,
+    this.diveMatePersonal,
+    this.picturesByPlaceId = const {},
+    this.picturesByEquipmentId = const {},
   });
 }
 

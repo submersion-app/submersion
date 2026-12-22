@@ -6,6 +6,9 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/geography/country_code.dart';
+import 'package:submersion/core/geography/sea_names.dart';
+import 'package:submersion/core/services/geocoding/sea_area_index.dart';
+import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
@@ -36,9 +39,18 @@ const _namesPerStatement = 500;
 /// or a query fails: built-in sites are a convenience, and no screen should
 /// break for want of them.
 class LocalSiteCatalogue implements SiteCatalogue {
-  LocalSiteCatalogue({LocalCacheDatabase? database}) : _database = database;
+  LocalSiteCatalogue({
+    LocalCacheDatabase? database,
+    Future<SeaAreaIndex?> Function()? seaAreas,
+  }) : _database = database,
+       _seaAreas = seaAreas ?? SeaAreaService.load;
 
   final LocalCacheDatabase? _database;
+
+  /// The sea table, whose names in every language let a search find a sea
+  /// by the name the diver types (#4990). Null when it cannot be read: the
+  /// search then finds a sea by its English name only, as it did before.
+  final Future<SeaAreaIndex?> Function() _seaAreas;
 
   @override
   Future<List<CatalogueSite>> near(
@@ -152,6 +164,15 @@ class LocalSiteCatalogue implements SiteCatalogue {
     // language, also finds the sites carrying that country's code (#4520).
     final countryCodes = countryCodesMatching(query);
 
+    // The same for seas, named in English too: a query that names a sea in
+    // any language finds the sites in it and in the seas inside it, so
+    // "Méditerranée" finds a site the table files under the Adriatic
+    // (#4990).
+    final seaNames = seaNamesMatching(
+      query,
+      (await _seaAreas())?.areas ?? const [],
+    );
+
     Expression<bool> matches($SiteCatalogueEntriesTable t) {
       final everyWord = words
           .map<Expression<bool>>(
@@ -161,8 +182,11 @@ class LocalSiteCatalogue implements SiteCatalogue {
             ),
           )
           .reduce((a, b) => a & b);
-      if (countryCodes.isEmpty) return everyWord;
-      return everyWord | t.countryCode.isIn(countryCodes);
+      return [
+        everyWord,
+        if (countryCodes.isNotEmpty) t.countryCode.isIn(countryCodes),
+        if (seaNames.isNotEmpty) t.bodyOfWater.isIn(seaNames),
+      ].reduce((a, b) => a | b);
     }
 
     // The dive's area: every match in it, read whole so the box's corners
@@ -267,6 +291,16 @@ class LocalSiteCatalogue implements SiteCatalogue {
     return decodeCatalogueSources(
       row?.value,
     ).where((source) => source.key == key).firstOrNull;
+  });
+
+  @override
+  Future<DateTime?> generatedAt() => _read(null, (db) async {
+    final row =
+        await (db.select(db.siteCatalogueMeta)
+              ..where((meta) => meta.key.equals(kSiteCatalogueMetaGeneratedAt)))
+            .getSingleOrNull();
+    final text = row?.value;
+    return text == null ? null : DateTime.tryParse(text)?.toUtc();
   });
 
   @override

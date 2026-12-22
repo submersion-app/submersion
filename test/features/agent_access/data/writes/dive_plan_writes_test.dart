@@ -70,6 +70,15 @@ void main() {
     expect(copied['name'], 'Copy');
     expect(copied['segments'], hasLength(1));
 
+    // Both belong to the diver they were created for (#4074).
+    for (final planId in [id, copy]) {
+      final stored = await (db.select(
+        db.divePlans,
+      )..where((p) => p.id.equals(planId))).getSingle();
+      expect(stored.diverId, kDiverA);
+      expect(await h.one('dive_plans', planId, diverId: kDiverB), isNull);
+    }
+
     await h.run([deleteOp('dive_plans', id)]);
     expect(await h.one('dive_plans', id), isNull);
   });
@@ -300,6 +309,20 @@ void main() {
         'tanks': [
           {'volume_l': 11.1, 'o2_fraction': 0.32},
           {'volume_l': 0.85, 'o2_fraction': 0.21, 'role': 'suitInflation'},
+        ],
+      }),
+    ]);
+
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
+  test('a plan tank in the surface supply role is refused (#5753)', () async {
+    final plan = await h.preview([
+      createOp('dive_plans', {
+        'name': 'Hookah',
+        'tanks': [
+          {'volume_l': 11.1, 'o2_fraction': 0.21},
+          {'volume_l': 1, 'o2_fraction': 0.21, 'role': 'surfaceSupply'},
         ],
       }),
     ]);

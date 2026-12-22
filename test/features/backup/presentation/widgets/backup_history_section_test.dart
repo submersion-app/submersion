@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/features/backup/data/services/backup_attribution.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
@@ -32,9 +33,13 @@ Future<void> _pump(
   Map<String, String> peerNames = const {},
   Stream<Map<String, String>>? peerNameStream,
 }) async {
+  // The section reads its saved List / Calendar choice (issue #5398).
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
         backupHistoryProvider.overrideWith((ref) async => history),
         backupDeviceIdProvider.overrideWith((ref) async => thisDeviceId),

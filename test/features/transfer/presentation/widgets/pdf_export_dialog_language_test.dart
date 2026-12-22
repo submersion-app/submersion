@@ -8,9 +8,13 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// #2252: the PDF export sheet lets the diver pick the language the logbook
 /// prints in, starting from the language the app is shown in.
-Future<ValueGetter<Object?>> _open(WidgetTester tester, Locale locale) async {
+Future<ValueGetter<Object?>> _open(
+  WidgetTester tester,
+  Locale locale, {
   // The sheet stacks four templates, page size, language and two switches.
-  await tester.binding.setSurfaceSize(const Size(800, 1600));
+  Size size = const Size(800, 1600),
+}) async {
+  await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   Object? result = #pending;
   await tester.pumpWidget(
@@ -49,6 +53,19 @@ Future<void> _export(WidgetTester tester, Locale locale) async {
 }
 
 void main() {
+  // #5811: the Spanish title is the longest; on a phone it must shrink to
+  // fit beside its icon rather than overflow the sheet.
+  testWidgets('a long title fits a phone-width sheet', (tester) async {
+    const spanish = Locale('es');
+    await _open(tester, spanish, size: const Size(360, 1600));
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text(lookupAppLocalizations(spanish).transfer_pdfExport_dialogTitle),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('defaults to the app language', (tester) async {
     const french = Locale('fr');
     final result = await _open(tester, french);
@@ -96,8 +113,10 @@ void main() {
   testWidgets('an unsupported system language starts on English', (
     tester,
   ) async {
-    const japanese = Locale('ja');
-    final result = await _open(tester, japanese);
+    // Korean: a real system language the app does not ship (Japanese did
+    // until #4833 added it).
+    const korean = Locale('ko');
+    final result = await _open(tester, korean);
 
     expect(
       find.descendant(of: _languageField, matching: find.text('English')),

@@ -61,11 +61,17 @@ class DropboxStorageProvider
   /// The authorize URL for the settings UI to open in the browser.
   Uri beginAuthorization() => _auth.beginAuthorization();
 
-  /// Completes the copy-paste OAuth flow with the pasted [code].
+  /// Completes the copy-paste OAuth flow with the pasted [code], refusing an
+  /// account other than [expectedAccountId] (else [expectedAccount]).
   Future<DropboxAuthData> completeAuthorization(
     String code, {
     String? expectedAccount,
-  }) => _auth.completeAuthorization(code, expectedAccount: expectedAccount);
+    String? expectedAccountId,
+  }) => _auth.completeAuthorization(
+    code,
+    expectedAccount: expectedAccount,
+    expectedAccountId: expectedAccountId,
+  );
 
   /// The stored connection (account labels for the UI), or null.
   Future<DropboxAuthData?> loadAuth() => _auth.loadAuth();

@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/shared/widgets/record_editing/unlock_record_editing_flag.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/buddies/presentation/buddy_field_adapter_l10n.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/entity_card/card_slot_resolver.dart';
@@ -48,7 +51,10 @@ class CompactBuddyListTile extends ConsumerWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
     final slots = ref.watch(buddyCompactCardConfigProvider).slots;
-    final adapter = BuddyFieldAdapter.withCatalog(context.certificationCatalog);
+    final adapter = localizedBuddyFieldAdapter(
+      context.certificationCatalog,
+      l10n,
+    );
     final secondaryTextColor = colorScheme.onSurfaceVariant;
     final cardColor = (isSelected || isHighlighted)
         ? colorScheme.primaryContainer.withValues(alpha: 0.5)
@@ -61,9 +67,11 @@ class CompactBuddyListTile extends ConsumerWidget {
       return text.isEmpty || text == '--' ? null : text;
     }
 
-    final title =
-        slotText(resolveCardSlot(slots, 'title', BuddyField.buddyName)) ??
-        buddy.name;
+    final titleField = resolveCardSlot(slots, 'title', BuddyField.buddyName);
+    // The name slot draws the suffix muted after the name (issue #5795).
+    final title = titleField == BuddyField.buddyName
+        ? null
+        : slotText(titleField);
     final subtitleField = resolveCardSlot(
       slots,
       'subtitle',
@@ -94,98 +102,88 @@ class CompactBuddyListTile extends ConsumerWidget {
       );
     }
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+    return EntityListItem(
+      layout: EntityListItemLayout.compact,
       color: cardColor,
-      child: Semantics(
-        button: true,
-        selected: isSelected || isHighlighted,
-        label: buddy.name,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.all(kRecordCardCompactPadding),
-            child: RecordListChevronRow(
-              chevronSize: RecordListChevron.compactSize,
-              chevronColor: secondaryTextColor,
-              child: Row(
+      onTap: onTap,
+      semanticsLabel: buddy.labelWithSuffix,
+      selected: isSelected || isHighlighted,
+      child: RecordListChevronRow(
+        chevronSize: RecordListChevron.compactSize,
+        chevronColor: secondaryTextColor,
+        child: Row(
+          children: [
+            SelectionCheckboxSlot(
+              isSelectionMode: isSelectionMode,
+              isChecked: isSelected,
+              onChanged: (_) => onTap?.call(),
+              gap: Spacing.s8,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SelectionCheckboxSlot(
-                    isSelectionMode: isSelectionMode,
-                    isChecked: isSelected,
-                    onChanged: (_) => onTap?.call(),
-                    gap: 8,
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
+                  Row(
+                    children: [
+                      Expanded(
+                        child: title == null
+                            ? BuddyName.of(
+                                buddy,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w600),
+                              )
+                            : Text(
                                 title,
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w600),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            stat(
-                              resolveCardSlot(
-                                slots,
-                                'stat1',
-                                BuddyField.diveCount,
+                      ),
+                      const SizedBox(width: Spacing.s8),
+                      stat(
+                        resolveCardSlot(slots, 'stat1', BuddyField.diveCount),
+                      ),
+                      // The favorite (issue #1336), shown and tappable
+                      // whatever the bulk selection; saves at once.
+                      BuddyFavoriteButton(
+                        buddyId: buddy.id,
+                        isFavorite: buddy.isFavorite,
+                        iconSize: 18,
+                        unselectedColor: secondaryTextColor,
+                      ),
+                    ],
+                  ),
+                  if (showSecondLine) ...[
+                    const SizedBox(height: Spacing.s2),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: LocationWithFlag(
+                              section: FlagSection.buddies,
+                              country: flagBuddy?.country,
+                              countryCode: flagBuddy?.countryCode,
+                              text: Text(
+                                subtitle ?? '',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: secondaryTextColor),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            // Favoriting (issue #1336), independent of bulk
-                            // selection.
-                            BuddyFavoriteButton(
-                              // Set on the buddy's page where buddies edit in place.
-                              readOnly: kUnlockRecordEditing,
-                              buddyId: buddy.id,
-                              isFavorite: buddy.isFavorite,
-                              iconSize: 18,
-                              unselectedColor: secondaryTextColor,
-                            ),
-                          ],
-                        ),
-                        if (showSecondLine) ...[
-                          const SizedBox(height: 2),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: LocationWithFlag(
-                                    country: flagBuddy?.country,
-                                    countryCode: flagBuddy?.countryCode,
-                                    text: Text(
-                                      subtitle ?? '',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(color: secondaryTextColor),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              stat(stat2Field),
-                            ],
                           ),
-                        ],
+                        ),
+                        const SizedBox(width: Spacing.s8),
+                        stat(stat2Field),
                       ],
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

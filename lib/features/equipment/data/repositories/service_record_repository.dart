@@ -7,6 +7,8 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_firmware_version.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart'
     as domain;
 
@@ -15,12 +17,14 @@ class ServiceRecordRepository {
   final SyncRepository _syncRepository = SyncRepository();
   final _uuid = const Uuid();
 
-  /// Newest service first, then by kind (no kind first). The index on
+  /// Newest service first, then by kind (no kind first), then the latest
+  /// time of day first (issue #5851; a record with no time last). The index on
   /// (equipment_id, service_kind_id) yields that order on its own, but a
   /// scan does not, and SQLite picks between them from its statistics.
   static final List<OrderClauseGenerator<$ServiceRecordsTable>> _newestFirst = [
     (t) => OrderingTerm.desc(t.serviceDate),
     (t) => OrderingTerm.asc(t.serviceKindId),
+    (t) => OrderingTerm.desc(t.serviceTimeMinutes),
   ];
 
   /// Emits whenever the `service_records` table changes so the service-history
@@ -89,7 +93,14 @@ class ServiceRecordRepository {
   }
 
   /// Create a new service record
-  Future<domain.ServiceRecord> createRecord(domain.ServiceRecord record) async {
+  ///
+  /// With [followFirmware] false, a firmware update leaves the item's
+  /// recorded version alone: a backup restore brings that back itself, and
+  /// its history may be older than it (issue #5104).
+  Future<domain.ServiceRecord> createRecord(
+    domain.ServiceRecord record, {
+    bool followFirmware = true,
+  }) async {
     final id = record.id.isEmpty ? _uuid.v4() : record.id;
     final now = DateTime.now();
 
@@ -102,6 +113,7 @@ class ServiceRecordRepository {
             serviceCategory: Value(record.serviceCategory.name),
             serviceKindId: Value(record.serviceKindId),
             serviceDate: Value(record.serviceDate.millisecondsSinceEpoch),
+            serviceTimeMinutes: Value(record.serviceTimeMinutes),
             provider: Value(record.provider),
             cost: Value(record.cost),
             currency: Value(record.currency),
@@ -109,6 +121,7 @@ class ServiceRecordRepository {
               record.nextServiceDue?.millisecondsSinceEpoch,
             ),
             notes: Value(record.notes),
+            firmwareVersion: Value(record.firmwareVersion),
             createdAt: Value(now.millisecondsSinceEpoch),
             updatedAt: Value(now.millisecondsSinceEpoch),
           ),
@@ -124,6 +137,7 @@ class ServiceRecordRepository {
     // The newest record's date, so a record back-filled from paper does not
     // move the item's last service date back (issue #4201).
     await _refreshEquipmentLastServiceDate(record.equipmentId);
+    if (followFirmware) await _followFirmware(record.equipmentId, id);
 
     return record.copyWith(id: id, createdAt: now, updatedAt: now);
   }
@@ -139,11 +153,13 @@ class ServiceRecordRepository {
         serviceCategory: Value(record.serviceCategory.name),
         serviceKindId: Value(record.serviceKindId),
         serviceDate: Value(record.serviceDate.millisecondsSinceEpoch),
+        serviceTimeMinutes: Value(record.serviceTimeMinutes),
         provider: Value(record.provider),
         cost: Value(record.cost),
         currency: Value(record.currency),
         nextServiceDue: Value(record.nextServiceDue?.millisecondsSinceEpoch),
         notes: Value(record.notes),
+        firmwareVersion: Value(record.firmwareVersion),
         updatedAt: Value(now),
       ),
     );
@@ -156,6 +172,37 @@ class ServiceRecordRepository {
     SyncEventBus.notifyLocalChange();
 
     await _refreshEquipmentLastServiceDate(record.equipmentId);
+    await _followFirmware(record.equipmentId, record.id);
+  }
+
+  /// When [recordId] is [equipmentId]'s newest firmware update (by date,
+  /// then by when it was entered), its version becomes the item's recorded
+  /// firmware (issue #5104). A back-dated update never overwrites a newer
+  /// version, and deleting one never rolls the version back.
+  Future<void> _followFirmware(String equipmentId, String recordId) async {
+    final newest =
+        await (_db.select(_db.serviceRecords)
+              ..where(
+                (t) =>
+                    t.equipmentId.equals(equipmentId) &
+                    t.serviceCategory.equals(
+                      ServiceCategory.firmwareUpdate.name,
+                    ) &
+                    t.firmwareVersion.isNotNull(),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.serviceDate),
+                (t) => OrderingTerm.desc(t.createdAt),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    final version = newest?.firmwareVersion?.trim() ?? '';
+    if (newest?.id != recordId || version.isEmpty) return;
+    await setRecordedFirmwareVersion(
+      EquipmentRepository(),
+      equipmentId,
+      version,
+    );
   }
 
   /// Delete a service record
@@ -240,8 +287,21 @@ class ServiceRecordRepository {
   /// is left unwritten, so a record back-filled from paper does not send it
   /// to every peer with nothing changed.
   Future<void> _refreshEquipmentLastServiceDate(String equipmentId) async {
-    final mostRecent = await getMostRecentRecord(equipmentId);
-    final newest = mostRecent?.serviceDate.millisecondsSinceEpoch;
+    // A firmware update is not a service (issue #5104): it never makes an
+    // item look freshly serviced.
+    final mostRecent =
+        await (_db.select(_db.serviceRecords)
+              ..where(
+                (t) =>
+                    t.equipmentId.equals(equipmentId) &
+                    t.serviceCategory
+                        .equals(ServiceCategory.firmwareUpdate.name)
+                        .not(),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.serviceDate)])
+              ..limit(1))
+            .getSingleOrNull();
+    final newest = mostRecent?.serviceDate;
     final item = await (_db.select(
       _db.equipment,
     )..where((t) => t.id.equals(equipmentId))).getSingleOrNull();
@@ -267,6 +327,7 @@ class ServiceRecordRepository {
       serviceCategory: _parseServiceCategory(row.serviceCategory),
       serviceKindId: row.serviceKindId,
       serviceDate: DateTime.fromMillisecondsSinceEpoch(row.serviceDate),
+      serviceTimeMinutes: row.serviceTimeMinutes,
       provider: row.provider,
       cost: row.cost,
       currency: row.currency,
@@ -274,6 +335,7 @@ class ServiceRecordRepository {
           ? DateTime.fromMillisecondsSinceEpoch(row.nextServiceDue!)
           : null,
       notes: row.notes,
+      firmwareVersion: row.firmwareVersion,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
     );
@@ -290,6 +352,7 @@ class ServiceRecordRepository {
       serviceDate: DateTime.fromMillisecondsSinceEpoch(
         row.data['service_date'] as int,
       ),
+      serviceTimeMinutes: row.data['service_time_minutes'] as int?,
       provider: row.data['provider'] as String?,
       cost: (row.data['cost'] as num?)?.toDouble(),
       currency: row.data['currency'] as String? ?? 'USD',
@@ -299,6 +362,7 @@ class ServiceRecordRepository {
             )
           : null,
       notes: (row.data['notes'] as String?) ?? '',
+      firmwareVersion: row.data['firmware_version'] as String?,
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row.data['created_at'] as int,
       ),

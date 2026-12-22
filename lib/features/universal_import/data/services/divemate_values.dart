@@ -1,5 +1,7 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/database/imported_computer_identity.dart';
+import 'package:submersion/features/universal_import/data/services/macdive_value_mapper.dart';
 
 /// What DiveMate's free-text visibility column said: a level, a distance,
 /// or text neither reads as.
@@ -191,10 +193,15 @@ abstract final class DiveMateValues {
       };
 
   /// The kind of suit a German name gives: `Trocki` is a drysuit, `Nass`,
-  /// `Neo` and `Shorty` wetsuits, `Lycra` a rash guard. Null when the name
-  /// says none of these, so the general name reader can try.
+  /// `Neo` and `Shorty` wetsuits, `Lycra` a rash guard, and shorts by the
+  /// MacDive reader's pattern (#5548). Null when the name says none of these,
+  /// so the general name reader can try.
   static EquipmentType? suitFromName(String name) {
     final lower = name.toLowerCase();
+    // Shorts first: "Neo Shorts" holds the `neo` of a wetsuit.
+    if (MacDiveValueMapper.shortsGarment.hasMatch(lower)) {
+      return EquipmentType.shorts;
+    }
     // Semi-dry first: `halbtrocken` contains `trocken` but is a wetsuit.
     if (lower.contains('halbtrocken') ||
         lower.contains('nass') ||
@@ -207,5 +214,23 @@ abstract final class DiveMateValues {
     }
     if (lower.contains('lycra')) return EquipmentType.rashGuard;
     return null;
+  }
+
+  /// The model and serial in `Logbook.Computer`, which DiveMate writes as
+  /// one text, model then serial (#5943).
+  ///
+  /// The model name of one device changed between DiveMate versions, so
+  /// the serial is what tells devices apart; left in the model it made one
+  /// computer several. Null when the text ends in no serial, or is the
+  /// serial alone, so the caller keeps the text as the model.
+  static ({String model, String serial})? computerIdentity(String? raw) {
+    final words = raw?.trim().split(RegExp(r'\s+')) ?? const <String>[];
+    if (words.length < 2 || !isTrailingComputerSerial(words.last)) {
+      return null;
+    }
+    return (
+      model: words.sublist(0, words.length - 1).join(' '),
+      serial: words.last,
+    );
   }
 }

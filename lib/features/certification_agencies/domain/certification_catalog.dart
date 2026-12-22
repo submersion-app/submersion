@@ -38,6 +38,10 @@ class AgencyEntry extends Equatable {
   bool get isBuiltIn => builtIn != null;
   bool get isSlugFallback => isFallback && looksLikeSlug(id);
 
+  /// True for a named built-in, which lists show with its logo or monogram;
+  /// custom agencies and [CertificationAgency.other] show a colour swatch.
+  bool get hasMark => builtIn != null && builtIn != CertificationAgency.other;
+
   /// English text for interchange (UDDF, CSV, PDF): the built-in display
   /// name, the custom name, the slug, or "Unknown agency".
   String get interchangeName {
@@ -286,7 +290,13 @@ class CertificationCatalog {
     if (levelId == null) return -1;
     final builtIn = _builtInLadder(agencyId);
     final builtInLevel = CertificationLevel.fromId(levelId);
-    if (builtInLevel != null) return builtIn.indexOf(builtInLevel);
+    if (builtInLevel != null) {
+      if (_isCustomAgency(agencyId)) return -1;
+      return CertificationLevelCatalog.ladderRank(
+        CertificationAgency.fromId(agencyId),
+        builtInLevel,
+      );
+    }
     if (agencyId == null) return -1;
     final rungs = _customRungs(agencyId, visibleOnly: false);
     final i = rungs.indexWhere((l) => l.id == levelId);

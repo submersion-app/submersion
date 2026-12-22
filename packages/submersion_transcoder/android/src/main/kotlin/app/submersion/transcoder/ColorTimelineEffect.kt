@@ -1,7 +1,10 @@
 package app.submersion.transcoder
 
 import android.content.Context
+import android.graphics.BitmapFactory
+import android.graphics.RectF
 import android.opengl.GLES20
+import android.opengl.GLUtils
 import androidx.media3.common.VideoFrameProcessingException
 import androidx.media3.common.util.GlProgram
 import androidx.media3.common.util.GlUtil
@@ -60,6 +63,7 @@ class ColorTimeline(keys: List<ColorTimelineKey>) {
 class ColorTimelineEffect(
     private val timeline: ColorTimeline,
     private val transfer: SignalTransfer,
+    private val overlay: OverlayTimeline? = null,
 ) : GlEffect {
     override fun toGlShaderProgram(context: Context, useHdr: Boolean): GlShaderProgram {
         // Media3 found HDR the container did not declare: which curve the
@@ -72,6 +76,7 @@ class ColorTimelineEffect(
             timeline,
             if (useHdr) transfer else SignalTransfer.SDR,
             useHdr,
+            overlay,
         )
     }
 }
@@ -81,9 +86,26 @@ private class ColorTimelineShaderProgram(
     private val timeline: ColorTimeline,
     transfer: SignalTransfer,
     useHdr: Boolean,
+    overlay: OverlayTimeline?,
 ) : BaseGlShaderProgram(useHdr, /* texturePoolCapacity= */ 1) {
     private val program = GlProgram(VERTEX, FRAGMENT)
     private val mode = transfer.ordinal.toFloat()
+    private val overlayLayer = overlay?.let { OverlayLayer(it) }
+
+    // Sampled where no overlay is drawn: one transparent texel.
+    private val noOverlay: Int = run {
+        val id = IntArray(1)
+        GLES20.glGenTextures(1, id, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, id[0])
+        GLES20.glTexImage2D(
+            GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, 1, 1, 0,
+            GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, java.nio.ByteBuffer.allocateDirect(4),
+        )
+        GlUtil.checkGlError()
+        id[0]
+    }
+    private var frameWidth = 0
+    private var frameHeight = 0
 
     init {
         program.setBufferAttribute(
@@ -96,13 +118,23 @@ private class ColorTimelineShaderProgram(
         program.setFloatUniform("uMode", mode)
     }
 
-    override fun configure(inputWidth: Int, inputHeight: Int): Size = Size(inputWidth, inputHeight)
+    override fun configure(inputWidth: Int, inputHeight: Int): Size {
+        frameWidth = inputWidth
+        frameHeight = inputHeight
+        return Size(inputWidth, inputHeight)
+    }
 
     override fun drawFrame(inputTexId: Int, presentationTimeUs: Long) {
         // Presentation time, as the player's position reads it, which is what
         // the app's timeline is sampled against.
         val m = timeline.matrixAt(presentationTimeUs / 1000.0)
+        // Drawn first: it focuses its own framebuffer, then gives the output
+        // one back.
+        val overlayTex =
+            overlayLayer?.render(presentationTimeUs / 1000.0, frameWidth, frameHeight)
+                ?: noOverlay
         program.use()
+        program.setSamplerTexIdUniform("uOverlay", overlayTex, /* texUnitIndex= */ 1)
         program.setSamplerTexIdUniform("uTexSampler", inputTexId, /* texUnitIndex= */ 0)
         for (row in 0 until 3) {
             program.setFloatsUniform(
@@ -121,6 +153,8 @@ private class ColorTimelineShaderProgram(
     override fun release() {
         super.release()
         program.delete()
+        overlayLayer?.release()
+        GLES20.glDeleteTextures(1, intArrayOf(noOverlay), 0)
     }
 
     private companion object {
@@ -161,6 +195,7 @@ private class ColorTimelineShaderProgram(
         const val FRAGMENT = """
             precision highp float;
             uniform sampler2D uTexSampler;
+            uniform sampler2D uOverlay;
             uniform vec4 uRow0;
             uniform vec4 uRow1;
             uniform vec4 uRow2;
@@ -186,8 +221,10 @@ private class ColorTimelineShaderProgram(
 
             void main() {
               vec4 s = texture2D(uTexSampler, vTexSamplingCoord);
+              // The export's overlay (issue #5143), premultiplied sRGB.
+              vec4 ov = texture2D(uOverlay, vTexSamplingCoord);
               if (uMode < 0.5) {
-                gl_FragColor = vec4(clamp(apply(s.rgb), 0.0, 1.0), s.a);
+                gl_FragColor = vec4(clamp(apply(s.rgb), 0.0, 1.0) * (1.0 - ov.a) + ov.rgb, s.a);
                 return;
               }
               // Media3's linear units to linear relative to SDR white: PQ is
@@ -197,9 +234,140 @@ private class ColorTimelineShaderProgram(
               vec3 l709 = uTo709 * (s.rgb * scale);
               vec3 e = vec3(srgbEnc(l709.r), srgbEnc(l709.g), srgbEnc(l709.b));
               vec3 k = apply(e);
+              // Here 1.0 is SDR reference white, so the overlay's white is the
+              // frame's paper white, as on Apple.
+              k = k * (1.0 - ov.a) + ov.rgb;
               vec3 d = vec3(srgbDec(k.r), srgbDec(k.g), srgbDec(k.b));
               vec3 back = max(uTo2020 * d, 0.0) / scale;
               gl_FragColor = vec4(clamp(back, 0.0, 1.0), s.a);
+            }
+        """
+    }
+}
+
+/**
+ * The export's overlay (issue #5143), drawn into a texture the size of the
+ * frame: every active sprite at its rect, premultiplied, over transparency.
+ * Frames arrive upright (Media3 applies the clip's rotation first), so the
+ * app's display rects are used as they are. Redrawn only when what is drawn
+ * or where changes; sprites load from their PNGs on first use and are let go
+ * once nothing active uses them.
+ */
+@UnstableApi
+private class OverlayLayer(private val timeline: OverlayTimeline) {
+    private val program = GlProgram(SPRITE_VERTEX, SPRITE_FRAGMENT)
+    private val textures = HashMap<Int, Int>()
+    private var target = -1
+    private var fbo = -1
+    private var width = 0
+    private var height = 0
+    private var drawn: List<Pair<Int, RectF>>? = null
+
+    /** The overlay texture for [ms] on a [w] by [h] frame. */
+    fun render(ms: Double, w: Int, h: Int): Int {
+        if (target == -1 || w != width || h != height) {
+            if (target != -1) {
+                GlUtil.deleteFbo(fbo)
+                GlUtil.deleteTexture(target)
+            }
+            target = GlUtil.createTexture(w, h, /* useHighPrecisionColorComponents= */ false)
+            fbo = GlUtil.createFboForTexture(target)
+            width = w
+            height = h
+            drawn = null
+        }
+        val active = timeline.activeAt(ms)
+        if (active == drawn) return target
+        drawn = active
+
+        val used = active.map { it.first }.toSet()
+        for (id in textures.keys.filter { it !in used }) {
+            GlUtil.deleteTexture(textures.remove(id)!!)
+        }
+        val previousFbo = IntArray(1)
+        GLES20.glGetIntegerv(GLES20.GL_FRAMEBUFFER_BINDING, previousFbo, 0)
+        val viewport = IntArray(4)
+        GLES20.glGetIntegerv(GLES20.GL_VIEWPORT, viewport, 0)
+
+        GlUtil.focusFramebufferUsingCurrentContext(fbo, w, h)
+        GLES20.glClearColor(0f, 0f, 0f, 0f)
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+        GLES20.glEnable(GLES20.GL_BLEND)
+        GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+        program.use()
+        for ((id, rect) in active) {
+            val tex = textures[id] ?: load(id)?.also { textures[id] = it } ?: continue
+            // Display pixels (top-left origin) to clip space (bottom-left).
+            val l = 2f * rect.left / w - 1f
+            val r = 2f * rect.right / w - 1f
+            val t = 1f - 2f * rect.top / h
+            val b = 1f - 2f * rect.bottom / h
+            program.setBufferAttribute(
+                "aPosition",
+                floatArrayOf(l, b, 0f, 1f, r, b, 0f, 1f, l, t, 0f, 1f, r, t, 0f, 1f),
+                4,
+            )
+            // A bitmap's first row is the top of the sprite.
+            program.setBufferAttribute(
+                "aTexCoord",
+                floatArrayOf(0f, 1f, 1f, 1f, 0f, 0f, 1f, 0f),
+                2,
+            )
+            program.setSamplerTexIdUniform("uSprite", tex, /* texUnitIndex= */ 0)
+            program.bindAttributesAndUniforms()
+            GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+        }
+        GLES20.glDisable(GLES20.GL_BLEND)
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, previousFbo[0])
+        GLES20.glViewport(viewport[0], viewport[1], viewport[2], viewport[3])
+        GlUtil.checkGlError()
+        return target
+    }
+
+    private fun load(id: Int): Int? {
+        val sprite = timeline.sprites[id] ?: return null
+        val bitmap = BitmapFactory.decodeFile(sprite.path) ?: return null
+        val tex = IntArray(1)
+        GLES20.glGenTextures(1, tex, 0)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex[0])
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+        GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+        // Android bitmaps are premultiplied, which is what the blend expects.
+        GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0)
+        bitmap.recycle()
+        GlUtil.checkGlError()
+        return tex[0]
+    }
+
+    fun release() {
+        for (tex in textures.values) GlUtil.deleteTexture(tex)
+        textures.clear()
+        if (target != -1) {
+            GlUtil.deleteFbo(fbo)
+            GlUtil.deleteTexture(target)
+        }
+        program.delete()
+    }
+
+    private companion object {
+        const val SPRITE_VERTEX = """
+            attribute vec4 aPosition;
+            attribute vec2 aTexCoord;
+            varying vec2 vTexCoord;
+            void main() {
+              gl_Position = aPosition;
+              vTexCoord = aTexCoord;
+            }
+        """
+
+        const val SPRITE_FRAGMENT = """
+            precision mediump float;
+            uniform sampler2D uSprite;
+            varying vec2 vTexCoord;
+            void main() {
+              gl_FragColor = texture2D(uSprite, vTexCoord);
             }
         """
     }

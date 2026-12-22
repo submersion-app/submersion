@@ -9,7 +9,7 @@ This guide is for the Suunto app (app.suunto.com). If you use the older Suunto D
 | Comes across | Does not come across |
 |---|---|
 | Dives, including freedives, with their profiles | Heart rate |
-| Gases, tanks, pressures and gas switches | Photos |
+| Gases, cylinders, pressures and gas switches | Photos |
 | Alarms and warnings from your computer | Dive sites: dives carry GPS, and Submersion can match them to sites |
 | Entry and exit GPS, and the underwater route | Gear and certifications |
 | Notes, buddies and dive center from your journal | Dive numbers (Submersion numbers them) |
@@ -63,6 +63,8 @@ Open **Transfer > Cloud > Suunto** again. You are still signed in. The dives you
 **"Could not fetch dives".** Check your internet connection and tap **Try Again**.
 
 **"dives could not be converted and were skipped".** Some dives could not be read. Tap **Try Again** to retry just those.
+
+**The underwater track is turned or the wrong size on the map.** The Suunto app works the route out from the watch's motion sensors after the dive, so it can drift in direction and size. When the dive has an exit GPS fix at least 40 m from the entry, Submersion turns and resizes the route as it imports it, so the route ends at that fix. It leaves the route as recorded when the dive ends near where it started, when the recorded route ends within 40 m of where it began, or when the fix would need the route more than four times larger or smaller. Routes imported before this version also stay as they were. For any of these, open the track's **Align on map** page and set **Rotation** and **Scale** by hand. The correction is kept with the route, even when you import the dive again.
 
 ## Coming from Suunto DM5
 

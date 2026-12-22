@@ -56,6 +56,9 @@ class SyncRepository {
     'liveaboardDetails': (table: 'liveaboard_detail_records', pk: 'id'),
     'itineraryDays': (table: 'trip_itinerary_days', pk: 'id'),
     'tripDayWeather': (table: 'trip_day_weather', pk: 'id'),
+    'tripSiteWishes': (table: 'trip_site_wishes', pk: 'id'),
+    'siteTypeDiveTypes': (table: 'site_type_dive_types', pk: 'id'),
+    'tripCosts': (table: 'trip_costs', pk: 'id'),
     'tripCylinders': (table: 'trip_cylinders', pk: 'id'),
     'tripCylinderEvents': (table: 'trip_cylinder_events', pk: 'id'),
     'importedFiles': (table: 'imported_files', pk: 'id'),
@@ -103,6 +106,7 @@ class SyncRepository {
     'divePlanMissionMembers': (table: 'dive_plan_mission_members', pk: 'id'),
     'equipment': (table: 'equipment', pk: 'id'),
     'equipmentSets': (table: 'equipment_sets', pk: 'id'),
+    'buddyGroups': (table: 'buddy_groups', pk: 'id'),
     // The equipmentSetItems junction is deliberately absent: it has no hlc
     // column and rides the parent set's clock (see _exportEquipmentSetItems).
     // Geofences are first-class rows with their own id and hlc, so they carry
@@ -142,6 +146,8 @@ class SyncRepository {
       table: 'insight_observation_dismissals',
       pk: 'id',
     ),
+    'speciesCovers': (table: 'species_covers', pk: 'id'),
+    'speciesPractice': (table: 'species_practice', pk: 'id'),
     'tags': (table: 'tags', pk: 'id'),
     'courses': (table: 'courses', pk: 'id'),
     // HLC merge-root only: the courseRequirementDives junction is clockless
@@ -180,6 +186,14 @@ class SyncRepository {
     'mediaEnrichment': (table: 'media_enrichment', pk: 'id'),
     'mediaSpecies': (table: 'media_species', pk: 'id'),
     'mediaPeople': (table: 'media_people', pk: 'id'),
+    'mediaDiverDismissals': (table: 'media_diver_dismissals', pk: 'id'),
+    // Marine life results (v381, issue #4876). A run is one per media.
+    'mediaIdentificationRuns': (
+      table: 'media_identification_runs',
+      pk: 'media_id',
+    ),
+    'mediaIdentifications': (table: 'media_identifications', pk: 'id'),
+    'mediaIdentificationCrops': (table: 'media_identification_crops', pk: 'id'),
     'species': (table: 'species', pk: 'id'),
     'fieldPresets': (table: 'field_presets', pk: 'id'),
     'qualityFindings': (table: 'quality_findings', pk: 'id'),
@@ -217,6 +231,7 @@ class SyncRepository {
       pk: 'id',
     ),
     'diveCenterGearNotes': (table: 'dive_center_gear_notes', pk: 'id'),
+    'diveCenterPrices': (table: 'dive_center_prices', pk: 'id'),
     'tideRecords': (table: 'tide_records', pk: 'id'),
     'diveHealthRecords': (table: 'dive_health_records', pk: 'id'),
     'sightings': (table: 'sightings', pk: 'id'),
@@ -229,7 +244,13 @@ class SyncRepository {
     'siteTags': (table: 'site_tags', pk: 'id'),
     'equipmentTags': (table: 'equipment_tags', pk: 'id'),
     'mediaTags': (table: 'media_tags', pk: 'id'),
+    'mediaEquipment': (table: 'media_equipment', pk: 'id'),
+    'mediaOwnerLinks': (table: 'media_owner_links', pk: 'id'),
+    'documentOwnerLinks': (table: 'document_owner_links', pk: 'id'),
     'documentTags': (table: 'document_tags', pk: 'id'),
+    'diveCenterTags': (table: 'dive_center_tags', pk: 'id'),
+    'buddyGroupMembers': (table: 'buddy_group_members', pk: 'id'),
+    'buddyTags': (table: 'buddy_tags', pk: 'id'),
     'equipmentShares': (table: 'equipment_shares', pk: 'id'),
     'tripEquipment': (table: 'trip_equipment', pk: 'id'),
     'diveComputerConnections': (table: 'dive_computer_connections', pk: 'id'),
@@ -875,6 +896,24 @@ class SyncRepository {
     return SyncClock.instance.current?.nodeId;
   }
 
+  /// Backfill filters keeping only the rows of one entity type that this
+  /// device has marked pending in sync_records (v445, issue #5754).
+  static const _pendingDives =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'dives' AND sync_status = 'pending')";
+  static const _pendingDiveSites =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'diveSites' AND sync_status = 'pending')";
+  static const _pendingBuddies =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'buddies' AND sync_status = 'pending')";
+  static const _pendingTrips =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'trips' AND sync_status = 'pending')";
+  static const _pendingDiveCenters =
+      'id IN (SELECT record_id FROM sync_records '
+      "WHERE entity_type = 'diveCenters' AND sync_status = 'pending')";
+
   /// Tables that can still hold rows written while their entity type did not
   /// stamp an HLC.
   ///
@@ -905,6 +944,53 @@ class SyncRepository {
       timestamp: 'updated_at',
       filter: null,
     ),
+    // v429 clears the stamp of each saved search it rewrites from the old
+    // gas chips' O2 range to the dive's gas class (issue #5510), so the next
+    // sync publishes the rewrite.
+    (
+      entityType: 'savedQueries',
+      table: 'saved_queries',
+      timestamp: 'updated_at',
+      filter: null,
+    ),
+    // v445 clears the stamp of each note it rewrites from a Diving Log
+    // comment's RTF source to its plain text (issue #5754), so the next sync
+    // publishes the rewrite. Equipment, the sixth table, is listed above.
+    // These tables also hold rows with no stamp since before the HLC
+    // rollout, which the merge orders by updated_at: stamping one would make
+    // it a fresh local edit that beats a peer's newer one. So only a row the
+    // rung marked pending is stamped here.
+    (
+      entityType: 'dives',
+      table: 'dives',
+      timestamp: 'updated_at',
+      filter: _pendingDives,
+    ),
+    (
+      entityType: 'diveSites',
+      table: 'dive_sites',
+      timestamp: 'updated_at',
+      // A library site is the library's to publish, not this diver's.
+      filter: 'shared_library_id IS NULL AND $_pendingDiveSites',
+    ),
+    (
+      entityType: 'buddies',
+      table: 'buddies',
+      timestamp: 'updated_at',
+      filter: _pendingBuddies,
+    ),
+    (
+      entityType: 'trips',
+      table: 'trips',
+      timestamp: 'updated_at',
+      filter: _pendingTrips,
+    ),
+    (
+      entityType: 'diveCenters',
+      table: 'dive_centers',
+      timestamp: 'updated_at',
+      filter: _pendingDiveCenters,
+    ),
     (
       entityType: 'transmitters',
       table: 'transmitters',
@@ -914,6 +1000,21 @@ class SyncRepository {
     (
       entityType: 'mediaEnrichment',
       table: 'media_enrichment',
+      timestamp: 'created_at',
+      filter: null,
+    ),
+    // The v433 fold, and the same fold after an older peer's payload,
+    // writes owner links with a NULL hlc so the next sync publishes them
+    // (issue #5272).
+    (
+      entityType: 'mediaOwnerLinks',
+      table: 'media_owner_links',
+      timestamp: 'created_at',
+      filter: null,
+    ),
+    (
+      entityType: 'documentOwnerLinks',
+      table: 'document_owner_links',
       timestamp: 'created_at',
       filter: null,
     ),
@@ -959,6 +1060,22 @@ class SyncRepository {
     (
       entityType: 'mediaSpecies',
       table: 'media_species',
+      timestamp: 'created_at',
+      filter: null,
+    ),
+    // Marine life results, which gained the column in v381 (issue #4876):
+    // every run and identification from before then publishes here. A run
+    // is first stamped with this device as its maker (_stampRunMakers).
+    // Crops have no timestamp; each is written, and marked, after v381.
+    (
+      entityType: 'mediaIdentificationRuns',
+      table: 'media_identification_runs',
+      timestamp: 'analysed_at',
+      filter: null,
+    ),
+    (
+      entityType: 'mediaIdentifications',
+      table: 'media_identifications',
       timestamp: 'created_at',
       filter: null,
     ),
@@ -1093,10 +1210,14 @@ class SyncRepository {
     target,
   ) async {
     final filter = target.filter == null ? '' : ' AND ${target.filter}';
+    // The record id is the table's key: `id` for most, `media_id` for a
+    // marine life run (issue #4876).
+    final pk = hlcTargets[target.entityType]?.pk ?? 'id';
+    if (target.table == 'media_identification_runs') await _stampRunMakers();
     final rows = await _db
         .customSelect(
-          'SELECT id, "${target.timestamp}" AS ts FROM "${target.table}" '
-          'WHERE hlc IS NULL$filter',
+          'SELECT "$pk" AS record_id, "${target.timestamp}" AS ts '
+          'FROM "${target.table}" WHERE hlc IS NULL$filter',
         )
         .get();
     if (rows.isEmpty) return;
@@ -1108,11 +1229,25 @@ class SyncRepository {
       for (final row in rows) {
         await markRecordPending(
           entityType: target.entityType,
-          recordId: row.read<String>('id'),
+          recordId: row.read<String>('record_id'),
           localUpdatedAt: row.read<int>('ts'),
         );
       }
     });
+  }
+
+  /// A marine life run from before v381 was made on the device that holds
+  /// it, since nothing synced then. It is given this device's id before it
+  /// first publishes, so no device ever receives a run without its maker
+  /// and mistakes another device's work for its own (issue #4876).
+  Future<void> _stampRunMakers() async {
+    await _db.customUpdate(
+      'UPDATE media_identification_runs SET analysed_by = ? '
+      'WHERE analysed_by IS NULL',
+      variables: [Variable.withString(await getDeviceId())],
+      updates: {_db.mediaIdentificationRuns},
+      updateKind: UpdateKind.update,
+    );
   }
 
   /// Stamp a fresh Hybrid Logical Clock onto the just-written entity row, if
@@ -1277,6 +1412,12 @@ class SyncRepository {
     if (table == 'dive_sites') return ' WHERE shared_library_id IS NULL';
     if (_librarySiteChildTables.contains(table)) {
       return ' WHERE site_id NOT IN (SELECT id FROM dive_sites '
+          'WHERE shared_library_id IS NOT NULL)';
+    }
+    // Library documents and their children (issue #4713).
+    if (table == 'documents') return ' WHERE shared_library_id IS NULL';
+    if (table == 'document_pages' || table == 'document_tags') {
+      return ' WHERE document_id NOT IN (SELECT id FROM documents '
           'WHERE shared_library_id IS NOT NULL)';
     }
     return '';
@@ -1669,12 +1810,26 @@ class SyncRepository {
 
   /// Clear all sync records (useful after full sync); with [markedBefore],
   /// only those marked before it (see [clearPendingRecords]).
-  Future<void> clearAllSyncRecords({int? markedBefore}) async {
+  ///
+  /// [keepConflicts] spares unresolved conflicts, whatever their age: they
+  /// are rows here until the diver resolves them, and the clear after a
+  /// sync that found none of its own used to take them with it.
+  Future<void> clearAllSyncRecords({
+    int? markedBefore,
+    bool keepConflicts = false,
+  }) async {
     try {
       final delete = _db.delete(_db.syncRecords);
-      if (markedBefore != null) {
-        delete.where((t) => t.updatedAt.isSmallerThanValue(markedBefore));
-      }
+      delete.where((t) {
+        Expression<bool> keep = const Constant(true);
+        if (markedBefore != null) {
+          keep = keep & t.updatedAt.isSmallerThanValue(markedBefore);
+        }
+        if (keepConflicts) {
+          keep = keep & t.syncStatus.equals('conflict').not();
+        }
+        return keep;
+      });
       await delete.go();
       _log.info('Cleared all sync records');
     } catch (e, stackTrace) {

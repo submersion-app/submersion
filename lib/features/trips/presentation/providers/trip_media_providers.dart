@@ -1,10 +1,11 @@
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/trips/data/repositories/trip_media_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip_gallery_group.dart';
 import 'package:submersion/features/trips/domain/entities/trip_media_preview.dart';
+import 'package:submersion/features/trips/domain/services/trip_gallery_groups.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 
 final tripMediaRepositoryProvider = Provider<TripMediaRepository>((ref) {
@@ -23,34 +24,31 @@ final tripMediaPreviewProvider =
       ref.invalidateSelfWhen(
         ref.watch(tripMediaRepositoryProvider).watchPreviewChanges(),
       );
-      final diveIds = await ref.watch(diveIdsForTripProvider(tripId).future);
-      if (diveIds.isEmpty) return TripMediaPreview.empty;
+      // Watched for its change ticks only: a trip with no dives still has
+      // the photos on the trip itself (issue #1746).
+      await ref.watch(diveIdsForTripProvider(tripId).future);
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
       return ref
           .watch(tripMediaRepositoryProvider)
           .getPreview(tripId, diverId: diverId);
     });
 
-/// Every media item of a trip, grouped by dive, for the gallery and the
-/// viewer. The whole gallery in memory, so it lives only while one of them is
-/// open. Previews read [tripMediaPreviewProvider] instead.
+/// Every media item of a trip, in the gallery's groups: each dive's, and
+/// between them the runs of the photos on the trip itself (issue #1746), in
+/// time order. The whole gallery in memory, so it lives only while the
+/// gallery or the viewer is open. Previews read [tripMediaPreviewProvider]
+/// instead.
 final mediaForTripProvider = FutureProvider.autoDispose
-    .family<Map<Dive, List<MediaItem>>, String>((ref, tripId) async {
+    .family<List<TripGalleryGroup>, String>((ref, tripId) async {
       ref.invalidateSelfWhen(
         ref.watch(mediaRepositoryProvider).watchMediaChanges(),
       );
       final dives = await ref.watch(divesForTripProvider(tripId).future);
-      if (dives.isEmpty) return {};
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
       final items = await ref
           .watch(tripMediaRepositoryProvider)
           .getMediaForTrip(tripId, diverId: diverId);
-
-      final byDiveId = <String, List<MediaItem>>{};
-      for (final item in items) {
-        (byDiveId[item.diveId!] ??= []).add(item);
-      }
-      return {for (final dive in dives) dive: ?byDiveId[dive.id]};
+      return buildTripGalleryGroups(dives: dives, items: items);
     });
 
 /// Total media count for a trip (for badges/headers).
@@ -66,9 +64,9 @@ final mediaCountForTripProvider = FutureProvider.family<int, String>((
 /// Used for trip-scoped photo viewer navigation.
 final flatMediaListForTripProvider = FutureProvider.autoDispose
     .family<List<MediaItem>, String>((ref, tripId) async {
-      final mediaByDive = await ref.watch(mediaForTripProvider(tripId).future);
+      final groups = await ref.watch(mediaForTripProvider(tripId).future);
 
-      final allMedia = mediaByDive.values.expand((list) => list).toList();
+      final allMedia = [for (final group in groups) ...group.items];
 
       allMedia.sort(compareMediaChronologically);
 

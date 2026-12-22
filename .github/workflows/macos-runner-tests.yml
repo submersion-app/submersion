@@ -4,7 +4,9 @@
 # renderer override that keeps Intel Macs on Skia (#3531) against the pinned
 # Flutter version, so a Flutter bump that renames the overridden selector
 # fails here. They also pin what arms the quit watchdog (#4115), which once
-# stopped running without anything failing.
+# stopped running without anything failing. They also pin how Check for
+# Updates waits out a background Sparkle session in the vendored
+# auto_updater_macos (#5346).
 
 name: macOS Runner Tests
 
@@ -14,6 +16,7 @@ on:
     paths:
       - 'macos/Runner/**'
       - 'macos/RunnerTests/**'
+      - 'packages/auto_updater_macos/**'
       - 'macos/Runner.xcodeproj/**'
       - '.github/flutter-version.txt'
       - '.github/workflows/macos-runner-tests.yml'
@@ -23,6 +26,7 @@ on:
     paths:
       - 'macos/Runner/**'
       - 'macos/RunnerTests/**'
+      - 'packages/auto_updater_macos/**'
       - 'macos/Runner.xcodeproj/**'
       - '.github/flutter-version.txt'
       - '.github/workflows/macos-runner-tests.yml'

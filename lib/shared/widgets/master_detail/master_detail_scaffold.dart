@@ -11,6 +11,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_form_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_route_scope.dart';
+import 'package:submersion/shared/widgets/master_detail/master_detail_summary_scope.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
@@ -466,6 +467,10 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
             selectedId != null &&
             widget.editBuilder != null);
 
+    // Mirrors _DetailPane._buildContent: the summary shows when no form is
+    // rendered and nothing is selected.
+    final showsSummary = !isEditingDetail && selectedId == null;
+
     if (!isDesktop) {
       // Mobile: Just show the master pane with Scaffold
       return Scaffold(
@@ -513,10 +518,17 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
                       onNotification: _onMasterScroll,
                       child: MasterDetailFormScope(
                         isFormOpen: isEditingDetail,
-                        child: widget.masterBuilder(
-                          context,
-                          _onItemSelected,
-                          selectedId,
+                        // The list's own title goes back to the summary
+                        // while the pane shows anything else (#5330).
+                        child: MasterDetailSummaryScope(
+                          showSummary: showsSummary
+                              ? null
+                              : () => _onItemSelected(null),
+                          child: widget.masterBuilder(
+                            context,
+                            _onItemSelected,
+                            selectedId,
+                          ),
                         ),
                       ),
                     ),
@@ -544,7 +556,6 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
                         summaryBuilder: widget.summaryBuilder,
                         editBuilder: widget.editBuilder,
                         createBuilder: widget.createBuilder,
-                        onClose: () => _onItemSelected(null),
                         onSaved: _onSaved,
                         onCancel: _onCancel,
                         detailScrollOffset: _detailScrollOffset,
@@ -650,7 +661,6 @@ class _DetailPane extends StatelessWidget {
     VoidCallback onCancel,
   )?
   createBuilder;
-  final VoidCallback onClose;
   final void Function(String savedId) onSaved;
   final VoidCallback onCancel;
 
@@ -665,7 +675,6 @@ class _DetailPane extends StatelessWidget {
     required this.mode,
     required this.detailBuilder,
     required this.summaryBuilder,
-    required this.onClose,
     required this.onSaved,
     required this.onCancel,
     required this.detailScrollOffset,

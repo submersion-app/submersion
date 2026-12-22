@@ -319,6 +319,49 @@ void main() {
     );
   });
 
+  test('the current medical clearance is the diver\'s latest, and follows '
+      'a renewal (#4994)', () async {
+    final c = container();
+    final sub = c.listen(currentMedicalClearanceProvider, (_, _) {});
+    addTearDown(sub.close);
+    expect(await c.read(currentMedicalClearanceProvider.future), isNull);
+    final now = DateTime.now();
+    DateTime day(int offset) => DateTime(now.year, now.month, now.day + offset);
+    final mutations = c.read(documentMutationsProvider);
+    await mutations.save(
+      doc(DocumentType.medicalClearance, day(-400), 'old'),
+      const [],
+    );
+    await mutations.save(
+      doc(DocumentType.permit, day(900), 'permit'),
+      const [],
+    );
+    expect(
+      (await c.read(currentMedicalClearanceProvider.future))?.title,
+      'old',
+    );
+    await mutations.save(
+      doc(DocumentType.medicalClearance, day(300), 'renewed'),
+      const [],
+    );
+    await pumpEventQueue();
+    expect(
+      (await c.read(currentMedicalClearanceProvider.future))?.title,
+      'renewed',
+    );
+  });
+
+  test('an undated clearance is still the current one (#4994)', () async {
+    final c = container();
+    await c
+        .read(documentMutationsProvider)
+        .save(doc(DocumentType.medicalClearance, null, 'undated'), const []);
+    expect(
+      (await c.read(currentMedicalClearanceProvider.future))?.title,
+      'undated',
+    );
+  });
+
   test('deleting a clearance re-arms the diver\'s clearances; deleting '
       'another type re-arms nothing', () async {
     final scheduler = _RecordingScheduler();

@@ -39,6 +39,21 @@ void main() {
       expect(metricFormatter.formatTankVolume(11.16, 207.0), '11.2 L');
     });
 
+    test('literDecimals overrides the metric decimals, imperial unchanged', () {
+      expect(
+        metricFormatter.formatTankVolume(11.14, 207.0, literDecimals: 2),
+        '11.14 L',
+      );
+      expect(
+        metricFormatter.formatTankVolume(11.1, 207.0, literDecimals: 2),
+        '11.1 L',
+      );
+      expect(
+        imperialFormatter.formatTankVolume(11.14, 207.0, literDecimals: 2),
+        imperialFormatter.formatTankVolume(11.14, 207.0),
+      );
+    });
+
     test('a small bottle keeps two decimals (#4243)', () {
       // A drysuit's 0.85 L argon bottle is not a 0.8 L one.
       expect(metricFormatter.formatTankVolume(0.85, 200.0), '0.85 L');

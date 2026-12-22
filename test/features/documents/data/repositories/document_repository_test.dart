@@ -539,6 +539,17 @@ void main() {
     },
   );
 
+  // Issue #5272: a record's card and a sync write a document's links alone.
+  test('an owner link change notifies watchers', () async {
+    final changed = repo.watchChanges().first;
+    await db.customUpdate(
+      'DELETE FROM document_owner_links',
+      updates: {db.documentOwnerLinks},
+      updateKind: UpdateKind.delete,
+    );
+    await expectLater(changed.timeout(const Duration(seconds: 2)), completes);
+  });
+
   test('a certification change notifies watchers', () async {
     // The list derives a certification owner's title from its row, so an
     // edit to the certification must refresh it (#3366).

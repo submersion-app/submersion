@@ -11,12 +11,12 @@ const _perItemAttrKeys = {
   EquipmentAttrKeys.installedDate,
 };
 
-/// The item the Clone form starts from (issue #3184): [source] with no id,
+/// The item a clone starts from (issue #3184): [source] with no id,
 /// owner or creation time (the save assigns them), the name from [copyName],
 /// no serial number, none of the frozen legacy service fields, and without
 /// the per-item attributes above, nor any system attribute: a passport id
 /// names one physical item, so a clone starts untagged (issue #2652).
-/// Everything else on the form is kept.
+/// Everything else is kept.
 ///
 /// Every attribute leaves the source's rows behind: saveAttributes upserts a
 /// custom field by its id, so a kept id would move the original's field onto
@@ -49,5 +49,12 @@ EquipmentItem cloneFormSeed(
     customReminderEnabled: source.customReminderEnabled,
     customReminderDays: source.customReminderDays,
     parentEquipmentId: source.parentEquipmentId,
+    // A clone is the same model, so it keeps the catalogue link and the
+    // answers about it (issue #5118).
+    catalogueId: source.catalogueId,
+    catalogueAnswers: source.catalogueAnswers,
+    // With the retailer name it stands beside (issue #5140).
+    sellerBuddyId: source.sellerBuddyId,
+    sellerDiveCenterId: source.sellerDiveCenterId,
   );
 }

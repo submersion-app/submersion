@@ -1075,9 +1075,11 @@ it never pre-places a first stop at all.
 Travel between stops rarely takes a whole number of minutes (3 m at 6 m/min
 is thirty seconds), so every stop used to start and end at odd seconds and a
 slate could not be read against a watch. `SchedulePolicy.snapStopsToWholeMinutes`
-extends each held stop so it ends on a whole minute of the ascent clock: the
-stop absorbs the odd seconds of the leg that led to it, at most 59 s more per
-stop, always in the conservative direction. Subsurface does the same (its
+extends each held stop so it ends on a whole minute of the dive clock (#5160;
+it counted from the start of the ascent before, so a descent's odd seconds
+carried into every leave time): the stop absorbs the odd seconds of the leg
+that led to it, at most 59 s more per stop, always in the conservative
+direction. Subsurface does the same (its
 first stop chunk is `DECOTIMESTEP - clock % DECOTIMESTEP`).
 
 The flag is off by default, so live TTS in the dive log and on the profile

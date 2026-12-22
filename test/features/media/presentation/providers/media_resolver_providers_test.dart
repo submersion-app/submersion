@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' show Size;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,12 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
+import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:path/path.dart' as p;
+import 'package:submersion/features/media/data/media_cache_settings.dart';
+import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 
 /// Stub diagnostics service used to drive the FutureProvider tests in this
 /// file. We override `localFilesDiagnosticsServiceProvider` so the providers
@@ -198,6 +206,114 @@ void main() {
   // device is pinned: left to the host, the library is there on macOS and
   // missing on the Linux runners, so the same test passed here and failed
   // in CI (#4182).
+  // Photos thumbnails were held in a fixed 32 MB, about what the grid keeps
+  // built at its smallest size, so scrolling back a few screens fetched them
+  // from the photo library again (issue #5332).
+  group('galleryThumbnailCacheProvider byte budget', () {
+    test('is a quarter of the in-memory cache size', () {
+      final container = ProviderContainer(
+        overrides: [
+          mediaCacheSettingsProvider.overrideWith(
+            (ref) => MediaCacheSettingsNotifier.unstored(
+              settings: const MediaCacheSettings(memoryCacheMb: 256),
+              applyMemoryCap: (_) {},
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(galleryThumbnailCacheProvider).maxBytes,
+        64 * 1024 * 1024,
+      );
+    });
+
+    test('never falls below the 32 MB it always had', () {
+      final container = ProviderContainer(
+        overrides: [
+          mediaCacheSettingsProvider.overrideWith(
+            (ref) => MediaCacheSettingsNotifier.unstored(
+              settings: const MediaCacheSettings(memoryCacheMb: 64),
+              applyMemoryCap: (_) {},
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(galleryThumbnailCacheProvider).maxBytes,
+        32 * 1024 * 1024,
+      );
+    });
+
+    test('follows a change of the setting without a new cache', () async {
+      final container = ProviderContainer(
+        overrides: [
+          mediaCacheSettingsProvider.overrideWith(
+            (ref) =>
+                MediaCacheSettingsNotifier.unstored(applyMemoryCap: (_) {}),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final cache = container.read(galleryThumbnailCacheProvider);
+
+      await container
+          .read(mediaCacheSettingsProvider.notifier)
+          .setMemoryCacheMb(512);
+
+      expect(
+        identical(container.read(galleryThumbnailCacheProvider), cache),
+        isTrue,
+      );
+      expect(cache.maxBytes, 128 * 1024 * 1024);
+    });
+  });
+
+  // The disk copies are what keeps a Photos library smooth to scroll (issue
+  // #5332); dropping them from the provider would pass every resolver test.
+  test('platformGalleryResolverProvider serves tiles from the disk '
+      'copies', () async {
+    final dir = Directory.systemTemp.createTempSync('provider_copies');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final copy = File(p.join(dir.path, 'copy.jpg'))..writeAsBytesSync([1]);
+    final container = ProviderContainer(
+      overrides: [
+        deviceCapabilitiesProvider.overrideWithValue(
+          DeviceCapabilities.web.copyWith(devicePhotoLibrary: true),
+        ),
+        photoPickerServiceProvider.overrideWithValue(
+          _StubPicker(supportsGalleryBrowsing: true),
+        ),
+        galleryDiskThumbnailsProvider.overrideWithValue(_OneCopy(copy)),
+        // The check behind the copy answers here and now, so it does not
+        // reach the process-wide cache database after the test.
+        assetResolutionServiceProvider.overrideWithValue(_DeniedResolution()),
+      ],
+    );
+    addTearDown(container.dispose);
+    final resolver = container.read(platformGalleryResolverProvider);
+
+    final data = await resolver.resolveTileThumbnail(
+      MediaItem(
+        id: 'g1',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.platformGallery,
+        platformAssetId: 'A',
+        takenAt: DateTime(2026),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+      target: const Size(400, 400),
+    );
+
+    expect(data, isA<FileData>());
+    expect((data as FileData).file.path, copy.path);
+    await resolver.originChecks;
+  });
+
   group('platformGalleryResolverProvider photo library wiring', () {
     for (final (deviceLibrary, browses) in [
       (true, true),
@@ -241,4 +357,23 @@ void main() {
       });
     }
   });
+}
+
+/// Disk copies holding [copy] for every request, writing nothing.
+class _OneCopy extends GalleryDiskThumbnails {
+  _OneCopy(this.copy)
+    : super(store: () async => throw StateError('no cache database'));
+
+  final File copy;
+
+  @override
+  Future<File?> cached(MediaItem item, int width, int height) async => copy;
+}
+
+/// Asset resolution that answers every row with access denied, touching
+/// no database.
+class _DeniedResolution extends Fake implements AssetResolutionService {
+  @override
+  Future<ResolutionResult> resolveAssetId(MediaItem item) async =>
+      const ResolutionResult(status: ResolutionStatus.accessDenied);
 }

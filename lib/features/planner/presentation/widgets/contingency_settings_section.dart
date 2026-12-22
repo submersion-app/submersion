@@ -7,6 +7,8 @@ import 'package:submersion/features/dive_planner/presentation/providers/dive_pla
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/turn_rule_choice.dart';
+import 'package:submersion/features/planner/presentation/widgets/turn_rule_choice_label.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
@@ -24,6 +26,13 @@ class ContingencySettingsSection extends ConsumerStatefulWidget {
 class _ContingencySettingsSectionState
     extends ConsumerState<ContingencySettingsSection> {
   late final TextEditingController _fractionController;
+
+  /// The plan whose diver picked Custom, or typed into its fraction field
+  /// (issue #5498): keep its dropdown on Custom, with the field showing,
+  /// even while the stored fraction equals a preset's, so typing 0.25 does
+  /// not snap it to Quarters and take the field away mid-entry. Held by plan
+  /// id, so another plan loaded into this section shows its own choice.
+  String? _customPinnedPlanId;
 
   @override
   void initState() {
@@ -47,26 +56,53 @@ class _ContingencySettingsSectionState
     final notifier = ref.read(divePlanNotifierProvider.notifier);
     final l10n = context.l10n;
 
-    // domain.TurnPressureRule.off is the explicit "no tracking" choice
-    // (reuses the pre-existing "None" wording); a `null` rule is the unset
-    // state and shows the diver's Settings default instead (issue #3552),
-    // which may itself resolve to "None".
-    String concreteRuleLabel(domain.TurnPressureRule rule) => switch (rule) {
-      domain.TurnPressureRule.off => l10n.plannerCanvas_turnRule_none,
-      domain.TurnPressureRule.allUsable =>
-        l10n.plannerCanvas_turnRule_allUsable,
-      domain.TurnPressureRule.halves => l10n.plannerCanvas_turnRule_halves,
-      domain.TurnPressureRule.thirds => l10n.plannerCanvas_turnRule_thirds,
-      domain.TurnPressureRule.custom => l10n.plannerCanvas_turnRule_custom,
-    };
+    // TurnRuleChoice.off is the explicit "no tracking" choice; a null choice
+    // is the unset state and shows the diver's Settings default instead
+    // (issue #3552), which may itself resolve to "None". Quarters and sixths
+    // are presets of Custom (issue #5498).
     final settingsDefaultRule = ref.watch(plannerTurnPressureRuleProvider);
-    String ruleLabel(domain.TurnPressureRule? rule) => rule == null
-        ? l10n.divePlanner_label_defaultWithValue(
-            settingsDefaultRule == null
-                ? l10n.plannerCanvas_turnRule_none
-                : concreteRuleLabel(settingsDefaultRule),
-          )
-        : concreteRuleLabel(rule);
+    final settingsDefaultFraction = ref.watch(
+      plannerTurnPressureFractionProvider,
+    );
+    String choiceLabel(TurnRuleChoice? choice) {
+      if (choice != null) return turnRuleChoiceLabel(l10n, choice);
+      final fallback = TurnRuleChoice.fromStored(
+        settingsDefaultRule,
+        settingsDefaultFraction,
+      );
+      return l10n.divePlanner_label_defaultWithValue(
+        fallback == null
+            ? l10n.plannerCanvas_turnRule_none
+            : turnRuleChoiceLabel(l10n, fallback),
+      );
+    }
+
+    final storedChoice = TurnRuleChoice.fromStored(
+      state.turnPressureRule,
+      state.turnPressureFraction,
+    );
+    final choice =
+        _customPinnedPlanId == state.id &&
+            state.turnPressureRule == domain.TurnPressureRule.custom
+        ? TurnRuleChoice.custom
+        : storedChoice;
+
+    void pick(TurnRuleChoice? picked) {
+      setState(
+        () => _customPinnedPlanId = picked == TurnRuleChoice.custom
+            ? state.id
+            : null,
+      );
+      if (picked == null) {
+        notifier.updateContingencies(clearTurnRule: true);
+        return;
+      }
+      final preset = picked.presetFraction;
+      if (preset != null) {
+        _fractionController.text = formatRoundedForInput(preset, 2);
+      }
+      notifier.updateContingencies(turnRule: picked.rule, turnFraction: preset);
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -118,8 +154,11 @@ class _ContingencySettingsSectionState
           Row(
             children: [
               Expanded(
-                child: DropdownButtonFormField<domain.TurnPressureRule?>(
-                  initialValue: state.turnPressureRule,
+                child: DropdownButtonFormField<TurnRuleChoice?>(
+                  // Keyed by the choice: initialValue is read once, and a
+                  // preset typed into the custom field changes it from below.
+                  key: ValueKey(choice),
+                  initialValue: choice,
                   isExpanded: true,
                   decoration: InputDecoration(
                     labelText: l10n.plannerCanvas_contingency_turnRule,
@@ -127,24 +166,22 @@ class _ContingencySettingsSectionState
                     border: const OutlineInputBorder(),
                   ),
                   items: [
-                    for (final rule in <domain.TurnPressureRule?>[
+                    for (final option in <TurnRuleChoice?>[
                       null,
-                      ...domain.TurnPressureRule.values,
+                      ...TurnRuleChoice.values,
                     ])
                       DropdownMenuItem(
-                        value: rule,
+                        value: option,
                         child: Text(
-                          ruleLabel(rule),
+                          choiceLabel(option),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                   ],
-                  onChanged: (rule) => rule == null
-                      ? notifier.updateContingencies(clearTurnRule: true)
-                      : notifier.updateContingencies(turnRule: rule),
+                  onChanged: pick,
                 ),
               ),
-              if (state.turnPressureRule == domain.TurnPressureRule.custom) ...[
+              if (choice == TurnRuleChoice.custom) ...[
                 const SizedBox(width: 8),
                 Expanded(
                   child: NumberField(
@@ -158,6 +195,9 @@ class _ContingencySettingsSectionState
                       if (read is! NumberValue) return;
                       final parsed = read.value;
                       if (parsed <= 0 || parsed > 1) return;
+                      if (_customPinnedPlanId != state.id) {
+                        setState(() => _customPinnedPlanId = state.id);
+                      }
                       notifier.updateContingencies(turnFraction: parsed);
                     },
                   ),

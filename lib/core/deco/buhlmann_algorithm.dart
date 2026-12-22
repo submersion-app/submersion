@@ -417,12 +417,16 @@ class BuhlmannAlgorithm {
   /// [fHe] is helium fraction for ascent gas.
   /// [ascentGas] optional multi-gas plan; omit for single-gas behavior.
   /// Returns list of [DecoStop] required.
+  /// [clockStartSeconds] is the dive's runtime when the ascent starts: a
+  /// snapped stop ends on a whole minute of the dive, not of the ascent
+  /// (#5160).
   List<DecoStop> calculateDecoSchedule({
     required double currentDepth,
     double fN2 = airN2Fraction,
     double fHe = 0.0,
     AscentGasPlan? ascentGas,
     SchedulePolicy? policy,
+    int clockStartSeconds = 0,
   }) {
     final plan = ascentGas ?? FixedAscentGas(fN2: fN2, fHe: fHe);
     final p = policy ?? _defaultPolicy();
@@ -550,11 +554,12 @@ class BuhlmannAlgorithm {
           );
       if (p.snapStopsToWholeMinutes && stopTime > 0 && !gasSwitchOnly) {
         // The stop absorbs the odd seconds of the leg that led to it, so it
-        // ends on a whole minute of the ascent clock. Only a decompression
+        // ends on a whole minute of the dive clock. Only a decompression
         // stop that is actually held snaps: a level cleared on arrival is not
         // a stop, and a switch stop is held for exactly as long as the diver
         // asked, the next deco stop absorbing its odd seconds instead.
-        stopTime += (60 - (arrivalSeconds + stopTime) % 60) % 60;
+        stopTime +=
+            (60 - (clockStartSeconds + arrivalSeconds + stopTime) % 60) % 60;
       }
 
       if (stopTime > 0) {
@@ -989,6 +994,8 @@ class BuhlmannAlgorithm {
   /// [fN2] is nitrogen fraction for ascent gas.
   /// [fHe] is helium fraction for ascent gas.
   /// [ascentGas] optional multi-gas plan; omit for single-gas behavior.
+  /// [clockStartSeconds] is the dive's runtime when the ascent starts, which
+  /// a snapping [policy] lines its stops up with (#5160).
   /// Returns TTS in seconds.
   int calculateTts({
     required double currentDepth,
@@ -996,6 +1003,7 @@ class BuhlmannAlgorithm {
     double fHe = 0.0,
     AscentGasPlan? ascentGas,
     SchedulePolicy? policy,
+    int clockStartSeconds = 0,
   }) {
     final plan = ascentGas ?? FixedAscentGas(fN2: fN2, fHe: fHe);
     final p = policy ?? _defaultPolicy();
@@ -1003,6 +1011,7 @@ class BuhlmannAlgorithm {
       currentDepth: currentDepth,
       ascentGas: plan,
       policy: policy,
+      clockStartSeconds: clockStartSeconds,
     );
 
     int tts = 0;

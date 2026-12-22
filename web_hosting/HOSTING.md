@@ -7,9 +7,10 @@ folder to any web host that serves files, open its address, and connect the
 store you already sync with.
 
 You do not need to host it to use it: Submersion serves its own copy at
-<https://web.submersion.app>, the one site that can open the Google Drive
-library the installed apps sync to. Host your own when you want the app at
-an address you control.
+<https://web.submersion.app>, and every beta at
+<https://beta.web.submersion.app>, the two sites that can open the Google
+Drive library the installed apps sync to. Host your own when you want the
+app at an address you control.
 
 The user guide for the web app, with the connection steps for each store,
 is at <https://submersion.app/guide/#/web-app> (source:
@@ -85,7 +86,7 @@ Push the folder to a Pages branch or folder. GitHub Pages cannot send custom
 headers, so the app runs on the slower storage path described above; it is
 otherwise complete. Project sites live under a sub-path
 (`https://you.github.io/repo/`): build with
-`--base-href /repo/` (see `scripts/build_web.sh` in the repository) or use a
+`--base-href /repo/` (see `scripts/web/build_web.sh` in the repository) or use a
 user site at the root.
 
 ### An S3 website bucket

@@ -149,6 +149,16 @@ class Sighting extends Equatable {
   final int count;
   final String notes;
 
+  /// When in the dive the diver saw it, in seconds from the dive start, or
+  /// null for no time (issue #5092). Its depth is read from the profile.
+  final int? seenAtSeconds;
+
+  /// Stored sightings of the dive that an edit not saved yet merged into
+  /// this one (issue #5884). The list shows the merge at once; Save then
+  /// merges the rows in the store, their photo tags included. Never stored:
+  /// a sighting read from the store has none.
+  final Set<String> mergedSightingIds;
+
   const Sighting({
     required this.id,
     required this.diveId,
@@ -158,11 +168,15 @@ class Sighting extends Equatable {
     this.abundance = SightingAbundance.seen,
     this.count = 1,
     this.notes = '',
+    this.seenAtSeconds,
+    this.mergedSightingIds = const {},
   });
 
   /// [abundance] and [count] together.
   SightingAmount get amount => (abundance: abundance, count: count);
 
+  /// A copy with the fields given. [clearSeenAt] drops the time, which a
+  /// null [seenAtSeconds] cannot say.
   Sighting copyWith({
     String? id,
     String? diveId,
@@ -172,6 +186,9 @@ class Sighting extends Equatable {
     SightingAbundance? abundance,
     int? count,
     String? notes,
+    int? seenAtSeconds,
+    bool clearSeenAt = false,
+    Set<String>? mergedSightingIds,
   }) {
     return Sighting(
       id: id ?? this.id,
@@ -182,6 +199,8 @@ class Sighting extends Equatable {
       abundance: abundance ?? this.abundance,
       count: count ?? this.count,
       notes: notes ?? this.notes,
+      seenAtSeconds: clearSeenAt ? null : seenAtSeconds ?? this.seenAtSeconds,
+      mergedSightingIds: mergedSightingIds ?? this.mergedSightingIds,
     );
   }
 
@@ -195,5 +214,7 @@ class Sighting extends Equatable {
     abundance,
     count,
     notes,
+    seenAtSeconds,
+    mergedSightingIds,
   ];
 }

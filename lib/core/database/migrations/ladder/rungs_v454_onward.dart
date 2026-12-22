@@ -1,0 +1,84 @@
+part of '../app_database_migrations.dart';
+
+/// The rungs that take a database to schema version 454 and above.
+///
+/// New rungs are appended here. When this file nears 800 lines, give
+/// it a closed range like its neighbours and start the next one.
+///
+/// A rung that rewrites stored values in place (not one that only adds
+/// columns or copies them) lists the column in `changeLogRewrittenColumns`,
+/// so a revert will not put back a value from before the rewrite.
+extension RungsFromV454 on AppDatabase {
+  Future<void> _rungsFromV454(
+    Migrator m,
+    int from,
+    Future<void> Function() reportProgress,
+  ) async {
+    // v454 (issue #5734): certifications.credential_card_numbers, nullable,
+    // re-asserted in beforeOpen. The floor does not move. A database a build
+    // already took to 456 or 457 never runs it and gets the column from the
+    // backstop.
+    if (from < 454) await _assertCertificationCredentialCardNumbersColumn();
+    if (from < 454) await reportProgress();
+
+    // v456 (issue #5844): diver_settings.marine_life_naming_level, its own
+    // sync clock and the mark of a level carried over from an old
+    // preference. Nullable, no backfill (each device adopts its own pref on
+    // load), re-asserted in beforeOpen. The floor does not move. Numbered
+    // 456: main holds 453 (#5851), and open #5737 claims 454 and #5738 and
+    // #5850 455.
+    if (from < 456) await _assertMarineLifeNamingLevelColumn();
+    if (from < 456) await reportProgress();
+
+    // v457: connected_accounts.provider_account_id, the provider's own id
+    // for the account a row signed in to (a Dropbox account_id), so a
+    // sign-in is checked by account rather than by email. Additive and
+    // nullable, no backfill here (DropboxAccountIdBackfill records it while
+    // a token works: after a completed sync, or at launch on a device with
+    // no sync backend); re-asserted in beforeOpen through
+    // _assertConnectedAccountsSchema. The floor does not move. Renumbered
+    // from 450, 453 and then 455 as main passed them (#5836, #5853, #5844):
+    // a database past a rung never runs it. Numbered 457: open #5737 claims
+    // 454 and #5738 455.
+    if (from < 457) await _assertConnectedAccountsSchema();
+    if (from < 457) await reportProgress();
+
+    // v458 (issue #5940): diver_settings.dive_detail_order_customised,
+    // whether the diver arranged the Dive Details cards. Not null, default
+    // false, no backfill: a diver from before it is judged by whether the
+    // saved order is a shipped default (dive_detail_section_defaults.dart).
+    // Re-asserted in beforeOpen; the floor does not move. Numbered 458: main
+    // holds 457, and open #5737 claims 454 and #5738 455.
+    if (from < 458) await _assertDiveDetailOrderCustomisedColumn();
+    if (from < 458) await reportProgress();
+
+    // v459 (issue #5735): VDST's own course list. more_agencies_refresher
+    // loses 'vdst', now covered by vdst_refresher, and the built-in
+    // specialty currency rules gain VDST's rebreather, cavern and
+    // decompression courses. Built-in rules' scopes; the floor does not
+    // move. Renumbered from 455 and then 458 as main passed them (#5844,
+    // #5850, #5940): a database past a rung never runs it.
+    if (from < 459) await _applyVdstCourseListToCurrencyRules();
+    if (from < 459) await reportProgress();
+
+    // v460 (issue #5912): courses.cost and courses.cost_currency, what the
+    // diver paid for a course. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 460) await _assertCourseCostColumns();
+    if (from < 460) await reportProgress();
+
+    // v462 (issue #5887): media_diver_dismissals, the found divers the
+    // diver asked not to be asked about. A new synced table, re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 458 and then 460
+    // as main passed 458 and 459 (#5940, #5735): a database past a rung
+    // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
+    if (from < 462) await _assertMediaDiverDismissalSchema();
+    if (from < 462) await reportProgress();
+
+    // v463: local active-energy candidates and HealthKit export receipts.
+    // These tables are local-only and re-asserted in beforeOpen; the floor
+    // does not move.
+    if (from < 463) await _assertDiveEnergyTables();
+    if (from < 463) await reportProgress();
+  }
+}

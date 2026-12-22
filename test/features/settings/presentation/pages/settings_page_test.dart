@@ -43,18 +43,19 @@ import 'package:submersion/features/settings/presentation/pages/language_setting
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/data_tools_page.dart';
 import 'package:submersion/features/settings/presentation/about_links.dart';
+import 'package:submersion/features/settings/presentation/pages/currencies_page.dart';
 import 'package:submersion/features/settings/presentation/pages/settings_page.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_list_content.dart';
 import 'package:submersion/features/settings/presentation/pages/decompression_settings_page.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/map_style.dart';
-import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/matching/site_match_sensitivity.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_location_backfill_service.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_location_backfill_provider.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
@@ -70,6 +71,7 @@ import 'package:submersion/features/settings/presentation/widgets/appearance_set
 import 'package:submersion/features/settings/presentation/widgets/nav_customization_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
+import 'package:submersion/core/constants/profile_zoom_mode.dart';
 
 import '../../../../support/fake_app_settings_repository.dart';
 
@@ -84,9 +86,9 @@ class _RecordingBackfill extends StateNotifier<BackfillState>
   final List<SiteLocationLookupMode> counted = [];
 
   @override
-  Future<List<DiveSite>> findCandidates(SiteLocationLookupMode mode) async {
+  Future<BackfillCandidates> findCandidates(SiteLocationLookupMode mode) async {
     counted.add(mode);
-    return const [];
+    return const BackfillCandidates(sites: []);
   }
 
   @override
@@ -101,6 +103,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
   _MockSettingsNotifier([AppSettings? initial])
     : super(initial ?? const AppSettings());
+
+  @override
+  Future<void> reload() async {}
 
   /// Already "loaded": the mock's state is supplied up front.
   @override
@@ -233,12 +238,24 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(defaultShowComputerRmv: value);
 
   @override
+  Future<void> setDefaultShowDecoZone(bool value) async =>
+      state = state.copyWith(defaultShowDecoZone: value);
+
+  @override
+  Future<void> setDefaultShowTrim(bool value) async =>
+      state = state.copyWith(defaultShowTrim: value);
+
+  @override
   Future<void> setO2CellUnit(O2CellUnit value) async =>
       state = state.copyWith(o2CellUnit: value);
 
   @override
   Future<void> setCounterdiffusionShowAll(bool value) async =>
       state = state.copyWith(counterdiffusionShowAll: value);
+
+  @override
+  Future<void> setHapticFeedbackEnabled(bool value) async =>
+      state = state.copyWith(hapticFeedbackEnabled: value);
 
   @override
   Future<void> setDefaultShowGtr(bool value) async =>
@@ -290,18 +307,30 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setDefaultCurrency(String currencyCode) async =>
       state = state.copyWith(defaultCurrency: currencyCode);
+
+  @override
+  Future<void> setPreferredCurrencyCodes(List<String> codes) async =>
+      state = state.copyWith(
+        preferredCurrencyCodes: normalizePreferredCurrencyCodes(codes),
+      );
+
   @override
   Future<void> setVisibilityScale({
-    required VisibilityScalePreset preset,
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
     double? excellentM,
     double? goodM,
     double? moderateM,
-  }) async => state = state.copyWith(
-    visibilityScalePreset: preset,
-    visibilityScaleExcellentM: excellentM,
-    visibilityScaleGoodM: goodM,
-    visibilityScaleModerateM: moderateM,
-  );
+  }) async {
+    state = state.withVisibilityScale(
+      waterType: waterType,
+      preset: preset,
+      excellentM: excellentM,
+      goodM: goodM,
+      moderateM: moderateM,
+    );
+  }
+
   @override
   Future<void> setAltitudeUnit(AltitudeUnit unit) async =>
       state = state.copyWith(altitudeUnit: unit);
@@ -351,6 +380,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setApplyDefaultTankToImports(bool value) async =>
       state = state.copyWith(applyDefaultTankToImports: value);
   @override
+  Future<void> setSuggestRegulatorFromLastDive(bool value) async =>
+      state = state.copyWith(suggestRegulatorFromLastDive: value);
+  @override
   Future<void> setGfLow(int value) async =>
       state = state.copyWith(gfLow: value);
   @override
@@ -399,9 +431,11 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     required double setpointLow,
     required double setpointHigh,
     required double diluentModPpO2,
+    double? setpointSwitchDepth,
   }) async => state = state.copyWith(
     ccrSetpointLow: setpointLow,
     ccrSetpointHigh: setpointHigh,
+    ccrSetpointSwitchDepth: setpointSwitchDepth,
     ccrDiluentModPpO2: diluentModPpO2,
   );
   @override
@@ -448,25 +482,18 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   }
 
   @override
-  Future<void> setHomeCardEnabled(String cardId, bool enabled) async {
-    final hidden = {...state.hiddenHomeCards};
-    if (enabled) {
-      hidden.remove(cardId);
-    } else {
-      hidden.add(cardId);
-    }
-    state = state.copyWith(hiddenHomeCards: hidden);
-  }
-
-  @override
-  Future<void> setHomeCardOrder(List<String> order) async =>
-      state = state.copyWith(homeCardOrder: order);
-
-  @override
-  Future<void> resetHomeCards() async => state = state.copyWith(
-    homeCardOrder: const <String>[],
-    hiddenHomeCards: const <String>{},
+  Future<void> setHomePanelLayout({
+    required List<String> order,
+    required Set<String> hidden,
+  }) async => state = state.copyWith(
+    homePanelOrder: order,
+    hiddenHomePanels: hidden,
+    homeQuickActionsPlaced: true,
   );
+
+  @override
+  Future<void> setHiddenHomeKeyNumbers(Set<String> hidden) async =>
+      state = state.copyWith(hiddenHomeKeyNumbers: hidden);
 
   @override
   Future<void> setSafetyRuleEnabled(SafetyRuleId rule, bool enabled) async {
@@ -711,6 +738,12 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setMapStyle(MapStyle style) async =>
       state = state.copyWith(mapStyle: style);
   @override
+  Future<void> setMapSeamarks(bool value) async =>
+      state = state.copyWith(mapSeamarks: value);
+  @override
+  Future<void> setMapNoaaCharts(bool value) async =>
+      state = state.copyWith(mapNoaaCharts: value);
+  @override
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) async =>
       state = state.copyWith(siteMatchSensitivity: value);
   @override
@@ -756,6 +789,19 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowCountryFlags(bool value) async =>
       state = state.copyWith(showCountryFlags: value);
+  @override
+  Future<void> setShowDiveCountryFlags(bool value) async =>
+      state = state.copyWith(showDiveCountryFlags: value);
+  @override
+  Future<void> setShowBuddyCountryFlags(bool value) async =>
+      state = state.copyWith(showBuddyCountryFlags: value);
+  @override
+  Future<void> setShowTripCountryFlags(bool value) async =>
+      state = state.copyWith(showTripCountryFlags: value);
+
+  @override
+  Future<void> setShowDiveCenterCountryFlags(bool value) async =>
+      state = state.copyWith(showDiveCenterCountryFlags: value);
   @override
   Future<void> setTissueColorScheme(TissueColorScheme scheme) async =>
       state = state.copyWith(tissueColorScheme: scheme);
@@ -892,6 +938,13 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     List<DiveDetailSectionConfig> sections,
   ) async => state = state.copyWith(diveDetailSections: sections);
   @override
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) async => state = state.copyWith(
+    diveDetailSections: sections,
+    diveDetailOrderCustomised: true,
+  );
+  @override
   Future<void> resetDiveDetailSections() async =>
       state = state.copyWith(clearDiveDetailSections: true);
   @override
@@ -921,6 +974,31 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(clearSiteDetailSections: true);
 
   @override
+  Future<void> setEquipmentDetailSections(
+    List<EquipmentDetailSectionConfig> sections,
+  ) async => state = state.copyWith(equipmentDetailSections: sections);
+
+  @override
+  Future<void> resetEquipmentDetailSections() async =>
+      state = state.copyWith(clearEquipmentDetailSections: true);
+
+  @override
+  Future<void> setDiveTypeOrder(List<String> ids) async =>
+      state = state.copyWith(diveTypeOrder: ids);
+
+  @override
+  Future<void> resetDiveTypeOrder() async =>
+      state = state.copyWith(clearDiveTypeOrder: true);
+
+  @override
+  Future<void> setDiveRoleOrder(List<String> ids) async =>
+      state = state.copyWith(diveRoleOrder: List.unmodifiable(ids));
+
+  @override
+  Future<void> resetDiveRoleOrder() async =>
+      state = state.copyWith(clearDiveRoleOrder: true);
+
+  @override
   Future<void> setSiteDetailLayout(DiveDetailLayout layout) async =>
       state = state.copyWith(siteDetailLayout: layout);
 
@@ -940,6 +1018,19 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setProfileMetricsFollowViewport(bool value) async =>
       state = state.copyWith(profileMetricsFollowViewport: value);
+
+  @override
+  Future<void> setMarineLifeNamingLevel(String id) async =>
+      state = state.copyWith(marineLifeNamingLevel: id);
+
+  @override
+  Future<void> setProfileZoomMode(ProfileZoomMode mode) async =>
+      state = state.copyWith(
+        profileZoomTimeOnly: mode == ProfileZoomMode.timeOnly,
+        profileMetricsFollowViewport: mode == ProfileZoomMode.timeOnly
+            ? state.profileMetricsFollowViewport
+            : mode == ProfileZoomMode.keepOverlaysInView,
+      );
 
   @override
   Future<void> setPerdixOverlayEnabled(bool value) async =>
@@ -1137,7 +1228,7 @@ void main() {
       );
       expect(find.text('Manage'), findsOneWidget);
       // The subtitle describes what's in the Manage section
-      expect(find.text('Dive types & tank presets'), findsOneWidget);
+      expect(find.text('Dive types & cylinder presets'), findsOneWidget);
     });
 
     testWidgets('should display Data section for backup/restore/storage', (
@@ -2324,7 +2415,7 @@ void main() {
         (
           'Equipment',
           [
-            'Tank Presets',
+            'Cylinder Presets',
             'Transmitters',
             'Weight Presets',
             'Service types',
@@ -2425,6 +2516,17 @@ void main() {
       expect(find.text('10 days before a trip'), findsOneWidget);
       // The persisted value appears in the dropdown's options.
       expect(find.byType(DropdownButton<int>), findsOneWidget);
+    });
+
+    testWidgets('ends with the Haptics group (issue #5715)', (tester) async {
+      await tester.pumpWidget(buildNotificationsWidget(getOverrides()));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('Haptic feedback'), 200);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Haptics'), findsOneWidget);
+      expect(find.text('Haptic feedback'), findsOneWidget);
     });
   });
 
@@ -2609,7 +2711,7 @@ void main() {
     });
   });
 
-  group('UnitsSectionContent default currency', () {
+  group('UnitsSectionContent currencies', () {
     Widget buildUnitsWidget(List<Override> overrides) {
       final router = GoRouter(
         initialLocation: '/settings?selected=units',
@@ -2617,6 +2719,12 @@ void main() {
           GoRoute(
             path: '/settings',
             builder: (context, state) => const SettingsPage(),
+            routes: [
+              GoRoute(
+                path: 'currencies',
+                builder: (context, state) => const CurrenciesPage(),
+              ),
+            ],
           ),
         ],
       );
@@ -2633,97 +2741,41 @@ void main() {
       );
     }
 
-    Future<void> openPicker(WidgetTester tester) async {
-      await tester.scrollUntilVisible(find.text('Default Currency'), 200);
-      await tester.ensureVisible(find.text('Default Currency'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Default Currency'));
+    Future<void> scrollToTile(WidgetTester tester) async {
+      await tester.scrollUntilVisible(find.text('Currencies'), 200);
+      await tester.ensureVisible(find.text('Currencies'));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the tile shows the persisted currency code', (tester) async {
+    testWidgets('the tile shows the default currency', (tester) async {
       await tester.pumpWidget(
         buildUnitsWidget(
           getOverrides(const AppSettings(defaultCurrency: 'EUR')),
         ),
       );
       await tester.pumpAndSettle();
-
-      await tester.scrollUntilVisible(find.text('Default Currency'), 200);
-      await tester.pumpAndSettle();
+      await scrollToTile(tester);
 
       expect(find.text('EUR'), findsOneWidget);
     });
 
-    testWidgets('the picker lists the preset codes with their symbols', (
-      tester,
-    ) async {
+    testWidgets('the tile opens the currencies page, where a new default '
+        'shows on the tile (issue #4997)', (tester) async {
       await tester.pumpWidget(buildUnitsWidget(getOverrides()));
       await tester.pumpAndSettle();
-      await openPicker(tester);
+      await scrollToTile(tester);
 
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text('EUR  €'), findsOneWidget);
-      expect(find.text('GBP  £'), findsOneWidget);
-      // The current selection is ticked (scoped to the dialog - the page
-      // behind it has check icons of its own).
-      expect(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byIcon(Icons.check),
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('picking a currency persists it and closes the dialog', (
-      tester,
-    ) async {
-      await tester.pumpWidget(buildUnitsWidget(getOverrides()));
+      await tester.tap(find.text('Currencies'));
       await tester.pumpAndSettle();
-      await openPicker(tester);
+      expect(find.byType(CurrenciesPage), findsOneWidget);
 
-      await tester.tap(find.text('EUR  €'));
+      await tester.tap(find.byKey(const Key('currency-default-EUR')));
+      await tester.pumpAndSettle();
+      await tester.pageBack();
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(CurrenciesPage), findsNothing);
       expect(find.text('EUR'), findsOneWidget);
-    });
-
-    testWidgets('cancelling leaves the currency unchanged', (tester) async {
-      await tester.pumpWidget(buildUnitsWidget(getOverrides()));
-      await tester.pumpAndSettle();
-      await openPicker(tester);
-
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.text('USD'), findsOneWidget);
-    });
-
-    testWidgets('a stored code outside the presets stays selectable', (
-      tester,
-    ) async {
-      // Currency is free text elsewhere in the app, so the picker must offer
-      // the persisted value even when it is not one of the presets.
-      await tester.pumpWidget(
-        buildUnitsWidget(
-          getOverrides(const AppSettings(defaultCurrency: 'ISK')),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await openPicker(tester);
-
-      // Listed with its symbol in the dialog, and ticked as the current value.
-      expect(find.text('ISK  ${currencySymbol('ISK')}'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byIcon(Icons.check),
-        ),
-        findsOneWidget,
-      );
     });
   });
 
@@ -2826,7 +2878,7 @@ void main() {
 
       expect(find.text('ppO2 limits CCR'), findsOneWidget);
       expect(
-        find.text('Setpoint low 0.7 · high 1.3 · Dil MOD 1.6 bar'),
+        find.text('Setpoint low 0.7 · high 1.3 · Dil MOD 1.6 bar · switch 10m'),
         findsOneWidget,
       );
 
@@ -2839,14 +2891,14 @@ void main() {
       // Drag the high setpoint to the far left: the pair is never inverted,
       // so the low setpoint is pulled down with it to 0.5.
       final sliders = find.byType(Slider);
-      expect(sliders, findsNWidgets(3));
+      expect(sliders, findsNWidgets(4));
       await tester.drag(sliders.at(1), const Offset(-1000, 0));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Setpoint low 0.5 · high 0.5 · Dil MOD 1.6 bar'),
+        find.text('Setpoint low 0.5 · high 0.5 · Dil MOD 1.6 bar · switch 10m'),
         findsOneWidget,
       );
     });

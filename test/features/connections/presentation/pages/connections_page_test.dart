@@ -17,6 +17,7 @@ import 'package:submersion/features/connections/domain/views/connections_view_st
 import 'package:submersion/features/connections/domain/views/highlight_mode.dart';
 import 'package:submersion/features/connections/presentation/canvas/connections_painter.dart';
 import 'package:submersion/features/connections/presentation/connections_links.dart';
+import 'package:submersion/features/connections/presentation/pages/connections_graph_stack.dart';
 import 'package:submersion/features/connections/presentation/pages/connections_page.dart';
 import 'package:submersion/features/connections/domain/views/connections_display.dart';
 import 'package:submersion/features/connections/presentation/providers/connections_display_provider.dart';
@@ -123,7 +124,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('connections-panel')), findsOneWidget);
-    expect(find.text('Whole map'), findsOneWidget);
+    expect(find.text('Everything'), findsOneWidget);
     expect(find.byKey(const ValueKey('connections-sheet')), findsNothing);
   });
 
@@ -411,15 +412,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.byType(ActionChip), findsNothing);
-  });
-
-  testWidgets('leaving around mode has its own tooltip', (tester) async {
-    await _pump(
-      tester,
-      location: '/insights/connections?mode=around&focus=buddy:jane',
-    );
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(find.byTooltip('Back to the whole map'), findsOneWidget);
   });
 
   testWidgets('the canvas semantics name the selection', (tester) async {
@@ -783,7 +775,7 @@ void main() {
     expect(c.read(connectionsViewProvider).mode, ConnectionsMode.around);
   });
 
-  testWidgets('Back to the whole map leaves Around and clears the selection', (
+  testWidgets('Everything leaves Around and clears the selection', (
     tester,
   ) async {
     final c = await _pump(
@@ -791,7 +783,8 @@ void main() {
       location: '/insights/connections?mode=around&focus=buddy:jane',
     );
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(find.byTooltip('Back to the whole map'));
+    expect(c.read(connectionsSelectionProvider), isNotNull);
+    await tester.tap(find.text('Everything'));
     await tester.pump();
     expect(c.read(connectionsViewProvider).mode, ConnectionsMode.map);
     expect(c.read(connectionsSelectionProvider), isNull);
@@ -1114,5 +1107,201 @@ void main() {
         .dy;
     final chipTop = tester.getTopLeft(find.byType(HiddenNodesChip)).dy;
     expect(chipTop - captionBottom, 12);
+  });
+
+  group('phone sheet and app bar', () {
+    double appBarBottom(WidgetTester tester) =>
+        tester.getRect(find.byType(AppBar)).bottom;
+
+    double panelTop(WidgetTester tester) =>
+        tester.getTopLeft(find.byKey(const ValueKey('connections-panel'))).dy;
+
+    testWidgets('the sheet opens at 38% and a selection raises it to half', (
+      tester,
+    ) async {
+      final c = await _pump(tester, size: _phone);
+      await tester.pumpAndSettle();
+      final top = appBarBottom(tester);
+      final body = _phone.height - top;
+      expect(panelTop(tester), closeTo(top + body * (1 - 0.38), 2));
+
+      c.read(connectionsSelectionProvider.notifier).state = NodeSelection(
+        _b('jane'),
+      );
+      await tester.pumpAndSettle();
+      expect(panelTop(tester), closeTo(top + body * 0.5, 2));
+    });
+
+    testWidgets('a slow drag moves the sheet the whole way', (tester) async {
+      await _pump(tester, size: _phone);
+      await tester.pumpAndSettle();
+      final start = panelTop(tester);
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byKey(const ValueKey('connections-tab-view'))),
+      );
+      // One frame per step, as a finger drags: each move rebuilds the page.
+      for (var i = 0; i < 12; i++) {
+        await gesture.moveBy(const Offset(0, -10));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(panelTop(tester), lessThan(start - 90));
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Around mode has no show-whole-web button', (tester) async {
+      await _pump(
+        tester,
+        location: '/insights/connections?mode=around&focus=buddy:jane',
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.zoom_out_map), findsNothing);
+    });
+
+    testWidgets('a German view name fits the app bar at 360 px', (
+      tester,
+    ) async {
+      final c = await _pump(
+        tester,
+        size: const Size(360, 800),
+        locale: const Locale('de'),
+      );
+      await c
+          .read(connectionsDisplayProvider.notifier)
+          .update((d) => d.copyWith(view: ConnectionsViewKind.entities));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final button = find.byKey(const ValueKey('connections-view-button'));
+      expect(
+        find.descendant(of: button, matching: find.text('Einträge')),
+        findsOneWidget,
+      );
+      final title = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.text('Verbindungen'),
+      );
+      expect(
+        tester.getRect(title).right,
+        lessThanOrEqualTo(tester.getRect(button).left),
+      );
+    });
+
+    testWidgets('Around with no centre keeps its prompt above the sheet', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        size: const Size(360, 640),
+        location: '/insights/connections?mode=around',
+      );
+      await tester.pumpAndSettle();
+      final prompt = find.textContaining('to centre the map on it');
+      expect(prompt, findsOneWidget);
+      expect(
+        tester.getBottomLeft(prompt).dy,
+        lessThanOrEqualTo(panelTop(tester)),
+      );
+    });
+
+    for (final size in const [Size(360, 640), Size(375, 667), Size(390, 844)]) {
+      testWidgets('the first map cards show without dragging at $size', (
+        tester,
+      ) async {
+        await _pump(tester, size: size);
+        await tester.pumpAndSettle();
+        for (final id in const ['circle', 'where']) {
+          final card = find.byKey(ValueKey('preset-$id'));
+          expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
+        }
+      });
+    }
+
+    testWidgets('a short phone opens the sheet no taller than the cards need', (
+      tester,
+    ) async {
+      const size = Size(375, 667);
+      await _pump(tester, size: size);
+      await tester.pumpAndSettle();
+      final body = size.height - appBarBottom(tester);
+      final opening = (size.height - panelTop(tester)) / body;
+      // Above the 38% floor, the sheet ends a small margin under the cards.
+      expect(opening, greaterThan(0.38));
+      final cardsBottom = [
+        for (final id in const ['circle', 'where'])
+          tester.getBottomLeft(find.byKey(ValueKey('preset-$id'))).dy,
+      ].reduce((a, b) => a > b ? a : b);
+      expect(size.height - cardsBottom, lessThanOrEqualTo(12));
+    });
+
+    testWidgets('opening in Around, then Everything still fits the cards', (
+      tester,
+    ) async {
+      const size = Size(390, 844);
+      await _pump(
+        tester,
+        size: size,
+        locale: const Locale('de'),
+        location: '/insights/connections?mode=around',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Alles'));
+      await tester.pumpAndSettle();
+      for (final id in const ['circle', 'where']) {
+        expect(
+          tester.getBottomLeft(find.byKey(ValueKey('preset-$id'))).dy,
+          lessThanOrEqualTo(size.height),
+        );
+      }
+    });
+
+    testWidgets('a sheet the diver moved is not raised on Everything', (
+      tester,
+    ) async {
+      const size = Size(390, 844);
+      await _pump(
+        tester,
+        size: size,
+        locale: const Locale('de'),
+        location: '/insights/connections?mode=around',
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const ValueKey('connections-tab-view')),
+        const Offset(0, 120),
+      );
+      await tester.pumpAndSettle();
+      final moved = panelTop(tester);
+      await tester.tap(find.text('Alles'));
+      await tester.pumpAndSettle();
+      expect(panelTop(tester), closeTo(moved, 2));
+    });
+
+    for (final locale in const ['de', 'fr']) {
+      testWidgets('a longer $locale hint still shows the first map cards', (
+        tester,
+      ) async {
+        const size = Size(390, 844);
+        await _pump(tester, size: size, locale: Locale(locale));
+        await tester.pumpAndSettle();
+        for (final id in const ['circle', 'where']) {
+          final card = find.byKey(ValueKey('preset-$id'));
+          expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
+        }
+      });
+    }
+  });
+
+  testWidgets('opening Appearance leaves the canvas alone', (tester) async {
+    final c = await _pump(tester);
+    await tester.pumpAndSettle();
+    final before = tester.widget(find.byType(ConnectionsGraphStack));
+    await c
+        .read(connectionsDisplayProvider.notifier)
+        .update((d) => d.copyWith(appearanceOpen: true));
+    await tester.pumpAndSettle();
+    expect(
+      identical(tester.widget(find.byType(ConnectionsGraphStack)), before),
+      isTrue,
+    );
   });
 }

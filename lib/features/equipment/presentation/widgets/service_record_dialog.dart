@@ -6,14 +6,18 @@ import 'package:submersion/core/built_ins/visible_built_ins.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/currency.dart';
+import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_record.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/equipment/domain/services/default_service_cost_resolver.dart';
+import 'package:submersion/features/equipment/domain/services/service_time_of_day.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/service_category_label.dart';
+import 'package:submersion/features/equipment/presentation/widgets/service_date_time_fields.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -27,13 +31,22 @@ class ServiceRecordDialog extends ConsumerStatefulWidget {
 
   /// Pre-selects which service clock this record fulfills.
   final String? serviceKindId;
+
+  /// Takes the record: an item page's sitting holds it until its Save
+  /// (issue #4527, phase 3).
   final Future<void> Function(ServiceRecord) onSave;
+
+  /// The clock this service is logged for as an item page's sitting holds
+  /// it, unsaved: its intervals, not the stored clock's, say whether the
+  /// service has a time of day (issue #5851). Null reads the stored clocks.
+  final ServiceSchedule? heldClock;
 
   const ServiceRecordDialog({
     super.key,
     required this.equipmentId,
     this.existingRecord,
     this.serviceKindId,
+    this.heldClock,
     required this.onSave,
   });
 
@@ -46,10 +59,23 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
   final _formKey = GlobalKey<FormState>();
   late ServiceCategory _serviceCategory;
   late DateTime _serviceDate;
+
+  /// The service's time of day, when stated (issue #5851). A new record
+  /// starts at the current minute; [_timeTouched] keeps a time the diver
+  /// set or cleared from being reset when the date changes.
+  ({int hour, int minute})? _serviceTime;
+  bool _timeTouched = false;
+
+  /// Whether the chosen clock counts usage, so the time is offered and
+  /// saved; set on each build.
+  bool _timeApplies = false;
   final _providerController = TextEditingController();
   final _costController = TextEditingController();
   final _currencyController = TextEditingController();
   final _notesController = TextEditingController();
+
+  /// The version a firmware update installed (issue #5104).
+  final _firmwareController = TextEditingController();
   DateTime? _nextServiceDue;
   String? _serviceKindId;
 
@@ -92,6 +118,10 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
       final record = widget.existingRecord!;
       _serviceCategory = record.serviceCategory;
       _serviceDate = record.serviceDate;
+      final minutes = record.serviceTimeMinutes;
+      _serviceTime = minutes == null ? null : serviceTimeOf(minutes);
+      // A record's own time was stated, not prefilled: a date change keeps it.
+      _timeTouched = true;
       _providerController.text = record.provider ?? '';
       // Seeded in the diver's locale to match how the field is read back;
       // see formatDecimalForInput for why the two halves must agree.
@@ -99,11 +129,14 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
       _costController.text = cost == null ? '' : formatDecimalForInput(cost);
       _initialCurrencyCode = record.currency;
       _notesController.text = record.notes;
+      _firmwareController.text = record.firmwareVersion ?? '';
       _nextServiceDue = record.nextServiceDue;
       _serviceKindId = record.serviceKindId;
     } else {
       _serviceCategory = ServiceCategory.annual;
-      _serviceDate = DateTime.now();
+      final now = DateTime.now();
+      _serviceDate = DateTime(now.year, now.month, now.day);
+      _serviceTime = (hour: now.hour, minute: now.minute);
       _serviceKindId = widget.serviceKindId;
       _initialCurrencyCode = _fallbackCurrencyCode();
     }
@@ -124,6 +157,7 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
     _costController.dispose();
     _currencyController.dispose();
     _notesController.dispose();
+    _firmwareController.dispose();
     super.dispose();
   }
 
@@ -152,8 +186,10 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
         _serviceCategory = category;
       }
     }
+    // A firmware update fulfils no service type (#5104), so it takes no
+    // type's or clock's default price.
     final resolved = resolveDefaultServiceCost(
-      serviceKindId: _serviceKindId,
+      serviceKindId: _isFirmwareUpdate ? null : _serviceKindId,
       schedules: schedules,
       kinds: kinds,
     );
@@ -173,16 +209,20 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
     }
   }
 
-  /// Codes the currency dropdown offers.
+  /// Codes the currency dropdown offers: every catalog code, the diver's
+  /// preferred ones first.
   ///
-  /// [currencyCodesWith] leads with one code outside the presets; the live
-  /// value is added too, because a default resolved from a kind or schedule
-  /// can be an ISO code the presets do not carry, and it must remain visible
-  /// and re-selectable rather than silently missing from the list.
+  /// [allCurrencyCodesWith] leads with the stored code when it is not a
+  /// preferred one; the live value is added too, because a default resolved
+  /// from a kind or schedule can be a code outside the catalog, and it must
+  /// remain visible and re-selectable rather than silently missing.
   List<String> _currencyOptions() {
-    final codes = currencyCodesWith(_initialCurrencyCode);
-    final live = _currencyController.text.trim().toUpperCase();
-    if (live.isEmpty || codes.contains(live)) return codes;
+    final codes = allCurrencyCodesWith(
+      _initialCurrencyCode,
+      preferred: ref.watch(preferredCurrencyCodesProvider),
+    );
+    final live = resolveTypedCurrency(_currencyController.text);
+    if (live == null || codes.contains(live)) return codes;
     return [live, ...codes];
   }
 
@@ -242,6 +282,19 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
     final effectiveShowAllServiceTypes =
         _showAllServiceTypes || configuredKindIds.isEmpty;
 
+    final chosenKind = _isFirmwareUpdate ? null : allKinds[_serviceKindId];
+    final held = widget.heldClock;
+    _timeApplies =
+        chosenKind != null &&
+        clockCountsUsage(
+          chosenKind,
+          schedule: held != null && held.serviceKindId == chosenKind.id
+              ? held
+              : schedules
+                    .where((s) => s.serviceKindId == chosenKind.id)
+                    .firstOrNull,
+        );
+
     return AlertDialog(
       title: Text(
         isEditing
@@ -259,96 +312,98 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
                 // The service type this record fulfills, which is also the
                 // clock it resets. Leads the form: it is the one thing the
                 // diver must choose, and the category below follows from it.
-                ref
-                    .watch(serviceKindsProvider)
-                    .whenData(offered)
-                    .maybeWhen(
-                      data: (kinds) => Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          DropdownButtonFormField<String?>(
-                            key: const Key('service-record-service-type'),
-                            initialValue:
-                                kinds.any((k) => k.id == _serviceKindId)
-                                ? _serviceKindId
-                                : null,
-                            decoration: InputDecoration(
-                              labelText: context
-                                  .l10n
-                                  .equipment_serviceDialog_serviceTypeLabel,
-                              helperText: context
-                                  .l10n
-                                  .equipment_serviceDialog_serviceTypeHelper,
-                              helperMaxLines: 2,
-                              prefixIcon: const Icon(Icons.build),
+                // A firmware update resets no clock (#5104), so it has none.
+                if (!_isFirmwareUpdate)
+                  ref
+                      .watch(serviceKindsProvider)
+                      .whenData(offered)
+                      .maybeWhen(
+                        data: (kinds) => Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            DropdownButtonFormField<String?>(
+                              key: const Key('service-record-service-type'),
+                              initialValue:
+                                  kinds.any((k) => k.id == _serviceKindId)
+                                  ? _serviceKindId
+                                  : null,
+                              decoration: InputDecoration(
+                                labelText: context
+                                    .l10n
+                                    .equipment_serviceDialog_serviceTypeLabel,
+                                helperText: context
+                                    .l10n
+                                    .equipment_serviceDialog_serviceTypeHelper,
+                                helperMaxLines: 2,
+                                prefixIcon: const Icon(Icons.build),
+                              ),
+                              // Required when creating, optional when editing:
+                              // forcing a pick on an existing record would
+                              // attach a clock and move its anchor.
+                              validator: (value) => !isEditing && value == null
+                                  ? context
+                                        .l10n
+                                        .equipment_serviceDialog_serviceTypeRequired
+                                  : null,
+                              items: [
+                                DropdownMenuItem<String?>(
+                                  value: null,
+                                  child: Text(
+                                    context
+                                        .l10n
+                                        .equipment_serviceDialog_serviceTypeNotSet,
+                                  ),
+                                ),
+                                for (final kind in kinds)
+                                  // The current selection stays offered even
+                                  // when it falls outside the narrowed list
+                                  // (e.g. its schedule got paused since), in
+                                  // both add and edit mode, so switching the
+                                  // filter can never silently drop it.
+                                  if (effectiveShowAllServiceTypes ||
+                                      configuredKindIds.contains(kind.id) ||
+                                      kind.id == _serviceKindId)
+                                    DropdownMenuItem<String?>(
+                                      value: kind.id,
+                                      child: Text(kind.name),
+                                    ),
+                              ],
+                              onChanged: (value) {
+                                setState(() => _serviceKindId = value);
+                              },
                             ),
-                            // Required when creating, optional when editing:
-                            // forcing a pick on an existing record would
-                            // attach a clock and move its anchor.
-                            validator: (value) => !isEditing && value == null
-                                ? context
-                                      .l10n
-                                      .equipment_serviceDialog_serviceTypeRequired
-                                : null,
-                            items: [
-                              DropdownMenuItem<String?>(
-                                value: null,
+                            SwitchListTile(
+                              key: const Key(
+                                'service-record-filter-configured-types',
+                              ),
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              title: Text(
+                                context
+                                    .l10n
+                                    .equipment_serviceDialog_filterToConfiguredTypes,
+                              ),
+                              value: !effectiveShowAllServiceTypes,
+                              onChanged: (value) =>
+                                  setState(() => _showAllServiceTypes = !value),
+                            ),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton(
+                                onPressed: () =>
+                                    context.pushNamed('manageServiceTypes'),
                                 child: Text(
                                   context
                                       .l10n
-                                      .equipment_serviceDialog_serviceTypeNotSet,
+                                      .equipment_serviceDialog_manageServiceTypes,
                                 ),
                               ),
-                              for (final kind in kinds)
-                                // The current selection stays offered even
-                                // when it falls outside the narrowed list
-                                // (e.g. its schedule got paused since), in
-                                // both add and edit mode, so switching the
-                                // filter can never silently drop it.
-                                if (effectiveShowAllServiceTypes ||
-                                    configuredKindIds.contains(kind.id) ||
-                                    kind.id == _serviceKindId)
-                                  DropdownMenuItem<String?>(
-                                    value: kind.id,
-                                    child: Text(kind.name),
-                                  ),
-                            ],
-                            onChanged: (value) {
-                              setState(() => _serviceKindId = value);
-                            },
-                          ),
-                          SwitchListTile(
-                            key: const Key(
-                              'service-record-filter-configured-types',
                             ),
-                            contentPadding: EdgeInsets.zero,
-                            dense: true,
-                            title: Text(
-                              context
-                                  .l10n
-                                  .equipment_serviceDialog_filterToConfiguredTypes,
-                            ),
-                            value: !effectiveShowAllServiceTypes,
-                            onChanged: (value) =>
-                                setState(() => _showAllServiceTypes = !value),
-                          ),
-                          Align(
-                            alignment: AlignmentDirectional.centerEnd,
-                            child: TextButton(
-                              onPressed: () =>
-                                  context.pushNamed('manageServiceTypes'),
-                              child: Text(
-                                context
-                                    .l10n
-                                    .equipment_serviceDialog_manageServiceTypes,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
+                            const SizedBox(height: 8),
+                          ],
+                        ),
+                        orElse: () => const SizedBox.shrink(),
                       ),
-                      orElse: () => const SizedBox.shrink(),
-                    ),
 
                 // What kind of work it was. Secondary to the service type
                 // above, and prefilled from it.
@@ -362,7 +417,7 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
                         context.l10n.equipment_serviceDialog_categoryHelper,
                     prefixIcon: const Icon(Icons.category_outlined),
                   ),
-                  items: ServiceCategory.values.map((category) {
+                  items: _offeredCategories(ref).map((category) {
                     return DropdownMenuItem(
                       value: category,
                       child: Text(category.label(context.l10n)),
@@ -377,24 +432,34 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
                 ),
                 const SizedBox(height: 16),
 
-                // Service date picker
-                Semantics(
-                  button: true,
-                  label: context
-                      .l10n
-                      .equipment_serviceDialog_serviceDateSemanticLabel,
-                  child: InkWell(
-                    onTap: () => _pickServiceDate(),
-                    child: InputDecorator(
-                      decoration: InputDecoration(
-                        labelText: context
-                            .l10n
-                            .equipment_serviceDialog_serviceDateLabel,
-                        prefixIcon: const Icon(Icons.calendar_today),
-                      ),
-                      child: Text(units.formatDate(_serviceDate)),
+                // A firmware update names the version it installed (#5104).
+                if (_serviceCategory == ServiceCategory.firmwareUpdate) ...[
+                  TextFormField(
+                    key: const Key('service-record-firmware-version'),
+                    controller: _firmwareController,
+                    maxLength: 60,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.firmware_log_version,
+                      prefixIcon: const Icon(Icons.memory),
                     ),
+                    validator: (value) => (value ?? '').trim().isEmpty
+                        ? context.l10n.firmware_log_versionRequired
+                        : null,
                   ),
+                  const SizedBox(height: 16),
+                ],
+
+                // Service date, and its time on a clock that counts usage.
+                ServiceDateTimeFields(
+                  date: _serviceDate,
+                  time: _serviceTime,
+                  showTime: _timeApplies,
+                  onPickDate: _pickServiceDate,
+                  onPickTime: _pickServiceTime,
+                  onClearTime: () => setState(() {
+                    _serviceTime = null;
+                    _timeTouched = true;
+                  }),
                 ),
                 const SizedBox(height: 16),
 
@@ -422,7 +487,7 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
                       child: ValueListenableBuilder<TextEditingValue>(
                         valueListenable: _currencyController,
                         builder: (context, value, _) {
-                          final symbol = currencySymbol(value.text);
+                          final symbol = moneySymbol(value.text);
                           return TextFormField(
                             key: const Key('service-record-cost'),
                             controller: _costController,
@@ -452,31 +517,24 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      // Editable dropdown: common currencies as presets, but
-                      // any ISO code can still be typed. The stored code leads
-                      // the list when it is outside the presets.
+                      // Editable dropdown over every ISO currency, the
+                      // diver's preferred ones first, searchable by code or
+                      // name; any other code can still be typed. The stored
+                      // code leads the list when it is not a preferred one.
                       child: DropdownMenu<String>(
                         controller: _currencyController,
                         expandedInsets: EdgeInsets.zero,
                         requestFocusOnTap: true,
                         enableFilter: true,
+                        filterCallback: filterCurrencyMenuEntries,
+                        searchCallback: searchCurrencyMenuEntries,
                         label: Text(
                           context.l10n.equipment_serviceDialog_currencyLabel,
                         ),
                         onSelected: (_) => _currencyTouched = true,
-                        dropdownMenuEntries: [
-                          for (final code in _currencyOptions())
-                            DropdownMenuEntry(
-                              value: code,
-                              label: code,
-                              leadingIcon: SizedBox(
-                                width: 28,
-                                child: Center(
-                                  child: Text(currencySymbol(code)),
-                                ),
-                              ),
-                            ),
-                        ],
+                        dropdownMenuEntries: currencyMenuEntries(
+                          _currencyOptions(),
+                        ),
                       ),
                     ),
                   ],
@@ -571,8 +629,31 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
       lastDate: DateTime.now(),
     );
     if (picked != null) {
-      setState(() => _serviceDate = picked);
+      setState(() {
+        _serviceDate = picked;
+        // The time prefilled when the dialog opened is the current one: it
+        // says nothing about another day's service.
+        if (!_timeTouched && !DateUtils.isSameDay(picked, DateTime.now())) {
+          _serviceTime = null;
+        }
+      });
     }
+  }
+
+  Future<void> _pickServiceTime() async {
+    final now = DateTime.now();
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _serviceTime?.hour ?? now.hour,
+        minute: _serviceTime?.minute ?? now.minute,
+      ),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _serviceTime = (hour: picked.hour, minute: picked.minute);
+      _timeTouched = true;
+    });
   }
 
   Future<void> _pickNextServiceDate() async {
@@ -594,6 +675,37 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
     }
   }
 
+  /// Every category, except a firmware update for gear whose type records
+  /// no firmware (issue #5104), unless the record already is one. While the
+  /// item loads every category is offered.
+  List<ServiceCategory> _offeredCategories(WidgetRef ref) {
+    final type = ref
+        .watch(equipmentItemProvider(widget.equipmentId))
+        .value
+        ?.type;
+    final keepFirmware =
+        type == null ||
+        EquipmentAttributeCatalog.hasFirmware(type) ||
+        widget.existingRecord?.serviceCategory ==
+            ServiceCategory.firmwareUpdate;
+    return [
+      for (final c in ServiceCategory.values)
+        if (keepFirmware || c != ServiceCategory.firmwareUpdate) c,
+    ];
+  }
+
+  bool get _isFirmwareUpdate =>
+      _serviceCategory == ServiceCategory.firmwareUpdate;
+
+  /// An edit that keeps the record's clock: its stored time stays even when
+  /// that clock no longer counts usage (issue #5851).
+  bool get _keepsStoredTime {
+    final existing = widget.existingRecord;
+    return existing != null &&
+        !_isFirmwareUpdate &&
+        _serviceKindId == existing.serviceKindId;
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -605,8 +717,16 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
         id: widget.existingRecord?.id ?? '',
         equipmentId: widget.equipmentId,
         serviceCategory: _serviceCategory,
-        serviceKindId: _serviceKindId,
-        serviceDate: _serviceDate,
+        serviceKindId: _isFirmwareUpdate ? null : _serviceKindId,
+        serviceDate: serviceDay(_serviceDate),
+        // A time only on a clock that counts usage, or the one an edit found
+        // on a record whose clock it left alone: the field is hidden then,
+        // so the time cannot have changed, and it must not vanish.
+        serviceTimeMinutes: switch (_serviceTime) {
+          final time? when _timeApplies || _keepsStoredTime =>
+            serviceTimeMinutesOf(time),
+          _ => null,
+        },
         provider: _providerController.text.trim().isEmpty
             ? null
             : _providerController.text.trim(),
@@ -615,29 +735,26 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
           NumberValue(:final value) => value,
           NumberBlank() || NumberInvalid() => null,
         },
+        // A name is never stored as a code: text naming several currencies
+        // or none keeps the code the dialog opened with.
         currency: _currencyController.text.trim().isEmpty
             ? _fallbackCurrencyCode()
-            : _currencyController.text.trim().toUpperCase(),
+            : resolveTypedCurrency(_currencyController.text) ??
+                  (_initialCurrencyCode.trim().isEmpty
+                      ? _fallbackCurrencyCode()
+                      : _initialCurrencyCode.trim().toUpperCase()),
         nextServiceDue: _nextServiceDue,
         notes: _notesController.text.trim(),
+        firmwareVersion: _serviceCategory == ServiceCategory.firmwareUpdate
+            ? _firmwareController.text.trim()
+            : null,
         createdAt: widget.existingRecord?.createdAt ?? now,
         updatedAt: now,
       );
 
       await widget.onSave(record);
 
-      if (mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isEditing
-                  ? context.l10n.equipment_serviceDialog_snackbar_updated
-                  : context.l10n.equipment_serviceDialog_snackbar_added,
-            ),
-          ),
-        );
-      }
+      if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -654,19 +771,21 @@ class _ServiceRecordDialogState extends ConsumerState<ServiceRecordDialog> {
 }
 
 /// Logs a service for [equipmentId], fulfilling [serviceKindId]'s clock when
-/// given: the detail page's Log service and the gear passport's share it.
+/// given, from a clock in an item page's sitting (issue #4527, phase 3): the
+/// record is handed to [onHold] and written with the Save.
 Future<void> showLogServiceDialog(
   BuildContext context,
   WidgetRef ref, {
   required String equipmentId,
   String? serviceKindId,
+  ServiceSchedule? heldClock,
+  required void Function(ServiceRecord record) onHold,
 }) => showDialog<void>(
   context: context,
   builder: (context) => ServiceRecordDialog(
     equipmentId: equipmentId,
     serviceKindId: serviceKindId,
-    onSave: (record) => ref
-        .read(serviceRecordNotifierProvider(equipmentId).notifier)
-        .addRecord(record),
+    heldClock: heldClock,
+    onSave: (record) async => onHold(record),
   ),
 );

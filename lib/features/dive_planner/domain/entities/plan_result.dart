@@ -1,13 +1,17 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/deco/schedule_policy.dart' show AirBreakPolicy;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode, TurnPressureRule;
 
@@ -559,6 +563,26 @@ class DivePlanState extends Equatable {
   /// #3565). Null = none carried.
   final double? initialOtu;
 
+  /// Days in the run of consecutive diving days this dive joins, its own day
+  /// included (#5215). Null = one.
+  final int? initialOtuRunDays;
+
+  /// OTU from that run's earlier dives not already in [initialOtu]. Null =
+  /// none.
+  final double? initialOtuRunPrior;
+
+  /// The part of [initialOtu] from earlier calendar days than this dive's.
+  /// Null = none.
+  final double? initialOtuEarlierDays;
+
+  /// ESOT (DMAC 35) carried in from the chain of earlier dives, already
+  /// recovered over the surface interval (#5254). Null = none carried.
+  final EsotDose? initialEsot;
+
+  /// The run of diving days this dive joins, read for its day (#5254).
+  /// Null = day one of a run.
+  final EsotRun? initialEsotRun;
+
   /// Logged dive this plan follows (tissue seeding source).
   final String? sourceDiveId;
 
@@ -589,8 +613,15 @@ class DivePlanState extends Equatable {
   final double? setpointLow;
   final double? setpointHigh;
 
-  /// Depth below which the high setpoint is in force; null = default 10 m.
+  /// Depth below which the high setpoint is in force; null follows the
+  /// diver's Settings through `PlanEngineConfig.setpointSwitchDepthFor`
+  /// (issue #3793).
   final double? setpointSwitchDepth;
+
+  /// No switch by depth on this plan (issue #3793): the low setpoint
+  /// holds throughout. Wins over [setpointSwitchDepth], which is kept so
+  /// switching back to a custom depth restores it.
+  final bool setpointSwitchOff;
 
   /// Semi-closed loop flow, surface L/min (issue #4660): the CMF supply
   /// injection rate and VO2, and the passive (pSCR) loop's VO2. Null = use
@@ -677,6 +708,10 @@ class DivePlanState extends Equatable {
   /// into [segments].
   final Map<int, int> stopMinimums;
 
+  /// Notes pinned to points of the profile (issue #3533), in runtime
+  /// order. Never read by the engine.
+  final List<PlanAnnotation> annotations;
+
   /// Equipment attached to the plan (Gear & Weights, v104).
   final List<String> equipmentIds;
 
@@ -706,6 +741,11 @@ class DivePlanState extends Equatable {
   /// The DPV mission being planned, or null. Travels with the state so
   /// turning the mission off clears it on save.
   final DpvMission? mission;
+
+  /// The overhead (cave) settings, or null (issue #5534). [segments] holds
+  /// only the diver's segments; the planner's returns and the exit are
+  /// generated from these settings when the plan is built.
+  final PlanOverhead? overhead;
 
   /// Notes for the plan.
   final String notes;
@@ -742,6 +782,11 @@ class DivePlanState extends Equatable {
     this.initialTissueEnvironment,
     this.initialCns,
     this.initialOtu,
+    this.initialOtuRunDays,
+    this.initialOtuRunPrior,
+    this.initialOtuEarlierDays,
+    this.initialEsot,
+    this.initialEsotRun,
     this.sourceDiveId,
     this.linkedDiveId,
     this.siteId,
@@ -753,6 +798,7 @@ class DivePlanState extends Equatable {
     this.setpointLow,
     this.setpointHigh,
     this.setpointSwitchDepth,
+    this.setpointSwitchOff = false,
     this.scrInjectionRate,
     this.scrVo2,
     this.pscrVo2,
@@ -778,11 +824,13 @@ class DivePlanState extends Equatable {
     this.bestMixEndMeters,
     this.o2Narcotic,
     this.stopMinimums = const {},
+    this.annotations = const [],
     this.equipmentIds = const [],
     this.gearProvenance = const [],
     this.plannedWeightKg,
     this.plannedWeightPlacement,
     this.mission,
+    this.overhead,
     this.notes = '',
     this.isDirty = false,
     required this.createdAt,
@@ -853,6 +901,12 @@ class DivePlanState extends Equatable {
     DiveEnvironment? initialTissueEnvironment,
     double? initialCns,
     double? initialOtu,
+    int? initialOtuRunDays,
+    double? initialOtuRunPrior,
+    double? initialOtuEarlierDays,
+    EsotDose? initialEsot,
+    EsotRun? initialEsotRun,
+    bool clearInitialEsotRun = false,
     String? sourceDiveId,
     String? linkedDiveId,
     String? siteId,
@@ -868,6 +922,7 @@ class DivePlanState extends Equatable {
     bool clearSetpointHigh = false,
     double? setpointSwitchDepth,
     bool clearSetpointSwitchDepth = false,
+    bool? setpointSwitchOff,
     double? scrInjectionRate,
     bool clearScrInjectionRate = false,
     double? scrVo2,
@@ -913,6 +968,7 @@ class DivePlanState extends Equatable {
     bool? o2Narcotic,
     bool clearO2Narcotic = false,
     Map<int, int>? stopMinimums,
+    List<PlanAnnotation>? annotations,
     List<String>? equipmentIds,
     List<GearProvenance>? gearProvenance,
     double? plannedWeightKg,
@@ -920,6 +976,8 @@ class DivePlanState extends Equatable {
     bool clearPlannedWeight = false,
     DpvMission? mission,
     bool clearMission = false,
+    PlanOverhead? overhead,
+    bool clearOverhead = false,
     String? notes,
     bool? isDirty,
     DateTime? createdAt,
@@ -973,6 +1031,21 @@ class DivePlanState extends Equatable {
           : (initialTissueEnvironment ?? this.initialTissueEnvironment),
       initialCns: clearInitialExposure ? null : (initialCns ?? this.initialCns),
       initialOtu: clearInitialExposure ? null : (initialOtu ?? this.initialOtu),
+      initialOtuRunDays: clearInitialExposure
+          ? null
+          : (initialOtuRunDays ?? this.initialOtuRunDays),
+      initialOtuRunPrior: clearInitialExposure
+          ? null
+          : (initialOtuRunPrior ?? this.initialOtuRunPrior),
+      initialOtuEarlierDays: clearInitialExposure
+          ? null
+          : (initialOtuEarlierDays ?? this.initialOtuEarlierDays),
+      initialEsot: clearInitialExposure
+          ? null
+          : (initialEsot ?? this.initialEsot),
+      initialEsotRun: clearInitialExposure || clearInitialEsotRun
+          ? null
+          : (initialEsotRun ?? this.initialEsotRun),
       sourceDiveId: clearSourceDiveId
           ? null
           : (sourceDiveId ?? this.sourceDiveId),
@@ -994,6 +1067,7 @@ class DivePlanState extends Equatable {
       setpointSwitchDepth: clearSetpointSwitchDepth
           ? null
           : (setpointSwitchDepth ?? this.setpointSwitchDepth),
+      setpointSwitchOff: setpointSwitchOff ?? this.setpointSwitchOff,
       scrInjectionRate: clearScrInjectionRate
           ? null
           : (scrInjectionRate ?? this.scrInjectionRate),
@@ -1052,6 +1126,7 @@ class DivePlanState extends Equatable {
           : (bestMixEndMeters ?? this.bestMixEndMeters),
       o2Narcotic: clearO2Narcotic ? null : (o2Narcotic ?? this.o2Narcotic),
       stopMinimums: stopMinimums ?? this.stopMinimums,
+      annotations: annotations ?? this.annotations,
       equipmentIds: equipmentIds ?? this.equipmentIds,
       gearProvenance: gearProvenance ?? this.gearProvenance,
       plannedWeightKg: clearPlannedWeight
@@ -1061,6 +1136,7 @@ class DivePlanState extends Equatable {
           ? null
           : (plannedWeightPlacement ?? this.plannedWeightPlacement),
       mission: clearMission ? null : (mission ?? this.mission),
+      overhead: clearOverhead ? null : (overhead ?? this.overhead),
       notes: notes ?? this.notes,
       isDirty: isDirty ?? this.isDirty,
       createdAt: createdAt ?? this.createdAt,
@@ -1093,6 +1169,11 @@ class DivePlanState extends Equatable {
     initialTissueEnvironment,
     initialCns,
     initialOtu,
+    initialOtuRunDays,
+    initialOtuRunPrior,
+    initialOtuEarlierDays,
+    initialEsot,
+    initialEsotRun,
     sourceDiveId,
     linkedDiveId,
     siteId,
@@ -1104,6 +1185,7 @@ class DivePlanState extends Equatable {
     setpointLow,
     setpointHigh,
     setpointSwitchDepth,
+    setpointSwitchOff,
     scrInjectionRate,
     scrVo2,
     pscrVo2,
@@ -1129,11 +1211,13 @@ class DivePlanState extends Equatable {
     bestMixEndMeters,
     o2Narcotic,
     stopMinimums,
+    annotations,
     equipmentIds,
     gearProvenance,
     plannedWeightKg,
     plannedWeightPlacement,
     mission,
+    overhead,
     notes,
     isDirty,
     createdAt,

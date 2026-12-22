@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
@@ -37,6 +38,28 @@ CREATE TABLE Logbook (
 }
 
 void main() {
+  test('weather words fill cloud cover and conditions (#5578)', () async {
+    final payload = await _parse([
+      "UPDATE Logbook SET Weather='bedeckt, Nebel, Gewitter'",
+    ]);
+    final dive = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(dive['cloudCover'], 'overcast');
+    expect(dive['weatherConditions'], {
+      WeatherCondition.fog,
+      WeatherCondition.thunderstorm,
+    });
+    expect(dive.containsKey('weatherDescription'), isFalse);
+  });
+
+  test('an unrecognised weather word keeps the text (#5578)', () async {
+    final payload = await _parse([
+      "UPDATE Logbook SET Weather='Nebel, herrlich'",
+    ]);
+    final dive = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(dive['weatherConditions'], {WeatherCondition.fog});
+    expect(dive['weatherDescription'], 'Nebel, herrlich');
+  });
+
   test('imports recorded conditions alongside the original notes', () async {
     final payload = await _parse([
       "UPDATE Logbook SET Comments='Original note', Water=2, Rating=4, "
@@ -48,7 +71,9 @@ void main() {
     expect(dive['waterType'], 'fresh');
     expect(dive['rating'], 4);
     expect(dive['entryMethod'], 'shore');
-    expect(dive['weatherDescription'], 'Regen');
+    // A recognised weather word fills the structured field (#5578).
+    expect(dive['precipitation'], 'rain');
+    expect(dive.containsKey('weatherDescription'), isFalse);
     expect(dive['currentStrength'], 'moderate');
     expect(dive['surfaceConditions'], 'Kleine Wellen');
     expect(dive['surfaceInterval'], const Duration(hours: 1, minutes: 54));
@@ -132,12 +157,15 @@ void main() {
     expect(dive['notes'], 'Original note\n\nEntry type: Pool');
   });
 
-  test('does not add notes or tags for an unset supply type', () async {
+  // Dive Log's System selector shows code 5 as Surface (#5279), which has no
+  // field. The dive has no cylinder data, so the note names no cylinder.
+  test('keeps a surface supply in the notes without adding tags', () async {
     final payload = await _parse([
       "UPDATE Logbook SET SupplyType='5', Comments='Original note'",
     ]);
     final dive = payload.entitiesOf(ImportEntityType.dives).single;
-    expect(dive['notes'], 'Original note');
+    expect(dive['notes'], 'Original note\n\nSystem: Surface');
+    expect(dive['diveMode'], isNull);
     expect(dive['tagRefs'], isNull);
     expect(payload.entitiesOf(ImportEntityType.tags), isEmpty);
   });
@@ -157,6 +185,56 @@ void main() {
     expect(payload.entitiesOf(ImportEntityType.tags), isEmpty);
   });
 
+  // Issue #5278: a Halcyon Symbios logged into Dive Log names the model only
+  // as Buhlmann, with no ZHL-16 variant. The gradient factors are explicit,
+  // so they import; the algorithm stays the generic `buhlmann` rather than an
+  // invented A/B/C variant.
+  for (final (label, sqlValue) in [
+    ('BUHLMANN', "'BUHLMANN GF: 20/85'"),
+    (
+      'BUHLMANN with the exported trailing newline',
+      "'BUHLMANN GF: 20/85' || char(10)",
+    ),
+    ('Buhlmann in mixed case', "'Buhlmann GF:20 / 85'"),
+    ('Bühlmann with the umlaut', "'Bühlmann GF: 20/85'"),
+    (
+      'Bühlmann with a combining diaeresis',
+      "'Bu' || char(776) || 'hlmann GF: 20/85'",
+    ),
+    ('Buehlmann spelled with ue', "'BUEHLMANN GF: 20/85'"),
+  ]) {
+    test(
+      'imports gradient factors from $label without a ZHL-16 variant',
+      () async {
+        final payload = await _parse(["UPDATE Logbook SET Gas=$sqlValue"]);
+        final dive = payload.entitiesOf(ImportEntityType.dives).single;
+        expect(dive['decoAlgorithm'], 'buhlmann');
+        expect(dive['gradientFactorLow'], 20);
+        expect(dive['gradientFactorHigh'], 85);
+        expect(dive['notes'], isNull);
+      },
+    );
+  }
+
+  test('keeps an invalid Buhlmann gradient factor pair as notes', () async {
+    final payload = await _parse([
+      "UPDATE Logbook SET Gas='BUHLMANN GF: 90/20'",
+    ]);
+    final dive = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(dive['decoAlgorithm'], isNull);
+    expect(dive['gradientFactorLow'], isNull);
+    expect(dive['gradientFactorHigh'], isNull);
+    expect(dive['notes'], 'Gas / computer settings: BUHLMANN GF: 90/20');
+  });
+
+  test('keeps an unknown algorithm with gradient factors as notes', () async {
+    final payload = await _parse(["UPDATE Logbook SET Gas='VPM-B GF: 20/85'"]);
+    final dive = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(dive['decoAlgorithm'], isNull);
+    expect(dive['gradientFactorLow'], isNull);
+    expect(dive['notes'], 'Gas / computer settings: VPM-B GF: 20/85');
+  });
+
   test('imports gauge mode and preserves unknown values', () async {
     final payload = await _parse([
       "UPDATE Logbook SET Gas='Gauge', Water=99, Entry=99, SupplyType='99', "
@@ -169,7 +247,7 @@ void main() {
     expect(dive['tagRefs'], isNull);
     expect(dive['notes'], contains('Water type (Dive Log): 99'));
     expect(dive['notes'], contains('Entry type (Dive Log): 99'));
-    expect(dive['notes'], contains('Supply type (Dive Log): 99'));
+    expect(dive['notes'], contains('System (Dive Log): 99'));
     expect(dive['notes'], contains('Visibility: variable'));
     expect(dive['notes'], contains('Current: changing'));
   });

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/o2_toxicity_card.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
@@ -10,7 +11,7 @@ import '../../../../helpers/info_sheets.dart';
 
 void main() {
   // Shared exposure: 43 OTU this dive, 42 OTU from prior same-day dives
-  // Daily total = 42 + 43 = 85 / 300 (28%)
+  // Daily total = 42 + 43 = 85 / 850 (10%)
   const exposure = O2Exposure(
     cnsStart: 5.0,
     cnsEnd: 12.0,
@@ -23,14 +24,14 @@ void main() {
   Widget buildPanel({
     O2Exposure exp = exposure,
     double? selectedOtu,
-    double? weeklyOtu,
+    OtuRun? otuRun,
   }) {
     return localizedMaterialApp(
       home: Scaffold(
         body: CompactO2ToxicityPanel(
           exposure: exp,
           selectedOtu: selectedOtu,
-          weeklyOtu: weeklyOtu,
+          otuRun: otuRun,
         ),
       ),
     );
@@ -40,24 +41,28 @@ void main() {
     testWidgets('renders daily OTU header with value and limit', (
       tester,
     ) async {
-      await tester.pumpWidget(buildPanel());
+      await tester.pumpWidget(
+        buildPanel(otuRun: const OtuRun(otu: 320, days: 3, dayOtu: 85)),
+      );
       await tester.pumpAndSettle();
 
       // Should show "Daily" label
       expect(find.text('Daily'), findsOneWidget);
-      // Should show "85 / 300 OTU" (otuDaily / dailyOtuLimit)
-      expect(find.text('85 / 300 OTU'), findsOneWidget);
+      // Should show "85 / 850 OTU" (otuDaily / what the run leaves the day)
+      expect(find.text('85 / 850 OTU'), findsOneWidget);
     });
 
-    testWidgets('renders weekly OTU header with value and limit', (
+    testWidgets('renders the run of diving days with value and limit (#5215)', (
       tester,
     ) async {
-      await tester.pumpWidget(buildPanel(weeklyOtu: 320));
+      await tester.pumpWidget(
+        buildPanel(otuRun: const OtuRun(otu: 320, days: 3, dayOtu: 85)),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text('Weekly'), findsOneWidget);
-      // weeklyOtu = 320, limit = 850
-      expect(find.text('320 / 850 OTU'), findsOneWidget);
+      expect(find.text('Days in a row: 3'), findsOneWidget);
+      // run = 320, REPEX limit for three days = 1860
+      expect(find.text('320 / 1860 OTU'), findsOneWidget);
     });
 
     testWidgets('renders daily footer with start and delta', (tester) async {
@@ -69,44 +74,111 @@ void main() {
       expect(find.text('+43 this dive'), findsAtLeast(1));
     });
 
-    testWidgets('renders weekly footer with prior and delta', (tester) async {
-      await tester.pumpWidget(buildPanel(weeklyOtu: 320));
+    testWidgets('renders run footer with prior and delta', (tester) async {
+      await tester.pumpWidget(
+        buildPanel(otuRun: const OtuRun(otu: 320, days: 3, dayOtu: 85)),
+      );
       await tester.pumpAndSettle();
 
-      // Prior = weeklyOtu - otu = 320 - 43 = 277
+      // Prior = run - otu = 320 - 43 = 277
       expect(find.text('Prior: 277 OTU'), findsOneWidget);
-      // "+43 this dive" appears twice (daily + weekly)
+      // "+43 this dive" appears twice (daily + run)
       expect(find.text('+43 this dive'), findsAtLeast(2));
     });
 
     testWidgets(
       'shows cursor value in daily header when selectedOtu provided',
       (tester) async {
-        await tester.pumpWidget(buildPanel(selectedOtu: 21));
+        await tester.pumpWidget(
+          buildPanel(
+            selectedOtu: 21,
+            otuRun: const OtuRun(otu: 320, days: 3, dayOtu: 85),
+          ),
+        );
         await tester.pumpAndSettle();
 
-        // Cursor mode: "21 / 85 / 300 OTU"
-        expect(find.text('21 / 85 / 300 OTU'), findsOneWidget);
+        // Cursor mode: "21 / 85 / 850 OTU"
+        expect(find.text('21 / 85 / 850 OTU'), findsOneWidget);
       },
     );
 
-    testWidgets('falls back to this-dive OTU when weeklyOtu is null', (
+    testWidgets('falls back to the dive\'s own day when the run is null', (
       tester,
     ) async {
-      await tester.pumpWidget(buildPanel(weeklyOtu: null));
+      await tester.pumpWidget(buildPanel(otuRun: null));
       await tester.pumpAndSettle();
 
-      // When weeklyOtu is null, total = exposure.otu = 43, prior = 0
-      expect(find.text('43 / 850 OTU'), findsOneWidget);
-      expect(find.text('Prior: 0 OTU'), findsOneWidget);
+      // A one-day run of the dive's own day: 85, prior = 85 - 43 = 42
+      expect(find.text('Days in a row: 1'), findsOneWidget);
+      expect(find.text('85 / 850 OTU'), findsNWidgets(2));
+      expect(find.text('Prior: 42 OTU'), findsOneWidget);
     });
 
     testWidgets('does not render old 3-column text metrics', (tester) async {
-      await tester.pumpWidget(buildPanel(weeklyOtu: 320));
+      await tester.pumpWidget(
+        buildPanel(otuRun: const OtuRun(otu: 320, days: 3, dayOtu: 85)),
+      );
       await tester.pumpAndSettle();
 
       // The old "This Dive" text metric column should be gone
       expect(find.text('This Dive'), findsNothing);
+    });
+
+    testWidgets('a hard run leaves the day less than 850 (#5215)', (
+      tester,
+    ) async {
+      // 1515 over the first two days leaves 1860 - 1515 = 345 for day 3.
+      await tester.pumpWidget(
+        buildPanel(otuRun: const OtuRun(otu: 1600, days: 3, dayOtu: 85)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('85 / 345 OTU'), findsOneWidget);
+    });
+
+    testWidgets('a run that began before the 15 days REPEX tabulates reads '
+        'as 15+', (tester) async {
+      await tester.pumpWidget(
+        buildPanel(
+          otuRun: const OtuRun(
+            otu: 3000,
+            days: 15,
+            dayOtu: 85,
+            startedEarlier: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Days in a row: 15+'), findsOneWidget);
+      expect(find.text('3000 / 4500 OTU'), findsOneWidget);
+    });
+
+    testWidgets('a dive across midnight reads its exit day once', (
+      tester,
+    ) async {
+      // 700 earlier on the entry day, then 23:30-00:40 adding 200: 100 of it
+      // after midnight. The exit day allows 1400 - 800 = 600.
+      const nightDive = O2Exposure(otu: 200, otuStart: 700);
+      await tester.pumpWidget(
+        buildPanel(
+          exp: nightDive,
+          otuRun: const OtuRun(otu: 900, days: 2, dayOtu: 100),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('100 / 600 OTU'), findsOneWidget);
+      expect(find.textContaining('900 / 600'), findsNothing);
+    });
+
+    testWidgets('exactly 15 days in a row reads as 15', (tester) async {
+      await tester.pumpWidget(
+        buildPanel(otuRun: const OtuRun(otu: 3000, days: 15, dayOtu: 85)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Days in a row: 15'), findsOneWidget);
     });
 
     testWidgets('renders no prior segment when otuStart is zero', (

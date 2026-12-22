@@ -35,6 +35,41 @@ List<int> decimateSeriesIndices(
   );
 }
 
+/// Returns the ascending indices of the present samples of [curve] in
+/// `[start, end)` to render, for a curve with gaps (nulls).
+///
+/// [decimateSeriesIndices] over the present values alone, so a gap is never
+/// sampled as a value, plus the first and last sample of every run of
+/// present samples. Without those, the kept samples either side of a gap
+/// could be bucket extremes with dropped present samples between them, and
+/// a check for "only blanks between two kept samples" would bridge the gap.
+List<int> decimateGappedSeriesIndices(
+  List<num?> curve, {
+  int start = 0,
+  int? end,
+  int targetPoints = 2000,
+}) {
+  final stop = end ?? curve.length;
+  final present = <int>[];
+  final values = <double>[];
+  final edges = <int>{};
+  for (var i = start; i < stop; i++) {
+    final v = curve[i];
+    if (v == null) continue;
+    if (i == start || curve[i - 1] == null) edges.add(i);
+    if (i == stop - 1 || curve[i + 1] == null) edges.add(i);
+    present.add(i);
+    values.add(v.toDouble());
+  }
+  if (present.isEmpty) return const [];
+  final kept = {
+    for (final k in decimateSeriesIndices(values, targetPoints: targetPoints))
+      present[k],
+    ...edges,
+  };
+  return kept.toList()..sort();
+}
+
 List<int> decimateProfileIndices({
   required List<double> depths,
   required List<int> bands,

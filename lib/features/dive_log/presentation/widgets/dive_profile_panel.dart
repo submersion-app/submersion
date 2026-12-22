@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -18,7 +19,7 @@ import 'package:submersion/features/dive_log/presentation/providers/highlight_pr
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
+import 'package:submersion/features/dive_log/presentation/utils/sac_curve_volume.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/estimated_profile_chart.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -379,12 +380,17 @@ class _DiveProfilePanelContentState
               diveDuration: dive.effectiveRuntime,
               maxDepth: dive.maxDepth,
               ceilingCurve: analysis?.ceilingCurve,
+              decoZoneCurve: analysis?.decoZoneCurve,
+              decoZoneEntry: analysis?.decoZoneEntry,
               decoStopCurve: analysis?.decoStopCurve,
               labelCeilingAsCalculated:
                   analysis?.computerStopsWithCalculatedCeiling ?? false,
+              hasComputerStopInfo: analysis?.hasComputerStopInfo,
+              decoIsPlanned: analysis?.decoIsPlanned ?? true,
+              recordedComputerMetrics: analysis?.recordedComputerMetrics,
               ascentRates: analysis?.ascentRates,
               events: chartEvents,
-              ndlCurve: analysis?.ndlCurve,
+              ndlCurve: analysis?.displayNdlCurve,
               sacCurve: analysis?.smoothedSacCurve,
               environment: analysis?.environment ?? DiveEnvironment.standard,
               ppO2Curve: analysis?.ppO2Curve,
@@ -400,24 +406,24 @@ class _DiveProfilePanelContentState
               gfCurve: analysis?.gfCurve,
               surfaceGfCurve: analysis?.surfaceGfCurve,
               meanDepthCurve: analysis?.meanDepthCurve,
-              ttsCurve: analysis?.ttsCurve,
+              ttsCurve: analysis?.displayTtsCurve,
               gasSwitchEfficiency: analysis?.gasSwitchEfficiency,
               counterdiffusion: analysis?.counterdiffusion,
               gtrCurve: analysis?.gtrCurve,
-              cnsCurve: analysis?.cnsCurve,
+              cnsCurve: analysis?.displayCnsCurve,
               otuCurve: analysis?.otuCurve,
-              // As the detail and fullscreen charts (#3109): the curve
-              // normalised to Dive.sac, in bar of the reference cylinder,
-              // so that cylinder's volume converts it.
-              tankVolume: dive.sacReferenceVolume,
-              sacNormalizationFactor: calculateSacNormalizationFactor(
+              // As the detail and fullscreen charts (#3109, #5308): the
+              // curve is in bar of the reference cylinder, and the dive's
+              // own litres per bar convert it under the gas model.
+              tankVolume: sacCurveLitersPerBar(
                 dive,
-                analysis,
+                ref.watch(gasModelProvider),
               ),
               markers: markers,
               showMaxDepthMarker: showMaxDepthMarker,
               showPressureThresholdMarkers: showPressureThresholdMarkers,
               tanks: dive.tanks,
+              onLoop: dive.isRebreather,
               tankPressures: chartTankPressures?.pressures,
               estimatedTankIds: chartTankPressures?.estimatedTankIds,
               gasSwitches: gasSwitches,
@@ -475,7 +481,7 @@ class _DiveProfilePanelContentState
     );
   }
 
-  /// The dive number, site, date, max depth and runtime above the chart.
+  /// The dive number, title, date, max depth and runtime above the chart.
   Widget _buildHeaderBar(BuildContext context, Dive dive) {
     final units = ref.watch(unitFormatterProvider);
     final textTheme = Theme.of(context).textTheme;
@@ -496,7 +502,9 @@ class _DiveProfilePanelContentState
           ],
           Expanded(
             child: Text(
-              dive.site?.name ?? context.l10n.diveLog_listPage_unknownSite,
+              // Its name, or its site without one, as its card names it
+              // (issue #5470).
+              diveTitle(context, dive),
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),

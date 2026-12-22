@@ -20,13 +20,13 @@ light or dark mode, the navigation layout, and service reminders.
 | **Units** | Units, gas consumption, date and time formats |
 | **Decompression** | Gradient factors, oxygen limits, data sources, narcosis, ascent-rate thresholds |
 | **Appearance** | Theme, language, maps, navigation, Home screen and section layouts |
-| **Notifications** | Service reminders; see [Equipment](equipment.md#service-reminders) |
+| **Notifications** | Service reminders, firmware update checks and, on iPhone and Android, haptic feedback; see [Equipment](equipment.md#service-reminders) |
 | **Manage** | Dive types, presets, catalogs and other reusable lists |
 | **Data** | Backup, sync, storage, import preferences and data tools |
 | **Safety** | The post-dive review, flying after diving and equipment condition; see [Safety](safety.md) |
 | **App Security** | App lock and database encryption |
 | **Shared data** | Sharing sites, trips and gear between profiles (with two or more profiles) |
-| **Apple HealthKit** | Importing dives from Apple Health (iPhone and iPad only) |
+| **Apple HealthKit** | Importing dives from Apple Health, and saving dives to it (iPhone and iPad only) |
 | **Debug** | Logs and diagnostics (when debug mode is on); see [Debug Mode](debug-mode.md) |
 | **About** | Version, updates, licences and diagnostics |
 
@@ -54,10 +54,10 @@ Formats** and **Time & Date**. Quick Select changes none of it:
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
-| **Gas consumption** | Show **SAC** (pressure drop per minute, works with any logged pressures), **RMV** (volume per minute at the surface, needs a tank volume), or **Both**. The unit follows your pressure and volume units. | Both |
+| **Gas consumption** | Show **SAC** (pressure drop per minute, works with any logged pressures), **RMV** (volume per minute at the surface, needs a cylinder volume), or **Both**. The unit follows your pressure and volume units. | Both |
 | **Gas calculations** | **Real gas** accounts for compressibility (a 12 L cylinder at 200 bar holds about 2317 L); **Ideal gas** matches hand calculation and dive tables (2400 L). Affects RMV, gas used, gas statistics, the planner and the gas calculators. | Real gas |
 | **Water type** | The default water type for the planner | Salt water |
-| **Default Currency** | For prices and costs | USD |
+| **Currencies** | One page for your currencies. The enabled ones are listed first in every currency picker, in the order you drag them into; switch any ISO 4217 currency on or off, found by code or by name (for example "real" finds BRL). The star marks the default currency for new prices and costs. Each diver profile keeps its own. | Default USD; enabled USD, EUR, GBP, CHF, AUD, CAD, NZD, JPY, SEK, NOK, DKK, PLN, THB, EGP, MXN, IDR, PHP, ZAR |
 | **Visibility scale** | How visibility you measured is described: **Tropical**, **Temperate**, **Cold water / Inland**, or **Custom** | Tropical |
 | **Coordinate format** | **Decimal degrees**, **Degrees and decimal minutes**, **Degrees, minutes, seconds**, **UTM** or **MGRS** | Decimal degrees |
 | **Place name language** | The language used when a site's country, region and town are looked up from its coordinates. Existing sites are not changed. | |
@@ -105,7 +105,7 @@ computer's figure where there is one and calculates it where there is not. You
 can still switch a single dive from its profile legend; see
 [Dive Profiles & Deco](dive-profiles.md).
 
-**GTR reserve pressure** sets the tank pressure the calculated gas time
+**GTR reserve pressure** sets the cylinder pressure the calculated gas time
 remaining counts down to.
 
 ### Ascent planning
@@ -144,7 +144,10 @@ fixed limits, so changing them never alters dives you have already reviewed.
 | Light and dark | **System default**, **Light** or **Dark** |
 | **Display size** | Scales the whole app from 70% to 140%; **Reset** returns to 100% |
 | **Language** | The app's language, or **System Default** |
-| **Map Style** | **Street Map**, **Topographic** or **Satellite** |
+| **Map Style** | **Street Map**, **Topographic**, **Satellite** or **Nautical** |
+| **Seamarks** | Draws buoys, lights and wrecks on every map |
+| **NOAA charts** | Draws official US nautical charts on every map, in US waters |
+| **Depth contours** | Draws depth shading and labelled contour lines on every map, zoomed in near the coast |
 | **Navigation layout** | Which destinations appear where (see below) |
 | **Color accents** | **Colored navigation icons**, **Colored section headers** and **Colored list icons** |
 | **Gear arrangement** | How equipment is grouped and sorted on a dive |
@@ -153,12 +156,15 @@ fixed limits, so changing them never alters dives you have already reviewed.
 destinations to reorder them: the ones at the top appear in the bottom bar, as
 many as your screen width allows. On a desktop, drag to reorder the
 sidebar; Home always stays at the top. **Always hide labels** shows icons only.
+The layout is saved on each device and does not sync, so arrange it on every
+phone and computer you use (see [Multi-Device Sync](multi-device-sync.md)).
 
 ### Home
 
-**Home** under **Sections** sets up the Dashboard: which **Status chips** show at
-the top, and which **Home cards** appear and in what order (drag to reorder).
-**Reset to default** restores the original layout. See
+**Home** under **Sections** sets up the Dashboard: a **Layout** to start from
+(Balanced, Ready, Trends or Logbook), which **Panels** appear and in what order
+(drag to reorder), the numbers in **Key numbers**, and which **Status chips**
+show in the header. **Reset to default** returns to the Balanced layout. See
 [The Dashboard](dashboard.md).
 
 ### Sections
@@ -187,6 +193,14 @@ many days before service is due, the time of day, and how long before a trip to
 warn about gear that falls due. See
 [Equipment](equipment.md#service-reminders).
 
+### Haptics
+
+**Haptic feedback** turns off the short vibrations Submersion gives on a
+phone: at the top and bottom of a list, per slider step, on pull to refresh
+and reordering, and when a download, import, backup or sync you started
+finishes or fails. It is on by default, shows only on iPhone and Android, and
+stays on this device. Your phone's own vibration settings still apply.
+
 ## Manage
 
 The reusable lists and rules Submersion offers throughout the app, grouped by
@@ -196,7 +210,7 @@ where you'll run into them:
 
 | Item | What it manages |
 |------|-----------------|
-| **Tank Presets** | Tank configurations and the default tank; see [Equipment](equipment.md#tank-presets) |
+| **Cylinder Presets** | Cylinder configurations and the default cylinder; see [Equipment](equipment.md#cylinder-presets) |
 | **Transmitters** | Air-integration transmitters linked to cylinders |
 | **Weight Presets** | Reusable sets of weights for a dive |
 | **Service types** | The maintenance your gear needs, and how often |
@@ -284,7 +298,7 @@ which opens that step of Set up this device.
 | Setting | What it does |
 |---------|--------------|
 | **Auto site matching** | How readily downloaded dives are matched to your existing sites: **Strict**, **Balanced** or **Relaxed** |
-| **Tank pressure at surfacing** | Read the end pressure from when you reached the surface, not from when the computer stopped recording |
+| **Cylinder pressure at surfacing** | Read the end pressure from when you reached the surface, not from when the computer stopped recording |
 | **Tag imports automatically** | Start every new import with a tag naming its source and date |
 
 **Data tools**
@@ -330,6 +344,32 @@ On iPhone and iPad, Submersion can import dives that an Apple Watch recorded in 
 Health, with **Import from Apple Watch** under **Transfer**. This section shows
 whether HealthKit access is granted and what is read; access itself is managed
 in the Health app. See [Dive Computers](dive-computer.md).
+
+### Saving dives to Apple Health
+
+On iPhone and iPad with iOS or iPadOS 17 or later, turn on **Save dives to
+Apple Health** in this section to save your dives to Apple Health as Underwater
+Diving workouts, with their depth, water temperature and heart rate, so they
+show in Fitness alongside dives an Apple Watch recorded. Turning it on asks for
+permission to save workouts, then saves your dives from that day on, a little
+after you save or edit one, when you come back to the app, and after a sync
+brings dives in from another device. Saving a dive again after an edit replaces
+its workout rather than adding a second. Like the other switches it belongs to
+the diver who turned it on. **Also save earlier dives** saves the dives from a
+date you choose, with progress and a count of what was saved and skipped.
+
+Planned dives, drafts, and dives that came from Apple Health (or that an Apple
+Watch also recorded) are not saved, since Health has them already or they did
+not happen yet. Submersion never imports the workouts it saved itself. No energy
+burned is written, so a saved dive adds little to the Move ring.
+
+When you delete a dive that was saved to Apple Health, here or on another
+device, its workout is deleted from Health too, even after the switch is turned
+off. So is the workout of a saved dive that later becomes a planned dive or a
+draft, is merged with your Apple Watch's recording of it, or is moved to
+another diver (merging two of your own diver profiles keeps the workouts). Only workouts Submersion saved are ever deleted; a dive your Apple Watch
+recorded stays in Health. To remove one saved dive and keep it in your log,
+delete its workout in the Health app; editing the dive later saves it again.
 
 ## About
 

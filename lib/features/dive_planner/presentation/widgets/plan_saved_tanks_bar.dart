@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/planner/domain/services/dive_plan_state_mapp
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_name_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/remeasured_on_font_change.dart';
 
 const _uuid = Uuid();
 
@@ -23,6 +25,16 @@ const _uuid = Uuid();
 /// planner's collapse state: a diver who opened it wants it open while they
 /// build this plan, not forever.
 final savedTanksExpandedProvider = StateProvider<bool>((_) => false);
+
+/// Names the planner gave its saved-cylinders folder before issue #5106
+/// renamed tanks to cylinders, by language. A folder still named one of them
+/// is the folder saves go to, so a diver who saved before does not get a
+/// second one.
+const kFormerSavedTanksFolderNames = {
+  'Saved tanks',
+  'Bouteilles enregistrées',
+  'מכלים שמורים',
+};
 
 /// A bar above the plan's tanks that opens into the diver's saved cylinders.
 ///
@@ -50,7 +62,8 @@ class PlanSavedTanksBar extends ConsumerWidget {
     final items = [
       for (final config in configs)
         for (final item in config.items)
-          if (item.tankRole.isBreathingGas) item,
+          // Nor a surface supply hose (issue #5753).
+          if (item.tankRole.isPlannable) item,
     ];
     final units = ref.watch(unitFormatterProvider);
     final planTanks = ref.watch(
@@ -137,8 +150,8 @@ class PlanSavedTanksBar extends ConsumerWidget {
                           PopupMenuItem<DiveTank>(
                             value: tank,
                             child: Text(
-                              '${tank.name ?? tank.gasMix.name} · '
-                              '${tank.gasMix.name} · '
+                              '${tank.name ?? tank.gasMix.localizedName(l10n)} · '
+                              '${tank.gasMix.localizedName(l10n)} · '
                               '${units.formatTankVolume(tank.volume, tank.workingPressure)}',
                             ),
                           ),
@@ -194,23 +207,31 @@ class PlanSavedTanksBar extends ConsumerWidget {
     DiveTank tank,
   ) async {
     final l10n = context.l10n;
+    final gasName = tank.gasMix.localizedName(l10n);
     final name = await showPlanNameDialog(
       context,
-      initialName: tank.name ?? tank.gasMix.name,
+      initialName: tank.name ?? gasName,
       title: l10n.divePlanner_savedTanks_saveTitle,
       fieldLabel: l10n.divePlanner_savedTanks_nameField,
     );
     if (name == null || !context.mounted) return;
+    // An unnamed tank kept under the gas it was offered as stays unnamed, so
+    // the saved cylinder names its gas in the app language rather than
+    // keeping today's word for it (issue #5744).
+    final savedName = tank.name == null && name.trim() == gasName ? null : name;
 
     try {
       final repository = ref.read(cylinderConfigRepositoryProvider);
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
       final folderName = l10n.divePlanner_savedTanks_title;
 
+      // A folder made before cylinders were called cylinders keeps its old
+      // name, and saves still go to it (issue #5106).
+      final folderNames = {folderName, ...kFormerSavedTanksFolderNames};
       final existing = (await repository.getAllConfigs(
         diverId: diverId,
         includeItems: true,
-      )).where((c) => c.equipmentId == null && c.name == folderName);
+      )).where((c) => c.equipmentId == null && folderNames.contains(c.name));
       final folder = existing.isEmpty ? null : existing.first;
       final configId =
           folder?.id ??
@@ -220,7 +241,9 @@ class PlanSavedTanksBar extends ConsumerWidget {
         divePlanFromState(ref.read(divePlanNotifierProvider)),
       );
       final captured = const TankConfigCapture().fromTanks(
-        tanks: [tank.copyWith(name: name, role: roles[tank.id] ?? tank.role)],
+        tanks: [
+          tank.copyWith(name: savedName, role: roles[tank.id] ?? tank.role),
+        ],
         configId: configId,
         // The repository mints ids for empty ones.
         newId: (_) => '',
@@ -291,13 +314,20 @@ class _SavedTankChip extends StatelessWidget {
     final size = units.formatTankVolume(item.volumeL, item.workingPressureBar);
     return ActionChip(
       avatar: const Icon(Icons.add, size: 16),
-      label: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(item.label ?? gas.name),
-          Text('${gas.name} • $size', style: theme.textTheme.bodySmall),
-        ],
+      // Re-measured when a font arrives late, such as a web fallback for a
+      // saved label's glyph, or the label overflows its chip (issue #5473).
+      label: RemeasuredOnFontChange(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(item.label ?? gas.localizedName(context.l10n)),
+            Text(
+              '${gas.localizedName(context.l10n)} • $size',
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
       ),
       onPressed: () => onPick(item),
     );

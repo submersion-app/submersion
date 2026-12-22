@@ -10,7 +10,9 @@ import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/object_list_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
+import 'package:submersion/features/equipment/domain/services/ownership_end.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_colors.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -108,11 +110,13 @@ String? attributeProblem(Object parsed, EquipmentType type) {
       }
       continue;
     }
-    final def = EquipmentAttributeCatalog.defFor(key);
-    if (def != null && EquipmentAttributeCatalog.isSystemKey(key)) {
+    if (EquipmentAttributeCatalog.isSystemKey(key)) {
       return 'attributes: $key is the app\'s own and cannot be written.';
     }
-    if (def == null || !ofType.any((d) => d.key == key)) {
+    // The type's own definition, not the key-only one: a key can carry a
+    // different choice list per type, as Mount does (issue #1808).
+    final def = ofType.where((d) => d.key == key).firstOrNull;
+    if (def == null) {
       return 'attributes: $key is not an attribute of a ${type.name}; '
           'write it with is_custom true to keep it as your own.';
     }
@@ -125,6 +129,22 @@ String? attributeProblem(Object parsed, EquipmentType type) {
           ? 'attributes: $key has no unit to pick; leave value_unit out.'
           : 'attributes: $key takes value_unit one of '
                 '${choices.map((u) => u.name).join(', ')}.';
+    }
+  }
+  // A curated value kept only while another holds one choice, such as the
+  // DIN thread beside a DIN connection (issue #5808): the save would drop it,
+  // so the agent hears why instead.
+  final curatedText = {
+    for (final item in ObjectListCodec.items(parsed))
+      if (item['is_custom'] != true)
+        item['key']! as String: item['value_text'] as String?,
+  };
+  for (final key in curatedText.keys) {
+    final def = ofType.where((d) => d.key == key).firstOrNull;
+    if (def != null && !attributeDependencyMet(def, (k) => curatedText[k])) {
+      final dependency = def.shownWhen!;
+      return 'attributes: $key is kept only while '
+          '${dependency.key} is ${dependency.value}.';
     }
   }
   return null;
@@ -245,7 +265,7 @@ EquipmentItem nextItem(
   final ofType = {
     for (final def in EquipmentAttributeCatalog.attributesFor(type)) def.key,
   };
-  final attributes = [
+  final keptAttributes = [
     for (final a
         in values.containsKey('attributes')
             ? _attributes(current, values['attributes'])
@@ -255,6 +275,23 @@ EquipmentItem nextItem(
           EquipmentAttributeCatalog.isSystemKey(a.key))
         a,
   ];
+  // A status change moves the end of ownership as the editor does (issue
+  // #5588), unless the agent wrote the attributes itself. Not on create:
+  // gear recorded as sold or retired is usually old gear, and today would
+  // be the wrong end; it stays undated until a date is written.
+  final from = seededStatus(current);
+  final attributes =
+      current.id.isNotEmpty &&
+          values['status'] != null &&
+          status != from &&
+          !values.containsKey('attributes')
+      ? withOwnershipEndAfterStatus(
+          keptAttributes,
+          status,
+          from: from,
+          now: DateTime.now(),
+        )
+      : keptAttributes;
   final enabled = kept(
     'custom_reminder_enabled',
     current.customReminderEnabled,
@@ -305,6 +342,10 @@ EquipmentItem nextItem(
             parentTypesFor(type).contains(parent.type)
         ? parent.id
         : null,
+    // Not agent-writable; carried so an unrelated edit keeps them. A
+    // changed retailer clears them in the repository (issue #5140).
+    sellerBuddyId: current.sellerBuddyId,
+    sellerDiveCenterId: current.sellerDiveCenterId,
     createdAt: current.createdAt,
   );
 }
@@ -434,10 +475,5 @@ bool inKitSoFar(SetSoFar soFar, String id, {required bool stored}) =>
 
 /// [item]'s status as the edit page shows it: a legacy row out of the kit
 /// with an in-kit status reads as retired, so a save does not quietly put it
-/// back (#636).
-EquipmentStatus seededStatus(EquipmentItem item) =>
-    !item.isActive &&
-        item.status != EquipmentStatus.sold &&
-        item.status != EquipmentStatus.wanted
-    ? EquipmentStatus.retired
-    : item.status;
+/// back (#636). Sold, lost and wanted keep their own, as on the item page.
+EquipmentStatus seededStatus(EquipmentItem item) => item.effectiveStatus;

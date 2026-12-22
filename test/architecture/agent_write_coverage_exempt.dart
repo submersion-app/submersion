@@ -23,6 +23,12 @@ final exempt = <String, String>{
       'app preferences, not logbook records',
   'lib/features/settings/data/repositories/diver_settings_repository.dart:*':
       'a diver\'s preferences, not logbook records',
+  'lib/features/settings/data/repositories/dive_incidents_shown_store.dart:*':
+      'a copy of a diver\'s dive page section choice, not a logbook record',
+  // Issue #2026: which dive types a site type adds when a site is assigned.
+  'lib/features/site_types/data/repositories/site_type_dive_type_repository.dart:*':
+      'a diver\'s defaults for new dive types, like the dive type default in '
+      'their settings, not logbook records',
   'lib/features/auto_update/data/repositories/update_preferences.dart:*':
       'app preferences',
   'lib/features/backup/data/repositories/backup_preferences.dart:*':
@@ -35,6 +41,8 @@ final exempt = <String, String>{
       'reminders scheduled from records, rewritten when they change',
   'lib/features/maps/data/repositories/offline_map_repository.dart:*':
       'map downloads kept on this device',
+  'lib/features/dive_import/data/repositories/health_export_record_store.dart:*':
+      'which dives this device saved to Apple Health, device bookkeeping',
   'lib/features/reef/data/repositories/reef_cache_dao.dart:*': 'a cache',
   'lib/features/tides/data/repositories/noaa_station_cache_repository.dart:*':
       'a cache',
@@ -48,8 +56,19 @@ final exempt = <String, String>{
       'verdicts derived from dive analysis, recomputed from the dives',
   'lib/features/species_id/data/repositories/media_identification_repository.dart:*':
       'what the on-device model found; derived by the app, never the diver',
+  'lib/features/species_id/data/repositories/identification_crop_repository.dart:*':
+      'crops the on-device model cut from media; derived by the app',
   'lib/features/species_id/data/repositories/identification_embedding_repository.dart:*':
       'a cache',
+  'lib/features/species_id/data/repositories/diver_mark_repository.dart:*':
+      'a cache',
+  'lib/features/media/data/repositories/media_diver_dismissal_repository.dart:*':
+      'which found divers not to ask about: the state of marks the app '
+      'derives on a device with the model, which an agent never sees',
+  'lib/features/marine_life/data/repositories/species_cover_repository.dart:*':
+      'which picture stands for a species on the Species pages: screen state',
+  'lib/features/marine_life/data/repositories/species_practice_repository.dart:*':
+      'ID practice progress, not a record of the diving',
   'lib/features/insights/data/repositories/observation_dismissals_repository.dart:*':
       'the state of derived findings, recomputed from records',
   'lib/features/data_quality/data/repositories/quality_findings_repository.dart:*':
@@ -59,23 +78,23 @@ final exempt = <String, String>{
   'lib/features/marine_life/data/repositories/species_repository.dart:resetBuiltInSpecies':
       'restores the bundled catalogue; the edits it undoes are species '
       'updates',
+  'lib/features/marine_life/data/repositories/species_repository.dart:renameIfStill':
+      'the app naming its own pack species in the diver\'s language (issue '
+      '#5448); a diver\'s rename is a species update',
   'lib/features/weight_presets/data/repositories/weight_preset_repository.dart:createFromWeights':
       'a shortcut for a create with entries, which weight_presets covers',
-  for (final method in const [
-    'retireEquipment',
-    'setStatusForMany',
-    'markEquipmentPurchased',
-  ])
+  for (final method in const ['retireEquipment', 'setStatusForMany'])
     '$gear/equipment_repository_impl.dart:$method':
         'a shortcut for a status change, which equipment covers through '
         'updateEquipment',
-  for (final method in const [
-    'createEquipmentWithTags',
-    'updateEquipmentWithTags',
-  ])
-    '$gear/equipment_repository_impl.dart:$method':
-        'the edit page\'s save, which equipment covers as fields and a tags '
-        'relation',
+  'lib/features/trips/data/repositories/trip_equipment_repository.dart:packInBag':
+      'a shortcut for pack then assignBag, which trips covers as '
+      'equipment_ids and bag_contents',
+  'lib/features/trips/data/repositories/trip_equipment_repository.dart:assignBag':
+      'a one-item assignBags, which trips covers as bag_contents',
+  '$gear/equipment_repository_impl.dart:createEquipmentWithTags':
+      'the demo data seeder\'s create, which equipment covers as fields and '
+      'a tags relation',
   '$gear/dive_sensor_summary_repository.dart:*':
       'a summary derived from dives, recomputed when they change',
   '$gear/equipment_service_status_repository.dart:*':
@@ -86,14 +105,21 @@ final exempt = <String, String>{
     'cylinder_gear_links.dart:*',
     'equipment_location_buddy_links.dart:*',
     'equipment_location_center_links.dart:*',
+    'equipment_seller_links.dart:*',
     'equipment_tag_repository.dart:deleteLinksForEquipment',
     'equipment_share_repository.dart:deleteForEquipment',
     'equipment_location_move_repository.dart:deleteForEquipment',
   ])
     '$gear/$step': 'an inner step of a delete of its owner',
+  '$gear/equipment_seller_rules.dart:applySellerRules':
+      'a rule every equipment save applies, which equipment covers',
   '$gear/equipment_location_move_repository.dart:recordMoveGroups':
       'a bulk shortcut for moves, which equipment_location_moves covers '
       'one move at a time through recordMoves',
+  for (final method in const ['addBuddyToGroup', 'removeBuddyFromGroup'])
+    'lib/features/buddies/data/repositories/buddy_group_repository.dart:$method':
+        'a shortcut for a member change, which buddy_groups covers as '
+        'member_ids through setMembers',
   for (final method in const ['addItemToSet', 'removeItemFromSet'])
     '$gear/equipment_set_repository_impl.dart:$method':
         'a shortcut for a member change, which equipment_sets covers as '
@@ -130,9 +156,15 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:applyImportedMetadata',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:deleteComputerReading',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:fillDiveConditions',
+    // Writes fetched weather for a dive moved to another site (#5427); an
+    // agent writes the same columns through the dive's own update.
+    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:replaceDiveConditions',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:fillNotesIfEmpty',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:insertProfileEvents',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveAdditionalComputerReading',
+    // Marks a fresh import's source as accounted for, so a resync adds a
+    // cylinder a parser fix finds (issue #5520); bookkeeping an import does.
+    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:recordCylindersAccounted',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveComputerReading',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:saveComputerReadings',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setDiveGps',
@@ -156,8 +188,17 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_repository.dart:markAsVerified',
     'lib/features/media/data/repositories/media_repository.dart:markOrphaned',
     'lib/features/media/data/repositories/media_repository.dart:markVerified',
+    // markVerified, guarded on the Photos asset still linked (#5332).
+    'lib/features/media/data/repositories/media_repository.dart:markVerifiedWhileLinkedTo',
+    // The move a corrected capture time makes in the background (#5205).
+    'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDiveIfStillOn',
+    // Repoints a row whose Android cache copy is gone at the library photo a
+    // search found again, from a tile's read (#5400).
+    'lib/features/media/data/repositories/media_repository.dart:relinkToGalleryAsset',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichment',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichments',
+    // A subscribed feed's own columns (issue #5205).
+    'lib/features/media/data/repositories/media_repository.dart:updateManifestFields',
     'lib/features/nav_track/data/repositories/nav_track_repository_imports.dart:insertImportedRoute',
     'lib/features/nav_track/data/repositories/nav_track_repository.dart:replace',
     // Re-reads a track's recording from the console file it was imported
@@ -193,6 +234,11 @@ final exempt = <String, String>{
         'as fields through updateSite; the catalogue link and the answers '
         'it also writes are the app\'s bookkeeping about a built-in '
         'record, not a record of the diver\'s diving',
+  // Linking a gear item to the built-in equipment catalogue (issue #5118).
+  '$gear/equipment_repository_impl.dart:setCatalogueLink':
+      'the catalogue link and answers are the app\'s bookkeeping about a '
+      'built-in record, not a record of the diver\'s diving; the values a '
+      'review fills are fields equipment covers through updateEquipment',
   // Bulk shortcuts.
   for (final method in const [
     'lib/features/buddies/data/repositories/buddy_merge_repository.dart:bulkDeleteBuddies',
@@ -221,13 +267,17 @@ final exempt = <String, String>{
     'lib/features/marine_life/data/repositories/species_repository.dart:bulkAddSightings',
     'lib/features/marine_life/data/repositories/species_repository.dart:bulkReplaceSightings',
     'lib/features/marine_life/data/repositories/species_repository.dart:removeAllExpectedSpeciesForSite',
+    'lib/features/planner/data/repositories/dive_plan_series_repository.dart:deleteConfirmedRows',
   ])
     method: 'a bulk shortcut for a write an agent makes record by record',
   // Inner steps.
   for (final method in const [
+    'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:undoBuddyAffiliationMerge',
     'lib/features/buddies/data/repositories/buddy_merge_repository.dart:undoMerge',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoLegacyConversion',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoMerge',
+    'lib/features/checklists/data/repositories/checklist_due_offsets.dart:clearChecklistDueDatesFromOffsets',
+    'lib/features/checklists/data/repositories/checklist_due_offsets.dart:fillChecklistDueDatesFromOffsets',
     'lib/features/connections/data/repositories/connection_map_repository.dart:restore',
     'lib/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart:relinkToEquipment',
     'lib/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart:unlinkFromDeletedEquipment',
@@ -240,6 +290,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:replaceSetEquipment',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreDiveTimes',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreOriginalProfile',
+    'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreProfileSeries',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreSourceProfiles',
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:restoreTankAttribution',
     'lib/features/dive_log/data/repositories/source_clock_repository.dart:restore',
@@ -276,6 +327,8 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_people_buddy_merge.dart:undoMediaPeopleMerge',
     'lib/features/media/data/repositories/media_people_repository.dart:deleteForBuddies',
     'lib/features/media/data/repositories/media_people_repository.dart:deleteForMedia',
+    'lib/features/media/data/repositories/media_gear_repository.dart:deleteForEquipment',
+    'lib/features/media/data/repositories/media_gear_repository.dart:deleteForMedia',
     'lib/features/media/data/repositories/media_repository.dart:unlinkMediaFromDeletedDives',
     'lib/features/media/data/repositories/media_repository.dart:unlinkMediaFromDeletedEquipment',
     'lib/features/media/data/repositories/media_repository.dart:unlinkMediaFromDeletedSites',
@@ -292,6 +345,7 @@ final exempt = <String, String>{
     'lib/features/trips/data/repositories/itinerary_day_repository.dart:deleteBarePlanDaysOutside',
     'lib/features/trips/data/repositories/itinerary_day_repository.dart:deleteByTripId',
     'lib/features/trips/data/repositories/liveaboard_details_repository.dart:deleteByTripId',
+    'lib/features/trips/data/repositories/side_trip_links.dart:clearForeignLinksOnTripDives',
     'lib/features/trips/data/repositories/side_trip_links.dart:detachSideTripsForDelete',
     'lib/features/trips/data/repositories/trip_date_stretch.dart:restoreStretchedTripDates',
     'lib/features/trips/data/repositories/trip_day_weather_repository.dart:deleteByTripId',
@@ -304,21 +358,38 @@ final exempt = <String, String>{
       'the set editor\'s "From now on" answer: logged dives keep their gear '
       'and stop naming the set (issue #4500); an agent\'s set edit leaves '
       'logged dives alone (issue #4283)',
-  'lib/features/documents/data/repositories/document_repository.dart:setDiveOwner':
-      'the dive page files documents under the dive at Save (issue #4527): '
-      'one added there was just created, as an agent creates one with '
-      'owner_kind dive; owner_kind and owner_id are create-only for an '
-      'agent, so moving an existing document between owners is done in '
-      'the app',
-  'lib/features/documents/data/repositories/document_repository.dart:setOwner':
+  // Issue #5272: the records a document is filed under and a photo is
+  // attached to, one link row each.
+  'lib/features/documents/data/repositories/document_repository.dart:linkOwner':
       'a record page (a dive, a site) files documents under the record at '
-      'Save (issue #4527, phase 2), as setDiveOwner, which calls it; '
-      'owner_kind and owner_id are create-only for an agent',
+      'Save (issue #4527, phase 2), and a new document identical to one '
+      'the diver has is filed instead (#5272); owner_kind and owner_id are '
+      'create-only for an agent',
+  'lib/features/documents/data/repositories/document_repository.dart:unlinkOwner':
+      'a record page takes a document off the record at Save; moving an '
+      'existing document between owners is done in the app',
+  'lib/features/documents/data/repositories/document_owner_link_repository.dart:*':
+      'the link rows behind a document\'s owners, written by the document '
+      'repository an agent write calls',
+  'lib/features/media/data/repositories/media_owner_link_repository.dart:*':
+      'the link rows behind a photo\'s owners: attached in the app, or by '
+      'the media writes an agent makes through its dive_id',
+  'lib/features/media/data/repositories/media_dive_relink.dart:*':
+      'an inner step of a dive merge or its undo, done in the app',
   '$courses/course_requirement_repository.dart:writeRequirementChanges':
       'a course page writes the requirement tracker its sitting held at Save '
       '(issue #4527, phase 3): the same rows an agent writes one by one '
       'through course_requirements (create, update, delete, tick, credit and '
       'uncredit a dive)',
+  'lib/features/gps_log/data/repositories/gps_track_repository.dart:writeEditedColumns':
+      'a GPS track page writes the name and trim its sitting held at Save '
+      '(issue #4527, phase 3): the same columns an agent writes through '
+      'gps_tracks (setTrimBounds, clearTrim)',
+  'lib/features/nav_track/data/repositories/nav_track_repository.dart:writeEditedColumns':
+      'an underwater track page writes the name, site, device and correction '
+      'its sitting held at Save (issue #4527, phase 3): the same columns an '
+      'agent writes through nav_tracks (rename, setSite, setEquipment, '
+      'updateCorrection)',
   // Planned dives.
   for (final method in const [
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:createPlannedDive',
@@ -370,8 +441,10 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:insertTankPressures',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:insertTankSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:reassignTankPressureSeries',
+    'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:removeTankSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:replaceTankPressures',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:replaceTankSeriesForTanks',
+    'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:restoreTankSeriesRows',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:stampSourceWhereNull',
     'lib/features/dive_log/data/repositories/tank_pressure_repository.dart:swapTankPressureSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:clearComputer',
@@ -379,6 +452,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteByIds',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForDive',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForTank',
+    'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForTanksFromSource',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteOwnedByComputer',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:insertSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:reassignTank',
@@ -415,6 +489,7 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/manifest_subscription_repository.dart:recordPollNotModified',
     'lib/features/media/data/repositories/manifest_subscription_repository.dart:recordPollSuccess',
     'lib/features/media/data/repositories/manifest_subscription_repository.dart:setActive',
+    'lib/features/media/data/repositories/manifest_subscription_repository.dart:setPollInterval',
     'lib/features/media/data/repositories/manifest_subscription_repository.dart:updateUrlAndDisplayName',
     'lib/features/media/data/repositories/media_repair_log_repository.dart:record',
     'lib/features/media/data/repositories/media_repository.dart:clearRemoteCompressed',
@@ -442,14 +517,23 @@ final exempt = <String, String>{
   for (final method in const [
     'lib/features/media/data/repositories/media_repository.dart:createMedia',
     'lib/features/media/data/repositories/media_repository.dart:dismissPendingSuggestion',
+    'lib/features/media/data/repositories/media_repository.dart:linkMediaToDiveCenter',
     'lib/features/media/data/repositories/media_repository.dart:linkMediaToEquipment',
     'lib/features/media/data/repositories/media_repository.dart:linkMediaToSite',
+    'lib/features/media/data/repositories/media_repository.dart:unlinkFromDiveCenter',
     'lib/features/media/data/repositories/media_repository.dart:unlinkFromEquipment',
     'lib/features/media/data/repositories/media_repository.dart:unlinkFromSite',
     'lib/features/media/data/repositories/media_repository.dart:updateMedia',
+    // A photo's home on a trip itself (issue #1746): the Scan's move to a
+    // dive and the trip viewer's Unlink.
+    'lib/features/media/data/repositories/media_trip_links.dart:moveTripMediaToDive',
     // A gear item's cover photo is picked from its photos (issue #3355).
     'lib/features/equipment/data/repositories/gear_photo_repository.dart:clearCoversNaming',
     'lib/features/equipment/data/repositories/gear_photo_repository.dart:setCover',
+    // A site's, dive's or trip's cover photo is picked from its photos
+    // (issue #2023), as a gear item's is.
+    'lib/features/media/data/repositories/cover_photo_repository.dart:clearCoversNaming',
+    'lib/features/media/data/repositories/cover_photo_repository.dart:setCover',
   ])
     method:
         'media is attached, linked to gear or a site, and captioned in the app; an agent edits what the media writer lists',
@@ -459,4 +543,14 @@ final exempt = <String, String>{
   ])
     method:
         'a dive leaves its trip through the dive\'s trip link; this path does not mark the dive for sync',
+  // The photos on a deleted trip itself go with it (issue #1746), as a
+  // step of the trip delete an agent already makes.
+  for (final method in const [
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:applyTripMediaCascade',
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:clearTripMediaLinks',
+    'lib/features/trips/data/repositories/trip_media_cascade.dart:clearDyingTripLinks',
+  ])
+    method:
+        'a deletion cascade step of deleteTrip and the profile delete, '
+        'not a write of its own',
 };

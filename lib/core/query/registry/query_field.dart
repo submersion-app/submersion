@@ -30,6 +30,10 @@ enum EnumOrder {
 
 enum FieldDimension {
   depth,
+
+  /// Height above sea level (#5783). Stored in metres, shown in the diver's
+  /// altitude unit, which can differ from the depth unit.
+  altitude,
   temperature,
   pressure,
 
@@ -41,6 +45,23 @@ enum FieldDimension {
   percent,
   count,
   none,
+}
+
+/// The rows a text field also shows translated, by the text typed.
+///
+/// Built-in species are stored with English names and descriptions and shown
+/// in the diver's language (issue #656), so a condition on the column alone
+/// cannot match what is on screen. [values] gets a typed value and whether
+/// the operator asks for the whole text (`=`, `!=`, `in`) or a part
+/// (`contains`), and returns the ids whose translation matches; [sql] names
+/// them, with `{values}` standing for their placeholders. The compiler adds
+/// them to the column's own match, so it stays free of the active locale.
+@immutable
+class TranslatedTextMatch {
+  final String sql;
+  final Iterable<String> Function(String text, {required bool whole}) values;
+
+  const TranslatedTextMatch({required this.sql, required this.values});
 }
 
 const Set<QueryOp> kOrderingOps = {
@@ -126,16 +147,35 @@ class QueryField {
 
   /// Decimal places the app shows this field with, where its dimension's
   /// own precision does not apply: visibility is a depth shown in whole
-  /// metres or feet. A typed number compares as shown at this precision
-  /// (issue #4398). Null takes the dimension's.
+  /// metres or feet from 2 up. A typed number compares as shown at this
+  /// precision (issue #4398). Null takes the dimension's.
   final int? displayDecimals;
+
+  /// Below this number, in the unit shown, the app shows one decimal more
+  /// than [displayDecimals]: visibility keeps a tenth under 2 (issue #5214),
+  /// so a typed `0.5` or `1` compares at a tenth. Null for every field
+  /// shown at one precision throughout.
+  final double? finerBelow;
 
   /// For [FieldType.date]: the frame the column stores.
   final DateFrame dateFrame;
 
+  /// For an enumName field whose row holds a set rather than one value
+  /// (a dive's weather conditions, issue #5578): SQL against `{r}` selecting
+  /// one row per member, in a column named `value`. `=` then asks whether
+  /// the set holds the value, `in` whether it holds any of them, and `!=`
+  /// whether the row has members, none of them the value (an empty set does
+  /// not match, as `!=` needs a value on every other field). [emptySql]
+  /// decides `:none` and `:any`.
+  final String? setMemberSql;
+
   /// Tables this field's SQL reads besides the entity's own (dive_weights
   /// inside weight's emptySql, the profile tables inside deco), for ticks.
   final List<String> tables;
+
+  /// For a [FieldType.text] field whose built-in rows show a translation:
+  /// how a typed value reaches them. Null for ordinary fields.
+  final TranslatedTextMatch? translated;
 
   const QueryField({
     required this.key,
@@ -154,8 +194,11 @@ class QueryField {
     this.rangeSql,
     this.sanity,
     this.displayDecimals,
+    this.finerBelow,
     this.dateFrame = DateFrame.wallClockUtc,
     this.tables = const [],
+    this.translated,
+    this.setMemberSql,
   }) : _ops = ops;
 
   static Set<QueryOp> _defaultOps(FieldType type) => switch (type) {

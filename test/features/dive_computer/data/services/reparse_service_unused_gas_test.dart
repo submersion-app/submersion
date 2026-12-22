@@ -11,6 +11,8 @@ import 'package:submersion/features/dive_computer/data/services/transmitter_regi
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
+
 /// Issue #3668: with the diver's switch on, re-parsing a rebreather dive
 /// removes the cylinders of open-circuit gases no transmitter read and the
 /// diver never breathed, but never one the diver edited, and never a cylinder
@@ -257,6 +259,26 @@ void main() {
     expect(await storedIds(), {'dil', 'o2', 'gas-air'});
   });
 
+  test('a gas cylinder whose mix the diver marked is kept, even when the '
+      'mix matches the parse (#5057)', () async {
+    await storeTransmitters();
+    await storeGas();
+    // The diver's Save marked the Air cylinder's mix; its values are still
+    // the importer's, so only the mark says the diver kept it.
+    await db.customStatement(
+      "UPDATE dive_tanks SET hand_set_fields = '[\"gasMix\"]' "
+      "WHERE id = 'gas-air'",
+    );
+
+    await reparse(switchedOn());
+
+    expect(await storedIds(), {'dil', 'o2', 'gas-air'});
+    final air = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('gas-air'))).getSingle();
+    expect(air.handSetFields, '["gasMix"]');
+  });
+
   test('a gas cylinder a stored switch names is kept', () async {
     await storeTransmitters();
     await storeGas();
@@ -356,6 +378,9 @@ void main() {
     'a registered bailout transmitter still takes the unused Air gas',
     () async {
       await storeTransmitters();
+      // Accounted for, so the bailout transmitter is one the parse gained
+      // (issue #5520).
+      await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
       final service = ReparseService(
         db: db,
         omitUnusedOcGases: true,
@@ -407,21 +432,24 @@ void main() {
   });
 
   group('with a registered bailout transmitter (#3307)', () {
+    Future<TransmitterMatcher> bailoutEntry() async =>
+        TransmitterMatcher.fromEntries([
+          Transmitter(
+            id: 'e1',
+            transmitterSerial: '555',
+            label: 'Bailout',
+            role: TankRole.bailout,
+            createdAt: DateTime.utc(2026, 9, 1),
+            updatedAt: DateTime.utc(2026, 9, 1),
+          ),
+        ]);
+
     ReparseService withBailoutEntry({TankPresetEntity? preset}) =>
         ReparseService(
           db: db,
           omitUnusedOcGases: true,
           cleanupTankPresetLoader: () async => preset,
-          transmitterMatcherLoader: () async => TransmitterMatcher.fromEntries([
-            Transmitter(
-              id: 'e1',
-              transmitterSerial: '555',
-              label: 'Bailout',
-              role: TankRole.bailout,
-              createdAt: DateTime.utc(2026, 9, 1),
-              updatedAt: DateTime.utc(2026, 9, 1),
-            ),
-          ]),
+          transmitterMatcherLoader: bailoutEntry,
         );
 
     final withBailoutTransmitter = reporterParse(
@@ -531,12 +559,61 @@ void main() {
       expect(await storedIds(), {'dil', 'o2', 't555', 'gas-air'});
     });
 
+    test('an Air row whose mix the diver marked is never claimed, even when '
+        'the mix matches the parse (#5057)', () async {
+      await storeEarlierDownload(airRole: 'bailout');
+      await db.customStatement(
+        "UPDATE dive_tanks SET hand_set_fields = '[\"gasMix\"]' "
+        "WHERE id = 'gas-air'",
+      );
+
+      await reparse(withBailoutEntry(), parsed: withBailoutTransmitter);
+
+      expect(await storedIds(), {'dil', 'o2', 't555', 'gas-air'});
+      final air = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.id.equals('gas-air'))).getSingle();
+      expect(air.o2Percent, 21.0);
+      expect(air.handSetFields, '["gasMix"]');
+      expect(await tombstonedTanks(), isNot(contains('gas-air')));
+    });
+
     test('an Air row the diver edited stays and keeps its gas', () async {
       await storeEarlierDownload(airRole: 'stage');
 
       await reparse(withBailoutEntry(), parsed: withBailoutTransmitter);
 
       expect(await storedIds(), {'dil', 'o2', 't555', 'gas-air'});
+    });
+
+    group('with the unused-gas switch off', () {
+      ReparseService claimOnly() =>
+          ReparseService(db: db, transmitterMatcherLoader: bailoutEntry);
+
+      test('a plain Air row is claimed by the transmitter', () async {
+        await storeEarlierDownload(airRole: 'bailout');
+
+        await reparse(claimOnly(), parsed: withBailoutTransmitter);
+
+        expect(await storedIds(), isNot(contains('gas-air')));
+      });
+
+      test('an Air row the diver linked a regulator to is never claimed, '
+          'so the link stays', () async {
+        await storeEarlierDownload(airRole: 'bailout');
+        await (db.update(
+          db.diveTanks,
+        )..where((t) => t.id.equals('gas-air'))).write(
+          const DiveTanksCompanion(extraRegulatorIds: Value('["reg-1"]')),
+        );
+
+        await reparse(claimOnly(), parsed: withBailoutTransmitter);
+
+        final air = await (db.select(
+          db.diveTanks,
+        )..where((t) => t.id.equals('gas-air'))).getSingle();
+        expect(air.extraRegulatorIds, '["reg-1"]');
+      });
     });
   });
 
@@ -568,5 +645,43 @@ void main() {
     );
 
     expect(await storedIds(), {'dil', 'o2', 'gas-air'});
+  });
+
+  test('a stage the diver added where an omitted gas sits is not taken over '
+      'when the switch is turned off', () async {
+    // Downloaded with the switch on: the O2 and Air gases (cylinders 2 and
+    // 3) were left out, and the download accounted for the dive. The diver
+    // then added an EAN50 stage, which the editor numbers 2.
+    await storeTransmitters();
+    await storeTank(
+      'stage',
+      tankOrder: 2,
+      o2: 50.0,
+      role: 'stage',
+      computerId: null,
+      startPressure: 200.0,
+      volume: 11.1,
+    );
+    await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
+
+    await reparse(ReparseService(db: db));
+
+    final stage = await (db.select(
+      db.diveTanks,
+    )..where((t) => t.id.equals('stage'))).getSingle();
+    expect(stage.o2Percent, 50.0);
+    expect(stage.tankRole, 'stage');
+    expect(stage.startPressure, 200.0);
+    expect(stage.volume, 11.1);
+    expect(stage.sourceTankIndex, isNull);
+    // The computer's O2 and Air come back as cylinders of their own, as a
+    // download of the same bytes adds them, after the diver's stage.
+    final gained = [
+      for (final t in await db.select(db.diveTanks).get())
+        if (!{'dil', 'o2', 'stage'}.contains(t.id)) t,
+    ]..sort((a, b) => a.sourceTankIndex!.compareTo(b.sourceTankIndex!));
+    expect([for (final t in gained) t.sourceTankIndex], [2, 3]);
+    expect([for (final t in gained) t.o2Percent], [100.0, 21.0]);
+    expect(gained.every((t) => t.tankOrder > 2), isTrue);
   });
 }

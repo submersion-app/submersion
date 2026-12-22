@@ -74,6 +74,7 @@ void main() {
     double? volume,
     String? computerId,
     String? sourceId,
+    String? sharedComputerIds,
   }) => db
       .into(db.diveTanks)
       .insert(
@@ -83,6 +84,7 @@ void main() {
           volume: Value(volume),
           computerId: Value(computerId),
           sourceId: Value(sourceId),
+          sharedComputerIds: Value(sharedComputerIds),
           startPressure: const Value(200),
           endPressure: const Value(60),
           o2Percent: const Value(32),
@@ -177,6 +179,18 @@ void main() {
     ]);
   });
 
+  test('a gap carries the computers that share its cylinder (#5804)', () async {
+    await dive('d1', 9, diver: 'a');
+    await tankOn('t1', 'd1', sharedComputerIds: '["petrel"]');
+    await tankOn('t2', 'd1', order: 1);
+    final gaps = await repository.getUnlinkedTanksForTrip(tripId);
+    expect(gaps.map((g) => g.tankId), ['t1', 't2']);
+    expect(gaps.map((g) => g.sharedComputerIds), [
+      ['petrel'],
+      null,
+    ]);
+  });
+
   test('a gap names the source its tank row came from (#2716)', () async {
     await dive('d1', 9, diver: 'a');
     for (final id in ['src-a', 'src-b']) {
@@ -222,5 +236,18 @@ void main() {
 
     final gaps = await repository.getUnlinkedTanksForTrip(tripId);
     expect(gaps.map((t) => t.tankId), ['back-loose']);
+  });
+
+  // A hose can never hold a slot (issue #5753), so it is no gap either.
+  test('a surface supply hose is no gap', () async {
+    await dive('d1', 9);
+    await tankOn('hose', 'd1');
+    await tankOn('bail-loose', 'd1', order: 1);
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('hose'))).write(
+      const DiveTanksCompanion(tankRole: Value('surfaceSupply')),
+    );
+
+    final gaps = await repository.getUnlinkedTanksForTrip(tripId);
+    expect(gaps.map((t) => t.tankId), ['bail-loose']);
   });
 }

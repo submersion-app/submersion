@@ -8,9 +8,11 @@ import 'package:submersion/core/constants/app_directories.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
+import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/cloud_identifier_source.dart';
 import 'package:submersion/features/media/data/services/enrichment_service.dart';
+import 'package:submersion/features/media/data/services/existing_media_matcher.dart';
 import 'package:submersion/features/media/data/services/linked_gallery_assets.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/data/services/trip_media_scanner.dart';
@@ -34,15 +36,23 @@ class ImportResult {
   /// Number of assets skipped because they were already linked to the dive.
   final int skippedDuplicates;
 
+  /// Rows the diver already had, linked here instead of copied (issue
+  /// #5272).
+  final List<String> linked;
+
   const ImportResult({
     required this.imported,
     required this.failures,
     this.skippedDuplicates = 0,
+    this.linked = const [],
   });
+
+  /// How many picks were already in the library and are now linked here.
+  int get linkedExisting => linked.length;
 
   /// Total number of items attempted.
   int get totalAttempted =>
-      imported.length + failures.length + skippedDuplicates;
+      imported.length + failures.length + skippedDuplicates + linked.length;
 
   /// Whether all imports succeeded (skipped duplicates are not failures).
   bool get allSucceeded => failures.isEmpty;
@@ -71,9 +81,13 @@ class MediaImportService {
     LinkedGalleryAssets linkedGalleryAssets = const LinkedGalleryAssets(),
     CloudIdentifierSource? cloudIdentifiers,
     GearPhotoRepository? gearPhotos,
+    DiveCenterMediaRepository? diveCenterMedia,
     Future<DateTime?> Function(String diveId)? primarySourceEntry,
+    LinkExistingMedia? linkExisting,
   }) : _mediaRepository = mediaRepository,
+       _linkExisting = linkExisting,
        _gearPhotos = gearPhotos,
+       _diveCenterMedia = diveCenterMedia,
        _primarySourceEntry = primarySourceEntry,
        _enrichmentService = enrichmentService,
        _documentsDirectory =
@@ -83,6 +97,10 @@ class MediaImportService {
 
   final Future<Directory> Function() _documentsDirectory;
 
+  /// Links a pick the diver already has to its new record (issue #5272);
+  /// null writes every pick as a new row.
+  final LinkExistingMedia? _linkExisting;
+
   /// When a dive's primary computer began recording, the instant its profile
   /// counts from (`DiveRepository.getPrimarySourceEntry`, issue #4539).
   /// Without one a photo is placed from the dive's own start.
@@ -90,6 +108,10 @@ class MediaImportService {
 
   /// Gear photo dedupe reads (issue #3355); the default reads the database.
   final GearPhotoRepository? _gearPhotos;
+
+  /// A dive center's photo dedupe reads (issue #1744); the default reads
+  /// the database.
+  final DiveCenterMediaRepository? _diveCenterMedia;
 
   /// Decides which picked gallery assets are already linked. The default
   /// consults nothing on this device and only recognises assets by the
@@ -231,6 +253,7 @@ class MediaImportService {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
     final List<MediaItem> imported = [];
+    final List<String> linked = [];
     final Map<String, String> failures = {};
 
     _log.info(
@@ -289,15 +312,19 @@ class MediaImportService {
           cloudAssetId: cloudIds[asset.id],
         );
 
-        // Save to database
-        final saved = await _mediaRepository.createMedia(mediaItem);
+        // A photo already in the library is linked, not copied (#5272),
+        // and gets this dive's depth and time all the same.
+        final existing = await _linkExisting?.call(mediaItem);
+        final saved = existing == null
+            ? await _mediaRepository.createMedia(mediaItem)
+            : null;
 
         // Calculate enrichment from dive profile
         final enrichment = _calculateEnrichment(
           asset: asset,
           dive: dive,
           clock: clock,
-          mediaId: saved.id,
+          mediaId: existing ?? saved!.id,
         );
 
         // Save enrichment if we got meaningful data
@@ -305,6 +332,10 @@ class MediaImportService {
           await _mediaRepository.saveEnrichment(enrichment);
         }
 
+        if (saved == null) {
+          linked.add(existing!);
+          continue;
+        }
         imported.add(saved);
         onMediaCreated?.call(saved.id);
         _log.info('Imported asset ${asset.id} as media ${saved.id}');
@@ -326,6 +357,7 @@ class MediaImportService {
       imported: imported,
       failures: failures,
       skippedDuplicates: skippedCount,
+      linked: linked,
     );
   }
 
@@ -399,8 +431,19 @@ class MediaImportService {
   Future<List<MediaItem>> writePrepared(List<PreparedMedia> prepared) async {
     final written = <MediaItem>[];
     for (final p in prepared) {
-      final saved = await _mediaRepository.createMedia(p.item);
+      // A photo already in the library is linked, not copied (#5272): it
+      // is no new row, so it is not returned and queues no upload.
+      final existing = await _linkExisting?.call(p.item);
       final enrichment = p.enrichment;
+      if (existing != null) {
+        if (enrichment != null) {
+          await _mediaRepository.saveEnrichment(
+            enrichment.copyWith(mediaId: existing),
+          );
+        }
+        continue;
+      }
+      final saved = await _mediaRepository.createMedia(p.item);
       if (enrichment != null) {
         await _mediaRepository.saveEnrichment(enrichment);
       }
@@ -426,6 +469,29 @@ class MediaImportService {
     );
   }
 
+  /// Keeps [selectedAssets] in the library with no dive, site or gear
+  /// (issue #5122), marked `retain_in_library` so the orphan sweep and the
+  /// delete cascades leave them. Same dedupe contract as
+  /// [importPhotosForSite], against the rows already kept that way.
+  ///
+  /// With [queueUploads] false the new rows are not handed to
+  /// [onMediaCreated]: a caller that makes them uploadable later (a species
+  /// cover, issue #5771) queues them once that has happened.
+  Future<ImportResult> importPhotosUnplaced({
+    required List<AssetInfo> selectedAssets,
+    bool queueUploads = true,
+  }) async {
+    DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
+    return _importOwned(
+      selectedAssets: selectedAssets,
+      owner: 'no place',
+      galleryLinks: _mediaRepository.getGalleryLinksUnplaced,
+      localPaths: _mediaRepository.getLinkedLocalPathsUnplaced,
+      link: (item) => item.copyWith(retainInLibrary: true),
+      queueUploads: queueUploads,
+    );
+  }
+
   /// Links [selectedAssets] to gear item [equipmentId] (issue #3355), and to
   /// check-in [observationId] when the photos back one up. Like a site
   /// attachment: no dive window, no enrichment, and picks already linked to
@@ -445,6 +511,112 @@ class MediaImportService {
       link: (item) =>
           item.copyWith(equipmentId: equipmentId, observationId: observationId),
     );
+  }
+
+  /// What [importPhotosForEquipment] would write for [selectedAssets], for
+  /// a sitting on the gear item that holds it until Save (issue #4527, phase
+  /// 3, plan 6): the photos already on the item left out the same way, each
+  /// row under a fresh id of its own, with no enrichment. Writes nothing.
+  ///
+  /// [ignoringMediaIds] are rows the sitting has unlinked, gallery photos
+  /// and local files alike: not on the item once it is saved, so a pick of
+  /// the same photo is taken back.
+  Future<List<PreparedMedia>> prepareForEquipment({
+    required List<AssetInfo> selectedAssets,
+    required String equipmentId,
+    String? observationId,
+    Set<String> ignoringMediaIds = const {},
+  }) async {
+    final gearPhotos = _gearPhotos ?? GearPhotoRepository();
+    final newAssets = await _unlinkedOwnedAssets(
+      selectedAssets,
+      galleryLinks: () async => [
+        for (final row in await gearPhotos.galleryLinksFor(equipmentId))
+          if (!ignoringMediaIds.contains(row.id)) row,
+      ],
+      localPaths: () => gearPhotos.linkedLocalPathsFor(
+        equipmentId,
+        ignoring: ignoringMediaIds,
+      ),
+    );
+    final cloudIds = await _cloudIdsFor(newAssets);
+    return [
+      for (final asset in newAssets)
+        (
+          item:
+              _createMediaItemFromAsset(
+                asset,
+                cloudAssetId: cloudIds[asset.id],
+              ).copyWith(
+                id: const Uuid().v4(),
+                equipmentId: equipmentId,
+                observationId: observationId,
+              ),
+          enrichment: null,
+        ),
+    ];
+  }
+
+  /// Links [selectedAssets] to dive center [diveCenterId] (issue #1744).
+  /// Like a gear photo: no dive window, no enrichment, picks already on the
+  /// center skipped. Every row is a link to the original (a gallery asset
+  /// or a linked file); nothing is copied into the app's storage.
+  Future<ImportResult> importPhotosForDiveCenter({
+    required List<AssetInfo> selectedAssets,
+    required String diveCenterId,
+  }) async {
+    DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
+    final centers = _diveCenterMedia ?? DiveCenterMediaRepository();
+    return _importOwned(
+      selectedAssets: selectedAssets,
+      owner: 'dive center $diveCenterId',
+      galleryLinks: () => centers.getGalleryLinksForDiveCenter(diveCenterId),
+      localPaths: () => centers.getLinkedLocalPathsForDiveCenter(diveCenterId),
+      link: (item) => item.copyWith(diveCenterId: diveCenterId),
+    );
+  }
+
+  /// What [importPhotosForDiveCenter] would write for [selectedAssets], for
+  /// a sitting on the center that holds it until Save: the photos already
+  /// on the center left out, each row a link under a fresh id of its own,
+  /// with no enrichment. Writes nothing.
+  ///
+  /// [ignoringMediaIds] are rows the sitting has unlinked: not on the
+  /// center once it is saved, so a pick of the same photo is taken back.
+  Future<List<PreparedMedia>> prepareForDiveCenter({
+    required List<AssetInfo> selectedAssets,
+    required String diveCenterId,
+    Set<String> ignoringMediaIds = const {},
+  }) async {
+    final centers = _diveCenterMedia ?? DiveCenterMediaRepository();
+    final newAssets = await _unlinkedOwnedAssets(
+      selectedAssets,
+      galleryLinks: () async => [
+        for (final row in await centers.getGalleryLinksForDiveCenter(
+          diveCenterId,
+        ))
+          if (!ignoringMediaIds.contains(row.id)) row,
+      ],
+      localPaths: ignoringMediaIds.isEmpty
+          ? () => centers.getLinkedLocalPathsForDiveCenter(diveCenterId)
+          : () async => {
+              for (final row in await centers.getMediaForDiveCenter(
+                diveCenterId,
+              ))
+                if (!ignoringMediaIds.contains(row.id)) ?row.localPath,
+            },
+    );
+    final cloudIds = await _cloudIdsFor(newAssets);
+    return [
+      for (final asset in newAssets)
+        (
+          item: _createMediaItemFromAsset(
+            asset,
+            cloudAssetId: cloudIds[asset.id],
+          ).copyWith(id: const Uuid().v4(), diveCenterId: diveCenterId),
+          enrichment: null,
+        ),
+    ];
   }
 
   /// What [importPhotosForSite] would write for [selectedAssets], for a
@@ -485,6 +657,35 @@ class MediaImportService {
     ];
   }
 
+  /// The rows photos [selectedAssets] would be on trip [tripId] itself
+  /// (issue #1746), for a sitting that holds them until Save: each with the
+  /// trip set and no dive, under a fresh id, with no enrichment. Writes
+  /// nothing. [linked] is the trip's media, its dives' and its own, which
+  /// the picks are deduplicated against as the site import dedupes against
+  /// the site's.
+  Future<List<PreparedMedia>> prepareForTrip({
+    required List<AssetInfo> selectedAssets,
+    required String tripId,
+    List<MediaItem> linked = const [],
+  }) async {
+    final newAssets = await _unlinkedOwnedAssets(
+      selectedAssets,
+      galleryLinks: () async => linked,
+      localPaths: () async => {for (final row in linked) ?row.localPath},
+    );
+    final cloudIds = await _cloudIdsFor(newAssets);
+    return [
+      for (final asset in newAssets)
+        (
+          item: _createMediaItemFromAsset(
+            asset,
+            cloudAssetId: cloudIds[asset.id],
+          ).copyWith(id: const Uuid().v4(), tripId: tripId),
+          enrichment: null,
+        ),
+    ];
+  }
+
   /// The dive import's two-key dedupe for an owner: gallery picks against
   /// the owner's linked rows, desktop picks on the path.
   Future<List<AssetInfo>> _unlinkedOwnedAssets(
@@ -516,8 +717,10 @@ class MediaImportService {
     required Future<List<MediaItem>> Function() galleryLinks,
     required Future<Set<String>> Function() localPaths,
     required MediaItem Function(MediaItem) link,
+    bool queueUploads = true,
   }) async {
     final List<MediaItem> imported = [];
+    final List<String> linked = [];
     final Map<String, String> failures = {};
     _log.info('Starting import of ${selectedAssets.length} assets for $owner');
 
@@ -531,13 +734,17 @@ class MediaImportService {
     final cloudIds = await _cloudIdsFor(newAssets);
     for (final asset in newAssets) {
       try {
-        final saved = await _mediaRepository.createMedia(
-          link(
-            _createMediaItemFromAsset(asset, cloudAssetId: cloudIds[asset.id]),
-          ),
+        final item = link(
+          _createMediaItemFromAsset(asset, cloudAssetId: cloudIds[asset.id]),
         );
+        // A photo already in the library is linked, not copied (#5272).
+        if (await _linkExisting?.call(item) case final existing?) {
+          linked.add(existing);
+          continue;
+        }
+        final saved = await _mediaRepository.createMedia(item);
         imported.add(saved);
-        onMediaCreated?.call(saved.id);
+        if (queueUploads) onMediaCreated?.call(saved.id);
       } catch (e, stackTrace) {
         _log.error(
           'Failed to import asset ${asset.id} for $owner',
@@ -556,6 +763,7 @@ class MediaImportService {
       imported: imported,
       failures: failures,
       skippedDuplicates: skippedCount,
+      linked: linked,
     );
   }
 
@@ -576,6 +784,12 @@ class MediaImportService {
     );
     return {for (final a in unlinked) a.id};
   }
+
+  /// An unsaved item of [asset] with a fresh id, as an import would keep
+  /// it with no place: what a held choice shows before Save writes it
+  /// (a species cover, issue #5916). Writes nothing.
+  MediaItem unsavedItemFor(AssetInfo asset) =>
+      _createMediaItemFromAsset(asset).copyWith(id: const Uuid().v4());
 
   MediaItem _createMediaItemFromAsset(
     AssetInfo asset, {

@@ -192,6 +192,25 @@ void main() {
     expect(byDive['d1']!.single, const CardPhoto(mediaId: 'p1'));
   });
 
+  // Issue #5272: a sync applies a photo's dive link alone.
+  test('ticks when only a photo\'s owner links change', () async {
+    await insertTestMedia(id: 'p1', diveId: 'd1');
+    var ticks = 0;
+    final sub = repository.watchChanges().listen((_) => ticks++);
+    addTearDown(sub.cancel);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final before = ticks;
+
+    await db().customUpdate(
+      "DELETE FROM media_owner_links WHERE media_id = 'p1'",
+      updates: {db().mediaOwnerLinks},
+      updateKind: UpdateKind.delete,
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+
+    expect(ticks, greaterThan(before));
+  });
+
   test(
     'ticks when a person is tagged, which writes only media_people',
     () async {

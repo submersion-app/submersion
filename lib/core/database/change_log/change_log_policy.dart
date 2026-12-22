@@ -47,6 +47,11 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'dive_buddies': ChangeLogClass.tracked,
   'dive_buddy_roles': ChangeLogClass.tracked,
   'dive_center_gear_notes': ChangeLogClass.tracked,
+  'dive_center_prices': ChangeLogClass.tracked,
+  'dive_center_tags': ChangeLogClass.tracked,
+  'buddy_groups': ChangeLogClass.tracked,
+  'buddy_group_members': ChangeLogClass.tracked,
+  'buddy_tags': ChangeLogClass.tracked,
   'dive_centers': ChangeLogClass.tracked,
   'dive_computer_connections': ChangeLogClass.tracked,
   'dive_computers': ChangeLogClass.tracked,
@@ -76,6 +81,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'diver_weight_entries': ChangeLogClass.tracked,
   'divers': ChangeLogClass.tracked,
   'dives': ChangeLogClass.tracked,
+  'document_owner_links': ChangeLogClass.tracked,
   'document_pages': ChangeLogClass.tracked,
   'document_tags': ChangeLogClass.tracked,
   'documents': ChangeLogClass.tracked,
@@ -101,10 +107,15 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'imported_files': ChangeLogClass.tracked,
   'incidents': ChangeLogClass.tracked,
   'insight_observation_dismissals': ChangeLogClass.tracked,
+  'species_covers': ChangeLogClass.tracked,
+  'species_practice': ChangeLogClass.tracked,
   'library_site_notes': ChangeLogClass.tracked,
   'liveaboard_detail_records': ChangeLogClass.tracked,
   'media': ChangeLogClass.tracked,
+  'media_equipment': ChangeLogClass.tracked,
+  'media_owner_links': ChangeLogClass.tracked,
   'media_people': ChangeLogClass.tracked,
+  'media_diver_dismissals': ChangeLogClass.tracked,
   'media_smart_albums': ChangeLogClass.tracked,
   'media_species': ChangeLogClass.tracked,
   'media_stores': ChangeLogClass.tracked,
@@ -131,6 +142,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'site_species': ChangeLogClass.tracked,
   'site_tags': ChangeLogClass.tracked,
   'site_types': ChangeLogClass.tracked,
+  'site_type_dive_types': ChangeLogClass.tracked,
   'species': ChangeLogClass.tracked,
   'tags': ChangeLogClass.tracked,
   'tank_presets': ChangeLogClass.tracked,
@@ -144,6 +156,8 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'trip_hides': ChangeLogClass.tracked,
   'trip_itinerary_days': ChangeLogClass.tracked,
   'trip_shares': ChangeLogClass.tracked,
+  'trip_site_wishes': ChangeLogClass.tracked,
+  'trip_costs': ChangeLogClass.tracked,
   'trips': ChangeLogClass.tracked,
   'weight_preset_entries': ChangeLogClass.tracked,
   'weight_presets': ChangeLogClass.tracked,
@@ -155,6 +169,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'tank_pressure_series': ChangeLogClass.deleteCopyOnly,
   'tide_records': ChangeLogClass.deleteCopyOnly,
   'dive_health_records': ChangeLogClass.deleteCopyOnly,
+  'equipment_findings': ChangeLogClass.deleteCopyOnly,
   'cached_regions': ChangeLogClass.excluded,
   'change_log_context': ChangeLogClass.excluded,
   'change_log_events': ChangeLogClass.excluded,
@@ -166,11 +181,12 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'dive_derived_metrics': ChangeLogClass.excluded,
   'dive_sensor_summaries': ChangeLogClass.excluded,
   'equipment_condition_reviews': ChangeLogClass.excluded,
-  'equipment_findings': ChangeLogClass.excluded,
   'equipment_service_status': ChangeLogClass.excluded,
   'gps_track_points_local': ChangeLogClass.excluded,
+  'held_media': ChangeLogClass.excluded,
   'local_publish_states': ChangeLogClass.excluded,
   'media_fetch_diagnostics': ChangeLogClass.excluded,
+  'media_identification_crops': ChangeLogClass.excluded,
   'media_identification_runs': ChangeLogClass.excluded,
   'media_identifications': ChangeLogClass.excluded,
   'media_repair_log': ChangeLogClass.excluded,
@@ -186,6 +202,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'shared_library_backups': ChangeLogClass.excluded,
   'shared_library_members': ChangeLogClass.excluded,
   'shared_library_memberships': ChangeLogClass.excluded,
+  'shared_document_states': ChangeLogClass.excluded,
   'shared_site_states': ChangeLogClass.excluded,
   'shared_site_suggestions': ChangeLogClass.excluded,
   'sync_metadata': ChangeLogClass.excluded,
@@ -256,6 +273,19 @@ const Map<String, ChangeLogParent> changeLogParents = {
     rootTable: 'dive_centers',
     column: 'dive_center_id',
   ),
+  'dive_center_prices': ChangeLogParent(
+    rootTable: 'dive_centers',
+    column: 'dive_center_id',
+  ),
+  'dive_center_tags': ChangeLogParent(
+    rootTable: 'dive_centers',
+    column: 'dive_center_id',
+  ),
+  'buddy_group_members': ChangeLogParent(
+    rootTable: 'buddy_groups',
+    column: 'group_id',
+  ),
+  'buddy_tags': ChangeLogParent(rootTable: 'buddies', column: 'buddy_id'),
   'dive_computer_connections': ChangeLogParent(
     rootTable: 'dive_computers',
     column: 'computer_id',
@@ -305,6 +335,10 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'dive_tags': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_tanks': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_weights': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
+  'document_owner_links': ChangeLogParent(
+    rootTable: 'documents',
+    column: 'document_id',
+  ),
   'document_pages': ChangeLogParent(
     rootTable: 'documents',
     column: 'document_id',
@@ -320,6 +354,10 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'equipment_components': ChangeLogParent(
     rootTable: 'equipment',
     column: 'parent_equipment_id',
+  ),
+  'equipment_findings': ChangeLogParent(
+    rootTable: 'equipment',
+    column: 'equipment_id',
   ),
   'equipment_location_moves': ChangeLogParent(
     rootTable: 'equipment',
@@ -370,9 +408,14 @@ const Map<String, ChangeLogParent> changeLogParents = {
     rootTable: 'trips',
     column: 'trip_id',
   ),
-  'media': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'media_enrichment': ChangeLogParent(rootTable: 'media', column: 'media_id'),
+  'media_equipment': ChangeLogParent(rootTable: 'media', column: 'media_id'),
+  'media_owner_links': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_people': ChangeLogParent(rootTable: 'media', column: 'media_id'),
+  'media_diver_dismissals': ChangeLogParent(
+    rootTable: 'media',
+    column: 'media_id',
+  ),
   'media_species': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_tags': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'pre_dive_checklist_template_items': ChangeLogParent(
@@ -433,6 +476,8 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'trip_hides': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_itinerary_days': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_shares': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
+  'trip_site_wishes': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
+  'trip_costs': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'weight_preset_entries': ChangeLogParent(
     rootTable: 'weight_presets',
     column: 'preset_id',
@@ -468,6 +513,20 @@ const Map<String, Set<String>> _ignoredStamps = {
   'dive_computer_connections': {'last_used_at'},
   'dive_data_sources': {'last_parsed_at'},
   'media_stores': {'last_sweep_at'},
+  // The pre-v433 owner columns (issue #5272): a trigger folds anything
+  // written to them into an owner link and clears them, so neither the
+  // write nor the clearing is the diver's edit.
+  'media': {'dive_id', 'site_id', 'trip_id', 'equipment_id', 'dive_center_id'},
+  'documents': {
+    'dive_id',
+    'site_id',
+    'trip_id',
+    'equipment_id',
+    'course_id',
+    'certification_id',
+    'buddy_id',
+    'dive_center_id',
+  },
 };
 
 /// Bookkeeping columns that also hold something the diver chose, so an
@@ -507,11 +566,13 @@ bool changeLogDeleteCopySkips(String column) =>
 
 /// Keys of the `settings` table that record how a list was left, for the
 /// same reason [changeLogIgnoredColumns] leaves out a diver's list
-/// arrangement.
+/// arrangement, and `dive_incidents_shown_divers`, a copy of a choice the
+/// logged `diver_settings.dive_detail_sections` column already records.
 const Set<String> _displaySettingsKeys = {
   'media_library_view_mode',
   'media_library_sort',
   'equipment_arrangement',
+  'dive_incidents_shown_divers',
 };
 
 /// Logged tables that never sync, so a restored row has no tombstone to clear
@@ -525,8 +586,8 @@ const Set<String> changeLogDeviceLocalTables = {'dive_profile_series_history'};
 /// Removing a source or a duplicate cylinder re-zeroes, promotes or moves
 /// series rows in place. Without their old values a revert would bring back
 /// the deleted rows beside series still shifted, which is a broken dive.
-/// Downloads, re-parses and analysis sweeps rewrite these large rows all the
-/// time and nothing the diver did, so they stay out of the log. A promotion
+/// Downloads and analysis sweeps rewrite these large rows all the time and
+/// nothing the diver did, so they stay out of the log. A promotion
 /// also shifts photo placements along the re-zeroed timeline, so
 /// media_enrichment is here too.
 ///
@@ -534,19 +595,38 @@ const Set<String> changeLogDeviceLocalTables = {'dive_profile_series_history'};
 /// between cylinders, and dismisses safety findings, which are machine rows
 /// the diver changes. Its History entry must revert every one, so
 /// dive_safety_findings is here, limited by [changeLogOptInUpdateColumns].
+/// A gear item's sitting dismisses its condition findings the same way, so
+/// equipment_findings is here too (issue #4527, phase 3).
+///
+/// A series' lineage row goes when its series goes, so a revert that puts a
+/// replaced series back needs the row back as well, or the series returns
+/// with no place in the profile's history (issue #4848).
+///
+/// A combine moves a folded dive's Apple Health and tide records onto the
+/// dive it keeps by rewriting their dive in place, so a revert that brings
+/// the folded dive back must move them back too; only that column is
+/// recorded ([changeLogOptInUpdateColumns]).
 const Set<String> changeLogOptInUpdateTables = {
+  'dive_health_records',
   'dive_profile_series',
+  'dive_profile_series_history',
   'dive_safety_findings',
+  'equipment_findings',
   'media_enrichment',
   'tank_pressure_series',
+  'tide_records',
 };
 
 /// Opt-in tables whose update records only these columns. A finding is
 /// written once by the safety review, except dismissed_at, which the diver
 /// toggles; a review recomputed while a sitting is being saved must not log
-/// its other columns.
+/// its other columns. A health or tide record is the device's reading and
+/// only changes dive when a combine moves it.
 const Map<String, Set<String>> changeLogOptInUpdateColumns = {
+  'dive_health_records': {'dive_id'},
   'dive_safety_findings': {'dismissed_at'},
+  'equipment_findings': {'dismissed_at'},
+  'tide_records': {'dive_id'},
 };
 
 /// Whether an opted-in operation keeps the delete copies of [table]'s rows
@@ -558,11 +638,39 @@ bool changeLogOptInKeepsDeletes(String table) =>
     changeLogOptInUpdateTables.contains(table) &&
     !changeLogOptInUpdateColumns.containsKey(table);
 
+/// Whether an opted-in operation notes the rows it adds to [table], so its
+/// revert takes them away: a re-parse replaces a series with a new one
+/// rather than rewriting it (issue #4848). A device-local table's row is a
+/// series' lineage, keyed by its series, and goes when the series goes, so
+/// only the delete copies and updates of such a table are kept.
+bool changeLogOptInLogsInserts(String table) =>
+    changeLogOptInKeepsDeletes(table) &&
+    !changeLogDeviceLocalTables.contains(table);
+
+/// The columns that name one reading of a machine table whose rows an
+/// opted-in operation replaces: a source's strand on a dive, or its
+/// pressure curve on a tank. A row with no source is named by its
+/// `computer_id` as well; a computer delete clears that column on a row that
+/// keeps its source, so it is not part of the name otherwise. A manual edit
+/// is never a reading.
+///
+/// A replaced row does not return while a newer reading stays, which a later
+/// re-parse of the same source wrote, or the dive would show two strands of
+/// one computer. A new row stays while the row it replaced cannot return, or
+/// the source would have none (issue #4848). Each table also has
+/// `computer_id` and `created_at`, and the dive comes first so the lookup
+/// uses the table's dive index.
+const Map<String, List<String>> changeLogReadingColumns = {
+  'dive_profile_series': ['dive_id', 'source_id'],
+  'tank_pressure_series': ['dive_id', 'tank_id', 'source_id'],
+};
+
 /// Machine columns an entry lists, for any operation: what a diver changes
 /// on a machine row (issue #4527). Every other machine row and column stays
 /// out of the entry and is kept only for a revert or a restore.
 const Map<String, Set<String>> changeLogShownMachineColumns = {
   'dive_safety_findings': {'dismissed_at'},
+  'equipment_findings': {'dismissed_at'},
   'tank_pressure_series': {'tank_id'},
 };
 
@@ -571,6 +679,25 @@ const Map<String, Set<String>> changeLogShownMachineColumns = {
 /// cylinders in pairs, so reverting one series alone would leave both on
 /// one cylinder and none on the other.
 const Set<String> changeLogRevertsWithEntryOnly = {'tank_pressure_series'};
+
+/// Columns of one table that one save writes together and that only make
+/// sense together, so undoing either field of an entry undoes both. The
+/// Dive Details order and its customised mark (issue #5940): taking back a
+/// drag must also hand the order back to the default.
+const Map<String, List<Set<String>>> _revertedTogether = {
+  'diver_settings': [
+    {'dive_detail_sections', 'dive_detail_order_customised'},
+  ],
+};
+
+/// The columns undoing [column] of a [table] record takes back: [column]
+/// itself, with any column it pairs with.
+Set<String> changeLogColumnsRevertedWith(String table, String column) {
+  for (final group in _revertedTogether[table] ?? const <Set<String>>[]) {
+    if (group.contains(column)) return group;
+  }
+  return {column};
+}
 
 /// The start of an editing sitting's label, `RecordEditLabel.prefix` and its
 /// separator.
@@ -589,14 +716,35 @@ bool changeLogOptsInMachineRows({
 
 /// The operation labels that record updates to [changeLogOptInUpdateTables].
 /// Kept equal to `ChangeLogLabels.removeSource`,
-/// `ChangeLogLabels.removeDuplicateCylinders` and
-/// `ChangeLogLabels.updatePlannedDives`, which this file cannot import. The
-/// planner's Update planned dives rewrites a planned entry's profile in
-/// place, so its revert needs the old samples too (issue #4203).
+/// `ChangeLogLabels.removeDuplicateCylinders`,
+/// `ChangeLogLabels.updatePlannedDives`, `ChangeLogLabels.reparse` and
+/// `ChangeLogLabels.resync`, which this file cannot import. The planner's
+/// Update planned dives rewrites a planned entry's profile in place, so its
+/// revert needs the old samples too (issue #4203). A re-parse the diver asked
+/// for replaces a source's profile and pressure series, so its revert needs
+/// the old ones back and the new ones gone (issue #4848), and a resync from
+/// the original file does the same from the file (issue #5518).
+///
+/// Also `ChangeLogLabels.splitDive`, `ChangeLogLabels.merge` and
+/// `ChangeLogLabels.undoMerge`. A split promotes and re-zeroes the series
+/// that stay when the primary leaves, and an uncombine trims the series the
+/// dive keeps by replacing them, so without their old rows a revert leaves
+/// two primary profiles on shifted samples, or the trimmed series in place
+/// of the whole one. A combine copies the folded dive's series onto the
+/// dive it keeps and stamps that dive's own with its computer, which a
+/// revert must take away and clear. Its undo writes the same rows back, so
+/// reverting the undo needs them as well. Other merges (tags, sites,
+/// divers, gear, computers) share the label; a computer merge rewrites the
+/// computer of series rows, which its revert then puts back too.
 const Set<String> changeLogSeriesUpdateLabels = {
   'remove_source',
   'remove_duplicate_cylinders',
   'update_planned_dives',
+  'reparse',
+  'resync',
+  'split_dive',
+  'merge',
+  'undo_merge',
 };
 
 /// The operation sources that record updates to [changeLogOptInUpdateTables]

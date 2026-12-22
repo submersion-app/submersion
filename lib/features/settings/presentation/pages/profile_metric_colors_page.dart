@@ -75,6 +75,7 @@ class ProfileMetricColorsPage extends ConsumerWidget {
           header(l10n.diveLog_chartSection_decompression),
           for (final m in const [
             ProfileMetric.ceiling,
+            ProfileMetric.decoZone,
             ProfileMetric.ndl,
             ProfileMetric.tts,
             ProfileMetric.gtr,
@@ -99,6 +100,7 @@ class ProfileMetricColorsPage extends ConsumerWidget {
             ProfileMetric.aveloBuoyancy,
             ProfileMetric.aveloGasRemaining,
             ProfileMetric.computerRmv,
+            ProfileMetric.trim,
           ])
             row(m),
         ],

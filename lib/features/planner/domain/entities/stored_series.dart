@@ -40,6 +40,9 @@ class StoredSeriesDive extends Equatable {
   final int? summaryRuntimeSeconds;
   final int? summaryTtsSeconds;
 
+  /// The runtime the dive's own table prints, in whole minutes (#5240).
+  final int? summaryPrintedRuntimeMinutes;
+
   const StoredSeriesDive({
     required this.plan,
     this.name,
@@ -50,6 +53,7 @@ class StoredSeriesDive extends Equatable {
     this.summaryMaxDepth,
     this.summaryRuntimeSeconds,
     this.summaryTtsSeconds,
+    this.summaryPrintedRuntimeMinutes,
   });
 
   StoredSeriesDive copyWith({
@@ -63,6 +67,7 @@ class StoredSeriesDive extends Equatable {
     double? summaryMaxDepth,
     int? summaryRuntimeSeconds,
     int? summaryTtsSeconds,
+    int? summaryPrintedRuntimeMinutes,
   }) {
     return StoredSeriesDive(
       plan: plan ?? this.plan,
@@ -75,6 +80,8 @@ class StoredSeriesDive extends Equatable {
       summaryRuntimeSeconds:
           summaryRuntimeSeconds ?? this.summaryRuntimeSeconds,
       summaryTtsSeconds: summaryTtsSeconds ?? this.summaryTtsSeconds,
+      summaryPrintedRuntimeMinutes:
+          summaryPrintedRuntimeMinutes ?? this.summaryPrintedRuntimeMinutes,
     );
   }
 
@@ -89,6 +96,7 @@ class StoredSeriesDive extends Equatable {
     summaryMaxDepth,
     summaryRuntimeSeconds,
     summaryTtsSeconds,
+    summaryPrintedRuntimeMinutes,
   ];
 }
 

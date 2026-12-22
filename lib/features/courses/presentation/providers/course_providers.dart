@@ -1,9 +1,11 @@
+import 'package:clock/clock.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/models/sort_state_codec.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/core/utils/local_day_changes.dart';
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
@@ -327,19 +329,6 @@ class CourseListNotifier extends StateNotifier<AsyncValue<List<Course>>> {
     _ref.invalidate(completedCoursesProvider);
   }
 
-  Future<Course> addCourse(Course course) async {
-    // Get fresh validated diver ID before creating
-    final validatedId = await _ref.read(validatedCurrentDiverIdProvider.future);
-
-    // Always set diverId to the current validated diver for new items
-    final courseWithDiver = validatedId != null
-        ? course.copyWith(diverId: validatedId)
-        : course;
-    final newCourse = await _repository.createCourse(courseWithDiver);
-    await refresh();
-    return newCourse;
-  }
-
   Future<void> updateCourse(Course course) async {
     await _repository.updateCourse(course);
     await refresh();
@@ -464,3 +453,12 @@ final courseDetailedCardConfigProvider =
         extraFields: [],
       ),
     );
+
+/// Today, for the course screens that tell an upcoming course from one under
+/// way. Every card reads this one value, so they agree, and it moves on when
+/// the local calendar day changes, so a screen left open across midnight
+/// does not keep yesterday's status.
+final courseTodayProvider = Provider.autoDispose<DateTime>((ref) {
+  ref.invalidateSelfWhen(localDayChanges());
+  return clock.now();
+});

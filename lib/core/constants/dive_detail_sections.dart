@@ -22,6 +22,9 @@ enum DiveDetailSectionId {
   safetyReview,
   tanks,
   sacSegments,
+
+  /// Photos & Video. Above [details] by default from v1.8.9 (issue #5940).
+  media,
   details,
   environment,
   altitude,
@@ -31,15 +34,21 @@ enum DiveDetailSectionId {
   surfaceGps,
   tide,
   navTrack,
+
+  /// The Weights and buoyancy card: the lead carried, then the modeled
+  /// buoyancy of the dive (issue #5005).
   weights,
-  buoyancy,
+
+  /// Directly below [weights] by default from v1.8.9 (issue #5940).
+  equipment,
   buddies,
   signatures,
-  equipment,
   sightings,
-  media,
   tags,
   notes,
+
+  /// Near-miss reports linked to the dive. Off by default ([visibleByDefault]).
+  incidents,
 
   /// Documents filed under the dive (issue #2613). After [notes], so an
   /// order saved before it existed gains it there.
@@ -62,6 +71,14 @@ enum DiveDetailSectionId {
   /// [DiveDetailSectionConfig.sectionsFromJson] drops it.
   static const String legacyReefHealthId = 'reefHealth';
 
+  /// The retired section that showed the buoyancy model on a card of its
+  /// own, before it joined the [weights] card (issue #5005).
+  ///
+  /// Saved orders written before then still name it;
+  /// [DiveDetailSectionConfig.sectionsFromJson] drops it, so the merged card
+  /// follows the diver's choice for Weights.
+  static const String legacyBuoyancyId = 'buoyancy';
+
   /// Human-readable name shown in the settings UI (English fallback).
   String get displayName {
     return switch (this) {
@@ -69,6 +86,7 @@ enum DiveDetailSectionId {
       decoStatus => 'Deco Status',
       tissueLoading => 'Tissue Loading',
       safetyReview => 'Safety Review',
+      incidents => 'Near-misses',
       sacSegments => 'Gas consumption by segment',
       details => 'Details',
       environment => 'Environment',
@@ -77,8 +95,7 @@ enum DiveDetailSectionId {
       tide => 'Tide',
       surfaceGps => 'Location',
       navTrack => 'Underwater Track',
-      weights => 'Weights',
-      buoyancy => 'Buoyancy',
+      weights => 'Weights and buoyancy',
       tanks => 'Cylinders',
       buddies => 'Buddies',
       signatures => 'Signatures',
@@ -102,6 +119,7 @@ enum DiveDetailSectionId {
       decoStatus => 'NDL, ceiling, stops, O2 toxicity',
       tissueLoading => 'Per-compartment saturation and heat map',
       safetyReview => 'Automatic post-dive profile observations',
+      incidents => 'Near-miss reports for the dive, by category and severity',
       sacSegments => 'SAC and RMV by phase or time',
       details => 'Type, location, trip, dive center, interval',
       environment => 'Air/water temp, visibility, current',
@@ -111,11 +129,11 @@ enum DiveDetailSectionId {
       surfaceGps =>
         'Map of the dive site, GPS entry/exit points and surface drift',
       navTrack => 'Measured underwater track from a navigation console',
-      weights => 'Weight breakdown, total weight',
-      buoyancy =>
-        'Buoyancy through the dive, lead for next time, ditchable weight',
+      weights =>
+        'Weights carried, buoyancy through the dive, lead for next time, '
+            'ditchable weight',
       tanks =>
-        'Cylinder list, gas mixes, pressures, MOD/MND, per-tank consumption',
+        'Cylinder list, gas mixes, pressures, MOD/MND, per-cylinder consumption',
       buddies => 'Buddy list with roles',
       signatures => 'Buddy/instructor signature display and capture',
       equipment => 'Equipment used in dive',
@@ -138,6 +156,7 @@ enum DiveDetailSectionId {
       decoStatus => Icons.timer_outlined,
       tissueLoading => Icons.grid_view,
       safetyReview => Icons.health_and_safety_outlined,
+      incidents => Icons.flag_outlined,
       sacSegments => Icons.speed,
       details => Icons.info_outline,
       environment => Icons.thermostat,
@@ -147,7 +166,6 @@ enum DiveDetailSectionId {
       surfaceGps => Icons.gps_fixed,
       navTrack => Icons.route,
       weights => Icons.fitness_center,
-      buoyancy => Icons.bubble_chart_outlined,
       tanks => Icons.propane_tank_outlined,
       buddies => Icons.group_outlined,
       signatures => Icons.draw_outlined,
@@ -170,6 +188,7 @@ enum DiveDetailSectionId {
       decoStatus => l10n.diveDetailSection_decoStatus_name,
       tissueLoading => l10n.diveDetailSection_tissueLoading_name,
       safetyReview => l10n.diveDetailSection_safetyReview_name,
+      incidents => l10n.diveDetailSection_incidents_name,
       sacSegments => l10n.diveDetailSection_sacSegments_name,
       details => l10n.diveDetailSection_details_name,
       environment => l10n.diveDetailSection_environment_name,
@@ -179,7 +198,6 @@ enum DiveDetailSectionId {
       surfaceGps => l10n.diveDetailSection_surfaceGps_name,
       navTrack => l10n.diveDetailSection_navTrack_trackName,
       weights => l10n.diveDetailSection_weights_name,
-      buoyancy => l10n.diveDetailSection_buoyancy_name,
       tanks => l10n.diveDetailSection_tanks_name,
       buddies => l10n.diveDetailSection_buddies_name,
       signatures => l10n.diveDetailSection_signatures_name,
@@ -202,6 +220,7 @@ enum DiveDetailSectionId {
       decoStatus => l10n.diveDetailSection_decoStatus_description,
       tissueLoading => l10n.diveDetailSection_tissueLoading_description,
       safetyReview => l10n.diveDetailSection_safetyReview_description,
+      incidents => l10n.diveDetailSection_incidents_description,
       sacSegments => l10n.diveDetailSection_sacSegments_description,
       details => l10n.diveDetailSection_details_description,
       environment => l10n.diveDetailSection_environment_description,
@@ -211,7 +230,6 @@ enum DiveDetailSectionId {
       surfaceGps => l10n.diveDetailSection_surfaceGps_description,
       navTrack => l10n.diveDetailSection_navTrack_trackDescription,
       weights => l10n.diveDetailSection_weights_description,
-      buoyancy => l10n.diveDetailSection_buoyancy_description,
       tanks => l10n.diveDetailSection_tanks_description,
       buddies => l10n.diveDetailSection_buddies_description,
       signatures => l10n.diveDetailSection_signatures_description,
@@ -237,6 +255,14 @@ enum DiveDetailSectionId {
       this == DiveDetailSectionId.tissueLoading ||
       this == DiveDetailSectionId.sacSegments ||
       this == DiveDetailSectionId.tanks;
+
+  /// Whether the section is on a new diver's page, and on a saved order
+  /// written before the section existed.
+  bool get visibleByDefault => this != DiveDetailSectionId.incidents;
+
+  /// Whether the section shows what never leaves the device, so a page
+  /// captured for an export leaves it out (see `PrivateContentScope`).
+  bool get isPrivate => this == DiveDetailSectionId.incidents;
 }
 
 /// Reading a saved section list.
@@ -292,7 +318,7 @@ class DiveDetailSectionConfig {
     final id = DiveDetailSectionId.values.firstWhere((e) => e.name == idStr);
     return DiveDetailSectionConfig(
       id: id,
-      visible: json['visible'] as bool? ?? true,
+      visible: json['visible'] as bool? ?? id.visibleByDefault,
       expanded: json['expanded'] as bool? ?? false,
     );
   }
@@ -318,6 +344,7 @@ class DiveDetailSectionConfig {
     ),
     DiveDetailSectionConfig(id: DiveDetailSectionId.tanks, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.sacSegments, visible: true),
+    DiveDetailSectionConfig(id: DiveDetailSectionId.media, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.details, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.environment, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.altitude, visible: true),
@@ -326,14 +353,13 @@ class DiveDetailSectionConfig {
     DiveDetailSectionConfig(id: DiveDetailSectionId.tide, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.navTrack, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.weights, visible: true),
-    DiveDetailSectionConfig(id: DiveDetailSectionId.buoyancy, visible: true),
+    DiveDetailSectionConfig(id: DiveDetailSectionId.equipment, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.buddies, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.signatures, visible: true),
-    DiveDetailSectionConfig(id: DiveDetailSectionId.equipment, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.sightings, visible: true),
-    DiveDetailSectionConfig(id: DiveDetailSectionId.media, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.tags, visible: true),
     DiveDetailSectionConfig(id: DiveDetailSectionId.notes, visible: true),
+    DiveDetailSectionConfig(id: DiveDetailSectionId.incidents, visible: false),
     DiveDetailSectionConfig(id: DiveDetailSectionId.documents, visible: true),
     DiveDetailSectionConfig(
       id: DiveDetailSectionId.customFields,
@@ -372,18 +398,45 @@ class DiveDetailSectionConfig {
     return jsonEncode(sections.map((s) => s.toJson()).toList());
   }
 
-  static List<DiveDetailSectionConfig> sectionsFromJson(String? json) {
-    if (json == null || json.isEmpty) return List.of(defaultSections);
+  /// The saved list in [json], with every section it lacks added.
+  ///
+  /// A section in [shownWhenMissing] that the list lacks is added visible
+  /// whatever its default: an older build drops the ids it does not know
+  /// when it saves the list, and the caller may know from elsewhere that
+  /// the diver had the section on.
+  static List<DiveDetailSectionConfig> sectionsFromJson(
+    String? json, {
+    Set<DiveDetailSectionId> shownWhenMissing = const {},
+  }) {
+    final defaults = [
+      for (final s in defaultSections)
+        shownWhenMissing.contains(s.id) ? s.copyWith(visible: true) : s,
+    ];
+    if (json == null || json.isEmpty) return defaults;
     try {
       final decoded = jsonDecode(json) as List;
       final sections = decoded
           .whereType<Map<String, dynamic>>()
           .expand(_configsForEntry)
           .toList();
-      if (sections.isEmpty) return List.of(defaultSections);
-      return ensureAllSections(sections);
+      if (sections.isEmpty) return defaults;
+      return ensureAllSections(sections, shownWhenMissing: shownWhenMissing);
     } catch (_) {
-      return List.of(defaultSections);
+      return defaults;
+    }
+  }
+
+  /// Whether the list saved in [json] has an entry for [id]. False for no
+  /// list, or one that does not parse.
+  static bool savedListHas(String? json, DiveDetailSectionId id) {
+    if (json == null || json.isEmpty) return false;
+    try {
+      final decoded = jsonDecode(json) as List;
+      return decoded.whereType<Map<String, dynamic>>().any(
+        (entry) => entry['id'] == id.name,
+      );
+    } catch (_) {
+      return false;
     }
   }
 
@@ -393,12 +446,17 @@ class DiveDetailSectionConfig {
   /// exceptions. `decoO2` covered the deco/tissue panel as a whole, so it
   /// expands into both sections that replaced it, each inheriting the
   /// visibility and fold state the diver had chosen for the combined panel.
-  /// `reefHealth` stands for nothing: its content now lives inside the
-  /// Environment card, which keeps its own entry.
+  /// `reefHealth` and `buoyancy` stand for nothing: their content now lives
+  /// inside the Environment card and the Weights and buoyancy card, which
+  /// keep their own entries.
   static Iterable<DiveDetailSectionConfig> _configsForEntry(
     Map<String, dynamic> json,
   ) {
-    if (json['id'] == DiveDetailSectionId.legacyReefHealthId) return const [];
+    final id = json['id'];
+    if (id == DiveDetailSectionId.legacyReefHealthId ||
+        id == DiveDetailSectionId.legacyBuoyancyId) {
+      return const [];
+    }
     if (json['id'] == DiveDetailSectionId.legacyDecoO2Id) {
       final visible = json['visible'] as bool? ?? true;
       final expanded = json['expanded'] as bool? ?? false;
@@ -419,8 +477,10 @@ class DiveDetailSectionConfig {
     return config == null ? const [] : [config];
   }
 
-  /// [sections] with every missing section added, visible, at the place the
-  /// default order puts it.
+  /// [sections] with every missing section added at the place the default
+  /// order puts it, visible unless it starts off (see
+  /// [DiveDetailSectionId.visibleByDefault]) and is not in
+  /// [shownWhenMissing].
   ///
   /// A section added in a later release must not land at the bottom of an
   /// order saved before it existed -- the dive profile chart, appended, would
@@ -428,12 +488,16 @@ class DiveDetailSectionConfig {
   /// after its nearest preceding sibling in the default order, or at the top
   /// when none of them is present.
   static List<DiveDetailSectionConfig> ensureAllSections(
-    List<DiveDetailSectionConfig> sections,
-  ) => section_order
+    List<DiveDetailSectionConfig> sections, {
+    Set<DiveDetailSectionId> shownWhenMissing = const {},
+  }) => section_order
       .ensureAllSections<DiveDetailSectionConfig, DiveDetailSectionId>(
         sections,
         (s) => s.id,
         DiveDetailSectionId.values,
-        (id) => DiveDetailSectionConfig(id: id, visible: true),
+        (id) => DiveDetailSectionConfig(
+          id: id,
+          visible: id.visibleByDefault || shownWhenMissing.contains(id),
+        ),
       );
 }

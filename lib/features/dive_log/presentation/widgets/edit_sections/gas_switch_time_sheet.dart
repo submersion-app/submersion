@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_at.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
 const double _chartHeight = 280;
 
@@ -115,6 +116,9 @@ class _GasSwitchTimeSheetState extends State<_GasSwitchTimeSheet> {
                 tankPressures: widget.tankPressures,
                 emphasizedTankId: widget.tankId,
                 gasSwitches: widget.gasSwitches,
+                // The other rows only: a start marker worked out from them
+                // could name a cylinder the picked row contradicts.
+                markStartingCylinder: false,
                 highlightedTimestamp: _seconds,
                 onTimeChosen: _setTime,
               ),
@@ -143,7 +147,10 @@ class _GasSwitchTimeSheetState extends State<_GasSwitchTimeSheet> {
                     ),
                     semanticFormatterCallback: (value) =>
                         formatMinutesSeconds(value.round()),
-                    onChanged: (value) => _setTime(value.round()),
+                    onChanged: AppHaptics.of(context).slider(
+                      (value) => _setTime(value.round()),
+                      max: _span.toDouble(),
+                    ),
                   ),
                 ),
               ),

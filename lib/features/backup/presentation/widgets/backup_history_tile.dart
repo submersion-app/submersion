@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/backup/data/services/backup_origin.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/entities/backup_type.dart';
+import 'package:submersion/features/backup/presentation/widgets/backup_operation_feedback.dart';
 import 'package:submersion/features/backup/presentation/widgets/pre_migration_badge.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -15,6 +16,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// timestamp honours the diver's date and time format preferences, so a
 /// `ProviderScope` must be in the tree above it.
 class BackupHistoryTile extends ConsumerWidget {
+  /// The menu button's icon box, which the spinner fills while this
+  /// backup's own operation runs.
+  static const _menuIconSize = 24.0;
+
   final BackupRecord record;
 
   /// The device that made this backup (issue #3651), or null when its name
@@ -51,6 +56,7 @@ class BackupHistoryTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
+    final running = ref.watch(backupRecordInProgressProvider) == record.id;
     final note = record.note;
     final counts = switch (record.type) {
       BackupType.preMigration =>
@@ -155,6 +161,16 @@ class BackupHistoryTile extends ConsumerWidget {
               onPressed: onPinToggle,
             ),
           PopupMenuButton<String>(
+            // While this backup's own share, save or delete runs, the menu
+            // button spins in its own place, so the row keeps its size
+            // (issue #5463).
+            enabled: !running,
+            icon: running
+                ? const SizedBox.square(
+                    dimension: _menuIconSize,
+                    child: Center(child: BackupRowSpinner(running: true)),
+                  )
+                : null,
             onSelected: (action) {
               switch (action) {
                 case 'restore':

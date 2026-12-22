@@ -151,6 +151,9 @@ class CustomCertificationRepository {
           diverId: actingDiverId,
           isShared: agency.isShared,
           exceptId: agency.id,
+          // A name kept from before it became a built-in (issue #1648) may
+          // stay while only the sharing changes; a rename may not take one.
+          checkBuiltIns: existing.name.toLowerCase() != trimmed.toLowerCase(),
         );
       }
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -485,12 +488,14 @@ class CustomCertificationRepository {
     required String diverId,
     required bool isShared,
     String? exceptId,
+    bool checkBuiltIns = true,
   }) async {
     if (await agencyNameTaken(
       name,
       diverId: diverId,
       isShared: isShared,
       exceptId: exceptId,
+      checkBuiltIns: checkBuiltIns,
     )) {
       throw CertificationNameTakenException(name);
     }
@@ -498,19 +503,24 @@ class CustomCertificationRepository {
 
   /// Whether [name] clashes with a built-in agency or one [diverId] sees, as
   /// a create or rename checks it. For a caller that must refuse before it
-  /// writes, such as an agent's plan.
+  /// writes, such as an agent's plan. [checkBuiltIns] false checks custom
+  /// agencies only, for a name that is not changing.
   Future<bool> agencyNameTaken(
     String name, {
     required String diverId,
     required bool isShared,
     String? exceptId,
     Set<String> exceptIds = const {},
+    bool checkBuiltIns = true,
   }) async {
     final lower = name.trim().toLowerCase();
-    final builtIn = CertificationAgency.values.any(
-      (a) =>
-          a.displayName.toLowerCase() == lower || a.name.toLowerCase() == lower,
-    );
+    final builtIn =
+        checkBuiltIns &&
+        CertificationAgency.values.any(
+          (a) =>
+              a.displayName.toLowerCase() == lower ||
+              a.name.toLowerCase() == lower,
+        );
     if (builtIn) return true;
     return (await getAllAgencies()).any(
       (a) =>

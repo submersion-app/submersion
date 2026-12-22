@@ -36,22 +36,33 @@ String? unfilledDiveTitle(
 };
 
 /// A dive list tile's screen-reader label, for both list styles: an unfilled dive's leaves the number out,
-/// since the list's fallback number belongs to another dive.
+/// since the list's fallback number belongs to another dive. [country]
+/// follows the site when the row shows it only as a flag (issue #5001).
+/// [diveName] leads the label when the card shows the dive's name as its
+/// title (issue #5470), so the name is heard first, as it is seen first.
 String diveTileSemanticsLabel(
   BuildContext context,
   UnfilledDiveState? state,
   int diveNumber,
-  String? siteName,
-) {
+  String? siteName, {
+  String? country,
+  String? diveName,
+}) {
   final l10n = context.l10n;
-  final site = siteName ?? l10n.diveLog_listPage_unknownSite;
-  return switch (state) {
+  final named = siteName ?? l10n.diveLog_listPage_unknownSite;
+  final site = country == null || country.isEmpty
+      ? named
+      : l10n.diveLog_listPage_siteWithCountry(named, country);
+  final label = switch (state) {
     null => l10n.diveLog_listPage_semanticsDiveAtSite(diveNumber, site),
     UnfilledDiveState.planned =>
       l10n.diveLog_listPage_semanticsPlannedDiveAtSite(site),
     UnfilledDiveState.inWater || UnfilledDiveState.awaitingDownload =>
       l10n.diveLog_listPage_semanticsDraftDiveAtSite(site),
   };
+  return diveName == null
+      ? label
+      : l10n.diveLog_listPage_semanticsNamedDive(diveName, label);
 }
 
 /// The icon that stands in for the number badge: an unfilled dive holds no

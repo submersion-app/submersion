@@ -14,6 +14,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_name_order.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
@@ -140,8 +141,9 @@ List<BuddyWithDiveCount> applyBuddyWithDiveCountSorting(
   // Folds each name once for the whole sort, not once per comparison.
   final collator = TextCollator();
 
+  // Namesakes by their suffix (issue #5795).
   int byNameAscending(BuddyWithDiveCount a, BuddyWithDiveCount b) =>
-      collator.compare(a.buddy.name, b.buddy.name);
+      compareBuddyNames(a.buddy, b.buddy, collator.compare);
 
   sorted.sort((a, b) {
     switch (sort.field) {
@@ -220,7 +222,8 @@ List<Buddy> applyBuddySorting(
     // alphabet. Only the direction differs between the fields, so that is all
     // the switch decides. It stays exhaustive, so a new BuddySortField has to
     // be considered in this function too.
-    final comparison = collator.compare(a.name, b.name);
+    // Namesakes by their suffix (issue #5795).
+    final comparison = compareBuddyNames(a, b, collator.compare);
     final invertForText = switch (sort.field) {
       // For text fields, invert direction (user expects descending = A→Z)
       BuddySortField.name => true,
@@ -385,7 +388,7 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
     });
 
     // Reload when a buddy or its certifications change (e.g. a sync writes
-    // rows directly, or the edit form commits certs after the buddy row,
+    // rows directly, or a buddy's save writes certs after the buddy row,
     // issue #4496) so surfaces watching this notifier (e.g. the buddy
     // summary) refresh too.
     final tableChangeSub = _repository.watchHydratedBuddiesChanges().listen(
@@ -457,17 +460,17 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
     _ref.invalidate(buddyByIdProvider(buddy.id));
   }
 
+  /// Saves [buddyId]'s favourite at once, without a sitting (issue #5298).
+  /// The lists reload on the buddies table's tick, silently; only the
+  /// buddy's own page is read again here, so its star turns at once.
+  Future<void> setFavorite(String buddyId, bool isFavorite) async {
+    await _repository.setFavorite(buddyId, isFavorite);
+    _ref.invalidate(buddyByIdProvider(buddyId));
+  }
+
   Future<void> deleteBuddy(String id) async {
     await _repository.deleteBuddy(id);
     _ref.invalidate(buddyByIdProvider(id));
-    _ref.invalidate(allBuddiesWithDiveCountProvider);
-    await refresh();
-  }
-
-  /// Toggle favorite status for a buddy (issue #638)
-  Future<void> toggleFavorite(String buddyId) async {
-    await _repository.toggleFavorite(buddyId);
-    _ref.invalidate(buddyByIdProvider(buddyId));
     _ref.invalidate(allBuddiesWithDiveCountProvider);
     await refresh();
   }

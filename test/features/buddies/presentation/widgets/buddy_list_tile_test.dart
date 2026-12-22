@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:image/image.dart' as img;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
@@ -10,6 +12,7 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/providers/entity_card_config_providers.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
@@ -254,6 +257,26 @@ void main() {
     );
   });
 
+  testWidgets('puts the stat line right under the name with no subtitle', (
+    tester,
+  ) async {
+    // With no email to show, the stat line takes the subtitle's place
+    // beside the avatar instead of leaving a blank line (issue #5542).
+    final entry = BuddyWithDiveCount(buddy: _buddy(email: null), diveCount: 3);
+    await tester.pumpWidget(
+      testApp(
+        overrides: await _overrides(),
+        locale: const Locale('en'),
+        child: BuddyListTile(entry: entry, onTap: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final name = tester.getRect(find.textContaining('Jane Doe'));
+    final stat = tester.getRect(find.text('3 dives'));
+    expect(stat.top - name.bottom, lessThanOrEqualTo(4));
+  });
+
   testWidgets('keeps the stat line under the title in selection mode', (
     tester,
   ) async {
@@ -386,35 +409,34 @@ void main() {
       expect(find.byIcon(Icons.star_border), findsNothing);
     });
 
-    testWidgets('tapping the star toggles favorite without triggering onTap', (
-      tester,
-    ) async {
-      final notifier = FakeBuddyListNotifier();
-      var rowTaps = 0;
-      await tester.pumpWidget(
-        testApp(
-          overrides: [
-            ...await _overrides(),
-            buddyListNotifierProvider.overrideWith((ref) => notifier),
-          ],
-          child: BuddyListTile(
-            entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
-            onTap: () => rowTaps++,
+    testWidgets(
+      'tapping the star makes the buddy a favourite and stays on the list (issue #5298)',
+      (tester) async {
+        final notifier = FakeBuddyListNotifier();
+        var rowTaps = 0;
+        await tester.pumpWidget(
+          testApp(
+            overrides: [
+              ...await _overrides(),
+              buddyListNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: BuddyListTile(
+              entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
+              onTap: () => rowTaps++,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.star_border));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.star_border));
+        await tester.pumpAndSettle();
 
-      expect(notifier.toggledFavoriteIds, ['b1']);
-      expect(
-        rowTaps,
-        0,
-        reason: 'the star button claims the tap, not the row navigation',
-      );
-    });
+        // The star saves at once, locked or not, and the tap is not the
+        // row's (issue #5298).
+        expect(notifier.favoriteWrites.single.$2, isTrue);
+        expect(rowTaps, 0);
+      },
+    );
 
     testWidgets('stays visible in selection mode', (tester) async {
       await tester.pumpWidget(
@@ -460,5 +482,78 @@ void main() {
       bounds: recordCardBounds(tester),
       padding: kRecordCardDetailedPadding,
     );
+  });
+
+  testWidgets('list accents tint the avatar with the buddies accent', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...await _overrides(),
+          accentListIconsProvider.overrideWithValue(true),
+        ],
+        locale: const Locale('en'),
+        child: Builder(
+          builder: (context) => Theme(
+            data: Theme.of(
+              context,
+            ).copyWith(extensions: const [FeatureAccentColors.light]),
+            child: BuddyListTile(
+              entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 3),
+              onTap: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final accent = FeatureAccentColors.light.of('buddies')!;
+    final avatar = tester.widget<ProfileAvatar>(find.byType(ProfileAvatar));
+    expect(avatar.backgroundColor, accent.withValues(alpha: 0.15));
+    expect(avatar.foregroundColor, accent);
+  });
+
+  testWidgets('caps a long title slot at a few lines', (tester) async {
+    // The title slot takes any field, so a long note can land there; the
+    // row stays a list row rather than printing the whole note.
+    const config = EntityCardViewConfig<BuddyField>(
+      slots: [
+        EntityCardSlotConfig(slotId: 'title', field: BuddyField.notes),
+        EntityCardSlotConfig(slotId: 'subtitle', field: BuddyField.email),
+        EntityCardSlotConfig(slotId: 'stat1', field: BuddyField.diveCount),
+        EntityCardSlotConfig(slotId: 'stat2', field: BuddyField.lastDive),
+      ],
+    );
+    final note = List.filled(60, 'Met on the Red Sea liveaboard.').join(' ');
+    await tester.pumpWidget(
+      testApp(
+        overrides: await _overrides(config: config),
+        locale: const Locale('en'),
+        child: BuddyListTile(
+          entry: BuddyWithDiveCount(
+            buddy: _buddy().copyWith(notes: note),
+            diveCount: 3,
+          ),
+          onTap: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final title = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.textContaining('Met on the Red Sea'),
+        matching: find.byType(RichText),
+      ),
+    );
+    final line = TextPainter(
+      text: TextSpan(text: 'X', style: (title.text as TextSpan).style),
+      textDirection: TextDirection.ltr,
+      textScaler: title.textScaler,
+    )..layout();
+    addTearDown(line.dispose);
+    expect(title.size.height, lessThan(line.height * 3.5));
   });
 }

@@ -38,7 +38,9 @@ class DiveComputer extends Equatable {
   /// Used for incremental downloads -- libdivecomputer stops at this dive.
   final String? lastDiveFingerprint;
 
-  /// Number of dives downloaded from this computer
+  /// Number of distinct dives this computer recorded, "Dives imported":
+  /// counted by the repository from its data sources and the dives
+  /// attributed to it (issue #4846), not the stored download counter.
   final int diveCount;
 
   /// Whether this is the user's primary/favorite computer
@@ -47,6 +49,19 @@ class DiveComputer extends Equatable {
   /// Excludes this computer from auto-download even when the global
   /// auto-connect switch is on (issue #3361).
   final bool autoDownloadDisabled;
+
+  /// This computer has no sidemount mode, and its diver logs a sidemount pair
+  /// as two gases, the second a stand-in mix (issue #5484). See
+  /// [standInSetting].
+  final bool sidemountStandIn;
+
+  /// Which transmitter carries the real gas while [sidemountStandIn] is on:
+  /// 0 for Transmitter 1, 1 for Transmitter 2.
+  final int standInRealSlot;
+
+  /// Which transmitter's cylinder is on the left while [sidemountStandIn] is
+  /// on: 0 for Transmitter 1, 1 for Transmitter 2.
+  final int standInLeftSlot;
 
   /// Additional notes
   final String notes;
@@ -78,11 +93,20 @@ class DiveComputer extends Equatable {
     this.diveCount = 0,
     this.isFavorite = false,
     this.autoDownloadDisabled = false,
+    this.sidemountStandIn = false,
+    this.standInRealSlot = 0,
+    this.standInLeftSlot = 0,
     this.notes = '',
     this.equipmentId,
     required this.createdAt,
     required this.updatedAt,
   });
+
+  /// The sidemount stand-in setting a download or re-parse applies (issue
+  /// #5484), or null while it is off. The shape of `StandInSetting`.
+  ({int realSlot, int leftSlot})? get standInSetting => sidemountStandIn
+      ? (realSlot: standInRealSlot, leftSlot: standInLeftSlot)
+      : null;
 
   /// Full display name combining manufacturer and model
   String get fullName => fullNameOf(name, manufacturer, model);
@@ -117,6 +141,14 @@ class DiveComputer extends Equatable {
   /// Whether this computer has Bluetooth connectivity
   bool get hasBluetooth =>
       connectionType == 'bluetooth' && bluetoothAddress != null;
+
+  /// The fingerprint the next incremental download resumes after, or null
+  /// when there is none. An empty [lastDiveFingerprint] (left by a backend
+  /// that hands over no fingerprint) counts as none (issue #5820).
+  String? get resumeMarker {
+    final marker = lastDiveFingerprint;
+    return marker == null || marker.isEmpty ? null : marker;
+  }
 
   /// Whether we have complete device info
   bool get hasDeviceInfo =>
@@ -157,6 +189,9 @@ class DiveComputer extends Equatable {
     int? diveCount,
     bool? isFavorite,
     bool? autoDownloadDisabled,
+    bool? sidemountStandIn,
+    int? standInRealSlot,
+    int? standInLeftSlot,
     String? notes,
     String? equipmentId,
     DateTime? createdAt,
@@ -177,6 +212,9 @@ class DiveComputer extends Equatable {
       diveCount: diveCount ?? this.diveCount,
       isFavorite: isFavorite ?? this.isFavorite,
       autoDownloadDisabled: autoDownloadDisabled ?? this.autoDownloadDisabled,
+      sidemountStandIn: sidemountStandIn ?? this.sidemountStandIn,
+      standInRealSlot: standInRealSlot ?? this.standInRealSlot,
+      standInLeftSlot: standInLeftSlot ?? this.standInLeftSlot,
       notes: notes ?? this.notes,
       equipmentId: equipmentId ?? this.equipmentId,
       createdAt: createdAt ?? this.createdAt,
@@ -200,6 +238,9 @@ class DiveComputer extends Equatable {
     diveCount,
     isFavorite,
     autoDownloadDisabled,
+    sidemountStandIn,
+    standInRealSlot,
+    standInLeftSlot,
     notes,
     equipmentId,
     createdAt,

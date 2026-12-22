@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/router/track_locations.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
@@ -14,9 +15,11 @@ import 'package:submersion/features/tracks/domain/track_list_item.dart';
 import 'package:submersion/features/tracks/presentation/providers/tracks_providers.dart';
 import 'package:submersion/features/tracks/presentation/track_item_location.dart';
 import 'package:submersion/features/tracks/presentation/tracks_import.dart';
+import 'package:submersion/features/tracks/presentation/widgets/delete_track_dialog.dart';
 import 'package:submersion/features/tracks/presentation/widgets/tracks_list_pane.dart';
 import 'package:submersion/features/tracks/presentation/widgets/tracks_map_pane.dart';
 import 'package:submersion/features/tracks/presentation/widgets/tracks_match_snackbar.dart';
+import 'package:submersion/features/tracks/presentation/widgets/tracks_link_proposals_dialog.dart';
 import 'package:submersion/features/tracks/presentation/widgets/tracks_overview_map.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/providers/map_list_selection_provider.dart';
@@ -105,7 +108,22 @@ class _TracksPageState extends ConsumerState<TracksPage> {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     setState(() => _matching = true);
-    final outcome = await ref.read(tracksMatchControllerProvider).matchAll();
+    final controller = ref.read(tracksMatchControllerProvider);
+    var outcome = await controller.matchAll();
+    // Underwater tracks with one overlapping dive are linked only once the
+    // diver confirms them (#2394, #4851); the button stays disabled until
+    // the answer is in.
+    final proposals = outcome.linkProposals;
+    if (proposals.isNotEmpty && mounted) {
+      final confirmed = await showTracksLinkProposalsDialog(context, proposals);
+      if (confirmed) {
+        final result = await controller.linkProposals(proposals);
+        outcome = outcome.afterLinking(
+          linked: result.linked,
+          failed: result.failed,
+        );
+      }
+    }
     if (!mounted) return;
     setState(() => _matching = false);
     showTracksMatchOutcome(
@@ -117,11 +135,8 @@ class _TracksPageState extends ConsumerState<TracksPage> {
   }
 
   Future<void> _delete(TrackListItem item) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => _DeleteTrackDialog(item: item),
-    );
-    if (confirmed != true || !mounted) return;
+    final confirmed = await confirmDeleteTrack(context, item);
+    if (!confirmed || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     try {
@@ -140,11 +155,7 @@ class _TracksPageState extends ConsumerState<TracksPage> {
     }
     if (!mounted) return;
     // A deleted track must not stay picked on the map.
-    final section = mapListSelectionProvider(kTracksSectionKey);
-    if (ref.read(section).selectedId == item.selectionKey) {
-      ref.read(section.notifier).deselect();
-    }
-    forgetOpenedTrack(ref, item);
+    forgetDeletedTrack(ref, item);
   }
 
   void _open(TrackListItem item) => openTrack(context, ref, item);
@@ -156,12 +167,51 @@ class _TracksPageState extends ConsumerState<TracksPage> {
   Widget _title() =>
       FeatureAppBarTitle(featureId: 'tracks', title: context.l10n.nav_tracks);
 
-  Widget _importAction() => IconButton(
-    key: const ValueKey('tracks-import'),
-    icon: const Icon(Icons.file_open_outlined),
-    tooltip: context.l10n.gpsTrack_import_action,
-    onPressed: () => importTrackFile(context, ref),
-  );
+  /// Imports a track file and, where a dive computer download is offered
+  /// (it needs Bluetooth, so not in the browser), opens Transfer >
+  /// Navigation consoles, where routes download straight from a console.
+  /// One action rather than two, so the many divers without a console see
+  /// no Bluetooth button.
+  Widget _importAction() {
+    final l10n = context.l10n;
+    if (!ref.watch(deviceCapabilitiesProvider).diveComputerDownload) {
+      return IconButton(
+        key: const ValueKey('tracks-import'),
+        icon: const Icon(Icons.file_open_outlined),
+        tooltip: l10n.gpsTrack_import_action,
+        onPressed: () => importTrackFile(context, ref),
+      );
+    }
+    return PopupMenuButton<_ImportSource>(
+      key: const ValueKey('tracks-import'),
+      icon: const Icon(Icons.file_open_outlined),
+      tooltip: l10n.gpsTrack_import_action,
+      onSelected: (source) => switch (source) {
+        _ImportSource.file => importTrackFile(context, ref),
+        _ImportSource.navConsole => context.go(_navConsolesLocation),
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          key: const ValueKey('tracks-import-file'),
+          value: _ImportSource.file,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.file_open_outlined),
+            title: Text(l10n.gpsTrack_import_fromFile),
+          ),
+        ),
+        PopupMenuItem(
+          key: const ValueKey('tracks-import-nav-console'),
+          value: _ImportSource.navConsole,
+          child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.route),
+            title: Text(l10n.tracks_import_fromNavConsole),
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -212,40 +262,9 @@ class _TracksPageState extends ConsumerState<TracksPage> {
   }
 }
 
-/// Confirms a delete in the wording of the track's own feature.
-class _DeleteTrackDialog extends StatelessWidget {
-  const _DeleteTrackDialog({required this.item});
+/// Where the Tracks import action brings a track in from.
+enum _ImportSource { file, navConsole }
 
-  final TrackListItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final (title, message) = switch (item) {
-      GpsTrackItem() => (
-        l10n.gpsLogger_deleteTrackTitle,
-        l10n.gpsLogger_deleteTrackMessage,
-      ),
-      UnderwaterTrackItem(:final track) => (
-        l10n.navTrack_detail_deleteTrackTitle,
-        l10n.navTrack_list_deleteMessage(
-          track.name ?? track.sourceRef ?? track.id,
-        ),
-      ),
-    };
-    return AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.common_action_cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: Text(l10n.common_action_delete),
-        ),
-      ],
-    );
-  }
-}
+/// Transfer's Navigation consoles section, which lists every console the app
+/// downloads from.
+const _navConsolesLocation = '/transfer?selected=navConsoles';

@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/domain/entities/computer_tissue_snapshot.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
@@ -8,12 +11,19 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/markdown/notes_markdown.dart';
+import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
+import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/merge_gap_fill.dart';
+import 'package:submersion/features/dive_log/data/services/source_departure_dive_start.dart';
+import 'package:submersion/features/dive_log/data/services/source_summary_carry.dart';
+import 'package:submersion/features/dive_log/data/services/uncombine_timeline_items.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series.dart'
     as series;
@@ -137,10 +147,20 @@ class DiveUncombineService {
   /// [UnreadableSeriesException] when any of the dive's series fails to
   /// decode. All-or-nothing: one transaction, full rollback on any failure.
   Future<List<String>> separate({required String diveId}) =>
-      ChangeLogScope.bulk(
-        DatabaseService.instance.databaseOrNull,
-        label: ChangeLogLabels.splitDive,
-        body: () => _separateInner(diveId: diveId),
+      _separateInner(diveId: diveId);
+
+  /// Runs [body], the separation's writes, in one transaction filed under
+  /// one change log entry. The log's context is database-wide, so the entry
+  /// is opened and closed inside the transaction, as a re-parse's is: no
+  /// other writer, such as a sync apply, can be filed under it, nor it under
+  /// theirs.
+  Future<void> _inSeparationEntry(Future<void> Function() body) =>
+      _db.transaction(
+        () => ChangeLogScope.bulk(
+          _db,
+          label: ChangeLogLabels.splitDive,
+          body: body,
+        ),
       );
 
   Future<List<String>> _separateInner({required String diveId}) async {
@@ -154,7 +174,7 @@ class DiveUncombineService {
     // caller turns it into a snackbar, because nothing about the resulting
     // database says a separation was ever attempted.
     try {
-      await _db.transaction(() async {
+      await _inSeparationEntry(() async {
         // EVERY read is inside the transaction, the plan included. A read
         // outside is a torn one, deciding what moves from a snapshot another
         // writer can change before the moves are applied -- and the segment
@@ -209,26 +229,45 @@ class DiveUncombineService {
           return index < 0 ? null : index;
         });
 
-        for (final segment in segments.skip(1)) {
-          newDiveIds.add(
-            await _restoreSegment(
-              segment: segment,
-              isLast: identical(segment, segments.last),
-              diveId: diveId,
-              diveRow: diveRow,
-              sourceById: sourceById,
-              allSeries: allSeries,
-              allPressures: allPressures,
-              allTanks: allTanks,
-              sharedTankIds: sharedTankIds,
-              allEvents: allEvents,
-              allSwitches: allSwitches,
-              gaps: gaps,
-              now: now,
-            ),
+        for (var i = 1; i < segments.length; i++) {
+          final segment = segments[i];
+          final restoredId = await _restoreSegment(
+            segment: segment,
+            isLast: identical(segment, segments.last),
+            diveId: diveId,
+            diveRow: diveRow,
+            sourceById: sourceById,
+            allSeries: allSeries,
+            allPressures: allPressures,
+            allTanks: allTanks,
+            sharedTankIds: sharedTankIds,
+            allEvents: allEvents,
+            allSwitches: allSwitches,
+            gaps: gaps,
+            now: now,
+          );
+          newDiveIds.add(restoredId);
+          // Left behind, a later segment's scenario or timed sighting sat
+          // past the kept dive's end.
+          await moveSegmentTimelineItems(
+            db: _db,
+            sync: _sync,
+            fromDiveId: diveId,
+            toDiveId: restoredId,
+            fromSeconds: segment.startSeconds,
+            untilSeconds: i + 1 < segments.length
+                ? segments[i + 1].startSeconds
+                : null,
+            now: now,
           );
         }
         await _refreshSharedTankPressures(diveId, sharedTankIds, now);
+        // A shared cylinder's refreshed pressures are no longer the ones the
+        // diver set, so those marks go (issue #5057).
+        await carryCylinderHandSetMarks(_db, {
+          for (final tank in allTanks)
+            if (sharedTankIds.contains(tank.id)) tank.id: [tank],
+        }, issueRowClock: _sync.issueRowClock);
 
         // The original dive keeps the first segment. Trim the surface fill the
         // merge synthesized across every gap and drop the markers bracketing
@@ -261,6 +300,10 @@ class DiveUncombineService {
           diveId: diveId,
           diveRow: diveRow,
           keptLead: sourceById[segments.first.sourceIds.first],
+          departedOtu: [
+            for (final s in segments.skip(1))
+              ?sourceById[s.sourceIds.first]?.otu,
+          ].fold<double>(0, (sum, otu) => sum + otu),
           keptSegment: segments.first,
           keptSummary: _summaryOf([
             for (final s in await _profileSeries.getSeriesForDive(diveId))
@@ -268,6 +311,7 @@ class DiveUncombineService {
           ]),
           now: now,
         );
+        await repairStartAfterSourceLeft(_db, diveId);
       });
     } catch (e, stackTrace) {
       _log.error(
@@ -321,6 +365,7 @@ class DiveUncombineService {
         for (final p in gaps.trim(s.samples)) p.shiftedBy(offset),
     ];
     final ownSummary = _summaryOf(movingSamples);
+    final leadDeco = carriedDecoSettings(lead, diveRow);
 
     // 1. The restored dive. Attribution and summary come from the segment's
     // lead provenance row, which holds what the computer or file reported
@@ -368,6 +413,8 @@ class DiveUncombineService {
                 weightType: const Value(null),
                 weightingFeedback: const Value(null),
                 weightingFeedbackKg: const Value(null),
+                cost: const Value(null),
+                costCurrency: const Value(null),
                 // A deliberate exclusion is a judgement about the record the
                 // user was looking at, not about halves they had not seen.
                 // Restoring one silently excluded from statistics would hide
@@ -407,25 +454,35 @@ class DiveUncombineService {
                 maxDepth: Value(
                   lead.maxDepth ?? ownSummary?.maxDepth ?? diveRow.maxDepth,
                 ),
-                avgDepth: Value(lead.avgDepth ?? diveRow.avgDepth),
+                avgDepth: Value(
+                  lead.avgDepth ?? ownSummary?.avgDepth ?? diveRow.avgDepth,
+                ),
                 // Bottom time is derived, never measured: the provenance
                 // row's duration is the runtime its computer recorded, so it
                 // is not a candidate here (issue #2421).
                 bottomTime: Value(ownSummary?.bottomTime ?? diveRow.bottomTime),
-                waterTemp: Value(lead.waterTemp ?? diveRow.waterTemp),
+                waterTemp: Value(carriedWaterTemp(lead, diveRow)),
                 surfaceIntervalSeconds: Value(
                   lead.surfaceInterval ?? diveRow.surfaceIntervalSeconds,
                 ),
                 cnsEnd: Value(lead.cns ?? diveRow.cnsEnd),
-                decoAlgorithm: Value(
-                  lead.decoAlgorithm ?? diveRow.decoAlgorithm,
+                // The segment's own dose, as its row reports it. The
+                // combined dive's is every segment's summed (#4136), so it
+                // is never a fallback here.
+                otu: Value(lead.otu),
+                // The combined dive's start CNS is the first segment's, and
+                // no source row stores one, so a later segment's is unknown:
+                // the column default, as a download reporting none leaves.
+                cnsStart: const Value(0),
+                // Combine kept the first segment's start state and the last
+                // one's end state, so only the last restored dive has a part.
+                computerTissueJson: Value(
+                  _tissuePart(diveRow, start: false, end: isLast),
                 ),
-                gradientFactorLow: Value(
-                  lead.gradientFactorLow ?? diveRow.gradientFactorLow,
-                ),
-                gradientFactorHigh: Value(
-                  lead.gradientFactorHigh ?? diveRow.gradientFactorHigh,
-                ),
+                decoAlgorithm: leadDeco.algorithm,
+                gradientFactorLow: leadDeco.gfLow,
+                gradientFactorHigh: leadDeco.gfHigh,
+                decoConservatism: leadDeco.conservatism,
                 createdAt: Value(now),
                 updatedAt: Value(now),
               ),
@@ -435,6 +492,9 @@ class DiveUncombineService {
       recordId: newDiveId,
       localUpdatedAt: now,
     );
+    // The copy brought every hand-set mark; only those whose value it kept
+    // stay the diver's (issue #4909).
+    await carryHandSetMarks(_db, newDiveId, [diveRow]);
 
     // 2. Provenance rows, copied onto the restored dive. Every row in a
     // segment overlaps the others in time -- that is what put them in one
@@ -566,6 +626,12 @@ class DiveUncombineService {
         );
       }
     }
+
+    // The copies brought every hand-set mark; only those whose value a
+    // copy kept stay the diver's (issue #5057).
+    await carryCylinderHandSetMarks(_db, {
+      for (final tank in allTanks) ?tankIdMap[tank.id]: [tank],
+    }, issueRowClock: _sync.issueRowClock);
 
     // 5. Profile series, re-based, with the merge's surface fill trimmed out
     // first. isPrimary and computerId are preserved so edited-vs-original
@@ -737,12 +803,19 @@ class DiveUncombineService {
     required String diveId,
     required Dive diveRow,
     required DiveDataSourcesData? keptLead,
+    required double departedOtu,
     required _ProfileSummary? keptSummary,
     required UncombineSegment keptSegment,
     required int now,
   }) async {
-    var update = DivesCompanion(updatedAt: Value(now));
+    var update = DivesCompanion(
+      updatedAt: Value(now),
+      // The start state is the first segment's, this one's; the end state
+      // went with the last segment.
+      computerTissueJson: Value(_tissuePart(diveRow, start: true, end: false)),
+    );
     if (keptLead != null) {
+      final keptDeco = carriedDecoSettings(keptLead, diveRow);
       update = update.copyWith(
         computerId: Value(keptLead.computerId),
         diveComputerModel: Value(keptLead.computerModel),
@@ -750,11 +823,13 @@ class DiveUncombineService {
         maxDepth: Value(
           keptLead.maxDepth ?? keptSummary?.maxDepth ?? diveRow.maxDepth,
         ),
-        avgDepth: Value(keptLead.avgDepth ?? diveRow.avgDepth),
+        avgDepth: Value(
+          keptLead.avgDepth ?? keptSummary?.avgDepth ?? diveRow.avgDepth,
+        ),
         // Derived from the kept segment's samples; keptLead.duration is a
         // runtime, never a bottom time (issue #2421).
         bottomTime: Value(keptSummary?.bottomTime ?? diveRow.bottomTime),
-        waterTemp: Value(keptLead.waterTemp ?? diveRow.waterTemp),
+        waterTemp: Value(carriedWaterTemp(keptLead, diveRow)),
         // Both fall back to where the kept segment actually ends, never to
         // the combined dive's own end. Falling back to diveRow.exitTime left
         // a dive claiming an exit an hour after a runtime that had already
@@ -773,23 +848,51 @@ class DiveUncombineService {
               : keptSegment.endSeconds - keptSegment.startSeconds,
         ),
         cnsEnd: Value(keptLead.cns ?? diveRow.cnsEnd),
-        decoAlgorithm: Value(keptLead.decoAlgorithm ?? diveRow.decoAlgorithm),
-        gradientFactorLow: Value(
-          keptLead.gradientFactorLow ?? diveRow.gradientFactorLow,
-        ),
-        gradientFactorHigh: Value(
-          keptLead.gradientFactorHigh ?? diveRow.gradientFactorHigh,
-        ),
+        // Combine summed the segments' doses (#4136). Without its own, the
+        // kept segment's is what the departed segments did not add.
+        otu: Value(keptLead.otu ?? _remainingOtu(diveRow.otu, departedOtu)),
+        decoAlgorithm: keptDeco.algorithm,
+        gradientFactorLow: keptDeco.gfLow,
+        gradientFactorHigh: keptDeco.gfHigh,
+        decoConservatism: keptDeco.conservatism,
       );
     }
     await (_db.update(
       _db.dives,
     )..where((t) => t.id.equals(diveId))).write(update);
+    // A value refreshed from the kept segment is no longer the one the diver
+    // set, so its mark goes (issue #4909).
+    await carryHandSetMarks(_db, diveId, [diveRow]);
+    // The stored review graded the whole combined profile; the kept dive
+    // now shows its first segment alone, as every other profile rewrite
+    // clears it. The restored dives are new rows with no review.
+    await SafetyFindingsRepository.clearReviewForDive(_db, _sync, diveId);
     await _sync.markRecordPending(
       entityType: 'dives',
       recordId: diveId,
       localUpdatedAt: now,
     );
+  }
+
+  /// The combined [combinedOtu] less the [departedOtu] the restored segments
+  /// took, never below zero; null when the combined dive had none.
+  static double? _remainingOtu(double? combinedOtu, double departedOtu) =>
+      combinedOtu == null ? null : math.max(0, combinedOtu - departedOtu);
+
+  /// The part of the combined dive's computer tissue snapshot one separated
+  /// dive keeps: [start] and/or [end] state, null when that leaves none.
+  static String? _tissuePart(
+    Dive diveRow, {
+    required bool start,
+    required bool end,
+  }) {
+    final snapshot = ComputerTissueSnapshot.decode(diveRow.computerTissueJson);
+    if (snapshot == null) return null;
+    final part = ComputerTissueSnapshot(
+      start: start ? snapshot.start : null,
+      end: end ? snapshot.end : null,
+    );
+    return part.start == null && part.end == null ? null : part.encode();
   }
 
   /// An annotation is the passage its link names, and the Notes stay on the
@@ -1027,6 +1130,12 @@ class DiveUncombineService {
     }
     return _ProfileSummary(
       maxDepth: maxDepth > 0 ? maxDepth : null,
+      // In time order: [samples] can hold more than one strand.
+      avgDepth: timeWeightedMean(
+        [...samples]..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
+        time: (s) => s.timestamp,
+        value: (s) => s.depth,
+      ),
       bottomTime: BottomTimeCalculator.secondsFromSamples([
         for (final sample in samples)
           (timestamp: sample.timestamp, depth: sample.depth),
@@ -1041,8 +1150,16 @@ class DiveUncombineService {
 /// The summary scalars a set of samples can answer for on its own, used only
 /// where a provenance row carries none.
 class _ProfileSummary {
-  const _ProfileSummary({required this.maxDepth, required this.bottomTime});
+  const _ProfileSummary({
+    required this.maxDepth,
+    required this.avgDepth,
+    required this.bottomTime,
+  });
 
   final double? maxDepth;
+
+  /// The time-weighted mean of the samples, as a download derives an
+  /// average its computer does not report.
+  final double? avgDepth;
   final int? bottomTime;
 }

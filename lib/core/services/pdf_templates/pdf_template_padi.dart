@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/pdf_templates.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
@@ -372,7 +373,10 @@ class PdfTemplatePadi extends PdfTemplateBuilder {
                       units.formatTemperature(dive.waterTemp),
                     ),
                     if (tank != null)
-                      _buildPadiField(l10n.pdf_gas, tank.gasMix.name),
+                      _buildPadiField(
+                        l10n.pdf_gas,
+                        tank.gasMix.localizedName(l10n),
+                      ),
                   ],
                 ),
                 pw.SizedBox(height: 4),

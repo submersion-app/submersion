@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
@@ -13,6 +13,7 @@ import 'package:submersion/features/maps/presentation/widgets/region_selector.da
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// Page for selecting a rectangular region on a map and opening the
 /// [RegionDownloadDialog] for that region.
@@ -163,21 +164,14 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
                   initialZoom: 2.0,
                   minZoom: _minZoom,
                   maxZoom: ref.watch(mapTileMaxZoomProvider),
-                  interactionOptions: InteractionOptions(flags: flags),
+                  interactionOptions: northUpMapInteraction(flags: flags),
                   // Stops at the poles like the app's other world maps, so
                   // the map cannot be dragged to show the grey area above or
                   // below the world.
                   cameraConstraint: worldMapCameraConstraint,
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
-                    ),
-                  ),
+                  const SubmersionMapLayers(overlays: MapOverlayScope.all),
                   // The chosen rectangle, drawn with the camera of the same
                   // frame.
                   ...regionSelectionLayers(_selection),

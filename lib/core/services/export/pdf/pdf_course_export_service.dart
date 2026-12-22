@@ -131,6 +131,8 @@ class PdfCourseExportService {
                       l10n.pdf_status,
                       course.isCompleted
                           ? l10n.pdf_statusCompleted
+                          : course.isUpcoming
+                          ? l10n.courses_status_upcoming
                           : l10n.pdf_statusInProgress,
                     ),
                   ],

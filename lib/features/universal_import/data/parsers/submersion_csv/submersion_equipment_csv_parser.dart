@@ -6,6 +6,7 @@ import 'package:submersion/core/services/export/csv/codec/csv_attribute_codec.da
 import 'package:submersion/core/services/export/csv/codec/csv_column.dart';
 import 'package:submersion/core/services/export/csv/codec/csv_list_codec.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_dependency.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/import_payload.dart';
@@ -93,6 +94,7 @@ class SubmersionEquipmentCsvParser implements ImportParser {
             EquipmentType.values,
             (v) => v.displayName,
             table.text(row, 'Type'),
+            legacyNames: EquipmentType.legacyDisplayNames,
           ) ??
           EquipmentType.other;
       final attributes = <Map<String, dynamic>>[];
@@ -114,11 +116,13 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           attributes.add({'key': key, 'isCustom': false, 'valueNum': kg});
         }
       }
-      // An unprefixed "color" read back as a custom field (not a colour
-      // code, or on a type without a colour) goes after the row's other
-      // attributes: the importer keeps the first custom field of a name, and
-      // the diver's own `custom:color` wins, as it does in the app.
-      final strayColors = <Map<String, dynamic>>[];
+      // An unprefixed curated key read back as a custom field (a "color"
+      // that is not a colour code or sits on a type without a colour, or a
+      // choice the type does not list, issue #1808) goes after the row's
+      // other attributes: the importer keeps the first custom field of a
+      // name, and the diver's own `custom:` field wins, as it does in the
+      // app.
+      final strays = <Map<String, dynamic>>[];
       final pairs = splitAttributePairs(table.text(row, 'Attributes') ?? '');
       // A cylinder's gas capacity reads back at its working pressure, which
       // may come later in the cell (issue #4534).
@@ -154,14 +158,37 @@ class SubmersionEquipmentCsvParser implements ImportParser {
           // A system attribute (a passport id) in an older export is the
           // exported cylinder's identity, not this row's; importing it would
           // give two cylinders one tag.
-          final unprefixedColor =
+          final stray =
               parsed.isCustom &&
-              pair.substring(0, pair.indexOf('=')).trim() ==
-                  EquipmentAttrKeys.color;
-          (unprefixedColor ? strayColors : attributes).add(_attribute(parsed));
+              EquipmentAttributeCatalog.defFor(
+                    pair.substring(0, pair.indexOf('=')).trim(),
+                  ) !=
+                  null;
+          (stray ? strays : attributes).add(_attribute(parsed));
         }
       }
-      attributes.addAll(strayColors);
+      // A curated value whose dependency the row does not meet, such as a
+      // DIN thread without a DIN connection (issue #5808), is kept as the
+      // diver's own field, like a stray choice: as a curated one the save
+      // would drop it.
+      final curatedText = {
+        for (final a in attributes)
+          if (a['isCustom'] != true)
+            a['key'] as String: a['valueText'] as String?,
+      };
+      final unmet = [
+        for (final a in attributes)
+          if (a['isCustom'] != true)
+            if (EquipmentAttributeCatalog.defFor(a['key'] as String)
+                case final def?
+                when !attributeDependencyMet(def, (k) => curatedText[k]))
+              a,
+      ];
+      attributes.removeWhere(unmet.contains);
+      strays.addAll([
+        for (final a in unmet) {...a, 'isCustom': true},
+      ]);
+      attributes.addAll(strays);
 
       final lastService = table.date(row, 'Last Service');
       final nextDue = table.date(row, 'Next Service Due');

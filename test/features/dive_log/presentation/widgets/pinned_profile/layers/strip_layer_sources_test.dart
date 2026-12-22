@@ -8,9 +8,11 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/species_profile_positions.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_color_overrides.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
+import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show ChartSourceOverlay;
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -56,6 +58,7 @@ PinnedStripLayerData _build({
   List<SafetyFinding> findings = const [],
   ChartSourceOverlay? plan,
   List<ChartSourceOverlay> otherSources = const [],
+  SpeciesProfileHighlight? species,
 }) => buildStripLayerData(
   StripLayerInputs(
     profile: profile ?? _profile,
@@ -70,6 +73,7 @@ PinnedStripLayerData _build({
     findings: findings,
     plan: plan,
     otherSources: otherSources,
+    species: species,
   ),
   _style,
 );
@@ -116,6 +120,28 @@ ChartSourceOverlay _overlay(String id, double maxDepth) => ChartSourceOverlay(
 );
 
 void main() {
+  test('a species highlight becomes bands and ticks in its colour', () {
+    // Issue #5092.
+    final data = _build(
+      species: const SpeciesProfileHighlight(
+        positions: SpeciesProfilePositions(
+          moments: [(seconds: 90, depthMeters: 9)],
+          spans: [(start: 60, end: 120, minDepth: 6, maxDepth: 12)],
+        ),
+        color: Colors.teal,
+      ),
+    );
+    final band = data.bands.singleWhere((b) => b.layer == StripLayer.species);
+    expect((band.start, band.end, band.color), (60, 120, Colors.teal));
+    final tick = data.ticks.singleWhere((t) => t.layer == StripLayer.species);
+    expect((tick.seconds, tick.color), (90, Colors.teal));
+    expect(data.hasData(StripLayer.species), isTrue);
+  });
+
+  test('no species highlight, no species layer', () {
+    expect(_build().hasData(StripLayer.species), isFalse);
+  });
+
   test('temperature line from profile temperatures', () {
     final line = _line(_build(), StripLayer.temperature);
     expect(line.color, _tempAuto);
@@ -207,6 +233,17 @@ void main() {
     expect(gtr.valueAt(180), isNull);
   });
 
+  test("tts breaks at a gap in the computer's readings (#5299)", () {
+    final data = _build(
+      analysis: ProfileAnalysis.empty().copyWith(
+        ttsCurve: [for (var i = 0; i < 10; i++) 600],
+        recordedTtsCurve: [600, 600, null, null, 600, 600, 600, null, 600, 600],
+      ),
+    );
+    final tts = _line(data, StripLayer.tts);
+    expect([for (final r in tts.runs) r.length], [2, 3, 2]);
+  });
+
   test('sac line draws the smoothed curve, as the full chart does', () {
     final data = _build(
       analysis: ProfileAnalysis.empty().copyWith(
@@ -219,14 +256,15 @@ void main() {
     expect((line.min, line.max), (15, 24));
   });
 
-  test('sac skips the samples with no rate and takes the dive scale', () {
+  test('sac skips the samples with no rate and draws it unscaled', () {
+    // The curve already splits the cylinders' logged drops (#5308), so the
+    // strip draws it as it is.
     final data = buildStripLayerData(
       StripLayerInputs(
         profile: _profile,
         analysis: ProfileAnalysis.empty().copyWith(
           smoothedSacCurve: [0, 0, 10, 12, 14, 16, 18, 20, 0, 0],
         ),
-        sacScale: 1.5,
       ),
       _style,
     );
@@ -235,7 +273,7 @@ void main() {
       [for (final p in line.runs.single) p.seconds],
       [120, 180, 240, 300, 360, 420],
     );
-    expect((line.min, line.max), (15, 30));
+    expect((line.min, line.max), (10, 20));
   });
 
   test('tank pressure lines share one range and mark estimates', () {
@@ -271,6 +309,34 @@ void main() {
     expect(lines[0].color, GasColors.forGasMix(const GasMix(o2: 21)));
     expect(lines[1].estimated, isTrue);
     expect(lines[0].valueAt(270), 130);
+  });
+
+  test('a line of no cylinder the dive holds is counted among its kind '
+      'alone, so its name numbers on from the dive\'s own', () {
+    const points = [
+      TankPressurePoint(tankId: 'x', timestamp: 0, pressure: 200),
+      TankPressurePoint(tankId: 'x', timestamp: 540, pressure: 100),
+    ];
+    final data = _build(
+      diveTanks: const [
+        DiveTank(id: 't1', name: 'Back gas', order: 0),
+        DiveTank(id: 't2', name: 'Deco', order: 1),
+      ],
+      tanks: const EstimatedTankPressures({
+        't1': points,
+        'gone': points,
+        't2': points,
+        'lost': points,
+      }, {}),
+    );
+    final labels = [
+      for (final l in data.lines)
+        if (l.layer == StripLayer.tankPressure) l.label,
+    ];
+    // _style names an unknown line "Tank <index + 1>": the orphans, drawn
+    // after the dive's own, are the first and second of their kind, not the
+    // third and fourth line.
+    expect(labels, ['Back gas', 'Deco', 'Tank 1', 'Tank 2']);
   });
 
   test('a tank reads as the Cylinders card and full chart read it', () {

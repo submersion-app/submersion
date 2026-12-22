@@ -65,7 +65,11 @@ void main() {
     test('Training replaces Certifications and Courses', () {
       final training = kNavDestinations.firstWhere((d) => d.id == 'training');
       expect(training.route, '/training');
-      expect(training.extraMatchPaths, ['/certifications', '/courses']);
+      expect(training.extraMatchPaths, [
+        '/certifications',
+        '/courses',
+        '/reference',
+      ]);
       expect(training.icon, Icons.school_outlined);
       expect(training.selectedIcon, Icons.school);
       expect(training.accentId, 'certifications');
@@ -84,6 +88,9 @@ void main() {
         '/courses',
         '/courses/abc',
         '/courses?selected=abc',
+        '/reference',
+        '/reference/hand-signals',
+        '/reference?selected=hand-signals',
       ]) {
         expect(
           bestNavMatchIndex(kNavDestinations, Uri.parse(location)),

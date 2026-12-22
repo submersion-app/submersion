@@ -31,6 +31,9 @@ domain.DivePlan _plan({
   gfHigh: 70,
   lastStopDepth: 6,
   sacStressed: _stressedAmv,
+  // The deco RMV after the first stop (#5628) at the stressed rate, so these
+  // tests price the air breaks alone.
+  sacDeco: _stressedAmv,
   problemSolvingMinutes: 0,
   airBreaks: airBreaks,
   createdAt: DateTime(2026),
@@ -116,6 +119,9 @@ class _BreathingLog extends Fake implements DecoModel {
 
   @override
   double surfaceCeilingMeters(TissueState state) => 0;
+
+  @override
+  double decoZoneMeters(TissueState state) => 0;
 }
 
 void main() {

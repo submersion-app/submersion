@@ -9,6 +9,7 @@ import 'package:submersion/core/services/shared_library/shared_site_publisher.da
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
@@ -106,7 +107,7 @@ Future<void> _pump(
         ...await getBaseOverrides(),
         siteListViewModeProvider.overrideWith((ref) => ListViewMode.table),
         siteProvider(site.id).overrideWith((ref) async => site),
-        siteDiveCountProvider(site.id).overrideWith((ref) async => 0),
+        siteLogbookDiveCountProvider(site.id).overrideWith((ref) async => 0),
         validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd'),
         sharedLibrariesProvider.overrideWith(
           (ref) => Stream.value(

@@ -34,8 +34,14 @@ const kSiteCatalogueMetaVersion = 'version';
 /// text. 3: the search text marks where the name ends. 4: the file's
 /// withdrawn records are stored (`kSiteCatalogueMetaWithdrawn`). 5: the
 /// search text folds Latin Extended-A letters and drops combining accents
-/// (#4498), as the picker's needle now does.
-const kSiteCatalogueImportRevision = 5;
+/// (#4498), as the picker's needle now does. 6: the sea table names each
+/// sea in Japanese too (#4917). 7: the file's date is stored
+/// (`kSiteCatalogueMetaGeneratedAt`, #5218).
+const kSiteCatalogueImportRevision = 7;
+
+/// The meta row holding when the catalogue file was generated, as ISO 8601
+/// UTC text (issue #5218). What the diver saw of a record is dated by it.
+const kSiteCatalogueMetaGeneratedAt = 'generated_at';
 
 /// The meta row holding the catalogue's sources, as JSON.
 const kSiteCatalogueMetaSources = 'sources';
@@ -182,8 +188,21 @@ class SiteCatalogueImporter {
               key: kSiteCatalogueMetaWithdrawn,
               value: built.withdrawn,
             ),
+            if (built.generatedAt case final generatedAt?)
+              SiteCatalogueMetaCompanion.insert(
+                key: kSiteCatalogueMetaGeneratedAt,
+                value: generatedAt,
+              ),
           ], mode: InsertMode.insertOrReplace);
         });
+        // A file that does not say when it was made leaves no date from
+        // the one before.
+        if (built.generatedAt == null) {
+          await (db.delete(db.siteCatalogueMeta)..where(
+                (meta) => meta.key.equals(kSiteCatalogueMetaGeneratedAt),
+              ))
+              .go();
+        }
       });
 
       _log.info('Imported ${rows.length} catalogue sites (version $version)');

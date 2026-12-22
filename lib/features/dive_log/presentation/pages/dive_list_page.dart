@@ -14,6 +14,7 @@ import 'package:submersion/core/constants/map_tile_config.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/slippy_tiles.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/unfilled_dive_
 import 'package:submersion/features/dive_log/presentation/widgets/safety_finding_badge.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/estimated_profile.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/data_quality/presentation/providers/data_quality_providers.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
@@ -33,25 +35,26 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_list_co
 import 'package:submersion/features/dive_log/presentation/providers/dive_profile_batcher.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_scrubber_providers.dart';
-import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
-import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
+import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/features/dive_log/presentation/providers/highlight_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_add_fab.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_content.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_list_mini_profile.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_map_content.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_numbering_dialog.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/estimated_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_panel.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_summary_widget.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_card_stat_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/table_column_picker.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/find_species_batch_flow.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/widgets/tag_input_widget.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -59,13 +62,19 @@ import 'package:submersion/shared/selection/selection_inset.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/selection/table_selection_owner.dart';
 import 'package:submersion/shared/utils/ink_centered_text_style.dart';
+import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/widgets/record_list_card.dart';
 import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Compute a single map tile URL for the given lat/lng at [zoom], via the
 /// shared slippy-map conversion.
@@ -97,11 +106,14 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
   @override
   void initState() {
     super.initState();
-    // Home-tab startup hook for the Lightroom auto-poll: the provider
+    // Home-tab startup hook for the connector auto-polls: each provider
     // itself gates on account, toggle, and a 6-hour interval, and catches
     // every failure, so this read is fire-and-forget.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(lightroomAutoPollProvider);
+      if (mounted) {
+        ref.read(lightroomAutoPollProvider);
+        ref.read(immichAutoPollProvider);
+      }
     });
   }
 
@@ -128,18 +140,6 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
       },
       onPlanDive: () =>
           context.push('/dives/new', extra: const DivePrefill(isPlanned: true)),
-    );
-  }
-
-  /// Backfills missing conditions across the logbook. The list refreshes on
-  /// its own: the fill writes through Drift, so the dive streams tick.
-  Future<void> _fetchAllConditions() async {
-    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (!mounted) return;
-    await showFetchConditionsFlow(
-      context: context,
-      service: ref.read(bulkConditionsServiceProvider),
-      diverId: diverId,
     );
   }
 
@@ -190,6 +190,9 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
     final viewMode = ref.watch(diveListViewModeProvider);
     if (viewMode == ListViewMode.table) {
       final showProfile = ref.watch(showProfilePanelProvider);
+      // Watched here, not read in the menu: the installed pack is read only
+      // once something listens (issue #5127).
+      final canFindSpecies = ref.watch(speciesBatchAvailableProvider);
 
       return TableModeLayout(
         sectionKey: 'dives',
@@ -277,11 +280,17 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                 showDiveNumberingDialog(context);
               } else if (value == 'data_quality') {
                 context.push('/dives/quality');
-              } else if (value == 'fetch_conditions') {
+              } else if (value == fetchConditionsMenuValue) {
                 logFailure(
-                  _fetchAllConditions(),
+                  fetchConditionsForLogbook(context, ref),
                   _DiveListPageState,
                   'fetch conditions for all dives',
+                );
+              } else if (value == 'find_species') {
+                logFailure(
+                  findSpeciesInLogbook(context),
+                  _DiveListPageState,
+                  'find species in all dives',
                 );
               } else if (value.startsWith('view_')) {
                 final mode = ListViewMode.fromName(
@@ -328,19 +337,12 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                     ],
                   ),
                 ),
-                PopupMenuItem(
-                  value: 'fetch_conditions',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.cloud_download_outlined, size: 20),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(
-                          context.l10n.diveLog_listPage_menuFetchConditions,
-                        ),
-                      ),
-                    ],
-                  ),
+                fetchConditionsMenuItem(context, iconSize: 20),
+                // Issue #5127: where this device can run the models.
+                ?findSpeciesInLogbookMenuItem(
+                  context,
+                  available: canFindSpecies,
+                  iconSize: 20,
                 ),
                 PopupMenuItem(
                   value: 'data_quality',
@@ -514,6 +516,11 @@ class DiveListTile extends ConsumerWidget {
   final DateTime dateTime;
   final String? siteName;
   final String? siteLocation;
+
+  /// The site's country text and stored ISO code, for the flag beside
+  /// [siteLocation] (issue #5001).
+  final String? siteCountry;
+  final String? siteCountryCode;
   final double? maxDepth;
   final Duration? duration;
   final double? waterTemp;
@@ -581,6 +588,11 @@ class DiveListTile extends ConsumerWidget {
   /// (issue #1269 follow-up). When omitted, every type is shown.
   final DiveTypeListVisibilityPredicate? diveTypeListVisibilityPredicate;
 
+  /// Sorts the dive's type ids into the diver's own order of dive types for
+  /// the badge row (issue #5418). When omitted, badges keep the order the
+  /// types were added to the dive.
+  final DiveTypeIdOrder? diveTypeIdOrder;
+
   const DiveListTile({
     super.key,
     required this.diveId,
@@ -589,6 +601,8 @@ class DiveListTile extends ConsumerWidget {
     required this.dateTime,
     this.siteName,
     this.siteLocation,
+    this.siteCountry,
+    this.siteCountryCode,
     this.maxDepth,
     this.duration,
     this.waterTemp,
@@ -613,6 +627,7 @@ class DiveListTile extends ConsumerWidget {
     this.diveTypeLabelResolver,
     this.diveTypeShortLabelResolver,
     this.diveTypeListVisibilityPredicate,
+    this.diveTypeIdOrder,
   });
 
   /// Calculate background color based on the active color attribute
@@ -633,6 +648,9 @@ class DiveListTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final units = ref.watch(unitFormatterProvider);
+    // A Buddy or Dive Master slot lists people in the diver's role order,
+    // as the dive detail's Buddies card does (issue #5938).
+    final roleRanks = ref.watch(diveRoleRanksProvider);
     // This dive's entry only: every page load writes the cache once, and
     // watching the whole map re-rendered every card on screen for it (#3506).
     // The merge keeps existing entries' lists, so an unchanged entry selects
@@ -682,12 +700,21 @@ class DiveListTile extends ConsumerWidget {
     // unchecked row stays plain instead of reading as selected.
     final showsSelectionFill = isChecked || (isHighlighted && !isSelectionMode);
 
-    // A photo of the dive comes first (setting enabled + the dive has one),
-    // then the map (setting enabled + location available). Only watched with
-    // the setting on, so a log that never uses it never reads its photos.
-    final cardPhoto = showPhotoBackground && !showsSelectionFill
-        ? ref.watch(cardPhotoForDiveProvider(diveId))
-        : null;
+    // The cover the diver chose comes first, whatever the photo setting
+    // says (issue #2023); then a photo of the dive (setting enabled + the
+    // dive has one), then the map (setting enabled + location available).
+    // The random photo is only watched with the setting on, so a log that
+    // never uses it never reads its photos.
+    final cover = showsSelectionFill
+        ? null
+        : ref.watch(
+            coverCardPhotoProvider((owner: CoverOwner.dive, ownerId: diveId)),
+          );
+    final cardPhoto =
+        cover ??
+        (showPhotoBackground && !showsSelectionFill
+            ? ref.watch(cardPhotoForDiveProvider(diveId))
+            : null);
     final shouldShowPhoto = cardPhoto != null;
     final shouldShowMap =
         !shouldShowPhoto &&
@@ -743,16 +770,26 @@ class DiveListTile extends ConsumerWidget {
     final titleField = slotField('title', DiveField.siteName);
     final dateField = slotField('date', DiveField.dateTime);
 
+    final storedTypeIds = summary?.diveTypeIds ?? const <String>[];
     final diveTypeLabels = [
-      for (final id in summary?.diveTypeIds ?? const <String>[])
+      for (final id in diveTypeIdOrder?.call(storedTypeIds) ?? storedTypeIds)
         if (diveTypeListVisibilityPredicate?.call(id) ?? true)
           (diveTypeShortLabelResolver ?? Dive.diveTypeDisplayName)(id),
     ];
+
+    // A named dive leads with its name and keeps the site on the line below
+    // (issue #5470).
+    final namedTitle = namedDiveTitle(
+      titleField: titleField,
+      effectiveName: summary?.effectiveName,
+      siteName: siteName,
+    );
 
     // Resolve the title and date lines from their slot assignments, keeping
     // the legacy rendering when the slot holds its default field (mirrors
     // CompactDiveListTile).
     String buildTitleText() {
+      if (namedTitle != null) return namedTitle.name;
       if (summary != null && titleField != DiveField.siteName) {
         final value = titleField.extractFromSummary(
           summary!,
@@ -943,15 +980,31 @@ class DiveListTile extends ConsumerWidget {
                                 ],
                               ],
                             ),
+                            // The site, under a named dive's name.
+                            if (namedTitle?.site case final site?) ...[
+                              const SizedBox(height: Spacing.s2),
+                              Text(
+                                site,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: secondaryTextColor),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                             // Site location (country/region)
                             if (siteLocation != null &&
                                 siteLocation!.isNotEmpty) ...[
                               const SizedBox(height: 2),
-                              Text(
-                                siteLocation!,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: secondaryTextColor),
-                                overflow: TextOverflow.ellipsis,
+                              LocationWithFlag(
+                                section: FlagSection.dives,
+                                country: siteCountry,
+                                countryCode: siteCountryCode,
+                                text: Text(
+                                  siteLocation!,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: secondaryTextColor),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                             const SizedBox(height: 4),
@@ -971,7 +1024,10 @@ class DiveListTile extends ConsumerWidget {
                           child: SizedBox(
                             width: chartWidth,
                             height: 50,
-                            child: DiveProfileMiniChart(
+                            // Marks the profile cursor scrubbed in the
+                            // detail charts (#5223).
+                            child: DiveListMiniProfile(
+                              diveId: diveId,
                               profile: profile,
                               height: 50,
                               color: accentColor,
@@ -1010,6 +1066,7 @@ class DiveListTile extends ConsumerWidget {
                             field,
                             summary,
                             units,
+                            roleRanks,
                             context,
                             accentColor,
                             secondaryTextColor,
@@ -1044,7 +1101,13 @@ class DiveListTile extends ConsumerWidget {
                             spacing: 16,
                             runSpacing: 4,
                             children: extraFields.map((field) {
-                              final value = _slotValue(field, summary, units);
+                              final value = _slotValue(
+                                field,
+                                summary,
+                                units,
+                                roleRanks,
+                                context.l10n,
+                              );
                               final formatted = field.formatValue(value, units);
                               return SizedBox(
                                 width: useOneColumn
@@ -1138,12 +1201,13 @@ class DiveListTile extends ConsumerWidget {
     }
 
     // A tap highlights the dive in the same frame its ink splash starts, and
-    // the highlight drops the map for the selection fill. RecordListCard
+    // the highlight drops the map for the selection fill. EntityListItem
     // keeps everything down to its InkWell unchanged across that (issue
     // #3474); what differs between the looks sits in the child. The
     // highlight is the fill, not an edge stripe; the key only marks the row
     // for tests.
-    return RecordListCard(
+    return EntityListItem(
+      padding: EdgeInsets.zero,
       margin: margin,
       color: cardColor,
       clipBehavior: (shouldShowMap || shouldShowPhoto) ? Clip.antiAlias : null,
@@ -1152,7 +1216,10 @@ class DiveListTile extends ConsumerWidget {
         unfilledState,
         diveNumber,
         siteName,
+        diveName: namedTitle?.name,
       ),
+      // The open dive, as the other lists' rows announce theirs.
+      selected: isHighlighted,
       onTap: onTap,
       onDoubleTap: onDoubleTap,
       child: Container(
@@ -1170,11 +1237,12 @@ class DiveListTile extends ConsumerWidget {
     DiveField field,
     DiveSummary? summary,
     UnitFormatter units,
+    Map<String, int> roleRanks,
     BuildContext context,
     Color accentColor,
     Color secondaryTextColor,
   ) {
-    final value = _slotValue(field, summary, units);
+    final value = _slotValue(field, summary, units, roleRanks, context.l10n);
     final formatted = field.formatValue(value, units);
     final color = value != null ? accentColor : secondaryTextColor;
     final icon = field.icon;
@@ -1193,17 +1261,22 @@ class DiveListTile extends ConsumerWidget {
   /// Uses the full Dive when available (it has all fields), otherwise the
   /// summary. The constructor params stand in only with neither: [duration]
   /// is either of runtime and bottom time, so it would fill one slot with the
-  /// other (issue #3304).
+  /// other (issue #3304). [roleRanks] lists a Buddy or Dive Master field's
+  /// people in the diver's role order (issue #5938).
   dynamic _slotValue(
     DiveField field,
     DiveSummary? summary,
     UnitFormatter units,
+    Map<String, int> roleRanks,
+    AppLocalizations l10n,
   ) {
     if (fullDive case final dive?) {
       return field.extractFromDive(
         dive,
         gasModel: units.settings.gasModel,
         diveTypeLabel: diveTypeLabelResolver,
+        l10n: l10n,
+        roleRanks: roleRanks,
       );
     }
     if (summary == null) return _fallbackValue(field);

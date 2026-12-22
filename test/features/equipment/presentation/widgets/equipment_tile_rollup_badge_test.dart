@@ -112,13 +112,19 @@ void main() {
     expect(find.textContaining('Hose replacement'), findsNothing);
   });
 
-  testWidgets('a plain item keeps the one-line tile (no empty subtitle)', (
+  testWidgets('a plain item keeps the one-line card (no empty second line)', (
     tester,
   ) async {
     await tester.pumpWidget(wrap(const EquipmentListTile(item: reg), const {}));
     await tester.pumpAndSettle();
-    final tile = tester.widget<ListTile>(find.byType(ListTile));
-    expect(tile.subtitle, isNull);
+    // Only the name and its type: no blank line under the name.
+    expect(
+      find.descendant(
+        of: find.byType(EquipmentListTile),
+        matching: find.byType(Text),
+      ),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('dense tile shows the part name for a descendant clock', (

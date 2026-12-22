@@ -307,7 +307,7 @@ class UddfExportService {
           omitPurchaseDetails: true,
           components: components,
           gearLinkDives: gearLinkDives,
-          visibilityRangeDives: dives,
+          bandPickDives: dives,
           diveBuddies: diveBuddies,
           customDiveRoles: customRoles,
           streamed: sections,

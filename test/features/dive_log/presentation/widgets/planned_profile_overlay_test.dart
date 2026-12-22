@@ -18,6 +18,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
+import '../../../../helpers/cylinder_namer_fixture.dart';
+
 class _StubSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
   _StubSettingsNotifier() : super(const AppSettings());
@@ -124,6 +126,7 @@ void main() {
             hasTemperatureData: true,
             hasPlannedProfile: hasPlannedProfile,
           ),
+          cylinderNamer: testCylinderNamer(),
           anchorOffset: const Offset(300, 0),
           anchorSize: const Size(40, 40),
         ),
@@ -157,11 +160,12 @@ void main() {
       await tester.pumpWidget(
         _app(
           [settingsProvider.overrideWith((ref) => _StubSettingsNotifier())],
-          const Scaffold(
+          Scaffold(
             body: ChartOptionsDialog(
-              config: ProfileLegendConfig(hasPlannedProfile: true),
-              anchorOffset: Offset(300, 0),
-              anchorSize: Size(40, 40),
+              config: const ProfileLegendConfig(hasPlannedProfile: true),
+              cylinderNamer: testCylinderNamer(),
+              anchorOffset: const Offset(300, 0),
+              anchorSize: const Size(40, 40),
             ),
           ),
         ),

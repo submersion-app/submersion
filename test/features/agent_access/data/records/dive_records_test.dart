@@ -111,7 +111,7 @@ void main() {
             MediaCompanion.insert(
               id: id,
               filePath: 'path/$id.jpg',
-              diveId: Value(dive),
+              legacyDiveId: Value(dive),
               takenAt: const Value(t),
               createdAt: t,
               updatedAt: t,
@@ -123,6 +123,19 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   group('the dive document', () {
+    test('a swell band pick shows as its range (issue #5197)', () async {
+      await (db.update(db.dives)..where((d) => d.id.equals('a1'))).write(
+        const DivesCompanion(
+          swellMinMeters: Value(0.5),
+          swellMaxMeters: Value(1.25),
+        ),
+      );
+      final doc = (await h.one('dives', 'a1'))!;
+      expect(doc['swell_height_m'], isNull);
+      expect(doc['swell_min_m'], 0.5);
+      expect(doc['swell_max_m'], 1.25);
+    });
+
     test('the document carries every diver-entered field', () async {
       await (db.update(db.dives)..where((d) => d.id.equals('a1'))).write(
         const DivesCompanion(
@@ -436,7 +449,7 @@ void main() {
             MediaCompanion.insert(
               id: 'undated',
               filePath: 'path/undated.jpg',
-              diveId: const Value('a1'),
+              legacyDiveId: const Value('a1'),
               createdAt: t,
               updatedAt: t,
             ),
@@ -460,7 +473,7 @@ void main() {
               filePath: '',
               sourceType: const Value('manifestEntry'),
               url: const Value('https://example.test/a.jpg?token=secret'),
-              diveId: const Value('a1'),
+              legacyDiveId: const Value('a1'),
               createdAt: t,
               updatedAt: t,
             ),

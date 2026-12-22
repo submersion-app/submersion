@@ -161,6 +161,35 @@ void main() {
     expect(await t.readBackup(b.fileName), isNotNull);
   });
 
+  test('a stored backup larger than the cap is refused unread', () async {
+    final a = await backups.backUp(libraryId: lib.id, diverId: 'd1');
+    final t = SharedLibraryTransport(cloud, prefix: 'site-sync');
+
+    await expectLater(
+      t.readBackup(a.fileName, maxBytes: 10),
+      throwsA(
+        isA<BackupRefusedError>().having((e) => e.reason, 'reason', 'tooLarge'),
+      ),
+    );
+    expect(await t.readBackup(a.fileName, maxBytes: 1 << 20), isNotNull);
+  });
+
+  test('a stored backup of unknown size is refused unread', () async {
+    final a = await backups.backUp(libraryId: lib.id, diverId: 'd1');
+    final t = SharedLibraryTransport(cloud, prefix: 'site-sync');
+    cloud.omitListedSizes = true;
+    addTearDown(() => cloud.omitListedSizes = false);
+
+    await expectLater(
+      t.readBackup(a.fileName, maxBytes: 1 << 20),
+      throwsA(
+        isA<BackupRefusedError>().having((e) => e.reason, 'reason', 'tooLarge'),
+      ),
+    );
+    // Without a cap the old behaviour stands.
+    expect(await t.readBackup(a.fileName), isNotNull);
+  });
+
   test("another owner's index written meanwhile keeps this backup", () async {
     final first = await backups.backUp(libraryId: lib.id, diverId: 'd1');
     // The next index write is followed at once by another owner's write
@@ -270,6 +299,45 @@ void main() {
         backupsDirectory: () async => dir.path,
         now: () => clock,
       );
+    });
+
+    test('a library too large to back up waits a full interval', () async {
+      final tiny = LibraryBackupService(
+        store: SharedLibraryStore(),
+        memberships: memberships,
+        backupsDirectory: () async => dir.path,
+        now: () => clock,
+        maxBackupBytes: 1,
+      );
+
+      expect(await tiny.backUpIfDue(libraryId: lib.id, diverId: 'd1'), isFalse);
+      expect(await tiny.list(libraryId: lib.id), isEmpty);
+      // Counted as this interval's attempt, so the next sync does not
+      // download the whole library again just to be refused.
+      expect(
+        (await SharedLibraryStore().getLibrary(
+          lib.id,
+        ))!.lastAutoBackupAt!.toUtc(),
+        clock,
+      );
+      clock = clock.add(const Duration(hours: 1));
+      expect(await tiny.backUpIfDue(libraryId: lib.id, diverId: 'd1'), isFalse);
+    });
+
+    test('Back up now refuses a library too large to back up', () async {
+      final tiny = LibraryBackupService(
+        store: SharedLibraryStore(),
+        memberships: memberships,
+        backupsDirectory: () async => dir.path,
+        now: () => clock,
+        maxBackupBytes: 1,
+      );
+
+      await expectLater(
+        tiny.backUp(libraryId: lib.id, diverId: 'd1'),
+        throwsA(isA<LibraryTooLargeToBackUpError>()),
+      );
+      expect(await tiny.list(libraryId: lib.id), isEmpty);
     });
 
     test('is due once a day', () async {

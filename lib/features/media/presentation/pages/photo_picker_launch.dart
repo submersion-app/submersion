@@ -21,8 +21,10 @@ Future<List<AssetInfo>?> showPhotoPicker({
   Duration buffer = const Duration(minutes: 30),
   MediaAttachTarget? target,
   List<String>? initialFilePaths,
+  Set<String> initialFolderPaths = const {},
   Future<List<AssetInfo>> Function(bool Function() isActive)? loadAssets,
   MediaHoldSink? onHold,
+  bool galleryOnly = false,
 }) {
   // Nothing comes in while demo mode is on (#3708): the note, not a picker.
   if (!demoSealGuard(context, DemoSealedFeature.mediaImport)) {
@@ -43,7 +45,9 @@ Future<List<AssetInfo>?> showPhotoPicker({
           alreadyLinkedIds: alreadyLinkedIds,
           target: target,
           initialFilePaths: initialFilePaths,
+          initialFolderPaths: initialFolderPaths,
           loadAssets: loadAssets,
+          galleryOnly: galleryOnly,
         ),
       ),
     ),

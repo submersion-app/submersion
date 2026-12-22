@@ -31,9 +31,16 @@ enum SiteReaderCard {
   library,
 }
 
-/// The cards a reader's sitting keeps as the reader's own: notes, rating
-/// and their attachments.
-const siteReaderPrivateCards = {'notes', 'rating', 'media', 'documents'};
+/// The cards a reader's sitting keeps as the reader's own: notes, rating,
+/// their attachments, and the site's cover photo on this device ('cover',
+/// `siteCoverCardId`, issue #2023).
+const siteReaderPrivateCards = {
+  'notes',
+  'rating',
+  'media',
+  'documents',
+  'cover',
+};
 
 /// The library's cards, which a reader's sitting does not change: features
 /// and expected species.

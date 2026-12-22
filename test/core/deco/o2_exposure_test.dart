@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 
 void main() {
@@ -13,10 +14,9 @@ void main() {
       expect(exposure.otuDaily, equals(45.0));
     });
 
-    test('otuDailyPercentOfLimit should use daily total', () {
+    test('ownDayOtuRun is the dive\'s own day as a one-day run', () {
       const exposure = O2Exposure(otu: 45.0, otuStart: 255.0);
-      // otuDaily = 300, dailyOtuLimit = 300, so 100%
-      expect(exposure.otuDailyPercentOfLimit, equals(100.0));
+      expect(exposure.ownDayOtuRun, const OtuRun.singleDay(300.0));
     });
 
     test('copyWith should preserve otuStart', () {

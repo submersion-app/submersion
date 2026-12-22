@@ -1289,6 +1289,33 @@ void main() {
       expect(result.warnings, isEmpty);
     });
 
+    test('maps swell height, min and max in metres (issue #5197)', () async {
+      const csv =
+          'Date,Swell Height (m),Swell Min (m),Swell Max (m)\n'
+          '2024-01-15,0.8,,\n'
+          '2024-01-16,,0.5,1.25\n';
+
+      final result = await parser.parse(csvBytes(csv));
+
+      final dives = result.entitiesOf(ImportEntityType.dives);
+      expect(dives.first['swellHeight'], 0.8);
+      expect(dives.last['swellMinMeters'], 0.5);
+      expect(dives.last['swellMaxMeters'], 1.25);
+    });
+
+    test('leaves swell in feet unmapped rather than storing feet as '
+        'metres (issue #5197)', () async {
+      const csv =
+          'Date,Swell Height (ft),Swell Min (ft)\n'
+          '2024-01-15,3,2\n';
+
+      final result = await parser.parse(csvBytes(csv));
+
+      final dive = result.entitiesOf(ImportEntityType.dives).single;
+      expect(dive.containsKey('swellHeight'), isFalse);
+      expect(dive.containsKey('swellMinMeters'), isFalse);
+    });
+
     test('leaves a non-metre visibility range unmapped rather than storing '
         'feet as metres (review #4)', () async {
       const csv =

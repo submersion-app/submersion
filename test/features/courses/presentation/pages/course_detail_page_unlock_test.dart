@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,13 +48,49 @@ void main() {
   final details = l.courses_section_details;
   final status = l.settings_conflict_ref_course;
 
-  testWidgets('with the switch off there is no lock and Mark completed stays '
-      'at the bottom', (tester) async {
-    await pumpCoursePage(tester, unlockEditing: false);
+  // The lock is the one way in (issue #4527, plan 12): no Edit pencil.
+  testWidgets('the locked bar has the lock and no Edit pencil', (tester) async {
+    await pumpCoursePage(tester);
 
-    expect(find.byIcon(Icons.lock_outline), findsNothing);
-    expect(find.byIcon(Icons.edit), findsOneWidget);
-    expect(find.text(l.courses_action_markCompleted), findsOneWidget);
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.widgetWithIcon(IconButton, Icons.edit), findsNothing);
+    expect(find.widgetWithIcon(IconButton, Icons.edit_outlined), findsNothing);
+  });
+
+  testWidgets('the pane header has the lock and no Edit pencil', (
+    tester,
+  ) async {
+    await pumpCoursePage(tester, embedded: true);
+
+    expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+    expect(find.widgetWithIcon(IconButton, Icons.edit), findsNothing);
+    expect(find.widgetWithIcon(IconButton, Icons.edit_outlined), findsNothing);
+  });
+
+  testWidgets('a course still to come reads Upcoming (#5281)', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 2, 26, 20)), () async {
+      await pumpCoursePage(tester);
+
+      expect(find.text(l.courses_status_upcoming), findsOneWidget);
+      expect(find.text('Starts in 3 days'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Upcoming, Starts in 3 days')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('a course completed ahead of its start shows no duration', (
+    tester,
+  ) async {
+    await pumpCoursePage(
+      tester,
+      course: rescue.copyWith(completionDate: DateTime(2026, 2, 26)),
+    );
+
+    expect(find.text(l.courses_status_completed), findsWidgets);
+    expect(find.textContaining(' days'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('null')), findsNothing);
   });
 
   testWidgets('locked, no tap writes', (tester) async {
@@ -95,6 +132,42 @@ void main() {
     expect(harness.save.calls.single.after.location, 'Blue Hole');
     expect(find.byType(RecordEditBar), findsNothing);
     expect(find.text('Blue Hole'), findsOneWidget);
+  });
+
+  testWidgets('a cost typed on Details saves with the course (#5912)', (
+    tester,
+  ) async {
+    final harness = await pumpCoursePage(tester);
+    await unlock(tester);
+    await openCard(tester, details);
+    await tester.enterText(
+      find.byKey(const ValueKey('course-edit-cost')),
+      '450.5',
+    );
+    await tester.pumpAndSettle();
+
+    await save(tester);
+
+    expect(harness.save.calls, hasLength(1));
+    expect(harness.save.calls.single.cards, {'details'});
+    expect(harness.save.calls.single.after.cost, 450.5);
+  });
+
+  testWidgets('an unreadable cost cannot be saved (#5912)', (tester) async {
+    final harness = await pumpCoursePage(tester);
+    await unlock(tester);
+    await openCard(tester, details);
+    final cost = find.byKey(const ValueKey('course-edit-cost'));
+    // A readable cost first, so the sitting has a change Save would write.
+    await tester.enterText(cost, '450');
+    await tester.pump();
+    await tester.enterText(cost, '1.2.3');
+    await tester.pumpAndSettle();
+    expect(find.text(l.numberInput_invalidNumber('.')), findsOneWidget);
+
+    await save(tester);
+
+    expect(harness.save.calls, isEmpty);
   });
 
   testWidgets('a blank name cannot be saved', (tester) async {
@@ -428,20 +501,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-    });
-
-    testWidgets('with the switch off, Delete is offered as before', (
-      tester,
-    ) async {
-      await pumpCoursePage(tester, unlockEditing: false);
-      await tester.tap(find.byType(PopupMenuButton<String>).first);
-      await tester.pumpAndSettle();
-
-      expect(find.text(l.recordEdit_unlockToUseThese), findsNothing);
-      final delete = tester.widget<PopupMenuItem<String>>(
-        find.widgetWithText(PopupMenuItem<String>, l.common_action_delete),
-      );
-      expect(delete.enabled, isTrue);
     });
   });
 }

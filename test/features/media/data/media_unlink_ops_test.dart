@@ -58,7 +58,7 @@ void main() {
     await insertDive('d1');
     await repo.createMedia(item('m1', diveId: 'd1'));
 
-    await repo.unlinkFromDive(['m1']);
+    await repo.unlinkFromDive(['m1'], 'd1');
 
     final m = await repo.getMediaById('m1');
     expect(m, isNotNull);
@@ -71,7 +71,7 @@ void main() {
     await insertSite('s1');
     await repo.createMedia(item('m1', diveId: 'd1', siteId: 's1'));
 
-    await repo.unlinkFromSite(['m1']);
+    await repo.unlinkFromSite(['m1'], 's1');
 
     final m = await repo.getMediaById('m1');
     expect(m!.siteId, isNull);
@@ -87,7 +87,10 @@ void main() {
       await repo.createMedia(item('both', diveId: 'd1', siteId: 's1'));
       await repo.createMedia(item('site-only', siteId: 's1'));
 
-      final split = await repo.partitionForSiteUnlink(['both', 'site-only']);
+      final split = await repo.partitionForSiteUnlink([
+        'both',
+        'site-only',
+      ], 's1');
 
       expect(split.keptIds, ['both']);
       expect(split.deletable, ['site-only']);
@@ -95,34 +98,32 @@ void main() {
   );
 
   test('partitionForSiteUnlink short-circuits an empty list', () async {
-    final split = await repo.partitionForSiteUnlink(const []);
+    final split = await repo.partitionForSiteUnlink(const [], 's1');
     expect(split.keptIds, isEmpty);
     expect(split.deletable, isEmpty);
   });
 
   test('empty id lists are no-ops', () async {
-    await repo.unlinkFromDive(const []);
-    await repo.unlinkFromSite(const []);
+    await repo.unlinkFromDive(const [], 'd1');
+    await repo.unlinkFromSite(const [], 's1');
   });
 
-  test(
-    'getSweepableOrphanIds ignores a legacy retain_in_library flag',
-    () async {
-      await repo.createMedia(item('sweep-me'));
-      await repo.createMedia(item('legacy-kept'));
-      // A row a pre-upgrade build latched: the flag no longer protects it.
-      await db.customStatement(
-        'UPDATE media SET retain_in_library = 1, created_at = 0 WHERE id = ?',
-        ['legacy-kept'],
-      );
-      await db.customStatement('UPDATE media SET created_at = 0 WHERE id = ?', [
-        'sweep-me',
-      ]);
+  test('getSweepableOrphanIds spares a row kept with retain_in_library '
+      '(issue #5122)', () async {
+    await repo.createMedia(item('sweep-me'));
+    await repo.createMedia(item('legacy-kept'));
+    // Media the diver kept with no place: the flag protects it again.
+    await db.customStatement(
+      'UPDATE media SET retain_in_library = 1, created_at = 0 WHERE id = ?',
+      ['legacy-kept'],
+    );
+    await db.customStatement('UPDATE media SET created_at = 0 WHERE id = ?', [
+      'sweep-me',
+    ]);
 
-      final ids = await repo.getSweepableOrphanIds(
-        olderThan: DateTime(2026, 1, 1),
-      );
-      expect(ids.toSet(), {'sweep-me', 'legacy-kept'});
-    },
-  );
+    final ids = await repo.getSweepableOrphanIds(
+      olderThan: DateTime(2026, 1, 1),
+    );
+    expect(ids.toSet(), {'sweep-me'});
+  });
 }

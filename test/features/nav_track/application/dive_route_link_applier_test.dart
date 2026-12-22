@@ -57,6 +57,8 @@ class _RecordingRepository extends NavTrackRepository {
     required List<NavTrackPoint> points,
     required Uint8List sourceFile,
     String? sourceRef,
+    GeoPoint? anchorIfMissing,
+    Map<String, Object?>? sourceMetadata,
   }) async {
     calls.add('update $routeId');
     return !gone.contains(routeId);
@@ -129,8 +131,13 @@ void main() {
     expect(repository.calls, ['unlink a from d1']);
   });
 
-  StagedRouteFileUpdate stagedUpdate() =>
-      (points: kTestNavTrackPoints, sourceFile: Uint8List.fromList([1, 2]));
+  StagedRouteFileUpdate stagedUpdate() => (
+    points: kTestNavTrackPoints,
+    sourceFile: Uint8List.fromList([1, 2]),
+    anchor: null,
+    sourceMetadata: null,
+    sourceRef: null,
+  );
 
   test('writes a staged update before linking the route', () async {
     final repository = _RecordingRepository();
@@ -214,6 +221,9 @@ void main() {
         draft: DiveRouteLinkDraft.initial(linked).updated(linked.single, (
           points: kTestNavTrackPoints,
           sourceFile: file,
+          anchor: null,
+          sourceMetadata: null,
+          sourceRef: 'second.zip',
         )),
       );
 
@@ -222,6 +232,8 @@ void main() {
       expect(after.diveId, dive.id);
       expect(after.isPrimary, isTrue);
       expect(await routes.getSourceFile(routeId), file);
+      // Named after the file it now comes from (#5920).
+      expect(after.sourceRef, 'second.zip');
     });
 
     /// Two routes on one dive and one on another, and a draft making the

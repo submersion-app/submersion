@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
 import 'package:submersion/features/connections/domain/views/connections_view_state.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Below this height the empty message leaves out its icon: the icon and
+/// margins alone take about 150 px, more than a short phone has above the
+/// sheet.
+const double _shortCanvas = 240;
 
 /// Names the data that feeds the view, so an empty canvas is never a
 /// mystery. Around mode with no centre yet asks for one instead.
@@ -50,26 +56,35 @@ class ConnectionsEmptyState extends StatelessWidget {
         : involvesBuddies
         ? l10n.connections_empty_buddies
         : l10n.connections_empty_sites;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.hub_outlined,
-              size: 56,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+    // Above a raised phone sheet the canvas can be short; the message then
+    // drops the icon and the wide margin so it stays readable.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final short = constraints.maxHeight < _shortCanvas;
+        return Center(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(short ? Spacing.s12 : Spacing.s32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (!short) ...[
+                  Icon(
+                    Icons.hub_outlined,
+                    size: 56,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(height: Spacing.s16),
+                ],
+                Text(
+                  text,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

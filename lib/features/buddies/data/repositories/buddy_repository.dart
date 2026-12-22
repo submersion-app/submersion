@@ -19,6 +19,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_coun
 import 'package:submersion/features/buddies/domain/entities/legacy_buddy_conversion.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_card_columns.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_country_columns.dart';
+import 'package:submersion/features/buddies/data/repositories/buddy_affiliation_merge.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_conversion_repository.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_merge_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
@@ -36,6 +37,7 @@ import 'package:submersion/features/certifications/domain/certification_title.da
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_buddy_links.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_links.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 
 // Re-export merge types so callers can import from buddy_repository.dart
@@ -111,8 +113,8 @@ class BuddyRepository {
   /// Emits whenever a buddy as the hydrated reads return it may change: its
   /// `buddies` row, a `certifications` row its primary certification is
   /// derived from, or a custom agency or level that ranks and titles it (see
-  /// [_withPrimaryCerts]). The buddy edit form writes the certifications
-  /// after the buddy row, so a reader that follows only [watchBuddiesChanges]
+  /// [_withPrimaryCerts]). A buddy's save writes its certifications after
+  /// the buddy row, so a reader that follows only [watchBuddiesChanges]
   /// reloads too early and keeps the old level (issue #4496). Readers that
   /// use only the buddy rows stay on [watchBuddiesChanges].
   Stream<void> watchHydratedBuddiesChanges() => _db.tableUpdates(
@@ -173,7 +175,7 @@ class BuddyRepository {
     }
   }
 
-  /// Search buddies by name, email, or phone
+  /// Search buddies by name, name suffix, email, phone or country
   Future<List<domain.Buddy>> searchBuddies(
     String query, {
     String? diverId,
@@ -185,12 +187,14 @@ class BuddyRepository {
       Variable.withString(searchTerm),
       Variable.withString(searchTerm),
       Variable.withString(searchTerm),
+      Variable.withString(searchTerm),
       if (diverId != null) Variable.withString(diverId),
     ];
 
     final results = await _db.customSelect('''
       SELECT * FROM buddies
       WHERE (search_fold(name) LIKE ?
+         OR search_fold(name_suffix) LIKE ?
          OR search_fold(email) LIKE ?
          OR phone LIKE ?
          OR search_fold(country) LIKE ?)
@@ -241,6 +245,7 @@ class BuddyRepository {
         country: buddy.country,
         code: buddy.countryCode,
       );
+      final suffix = domain.Buddy.normalizeNameSuffix(buddy.nameSuffix);
       await _db
           .into(_db.buddies)
           .insert(
@@ -251,6 +256,7 @@ class BuddyRepository {
               diverId: Value(buddy.diverId),
               linkedDiverId: Value(buddy.linkedDiverId),
               name: Value(buddy.name),
+              nameSuffix: Value(suffix),
               email: Value(buddy.email),
               phone: Value(buddy.phone),
               photoPath: Value(buddy.photoPath),
@@ -273,6 +279,8 @@ class BuddyRepository {
       _log.info('Created buddy with id: $id');
       return buddy.copyWith(
         id: id,
+        nameSuffix: suffix,
+        clearNameSuffix: suffix == null,
         country: country.country.value,
         countryCode: country.countryCode.value,
         clearCountry: country.country.value == null,
@@ -390,6 +398,7 @@ class BuddyRepository {
           diverId: Value(buddy.diverId),
           linkedDiverId: Value(buddy.linkedDiverId),
           name: Value(buddy.name),
+          nameSuffix: Value(domain.Buddy.normalizeNameSuffix(buddy.nameSuffix)),
           email: Value(buddy.email),
           phone: Value(buddy.phone),
           photoPath: Value(buddy.photoPath),
@@ -480,6 +489,13 @@ class BuddyRepository {
         await clearEquipmentLocationBuddyLinks(_db, _syncRepository, [
           id,
         ], now: DateTime.now().millisecondsSinceEpoch);
+        // Gear they sold keeps their name (issue #5140).
+        await clearEquipmentSellerBuddyLinks(_db, _syncRepository, [
+          id,
+        ], now: DateTime.now().millisecondsSinceEpoch);
+        // Their group memberships and tag links (issue #5814), tombstoned:
+        // the cascade would remove them without a word to other devices.
+        await tombstoneBuddyAffiliations(_db, _syncRepository, [id]);
         // Dive buddies will be automatically deleted due to CASCADE
         await (_db.delete(_db.buddies)..where((t) => t.id.equals(id))).go();
         await _syncRepository.logDeletion(entityType: 'buddies', recordId: id);
@@ -1041,7 +1057,8 @@ class BuddyRepository {
         if (diverId != null) 'b.diver_id = ?',
         if (idList != null) 'b.id IN $idList',
         if (query != null && query.isNotEmpty)
-          '(search_fold(b.name) LIKE ? OR search_fold(b.email) LIKE ? '
+          '(search_fold(b.name) LIKE ? OR search_fold(b.name_suffix) LIKE ? '
+              'OR search_fold(b.email) LIKE ? '
               'OR b.phone LIKE ? OR search_fold(b.country) LIKE ?)',
       ];
       final where = conditions.isEmpty
@@ -1057,6 +1074,7 @@ class BuddyRepository {
         if (diverId != null) Variable.withString(diverId),
         ...idVariables,
         if (searchTerm != null) ...[
+          Variable.withString(searchTerm),
           Variable.withString(searchTerm),
           Variable.withString(searchTerm),
           Variable.withString(searchTerm),
@@ -1124,38 +1142,6 @@ class BuddyRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get buddies with dive counts',
-        error: e,
-        stackTrace: stackTrace,
-      );
-      rethrow;
-    }
-  }
-
-  /// Toggle favorite status for a buddy
-  Future<void> toggleFavorite(String buddyId) async {
-    try {
-      _log.info('Toggling favorite for buddy: $buddyId');
-      final now = DateTime.now().millisecondsSinceEpoch;
-      final buddy = await (_db.select(
-        _db.buddies,
-      )..where((t) => t.id.equals(buddyId))).getSingleOrNull();
-      if (buddy == null) return;
-      await (_db.update(_db.buddies)..where((t) => t.id.equals(buddyId))).write(
-        BuddiesCompanion(
-          isFavorite: Value(!buddy.isFavorite),
-          updatedAt: Value(now),
-        ),
-      );
-      await _syncRepository.markRecordPending(
-        entityType: 'buddies',
-        recordId: buddyId,
-        localUpdatedAt: now,
-      );
-      SyncEventBus.notifyLocalChange();
-      _log.info('Toggled favorite for buddy: $buddyId');
-    } catch (e, stackTrace) {
-      _log.error(
-        'Failed to toggle favorite for buddy: $buddyId',
         error: e,
         stackTrace: stackTrace,
       );
@@ -1416,6 +1402,7 @@ class BuddyRepository {
       diverId: row.diverId,
       linkedDiverId: row.linkedDiverId,
       name: row.name,
+      nameSuffix: row.nameSuffix,
       email: row.email,
       phone: row.phone,
       country: row.country,

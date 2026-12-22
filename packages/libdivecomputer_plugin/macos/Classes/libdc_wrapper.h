@@ -17,8 +17,24 @@ const char *libdc_get_version(void);
 // ============================================================
 
 // Log callback for libdivecomputer diagnostic messages.
-// level maps to dc_loglevel_t: 0=NONE, 1=ERROR, 2=WARNING, 3=INFO, 4=DEBUG, 5=ALL
+// level maps to dc_loglevel_t: 0=NONE, 1=ERROR, 2=WARNING, 3=INFO, 4=DEBUG, 5=ALL,
+// plus LIBDC_LOGLEVEL_SUMMARY for the wrapper's own lines.
 typedef void (*libdc_log_callback_fn)(int level, const char *message, void *userdata);
+
+// The wrapper's own once-per-download lines (where the download resumed, the
+// date cutoff that ended it, a cancel or an unparsed dive; issue #5820). A
+// level past dc_loglevel_t's range, so a binding can keep these in the
+// exported debug log without libdivecomputer's per-packet INFO dumps.
+#define LIBDC_LOGLEVEL_SUMMARY 6
+
+// Whether a line at level belongs in the exported debug log of a binding that
+// cannot afford one platform-thread hop per packet (Windows, Linux, Android):
+// errors, warnings and summary lines, never INFO or DEBUG.
+int libdc_log_level_exported(int level);
+
+// The app log's level name for level: "ERROR", "WARN", "INFO" (for INFO and
+// summary lines) or "DEBUG".
+const char *libdc_log_level_name(int level);
 
 // Set the log callback that receives libdivecomputer's internal diagnostic messages.
 // Call this before creating a download session or starting operations.
@@ -134,7 +150,9 @@ int libdc_usbhid_match(const char *vendor, const char *product,
 // A Cressi Donatello behind Cressi's Bluetooth adapter advertises "1_...",
 // the Cartesio's model code, so the scan labels it a Cartesio. The version
 // block the Goa backend reads during the download carries the real model
-// code, in the same code space as the descriptor table.
+// code, in the same code space as the descriptor table. Likewise a Shearwater
+// Perdix AI advertises plain "Perdix" and names itself during the download
+// (issue #5877).
 //
 // Only families on an allowlist are consulted: most families report a
 // DEVINFO model in a private code space that does not index the descriptor
@@ -283,6 +301,8 @@ typedef struct {
     double avelo_buoyancy;     // kg, negative is heavy (NAN if unavailable)
     unsigned int gas_remaining; // percent 0-100 (UINT32_MAX if unavailable)
     double computer_rmv;       // L/min, the computer's own figure (NAN if unavailable)
+    // Halcyon Symbios (issue #5098), from the fork's DC_SAMPLE_TRIM.
+    double trim;               // degrees, the computer's pitch, positive head up (NAN if unavailable)
 } libdc_sample_t;
 
 typedef struct {
@@ -335,7 +355,9 @@ libdc_clock_sync_status_t libdc_sync_device_clock(struct dc_device_t *device,
                                                    int requested,
                                                    int download_succeeded);
 
-#define LIBDC_MAX_EVENTS 256
+// A safety bound, not a dive's real count: an offline re-parse fails rather
+// than keep part of a dive's events, so this sits far above any recording.
+#define LIBDC_MAX_EVENTS 16384
 
 // Plausible surface pressure: a 6000 m altitude lake to a record sea-level high.
 // The Dart importers apply the same window (lib/core/constants/
@@ -460,6 +482,67 @@ int libdc_download_is_cancelled(const libdc_download_session_t *session);
 int libdc_download_session_reported_device(
     const libdc_download_session_t *session,
     char *product_out, size_t product_out_size, unsigned int *model_out);
+
+// Download cutoff (issue #5820).
+//
+// A dive's start is compared as the computer's own wall-clock fields read as
+// if they were UTC: seconds since 1970-01-01T00:00:00 of those fields, the
+// convention the app's DownloadedDive.startTime uses.
+//
+// Asks every libdc_download_run on this session (a multi-port probe runs
+// several) to stop once dives reach cutoff_seconds (see
+// libdc_cutoff_ends_download). Only a backend that
+// delivers newest-first stops, since every dive after that point is older
+// still; an oldest-first backend (see libdc_family_delivers_oldest_first)
+// ignores the cutoff. A session with none set downloads everything the
+// fingerprint allows. Ignored when session is NULL.
+void libdc_download_session_set_cutoff(libdc_download_session_t *session,
+                                       long long cutoff_seconds);
+
+// Whether dive's reported start is a valid date at or before cutoff_seconds.
+// A dive with no date, or a field out of range, never reaches the cutoff: it
+// says nothing about where the older dives start. Returns 0 for NULL.
+int libdc_dive_reaches_cutoff(const libdc_parsed_dive_t *dive,
+                              long long cutoff_seconds);
+
+// Whether a newest-first download ends at dive. *run counts the dives in a
+// row that reached the cutoff, starting at 0 for a download; a dive after it
+// resets the count. The download ends at the second such dive in a row, which
+// is not reported: one dive dated on or before the cutoff can be a computer
+// whose clock was reset after a battery change, with genuinely new dives
+// still behind it, so it is reported (the review skips it by default) and the
+// download goes on. Returns 0 when run is NULL.
+int libdc_cutoff_ends_download(int *run, const libdc_parsed_dive_t *dive,
+                               long long cutoff_seconds);
+
+// Download log lines (issue #5820). Each writes one NUL-terminated line into
+// out, cut to fit out_size; nothing is written when out is NULL or out_size
+// is 0. libdc_download_run logs them so a debug log shows where a download
+// resumed and why a transferred dive did not arrive.
+
+// "Fingerprint: resuming after <hex>" when the computer's driver accepted
+// the fingerprint (status is the dc_status_t dc_device_set_fingerprint
+// returned, 0 for success). With no fingerprint (NULL or size 0), or one the
+// driver refused, it says the run goes back to the date cutoff when
+// stops_at_cutoff is set, otherwise through the whole logbook.
+void libdc_describe_resume_point(const unsigned char *fingerprint,
+                                 unsigned int size, int status,
+                                 int stops_at_cutoff, char *out,
+                                 size_t out_size);
+
+// A cancel seen after a dive was transferred: that dive is not delivered.
+void libdc_describe_cancelled_dive(int dives_delivered, char *out,
+                                   size_t out_size);
+
+// A transferred dive the parser could not read, after dives_delivered dives
+// of this download arrived.
+void libdc_describe_unparsed_dive(int dives_delivered, unsigned int size,
+                                  char *out, size_t out_size);
+
+// Whether the backend family (a dc_family_t value) delivers dives
+// oldest-first. Upstream libdivecomputer is newest-first throughout; the fork
+// reverses only the shearwater_petrel.c profile loop (issue #480).
+int libdc_family_delivers_oldest_first(unsigned int family);
 
 // Free the session.
 void libdc_download_session_free(libdc_download_session_t *session);

@@ -98,10 +98,10 @@ void main() {
     });
 
     test('is appended last, so saved layouts keep their order', () {
-      // Owner (issue #2046) and location (issue #3625) were appended after
-      // it; see their own tests.
+      // Owner (issue #2046), location (issue #3625) and firmware (issue
+      // #5104) were appended after it; see their own tests.
       const values = EquipmentField.values;
-      expect(values[values.length - 3], EquipmentField.tags);
+      expect(values[values.length - 4], EquipmentField.tags);
       expect(EquipmentField.tags.categoryName, 'other');
       expect(EquipmentField.tags.sortable, isFalse);
       expect(EquipmentField.tags.isRightAligned, isFalse);
@@ -302,10 +302,24 @@ void main() {
       );
     });
 
-    test('returns purchasePrice', () {
+    test('returns purchasePrice with its currency', () {
       expect(
         adapter.extractValue(EquipmentField.purchasePrice, testItem),
-        equals(599.99),
+        equals(const MoneyAmount(599.99, 'USD')),
+      );
+    });
+
+    test('returns null for an item with no price', () {
+      expect(
+        adapter.extractValue(
+          EquipmentField.purchasePrice,
+          const EquipmentItem(
+            id: 'equip-2',
+            name: 'Unpriced',
+            type: EquipmentType.regulator,
+          ),
+        ),
+        isNull,
       );
     });
 
@@ -534,6 +548,31 @@ void main() {
       expect(
         adapter.formatValue(EquipmentField.purchasePrice, 599.99, units),
         equals(formatMoney(599.99, 'USD')),
+      );
+    });
+
+    // Issue #5657 follow-up: the column used the diver's default currency
+    // for every item, so gear bought in pesos showed as dollars.
+    test('formats purchasePrice in the item\'s own currency', () {
+      final value = adapter.extractValue(
+        EquipmentField.purchasePrice,
+        testItem.copyWith(purchasePrice: 3000, purchaseCurrency: 'MXN'),
+      );
+      expect(
+        adapter.formatValue(EquipmentField.purchasePrice, value, units),
+        formatMoney(3000, 'MXN'),
+      );
+    });
+
+    test('a blank item currency falls back to the diver default', () {
+      const euroUnits = UnitFormatter(AppSettings(defaultCurrency: 'EUR'));
+      expect(
+        adapter.formatValue(
+          EquipmentField.purchasePrice,
+          const MoneyAmount(20, ' '),
+          euroUnits,
+        ),
+        formatMoney(20, 'EUR'),
       );
     });
 

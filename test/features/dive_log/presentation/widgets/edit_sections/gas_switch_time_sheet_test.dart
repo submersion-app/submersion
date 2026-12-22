@@ -132,6 +132,9 @@ void main() {
       expect(chart.emphasizedTankId, 'deco');
       expect(chart.tankPressures, _pressures);
       expect(chart.highlightedTimestamp, 900);
+      // It is handed the other rows only, so a start marker worked out from
+      // them could contradict the row being picked (#5500).
+      expect(chart.markStartingCylinder, isFalse);
     });
 
     testWidgets('tapping the chart moves the time', (tester) async {

@@ -4,18 +4,25 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/ascent/ascent_travel_spans.dart';
 import 'package:submersion/core/deco/deco_model.dart';
+import 'package:submersion/core/deco/entities/breathing_config.dart';
+import 'package:submersion/core/deco/o2_toxicity_calculator.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
+import 'package:submersion/features/planner/domain/services/bailout_cns.dart';
+import 'package:submersion/features/planner/domain/services/bailout_reserve.dart';
+import 'package:submersion/features/planner/domain/services/bailout_rmv_phases.dart';
 import 'package:submersion/features/planner/domain/services/bailout_chart_support.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
+import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_gas_switches.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
@@ -29,8 +36,24 @@ import 'package:submersion/features/planner/domain/services/tank_usage_order.dar
 class BailoutPoint {
   final int runtimeSeconds;
   final double depthMeters;
+
+  /// Time to surface from the loop failure: the problem-solving hold
+  /// ([holdSeconds]) plus [schedule]'s own ascent.
   final int ttsSeconds;
   final double litersRequired;
+
+  /// The problem-solving time held at [depthMeters] on [holdGas], within
+  /// the working ppO2, before the ascent starts (issue #5628). [schedule] starts
+  /// after it.
+  final int holdSeconds;
+
+  /// The breathing rates [litersRequired] was charged at, over time since
+  /// the loop failed. Null only on a point built outside the solver.
+  final BailoutRmvPhases? rmvPhases;
+
+  /// The gas the problem-solving hold is breathed on ([bailoutHoldGas]).
+  /// Null only on a point built outside the solver; see [holdGasOn].
+  final AscentGas? holdGas;
 
   /// The full OC schedule this point was sized from -- retained so the
   /// worst-case point can show its stops and gas switches, not just the
@@ -43,8 +66,51 @@ class BailoutPoint {
     required this.ttsSeconds,
     required this.litersRequired,
     required this.schedule,
+    this.holdSeconds = 0,
+    this.rmvPhases,
+    this.holdGas,
   });
+
+  /// Runtime the ascent itself starts at: after the problem-solving hold.
+  int get ascentStartRuntimeSeconds => runtimeSeconds + holdSeconds;
+
+  /// The gas the hold is breathed on: [holdGas], else what [plan] takes at
+  /// the failure depth.
+  AscentGas holdGasOn(AscentGasPlan plan) =>
+      holdGas ?? plan.gasForDepth(depthMeters);
 }
+
+/// The gas the problem-solving hold at [depthMeters] is breathed on (issue
+/// #5628): the richest of [plan]'s gases eligible there whose ppO2 stays
+/// within [maxPpO2], the working limit. The diver is working through a
+/// problem, stressed and perhaps hypercapnic, not resting at a stop, so the
+/// deco limit the ascent may switch at does not apply. Where no gas stays
+/// within it, the gas the ascent takes there.
+AscentGas bailoutHoldGas(
+  OptimalOcAscentGas plan,
+  double depthMeters, {
+  required double maxPpO2,
+  required DiveEnvironment environment,
+}) {
+  final ambient = environment.pressureAtDepth(depthMeters);
+  AvailableGas? best;
+  for (final gas in plan.gases) {
+    if (!gas.eligibleAt(depthMeters)) continue;
+    if (ambient * gas.fO2 > maxPpO2 + 1e-9) continue;
+    if (best == null ||
+        gas.fO2 > best.fO2 ||
+        (gas.fO2 == best.fO2 && gas.fHe > best.fHe)) {
+      best = gas;
+    }
+  }
+  return best == null
+      ? plan.gasForDepth(depthMeters)
+      : AscentGas(fN2: best.fN2, fHe: best.fHe);
+}
+
+/// Open-circuit breathing of [gas], as the bailout ascent breathes it.
+BreathingConfig bailoutBreathing(AscentGas gas) =>
+    OpenCircuit(fO2: gas.fO2, fHe: gas.fHe);
 
 /// Where a plan's carried bailout gases stop reaching it (issue #3961): the
 /// deepest instant the loop could die at, past the MOD of every one of them.
@@ -73,6 +139,19 @@ class BailoutOutcome {
   /// off-loop segment, with any problem-solving time the plan charges it, had
   /// already breathed from them by then (#3898).
   final double availableLiters;
+
+  /// [availableLiters] less the gas the plan's reserve holds in each bailout
+  /// cylinder (#5425): what the diver may breathe before touching it.
+  /// Defaults to [availableLiters] where no reserve was applied.
+  final double? _usableLiters;
+  double get usableLiters => _usableLiters ?? availableLiters;
+
+  /// One issue per bailout cylinder the worst case leaves below the reserve
+  /// or breathes dry (#5425); the warnings list shows them beside the plan's.
+  final List<PlanIssue> issues;
+
+  /// The reserve, in bar, [usableLiters] and [issues] were worked out with.
+  final double reservePressure;
 
   /// The worst-case point's OC schedule, as printable table lines: every
   /// stop on whichever bailout gas is eligible there, the travel leg to the
@@ -111,6 +190,14 @@ class BailoutOutcome {
   /// disagrees with the bailout profile crossing it.
   final List<(int runtimeSeconds, double ceilingMeters)> ceilingTrace;
 
+  /// The deco zone at the moments of [ceilingTrace] (issue #5275). Empty when
+  /// the bailout never owes deco.
+  final List<DecoZoneSample> decoZoneTrace;
+
+  /// When the final ascent starts: at the worst case, or before it when that
+  /// falls on the way up. Null when that is not known.
+  final int? ascentStartSeconds;
+
   /// The worst-case point's OC ascent stops, unfolded -- one entry per
   /// actual stop, each with its own arrival time and gas, unlike
   /// [worstCaseRows] where a stop after the first folds its own travel
@@ -135,24 +222,43 @@ class BailoutOutcome {
   /// is the one that needs the most liters, not the deepest.
   final BailoutGasGap? gasGap;
 
+  /// CNS % on surfacing from [worstCase] (issue #4983): the plan's starting
+  /// CNS, the loop up to that instant, then its open-circuit ascent.
+  final double worstCaseCnsEnd;
+
   const BailoutOutcome({
     required this.points,
     required this.worstCase,
     required this.availableLiters,
+    double? usableLiters,
+    this.issues = const [],
+    this.reservePressure = 0,
     required this.worstCaseRows,
     required this.ccrRows,
     required this.bailoutTanks,
     required this.bailoutTankUsages,
     required this.ceilingTrace,
+    this.decoZoneTrace = const [],
+    this.ascentStartSeconds,
     required this.ocStops,
     this.ocTravel = const [],
     this.gasGap,
-  });
+    required this.worstCaseCnsEnd,
+  }) : _usableLiters = usableLiters;
+
+  /// Where the bailout ascent enters the deco zone, or null without deco.
+  DecoZoneEntry? get decoZoneEntry =>
+      decoZoneEntryOf(decoZoneTrace, ascentStartSeconds: ascentStartSeconds);
+
+  double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
   /// Whether the carried bailout gas gets the diver out: every failure depth
-  /// has an eligible gas, and there is enough of it.
+  /// has an eligible gas, there is enough of it, and every cylinder breathed
+  /// keeps the plan's reserve (#5425).
   bool get sufficient =>
-      gasGap == null && worstCase.litersRequired <= availableLiters;
+      gasGap == null &&
+      worstCase.litersRequired <= availableLiters &&
+      !bailoutTankUsages.any((usage) => usage.reserveViolation);
 
   /// The sampled point closest in runtime to [runtimeSeconds].
   BailoutPoint nearest(double runtimeSeconds) {
@@ -187,15 +293,23 @@ bool planMayHaveBailout(domain.DivePlan plan) {
   // (TankRoleResolver); every other open-circuit cylinder carried defaults to
   // bailout, so this is simply whatever the resolver left over, never a
   // separate derivation of its own.
+  // A diluent the diver marked as also the bailout (issue #5499) counts too.
   return const TankRoleResolver()
       .apply(plan)
       .tanks
-      .any((t) => t.role == TankRole.bailout);
+      .any((t) => _isBailoutCylinder(plan, t));
 }
+
+/// Whether the solver sizes [tank] as a bailout cylinder: a resolved bailout,
+/// or a diluent that is also the bailout (issue #5499).
+bool _isBailoutCylinder(domain.DivePlan plan, DiveTank tank) =>
+    tank.role == TankRole.bailout || isBailoutDiluentOn(plan, tank);
 
 /// Answers "what if the loop dies HERE": walks the CCR plan's bottom phase,
 /// and at bounded sample intervals computes the full open-circuit bailout
-/// (schedule on the bailout gases, stressed SAC) from that instant. The
+/// from that instant: the problem-solving hold at the failure depth, then
+/// the schedule on the bailout gases, charged in [BailoutRmvPhases]
+/// (hypercapnia, stressed, deco; issue #5628). The
 /// worst case, the instant the cylinders fall shortest once gas an authored
 /// off-loop segment already spent counts, sizes the bailout cylinders.
 class BailoutSolver {
@@ -235,7 +349,7 @@ class BailoutSolver {
     if (!planMayHaveBailout(inputPlan)) return null;
     final plan = const TankRoleResolver().apply(inputPlan);
     final bailoutTanks = plan.tanks
-        .where((t) => t.role == TankRole.bailout)
+        .where((t) => _isBailoutCylinder(plan, t))
         .toList();
     final segments = withDiluentSwitchTime(
       expandRateSplitSegments(
@@ -307,6 +421,30 @@ class BailoutSolver {
       stressedAmv,
     );
     final hypercapniaSeconds = config.hypercapniaSecondsFor(plan) ?? 0;
+    // The end of the first deco stop is set per failure point below: it
+    // depends on that point's own schedule (issue #5628).
+    final basePhases = BailoutRmvPhases(
+      hypercapniaAmv: hypercapniaAmv,
+      hypercapniaSeconds: hypercapniaSeconds,
+      stressedAmv: stressedAmv,
+      decoAmv: config.sacDeco,
+    );
+    // Problem-solving time at the failure depth before the ascent starts
+    // (issue #5628): breathed on the richest bailout gas within the working
+    // ppO2 there ([bailoutHoldGas]).
+    final holdSeconds = math.max(0, config.problemSolvingMinutes) * 60;
+
+    // Built and charged as PlanEngine.compute does. The walk charges each
+    // sample chunk at its own mean depth, a leg at a time there, so the two
+    // differ slightly on a depth-changing leg.
+    final o2 = O2ToxicityCalculator(
+      ppO2WarningThreshold: config.ppO2Working,
+      ppO2CriticalThreshold: config.ppO2Deco,
+      cnsWarningThreshold: config.cnsWarningThreshold,
+      cnsMethod: config.cnsMethod,
+    );
+    var cns = plan.startCns;
+    final cnsAtPoints = <double>[];
 
     var state = startState ?? model.initial();
     var elapsed = 0;
@@ -326,6 +464,12 @@ class BailoutSolver {
     double totalSpentAt(int index) =>
         spentAtPoints[index].values.fold(0.0, (sum, liters) => sum + liters);
     final bailoutTankIds = {for (final tank in bailoutTanks) tank.id};
+    // Diluents that are also the bailout (issue #5499): the loop fill
+    // PlanEngine charges them on every descent is gone before the failure.
+    final bailoutDiluentIds = {
+      for (final tank in bailoutTanks)
+        if (isBailoutDiluentOn(plan, tank)) tank.id,
+    };
     final planTankIds = {for (final tank in plan.tanks) tank.id};
     // PlanEngine's fallback for a leg naming a cylinder no longer on the plan.
     String chargedTankId(ResolvedLeg leg) =>
@@ -336,6 +480,14 @@ class BailoutSolver {
       final segment = leg.segment;
       final tankId = chargedTankId(leg);
       final offLoop = isOffLoop(leg) && bailoutTankIds.contains(tankId);
+      // The same fill PlanEngine._computeCcrTankUsages charges a descending
+      // loop leg's diluent, taken chunk by chunk so a failure partway down
+      // has lost only the part above it.
+      final fillsBailoutDiluent =
+          !isOffLoop(leg) &&
+          modeFor(plan, segment) == domain.PlanMode.ccr &&
+          leg.endDepth > leg.startDepth &&
+          bailoutDiluentIds.contains(leg.tankId);
       var covered = 0;
       while (covered < segment.durationSeconds) {
         final chunk = (segment.durationSeconds - covered) < sampleInterval
@@ -352,22 +504,31 @@ class BailoutSolver {
           durationSeconds: chunk,
         );
 
-        for (final piece in splitAtSetpointSwitch(plan, segment, stretch)) {
-          state = model.applySegment(
-            state,
-            piece,
-            // Same mode-aware breathing PlanEngine.compute replays authored
-            // legs with: a segment can override to PlanMode.oc for a
-            // mid-plan bailout leg, which must load open-circuit tissues
-            // here too, not the loop's constant-ppO2 setpoint regardless of
-            // the segment's own mode (caught by a Copilot review).
-            breathingFor(
-              plan,
-              segment.gasMix,
-              piece.avgDepth,
-              config: config,
-              segment: segment,
-            ),
+        for (final piece in splitAtSetpointSwitch(
+          plan,
+          segment,
+          stretch,
+          switchDepth: config.setpointSwitchDepthFor(plan),
+        )) {
+          // Same mode-aware breathing PlanEngine.compute replays authored
+          // legs with: a segment can override to PlanMode.oc for a
+          // mid-plan bailout leg, which must load open-circuit tissues
+          // here too, not the loop's constant-ppO2 setpoint regardless of
+          // the segment's own mode (caught by a Copilot review).
+          final breathing = breathingFor(
+            plan,
+            segment.gasMix,
+            piece.avgDepth,
+            config: config,
+            segment: segment,
+          );
+          state = model.applySegment(state, piece, breathing);
+          final ambient = environment.pressureAtDepth(piece.avgDepth);
+          cns += o2.calculateCnsForSegment(
+            modeFor(plan, segment) == domain.PlanMode.oc
+                ? ambient * segment.gasMix.o2 / 100.0
+                : breathing.inspiredAt(ambient).pO2,
+            piece.durationSeconds,
           );
         }
         covered += chunk;
@@ -382,32 +543,66 @@ class BailoutSolver {
                 ambientBar: environment.pressureAtDepth(stretch.avgDepth),
               );
         }
+        if (fillsBailoutDiluent && chunkEndDepth > stretch.startDepth) {
+          spent[leg.tankId] =
+              (spent[leg.tankId] ?? 0) +
+              config.loopVolumeLiters *
+                  (environment.pressureAtDepth(chunkEndDepth) -
+                      environment.pressureAtDepth(stretch.startDepth));
+        }
 
         if (chunkEndDepth > 0) {
+          final holdGas = bailoutHoldGas(
+            bailoutPlan,
+            chunkEndDepth,
+            maxPpO2: config.ppO2Working,
+            environment: environment,
+          );
+          final ascentState = holdSeconds > 0
+              ? model.applySegment(
+                  state,
+                  DecoSegment(
+                    startDepth: chunkEndDepth,
+                    endDepth: chunkEndDepth,
+                    durationSeconds: holdSeconds,
+                  ),
+                  bailoutBreathing(holdGas),
+                )
+              : state;
           final schedule = model.schedule(
-            state,
+            ascentState,
             currentDepth: chunkEndDepth,
             gases: bailoutPlan,
+            runtimeSeconds: elapsed + holdSeconds,
+          );
+          final phases = basePhases.withFirstDecoStopEnd(
+            schedule.stops,
+            fromDepth: chunkEndDepth,
+            holdSeconds: holdSeconds,
+            policy: policy,
           );
           points.add(
             BailoutPoint(
               runtimeSeconds: elapsed,
               depthMeters: chunkEndDepth,
-              ttsSeconds: schedule.ttsSeconds,
-              litersRequired: _ascentLiters(
+              ttsSeconds: holdSeconds + schedule.ttsSeconds,
+              litersRequired: bailoutAscentLiters(
                 schedule,
                 fromDepth: chunkEndDepth,
-                hypercapniaAmv: hypercapniaAmv,
-                stressedAmv: stressedAmv,
-                hypercapniaSeconds: hypercapniaSeconds,
+                holdSeconds: holdSeconds,
+                phases: phases,
                 policy: policy,
                 environment: environment,
               ),
               schedule: schedule,
+              holdSeconds: holdSeconds,
+              rmvPhases: phases,
+              holdGas: holdGas,
             ),
           );
           states.add(state);
           spentAtPoints.add(Map.of(spent));
+          cnsAtPoints.add(cns);
         }
       }
     }
@@ -417,7 +612,8 @@ class BailoutSolver {
     var worstDemand = points.first.litersRequired + totalSpentAt(0);
     for (var i = 1; i < points.length; i++) {
       final demand = points[i].litersRequired + totalSpentAt(i);
-      if (demand > worstDemand) {
+      // A tie goes to the later point, with the more loaded tissues (#5269).
+      if (demand >= worstDemand) {
         worstIndex = i;
         worstDemand = demand;
       }
@@ -437,9 +633,7 @@ class BailoutSolver {
       bailoutPlan: bailoutPlan,
       policy: policy,
       environment: environment,
-      hypercapniaAmv: hypercapniaAmv,
-      stressedAmv: stressedAmv,
-      hypercapniaSeconds: hypercapniaSeconds,
+      phases: worst.rmvPhases ?? basePhases,
     );
     // The schedule charges a mix to the first cylinder carrying it; every
     // cylinder of that mix shares it, so a second one never reads full
@@ -450,6 +644,24 @@ class BailoutSolver {
       capacityOf: capacityOf,
       alreadyUsed: spentAtWorst,
     );
+    final traces = worstCaseCeilingTrace(
+      model: model,
+      points: points,
+      states: states,
+      worstIndex: worstIndex,
+      bailoutPlan: bailoutPlan,
+      policy: policy,
+    );
+    final availableLiters = math.max(
+      0.0,
+      carriedLiters - totalSpentAt(worstIndex),
+    );
+    final usages = _bailoutTankUsages(
+      bailoutTanks: bailoutTanks,
+      ocLitersByTank: ocLitersByTank,
+      spentAtWorst: spentAtWorst,
+      scheduleRows: ocSchedule.rows,
+    );
     return BailoutOutcome(
       gasGap: bailoutPlan.coversDepth(deepestPoint)
           ? null
@@ -459,7 +671,19 @@ class BailoutSolver {
             ),
       points: points,
       worstCase: worst,
-      availableLiters: math.max(0.0, carriedLiters - totalSpentAt(worstIndex)),
+      availableLiters: availableLiters,
+      usableLiters: bailoutUsableLiters(
+        tanks: bailoutTanks,
+        spentByTank: spentAtWorst,
+        reservePressure: config.reservePressure,
+        model: config.gasModel,
+      ),
+      reservePressure: config.reservePressure,
+      issues: bailoutGasIssues(
+        usages: usages,
+        reservePressure: config.reservePressure,
+        worstCaseRuntimeSeconds: worst.runtimeSeconds,
+      ),
       ccrRows: ccrRows,
       worstCaseRows: [...ccrRows, ...ocSchedule.rows],
       ocStops: unfoldedOcStops(
@@ -474,71 +698,90 @@ class BailoutSolver {
         policy: policy,
         bailoutTanks: bailoutTanks,
       ),
-      ceilingTrace: worstCaseCeilingTrace(
-        model: model,
-        points: points,
-        states: states,
-        worstIndex: worstIndex,
-        bailoutPlan: bailoutPlan,
-        policy: policy,
+      ceilingTrace: traces.ceiling,
+      decoZoneTrace: traces.decoZone,
+      ascentStartSeconds: math.min(
+        worst.runtimeSeconds,
+        planAscentStartSeconds(legs) ?? worst.runtimeSeconds,
       ),
+      worstCaseCnsEnd:
+          cnsAtPoints[worstIndex] +
+          bailoutAscentCns(
+            worst,
+            bailoutPlan: bailoutPlan,
+            policy: policy,
+            environment: environment,
+            o2: o2,
+          ),
       bailoutTanks: bailoutTanks,
-      // Listed in the order the worst-case table breathes them, not the
-      // order the diver happened to add the cylinders.
-      bailoutTankUsages: orderUsagesByFirstUse([
-        for (final tank in bailoutTanks)
-          () {
-            final used =
-                (ocLitersByTank[tank.id] ?? 0.0) +
-                (spentAtWorst[tank.id] ?? 0.0);
-            final start = tank.startPressure;
-            final total = start != null
-                ? gasVolume(
-                    tankSizeLiters: tank.volume ?? 11.0,
-                    pressureBar: start,
-                    o2Percent: tank.gasMix.o2,
-                    hePercent: tank.gasMix.he,
-                    model: config.gasModel,
-                  )
-                : null;
-            // Negative once used exceeds total: the shortfall, priced as a
-            // pressure the same way the surplus on an ordinary line is, not
-            // floored to 0 as if the cylinder had exactly covered it (#3190).
-            final remaining = start == null
-                ? null
-                : (total != null && used > total)
-                ? -pressureHoldingVolume(
-                    tankSizeLiters: tank.volume ?? 11.0,
-                    litersRequired: used - total,
-                    o2Percent: tank.gasMix.o2,
-                    hePercent: tank.gasMix.he,
-                    model: config.gasModel,
-                  )
-                : pressureAfterConsuming(
-                    tankSizeLiters: tank.volume ?? 11.0,
-                    startPressureBar: start,
-                    litersConsumed: used,
-                    o2Percent: tank.gasMix.o2,
-                    hePercent: tank.gasMix.he,
-                    model: config.gasModel,
-                  );
-            return PlanTankUsage(
-              tankId: tank.id,
+      bailoutTankUsages: usages,
+    );
+  }
+
+  /// Per-cylinder use of the worst-case bailout, listed in the order the
+  /// worst-case table breathes them, not the order the diver added them.
+  List<PlanTankUsage> _bailoutTankUsages({
+    required List<DiveTank> bailoutTanks,
+    required Map<String, double> ocLitersByTank,
+    required Map<String, double> spentAtWorst,
+    required List<PlanScheduleRow> scheduleRows,
+  }) {
+    return orderUsagesByFirstUse([
+      for (final tank in bailoutTanks)
+        () {
+          final used =
+              (ocLitersByTank[tank.id] ?? 0.0) + (spentAtWorst[tank.id] ?? 0.0);
+          final start = tank.startPressure;
+          final total = start != null
+              ? gasVolume(
+                  tankSizeLiters: tank.volume ?? 11.0,
+                  pressureBar: start,
+                  o2Percent: tank.gasMix.o2,
+                  hePercent: tank.gasMix.he,
+                  model: config.gasModel,
+                )
+              : null;
+          // Negative once used exceeds total: the shortfall, priced as a
+          // pressure the same way the surplus on an ordinary line is, not
+          // floored to 0 as if the cylinder had exactly covered it (#3190).
+          final remaining = start == null
+              ? null
+              : (total != null && used > total)
+              ? -pressureHoldingVolume(
+                  tankSizeLiters: tank.volume ?? 11.0,
+                  litersRequired: used - total,
+                  o2Percent: tank.gasMix.o2,
+                  hePercent: tank.gasMix.he,
+                  model: config.gasModel,
+                )
+              : pressureAfterConsuming(
+                  tankSizeLiters: tank.volume ?? 11.0,
+                  startPressureBar: start,
+                  litersConsumed: used,
+                  o2Percent: tank.gasMix.o2,
+                  hePercent: tank.gasMix.he,
+                  model: config.gasModel,
+                );
+          return PlanTankUsage(
+            tankId: tank.id,
+            litersUsed: used,
+            totalLiters: total,
+            remainingPressure: remaining,
+            startPressure: start,
+            percentUsed: start != null && start > 0
+                ? (start - (remaining ?? 0)) / start * 100.0
+                : 0.0,
+            // Over its own capacity (#3190) or below the plan's reserve
+            // (#5425): both take the red-highlight treatment.
+            reserveViolation: bailoutBreaksReserve(
               litersUsed: used,
               totalLiters: total,
               remainingPressure: remaining,
-              startPressure: start,
-              percentUsed: start != null && start > 0
-                  ? (start - (remaining ?? 0)) / start * 100.0
-                  : 0.0,
-              // Reuses reserveViolation's existing red-highlight treatment
-              // to flag that this cylinder's own usage exceeds its own
-              // capacity (#3190).
-              reserveViolation: total != null && used > total,
-            );
-          }(),
-      ], ocSchedule.rows),
-    );
+              reservePressure: config.reservePressure,
+            ),
+          );
+        }(),
+    ], scheduleRows);
   }
 
   /// The authored descent/bottom-phase lines up to (and including, cut off
@@ -647,9 +890,7 @@ class BailoutSolver {
     required AscentGasPlan bailoutPlan,
     required SchedulePolicy policy,
     required DiveEnvironment environment,
-    required double hypercapniaAmv,
-    required double stressedAmv,
-    required int hypercapniaSeconds,
+    required BailoutRmvPhases phases,
   }) {
     final rows = <PlanScheduleRow>[];
     final litersByTank = <String, double>{};
@@ -661,9 +902,9 @@ class BailoutSolver {
     String? tankForGas(double fO2, double fHe) =>
         sameMixTanks(bailoutTanks, fO2: fO2, fHe: fHe).firstOrNull?.id;
 
-    // Same per-leg liters formula as _ascentLiters (a travel leg's linear
-    // depth range, the stop's own depth across a stop, split at the
-    // hypercapnia-phase boundary, issue #3743), just split by which tank
+    // Same per-leg liters formula as bailoutAscentLiters (a travel leg's linear
+    // depth range, the stop's own depth across a stop, split wherever the
+    // breathing rate changes, issues #3743 and #5628), just split by which tank
     // supplied it instead of summed into one total, so this adds up to the
     // worst-case total shown next to it, to within the whole-second rounding
     // of a leg split at a gas switch.
@@ -682,9 +923,7 @@ class BailoutSolver {
             durationSeconds: seconds,
             fromDepth: fromDepth,
             toDepth: toDepth,
-            hypercapniaAmv: hypercapniaAmv,
-            stressedAmv: stressedAmv,
-            hypercapniaSeconds: hypercapniaSeconds,
+            phases: phases,
             environment: environment,
           );
     }
@@ -753,7 +992,7 @@ class BailoutSolver {
     // legs (#3225): a carried gas whose MOD falls strictly between a leg's
     // ends would otherwise never appear, its whole usable window sitting
     // inside a leg charged entirely to the gas valid at the deepest point.
-    // Each stretch is charged at its own average depth, same as _ascentLiters:
+    // Each stretch is charged at its own average depth, same as bailoutAscentLiters:
     // charging it at a stop's shallower depth alone undercounted every
     // between-stops leg, so the per-tank total fell short of the worst case's
     // own litersRequired on every plan with more than one stop. A leg into a
@@ -802,6 +1041,27 @@ class BailoutSolver {
     // this (_legRowsUpTo) rather than restarting at 0, so RT reads
     // continuously across the whole table.
     var end = point.runtimeSeconds;
+    // The problem-solving hold at the failure depth, before the ascent
+    // (issue #5628): a level line on the gas it is breathed on.
+    if (point.holdSeconds > 0) {
+      final holdGas = point.holdGasOn(bailoutPlan);
+      end += point.holdSeconds;
+      add(
+        kind: PlanScheduleRowKind.level,
+        depth: depth,
+        duration: point.holdSeconds,
+        runtime: end,
+        fO2: holdGas.fO2,
+        fHe: holdGas.fHe,
+      );
+      charge(
+        tankForGas(holdGas.fO2, holdGas.fHe),
+        0,
+        point.holdSeconds.toDouble(),
+        depth,
+        depth,
+      );
+    }
     var phase = AscentPhase.toFirstStop;
     final stops = point.schedule.stops;
     for (var i = 0; i < stops.length; i++) {
@@ -876,129 +1136,4 @@ class BailoutSolver {
     }
     return (rows: rows, litersByTank: litersByTank);
   }
-
-  /// Stressed-SAC surface liters for an OC ascent: the travel legs at the
-  /// rates [policy] defines, the stops themselves, and the final surfacing
-  /// leg. Measuring the legs through the policy is what keeps the gas
-  /// estimate honest about the slow final stretch, which is where a bailout
-  /// spends a surprising share of its volume.
-  ///
-  /// [hypercapniaAmv]/[hypercapniaSeconds] (issue #3743) charge the elevated
-  /// hypercapnia-phase rate for the first [hypercapniaSeconds] of the
-  /// ascent, [stressedAmv] for the remainder; [hypercapniaSeconds] is 0 when
-  /// the phase is off for this plan, which charges every leg at
-  /// [stressedAmv] alone, same as before this feature existed.
-  double _ascentLiters(
-    DecoSchedule schedule, {
-    required double fromDepth,
-    required double hypercapniaAmv,
-    required double stressedAmv,
-    required int hypercapniaSeconds,
-    required SchedulePolicy policy,
-    required DiveEnvironment environment,
-  }) {
-    var liters = 0.0;
-    var depth = fromDepth;
-    var phase = AscentPhase.toFirstStop;
-    var elapsed = 0.0;
-    for (final stop in schedule.stops) {
-      final legSeconds = policy.ascentSeconds(
-        fromDepth: depth,
-        toDepth: stop.depthMeters,
-        phase: phase,
-      );
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: legSeconds.toDouble(),
-        fromDepth: depth,
-        toDepth: stop.depthMeters,
-        hypercapniaAmv: hypercapniaAmv,
-        stressedAmv: stressedAmv,
-        hypercapniaSeconds: hypercapniaSeconds,
-        environment: environment,
-      );
-      elapsed += legSeconds;
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: stop.durationSeconds.toDouble(),
-        fromDepth: stop.depthMeters,
-        toDepth: stop.depthMeters,
-        hypercapniaAmv: hypercapniaAmv,
-        stressedAmv: stressedAmv,
-        hypercapniaSeconds: hypercapniaSeconds,
-        environment: environment,
-      );
-      elapsed += stop.durationSeconds;
-      depth = stop.depthMeters;
-      phase = phase.afterStop(gasSwitchOnly: stop.isGasSwitchOnly);
-    }
-    if (depth > 0) {
-      final legSeconds = policy.ascentSeconds(
-        fromDepth: depth,
-        toDepth: 0,
-        phase: AscentPhase.surfacingAfter(phase),
-      );
-      liters += bailoutSpanLiters(
-        startSecondsSinceBailout: elapsed,
-        durationSeconds: legSeconds.toDouble(),
-        fromDepth: depth,
-        toDepth: 0,
-        hypercapniaAmv: hypercapniaAmv,
-        stressedAmv: stressedAmv,
-        hypercapniaSeconds: hypercapniaSeconds,
-        environment: environment,
-      );
-    }
-    return liters;
-  }
-}
-
-/// Surface liters for a span of [durationSeconds] starting
-/// [startSecondsSinceBailout] after the bailout instant, split at the
-/// hypercapnia-phase boundary (issue #3743): the portion before
-/// [hypercapniaSeconds] charged at [hypercapniaAmv], the remainder at
-/// [stressedAmv]. A span entirely on one side of the boundary is charged at
-/// the span's mean depth, same as before this feature existed; that is
-/// every span when [hypercapniaSeconds] is 0, i.e. the phase is off for
-/// this plan.
-///
-/// The span runs linearly from [fromDepth] to [toDepth] (equal for a
-/// stop), so each portion is charged at its OWN mean depth: on a travel
-/// leg the hypercapnia portion is always the deeper start, and charging
-/// it at the whole leg's midpoint would undercount the bailout gas.
-double bailoutSpanLiters({
-  required double startSecondsSinceBailout,
-  required double durationSeconds,
-  required double fromDepth,
-  required double toDepth,
-  required double hypercapniaAmv,
-  required double stressedAmv,
-  required int hypercapniaSeconds,
-  required DiveEnvironment environment,
-}) {
-  if (durationSeconds <= 0) return 0.0;
-  final endSeconds = startSecondsSinceBailout + durationSeconds;
-  final hypercapniaPortion = hypercapniaSeconds <= startSecondsSinceBailout
-      ? 0.0
-      : math.min(endSeconds, hypercapniaSeconds.toDouble()) -
-            startSecondsSinceBailout;
-  final stressedPortion = durationSeconds - hypercapniaPortion;
-  // Depth after [seconds] into the span.
-  double depthAt(double seconds) =>
-      fromDepth + (toDepth - fromDepth) * (seconds / durationSeconds);
-  final hypercapniaLiters = hypercapniaPortion <= 0
-      ? 0.0
-      : hypercapniaAmv *
-            (hypercapniaPortion / 60.0) *
-            environment.pressureAtDepth(
-              (fromDepth + depthAt(hypercapniaPortion)) / 2.0,
-            );
-  final stressedLiters = stressedPortion <= 0
-      ? 0.0
-      : stressedAmv *
-            (stressedPortion / 60.0) *
-            environment.pressureAtDepth(
-              (depthAt(hypercapniaPortion) + toDepth) / 2.0,
-            );
-  return hypercapniaLiters + stressedLiters;
 }

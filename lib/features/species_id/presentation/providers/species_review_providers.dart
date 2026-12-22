@@ -9,7 +9,9 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/data/repositories/species_review_repository.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/review_save_gate.dart';
 import 'package:submersion/features/species_id/data/services/species_review_saver.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/services/species_review_rules.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -24,18 +26,30 @@ final speciesReviewRepositoryProvider = Provider<SpeciesReviewRepository>(
   ),
 );
 
+/// Shared by the saver and the review it reloads (issue #5996).
+final reviewSaveGateProvider = Provider<ReviewSaveGate>(
+  (ref) => ReviewSaveGate(),
+);
+
 /// What Species to review lists for [scope] (issue #4727). Suggestions
 /// only where marine life identification runs; the app's tags everywhere.
 final speciesReviewProvider = FutureProvider.autoDispose
     .family<List<ReviewGroup>, ReviewScope>((ref, scope) async {
       final repository = ref.watch(speciesReviewRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchChanges());
+      // A save's writes come back as one reload once it is over, not one
+      // per write while it runs (issue #5996).
+      ref.invalidateSelfWhen(
+        ref.watch(reviewSaveGateProvider).quiet(repository.watchChanges()),
+      );
       return repository.load(
         scope,
-        withSuggestions: marineLifeIdEnabled,
+        withSuggestions: marineLifeLabelsShown,
         // The library's rule: the active diver's dives and media on none.
         diverId: ref.watch(currentDiverIdProvider),
-        level: marineLifeIdEnabled ? ref.watch(levelInForceProvider) : null,
+        level: marineLifeLabelsShown ? ref.watch(levelInForceProvider) : null,
+        chosen: marineLifeLabelsShown
+            ? ref.watch(namingLevelNotifierProvider)
+            : null,
       );
     });
 
@@ -52,11 +66,20 @@ final speciesReviewCountProvider = FutureProvider.autoDispose
 /// runs: elsewhere there are none on this device.
 final speciesReviewSaverProvider = Provider<SpeciesReviewSaver>(
   (ref) => SpeciesReviewSaver(
+    gate: ref.watch(reviewSaveGateProvider),
     tagging: ref.watch(speciesTaggingServiceProvider),
     acceptor: ref.watch(suggestionAcceptorProvider),
     dismiss: (mediaId, ids) =>
         ref.read(mediaIdentificationServiceProvider).reject(mediaId, ids),
-    reconcile: (mediaId) => marineLifeIdEnabled
+    claim: (mediaId, ids, speciesId) async {
+      final identification = ref.read(mediaIdentificationServiceProvider);
+      for (final id in ids) {
+        await identification.claim(mediaId, id, speciesId);
+      }
+    },
+    reclaim: (mediaId, from, to) =>
+        ref.read(mediaIdentificationServiceProvider).reclaim(mediaId, from, to),
+    reconcile: (mediaId) => marineLifeLabelsShown
         ? ref.read(mediaIdentificationServiceProvider).reconcile(mediaId)
         : Future<void>.value(),
     taggedSpecies: ref
@@ -120,3 +143,20 @@ final diveSpeciesCheckedProvider = FutureProvider.autoDispose
 /// Whether marine life identification looks at [item]: photos and videos.
 bool _looksAt(MediaItem item) =>
     item.mediaType == MediaType.photo || item.mediaType == MediaType.video;
+
+/// Where the animal is on a photo Species to review previews (issue
+/// #5340): the box of the identification whose crop the row shows, or null
+/// when this device does not hold it. Read only for the photo on screen.
+final reviewBoxProvider = FutureProvider.autoDispose
+    .family<IdentificationBox?, (String mediaId, String identificationId)>((
+      ref,
+      key,
+    ) async {
+      final rows = await ref
+          .watch(mediaIdentificationRepositoryProvider)
+          .forMedia(key.$1);
+      for (final row in rows) {
+        if (row.id == key.$2) return row.box;
+      }
+      return null;
+    });

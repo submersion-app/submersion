@@ -1,15 +1,20 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/equipment/presentation/helpers/gear_expansion.dart';
+import 'package:submersion/features/media/data/repositories/media_trip_links.dart';
 import 'package:submersion/features/media/data/services/media_import_service.dart';
 import 'package:submersion/features/media/data/services/media_unlink_service.dart';
 import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/site_attachment_category.dart';
 import 'package:submersion/features/media/domain/services/media_repair_types.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_repair_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_enqueue_provider.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
@@ -36,6 +41,8 @@ class SittingMediaWriters {
     required this.replace,
     required this.drainDeletes,
     required this.enqueueUpload,
+    this.setCategories,
+    this.moveToDive,
   });
 
   /// The app's own: the import service, the fetch pipeline, the unlink
@@ -46,32 +53,122 @@ class SittingMediaWriters {
   /// it is used: a sitting starts on every unlock, and most never write
   /// media. [read] must outlive the page (the provider container's), since
   /// a save can finish after the page has gone.
-  factory SittingMediaWriters.forDive(ProviderRead read) => SittingMediaWriters(
-    writeRows: (prepared) async => [
-      for (final row in await read(
-        mediaImportServiceProvider,
-      ).writePrepared(prepared))
-        row.id,
-    ],
-    insertNetwork: (requests) =>
-        read(networkFetchPipelineProvider).insertResolved(requests),
-    unlink: (ids) async => MediaUnlinkService(
-      repository: read(mediaRepositoryProvider),
-      deleteMedia: (ids) => read(
-        mediaDeletionCoordinatorProvider,
-      ).deleteMultipleMedia(ids, holdRemoteDelete: true),
-    ).unlinkFromDive(ids),
+  factory SittingMediaWriters.forDive(
+    ProviderRead read, {
+    required String diveId,
+  }) => SittingMediaWriters._app(
+    read,
+    unlinkFrom: (service, ids) => service.unlinkFromDive(ids, diveId: diveId),
     replace: (proposals, afterCommit, onRollback) async => read(
       mediaRepairServiceProvider,
     ).apply(proposals, afterCommit: afterCommit, onRollback: onRollback),
-    drainDeletes: () =>
-        read(mediaDeletionCoordinatorProvider).drainHeldDeletes(),
-    enqueueUpload: (mediaId) => read(mediaStoreEnqueueProvider)(mediaId),
   );
 
   /// A site's (issue #4527, phase 2): as [SittingMediaWriters.forDive],
   /// unlinking from the site.
-  factory SittingMediaWriters.forSite(ProviderRead read) => SittingMediaWriters(
+  factory SittingMediaWriters.forSite(
+    ProviderRead read, {
+    required String siteId,
+  }) => SittingMediaWriters._app(
+    read,
+    unlinkFrom: (service, ids) => service.unlinkFromSite(ids, siteId: siteId),
+    // A site's attachments are not relinked from a sitting.
+    replace: (_, _, _) async =>
+        throw UnsupportedError('a site sitting relinks no media'),
+    // The card's bulk Set category, one write per category.
+    setCategories: (categories) async {
+      final byCategory = <SiteAttachmentCategory?, List<String>>{};
+      for (final e in categories.entries) {
+        (byCategory[e.value] ??= []).add(e.key);
+      }
+      final repository = read(siteAttachmentRepositoryProvider);
+      for (final e in byCategory.entries) {
+        await repository.setSiteCategory(e.value, e.key);
+      }
+    },
+  );
+
+  /// A gear item's (issue #4527, phase 3, plan 6): as
+  /// [SittingMediaWriters.forSite], unlinking from the item, which also
+  /// clears a cover that named an unlinked photo.
+  factory SittingMediaWriters.forEquipment(
+    ProviderRead read, {
+    required String equipmentId,
+  }) => SittingMediaWriters._app(
+    read,
+    unlinkFrom: (service, ids) =>
+        service.unlinkFromEquipment(ids, equipmentId: equipmentId),
+    // A gear item's photos are not relinked from a sitting.
+    replace: (_, _, _) async =>
+        throw UnsupportedError('a gear item sitting relinks no media'),
+  );
+
+  /// A dive center's (issue #1744): as [SittingMediaWriters.forEquipment],
+  /// unlinking from the center. A row a dive, site or piece of gear still
+  /// needs keeps it; the original file is never touched.
+  ///
+  /// A photo no longer on [centerId] (moved since, by sync say) is left
+  /// alone.
+  factory SittingMediaWriters.forDiveCenter(
+    ProviderRead read, {
+    required String centerId,
+  }) => SittingMediaWriters._app(
+    read,
+    unlinkFrom: (service, ids) =>
+        service.unlinkFromDiveCenter(ids, centerId: centerId),
+    // A center's photos are not relinked from a sitting.
+    replace: (_, _, _) async =>
+        throw UnsupportedError('a dive center sitting relinks no media'),
+  );
+
+  /// The library's, for the photo viewer's held Unlink opened from the
+  /// library or the map (issue #5126): every link of the photo goes, and a
+  /// gear cover naming it is cleared, as the library's own Unlink does.
+  factory SittingMediaWriters.forLibrary(ProviderRead read) =>
+      SittingMediaWriters._app(
+        read,
+        unlinkFrom: (service, ids) => service.unlinkEverywhere(ids),
+        replace: (_, _, _) async =>
+            throw UnsupportedError('a library viewer relinks no media'),
+      );
+
+  /// A trip's (issue #4527, phase 3, plan 10): its scans hold photos for
+  /// several of its dives, each row naming its own dive, and photos on the
+  /// trip itself (issue #1746). An unlink takes a photo off the trip, and a
+  /// move takes a trip photo to the dive it now falls in. A trip's sitting
+  /// relinks nothing.
+  factory SittingMediaWriters.forTrip(
+    ProviderRead read, {
+    required String tripId,
+  }) => SittingMediaWriters._app(
+    read,
+    unlinkFrom: (service, ids) =>
+        service.unlinkFromTripPhotos(ids, tripId: tripId),
+    replace: (_, _, _) async =>
+        throw UnsupportedError('a trip sitting relinks no media'),
+    moveToDive: (diveByMediaId) => moveTripMediaToDive(
+      DatabaseService.instance.database,
+      SyncRepository(),
+      diveByMediaId,
+    ),
+  );
+
+  /// The app's writers, every record's alike but for what an unlink
+  /// unlinks from ([unlinkFrom]) and how a link is replaced ([replace]).
+  factory SittingMediaWriters._app(
+    ProviderRead read, {
+    required Future<void> Function(MediaUnlinkService service, List<String> ids)
+    unlinkFrom,
+    required Future<void> Function(
+      List<RepairProposal> proposals,
+      List<Future<void> Function()> afterCommit,
+      List<Future<void> Function()> onRollback,
+    )
+    replace,
+    Future<void> Function(Map<String, SiteAttachmentCategory?> categories)?
+    setCategories,
+    Future<void> Function(Map<String, String> diveByMediaId)? moveToDive,
+  }) => SittingMediaWriters(
     writeRows: (prepared) async => [
       for (final row in await read(
         mediaImportServiceProvider,
@@ -80,18 +177,21 @@ class SittingMediaWriters {
     ],
     insertNetwork: (requests) =>
         read(networkFetchPipelineProvider).insertResolved(requests),
-    unlink: (ids) async => MediaUnlinkService(
-      repository: read(mediaRepositoryProvider),
-      deleteMedia: (ids) => read(
-        mediaDeletionCoordinatorProvider,
-      ).deleteMultipleMedia(ids, holdRemoteDelete: true),
-    ).unlinkFromSite(ids),
-    // A site's attachments are not relinked from a sitting.
-    replace: (_, _, _) async =>
-        throw UnsupportedError('a site sitting relinks no media'),
+    unlink: (ids) => unlinkFrom(
+      MediaUnlinkService(
+        repository: read(mediaRepositoryProvider),
+        deleteMedia: (ids) => read(
+          mediaDeletionCoordinatorProvider,
+        ).deleteMultipleMedia(ids, holdRemoteDelete: true),
+      ),
+      ids,
+    ),
+    replace: replace,
     drainDeletes: () =>
         read(mediaDeletionCoordinatorProvider).drainHeldDeletes(),
     enqueueUpload: (mediaId) => read(mediaStoreEnqueueProvider)(mediaId),
+    setCategories: setCategories,
+    moveToDive: moveToDive,
   );
 
   final Future<List<String>> Function(List<PreparedMedia> prepared) writeRows;
@@ -112,6 +212,15 @@ class SittingMediaWriters {
   /// Lets the media store take the remote deletes an unlink held.
   final Future<void> Function() drainDeletes;
   final void Function(String mediaId) enqueueUpload;
+
+  /// Writes the held site categories, by media id (a null one
+  /// uncategorizes). Only a site's sitting has one.
+  final Future<void> Function(Map<String, SiteAttachmentCategory?> categories)?
+  setCategories;
+
+  /// Moves stored trip photos to their dives, by media id (issue #1746).
+  /// Only a trip's sitting has one.
+  final Future<void> Function(Map<String, String> diveByMediaId)? moveToDive;
 }
 
 /// What a sitting holds for the dive's media.
@@ -121,9 +230,15 @@ class SittingMedia {
     this.added = const [],
     this.unlinked = const {},
     this.replaced = const {},
+    this.categories = const {},
+    this.moved = const {},
   });
 
   final List<HeldMediaAdd> added;
+
+  /// Stored trip photos moved to a dive (issue #1746), by id: each as it
+  /// will be, its dive set and its trip cleared.
+  final Map<String, MediaItem> moved;
 
   /// Stored media unlinked from the dive.
   final Set<String> unlinked;
@@ -131,7 +246,15 @@ class SittingMedia {
   /// Stored media whose link was replaced, by id.
   final Map<String, RepairProposal> replaced;
 
-  bool get isEmpty => added.isEmpty && unlinked.isEmpty && replaced.isEmpty;
+  /// Stored media given a site category, by id; a null one uncategorizes.
+  final Map<String, SiteAttachmentCategory?> categories;
+
+  bool get isEmpty =>
+      added.isEmpty &&
+      unlinked.isEmpty &&
+      replaced.isEmpty &&
+      categories.isEmpty &&
+      moved.isEmpty;
 }
 
 /// Keeps the writers the held write uses.
@@ -145,6 +268,10 @@ void holdSittingMedia<T>(
     ..remember(_cardKey, cardId);
 }
 
+/// The card [holdSittingMedia] named, or null before it ran.
+String? sittingMediaCardId<T>(EditSession<T> session) =>
+    session.isDisposed ? null : session.recall<String>(_cardKey);
+
 SittingMedia sittingMedia<T>(EditSession<T> session) =>
     (session.isDisposed ? null : session.recall<SittingMedia>(_noteKey)) ??
     const SittingMedia();
@@ -153,7 +280,7 @@ SittingMedia sittingMedia<T>(EditSession<T> session) =>
 /// the address it was fetched from, or the connector's asset (a Lightroom
 /// scan run twice in one sitting finds its held photos again). Null for
 /// one with none of them.
-String? _sameFileKey(MediaItem m) => m.platformAssetId != null
+String? mediaSameFileKey(MediaItem m) => m.platformAssetId != null
     ? 'asset:${m.platformAssetId}'
     : m.localPath != null
     ? 'file:${m.localPath}'
@@ -168,10 +295,10 @@ String? _sameFileKey(MediaItem m) => m.platformAssetId != null
 /// and then picked) is left out: the pickers check only what is stored.
 void addMediaToSitting<T>(EditSession<T> session, List<HeldMediaAdd> adds) {
   final held = sittingMedia(session);
-  final seen = {for (final a in held.added) ?_sameFileKey(a.preview)};
+  final seen = {for (final a in held.added) ?mediaSameFileKey(a.preview)};
   final fresh = [
     for (final a in adds)
-      if (switch (_sameFileKey(a.preview)) {
+      if (switch (mediaSameFileKey(a.preview)) {
         null => true,
         final key => seen.add(key),
       })
@@ -184,6 +311,8 @@ void addMediaToSitting<T>(EditSession<T> session, List<HeldMediaAdd> adds) {
       added: [...held.added, ...fresh],
       unlinked: held.unlinked,
       replaced: held.replaced,
+      categories: held.categories,
+      moved: held.moved,
     ),
   );
 }
@@ -199,11 +328,53 @@ void unlinkMediaInSitting<T>(EditSession<T> session, Set<String> ids) {
         for (final a in held.added)
           if (!ids.contains(a.preview.id)) a,
       ],
-      unlinked: {...held.unlinked, ...ids.difference(addedIds)},
+      unlinked: {
+        ...held.unlinked,
+        ...ids.difference({...addedIds, ...held.moved.keys}),
+      },
       replaced: {
         for (final e in held.replaced.entries)
           if (!ids.contains(e.key)) e.key: e.value,
       },
+      // An unlinked photo takes no category.
+      categories: {
+        for (final e in held.categories.entries)
+          if (!ids.contains(e.key)) e.key: e.value,
+      },
+      // A held move taken out is simply dropped.
+      moved: {
+        for (final e in held.moved.entries)
+          if (!ids.contains(e.key)) e.key: e.value,
+      },
+    ),
+  );
+}
+
+/// Gives each of [stored] (the rows as stored, not as the sitting shows
+/// them) [category], at Save. One whose stored category already is
+/// [category] holds nothing, so setting it back leaves nothing to save.
+void setCategoryInSitting<T>(
+  EditSession<T> session,
+  List<MediaItem> stored,
+  SiteAttachmentCategory? category,
+) {
+  final held = sittingMedia(session);
+  final categories = {...held.categories};
+  for (final m in stored) {
+    if (m.siteCategory == category) {
+      categories.remove(m.id);
+    } else {
+      categories[m.id] = category;
+    }
+  }
+  _set(
+    session,
+    SittingMedia(
+      added: held.added,
+      unlinked: held.unlinked,
+      replaced: held.replaced,
+      categories: categories,
+      moved: held.moved,
     ),
   );
 }
@@ -221,6 +392,34 @@ void replaceLinkInSitting<T>(
       added: held.added,
       unlinked: held.unlinked,
       replaced: {...held.replaced, id: proposal},
+      categories: held.categories,
+      moved: held.moved,
+    ),
+  );
+}
+
+/// Moves each stored trip photo in [diveByItem] to its dive at Save (issue
+/// #1746); the sitting shows it on that dive until then.
+void moveMediaToDiveInSitting<T>(
+  EditSession<T> session,
+  Map<MediaItem, String> diveByItem,
+) {
+  final held = sittingMedia(session);
+  final ids = {for (final item in diveByItem.keys) item.id};
+  _set(
+    session,
+    SittingMedia(
+      added: held.added,
+      // The move supersedes an earlier unlink of the same photo: Save runs
+      // unlinks first, and one would delete the row the move then needs.
+      unlinked: held.unlinked.difference(ids),
+      replaced: held.replaced,
+      categories: held.categories,
+      moved: {
+        ...held.moved,
+        for (final MapEntry(key: item, value: diveId) in diveByItem.entries)
+          item.id: item.copyWith(diveId: diveId, tripId: null),
+      },
     ),
   );
 }
@@ -268,12 +467,28 @@ Future<void> _write<T>(EditSession<T> session, SittingMediaWriters w) async {
       if (a is HeldNetworkMedia) a.request,
   ];
   if (network.isNotEmpty) created.addAll(await w.insertNetwork(network));
+  if (held.categories.isNotEmpty) {
+    final setCategories = w.setCategories;
+    if (setCategories == null) {
+      throw UnsupportedError('this sitting sets no category');
+    }
+    await setCategories(held.categories);
+  }
   if (held.unlinked.isNotEmpty) {
     await w.unlink(held.unlinked.toList());
     after.add(w.drainDeletes);
   }
   if (held.replaced.isNotEmpty) {
     await w.replace(held.replaced.values.toList(), after, undo);
+  }
+  if (held.moved.isNotEmpty) {
+    final moveToDive = w.moveToDive;
+    if (moveToDive == null) {
+      throw UnsupportedError('this sitting moves no media');
+    }
+    await moveToDive({
+      for (final e in held.moved.entries) e.key: e.value.diveId!,
+    });
   }
   session
     ..remember(_createdKey, created)
@@ -323,7 +538,10 @@ List<MediaItem> mediaInSitting<T>(
   final storedIds = {for (final m in stored) m.id};
   final all = [
     for (final m in stored)
-      if (!held.unlinked.contains(m.id)) m,
+      if (!held.unlinked.contains(m.id))
+        held.categories.containsKey(m.id)
+            ? m.copyWith(siteCategory: held.categories[m.id])
+            : m,
     for (final a in held.added)
       if (!storedIds.contains(a.preview.id)) a.preview,
   ]..sort((a, b) => a.takenAt.compareTo(b.takenAt));

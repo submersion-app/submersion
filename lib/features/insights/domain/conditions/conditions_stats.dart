@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/altitude_calculator.dart';
 import 'package:submersion/features/insights/domain/conditions/condition_bands.dart';
 import 'package:submersion/features/insights/domain/conditions/conditions_row.dart';
+import 'package:submersion/features/insights/domain/conditions/swell_insight_band.dart';
 import 'package:submersion/features/insights/domain/trend_aggregation.dart';
 
 /// Dives per value of a categorical condition, in the enum's natural order
@@ -68,6 +69,7 @@ class ConditionsStats {
     required this.swellHeight,
     required this.altitude,
     required this.exitMethod,
+    this.weatherConditions = const CategoryStat(counts: [], recorded: 0),
   });
 
   /// [rows] holds every in-scope dive, recorded or not, so its length is the
@@ -170,19 +172,14 @@ class ConditionsStats {
         CurrentDirection.values,
         (r) => r.currentDirection,
       ),
-      swellHeight: band(
-        (r) => r.swellHeight == null
-            ? null
-            : DepthUnit.meters.convert(r.swellHeight!, units.depth),
-        swellHeightBandEdges(units.depth),
-        1,
-      ),
+      swellHeight: swellInsightStat(rows, units.depth),
       altitude: category(
         AltitudeGroup.values,
         (r) =>
             r.altitude == null ? null : AltitudeGroup.fromAltitude(r.altitude),
       ),
       exitMethod: category(EntryMethod.values, (r) => r.exitMethod),
+      weatherConditions: _setCategory(rows),
     );
   }
 
@@ -199,7 +196,36 @@ class ConditionsStats {
   final BandStat surfacePressure;
   final CategoryStat<CurrentStrength> currentStrength;
   final CategoryStat<CurrentDirection> currentDirection;
-  final BandStat swellHeight;
+
+  /// Dives per swell band (issue #5197).
+  final CategoryStat<SwellInsightBand> swellHeight;
   final CategoryStat<AltitudeGroup> altitude;
   final CategoryStat<EntryMethod> exitMethod;
+
+  /// Dives per weather condition (issue #5578). A dive with several counts
+  /// once under each, so the counts can add up to more than [recorded].
+  final CategoryStat<WeatherCondition> weatherConditions;
+
+  static CategoryStat<WeatherCondition> _setCategory(List<ConditionsRow> rows) {
+    final diveIds = <WeatherCondition, List<String>>{};
+    final unrecorded = <String>[];
+    for (final r in rows) {
+      if (r.weatherConditions.isEmpty) {
+        unrecorded.add(r.diveId);
+        continue;
+      }
+      for (final c in WeatherCondition.values) {
+        if (r.weatherConditions.contains(c)) (diveIds[c] ??= []).add(r.diveId);
+      }
+    }
+    return CategoryStat<WeatherCondition>(
+      counts: [
+        for (final c in WeatherCondition.values)
+          if (diveIds[c] case final ids?) (value: c, count: ids.length),
+      ],
+      recorded: rows.length - unrecorded.length,
+      diveIdsByValue: diveIds,
+      unrecordedDiveIds: unrecorded,
+    );
+  }
 }

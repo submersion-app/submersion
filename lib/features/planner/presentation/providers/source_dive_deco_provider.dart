@@ -53,6 +53,6 @@ final sourceDiveDecoSecondsProvider = FutureProvider<int?>((ref) async {
   if (analysis == null) return null;
   return loggedDecoSeconds(
     profile: await _analysedSamples(ref, dive),
-    decoStopCurve: analysis.decoStopCurve,
+    decoStopCurve: analysis.decoStopCurveWithFallback,
   );
 });

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/features/auto_update/domain/entities/release_channel.dart';
 import 'package:submersion/features/auto_update/domain/entities/update_channel.dart';
+import 'package:submersion/features/auto_update/domain/hosted_web_site.dart';
 import 'package:submersion/features/settings/presentation/widgets/peer_device_list.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -21,6 +22,7 @@ class NewerSchemaPeerBanner extends StatelessWidget {
     required this.peers,
     required this.releaseChannel,
     this.channelOverride,
+    this.webSite,
   });
 
   /// A null name means the peer published none -- either it is on a manifest
@@ -35,6 +37,12 @@ class NewerSchemaPeerBanner extends StatelessWidget {
   /// which a test binary cannot vary.
   final UpdateChannel? channelOverride;
 
+  /// The page this runs on when it runs in a browser, else null (issue
+  /// #4481). A browser has no update channel to switch, so each web page is
+  /// told what it can do instead: the stable site to open the beta web app,
+  /// the beta site to reload, and a self-hosted copy to wait for its host.
+  final HostedWebSite? webSite;
+
   @override
   Widget build(BuildContext context) {
     if (peers.isEmpty) return const SizedBox.shrink();
@@ -46,14 +54,25 @@ class NewerSchemaPeerBanner extends StatelessWidget {
     final headline = peers.length == 1
         ? l10n.settings_cloudSync_peerRequiresUpdate_bannerNamed(list)
         : l10n.settings_cloudSync_peerRequiresUpdate_bannerNamedPlural(list);
-    final action = UpdateChannelConfig.isStoreChannel(channel)
-        ? l10n.settings_cloudSync_peerRequiresUpdate_storeAction
-        : switch (releaseChannel) {
-            ReleaseChannel.beta =>
-              l10n.settings_cloudSync_peerRequiresUpdate_updateAction,
-            ReleaseChannel.stable =>
-              l10n.settings_cloudSync_peerRequiresUpdate_stableAction,
-          };
+    final action = switch (webSite) {
+      HostedWebSite.stable =>
+        l10n.settings_cloudSync_peerRequiresUpdate_stableWebAction(
+          HostedWebSite.beta.uri!.host,
+        ),
+      HostedWebSite.beta =>
+        l10n.settings_cloudSync_peerRequiresUpdate_betaWebAction,
+      HostedWebSite.none =>
+        l10n.settings_cloudSync_peerRequiresUpdate_selfHostedWebAction,
+      null =>
+        UpdateChannelConfig.isStoreChannel(channel)
+            ? l10n.settings_cloudSync_peerRequiresUpdate_storeAction
+            : switch (releaseChannel) {
+                ReleaseChannel.beta =>
+                  l10n.settings_cloudSync_peerRequiresUpdate_updateAction,
+                ReleaseChannel.stable =>
+                  l10n.settings_cloudSync_peerRequiresUpdate_stableAction,
+              },
+    };
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),

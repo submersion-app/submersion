@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -36,6 +37,7 @@ void main() {
       'getRoleConsumptionPerDive': (r) => r.getRoleConsumptionPerDive(),
       'getDiveTypeDistribution': (r) => r.getDiveTypeDistribution(),
       'getDiverRoleDistribution': (r) => r.getDiverRoleDistribution(),
+      'getOthersRoleStats': (r) => r.getOthersRoleStats(),
       'getCalendarDayMatrix': (r) => r.getCalendarDayMatrix(),
       'getDepthPerDive': (r) => r.getDepthPerDive(),
       'getBottomTimePerDive': (r) => r.getBottomTimePerDive(),
@@ -44,8 +46,9 @@ void main() {
       'getYearStats': (r) => r.getYearStats(2026),
       'getDivesBySuitType': (r) => r.getDivesBySuitType(),
       'getCumulativeDiveCount': (r) => r.getCumulativeDiveCount(),
-      'getVisibilityDistribution': (r) =>
-          r.getVisibilityDistribution(scale: VisibilityScale.tropical),
+      'getVisibilityDistribution': (r) => r.getVisibilityDistribution(
+        scales: const VisibilityScales.uniform(VisibilityScale.tropical),
+      ),
       'getWaterTypeDistribution': (r) => r.getWaterTypeDistribution(),
       'getSiteTypeDistribution': (r) => r.getSiteTypeDistribution(),
       'getEntryMethodDistribution': (r) => r.getEntryMethodDistribution(),
@@ -63,6 +66,7 @@ void main() {
       'getTopDiveCenters': (r) => r.getTopDiveCenters(),
       'getCountriesVisited': (r) => r.getCountriesVisited(),
       'getRegionsExplored': (r) => r.getRegionsExplored(),
+      'getBodiesOfWater': (r) => r.getBodiesOfWater(),
       'getDivesPerTrip': (r) => r.getDivesPerTrip(),
       'getUniqueSpeciesCount': (r) => r.getUniqueSpeciesCount(),
       'getMostCommonSightings': (r) => r.getMostCommonSightings(),

@@ -56,6 +56,10 @@ class DiverFigure extends StatefulWidget {
   /// A switch segment's text, for example "Front · 8".
   final String Function(FigureView view, int count) sideLabel;
   final FigureMode mode;
+
+  /// The selected list row's item id. Its item is highlighted, and so is
+  /// every part drawn for it, so a camera tray's row lights up its housing
+  /// and lights (issue #5922).
   final String? selectedItemId;
 
   /// Bumped by the caller on every selection, so selecting the item that is
@@ -100,7 +104,7 @@ class _DiverFigureState extends State<DiverFigure> {
     super.initState();
     // Created with an item already selected: open on that item's side.
     final id = widget.selectedItemId;
-    final zone = id == null ? null : widget.model.byId(id)?.zone;
+    final zone = id == null ? null : widget.model.zoneOfRow(id);
     if (zone != null) _view = zone.view;
   }
 
@@ -115,7 +119,7 @@ class _DiverFigureState extends State<DiverFigure> {
         widget.selectionSerial == oldWidget.selectionSerial) {
       return;
     }
-    final zone = widget.model.byId(id)?.zone;
+    final zone = widget.model.zoneOfRow(id);
     if (zone != null) _view = zone.view;
   }
 
@@ -152,7 +156,10 @@ class _DiverFigureState extends State<DiverFigure> {
                     item: item,
                     number: _numberOf(item),
                     name: widget.labelText(item),
-                    selected: item.item.id == widget.selectedItemId,
+                    selected: FigureModel.standsFor(
+                      item,
+                      widget.selectedItemId,
+                    ),
                     semanticsLabel: widget.itemSemantics?.call(item),
                     onTap: widget.onItemTap == null
                         ? null
@@ -271,7 +278,10 @@ class _DiverFigureState extends State<DiverFigure> {
                 text: widget.labelText(slot.item),
                 alignEnd: slot.onLeft,
                 pill: only == null,
-                selected: slot.item.item.id == widget.selectedItemId,
+                selected: FigureModel.standsFor(
+                  slot.item,
+                  widget.selectedItemId,
+                ),
                 semanticsLabel: widget.itemSemantics?.call(slot.item),
                 onTap: widget.onItemTap == null
                     ? null

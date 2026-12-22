@@ -64,12 +64,12 @@ void main() {
     await tester.tap(find.text('OPEN'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Dil'), findsOneWidget);
+    expect(find.text('Dil (Air)'), findsOneWidget);
     // comp-2's tank and the unattributed manual tank are not stable targets.
-    expect(find.text('Tank 3'), findsNothing);
-    expect(find.text('Tank 4'), findsNothing);
+    expect(find.textContaining('EAN50'), findsNothing);
+    expect(find.textContaining('EAN32'), findsNothing);
 
-    await tester.tap(find.text('Dil'));
+    await tester.tap(find.text('Dil (Air)'));
     await tester.pumpAndSettle();
     expect(picked, ['b']);
   });

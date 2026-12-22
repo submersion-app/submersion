@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
@@ -19,10 +20,11 @@ import '../../../../helpers/test_app.dart';
 /// shows a chip for a bucket that has something in it -- so these are the
 /// states a diver reaches by narrowing the list themselves, or by coming back
 /// after servicing the gear the chip counted.
-Future<void> _pumpFiltered(
+Future<ProviderContainer> _pumpFiltered(
   WidgetTester tester,
-  ServiceDueFilter severity,
-) async {
+  ServiceDueFilter severity, {
+  int? days,
+}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   await tester.pumpWidget(
@@ -48,13 +50,19 @@ Future<void> _pumpFiltered(
           (ref) => ListViewMode.detailed,
         ),
         equipmentFilterProvider.overrideWith(
-          (ref) => EquipmentFilterState(serviceDue: severity),
+          (ref) => EquipmentFilterState(
+            serviceDue: severity,
+            serviceDueWithinDays: days,
+          ),
         ),
       ],
       child: const EquipmentListContent(showAppBar: true),
     ),
   );
   await tester.pumpAndSettle();
+  return ProviderScope.containerOf(
+    tester.element(find.byType(EquipmentListContent)),
+  );
 }
 
 void main() {
@@ -101,6 +109,54 @@ void main() {
         find.text('All your equipment is up to date on service!'),
         findsOneWidget,
       );
+    });
+  });
+  group('due within N days (#1713)', () {
+    testWidgets('the windowed empty state names the window', (tester) async {
+      await _pumpFiltered(tester, ServiceDueFilter.withinDays, days: 14);
+      expect(
+        find.textContaining('equipment due for service within 14 days'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Nothing is overdue or due in the next 14 days.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a long headline wraps centred inside the side margins', (
+      tester,
+    ) async {
+      await _pumpFiltered(tester, ServiceDueFilter.withinDays, days: 14);
+      final headline = find.textContaining(
+        'equipment due for service within 14 days',
+      );
+      expect(tester.widget<Text>(headline).textAlign, TextAlign.center);
+      final subtitle = find.text(
+        'Nothing is overdue or due in the next 14 days.',
+      );
+      expect(tester.widget<Text>(subtitle).textAlign, TextAlign.center);
+      final screen = tester.getRect(find.byType(EquipmentListContent));
+      final box = tester.getRect(headline);
+      expect(box.left - screen.left, greaterThanOrEqualTo(16));
+      expect(screen.right - box.right, greaterThanOrEqualTo(16));
+    });
+
+    testWidgets('the active chip names the window and clears the choice', (
+      tester,
+    ) async {
+      final container = await _pumpFiltered(
+        tester,
+        ServiceDueFilter.withinDays,
+        days: 14,
+      );
+      final chip = find.widgetWithText(InputChip, 'Due within 14 days');
+      expect(chip, findsOneWidget);
+      tester.widget<InputChip>(chip).onDeleted!();
+      await tester.pumpAndSettle();
+      final filter = container.read(equipmentFilterProvider);
+      expect(filter.serviceDue, isNull);
+      expect(filter.serviceDueWithinDays, isNull);
     });
   });
 }

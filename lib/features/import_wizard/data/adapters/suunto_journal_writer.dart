@@ -1,10 +1,13 @@
-import 'package:submersion/core/constants/enums.dart' hide Visibility;
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
+import 'package:submersion/core/constants/enums.dart' hide Visibility;
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/suunto_cloud/suunto_dive_parser.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_fill_if_empty_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_water_types.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/import_wizard/data/adapters/suunto_journal_mapping.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
@@ -24,7 +27,13 @@ class SuuntoJournalWriter {
     DiveCenterRepository? centers,
     DiveRepository? dives,
     SpeciesRepository? species,
-  }) : _fill = fill ?? DiveFillIfEmptyRepository(),
+    Future<Map<String, DiveWaterTypes>> Function(List<String> diveIds)?
+    readWaterTypes,
+    Future<Map<String, VisibilityScale>> Function(List<String> diveIds)?
+    readTripScales,
+  }) : _readWaterTypes = readWaterTypes ?? readDiveWaterTypesFor,
+       _readTripScales = readTripScales ?? readDiveTripVisibilityScalesFor,
+       _fill = fill ?? DiveFillIfEmptyRepository(),
        _centers = centers ?? DiveCenterRepository(),
        _dives = dives ?? DiveRepository(),
        _species = species ?? SpeciesRepository();
@@ -32,18 +41,50 @@ class SuuntoJournalWriter {
   static final _log = LoggerService.forClass(SuuntoJournalWriter);
 
   final DiveFillIfEmptyRepository _fill;
+
+  /// Reads a dive's water type, to pick its visibility scale (issue #5212).
+  final Future<Map<String, DiveWaterTypes>> Function(List<String> diveIds)
+  _readWaterTypes;
+
+  /// Reads the scale a dive's trip lends it (issue #5543).
+  final Future<Map<String, VisibilityScale>> Function(List<String> diveIds)
+  _readTripScales;
   final DiveCenterRepository _centers;
   final DiveRepository _dives;
   final SpeciesRepository _species;
 
+  /// [diveId]'s water type, or null (the salt scale) when it cannot be
+  /// read: the band still lands, as it did before the scale was split.
+  Future<WaterType?> _effectiveWaterType(String diveId) async {
+    try {
+      return (await _readWaterTypes([diveId]))[diveId]?.effective;
+    } catch (e) {
+      _log.warning('Could not read the water type of $diveId: $e');
+      return null;
+    }
+  }
+
+  /// [diveId]'s trip scale, or null (its water type's scale) when it has
+  /// none or it cannot be read.
+  Future<VisibilityScale?> _tripScale(String diveId) async {
+    try {
+      return (await _readTripScales([diveId]))[diveId];
+    } catch (e) {
+      _log.warning('Could not read the trip scale of $diveId: $e');
+      return null;
+    }
+  }
+
   /// Writes [parsed]'s journal onto [diveId] for [diverId]. A visibility
-  /// band becomes that band's metres on [scale], the diver's chosen
-  /// visibility scale, as a band pick in the edit form does.
+  /// band becomes that band's metres on the diver's scale for the dive's
+  /// water type, as a band pick in the edit form does (issue #5212). A new
+  /// Suunto dive has no water type yet, so its band reads on salt; a site
+  /// linked later keeps those metres.
   Future<void> attach(
     String diveId,
     SuuntoParsedDive parsed,
     String diverId, {
-    required VisibilityScale scale,
+    required VisibilityScales scales,
   }) async {
     final journal = parsed.journal;
     if (journal.isEmpty) return;
@@ -67,11 +108,14 @@ class SuuntoJournalWriter {
       null => null,
     };
     if (band != null) {
-      await _try(
-        'visibility',
-        diveId,
-        () => _fill.fillVisibilityRangeIfEmpty(diveId, scale.rangeFor(band)),
-      );
+      await _try('visibility', diveId, () async {
+        final scale = effectiveVisibilityScale(
+          diverScales: scales,
+          waterType: await _effectiveWaterType(diveId),
+          tripScale: await _tripScale(diveId),
+        );
+        await _fill.fillVisibilityRangeIfEmpty(diveId, scale.rangeFor(band));
+      });
     }
 
     final strength = switch (journal.current) {

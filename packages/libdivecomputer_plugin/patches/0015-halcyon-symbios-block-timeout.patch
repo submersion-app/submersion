@@ -1,0 +1,69 @@
+diff --git a/src/halcyon_symbios.c b/src/halcyon_symbios.c
+index 7cf9b0b..7a34f1e 100644
+--- a/src/halcyon_symbios.c
++++ b/src/halcyon_symbios.c
+@@ -55,6 +55,14 @@
+ 
+ #define MAXRETRIES 3
+ 
++/* Submersion patch (Symbios device timeout): block reads wait less than
++ * command answers. The device abandons a transfer about 5.3 s after its
++ * last block when no ACK reaches it, and answers no NAK after that. With
++ * a 5 s read timeout and the 300 ms wait, the NAK for a lost ACK landed
++ * about 60 ms too late. Blocks normally follow the ACK within 100 ms. */
++#define TIMEOUT       5000
++#define TIMEOUT_BLOCK 3000
++
+ #define MAXPACKET 256
+ 
+ #define SZ_BLOCK   200
+@@ -256,6 +264,7 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 	dc_status_t status = DC_STATUS_SUCCESS;
+ 	dc_device_t *abstract = (dc_device_t *) device;
+ 	unsigned int errcode = 0;
++	int block_timeout = 0; /* Submersion patch (Symbios device timeout) */
+ 
+ 	// Clear the buffer.
+ 	dc_buffer_clear (buffer);
+@@ -278,6 +287,15 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 		goto error_exit;
+ 	}
+ 
++	/* Submersion patch (Symbios device timeout): the shorter timeout
++	 * for the blocks, restored on every exit. */
++	status = dc_iostream_set_timeout (device->iostream, TIMEOUT_BLOCK);
++	if (status != DC_STATUS_SUCCESS) {
++		ERROR (abstract->context, "Failed to set the block timeout.");
++		goto error_exit;
++	}
++	block_timeout = 1;
++
+ 	// Send the request for the first data block.
+ 	status = halcyon_symbios_send (device, block, NULL, 0);
+ 	if (status != DC_STATUS_SUCCESS) {
+@@ -427,6 +445,16 @@ halcyon_symbios_download (halcyon_symbios_device_t *device, dc_event_progress_t
+ 	}
+ 
+ error_exit:
++	/* Submersion patch (Symbios device timeout) */
++	if (block_timeout) {
++		dc_status_t rc = dc_iostream_set_timeout (device->iostream, TIMEOUT);
++		if (rc != DC_STATUS_SUCCESS) {
++			ERROR (abstract->context, "Failed to restore the timeout.");
++			if (status == DC_STATUS_SUCCESS) {
++				status = rc;
++			}
++		}
++	}
+ 	if (errorcode) {
+ 		*errorcode = errcode;
+ 	}
+@@ -454,7 +482,7 @@ halcyon_symbios_device_open (dc_device_t **out, dc_context_t *context, dc_iostre
+ 	memset(device->fingerprint, 0, sizeof(device->fingerprint));
+ 
+ 	// Set the timeout for receiving data (5000ms).
+-	status = dc_iostream_set_timeout (device->iostream, 5000);
++	status = dc_iostream_set_timeout (device->iostream, TIMEOUT);
+ 	if (status != DC_STATUS_SUCCESS) {
+ 		ERROR (context, "Failed to set the timeout.");
+ 		goto error_free;

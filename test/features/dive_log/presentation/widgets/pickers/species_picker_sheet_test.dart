@@ -26,6 +26,9 @@ Future<void> _pump(
   List<Species> byCategory = const [_turtle],
   List<Species> searchResults = const [],
   void Function(Species, SightingAmount, String)? onSpeciesSelected,
+  Locale? locale,
+  bool askDetails = true,
+  String? title,
 }) async {
   tester.view.physicalSize = const Size(900, 1800);
   tester.view.devicePixelRatio = 1.0;
@@ -40,12 +43,15 @@ Future<void> _pump(
         speciesSearchProvider.overrideWith((ref, query) async => searchResults),
       ],
       child: MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SpeciesPickerSheet(
             scrollController: ScrollController(),
             onSpeciesSelected: onSpeciesSelected ?? (_, _, _) {},
+            askDetails: askDetails,
+            title: title,
           ),
         ),
       ),
@@ -54,7 +60,55 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
+const _sharks = [
+  Species(
+    id: 'sp_great_white_shark',
+    commonName: 'Great White Shark',
+    category: SpeciesCategory.shark,
+    isBuiltIn: true,
+  ),
+  Species(
+    id: 'sp_nurse_shark',
+    commonName: 'Nurse Shark',
+    category: SpeciesCategory.shark,
+    isBuiltIn: true,
+  ),
+  Species(
+    id: 'sp_whale_shark',
+    commonName: 'Whale Shark',
+    category: SpeciesCategory.shark,
+    isBuiltIn: true,
+  ),
+];
+
 void main() {
+  // Issue #656: the catalog and a category arrive ordered by the stored
+  // English names; the list follows the names it shows.
+  group('in the order of the shown names', () {
+    void expectGermanOrder(WidgetTester tester) {
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Atlantischer Ammenhai'), lessThan(top('Walhai')));
+      expect(top('Walhai'), lessThan(top('Weißer Hai')));
+    }
+
+    testWidgets('the whole catalog', (tester) async {
+      await _pump(tester, all: _sharks, locale: const Locale('de'));
+      expectGermanOrder(tester);
+    });
+
+    testWidgets('one category', (tester) async {
+      await _pump(
+        tester,
+        all: _sharks,
+        byCategory: _sharks,
+        locale: const Locale('de'),
+      );
+      await tester.tap(find.text('Hai').first);
+      await tester.pumpAndSettle();
+      expectGermanOrder(tester);
+    });
+  });
+
   testWidgets('lists species with scientific names and categories', (
     tester,
   ) async {
@@ -87,6 +141,30 @@ void main() {
     await tester.tap(find.byIcon(Icons.clear));
     await tester.pumpAndSettle();
     expect(find.text('Green Turtle'), findsOneWidget);
+  });
+
+  testWidgets('without details a tap picks the species at once (#5884)', (
+    tester,
+  ) async {
+    final picked = <(Species, SightingAmount, String)>[];
+    await _pump(
+      tester,
+      askDetails: false,
+      title: 'Change species',
+      onSpeciesSelected: (species, amount, notes) =>
+          picked.add((species, amount, notes)),
+    );
+
+    expect(find.text('Change species'), findsOneWidget);
+    expect(find.text('Add Species'), findsNothing);
+    await tester.tap(find.text('Eagle Ray'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(picked, hasLength(1));
+    expect(picked.single.$1, _ray);
+    expect(picked.single.$2, (abundance: SightingAbundance.seen, count: 1));
+    expect(picked.single.$3, isEmpty);
   });
 
   testWidgets('the dialog starts at Seen with no number shown', (tester) async {
