@@ -1,3 +1,4 @@
+import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -9,9 +10,16 @@ class ForecastText {
   final AppLocalizations l10n;
   final UnitFormatter units;
 
-  /// Whole degrees: a forecast is no more exact than that.
+  /// [celsius] in the diver's unit, without the unit. Whole degrees: a
+  /// forecast is no more exact than that.
+  String degrees(double celsius) {
+    final rounded = units.convertTemperature(celsius).roundToDouble();
+    // Just below zero rounds to -0.0, which would keep its minus sign.
+    return formatFixedForDisplay(rounded == 0 ? 0.0 : rounded, 0);
+  }
+
   String? temperature(double? celsius) =>
-      celsius == null ? null : units.formatTemperature(celsius, decimals: 0);
+      celsius == null ? null : '${degrees(celsius)}${units.temperatureSymbol}';
 
   String? wind(double? speed, [double? direction]) {
     if (speed == null) return null;
@@ -33,9 +41,10 @@ class ForecastText {
         : l10n.siteWeather_wavesPeriod(figure, '${period.round()}');
   }
 
-  String? sea(double? celsius) => celsius == null
-      ? null
-      : l10n.siteWeather_seaTemp(units.formatTemperature(celsius, decimals: 0));
+  String? sea(double? celsius) => switch (temperature(celsius)) {
+    final figure? => l10n.siteWeather_seaTemp(figure),
+    null => null,
+  };
 
   String? rain(double? percent) => percent == null
       ? null

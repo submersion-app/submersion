@@ -146,6 +146,36 @@ void main() {
     expect(last.refreshing, isFalse);
   });
 
+  test('asking again after a failure says so until it is answered', () async {
+    const age = Duration(hours: 9);
+    await save(ForecastSource.weather, _weather(20), age: age);
+    await save(ForecastSource.sea, _sea(1.1), age: age);
+    hosts.weather = _refused;
+    hosts.sea = _refused;
+    final repository = SiteForecastRepository(
+      cache: cache,
+      service: ForecastService(client: hosts.client),
+    );
+    Future<List<SiteForecastSnapshot>> look(GeoPoint at) => withClock(
+      Clock.fixed(_now),
+      () => repository.watch(at, includeSea: true).toList(),
+    );
+
+    expect((await look(_place)).first.weatherFailed, isFalse);
+    final again = (await look(_place)).first;
+    expect(again.refreshing, isTrue);
+    expect(again.weatherFailed, isTrue);
+    expect(again.seaFailed, isTrue);
+    expect((await look(_elsewhere)).first.weatherFailed, isFalse);
+
+    hosts.weather = () async => http.Response(_weather(30), 200);
+    hosts.sea = () async => http.Response(_sea(0.7), 200);
+    final answered = (await look(_place)).last;
+    expect(answered.weatherFailed, isFalse);
+    expect(answered.seaFailed, isFalse);
+    expect((await look(_place)).single.weatherFailed, isFalse);
+  });
+
   test('nothing saved and the fetch fails: no forecast', () async {
     hosts.weather = _refused;
 

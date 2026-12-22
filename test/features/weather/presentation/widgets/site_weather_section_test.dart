@@ -52,24 +52,25 @@ ForecastReading<WeatherHour> _weather({
   ),
 );
 
-ForecastReading<SeaHour> _sea({DateTime? fetchedAt}) => ForecastReading(
-  fetchedAt: fetchedAt ?? _now,
-  series: ForecastSeries(
-    utcOffset: Duration.zero,
-    hours: [
-      for (var i = 0; i < 6 * 24; i++)
-        () {
-          final time = DateTime.utc(2026, 12, 21).add(Duration(hours: i));
-          return SeaHour(
-            time: time,
-            waveHeight: 0.5 + (time.day - 21) / 10,
-            wavePeriod: 6,
-            waterTemp: 28,
-          );
-        }(),
-    ],
-  ),
-);
+ForecastReading<SeaHour> _sea({DateTime? fetchedAt, double waterTemp = 28}) =>
+    ForecastReading(
+      fetchedAt: fetchedAt ?? _now,
+      series: ForecastSeries(
+        utcOffset: Duration.zero,
+        hours: [
+          for (var i = 0; i < 6 * 24; i++)
+            () {
+              final time = DateTime.utc(2026, 12, 21).add(Duration(hours: i));
+              return SeaHour(
+                time: time,
+                waveHeight: 0.5 + (time.day - 21) / 10,
+                wavePeriod: 6,
+                waterTemp: waterTemp,
+              );
+            }(),
+        ],
+      ),
+    );
 
 SiteForecastSnapshot _full() =>
     SiteForecastSnapshot(weather: _weather(), sea: _sea());
@@ -232,6 +233,21 @@ void main() {
     expect(inTile(25, '8 kts'), findsOneWidget);
     expect(inTile(25, '3.0ft'), findsOneWidget);
     expect(find.text('Sea 82°F'), findsOneWidget);
+  });
+
+  testWidgets('just below zero reads as zero, without a minus', (tester) async {
+    await pump(
+      tester,
+      snapshot: SiteForecastSnapshot(
+        weather: _weather(temp: (_) => -0.3),
+        sea: _sea(waterTemp: -0.4),
+      ),
+    );
+
+    expect(find.text('0°C'), findsOneWidget);
+    expect(find.text('Sea 0°C'), findsOneWidget);
+    expect(inTile(22, '0° / 0°'), findsOneWidget);
+    expect(find.textContaining('-0'), findsNothing);
   });
 
   testWidgets('no sea data leaves out waves, sea and the offshore note', (

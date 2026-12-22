@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/weather/domain/entities/site_forecast.dart';
 import 'package:submersion/features/weather/presentation/widgets/site_weather/forecast_text.dart';
 import 'package:submersion/features/weather/presentation/widgets/site_weather/weather_code_icon.dart';
@@ -152,9 +151,8 @@ class _DayTile extends StatelessWidget {
   );
 
   /// Whole degrees without the unit, which the line above the strip gives.
-  String _degrees(double? celsius) => celsius == null
-      ? '--'
-      : '${formatFixedForDisplay(text.units.convertTemperature(celsius), 0)}°';
+  String _degrees(double? celsius) =>
+      celsius == null ? '--' : '${text.degrees(celsius)}°';
 
   /// The tile as one sentence: its bare figures mean nothing without the
   /// column's shape.

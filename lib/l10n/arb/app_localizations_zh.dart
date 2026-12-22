@@ -69478,7 +69478,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteWeather_wavesUnavailable => '暂无海浪数据';
 
   @override
-  String get siteWeather_offshoreEstimate => '海浪为近海估计值。';
+  String get siteWeather_offshoreEstimate => '海浪为外海估计值。';
 
   @override
   String get siteWeather_credit => '天气数据来自 Open-Meteo.com';

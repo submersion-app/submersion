@@ -11,6 +11,10 @@ const _hour = Duration(hours: 1);
 /// An hour counts until it has ended, so at 14:40 the 14:00 hour still does.
 /// A day is left out once its daytime is over, so the forecast starts
 /// tomorrow from 19:00.
+///
+/// A [sea] without a single wave height is left out. That is how the marine
+/// service answers a point its wave model counts as land, and the temperature
+/// it still gives there is the nearest sea's, not that of the lake or quarry.
 SiteForecast summarizeForecast({
   required ForecastSeries<WeatherHour> weather,
   ForecastSeries<SeaHour>? sea,
@@ -20,8 +24,9 @@ SiteForecast summarizeForecast({
   // The two are saved apart, so a clock change at the site may fall between
   // them. Sea hours are read on the weather's clock.
   final seaShift = weather.utcOffset - (sea?.utcOffset ?? Duration.zero);
+  final hasWaves = sea?.hours.any((hour) => hour.waveHeight != null) ?? false;
   final seaHours = [
-    for (final hour in sea?.hours ?? const <SeaHour>[])
+    for (final hour in hasWaves ? sea!.hours : const <SeaHour>[])
       (time: hour.time.add(seaShift), hour: hour),
   ];
   final weatherHours = [

@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/reef/domain/services/reef_coordinate_key.dart';
 import 'package:submersion/features/weather/data/repositories/forecast_cache_dao.dart';
 import 'package:submersion/features/weather/data/services/forecast_parser.dart';
 import 'package:submersion/features/weather/data/services/forecast_service.dart';
@@ -85,6 +86,10 @@ class SiteForecastRepository {
   final ForecastCacheDao _cache;
   final ForecastService _service;
 
+  /// The requests whose last answer was a failure. Kept across [watch] calls,
+  /// so asking again does not make an old forecast look current meanwhile.
+  final Set<({ForecastSource source, String place})> _failed = {};
+
   /// The forecast for [location]: what is saved, then what a request brings
   /// when one is due. Ends once nothing more is on its way.
   ///
@@ -107,6 +112,9 @@ class SiteForecastRepository {
       weather: weather,
       sea: sea,
       refreshing: weatherDue || seaDue,
+      weatherFailed:
+          weatherDue && _failed.contains(_id(ForecastSource.weather, location)),
+      seaFailed: seaDue && _failed.contains(_id(ForecastSource.sea, location)),
     );
     yield snapshot;
 
@@ -137,6 +145,11 @@ class SiteForecastRepository {
     return (SiteForecastSnapshot snapshot) =>
         snapshot.copyWith(sea: reading, seaFailed: reading == null);
   }
+
+  static ({ForecastSource source, String place}) _id(
+    ForecastSource source,
+    GeoPoint location,
+  ) => (source: source, place: ReefCoordinateKey.format(location));
 
   /// A saved time ahead of the clock means the clock was set back. How old
   /// the forecast is cannot be told then, so it is due.
@@ -174,7 +187,11 @@ class SiteForecastRepository {
   ) async {
     final body = await _service.fetch(source, location);
     final series = body == null ? null : parse(body);
-    if (body == null || series == null) return null;
+    if (body == null || series == null) {
+      _failed.add(_id(source, location));
+      return null;
+    }
+    _failed.remove(_id(source, location));
     final reading = ForecastReading(
       series: series,
       fetchedAt: clock.now().toUtc(),

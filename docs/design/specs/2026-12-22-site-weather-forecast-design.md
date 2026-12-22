@@ -93,8 +93,9 @@ list layout, sends nothing.
   temperature, wind speed, gusts, direction, weather code and chance of rain.
 - **Sea:** Open-Meteo Marine API (`marine-api.open-meteo.com`), hourly wave
   height, wave period and sea surface temperature. Not requested for a
-  fresh-water site. An inland point returns empty values, which leaves the wave
-  and sea lines out.
+  fresh-water site. An inland point returns no waves, which leaves the wave
+  and sea lines out. Near a coast it still returns the nearest sea's
+  temperature, so the sea temperature is shown only where there are waves.
 - Six days are requested, so five remain once the strip starts tomorrow.
 - The two are fetched and cached separately. If the sea request fails, the
   weather still shows, with a line saying waves are unavailable.

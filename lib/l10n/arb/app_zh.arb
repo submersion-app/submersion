@@ -21241,7 +21241,7 @@
   "siteWeather_couldNotUpdate": "无法更新",
   "siteWeather_unavailable": "暂无预报",
   "siteWeather_wavesUnavailable": "暂无海浪数据",
-  "siteWeather_offshoreEstimate": "海浪为近海估计值。",
+  "siteWeather_offshoreEstimate": "海浪为外海估计值。",
   "siteWeather_credit": "天气数据来自 Open-Meteo.com",
   "siteWeather_dir_n": "北",
   "siteWeather_dir_ne": "东北",

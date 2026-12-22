@@ -208,6 +208,34 @@ void main() {
     expect(forecast.seaNow?.waveHeight, 1.3);
   });
 
+  test('sea temperature without any waves is other water, and left out', () {
+    // What the marine service answers for a quarry a few kilometres inland:
+    // the nearest sea cell's temperature, and null for every wave.
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      sea: _series((time) => SeaHour(time: time, waterTemp: 4.7)),
+      now: DateTime.utc(2026, 12, 21, 12),
+    );
+
+    expect(forecast.seaNow, isNull);
+  });
+
+  test('one hour without waves keeps its sea temperature', () {
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      sea: _series(
+        (time) => SeaHour(
+          time: time,
+          waterTemp: 28,
+          waveHeight: time.hour == 12 ? null : 0.4,
+        ),
+      ),
+      now: DateTime.utc(2026, 12, 21, 12),
+    );
+
+    expect(forecast.seaNow?.waterTemp, 28);
+  });
+
   test('the sky is the highest code of the daytime', () {
     final forecast = summarizeForecast(
       weather: _series(
