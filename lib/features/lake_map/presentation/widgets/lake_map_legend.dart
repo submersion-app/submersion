@@ -12,7 +12,7 @@ class LakeMapLegend extends ConsumerWidget {
   const LakeMapLegend({super.key});
 
   /// Height of the colour bar: tall enough to tell the six stops apart, short
-  /// enough to leave a phone's map free.
+  /// enough to leave a phone's map free. Very large text makes it taller.
   static const double _barHeight = 120;
   static const double _barWidth = 12;
 
@@ -35,48 +35,51 @@ class LakeMapLegend extends ConsumerWidget {
         color: scheme.surface.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(Radii.r6),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(Radii.r2),
-            child: SizedBox(
-              width: _barWidth,
-              height: _barHeight,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: colors,
-                    stops: stops,
+      // The labels set the height, and the bar follows them.
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.r2),
+              child: SizedBox(
+                width: _barWidth,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: colors,
+                      stops: stops,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: Spacing.s6),
-          SizedBox(
-            height: _barHeight,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(units.formatDepth(0, decimals: 0), style: labelStyle),
-                Text(
-                  units.formatDepth(deepest / 2, decimals: 0),
-                  style: labelStyle,
-                ),
-                Text(
-                  context.l10n.lakeMap_legend_deeper(
-                    units.formatDepth(deepest, decimals: 0),
+            const SizedBox(width: Spacing.s6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _barHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(units.formatDepth(0, decimals: 0), style: labelStyle),
+                  Text(
+                    units.formatDepth(deepest / 2, decimals: 0),
+                    style: labelStyle,
                   ),
-                  style: labelStyle,
-                ),
-              ],
+                  Text(
+                    context.l10n.lakeMap_legend_deeper(
+                      units.formatDepth(deepest, decimals: 0),
+                    ),
+                    style: labelStyle,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

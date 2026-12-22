@@ -51,6 +51,15 @@ void main() {
     expect(b.value, 425);
   });
 
+  test('a pause is no slow frame', () {
+    // The ticker stands still while another page or app is in front, and the
+    // first frame after it reports the whole time away.
+    final b = warm(TileBudget(start: 500, min: 250, max: 1500));
+    expect(b.frame(30000, rssBytes: 1, limiting: true), isFalse);
+    second(b, 16, limiting: false);
+    expect(b.value, 500);
+  });
+
   test('shrinks above the memory ceiling, holds just below it', () {
     final b = warm(
       TileBudget(start: 800, min: 250, max: 1500, memoryCeilingBytes: 1000),

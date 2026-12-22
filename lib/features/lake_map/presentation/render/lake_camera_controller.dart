@@ -22,6 +22,15 @@ class LakeCameraController extends FlyCameraController {
     super.movementSmoothing,
   });
 
+  /// Vertical field of view of the lake map, radians.
+  static const double lakeFovY = 60 * math.pi / 180;
+
+  /// How far the view draws, metres; the ground is searched for as far.
+  static const double viewDistance = 80000;
+
+  /// Closest the camera comes to the terrain below it, metres.
+  static const double _groundClearance = 3;
+
   /// Set while the middle mouse button is held: a drag then grabs the map
   /// and moves the camera horizontally instead of turning the view.
   bool grabPan = false;
@@ -107,7 +116,7 @@ class LakeCameraController extends FlyCameraController {
 
     var lo = 0.0;
     var t = 2.0;
-    while (t < 20000) {
+    while (t < viewDistance) {
       if (below(t)) {
         var hi = t;
         for (var i = 0; i < 12; i++) {
@@ -189,7 +198,7 @@ class LakeCameraController extends FlyCameraController {
   Offset? zoomFocus;
 
   /// Vertical field of view of the camera, radians.
-  double fovY = 60 * math.pi / 180;
+  double fovY = lakeFovY;
 
   /// Screen point (viewport pixels) of the local point [p], or null when it
   /// lies behind the eye or the viewport has no size. The inverse of
@@ -334,8 +343,43 @@ class LakeCameraController extends FlyCameraController {
     if (c != p) position = c;
   }
 
+  /// Moves the camera, then keeps it where it may be: a held key would
+  /// otherwise carry it into the lake bed between two frames.
+  @override
+  void update(double deltaSeconds) {
+    super.update(deltaSeconds);
+    constrain();
+  }
+
+  /// Keeps the camera inside [bounds] and above the terrain, the scene node
+  /// it drives included. Call it again when other terrain is drawn.
+  void constrain() {
+    final before = position;
+    clampToBounds();
+    final p = position;
+    final ground = groundAt?.call(p.x, p.z);
+    if (ground != null && p.y < ground + _groundClearance) {
+      position = vm.Vector3(p.x, ground + _groundClearance, p.z);
+    }
+    final after = position;
+    if (after != before && isAttached) {
+      node.lookAtFrom(after, after + forward);
+    }
+  }
+
+  /// A key pressed with one of these is a shortcut of the app or the system
+  /// (Ctrl+W goes back), not a flying key.
+  static bool get _shortcutModifierHeld {
+    final keyboard = HardwareKeyboard.instance;
+    return keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        keyboard.isAltPressed;
+  }
+
   @override
   bool handleKeyEvent(KeyEvent event) {
+    // Releases still go through, so no key stays held.
+    if (event is! KeyUpEvent && _shortcutModifierHeld) return false;
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.home &&
         home != null) {

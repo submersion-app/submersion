@@ -97,7 +97,16 @@ class _LakePointerInputState extends State<LakePointerInput> {
     child: CameraControls(
       controller: _camera,
       autofocus: true,
-      child: widget.child,
+      // Inside the controls, so the focus found is theirs. An arrow key or
+      // Tab moves it to a button of the page; a click on the map brings the
+      // flying keys back.
+      child: Builder(
+        builder: (context) => Listener(
+          onPointerDown: (_) =>
+              Focus.maybeOf(context, createDependency: false)?.requestFocus(),
+          child: widget.child,
+        ),
+      ),
     ),
   );
 }

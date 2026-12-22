@@ -18,8 +18,12 @@ class LakeSiteMarker extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Semantics(
+      container: true,
       button: onTap != null,
       label: label,
+      onTap: onTap,
+      // The label below would be read a second time.
+      excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
         child: Column(

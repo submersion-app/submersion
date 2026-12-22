@@ -2,11 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
 
 void main() {
@@ -86,5 +88,151 @@ void main() {
     await b.up();
     expect(camera.rotating, isFalse);
     await a.up();
+  });
+
+  group('over a dive site marker', () {
+    Future<(LakeCameraController, int Function())> showMarker(
+      WidgetTester tester,
+    ) async {
+      final camera = LakeCameraController(position: vm.Vector3(0, 100, 0));
+      Node(name: 'camera').addComponent(camera);
+      final positions = ValueNotifier<List<Offset?>>(const [centre]);
+      addTearDown(positions.dispose);
+      var taps = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: LakePointerInput(
+            camera: camera,
+            // As LakeTerrainView builds it.
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const ColoredBox(color: Colors.black),
+                LakeMarkerLayer(
+                  markers: const [
+                    LakeMarker(id: 'a', label: 'A', longitude: 9, latitude: 47),
+                  ],
+                  positions: positions,
+                  builder: (_, _) => GestureDetector(
+                    onTap: () => taps++,
+                    child: const ColoredBox(
+                      color: Colors.red,
+                      child: SizedBox(width: 60, height: 60),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      return (camera, () => taps);
+    }
+
+    const onMarker = Offset(400, 270);
+
+    testWidgets('the wheel still zooms', (tester) async {
+      final (camera, _) = await showMarker(tester);
+      final before = camera.position;
+      final mouse = TestPointer(9, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(mouse.hover(onMarker));
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, -100)));
+      expect((camera.position - before).length, greaterThan(0.1));
+    });
+
+    testWidgets('a drag still looks around', (tester) async {
+      final (camera, taps) = await showMarker(tester);
+      camera.update(1);
+      final before = camera.forward;
+      await tester.dragFrom(onMarker, const Offset(120, 0));
+      camera.update(1);
+      expect((camera.forward - before).length, greaterThan(0.01));
+      expect(taps(), 0);
+    });
+
+    testWidgets('a tap opens the site', (tester) async {
+      final (_, taps) = await showMarker(tester);
+      await tester.tapAt(onMarker);
+      expect(taps(), 1);
+    });
+  });
+
+  group('keyboard', () {
+    Future<(LakeCameraController, int Function())> showPage(
+      WidgetTester tester,
+    ) async {
+      final camera = LakeCameraController(position: vm.Vector3(0, 100, 0));
+      Node(name: 'camera').addComponent(camera);
+      var back = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CallbackShortcuts(
+            bindings: {
+              for (final meta in [true, false])
+                SingleActivator(
+                  LogicalKeyboardKey.keyW,
+                  meta: meta,
+                  control: !meta,
+                ): () =>
+                    back++,
+            },
+            child: Scaffold(
+              appBar: AppBar(
+                actions: [
+                  IconButton(onPressed: () {}, icon: const Icon(Icons.home)),
+                ],
+              ),
+              body: LakePointerInput(
+                camera: camera,
+                child: const ColoredBox(
+                  color: Colors.black,
+                  child: SizedBox.expand(),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return (camera, () => back);
+    }
+
+    /// How far a held W carries the camera.
+    Future<double> fly(WidgetTester tester, LakeCameraController camera) async {
+      final before = camera.position;
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+      camera.update(0.1);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+      return (camera.position - before).length;
+    }
+
+    for (final modifier in [
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.metaLeft,
+    ]) {
+      testWidgets('${modifier.keyLabel} and W is the app shortcut', (
+        tester,
+      ) async {
+        final (camera, back) = await showPage(tester);
+        await tester.sendKeyDownEvent(modifier);
+        expect(await fly(tester, camera), 0);
+        await tester.sendKeyUpEvent(modifier);
+        expect(back(), 1);
+        expect(await fly(tester, camera), greaterThan(0));
+      });
+    }
+
+    testWidgets('a click on the map brings the flying keys back', (
+      tester,
+    ) async {
+      final (camera, _) = await showPage(tester);
+      expect(await fly(tester, camera), greaterThan(0));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(await fly(tester, camera), 0, reason: 'the button has the focus');
+      await tester.tapAt(centre);
+      await tester.pump();
+      expect(await fly(tester, camera), greaterThan(0));
+    });
   });
 }

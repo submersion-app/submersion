@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -17,33 +18,37 @@ class LakeListPage extends ConsumerWidget {
     final manifest = ref.watch(lakeScreenManifestProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.lakeMap_lakes_title)),
-      body: manifest.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => LakeMapMessage(
-          text: l10n.lakeMap_error_load,
-          onRetry: () => ref.invalidate(lakeScreenManifestProvider),
-        ),
-        data: (manifest) {
-          if (manifest == null || manifest.waters.isEmpty) {
-            return LakeMapMessage(text: l10n.lakeMap_error_noPack);
-          }
-          final waters = [...manifest.waters]
-            ..sort((a, b) => compareTextForSort(a.name, b.name));
-          return ListView.builder(
-            itemCount: waters.length,
-            itemBuilder: (context, i) {
-              final water = waters[i];
-              return ListTile(
-                key: ValueKey('lake_${water.id}'),
-                leading: const Icon(Icons.water),
-                title: Text(water.name),
-                subtitle: Text(water.country),
-                onTap: () => context.push('/sites/lakes/${water.id}'),
-              );
-            },
-          );
-        },
-      ),
+      // The list stays while the background check reloads it, and a retry
+      // shows the spinner although it still holds the old error.
+      body: manifest.hasValue
+          ? _lakes(context, manifest.value)
+          : manifest.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : LakeMapMessage(
+              text: l10n.lakeMap_error_load,
+              onRetry: () => ref.invalidate(lakeScreenManifestProvider),
+            ),
+    );
+  }
+
+  Widget _lakes(BuildContext context, LakePackManifest? manifest) {
+    if (manifest == null || manifest.waters.isEmpty) {
+      return LakeMapMessage(text: context.l10n.lakeMap_error_noPack);
+    }
+    final waters = [...manifest.waters]
+      ..sort((a, b) => compareTextForSort(a.name, b.name));
+    return ListView.builder(
+      itemCount: waters.length,
+      itemBuilder: (context, i) {
+        final water = waters[i];
+        return ListTile(
+          key: ValueKey('lake_${water.id}'),
+          leading: const Icon(Icons.water),
+          title: Text(water.name),
+          subtitle: Text(water.country),
+          onTap: () => context.push('/sites/lakes/${water.id}'),
+        );
+      },
     );
   }
 }

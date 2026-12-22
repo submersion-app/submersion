@@ -92,7 +92,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
         manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
       );
     }
-    if (water.hasError || repository.hasError) {
+    // A retry keeps the old error while it runs: that is the spinner's turn.
+    bool failed(AsyncValue<Object?> v) => v.hasError && !v.isLoading;
+    if (failed(water) || failed(repository)) {
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
         onRetry: () {
@@ -167,12 +169,21 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           const Positioned(
             right: Spacing.s8,
             top: Spacing.s8,
-            child: LakeMapLegend(),
+            child: SafeArea(child: LakeMapLegend()),
           ),
+          // Bound on both sides, so a long credit wraps instead of running
+          // off the screen.
           Positioned(
             left: Spacing.s8,
+            right: Spacing.s8,
             bottom: Spacing.s8,
-            child: SafeArea(child: LakeMapAttribution(sources: sources)),
+            child: SafeArea(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                heightFactor: 1,
+                child: LakeMapAttribution(sources: sources),
+              ),
+            ),
           ),
         ],
       ],

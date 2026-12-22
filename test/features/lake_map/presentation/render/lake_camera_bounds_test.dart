@@ -8,6 +8,9 @@ import 'package:vector_math/vector_math.dart' as vm;
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 
 void main() {
+  // The controller asks the keyboard for held modifiers.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   LakeCameraController camera({vm.Vector3? at}) {
     final c = LakeCameraController(
       position: at ?? vm.Vector3(0, 100, 0),
@@ -52,6 +55,70 @@ void main() {
       c.clampToBounds();
       expect(c.position, vm.Vector3(1e6, 1e6, 1e6));
     });
+  });
+
+  group('above the ground', () {
+    KeyEvent down(LogicalKeyboardKey key, PhysicalKeyboardKey physical) =>
+        KeyDownEvent(
+          physicalKey: physical,
+          logicalKey: key,
+          timeStamp: Duration.zero,
+        );
+
+    test('flying down stops above it, in the drawn frame too', () {
+      final c = camera(at: vm.Vector3(0, -66, 0))
+        ..speed = 400
+        ..groundAt = (x, z) => -70;
+      c.handleKeyEvent(down(LogicalKeyboardKey.keyQ, PhysicalKeyboardKey.keyQ));
+      for (var i = 0; i < 10; i++) {
+        c.update(1 / 60);
+        // What the frame is drawn from, not only what the controller holds.
+        expect(c.node.localTransform.getTranslation().y, closeTo(-67, 1e-3));
+        expect(c.position.y, closeTo(-67, 1e-3));
+      }
+    });
+
+    test('ground that rises under a resting camera lifts it', () {
+      var bed = -70.0;
+      final c = camera(at: vm.Vector3(0, -60, 0))..groundAt = (x, z) => bed;
+      c.update(1 / 60);
+      expect(c.position.y, closeTo(-60, 1e-3));
+      bed = -50; // a finer tile replaced its stand-in
+      c.constrain();
+      expect(c.position.y, closeTo(-47, 1e-3));
+      expect(c.node.localTransform.getTranslation().y, closeTo(-47, 1e-3));
+    });
+
+    test('without terrain only the bounds hold', () {
+      final c = camera(at: vm.Vector3(0, -900, 0))..groundAt = (x, z) => null;
+      c.update(1 / 60);
+      expect(c.position.y, closeTo(-900, 1e-3));
+    });
+  });
+
+  test('turning the map holds a spot tens of kilometres away', () {
+    // The start view of a lake 65 km long looks at ground about 45 km off.
+    final c =
+        LakeCameraController(
+            position: vm.Vector3(0, 20000, 0),
+            pitch: -0.45,
+            lookSensitivity: 0.004,
+          )
+          ..viewportSize = const Size(800, 600)
+          ..zoomFocus = const Offset(400, 300)
+          ..groundAt = (x, z) => 0;
+    Node(name: 'camera').addComponent(c);
+    c.update(1);
+    vm.Vector3 spot() {
+      final ray = c.rayThrough(c.zoomFocus);
+      return c.position + ray * (-c.position.y / ray.y);
+    }
+
+    final before = spot();
+    expect(before.length, greaterThan(40000));
+    c.rotateMap(0.4);
+    c.update(1);
+    expect((spot() - before).length, lessThan(100));
   });
 
   test('the Home key puts the camera back', () {

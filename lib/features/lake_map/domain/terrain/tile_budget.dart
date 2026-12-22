@@ -85,11 +85,16 @@ class TileBudget {
   /// size a little either way, and ending on any rise shrank every second.
   static const memoryGrowthMargin = 0.02;
 
+  /// A frame this long is a pause (another page or app was in front and the
+  /// ticker stood still), not a slow frame.
+  static const double pauseMs = 1000;
+
   /// Records one frame; evaluates once a second and returns true when the
   /// budget changed. [limiting]: the terrain had to coarsen its detail to
   /// stay within the budget, so more tiles would show more. (A gate on "no
   /// tiles pending" never opened while moving.)
   bool frame(double ms, {required int rssBytes, required bool limiting}) {
+    if (ms >= pauseMs) return false;
     _frames++;
     _sumMs += ms;
     _worstMs = math.max(_worstMs, ms);

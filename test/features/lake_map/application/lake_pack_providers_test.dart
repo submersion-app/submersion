@@ -292,6 +292,23 @@ void main() {
     },
   );
 
+  test('a retry the diver asked for tries again after a refusal', () async {
+    // The proxy that refused may be gone: another network, or signed in.
+    var calls = 0;
+    final publishing = _publishing('ch-a');
+    final c = container((req) async {
+      if (calls++ == 0) return http.Response('', 403);
+      return publishing(req);
+    });
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh(retryNow: true);
+    expect(notifier.lastFetchFailed, isTrue);
+    await notifier.refresh(retryNow: true);
+    expect(knownWater(c), 'ch-a');
+    expect(notifier.lastFetchFailed, isFalse);
+  });
+
   test('nothing published twice forgets the kept coverage', () async {
     await keep('ch-kept');
     final c = container(

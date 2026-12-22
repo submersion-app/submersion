@@ -226,7 +226,8 @@ class TerrainStreamer {
         _attach(id, cached);
         continue;
       }
-      if (_inFlight.length >= maxInFlight) break;
+      // Only the fetch waits: a kept tile further on needs none.
+      if (_inFlight.length >= maxInFlight) continue;
       unawaited(_fetch(id));
     }
   }

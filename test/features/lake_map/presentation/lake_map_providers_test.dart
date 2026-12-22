@@ -69,6 +69,25 @@ void main() {
       );
       expect(requests, greaterThan(before));
     });
+
+    test('a refused request is an error too, not "no lake data"', () async {
+      final container = ProviderContainer(
+        overrides: [
+          lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          lakePackClientProvider.overrideWithValue(
+            LakePackClient(
+              client: MockClient((_) async => http.Response('', 403)),
+              url: Uri.parse('https://example.org/manifest.json'),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      await expectLater(
+        container.read(lakeScreenManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+    });
   });
 
   group('lakeWaterProvider', () {
