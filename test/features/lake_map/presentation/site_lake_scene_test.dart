@@ -1,0 +1,279 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_scene/scene.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
+import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../helpers/test_app.dart';
+import '../../site_scape/presentation/site_terrain_pane_test_support.dart';
+import 'lake_map_fixtures.dart';
+
+/// The default gestures, without the device's preferences.
+class _Controls extends LakeMapControlsNotifier {
+  @override
+  LakeMapControls build() => const LakeMapControls();
+}
+
+/// The scene of a site in a pack lake, on a device without Flutter GPU: the
+/// view draws nothing, and the test reports its status in its place.
+void main() {
+  const here = DiveSite(
+    id: 'site-1',
+    name: 'Nordufer',
+    location: GeoPoint(47.05, 9.05),
+  );
+  const other = DiveSite(
+    id: 'other',
+    name: 'Steilwand',
+    location: GeoPoint(47.08, 9.02),
+  );
+  const unplaced = DiveSite(id: 'unplaced', name: 'Irgendwo');
+  const wreck = SiteFeature(
+    id: 'wreck',
+    siteId: 'site-1',
+    typeName: 'wreck',
+    name: 'Altes Boot',
+    latitude: 47.051,
+    longitude: 9.051,
+    depthMeters: 18,
+  );
+
+  void withoutGpu() => Scene.debugFailNextStaticResourcesLoad(
+    UnsupportedError('Flutter GPU is not available'),
+  );
+
+  LakeTerrainView view(WidgetTester tester) =>
+      tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+
+  Widget built(WidgetTester tester, LakeMarkerKind kind, {String? id}) {
+    final terrain = view(tester);
+    return terrain.markerBuilder(
+      tester.element(find.byType(LakeTerrainView)),
+      terrain.markers.firstWhere(
+        (m) => m.kind == kind && (id == null || m.id == id),
+      ),
+    );
+  }
+
+  Future<TestSettingsNotifier> open(
+    WidgetTester tester, {
+    Set<SceneOverlay> visible = const {
+      SceneOverlay.markers,
+      SceneOverlay.features,
+    },
+    ValueNotifier<double>? scrub,
+    SiteActivePathOverlayRequest? activePath,
+    LakeOverlayPath? path,
+    ValueChanged<LakeViewStatus>? onStatus,
+  }) async {
+    withoutGpu();
+    final settings = TestSettingsNotifier();
+    final position = scrub ?? ValueNotifier<double>(0);
+    if (scrub == null) addTearDown(position.dispose);
+    final water = lakeWater(shoreSourceId: 'shore');
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => Scaffold(
+            body: SiteLakeScene(
+              siteId: 'site-1',
+              water: water,
+              visible: visible,
+              scrub: position,
+              activePath: activePath,
+              onStatus: onStatus,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/sites/:id',
+          builder: (_, state) => Text('site ${state.pathParameters['id']}'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testAppRouter(
+        locale: const Locale('en'),
+        router: router,
+        overrides: [
+          settingsProvider.overrideWith((ref) => settings),
+          lakeSiteOverlayProvider.overrideWith(
+            (ref, request) async => LakeSiteOverlay(
+              water: water,
+              center: const GeoPoint(47.05, 9.05),
+              paths: const [],
+              sites: const [here, other, unplaced],
+              features: const [wreck],
+            ),
+          ),
+          lakeActivePathProvider.overrideWith(
+            (ref, request) async =>
+                path == null ? null : (path: path, hasLinkedRoute: false),
+          ),
+          lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+          lakeTileRepositoryProvider.overrideWith(
+            (ref) async =>
+                LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
+          ),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+          // The real offline store would reach the device's cache folder.
+          offlineLakesProvider.overrideWith((ref) async => null),
+          lakeMapControlsNotifierProvider.overrideWith(_Controls.new),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    return settings;
+  }
+
+  testWidgets('shows the placed sites and features that are switched on', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(view(tester).markers.map((m) => m.id), ['site-1', 'other', 'wreck']);
+    expect(view(tester).markers.last.depthMeters, 18);
+    expect(view(tester).focus?.latitude, 47.05);
+  });
+
+  testWidgets('leaves out the overlays that are switched off', (tester) async {
+    await open(tester, visible: const {});
+    expect(view(tester).markers, isEmpty);
+    expect(view(tester).showPaths, isFalse);
+  });
+
+  testWidgets('another site opens from its marker, the shown one does not', (
+    tester,
+  ) async {
+    await open(tester);
+    final shown =
+        built(tester, LakeMarkerKind.site, id: 'site-1') as LakeSiteMarker;
+    expect(shown.highlighted, isTrue);
+    expect(shown.onTap, isNull, reason: 'it is already open');
+    (built(tester, LakeMarkerKind.site, id: 'other') as LakeSiteMarker)
+        .onTap!();
+    await tester.pumpAndSettle();
+    expect(find.text('site other'), findsOneWidget);
+  });
+
+  testWidgets('a feature opens its details', (tester) async {
+    await open(tester);
+    final feature = built(tester, LakeMarkerKind.feature) as Semantics;
+    (feature.child! as GestureDetector).onTap!();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('siteFeatureInfoSheet')), findsOneWidget);
+    expect(find.text('Altes Boot'), findsOneWidget);
+  });
+
+  testWidgets('the diver follows the playback along the path', (tester) async {
+    final scrub = ValueNotifier<double>(0);
+    addTearDown(scrub.dispose);
+    await open(
+      tester,
+      visible: const {},
+      scrub: scrub,
+      activePath: (
+        siteId: 'site-1',
+        pathId: 'dive-1',
+        source: PathOverlaySource.dive,
+        isolatePaths: true,
+      ),
+      path: const LakeOverlayPath(
+        id: 'dive-1',
+        active: true,
+        timesSeconds: [0, 100],
+        points: [
+          LakeOverlayPoint(longitude: 9.05, latitude: 47.05),
+          LakeOverlayPoint(longitude: 9.05, latitude: 47.06, depthMeters: 20),
+        ],
+      ),
+    );
+    LakeMarker diver() =>
+        view(tester).markers.singleWhere((m) => m.kind == LakeMarkerKind.diver);
+    expect(diver().depthMeters, 0);
+    expect(view(tester).paths.map((p) => p.id), ['dive-1']);
+    expect(
+      view(tester).showPaths,
+      isTrue,
+      reason: 'a played back path shows with the paths overlay off',
+    );
+    scrub.value = 0.5;
+    await tester.pump();
+    expect(diver().depthMeters, 10);
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: built(tester, LakeMarkerKind.diver))),
+    );
+    expect(find.byKey(const ValueKey('lakeDiverMarker')), findsOneWidget);
+  });
+
+  testWidgets('a drawn scene shows the legend and the data credit', (
+    tester,
+  ) async {
+    final reports = <LakeViewStatus>[];
+    await open(tester, onStatus: reports.add);
+    expect(find.byType(LakeMapLegend), findsNothing);
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    expect(find.byType(LakeMapLegend), findsOneWidget);
+    expect(
+      tester
+          .widget<LakeMapAttribution>(find.byType(LakeMapAttribution))
+          .sources
+          .map((s) => s.id),
+      ['bathy', 'shore'],
+    );
+    expect(reports.last, LakeViewStatus.ready);
+  });
+
+  testWidgets('terrain that failed starts over on retry', (tester) async {
+    await open(tester);
+    view(tester).onStatus!(LakeViewStatus.failed);
+    await tester.pump();
+    final before = view(tester).key;
+    withoutGpu();
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(view(tester).key, isNot(before), reason: 'a new view');
+    expect(find.text('Retry'), findsNothing);
+  });
+
+  testWidgets('the terrain is rebuilt once the exaggeration rests', (
+    tester,
+  ) async {
+    final settings = await open(tester);
+    AppSettings at(double factor) => settings.state.copyWith(
+      seascapeVerticalExaggerationOverrides: {'site-1': factor},
+    );
+    settings.publish(at(2));
+    await tester.pump();
+    await tester.pump(SiteLakeScene.exaggerationSettle ~/ 2);
+    settings.publish(at(3));
+    await tester.pump();
+    await tester.pump(SiteLakeScene.exaggerationSettle ~/ 2);
+    expect(view(tester).exaggeration, 1, reason: 'the slider still moves');
+    withoutGpu();
+    await tester.pump(SiteLakeScene.exaggerationSettle);
+    await tester.pumpAndSettle();
+    expect(view(tester).exaggeration, 3);
+  });
+}
