@@ -12,7 +12,8 @@ an empty answer from it looks the same whether it found nothing or failed.
 Both come from the agents' own logs, read here; nothing is written.
 
 An agent is
-  done                  its metadata says finished, or its last answer ended the turn
+  done                  its metadata says finished, its last answer ended the turn,
+                        or it handed its result back
   working               its log changed in the last two minutes
   waiting on sub-agent  one of its descendants is working (not stuck)
   silent for M:SS       none of the above
@@ -23,9 +24,10 @@ Usage:
   agent_status.py --tree "DESCRIPTION"
       JSON: the newest agent with this description and all its descendants,
       their tool calls, and whether one of them fetched a diff
-  agent_status.py --newest-child "DESCRIPTION"
+  agent_status.py --newest-child "DESCRIPTION" [--exclude "PREFIX" ...]
       JSON: the same for the newest direct child of that agent only, which is
-      the code review the review agent started last
+      the code review the review agent started last; --exclude skips
+      children whose description starts with PREFIX
 
 --root defaults to $CLAUDE_CONFIG_DIR, else ~/.claude; logs are read from
 <root>/projects/*/<session>/subagents/agent-*.jsonl.
@@ -41,7 +43,9 @@ from datetime import datetime
 from pathlib import Path
 
 ACTIVE_SECONDS = 120
-DIFF_FETCHED = re.compile(r"(gh pr diff|git diff|git show|pulls/\d+/files)")
+DIFF_FETCHED = re.compile(r"(gh pr diff|git diff|git show|pulls/\d+/files|vnd\.github\.diff)")
+# The tool an agent calls to hand its result back; after it, the agent is done.
+HAND_BACK = "SubagentHandback"
 RUNNING = ("working", "waiting on sub-agent")
 
 
@@ -53,7 +57,11 @@ def parse_timestamp(value):
 
 
 def parse_log(path):
-    """Tool calls, whether the last answer ended the turn, earliest timestamp."""
+    """Tool calls, whether the agent finished, earliest timestamp.
+
+    Calls are kept whole; only the table shortens them, so a diff fetched at
+    the end of a long command line still counts as evidence.
+    """
     calls, done, first = [], False, None
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -61,19 +69,27 @@ def parse_log(path):
                 entry = json.loads(line)
             except ValueError:
                 continue
+            if not isinstance(entry, dict):
+                continue
             stamp = parse_timestamp(entry.get("timestamp")) if entry.get("timestamp") else None
             if stamp is not None and (first is None or stamp < first):
                 first = stamp
             if entry.get("type") == "user":
                 done = False
-            message = entry.get("message") or {}
+            message = entry.get("message")
+            if not isinstance(message, dict):
+                continue
             content = message.get("content")
             if entry.get("type") != "assistant" or not isinstance(content, list):
                 continue
             done = message.get("stop_reason") == "end_turn"
             for block in content:
                 if isinstance(block, dict) and block.get("type") == "tool_use":
-                    tool_input = block.get("input") or {}
+                    if block.get("name") == HAND_BACK:
+                        done = True
+                    tool_input = block.get("input")
+                    if not isinstance(tool_input, dict):
+                        tool_input = {}
                     detail = (
                         tool_input.get("command")
                         or tool_input.get("file_path")
@@ -82,7 +98,7 @@ def parse_log(path):
                         or tool_input.get("pattern")
                         or ""
                     )
-                    calls.append("%s %s" % (block.get("name"), " ".join(str(detail).split())[:120]))
+                    calls.append("%s %s" % (block.get("name"), " ".join(str(detail).split())))
     return calls, done, first
 
 
@@ -194,9 +210,17 @@ def tree(agents, description):
     return _report(selected, selected[1:])
 
 
-def newest_child(agents, description):
+def newest_child(agents, description, exclude=()):
+    """The newest direct child, skipping children whose description starts
+    with one of `exclude` (the risk checklist runs beside the review runs)."""
     parent = _by_description(agents, description)
-    children = [a for a in agents if parent and a["parent"] == parent["id"]]
+    children = [
+        a
+        for a in agents
+        if parent
+        and a["parent"] == parent["id"]
+        and not any(str(a["description"] or "").startswith(e) for e in exclude)
+    ]
     if not children:
         return {"found": False, "agents": [], "diff_read": False}
     selected = subtree(agents, children[-1])
@@ -213,6 +237,9 @@ def main(argv=None):
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--tree")
     group.add_argument("--newest-child")
+    parser.add_argument(
+        "--exclude", action="append", default=[], help="skip children whose description starts with this"
+    )
     args = parser.parse_args(argv)
 
     agents = load(args.root, args.hours, args.session)
@@ -220,7 +247,7 @@ def main(argv=None):
         print(json.dumps(tree(agents, args.tree), indent=2, ensure_ascii=False))
         return
     if args.newest_child is not None:
-        print(json.dumps(newest_child(agents, args.newest_child), indent=2, ensure_ascii=False))
+        print(json.dumps(newest_child(agents, args.newest_child, args.exclude), indent=2, ensure_ascii=False))
         return
     if not agents:
         print("No agents in the last %g hours." % args.hours)

@@ -1,7 +1,7 @@
 ---
 name: submersion-review
-description: Submersion repository and its worktrees only. Code review of a pull request or branch with weighted findings (Critical / Medium / Low / Pre-existing), in the style of the Copilot review; never changes code. The review runs as a background agent with a fixed model. For a PR (number or link) the result is posted as a GitHub review with inline comments; a local branch is only reviewed. Triggers: "review the PR", "code review of PR", "review my branch", "/submersion-review".
-argument-hint: "[pr-number | pr-link | branch] [--repo owner/name] [--local-only] [--depth low|high|xhigh|max] [--model opus|sonnet|haiku|fable]"
+description: Submersion repository and its worktrees only. Code review of a pull request or branch with weighted findings (Critical / Medium / Low / Pre-existing), in the style of the Copilot review; never changes code. The review runs as a background agent with a fixed model. For a PR (number or link) the result is posted as a GitHub review with inline comments; a local branch is only reviewed. Without a target it reviews the branch of the worktree the conversation works in, and asks when that is unclear. Triggers: "review the PR", "code review of PR", "review my branch", "/submersion-review".
+argument-hint: "[pr-number | pr-link | branch | nothing: the current worktree's branch] [--repo owner/name] [--local-only] [--depth low|high|xhigh|max] [--model opus|sonnet|haiku|fable]"
 ---
 
 # Submersion review
@@ -37,9 +37,29 @@ Talk to GitHub only through REST endpoints under `repos/<REPO>/...` with
 5. **Repository `<REPO>`:** `submersion-app/submersion`, unless `--repo
    <owner/name>` or a PR link names another one (a fork, for a test PR).
 6. **Remote `<REMOTE>`:** `git -C <MAIN> remote -v`; the first remote whose URL
-   contains `<REPO>`. None: stop and tell the user.
-7. **Work folder `<WORK>`:** `<MAIN>` for a PR; for a branch or no target,
-   `git rev-parse --show-toplevel` in the current folder.
+   ends in `/<REPO>` or `:<REPO>`, with or without `.git` (a plain substring
+   match would also take `<REPO>-something`). None: stop and tell the user.
+7. **Work folder `<WORK>`:** `<MAIN>` for a PR. For a named branch, the
+   worktree that has it checked out (`git -C <MAIN> worktree list --porcelain`,
+   the `worktree` line before `branch refs/heads/<branch>`); the session may sit
+   in the main folder while the work happens in a worktree. The branch is not
+   checked out anywhere: stop and say so. No target: see "Without a target"
+   below.
+
+### Without a target
+
+Find out what the user means before anything starts, in this order:
+
+1. The current folder is a worktree on a branch other than `main`: review that
+   branch there.
+2. The conversation has been working on a branch or in a worktree (files
+   edited, commits made there): review that one.
+3. Otherwise, or when 1 and 2 point to different places: list the worktrees
+   (`git -C <MAIN> worktree list`) with their branches and ask which one to
+   review, or whether a PR is meant. Never review `main` against itself.
+
+Say in one line which branch and folder will be reviewed when the review
+starts.
 8. **Language `<LANG>`:** the language the user writes in.
 
 ## 2. Start the review
@@ -52,21 +72,29 @@ Talk to GitHub only through REST endpoints under `repos/<REPO>/...` with
 2. Start the review agent with the Agent tool:
    - `subagent_type: general-purpose`, `model: opus` (always, whatever the
      session's model, so every review is run the same way), in the background
-   - `description: "PR review <target>"`
+   - `description: "PR review <target> <HHMM>"`, with the current time, so two
+     reviews of the same target never read each other's logs
    - prompt: "Read `<SKILL>/workflow.md` and follow it exactly. Target:
      <PR number or branch>. Arguments: <--depth/--model or none>. Your
-     description: PR review <target>. SKILL=<...> SCRIPTS=<...> PY=<...>
+     description: PR review <target> <HHMM>. SKILL=<...> SCRIPTS=<...> PY=<...>
      MAIN=<...> REPO=<...> REMOTE=<...> WORK=<...> LANG=<...>"
-3. Tell the user briefly: started, expected duration (depth `low`: about 1 to
+3. Tell the user briefly: which branch in which folder (or which PR) is
+   reviewed, that uncommitted changes are not part of it, the expected duration (depth `low`: about 1 to
    2 minutes, `high`: about 4 to 6, an extra `xhigh` pass: about 10 more) and
    that they can ask for the status.
+
+The review agent writes outside the repository: the system temp folder, the
+result folder `<config>/submersion-review/` and, for an extra pass on a PR, a
+worktree next to the main folder. A background agent cannot ask for
+permission; if a write is refused, it reports the problem and the review
+ends as incomplete.
 
 ## 3. While it runs
 
 - Wait for the notification; do not poll with `sleep`.
 - When the user asks for the status, or the expected duration is exceeded
   more than twice: run `<PY> -I <SCRIPTS>/agent_status.py --hours 1` and
-  explain the rows for "PR review <target>" and its sub-agents: working,
+  explain the rows for "PR review <target> <HHMM>" and its sub-agents: working,
   waiting on sub-agent (not stuck), done, or silent since, with the last step.
   Silent for more than 10 minutes: offer to stop it.
 
@@ -96,8 +124,11 @@ Talk to GitHub only through REST endpoints under `repos/<REPO>/...` with
    has changed since.
 2. Build the payload: `<PY> -I <SCRIPTS>/post_review.py <result_file>`.
    It never includes pre-existing findings or points already raised.
-3. It reports a PROBLEM (personal data, tool attribution): do not send; show
-   the problem and offer the text to copy (point 5).
+   Exit code 2 ("Nothing to post"): send nothing, not even an older payload
+   file of the same name.
+3. It reports a PROBLEM (personal data, tool attribution, no full head SHA):
+   do not send, and do not offer the text for pasting either. Show the
+   problem; the user decides whether the finding is reworded or left out.
 4. Send:
    `gh api repos/<REPO>/pulls/<n>/reviews --method POST --input <result_file without .json>.payload.json`
    Then check with `gh api "repos/<REPO>/pulls/<n>/reviews?per_page=100"` and

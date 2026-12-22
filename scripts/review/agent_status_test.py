@@ -65,6 +65,21 @@ class ParseLogTest(unittest.TestCase):
         self.assertTrue(done)
         self.assertAlmostEqual(first, status.parse_timestamp("2026-12-22T10:00:00.000Z"))
 
+    def test_hand_back_finishes(self):
+        path = self._log([assistant([("SubagentHandback", {})])])
+        self.assertTrue(status.parse_log(path)[1])
+
+    def test_long_commands_are_kept_whole(self):
+        command = "cd " + "x" * 200 + " && git diff a...b"
+        path = self._log([assistant([("Bash", {"command": command})])])
+        self.assertEqual(status.parse_log(path)[0], ["Bash " + command])
+
+    def test_odd_lines_are_skipped(self):
+        path = self._log(
+            [[], {"type": "assistant", "message": "text"}, assistant([("Bash", "not a dict")])]
+        )
+        self.assertEqual(status.parse_log(path)[0], ["Bash "])
+
     def test_a_new_user_turn_reopens(self):
         path = self._log([assistant(stop="end_turn"), user()])
         self.assertFalse(status.parse_log(path)[1])
@@ -123,6 +138,15 @@ class TreeTest(unittest.TestCase):
         out = status.newest_child(self.agents, "PR review 12")
         self.assertEqual([a["id"] for a in out["agents"]], ["w2x", "cr2x"])
         self.assertTrue(out["diff_read"])
+
+    def test_newest_child_skips_excluded_descriptions(self):
+        self.agents.append(agent("chk", parent="r", description="Risk checklist 12"))
+        out = status.newest_child(self.agents, "PR review 12", exclude=["Risk checklist"])
+        self.assertEqual(out["agents"][0]["id"], "w2x")
+
+    def test_diff_fetched_through_the_api(self):
+        self.agents[4]["calls"] = ['Bash gh api -H "Accept: application/vnd.github.diff" repos/o/n/pulls/12']
+        self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
 
     def test_newest_child_without_a_diff(self):
         agents = self.agents[:3]

@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -15,6 +16,8 @@ _spec = importlib.util.spec_from_file_location(
 )
 depth = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(depth)
+
+SUBMODULE = "packages/libdivecomputer_plugin/third_party/libdivecomputer"
 
 
 def entry(path, additions=1, deletions=0, patch="@@ -1 +1 @@\n+x"):
@@ -32,11 +35,15 @@ class ClassifyTest(unittest.TestCase):
             "lib/core/database/database.g.dart",
             "lib/x.freezed.dart",
             "test/x.mocks.dart",
+            "lib/x.generated.dart",
+            "packages/p/android/src/main/kotlin/Api.g.kt",
+            "packages/p/ios/Classes/Api.g.swift",
+            "packages/p/windows/api.g.cc",
             "linux/flutter/generated_plugin_registrant.cc",
             "macos/Flutter/GeneratedPluginRegistrant.swift",
             "pubspec.lock",
             "drift_schemas/drift_schema_v3.json",
-            "lib/l10n/app_localizations_de.dart",
+            "lib/l10n/arb/app_localizations_de.dart",
         ):
             with self.subTest(path=path):
                 self.assertEqual(depth.classify(path), "generated")
@@ -46,17 +53,26 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(depth.classify("test/features/a_test.dart"), "test")
         self.assertEqual(depth.classify("integration_test/app_test.dart"), "test")
         self.assertEqual(depth.classify("packages/p/test/a_test.dart"), "test")
+        self.assertEqual(depth.classify("scripts/review/post_review_test.py"), "test")
         self.assertEqual(depth.classify("docs/README.md"), "docs")
         self.assertEqual(depth.classify("README.md"), "docs")
 
     def test_hand_written_code(self):
         for path in (
             "lib/features/dive_log/dive.dart",
+            "lib/l10n/l10n_extension.dart",
             "android/app/src/main/kotlin/Main.kt",
-            "ios/Runner/AppDelegate.swift",
+            "android/app/src/main/AndroidManifest.xml",
+            "ios/Runner/Info.plist",
+            "ios/Podfile",
+            "ios/fastlane/Fastfile",
+            "linux/CMakeLists.txt",
+            "ios/Runner.xcodeproj/project.pbxproj",
+            "packages/libdivecomputer_plugin/patches/0001-fix.patch",
             "scripts/review/review_depth.py",
             ".github/workflows/ci.yaml",
             "android/app/build.gradle",
+            SUBMODULE,
         ):
             with self.subTest(path=path):
                 self.assertEqual(depth.classify(path), "code")
@@ -65,10 +81,33 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(depth.classify("assets/icon.png"), "other")
 
 
+class SubmodulePathsTest(unittest.TestCase):
+    def test_reads_gitmodules(self):
+        with tempfile.TemporaryDirectory() as root:
+            with open(os.path.join(root, ".gitmodules"), "w", encoding="utf-8") as fh:
+                fh.write('[submodule "a"]\n\tpath = third_party/a\n\turl = x\n')
+            self.assertEqual(depth.submodule_paths(root), {"third_party/a"})
+
+    def test_missing_file(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(depth.submodule_paths(root), set())
+
+    def test_this_repository(self):
+        self.assertIn(SUBMODULE, depth.SUBMODULES)
+
+
 class ChangedLinesTest(unittest.TestCase):
     def test_keeps_added_and_removed_lines_without_headers(self):
         patch = "--- a/x\n+++ b/x\n@@ -1,2 +1,2 @@\n-old\n+new\n context"
         self.assertEqual(depth.changed_lines(patch), ["old", "new"])
+
+    def test_lines_that_look_like_headers_inside_a_hunk(self):
+        patch = "@@ -1,2 +1,2 @@\n--- a removed rule\n+++ an added marker"
+        self.assertEqual(depth.changed_lines(patch), ["-- a removed rule", "++ an added marker"])
+
+    def test_headers_of_a_second_file(self):
+        patch = "@@ -1 +1 @@\n+a\ndiff --git a/y b/y\n--- a/y\n+++ b/y\n@@ -1 +1 @@\n-b"
+        self.assertEqual(depth.changed_lines(patch), ["a", "b"])
 
     def test_missing_patch(self):
         self.assertEqual(depth.changed_lines(None), [])
@@ -83,9 +122,7 @@ class ToIntTest(unittest.TestCase):
 
 class SummarizeTest(unittest.TestCase):
     def test_no_code_means_low(self):
-        result = depth.summarize(
-            [entry("test/a_test.dart", 40), entry("docs/a.md", 10)]
-        )
+        result = depth.summarize([entry("test/a_test.dart", 40), entry("docs/a.md", 10)])
         self.assertEqual(result["code_lines"], 0)
         self.assertEqual(result["depth"], "low")
         self.assertEqual(result["files_total"], 2)
@@ -96,17 +133,33 @@ class SummarizeTest(unittest.TestCase):
         self.assertEqual(result["code_files"], 2)
         self.assertEqual(result["depth"], "high")
 
-    def test_native_by_extension_and_by_channel(self):
+    def test_manifest_only_change_is_high(self):
+        result = depth.summarize([entry("android/app/src/main/AndroidManifest.xml")])
+        self.assertEqual(result["depth"], "high")
+
+    def test_native_by_path(self):
         result = depth.summarize(
             [
                 entry("ios/Runner/Plugin.swift"),
-                entry("lib/bridge.dart", patch="+const c = MethodChannel('x');"),
-                entry("lib/plain.dart", patch="+final a = 1;"),
+                entry("packages/libdivecomputer_plugin/patches/0001-fix.patch"),
+                entry("packages/libdivecomputer_plugin/pigeons/api.dart"),
+                entry(SUBMODULE, patch=None),
             ]
         )
+        self.assertEqual(len(result["risk_fixed"]["native"]), 4)
+
+    def test_native_boundary_in_dart_only(self):
+        cases = {
+            "lib/channel.dart": "+const c = MethodChannel('x');",
+            "lib/invoke.dart": "+  await _channel.invokeMethod('start');",
+            "lib/ffi.dart": "+import 'dart:ffi';",
+            "lib/plain.dart": "+final a = 1;",
+            "scripts/x.py": "+# mentions MethodChannel in a script",
+        }
+        result = depth.summarize([entry(p, patch="@@ -1 +1 @@\n" + t) for p, t in cases.items()])
         self.assertEqual(
-            result["risk_fixed"]["native"],
-            ["ios/Runner/Plugin.swift", "lib/bridge.dart"],
+            sorted(result["risk_fixed"]["native"]),
+            ["lib/channel.dart", "lib/ffi.dart", "lib/invoke.dart"],
         )
 
     def test_schema_by_pattern_in_dart_only(self):
@@ -114,31 +167,40 @@ class SummarizeTest(unittest.TestCase):
             "lib/t.dart": "+class Dives extends Table {",
             "lib/m.dart": "+  await customStatement('ALTER TABLE dives ADD x');",
             "lib/i.dart": "+ CREATE UNIQUE INDEX idx ON t(a)",
+            "lib/tr.dart": "+ CREATE TRIGGER log_insert AFTER INSERT ON dives",
+            "lib/tmp.dart": "+ CREATE TEMP TABLE scratch (a)",
             "lib/v.dart": "+    if (from < 42) {",
             "lib/s.dart": "+  int get schemaVersion => 43;",
+            "lib/plain.dart": "+  final table = 'dives';",
             "scripts/x.py": "+# ALTER TABLE in a comment of a script",
         }
-        result = depth.summarize([entry(p, patch=t) for p, t in cases.items()])
+        result = depth.summarize([entry(p, patch="@@ -1 +1 @@\n" + t) for p, t in cases.items()])
         self.assertEqual(
             sorted(result["risk_fixed"]["schema"]),
-            ["lib/i.dart", "lib/m.dart", "lib/s.dart", "lib/t.dart", "lib/v.dart"],
+            ["lib/i.dart", "lib/m.dart", "lib/s.dart", "lib/t.dart", "lib/tmp.dart", "lib/tr.dart", "lib/v.dart"],
         )
 
     def test_any_change_under_migrations_counts(self):
         result = depth.summarize(
-            [entry("lib/core/database/migrations/v44.dart", patch="+// data fix")]
+            [entry("lib/core/database/migrations/v44.dart", patch="@@ -1 +1 @@\n+// data fix")]
         )
-        self.assertEqual(
-            result["risk_fixed"]["schema"], ["lib/core/database/migrations/v44.dart"]
-        )
+        self.assertEqual(result["risk_fixed"]["schema"], ["lib/core/database/migrations/v44.dart"])
 
-    def test_file_without_patch_is_reported(self):
-        result = depth.summarize([entry("lib/huge.dart", 5000, 0, patch=None)])
-        self.assertEqual(result["no_patch"], ["lib/huge.dart"])
+    def test_dart_file_without_patch_is_an_unknown_risk(self):
+        result = depth.summarize(
+            [entry("lib/huge.dart", 5000, 0, patch=None), entry("android/big.xml", 900, 0, patch=None)]
+        )
+        self.assertEqual(result["no_patch"], ["lib/huge.dart", "android/big.xml"])
+        self.assertEqual(result["risk_unknown"], ["lib/huge.dart"])
 
     def test_malformed_entries_are_skipped(self):
-        result = depth.summarize(["oops", {"additions": 3}, entry("lib/a.dart")])
-        self.assertEqual(result["code_files"], 1)
+        result = depth.summarize(
+            ["oops", {"additions": 3}, {"filename": 7}, entry("lib/a.dart", patch=["x"]), entry("lib/b.dart")]
+        )
+        self.assertEqual(result["code_files"], 2)
+
+    def test_truncated_is_passed_on(self):
+        self.assertTrue(depth.summarize([], truncated=True)["truncated"])
 
 
 class FilesFromPrTest(unittest.TestCase):
@@ -150,11 +212,16 @@ class FilesFromPrTest(unittest.TestCase):
             calls.append(args)
             return json.dumps(pages[len(calls) - 1])
 
-        files = depth.files_from_pr("12", "owner/name", run=fake_run)
+        files, truncated = depth.files_from_pr("12", "owner/name", run=fake_run)
         self.assertEqual(len(files), 101)
-        self.assertEqual(
-            calls[1], ["gh", "api", "repos/owner/name/pulls/12/files?per_page=100&page=2"]
-        )
+        self.assertFalse(truncated)
+        self.assertEqual(calls[1], ["gh", "api", "repos/owner/name/pulls/12/files?per_page=100&page=2"])
+
+    def test_marks_a_list_cut_off_at_the_limit(self):
+        full = json.dumps([entry("lib/a.dart")] * 100)
+        files, truncated = depth.files_from_pr("12", "o/n", run=lambda args: full)
+        self.assertEqual(len(files), 3000)
+        self.assertTrue(truncated)
 
     def test_unexpected_answer_raises(self):
         with self.assertRaises(ValueError):
@@ -163,14 +230,47 @@ class FilesFromPrTest(unittest.TestCase):
 
 class FilesFromGitTest(unittest.TestCase):
     def test_reads_numstat_and_patches(self):
+        seen = []
+
         def fake_run(args):
-            if args[:2] == ["diff", "--numstat"]:
-                return "3\t1\tlib/a.dart\n-\t-\tassets/b.png\nbad line\n"
+            seen.append(args)
+            if "--numstat" in args:
+                return "3\t1\tlib/a.dart\0-\t-\tassets/b.png\0bad\0"
             return "+patch of %s" % args[-1]
 
         files = depth.files_from_git("main...HEAD", run=fake_run)
         self.assertEqual([f["filename"] for f in files], ["lib/a.dart", "assets/b.png"])
         self.assertEqual(files[0]["patch"], "+patch of lib/a.dart")
+        self.assertIn("--no-renames", seen[0])
+        self.assertIn("-z", seen[0])
+
+    def test_a_real_repository(self):
+        with tempfile.TemporaryDirectory() as repo:
+            def git(*args):
+                subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True)
+
+            git("init", "-q")
+            git("config", "user.email", "test@example.org")
+            git("config", "user.name", "test")
+            os.makedirs(os.path.join(repo, "android"))
+            with open(os.path.join(repo, "android", "Main.kt"), "w", encoding="utf-8") as fh:
+                fh.write("fun a() = 1\n" * 20)
+            git("add", ".")
+            git("commit", "-q", "-m", "a")
+            git("mv", "android/Main.kt", "android/Start.kt")
+            with open(os.path.join(repo, "android", "Start.kt"), "a", encoding="utf-8") as fh:
+                fh.write("fun b() = 2\n")
+            git("add", ".")
+            git("commit", "-q", "-m", "b")
+            cwd = os.getcwd()
+            os.chdir(repo)
+            try:
+                files = depth.files_from_git("HEAD~1...HEAD")
+            finally:
+                os.chdir(cwd)
+        names = sorted(f["filename"] for f in files)
+        self.assertEqual(names, ["android/Main.kt", "android/Start.kt"])
+        self.assertEqual(depth.summarize(files)["risk_fixed"]["native"], ["android/Main.kt", "android/Start.kt"])
 
 
 class MainTest(unittest.TestCase):
@@ -187,10 +287,27 @@ class MainTest(unittest.TestCase):
         self.assertEqual(json.loads(out)["code_lines"], 4)
 
     def test_pr_mode_uses_the_given_repo(self):
-        with mock.patch.object(depth, "files_from_pr", return_value=[]) as fetch:
+        with mock.patch.object(depth, "files_from_pr", return_value=([], False)) as fetch:
             with mock.patch("builtins.print"):
                 depth.main(["--pr", "7", "--repo", "a/b"])
         fetch.assert_called_once_with("7", "a/b")
+
+    def test_a_failing_command_names_its_error(self):
+        error = subprocess.CalledProcessError(1, ["gh", "api", "x"], stderr="HTTP 502")
+        with mock.patch.object(depth, "files_from_pr", side_effect=error):
+            with self.assertRaises(SystemExit) as raised:
+                depth.main(["--pr", "7"])
+        self.assertIn("HTTP 502", str(raised.exception.code))
+
+    def test_pr_and_git_together_are_refused(self):
+        with mock.patch("sys.stderr"):
+            with self.assertRaises(SystemExit):
+                depth.main(["--pr", "7", "--git", "a...b"])
+
+    def test_empty_value_is_refused(self):
+        with mock.patch("sys.stderr"):
+            with self.assertRaises(SystemExit):
+                depth.main(["--pr", ""])
 
 
 if __name__ == "__main__":

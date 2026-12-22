@@ -57,13 +57,20 @@ Before anything else, for the final check:
   (for example in a cloud session): "own PR: unknown", treat it like someone
   else's PR; not a problem for the status.
 - Branch or no target: in `<WORK>` against `git merge-base <REMOTE>/main HEAD`.
-- Record the head commit.
+  `git -C <WORK> status --porcelain` not empty: only committed work is
+  reviewed; say so in the report under Details.
+- Record the head commit as the full 40-character SHA (`head`); `<head7>` is
+  its first seven characters.
+- `<slug>`: the PR number, or the branch name with every `/` replaced by `-`.
+  Use it wherever a file or folder name needs the target.
 
 ## 2. Depth and model
 
 - PR: `<PY> -I <SCRIPTS>/review_depth.py --pr <n> --repo <REPO>`
 - Branch: `cd <WORK> && <PY> -I <SCRIPTS>/review_depth.py --git <base>...HEAD`
 - Depth: `low` when no line of code changed, otherwise `high`.
+- `truncated: true` (more than 3,000 files): report it as a problem, status
+  `partial`.
 
 Model of the review runs (the only place with this mapping):
 
@@ -79,16 +86,18 @@ both as user-selected.
 ## 3. Risk checklist
 
 Save the diff to a temporary file with a name unique to this run,
-`<temp>/submersion-review-<target>-<head7>.diff` (remember it for the final check):
+`<temp>/submersion-review-<slug>-<head7>.diff` (remember it for the final check):
 
 - PR: `gh api -H "Accept: application/vnd.github.diff" repos/<REPO>/pulls/<n> > <file>`
   (GitHub refuses very large diffs; then report the problem and evaluate the
   checklist with the fixed detections only)
 - Branch: `git -C <WORK> diff <base>...HEAD > <file>`
 
-Fixed detections from `review_depth.py`: schema/migration, native code. For the
+Fixed detections from `review_depth.py`: schema/migration, native code. Files
+in `risk_unknown` (Dart files without a patch, so they could not be scanned)
+count as a yes as well. For the
 other questions start an agent (`subagent_type: general-purpose`,
-`model: sonnet`) that reads the diff file and returns only JSON: per question
+`model: sonnet`, `description: "Risk checklist <slug>"`) that reads the diff file and returns only JSON: per question
 `answer` (yes/no), `reason`, `files`, plus `status`, `problems`, `evidence`
 (number of lines read):
 
@@ -137,17 +146,23 @@ Arguments:
   `https://github.com/<REPO>/pull/<n>` for another `<REPO>`, the branch for a
   branch.
 - Extra run on risk: `xhigh --include-nits --include-pre-existing --max-findings all <paths>`.
-  For a PR it needs the files as they are in the PR:
-  `git -C <MAIN> fetch <REMOTE> pull/<n>/head:review-<n>-tmp`, then
-  `git -C <MAIN> worktree add <MAIN>-review-<n> review-<n>-tmp` (a sibling of
-  the main folder), and review there. For a branch, review in `<WORK>`.
+  For a PR it needs the files as they are in the PR. Branch and folder carry
+  the head and the time, so a run that was cut short or one running in
+  parallel never gets in the way (`<stamp>`: `HHMMSS` now):
+  `git -C <MAIN> fetch <REMOTE> +pull/<n>/head:review-<n>-<head7>-<stamp>`, then
+  `git -C <MAIN> worktree add <MAIN>-review-<n>-<head7>-<stamp> review-<n>-<head7>-<stamp>`
+  (a sibling of the main folder). Record both names for the final check.
+  Pass the paths as absolute paths inside that folder
+  (`<MAIN>-review-<n>-<head7>-<stamp>/<path>`): `/code-review` runs where you
+  are, so repository-relative paths would review the main folder's version.
+  For a branch, use absolute paths inside `<WORK>`.
 
 Evidence from the logs, after every run:
 
-`<PY> -I <SCRIPTS>/agent_status.py --hours 1 --newest-child "<your description>"`
+`<PY> -I <SCRIPTS>/agent_status.py --hours 1 --newest-child "<your description>" --exclude "Risk checklist"`
 
-It returns the sub-agent you started last (the `/code-review` agent or the
-wrapper) with its own sub-agents, as JSON. What counts:
+It returns the sub-agent you started last apart from the checklist (the
+`/code-review` agent or the wrapper) with its own sub-agents, as JSON. What counts:
 
 - `diff_read: true`: the diff was fetched there (`gh pr diff`, `git diff`, ...).
   Only then does "(none)" mean "no findings"; put the evidence in `evidence`
@@ -191,18 +206,18 @@ belong in `comment`.
 ## 7. Already reported
 
 For a PR, read the existing comments page by page:
-`gh api "repos/<REPO>/pulls/<n>/comments?per_page=100&page=<n>"`,
+`gh api "repos/<REPO>/pulls/<n>/comments?per_page=100&page=<p>"`,
 likewise `.../pulls/<n>/reviews` and `.../issues/<n>/comments`.
 Mark findings that are already there with `already_reported: true`.
 
 ## 8. Result file
 
 For every finding, check whether its line is on the right-hand side of the
-diff (`in_diff`). Write `<config>/submersion-review/<n or branch>-<head7>.json`,
+diff (`in_diff`). Write `<config>/submersion-review/<slug>-<head7>.json`,
 where `<config>` is `$CLAUDE_CONFIG_DIR`, else `~/.claude` (create the folder
 when needed):
 
-- `pr`, `head`, `depth`, `depth_user_selected`, `model` (the model ID the main
+- `pr`, `head` (full SHA), `depth`, `depth_user_selected`, `model` (the model ID the main
   run reported), `model_user_selected`, `files_changed`, `xhigh_files`
 - `findings`: a list ordered by weight (Critical, Medium, Low, Pre-existing),
   so its numbers match the report, with `path`, `line`, `severity` (as given by
@@ -211,13 +226,20 @@ when needed):
 
 ## 9. Final check
 
-Run the three commands of step 0 again and compare. Everything new comes from
-this run (also from `/code-review`, which can create refs with `git fetch`)
-and is removed:
+Run the three commands of step 0 again and compare. Other sessions work on
+the same repository at the same time, so something new is not necessarily
+from this run. Remove only what this run provably created:
 
-- a new worktree: `git -C <MAIN> worktree remove --force <path>`
-- a new `review*` branch: `git -C <MAIN> branch -D <name>`
-- a new ref under `refs/remotes/review/`: `git -C <MAIN> update-ref -d <ref>`
+- the worktree from step 4, by the exact name you recorded:
+  `git -C <MAIN> worktree remove --force <path>`
+- the branch from step 4, by the exact name you recorded:
+  `git -C <MAIN> branch -D <name>`
+- new refs under `refs/remotes/review/` whose name contains this target's
+  `<slug>` (`/code-review` creates them with `git fetch`):
+  `git -C <MAIN> update-ref -d <ref>`
+
+Any other new worktree or branch belongs to another session: never remove it,
+only mention it in `evidence`.
 
 Also delete every temporary file this run created (for example the diff file of
 step 3); only those, no other files in the temp folder.

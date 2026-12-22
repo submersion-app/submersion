@@ -58,11 +58,13 @@ the assistant's version.
 ### Counting
 
 - Counted: added plus deleted lines in hand-written code (`.dart`, native
-  code, scripts, workflows, build files).
-- Not counted: tests (`test/`, `integration_test/`), generated files
-  (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart`, `lib/l10n/*.dart`, plugin
-  registrants, `*.lock`, `drift_schemas/`), translations (`*.arb`), docs
-  (`*.md`, `docs/`).
+  code, scripts, workflows, build and platform files such as manifests,
+  `Info.plist`, `Podfile`, `CMakeLists.txt`, the libdivecomputer patches and
+  the submodule pointer).
+- Not counted: tests (`test/`, `integration_test/`, `*_test.*`), generated
+  files (`*.g.*` including Pigeon output, `*.freezed.dart`, `*.mocks.dart`,
+  `lib/l10n/arb/app_localizations*.dart`, plugin registrants, `*.lock`,
+  `drift_schemas/`), translations (`*.arb`), docs (`*.md`, `docs/`).
 
 ### Rules
 
@@ -111,10 +113,12 @@ extra run does not flip between runs; a cheaper model answers the rest.
 | Does a **calculation** of deco, gas, depth, pressure or time values change (not display or unit conversion)? | model |
 | Is stored data deleted, overwritten or merged? | model |
 | Are external files or devices read (import, parser, Bluetooth)? | model |
-| Is there native code or a platform channel? | fixed: file extensions, `MethodChannel`/`EventChannel`/`BasicMessageChannel` |
+| Is there native code or a boundary to it? | fixed: file extensions, libdivecomputer patches, the submodule pointer, `pigeons/`; in Dart files platform channels, `invokeMethod`, `dart:ffi`, Pigeon annotations |
 | Does work run concurrently or in background isolates? | model |
 | Is it about encryption, credentials or backup? | model |
 
+- GitHub leaves out the patch of very large files. A Dart file like that
+  cannot be scanned and goes to the extra run instead of being skipped.
 - Most migrations here run SQL through `customStatement()`, so Drift keywords
   alone miss them. The migrations folder counts whole because data-only
   migrations carry no schema keyword; this is the one deliberate path rule.
@@ -178,7 +182,9 @@ Automated review · 8 changed files · 5 comments (1 Critical, 3 Medium, 1 Low) 
 ```
 
 A model or depth chosen by the user is marked `(user-selected)`. The model is
-named so readers know what produced the review. This touches the attribution
+named so readers know what produced the review, by family and version only
+(`opus-5-5`): the vendor prefix of the model ID is dropped, and the pre-send
+check covers the header as well. This touches the attribution
 rule in `CLAUDE.md`; the switch `MODEL_IN_HEADER` in `SKILL.md` (on by default)
 removes it, and the maintainer decides which way it goes.
 
@@ -205,10 +211,13 @@ pre-existing as a plain quote, the checklist in a compact table, details last.
   whether it is working, waiting on a sub-agent, done or silent, with its
   last step. The skill gives an expected duration and checks the status when
   it is clearly exceeded.
-- **Final check:** the review agent records worktrees, `review*` branches and
-  `refs/remotes/review/` before it starts and removes whatever is new
-  afterwards, including refs `/code-review` itself creates, and its temporary
-  files. Nothing that existed before is touched.
+- **Final check:** the review agent removes the worktree and branch it
+  created, by the exact names it recorded, the refs `/code-review` created for
+  this target, and its temporary files. Other sessions work on the same
+  repository at the same time, so anything else that appeared during the run
+  is left alone. Helper branches and folders carry the head commit and the
+  time, so a run that was cut short or one running in parallel never collides
+  with another.
 
 ## Portability
 
@@ -236,8 +245,9 @@ The skill runs on other machines and in cloud sessions:
 | `scripts/review/post_review.py` | review payload and pre-send check; never sends |
 | `scripts/review/agent_status.py` | agent status and diff evidence from the logs |
 
-`.gitignore` ignores `.claude/*` except `.claude/skills/`, so local assistant
-state stays out of the repository and project skills are shared.
+`.gitignore` ignores `.claude/` folders everywhere except `.claude/skills/` at
+the top, so local assistant state stays out of the repository and project
+skills are shared.
 
 ## Open points
 

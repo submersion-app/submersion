@@ -15,12 +15,15 @@ turns them into the payload for `POST repos/OWNER/NAME/pulls/N/reviews`:
 * pre-existing findings and points other reviewers already raised are never
   posted;
 * a header line in the style of the Copilot review that names the depth
-  and, unless --without-model is given, the model.
+  and, unless --without-model is given, the model. The model is named by
+  family and version only (`opus-5-5`), without the vendor prefix of its ID.
 
 Sending is left to the caller (`gh api ... --input <payload>`), so the
 skill can show what will be posted and stop on a problem. Every comment is
-checked for text that must not reach GitHub in this project: tool
-attribution, local home paths, e-mail addresses and bare @mentions.
+checked, header included, for text that must not reach GitHub in this
+project: tool attribution, local home paths, e-mail addresses and bare
+@mentions. The repository's instruction file is named `CLAUDE.md`, so a
+reference to that file is allowed.
 
 Usage:
   post_review.py RESULT.json [--only 1,3] [--without-model] [--as-text]
@@ -39,14 +42,31 @@ from pathlib import Path
 
 WEIGHTS = ("Critical", "Medium", "Low")
 FORBIDDEN = re.compile(
-    r"(claude|anthropic|generated (with|by)|co-authored|[A-Za-z]:\\Users|/Users/|"
+    r"(\bclaude\b(?!\.md)|\banthropic\b|co-authored-by|[A-Za-z]:\\Users\\|/Users/|/home/[^/\s]+/|"
     r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|(?<![\w`])@[A-Za-z])",
     re.IGNORECASE,
 )
+SHA = re.compile(r"^[0-9a-f]{40}$")
+# Model IDs carry the vendor name as a prefix; the header names the model
+# by family and version only.
+VENDOR_PREFIX = re.compile(r"^[a-z]+-(?=(opus|sonnet|haiku|fable)\b)", re.IGNORECASE)
+
+
+def model_name(model_id):
+    return VENDOR_PREFIX.sub("", str(model_id))
+
+
+def weight_of(finding):
+    """The weight in its canonical spelling, or None."""
+    value = str(finding.get("weight") or "").strip().lower()
+    for weight in WEIGHTS + ("Pre-existing",):
+        if weight.lower() == value:
+            return weight
+    return None
 
 
 def comment_body(finding):
-    head = "**%s**" % finding["weight"]
+    head = "**%s**" % weight_of(finding)
     if finding.get("raised"):
         head += " (raised from %s: %s)" % (finding["severity"], finding["raised"])
     return "%s: %s\n\nExample: %s" % (head, finding["comment"], finding["example"])
@@ -57,7 +77,7 @@ def _plural(count, word):
 
 
 def header(result, selected, with_model=True):
-    counts = {w: sum(1 for f in selected if f["weight"] == w) for w in WEIGHTS}
+    counts = {w: sum(1 for f in selected if weight_of(f) == w) for w in WEIGHTS}
     text = "Automated review · %s · %s (%d Critical, %d Medium, %d Low)" % (
         _plural(result["files_changed"], "changed file"),
         _plural(len(selected), "comment"),
@@ -67,7 +87,7 @@ def header(result, selected, with_model=True):
     )
     if with_model:
         text += " · model: %s%s" % (
-            result["model"],
+            model_name(result["model"]),
             " (user-selected)" if result.get("model_user_selected") else "",
         )
     text += " · depth: %s%s" % (
@@ -85,7 +105,7 @@ def build(result, only=None, with_model=True):
         raise ValueError("result file has no list of findings")
     selected, inline, outside = [], [], []
     for number, finding in enumerate(findings, 1):
-        if finding.get("weight") not in WEIGHTS or finding.get("already_reported"):
+        if weight_of(finding) not in WEIGHTS or finding.get("already_reported"):
             continue
         if only is not None and number not in only:
             continue
@@ -134,13 +154,19 @@ def main(argv=None):
     if not built["selected"]:
         print("Nothing to post.")
         return 2
-    found = problems([c["body"] for c in built["inline"]] + built["outside"])
+    if not SHA.match(str(result.get("head", ""))):
+        print("PROBLEM: head is not a full commit SHA: %r" % result.get("head"))
+        return 1
+    found = problems([built["body"]] + [c["body"] for c in built["inline"]])
 
     if args.as_text:
-        print(as_text(built))
+        # Text with a problem is not handed out for pasting either.
         for problem in found:
-            print("PROBLEM:", problem, file=sys.stderr)
-        return 1 if found else 0
+            print("PROBLEM:", problem)
+        if found:
+            return 1
+        print(as_text(built))
+        return 0
 
     payload = {
         "commit_id": result["head"],
