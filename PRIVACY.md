@@ -195,9 +195,12 @@ keychain and are never sent to Submersion.
 
 ## Health Data
 
-On iOS, Submersion can optionally read dive workout data from Apple HealthKit. This data is:
+On iOS, Submersion can optionally read dive workout data from Apple HealthKit
+and write Submersion-created dive workouts with active energy. This data is:
 
-- **Read-only** — Submersion reads existing dive workouts but does not write to HealthKit
+- **Scoped** — Submersion reads existing dive workouts and, when the diver
+  enables export, writes only its own underwater-diving workout and active
+  energy records
 - **Never transmitted off device** — HealthKit data stays on your device
 - **Never shared with third parties**
 

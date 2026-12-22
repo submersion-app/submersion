@@ -14,6 +14,7 @@ import 'package:submersion/core/database/tables/dive_derived_metrics_tables.dart
 import 'package:submersion/core/database/tables/dive_plan_mission_tables.dart';
 import 'package:submersion/core/database/tables/dive_profile_tables.dart';
 import 'package:submersion/core/database/tables/dive_health_tables.dart';
+import 'package:submersion/core/database/tables/dive_energy_tables.dart';
 import 'package:submersion/core/database/tables/dive_tables.dart';
 import 'package:submersion/core/database/tables/diver_tables.dart';
 import 'package:submersion/core/database/tables/equipment_condition_tables.dart';
@@ -48,6 +49,7 @@ export 'package:submersion/core/database/tables/buddy_tables.dart';
 export 'package:submersion/core/database/tables/certification_currency_tables.dart';
 export 'package:submersion/core/database/tables/cylinder_tables.dart';
 export 'package:submersion/core/database/tables/dive_health_tables.dart';
+export 'package:submersion/core/database/tables/dive_energy_tables.dart';
 export 'package:submersion/core/database/tables/dive_lab_tables.dart';
 export 'package:submersion/core/database/tables/dive_plan_tables.dart';
 export 'package:submersion/core/database/tables/dive_deco_status_tables.dart';
@@ -182,6 +184,9 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TideRecords,
     // Apple Health readings per dive (v354, issue #637)
     DiveHealthRecords,
+    // Active energy candidates and HealthKit export receipts.
+    DiveEnergyRecords,
+    DiveEnergyExports,
     // Site-species junction
     SiteSpecies,
     SiteFeatures,
@@ -332,7 +337,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 379;
+  static const int currentSchemaVersion = 380;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1770,6 +1775,8 @@ class AppDatabase extends _$AppDatabase {
     // v379: diver_settings visibility and colour of the three Avelo profile
     // lines (issue #4664). Additive and defaulted; the floor does not move.
     379,
+    // v380: local active-energy candidates and HealthKit export receipts.
+    380,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

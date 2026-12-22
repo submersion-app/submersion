@@ -103,6 +103,20 @@ void main() {
     expect(nearLate!.weightKg, 84.0);
   });
 
+  test(
+    'entryAtOrBefore keeps a later measurement off historical dives',
+    () async {
+      await repository.createEntry(entry(DateTime(2024, 1, 1), 78.0));
+      await repository.createEntry(entry(DateTime(2026, 1, 1), 84.0));
+
+      final historical = await repository.entryAtOrBefore(
+        diverId,
+        DateTime(2025, 1, 1),
+      );
+      expect(historical!.weightKg, 78.0);
+    },
+  );
+
   test('updateEntry rewrites values', () async {
     final created = await repository.createEntry(
       entry(DateTime(2026, 1, 1), 82.0),

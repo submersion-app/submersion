@@ -73,6 +73,24 @@ class DiverWeightEntryRepository {
     return best;
   }
 
+  /// The latest measurement made on or before [at]. A later measurement is
+  /// never applied to a historical dive.
+  Future<DiverWeightEntry?> entryAtOrBefore(String diverId, DateTime at) async {
+    final rows =
+        await (_db.select(_db.diverWeightEntries)
+              ..where(
+                (t) =>
+                    t.diverId.equals(diverId) &
+                    t.measuredAt.isSmallerOrEqualValue(
+                      at.millisecondsSinceEpoch,
+                    ),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.measuredAt)])
+              ..limit(1))
+            .get();
+    return rows.isEmpty ? null : _mapRow(rows.first);
+  }
+
   Future<DiverWeightEntry> createEntry(DiverWeightEntry entry) async {
     try {
       final id = entry.id.isEmpty ? _uuid.v4() : entry.id;

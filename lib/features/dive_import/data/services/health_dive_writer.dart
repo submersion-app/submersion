@@ -4,6 +4,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart'
     show ImportTripResolver;
 import 'package:submersion/features/dive_import/data/services/apple_watch_computer.dart';
+import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/imported_dive_converter.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart'
@@ -31,12 +32,14 @@ class HealthDiveWriter {
     ChecklistDiveLinker? checklistLinker,
     ImportTripResolver? tripForImports,
     SyncRepository? sync,
+    DiveEnergyRepository? energy,
   }) : _dives = dives,
        _sync = sync ?? SyncRepository(),
        _computers = computers ?? DiveComputerRepository(),
        _converter = converter,
        _checklistLinker = checklistLinker ?? ChecklistDiveLinker(),
-       _tripForImports = tripForImports;
+       _tripForImports = tripForImports,
+       _energy = energy ?? DiveEnergyRepository();
 
   static final _log = LoggerService.forClass(HealthDiveWriter);
 
@@ -46,6 +49,7 @@ class HealthDiveWriter {
   final ChecklistDiveLinker _checklistLinker;
   final ImportTripResolver? _tripForImports;
   final SyncRepository _sync;
+  final DiveEnergyRepository _energy;
 
   /// One per writer: its lookup cache collapses a batch of dives at the same
   /// place into a single elevation request.
@@ -75,6 +79,15 @@ class HealthDiveWriter {
         ? converted
         : converted.copyWith(tripId: tripId);
     await _dives.createDive(dive);
+    final activeEnergyKcal = workout.activeEnergyKcal;
+    if (activeEnergyKcal != null && activeEnergyKcal > 0) {
+      await _energy.upsertImported(
+        diveId: dive.id,
+        activeKilocalories: activeEnergyKcal,
+        sourceId: workout.sourceId,
+        sourceName: workout.source.displayName,
+      );
+    }
     // The dive takes the workout's id on every device, so a workout whose
     // dive was deleted (or merged into another) can come back. Its old
     // tombstone goes, as for any record revived under the same id, or sync

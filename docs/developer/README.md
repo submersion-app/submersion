@@ -20,6 +20,7 @@ Welcome to the Submersion developer documentation. This section covers architect
 - [Reference](reference/README.md): Entities, enums and file formats
 - [Species Catalog](species-catalog.md): Maintaining the bundled species catalog
 - [Species Identification](species-identification.md): The on-device marine life model pack: building, serving and turning the feature on
+- [Dive energy](dive-energy.md): Active-energy estimation, provenance, and HealthKit reconciliation
 
 ## Technology Stack
 

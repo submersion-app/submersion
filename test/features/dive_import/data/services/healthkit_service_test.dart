@@ -578,6 +578,31 @@ void main() {
         expect(dive.avgDepth, closeTo(11.5, 0.001));
       });
 
+      test(
+        'preserves workout active energy as imported kilocalories',
+        () async {
+          stubStatus(true);
+          stubReads(
+            workouts: [
+              _workoutPoint(
+                uuid: 'dive-energy-uuid',
+                startTime: DateTime(2024, 1, 15, 9, 0),
+                endTime: DateTime(2024, 1, 15, 10, 0),
+                activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+                totalEnergyBurned: 275,
+              ),
+            ],
+          );
+
+          final result = await service.fetchDives(
+            startDate: DateTime(2024, 1, 1),
+            endDate: DateTime(2024, 1, 31),
+          );
+
+          expect(result.single.activeEnergyKcal, 275);
+        },
+      );
+
       test('merges temperature and heart rate onto depth samples', () async {
         final start = DateTime(2024, 1, 15, 9, 0);
         stubStatus(true);
@@ -794,12 +819,13 @@ HealthDataPoint _workoutPoint({
   required DateTime startTime,
   required DateTime endTime,
   required HealthWorkoutActivityType activityType,
+  int totalEnergyBurned = 0,
 }) {
   return HealthDataPoint(
     uuid: uuid,
     value: WorkoutHealthValue(
       workoutActivityType: activityType,
-      totalEnergyBurned: 0,
+      totalEnergyBurned: totalEnergyBurned,
       totalEnergyBurnedUnit: HealthDataUnit.KILOCALORIE,
       totalDistance: 0,
       totalDistanceUnit: HealthDataUnit.METER,

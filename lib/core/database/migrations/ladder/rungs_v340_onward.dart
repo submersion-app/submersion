@@ -301,5 +301,12 @@ extension RungsFromV340 on AppDatabase {
     // or null; re-asserted in beforeOpen. The floor does not move.
     if (from < 379) await _assertAveloLineColumns();
     if (from < 379) await reportProgress();
+
+    // v380: local active-energy candidates and HealthKit export receipts.
+    // Estimates are intentionally not backfilled during a schema migration;
+    // callers choose when to run the historical estimator and can show its
+    // missing-input results to the diver.
+    if (from < 380) await _assertDiveEnergyTables();
+    if (from < 380) await reportProgress();
   }
 }

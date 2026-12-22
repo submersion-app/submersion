@@ -3,6 +3,7 @@ import 'package:health/health.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/time_weighted_mean.dart';
+import 'package:submersion/features/dive_energy/data/services/dive_energy_exporter.dart';
 import 'package:submersion/features/dive_import/domain/entities/health_sample.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
@@ -14,7 +15,7 @@ typedef HealthDataAvailabilityProbe = Future<bool?> Function();
 ///
 /// Fetches underwater diving workouts and associated data (depth, temperature,
 /// heart rate) from Apple HealthKit. Only available on iOS.
-class HealthKitService implements HealthImportService {
+class HealthKitService implements HealthImportService, DiveEnergyExportSink {
   HealthKitService({
     Health? health,
     bool? isPlatformSupported,
@@ -193,6 +194,66 @@ class HealthKitService implements HealthImportService {
     }
   }
 
+  /// Requests the separate write permission needed for an active-energy
+  /// workout. Read permission for imported workouts does not imply write
+  /// permission on HealthKit.
+  Future<bool> requestEnergyWritePermissions() async {
+    if (!_isPlatformSupported || !await _healthKitExists) return false;
+    try {
+      await _health.configure();
+      const types = [
+        HealthDataType.WORKOUT,
+        HealthDataType.ACTIVE_ENERGY_BURNED,
+      ];
+      return await _health.requestAuthorization(
+        types,
+        permissions: [HealthDataAccess.WRITE, HealthDataAccess.WRITE],
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Writes a Submersion-owned diving workout with active energy in kcal.
+  /// The returned UUID is the only record this app may later replace/delete.
+  @override
+  Future<String?> writeDiveEnergyWorkout({
+    required DateTime start,
+    required DateTime end,
+    required double activeKilocalories,
+  }) async {
+    if (!_isPlatformSupported || !await _healthKitExists) return null;
+    if (activeKilocalories <= 0 || !end.isAfter(start)) return null;
+    try {
+      return await _health.writeWorkoutDataUUID(
+        activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+        start: start,
+        end: end,
+        totalEnergyBurned: activeKilocalories.round(),
+        totalEnergyBurnedUnit: HealthDataUnit.KILOCALORIE,
+        title: 'Submersion dive',
+        recordingMethod: RecordingMethod.manual,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Removes only a workout UUID previously returned by
+  /// [writeDiveEnergyWorkout]. Callers must never pass an external UUID.
+  @override
+  Future<bool> deleteOwnedDiveEnergyWorkout(String uuid) async {
+    if (!_isPlatformSupported || uuid.isEmpty) return false;
+    try {
+      return await _health.deleteByUUID(
+        uuid: uuid,
+        type: HealthDataType.WORKOUT,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   Future<List<ImportedDive>> fetchDives({
     required DateTime startDate,
@@ -304,6 +365,7 @@ class HealthKitService implements HealthImportService {
   Future<ImportedDive?> _workoutToDive(HealthDataPoint workoutPoint) async {
     if (workoutPoint.value is! WorkoutHealthValue) return null;
 
+    final workout = workoutPoint.value as WorkoutHealthValue;
     final startTime = workoutPoint.dateFrom;
     final endTime = workoutPoint.dateTo;
 
@@ -335,10 +397,23 @@ class HealthKitService implements HealthImportService {
       minTemperature: tempRange.min,
       maxTemperature: tempRange.max,
       avgHeartRate: avgHeartRate,
+      activeEnergyKcal: _activeEnergyKcal(workout),
       profile: samples,
       sourceFileName: null,
       sourceFileFormat: 'healthkit',
     );
+  }
+
+  double? _activeEnergyKcal(WorkoutHealthValue workout) {
+    final value = workout.totalEnergyBurned?.toDouble();
+    if (value == null || value <= 0) return null;
+    return switch (workout.totalEnergyBurnedUnit) {
+      HealthDataUnit.KILOCALORIE ||
+      HealthDataUnit.LARGE_CALORIE ||
+      null => value,
+      HealthDataUnit.JOULE => value / 4184,
+      _ => null,
+    };
   }
 
   /// Build the dive profile from the depth, temperature, and heart rate
