@@ -26472,6 +26472,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A merülőhely térképén jelölt jellemzők';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Aktuális időjárás és ötnapos előrejelzés';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Árapály-ciklus grafikon és időzítés';
 
@@ -73610,6 +73614,101 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'Merülési típusok itt';
+
+  @override
+  String get siteWeather_title => 'Időjárás';
+
+  @override
+  String get siteWeather_now => 'Most';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Szél $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Szél $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Széllökések $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Hullámok $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Hullámok $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Tenger $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Eső $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Reggel';
+
+  @override
+  String get siteWeather_midday => 'Délben';
+
+  @override
+  String get siteWeather_afternoon => 'Délután';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Frissítve: $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Nem sikerült frissíteni';
+
+  @override
+  String get siteWeather_unavailable => 'Az előrejelzés nem érhető el';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'A hullámadatok nem érhetők el';
+
+  @override
+  String get siteWeather_offshoreEstimate =>
+      'A hullámok nyílt tengeri becslések.';
+
+  @override
+  String get siteWeather_credit => 'Időjárási adatok: Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'É';
+
+  @override
+  String get siteWeather_dir_ne => 'ÉK';
+
+  @override
+  String get siteWeather_dir_e => 'K';
+
+  @override
+  String get siteWeather_dir_se => 'DK';
+
+  @override
+  String get siteWeather_dir_s => 'D';
+
+  @override
+  String get siteWeather_dir_sw => 'DNy';
+
+  @override
+  String get siteWeather_dir_w => 'Ny';
+
+  @override
+  String get siteWeather_dir_nw => 'ÉNy';
 
   @override
   String siteTypes_addsDiveTypes(String names) {

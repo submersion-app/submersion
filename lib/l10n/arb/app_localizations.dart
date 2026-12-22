@@ -41533,6 +41533,12 @@ abstract class AppLocalizations {
   /// **'Features marked on the site map'**
   String get siteDetailSection_features_description;
 
+  /// No description provided for @siteDetailSection_weather_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Current weather and a five-day forecast'**
+  String get siteDetailSection_weather_description;
+
   /// No description provided for @siteDetailSection_tide_description.
   ///
   /// In en, this message translates to:
@@ -114958,6 +114964,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dive types here'**
   String get settings_conflict_field_siteDiveTypeIds;
+
+  /// Heading of the weather card on a dive site page
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get siteWeather_title;
+
+  /// Label before the current weather conditions
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get siteWeather_now;
+
+  /// Wind speed with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {speed}'**
+  String siteWeather_wind(String speed);
+
+  /// Wind speed with its unit, then the short compass direction it blows from
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {speed} {direction}'**
+  String siteWeather_windFrom(String speed, String direction);
+
+  /// Strongest wind gust with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Gusts {speed}'**
+  String siteWeather_gusts(String speed);
+
+  /// Wave height with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Waves {height}'**
+  String siteWeather_waves(String height);
+
+  /// Wave height with its unit, then the seconds between waves
+  ///
+  /// In en, this message translates to:
+  /// **'Waves {height}, {seconds} s'**
+  String siteWeather_wavesPeriod(String height, String seconds);
+
+  /// Sea surface temperature with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Sea {temperature}'**
+  String siteWeather_seaTemp(String temperature);
+
+  /// Chance of rain
+  ///
+  /// In en, this message translates to:
+  /// **'Rain {percent}%'**
+  String siteWeather_rainChance(String percent);
+
+  /// 06:00 to 11:00
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get siteWeather_morning;
+
+  /// 11:00 to 15:00
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get siteWeather_midday;
+
+  /// 15:00 to 19:00
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get siteWeather_afternoon;
+
+  /// When the forecast was fetched: a time, with the weekday before it when not today
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String siteWeather_updated(String time);
+
+  /// Shown beside an older forecast when a new one could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update'**
+  String get siteWeather_couldNotUpdate;
+
+  /// Shown when there is no forecast at all
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast unavailable'**
+  String get siteWeather_unavailable;
+
+  /// Shown when the weather is known but the sea forecast could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Waves unavailable'**
+  String get siteWeather_wavesUnavailable;
+
+  /// Note that waves near shore may differ from the figures
+  ///
+  /// In en, this message translates to:
+  /// **'Waves are an offshore estimate.'**
+  String get siteWeather_offshoreEstimate;
+
+  /// Credit for the data source; opens its website
+  ///
+  /// In en, this message translates to:
+  /// **'Weather data by Open-Meteo.com'**
+  String get siteWeather_credit;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get siteWeather_dir_n;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'NE'**
+  String get siteWeather_dir_ne;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get siteWeather_dir_e;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'SE'**
+  String get siteWeather_dir_se;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get siteWeather_dir_s;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'SW'**
+  String get siteWeather_dir_sw;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get siteWeather_dir_w;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'NW'**
+  String get siteWeather_dir_nw;
 
   /// Site types page: the dive types a site type adds, as a comma-separated list
   ///

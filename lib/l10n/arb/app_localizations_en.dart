@@ -26198,6 +26198,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Features marked on the site map';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Current weather and a five-day forecast';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Tide cycle graph and timing';
 
@@ -72942,6 +72946,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'Dive types here';
+
+  @override
+  String get siteWeather_title => 'Weather';
+
+  @override
+  String get siteWeather_now => 'Now';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Wind $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Wind $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Gusts $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Waves $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Waves $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Sea $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Rain $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Morning';
+
+  @override
+  String get siteWeather_midday => 'Midday';
+
+  @override
+  String get siteWeather_afternoon => 'Afternoon';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Could not update';
+
+  @override
+  String get siteWeather_unavailable => 'Forecast unavailable';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Waves unavailable';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'Waves are an offshore estimate.';
+
+  @override
+  String get siteWeather_credit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SW';
+
+  @override
+  String get siteWeather_dir_w => 'W';
+
+  @override
+  String get siteWeather_dir_nw => 'NW';
 
   @override
   String siteTypes_addsDiveTypes(String names) {

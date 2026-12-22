@@ -25552,6 +25552,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_features_description => 'サイトマップに記された地形や目印';
 
   @override
+  String get siteDetailSection_weather_description => '現在の天気と5日間の予報';
+
+  @override
   String get siteDetailSection_tide_description => '潮汐サイクルのグラフと時刻';
 
   @override
@@ -70964,6 +70967,100 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'ここでのダイビングタイプ';
+
+  @override
+  String get siteWeather_title => '天気';
+
+  @override
+  String get siteWeather_now => '現在';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return '風 $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return '風 $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return '突風 $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return '波 $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return '波 $height、$seconds秒';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return '海水温 $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return '降水確率 $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => '朝';
+
+  @override
+  String get siteWeather_midday => '昼';
+
+  @override
+  String get siteWeather_afternoon => '午後';
+
+  @override
+  String siteWeather_updated(String time) {
+    return '更新: $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => '更新できませんでした';
+
+  @override
+  String get siteWeather_unavailable => '予報を利用できません';
+
+  @override
+  String get siteWeather_wavesUnavailable => '波の情報を利用できません';
+
+  @override
+  String get siteWeather_offshoreEstimate => '波は沖合の推定値です。';
+
+  @override
+  String get siteWeather_credit => '気象データ: Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => '北';
+
+  @override
+  String get siteWeather_dir_ne => '北東';
+
+  @override
+  String get siteWeather_dir_e => '東';
+
+  @override
+  String get siteWeather_dir_se => '南東';
+
+  @override
+  String get siteWeather_dir_s => '南';
+
+  @override
+  String get siteWeather_dir_sw => '南西';
+
+  @override
+  String get siteWeather_dir_w => '西';
+
+  @override
+  String get siteWeather_dir_nw => '北西';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
