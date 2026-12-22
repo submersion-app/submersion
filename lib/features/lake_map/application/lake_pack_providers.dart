@@ -289,14 +289,13 @@ class LakePackCheckNotifier extends Notifier<LakePackCheck> {
 }
 
 /// Whether a screen without lake coverage is waiting for the lake pack
-/// (issue #6036): [LakePackCheck.running] while the kept copy is read or the
-/// published release is fetched, [LakePackCheck.failed] when that fetch
-/// failed, so "still loading" is not shown as "no data here". Idle as soon
-/// as any coverage is known: the daily recheck of a known pack stays silent.
+/// (issue #6036): [LakePackCheck.running] while the published release is
+/// fetched, [LakePackCheck.failed] when that fetch failed, so "still
+/// loading" is not shown as "no data here". Idle as soon as any coverage is
+/// known: the daily recheck of a known pack stays silent.
 final lakePackPendingProvider = Provider<LakePackCheck>((ref) {
   final known = ref.watch(lakeLocatorProvider);
   if (known.value != null) return LakePackCheck.idle;
-  if (!known.hasValue && !known.hasError) return LakePackCheck.running;
   return ref.watch(lakePackCheckProvider);
 });
 

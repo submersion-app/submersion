@@ -583,11 +583,11 @@ void main() {
       },
     );
 
-    test('is running while the kept copy is read', () {
+    test('reading the kept copy alone is no wait', () {
       final c = container(_publishing('ch-a'));
       final pending = c.listen(lakePackPendingProvider, (_, _) {});
       addTearDown(pending.close);
-      expect(c.read(lakePackPendingProvider), LakePackCheck.running);
+      expect(c.read(lakePackPendingProvider), LakePackCheck.idle);
     });
   });
 }
