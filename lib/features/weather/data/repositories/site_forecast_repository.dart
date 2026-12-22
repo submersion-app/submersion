@@ -25,7 +25,6 @@ class ForecastReading<T> extends Equatable {
 class SiteForecastSnapshot extends Equatable {
   final ForecastReading<WeatherHour>? weather;
 
-  /// Null when there is none, or it was not asked for.
   final ForecastReading<SeaHour>? sea;
 
   /// Whether a request is still on its way.
@@ -100,19 +99,14 @@ class SiteForecastRepository {
   ///
   /// The weather and the sea come from different servers, so each is given as
   /// it lands and a slow one does not hold back the other.
-  Stream<SiteForecastSnapshot> watch(
-    GeoPoint location, {
-    required bool includeSea,
-  }) async* {
+  Stream<SiteForecastSnapshot> watch(GeoPoint location) async* {
     final (weather, sea) = await (
       _saved(ForecastSource.weather, location, parseWeatherSeries),
-      includeSea
-          ? _saved(ForecastSource.sea, location, parseSeaSeries)
-          : Future<ForecastReading<SeaHour>?>.value(),
+      _saved(ForecastSource.sea, location, parseSeaSeries),
     ).wait;
 
     final weatherDue = _isDue(weather);
-    final seaDue = includeSea && _isDue(sea);
+    final seaDue = _isDue(sea);
     var snapshot = SiteForecastSnapshot(
       weather: weather,
       sea: sea,

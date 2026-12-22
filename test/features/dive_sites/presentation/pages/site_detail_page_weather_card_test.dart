@@ -28,7 +28,7 @@ import '../../../../helpers/mock_providers.dart';
 const _place = GeoPoint(12.083, -68.283);
 
 void main() {
-  late List<SiteForecastRequest> asked;
+  late List<GeoPoint> asked;
 
   setUp(() => asked = []);
 
@@ -88,8 +88,8 @@ void main() {
           ).overrideWith((_) async => const SiteDiveStatistics(diveCount: 0)),
           siteTypesForSiteProvider(site.id).overrideWith((_) => types),
           tagsForSiteProvider(site.id).overrideWith((_) async => const <Tag>[]),
-          siteForecastProvider.overrideWith((ref, request) {
-            asked.add(request);
+          siteForecastProvider.overrideWith((ref, location) {
+            asked.add(location);
             return Stream.value(
               const SiteForecastSnapshot(weatherFailed: true),
             );
@@ -108,46 +108,46 @@ void main() {
     }
   }
 
+  WaterType? waterTypeShown(WidgetTester tester) => tester
+      .widget<SiteWeatherSection>(find.byType(SiteWeatherSection))
+      .waterType;
+
   testWidgets('a site with a position shows it and asks for its forecast', (
     tester,
   ) async {
     await pump(tester);
 
     expect(find.byType(SiteWeatherSection), findsOneWidget);
-    expect(asked, [(location: _place, includeSea: true)]);
+    expect(asked, [_place]);
   });
 
-  testWidgets('a fresh-water site is not asked about the sea', (tester) async {
-    await pump(tester, waterType: WaterType.fresh);
-
-    expect(asked, [(location: _place, includeSea: false)]);
-  });
-
-  testWidgets('a cenote with no water type is not asked about the sea', (
+  testWidgets('a cenote with no water type counts as fresh water', (
     tester,
   ) async {
     // The marine service answers a cenote near the coast with sea waves.
     final types = Completer<List<SiteTypeEntity>>();
     await pump(tester, waterType: null, types: types.future);
-    expect(asked, isEmpty, reason: 'the types are not known yet');
+    expect(
+      find.byType(SiteWeatherSection),
+      findsNothing,
+      reason: 'the types are not known yet',
+    );
 
     types.complete([SiteTypeEntity.create(id: 'cenote', name: 'Cenote')]);
     await tester.pump();
     await tester.pump();
 
-    expect(asked, [(location: _place, includeSea: false)]);
+    expect(waterTypeShown(tester), WaterType.fresh);
   });
 
-  testWidgets('a reef with no water type is asked about the sea', (
-    tester,
-  ) async {
+  testWidgets('a reef with no water type stays unknown', (tester) async {
     await pump(
       tester,
       waterType: null,
       types: [SiteTypeEntity.create(id: 'reef', name: 'Reef')],
     );
 
-    expect(asked, [(location: _place, includeSea: true)]);
+    expect(waterTypeShown(tester), isNull);
   });
 
   testWidgets('a site without a position has no card', (tester) async {

@@ -92,17 +92,20 @@ list layout, sends nothing.
 - **Weather:** Open-Meteo forecast API (`api.open-meteo.com`), hourly air
   temperature, wind speed, gusts, direction, weather code and chance of rain.
 - **Sea:** Open-Meteo Marine API (`marine-api.open-meteo.com`), hourly wave
-  height, wave period and sea surface temperature. Not requested for a
-  fresh-water site, nor for one with no water type whose site type is inland
-  (lake, quarry, river, spring, cenote or pool): the service answers a cenote a
-  few kilometres from the coast with sea waves. An inland point returns no
-  waves, which leaves the wave
-  and sea lines out. Near a coast it still returns the nearest sea's
-  temperature, so a site with no water type shows the sea temperature only
-  where there are waves. A salt or brackish site always shows it.
+  height, wave period and sea surface temperature. Requested for every site,
+  because the service also forecasts waves on the Great Lakes. It answers those
+  without a sea temperature, and a cenote a few kilometres from the coast with
+  the sea's waves and temperature, so a fresh-water site shows waves only when
+  the answer holds no temperature. A site with no water type whose site type is
+  inland (lake, quarry, river, spring, cenote or pool) counts as fresh water.
+  Other inland points return no waves, which leaves the wave and sea lines out.
+  Near a coast they still return the nearest sea's temperature, so a site with
+  no water type shows the sea temperature only where there are waves. A salt or
+  brackish site always shows it.
 - Six days are requested, so five remain once the strip starts tomorrow.
 - The two are fetched and cached separately. If the sea request fails, the
-  weather still shows, with a line saying waves are unavailable.
+  weather still shows, with a line saying waves are unavailable, unless the last
+  answer had none for the site.
 - Only the coordinates are sent, rounded to about 110 m as the reef lookups do.
 
 ## Cache and offline

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/weather/domain/entities/forecast_series.dart';
 import 'package:submersion/features/weather/domain/entities/site_forecast.dart';
 import 'package:submersion/features/weather/domain/services/forecast_summary.dart';
@@ -225,11 +226,60 @@ void main() {
     final forecast = summarizeForecast(
       weather: _calm(),
       sea: _series((time) => SeaHour(time: time, waterTemp: 27)),
-      inSea: true,
+      waterType: WaterType.salt,
       now: DateTime.utc(2026, 12, 21, 12),
     );
 
     expect(forecast.seaNow?.waterTemp, 27);
+  });
+
+  test('fresh water keeps waves that come without a sea temperature', () {
+    // What the marine service answers for the Great Lakes.
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      sea: _series((time) => SeaHour(time: time, waveHeight: 1.7)),
+      waterType: WaterType.fresh,
+      now: DateTime.utc(2026, 12, 21, 12),
+    );
+
+    expect(forecast.seaNow?.waveHeight, 1.7);
+    expect(forecast.days.first.waveHeight, 1.7);
+    expect(forecast.noSeaHere, isFalse);
+  });
+
+  test('fresh water leaves out waves that come with a sea temperature', () {
+    // A cenote a few kilometres from the coast: these are the sea's waves.
+    // One hour with a temperature is enough to tell.
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      sea: _series(
+        (time) => SeaHour(
+          time: time,
+          waveHeight: 0.7,
+          waterTemp: time.hour == 3 ? 28 : null,
+        ),
+      ),
+      waterType: WaterType.fresh,
+      now: DateTime.utc(2026, 12, 21, 12),
+    );
+
+    expect(forecast.seaNow, isNull);
+    expect(forecast.days.map((d) => d.waveHeight), everyElement(isNull));
+    expect(forecast.noSeaHere, isTrue);
+  });
+
+  test('only an answer can say there is no sea', () {
+    bool noSea(ForecastSeries<SeaHour>? sea) => summarizeForecast(
+      weather: _calm(),
+      sea: sea,
+      now: DateTime.utc(2026, 12, 21, 12),
+    ).noSeaHere;
+
+    expect(noSea(null), isFalse);
+    expect(
+      noSea(const ForecastSeries(utcOffset: Duration.zero, hours: [])),
+      isTrue,
+    );
   });
 
   test('one hour without waves keeps its sea temperature', () {

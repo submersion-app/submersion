@@ -77,16 +77,14 @@ void main() {
     () => cache.write(source, at, body),
   );
 
-  Future<List<SiteForecastSnapshot>> watch({
-    bool includeSea = true,
-    ForecastCacheDao? from,
-  }) => withClock(
-    Clock.fixed(_now),
-    () => SiteForecastRepository(
-      cache: from ?? cache,
-      service: ForecastService(client: hosts.client),
-    ).watch(_place, includeSea: includeSea).toList(),
-  );
+  Future<List<SiteForecastSnapshot>> watch({ForecastCacheDao? from}) =>
+      withClock(
+        Clock.fixed(_now),
+        () => SiteForecastRepository(
+          cache: from ?? cache,
+          service: ForecastService(client: hosts.client),
+        ).watch(_place).toList(),
+      );
 
   double? temp(SiteForecastSnapshot snapshot) =>
       snapshot.weather?.series.hours.first.airTemp;
@@ -156,10 +154,8 @@ void main() {
       cache: cache,
       service: ForecastService(client: hosts.client),
     );
-    Future<List<SiteForecastSnapshot>> look(GeoPoint at) => withClock(
-      Clock.fixed(_now),
-      () => repository.watch(at, includeSea: true).toList(),
-    );
+    Future<List<SiteForecastSnapshot>> look(GeoPoint at) =>
+        withClock(Clock.fixed(_now), () => repository.watch(at).toList());
 
     expect((await look(_place)).first.weatherFailed, isFalse);
     final again = (await look(_place)).first;
@@ -186,16 +182,6 @@ void main() {
     expect(last.refreshing, isFalse);
   });
 
-  test('without the sea the marine host is never asked', () async {
-    await save(ForecastSource.sea, _sea(1.1), age: Duration.zero);
-
-    final last = (await watch(includeSea: false)).last;
-
-    expect(hosts.asked, ['api.open-meteo.com']);
-    expect(last.sea, isNull);
-    expect(last.seaFailed, isFalse);
-  });
-
   test('the sea failing alone keeps the weather', () async {
     hosts.sea = _refused;
 
@@ -217,7 +203,7 @@ void main() {
       cache: cache,
       service: ForecastService(client: hosts.client),
     );
-    final done = repository.watch(_place, includeSea: true).forEach((s) {
+    final done = repository.watch(_place).forEach((s) {
       seen.add(s);
       if (s.weather != null && !weatherSeen.isCompleted) weatherSeen.complete();
     });
@@ -309,7 +295,7 @@ void main() {
     );
     Future<List<SiteForecastSnapshot>> look(Duration later) => withClock(
       Clock.fixed(_now.add(later)),
-      () => repository.watch(_place, includeSea: true).toList(),
+      () => repository.watch(_place).toList(),
     );
     await look(Duration.zero);
     hosts.asked.clear();

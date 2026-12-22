@@ -54,7 +54,7 @@ ForecastReading<WeatherHour> _weather({
   ),
 );
 
-ForecastReading<SeaHour> _sea({DateTime? fetchedAt, double waterTemp = 28}) =>
+ForecastReading<SeaHour> _sea({DateTime? fetchedAt, double? waterTemp = 28}) =>
     ForecastReading(
       fetchedAt: fetchedAt ?? _now,
       series: ForecastSeries(
@@ -78,7 +78,7 @@ SiteForecastSnapshot _full() =>
     SiteForecastSnapshot(weather: _weather(), sea: _sea());
 
 void main() {
-  late List<SiteForecastRequest> asked;
+  late List<GeoPoint> asked;
 
   setUp(() => asked = []);
 
@@ -105,8 +105,8 @@ void main() {
         ProviderScope(
           overrides: [
             ...overrides,
-            siteForecastProvider.overrideWith((ref, request) {
-              asked.add(request);
+            siteForecastProvider.overrideWith((ref, location) {
+              asked.add(location);
               return stream?.call() ?? Stream.value(snapshot!);
             }),
           ],
@@ -366,23 +366,51 @@ void main() {
     expect(find.text('Forecast unavailable'), findsOneWidget);
   });
 
-  testWidgets('fresh water asks for no sea', (tester) async {
-    await pump(tester, snapshot: _full(), waterType: WaterType.fresh);
-    expect(asked.single, (location: _place, includeSea: false));
-
-    asked.clear();
+  testWidgets('fresh water shows the waves of a great lake', (tester) async {
     await pump(
       tester,
-      snapshot: _full(),
-      location: const GeoPoint(1, 2),
-      waterType: WaterType.salt,
+      waterType: WaterType.fresh,
+      snapshot: SiteForecastSnapshot(
+        weather: _weather(),
+        sea: _sea(waterTemp: null),
+      ),
     );
-    expect(asked.single.includeSea, isTrue);
+
+    expect(inTile(21, '0.5m'), findsOneWidget);
+    expect(find.text('Waves are an offshore estimate.'), findsOneWidget);
+    expect(find.textContaining('Sea '), findsNothing);
+  });
+
+  testWidgets('fresh water by the coast shows none of the sea', (tester) async {
+    await pump(tester, snapshot: _full(), waterType: WaterType.fresh);
+
+    expect(find.textContaining('Waves'), findsNothing);
+    expect(find.textContaining('Sea '), findsNothing);
+  });
+
+  testWidgets('a quarry known to have no waves does not miss them', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      waterType: WaterType.fresh,
+      snapshot: SiteForecastSnapshot(
+        weather: _weather(),
+        sea: ForecastReading(
+          fetchedAt: _now.subtract(const Duration(days: 1)),
+          series: const ForecastSeries(utcOffset: Duration.zero, hours: []),
+        ),
+        seaFailed: true,
+      ),
+    );
+
+    expect(find.text('Waves unavailable'), findsNothing);
   });
 
   for (final (waterType, shown) in [
     (WaterType.salt, findsOneWidget),
     (WaterType.brackish, findsOneWidget),
+    (WaterType.fresh, findsNothing),
     (null, findsNothing),
   ]) {
     testWidgets('sea temperature without waves, water type $waterType', (

@@ -25,16 +25,12 @@ final siteForecastRepositoryProvider = Provider<SiteForecastRepository>((ref) {
   );
 });
 
-/// The place a forecast is for. The sea is not asked for at a fresh-water
-/// site.
-typedef SiteForecastRequest = ({GeoPoint location, bool includeSea});
-
-/// A site's forecast, kept current for as long as something watches it.
+/// The forecast for a place, kept current for as long as something watches it.
 // no-tick: forecasts come from a REMOTE service, saved on this device by
 // rounded coordinate. Nothing the app writes can change one, so there is no
 // table to subscribe to.
 final siteForecastProvider = StreamProvider.autoDispose
-    .family<SiteForecastSnapshot, SiteForecastRequest>((ref, request) {
+    .family<SiteForecastSnapshot, GeoPoint>((ref, location) {
       final lookedAt = clock.now();
       final recheck = Timer(kForecastRecheck, ref.invalidateSelf);
       ref.onDispose(recheck.cancel);
@@ -48,7 +44,5 @@ final siteForecastProvider = StreamProvider.autoDispose
         },
       );
       ref.onDispose(lifecycle.dispose);
-      return ref
-          .watch(siteForecastRepositoryProvider)
-          .watch(request.location, includeSea: request.includeSea);
+      return ref.watch(siteForecastRepositoryProvider).watch(location);
     });

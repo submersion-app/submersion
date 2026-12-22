@@ -141,6 +141,7 @@ const kForecastDays = 5;
 SiteForecast summarizeForecast({
   required ForecastSeries<WeatherHour> weather,
   ForecastSeries<SeaHour>? sea,
+  WaterType? waterType,                // whether the sea answer is this water
   required DateTime now,               // an instant
 });
 ```
@@ -200,7 +201,7 @@ class SiteForecastSnapshot {
 }
 class SiteForecastRepository {
   SiteForecastRepository({required ForecastCacheDao cache, required ForecastService service});
-  Stream<SiteForecastSnapshot> watch(GeoPoint location, {required bool includeSea});
+  Stream<SiteForecastSnapshot> watch(GeoPoint location);
 }
 ```
 
@@ -218,9 +219,8 @@ class SiteForecastRepository {
     `59 minutes old` sends nothing; `61 minutes old` emits the saved one as
     refreshing, then the new one; `old and the fetch fails` ends on the saved
     one with `weatherFailed`; `nothing saved and the fetch fails` ends with
-    null weather and `weatherFailed`; `includeSea: false` never asks the marine
-    host; `sea fails alone` keeps weather and sets `seaFailed`; `an HTML 200`
-    counts as a failure and leaves the saved row alone; `an unreadable saved
+    null weather and `weatherFailed`; `sea fails alone` keeps weather and sets
+    `seaFailed`; `an HTML 200` counts as a failure and leaves the saved row alone; `an unreadable saved
     row` is refetched; `an inland sea answer` is cached, not a failure; `a fetch
     time in the future` counts as old; `a row 8 days old at another place` is
     deleted on write; `a cache that throws` still returns the fetched forecast.
@@ -239,9 +239,8 @@ class SiteForecastRepository {
 
 ```dart
 final siteForecastRepositoryProvider = Provider<SiteForecastRepository>(...);
-typedef SiteForecastRequest = ({GeoPoint location, bool includeSea});
 final siteForecastProvider = StreamProvider.autoDispose
-    .family<SiteForecastSnapshot, SiteForecastRequest>(...);
+    .family<SiteForecastSnapshot, GeoPoint>(...);
 ```
 
 - [ ] **Step 1: Failing tests:** `asks again after an hour while watched` (fakeAsync,
@@ -313,10 +312,12 @@ new `site_detail_page_weather_card_test.dart`.
 - [ ] **Step 1: Failing tests:** a saved order without `weather` gains it, visible,
   just before `tide`; the site page shows the card with coordinates and not
   without; hidden, or folded in the list layout, the provider is never read;
-  fresh water asks for no sea; the catalogue page shows it before Tides.
+  a cenote with no water type counts as fresh water; the catalogue page shows it
+  before Tides.
 - [ ] **Step 2:** Run the four files, expect FAIL.
 - [ ] **Step 3:** Wire both pages: card present when the site has coordinates,
-  `includeSea` false for `WaterType.fresh`. Update the three documents.
+  with the water type, or fresh for an inland site type. Update the three
+  documents.
 - [ ] **Step 4:** Run the four files plus every test file that pins the section
   list or was changed, expect PASS; `dart format .`; `flutter analyze`, no
   issues.

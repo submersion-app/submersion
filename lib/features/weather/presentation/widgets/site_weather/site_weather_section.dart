@@ -27,16 +27,12 @@ class SiteWeatherSection extends ConsumerWidget {
 
   final GeoPoint location;
 
-  /// A fresh-water site is not asked about waves or the sea.
+  /// Tells the site's own water from a sea nearby; null when not known.
   final WaterType? waterType;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final request = (
-      location: location,
-      includeSea: waterType != WaterType.fresh,
-    );
-    final state = ref.watch(siteForecastProvider(request));
+    final state = ref.watch(siteForecastProvider(location));
     final snapshot = state.value;
     final weather = snapshot?.weather;
     final forecast = weather == null
@@ -44,8 +40,7 @@ class SiteWeatherSection extends ConsumerWidget {
         : summarizeForecast(
             weather: weather.series,
             sea: snapshot?.sea?.series,
-            inSea:
-                waterType == WaterType.salt || waterType == WaterType.brackish,
+            waterType: waterType,
             now: clock.now(),
           );
 
@@ -75,7 +70,7 @@ class SiteWeatherSection extends ConsumerWidget {
             children: [
               Text(context.l10n.siteWeather_unavailable),
               TextButton(
-                onPressed: () => ref.invalidate(siteForecastProvider(request)),
+                onPressed: () => ref.invalidate(siteForecastProvider(location)),
                 child: Text(context.l10n.common_action_retry),
               ),
             ],
@@ -124,7 +119,7 @@ class _ForecastState extends ConsumerState<_Forecast> {
             icon: Icons.sync_problem,
             text: l10n.siteWeather_couldNotUpdate,
           ),
-        if (snapshot.seaFailed && !showsSea)
+        if (snapshot.seaFailed && !showsSea && !forecast.noSeaHere)
           _Note(icon: Icons.waves, text: l10n.siteWeather_wavesUnavailable),
         ForecastNowRow(forecast: forecast, text: text),
         ForecastDayStrip(

@@ -1337,7 +1337,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   }
 
   /// The forecast card. With no water type recorded the site's types say
-  /// whether it is in the sea, so nothing is asked until they are read.
+  /// whether it is in the sea, so nothing is shown until they are read: a
+  /// cenote would open on the sea's waves.
   Widget _buildWeatherSection(WidgetRef ref, DiveSite site) {
     var waterType = site.waterType;
     if (waterType == null) {

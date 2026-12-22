@@ -105,6 +105,10 @@ class SiteForecast extends Equatable {
   final WeatherHour? now;
   final SeaHour? seaNow;
 
+  /// Whether the marine service answered and has no sea or lake figures for
+  /// this site, so none are missing. False while it has not answered.
+  final bool noSeaHere;
+
   /// The days ahead, today first until its daytime is over.
   final List<ForecastDay> days;
 
@@ -113,8 +117,9 @@ class SiteForecast extends Equatable {
     required this.days,
     this.now,
     this.seaNow,
+    this.noSeaHere = false,
   });
 
   @override
-  List<Object?> get props => [siteNow, now, seaNow, days];
+  List<Object?> get props => [siteNow, now, seaNow, noSeaHere, days];
 }

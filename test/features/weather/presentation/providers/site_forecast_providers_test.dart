@@ -13,7 +13,7 @@ import 'package:submersion/features/weather/data/repositories/site_forecast_repo
 import 'package:submersion/features/weather/data/services/forecast_service.dart';
 import 'package:submersion/features/weather/presentation/providers/site_forecast_providers.dart';
 
-const _request = (location: GeoPoint(12.083, -68.283), includeSea: false);
+const _place = GeoPoint(12.083, -68.283);
 
 final _body = jsonEncode({
   'utc_offset_seconds': 0,
@@ -54,7 +54,8 @@ void _leaveAndReturn() {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  /// Runs [body] with a container whose requests take a second and count.
+  /// Runs [body] with a container whose requests take a second. Those for
+  /// the weather count; the sea is asked at the same moments.
   void run(
     void Function(FakeAsync async, ProviderContainer container, List<Uri> sent)
     body, {
@@ -69,7 +70,9 @@ void main() {
               cache: _MemoryCache(),
               service: ForecastService(
                 client: MockClient((request) async {
-                  sent.add(request.url);
+                  if (!request.url.host.startsWith('marine')) {
+                    sent.add(request.url);
+                  }
                   await Future<void>.delayed(const Duration(seconds: 1));
                   return http.Response(_body, status);
                 }),
@@ -85,7 +88,7 @@ void main() {
 
   test('asks again soon after an hour while watched, not before', () {
     run((async, container, sent) {
-      container.listen(siteForecastProvider(_request), (_, _) {});
+      container.listen(siteForecastProvider(_place), (_, _) {});
 
       async.elapse(const Duration(minutes: 59));
       expect(sent, hasLength(1));
@@ -97,7 +100,7 @@ void main() {
   test('keeps the forecast on show while it rechecks', () {
     run((async, container, sent) {
       final missing = <AsyncValue<SiteForecastSnapshot>>[];
-      container.listen(siteForecastProvider(_request), (_, next) {
+      container.listen(siteForecastProvider(_place), (_, next) {
         if (sent.isNotEmpty && next.value?.weather == null) missing.add(next);
       });
       async.elapse(const Duration(seconds: 5));
@@ -111,10 +114,7 @@ void main() {
 
   test('covered by another page it asks nothing, and catches up after', () {
     run((async, container, sent) {
-      final watcher = container.listen(
-        siteForecastProvider(_request),
-        (_, _) {},
-      );
+      final watcher = container.listen(siteForecastProvider(_place), (_, _) {});
       async.elapse(const Duration(seconds: 5));
       watcher.pause();
       async.elapse(const Duration(hours: 3));
@@ -131,7 +131,7 @@ void main() {
 
   test('looks again on return from a sleep that stopped its timer', () {
     run((async, container, sent) {
-      container.listen(siteForecastProvider(_request), (_, _) {});
+      container.listen(siteForecastProvider(_place), (_, _) {});
       async.elapse(const Duration(seconds: 5));
 
       // The wall clock moves on overnight; no timer of the app's runs.
@@ -142,7 +142,7 @@ void main() {
       });
 
       expect(sent, hasLength(2));
-      final snapshot = container.read(siteForecastProvider(_request)).value;
+      final snapshot = container.read(siteForecastProvider(_place)).value;
       expect(snapshot?.weather?.fetchedAt, morning.toUtc());
     });
   });
@@ -150,7 +150,7 @@ void main() {
   test('a short trip out of the app asks nothing', () {
     // With nothing saved, every look sends a request.
     run(status: 500, (async, container, sent) {
-      container.listen(siteForecastProvider(_request), (_, _) {});
+      container.listen(siteForecastProvider(_place), (_, _) {});
       async.elapse(const Duration(minutes: 2));
       expect(sent, hasLength(1));
 
@@ -163,10 +163,7 @@ void main() {
 
   test('stops with the last watcher', () {
     run((async, container, sent) {
-      final watcher = container.listen(
-        siteForecastProvider(_request),
-        (_, _) {},
-      );
+      final watcher = container.listen(siteForecastProvider(_place), (_, _) {});
       async.elapse(const Duration(minutes: 5));
       watcher.close();
 

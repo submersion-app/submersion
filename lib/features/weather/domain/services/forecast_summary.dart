@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/weather/domain/entities/forecast_series.dart';
 import 'package:submersion/features/weather/domain/entities/site_forecast.dart';
 
@@ -12,24 +13,21 @@ const _hour = Duration(hours: 1);
 /// A day is left out once its daytime is over, so the forecast starts
 /// tomorrow from 19:00.
 ///
-/// A [sea] without a single wave height is left out unless the site is known
-/// to be [inSea]. That is how the marine service answers a point its wave
-/// model counts as land. The temperature it still gives there is the nearest
-/// sea's: right for a sheltered bay, wrong for a lake or quarry.
+/// The marine service answers for the nearest water it knows, so whether [sea]
+/// is about this site goes by [waterType]; see [_isSiteWater].
 SiteForecast summarizeForecast({
   required ForecastSeries<WeatherHour> weather,
   ForecastSeries<SeaHour>? sea,
-  bool inSea = false,
+  WaterType? waterType,
   required DateTime now,
 }) {
   final siteNow = now.toUtc().add(weather.utcOffset);
   // The two are saved apart, so a clock change at the site may fall between
   // them. Sea hours are read on the weather's clock.
   final seaShift = weather.utcOffset - (sea?.utcOffset ?? Duration.zero);
-  final usesSea =
-      inSea || (sea?.hours.any((hour) => hour.waveHeight != null) ?? false);
+  final usesSea = sea != null && _isSiteWater(sea, waterType);
   final seaHours = [
-    if (sea != null && usesSea)
+    if (usesSea)
       for (final hour in sea.hours) (time: hour.time.add(seaShift), hour: hour),
   ];
   final weatherHours = [
@@ -47,6 +45,7 @@ SiteForecast summarizeForecast({
     siteNow: siteNow,
     now: _nearest(weatherHours, siteNow),
     seaNow: _nearest(seaHours, siteNow),
+    noSeaHere: sea != null && !usesSea,
     days: [
       for (final date in dates.take(kForecastDays))
         _day(
@@ -60,6 +59,22 @@ SiteForecast summarizeForecast({
         ),
     ],
   );
+}
+
+/// Whether [sea] is about the site's own water.
+///
+/// A point the wave model counts as land has no waves, but may still carry the
+/// nearest sea's temperature: right for a sheltered bay, wrong for a quarry.
+/// The wave model covers the Great Lakes too, and those waves come without a
+/// temperature. At a fresh-water site, waves with one are the sea's nearby.
+bool _isSiteWater(ForecastSeries<SeaHour> sea, WaterType? waterType) {
+  final hasWaves = sea.hours.any((hour) => hour.waveHeight != null);
+  return switch (waterType) {
+    WaterType.salt || WaterType.brackish => true,
+    WaterType.fresh =>
+      hasWaves && sea.hours.every((hour) => hour.waterTemp == null),
+    null => hasWaves,
+  };
 }
 
 ForecastDay _day(
