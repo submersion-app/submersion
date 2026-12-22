@@ -245,11 +245,13 @@ final siteForecastProvider = StreamProvider.autoDispose
 ```
 
 - [ ] **Step 1: Failing tests:** `asks again after an hour while watched` (fakeAsync,
-  two weather requests after 61 minutes); `the timer goes with the last watcher`.
+  one weather request at 59 minutes, two at 71); `the timer goes with the last watcher`.
 - [ ] **Step 2:** Run the file, expect compile failure.
 - [ ] **Step 3:** Implement on `weatherHttpClientProvider` and
-  `LocalCacheDatabaseService.instance.database`, with a one-hour `Timer` that
-  calls `ref.invalidateSelf()`, cancelled in `onDispose`. Add the `no-tick`
+  `LocalCacheDatabaseService.instance.database`, with a ten-minute `Timer` that
+  calls `ref.invalidateSelf()`, cancelled in `onDispose`. A one-hour timer
+  would fire just before the saved forecast turns an hour old and skip to two
+  hours; the repository still asks at most once an hour while it succeeds. Add the `no-tick`
   comment the reef providers carry.
 - [ ] **Step 4:** Run the file, expect PASS.
 - [ ] **Step 5:** Commit `feat(weather): provide site forecasts`.
@@ -266,7 +268,7 @@ Test: `test/features/weather/presentation/widgets/site_weather_section_test.dart
 `IconData weatherCodeIcon(int? code)`.
 
 English text (prefix `siteWeather_`): `title` Weather; `now` Now; `wind` Wind
-{speed}; `windFrom` Wind {speed} {direction}; `gusts` gusts {speed}; `waves`
+{speed}; `windFrom` Wind {speed} {direction}; `gusts` Gusts {speed}; `waves`
 Waves {height}; `wavesPeriod` Waves {height}, {seconds} s; `seaTemp` Sea
 {temperature}; `rainChance` Rain {percent}%; `morning`, `midday`, `afternoon`;
 `updated` Updated {time}; `couldNotUpdate` Could not update; `unavailable`
