@@ -133,6 +133,11 @@ class SummarizeTest(unittest.TestCase):
         self.assertEqual(result["code_files"], 2)
         self.assertEqual(result["depth"], "high")
 
+    def test_submodule_only_change_is_high(self):
+        result = depth.summarize([entry(SUBMODULE, "-", "-", patch=None)])
+        self.assertEqual(result["depth"], "high")
+        self.assertEqual(result["risk_fixed"]["native"], [SUBMODULE])
+
     def test_manifest_only_change_is_high(self):
         result = depth.summarize([entry("android/app/src/main/AndroidManifest.xml")])
         self.assertEqual(result["depth"], "high")

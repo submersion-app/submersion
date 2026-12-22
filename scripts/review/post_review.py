@@ -145,12 +145,26 @@ def problems(texts):
 def missing_keys(result):
     """Keys the result file lacks, so a broken file fails with a message."""
     missing = [k for k in REQUIRED if k not in result]
-    for number, finding in enumerate(result.get("findings") or [], 1):
+    if "findings" in result and not isinstance(result["findings"], list):
+        missing.append("findings is not a list")
+    findings = result.get("findings") if isinstance(result.get("findings"), list) else []
+    for number, finding in enumerate(findings, 1):
         if not isinstance(finding, dict):
             missing.append("finding %d is not an object" % number)
             continue
         missing.extend("finding %d: %s" % (number, k) for k in FINDING_KEYS if k not in finding)
     return missing
+
+
+def relative_path_problems(findings):
+    """GitHub needs repository-relative paths, and an absolute one would show
+    where the reviewer's checkout lives."""
+    found = []
+    for number, finding in enumerate(findings, 1):
+        path = str(finding.get("path") or "")
+        if path.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", path) or ".." in path.split("/"):
+            found.append("finding %d: path is not repository-relative: %s" % (number, path))
+    return found
 
 
 def as_text(built):
@@ -185,7 +199,9 @@ def main(argv=None):
     if not SHA.match(str(result.get("head", ""))):
         print("PROBLEM: head is not a full commit SHA: %r" % result.get("head"))
         return 1
-    found = problems([built["body"]] + [c["body"] for c in built["inline"]])
+    found = relative_path_problems(built["selected"]) + problems(
+        [built["body"]] + [c["body"] for c in built["inline"]] + [c["path"] for c in built["inline"]]
+    )
 
     if args.as_text:
         # Text with a problem is not handed out for pasting either.

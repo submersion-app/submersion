@@ -156,6 +156,8 @@ def summarize(files, truncated=False):
             patch = ""
         code_files.append(path)
         changes = to_int(entry.get("additions")) + to_int(entry.get("deletions"))
+        if path in SUBMODULES:
+            changes = max(changes, 1)  # a moved pointer reports no lines
         if not patch and changes:
             no_patch.append(path)  # GitHub leaves out the patch of very large files
             if path.endswith(".dart"):

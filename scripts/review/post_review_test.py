@@ -221,6 +221,26 @@ class MainTest(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("finding 1: example", out.getvalue())
 
+    def test_findings_null_is_a_problem(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self._write(folder, result(None))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = post.main([path])
+            self.assertEqual(code, 1)
+            self.assertIn("findings is not a list", out.getvalue())
+
+    def test_absolute_paths_are_refused(self):
+        for bad in ("/srv/checkout-1/lib/a.dart", "C:/checkout/lib/a.dart", "../other/lib/a.dart"):
+            with self.subTest(path=bad):
+                with tempfile.TemporaryDirectory() as folder:
+                    path = self._write(folder, result([finding(path=bad)]))
+                    out = io.StringIO()
+                    with contextlib.redirect_stdout(out):
+                        code = post.main([path])
+                    self.assertEqual(code, 1)
+                    self.assertIn("not repository-relative", out.getvalue())
+
     def test_unreadable_result_file_is_a_problem(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "x.json")

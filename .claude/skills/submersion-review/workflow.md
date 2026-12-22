@@ -221,7 +221,9 @@ when needed):
 
 - `pr`, `head` (full SHA), `depth`, `depth_user_selected`, `model` (the model ID the main
   run reported), `model_user_selected`, `files_changed`, `xhigh_files`
-- `findings`: a list ordered by weight (Critical, Medium, Low, Pre-existing),
+- `findings`: a list ordered by weight. `path` is always repository-relative
+  (`lib/...`), also for findings of the extra run, which saw absolute paths;
+  the payload script refuses anything else. The list is ordered by weight (Critical, Medium, Low, Pre-existing),
   so its numbers match the report, with `path`, `line`, `severity` (as given by
   `/code-review`), `weight`, `raised` (or null), `in_diff`, `already_reported`,
   `comment` and `example` (both English, factual, no names of people)
