@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kReleaseMode;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
@@ -20,6 +21,8 @@ import 'package:submersion/core/platform/data_isolation/prefixed_secure_storage.
 import 'package:submersion/core/platform/data_isolation/release_data_guard_io.dart';
 import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/same_folder_probe.dart';
 import 'package:submersion/core/services/security_scoped_bookmark_service.dart';
 
 /// Routes folders, `Directory.systemTemp`, preferences, secure storage and (on
@@ -85,7 +88,7 @@ Future<DataIsolationReport?> installDataIsolation() async {
   try {
     final release = await _releaseLocations(paths, releasePrefs);
     // Before anything is written there.
-    refuseReleaseData(
+    await refuseReleaseData(
       isolation: isolation,
       release: release,
       environment: environment,
@@ -95,7 +98,7 @@ Future<DataIsolationReport?> installDataIsolation() async {
     final prefs = await FileSharedPreferencesStore.open(
       isolation.sharedPreferencesPath,
     );
-    refuseChosenReleaseLibrary(
+    await refuseChosenReleaseLibrary(
       isolation: isolation,
       isolatedPrefs: await prefs.getAll(),
     );
@@ -164,6 +167,7 @@ Future<ReleaseLocations> _releaseLocations(
   }
 
   final documents = await ask(paths.getApplicationDocumentsPath);
+  final prefs = await ask(releasePrefs) ?? const <String, Object>{};
   return ReleaseLocations(
     support: await ask(paths.getApplicationSupportPath),
     documents: documents,
@@ -173,9 +177,19 @@ Future<ReleaseLocations> _releaseLocations(
     database: documents == null
         ? null
         : releaseDatabasePath(
-            releasePrefs: await ask(releasePrefs) ?? const {},
+            releasePrefs: prefs,
             releaseDocumentsPath: documents,
           ),
+    movedDatabase: await ask(() async {
+      final bookmark = releaseFolderBookmark(prefs);
+      if (bookmark == null) return null;
+      final folder = await SecurityScopedBookmarkService.locateBookmark(
+        Uint8List.fromList(bookmark),
+      ).timeout(folderProbeTimeout);
+      return folder == null
+          ? null
+          : p.join(folder, DatabaseLocationService.databaseFilename);
+    }),
   );
 }
 

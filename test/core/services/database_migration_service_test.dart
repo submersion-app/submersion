@@ -14,6 +14,8 @@ import 'package:submersion/core/services/same_folder_probe.dart';
 import 'package:submersion/core/services/security/database_security_sidecar.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 
+import '../../helpers/silent_files.dart';
+
 /// Minimal location-service fake: the migration methods drive real temp
 /// files for everything except configuration/bookmark bookkeeping, which we
 /// no-op here. [defaultDir] is only consulted by migrateToDefault.
@@ -471,7 +473,7 @@ void main() {
     final before = await release.readAsBytes();
     final previous = releaseLibraries;
     addTearDown(() => setReleaseLibraries(previous));
-    setReleaseLibraries([release.path]);
+    setReleaseLibraries([ReleaseLibrary(release.path)]);
 
     for (final (name, attempt) in [
       ('switch', service.switchToExistingDatabase),
@@ -494,6 +496,37 @@ void main() {
       [for (final e in Directory(releaseDir).listSync()) p.basename(e.path)],
       [DatabaseLocationService.databaseFilename],
     );
+  });
+
+  test('an isolated run refuses a folder that does not answer, instead of '
+      'waiting for it', () async {
+    final service = await initServiceAt(
+      p.join(root.path, 'default'),
+      folderTimeout: const Duration(milliseconds: 200),
+    );
+    final share = p.join(root.path, 'nas');
+    final previous = releaseLibraries;
+    addTearDown(() => setReleaseLibraries(previous));
+    setReleaseLibraries([
+      ReleaseLibrary(
+        p.join(root.path, 'release', DatabaseLocationService.databaseFilename),
+      ),
+    ]);
+
+    for (final attempt in [
+      service.switchToExistingDatabase,
+      service.replaceExistingDatabase,
+      service.migrateToCustomFolder,
+    ]) {
+      final result = await withSilentFiles(
+        (path) => path == share || p.isWithin(share, path),
+        () => attempt(share),
+      );
+      expect(result.success, isFalse);
+      expect(result.errorMessage, contains('did not answer in time'));
+    }
+    expect(DatabaseService.instance.currentPath, currentPath);
+    expect(location.savedConfig, isNull);
   });
 
   test('switchToExistingDatabase says so when nothing is there', () async {

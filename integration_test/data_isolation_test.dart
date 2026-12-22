@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/core/platform/data_isolation/release_library_guard.da
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/secure_storage/fallback_secure_storage.dart';
+import 'package:submersion/core/services/security_scoped_bookmark_service.dart';
 import 'package:submersion/features/agent_access/data/agent_access_preferences.dart';
 import 'package:submersion/features/agent_access/domain/agent_access_settings.dart';
 
@@ -79,6 +81,28 @@ void main() {
     expect((await getTemporaryDirectory()).path, isolation.tempPath);
     expect(Directory.systemTemp.path, isolation.tempPath);
     expect((await getApplicationCacheDirectory()).path, isolation.cachePath);
+
+    // A release library whose custom folder moved is found through its
+    // bookmark, which leaves the folder's access alone.
+    if (HostPlatform.isMacOS) {
+      final folder = Directory(isolation.tempPath).createTempSync('library_');
+      final bookmark = await SecurityScopedBookmarkService.createBookmark(
+        folder.path,
+      );
+      final moved = folder.renameSync('${folder.path}_moved');
+      addTearDown(() => moved.deleteSync(recursive: true));
+      if (bookmark == null) {
+        debugPrint('No bookmark check: this build cannot make one.');
+      } else {
+        final found = await SecurityScopedBookmarkService.locateBookmark(
+          bookmark,
+        );
+        expect(
+          Directory(found!).resolveSymbolicLinksSync(),
+          moved.resolveSymbolicLinksSync(),
+        );
+      }
+    }
 
     // 2. Preferences: written to the folder's file, never the platform store.
     final prefs = await SharedPreferences.getInstance();

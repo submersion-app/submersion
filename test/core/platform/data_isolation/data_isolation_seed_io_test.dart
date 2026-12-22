@@ -9,6 +9,8 @@ import 'package:submersion/core/platform/data_isolation/data_isolation_config.da
 import 'package:submersion/core/platform/data_isolation/data_isolation_seed_io.dart';
 import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
 
+import '../../../helpers/dart_process.dart';
+
 const _freshIdentity = 'flutter.sync_fresh_identity_pending';
 
 /// Keeps nothing, as a store whose folder cannot be written.
@@ -60,6 +62,7 @@ void main() {
     String? documents,
     Future<String?> Function(List<int>)? openBookmark,
     Future<void> Function()? closeBookmark,
+    Duration copyWait = const Duration(minutes: 1),
   }) => seedLibrary(
     seed: value,
     isolation: isolation,
@@ -69,6 +72,7 @@ void main() {
     releaseDocuments: () async => documents ?? releaseDocuments,
     openBookmark: openBookmark,
     closeBookmark: closeBookmark,
+    copyWait: copyWait,
   );
 
   test('1 copies the release library from its documents folder', () async {
@@ -108,6 +112,57 @@ void main() {
     await seed(source);
     expect(_siteIn(isolatedDatabasePath(isolation)), 'Wreck');
     expect(await isolatedPrefs.getAll(), {_freshIdentity: true});
+  });
+
+  group('while another dev run copies into the folder', () {
+    late DartProcess other;
+
+    setUp(() async {
+      other = await DartProcess.start(
+        temp,
+        '''
+import 'dart:io';
+void main(List<String> args) {
+  final lock = File(args.single)..createSync(recursive: true);
+  lock.openSync(mode: FileMode.append).lockSync();
+  print('copying');
+  stdin.readLineSync();
+}
+''',
+        [seedLockPath(isolation)],
+      );
+      expect(await other.nextLine(), 'copying');
+      _writeLibrary(p.join(releaseDocuments, 'Submersion', 'submersion.db'));
+    });
+    tearDown(() => other.stop());
+
+    test('waits for it and keeps the library it made', () async {
+      final target = isolatedDatabasePath(isolation);
+      final note = seed('1');
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(Directory(p.dirname(target)).existsSync(), isFalse);
+
+      _writeLibrary(target, site: 'Theirs');
+      await other.stop();
+      expect(await note, contains('exists'));
+      expect(_siteIn(target), 'Theirs');
+      // The other run asked for the identity, and may have it by now.
+      expect(await isolatedPrefs.getAll(), isEmpty);
+    });
+
+    test('says so when that takes too long', () async {
+      await expectLater(
+        seed('1', copyWait: const Duration(milliseconds: 200)),
+        throwsA(
+          isA<DataIsolationException>().having(
+            (e) => e.message,
+            'message',
+            contains('Another dev run'),
+          ),
+        ),
+      );
+      expect(File(isolatedDatabasePath(isolation)).existsSync(), isFalse);
+    });
   });
 
   test('an existing dev library is never replaced', () async {

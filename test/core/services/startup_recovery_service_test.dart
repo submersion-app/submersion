@@ -223,7 +223,7 @@ void main() {
       _writeDiveLog(path, dives: 7);
       final previous = releaseLibraries;
       addTearDown(() => setReleaseLibraries(previous));
-      setReleaseLibraries([path]);
+      setReleaseLibraries([ReleaseLibrary(path)]);
       final service = await serviceFor(live);
 
       final found =

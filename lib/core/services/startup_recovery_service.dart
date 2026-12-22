@@ -148,9 +148,9 @@ class StartupRecoveryService {
   /// is, which is the whole reason this is safe to offer on a failure screen.
   ///
   /// Throws [DataIsolationException] for a dev run offered the release app's
-  /// own library.
+  /// own library, or one that may be it.
   Future<void> adopt(AdoptableDiveLog found) async {
-    if (releaseLibraryRefusal(found.path) case final refusal?) {
+    if (await releaseLibraryRefusal(found.path) case final refusal?) {
       throw DataIsolationException(refusal);
     }
     // Another dive log opens next: the storage cleanup must not judge the

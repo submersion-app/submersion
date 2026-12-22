@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -103,10 +104,9 @@ class _ScannedFile implements File {
   Directory get parent => _real.parent;
 
   @override
-  Future<String> readAsString({Encoding encoding = utf8}) async =>
-      reads++ < _busy
+  Future<Uint8List> readAsBytes() async => reads++ < _busy
       ? throw FileSystemException('Cannot open file', path, _sharingViolation)
-      : _real.readAsString(encoding: encoding);
+      : _real.readAsBytes();
 
   @override
   Future<File> rename(String newPath) async => renames++ < _busy
@@ -217,6 +217,16 @@ void main() {
 
     await store.setValue('String', 'flutter.s', 'fresh');
     expect(jsonDecode(await File(path).readAsString()), {'flutter.s': 'fresh'});
+  });
+
+  test('a file in another encoding is a broken one too', () async {
+    // UTF-16, as PowerShell's Out-File writes it.
+    final bytes = [0xff, 0xfe, 0x7b, 0, 0x7d, 0];
+    await File(path).create(recursive: true);
+    await File(path).writeAsBytes(bytes);
+    final store = await FileSharedPreferencesStore.open(path);
+    expect(await store.getAll(), isEmpty);
+    expect(File('$path.broken').readAsBytesSync(), bytes);
   });
 
   test('a file that exists but cannot be read stops the open', () async {

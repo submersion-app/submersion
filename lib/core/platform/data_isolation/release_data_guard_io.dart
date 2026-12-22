@@ -5,8 +5,10 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/app_directories.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_seed_io.dart';
+import 'package:submersion/core/platform/data_isolation/path_lookup.dart';
 import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/same_folder_probe.dart';
 
 /// Where the release app keeps its data, as far as the platform tells. A
 /// location it does not have or cannot name is null.
@@ -18,6 +20,7 @@ class ReleaseLocations {
     this.cache,
     this.library,
     this.database,
+    this.movedDatabase,
   });
 
   final String? support;
@@ -26,10 +29,15 @@ class ReleaseLocations {
   final String? cache;
   final String? library;
   final String? database;
+
+  /// Its library where the bookmark of its custom folder leads (macOS), which
+  /// it follows when that folder was moved or renamed.
+  final String? movedDatabase;
 }
 
 /// Throws [DataIsolationException] when this isolated run would work on the
-/// release app's own data after all.
+/// release app's own data after all, or when its folder does not answer, so
+/// that nobody can tell.
 ///
 /// A folder named in [kDataDirVariable] can hold that data: `documents` in
 /// it is the release app's `Documents` where file names ignore case, and on
@@ -37,90 +45,125 @@ class ReleaseLocations {
 /// `SUBMERSION_DB_PATH` that names the release library would leave a new
 /// token in it, which the release app reads as a restored backup and answers
 /// by resetting its sync.
-void refuseReleaseData({
+Future<void> refuseReleaseData({
   required DataIsolation isolation,
   required ReleaseLocations release,
   required Map<String, String> environment,
-}) {
-  final releaseFolders = [
-    release.support,
-    release.documents,
-    release.temp,
-    release.cache,
-    release.library,
-  ].nonNulls;
-  final shared = [
-    for (final folder in [
+  Duration timeout = folderProbeTimeout,
+}) async {
+  final lookup = PathLookup(timeout: timeout);
+  final libraries = releaseLibrariesOf(release, environment);
+  final pairs = [
+    for (final own in [
       isolation.supportPath,
       isolation.documentsPath,
       isolation.tempPath,
       isolation.cachePath,
       isolation.libraryPath,
     ])
-      if (releaseFolders.any((other) => isSameFile(folder, other))) folder,
-    if (release.support case final support?
-        when isSameFile(isolation.root, support))
-      isolation.root,
-    if (release.database case final database?
-        when isSameFile(isolatedDatabasePath(isolation), database))
-      database,
+      for (final other in [
+        release.support,
+        release.documents,
+        release.temp,
+        release.cache,
+        release.library,
+      ].nonNulls)
+        (own, other),
+    if (release.support case final support?) (isolation.root, support),
+    for (final library in libraries)
+      (isolatedDatabasePath(isolation), library.path),
   ];
-  if (shared.isNotEmpty) {
+  final found = await Future.wait([
+    for (final (own, other) in pairs) lookup.compare(own, other),
+  ]);
+  final shared = found.indexOf(FolderIdentity.same);
+  if (shared >= 0) {
     throw DataIsolationException(
-      'The data folder ${isolation.root} would share ${shared.first} with '
+      'The data folder ${isolation.root} would share ${pairs[shared].$1} with '
       'the release app. Set $kDataDirVariable to a folder of its own.',
+    );
+  }
+  if (found.contains(FolderIdentity.unknown)) {
+    throw DataIsolationException(
+      'The data folder ${isolation.root} did not answer in time. Check that '
+      'it can be reached, or set $kDataDirVariable to another folder.',
     );
   }
 
   final named = environment['SUBMERSION_DB_PATH'];
-  final database = release.database;
-  if (named != null &&
-      named.isNotEmpty &&
-      database != null &&
-      isSameFile(named, database)) {
+  if (named == null || named.isEmpty) return;
+  final identities = await Future.wait([
+    for (final library in libraries) lookup.compare(named, library.path),
+  ]);
+  final own = identities.indexOf(FolderIdentity.same);
+  if (own >= 0) {
     throw DataIsolationException(
-      "SUBMERSION_DB_PATH names the release app's own library, $database. "
-      'Unset it, then set $kSeedFromLiveVariable=1 to work on a copy, or '
-      '$kLiveDataVariable=1 to work on the release data itself.',
+      "SUBMERSION_DB_PATH names the release app's own library, "
+      '${libraries[own].path}. Unset it. ${libraries[own].advice}',
+    );
+  }
+  if (identities.contains(FolderIdentity.unknown)) {
+    throw DataIsolationException(
+      'SUBMERSION_DB_PATH names $named, which did not answer in time. Check '
+      'that it can be reached, or unset it.',
     );
   }
 }
 
 /// The release app's libraries as far as this run can tell, for
-/// [setReleaseLibraries]: the one its preferences name and, in a sandboxed
-/// macOS build, the one of the app from GitHub Releases, whose preferences
-/// are outside the container but which the folder picker still reaches.
-List<String> releaseLibrariesOf(
+/// [setReleaseLibraries]: the one its preferences name, the one its macOS
+/// bookmark leads to when that folder has moved, and, in a sandboxed macOS
+/// build, the one of the app from GitHub Releases, whose preferences are
+/// outside the container but which the folder picker still reaches.
+List<ReleaseLibrary> releaseLibrariesOf(
   ReleaseLocations release,
   Map<String, String> environment,
 ) => [
-  ?release.database,
-  if (environment[kSandboxContainerVariable] != null)
-    p.join(
-      expandHome('~', environment),
-      'Documents',
-      kAppDocumentsFolder,
-      DatabaseLocationService.databaseFilename,
+  if (release.database case final database?) ReleaseLibrary(database),
+  if (release.movedDatabase case final moved?
+      when release.database == null || !p.equals(moved, release.database!))
+    ReleaseLibrary(moved),
+  if (environment[kSandboxContainerVariable] case final container?)
+    ReleaseLibrary(
+      p.join(
+        expandHome('~', environment),
+        'Documents',
+        kAppDocumentsFolder,
+        DatabaseLocationService.databaseFilename,
+      ),
+      // The switches find only a library in the container.
+      advice: copyIntoContainerSteps(container),
     ),
 ];
 
 /// Throws [DataIsolationException] when this folder's own preferences
 /// ([isolatedPrefs], as the store holds them) already open the release app's
-/// library, as when that app moved into a folder this one was using.
-void refuseChosenReleaseLibrary({
+/// library, as when that app moved into a folder this one was using, or a
+/// folder that does not answer and so may be that one.
+Future<void> refuseChosenReleaseLibrary({
   required DataIsolation isolation,
   required Map<String, Object> isolatedPrefs,
-}) {
-  final refusal = releaseLibraryRefusal(
-    releaseDatabasePath(
-      releasePrefs: isolatedPrefs,
-      releaseDocumentsPath: isolation.documentsPath,
-    ),
+  Duration timeout = folderProbeTimeout,
+}) async {
+  final chosen = releaseDatabasePath(
+    releasePrefs: isolatedPrefs,
+    releaseDocumentsPath: isolation.documentsPath,
   );
-  if (refusal == null) return;
+  // The folder's own library, which [refuseReleaseData] has compared.
+  if (p.equals(chosen, isolatedDatabasePath(isolation))) return;
+
+  final match = await findReleaseLibrary(chosen, timeout: timeout);
+  if (match.library == null && match.answered) return;
+  // Not the library's own advice: this start stops before any copy is made,
+  // and the next one would still open the chosen folder.
+  final reason = match.library == null
+      ? 'did not answer in time'
+      : "is the release app's own library";
   throw DataIsolationException(
-    'The data folder ${isolation.root} is set to open it, but $refusal Or set '
-    '$kDataDirVariable to another folder.',
+    'The data folder ${isolation.root} is set to open $chosen, which '
+    '$reason. Set $kDataDirVariable to another folder, or '
+    'delete "$storageModeKey" from ${isolation.sharedPreferencesPath} to go '
+    "back to this folder's own library.",
   );
 }
 

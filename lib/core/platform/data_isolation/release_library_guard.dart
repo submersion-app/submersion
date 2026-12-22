@@ -1,19 +1,64 @@
-import 'dart:io';
-
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
+import 'package:submersion/core/platform/data_isolation/path_lookup.dart';
+import 'package:submersion/core/services/same_folder_probe.dart';
 
-List<String> _releaseLibraries = const [];
+/// One of the release app's libraries: the database file at [path], and how
+/// a dev build can work on it, as a sentence for the refusal.
+class ReleaseLibrary {
+  const ReleaseLibrary(this.path, {this.advice = _switches});
+
+  final String path;
+  final String advice;
+
+  static const _switches =
+      'Start this build with $kSeedFromLiveVariable=1 to work on a copy, or '
+      '$kLiveDataVariable=1 to use the release data itself.';
+}
+
+List<ReleaseLibrary> _releaseLibraries = const [];
 
 /// The release app's libraries, which an isolated run never opens, or empty
 /// when this run is not isolated.
-List<String> get releaseLibraries => _releaseLibraries;
+List<ReleaseLibrary> get releaseLibraries => _releaseLibraries;
 
 /// Set once at startup by `installDataIsolation`; a test that calls it
 /// restores the old value.
-void setReleaseLibraries(List<String> paths) =>
-    _releaseLibraries = List.unmodifiable(paths);
+void setReleaseLibraries(List<ReleaseLibrary> libraries) =>
+    _releaseLibraries = List.unmodifiable(libraries);
+
+/// What [findReleaseLibrary] found: the release app's library a path names,
+/// or none. Not [answered] means that nobody can say: the path's file system
+/// did not answer in time.
+typedef ReleaseLibraryMatch = ({ReleaseLibrary? library, bool answered});
+
+/// The release app's library that [path] names, under any spelling. Its
+/// folder is enough, as the release app may not have made its library yet.
+Future<ReleaseLibraryMatch> findReleaseLibrary(
+  String path, {
+  Duration timeout = folderProbeTimeout,
+}) async {
+  // A run that is not isolated has none, and looks at nothing.
+  if (_releaseLibraries.isEmpty) return (library: null, answered: true);
+
+  final lookup = PathLookup(timeout: timeout);
+  final folder = p.dirname(path);
+  final found = await Future.wait([
+    for (final library in _releaseLibraries) ...[
+      lookup.compare(path, library.path),
+      if (p.equals(p.basename(path), p.basename(library.path)))
+        lookup.compare(folder, p.dirname(library.path))
+      else
+        Future.value(FolderIdentity.different),
+    ],
+  ]);
+  final match = found.indexOf(FolderIdentity.same);
+  return (
+    library: match < 0 ? null : _releaseLibraries[match ~/ 2],
+    answered: match >= 0 || !found.contains(FolderIdentity.unknown),
+  );
+}
 
 /// Why this run may not open or replace the library at [path], or null when
 /// it may.
@@ -22,31 +67,16 @@ void setReleaseLibraries(List<String> paths) =>
 /// folders do not help once the release app's own is picked by hand. Opening
 /// it would upgrade it to this branch's schema and leave a new token in it,
 /// which the release app reads as a restored backup.
-String? releaseLibraryRefusal(String path) {
-  for (final library in _releaseLibraries) {
-    // The folders too: the release app may not have made its library yet.
-    if (isSameFile(path, library) ||
-        (p.equals(p.basename(path), p.basename(library)) &&
-            isSameFile(p.dirname(path), p.dirname(library)))) {
-      return "$library is the release app's own library, which a dev build "
-          'does not open. Start it with $kSeedFromLiveVariable=1 to work on a '
-          'copy, or $kLiveDataVariable=1 to use the release data itself.';
-    }
-  }
-  return null;
-}
-
-/// Whether [a] and [b] are one file or folder, however they are spelled:
-/// through links, or in another case where the file system ignores it.
-bool isSameFile(String a, String b) {
-  if (p.equals(a, b)) return true;
-  try {
-    return FileSystemEntity.identicalSync(
-      File(a).resolveSymbolicLinksSync(),
-      File(b).resolveSymbolicLinksSync(),
-    );
-  } on FileSystemException {
-    // One of them is not there, so they are not the same thing.
-    return false;
-  }
-}
+Future<String?> releaseLibraryRefusal(
+  String path, {
+  Duration timeout = folderProbeTimeout,
+}) async => switch (await findReleaseLibrary(path, timeout: timeout)) {
+  (library: final library?, answered: _) =>
+    "${library.path} is the release app's own library, which a dev build does "
+        'not open. ${library.advice}',
+  (library: null, answered: false) =>
+    '$path did not answer in time, so a dev build cannot tell whether it is '
+        "the release app's library. Check that its folder can be reached and "
+        'try again.',
+  _ => null,
+};

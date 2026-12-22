@@ -73,6 +73,19 @@ final class IsolatedTempOverrides extends IOOverrides {
 /// roughly what macOS gives its own temporary folder.
 const kIsolatedTempMaxAge = Duration(days: 3);
 
+/// Whether [entry] and, in a folder, everything below it last changed before
+/// [cutoff]. A folder's own times do not move when a file deeper in it does.
+bool _unchangedSince(
+  DateTime cutoff,
+  FileSystemEntity entry,
+  DateTime Function(FileStat stat) touchedAt,
+) =>
+    touchedAt(entry.statSync()).isBefore(cutoff) &&
+    (entry is! Directory ||
+        entry
+            .listSync(followLinks: false)
+            .every((below) => _unchangedSince(cutoff, below, touchedAt)));
+
 /// Removes entries of [tempPath] unchanged for [maxAge], by [touchedAt]: not
 /// by the modified time alone, which a copy takes from its source, because
 /// another run on this folder may have made that copy a moment ago.
@@ -97,7 +110,7 @@ void pruneStaleTemp(
   }
   for (final entry in entries) {
     try {
-      if (touchedAt(entry.statSync()).isBefore(cutoff)) {
+      if (_unchangedSince(cutoff, entry, touchedAt)) {
         entry.deleteSync(recursive: true);
       }
     } on FileSystemException {

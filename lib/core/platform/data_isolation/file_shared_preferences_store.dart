@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
@@ -165,14 +166,16 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
   }
 
   Future<InMemorySharedPreferencesStore> _read() async {
-    final String text;
+    final Uint8List bytes;
     try {
-      text = await _retry(_file.readAsString);
+      bytes = await _retry(_file.readAsBytes);
     } on PathNotFoundException {
       return InMemorySharedPreferencesStore.empty();
     }
     try {
-      final json = jsonDecode(text);
+      // Decoded here: a file in another encoding is a broken one, which
+      // readAsString would report as one that cannot be read.
+      final json = jsonDecode(utf8.decode(bytes));
       if (json is Map<String, dynamic>) {
         return InMemorySharedPreferencesStore.withData(_restore(json));
       }

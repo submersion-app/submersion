@@ -163,6 +163,23 @@ void main() {
       expect(folder.existsSync(), isFalse);
     });
 
+    test('keeps a folder in which something deeper changed lately', () {
+      // A folder's own times stay as they are when a file further down
+      // changes, as when a document already opened once is opened again.
+      final page = Directory(p.join(temp.path, 'documents', 'page'))
+        ..createSync(recursive: true);
+      final now = DateTime.now().add(const Duration(days: 4));
+      final opened = File(p.join(page.path, 'manual.pdf'))
+        ..writeAsStringSync('x')
+        ..setLastModifiedSync(now);
+
+      pruneStaleTemp(temp.path, now: now);
+      expect(opened.existsSync(), isTrue);
+
+      pruneStaleTemp(temp.path, now: now.add(const Duration(days: 4)));
+      expect(temp.listSync(), isEmpty);
+    });
+
     test('a missing folder is left alone', () {
       pruneStaleTemp(p.join(temp.path, 'missing'));
     });

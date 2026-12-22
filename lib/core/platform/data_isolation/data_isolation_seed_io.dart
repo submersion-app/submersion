@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:sqlite3/common.dart' show SqliteException;
@@ -16,7 +17,7 @@ const _databaseFile = DatabaseLocationService.databaseFilename;
 
 /// The release app's preferences that say where its library lives, as the
 /// platform store holds them (with the `flutter.` prefix).
-const _modeKey = 'flutter.${DatabaseLocationService.modeKey}';
+const storageModeKey = 'flutter.${DatabaseLocationService.modeKey}';
 const _customPathKey = 'flutter.${DatabaseLocationService.customPathKey}';
 const _bookmarkKey = 'flutter.${DatabaseLocationService.bookmarkDataKey}';
 
@@ -37,6 +38,9 @@ const _freshIdentityKey = 'flutter.$syncFreshIdentityPendingPrefsKey';
 /// first gets a note that makes the launch replace it: two installs that
 /// sync under one id overwrite each other's uploads. A note rather than an
 /// edit of the copy, because an encrypted one cannot be edited here.
+///
+/// Two runs started together on one folder copy one at a time: the second
+/// waits up to [copyWait] and then keeps the first one's copy.
 Future<String> seedLibrary({
   required String seed,
   required DataIsolation isolation,
@@ -46,6 +50,7 @@ Future<String> seedLibrary({
   required Future<String?> Function() releaseDocuments,
   Future<String?> Function(List<int> bookmark)? openBookmark,
   Future<void> Function()? closeBookmark,
+  @visibleForTesting Duration copyWait = const Duration(minutes: 1),
 }) async {
   // The same test as DatabaseLocationService.getDatabasePath.
   final dbPathOverride = environment['SUBMERSION_DB_PATH'];
@@ -53,10 +58,80 @@ Future<String> seedLibrary({
     return 'Not copying a library: SUBMERSION_DB_PATH names the database.';
   }
   final target = isolatedDatabasePath(isolation);
-  if (File(target).existsSync()) {
-    return 'Not copying a library: $target exists. Delete it to copy again.';
-  }
+  final kept =
+      'Not copying a library: $target exists. Delete it to copy again.';
+  if (File(target).existsSync()) return kept;
+  return _oneCopyAtATime(isolation, copyWait, () async {
+    if (File(target).existsSync()) return kept;
+    return _seedMissingLibrary(
+      seed: seed,
+      target: target,
+      isolatedPrefs: isolatedPrefs,
+      environment: environment,
+      releasePrefs: releasePrefs,
+      releaseDocuments: releaseDocuments,
+      openBookmark: openBookmark,
+      closeBookmark: closeBookmark,
+    );
+  });
+}
 
+/// The file [seedLibrary] locks while it copies.
+String seedLockPath(DataIsolation isolation) =>
+    p.join(isolation.root, 'seed.lock');
+
+/// Runs [copy] while no other dev run copies into [isolation]'s folder, or
+/// throws after [wait].
+///
+/// The operating system holds the lock for the process and drops it when that
+/// ends, a crash included. The file stays: removing it could take the lock
+/// from a run that is just opening it.
+Future<String> _oneCopyAtATime(
+  DataIsolation isolation,
+  Duration wait,
+  Future<String> Function() copy,
+) async {
+  final file = File(seedLockPath(isolation));
+  await file.parent.create(recursive: true);
+  final handle = await file.open(mode: FileMode.append);
+  try {
+    final waited = Stopwatch()..start();
+    while (!await _tryLock(handle)) {
+      if (waited.elapsed >= wait) {
+        throw DataIsolationException(
+          'Another dev run is copying a library into ${isolation.root}. '
+          'Start this one again when that is done.',
+        );
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    return await copy();
+  } finally {
+    await handle.close();
+  }
+}
+
+Future<bool> _tryLock(RandomAccessFile handle) async {
+  try {
+    await handle.lock();
+    return true;
+  } on FileSystemException {
+    return false;
+  }
+}
+
+/// [seedLibrary] once it is this run's turn and there is still no library at
+/// [target].
+Future<String> _seedMissingLibrary({
+  required String seed,
+  required String target,
+  required SharedPreferencesStorePlatform isolatedPrefs,
+  required Map<String, String> environment,
+  required Future<Map<String, Object>> Function() releasePrefs,
+  required Future<String?> Function() releaseDocuments,
+  required Future<String?> Function(List<int> bookmark)? openBookmark,
+  required Future<void> Function()? closeBookmark,
+}) async {
   final sandboxHint = _sandboxHint(environment);
   if (!isOn(seed)) {
     final source = expandHome(seed, environment);
@@ -120,12 +195,17 @@ String _sandboxHint(Map<String, String> environment) {
   if (container == null) return '';
   return ' This build is sandboxed: it reads only its container, not '
       '~/Documents/$kAppDocumentsFolder, where the Mac app from GitHub '
-      'Releases keeps its library. To use that one, quit the app, copy '
-      '$_databaseFile and whichever of $_databaseFile-wal, '
-      '$_databaseFile-journal and ${DatabaseSecuritySidecar.fileName} are '
-      'beside it into ~/Library/Containers/$container/Data/tmp and set '
-      '$kSeedFromLiveVariable to the copy.';
+      'Releases keeps its library. ${copyIntoContainerSteps(container)}';
 }
+
+/// How to give a macOS build sandboxed in [container] a copy of a library
+/// outside it.
+String copyIntoContainerSteps(String container) =>
+    'To work on a copy of that one, quit the app, copy $_databaseFile and '
+    'whichever of $_databaseFile-wal, $_databaseFile-journal and '
+    '${DatabaseSecuritySidecar.fileName} are beside it into '
+    '~/Library/Containers/$container/Data/tmp and set $kSeedFromLiveVariable '
+    'to the copy.';
 
 /// Says that [source] cannot be read before anything is changed for it; the
 /// copy would fail with a message about a database in use.
@@ -176,7 +256,7 @@ String releaseDatabasePath({
   required String releaseDocumentsPath,
 }) {
   final customPath = releasePrefs[_customPathKey];
-  if (releasePrefs[_modeKey] == 'customFolder' &&
+  if (releasePrefs[storageModeKey] == 'customFolder' &&
       customPath is String &&
       customPath.isNotEmpty) {
     return p.join(customPath, _databaseFile);
@@ -187,7 +267,9 @@ String releaseDatabasePath({
 /// The macOS bookmark that opens the release app's custom folder, if any.
 List<int>? releaseFolderBookmark(Map<String, Object> releasePrefs) {
   final data = releasePrefs[_bookmarkKey];
-  if (releasePrefs[_modeKey] != 'customFolder' || data is! String) return null;
+  if (releasePrefs[storageModeKey] != 'customFolder' || data is! String) {
+    return null;
+  }
   try {
     return base64Decode(data);
   } on FormatException {

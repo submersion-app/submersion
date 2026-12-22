@@ -47,8 +47,9 @@ extension _FolderChecks on DatabaseMigrationService {
     String folderPath,
   ) async {
     // First: the comparison below writes a marker into the folder.
-    final release = releaseLibraryRefusal(
+    final release = await releaseLibraryRefusal(
       p.join(folderPath, DatabaseLocationService.databaseFilename),
+      timeout: _folderTimeout,
     );
     if (release != null) return MigrationResult.failure(release);
     return switch (await _compareToCurrent(currentPath, folderPath)) {
@@ -67,7 +68,7 @@ extension _FolderChecks on DatabaseMigrationService {
   /// #4834); a metadata query, not an open, as the file may be the live one
   /// under a second name.
   Future<MigrationResult?> _refuseUnlessUsable(String path) async {
-    final release = releaseLibraryRefusal(path);
+    final release = await releaseLibraryRefusal(path, timeout: _folderTimeout);
     if (release != null) return MigrationResult.failure(release);
     try {
       final found = await _withTimeout(
