@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/domain/entities/storage_config.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/database_migration_service.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -457,6 +458,52 @@ void main() {
         .customSelect('SELECT 1 AS v')
         .getSingle();
     expect(one.read<int>('v'), 1);
+  });
+
+  test("an isolated run refuses the release app's library and leaves it "
+      'alone', () async {
+    final service = await initServiceAt(p.join(root.path, 'default'));
+    final releaseDir = p.join(root.path, 'release');
+    final release = File(
+      p.join(releaseDir, DatabaseLocationService.databaseFilename),
+    );
+    await _seedDatabase(release.path);
+    final before = await release.readAsBytes();
+    final previous = releaseLibraries;
+    addTearDown(() => setReleaseLibraries(previous));
+    setReleaseLibraries([release.path]);
+
+    for (final (name, attempt) in [
+      ('switch', service.switchToExistingDatabase),
+      ('replace', service.replaceExistingDatabase),
+      ('move', service.migrateToCustomFolder),
+    ]) {
+      final result = await attempt(releaseDir);
+      expect(result.success, isFalse, reason: name);
+      expect(
+        result.errorMessage,
+        contains("release app's own library"),
+        reason: name,
+      );
+    }
+
+    expect(DatabaseService.instance.currentPath, currentPath);
+    expect(location.savedConfig, isNull);
+    expect(await release.readAsBytes(), before);
+    expect(
+      [for (final e in Directory(releaseDir).listSync()) p.basename(e.path)],
+      [DatabaseLocationService.databaseFilename],
+    );
+  });
+
+  test('switchToExistingDatabase says so when nothing is there', () async {
+    final service = await initServiceAt(p.join(root.path, 'default'));
+    final result = await service.switchToExistingDatabase(
+      p.join(root.path, 'nothing'),
+    );
+    expect(result.success, isFalse);
+    expect(result.errorMessage, contains('No database found'));
+    expect(DatabaseService.instance.currentPath, currentPath);
   });
 
   test(

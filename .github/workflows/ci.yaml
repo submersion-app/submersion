@@ -151,8 +151,6 @@ jobs:
               lib/core/platform/data_isolation/*) macos_native=true ;;
               integration_test/darwin_transcode_test.dart|integration_test/db_security_test.dart) macos_native=true ;;
               integration_test/data_isolation_test.dart) macos_native=true ;;
-              # A plugin bump can move where macOS keeps data (data_isolation_test).
-              pubspec.lock) macos_native=true ;;
             esac
             # What the fastlane bundle install check can see change: each
             # platform's bundle and the lanes it loads.
@@ -165,9 +163,12 @@ jobs:
           # A version change of a native package that db_security_test runs on
           # macOS also counts: sqlite3 (whose build hook, selected by the
           # pubspec `hooks:` block, supplies the macOS SQLCipher binary) and
-          # the flutter_secure_storage Keychain plugin. Only those entries are
-          # compared, so an unrelated dependency bump takes no macOS runner. A
-          # merge base that cannot be found counts as a change (fail-safe).
+          # the flutter_secure_storage Keychain plugin. So does one of the
+          # plugins data_isolation_test redirects, which can move where macOS
+          # keeps data: path_provider, shared_preferences and google_sign_in.
+          # Only those entries are compared, so an unrelated dependency bump
+          # takes no macOS runner. A merge base that cannot be found counts as
+          # a change (fail-safe).
           if [ "$macos_native" = false ] && printf '%s\n' "$files" | grep -qxE 'pubspec\.(yaml|lock)'; then
             if [ "$EVENT" = "pull_request" ]; then
               cmp_base="$(git merge-base "$base" "$head")" || cmp_base=""
@@ -178,7 +179,7 @@ jobs:
               {
                 git show "$1:pubspec.lock" 2>/dev/null | awk '
                   /^[^ ]/ { keep = 0 }
-                  /^  [^ ]/ { keep = ($1 ~ /^(sqlite3|flutter_secure_storage|flutter_secure_storage_darwin):$/) }
+                  /^  [^ ]/ { keep = ($1 ~ /^(sqlite3|flutter_secure_storage(_darwin)?|(path_provider|shared_preferences)(_foundation)?|google_sign_in(_ios)?):$/) }
                   keep'
                 git show "$1:pubspec.yaml" 2>/dev/null | awk '
                   /^[^ #]/ { keep = ($1 == "hooks:") }
@@ -186,7 +187,7 @@ jobs:
               } || true
             }
             if [ -z "$cmp_base" ] || [ "$(macos_deps "$cmp_base")" != "$(macos_deps "$head")" ]; then
-              echo "A macOS native dependency changed (sqlite3, flutter_secure_storage or pubspec hooks)."
+              echo "A macOS native dependency changed (sqlite3, a storage or sign-in plugin, or pubspec hooks)."
               macos_native=true
             fi
           fi

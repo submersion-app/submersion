@@ -15,6 +15,7 @@ import 'package:shared_preferences_platform_interface/types.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation.dart';
 import 'package:submersion/core/platform/data_isolation/isolated_google_sign_in.dart';
 import 'package:submersion/core/platform/data_isolation/prefixed_secure_storage.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/secure_storage/fallback_secure_storage.dart';
@@ -39,12 +40,15 @@ void main() {
     final releasePrefs = SharedPreferencesStorePlatform.instance;
     final releaseSecure = FlutterSecureStoragePlatform.instance;
     final releaseSignIn = GoogleSignInPlatform.instance;
+    final releaseOverrides = IOOverrides.current;
     final releaseSupport = await releasePaths.getApplicationSupportPath();
     addTearDown(() {
       PathProviderPlatform.instance = releasePaths;
       SharedPreferencesStorePlatform.instance = releasePrefs;
       FlutterSecureStoragePlatform.instance = releaseSecure;
       GoogleSignInPlatform.instance = releaseSignIn;
+      IOOverrides.global = releaseOverrides;
+      setReleaseLibraries(const []);
       setActiveDataIsolation(null);
     });
 
@@ -73,6 +77,7 @@ void main() {
       isolation.documentsPath,
     );
     expect((await getTemporaryDirectory()).path, isolation.tempPath);
+    expect(Directory.systemTemp.path, isolation.tempPath);
     expect((await getApplicationCacheDirectory()).path, isolation.cachePath);
 
     // 2. Preferences: written to the folder's file, never the platform store.

@@ -26,6 +26,97 @@ class _StuckLock implements File {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A file one step of which takes its time, the first time it is asked.
+class _SlowFile implements File {
+  _SlowFile(this._real) : _slow = #stat;
+  _SlowFile.deleting(this._real) : _slow = #delete;
+  _SlowFile.writing(this._real) : _slow = #writeAsString;
+
+  final File _real;
+  Symbol? _slow;
+
+  Future<void> _wait(Symbol step, int milliseconds) async {
+    if (_slow != step) return;
+    _slow = null;
+    await Future<void>.delayed(Duration(milliseconds: milliseconds));
+  }
+
+  @override
+  String get path => _real.path;
+
+  @override
+  Future<File> create({bool recursive = false, bool exclusive = false}) =>
+      _real.create(recursive: recursive, exclusive: exclusive);
+
+  /// What it was when asked, handed over late.
+  @override
+  Future<FileStat> stat() async {
+    final stat = await _real.stat();
+    await _wait(#stat, 100);
+    return stat;
+  }
+
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) async {
+    await _wait(#delete, 100);
+    return _real.delete(recursive: recursive);
+  }
+
+  @override
+  Future<File> writeAsString(
+    String contents, {
+    FileMode mode = FileMode.write,
+    Encoding encoding = utf8,
+    bool flush = false,
+  }) async {
+    await _wait(#writeAsString, 300);
+    return _real.writeAsString(
+      contents,
+      mode: mode,
+      encoding: encoding,
+      flush: flush,
+    );
+  }
+
+  @override
+  Future<File> rename(String newPath) => _real.rename(newPath);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The preferences file as Windows hands it out while a scanner has it open:
+/// the first two reads and the first two renames are refused.
+class _ScannedFile implements File {
+  _ScannedFile(this._real);
+
+  final File _real;
+  static const _busy = 2;
+  static const _sharingViolation = OSError('in use by another process', 32);
+  int reads = 0;
+  int renames = 0;
+
+  @override
+  String get path => _real.path;
+
+  @override
+  Directory get parent => _real.parent;
+
+  @override
+  Future<String> readAsString({Encoding encoding = utf8}) async =>
+      reads++ < _busy
+      ? throw FileSystemException('Cannot open file', path, _sharingViolation)
+      : _real.readAsString(encoding: encoding);
+
+  @override
+  Future<File> rename(String newPath) async => renames++ < _busy
+      ? throw FileSystemException('Cannot rename file', path, _sharingViolation)
+      : _real.rename(newPath);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late Directory sandbox;
   late String path;
@@ -188,6 +279,85 @@ void main() {
     await lock.setLastModified(DateTime.now().add(const Duration(hours: 1)));
     final store = await FileSharedPreferencesStore.open(path);
     expect(await store.setValue('Int', 'flutter.i', 1), isTrue);
+  });
+
+  for (final (late, slow) in [
+    ('sees the old lock and acts on it late', _SlowFile.new),
+    ('is slow to remove the old lock', _SlowFile.deleting),
+  ]) {
+    test('a waiter that $late leaves the new lock alone', () async {
+      final slowStore = await FileSharedPreferencesStore.open(path);
+      final quickStore = await FileSharedPreferencesStore.open(path);
+      final lock = File('$path.lock');
+      await lock.create();
+      await lock.setLastModified(
+        DateTime.now().subtract(const Duration(minutes: 1)),
+      );
+
+      // Both find the lock a crash left. The quick one takes it over and is
+      // still writing when the slow one gets to its next step.
+      Future<bool> save(
+        FileSharedPreferencesStore store,
+        String name,
+        String slowPath,
+        File Function(File) slowFile,
+      ) => IOOverrides.runZoned(
+        () => store.setValue('String', 'flutter.$name', name),
+        createFile: (made) {
+          final real = Zone.root.run(() => File(made));
+          return made == slowPath ? slowFile(real) : real;
+        },
+      );
+      final results = await Future.wait([
+        save(slowStore, 'slow', '$path.lock', slow),
+        save(quickStore, 'quick', '$path.tmp', _SlowFile.writing),
+      ]);
+
+      expect(results, everyElement(isTrue));
+      expect(await quickStore.getAll(), {
+        'flutter.slow': 'slow',
+        'flutter.quick': 'quick',
+      });
+      expect(
+        [for (final e in File(path).parent.listSync()) p.basename(e.path)],
+        [p.basename(path)],
+      );
+    });
+  }
+
+  test('a takeover a crash cut short does not block the next one', () async {
+    final past = DateTime.now().subtract(const Duration(minutes: 1));
+    for (final suffix in ['.lock', '.lock.takeover']) {
+      final file = File('$path$suffix');
+      await file.create(recursive: true);
+      await file.setLastModified(past);
+    }
+    final store = await FileSharedPreferencesStore.open(path);
+    expect(await store.setValue('Int', 'flutter.i', 1), isTrue);
+    expect(File('$path.lock').existsSync(), isFalse);
+  });
+
+  test('a file a scanner holds on Windows is read again, not given up '
+      'on', () async {
+    final real = File(path);
+    await real.create(recursive: true);
+    for (final (content, expected) in [
+      ('{"flutter.i":1}', {'flutter.i': 1}),
+      ('not json', <String, Object>{}),
+    ]) {
+      await real.writeAsString(content);
+      final scanned = _ScannedFile(real);
+      final all = await IOOverrides.runZoned(
+        () async => (await FileSharedPreferencesStore.open(
+          path,
+          windows: true,
+        )).getAll(),
+        createFile: (name) =>
+            name == path ? scanned : Zone.root.run(() => File(name)),
+      );
+      expect(all, expected, reason: content);
+    }
+    expect(File('$path.broken').readAsStringSync(), 'not json');
   });
 
   test(

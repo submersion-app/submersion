@@ -99,6 +99,17 @@ void main() {
     );
   });
 
+  test("Directory.systemTemp is the isolated run's own folder", () {
+    final shared = Directory.systemTemp.path;
+    IOOverrides.runWithIOOverrides(() {
+      expect(Directory.systemTemp.path, isolation.tempPath);
+      // Callers make their files in it without making it first.
+      final made = Directory.systemTemp.createTempSync('probe_');
+      expect(p.isWithin(isolation.tempPath, made.path), isTrue);
+    }, IsolatedTempOverrides(isolation.tempPath));
+    expect(Directory.systemTemp.path, shared);
+  });
+
   group('pruneStaleTemp', () {
     late Directory temp;
 
@@ -111,12 +122,32 @@ void main() {
       final old = File(p.join(temp.path, 'old.bin'))..writeAsStringSync('o');
       final fresh = File(p.join(temp.path, 'fresh.bin'))
         ..writeAsStringSync('f');
-      old.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 4)));
+      final now = DateTime.now();
+      old.setLastModifiedSync(now.subtract(const Duration(days: 4)));
 
-      pruneStaleTemp(temp.path);
+      // Only the modified time can be set from Dart; see the next test.
+      pruneStaleTemp(temp.path, touchedAt: (stat) => stat.modified);
 
       expect(old.existsSync(), isFalse);
       expect(fresh.existsSync(), isTrue);
+    });
+
+    test('keeps a copy made just now of an old file', () {
+      // File.copy keeps the source's modified time on Apple platforms and
+      // Windows, so another run's copy can look as old as its source.
+      final copy = File(p.join(temp.path, 'picked.db'))..writeAsStringSync('c');
+      copy.setLastModifiedSync(
+        DateTime.now().subtract(const Duration(days: 40)),
+      );
+
+      pruneStaleTemp(temp.path);
+      expect(copy.existsSync(), isTrue);
+
+      pruneStaleTemp(
+        temp.path,
+        now: DateTime.now().add(const Duration(days: 4)),
+      );
+      expect(copy.existsSync(), isFalse);
     });
 
     test('removes a stale folder with what is in it', () {

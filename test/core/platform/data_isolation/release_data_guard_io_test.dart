@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_seed_io.dart';
 import 'package:submersion/core/platform/data_isolation/release_data_guard_io.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 
 void main() {
   late Directory temp;
@@ -90,6 +91,138 @@ void main() {
       environment: {'SUBMERSION_DB_PATH': p.join(temp.path, 'mine.db')},
     );
     check(dev, environment: const {'SUBMERSION_DB_PATH': ''});
+  });
+
+  group('a folder that is already in use', () {
+    late DataIsolation isolation;
+    setUp(() => isolation = DataIsolation(p.join(temp.path, 'projects')));
+
+    void check([ReleaseLocations release = const ReleaseLocations()]) =>
+        refuseForeignFolder(isolation: isolation, release: release);
+
+    test('is refused when it holds a folder no isolated run made', () {
+      // Startup clears old files out of temp, so these would be deleted.
+      final thesis = File(p.join(isolation.tempPath, 'thesis.txt'))
+        ..createSync(recursive: true);
+      expect(
+        check,
+        throwsA(
+          isA<DataIsolationException>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains(isolation.tempPath), contains(kDataDirVariable)),
+          ),
+        ),
+      );
+      expect(thesis.existsSync(), isTrue);
+    });
+
+    test('passes when it is new, or holds only other files', () {
+      check();
+      File(p.join(isolation.root, 'src', 'a.txt')).createSync(recursive: true);
+      check();
+    });
+
+    test('passes when an isolated run made it', () {
+      // The preferences file is the first thing one writes, and a broken one
+      // is moved aside.
+      Directory(isolation.tempPath).createSync(recursive: true);
+      final prefs = File(isolation.sharedPreferencesPath)..createSync();
+      check();
+      prefs.renameSync('${isolation.sharedPreferencesPath}.broken');
+      check();
+    });
+
+    test('passes in the default folder, which only dev runs make', () {
+      // Deleting just its preferences is a way to start over.
+      final support = p.join(temp.path, 'submersion');
+      isolation = DataIsolation(devDefaultDataRoot(support));
+      Directory(isolation.tempPath).createSync(recursive: true);
+      check(ReleaseLocations(support: support));
+      expect(check, throwsA(isA<DataIsolationException>()));
+    });
+  });
+
+  group("the release app's library", () {
+    late DataIsolation isolation;
+    setUp(() {
+      isolation = DataIsolation(p.join(temp.path, 'dev'));
+      final previous = releaseLibraries;
+      addTearDown(() => setReleaseLibraries(previous));
+    });
+
+    test('is the one its own preferences name', () {
+      expect(releaseLibrariesOf(ReleaseLocations(database: database), {}), [
+        database,
+      ]);
+      expect(releaseLibrariesOf(const ReleaseLocations(), {}), isEmpty);
+    });
+
+    test('is also the GitHub Releases one for a sandboxed build, which '
+        'cannot read its preferences', () {
+      final realHome = p.join('/Users', 'me');
+      expect(
+        releaseLibrariesOf(ReleaseLocations(database: database), {
+          'HOME': p.join(
+            realHome,
+            'Library',
+            'Containers',
+            'app.submersion',
+            'Data',
+          ),
+          kSandboxContainerVariable: 'app.submersion',
+        }),
+        [
+          database,
+          p.join(realHome, 'Documents', 'Submersion', 'submersion.db'),
+        ],
+      );
+    }, skip: Platform.isWindows ? 'macOS paths' : null);
+
+    test('is refused under any spelling, with a way to a copy', () {
+      setReleaseLibraries([database]);
+      final link = p.join(temp.path, 'linked');
+      Link(link).createSync(p.dirname(database));
+      for (final folder in [p.dirname(database), link]) {
+        expect(
+          releaseLibraryRefusal(p.join(folder, 'submersion.db')),
+          allOf(contains(database), contains(kSeedFromLiveVariable)),
+          reason: folder,
+        );
+      }
+      expect(
+        releaseLibraryRefusal(p.join(temp.path, 'mine', 'submersion.db')),
+        isNull,
+      );
+    });
+
+    test('is refused where it would be, before the release app made it', () {
+      File(database).deleteSync();
+      setReleaseLibraries([database]);
+      final link = p.join(temp.path, 'linked');
+      Link(link).createSync(p.dirname(database));
+      expect(releaseLibraryRefusal(p.join(link, 'submersion.db')), isNotNull);
+    });
+
+    test('refuses nothing in a run that is not isolated', () {
+      setReleaseLibraries(const []);
+      expect(releaseLibraryRefusal(database), isNull);
+    });
+
+    test('stops a start whose preferences already name it', () {
+      setReleaseLibraries([database]);
+      expect(
+        () => refuseChosenReleaseLibrary(
+          isolation: isolation,
+          isolatedPrefs: {
+            'flutter.db_storage_mode': 'customFolder',
+            'flutter.db_custom_path': p.dirname(database),
+          },
+        ),
+        refuses(kDataDirVariable),
+      );
+      refuseChosenReleaseLibrary(isolation: isolation, isolatedPrefs: const {});
+    });
   });
 
   test('release locations nobody could name refuse nothing', () {

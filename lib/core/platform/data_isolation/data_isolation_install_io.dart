@@ -1,3 +1,4 @@
+import 'dart:io' show IOOverrides;
 import 'dart:typed_data';
 import 'dart:ui' show DartPluginRegistrant;
 
@@ -17,12 +18,13 @@ import 'package:submersion/core/platform/data_isolation/isolated_google_sign_in.
 import 'package:submersion/core/platform/data_isolation/isolated_path_provider.dart';
 import 'package:submersion/core/platform/data_isolation/prefixed_secure_storage.dart';
 import 'package:submersion/core/platform/data_isolation/release_data_guard_io.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/security_scoped_bookmark_service.dart';
 
-/// Routes folders, preferences, secure storage and (on macOS) Google sign-in
-/// to the isolated folder, if this run has one. Every entry point calls it
-/// before it touches any storage.
+/// Routes folders, `Directory.systemTemp`, preferences, secure storage and (on
+/// macOS) Google sign-in to the isolated folder, if this run has one. Every
+/// entry point calls it before it touches any storage.
 ///
 /// Fails closed: a dev desktop build that cannot set up its folder throws
 /// [DataIsolationException] instead of running on the release app's data.
@@ -81,14 +83,21 @@ Future<DataIsolationReport?> installDataIsolation() async {
 
   final List<String> notes;
   try {
+    final release = await _releaseLocations(paths, releasePrefs);
     // Before anything is written there.
     refuseReleaseData(
       isolation: isolation,
-      release: await _releaseLocations(paths, releasePrefs),
+      release: release,
       environment: environment,
     );
+    refuseForeignFolder(isolation: isolation, release: release);
+    setReleaseLibraries(releaseLibrariesOf(release, environment));
     final prefs = await FileSharedPreferencesStore.open(
       isolation.sharedPreferencesPath,
+    );
+    refuseChosenReleaseLibrary(
+      isolation: isolation,
+      isolatedPrefs: await prefs.getAll(),
     );
     // Before the swap below: the copy reads the release app's locations.
     final seedNote = isOff(seed)
@@ -116,6 +125,7 @@ Future<DataIsolationReport?> installDataIsolation() async {
       isolation: isolation,
       delegate: paths,
     );
+    IOOverrides.global = IsolatedTempOverrides(isolation.tempPath);
     SharedPreferencesStorePlatform.instance = prefs;
     FlutterSecureStoragePlatform.instance = PrefixedSecureStorage(
       prefix: isolation.secureKeyPrefix,

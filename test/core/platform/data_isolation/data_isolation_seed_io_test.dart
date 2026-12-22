@@ -356,7 +356,12 @@ void main() {
         isA<DataIsolationException>().having(
           (e) => e.message,
           'message',
-          contains('GitHub Releases'),
+          allOf(
+            contains('GitHub Releases'),
+            // After a crash the newest changes are only in these.
+            contains('submersion.db-wal'),
+            contains('submersion.db-journal'),
+          ),
         ),
       ),
     );

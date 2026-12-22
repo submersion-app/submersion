@@ -31,7 +31,9 @@ your home folder, also inside a `--dart-define`.
 
 The folder must not hold the release app's data. `~` on Windows, or the
 container's `Data` on macOS, does: its `Documents` is the `documents` a dev
-build would use. Startup stops when the two would share a folder.
+build would use. Startup stops when the two would share a folder. It also
+stops when the folder already has a `temp`, `documents`, `support`, `cache` or
+`library` that no dev run made, since a dev run clears old files out of `temp`.
 
 A release build ignores `SUBMERSION_DATA_DIR` and says so in the console,
 so nothing outside a shipped app can move its data. To chase a bug that
@@ -63,9 +65,11 @@ and the copy clears the old library's journal and key files first.
   accounts. The copy cannot reach your sync store unless you connect it.
 - A macOS debug build is sandboxed and reads only its container. The Mac app
   from GitHub Releases keeps its library outside, in `~/Documents/Submersion`,
-  so quit that app, copy `submersion.db` (and `submersion.keys`, if there)
-  into `~/Library/Containers/app.submersion/Data/tmp`, and set the variable
-  to that file. `1` finds only a library in the container: a TestFlight
+  so quit that app, copy `submersion.db` into
+  `~/Library/Containers/app.submersion/Data/tmp`, and set the variable to
+  that file. Copy whichever of `submersion.db-wal`, `submersion.db-journal`
+  and `submersion.keys` are beside it too: after a crash the first two hold
+  the newest changes. `1` finds only a library in the container: a TestFlight
   app's, or one left by an earlier dev build.
 - The copy gets a sync identity of its own on its first launch, so it never
   uploads as the release device.
@@ -77,7 +81,7 @@ shared. Prefer the copy.
 
 | Storage | Isolated location |
 | --- | --- |
-| `path_provider` support, documents, temp, cache, library | `support/`, `documents/`, `temp/`, `cache/`, `library/`; startup removes temp entries unchanged for 3 days, as the OS would |
+| `path_provider` support, documents, temp, cache, library; `Directory.systemTemp` is `temp/` too | `support/`, `documents/`, `temp/`, `cache/`, `library/`; startup removes temp entries unchanged for 3 days, as the OS would |
 | Database, backups, logs, caches | follow the folders above |
 | Shared preferences | `shared_preferences.json`; a lock file keeps two runs on one folder from losing each other's changes |
 | Secure storage (keychain, Secret Service, the Windows encrypted file) | every key prefixed `submersion-dev.` and a hash of the folder, so neither the release app's keys nor another folder's can be read, listed or deleted; the Windows file also moves with `support/` |
@@ -85,21 +89,27 @@ shared. Prefer the copy.
 | Google sign-in on macOS | not used: Drive signs in through the browser when the build has `GOOGLE_DRIVE_CLIENT_SECRET`, and otherwise says how |
 
 Each redirect replaces the plugin's platform instance at startup, so no
-Dart caller changes and new Dart code is covered without knowing. Native
-code that finds its own folders or preferences is not (see below). The Windows app-data
-migration does not run. `SUBMERSION_DB_PATH` still overrides the database
-file, but may not name the release app's library: the dev build's own
-preferences would make the release app take it for a restored backup and
-reset its sync.
+Dart caller changes and new Dart code on the main isolate is covered without
+knowing. Native code that finds its own folders or preferences is not, nor is
+a worker isolate that asks for `Directory.systemTemp` (see below). The Windows
+app-data migration does not run.
+
+`SUBMERSION_DB_PATH` still overrides the database file, and a dev build can
+still move to a folder you choose. Neither may name the release app's
+library, on any screen that opens, moves or replaces one: the dev build would
+upgrade it to its own schema, and its own preferences would make the release
+app take it for a restored backup and reset its sync.
 
 ## What does not move
 
 - Native code that keeps its own storage. On macOS the dive computer
   plugin stores BLE access codes in `NSUserDefaults` (`BleIoStream.swift`),
   shared with the release app; they belong to the dive computer, not the
-  logbook. New native storage must take its location from Dart to be
+  logbook. The updaters (Sparkle and WinSparkle) keep their settings the
+  same way. New native storage must take its location from Dart to be
   isolated.
-
+- `Directory.systemTemp` in a worker isolate, which starts without the
+  redirect. Pass the folder in from the main isolate.
 - OS registrations by application ID. A cylinder passport link opens
   whichever copy the OS picks; no data crosses. Notifications are scheduled
   on phones only.

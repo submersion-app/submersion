@@ -2,8 +2,11 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/constants/app_directories.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_seed_io.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
+import 'package:submersion/core/services/database_location_service.dart';
 
 /// Where the release app keeps its data, as far as the platform tells. A
 /// location it does not have or cannot name is null.
@@ -83,17 +86,76 @@ void refuseReleaseData({
   }
 }
 
-/// Whether [a] and [b] are one file or folder, however they are spelled:
-/// through links, or in another case where the file system ignores it.
-bool isSameFile(String a, String b) {
-  if (p.equals(a, b)) return true;
-  try {
-    return FileSystemEntity.identicalSync(
-      File(a).resolveSymbolicLinksSync(),
-      File(b).resolveSymbolicLinksSync(),
+/// The release app's libraries as far as this run can tell, for
+/// [setReleaseLibraries]: the one its preferences name and, in a sandboxed
+/// macOS build, the one of the app from GitHub Releases, whose preferences
+/// are outside the container but which the folder picker still reaches.
+List<String> releaseLibrariesOf(
+  ReleaseLocations release,
+  Map<String, String> environment,
+) => [
+  ?release.database,
+  if (environment[kSandboxContainerVariable] != null)
+    p.join(
+      expandHome('~', environment),
+      'Documents',
+      kAppDocumentsFolder,
+      DatabaseLocationService.databaseFilename,
+    ),
+];
+
+/// Throws [DataIsolationException] when this folder's own preferences
+/// ([isolatedPrefs], as the store holds them) already open the release app's
+/// library, as when that app moved into a folder this one was using.
+void refuseChosenReleaseLibrary({
+  required DataIsolation isolation,
+  required Map<String, Object> isolatedPrefs,
+}) {
+  final refusal = releaseLibraryRefusal(
+    releaseDatabasePath(
+      releasePrefs: isolatedPrefs,
+      releaseDocumentsPath: isolation.documentsPath,
+    ),
+  );
+  if (refusal == null) return;
+  throw DataIsolationException(
+    'The data folder ${isolation.root} is set to open it, but $refusal Or set '
+    '$kDataDirVariable to another folder.',
+  );
+}
+
+/// Throws [DataIsolationException] when [isolation]'s folder already holds a
+/// folder an isolated run would use but no isolated run made it: startup
+/// clears old files out of `temp`, and what is there is someone's own.
+///
+/// The preferences file tells the two apart: it is the first thing an
+/// isolated run writes, and a broken one is only moved aside. The default
+/// folder passes without it, as only dev runs make that one, so its
+/// preferences can be deleted to start over.
+void refuseForeignFolder({
+  required DataIsolation isolation,
+  required ReleaseLocations release,
+}) {
+  if (release.support case final support?
+      when p.equals(isolation.root, devDefaultDataRoot(support))) {
+    return;
+  }
+  final prefs = isolation.sharedPreferencesPath;
+  if (File(prefs).existsSync() || File('$prefs.broken').existsSync()) return;
+  for (final folder in [
+    isolation.supportPath,
+    isolation.documentsPath,
+    isolation.tempPath,
+    isolation.cachePath,
+    isolation.libraryPath,
+  ]) {
+    if (FileSystemEntity.typeSync(folder) == FileSystemEntityType.notFound) {
+      continue;
+    }
+    throw DataIsolationException(
+      '$folder is there already, but not from a dev run: there is no '
+      '${p.basename(prefs)} beside it. Set $kDataDirVariable to a new or '
+      'empty folder.',
     );
-  } on FileSystemException {
-    // One of them is not there, so they are not the same thing.
-    return false;
   }
 }

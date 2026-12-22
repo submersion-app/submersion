@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/common.dart' as sqlite3;
 
 import 'package:submersion/core/domain/entities/storage_config.dart';
+import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -144,7 +146,13 @@ class StartupRecoveryService {
   /// before it has been inspected. Nothing is copied and nothing at the old
   /// location is touched: the file that would not open stays exactly where it
   /// is, which is the whole reason this is safe to offer on a failure screen.
+  ///
+  /// Throws [DataIsolationException] for a dev run offered the release app's
+  /// own library.
   Future<void> adopt(AdoptableDiveLog found) async {
+    if (releaseLibraryRefusal(found.path) case final refusal?) {
+      throw DataIsolationException(refusal);
+    }
     // Another dive log opens next: the storage cleanup must not judge the
     // cloud media store by sync knowledge about the one it replaces.
     await _locationService.markDatabaseSwitched();

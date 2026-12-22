@@ -171,7 +171,8 @@ DataIsolation? _active;
 ///
 /// A process fact like the host platform: set once, before anything reads
 /// storage, by the first line of every entry point. Storage classes do not
-/// read it; the redirected plugins carry the isolation instead.
+/// read it; the redirected plugins carry the isolation instead. Code that
+/// opens a library the diver chose asks `releaseLibraryRefusal`.
 DataIsolation? get activeDataIsolation => _active;
 
 /// Set once at startup; a test that calls it restores the old value.

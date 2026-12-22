@@ -121,8 +121,9 @@ String _sandboxHint(Map<String, String> environment) {
   return ' This build is sandboxed: it reads only its container, not '
       '~/Documents/$kAppDocumentsFolder, where the Mac app from GitHub '
       'Releases keeps its library. To use that one, quit the app, copy '
-      '$_databaseFile (and ${DatabaseSecuritySidecar.fileName}, if there) '
-      'into ~/Library/Containers/$container/Data/tmp and set '
+      '$_databaseFile and whichever of $_databaseFile-wal, '
+      '$_databaseFile-journal and ${DatabaseSecuritySidecar.fileName} are '
+      'beside it into ~/Library/Containers/$container/Data/tmp and set '
       '$kSeedFromLiveVariable to the copy.';
 }
 

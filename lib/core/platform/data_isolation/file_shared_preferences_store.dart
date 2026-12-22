@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
@@ -16,13 +17,16 @@ import 'package:submersion/core/platform/host_platform.dart';
 /// again, applies itself and replaces the file: a change made elsewhere is
 /// kept, and nobody shares the temporary file.
 class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
-  FileSharedPreferencesStore._(this._file);
+  FileSharedPreferencesStore._(this._file, this._windows);
 
   /// A missing file starts empty. A broken one is moved aside to
   /// `<path>.broken` and the store starts over; any other error, a folder
   /// that cannot be written included, is thrown, so the run fails closed.
-  static Future<FileSharedPreferencesStore> open(String path) async {
-    final store = FileSharedPreferencesStore._(File(path));
+  static Future<FileSharedPreferencesStore> open(
+    String path, {
+    @visibleForTesting bool? windows,
+  }) async {
+    final store = FileSharedPreferencesStore._(File(path), windows);
     await store._exclusive(store._read);
     return store;
   }
@@ -33,6 +37,11 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
   static const _lockRetry = Duration(milliseconds: 5);
 
   final File _file;
+  final bool? _windows;
+
+  /// Every step on a file goes through this; see [retryWhileBusy].
+  Future<T> _retry<T>(Future<T> Function() step) =>
+      retryWhileBusy(step, windows: _windows);
 
   @override
   Future<bool> setValue(String valueType, String key, Object value) =>
@@ -101,25 +110,45 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
     final lock = File('${_file.path}.lock');
     while (true) {
       try {
-        await retryWhileBusy(() => lock.create(exclusive: true));
+        await _retry(() => lock.create(exclusive: true));
         return lock;
       } on PathExistsException {
-        final stat = await lock.stat();
-        // Either way round: a clock set back since the crash dates the lock
-        // in the future.
-        if (stat.type != FileSystemEntityType.notFound &&
-            DateTime.now().difference(stat.modified).abs() > _staleLock) {
-          await _remove(lock);
-        } else {
-          await Future<void>.delayed(_lockRetry);
-        }
+        if (await _isStale(lock)) await _takeOver(lock);
+        await Future<void>.delayed(_lockRetry);
       }
+    }
+  }
+
+  /// Whether a crash left [lock] behind. Either way round: a clock set back
+  /// since then dates it in the future.
+  Future<bool> _isStale(File lock) async {
+    final stat = await lock.stat();
+    return stat.type != FileSystemEntityType.notFound &&
+        DateTime.now().difference(stat.modified).abs() > _staleLock;
+  }
+
+  /// Removes [lock] if it is still stale, one waiter at a time: a waiter that
+  /// looked before another one took over, or removed it after, would take
+  /// away the lock that one had made since.
+  Future<void> _takeOver(File lock) async {
+    final turn = File('${lock.path}.takeover');
+    try {
+      await _retry(() => turn.create(exclusive: true));
+    } on PathExistsException {
+      // Another waiter's turn, unless it crashed in the middle of it.
+      if (await _isStale(turn)) await _remove(turn);
+      return;
+    }
+    try {
+      if (await _isStale(lock)) await _remove(lock);
+    } finally {
+      await _release(turn);
     }
   }
 
   /// Gives the lock back. The action under it is done, so a lock that cannot
   /// be removed does not fail it: the next one takes it over as stale.
-  static Future<void> _release(File lock) async {
+  Future<void> _release(File lock) async {
     try {
       await _remove(lock);
     } on FileSystemException {
@@ -127,9 +156,9 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
     }
   }
 
-  static Future<void> _remove(File lock) async {
+  Future<void> _remove(File lock) async {
     try {
-      await retryWhileBusy(lock.delete);
+      await _retry(lock.delete);
     } on PathNotFoundException {
       // Already taken away as stale.
     }
@@ -138,7 +167,7 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
   Future<InMemorySharedPreferencesStore> _read() async {
     final String text;
     try {
-      text = await _file.readAsString();
+      text = await _retry(_file.readAsString);
     } on PathNotFoundException {
       return InMemorySharedPreferencesStore.empty();
     }
@@ -150,7 +179,7 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
     } on FormatException {
       // Falls through to keep the broken copy below.
     }
-    await _file.rename('${_file.path}.broken');
+    await _retry(() => _file.rename('${_file.path}.broken'));
     return InMemorySharedPreferencesStore.empty();
   }
 
@@ -161,8 +190,8 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
     );
     final text = jsonEncode(all);
     final temp = File('${_file.path}.tmp');
-    await retryWhileBusy(() => temp.writeAsString(text, flush: true));
-    await retryWhileBusy(() => temp.rename(_file.path));
+    await _retry(() => temp.writeAsString(text, flush: true));
+    await _retry(() => temp.rename(_file.path));
     return true;
   }
 
