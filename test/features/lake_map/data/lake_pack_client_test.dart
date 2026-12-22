@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -309,17 +310,20 @@ void main() {
     });
 
     test('a manifest of the size the full pack has is read', () async {
-      // The published manifest passed 1 MiB with about 1'950 waters
+      // The published manifest passed 1 MiB with about 1,950 waters
       // (issue #6029), so the limit must leave room well beyond that.
       final base = jsonDecode(_manifest()) as Map<String, Object?>;
       final water = (base['waters']! as List).first as Map<String, Object?>;
       base['waters'] = [
-        for (var i = 0; i < 2000; i++)
+        for (var i = 0; i < 4000; i++)
           {
             ...water,
             'id': 'ch-lake-$i',
-            'name': 'Lake number $i with a long descriptive name',
-            'note': 'x' * 600,
+            'name': 'Lake number $i',
+            'asset': {
+              ...(water['asset']! as Map<String, Object?>),
+              'url': 'https://example.org/v0/ch-lake-$i-r1.pmtiles',
+            },
           },
       ];
       final bytes = utf8.encode(jsonEncode(base));
@@ -327,17 +331,38 @@ void main() {
       expect(bytes.length, lessThanOrEqualTo(kLakePackManifestMaxBytes));
       final client = _client((req) async => http.Response.bytes(bytes, 200));
       final manifest = await client.fetchManifest();
-      expect(manifest!.waters, hasLength(2000));
+      expect(manifest!.waters, hasLength(4000));
     });
 
     test('a manifest over the limit is rejected', () async {
       final client = _client(
-        (req) async => http.Response.bytes(
-          List<int>.filled(kLakePackManifestMaxBytes + 1, 0x20),
-          200,
-        ),
+        (req) async =>
+            http.Response.bytes(Uint8List(kLakePackManifestMaxBytes + 1), 200),
       );
       await expectLater(
+        client.fetchManifest(),
+        _fails(LakePackFailure.tooLarge),
+      );
+    });
+
+    test('a manifest that outgrows the limit while streaming is cut off', () {
+      // No Content-Length to refuse it up front: reading stops at the limit.
+      final chunk = Uint8List(1024 * 1024);
+      final client = LakePackClient(
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(
+            Stream.fromIterable(
+              List.generate(
+                kLakePackManifestMaxBytes ~/ chunk.length + 1,
+                (_) => chunk,
+              ),
+            ),
+            200,
+          ),
+        ),
+        url: _manifestUrl,
+      );
+      return expectLater(
         client.fetchManifest(),
         _fails(LakePackFailure.tooLarge),
       );
