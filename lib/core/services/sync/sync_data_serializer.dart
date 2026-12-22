@@ -8733,6 +8733,19 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'diverHealthMeasurements':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.diverHealthMeasurements,
+            records
+                .map(
+                  (r) =>
+                      DiverHealthMeasurementRow.fromJson(r).toCompanion(false),
+                )
+                .toList(),
+          ),
+        );
+        return;
       // Tags reconcile one at a time: each row may fold a local tag of the
       // same name into itself (or be folded into one), which a single batched
       // insert cannot express. Tag vocabularies are tens of rows, not the

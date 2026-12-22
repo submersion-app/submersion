@@ -21533,5 +21533,13 @@
   "training_flags_beachChequered_where": "Regno Unito e altri paesi",
   "training_flags_beachPurple_name": "Viola",
   "training_flags_beachPurple_means": "Fauna marina pericolosa come meduse o razze; non pensata per segnalare squali",
-  "training_flags_beachPurple_where": "Stati Uniti"
+  "training_flags_beachPurple_where": "Stati Uniti",
+  "settings_appleHealth_bodyComposition_title": "Composizione corporea da Apple Health",
+  "settings_appleHealth_bodyComposition_subtitle": "Importa peso, altezza, massa grassa e massa magra per questo subacqueo.",
+  "bodyWeight_healthHistory_title": "Misurazioni Apple Health",
+  "bodyWeight_healthMeasurement_bodyMass": "Peso: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "Massa grassa: {value}",
+  "bodyWeight_healthMeasurement_height": "Altezza: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "Massa magra: {value}",
+  "bodyWeight_healthMeasurement_source": "Fonte: {source}"
 }

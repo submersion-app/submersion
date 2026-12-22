@@ -1134,6 +1134,7 @@ const _clearedByDelete = {
   'dive_sites',
   'dive_types',
   'diver_settings',
+  'diver_health_measurements',
   'diver_weight_entries',
   'dives',
   'documents',

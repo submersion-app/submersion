@@ -75438,37 +75438,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_appleHealth_bodyComposition_title =>
-      'Body composition from Apple Health';
+      'Composition corporelle depuis Apple Health';
 
   @override
   String get settings_appleHealth_bodyComposition_subtitle =>
-      'Imports weight, height, body fat and lean body mass for this diver.';
+      'Importe le poids, la taille, la masse grasse et la masse maigre de ce plongeur.';
 
   @override
-  String get bodyWeight_healthHistory_title => 'Apple Health measurements';
+  String get bodyWeight_healthHistory_title => 'Mesures Apple Health';
 
   @override
   String bodyWeight_healthMeasurement_bodyMass(String value) {
-    return 'Weight: $value';
+    return 'Poids : $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_bodyFat(String value) {
-    return 'Body fat: $value';
+    return 'Masse grasse : $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_height(String value) {
-    return 'Height: $value';
+    return 'Taille : $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_leanMass(String value) {
-    return 'Lean body mass: $value';
+    return 'Masse maigre : $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_source(String source) {
-    return 'Source: $source';
+    return 'Source : $source';
   }
 }

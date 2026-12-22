@@ -76527,37 +76527,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appleHealth_bodyComposition_title =>
-      'Body composition from Apple Health';
+      'تركيب الجسم من Apple Health';
 
   @override
   String get settings_appleHealth_bodyComposition_subtitle =>
-      'Imports weight, height, body fat and lean body mass for this diver.';
+      'يستورد الوزن والطول ونسبة دهون الجسم وكتلة الجسم الخالية من الدهون لهذا الغواص.';
 
   @override
-  String get bodyWeight_healthHistory_title => 'Apple Health measurements';
+  String get bodyWeight_healthHistory_title => 'قياسات Apple Health';
 
   @override
   String bodyWeight_healthMeasurement_bodyMass(String value) {
-    return 'Weight: $value';
+    return 'الوزن: $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_bodyFat(String value) {
-    return 'Body fat: $value';
+    return 'دهون الجسم: $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_height(String value) {
-    return 'Height: $value';
+    return 'الطول: $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_leanMass(String value) {
-    return 'Lean body mass: $value';
+    return 'كتلة الجسم الخالية من الدهون: $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_source(String source) {
-    return 'Source: $source';
+    return 'المصدر: $source';
   }
 }

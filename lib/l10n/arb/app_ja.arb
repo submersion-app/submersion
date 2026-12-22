@@ -21532,5 +21532,13 @@
   "training_flags_beachChequered_where": "イギリスなど",
   "training_flags_beachPurple_name": "紫",
   "training_flags_beachPurple_means": "クラゲやエイなど危険な海洋生物（サメの警告用ではない）",
-  "training_flags_beachPurple_where": "アメリカ"
+  "training_flags_beachPurple_where": "アメリカ",
+  "settings_appleHealth_bodyComposition_title": "Apple Health の体組成",
+  "settings_appleHealth_bodyComposition_subtitle": "このダイバーの体重、身長、体脂肪、除脂肪体重をインポートします。",
+  "bodyWeight_healthHistory_title": "Apple Health の測定値",
+  "bodyWeight_healthMeasurement_bodyMass": "体重: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "体脂肪: {value}",
+  "bodyWeight_healthMeasurement_height": "身長: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "除脂肪体重: {value}",
+  "bodyWeight_healthMeasurement_source": "ソース: {source}"
 }

@@ -21658,5 +21658,13 @@
   "training_flags_beachChequered_where": "Großbritannien und andere",
   "training_flags_beachPurple_name": "Violett",
   "training_flags_beachPurple_means": "Gefährliche Meerestiere wie Quallen oder Stachelrochen; nicht als Haiwarnung gedacht",
-  "training_flags_beachPurple_where": "USA"
+  "training_flags_beachPurple_where": "USA",
+  "settings_appleHealth_bodyComposition_title": "Körperzusammensetzung aus Apple Health",
+  "settings_appleHealth_bodyComposition_subtitle": "Importiert Gewicht, Größe, Körperfett und fettfreie Körpermasse für diesen Taucher.",
+  "bodyWeight_healthHistory_title": "Apple-Health-Messungen",
+  "bodyWeight_healthMeasurement_bodyMass": "Gewicht: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "Körperfett: {value}",
+  "bodyWeight_healthMeasurement_height": "Größe: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "Fettfreie Körpermasse: {value}",
+  "bodyWeight_healthMeasurement_source": "Quelle: {source}"
 }

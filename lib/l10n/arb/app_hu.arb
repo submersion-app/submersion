@@ -21533,5 +21533,13 @@
   "training_flags_beachChequered_where": "Egyesült Királyság és más országok",
   "training_flags_beachPurple_name": "Lila",
   "training_flags_beachPurple_means": "Veszélyes tengeri élőlények, például medúzák vagy ráják; nem cápák jelzésére szolgál",
-  "training_flags_beachPurple_where": "USA"
+  "training_flags_beachPurple_where": "USA",
+  "settings_appleHealth_bodyComposition_title": "Testösszetétel az Apple Healthből",
+  "settings_appleHealth_bodyComposition_subtitle": "Importálja ennek a búvárnak a súlyát, magasságát, testzsírját és sovány testtömegét.",
+  "bodyWeight_healthHistory_title": "Apple Health-mérések",
+  "bodyWeight_healthMeasurement_bodyMass": "Súly: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "Testzsír: {value}",
+  "bodyWeight_healthMeasurement_height": "Magasság: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "Sovány testtömeg: {value}",
+  "bodyWeight_healthMeasurement_source": "Forrás: {source}"
 }

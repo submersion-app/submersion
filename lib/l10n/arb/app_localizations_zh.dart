@@ -70561,37 +70561,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appleHealth_bodyComposition_title =>
-      'Body composition from Apple Health';
+      '来自 Apple Health 的身体成分';
 
   @override
   String get settings_appleHealth_bodyComposition_subtitle =>
-      'Imports weight, height, body fat and lean body mass for this diver.';
+      '为此潜水员导入体重、身高、体脂和瘦体重。';
 
   @override
-  String get bodyWeight_healthHistory_title => 'Apple Health measurements';
+  String get bodyWeight_healthHistory_title => 'Apple Health 测量值';
 
   @override
   String bodyWeight_healthMeasurement_bodyMass(String value) {
-    return 'Weight: $value';
+    return '体重：$value';
   }
 
   @override
   String bodyWeight_healthMeasurement_bodyFat(String value) {
-    return 'Body fat: $value';
+    return '体脂：$value';
   }
 
   @override
   String bodyWeight_healthMeasurement_height(String value) {
-    return 'Height: $value';
+    return '身高：$value';
   }
 
   @override
   String bodyWeight_healthMeasurement_leanMass(String value) {
-    return 'Lean body mass: $value';
+    return '瘦体重：$value';
   }
 
   @override
   String bodyWeight_healthMeasurement_source(String source) {
-    return 'Source: $source';
+    return '来源：$source';
   }
 }

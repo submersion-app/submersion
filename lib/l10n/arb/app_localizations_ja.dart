@@ -72134,38 +72134,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get training_flags_beachPurple_where => 'アメリカ';
 
   @override
-  String get settings_appleHealth_bodyComposition_title =>
-      'Body composition from Apple Health';
+  String get settings_appleHealth_bodyComposition_title => 'Apple Health の体組成';
 
   @override
   String get settings_appleHealth_bodyComposition_subtitle =>
-      'Imports weight, height, body fat and lean body mass for this diver.';
+      'このダイバーの体重、身長、体脂肪、除脂肪体重をインポートします。';
 
   @override
-  String get bodyWeight_healthHistory_title => 'Apple Health measurements';
+  String get bodyWeight_healthHistory_title => 'Apple Health の測定値';
 
   @override
   String bodyWeight_healthMeasurement_bodyMass(String value) {
-    return 'Weight: $value';
+    return '体重: $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_bodyFat(String value) {
-    return 'Body fat: $value';
+    return '体脂肪: $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_height(String value) {
-    return 'Height: $value';
+    return '身長: $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_leanMass(String value) {
-    return 'Lean body mass: $value';
+    return '除脂肪体重: $value';
   }
 
   @override
   String bodyWeight_healthMeasurement_source(String source) {
-    return 'Source: $source';
+    return 'ソース: $source';
   }
 }

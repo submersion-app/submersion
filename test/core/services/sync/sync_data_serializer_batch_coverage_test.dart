@@ -97,6 +97,10 @@ void main() {
           (type: 'dives', table: db.dives.actualTableName),
           (type: 'diveTanks', table: db.diveTanks.actualTableName),
           (type: 'diveWeights', table: db.diveWeights.actualTableName),
+          (
+            type: 'diverHealthMeasurements',
+            table: db.diverHealthMeasurements.actualTableName,
+          ),
           (type: 'diveSites', table: db.diveSites.actualTableName),
           (type: 'equipment', table: db.equipment.actualTableName),
           (

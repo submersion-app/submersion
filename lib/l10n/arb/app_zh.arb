@@ -21533,5 +21533,13 @@
   "training_flags_beachChequered_where": "英国及其他国家",
   "training_flags_beachPurple_name": "紫旗",
   "training_flags_beachPurple_means": "有水母或魟鱼等危险海洋生物（并非用于警示鲨鱼）",
-  "training_flags_beachPurple_where": "美国"
+  "training_flags_beachPurple_where": "美国",
+  "settings_appleHealth_bodyComposition_title": "来自 Apple Health 的身体成分",
+  "settings_appleHealth_bodyComposition_subtitle": "为此潜水员导入体重、身高、体脂和瘦体重。",
+  "bodyWeight_healthHistory_title": "Apple Health 测量值",
+  "bodyWeight_healthMeasurement_bodyMass": "体重：{value}",
+  "bodyWeight_healthMeasurement_bodyFat": "体脂：{value}",
+  "bodyWeight_healthMeasurement_height": "身高：{value}",
+  "bodyWeight_healthMeasurement_leanMass": "瘦体重：{value}",
+  "bodyWeight_healthMeasurement_source": "来源：{source}"
 }

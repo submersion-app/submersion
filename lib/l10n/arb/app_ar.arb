@@ -21533,5 +21533,13 @@
   "training_flags_beachChequered_where": "المملكة المتحدة وبلدان أخرى",
   "training_flags_beachPurple_name": "بنفسجي",
   "training_flags_beachPurple_means": "كائنات بحرية خطرة مثل قناديل البحر أو الراي، وليس المقصود به التحذير من أسماك القرش",
-  "training_flags_beachPurple_where": "الولايات المتحدة"
+  "training_flags_beachPurple_where": "الولايات المتحدة",
+  "settings_appleHealth_bodyComposition_title": "تركيب الجسم من Apple Health",
+  "settings_appleHealth_bodyComposition_subtitle": "يستورد الوزن والطول ونسبة دهون الجسم وكتلة الجسم الخالية من الدهون لهذا الغواص.",
+  "bodyWeight_healthHistory_title": "قياسات Apple Health",
+  "bodyWeight_healthMeasurement_bodyMass": "الوزن: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "دهون الجسم: {value}",
+  "bodyWeight_healthMeasurement_height": "الطول: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "كتلة الجسم الخالية من الدهون: {value}",
+  "bodyWeight_healthMeasurement_source": "المصدر: {source}"
 }

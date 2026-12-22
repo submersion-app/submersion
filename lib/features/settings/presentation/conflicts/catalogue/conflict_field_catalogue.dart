@@ -5,6 +5,7 @@ import 'package:submersion/features/settings/presentation/conflicts/catalogue/di
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/diver_settings_fields.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/document_fields.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/equipment_fields.dart';
+import 'package:submersion/features/settings/presentation/conflicts/catalogue/health_measurement_fields.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/media_library_fields.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/people_planning_fields.dart';
 import 'package:submersion/features/settings/presentation/conflicts/catalogue/rule_fields.dart';
@@ -37,6 +38,7 @@ final Map<String, ConflictField> conflictFieldCatalogue = _merge([
   mediaLibraryFields,
   certificationCurrencyFields,
   documentFields,
+  healthMeasurementFields,
 ]);
 
 /// Entity-specific meanings, keyed `'<entityType>.<column>'`. Checked before

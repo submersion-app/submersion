@@ -21533,5 +21533,13 @@
   "training_flags_beachChequered_where": "Reino Unido e outros países",
   "training_flags_beachPurple_name": "Roxa",
   "training_flags_beachPurple_means": "Animais marinhos perigosos, como alforrecas ou raias; não se destina a assinalar tubarões",
-  "training_flags_beachPurple_where": "EUA"
+  "training_flags_beachPurple_where": "EUA",
+  "settings_appleHealth_bodyComposition_title": "Composição corporal do Apple Health",
+  "settings_appleHealth_bodyComposition_subtitle": "Importa peso, altura, gordura corporal e massa magra para este mergulhador.",
+  "bodyWeight_healthHistory_title": "Medições do Apple Health",
+  "bodyWeight_healthMeasurement_bodyMass": "Peso: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "Gordura corporal: {value}",
+  "bodyWeight_healthMeasurement_height": "Altura: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "Massa magra: {value}",
+  "bodyWeight_healthMeasurement_source": "Fonte: {source}"
 }

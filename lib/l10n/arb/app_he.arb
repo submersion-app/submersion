@@ -21533,5 +21533,13 @@
   "training_flags_beachChequered_where": "בריטניה ומדינות נוספות",
   "training_flags_beachPurple_name": "סגול",
   "training_flags_beachPurple_means": "בעלי חיים ימיים מסוכנים כמו מדוזות או טריגונים; לא נועד להתריע על כרישים",
-  "training_flags_beachPurple_where": "ארה״ב"
+  "training_flags_beachPurple_where": "ארה״ב",
+  "settings_appleHealth_bodyComposition_title": "הרכב הגוף מ־Apple Health",
+  "settings_appleHealth_bodyComposition_subtitle": "מייבא משקל, גובה, שומן גוף ומסת גוף רזה עבור צולל זה.",
+  "bodyWeight_healthHistory_title": "מדידות Apple Health",
+  "bodyWeight_healthMeasurement_bodyMass": "משקל: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "שומן גוף: {value}",
+  "bodyWeight_healthMeasurement_height": "גובה: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "מסת גוף רזה: {value}",
+  "bodyWeight_healthMeasurement_source": "מקור: {source}"
 }

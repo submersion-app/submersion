@@ -21533,5 +21533,13 @@
   "training_flags_beachChequered_where": "VK en andere landen",
   "training_flags_beachPurple_name": "Paars",
   "training_flags_beachPurple_means": "Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen; niet bedoeld als haaienwaarschuwing",
-  "training_flags_beachPurple_where": "VS"
+  "training_flags_beachPurple_where": "VS",
+  "settings_appleHealth_bodyComposition_title": "Lichaamssamenstelling uit Apple Health",
+  "settings_appleHealth_bodyComposition_subtitle": "Importeert gewicht, lengte, lichaamsvet en vetvrije massa voor deze duiker.",
+  "bodyWeight_healthHistory_title": "Apple Health-metingen",
+  "bodyWeight_healthMeasurement_bodyMass": "Gewicht: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "Lichaamsvet: {value}",
+  "bodyWeight_healthMeasurement_height": "Lengte: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "Vetvrije massa: {value}",
+  "bodyWeight_healthMeasurement_source": "Bron: {source}"
 }

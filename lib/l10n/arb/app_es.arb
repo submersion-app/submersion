@@ -21533,5 +21533,13 @@
   "training_flags_beachChequered_where": "Reino Unido y otros países",
   "training_flags_beachPurple_name": "Morada",
   "training_flags_beachPurple_means": "Fauna marina peligrosa, como medusas o rayas; no está pensada para avisar de tiburones",
-  "training_flags_beachPurple_where": "EE. UU."
+  "training_flags_beachPurple_where": "EE. UU.",
+  "settings_appleHealth_bodyComposition_title": "Composición corporal de Apple Health",
+  "settings_appleHealth_bodyComposition_subtitle": "Importa el peso, la altura, la grasa corporal y la masa corporal magra de este buceador.",
+  "bodyWeight_healthHistory_title": "Mediciones de Apple Health",
+  "bodyWeight_healthMeasurement_bodyMass": "Peso: {value}",
+  "bodyWeight_healthMeasurement_bodyFat": "Grasa corporal: {value}",
+  "bodyWeight_healthMeasurement_height": "Altura: {value}",
+  "bodyWeight_healthMeasurement_leanMass": "Masa corporal magra: {value}",
+  "bodyWeight_healthMeasurement_source": "Fuente: {source}"
 }

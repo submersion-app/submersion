@@ -23,6 +23,7 @@ void main() {
   // guard at pack time).
   const syncedTables = <String, String>{
     'divers': 'divers',
+    'diver_health_measurements': 'diverHealthMeasurements',
     // The records a photo or document belongs to (v433, issue #5272).
     'media_owner_links': 'mediaOwnerLinks',
     'document_owner_links': 'documentOwnerLinks',
