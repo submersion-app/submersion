@@ -120,8 +120,8 @@ class SafetyReviewSweep {
           id,
     };
     final trail = ListQueue<String>();
-    // The dive a cancel cut short, still being analysed.
-    Future<void>? abandoned;
+    // Whether a cancel left a dive part way through its analysis.
+    var cutShort = false;
 
     try {
       for (final diveId in ids) {
@@ -160,8 +160,7 @@ class SafetyReviewSweep {
                 : safetyReviewProvider(diveId).future,
           );
           if (!await _finishedBeforeCancel(review, isCancelled)) {
-            abandoned = review;
-            if (!heldBefore.contains(diveId)) trail.addLast(diveId);
+            cutShort = true;
             return SafetyReviewSweepResult(
               swept: swept,
               failed: failed,
@@ -188,15 +187,12 @@ class SafetyReviewSweep {
         cancelled: false,
       );
     } finally {
-      if (abandoned == null) {
-        // Finished, or cancelled between dives: nothing reads the trail any
-        // more.
-        trail.forEach(_release);
-      } else {
-        // The dive still being analysed reads the ones before it, so letting
-        // go of those now would only have it analyse them again.
-        unawaited(_releaseWhenSettled(abandoned, trail));
-      }
+      // Finished, or cancelled between dives: nothing reads the trail any
+      // more. Cancelled during one, the dive cut short is still being analysed
+      // and reads the ones before it, as may a page opened by the time it is
+      // done. Letting go of them would analyse them again, so these few free
+      // themselves (diveDataRetention).
+      if (!cutShort) trail.forEach(_release);
     }
   }
 
@@ -221,26 +217,11 @@ class SafetyReviewSweep {
     }
   }
 
-  /// Releases [diveIds] once [review] finishes, however it ends. A container
-  /// disposed by then has let go of them itself.
-  Future<void> _releaseWhenSettled(
-    Future<void> review,
-    Iterable<String> diveIds,
-  ) async {
-    try {
-      await review;
-    } catch (_) {
-      // Its sweep has already returned, so nobody is left to report it to.
-      // The dive stays unanalysed and computes on first view.
-    }
-    if (!_ref.mounted) return;
-    // Newest first: each dive reads the ones before it.
-    diveIds.toList().reversed.forEach(_release);
-  }
-
   /// Frees what reviewing [diveId] loaded: its review entry, which watches
-  /// the analysis and would otherwise keep it, then the analysis itself.
+  /// the analysis and would otherwise keep it, then the analysis itself. A
+  /// dive something reads by now, such as an open page, is left alone.
   void _release(String diveId) {
+    if (isDiveAnalysisInUse(_ref, diveId)) return;
     _ref.invalidate(safetyReviewProvider(diveId));
     releaseDiveAnalysis(_ref, diveId);
   }

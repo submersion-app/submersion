@@ -13,25 +13,28 @@ bool isDiveAnalysisLoaded(ProviderContainer container, String diveId) =>
     container.exists(analysisDiveProvider(diveId)) ||
     container.exists(sourceProfilesProvider(diveId));
 
-/// Drops [diveId]'s analysis and the decoded inputs it read.
+/// Whether something on screen or under way still reads [diveId]'s analysis.
+bool isDiveAnalysisInUse(Ref ref, String diveId) {
+  final memo = profileAnalysisMemoProvider(diveId);
+  return ref.exists(memo) && ref.read(memo).isInUse();
+}
+
+/// Drops [diveId]'s analysis and the decoded inputs it read, unless something
+/// still reads it.
 ///
 /// Each of these holds an unused entry for `diveDataRetention`, so a pass
 /// over many dives that shows none of them (the deco classification, the
 /// safety review sweep) would otherwise keep every dive it analysed in that
 /// window (#4254). Invalidating an entry nothing listens to disposes it at
-/// once; one that something does listen to rebuilds for it instead. A dive
-/// with several sources also read its per-source buckets.
+/// once. A dive with several sources also read its per-source buckets.
 ///
-/// The memo of an analysis still in use is kept, so that rebuild reuses the
-/// result: a cancelled sweep can release a dive minutes later, when its page
-/// may be open, and a long dive would be analysed all over again (#6050).
+/// One that something does listen to, such as a page opened during the pass,
+/// would rebuild instead, and analyse a long dive and the ones before it all
+/// over again (#6050). It is left to free itself once its reader is gone.
 void releaseDiveAnalysis(Ref ref, String diveId) {
-  final memo = profileAnalysisMemoProvider(diveId);
-  // Asked before anything is invalidated: a rebuild lets go of the memo until
-  // it reads it again.
-  final keepMemo = ref.exists(memo) && ref.read(memo).isInUse();
+  if (isDiveAnalysisInUse(ref, diveId)) return;
   ref.invalidate(profileAnalysisProvider(diveId));
-  if (!keepMemo) ref.invalidate(memo);
+  ref.invalidate(profileAnalysisMemoProvider(diveId));
   ref.invalidate(diveAnalysisSeriesProvider(diveId));
   ref.invalidate(analysisDiveProvider(diveId));
   ref.invalidate(sourceProfilesProvider(diveId));

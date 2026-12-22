@@ -307,10 +307,10 @@ void main() {
       expect(result.swept, 0, reason: 'd1 never finished');
       expect(result.failed, 0);
 
-      // The dive left behind finishes on its own, and is let go of then.
+      // The dive left behind finishes on its own, and its review is kept.
       gate.complete();
       await pumpEventQueue();
-      expect(container.exists(profileAnalysisProvider('d1')), isFalse);
+      expect(repo.saved, ['d1']);
     });
   }
 

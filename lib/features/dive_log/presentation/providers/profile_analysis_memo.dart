@@ -30,7 +30,7 @@ class ProfileAnalysisMemo {
   final ProfileAnalysisRun _run;
 
   /// Whether anything on screen or under way still reads this dive's
-  /// analysis. Letting go of the memo then would start that analysis over.
+  /// analysis. Releasing the dive then would start that analysis over.
   final bool Function() isInUse;
 
   static bool _never() => false;

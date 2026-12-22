@@ -210,6 +210,94 @@ void main() {
     expect(runs, ['first', 'second']);
   });
 
+  test('the end of a cancelled sweep keeps the dives an open page builds '
+      'on', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'second',
+      gate: gate,
+      started: started,
+    );
+
+    var cancelled = false;
+    final sweep = container
+        .read(safetyReviewSweepProvider)
+        .run(
+          diveIds: ['first', 'second'],
+          recompute: true,
+          isCancelled: () => cancelled,
+        );
+    await started.future;
+    cancelled = true;
+    expect((await sweep).cancelled, isTrue);
+
+    // The page reads the second dive, which carries the first's residual load.
+    final page = container.listen(profileAnalysisProvider('second'), (_, _) {});
+    addTearDown(page.close);
+    gate.complete();
+    await Future<void>.delayed(settle);
+
+    expect(container.read(profileAnalysisProvider('second')).value, isNotNull);
+    expect(runs, ['first', 'second']);
+  });
+
+  test('the end of a cancelled sweep keeps the dive a later dive\'s page '
+      'builds on', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'first',
+      gate: gate,
+      started: started,
+    );
+
+    var cancelled = false;
+    final sweep = container
+        .read(safetyReviewSweepProvider)
+        .run(diveIds: ['first'], recompute: true, isCancelled: () => cancelled);
+    await started.future;
+    cancelled = true;
+    expect((await sweep).cancelled, isTrue);
+
+    // Not the dive the sweep left, but one that carries its residual load.
+    final page = container.listen(profileAnalysisProvider('second'), (_, _) {});
+    addTearDown(page.close);
+    gate.complete();
+    await Future<void>.delayed(settle);
+
+    expect(container.read(profileAnalysisProvider('second')).value, isNotNull);
+    expect(runs, ['first', 'second']);
+  });
+
+  test('a sweep leaves a dive whose page opened during it alone', () async {
+    final gate = Completer<void>()..complete();
+    final (container, runs) = makeContainer(
+      holdAt: 'none',
+      gate: gate,
+      started: Completer<void>(),
+    );
+
+    await container
+        .read(safetyReviewSweepProvider)
+        .run(
+          diveIds: ['first', 'second'],
+          recompute: true,
+          onProgress: (done, _) {
+            if (done != 2) return;
+            final page = container.listen(
+              profileAnalysisProvider('second'),
+              (_, _) {},
+            );
+            addTearDown(page.close);
+          },
+        );
+    await Future<void>.delayed(settle);
+
+    expect(container.read(profileAnalysisProvider('second')).value, isNotNull);
+    expect(runs, ['first', 'second']);
+  });
+
   test('a change to the dive itself is analysed', () async {
     final gate = Completer<void>();
     final started = Completer<void>();
