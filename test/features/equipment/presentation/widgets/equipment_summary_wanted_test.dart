@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_summary_widget.dart';
@@ -14,6 +16,7 @@ EquipmentItem _item(
   double? price, {
   EquipmentStatus status = EquipmentStatus.active,
   String currency = 'USD',
+  List<EquipmentAttribute> attributes = const [],
 }) => EquipmentItem(
   id: id,
   name: 'Item $id',
@@ -22,6 +25,7 @@ EquipmentItem _item(
   isActive: status != EquipmentStatus.wanted,
   purchasePrice: price,
   purchaseCurrency: currency,
+  attributes: attributes,
 );
 
 /// Wishlist gear in the Equipment summary (#2025): kept out of the owned
@@ -106,5 +110,25 @@ void main() {
 
     expect(find.text('Wanted'), findsNothing);
     expect(find.textContaining('Wanted Value'), findsNothing);
+  });
+
+  testWidgets('same-named recent equipment shows its sizes', (tester) async {
+    EquipmentItem sized(String id, String size) => _item(
+      id,
+      null,
+      attributes: [
+        EquipmentAttribute(
+          id: 'size-$id',
+          equipmentId: id,
+          key: EquipmentAttrKeys.size,
+          valueText: size,
+        ),
+      ],
+    ).copyWith(name: 'Boots');
+
+    await pumpSummary(tester, [sized('boots-7', '7'), sized('boots-9', '9')]);
+
+    expect(find.textContaining('7'), findsOneWidget);
+    expect(find.textContaining('9'), findsOneWidget);
   });
 }
