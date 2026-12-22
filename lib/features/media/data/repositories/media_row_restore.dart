@@ -5,6 +5,8 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/existing_row_ids.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 /// Media rows a delete is about to remove, with the rows that hang off
 /// them, so an undo can put them back (issue #2718). Enrichment, tag links
@@ -18,12 +20,24 @@ class MediaRowsSnapshot {
   final List<MediaTag> tags;
   final List<MediaPeopleData> people;
 
+  /// Found divers not to be asked about (issue #5887).
+  final List<MediaDiverDismissal> diverDismissals;
+
+  /// Gear linked to the photos (issue #5046).
+  final List<MediaEquipmentData> gearLinks;
+
+  /// The records the photos belong to (issue #5272).
+  final List<MediaOwnerLink> ownerLinks;
+
   const MediaRowsSnapshot({
     this.rows = const [],
     this.species = const [],
     this.enrichment = const [],
     this.tags = const [],
     this.people = const [],
+    this.diverDismissals = const [],
+    this.gearLinks = const [],
+    this.ownerLinks = const [],
   });
 }
 
@@ -39,7 +53,16 @@ Future<MediaRowsSnapshot> readMediaRows(
   final enrichment = <MediaEnrichmentData>[];
   final tags = <MediaTag>[];
   final people = <MediaPeopleData>[];
+  final diverDismissals = <MediaDiverDismissal>[];
+  final gearLinks = <MediaEquipmentData>[];
+  final ownerLinks = <MediaOwnerLink>[];
   for (final chunk in seriesIdChunks(ids)) {
+    ownerLinks.addAll(
+      await (db.select(db.mediaOwnerLinks)
+            ..where((t) => t.mediaId.isIn(chunk))
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+          .get(),
+    );
     rows.addAll(
       await (db.select(db.media)..where((t) => t.id.isIn(chunk))).get(),
     );
@@ -63,6 +86,16 @@ Future<MediaRowsSnapshot> readMediaRows(
         db.mediaPeople,
       )..where((t) => t.mediaId.isIn(chunk))).get(),
     );
+    diverDismissals.addAll(
+      await (db.select(
+        db.mediaDiverDismissals,
+      )..where((t) => t.mediaId.isIn(chunk))).get(),
+    );
+    gearLinks.addAll(
+      await (db.select(
+        db.mediaEquipment,
+      )..where((t) => t.mediaId.isIn(chunk))).get(),
+    );
   }
   return MediaRowsSnapshot(
     rows: rows,
@@ -70,24 +103,34 @@ Future<MediaRowsSnapshot> readMediaRows(
     enrichment: enrichment,
     tags: tags,
     people: people,
+    diverDismissals: diverDismissals,
+    gearLinks: gearLinks,
+    ownerLinks: ownerLinks,
   );
 }
 
-/// The site each media row at [siteIds] is linked to, read before a site
-/// delete clears or removes them, so an undo can link them back.
-Future<Map<String, String>> readMediaSiteIds(
+/// The sites among [siteIds] each media row is linked to, read before a
+/// site delete removes the links, so an undo can link them back. A photo
+/// can be on several of them (issue #5272).
+Future<Map<String, Set<String>>> readMediaSiteIds(
   AppDatabase db,
   List<String> siteIds,
 ) async {
   if (siteIds.isEmpty) return const {};
-  final rows =
-      await (db.selectOnly(db.media)
-            ..addColumns([db.media.id, db.media.siteId])
-            ..where(db.media.siteId.isIn(siteIds)))
-          .get();
-  return {
-    for (final row in rows) row.read(db.media.id)!: row.read(db.media.siteId)!,
-  };
+  final l = db.mediaOwnerLinks;
+  final result = <String, Set<String>>{};
+  for (final chunk in seriesIdChunks(siteIds.toSet().toList())) {
+    for (final row
+        in await (db.selectOnly(l)
+              ..addColumns([l.mediaId, l.siteId])
+              ..where(l.siteId.isIn(chunk)))
+            .get()) {
+      final String mediaId = row.read(l.mediaId)!;
+      final String siteId = row.read(l.siteId)!;
+      result.putIfAbsent(mediaId, () => <String>{}).add(siteId);
+    }
+  }
+  return result;
 }
 
 /// Puts the rows of [snapshot] back under their own ids, drops their
@@ -105,17 +148,10 @@ Future<List<MediaData>> restoreMediaRows(
 }) => db.transaction(() async {
   final rows = snapshot.rows;
   final dives = await existingRowIds(db, db.dives, {
-    for (final r in rows) ?r.diveId,
     for (final r in snapshot.enrichment) r.diveId,
-  });
-  final sites = await existingRowIds(db, db.diveSites, {
-    for (final r in rows) ?r.siteId,
   });
   final buddies = await existingRowIds(db, db.buddies, {
     for (final r in rows) ?r.signerId,
-  });
-  final gear = await existingRowIds(db, db.equipment, {
-    for (final r in rows) ?r.equipmentId,
   });
   String? kept(String? id, Set<String> existing) =>
       id != null && existing.contains(id) ? id : null;
@@ -125,12 +161,7 @@ Future<List<MediaData>> restoreMediaRows(
     final inserted = await db
         .into(db.media)
         .insertReturningOrNull(
-          row.copyWith(
-            diveId: Value(kept(row.diveId, dives)),
-            siteId: Value(kept(row.siteId, sites)),
-            signerId: Value(kept(row.signerId, buddies)),
-            equipmentId: Value(kept(row.equipmentId, gear)),
-          ),
+          row.copyWith(signerId: Value(kept(row.signerId, buddies))),
           onConflict: DoNothing<$MediaTable, MediaData>(target: const []),
         );
     if (inserted == null) continue;
@@ -147,6 +178,19 @@ Future<List<MediaData>> restoreMediaRows(
   }
 
   final back = {for (final r in restored) r.id};
+  // Owner links to records that still exist (issue #5272); one to a record
+  // deleted since is skipped, as its cascade would have removed it.
+  final ownerRepo = MediaOwnerLinkRepository(
+    db: db,
+    syncRepository: syncRepository,
+  );
+  for (final link in snapshot.ownerLinks) {
+    if (!back.contains(link.mediaId)) continue;
+    final ref = _refOfLink(link);
+    if (ref == null) continue;
+    await ownerRepo.link(link.mediaId, ref, notify: false);
+  }
+  await _republishIdentifications(db, syncRepository, back, now: now);
   final species = await existingRowIds(db, db.species, {
     for (final r in snapshot.species) r.speciesId,
   });
@@ -213,6 +257,33 @@ Future<List<MediaData>> restoreMediaRows(
       localUpdatedAt: now,
     );
   }
+  // Gear links (issue #5046), to gear that still exists.
+  final linkedGear = await existingRowIds(db, db.equipment, {
+    for (final r in snapshot.gearLinks) r.equipmentId,
+  });
+  for (final r in snapshot.gearLinks) {
+    if (!back.contains(r.mediaId) || !linkedGear.contains(r.equipmentId)) {
+      continue;
+    }
+    final inserted = await db
+        .into(db.mediaEquipment)
+        .insertReturningOrNull(
+          r,
+          onConflict: DoNothing<$MediaEquipmentTable, MediaEquipmentData>(
+            target: const [],
+          ),
+        );
+    if (inserted == null) continue;
+    await syncRepository.removeDeletion(
+      entityType: 'mediaEquipment',
+      recordId: r.id,
+    );
+    await syncRepository.markRecordPending(
+      entityType: 'mediaEquipment',
+      recordId: r.id,
+      localUpdatedAt: now,
+    );
+  }
   final taggedBuddies = await existingRowIds(db, db.buddies, {
     for (final r in snapshot.people) ?r.buddyId,
   });
@@ -243,33 +314,117 @@ Future<List<MediaData>> restoreMediaRows(
       localUpdatedAt: now,
     );
   }
-  return restored;
-});
-
-/// Links each media row of [siteIds] (media id -> site id) back to its
-/// site, stamped and marked pending. Only a row with no site is changed:
-/// one linked elsewhere since carries a newer choice. A site that does not
-/// exist is skipped.
-Future<void> relinkMediaToSites(
-  AppDatabase db,
-  SyncRepository syncRepository,
-  Map<String, String> siteIds, {
-  required int now,
-}) => db.transaction(() async {
-  final sites = await existingRowIds(db, db.diveSites, siteIds.values.toSet());
-  for (final MapEntry(key: id, value: siteId) in siteIds.entries) {
-    if (!sites.contains(siteId)) continue;
-    final changed =
-        await (db.update(
-          db.media,
-        )..where((t) => t.id.equals(id) & t.siteId.isNull())).write(
-          MediaCompanion(siteId: Value(siteId), updatedAt: Value(now)),
+  for (final r in snapshot.diverDismissals) {
+    if (!back.contains(r.mediaId)) continue;
+    final inserted = await db
+        .into(db.mediaDiverDismissals)
+        .insertReturningOrNull(
+          r.copyWith(updatedAt: now),
+          onConflict:
+              DoNothing<$MediaDiverDismissalsTable, MediaDiverDismissal>(
+                target: const [],
+              ),
         );
-    if (changed == 0) continue;
+    if (inserted == null) continue;
+    await syncRepository.removeDeletion(
+      entityType: 'mediaDiverDismissals',
+      recordId: r.id,
+    );
     await syncRepository.markRecordPending(
-      entityType: 'media',
-      recordId: id,
+      entityType: 'mediaDiverDismissals',
+      recordId: r.id,
       localUpdatedAt: now,
     );
   }
+  return restored;
 });
+
+/// Links each media row of [siteIds] (media id -> its sites) back to those
+/// sites, pending. A site or photo that no longer exists is skipped.
+Future<void> relinkMediaToSites(
+  AppDatabase db,
+  SyncRepository syncRepository,
+  Map<String, Set<String>> siteIds, {
+  required int now,
+}) => db.transaction(() async {
+  final repo = MediaOwnerLinkRepository(db: db, syncRepository: syncRepository);
+  for (final MapEntry(key: id, value: sites) in siteIds.entries) {
+    for (final siteId in sites) {
+      await repo.link(
+        id,
+        MediaOwnerRef(MediaOwnerKind.site, siteId),
+        notify: false,
+      );
+    }
+  }
+});
+
+MediaOwnerRef? _refOfLink(MediaOwnerLink link) => switch (link) {
+  MediaOwnerLink(diveId: final id?) => MediaOwnerRef(MediaOwnerKind.dive, id),
+  MediaOwnerLink(siteId: final id?) => MediaOwnerRef(MediaOwnerKind.site, id),
+  MediaOwnerLink(tripId: final id?) => MediaOwnerRef(MediaOwnerKind.trip, id),
+  MediaOwnerLink(equipmentId: final id?) => MediaOwnerRef(
+    MediaOwnerKind.equipment,
+    id,
+  ),
+  MediaOwnerLink(diveCenterId: final id?) => MediaOwnerRef(
+    MediaOwnerKind.diveCenter,
+    id,
+  ),
+  _ => null,
+};
+
+/// Marks the marine life results of media an undo put [back] pending
+/// (issue #4876). They are never deleted here while a delete can be undone,
+/// but a peer sweeps them once the media's tombstone reaches it, so without
+/// this it would never see them again.
+Future<void> _republishIdentifications(
+  AppDatabase db,
+  SyncRepository syncRepository,
+  Set<String> back, {
+  required int now,
+}) async {
+  if (back.isEmpty) return;
+  final ids = back.toList();
+  for (final chunk in seriesIdChunks(ids)) {
+    final runs = db.mediaIdentificationRuns;
+    final rows = db.mediaIdentifications;
+    final crops = db.mediaIdentificationCrops;
+    final published = [
+      (
+        type: 'mediaIdentificationRuns',
+        ids:
+            await (db.selectOnly(runs)
+                  ..addColumns([runs.mediaId])
+                  ..where(runs.mediaId.isIn(chunk)))
+                .map((r) => r.read(runs.mediaId)!)
+                .get(),
+      ),
+      (
+        type: 'mediaIdentifications',
+        ids:
+            await (db.selectOnly(rows)
+                  ..addColumns([rows.id])
+                  ..where(rows.mediaId.isIn(chunk)))
+                .map((r) => r.read(rows.id)!)
+                .get(),
+      ),
+      (
+        type: 'mediaIdentificationCrops',
+        ids:
+            await (db.selectOnly(crops)
+                  ..addColumns([crops.id])
+                  ..where(crops.mediaId.isIn(chunk)))
+                .map((r) => r.read(crops.id)!)
+                .get(),
+      ),
+    ];
+    for (final entity in published) {
+      await syncRepository.markRecordsPending(
+        entityType: entity.type,
+        recordIds: entity.ids,
+        localUpdatedAt: now,
+      );
+    }
+  }
+}

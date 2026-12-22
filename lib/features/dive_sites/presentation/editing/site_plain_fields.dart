@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_edit_fields.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
@@ -17,6 +18,36 @@ final siteNameField = EditField<DiveSite, String>(
   cardId: siteHeaderCardId,
   read: (site) => site.name,
   write: (site, name) => site.copyWith(name: name),
+);
+
+/// The site's cover photo, a card of its own though drawn on the header
+/// block (issue #2023): on a shared library site it is the reader's own,
+/// kept on this device, never a field proposed to the owner.
+const String siteCoverCardId = 'cover';
+
+/// The photo chosen to stand for the site (issue #2023), held in its own
+/// card and written on Save by the cover writer.
+final siteCoverField = EditField<DiveSite, String?>(
+  id: 'cover',
+  cardId: siteCoverCardId,
+  read: (site) => site.coverMediaId,
+  write: (site, id) => id == null
+      ? site.copyWith(clearCoverMediaId: true)
+      : site.copyWith(coverMediaId: id),
+);
+
+/// The dive types the site adds to a dive it is assigned to (issue #2026),
+/// edited on the Location card, which shows it (issue #5693). Null follows
+/// the site's types.
+final siteDiveTypeIdsField = EditField<DiveSite, List<String>?>(
+  id: 'diveTypeIds',
+  cardId: _card(SiteDetailSectionId.location),
+  read: (site) => site.diveTypeIds,
+  write: (site, ids) => ids == null
+      ? site.copyWith(clearDiveTypeIds: true)
+      : site.copyWith(diveTypeIds: ids),
+  // By content: every pick builds a new list, and the same ids are no edit.
+  equals: (a, b) => a == null ? b == null : b != null && listEquals(a, b),
 );
 
 /// The site's water, edited on the header block.
@@ -171,6 +202,50 @@ final siteMooringNumberField = _text(
   clear: (site) => site.copyWith(clearMooringNumber: true),
 );
 
+/// The site's street address, on the Contact card (issue #5073).
+final siteAddressField = _text(
+  'address',
+  SiteDetailSectionId.contact,
+  read: (site) => site.address,
+  set: (site, v) => site.copyWith(address: v),
+  clear: (site) => site.copyWith(clearAddress: true),
+);
+
+final sitePhoneField = _text(
+  'phone',
+  SiteDetailSectionId.contact,
+  read: (site) => site.phone,
+  set: (site, v) => site.copyWith(phone: v),
+  clear: (site) => site.copyWith(clearPhone: true),
+);
+
+final siteEmailField = _text(
+  'email',
+  SiteDetailSectionId.contact,
+  read: (site) => site.email,
+  set: (site, v) => site.copyWith(email: v),
+  clear: (site) => site.copyWith(clearEmail: true),
+);
+
+final siteWebsiteField = _text(
+  'website',
+  SiteDetailSectionId.contact,
+  read: (site) => site.website,
+  set: (site, v) => site.copyWith(website: v),
+  clear: (site) => site.copyWith(clearWebsite: true),
+);
+
+/// The site's opening hours, on their own card; hours with nothing in them
+/// are written as none.
+final siteOpeningHoursField = EditField<DiveSite, OpeningHours?>(
+  id: 'openingHours',
+  cardId: _card(SiteDetailSectionId.openingHours),
+  read: (site) => site.openingHours,
+  write: (site, hours) => hours == null || hours.isEmpty
+      ? site.copyWith(clearOpeningHours: true)
+      : site.copyWith(openingHours: hours),
+);
+
 /// How divers get in at the site; the order carries no meaning.
 final siteEntryMethodsField = EditField<DiveSite, List<EntryMethod>>(
   id: 'entryMethods',
@@ -196,7 +271,9 @@ bool _sameMethods(List<EntryMethod> a, List<EntryMethod> b) =>
 /// census checks against the table's columns.
 final List<EditField<DiveSite, Object?>> siteSittingFields = [
   siteNameField,
+  siteCoverField,
   siteWaterTypeField,
+  siteDiveTypeIdsField,
   siteDescriptionField,
   siteMinDepthField,
   siteMaxDepthField,
@@ -209,6 +286,11 @@ final List<EditField<DiveSite, Object?>> siteSittingFields = [
   siteEntryMethodsField,
   siteExitMethodsField,
   siteLocationField,
+  siteAddressField,
+  sitePhoneField,
+  siteEmailField,
+  siteWebsiteField,
+  siteOpeningHoursField,
   siteCountryField,
   siteCountryCodeField,
   siteRegionField,

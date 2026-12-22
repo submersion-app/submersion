@@ -6,6 +6,19 @@ part of 'agent_write_coverage_test.dart';
 /// checks each call is still made, so a writer that stops calling it, or
 /// calls another, fails here.
 final reachedThrough = <String, String>{
+  // An agent changes a sighting's species through the sightings writer's
+  // own update of the same row (issue #5884).
+  'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
+      'updateSighting',
+  // A move takes the media's species tags along (issue #5122).
+  'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDive':
+      'moveMediaToDive',
+  'lib/features/media/data/repositories/media_species_repository.dart:setTagSighting':
+      'moveMediaToDive',
+  // The photo viewer's and gear page's saves make the same link edit the
+  // media writer makes with addGear and removeGear (issue #5046).
+  '$media/media_gear_repository.dart:replaceGear': 'addGear',
+  '$media/media_gear_repository.dart:replaceMedia': 'addGear',
   'lib/features/dive_log/data/repositories/dive_repository_impl.dart:bulkUpdateFields':
       'BulkDiveEditService',
   'lib/features/dive_log/data/repositories/dive_repository_impl.dart:bulkSetSite':
@@ -45,8 +58,6 @@ final reachedThrough = <String, String>{
   'lib/features/tags/data/repositories/tag_repository.dart:setTagColor':
       'updateTag',
   'lib/features/buddies/data/repositories/buddy_repository.dart:setFavorite':
-      'updateFields',
-  'lib/features/buddies/data/repositories/buddy_repository.dart:toggleFavorite':
       'updateFields',
   'lib/features/buddies/data/repositories/buddy_repository.dart:updateBuddy':
       'updateFields',
@@ -90,8 +101,6 @@ final reachedThrough = <String, String>{
       'BulkDiveEditService',
   'lib/features/buddies/data/repositories/buddy_repository.dart:removeBuddyFromDive':
       'BulkDiveEditService',
-  'lib/features/certifications/data/repositories/certification_repository.dart:replaceBuddyCertifications':
-      'createCertification',
   'lib/features/checklists/data/repositories/trip_checklist_repository.dart:clearItems':
       'deleteItem',
   'lib/features/checklists/data/repositories/trip_checklist_section_repository.dart:createSectionRow':
@@ -118,6 +127,9 @@ final reachedThrough = <String, String>{
       'deleteOwnedEquipment',
   'lib/features/equipment/data/repositories/equipment_repository_impl.dart:saveAttributes':
       'updateEquipment',
+  // Saving the newest firmware record sets the item's version (#5104).
+  'lib/features/equipment/data/repositories/equipment_firmware_version.dart:setRecordedFirmwareVersion':
+      'createRecord',
   'lib/features/equipment/data/repositories/service_schedule_repository.dart:applyBaselines':
       'createEquipment',
   'lib/features/planner/data/repositories/dive_plan_mission_store.dart:deleteAll':
@@ -150,11 +162,16 @@ final reachedThrough = <String, String>{
       'setColorAdjustment',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointMediaPeopleForMerge':
       'mergeBuddies',
+  // The memberships and tags a buddy merge moves (issue #5814).
+  'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:repointBuddyAffiliationsForMerge':
+      'mergeBuddies',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointSmartAlbumBuddies':
       'mergeBuddies',
   'lib/features/media/data/repositories/media_repository.dart:deleteMedia':
       'deleteMediaItems',
   'lib/features/media/data/repositories/media_repository.dart:deleteMultipleMedia':
+      'deleteMediaItems',
+  'lib/features/media/data/repositories/media_repository.dart:deleteMultipleMediaSparing':
       'deleteMediaItems',
   'lib/features/media/data/repositories/site_attachment_repository.dart:setSiteCategory':
       'setAttachmentDetails',
@@ -171,6 +188,10 @@ final reachedThrough = <String, String>{
   'lib/features/pre_dive/data/repositories/pre_dive_template_repository.dart:updateItemEquipment':
       'updateTemplate',
   'lib/features/safety/data/repositories/incident_repository.dart:unlinkFromDeletedEquipment':
+      'deleteOwnedEquipment',
+  // An item's delete takes it off the configuration cylinders naming it as
+  // their transmitter (issue #5323).
+  'lib/features/cylinder_configs/data/repositories/cylinder_config_repository.dart:unlinkFromDeletedEquipment':
       'deleteOwnedEquipment',
 };
 
@@ -241,6 +262,10 @@ final covered = <String, String>{
   'lib/features/marine_life/data/repositories/species_repository.dart:updateSighting':
       'sightings',
   'lib/features/marine_life/data/repositories/species_repository.dart:deleteSighting':
+      'sightings',
+  // Issue #5884: a sighting's species changes in place; the sightings
+  // entity's writer edits the same row.
+  'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
       'sightings',
   'lib/features/dive_log/data/repositories/dive_child_row_repository.dart:addCustomField':
       'dive_custom_fields',
@@ -313,6 +338,12 @@ final covered = <String, String>{
       'center_gear_notes',
   'lib/features/dive_centers/data/repositories/dive_center_gear_note_repository.dart:delete':
       'center_gear_notes',
+  'lib/features/dive_centers/data/repositories/dive_center_price_repository.dart:create':
+      'center_prices',
+  'lib/features/dive_centers/data/repositories/dive_center_price_repository.dart:update':
+      'center_prices',
+  'lib/features/dive_centers/data/repositories/dive_center_price_repository.dart:delete':
+      'center_prices',
   'lib/features/certification_agencies/data/repositories/custom_certification_repository.dart:createAgency':
       'custom_agencies',
   'lib/features/certification_agencies/data/repositories/custom_certification_repository.dart:updateAgency':
@@ -402,6 +433,8 @@ final covered = <String, String>{
   '$gear/service_schedule_repository.dart:applyBaselines': 'equipment',
   for (final method in const ['createRecord', 'updateRecord', 'deleteRecord'])
     '$gear/service_record_repository.dart:$method': 'service_records',
+  '$gear/equipment_firmware_version.dart:setRecordedFirmwareVersion':
+      'service_records',
   '$gear/equipment_repository_impl.dart:replaceChild': 'equipment',
   for (final method in const ['create', 'update', 'delete'])
     '$gear/equipment_observation_repository.dart:$method':
@@ -427,12 +460,18 @@ final covered = <String, String>{
     'assignDivesToTrip',
   ])
     '$trips/trip_repository.dart:$method': 'trips',
-  for (final method in const ['pack', 'unpack'])
+  for (final method in const ['pack', 'unpack', 'assignBags'])
     '$trips/trip_equipment_repository.dart:$method': 'trips',
   '$trips/liveaboard_details_repository.dart:createOrUpdate':
       'liveaboard_details',
   for (final method in const ['saveAll', 'updateDay', 'setPlannedDives'])
     '$trips/itinerary_day_repository.dart:$method': 'itinerary_days',
+  '$trips/trip_site_wish_repository.dart:applyChanges': 'trip_site_wishes',
+  '$trips/trip_cost_repository.dart:create': 'trip_costs',
+  '$trips/trip_cost_repository.dart:update': 'trip_costs',
+  '$trips/trip_cost_repository.dart:delete': 'trip_costs',
+  // A trip's delete takes its cost lines (issue #5286).
+  '$trips/trip_cost_repository.dart:deleteByTripId': 'trips',
   for (final method in const [
     'createCylinder',
     'createCylinders',
@@ -494,7 +533,8 @@ final covered = <String, String>{
     'createCertification',
     'updateCertification',
     'deleteCertification',
-    'replaceBuddyCertifications',
+    // Archive and Restore (issue #5601), through the write family's update.
+    'setArchived',
   ])
     '$certs/certification_repository.dart:$method': 'certifications',
   for (final (method, entity) in const [
@@ -641,17 +681,26 @@ final covered = <String, String>{
     'lib/features/dive_sites/data/repositories/site_feature_repository.dart:'
             '$method':
         'site_features',
-  for (final method in const [
-    'createIncident',
-    'updateIncident',
-    'deleteIncident',
-  ])
+  for (final method in const ['createIncident', 'deleteIncident'])
     '$safety/incident_repository.dart:$method': 'incidents',
+  // The near-miss editor's Save (issue #4527, phase 4) and the writer's
+  // update (#4924): the columns a change names, plus the check-in link a
+  // move to another item drops, so a link a read gives as none is never
+  // written back.
+  '$safety/incident_repository.dart:applyIncidentChanges': 'incidents',
   // An item's delete takes it off its incidents.
   '$safety/incident_repository.dart:unlinkFromDeletedEquipment': 'equipment',
+  // And off the configuration cylinders naming it (issue #5323).
+  'lib/features/cylinder_configs/data/repositories/cylinder_config_repository.dart:'
+          'unlinkFromDeletedEquipment':
+      'equipment',
   for (final method in const ['createChamber', 'deleteChamber'])
     '$safety/emergency_chamber_repository.dart:$method': 'emergency_chambers',
-  for (final method in const ['setFavoriteComputer', 'setAutoDownloadDisabled'])
+  for (final method in const [
+    'setFavoriteComputer',
+    'setAutoDownloadDisabled',
+    'setSidemountStandIn',
+  ])
     '$diveLog/dive_computer_repository_impl.dart:$method': 'dive_computers',
   // A computer's record is its gear item's: made, renamed and deleted
   // with it.
@@ -715,11 +764,17 @@ final covered = <String, String>{
     ('media_repository.dart', 'unlinkFromDive'),
     ('media_repository.dart', 'deleteMedia'),
     ('media_repository.dart', 'deleteMultipleMedia'),
+    ('media_repository.dart', 'deleteMultipleMediaSparing'),
     ('media_people_repository.dart', 'addTag'),
     ('media_people_repository.dart', 'updateTag'),
     ('media_people_repository.dart', 'removeTag'),
     ('media_species_repository.dart', 'addTag'),
     ('media_species_repository.dart', 'removeTag'),
+    ('media_species_repository.dart', 'setTagSighting'),
+    ('media_gear_repository.dart', 'addGear'),
+    ('media_gear_repository.dart', 'removeGear'),
+    ('media_gear_repository.dart', 'replaceGear'),
+    ('media_gear_repository.dart', 'replaceMedia'),
     ('media_color_adjustment_repository.dart', 'setColorAdjustment'),
     ('media_color_adjustment_repository.dart', 'applySlidersToDive'),
     ('site_attachment_repository.dart', 'setAttachmentDetails'),
@@ -743,6 +798,18 @@ final covered = <String, String>{
     'repointSmartAlbumBuddies',
   ])
     '$media/media_people_buddy_merge.dart:$method': 'buddies',
+  'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:'
+          'repointBuddyAffiliationsForMerge':
+      'buddies',
+  // Buddy groups (issue #5814).
+  for (final method in const [
+    'createGroup',
+    'updateGroup',
+    'deleteGroup',
+    'setMembers',
+  ])
+    'lib/features/buddies/data/repositories/buddy_group_repository.dart:$method':
+        'buddy_groups',
   '$diveLog/dive_computer_merge_repository.dart:mergeComputers':
       'dive_computers',
   for (final method in const ['cloneTemplate', 'updateItemEquipment'])
@@ -751,8 +818,6 @@ final covered = <String, String>{
         'pre_dive_templates',
   // The same record changed by another path the app also takes.
   'lib/features/buddies/data/repositories/buddy_repository.dart:setFavorite':
-      'buddies',
-  'lib/features/buddies/data/repositories/buddy_repository.dart:toggleFavorite':
       'buddies',
   'lib/features/buddies/data/repositories/buddy_repository.dart:updateBuddy':
       'buddies',

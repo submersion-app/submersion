@@ -135,8 +135,9 @@ final labRequestInputsProvider = FutureProvider.autoDispose
         ascentRateCritical: ref.watch(ascentRateCriticalProvider),
         lastStopDepth: ref.watch(lastStopDepthProvider),
         stopIncrement: ref.watch(decoStopIncrementProvider),
-        altitudeMeters: dive.altitude,
-        waterType: dive.waterType,
+        // The dive's own conditions, else its site's (issues #1427, #5040).
+        altitudeMeters: dive.effectiveAltitude,
+        waterType: dive.effectiveWaterType,
         surfacePressureBar: dive.surfacePressure,
         cnsMethod: ref.watch(cnsCalculationMethodProvider),
         gasModel: ref.watch(gasModelProvider),
@@ -144,6 +145,7 @@ final labRequestInputsProvider = FutureProvider.autoDispose
         buddyFactor: engineConfig.buddyFactor,
         defaultScrInjectionRateLpm: engineConfig.scrInjectionRateLpm,
         defaultScrVo2Lpm: engineConfig.scrVo2Lpm,
+        ccrSetpointSwitchDepth: engineConfig.ccrSetpointSwitchDepth,
       );
 
       final timestamps = [for (final p in profile) p.timestamp];
@@ -160,9 +162,13 @@ final labRequestInputsProvider = FutureProvider.autoDispose
             )
           : null;
 
-      final suitBottleIds = {
+      // A surface supply hose is played as breathing gas, but a series it
+      // kept from the cylinder it was converted from is left out with the
+      // suit bottles' (issue #5753): a hose has no pressure, so the lab
+      // reads no gas use, reserve or empty tank from it.
+      final noPressureIds = {
         for (final t in dive.tanks)
-          if (!t.role.isBreathingGas) t.id,
+          if (!t.role.isBreathingGas || !t.role.isCylinder) t.id,
       };
       return LabRequestInputs(
         dive: dive,
@@ -181,7 +187,7 @@ final labRequestInputsProvider = FutureProvider.autoDispose
         ],
         tankPressures: {
           for (final entry in pressures.entries)
-            if (!suitBottleIds.contains(entry.key))
+            if (!noPressureIds.contains(entry.key))
               entry.key: [
                 for (final p in entry.value)
                   TankPressureSample(

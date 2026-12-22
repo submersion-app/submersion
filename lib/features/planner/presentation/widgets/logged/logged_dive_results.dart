@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -109,7 +110,12 @@ class _LoggedDiveResultsState extends ConsumerState<LoggedDiveResults> {
           if (plan != null) _AsPlanned(diveId: logged.id, plan: plan),
           KeyedSubtree(
             key: _warningsKey,
-            child: SafetyReviewSection(diveId: logged.id),
+            // Flush with the As planned content above it, as the card sat
+            // before the dive page's cards took the theme's margin (#5242).
+            child: SafetyReviewSection(
+              diveId: logged.id,
+              margin: EdgeInsets.zero,
+            ),
           ),
         ],
       ),
@@ -144,7 +150,7 @@ class _AsPlanned extends ConsumerWidget {
     String tankLabel(String? tankId) {
       final tank = tanks.where((t) => t.id == tankId).firstOrNull;
       if (tank == null) return '--';
-      return tank.name ?? tank.gasMix.name;
+      return tank.name ?? tank.gasMix.localizedName(l10n);
     }
 
     return Column(
@@ -168,6 +174,7 @@ class _AsPlanned extends ConsumerWidget {
           units: units,
           editable: false,
           stopMinimums: plan.plan.stopMinimums,
+          sharesHover: false,
         ),
         const SizedBox(height: 20),
         PlanSectionHeader(

@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/features/certification_agencies/presentation/agency_logo_attribution.dart';
+import 'package:submersion/features/equipment/data/catalogue/equipment_catalogue_attribution.dart';
+import 'package:submersion/features/species_id/data/engines/onnx/onnx_runtime_attribution.dart';
 import 'package:submersion/core/network/proxy/proxy_controller.dart';
 import 'package:submersion/core/presentation/pages/startup_page.dart';
 import 'package:submersion/core/services/database_location_service.dart';
@@ -10,12 +13,15 @@ import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/brand_typography.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_attribution.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_detector_toggles.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/media/data/network_cache_config.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_attribution.dart';
+import 'package:submersion/features/training/presentation/flag_illustration_attribution.dart';
+import 'package:submersion/features/training/presentation/signal_illustration_attribution.dart';
 
 /// The proxy snapshot holder for the life of the process, made by the native
 /// bootstrap before the first request. Null where the bootstrap did not run
@@ -28,11 +34,21 @@ ProxyController? processProxyController;
 /// The ocean and sea table is CC-BY, so its credit has to reach the license
 /// page whether or not anything ever geocodes a coordinate; likewise the
 /// CC BY bathymetry sources behind the seascape, and the OpenStreetMap
-/// data (ODbL) behind the built-in dive sites.
+/// data (ODbL) behind the built-in dive sites, ONNX Runtime (MIT) with its
+/// notices where the marine life engine ships it, and the logo's font
+/// (SIL OFL) the app name is set in, the trademark notice for the
+/// certification agency logos, and the CC BY-SA credits for the dive hand
+/// signal illustrations.
 void registerBundledLicenses() {
   SeaAreaService.registerLicense();
   BathymetryAttribution.registerLicense();
   SiteCatalogueAttribution.registerLicense();
+  EquipmentCatalogueAttribution.registerLicense();
+  OnnxRuntimeAttribution.registerLicense();
+  BrandTypography.registerLicense();
+  AgencyLogoAttribution.registerLicense();
+  SignalIllustrationAttribution.registerLicense();
+  FlagIllustrationAttribution.registerLicense();
 }
 
 /// Applies the preferences that must be in force before the first frame.

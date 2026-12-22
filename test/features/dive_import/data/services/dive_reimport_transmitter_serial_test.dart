@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_import/data/services/dive_reimport_serv
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
 import '../../../../helpers/test_database.dart';
 
 /// A resync gives a stored cylinder the transmitter serial its file now
@@ -70,10 +71,11 @@ void main() {
   });
 
   test(
-    'a cylinder paired only by position must agree on start pressure',
+    'a removed cylinder\'s serial never lands on the one after it',
     () async {
-      // The diver removed a cylinder, so the file's first tank now pairs by
-      // position with what was its second.
+      // The diver removed a cylinder, so by position the file's first tank
+      // would pair with what was its second; its start pressure pairs it
+      // with its own tank instead (issue #4665), and only that serial fits.
       await db
           .into(db.diveTanks)
           .insert(
@@ -90,7 +92,7 @@ void main() {
         {'startPressure': 150.0, 'transmitterSerial': '76290'},
       ]);
 
-      expect((await row('tank-b')).transmitterSerial, isNull);
+      expect((await row('tank-b')).transmitterSerial, '76290');
     },
   );
 
@@ -119,6 +121,7 @@ void main() {
 
   test('a cylinder the file gained arrives with its serial', () async {
     await seedTank('tank-a', 0);
+    await markCylindersAccounted(db, diveId);
 
     await resync([
       {'order': 0, 'startPressure': 200.0},
@@ -153,6 +156,6 @@ void main() {
     final tank = await row('tank-a');
     expect(tank.tankRole, 'sidemountLeft');
     expect(tank.volume, 10);
-    expect(tank.tankName, 'T2');
+    expect(tank.tankName, isNull);
   });
 }

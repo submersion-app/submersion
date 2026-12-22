@@ -8,7 +8,11 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/synology/synology_album_source.dart';
+import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/photos_copies_provider.dart';
 import 'package:submersion/features/settings/data/data_facts_repository.dart';
@@ -144,13 +148,15 @@ final sharedLibrariesHealthProvider = Provider.autoDispose<FeatureHealth>((
 /// they belong to: attaching or reconnecting the store and sign-ins for an
 /// account the store uses (even one that sync uses too: its sign-in routes to
 /// the Sync page, yet the uploads stop as well) count as the store; a sign-in
-/// for an account only Lightroom uses counts as Lightroom. A dismissed prompt
-/// does not count: the diver chose not to be told.
-({int store, int lightroom}) countMediaSetupItems(
+/// for an account only a connector uses counts as that connector's
+/// (Lightroom, Immich). A dismissed prompt does not count: the diver chose
+/// not to be told.
+({int store, int lightroom, int immich}) countMediaSetupItems(
   List<PendingSetupItem> items,
 ) {
   var store = 0;
   var lightroom = 0;
+  var immich = 0;
   for (final i in items) {
     if (i.dismissed) continue;
     switch (i.kind) {
@@ -162,17 +168,67 @@ final sharedLibrariesHealthProvider = Provider.autoDispose<FeatureHealth>((
       case SetupItemKind.accountSignIn
           when i.usages.contains(AccountUsageKind.lightroom):
         lightroom++;
+      case SetupItemKind.accountSignIn
+          when i.usages.contains(AccountUsageKind.immich):
+        immich++;
       case SetupItemKind.accountSignIn:
+        break;
+      // Reported through the subscriptions' own finding, on the Network
+      // sources row, not as unfinished store or Lightroom setup.
+      case SetupItemKind.subscriptionPassword:
         break;
     }
   }
-  return (store: store, lightroom: lightroom);
+  return (store: store, lightroom: lightroom, immich: immich);
 }
+
+/// What the media health rules need about photo subscriptions: how many are
+/// active, and the first one whose last poll here wanted a password or
+/// failed otherwise. The errors are this device's, so a password entered
+/// on another device does not clear them here.
+///
+/// A subscriptions table that cannot be read counts as none: the health of
+/// photos must not fail with it.
+final mediaSubscriptionHealthProvider =
+    FutureProvider.autoDispose<
+      ({int count, String? needingPassword, String? failing})
+    >((ref) async {
+      try {
+        final repo = ref.watch(manifestSubscriptionRepositoryProvider);
+        ref.invalidateSelfWhen(repo.watchSubscriptionsChanges());
+        final subs = await repo.listAllActive();
+        String? needingPassword;
+        String? failing;
+        for (final s in subs) {
+          final error = s.lastError;
+          if (error == null || error.isEmpty) continue;
+          if (synologyNeedsPassword(error)) {
+            needingPassword ??= s.label;
+          } else {
+            failing ??= s.label;
+          }
+        }
+        return (
+          count: subs.length,
+          needingPassword: needingPassword,
+          failing: failing,
+        );
+      } on Object {
+        return (count: 0, needingPassword: null, failing: null);
+      }
+    });
 
 final mediaHealthInputsProvider = FutureProvider.autoDispose<MediaHealthInputs>(
   (ref) async {
     final items = await ref.watch(pendingSetupItemsProvider.future);
     final lightroom = await ref.watch(lightroomDeviceStatusProvider.future);
+    // A failed key check reads as none signed in: it must not hide the rest.
+    Set<String> immichSignedIn;
+    try {
+      immichSignedIn = await ref.watch(immichSignedInIdsProvider.future);
+    } on Object {
+      immichSignedIn = const {};
+    }
     final stores = ref.watch(mediaStoresRepositoryProvider);
     ref.invalidateSelfWhen(stores.watchStoresChanges());
     final store = await stores.getActive();
@@ -201,12 +257,30 @@ final mediaHealthInputsProvider = FutureProvider.autoDispose<MediaHealthInputs>(
       }
     }
     final setUp = countMediaSetupItems(items);
+    final subscriptions = await ref.watch(
+      mediaSubscriptionHealthProvider.future,
+    );
+    // A failed read reads as no problems: it must not hide the rest.
+    ({String? keyRejected, String? failing}) immich;
+    try {
+      immich = await ref.watch(immichPollProblemsProvider.future);
+    } on Object {
+      immich = (keyRejected: null, failing: null);
+    }
     return MediaHealthInputs(
+      subscriptionCount: subscriptions.count,
+      subscriptionNeedingPassword: subscriptions.needingPassword,
+      subscriptionFailing: subscriptions.failing,
       storeAttachedHere: attached,
       storeAnnounced: store != null,
-      lightroomConnected: lightroom == LightroomDeviceStatus.connected,
+      photoServiceConnected:
+          lightroom == LightroomDeviceStatus.connected ||
+          immichSignedIn.isNotEmpty,
       storeSetupItems: setUp.store,
-      lightroomSetupItems: setUp.lightroom,
+      photoServiceSetupItems: setUp.lightroom,
+      immichSetupItems: setUp.immich,
+      immichKeyRejected: immich.keyRejected,
+      immichFailing: immich.failing,
       transfersWaitingWithReason:
           summary != null &&
           (summary.waitingReason != null || summary.hold != null),

@@ -32,6 +32,10 @@ class _FakeFilePicker extends FilePickerPlatform
   List<String>? nextPickPaths;
   String? nextDirectory;
 
+  /// When set, the next pick returns these path-less handles instead, the
+  /// way a browser hands over a pick.
+  List<PlatformFile>? nextPickHandles;
+
   /// When set, every pick and directory request throws it instead.
   Object? failWith;
 
@@ -49,6 +53,7 @@ class _FakeFilePicker extends FilePickerPlatform
     WebOptions webOptions = const WebOptions(),
   }) async {
     if (failWith case final error?) throw error;
+    if (nextPickHandles case final handles?) return handles;
     final paths = nextPickPaths;
     if (paths == null) return const [];
     return [
@@ -220,6 +225,73 @@ void main() {
       );
       expect(notifier.state.isLoading, isFalse);
     });
+  });
+
+  group('pickFiles reading picks in memory, as on the web (#5439)', () {
+    late ProviderContainer webContainer;
+    late UniversalImportNotifier webNotifier;
+
+    PlatformFile handle(String name, String contents) =>
+        FakePlatformFile.contentUri(
+          Uri.parse('blob:test/$name'),
+          name: name,
+          bytes: Uint8List.fromList(contents.codeUnits),
+        );
+
+    setUp(() async {
+      final prefs = await SharedPreferences.getInstance();
+      webContainer = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          universalImportNotifierProvider.overrideWith(
+            (ref) => UniversalImportNotifier(ref, readPicksInMemory: true),
+          ),
+        ],
+      );
+      webNotifier = webContainer.read(universalImportNotifierProvider.notifier);
+    });
+
+    tearDown(() => webContainer.dispose());
+
+    test('a single path-less pick is detected from its bytes', () async {
+      picker.nextPickHandles = [handle('log.uddf', _uddfA)];
+
+      await webNotifier.pickFiles();
+
+      expect(webNotifier.state.error, isNull);
+      expect(webNotifier.state.isBatch, isFalse);
+      expect(webNotifier.state.fileName, 'log.uddf');
+      expect(webNotifier.state.files.single.path, isNull);
+      expect(webNotifier.state.files.single.bytes, isNotEmpty);
+      expect(
+        webNotifier.state.currentStep,
+        ImportWizardStep.sourceConfirmation,
+      );
+    });
+
+    test(
+      'several path-less picks enter batch triage with their bytes',
+      () async {
+        picker.nextPickHandles = [
+          handle('a.uddf', _uddfA),
+          handle('b.uddf', _uddfB),
+        ];
+
+        await webNotifier.pickFiles();
+
+        expect(webNotifier.state.error, isNull);
+        expect(webNotifier.state.isBatch, isTrue);
+        expect(
+          webNotifier.state.files.map((f) => f.status),
+          everyElement(ImportFileStatus.pending),
+        );
+        for (final file in webNotifier.state.files) {
+          expect(file.path, isNull);
+          expect(file.bytes, isNotEmpty);
+        }
+      },
+    );
   });
 
   group('pickAdditionalFile', () {
@@ -544,6 +616,78 @@ void main() {
         expect(notifier.state.files.single.name, '21874512345_ACTIVITY.fit');
       },
     );
+
+    // A navigation console's files are a route, not dive logs (issue
+    // #5586): the wizard hands them to the route review as a whole, the
+    // way the rest of the app takes them.
+    final consoleDat = List<int>.filled(36 * 4, 0);
+
+    test(
+      'a console bundle ZIP stays whole and is handed off as a route',
+      () async {
+        final zipPath = p.join(tmp.path, '013.zip');
+        await File(zipPath).writeAsBytes(
+          buildZip({
+            '013.DAT': consoleDat,
+            '013.LOC': List<int>.filled(16, 1),
+            '__MACOSX/._013.DAT': [0],
+          }),
+        );
+
+        await notifier.loadFilesFromPaths([zipPath]);
+
+        final state = notifier.state;
+        expect(state.files.single.name, '013.zip');
+        expect(state.detectionResult?.format, ImportFormat.navTrack);
+        expect(state.currentStep, ImportWizardStep.fileSelection);
+        expect(state.fileBytes, isNotNull);
+      },
+    );
+
+    test('a console recording is handed off as a route', () async {
+      final datPath = p.join(tmp.path, '013.DAT');
+      await File(datPath).writeAsBytes(consoleDat);
+
+      await notifier.loadFilesFromPaths([datPath]);
+
+      expect(notifier.state.detectionResult?.format, ImportFormat.navTrack);
+      expect(notifier.state.currentStep, ImportWizardStep.fileSelection);
+    });
+
+    test(
+      'a zip of dive logs that holds a console recording still expands',
+      () async {
+        final zipPath = p.join(tmp.path, 'logs.zip');
+        await File(zipPath).writeAsBytes(
+          buildZip({
+            'x_1.zxu': zxuBytes('20240612093000'),
+            'y_2.zxu': zxuBytes('20240613100000'),
+            '013.DAT': consoleDat,
+          }),
+        );
+
+        await notifier.loadFilesFromPaths([zipPath]);
+
+        // Someone's archive, not a route: its dive logs are imported, and a
+        // recording without its other files is left out like any stray file.
+        final files = notifier.state.files;
+        expect(files, hasLength(2));
+        expect(
+          files.every((f) => f.detection.format == ImportFormat.danDl7),
+          isTrue,
+        );
+      },
+    );
+
+    test('loadFileFromBytes keeps a shared console bundle whole', () async {
+      final bytes = buildZip({'013.DAT': consoleDat});
+
+      final detection = await notifier.loadFileFromBytes(bytes, '013.zip');
+
+      expect(detection.format, ImportFormat.navTrack);
+      expect(notifier.state.fileName, '013.zip');
+      expect(notifier.state.fileBytes, bytes);
+    });
 
     test('a zip with nothing importable reports an error', () async {
       final bytes = buildZip({

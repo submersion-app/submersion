@@ -1,12 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:collection/collection.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_lab/data/repositories/dive_scenario_repository.dart';
 import 'package:submersion/features/dive_lab/data/services/scenario_file_codec.dart';
 import 'package:submersion/features/dive_lab/domain/entities/dive_scenario.dart';
+import 'package:submersion/features/dive_lab/domain/entities/dive_snapshot.dart';
+import 'package:submersion/features/dive_lab/domain/entities/scenario_request.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
+import 'package:submersion/features/dive_log/domain/services/starting_gas_declaration.dart';
 
 class ImportedScenario {
   const ImportedScenario({
@@ -77,7 +83,7 @@ class ScenarioFileImporter {
       );
       diveId = dive.id;
       created = true;
-      for (final s in snapshot.gasSwitches) {
+      for (final s in _withoutStartingGas(snapshot)) {
         await _dives.createGasSwitch(
           GasSwitch(
             id: '',
@@ -127,4 +133,34 @@ class ScenarioFileImporter {
       a.branchSeconds == b.branchSeconds &&
       a.mode == b.mode &&
       const ListEquality<Object>().equals(a.interventions, b.interventions);
+}
+
+/// [snapshot]'s switches without the ones that only declare the gas the dive
+/// starts on (issue #5582): a snapshot from a build before v436 can carry
+/// the starting gas a file import stored as a switch, which no build from
+/// then on stores, and which every peer's sync repair would remove.
+List<ScenarioGasSwitch> _withoutStartingGas(DiveSnapshot snapshot) {
+  final indexed = [
+    for (final (i, s) in snapshot.gasSwitches.indexed)
+      GasSwitch(
+        id: '$i',
+        diveId: snapshot.diveId,
+        timestamp: s.timestamp,
+        tankId: s.tankId,
+        createdAt: DateTime.utc(1970),
+      ),
+  ];
+  final declarations = redundantStartingSwitchIds(
+    tanks: snapshot.tanks,
+    switches: indexed,
+    diveStart: snapshot.profile.isEmpty
+        ? 0
+        : snapshot.profile.map((p) => p.timestamp).reduce(math.min),
+    onLoop:
+        snapshot.diveMode == DiveMode.ccr || snapshot.diveMode == DiveMode.scr,
+  );
+  return [
+    for (final (i, s) in snapshot.gasSwitches.indexed)
+      if (!declarations.contains('$i')) s,
+  ];
 }

@@ -12,6 +12,8 @@ import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/database/site_type_seed.dart';
 import 'package:submersion/core/geography/country_code.dart';
 import 'package:submersion/core/geography/country_names.generated.dart';
+import 'package:submersion/core/geography/sea_names.dart';
+import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
@@ -47,6 +49,11 @@ void main() {
 
   late Map<String, dynamic> doc;
   late List<Map<String, dynamic>> sites;
+
+  // The country searches read the shipped sea table, which the loader
+  // keeps for the whole isolate: start from it and leave it empty (#2500).
+  setUpAll(SeaAreaService.resetCacheForTesting);
+  tearDownAll(SeaAreaService.resetCacheForTesting);
 
   setUpAll(() {
     doc = jsonDecode(catalogueFile.readAsStringSync()) as Map<String, dynamic>;
@@ -164,11 +171,13 @@ void main() {
       expect(ids.add(id), isTrue, reason: 'duplicate id $id');
       expect(site['name'], isNotEmpty, reason: id);
       expect(sources.containsKey(site['source']), isTrue, reason: id);
-      // Gathered by research (curated and researched sites) or read from
-      // a register: the app marks the first "Not verified".
+      // Gathered by research (curated and researched sites, or a position
+      // read off a counting page's map) or read from a register: the app
+      // marks the first "Not verified".
       expect(
         site['trust'],
-        const {'curated', 'research'}.contains(site['source'])
+        const {'curated', 'research'}.contains(site['source']) ||
+                site['position_from'] == 'map'
             ? 'researched'
             : 'verified',
         reason: id,
@@ -296,6 +305,34 @@ void main() {
     }
   });
 
+  test('no region carries a name Natural Earth gets wrong in English', () {
+    // Natural Earth's English names for these units, which the catalogue
+    // replaces (issue #5158): Pyrénées-Atlantiques, San Andrés and
+    // Providencia, Plzeň and Bocas del Toro.
+    const misnamed = {
+      'Pyrenees-Atlantics',
+      'Archipelago of Saint Andréws',
+      'Plzeň-',
+      'comarca Ngäbe-Buglé',
+    };
+    final found = [
+      for (final site in sites)
+        if (misnamed.contains(site['region']))
+          '${site['id']}: ${site['region']}',
+    ];
+    expect(found, isEmpty);
+    final regions = {for (final site in sites) site['region']};
+    expect(
+      regions,
+      containsAll(const [
+        'Pyrénées-Atlantiques',
+        'San Andrés and Providencia',
+        'Plzeň',
+        'Bocas del Toro',
+      ]),
+    );
+  });
+
   test('the file is one record to a line', () {
     // A refresh then shows in a diff as the records that changed.
     // Line endings folded, so a checkout that rewrites them still agrees.
@@ -414,9 +451,9 @@ void main() {
     // If this fails because sea_areas.json changed: raise
     // kSiteCatalogueImportRevision, then put the new revision and hash here.
     const pinned = (
-      revision: 5,
+      revision: 7,
       seaTable:
-          '184175e914bbc5cdde973767181c50a75af59b49b1f5def95ff845eb89e659a6',
+          '5e5735c5913719a81adfe98ce2bd7e0bfb4a8410f7af181cc00f85ced2289344',
     );
 
     final seaTable = File(p.join('assets', 'data', 'sea_areas.json'));
@@ -505,14 +542,23 @@ void main() {
         final catalogue = await shippedCatalogue();
 
         final found = await catalogue.search(query, limit: 5000);
+        // A sea can carry the country's name too ("golfe de Thaïlande"),
+        // and a search finds the sites in it (#4990), as the English
+        // "Thailand" always found the Gulf of Thailand's.
+        final seas = seaNamesMatching(
+          query,
+          (await SeaAreaService.load())?.areas ?? const [],
+        );
 
         final inCountry = sites.where((s) => s['country_code'] == code).length;
         expect(inCountry, greaterThan(0));
         expect(found.where((s) => s.countryCode == code), hasLength(inCountry));
-        // Anything else is a site named with the word itself.
+        // Anything else is a site named with the word itself, or one in a
+        // sea the word names.
         expect(
           found
               .where((s) => s.countryCode != code)
+              .where((s) => !seas.contains(s.bodyOfWater))
               .map((s) => normalize(s.name)),
           everyElement(contains(normalize(query))),
         );

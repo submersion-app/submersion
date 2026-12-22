@@ -1,6 +1,9 @@
+import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart'
+    show calendarDaysBetween;
 
 /// Represents a training course (e.g., "Advanced Open Water", "Rescue Diver")
 class Course extends Equatable {
@@ -17,6 +20,13 @@ class Course extends Equatable {
   final String? instructorNumber; // Instructor cert number
   final String? certificationId; // FK to earned certification
   final String? location; // Dive center/shop
+
+  /// What the diver paid for the course (issue #5912), in [costCurrency];
+  /// null when not recorded.
+  final double? cost;
+
+  /// ISO 4217 code of [cost]; null means the diver's default currency.
+  final String? costCurrency;
   final String notes;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -33,6 +43,8 @@ class Course extends Equatable {
     this.instructorNumber,
     this.certificationId,
     this.location,
+    this.cost,
+    this.costCurrency,
     this.notes = '',
     required this.createdAt,
     required this.updatedAt,
@@ -41,31 +53,35 @@ class Course extends Equatable {
   /// Whether the course is completed
   bool get isCompleted => completionDate != null;
 
-  /// Whether the course is still in progress
+  /// Whether the course is still in progress. An upcoming course counts as
+  /// in progress here: the lists know only these two groups.
   bool get isInProgress => completionDate == null;
 
   /// Display name for the instructor
   String get instructorDisplay => instructorName ?? 'Unknown Instructor';
 
-  /// Duration of the course in days (null if in progress).
+  /// Duration of the course in days (null if in progress, or if the
+  /// completion is before the start).
   ///
   /// Counted inclusively over calendar days: a course running May 27 → 29 is
-  /// 3 training days (27, 28, 29), not 2. Both dates are floored to midnight
-  /// before subtraction so a [startDate] that carries an hh:mm from
-  /// `DateTime.now()` does not knock the count down by one.
+  /// 3 training days (27, 28, 29), not 2.
   int? get durationDays {
     if (completionDate == null) return null;
-    final start = DateTime(startDate.year, startDate.month, startDate.day);
-    final end = DateTime(
-      completionDate!.year,
-      completionDate!.month,
-      completionDate!.day,
-    );
-    return end.difference(start).inDays + 1;
+    final days = calendarDaysBetween(startDate, completionDate!) + 1;
+    return days > 0 ? days : null;
   }
 
-  /// Days since course started
-  int get daysSinceStart => DateTime.now().difference(startDate).inDays;
+  /// Calendar days from [today] until the course starts: 0 on the day,
+  /// negative once it began.
+  int daysUntilStartFrom(DateTime today) =>
+      calendarDaysBetween(today, startDate);
+
+  /// Whether the course has yet to start on [today].
+  bool isUpcomingOn(DateTime today) =>
+      !isCompleted && daysUntilStartFrom(today) > 0;
+
+  /// Whether the course has yet to start.
+  bool get isUpcoming => isUpcomingOn(clock.now());
 
   /// Create a copy with updated fields
   Course copyWith({
@@ -80,6 +96,8 @@ class Course extends Equatable {
     String? instructorNumber,
     String? certificationId,
     String? location,
+    double? cost,
+    String? costCurrency,
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -96,6 +114,8 @@ class Course extends Equatable {
       instructorNumber: instructorNumber ?? this.instructorNumber,
       certificationId: certificationId ?? this.certificationId,
       location: location ?? this.location,
+      cost: cost ?? this.cost,
+      costCurrency: costCurrency ?? this.costCurrency,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -114,6 +134,8 @@ class Course extends Equatable {
     String? instructorNumber,
     String? certificationId,
     String? location,
+    double? cost,
+    String? costCurrency,
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -130,6 +152,8 @@ class Course extends Equatable {
       instructorNumber: instructorNumber ?? this.instructorNumber,
       certificationId: certificationId ?? this.certificationId,
       location: location ?? this.location,
+      cost: cost ?? this.cost,
+      costCurrency: costCurrency ?? this.costCurrency,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -163,6 +187,8 @@ class Course extends Equatable {
     instructorNumber,
     certificationId,
     location,
+    cost,
+    costCurrency,
     notes,
     createdAt,
     updatedAt,

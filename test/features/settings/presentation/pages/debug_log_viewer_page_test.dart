@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/models/log_entry.dart';
@@ -19,6 +21,18 @@ import 'package:submersion/features/settings/presentation/widgets/log_filter_bar
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 void main() {
+  // The stamp's month names are formatted by intl against the process-global
+  // Intl.defaultLocale. Pin it so the expected text does not depend on test
+  // order, and restore it so the global stays contained. Setting the global
+  // makes intl demand real symbol data, so load it first.
+  late String? previousLocale;
+  setUpAll(() => initializeDateFormatting('en'));
+  setUp(() {
+    previousLocale = Intl.defaultLocale;
+    Intl.defaultLocale = 'en';
+  });
+  tearDown(() => Intl.defaultLocale = previousLocale);
+
   late Directory tempDir;
   late LogFileService service;
   late SharedPreferences prefs;
@@ -160,6 +174,9 @@ void main() {
       expect(find.byType(LogEntryTile), findsNWidgets(2));
       expect(find.text('App started'), findsOneWidget);
       expect(find.text('Scanning for devices'), findsOneWidget);
+      // Each row carries its date through the real settings chain, in the
+      // default date format (#4993).
+      expect(find.text('Mar 27, 2026 10:00:00.000'), findsNWidgets(2));
     });
 
     testWidgets('search toggle shows TextField with hint "Search logs..."', (
@@ -311,6 +328,54 @@ void main() {
 
       expect(find.text('Disable Debug Mode'), findsNothing);
       expect(find.text('Clear Logs'), findsOneWidget);
+    });
+
+    group('detail-off notice (#5462)', () {
+      const notice =
+          'Only warnings, errors, and backup and media activity are kept. '
+          'Turn on debug mode to keep everything from now on.';
+
+      testWidgets('says what the log keeps while debug mode is off', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({});
+        prefs = await SharedPreferences.getInstance();
+
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
+
+        expect(find.text(notice), findsOneWidget);
+        expect(find.text('Turn on'), findsOneWidget);
+      });
+
+      testWidgets('Turn on enables debug mode and hides the notice', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({});
+        prefs = await SharedPreferences.getInstance();
+        // enable() attaches this test's file to the static logger; detach it
+        // so later tests do not write into a deleted directory.
+        addTearDown(() {
+          LoggerService.setFileService(null);
+          LoggerService.setMinimumFileLevel(LogLevel.debug);
+        });
+
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Turn on'));
+        await tester.pumpAndSettle();
+
+        expect(prefs.getBool('debug_mode_enabled'), isTrue);
+        expect(LoggerService.minimumFileLevel, LogLevel.debug);
+        expect(find.text(notice), findsNothing);
+      });
+
+      testWidgets('is absent while debug mode is on', (tester) async {
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
+
+        expect(find.text(notice), findsNothing);
+      });
     });
 
     testWidgets('shows error message when loading fails', (tester) async {

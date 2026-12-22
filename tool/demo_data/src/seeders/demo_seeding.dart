@@ -1,3 +1,5 @@
+import 'buddy_group_seeder.dart';
+import 'costs_seeder.dart';
 import 'derived_seeder.dart';
 import 'dive_seeder.dart';
 import 'diver_seeder.dart';
@@ -20,10 +22,12 @@ import 'trip_seeder.dart';
 List<DemoSeeder> demoSeeders() => [
   DiverSeeder(),
   PlacesSeeder(),
+  BuddyGroupSeeder(),
   TrainingSeeder(),
   GearSeeder(),
   GearCylinderSeeder(),
   TripSeeder(),
+  CostsSeeder(),
   DiveSeeder(),
   GearServiceSeeder(),
   FaultSeeder(),

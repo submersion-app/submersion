@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/certification_levels.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_picker_sheet.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_rule.dart';
 import 'package:submersion/features/certifications/presentation/certification_agency_display.dart';
 import 'package:submersion/features/certifications/presentation/certification_level_display.dart';
 import 'package:submersion/features/certifications/presentation/currency_rule_display.dart';
+import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_multi_select_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -27,18 +30,19 @@ Future<CurrencyRule?> showCurrencyRuleEditDialog(
   builder: (_) => _CurrencyRuleEditDialog(editing: editing, diverId: diverId),
 );
 
-class _CurrencyRuleEditDialog extends StatefulWidget {
+class _CurrencyRuleEditDialog extends ConsumerStatefulWidget {
   final CurrencyRule? editing;
   final String? diverId;
 
   const _CurrencyRuleEditDialog({this.editing, this.diverId});
 
   @override
-  State<_CurrencyRuleEditDialog> createState() =>
+  ConsumerState<_CurrencyRuleEditDialog> createState() =>
       _CurrencyRuleEditDialogState();
 }
 
-class _CurrencyRuleEditDialogState extends State<_CurrencyRuleEditDialog> {
+class _CurrencyRuleEditDialogState
+    extends ConsumerState<_CurrencyRuleEditDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _lapse;
@@ -46,6 +50,11 @@ class _CurrencyRuleEditDialogState extends State<_CurrencyRuleEditDialog> {
   late final TextEditingController _note;
   late CurrencyClockKind _clock;
   late Set<CertificationAgency> _agencies;
+
+  /// Agencies offered as chips besides the ones the diver holds: the rule's
+  /// own and any picked through Add agency, kept for the dialog's life so a
+  /// chip does not vanish when it is unticked (issue #1648).
+  late Set<CertificationAgency> _offered;
   late Set<CertificationLevel> _levels;
   late List<String> _types;
   late Set<DiveMode> _modes;
@@ -70,6 +79,7 @@ class _CurrencyRuleEditDialogState extends State<_CurrencyRuleEditDialog> {
     );
     _clock = rule?.clockKind ?? CurrencyClockKind.activity;
     _agencies = {...?rule?.agencies};
+    _offered = {..._agencies};
     _levels = {...?rule?.levels};
     _types = [...?rule?.countedDiveTypeIds];
     _modes = {...?rule?.countedDiveModes};
@@ -89,6 +99,31 @@ class _CurrencyRuleEditDialogState extends State<_CurrencyRuleEditDialog> {
         NumberValue(:final value) => value.round(),
         _ => null,
       };
+
+  /// The agency chips (issue #1648): built-ins the diver holds a credential
+  /// with, plus [_offered], in enum order. Every agency as a chip would run
+  /// to about 80; the rest are a search away under Add agency.
+  List<CertificationAgency> _agencyChoices() {
+    final certs = ref.watch(certificationMetadataProvider).value ?? const [];
+    final held = {
+      for (final c in certs)
+        for (final credential in c.credentials)
+          ?CertificationAgency.fromId(credential.agency),
+    };
+    return [
+      for (final a in CertificationAgency.values)
+        if (held.contains(a) || _offered.contains(a)) a,
+    ];
+  }
+
+  Future<void> _pickAgencies() async {
+    final picked = await showAgencyMultiPicker(context, selected: _agencies);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _agencies = picked;
+      _offered = {..._offered, ...picked};
+    });
+  }
 
   /// The levels offered: the selected agencies' ladders and specialties, or
   /// every agency's when none is selected, plus anything already selected.
@@ -208,8 +243,9 @@ class _CurrencyRuleEditDialogState extends State<_CurrencyRuleEditDialog> {
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    for (final a in CertificationAgency.values)
+                    for (final a in _agencyChoices())
                       FilterChip(
+                        key: ValueKey('rule-agency-${a.name}'),
                         label: Text(a.localizedName(l10n)),
                         selected: _agencies.contains(a),
                         onSelected: (on) => setState(
@@ -218,6 +254,12 @@ class _CurrencyRuleEditDialogState extends State<_CurrencyRuleEditDialog> {
                               : ({..._agencies}..remove(a)),
                         ),
                       ),
+                    ActionChip(
+                      key: const ValueKey('rule-agency-add'),
+                      avatar: const Icon(Icons.add),
+                      label: Text(l10n.certificationAgencies_addAgency),
+                      onPressed: _pickAgencies,
+                    ),
                   ],
                 ),
                 _label(context, l10n.currencyRules_dialog_levels),

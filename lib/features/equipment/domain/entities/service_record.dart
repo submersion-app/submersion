@@ -11,11 +11,20 @@ class ServiceRecord extends Equatable {
   /// Which service kind (clock) this record fulfills; null = untagged.
   final String? serviceKindId;
   final DateTime serviceDate;
+
+  /// The wall-clock time of day the service was done, in minutes after
+  /// midnight (issue #5851); null when no time was given. Hours and dives
+  /// clocks count usage from it, else from the start of [serviceDate].
+  final int? serviceTimeMinutes;
   final String? provider;
   final double? cost;
   final String currency;
   final DateTime? nextServiceDue;
   final String notes;
+
+  /// The version a firmware update installed (issue #5104); null for every
+  /// other kind of record.
+  final String? firmwareVersion;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -25,11 +34,13 @@ class ServiceRecord extends Equatable {
     required this.serviceCategory,
     this.serviceKindId,
     required this.serviceDate,
+    this.serviceTimeMinutes,
     this.provider,
     this.cost,
     this.currency = 'USD',
     this.nextServiceDue,
     this.notes = '',
+    this.firmwareVersion,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -60,11 +71,13 @@ class ServiceRecord extends Equatable {
     ServiceCategory? serviceCategory,
     String? serviceKindId,
     DateTime? serviceDate,
+    Object? serviceTimeMinutes = _undefined,
     String? provider,
     double? cost,
     String? currency,
     DateTime? nextServiceDue,
     String? notes,
+    Object? firmwareVersion = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -74,11 +87,17 @@ class ServiceRecord extends Equatable {
       serviceCategory: serviceCategory ?? this.serviceCategory,
       serviceKindId: serviceKindId ?? this.serviceKindId,
       serviceDate: serviceDate ?? this.serviceDate,
+      serviceTimeMinutes: identical(serviceTimeMinutes, _undefined)
+          ? this.serviceTimeMinutes
+          : serviceTimeMinutes as int?,
       provider: provider ?? this.provider,
       cost: cost ?? this.cost,
       currency: currency ?? this.currency,
       nextServiceDue: nextServiceDue ?? this.nextServiceDue,
       notes: notes ?? this.notes,
+      firmwareVersion: identical(firmwareVersion, _undefined)
+          ? this.firmwareVersion
+          : firmwareVersion as String?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -104,12 +123,19 @@ class ServiceRecord extends Equatable {
     serviceCategory,
     serviceKindId,
     serviceDate,
+    serviceTimeMinutes,
     provider,
     cost,
     currency,
     nextServiceDue,
     notes,
+    firmwareVersion,
     createdAt,
     updatedAt,
   ];
 }
+
+/// Marks a [ServiceRecord.copyWith] argument the caller left out, so
+/// `firmwareVersion: null` can clear the version and `serviceTimeMinutes:
+/// null` the time.
+const Object _undefined = Object();

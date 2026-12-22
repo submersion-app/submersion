@@ -39,10 +39,10 @@ PlanCanvasSeries decoSeries() => const PlanCanvasSeries(
   ],
   gasSwitches: [CanvasMarker(1660, 21, 'EAN50')],
   stopLabels: [
-    CanvasMarker(1660, 21, '', durationSeconds: 60),
-    CanvasMarker(1780, 12, '', durationSeconds: 180),
-    CanvasMarker(1990, 9, '', durationSeconds: 300),
-    CanvasMarker(2320, 6, '', durationSeconds: 720),
+    CanvasMarker(1660, 21, '', durationSeconds: 60, minutes: 1),
+    CanvasMarker(1780, 12, '', durationSeconds: 180, minutes: 3),
+    CanvasMarker(1990, 9, '', durationSeconds: 300, minutes: 5),
+    CanvasMarker(2320, 6, '', durationSeconds: 720, minutes: 12),
   ],
   maxTimeSeconds: 3100,
   maxDepth: 45,
@@ -59,7 +59,7 @@ PlanCanvasSeries denseDecoSeries() {
   for (var depth = 45.0; depth >= 3; depth -= 3) {
     t += 60;
     profile.add(CanvasPoint(t, depth));
-    stops.add(CanvasMarker(t, depth, '', durationSeconds: 120));
+    stops.add(CanvasMarker(t, depth, '', durationSeconds: 120, minutes: 2));
     t += 120;
     profile.add(CanvasPoint(t, depth));
   }

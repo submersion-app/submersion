@@ -32,8 +32,16 @@ abstract final class DivingLogPlaceValues {
   static SiteDifficulty? difficulty(String? label) =>
       switch (label?.trim().toLowerCase()) {
         'beginner' || 'easy' || 'novice' || 'leicht' => SiteDifficulty.beginner,
-        'intermediate' || 'mäßig' || 'maessig' => SiteDifficulty.intermediate,
-        'advanced' || 'fortgeschritten' => SiteDifficulty.advanced,
+        'intermediate' ||
+        'mäßig' ||
+        'maessig' ||
+        'mittel' => SiteDifficulty.intermediate,
+        // DiveMate takes the level as free text, and its German users
+        // write these (#5942).
+        'advanced' ||
+        'fortgeschritten' ||
+        'schwer' ||
+        'anspruchsvoll' => SiteDifficulty.advanced,
         'technical' => SiteDifficulty.technical,
         _ => null,
       };

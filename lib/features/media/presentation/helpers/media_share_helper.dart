@@ -7,7 +7,6 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
-import 'package:submersion/features/media/presentation/helpers/video_share_timeline.dart';
 import 'package:submersion/features/media/presentation/widgets/video_correction_failed_dialog.dart';
 import 'package:submersion/features/media/presentation/widgets/video_share_progress_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -40,7 +39,9 @@ Future<bool> shareMediaItems(
   // Only mobile systems stop an app's encoding when it leaves the screen;
   // a minimised desktop window keeps encoding.
   systemStopsEncodes: HostPlatform.isIOS || HostPlatform.isAndroid,
-  showVideoProgress: items.any((item) => videoMayNeedCorrection(ref, item)),
+  // With its Cancel for a photo service's video too, whose original takes
+  // minutes to download.
+  showVideoProgress: shareShowsVideoProgress(ref, items),
   prepare: (onProgress, cancel, backgroundEntries) => prepareShareFiles(
     ref,
     items,

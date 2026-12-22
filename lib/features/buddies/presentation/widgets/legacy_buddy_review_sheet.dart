@@ -54,7 +54,11 @@ class _LegacyBuddyReviewSheetState
   ];
 
   PlannedLink _existing(MatchCandidate buddy, String roleId) => PlannedLink(
-    target: ExistingBuddyTarget(buddyId: buddy.id, name: buddy.name),
+    target: ExistingBuddyTarget(
+      buddyId: buddy.id,
+      name: buddy.name,
+      nameSuffix: buddy.nameSuffix,
+    ),
     roleId: roleId,
   );
 

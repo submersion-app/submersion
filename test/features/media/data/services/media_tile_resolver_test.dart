@@ -4,6 +4,7 @@ import 'dart:ui' show Size;
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/media/data/services/media_source_resolver_re
 import 'package:submersion/features/media/data/services/media_tile_resolver.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media_store/data/media_cache_store.dart';
 
@@ -32,9 +34,13 @@ class _ScriptedRemote extends MediaStoreResolver {
     required bool thumbnail,
   }) async {
     calls++;
+    lastThumbnail = thumbnail;
     if (throwWith != null) throw throwWith!;
     return answer;
   }
+
+  /// The tier the last [tryResolveRemote] asked for.
+  bool? lastThumbnail;
 
   MediaSourceData? probeAnswer;
   Object? probeThrowWith;
@@ -49,6 +55,12 @@ class _ScriptedRemote extends MediaStoreResolver {
     if (probeThrowWith != null) throw probeThrowWith!;
     return probeAnswer;
   }
+}
+
+/// The native resolver registered for connector rows.
+class _ConnectorNative extends FakeLocalFileResolver {
+  @override
+  MediaSourceType get sourceType => MediaSourceType.serviceConnector;
 }
 
 MediaItem _item({
@@ -128,6 +140,66 @@ void main() {
         remoteCompressedUploadedAt: DateTime(2026),
       );
       expect(storeConfirmed(item, thumbnail: false), isTrue);
+    });
+  });
+
+  group('thumb-only rows', () {
+    MediaItem connectorRow({DateTime? remoteUploadedAt}) => MediaItem(
+      id: 'c1',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.serviceConnector,
+      connectorAccountId: 'immich1',
+      remoteAssetId: 'asset1',
+      takenAt: DateTime(2026, 7, 1),
+      createdAt: DateTime(2026, 7, 1),
+      updatedAt: DateTime(2026, 7, 1),
+      contentHash: 'abc',
+      remoteThumbUploadedAt: DateTime(2026),
+      remoteUploadedAt: remoteUploadedAt,
+    );
+
+    test('a full-size request asks the store for the thumbnail', () {
+      expect(storeAsksThumbnail(connectorRow(), thumbnail: false), isTrue);
+      // A row with its original stored reads the original.
+      expect(
+        storeAsksThumbnail(
+          connectorRow(remoteUploadedAt: DateTime(2026)),
+          thumbnail: false,
+        ),
+        isFalse,
+      );
+      // Not for other sources: a thumb there is only the first upload.
+      expect(
+        storeAsksThumbnail(
+          _item(contentHash: 'abc', remoteThumbUploadedAt: DateTime(2026)),
+          thumbnail: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('offline, a full-size request falls back to the stored '
+        'thumbnail', () async {
+      final connector = _ConnectorNative()
+        ..data = const UnavailableData(kind: UnavailableKind.signInRequired);
+      final tiles = MediaTileResolver(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.serviceConnector: connector,
+        }),
+        remote: () async => remote,
+      );
+      remote.answer = BytesData(bytes: Uint8List.fromList([7]));
+
+      final r = await tiles.resolve(
+        connectorRow(),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect(r.data, isA<BytesData>());
+      expect(remote.lastThumbnail, isTrue);
+      expect(r.storeFallbackUsed, isTrue);
+      expect(r.nativeFailure, UnavailableKind.signInRequired);
     });
   });
 
@@ -403,4 +475,153 @@ void main() {
       expect(remote.probes, 0);
     });
   });
+
+  // Issue #5332: a resolver that keeps its own tile thumbnails (the photo
+  // library's, on disk) is asked for them by a tile, while the upload paths
+  // keep calling resolveThumbnail.
+  group('a resolver with tile thumbnails', () {
+    test('serves a thumbnail tile through resolveTileThumbnail', () async {
+      final tiles = _TileThumbnailResolver();
+      final withTiles = MediaTileResolver(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: tiles,
+        }),
+        remote: () async => remote,
+      );
+
+      final result = await withTiles.resolve(
+        _item(),
+        thumbnail: true,
+        thumbnailTarget: target,
+      );
+
+      expect(result.data, same(tiles.tileData));
+      expect(tiles.tileTargets, [target]);
+      expect(tiles.thumbnailCalls, 0);
+    });
+
+    test('a full-size request still resolves the original', () async {
+      final tiles = _TileThumbnailResolver();
+      final withTiles = MediaTileResolver(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: tiles,
+        }),
+        remote: () async => remote,
+      );
+
+      await withTiles.resolve(
+        _item(),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect(tiles.tileTargets, isEmpty);
+      expect(tiles.originals, 1);
+    });
+  });
+
+  group('kept offline copies (issue #5443)', () {
+    late File keptFile;
+    late int keptCalls;
+
+    MediaTileResolver withKept({RemoteResolverLookup? remote}) {
+      keptCalls = 0;
+      return MediaTileResolver(
+        registry: MediaSourceResolverRegistry({
+          MediaSourceType.localFile: native,
+        }),
+        remote: remote ?? () async => null,
+        kept: (item, {required thumbnail}) async {
+          keptCalls++;
+          return FileData(file: keptFile, servedFrom: ServedFrom.storeCache);
+        },
+      );
+    }
+
+    setUp(() {
+      keptFile = File(p.join(root.path, 'kept.mov'))..writeAsStringSync('kept');
+    });
+
+    test('a kept copy plays with no store attached', () async {
+      native.data = const UnavailableData(
+        kind: UnavailableKind.fromOtherDevice,
+      );
+
+      final r = await withKept().resolve(
+        _item(
+          contentHash: 'abc',
+          remoteUploadedAt: DateTime(2026),
+          mediaType: MediaType.video,
+        ),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect((r.data as FileData).file.path, keptFile.path);
+      expect(r.nativeFailure, UnavailableKind.fromOtherDevice);
+    });
+
+    test('a kept copy is used before the store is asked', () async {
+      native.data = const UnavailableData(kind: UnavailableKind.notFound);
+
+      final r = await withKept(remote: () async => remote).resolve(
+        _item(contentHash: 'abc', remoteUploadedAt: DateTime(2026)),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect((r.data as FileData).file.path, keptFile.path);
+      expect(remote.calls, 0);
+    });
+
+    test('a file here wins over a kept copy', () async {
+      final local = File(p.join(root.path, 'local.jpg'))
+        ..writeAsStringSync('l');
+      native.data = FileData(file: local, servedFrom: ServedFrom.localDisk);
+
+      final r = await withKept().resolve(
+        _item(contentHash: 'abc', remoteUploadedAt: DateTime(2026)),
+        thumbnail: false,
+        thumbnailTarget: target,
+      );
+
+      expect((r.data as FileData).file.path, local.path);
+      expect(keptCalls, 0);
+    });
+  });
+}
+
+class _TileThumbnailResolver extends FakeLocalFileResolver
+    implements TileThumbnailResolver {
+  _TileThumbnailResolver()
+    : super(BytesData(bytes: Uint8List.fromList(const [1])));
+
+  final tileData = BytesData(bytes: Uint8List.fromList(const [2]));
+  final List<Size> tileTargets = [];
+  int thumbnailCalls = 0;
+  int originals = 0;
+
+  @override
+  Future<MediaSourceData> resolveTileThumbnail(
+    MediaItem item, {
+    required Size target,
+  }) async {
+    tileTargets.add(target);
+    return tileData;
+  }
+
+  @override
+  Future<MediaSourceData> resolveThumbnail(
+    MediaItem item, {
+    required Size target,
+  }) {
+    thumbnailCalls++;
+    return super.resolveThumbnail(item, target: target);
+  }
+
+  @override
+  Future<MediaSourceData> resolve(MediaItem item) {
+    originals++;
+    return super.resolve(item);
+  }
 }

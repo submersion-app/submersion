@@ -235,7 +235,7 @@ line it covers:
   the step runs under `SyncCoordinator.joinAcrossTabs`, which no tab's sync
   runs beside.
 - **Opened in a browser.** When the change shows on a screen a browser
-  reaches, build with `scripts/build_web.sh`, serve with
+  reaches, build with `scripts/web/build_web.sh`, serve with
   `python3 scripts/web/serve_bundle.py --dir build/web --port 8080` and
   look.
 
@@ -404,6 +404,14 @@ git push origin feature/your-feature --force
 2. Run tests locally: `flutter test`
 3. Run analyzer: `flutter analyze`
 4. Fix issues and push again
+
+If a job failed for a reason that has nothing to do with your change (a
+runner that timed out downloading an action, a simulator that hung before
+the tests started), comment `/rerun-failed` on the pull request instead of
+pushing an empty commit. It re-runs only the failed jobs on the latest
+commit and replies with what it re-ran. The pull request's author and
+anyone with triage access can use it. Each failed run can be re-run up to
+three times, and re-runs started from the Actions page count too.
 
 ### Stale PRs
 

@@ -340,4 +340,46 @@ void main() {
     expect(find.text('52ft–105ft'), findsOneWidget);
     expect(find.textContaining('131ft apart'), findsOneWidget);
   });
+
+  group('updates (issue #5218)', () {
+    const updated = CataloguePair(
+      site: DiveSite(
+        id: 's1',
+        name: 'Thistlegorm',
+        maxDepth: 28,
+        catalogueId: 'ukho_1',
+      ),
+      record: CatalogueSite(
+        id: 'ukho_1',
+        name: 'SS Thistlegorm',
+        maxDepth: 32,
+        source: 'ukho',
+      ),
+      kind: CataloguePairKind.linked,
+      fields: {},
+      updates: {
+        CatalogueGapField.depth: (
+          was: [null, 30.0],
+          now: [null, 32.0],
+          yours: [null, 28.0],
+          startTicked: false,
+        ),
+      },
+    );
+
+    testWidgets("the sheet shows the site's value and the old one", (
+      tester,
+    ) async {
+      await open(tester, updated);
+      expect(find.text('28m'), findsOneWidget);
+      expect(find.text('32m'), findsWidgets);
+      expect(find.text('was 30m'), findsOneWidget);
+      expect(isTicked(tester, 'Depth Range'), isFalse);
+      await tester.tap(tick('Depth Range'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fill in (1)'));
+      await tester.pumpAndSettle();
+      expect((result! as ComparisonApply).fields, {CatalogueGapField.depth});
+    });
+  });
 }

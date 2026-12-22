@@ -194,7 +194,7 @@ mixin _SiteDetailPageEditing
             siteId: widget.siteId,
             session: session,
             showMediaCard: () =>
-                maybeEditController?.addCard(SiteDetailSectionId.media.name),
+                maybeEditController?.showCard(SiteDetailSectionId.media.name),
           );
     _toldDrop = page;
     Future.microtask(() {
@@ -381,6 +381,14 @@ mixin _SiteDetailPageEditing
     final actingDiver = ref.read(validatedCurrentDiverIdProvider.future);
     final siteId = session.stored.id;
     final shownId = widget.siteId;
+    // The diver's after-edit rules (#4411), checked against the site as it
+    // stands before the write. Never throws: a failed check runs no rules.
+    final rulesAfterEdit = await captureRulesAfterEdit(
+      context,
+      ref,
+      subject: RuleSubject.sites,
+      ids: {siteId},
+    );
     final result = await saveSiteSitting(
       session,
       service,
@@ -388,6 +396,8 @@ mixin _SiteDetailPageEditing
     );
     if (result == null) return;
     if (result.after.id == shownId) justSavedRecord = result.after;
+    // Before the refresh, so it reads what the rules wrote too.
+    await rulesAfterEdit.runAndReport();
     await _refreshSiteList(sites, siteId);
   }
 
@@ -507,6 +517,16 @@ mixin _SiteDetailPageEditing
     return list.current(session);
   }
 
+  /// [builder], drawn again as the sitting changes: for a block that shows
+  /// what another card holds while that card's editor is open, which the
+  /// page is not told of, such as the header's types, held on the Location
+  /// card (issue #5693). One widget with or without a sitting, so starting
+  /// one never remounts the block.
+  Widget _followingSitting(WidgetBuilder builder) => ListenableBuilder(
+    listenable: Listenable.merge([?maybeEditController?.session]),
+    builder: (context, _) => builder(context),
+  );
+
   /// "Shared with" under the header, for the owner of a site shared with
   /// other profiles (issue #4527, phase 2), offered where the header
   /// block's editor offers sharing: never on a library site, and only with
@@ -527,7 +547,7 @@ mixin _SiteDetailPageEditing
     if (isOwner != true) return null;
     final session = controller?.session;
     final sharing =
-        (session == null ? null : siteSharingInSitting(session)) ??
+        (session == null ? null : siteSharing.inSitting(session)) ??
         ref
             .watch(
               itemSharingProvider((kind: SharedItemKind.site, id: site.id)),
@@ -671,7 +691,11 @@ mixin _SiteDetailPageEditing
     final body = builder ?? (_) => const SizedBox.shrink();
     // The reader's own cards say so. Every card keeps the one shape, so a
     // role that changes mid-sitting never rebuilds an open card's editor.
-    final private = rule == SiteReaderCard.private;
+    // The Documents card holds the library's shared documents too: each of
+    // its tiles says whose it is instead (issue #4713).
+    final private =
+        rule == SiteReaderCard.private &&
+        card.id != SiteDetailSectionId.documents.name;
     return (context) => RecordCardEdgeLabel<DiveSite>(
       label: private ? context.l10n.recordEdit_onlyYou : null,
       child: RecordCardFrame<DiveSite>(card: card, child: body(context)),
@@ -680,12 +704,13 @@ mixin _SiteDetailPageEditing
 }
 
 /// The site cards worked out from other data (the dives logged here, the
-/// tide and terrain at the position, the reef's state): nothing to edit, so
-/// they fade while the page is unlocked.
+/// tide and terrain at the position, the reef's state, what lies near):
+/// nothing to edit, so they fade while the page is unlocked.
 const kSiteCalculatedSections = {
   SiteDetailSectionId.diveStatistics,
   SiteDetailSectionId.divePhotos,
   SiteDetailSectionId.tide,
   SiteDetailSectionId.seascape,
   SiteDetailSectionId.reefHealth,
+  SiteDetailSectionId.nearby,
 };

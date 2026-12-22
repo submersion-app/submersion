@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/domain/favourite_dive_types.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_types/presentation/widgets/dive_type_favourite_button.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
@@ -79,6 +80,10 @@ class DiveTypeMultiSelectField extends ConsumerWidget {
     final nameById = {
       for (final t in types) t.id: t.localizedName(context.l10n),
     };
+    // The chips follow the diver's own order of dive types (issue #5418).
+    // Display only: [onChanged] keeps the dive's stored order, whose first
+    // type is the dive's representative one.
+    final shownTypeIds = watchDiveTypeIdOrder(ref)(selectedTypeIds);
     String nameOf(String id) =>
         nameById[id] ??
         builtInDiveTypeName(context.l10n, id) ??
@@ -117,7 +122,7 @@ class DiveTypeMultiSelectField extends ConsumerWidget {
           spacing: 6,
           runSpacing: 4,
           children: [
-            for (final id in selectedTypeIds)
+            for (final id in shownTypeIds)
               Chip(
                 label: Text(nameOf(id)),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,

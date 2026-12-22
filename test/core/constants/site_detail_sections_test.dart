@@ -22,11 +22,14 @@ void main() {
         SiteDetailSectionId.hazards,
         SiteDetailSectionId.access,
         SiteDetailSectionId.location,
+        SiteDetailSectionId.contact,
+        SiteDetailSectionId.openingHours,
         SiteDetailSectionId.tide,
         SiteDetailSectionId.seascape,
         SiteDetailSectionId.features,
         SiteDetailSectionId.marineLife,
         SiteDetailSectionId.reefHealth,
+        SiteDetailSectionId.nearby,
         SiteDetailSectionId.media,
         SiteDetailSectionId.diveStatistics,
         SiteDetailSectionId.notes,
@@ -46,14 +49,17 @@ void main() {
         const {
           SiteDetailSectionId.diveStatistics: 'Dives at this Site',
           SiteDetailSectionId.description: 'Description',
-          SiteDetailSectionId.divePhotos: 'Photos from dives',
+          SiteDetailSectionId.divePhotos: 'Media from dives',
           SiteDetailSectionId.location: 'Location',
+          SiteDetailSectionId.contact: 'Contact',
+          SiteDetailSectionId.openingHours: 'Opening Hours',
           SiteDetailSectionId.seascape: 'Site Seascape',
           SiteDetailSectionId.depth: 'Depth Range',
           SiteDetailSectionId.altitude: 'Altitude',
           SiteDetailSectionId.features: 'Features',
           SiteDetailSectionId.tide: 'Tides',
           SiteDetailSectionId.reefHealth: 'Ecosystem',
+          SiteDetailSectionId.nearby: 'Nearby',
           SiteDetailSectionId.marineLife: 'Species',
           SiteDetailSectionId.media: 'Site Media',
           SiteDetailSectionId.tags: 'Tags',
@@ -264,6 +270,39 @@ void main() {
         isFalse,
       );
       expect(ids.last, SiteDetailSectionId.description);
+    });
+
+    test('an order saved before the Nearby card existed gains it, '
+        'visible, right after Ecosystem (issue #5159)', () {
+      // Every card a v1.8.8 diver could have saved, in reverse, with
+      // Ecosystem hidden: the new card still joins next to it, and shows.
+      final saved = [
+        for (final id in SiteDetailSectionId.values.reversed)
+          if (id != SiteDetailSectionId.nearby)
+            SiteDetailSectionConfig(
+              id: id,
+              visible: id != SiteDetailSectionId.reefHealth,
+            ),
+      ];
+      final result = SiteDetailSectionConfig.sectionsFromJson(
+        SiteDetailSectionConfig.sectionsToJson(saved),
+      );
+      final ids = _ids(result);
+
+      expect(
+        ids.indexOf(SiteDetailSectionId.nearby),
+        ids.indexOf(SiteDetailSectionId.reefHealth) + 1,
+      );
+      expect(
+        result.firstWhere((s) => s.id == SiteDetailSectionId.nearby).visible,
+        isTrue,
+      );
+      expect(
+        result
+            .firstWhere((s) => s.id == SiteDetailSectionId.reefHealth)
+            .visible,
+        isFalse,
+      );
     });
 
     test('moveRenderedSection leaves unrendered cards in place', () {

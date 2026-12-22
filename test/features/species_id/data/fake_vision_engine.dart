@@ -71,7 +71,30 @@ class FakeEngine implements VisionEngine {
             embedding: embeddings[i],
           ),
       ],
+      people: analysisPeople,
     );
+  }
+
+  /// The people [analyze] returns (issue #5887); null means did not look.
+  List<DetectedBox>? analysisPeople;
+
+  /// What [detectPeople] returns, and each photo it was called on.
+  PeopleAnalysis peopleReply = const PeopleAnalysis(
+    imageWidth: 4000,
+    imageHeight: 3000,
+  );
+
+  /// Run inside [detectPeople] before it replies.
+  Future<void> Function()? beforePeopleReply;
+  final peopleChecked = <String>[];
+
+  @override
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes}) async {
+    events.add('detectPeople:${path ?? 'bytes'}');
+    if (!loaded) throw const VisionEngineException('not_loaded');
+    peopleChecked.add(path ?? 'bytes');
+    await beforePeopleReply?.call();
+    return peopleReply;
   }
 
   /// The video the fake scans: boxes by sampled time, and its length.
@@ -86,6 +109,9 @@ class FakeEngine implements VisionEngine {
 
   /// Completed by a test to let the next [detectVideo] reply.
   Completer<void>? videoGate;
+
+  /// Called before each frame a [detectVideo] reports to its caller.
+  void Function(int ms)? beforeVideoFrame;
 
   /// Each detectVideo call's range, in order.
   final detectCalls = <(int, int)>[];
@@ -103,6 +129,7 @@ class FakeEngine implements VisionEngine {
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    void Function(int ms)? onFrame,
   }) async {
     events.add('detectVideo:$startMs');
     detectCalls.add((startMs, endMs));
@@ -116,14 +143,17 @@ class FakeEngine implements VisionEngine {
     if (failureAt != null) throw failureAt;
     if (!loaded) throw const VisionEngineException('not_loaded');
     final end = endMs < videoDurationMs ? endMs : videoDurationMs;
+    final frames = <FrameDetections>[];
+    for (var ms = startMs; ms < end; ms += sampleIntervalMs) {
+      frames.add(FrameDetections(ms: ms, boxes: videoFrames[ms] ?? const []));
+      beforeVideoFrame?.call(ms);
+      onFrame?.call(ms);
+    }
     return VideoDetections(
       width: 1920,
       height: 1080,
       durationMs: videoDurationMs,
-      frames: [
-        for (var ms = startMs; ms < end; ms += sampleIntervalMs)
-          FrameDetections(ms: ms, boxes: videoFrames[ms] ?? const []),
-      ],
+      frames: frames,
     );
   }
 

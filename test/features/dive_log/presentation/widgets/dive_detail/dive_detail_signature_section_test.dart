@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -123,7 +124,7 @@ void main() {
     expect(cards.single.bottom, _host(tester).bottom);
   });
 
-  // The empty buddy slot used to leave its 24px gap above the instructor's
+  // The empty buddy slot used to leave its gap above the instructor's
   // card, so beside Buddies it started lower than the card next to it.
   testWidgets('with a course and no buddies, the card starts at the top', (
     tester,
@@ -185,13 +186,17 @@ void main() {
     expect(cards.last.bottom, _host(tester).bottom);
   });
 
-  testWidgets('at its natural height, both cards stack 24px apart', (
+  // The card gap every two cards on the page keep (issue #5539).
+  testWidgets('at its natural height, both cards stack a card gap apart', (
     tester,
   ) async {
     await _pump(tester, buddies: true, course: true);
 
     final cards = _cards(tester);
     expect(cards, hasLength(2));
-    expect(cards.last.top - cards.first.bottom, greaterThanOrEqualTo(24));
+    expect(
+      cards.last.top - cards.first.bottom,
+      greaterThanOrEqualTo(CardSpacing.gap),
+    );
   });
 }

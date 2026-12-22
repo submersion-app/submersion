@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
 import 'package:submersion/features/insights/domain/tank_configuration/tank_configuration.dart';
 
@@ -33,6 +34,11 @@ class DiveFilterState {
   final String? diveCenterId;
   final double? minDepth;
   final double? maxDepth;
+
+  /// Inclusive altitude bounds in metres (#5783), matched against the
+  /// dive's own altitude, else its site's (the registry's `altitude`).
+  final double? minAltitude;
+  final double? maxAltitude;
   final bool? favoritesOnly;
 
   /// When true, keep only dives the diver excluded from statistics, so
@@ -103,8 +109,11 @@ class DiveFilterState {
   /// What [diveIds] are, for their chip ("Cloud cover: Clear") when a chart
   /// opened them (#3805). Filters nothing, so it is no axis of its own.
   final String? diveIdsLabel;
-  final double? minO2Percent;
-  final double? maxO2Percent;
+
+  /// The dives whose gas class, from their bottom gas, is this one (issue
+  /// #5510): the Refine sheet's gas chips. Replaces the O2 range those chips
+  /// set, which also matched a stage or deco bottle.
+  final DiveGasClass? gasClass;
   final int? minRating;
   final int? minBottomTimeMinutes;
   final int? maxBottomTimeMinutes;
@@ -181,6 +190,8 @@ class DiveFilterState {
     this.diveCenterId,
     this.minDepth,
     this.maxDepth,
+    this.minAltitude,
+    this.maxAltitude,
     this.favoritesOnly,
     this.excludedFromStatsOnly,
     this.decoOnly,
@@ -196,8 +207,7 @@ class DiveFilterState {
     this.buddyId,
     this.diveIds = const [],
     this.diveIdsLabel,
-    this.minO2Percent,
-    this.maxO2Percent,
+    this.gasClass,
     this.minRating,
     this.minBottomTimeMinutes,
     this.maxBottomTimeMinutes,
@@ -259,6 +269,7 @@ class DiveFilterState {
     tripId != null,
     diveCenterId != null,
     minDepth != null || maxDepth != null,
+    minAltitude != null || maxAltitude != null,
     favoritesOnly == true,
     excludedFromStatsOnly == true,
     decoOnly != null,
@@ -271,7 +282,7 @@ class DiveFilterState {
     buddyNameFilter != null && buddyNameFilter!.isNotEmpty,
     buddyId != null,
     diveIds.isNotEmpty,
-    minO2Percent != null || maxO2Percent != null,
+    gasClass != null,
     minRating != null,
     minBottomTimeMinutes != null || maxBottomTimeMinutes != null,
     computerId != null,
@@ -310,6 +321,8 @@ class DiveFilterState {
           other.diveCenterId == diveCenterId &&
           other.minDepth == minDepth &&
           other.maxDepth == maxDepth &&
+          other.minAltitude == minAltitude &&
+          other.maxAltitude == maxAltitude &&
           other.favoritesOnly == favoritesOnly &&
           other.excludedFromStatsOnly == excludedFromStatsOnly &&
           other.decoOnly == decoOnly &&
@@ -325,8 +338,7 @@ class DiveFilterState {
           other.buddyId == buddyId &&
           listEquals(other.diveIds, diveIds) &&
           other.diveIdsLabel == diveIdsLabel &&
-          other.minO2Percent == minO2Percent &&
-          other.maxO2Percent == maxO2Percent &&
+          other.gasClass == gasClass &&
           other.minRating == minRating &&
           other.minBottomTimeMinutes == minBottomTimeMinutes &&
           other.maxBottomTimeMinutes == maxBottomTimeMinutes &&
@@ -357,6 +369,8 @@ class DiveFilterState {
     diveCenterId,
     minDepth,
     maxDepth,
+    minAltitude,
+    maxAltitude,
     favoritesOnly,
     excludedFromStatsOnly,
     decoOnly,
@@ -372,8 +386,7 @@ class DiveFilterState {
     buddyId,
     Object.hashAll(diveIds),
     diveIdsLabel,
-    minO2Percent,
-    maxO2Percent,
+    gasClass,
     minRating,
     minBottomTimeMinutes,
     maxBottomTimeMinutes,
@@ -404,6 +417,8 @@ class DiveFilterState {
     String? diveCenterId,
     double? minDepth,
     double? maxDepth,
+    double? minAltitude,
+    double? maxAltitude,
     bool? favoritesOnly,
     bool? excludedFromStatsOnly,
     bool? decoOnly,
@@ -419,8 +434,7 @@ class DiveFilterState {
     String? buddyId,
     List<String>? diveIds,
     String? diveIdsLabel,
-    double? minO2Percent,
-    double? maxO2Percent,
+    DiveGasClass? gasClass,
     int? minRating,
     int? minBottomTimeMinutes,
     int? maxBottomTimeMinutes,
@@ -448,6 +462,8 @@ class DiveFilterState {
     bool clearDiveCenterId = false,
     bool clearMinDepth = false,
     bool clearMaxDepth = false,
+    bool clearMinAltitude = false,
+    bool clearMaxAltitude = false,
     bool clearFavoritesOnly = false,
     bool clearExcludedFromStatsOnly = false,
     bool clearDecoOnly = false,
@@ -461,8 +477,7 @@ class DiveFilterState {
     bool clearBuddyNameFilter = false,
     bool clearBuddyId = false,
     bool clearDiveIds = false,
-    bool clearMinO2Percent = false,
-    bool clearMaxO2Percent = false,
+    bool clearGasClass = false,
     bool clearMinRating = false,
     bool clearMinBottomTimeMinutes = false,
     bool clearMaxBottomTimeMinutes = false,
@@ -513,6 +528,8 @@ class DiveFilterState {
           : (diveCenterId ?? this.diveCenterId),
       minDepth: clearMinDepth ? null : (minDepth ?? this.minDepth),
       maxDepth: clearMaxDepth ? null : (maxDepth ?? this.maxDepth),
+      minAltitude: clearMinAltitude ? null : (minAltitude ?? this.minAltitude),
+      maxAltitude: clearMaxAltitude ? null : (maxAltitude ?? this.maxAltitude),
       favoritesOnly: clearFavoritesOnly
           ? null
           : (favoritesOnly ?? this.favoritesOnly),
@@ -544,12 +561,7 @@ class DiveFilterState {
       buddyId: clearBuddyId ? null : (buddyId ?? this.buddyId),
       diveIds: clearDiveIds ? const [] : (diveIds ?? this.diveIds),
       diveIdsLabel: clearDiveIds ? null : (diveIdsLabel ?? this.diveIdsLabel),
-      minO2Percent: clearMinO2Percent
-          ? null
-          : (minO2Percent ?? this.minO2Percent),
-      maxO2Percent: clearMaxO2Percent
-          ? null
-          : (maxO2Percent ?? this.maxO2Percent),
+      gasClass: clearGasClass ? null : (gasClass ?? this.gasClass),
       minRating: clearMinRating ? null : (minRating ?? this.minRating),
       minBottomTimeMinutes: clearMinBottomTimeMinutes
           ? null

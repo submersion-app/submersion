@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
+import 'package:submersion/core/services/shared_library/backup/library_backup_file.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_record.dart';
 import 'package:submersion/core/services/shared_library/crypto/canonical_json.dart';
 import 'package:submersion/core/services/shared_library/crypto/library_signer.dart';
@@ -14,6 +15,7 @@ import 'package:submersion/core/services/shared_library/shared_library_membershi
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/shared_library/shared_library_transport.dart';
+import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -30,18 +32,27 @@ class LibraryBackupService {
     required Future<String> Function() backupsDirectory,
     String appVersion = 'unknown',
     DateTime Function()? now,
+    int maxBackupBytes = LibraryBackupArchive.maxBytes,
   }) : _store = store,
        _memberships = memberships,
        _backupsDirectory = backupsDirectory,
        _appVersion = appVersion,
-       _now = now ?? DateTime.now;
+       _now = now ?? DateTime.now,
+       _maxBackupBytes = maxBackupBytes;
 
   final SharedLibraryStore _store;
   final SharedLibraryMembershipService _memberships;
   final Future<String> Function() _backupsDirectory;
   final String _appVersion;
   final DateTime Function() _now;
-  final _log = LoggerService.forClass(LibraryBackupService);
+
+  /// The most a backup's files may expand to: the archive's cap, which only
+  /// a test lowers.
+  final int _maxBackupBytes;
+  final _log = LoggerService.forClass(
+    LibraryBackupService,
+    category: LogCategory.backup,
+  );
 
   Future<String> _dirOf(String libraryId) async {
     if (!SharedLibraryLayout.isValidLibraryId(libraryId)) {
@@ -129,11 +140,13 @@ class LibraryBackupService {
       note: sealed ? '' : note.trim(),
       siteCount: _count(files, SharedLibraryLayout.sitesDir),
       memberCount: _count(files, SharedLibraryLayout.membersDir),
+      documentCount: _count(files, SharedLibraryLayout.documentsDir),
     );
     final zip = await LibraryBackupArchive.build(
       files: files,
       header: header,
       key: key,
+      maxBytes: _maxBackupBytes,
     );
     final name = _fileName(library, at, header.backupId);
     final local = p.join(await _dirOf(libraryId), name);
@@ -150,11 +163,15 @@ class LibraryBackupService {
       memberCount: header.memberCount,
       sizeBytes: zip.length,
       localPath: local,
+      pageFileIds: await _pageFileIdsOf(t, files),
     );
     var uploaded = false;
     try {
       await t.writeBackup(name, zip);
       uploaded = true;
+      // Before the index lists it, so garbage collection never sees the
+      // backup without the page files it needs.
+      await t.writeBackupPages(header.backupId, record.pageFileIds);
       final listed = record.copyWith(inStorage: true);
       await _updateIndex(
         t,
@@ -237,7 +254,15 @@ class LibraryBackupService {
       );
       return false;
     }
-    await backUpHeld(libraryId: libraryId, diverId: diverId, automatic: true);
+    try {
+      await backUpHeld(libraryId: libraryId, diverId: diverId, automatic: true);
+    } on LibraryTooLargeToBackUpError {
+      // Counted as this interval's attempt: the library will not shrink by
+      // the next sync, and each try downloads all of it first.
+      await _store.setLibraryStatus(libraryId, lastAutoBackupAt: now);
+      _log.warning('Library $libraryId is too large to back up');
+      return false;
+    }
     await _store.setLibraryStatus(libraryId, lastAutoBackupAt: now);
     await _prune(libraryId, diverId);
     return true;
@@ -273,6 +298,31 @@ class LibraryBackupService {
         fromStorage: true,
       );
     }
+  }
+
+  /// The page files the library's shared documents name now: what a
+  /// backup of it needs kept in storage (issue #4713).
+  /// The page files the document records in [files], the archived
+  /// snapshot itself, name: an edit after the snapshot cannot change them.
+  /// A record that cannot be read may name any file, so then every page
+  /// file in storage is kept for this backup.
+  static Future<List<String>> _pageFileIdsOf(
+    SharedLibraryTransport t,
+    Map<String, Uint8List> files,
+  ) async {
+    final ids = <String>{};
+    for (final e in files.entries) {
+      if (!e.key.startsWith('${SharedLibraryLayout.documentsDir}/')) continue;
+      final doc = await t.documentInSnapshot(e.key, e.value);
+      if (doc == null) {
+        return [
+          for (final f in await t.listPageFiles())
+            SharedLibraryTransport.pageFileIdOf(f),
+        ]..sort();
+      }
+      if (!doc.deleted) ids.addAll(doc.namedPageFileIds);
+    }
+    return ids.toList()..sort();
   }
 
   static int _count(Map<String, Uint8List> files, String dir) =>
@@ -391,6 +441,7 @@ class LibraryBackupService {
         diverId,
         (index) => {...index}..remove(backupId),
         alsoDeleteFile: record.fileName,
+        alsoDeletePagesOf: backupId,
       );
     }
   }
@@ -407,7 +458,10 @@ class LibraryBackupService {
     final library = await _store.getLibrary(libraryId);
     if (library == null) throw StateError('library $libraryId not connected');
     final t = await _memberships.transportForLibrary(library);
-    final zip = await t.readBackup(record.fileName);
+    final zip = await t.readBackup(
+      record.fileName,
+      maxBytes: maxLibraryBackupFileBytes,
+    );
     if (zip == null) throw StateError('backup ${record.fileName} is gone');
     final local = p.join(await _dirOf(libraryId), record.fileName);
     await File(local).writeAsBytes(zip, flush: true);
@@ -421,7 +475,7 @@ class LibraryBackupService {
     required String libraryId,
     required String path,
   }) async {
-    final bytes = await File(path).readAsBytes();
+    final bytes = await readLibraryBackupFile(path);
     final contents = await LibraryBackupArchive.read(bytes);
     if (contents.header.libraryId != libraryId) {
       throw const BackupRefusedError('otherLibrary');
@@ -468,9 +522,11 @@ class LibraryBackupService {
     )
     change, {
     String? alsoDeleteFile,
+    String? alsoDeletePagesOf,
   }) async {
     final (library, t, me, key, roles) = await _asOwner(libraryId, diverId);
     if (alsoDeleteFile != null) await t.deleteBackup(alsoDeleteFile);
+    if (alsoDeletePagesOf != null) await t.deleteBackupPages(alsoDeletePagesOf);
     await _updateIndex(t, me, key, roles, change, library: library);
   }
 

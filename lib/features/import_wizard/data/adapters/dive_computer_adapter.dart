@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/computer_serial_identity.dart';
 import 'package:submersion/features/dive_computer/data/repositories/dive_computer_connection_repository.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
@@ -9,15 +10,13 @@ import 'package:submersion/core/domain/models/incoming_dive_data.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_computer/domain/services/reported_model_relabel.dart';
-import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
-import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/dive_computer/data/services/dive_import_service.dart';
 import 'package:submersion/features/dive_computer/data/services/planned_dive_fill_service.dart';
 import 'package:submersion/features/dive_computer/domain/services/fill_target_matcher.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/data/services/fingerprint_utils.dart';
+import 'package:submersion/features/dive_computer/domain/services/download_resume_point.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
 import 'package:submersion/features/dive_computer/domain/entities/clock_sync.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
@@ -50,6 +49,8 @@ import 'package:submersion/features/transmitters/presentation/providers/transmit
 import 'package:submersion/shared/widgets/wizard/wizard_step_def.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/dc_adapter_steps.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/downloaded_dive_summary.dart';
+import 'package:submersion/features/firmware/presentation/providers/firmware_recorder_provider.dart';
+import 'package:submersion/features/import_wizard/data/adapters/import_refresh.dart';
 
 part 'dive_computer_adapter_connections.dart';
 part 'dive_computer_adapter_import_steps.dart';
@@ -108,7 +109,9 @@ class DiveComputerAdapter
     TransmitterAutoRegistrar? transmitterRegistrar,
     TransmitterGearLinker? transmitterGearLinker,
     TransmitterRepository? transmitterRepository,
+    FirmwareReport? reportFirmware,
   }) : _bindEquipmentId = bindEquipmentId,
+       _reportFirmware = reportFirmware,
        _importService = importService,
        _transmitterRegistrar = transmitterRegistrar,
        _transmitterGearLinker = transmitterGearLinker,
@@ -150,6 +153,10 @@ class DiveComputerAdapter
   /// The hand-added Dive Computer item "Connect and download" started from
   /// (issue #3676): a device seen for the first time is created on it.
   final String? _bindEquipmentId;
+
+  /// Hands a firmware version this adapter writes to the firmware history
+  /// (issue #5104); the app's shared one when not given.
+  final FirmwareReport? _reportFirmware;
 
   /// The other item the discovered device already stands for, when it is not
   /// [_bindEquipmentId]'s. The device stays where it is and the summary says
@@ -325,24 +332,29 @@ class DiveComputerAdapter
   /// enables incremental download (only new dives). Does NOT create a new
   /// computer record -- that happens in [ensureComputer] after the download
   /// completes.
-  Future<void> resolveKnownComputer(DiscoveredDevice device) async {
-    if (computer != null) return;
-    if (_activeDiverId.isNotEmpty && await _resolveByLocalConnection(device)) {
-      return;
-    }
-    if (device.connectionType == DeviceConnectionType.ble ||
-        device.connectionType == DeviceConnectionType.bluetoothClassic) {
-      if (_activeDiverId.isEmpty) return;
-      final existing = await _findAcrossProfiles(
-        (diverId) => _computerRepository.findByBluetoothAddress(
-          device.address,
-          diverId: diverId,
-        ),
+  ///
+  /// Logs how the computer was found, or that none was (issue #5820): a
+  /// download with no match sends no marker and transfers the whole logbook.
+  Future<void> resolveKnownComputer(DiscoveredDevice device) =>
+      _resolveKnownComputer(device);
+
+  Future<void> _reportFirmwareOf(
+    DiveComputer computer,
+    String? version,
+    String? previous,
+  ) async {
+    final report = _reportFirmware ?? _ref?.read(firmwareReportProvider);
+    final v = version?.trim();
+    if (report == null || v == null || v.isEmpty) return;
+    if (computer.equipmentId == null) return;
+    try {
+      await report(computer, v, previous);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Firmware history update failed',
+        error: e,
+        stackTrace: stackTrace,
       );
-      if (existing != null) {
-        _computer = existing;
-        _resolvedByAddress = true;
-      }
     }
   }
 
@@ -472,6 +484,17 @@ class DiveComputerAdapter
               bluetoothAddress: device.address,
             );
         await _computerRepository.updateComputer(rebound);
+        _log.info(
+          'Computer match: ${rebound.id} by serial $normalizedSerial after '
+          'the download; its address is now ${device.address}',
+        );
+        // Found by serial, so no download notifier had a computer to report
+        // this version for (issue #5104).
+        await _reportFirmwareOf(
+          rebound,
+          firmwareVersion,
+          existing.firmwareVersion,
+        );
         _computer = rebound;
         _noteItemOf(rebound);
         await _recordDirectConnection(device, normalizedSerial);
@@ -501,7 +524,18 @@ class DiveComputerAdapter
           equipmentId: _bindEquipmentId,
         );
 
-    _computer = await _computerRepository.createComputer(newComputer);
+    final created = await _computerRepository.createComputer(newComputer);
+    _computer = created;
+    final bySerial = normalizedSerial?.isNotEmpty == true
+        ? 'by serial $normalizedSerial'
+        : 'and no serial reported';
+    _log.info(
+      'Computer match: none $bySerial after the download; created '
+      '${created.id}',
+    );
+    // A new registration bound to an item: the item's own version is the
+    // one before (issue #5104).
+    await _reportFirmwareOf(created, firmwareVersion, null);
     await _recordDirectConnection(device, serialNumber);
   }
 
@@ -573,6 +607,7 @@ class DiveComputerAdapter
       return [
         WizardStepDef(
           label: 'Download',
+          localizedLabel: (l10n) => l10n.importWizard_step_download,
           icon: Icons.download,
           builder: (context) => DcAdapterDownloadStep(
             adapter: this,
@@ -587,6 +622,7 @@ class DiveComputerAdapter
     return [
       WizardStepDef(
         label: 'Scan',
+        localizedLabel: (l10n) => l10n.importWizard_step_scan,
         icon: Icons.bluetooth_searching,
         builder: (context) => DcAdapterScanStep(adapter: this),
         canAdvance: dcAdapterScanCanAdvanceProvider,
@@ -594,6 +630,7 @@ class DiveComputerAdapter
       ),
       WizardStepDef(
         label: 'Confirm',
+        localizedLabel: (l10n) => l10n.importWizard_step_confirm,
         icon: Icons.check_circle,
         builder: (context) =>
             DcConfirmDeviceStep(adapter: this, onGoBack: goBackFromConfirm),
@@ -603,6 +640,7 @@ class DiveComputerAdapter
       ),
       WizardStepDef(
         label: 'Download',
+        localizedLabel: (l10n) => l10n.importWizard_step_download,
         icon: Icons.download,
         builder: (context) => DcAdapterDownloadStep(adapter: this),
         canAdvance: dcAdapterDownloadCanAdvanceProvider,
@@ -661,6 +699,24 @@ class DiveComputerAdapter
     }
   }
 
+  /// [known] as it is stored now (issue #5877). The download step saves a
+  /// known computer once its download completes, relabeled and keeping a
+  /// name the diver gave while it ran, and this adapter's own copy predates
+  /// both. A failed read only costs the Review step that refresh.
+  Future<DiveComputer?> _storedNow(DiveComputer? known) async {
+    if (known == null) return null;
+    try {
+      return await _computerRepository.getComputerById(known.id) ?? known;
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not read ${known.displayName} again for the Review step',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return known;
+    }
+  }
+
   @override
   Future<ImportBundle> buildBundle() async {
     // Resolve the computer before the bundle records its id: duplicate
@@ -684,9 +740,10 @@ class DiveComputerAdapter
         type: ImportSourceType.diveComputer,
         displayName: _displayName,
         currentComputerId: computer?.id,
+        savesDownloadPosition: true,
         details: diveComputerSourceDetails(
           customName: _customDeviceName,
-          stored: computer,
+          stored: await _storedNow(computer),
           device: _pendingComputerSave?.device,
           serialNumber: _pendingComputerSave?.serialNumber,
           firmwareVersion: _pendingComputerSave?.firmwareVersion,
@@ -948,6 +1005,13 @@ class DiveComputerAdapter
             fillOutcomes.add(outcome);
             filled++;
             filledDives.add(dive);
+            // A fill skips the import service's registry step (issue
+            // #5323): the dive is checked against the configurations here.
+            await _importService.noteConfigurationFit(
+              dive,
+              computerId: comp.id,
+              diverId: targetDiverId.isEmpty ? null : targetDiverId,
+            );
             if (outcome.nameDerivedRoleTanks > 0) filledNameRoleDives++;
             importedDiveIds.add(plannedId);
             writtenDives.add(dive);
@@ -1061,13 +1125,27 @@ class DiveComputerAdapter
     );
 
     // Queue a data-quality scan of the imported dives (fire-and-forget).
-    scheduleQualityScan(importedDiveIds);
-    scheduleSensorSummaryRefresh(importedDiveIds);
-    scheduleDerivedMetricsRefresh(importedDiveIds);
+    scheduleImportRefresh(
+      importedIds: importedDiveIds,
+      updatedExistingIds: updatedExistingDiveIds,
+    );
 
     final unmatched = _importService.unmatchedTransmitterSerials;
     final needingSetup = await _registerTransmitters(unmatched, writtenDives);
+    // The transmitter setup, once registration is done, fill-only, as on a
+    // file import: a fill skipped it, and a serial seen for the first time
+    // only now has its key, on the Transmitter item the diver made with
+    // that serial, which may sit on a configuration (issue #5323). The
+    // existing dives this download updated ran their own setup before
+    // registration, so they take it again.
+    await applyTransmitterSetupToDives([
+      ...importedDiveIds,
+      ...updatedExistingDiveIds,
+    ], repository: _transmitters);
     final needsSetupDives = _divesCarrying(needingSetup, writtenDives);
+    final noConfigurationDives = _importService.countFittingNoConfiguration(
+      writtenDives,
+    );
     // A fill skips the import service, so its own outcome says whether it
     // kept a role read off a transmitter's name.
     final nameRoleDives =
@@ -1113,6 +1191,11 @@ class DiveComputerAdapter
           ImportNotice(
             kind: ImportNoticeKind.transmitterNameRoles,
             count: nameRoleDives,
+          ),
+        if (noConfigurationDives > 0)
+          ImportNotice(
+            kind: ImportNoticeKind.noConfigurationFits,
+            count: noConfigurationDives,
           ),
         ?numberConflict,
       ],
@@ -1167,7 +1250,8 @@ class DiveComputerAdapter
         .where(
           (dive) => dive.tanks.any(
             (t) =>
-                (!nameDerivedRolesOnly || t.roleSource != null) &&
+                (!nameDerivedRolesOnly ||
+                    t.roleSource == TankRoleSource.transmitterName) &&
                 set.contains(normalizeTransmitterSerial(t.transmitterSerial)),
           ),
         )

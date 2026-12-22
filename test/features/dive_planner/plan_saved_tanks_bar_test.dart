@@ -59,7 +59,7 @@ CylinderConfigItem _item(
 
 final _saved = CylinderConfig(
   id: 'cfg',
-  name: 'Saved tanks',
+  name: 'Saved cylinders',
   items: [
     _item('i1', 'D12', volume: 24),
     _item('i2', 'S80 EAN50', o2: 50, role: TankRole.deco),
@@ -90,6 +90,7 @@ class _FakeConfigRepository implements CylinderConfigRepository {
 
   @override
   Future<String> createConfig({
+    String? id,
     String? diverId,
     String? equipmentId,
     required String name,
@@ -97,7 +98,7 @@ class _FakeConfigRepository implements CylinderConfigRepository {
     int sortOrder = 0,
   }) async {
     createConfigCalls++;
-    return 'new-cfg';
+    return id ?? 'new-cfg';
   }
 
   @override
@@ -133,9 +134,9 @@ Future<void> _saveOnlyPlanTank(WidgetTester tester) async {
   );
   final planTank = container.read(divePlanNotifierProvider).tanks.single;
 
-  await tester.tap(find.textContaining('Saved tanks'));
+  await tester.tap(find.textContaining('Saved cylinders'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Save a tank'));
+  await tester.tap(find.text('Save a cylinder'));
   await tester.pumpAndSettle();
   await tester.tap(
     find.descendant(
@@ -167,7 +168,7 @@ void main() {
     await tester.pumpWidget(_harness([_saved]));
     await tester.pumpAndSettle();
 
-    expect(find.text('Saved tanks (2)'), findsOneWidget);
+    expect(find.text('Saved cylinders (2)'), findsOneWidget);
     expect(find.text('D12'), findsNothing);
     expect(find.byIcon(Icons.expand_more), findsOneWidget);
   });
@@ -178,13 +179,13 @@ void main() {
     await tester.pumpWidget(_harness([_saved]));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Saved tanks (2)'));
+    await tester.tap(find.text('Saved cylinders (2)'));
     await tester.pumpAndSettle();
 
     expect(find.text('D12'), findsOneWidget);
     expect(find.text('S80 EAN50'), findsOneWidget);
     expect(find.byIcon(Icons.expand_less), findsOneWidget);
-    expect(find.text('Save a tank'), findsOneWidget);
+    expect(find.text('Save a cylinder'), findsOneWidget);
     expect(find.text('Manage'), findsOneWidget);
   });
 
@@ -198,7 +199,7 @@ void main() {
     );
     final before = container.read(divePlanNotifierProvider).tanks.length;
 
-    await tester.tap(find.text('Saved tanks (2)'));
+    await tester.tap(find.text('Saved cylinders (2)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('S80 EAN50'));
     await tester.pumpAndSettle();
@@ -220,9 +221,9 @@ void main() {
     await tester.pumpWidget(_harness([_saved]));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Saved tanks (2)'));
+    await tester.tap(find.text('Saved cylinders (2)'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save a tank'));
+    await tester.tap(find.text('Save a cylinder'));
     await tester.pumpAndSettle();
 
     // The default plan has one tank; the menu lists it.
@@ -234,8 +235,8 @@ void main() {
     await tester.tap(menuEntry);
     await tester.pumpAndSettle();
 
-    expect(find.text('Save tank as'), findsOneWidget);
-    expect(find.text('Tank name'), findsOneWidget);
+    expect(find.text('Save cylinder as'), findsOneWidget);
+    expect(find.text('Cylinder name'), findsOneWidget);
     expect(find.text('Plan Name'), findsNothing);
   });
 
@@ -295,9 +296,9 @@ void main() {
         );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Saved tanks'));
+    await tester.tap(find.text('Saved cylinders'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save a tank'));
+    await tester.tap(find.text('Save a cylinder'));
     await tester.pumpAndSettle();
     await tester.tap(
       find.descendant(
@@ -318,14 +319,87 @@ void main() {
     expect(saved.single.tankRole, TankRole.deco);
   });
 
+  testWidgets('an unnamed tank saved under its gas keeps no name, so it '
+      'reads in the app language (issue #5744)', (tester) async {
+    final db = await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    final stamp = _now.millisecondsSinceEpoch;
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion.insert(
+            id: 'd1',
+            name: 'Diver',
+            createdAt: stamp,
+            updatedAt: stamp,
+          ),
+        );
+
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+        ],
+        child: const SizedBox(
+          width: 500,
+          height: 700,
+          child: SingleChildScrollView(child: PlanTankList()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanSavedTanksBar)),
+    );
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .addTank(
+          const DiveTank(
+            id: 'deco-1',
+            volume: 11.1,
+            workingPressure: 207,
+            startPressure: 200,
+            gasMix: GasMix(o2: 50, he: 0),
+            order: 1,
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Saved cylinders'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save a cylinder'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(PopupMenuItem<DiveTank>),
+            matching: find.textContaining('EAN50'),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    // The name field offers the gas; the diver keeps it.
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final saved = (await CylinderConfigRepository().getAllConfigs(
+      diverId: 'd1',
+      includeItems: true,
+    )).expand((config) => config.items).toList();
+    expect(saved, hasLength(1));
+    expect(saved.single.label, isNull);
+  });
+
   testWidgets('with nothing saved it explains how to save', (tester) async {
     await tester.pumpWidget(_harness(const []));
     await tester.pumpAndSettle();
 
-    expect(find.text('Saved tanks'), findsOneWidget);
-    await tester.tap(find.text('Saved tanks'));
+    expect(find.text('Saved cylinders'), findsOneWidget);
+    await tester.tap(find.text('Saved cylinders'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('No saved tanks yet'), findsOneWidget);
+    expect(find.textContaining('No saved cylinders yet'), findsOneWidget);
   });
   testWidgets('Manage opens the cylinder configurations page', (tester) async {
     String? pushedPath;
@@ -358,7 +432,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Saved tanks (2)'));
+    await tester.tap(find.text('Saved cylinders (2)'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Manage'));
     await tester.pumpAndSettle();
@@ -367,8 +441,31 @@ void main() {
     expect(find.byType(PlanSavedTanksBar), findsNothing);
   });
 
-  testWidgets('saving into an existing Saved tanks folder appends to it '
+  testWidgets('saving into an existing Saved cylinders folder appends to it '
       'instead of creating another', (tester) async {
+    final folder = CylinderConfig(
+      id: 'folder',
+      name: 'Saved cylinders',
+      items: [_item('i1', 'D12', volume: 24)],
+      createdAt: _now,
+      updatedAt: _now,
+    );
+    final repository = _FakeConfigRepository(configs: [folder]);
+    await tester.pumpWidget(_barHarness(repository));
+    await tester.pumpAndSettle();
+
+    await _saveOnlyPlanTank(tester);
+
+    expect(repository.createConfigCalls, 0);
+    expect(repository.savedConfigId, 'folder');
+    final labels = repository.savedItems!.map((item) => item.label).toList();
+    expect(labels, ['D12', 'Primary']);
+    expect(repository.savedItems!.first.id, 'i1');
+    expect(find.text('Cylinder saved'), findsOneWidget);
+  });
+
+  testWidgets('a folder named before the cylinder rename is still the one '
+      'saves go to (#5106)', (tester) async {
     final folder = CylinderConfig(
       id: 'folder',
       name: 'Saved tanks',
@@ -387,7 +484,7 @@ void main() {
     final labels = repository.savedItems!.map((item) => item.label).toList();
     expect(labels, ['D12', 'Primary']);
     expect(repository.savedItems!.first.id, 'i1');
-    expect(find.text('Tank saved'), findsOneWidget);
+    expect(find.text('Cylinder saved'), findsOneWidget);
   });
 
   testWidgets('a repository failure while saving surfaces as a snackbar', (
@@ -406,7 +503,7 @@ void main() {
     expect(repository.savedItems, isNull);
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.textContaining('disk full'), findsOneWidget);
-    expect(find.text('Tank saved'), findsNothing);
+    expect(find.text('Cylinder saved'), findsNothing);
   });
 
   testWidgets('with no plan tanks the save menu is greyed out and inert', (
@@ -423,7 +520,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Saved tanks'));
+    await tester.tap(find.text('Saved cylinders'));
     await tester.pumpAndSettle();
 
     final menu = tester.widget<PopupMenuButton<DiveTank>>(
@@ -435,7 +532,7 @@ void main() {
     expect(icon.color!.a, closeTo(0.38, 0.01));
     expect(icon.color, isNot(theme.colorScheme.primary));
 
-    await tester.tap(find.text('Save a tank'));
+    await tester.tap(find.text('Save a cylinder'));
     await tester.pumpAndSettle();
     expect(find.byType(PopupMenuItem<DiveTank>), findsNothing);
   });
@@ -452,9 +549,25 @@ void main() {
     await tester.pumpWidget(_harness([withSuit]));
     await tester.pumpAndSettle();
 
-    expect(find.text('Saved tanks (2)'), findsOneWidget);
-    await tester.tap(find.text('Saved tanks (2)'));
+    expect(find.text('Saved cylinders (2)'), findsOneWidget);
+    await tester.tap(find.text('Saved cylinders (2)'));
     await tester.pumpAndSettle();
     expect(find.text('Argon'), findsNothing);
+  });
+
+  testWidgets('a saved hose is not offered (#5753)', (tester) async {
+    final withHose = _saved.copyWith(
+      items: [
+        ..._saved.items,
+        _item('i3', 'Hookah', role: TankRole.surfaceSupply),
+      ],
+    );
+    await tester.pumpWidget(_harness([withHose]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saved cylinders (2)'), findsOneWidget);
+    await tester.tap(find.text('Saved cylinders (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hookah'), findsNothing);
   });
 }

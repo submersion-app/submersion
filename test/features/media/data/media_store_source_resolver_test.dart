@@ -207,4 +207,26 @@ void main() {
 
     expect(await resolver.verify(renditionOnly), VerifyResult.fromOtherDevice);
   });
+
+  test(
+    'a kept copy is served as proving nothing about the store (#5443)',
+    () async {
+      final file = tempFile('kept.jpg')..writeAsStringSync('kept');
+      final resolver = MediaStoreSourceResolver(
+        remote: () => null,
+        kept: (mediaItem, {required bool thumbnail}) async =>
+            FileData(file: file, servedFrom: ServedFrom.storeCache),
+      );
+
+      final full = await resolver.resolve(item(contentHash: 'abc'));
+      final thumb = await resolver.resolveThumbnail(
+        item(contentHash: 'abc'),
+        target: const Size(100, 100),
+      );
+
+      expect((full as FileData).originUntouched, isTrue);
+      expect((thumb as FileData).originUntouched, isTrue);
+      expect(full.file.path, file.path);
+    },
+  );
 }

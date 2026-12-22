@@ -20,6 +20,15 @@ String documentTypeLabel(AppLocalizations l10n, DocumentType type) =>
       DocumentType.other => l10n.documents_type_other,
     };
 
+/// What a document's issuer is called: the insurer of a policy, the doctor
+/// who signed a medical clearance (issue #2253), else whoever issued it.
+String documentIssuerLabel(AppLocalizations l10n, DocumentType type) =>
+    switch (type) {
+      DocumentType.insurance => l10n.documents_field_issuerInsurance,
+      DocumentType.medicalClearance => l10n.documents_field_issuerMedical,
+      _ => l10n.documents_field_issuer,
+    };
+
 IconData documentTypeIcon(DocumentType type) => switch (type) {
   DocumentType.insurance => Icons.health_and_safety_outlined,
   DocumentType.medicalClearance => Icons.medical_information_outlined,

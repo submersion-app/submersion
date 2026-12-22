@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/media/presentation/providers/media_health_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_log_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_mode_provider.dart';
+import 'package:submersion/features/settings/presentation/widgets/log_detail_off_notice.dart';
 import 'package:submersion/features/settings/presentation/widgets/log_entry_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/log_filter_bar.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -96,6 +97,7 @@ class _DebugLogViewerPageState extends ConsumerState<DebugLogViewerPage> {
       ),
       body: Column(
         children: [
+          const LogDetailOffNotice(),
           const LogFilterBar(),
           const Divider(height: 1),
           Expanded(

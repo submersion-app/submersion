@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -9,6 +11,8 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_edits.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_engine.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_scenario_service.dart';
@@ -19,6 +23,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/dive_planner/data/services/plan_calculator_service.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -33,10 +38,6 @@ import 'package:submersion/features/cylinder_configs/domain/services/dive_tank_c
 import 'package:submersion/features/cylinder_configs/domain/services/main_supply.dart';
 
 const _uuid = Uuid();
-
-/// A CCR setpoint pair in bar. The two halves are only meaningful together,
-/// so they travel as one value.
-typedef CcrSetpoints = ({double low, double high});
 
 // ============================================================================
 // Service Providers
@@ -81,12 +82,14 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   /// than at engine time (issue #3552). Read on each call, never cached.
   final PlanEngineConfig Function() _getEngineConfig;
   final PlannerWaterType Function() _getDefaultPlannerWaterType;
-  final CcrSetpoints Function() _getDefaultCcrSetpoints;
   final DivePlanRepository? _repository;
 
   /// Loads the diver's equipment, for refreshing a mission's scooters from
   /// the items they were picked from when a plan is opened.
   final Future<List<EquipmentItem>> Function() _loadEquipment;
+
+  /// The active diver, whom a plan's first save belongs to (issue #4074).
+  final Future<String?> Function() _getCurrentDiverId;
 
   static final _log = LoggerService.forClass(DivePlanNotifier);
 
@@ -125,39 +128,34 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   factory DivePlanNotifier({
     PlanEngineConfig Function()? getEngineConfig,
     PlannerWaterType Function()? getDefaultPlannerWaterType,
-    CcrSetpoints Function()? getDefaultCcrSetpoints,
     DivePlanRepository? repository,
     Future<List<EquipmentItem>> Function()? loadEquipment,
+    Future<String?> Function()? getCurrentDiverId,
   }) {
     return DivePlanNotifier._(
       getEngineConfig: getEngineConfig ?? (() => const PlanEngineConfig()),
       getDefaultPlannerWaterType:
           getDefaultPlannerWaterType ?? (() => PlannerWaterType.salt),
-      getDefaultCcrSetpoints: getDefaultCcrSetpoints ?? _fallbackCcrSetpoints,
       repository: repository,
       loadEquipment: loadEquipment ?? (() async => const <EquipmentItem>[]),
+      getCurrentDiverId: getCurrentDiverId ?? (() async => null),
     );
   }
 
   DivePlanNotifier._({
     required PlanEngineConfig Function() getEngineConfig,
     required PlannerWaterType Function() getDefaultPlannerWaterType,
-    required CcrSetpoints Function() getDefaultCcrSetpoints,
     DivePlanRepository? repository,
     required Future<List<EquipmentItem>> Function() loadEquipment,
+    required Future<String?> Function() getCurrentDiverId,
   }) : _getEngineConfig = getEngineConfig,
        _getDefaultPlannerWaterType = getDefaultPlannerWaterType,
-       _getDefaultCcrSetpoints = getDefaultCcrSetpoints,
        _repository = repository,
        _loadEquipment = loadEquipment,
+       _getCurrentDiverId = getCurrentDiverId,
        super(
          _createInitialState(plannerWaterType: getDefaultPlannerWaterType()),
        );
-
-  static CcrSetpoints _fallbackCcrSetpoints() => (
-    low: domain.DivePlan.specSetpointLow,
-    high: domain.DivePlan.specSetpointHigh,
-  );
 
   static ({WaterType? waterType, double? salinityPpt}) _waterFieldsFor(
     PlannerWaterType type,
@@ -354,6 +352,39 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   }
 
   // --------------------------------------------------------------------------
+  // Profile notes (issue #3533)
+  // --------------------------------------------------------------------------
+
+  /// Adds [annotation], keeping the notes in runtime order.
+  void addAnnotation(PlanAnnotation annotation) =>
+      _setAnnotations([...state.annotations, annotation]);
+
+  /// Replaces the note with [annotation]'s id; no change when there is none.
+  void updateAnnotation(PlanAnnotation annotation) {
+    if (!state.annotations.any((a) => a.id == annotation.id)) return;
+    _setAnnotations([
+      for (final a in state.annotations) a.id == annotation.id ? annotation : a,
+    ]);
+  }
+
+  /// Removes the note with [id]; no change when there is none.
+  void removeAnnotation(String id) {
+    if (!state.annotations.any((a) => a.id == id)) return;
+    _setAnnotations([
+      for (final a in state.annotations)
+        if (a.id != id) a,
+    ]);
+  }
+
+  void _setAnnotations(List<PlanAnnotation> annotations) {
+    state = state.copyWith(
+      annotations: sortedAnnotations(annotations),
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  // --------------------------------------------------------------------------
   // Segment CRUD
   // --------------------------------------------------------------------------
 
@@ -391,19 +422,47 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       ..removeAt(index)
       ..insertAll(index, replacements);
     _updateSegmentOrders(segments);
+    // An overhead marker after the segment stays where the segment ended:
+    // after the last replacement (issue #5534).
+    final overhead = state.overhead;
+    final lastId = replacements.isEmpty ? null : replacements.last.id;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead == null || lastId == null || lastId == id
+          ? overhead
+          : overhead.copyWith(
+              markers: [
+                for (final m in overhead.markers)
+                  m.afterSegmentId == id
+                      ? m.copyWith(afterSegmentId: lastId)
+                      : m,
+              ],
+            ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
   }
 
   /// Remove a segment from the plan.
-  void removeSegment(String id) {
+  ///
+  /// [alsoRemoveMarkerIds] names overhead markers to remove with it: the
+  /// "back to" markers that led to a junction on the segment, when the diver
+  /// chose to remove them too (issue #5534).
+  void removeSegment(String id, {Set<String> alsoRemoveMarkerIds = const {}}) {
     final segments = state.segments.where((s) => s.id != id).toList();
     _updateSegmentOrders(segments);
+    // An overhead marker on the segment goes with it: nothing could show or
+    // remove it afterwards (issue #5534).
+    final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead?.copyWith(
+        markers: [
+          for (final m in overhead.markers)
+            if (m.afterSegmentId != id && !alsoRemoveMarkerIds.contains(m.id))
+              m,
+        ],
+      ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -430,45 +489,47 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     }
   }
 
-  /// Add a simple dive profile as the bottom portion only: a descent and a
-  /// bottom segment. The ascent and any decompression are always computed by
-  /// the PlanEngine from the deepest segment, so authoring a fixed ascent
-  /// here would suppress real deco stops.
+  /// Add a simple dive profile as the bottom portion only. The ascent and any
+  /// decompression are always computed by the PlanEngine from the deepest
+  /// segment, so authoring a fixed ascent here would suppress real deco stops.
+  ///
+  /// [bottomTimeMinutes] counts from leaving the surface, as the logbook and
+  /// the tables count it (#5183), so the bottom is one leg split at the
+  /// plan's descent rate: the descent comes out of the bottom time. A time no
+  /// longer than the descent is raised to
+  /// [PlanSegment.minimumBottomMinutes].
   void addSimplePlan({
     required double maxDepth,
     required int bottomTimeMinutes,
   }) {
     if (state.tanks.isEmpty) return;
 
+    final minutes = math.max(
+      bottomTimeMinutes,
+      PlanSegment.minimumBottomMinutes(
+        depth: maxDepth,
+        descentRate: state.descentRate ?? _getEngineConfig().descentRate,
+      ),
+    );
     final tank = _defaultSegmentTank();
     final segments = <PlanSegment>[
-      // Descends at the plan's own rate. The old call used PlanSegment
-      // .descent without passing one, so the quick plan always dropped at
-      // the factory's hardcoded 18 m/min and ignored the rate field. An
-      // unset rate follows the diver's Settings (issue #3552).
-      PlanSegment.travel(
+      PlanSegment(
         id: _uuid.v4(),
-        fromDepth: 0,
         targetDepth: maxDepth,
-        ratePerMinute: state.descentRate ?? _getEngineConfig().descentRate,
+        durationSeconds: minutes * 60,
         tankId: tank.id,
         gasMix: tank.gasMix,
-        order: 0,
-      ),
-      PlanSegment.hold(
-        id: _uuid.v4(),
-        depth: maxDepth,
-        durationMinutes: bottomTimeMinutes,
-        tankId: tank.id,
-        gasMix: tank.gasMix,
-        order: 1,
+        splitAtConfiguredRate: true,
       ),
     ];
 
     // A quick plan replaces the whole profile, so it also ends a DPV mission
-    // that was generating the old one.
+    // that was generating the old one, and the overhead markers between its
+    // segments go with them (issue #5534).
+    final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
+      overhead: overhead?.copyWith(markers: const []),
       clearMission: true,
       isDirty: true,
       updatedAt: DateTime.now(),
@@ -482,7 +543,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   /// Add a new tank to the plan. A suit inflation bottle is not breathing
   /// gas, so it never joins a plan (issue #4243): the plan is left as it is.
   void addTank(DiveTank tank) {
-    if (!tank.role.isBreathingGas) return;
+    // Nor does a surface supply hose (issue #5753).
+    if (!tank.role.isPlannable) return;
     final tanks = [...state.tanks, tank];
     state = _withMissionSegments(
       state.copyWith(tanks: tanks, isDirty: true, updatedAt: DateTime.now()),
@@ -503,7 +565,9 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   void addSetCylinders(List<CylinderConfigItem> items) {
     final breathing = [
       for (final item in items)
-        if (item.tankRole.isBreathingGas) item,
+        // Nor a surface supply hose (issue #5753): a hose and pony set keeps
+        // the default tank, since the plan cannot hold the hose.
+        if (item.tankRole.isPlannable) item,
     ];
     if (breathing.isEmpty) return;
     const adapter = DiveTankConfigAdapter();
@@ -624,7 +688,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     final original = state.tanks.where((t) => t.id == id).firstOrNull;
     // A plan never holds a suit inflation bottle (issue #4243): an edit that
     // would make one keeps the tank's role.
-    if (!updated.role.isBreathingGas) {
+    // Nor a surface supply hose (issue #5753).
+    if (!updated.role.isPlannable) {
       updated = updated.copyWith(role: original?.role ?? TankRole.backGas);
     }
     if (state.mode == domain.PlanMode.ccr) {
@@ -970,33 +1035,11 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
 
   /// Switch between open circuit and CCR.
   ///
-  /// Entering CCR seeds each setpoint still null (a fresh plan, one that has
-  /// never been in CCR mode, or one with only a hand-set half) from the
-  /// diver's own CCR ppO2 limits, independently per field. A setpoint the
-  /// diver already set (low or high, on its own) is never overwritten. A
-  /// null setpoint would still compute with the diver's Settings (the
-  /// engine's own fallback, issue #2801); the seed pins the values the plan
-  /// was built with, so a later Settings change does not move a plan the
-  /// diver has already started editing in CCR.
-  ///
-  /// Unlike [adoptPlannerWaterIfPristine], there is no later "adopt if
-  /// pristine" for these settings: switching mode is itself a diver edit and
-  /// already sets `isDirty`, so a plan can never be both in CCR mode and
-  /// pristine, and there is nothing left for a later settings change to
-  /// adopt into.
-  ///
-  /// Known limitation: a setpoint is seeded only once, the first time its
-  /// field is still null while entering CCR, so cycling CCR -> OC -> CCR
-  /// keeps that first seed even if the diver's Settings changed in between.
-  /// Clearing on exit would fix that but would also wipe a hand-tuned
-  /// setpoint on every OC/SCR/pSCR step of the mode-cycle button, a worse
-  /// regression for a rarer case.
+  /// Entering CCR leaves the setpoints and the switch depth alone: an unset
+  /// one follows the diver's Settings through `PlanEngineConfig` (issue
+  /// #2801, #3793), so a later Settings change moves a plan that has not set
+  /// its own, and one the diver set by hand is never touched.
   void updateMode(domain.PlanMode mode) {
-    final defaults =
-        mode == domain.PlanMode.ccr &&
-            (state.setpointLow == null || state.setpointHigh == null)
-        ? _getDefaultCcrSetpoints()
-        : null;
     // Entering CCR fills the two mandatory loop slots (#3220): diluent and
     // oxygen supply, adopted from what the plan already carries or added
     // as placeholders. SCR/PSCR keep the older convenience only: diluent is
@@ -1031,14 +1074,14 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       mode: mode,
       tanks: tanks,
       segments: segments,
-      setpointLow: state.setpointLow ?? defaults?.low,
-      setpointHigh: state.setpointHigh ?? defaults?.high,
       isDirty: true,
       updatedAt: DateTime.now(),
     );
   }
 
-  /// Update CCR setpoints; only supplied values change.
+  /// Update CCR setpoints; only supplied values change. [switchOff] sets or
+  /// clears the plan's "no switch by depth" choice and leaves the stored
+  /// switch depth alone, so turning it back off restores that depth.
   void updateSetpoints({
     double? low,
     bool clearLow = false,
@@ -1046,6 +1089,7 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     bool clearHigh = false,
     double? switchDepth,
     bool clearSwitchDepth = false,
+    bool? switchOff,
   }) {
     state = state.copyWith(
       setpointLow: low,
@@ -1054,6 +1098,7 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       clearSetpointHigh: clearHigh,
       setpointSwitchDepth: switchDepth,
       clearSetpointSwitchDepth: clearSwitchDepth,
+      setpointSwitchOff: switchOff,
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -1100,6 +1145,36 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       turnPressureRule: turnRule,
       turnPressureFraction: turnFraction,
       clearTurnPressureRule: clearTurnRule,
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // Overhead (issue #5534)
+  // --------------------------------------------------------------------------
+
+  /// Switches overhead planning on or off. Switching off keeps the team and
+  /// the markers, so switching on again restores them.
+  void setOverheadEnabled(bool enabled) {
+    final current = state.overhead;
+    if ((current?.enabled ?? false) == enabled) return;
+    _setOverhead((current ?? const PlanOverhead()).copyWith(enabled: enabled));
+  }
+
+  /// Applies [edit] to the overhead settings as they are now. Does nothing
+  /// when the plan has none, or when the edit changes nothing.
+  void editOverhead(PlanOverhead Function(PlanOverhead current) edit) {
+    final current = state.overhead;
+    if (current == null) return;
+    final next = edit(current);
+    if (next == current) return;
+    _setOverhead(next);
+  }
+
+  void _setOverhead(PlanOverhead overhead) {
+    state = state.copyWith(
+      overhead: overhead,
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -1246,7 +1321,19 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       return;
     }
     final submitted = state;
-    final plan = divePlanFromState(submitted, existing: _persisted);
+    final persisted = _persisted;
+    // An overhead plan's generated segments at the rates the engine flies,
+    // so the stored cache matches the profile (issue #5534).
+    var plan = divePlanForStorage(
+      submitted,
+      _getEngineConfig(),
+      existing: persisted,
+    );
+    // A plan not saved yet belongs to the diver saving it; a saved one keeps
+    // its owner, which the repository enforces either way (issue #4074).
+    if (persisted == null && plan.diverId == null) {
+      plan = plan.copyWith(diverId: await _getCurrentDiverId());
+    }
     final stored = await repository.savePlan(plan, summary: summary);
     _loaded = stored;
     if (!mounted) return;
@@ -1312,19 +1399,13 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
 final divePlanNotifierProvider =
     StateNotifierProvider<DivePlanNotifier, DivePlanState>((ref) {
       final read = ref.read;
-      // A plan entering CCR mode starts on the diver's own CCR ppO2 limits.
-      CcrSetpoints defaultCcrSetpoints() => (
-        low: read(ccrSetpointLowProvider),
-        high: read(ccrSetpointHighProvider),
-      );
-
       final notifier = DivePlanNotifier(
         getEngineConfig: () => read(planEngineConfigProvider),
         getDefaultPlannerWaterType: () =>
             read(settingsProvider).defaultPlannerWaterType,
-        getDefaultCcrSetpoints: defaultCcrSetpoints,
         repository: read(divePlanRepositoryProvider),
         loadEquipment: () => read(allEquipmentProvider.future),
+        getCurrentDiverId: () async => read(currentDiverIdProvider),
       );
 
       // `listen`, never `watch`: this reacts to settings without rebuilding.

@@ -79,6 +79,47 @@ void main() {
       );
       expect(kind(second, playing: false), TrackLabelKind.dot);
     });
+
+    test('a dot needs a second in view, not counting a moment out of sight '
+        '(issue #5120)', () {
+      // Seen 500 ms, out of sight 3 s, seen 250 ms: a span of 3.75 s.
+      final joined = track(
+        'a',
+        endMs: 4750,
+        suggestable: false,
+        confident: false,
+      );
+      final gappy = joined.copyWith(
+        path: [
+          for (final s in joined.path)
+            if (s.ms <= 1500 || s.ms >= 4500) s,
+        ],
+      );
+      expect(kind(gappy, playing: false), isNull);
+      // Seen 1 s in two parts 750 ms apart: the live link bridges that.
+      final bridged = joined.copyWith(
+        path: [
+          for (final s in joined.path)
+            if (s.ms <= 1500 || (s.ms >= 2250 && s.ms <= 2500)) s,
+        ],
+      );
+      expect(kind(bridged, playing: false), TrackLabelKind.dot);
+    });
+
+    test('a track with no path samples goes by its span', () {
+      final t = track('a', endMs: 2000, suggestable: false, confident: false);
+      expect(
+        kind(t.copyWith(path: const []), playing: false),
+        TrackLabelKind.dot,
+      );
+      final short = track(
+        'a',
+        endMs: 1750,
+        suggestable: false,
+        confident: false,
+      );
+      expect(kind(short.copyWith(path: const []), playing: false), isNull);
+    });
   });
 
   group('boxAt', () {
@@ -151,7 +192,7 @@ void main() {
       expect(labels.first.box.x, closeTo(0.12, 1e-9));
     });
 
-    test('keeps at most six, largest first', () {
+    test('labels every fish, however many, largest first', () {
       final tracks = [
         for (var k = 0; k < 8; k++)
           track('t$k').copyWith(
@@ -171,9 +212,9 @@ void main() {
           ),
       ];
       final labels = labelsAt(tracks, 1500, playing: true);
-      expect(labels, hasLength(6));
+      expect(labels, hasLength(8));
       expect(labels.first.identificationId, 't7');
-      expect(labels.last.identificationId, 't2');
+      expect(labels.last.identificationId, 't0');
     });
 
     test('two tracks on the same fish draw one label, the diver\'s first', () {

@@ -6,7 +6,9 @@ import 'package:submersion/features/media_store/data/media_deletion_coordinator.
 
 /// Removes unlinked media rows: originally the one-time backlog left by the
 /// old FK SET NULL cascade, now the safety net behind the rule that every
-/// row carries a dive or site link from its insert.
+/// row carries a dive or site link from its insert. A row the diver kept
+/// with no place (`retain_in_library`, issue #5122) is the one exception and
+/// is never swept.
 ///
 /// Runs on every launch rather than once behind a flag. The query is one
 /// indexed SELECT that is empty on a healthy library, and a device that has
@@ -30,7 +32,9 @@ class MediaOrphanBacklogSweep {
   final MediaDeletionCoordinator _coordinator;
   final _log = LoggerService.forClass(MediaOrphanBacklogSweep);
 
-  /// Returns the number of rows swept. Throws on repository failure so the
+  /// Returns the number of rows found to sweep; one that gained an owner
+  /// before the delete ran is spared, since the delete judges each row
+  /// again in its own transaction. Throws on repository failure so the
   /// caller can log it; the next launch simply runs again.
   Future<int> run({DateTime? now}) async {
     final cutoff = (now ?? DateTime.now()).subtract(ageGuard);
@@ -40,7 +44,22 @@ class MediaOrphanBacklogSweep {
       await ChangeLogScope.automatic(
         DatabaseService.instance.databaseOrNull,
         label: ChangeLogLabels.mediaCleanup,
-        body: () => _coordinator.deleteMultipleMedia(ids),
+        body: () => _coordinator.deleteMultipleMediaSparing(
+          ids,
+          // A sync between the read above and the delete can link a row,
+          // or name an owner it has not brought yet (issue #5719). The
+          // same query, asked again inside the delete, spares every row it
+          // no longer returns.
+          spared: () async {
+            final still = (await _mediaRepository.getSweepableOrphanIds(
+              olderThan: cutoff,
+            )).toSet();
+            return {
+              for (final id in ids)
+                if (!still.contains(id)) id,
+            };
+          },
+        ),
       );
     }
     return ids.length;

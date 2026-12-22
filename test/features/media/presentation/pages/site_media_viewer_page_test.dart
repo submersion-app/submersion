@@ -19,6 +19,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/providers/photo_editing_providers.dart';
 
+import '../../../../helpers/system_ui_calls.dart';
 import '../support/media_widget_harness.dart';
 
 void main() {
@@ -220,10 +221,12 @@ void main() {
     );
     final video = views.singleWhere((v) => v.item.id == 'v1');
     expect(video.thumbnail, isTrue);
-    // The display in pixels: a point-sized poster is a third of the screen's
-    // resolution at 3x, and a window-sized one would be fetched again on
-    // every frame of a desktop window resize.
-    expect(video.targetSize, const Size(3456, 2234));
+    // The whole display, in points: the view asks for the screen's pixels
+    // itself (issue #5258), so the poster is the display's resolution, and a
+    // window-sized one would be fetched again on every frame of a desktop
+    // window resize.
+    final display = tester.view.display;
+    expect(video.targetSize, display.size / display.devicePixelRatio);
     final photo = views.singleWhere((v) => v.item.id == 'm2');
     expect(
       photo.thumbnail,
@@ -667,6 +670,21 @@ void main() {
 
       expect(find.byType(SiteMediaViewerPage), findsNothing);
       expect(find.text('open viewer'), findsOneWidget);
+    });
+
+    testWidgets('closing hands the system bars back, on Android 8 and 9 too', (
+      tester,
+    ) async {
+      final calls = recordSystemUiCalls(tester);
+      await pushViewer(tester);
+      expect(calls.last, contains('SystemUiMode.immersiveSticky'));
+
+      final opened = calls.length;
+      await tester.tap(find.byTooltip('Close photo viewer'));
+      await tester.pumpAndSettle();
+
+      // edgeToEdge alone is skipped below Android 10 (#5987).
+      expect(calls.skip(opened), restoreSystemUiCalls);
     });
 
     testWidgets('a fast downward swipe pops the viewer route', (tester) async {

@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/insights/domain/conditions/swell_insight_band.dart';
 import 'package:submersion/features/insights/presentation/providers/conditions_stats_providers.dart';
-import 'package:submersion/features/insights/presentation/widgets/conditions/conditions_band_card.dart';
 import 'package:submersion/features/insights/presentation/widgets/conditions/conditions_card_parts.dart';
 import 'package:submersion/features/insights/presentation/widgets/conditions/conditions_category_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -34,7 +33,6 @@ class WaterMovementGroup extends ConsumerWidget {
                 stats.swellHeight.isEmpty) {
               return const SizedBox.shrink();
             }
-            final units = ref.watch(unitFormatterProvider);
             final total = stats.totalDives;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -58,12 +56,21 @@ class WaterMovementGroup extends ConsumerWidget {
                   kind: ConditionsChartKind.bar,
                   barColor: Colors.teal.shade400,
                 ),
-                ConditionsBandCard(
+                // One bar per swell band, the editor's chips (issue #5197).
+                ConditionsCategoryCard<SwellInsightBand>(
                   title: l10n.insights_conditions_swellHeight_title,
                   subtitle: l10n.insights_conditions_swellHeight_subtitle,
                   stat: stats.swellHeight,
                   totalDives: total,
-                  unitSymbol: units.depthSymbol,
+                  labelOf: (v) => switch (v) {
+                    SwellInsightBand.none => l10n.enum_swellBand_none,
+                    SwellInsightBand.small => l10n.enum_swellBand_small,
+                    SwellInsightBand.medium => l10n.enum_swellBand_medium,
+                    SwellInsightBand.high => l10n.enum_swellBand_high,
+                    SwellInsightBand.spansBands =>
+                      l10n.insights_conditions_visibility_spansBands,
+                  },
+                  kind: ConditionsChartKind.bar,
                   barColor: Colors.blue.shade400,
                 ),
               ],

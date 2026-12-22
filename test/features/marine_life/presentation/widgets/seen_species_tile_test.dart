@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/seen_species_tile.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -131,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MediaItemView), findsOneWidget);
-    expect(find.byType(CircleAvatar), findsNothing);
+    expect(find.byType(SpeciesCategoryTile), findsNothing);
     expect(find.text('Whale Shark'), findsOneWidget);
   });
 
@@ -147,6 +149,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MediaItemView), findsNothing);
-    expect(find.byType(CircleAvatar), findsOneWidget);
+    expect(find.byType(SpeciesCategoryTile), findsOneWidget);
+  });
+
+  testWidgets('the thumbnail is a 56 point rounded square', (tester) async {
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides,
+        child: SeenSpeciesTile(entry: _whaleShark()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final thumb = find.byKey(const ValueKey('seen_species_thumb'));
+    expect(tester.getSize(thumb), const Size.square(kSeenSpeciesThumbSize));
+    expect(kSeenSpeciesThumbSize, 56);
+    final clip = tester.widget<ClipRRect>(
+      find.descendant(of: thumb, matching: find.byType(ClipRRect)).first,
+    );
+    expect(clip.borderRadius, BorderRadius.circular(Radii.r8));
+    expect(find.byType(ClipOval), findsNothing);
+  });
+
+  testWidgets('selected sets ListTile.selected', (tester) async {
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: overrides,
+        child: SeenSpeciesTile(entry: _whaleShark(), selected: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<ListTile>(find.byType(ListTile)).selected, isTrue);
   });
 }

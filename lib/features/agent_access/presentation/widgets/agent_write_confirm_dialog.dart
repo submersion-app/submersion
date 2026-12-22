@@ -12,6 +12,7 @@ import 'package:submersion/features/agent_access/domain/write_confirmer.dart';
 import 'package:submersion/features/change_log/presentation/change_log_labels.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// How long Allow waits after the dialog appears. The window is raised and
@@ -255,14 +256,36 @@ class _PlanItemRow extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final verb = _verb(l, item.kind.name);
-    final name = item.title ?? kind;
+    // Titles and reference names are the stored ones, English for a
+    // built-in species; show its catalog translation while it still has that
+    // name (issue #656). Only a catalog slug can match, so this is safe on
+    // any record's id.
+    final speciesId = switch (item.entity) {
+      'species' => item.id,
+      'sightings' => item.context['species_id'] as String?,
+      _ => null,
+    };
+    final title = item.title;
+    final name = title == null
+        ? kind
+        : speciesId == null
+        ? title
+        : localizedSpeciesName(l, speciesId, title);
+    final mergeInto = item.mergeInto;
+    final mergeTitle = item.mergeTitle;
+    final mergeName = mergeInto == null || mergeTitle == null
+        ? mergeTitle
+        : localizedSpeciesName(l, mergeInto, mergeTitle);
     final date = item.date;
     // A child names the record it is on, a tank its dive.
     final where = [
       ?item.parentTitle,
       if (date != null) units.formatDateTime(DateTime.parse(date), l10n: l),
     ].join(' \u00b7 ');
-    String named(String id) => item.names[id] ?? id;
+    String named(String id) => switch (item.names[id]) {
+      final name? => localizedSpeciesName(l, id, name),
+      null => id,
+    };
     // A cylinder's size reads by its working pressure: the one the plan
     // sets, else the one the tank holds.
     final pressureChange = item.fields['working_pressure_bar'];
@@ -276,7 +299,7 @@ class _PlanItemRow extends StatelessWidget {
     // A reference reads by the name of what it points at.
     String shown(String key, Object? value, num? pressure) =>
         value is String && item.names.containsKey(value)
-        ? item.names[value]!
+        ? named(value)
         : agentValueText(l, units, key, value, workingPressureBar: pressure);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -290,9 +313,9 @@ class _PlanItemRow extends StatelessWidget {
             ),
           ),
           if (where.isNotEmpty) Text(where, style: theme.textTheme.bodySmall),
-          if (item.mergeInto case final into?)
+          if (mergeInto case final into?)
             Text(
-              l.settings_agentAccess_confirm_merge(item.mergeTitle ?? into),
+              l.settings_agentAccess_confirm_merge(mergeName ?? into),
               style: theme.textTheme.bodySmall,
             ),
           for (final MapEntry(:key, :value) in item.reach.moved.entries)

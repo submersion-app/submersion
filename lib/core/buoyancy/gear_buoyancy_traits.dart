@@ -17,6 +17,9 @@ class GearBuoyancyTraits extends Equatable {
   final String? insulationLevel;
   final String? sockType;
 
+  /// Which shorts these are (#5548): 'neoprene', 'tech' or 'board'.
+  final String? shortsType;
+
   /// Whether a vest has its hood attached (#3108); null when not recorded.
   final bool? hooded;
 
@@ -30,6 +33,7 @@ class GearBuoyancyTraits extends Equatable {
     this.gloveType,
     this.insulationLevel,
     this.sockType,
+    this.shortsType,
     this.hooded,
   });
 
@@ -63,6 +67,7 @@ class GearBuoyancyTraits extends Equatable {
     gloveType,
     insulationLevel,
     sockType,
+    shortsType,
     hooded,
   ];
 }

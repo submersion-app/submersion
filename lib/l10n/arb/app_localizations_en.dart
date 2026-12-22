@@ -15,7 +15,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_around_centredOn => 'Centred on';
 
   @override
-  String get connections_around_hops => 'Hops';
+  String get connections_around_hops => 'Reach';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '$count step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Direct';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -66,7 +80,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_caption_reef =>
-      'Sites, marine life and dive types; a line means they share dives.';
+      'Sites, species and dive types; a line means they share dives.';
 
   @override
   String get connections_caption_gearRoad =>
@@ -96,7 +110,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_caption_thicker => 'Thicker lines mean more dives.';
 
   @override
-  String get connections_editor_kinds => 'Kinds';
+  String get connections_editor_kinds => 'Show';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -104,15 +118,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Links';
+  String get connections_editor_links => 'Connect';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'At least $count shared dives',
-      one: 'At least 1 shared dive',
+      other: 'Only where they share at least $count dives',
+      one: 'Only where they share at least $count dive',
     );
     return '$_temp0';
   }
@@ -122,6 +136,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Custom map';
+
+  @override
+  String get connections_editor_buildTitle => 'Build your own';
 
   @override
   String get connections_filter_allFilters => 'All filters';
@@ -136,10 +153,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_loading => 'Loading connections';
 
   @override
-  String get connections_mode_around => 'Around one entity';
+  String get connections_mode_around => 'Around one';
 
   @override
-  String get connections_mode_map => 'Whole map';
+  String get connections_mode_map => 'Everything';
+
+  @override
+  String get connections_appearance_subtitle => 'Color, layout, labels, lines';
+
+  @override
+  String get connections_appearance_title => 'Appearance';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Centre the map on one buddy, site, trip or anything else.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Ready-made maps of how your buddies, sites, trips and gear connect.';
+
+  @override
+  String get connections_whatToShow_title => 'What to show';
 
   @override
   String get connections_preset_centers => 'Centers and people';
@@ -157,7 +191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_preset_gearRoad => 'Gear on the road';
 
   @override
-  String get connections_preset_life => 'Sites by marine life';
+  String get connections_preset_life => 'Sites by species';
 
   @override
   String get connections_preset_reef => 'Reef life';
@@ -172,7 +206,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_preset_where => 'Who dives where';
 
   @override
-  String get connections_presets_title => 'Presets';
+  String get connections_presetInfo_gearRoad =>
+      'Gear, the trips it went on and the centers you dived with.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Sites, marine life and the kinds of dive you did there.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Buddies, trips and sites, all linked.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'Dive centers and the buddies you dived with there.';
+
+  @override
+  String get connections_presetInfo_gear => 'Gear you used on the same dives.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'Sites and the marine life you saw there.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'Your buddies and the trips you took together.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'Your buddies and the sites you dived together.';
+
+  @override
+  String get connections_presetInfo_circle => 'Buddies who dived together.';
 
   @override
   String get connections_savedMap_badge => 'Saved map';
@@ -279,9 +344,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Recency';
-
-  @override
-  String get connections_display_title => 'Display';
 
   @override
   String get connections_layout_title => 'Layout';
@@ -462,6 +524,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connections_tab_view => 'View';
 
   @override
+  String get divePlanner_field_diluentAlsoBailout => 'Also usable as bailout';
+
+  @override
+  String get divePlanner_field_diluentAlsoBailoutHint =>
+      'Shared diluent/bailout or offboard diluent. Enter a lower fill pressure if it also feeds the drysuit.';
+
+  @override
+  String get divePlanner_label_bailoutFromDiluent =>
+      'Bailout from the diluent cylinder';
+
+  @override
   String get equipment_filter_owner_all => 'All';
 
   @override
@@ -615,6 +688,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_equipmentField_location_short => 'Location';
 
   @override
+  String get enum_equipmentField_firmware => 'Firmware';
+
+  @override
+  String get enum_equipmentField_firmware_short => 'Firmware';
+
+  @override
   String get equipment_set_noLongerShared => 'No longer shared';
 
   @override
@@ -661,6 +740,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String equipment_history_transferred(String from, String to) {
     return 'Transferred from $from to $to';
   }
+
+  @override
+  String get info_plannerSetup_notes_howToUse =>
+      'Right-click or long-press the profile where a note belongs, or add one here and set its runtime and depth. Tap a note to edit or delete it.';
+
+  @override
+  String get info_plannerSetup_notes_summary =>
+      'Notes pinned to points of the profile: where to drop a stage, a junction, where to turn. They show on the chart and print on the slate, and never change the plan\'s numbers.';
+
+  @override
+  String get planAnnotation_action_add => 'Add note';
+
+  @override
+  String planAnnotation_chart_semantics(Object depth, Object tag, Object time) {
+    return 'Note at $time, $depth: $tag';
+  }
+
+  @override
+  String get planAnnotation_field_depth => 'Depth';
+
+  @override
+  String get planAnnotation_field_description => 'Description (optional)';
+
+  @override
+  String get planAnnotation_field_icon => 'Icon';
+
+  @override
+  String get planAnnotation_field_tag => 'Tag';
+
+  @override
+  String get planAnnotation_field_tagHint =>
+      'Short, as on a slate: drop stage, first T';
+
+  @override
+  String get planAnnotation_field_tagRequired => 'Enter a tag';
+
+  @override
+  String get planAnnotation_field_time => 'Runtime (min)';
+
+  @override
+  String get planAnnotation_icon_flag => 'Flag';
+
+  @override
+  String get planAnnotation_icon_gasSwitch => 'Gas switch';
+
+  @override
+  String get planAnnotation_icon_junction => 'Junction';
+
+  @override
+  String get planAnnotation_icon_none => 'None';
+
+  @override
+  String get planAnnotation_icon_note => 'Note';
+
+  @override
+  String get planAnnotation_icon_stageDrop => 'Drop stage';
+
+  @override
+  String get planAnnotation_icon_stagePickup => 'Pick up stage';
+
+  @override
+  String get planAnnotation_icon_turn => 'Turn';
+
+  @override
+  String get planAnnotation_icon_warning => 'Caution';
+
+  @override
+  String planAnnotation_list_subtitle(Object depth, Object time) {
+    return '$time · $depth';
+  }
+
+  @override
+  String get planAnnotation_section_empty =>
+      'No notes yet. Add one here, or right-click or long-press the profile where it belongs.';
+
+  @override
+  String get planAnnotation_section_title => 'Notes';
+
+  @override
+  String get planAnnotation_sheet_addTitle => 'New note';
+
+  @override
+  String get planAnnotation_sheet_editTitle => 'Edit note';
+
+  @override
+  String get planAnnotation_slate_note => 'Note';
+
+  @override
+  String get planAnnotation_slate_title => 'Notes';
 
   @override
   String get plannerMission_buddyPicker_empty => 'No buddies yet';
@@ -1149,6 +1317,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerMission_team_title => 'DPV team';
 
   @override
+  String get settings_conflict_field_annotationsJson => 'Profile notes';
+
+  @override
+  String get settings_conflict_field_overheadJson => 'Overhead plan';
+
+  @override
+  String get settings_conflict_field_diluentAlsoBailout =>
+      'Diluent also bailout';
+
+  @override
   String get settings_shareAllEquipment_title => 'Share all my equipment...';
 
   @override
@@ -1359,11 +1537,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_components_totalsSection => 'Total';
 
   @override
-  String equipment_documents_removeError(String error) {
-    return 'Could not remove the document: $error';
-  }
-
-  @override
   String get settings_oauth_connect_copyFailed => 'Could not copy the link.';
 
   @override
@@ -1561,21 +1734,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Save geofence';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Drag to resize the radius';
+
+  @override
   String get equipment_sets_defaultBadge => 'Default';
-
-  @override
-  String get equipment_setDetail_hideFigure => 'Hide diver figure';
-
-  @override
-  String get equipment_setDetail_showFigure => 'Show diver figure';
-
-  @override
-  String get equipment_setDetail_setAsDefault => 'Set as default';
-
-  @override
-  String equipment_setDetail_setAsDefaultSnackbar(String name) {
-    return '\"$name\" is now your default set';
-  }
 
   @override
   String get equipment_setDetail_geofencesTitle => 'Geofences';
@@ -1739,6 +1902,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get o2Toxicity_daily => 'Daily';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Days in a row: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1751,6 +1919,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String o2Toxicity_otuValueSemantics(Object label, Object value) {
     return '$label: $value OTU';
+  }
+
+  @override
+  String get o2Toxicity_esotTitle => 'Equivalent Surface Oxygen Time';
+
+  @override
+  String get o2Toxicity_esotDose => 'Since 12 h rest';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'Diving days: $days of $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond =>
+      '7+ days: see a diving medical advisor';
+
+  @override
+  String get o2Toxicity_esotMinimum =>
+      'Earlier dives are missing oxygen data or reach back past 30 days, so this may be higher.';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'DMAC 35\'s limits were not written for recreational rebreather diving.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value of $limit ESOT, $percent percent';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent percent';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return 'Start: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prior: $count days',
+      one: 'Prior: 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count days this dive',
+      one: '+1 day this dive',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1778,9 +2016,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Last dive: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Weekly';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -1868,10 +2103,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_story_openGallery => 'Open trip photos';
-
-  @override
-  String get trips_story_generateItineraryError =>
-      'Couldn\'t generate the itinerary. Try again.';
 
   @override
   String get trips_dayType_diveDay => 'Dive Day';
@@ -2008,6 +2239,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_story_dayMap_expand => 'View fullscreen map';
 
   @override
+  String get trips_worldMap_semantics => 'Map of your trips';
+
+  @override
+  String get trips_worldMap_title => 'Trips map';
+
+  @override
+  String trips_worldMap_tripGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_planMap_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Map of $count places on this trip',
+      one: 'Map of $count place on this trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_planMap_invite =>
+      'The sites you want to dive will show on a map here.';
+
+  @override
+  String get trips_planMap_inviteAction => 'Add sites';
+
+  @override
+  String trips_planMap_placeGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places here',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_story_dayMap_divePin(int number) {
     return 'Dive $number';
   }
@@ -2071,7 +2346,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_bulkEdit_collectionWeights => 'Weights';
 
   @override
-  String get diveLog_bulkEdit_collectionTanks => 'Tanks';
+  String get diveLog_bulkEdit_collectionTanks => 'Cylinders';
 
   @override
   String get diveLog_bulkEdit_notesSet => 'Set';
@@ -2093,18 +2368,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_bulkEdit_tankOnlyIfEmpty =>
-      'Only dives that don\'t already have a tank';
+      'Only dives that don\'t already have a cylinder';
 
   @override
   String get diveLog_bulkEdit_tankSpecsHint =>
-      'Choose which attributes to overwrite on the tanks these dives already have. Start and end pressures are never changed.';
+      'Choose which attributes to overwrite on the cylinders these dives already have. Start and end pressures are never changed.';
 
   @override
-  String get diveLog_bulkEdit_tankSpecsTemplateTitle => 'All tanks';
+  String get diveLog_bulkEdit_tankSpecsTemplateTitle => 'All cylinders';
 
   @override
   String get diveLog_bulkEdit_tankSpecsNoFields =>
-      'Choose at least one tank attribute to update.';
+      'Choose at least one cylinder attribute to update.';
 
   @override
   String get diveLog_bulkEdit_tankFieldPreset => 'Preset';
@@ -2132,17 +2407,18 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count selected dives have no tanks and will be skipped.',
-      one: '1 selected dive has no tanks and will be skipped.',
+      other: '$count selected dives have no cylinders and will be skipped.',
+      one: '1 selected dive has no cylinders and will be skipped.',
     );
     return '$_temp0';
   }
 
   @override
-  String get diveLog_bulkEdit_tankRoleSameForAll => 'Same role on every tank';
+  String get diveLog_bulkEdit_tankRoleSameForAll =>
+      'Same role on every cylinder';
 
   @override
-  String get diveLog_bulkEdit_tankRoleByPosition => 'Role by tank position';
+  String get diveLog_bulkEdit_tankRoleByPosition => 'Role by cylinder position';
 
   @override
   String get diveLog_bulkEdit_tankRoleAddPosition => 'Add position';
@@ -2156,8 +2432,8 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Only dives with exactly $count tanks get these roles, in tank order.',
-      one: 'Only dives with exactly $count tank get this role.',
+          'Only dives with exactly $count cylinders get these roles, in cylinder order.',
+      one: 'Only dives with exactly $count cylinder get this role.',
     );
     return '$_temp0';
   }
@@ -2168,9 +2444,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count dives don\'t match the tank positions, so their tank roles stay as they are.',
+          '$count dives don\'t match the cylinder positions, so their cylinder roles stay as they are.',
       one:
-          '$count dive doesn\'t match the tank positions, so its tank roles stay as they are.',
+          '$count dive doesn\'t match the cylinder positions, so its cylinder roles stay as they are.',
     );
     return '$_temp0';
   }
@@ -2211,6 +2487,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String diveLog_bulkEdit_applied(int count) {
     return 'Updated $count dives';
   }
+
+  @override
+  String get diveLog_bulkEdit_undoFailed => 'Could not undo the edit.';
 
   @override
   String get settings_cloudSync_error_icloudSignedOut =>
@@ -2977,7 +3256,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Keeping the last $keep backups removes these ($size in all).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Made on this device';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'Other backups in the cloud folder';
+
+  @override
+  String get backup_retention_where_device => 'On this device';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'On this device and in the cloud folder';
+
+  @override
+  String get backup_retention_where_cloud => 'In the cloud folder';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count old backups',
+      one: 'Removed $count old backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Backups taken before an app update are not counted; the last $count are kept.';
+  }
+
+  @override
   String get backup_section_history => 'History';
+
+  @override
+  String get backup_section_storage => 'Storage';
 
   @override
   String backup_status_lastBackup(String time) {
@@ -3351,9 +3671,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buddies_action_clearSearch => 'Clear search';
 
   @override
-  String get buddies_action_edit => 'Edit buddy';
-
-  @override
   String get buddies_action_importFromContacts => 'Import from Contacts';
 
   @override
@@ -3390,9 +3707,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buddies_action_sortTitle => 'Sort Buddies';
-
-  @override
-  String get buddies_action_update => 'Update Buddy';
 
   @override
   String buddies_action_viewAll(Object count) {
@@ -3463,6 +3777,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buddies_field_nameHint => 'Enter buddy name';
+
+  @override
+  String get buddies_field_nameSuffix => 'Suffix';
+
+  @override
+  String get buddies_field_nameSuffix_hint =>
+      'Tells buddies with the same name apart';
+
+  @override
+  String buddies_edit_moveToSuffix(String suffix) {
+    return 'Move \"$suffix\" to suffix';
+  }
 
   @override
   String get buddies_field_excludedFromRankings =>
@@ -3681,13 +4007,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buddies_linkedProfile_chip => 'Profile';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name, $country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => 'Link';
 
   @override
   String get buddies_linkedProfile_notNow => 'Not now';
-
-  @override
-  String get buddies_linkedProfile_openBuddy => 'Open buddy';
 
   @override
   String get buddies_linkedProfile_pickerTitle => 'Link to a profile';
@@ -3711,9 +4039,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'These buddies are linked to different profiles. Merge the profiles first.';
 
   @override
-  String get buddies_message_added => 'Buddy added successfully';
-
-  @override
   String get buddies_message_contactImportUnavailable =>
       'Contact import is not available on this platform';
 
@@ -3727,11 +4052,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String buddies_message_errorImportingContact(Object error) {
     return 'Error importing contact: $error';
-  }
-
-  @override
-  String buddies_message_errorLoading(Object error) {
-    return 'Error loading buddy: $error';
   }
 
   @override
@@ -3753,9 +4073,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buddies_message_preparingExport => 'Preparing export...';
-
-  @override
-  String get buddies_message_updated => 'Buddy updated successfully';
 
   @override
   String get buddies_picker_add => 'Add';
@@ -3889,9 +4206,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buddies_title_add => 'Add Buddy';
-
-  @override
-  String get buddies_title_edit => 'Edit Buddy';
 
   @override
   String get buddies_title_singular => 'Buddy';
@@ -4052,6 +4366,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyRule_iart_refresher_name => 'IART refresher';
 
   @override
+  String get currencyRule_vdst_refresher_name => 'VDST refresher';
+
+  @override
+  String get currencyRule_more_agencies_refresher_name =>
+      'Refresher (more agencies)';
+
+  @override
   String get currencyRule_first_aid_24mo_name => 'First aid and CPR renewal';
 
   @override
@@ -4190,6 +4511,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certifications_detail_label_cardNumber => 'Card Number';
 
   @override
+  String certifications_detail_label_credentialCardNumber(String agency) {
+    return '$agency Card Number';
+  }
+
+  @override
   String get certifications_detail_label_certification => 'Certification';
 
   @override
@@ -4308,17 +4634,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certifications_currency_history => 'Currency history';
 
   @override
-  String get certifications_currency_deleteEvent_title => 'Delete entry?';
-
-  @override
-  String certifications_currency_deleteEvent_content(
-    String event,
-    String date,
-  ) {
-    return 'This removes the $event logged $date.';
-  }
-
-  @override
   String get certifications_currency_eventDialog_title =>
       'Log refresher or renewal';
 
@@ -4417,10 +4732,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get certifications_detail_tooltip_edit => 'Edit certification';
+  String get certifications_list_section_inactive => 'Inactive';
 
   @override
-  String get certifications_detail_tooltip_editShort => 'Edit';
+  String get certifications_status_superseded => 'Superseded';
+
+  @override
+  String get certifications_status_archived => 'Archived';
+
+  @override
+  String get certifications_detail_status_archivedHint =>
+      'Kept as a record. It no longer warns or counts.';
+
+  @override
+  String certifications_detail_status_supersededBy(Object date) {
+    return 'Replaced by the card issued on $date.';
+  }
+
+  @override
+  String get certifications_detail_status_supersededByNewer =>
+      'Replaced by a newer card.';
+
+  @override
+  String get certifications_detail_action_archive => 'Archive';
+
+  @override
+  String get certifications_detail_action_restore => 'Restore';
+
+  @override
+  String get certifications_detail_snackBar_archived =>
+      'Certification archived';
+
+  @override
+  String get certifications_detail_snackBar_restored =>
+      'Certification restored';
+
+  @override
+  String get certifications_summary_stat_inactive => 'Inactive';
 
   @override
   String get certifications_detail_tooltip_moreOptions => 'More options';
@@ -4439,6 +4787,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certifications_ecard_label_cardNumber => 'CARD NO.';
+
+  @override
+  String certifications_ecard_label_credentialCardNumber(String agency) {
+    return '$agency NO.';
+  }
 
   @override
   String certifications_ecard_label_certifiedBy(Object agency) {
@@ -4467,21 +4820,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get certifications_edit_appBar_add => 'Add Certification';
 
   @override
-  String get certifications_edit_appBar_edit => 'Edit Certification';
-
-  @override
-  String get certifications_edit_button_add => 'Add Certification';
-
-  @override
-  String get certifications_edit_button_cancel => 'Cancel';
-
-  @override
-  String get certifications_edit_button_save => 'Save';
-
-  @override
-  String get certifications_edit_button_update => 'Update Certification';
-
-  @override
   String get certifications_edit_certification_notSpecified => 'Not specified';
 
   @override
@@ -4491,19 +4829,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certifications_edit_datePicker_tapToSelect => 'Tap to select';
-
-  @override
-  String get certifications_edit_dialog_discard => 'Discard';
-
-  @override
-  String get certifications_edit_dialog_discardContent =>
-      'You have unsaved changes. Are you sure you want to leave?';
-
-  @override
-  String get certifications_edit_dialog_discardTitle => 'Discard Changes?';
-
-  @override
-  String get certifications_edit_dialog_keepEditing => 'Keep Editing';
 
   @override
   String get certifications_edit_group_progression => 'Progression';
@@ -4540,6 +4865,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get certifications_edit_group_iartProfessional => 'Professional';
+
+  @override
+  String get certifications_edit_group_vdstGasAndTec => 'Gas and tec';
+
+  @override
+  String get certifications_edit_group_vdstRebreather => 'Rebreather';
+
+  @override
+  String get certifications_edit_group_vdstSpecialtyCourses =>
+      'Specialty courses';
+
+  @override
+  String get certifications_edit_group_vdstInstructorRatings =>
+      'Instructor ratings';
 
   @override
   String get certifications_edit_help_expiryDate =>
@@ -4630,6 +4969,88 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String certificationAgencies_sharedBy(String name) {
     return 'Shared by $name';
+  }
+
+  @override
+  String get certificationAgencies_group_all => 'All';
+
+  @override
+  String get certificationAgencies_group_recreational => 'Recreational';
+
+  @override
+  String get certificationAgencies_group_technical => 'Technical';
+
+  @override
+  String get certificationAgencies_group_cmas => 'CMAS';
+
+  @override
+  String get certificationAgencies_group_otherAgencies => 'Other agencies';
+
+  @override
+  String get certificationAgencies_group_legacy => 'Legacy';
+
+  @override
+  String get certificationAgencies_picker_title => 'Choose agency';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'Choose agencies';
+
+  @override
+  String get certificationAgencies_picker_search => 'Search agencies';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'No agency matches';
+
+  @override
+  String certificationAgencies_merge_banner(String name) {
+    return '$name is now a built-in agency.';
+  }
+
+  @override
+  String certificationAgencies_merge_action(String name) {
+    return 'Switch to $name';
+  }
+
+  @override
+  String certificationAgencies_merge_title(String name) {
+    return 'Switch to $name?';
+  }
+
+  @override
+  String certificationAgencies_merge_body(String usage, String name) {
+    return '$usage will move to the built-in $name, and this custom agency will be removed.';
+  }
+
+  @override
+  String certificationAgencies_merge_bodyUnused(String name) {
+    return 'Nothing uses this custom agency. It will be removed, and $name is offered from now on.';
+  }
+
+  @override
+  String certificationAgencies_merge_others(String names) {
+    return 'This includes records of $names.';
+  }
+
+  @override
+  String certificationAgencies_merge_levels(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count custom certifications move to $name.',
+      one: 'Its 1 custom certification moves to $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get certificationAgencies_merge_othersSeparator => ', ';
+
+  @override
+  String get certificationAgencies_merge_confirm => 'Switch';
+
+  @override
+  String certificationAgencies_customLevelLabel(String name) {
+    return '$name (custom)';
   }
 
   @override
@@ -4725,48 +5146,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose from Gallery';
 
   @override
+  String get certifications_edit_photo_chooseFromFiles => 'Choose from Files';
+
+  @override
   String certifications_edit_photo_removeTooltip(Object label) {
     return 'Remove $label photo';
   }
 
   @override
   String get certifications_edit_photo_takePhoto => 'Take Photo';
-
-  @override
-  String get certifications_edit_sectionTitle_cardPhotos => 'Card Photos';
-
-  @override
-  String get certifications_edit_sectionTitle_dates => 'Dates';
-
-  @override
-  String get certifications_edit_sectionTitle_instructorInfo =>
-      'Instructor Information';
-
-  @override
-  String get certifications_edit_sectionTitle_notes => 'Notes';
-
-  @override
-  String get certifications_edit_snackBar_added =>
-      'Certification added successfully';
-
-  @override
-  String certifications_edit_snackBar_errorLoading(Object error) {
-    return 'Error loading certification: $error';
-  }
-
-  @override
-  String certifications_edit_snackBar_errorPhoto(Object error) {
-    return 'Error picking photo: $error';
-  }
-
-  @override
-  String certifications_edit_snackBar_errorSaving(Object error) {
-    return 'Error saving certification: $error';
-  }
-
-  @override
-  String get certifications_edit_snackBar_updated =>
-      'Certification updated successfully';
 
   @override
   String get certifications_edit_validation_certificationOrTitleRequired =>
@@ -5032,7 +5420,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checklists_replaceTemplate_confirm => 'Replace';
 
   @override
+  String get checklists_addGear => 'Add gear';
+
+  @override
+  String get checklists_addGearSet => 'Add gear set';
+
+  @override
+  String get checklists_addGear_cylindersOnGearTab =>
+      'Cylinders go on the Gear tab.';
+
+  @override
   String get checklists_addItem => 'Add item';
+
+  @override
+  String get checklists_toPack => 'To pack';
+
+  @override
+  String get checklists_packed => 'Packed';
 
   @override
   String get checklists_item_titleLabel => 'Title';
@@ -5175,6 +5579,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checklists_template_descriptionLabel => 'Description';
 
   @override
+  String get checklists_template_edit_notFound =>
+      'This template no longer exists.';
+
+  @override
   String get checklists_template_itemsHeader => 'Items';
 
   @override
@@ -5266,6 +5674,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preDive_edit_nameRequired => 'Enter a name';
+
+  @override
+  String get preDive_edit_notFound => 'This checklist no longer exists.';
 
   @override
   String get preDive_item_title => 'Title';
@@ -5667,9 +6078,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'Pre-dive checklist';
-
-  @override
   String get settings_manage_preDiveChecklists => 'Pre-Dive Checklists';
 
   @override
@@ -5678,6 +6086,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_action_back => 'Back';
+
+  @override
+  String get common_hint_backToSummary => 'Back to the summary';
 
   @override
   String get common_action_cancel => 'Cancel';
@@ -5690,6 +6101,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_action_copyLink => 'Copy link';
+
+  @override
+  String get common_filter_all => 'All';
 
   @override
   String get common_link_couldNotOpen => 'Could not open the link';
@@ -5725,6 +6139,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_placeholder_noValue => '--';
 
   @override
+  String get common_placeholder_notSet => 'Not set';
+
+  @override
   String get notesEditor_action_heading => 'Heading';
 
   @override
@@ -5743,6 +6160,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesEditor_action_annotate => 'Annotate';
 
   @override
+  String get notesEditor_annotate_brokenLink =>
+      'Mend the broken annotation link before pinning here.';
+
+  @override
   String get notesEditor_action_preview => 'Preview';
 
   @override
@@ -5753,9 +6174,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Lay out again';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Back to the whole map';
 
   @override
   String connections_filterBar_edges(int count) {
@@ -5953,13 +6371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courses_action_addRequirement => 'Add requirement';
 
   @override
-  String get courses_action_create => 'Create Course';
-
-  @override
   String get courses_action_deleteRequirement => 'Delete requirement';
-
-  @override
-  String get courses_action_edit => 'Edit course';
 
   @override
   String get courses_action_editRequirement => 'Edit requirement';
@@ -5983,12 +6395,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courses_action_retry => 'Retry';
 
   @override
-  String get courses_action_saveChanges => 'Save Changes';
-
-  @override
-  String get courses_action_saveSemantic => 'Save course';
-
-  @override
   String get courses_action_sort => 'Sort';
 
   @override
@@ -6002,6 +6408,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String courses_card_started(Object date) {
     return 'Started $date';
+  }
+
+  @override
+  String courses_card_starts(Object date) {
+    return 'Starts $date';
   }
 
   @override
@@ -6020,13 +6431,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courses_dialog_deleteTitle => 'Delete Course?';
-
-  @override
-  String get courses_dialog_markCompletedMessage =>
-      'This will mark the course as completed with today\'s date. Continue?';
-
-  @override
-  String get courses_dialog_markCompletedTitle => 'Mark as Completed?';
 
   @override
   String get courses_empty_button => 'Add Your First Training Course';
@@ -6072,6 +6476,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Link the certifications earned from this course';
 
   @override
+  String get courses_field_cost => 'Cost';
+
+  @override
+  String get courses_field_costCurrency => 'Currency';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (default)';
+  }
+
+  @override
   String get courses_field_location => 'Location';
 
   @override
@@ -6096,6 +6511,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courses_label_instructorNumber => 'Instructor #';
 
   @override
+  String get courses_label_cost => 'Cost';
+
+  @override
   String get courses_label_location => 'Location';
 
   @override
@@ -6103,11 +6521,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courses_label_startDate => 'Start Date';
-
-  @override
-  String courses_message_errorSaving(Object error) {
-    return 'Error saving course: $error';
-  }
 
   @override
   String courses_message_exportFailed(Object error) {
@@ -6163,6 +6576,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courses_requirement_kind_dive => 'Dive requirement';
 
   @override
+  String get courses_requirement_kind_ccrHours => 'CCR hours';
+
+  @override
+  String get courses_requirement_kind_diveQuery => 'Dives matching a search';
+
+  @override
+  String get courses_requirement_field_targetHours => 'Required hours';
+
+  @override
+  String get courses_requirement_field_rebreather => 'Rebreather';
+
+  @override
+  String get courses_requirement_anyRebreather => 'Any rebreather';
+
+  @override
+  String get courses_requirement_rebreatherRemoved => 'Removed rebreather';
+
+  @override
+  String get courses_requirement_field_query => 'Dive search';
+
+  @override
+  String courses_requirement_hoursProgress(String hours, int target) {
+    return '$hours of $target hours';
+  }
+
+  @override
+  String courses_requirement_matchProgress(int count, int target) {
+    return '$count of $target matching dives';
+  }
+
+  @override
   String get courses_requirement_suggestions => 'Suggested dives';
 
   @override
@@ -6210,13 +6654,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courses_status_completed => 'Completed';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days days since start';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days since start',
+      one: '1 day since start',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days days';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6226,6 +6682,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Starts in $days days',
+      one: 'Starts tomorrow',
+      zero: 'Starts today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'Upcoming';
 
   @override
   String courses_template_addsCount(int count) {
@@ -6277,9 +6748,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get courses_title_edit => 'Edit Course';
-
-  @override
   String get courses_title_new => 'New Course';
 
   @override
@@ -6290,75 +6758,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_activeCourses_title => 'Courses in progress';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Good afternoon';
-
-  @override
-  String get dashboard_greeting_evening => 'Good evening';
-
-  @override
-  String get dashboard_greeting_morning => 'Good morning';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 dive logged';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count dives logged';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 dive';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count dives';
-  }
-
-  @override
-  String get dashboard_hero_error => 'Ready to explore the depths?';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours hours underwater';
-  }
-
-  @override
-  String get dashboard_hero_loading => 'Loading your dive stats...';
-
-  @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes minutes underwater';
-  }
-
-  @override
-  String get dashboard_hero_noDives => 'Ready to log your first dive?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Diver';
-
-  @override
-  String get dashboard_hero_statDives => 'dives';
-
-  @override
-  String get dashboard_hero_statHours => 'hours';
-
-  @override
-  String get dashboard_hero_statSites => 'sites';
-
-  @override
-  String get dashboard_hero_statCountries => 'countries';
 
   @override
   String get dashboard_gauges_addGear => 'Add gear';
@@ -6410,6 +6809,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_gauges_noInsurance => 'No insurance on file';
 
   @override
+  String dashboard_gauges_medicalOk(String date) {
+    return 'Medical valid to $date';
+  }
+
+  @override
+  String dashboard_gauges_medicalExpires(String date) {
+    return 'Medical expires $date';
+  }
+
+  @override
+  String get dashboard_gauges_medicalExpired => 'Medical expired';
+
+  @override
+  String get dashboard_gauges_medicalOnFile => 'Medical clearance on file';
+
+  @override
   String get dashboard_gauges_noFlyClear => 'No-fly 0:00';
 
   @override
@@ -6453,13 +6868,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_homeChips_sectionTitle => 'Status chips';
 
   @override
-  String get settings_homeCards_sectionTitle => 'Home cards';
-
-  @override
-  String get settings_homeCards_description =>
-      'Choose which cards appear on the Home tab and drag to reorder them.';
-
-  @override
   String get settings_homeCards_autoHides => 'Hides automatically when empty';
 
   @override
@@ -6469,54 +6877,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_homeCards_resetDialog_title => 'Reset Home layout?';
 
   @override
-  String get settings_homeCards_resetDialog_message =>
-      'This restores the default card order and shows all cards again.';
-
-  @override
   String get settings_homeCards_resetDialog_cancel => 'Cancel';
 
   @override
   String get settings_homeCards_resetDialog_confirm => 'Reset';
 
   @override
-  String get settings_homeCards_card_hero => 'Welcome header';
-
-  @override
-  String get settings_homeCards_card_gaugeStrip => 'Status chips';
-
-  @override
-  String get settings_homeCards_card_preDive => 'Checklists';
-
-  @override
-  String get settings_homeCards_card_recentDives => 'Recent dives';
-
-  @override
-  String get settings_homeCards_card_quickActions => 'Quick actions';
-
-  @override
-  String get settings_homeCards_card_milestones => 'Milestones';
-
-  @override
-  String get settings_homeCards_card_photoRibbon => 'Recent media';
-
-  @override
-  String get settings_homeCards_card_onThisDay => 'On this day';
-
-  @override
-  String get settings_homeCards_card_yearInReview => 'Year in review';
-
-  @override
-  String get settings_homeCards_card_activeCourses => 'Course progress';
-
-  @override
-  String get settings_homeCards_card_recentSitesMap => 'Recent sites map';
-
-  @override
   String get settings_homeCards_card_waitingForDownload =>
       'Waiting for download';
 
   @override
-  String get dashboard_allHidden_message => 'All Home cards are hidden.';
+  String get dashboard_allHidden_message => 'No panels to show.';
 
   @override
   String get dashboard_allHidden_customize => 'Customize Home';
@@ -6642,24 +7013,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_recentSites_title => 'Recent sites';
 
   @override
-  String get dashboard_yearInReview_title => 'This year';
-
-  @override
-  String dashboard_yearInReview_divesVs(int count, int previous) {
-    return '$count dives (vs $previous last year)';
-  }
-
-  @override
-  String dashboard_yearInReview_hours(String hours) {
-    return '$hours hours underwater';
-  }
-
-  @override
-  String dashboard_yearInReview_maxDepth(String depth) {
-    return 'Deepest: $depth';
-  }
-
-  @override
   String get dashboard_onThisDay_title => 'On this day';
 
   @override
@@ -6668,38 +7021,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dashboard_milestones_title => 'Milestones';
-
-  @override
-  String dashboard_milestones_nextDive(int remaining, int milestone) {
-    return '$remaining dives to #$milestone';
-  }
-
-  @override
-  String dashboard_milestones_certYears(String name, int years, String month) {
-    return '$name: $years years in $month';
-  }
-
-  @override
   String get dashboard_quickActions_logDive => 'Log Dive';
 
   @override
-  String get dashboard_quickActions_planDive => 'Plan Dive';
-
-  @override
-  String get dashboard_quickActions_sectionTitle => 'Quick Actions';
-
-  @override
-  String get dashboard_quickActions_insights => 'Insights';
-
-  @override
   String get dashboard_recentDives_empty => 'No dives logged yet';
-
-  @override
-  String get dashboard_recentDives_errorLoading => 'Failed to load dives';
-
-  @override
-  String get dashboard_recentDives_latestProfileTitle => 'Latest dive profile';
 
   @override
   String get dashboard_recentDives_noProfileData =>
@@ -6708,28 +7033,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dashboard_recentDives_profileLoadError =>
       'Couldn\'t load the dive profile';
-
-  @override
-  String get dashboard_recentDives_logFirst => 'Log Your First Dive';
-
-  @override
-  String get dashboard_recentDives_sectionTitle => 'Recent Dives';
-
-  @override
-  String get dashboard_recentDives_viewAll => 'View All';
-
-  @override
-  String get dashboard_recentDives_viewAllTooltip => 'View all dives';
-
-  @override
-  String get dashboard_semantics_errorLoadingRecentDives =>
-      'Error: Failed to load recent dives';
-
-  @override
-  String get dashboard_semantics_greetingBanner => 'Dashboard greeting banner';
-
-  @override
-  String get dashboard_waitingForDownload_download => 'Download now';
 
   @override
   String dashboard_waitingForDownload_title(int count) {
@@ -6878,16 +7181,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_action_clearRating => 'Clear';
 
   @override
-  String get diveCenters_action_gettingLocation => 'Getting...';
-
-  @override
   String get diveCenters_action_import => 'Import';
 
   @override
   String get diveCenters_action_importToMyCenters => 'Import to My Centers';
-
-  @override
-  String get diveCenters_action_lookingUp => 'Looking up...';
 
   @override
   String get diveCenters_action_lookupFromAddress => 'Lookup from Address';
@@ -6941,20 +7238,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveCenters_dialog_deletePhotosUnlinked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count photos will be unlinked from it. The originals stay where they are.',
+      one: '1 photo will be unlinked from it. The original stays where it is.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveCenters_dialog_deleteTitle => 'Delete Dive Center';
 
   @override
-  String get diveCenters_dialog_discard => 'Discard';
+  String get diveCenters_photos_photoLabel => 'Dive center photo';
 
   @override
-  String get diveCenters_dialog_discardMessage =>
-      'You have unsaved changes. Are you sure you want to discard them?';
+  String get diveCenters_photos_empty =>
+      'Add photos of this dive center: the shop, the boats, the team.';
 
   @override
-  String get diveCenters_dialog_discardTitle => 'Discard Changes?';
+  String get diveCenters_photos_add => 'Add photos';
 
   @override
-  String get diveCenters_dialog_keepEditing => 'Keep Editing';
+  String get diveCenters_photos_title => 'Photos';
 
   @override
   String get diveCenters_empty_button => 'Add Your First Dive Center';
@@ -6999,11 +7308,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_error_notFound => 'Dive center not found';
 
   @override
-  String diveCenters_error_saving(Object error) {
-    return 'Error saving dive center: $error';
-  }
-
-  @override
   String get diveCenters_error_unknown => 'Unknown error';
 
   @override
@@ -7046,6 +7350,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_hint_country => 'e.g., Thailand';
+
+  @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location, $country';
+  }
 
   @override
   String get diveCenters_hint_email => 'info@divecenter.com';
@@ -7193,25 +7505,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_tag_closed => 'Closed';
 
   @override
-  String get diveCenters_section_address => 'Address';
-
-  @override
-  String get diveCenters_section_affiliations => 'Affiliations';
-
-  @override
-  String get diveCenters_section_basicInfo => 'Basic Information';
-
-  @override
   String get diveCenters_editCard_map => 'Map';
 
   @override
   String get diveCenters_section_contact => 'Contact';
-
-  @override
-  String get diveCenters_section_contactInfo => 'Contact Information';
-
-  @override
-  String get diveCenters_section_gpsCoordinates => 'GPS Coordinates';
 
   @override
   String get diveCenters_section_fillHours => 'Fill hours';
@@ -7243,25 +7540,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_section_notes => 'Notes';
 
   @override
-  String get diveCenters_snackbar_coordinatesFound =>
-      'Coordinates found from address';
-
-  @override
   String diveCenters_snackbar_imported(Object name) {
     return 'Imported \"$name\"';
   }
-
-  @override
-  String get diveCenters_snackbar_locationCaptured => 'Location captured';
-
-  @override
-  String diveCenters_snackbar_locationCapturedWithAccuracy(Object accuracy) {
-    return 'Location captured (±${accuracy}m)';
-  }
-
-  @override
-  String get diveCenters_snackbar_locationSelectedFromMap =>
-      'Location selected from map';
 
   @override
   String get diveCenters_sort_title => 'Sort Dive Centers';
@@ -7320,9 +7601,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_title_add => 'Add Dive Center';
 
   @override
-  String get diveCenters_title_edit => 'Edit Dive Center';
-
-  @override
   String get diveCenters_title_import => 'Import Dive Center';
 
   @override
@@ -7330,9 +7608,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_tooltip_clearSearch => 'Clear search';
-
-  @override
-  String get diveCenters_tooltip_edit => 'Edit dive center';
 
   @override
   String get diveCenters_tooltip_fitAllCenters => 'Fit All Centers';
@@ -7528,7 +7803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_combine_dataNote =>
-      'Details come from the earliest dive, with blanks filled from later dives. Notes are combined. Tanks, gear, buddies, tags, and sightings are all kept.';
+      'Details come from the earliest dive, with blanks filled from later dives. Notes are combined. Cylinders, gear, buddies, tags, and sightings are all kept.';
 
   @override
   String get diveLog_combine_error =>
@@ -7628,6 +7903,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep as one dive with both computers';
 
   @override
+  String get diveLog_consolidate_confirmDuplicate => 'Keep as one dive';
+
+  @override
+  String get diveLog_consolidate_duplicateHint =>
+      'Part of the primary dive was imported again as its own dive, from the same dive computer. That copy is kept only as a source of the primary dive, so nothing it repeats is added twice.';
+
+  @override
   String get diveLog_consolidate_error_generic =>
       'Couldn\'t merge the dives. Nothing was changed.';
 
@@ -7653,6 +7935,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_consolidate_snackbar =>
       'Dive merged as an additional computer.';
+
+  @override
+  String get diveLog_consolidate_duplicateSnackbar =>
+      'Copy folded into the primary dive.';
 
   @override
   String get diveLog_consolidate_undoError => 'Couldn\'t undo the merge.';
@@ -7853,7 +8139,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_delete_confirm =>
-      'This action cannot be undone. The dive and all associated data (profile, tanks, sightings) will be permanently deleted.';
+      'This action cannot be undone. The dive and all associated data (profile, cylinders, sightings) will be permanently deleted.';
 
   @override
   String get diveLog_delete_delete => 'Delete';
@@ -7937,6 +8223,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_label_currentStrength => 'Current Strength';
 
   @override
+  String get diveLog_detail_label_exposureProtection => 'Exposure protection';
+
+  @override
   String get diveLog_detail_label_diveComputer => 'Dive Computer';
 
   @override
@@ -7959,6 +8248,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_diveType => 'Dive Type';
+
+  @override
+  String get diveLog_detail_label_rebreatherMount => 'Rebreather Mount';
 
   @override
   String get diveLog_detail_label_elevation => 'Elevation';
@@ -8164,6 +8456,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Species';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time into the dive';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'Show $name on the profile, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8172,6 +8479,22 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 photo',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -8224,7 +8547,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Runtime';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Water Temp';
+  String get diveLog_detail_stat_minTemp => 'Min Temp';
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -8269,7 +8592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_ocDescription =>
-      'Standard open circuit scuba with tanks';
+      'Standard open circuit scuba with cylinders';
 
   @override
   String get diveLog_diveMode_scrDescription =>
@@ -8277,6 +8600,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Dive Mode';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Seen at';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Clear time';
 
   @override
   String get diveLog_editSighting_notes => 'Notes';
@@ -8299,13 +8628,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_editSighting_save => 'Save Changes';
 
   @override
+  String get diveLog_editSighting_changeSpecies => 'Change species';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Change species?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'Change $from to $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'This dive already has $to. When you save, the two sightings are merged: counts are added, notes are joined and the earlier time is kept.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photo tags are',
+      one: '$count photo tag is',
+    );
+    return '$_temp0 changed to $to as well.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Change';
+
+  @override
   String get diveLog_edit_add => 'Add';
 
   @override
   String get diveLog_edit_addCustomField => 'Add Field';
 
   @override
-  String get diveLog_edit_addTank => 'Add Tank';
+  String get diveLog_edit_addTank => 'Add Cylinder';
 
   @override
   String get diveLog_edit_addWeightEntry => 'Add Weight Entry';
@@ -8332,7 +8691,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_equipmentCaption =>
-      'Gear you used, for its dive count and service history. A cylinder listed here adds no gas data; add it under Tanks too.';
+      'Gear you used, for its dive count and service history. A cylinder listed here adds no gas data; add it under Cylinders too.';
+
+  @override
+  String get diveLog_edit_exposureProtectionCaption =>
+      'What you wore. Use it for a suit that is not in your gear, such as a rental; suit statistics use a suit in your gear first.';
+
+  @override
+  String diveLog_edit_exposureProtectionFromGear(String suit) {
+    return 'Set by $suit in this dive\'s gear.';
+  }
 
   @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
@@ -8341,7 +8709,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_gasSwitches_caption =>
-      'When you changed cylinders. Deco, tissue loading and per-tank SAC follow these switches.';
+      'When you changed cylinders. Deco, tissue loading and per-cylinder SAC follow these switches.';
 
   @override
   String diveLog_edit_gasSwitches_startsOn(String tank) {
@@ -8401,8 +8769,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count gas switches removed with their tank',
-      one: '$count gas switch removed with its tank',
+      other: '$count gas switches removed with their cylinder',
+      one: '$count gas switch removed with its cylinder',
     );
     return '$_temp0';
   }
@@ -8441,6 +8809,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_currentStrength => 'Current Strength';
+
+  @override
+  String get diveLog_edit_label_exposureProtection => 'Exposure protection';
 
   @override
   String get diveLog_edit_label_diveTypes => 'Dive Types';
@@ -8486,6 +8857,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_visibility_modePrecise => 'Precise';
+
+  @override
+  String diveLog_visibility_scaleFromTrip(String scale) {
+    return '$scale scale (from trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleFromParentTrip(String scale, String trip) {
+    return '$scale scale (from $trip)';
+  }
+
+  @override
+  String diveLog_visibility_scaleOwn(String scale) {
+    return '$scale scale';
+  }
 
   @override
   String get diveLog_edit_label_waterTemp => 'Water Temp';
@@ -8548,7 +8934,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_edit_overline_gasSwitches => 'Gas switches';
 
   @override
-  String get diveLog_edit_overline_tanks => 'Tanks';
+  String get diveLog_edit_overline_tanks => 'Cylinders';
 
   @override
   String get diveLog_edit_planned_switch => 'Planned dive';
@@ -8556,6 +8942,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_edit_planned_switchSubtitle =>
       'Awaiting dive computer data. No dive number until it is logged.';
+
+  @override
+  String get diveLog_planned_datedAhead =>
+      'Dated after tomorrow. Change the entry to the day it was dived to log it.';
 
   @override
   String get diveLog_edit_profile_draw => 'Draw a profile';
@@ -8591,9 +8981,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_row_exit => 'Exit';
-
-  @override
-  String get diveLog_edit_row_notSet => 'Not set';
 
   @override
   String get diveLog_edit_row_site => 'Site';
@@ -8703,6 +9090,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This dive has no profile to point at. Type the time instead.';
 
   @override
+  String get diveLog_annotation_brokenLink =>
+      'An annotation\'s link here is broken, so saving would delete the annotation. Mend the link, or delete all of it to remove the annotation.';
+
+  @override
   String get diveLog_annotation_action_annotate => 'Annotate';
 
   @override
@@ -8783,12 +9174,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String diveLog_edit_tankCard_title(int number) {
-    return 'Tank $number';
+    return 'Cylinder $number';
   }
 
   @override
   String get diveLog_edit_tanksCaption =>
-      'What you breathed from. Gas graphs, gas consumption and statistics come from these tanks.';
+      'What you breathed from. Gas graphs, gas consumption and statistics come from these cylinders.';
 
   @override
   String get diveLog_edit_tooltip_calculateFromProfile =>
@@ -8802,6 +9193,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_tooltip_removeWeight => 'Remove';
+
+  @override
+  String get diveLog_weight_side_label => 'Side';
+
+  @override
+  String get diveLog_weight_side_both => 'Both';
+
+  @override
+  String get diveLog_weight_side_left => 'Left';
+
+  @override
+  String get diveLog_weight_side_right => 'Right';
 
   @override
   String diveLog_edit_tripSuggested(Object name) {
@@ -9155,13 +9558,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_filter_favoritesOnly => 'Favorites Only';
 
   @override
-  String get diveLog_filter_gasAir => 'Air (21%)';
-
-  @override
   String get diveLog_filter_gasAll => 'All';
-
-  @override
-  String get diveLog_filter_gasNitrox => 'Nitrox (>21%)';
 
   @override
   String get diveLog_filter_max => 'Max';
@@ -9221,13 +9618,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_filter_sectionDuration => 'Duration (minutes)';
 
   @override
-  String get diveLog_filter_sectionGasMix => 'Gas Mix (O₂%)';
+  String get diveLog_filter_sectionGasMix => 'Gas Mix';
 
   @override
-  String get diveLog_filter_sectionTankConfiguration => 'Tank configuration';
+  String get diveLog_filter_sectionTankConfiguration =>
+      'Cylinder configuration';
 
   @override
-  String get diveLog_filter_sectionTankExtras => 'Tank extras';
+  String get diveLog_filter_sectionTankExtras => 'Cylinder extras';
 
   @override
   String get diveLog_filter_sectionMinRating => 'Minimum Rating';
@@ -9413,6 +9811,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (computer)';
 
   @override
+  String get diveLog_legend_label_decoZone => 'Deco zone';
+
+  @override
+  String get diveLog_legend_label_trim => 'Trim';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -9437,15 +9841,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_chartSection_other => 'Other';
 
   @override
-  String get diveLog_chartSection_tankPressures => 'Tank Pressures';
-
-  @override
-  String get diveLog_chartOption_metricsFollowViewport =>
-      'Keep overlays in view';
+  String get diveLog_chartSection_tankPressures => 'Cylinder Pressures';
 
   @override
   String get diveLog_chartOption_tooltipFollowsCursor =>
       'Tooltip follows cursor';
+
+  @override
+  String get diveLog_chartOption_zoom => 'Zoom';
+
+  @override
+  String get diveLog_chartOption_zoom_magnify => 'Both axes, magnify overlays';
+
+  @override
+  String get diveLog_chartOption_zoom_keepInView =>
+      'Both axes, keep overlays in view';
+
+  @override
+  String get diveLog_chartOption_zoom_timeOnly => 'Time only';
+
+  @override
+  String get diveLog_chartOption_rightAxis => 'Right axis';
 
   @override
   String get diveLog_pressure_estimatedSuffix => '(est.)';
@@ -9497,6 +9913,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ocrImport_scanPage_pickPhoto => 'Choose Photo';
 
   @override
+  String get ocrImport_scanPage_pickFile => 'Choose File';
+
+  @override
   String get ocrImport_scanPage_takePhoto => 'Take Photo';
 
   @override
@@ -9515,7 +9934,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_logManually => 'Log Dive Manually';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDive => 'Plan a dive';
+  String get diveLog_listPage_bottomSheet_planDive => 'Log in advance';
 
   @override
   String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
@@ -9671,6 +10090,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveRole_builtin_instructor => 'Instructor';
 
   @override
+  String get diveRole_builtin_otherDiver => 'Other Diver';
+
+  @override
   String get diveRole_builtin_rearGuard => 'Rear Guard';
 
   @override
@@ -9684,6 +10106,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveRole_builtin_supportDiver => 'Support Diver';
+
+  @override
+  String get diveRoles_builtIn => 'Built-in';
+
+  @override
+  String get diveRoles_custom => 'Custom';
+
+  @override
+  String diveRoles_order_dragHandle(String name) {
+    return 'Reorder $name';
+  }
+
+  @override
+  String get diveRoles_order_reset => 'Reset to default order';
+
+  @override
+  String get diveRoles_order_resetDone =>
+      'Dive roles back in their default order';
+
+  @override
+  String get diveRoles_order_undo => 'Undo';
 
   @override
   String get diveRoles_addDialog_addButton => 'Add';
@@ -9705,12 +10148,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveRoles_appBar_title => 'Dive Roles';
-
-  @override
-  String get diveRoles_builtInHeader => 'Built-in Dive Roles';
-
-  @override
-  String get diveRoles_customHeader => 'Custom Dive Roles';
 
   @override
   String diveRoles_deleteDialog_content(Object name) {
@@ -9996,6 +10433,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setup_step_units => 'Units';
+
+  @override
+  String get setup_speciesModel_title => 'Species identification';
+
+  @override
+  String get setup_speciesModel_intro =>
+      'Suggests the species in your dive photos and videos. It runs on this device, and nothing is uploaded.';
+
+  @override
+  String get setup_speciesModel_introPhotos =>
+      'Suggests the species in your dive photos. It runs on this device, and nothing is uploaded.';
+
+  @override
+  String setup_speciesModel_size(String size) {
+    return 'Download: $size';
+  }
+
+  @override
+  String get setup_speciesModel_wifi => 'Wi-Fi recommended';
+
+  @override
+  String get setup_speciesModel_hardware =>
+      'Windows may also download an engine for your graphics card or NPU from Microsoft.';
+
+  @override
+  String get setup_speciesModel_downloading =>
+      'Downloading. You can follow it in Settings > Data > Photos & videos > Species identification.';
+
+  @override
+  String get setup_speciesModel_installed => 'Installed on this device';
+
+  @override
+  String get setup_speciesModel_later =>
+      'Can\'t reach the download right now. You\'ll find it later in Settings > Data > Photos & videos > Species identification.';
+
+  @override
+  String get setup_speciesModel_download => 'Download';
 
   @override
   String get setup_syncPull_incomplete_message =>
@@ -10321,6 +10795,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String importSummary_conditionsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives are missing conditions',
+      one: '1 dive is missing conditions',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importSummary_fetchConditions => 'Fetch conditions';
+
+  @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {
     return 'Trip grouping is off while sorted by $sortName';
   }
@@ -10546,6 +11034,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_media_dropUnlockHint => 'Unlock this dive to add photos.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Unlock this item to add photos.';
+
+  @override
   String get diveLog_numbering_actions => 'Actions';
 
   @override
@@ -10570,6 +11062,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String diveLog_numbering_missingCount(Object count) {
     return '$count missing';
+  }
+
+  @override
+  String diveLog_numbering_missingDive(Object number) {
+    return 'Missing dive #$number';
+  }
+
+  @override
+  String diveLog_numbering_missingDives(Object start, Object end) {
+    return 'Missing dives #$start-$end';
+  }
+
+  @override
+  String diveLog_numbering_moreGaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more gaps',
+      one: '$count more gap',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10867,9 +11380,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_search_filter_any => 'Any';
 
   @override
-  String get diveLog_search_gasTrimix => 'Trimix (<21% O₂)';
-
-  @override
   String get diveLog_search_label_deco => 'Decompression';
 
   @override
@@ -10952,7 +11462,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Near the sites of your other dives';
+      'This trip\'s sites and those near them';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Sorted by distance';
@@ -11099,7 +11609,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_tank_label_startPressure => 'Start Pressure';
 
   @override
-  String get diveLog_tank_label_tankPreset => 'Tank Preset';
+  String get diveLog_tank_managePresets => 'Manage presets';
+
+  @override
+  String get diveLog_tank_label_tankPreset => 'Cylinder Preset';
 
   @override
   String get diveLog_tank_label_volume => 'Volume';
@@ -11151,8 +11664,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'Transmitter readings cover $covered of $total min, so gas used and rates read the start and end pressures';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Loop use $rate';
+  }
+
+  @override
+  String diveLog_cylinders_rmvShare(String share, String total) {
+    return 'RMV $share of $total';
   }
 
   @override
@@ -11168,6 +11691,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_cylinders_hydrotankNote =>
       'Hydrotank pressure does not measure gas used';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Fed from the surface, so it has no gas used figure.';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -11236,7 +11763,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter a volume and working pressure first';
 
   @override
-  String get diveLog_tank_saveAsPreset_nameTitle => 'Save tank preset';
+  String get diveLog_tank_saveAsPreset_nameTitle => 'Save cylinder preset';
 
   @override
   String get diveLog_tank_saveAsPreset_nameHint => 'e.g. My AL80';
@@ -11248,22 +11775,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String diveLog_tank_title(Object number) {
-    return 'Tank $number';
+    return 'Cylinder $number';
   }
 
   @override
-  String get diveLog_tank_tooltip_remove => 'Remove tank';
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
+  }
+
+  @override
+  String get diveLog_tank_tooltip_remove => 'Remove cylinder';
 
   @override
   String get diveLog_tank_fromOwnCylinder => 'Fill from my cylinders';
 
   @override
   String get diveLog_tank_ownCylinderFailed =>
-      'Could not fill the tank from that cylinder. Try again.';
+      'Could not fill this dive\'s cylinder from that one. Try again.';
 
   @override
   String get diveLog_tank_ownCylinderHint =>
-      'Copies the cylinder\'s size and latest fill into this tank and adds the cylinder to this dive\'s equipment.';
+      'Copies your cylinder\'s size and latest fill onto this dive and adds it to this dive\'s equipment.';
 
   @override
   String get diveLog_tank_ownCylinderTitle => 'My cylinders';
@@ -11320,8 +11857,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tanks aren\'t in your gear',
-      one: '$count tank isn\'t in your gear',
+      other: '$count cylinders aren\'t in your gear',
+      one: '$count cylinder isn\'t in your gear',
     );
     return '$_temp0';
   }
@@ -11351,7 +11888,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_tank_linkCylinderHint =>
-      'Links this tank to the cylinder and adds the cylinder to this dive\'s equipment. The tank keeps its recorded size.';
+      'Links this dive\'s cylinder to one you own and adds that cylinder to this dive\'s equipment. The recorded size stays as it is.';
 
   @override
   String get diveLog_tank_unlinkCylinder => 'Unlink cylinder';
@@ -11526,7 +12063,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Duration';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Water Temp';
+  String get diveLog_sources_row_minWaterTemp => 'Min Water Temp';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -11580,7 +12117,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_sources_splitDialog_body =>
-      'This source\'s profile, events, and tanks will move to a new dive. The logbook entry stays on this dive.';
+      'This source\'s profile, events, and cylinders will move to a new dive. The logbook entry stays on this dive.';
 
   @override
   String get diveLog_sources_splitDialog_confirm => 'Split';
@@ -11627,7 +12164,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String diveLog_sources_separateDialog_body(int count) {
-    return 'This dive was combined from $count dives. Each one\'s profile, events, tanks and gas switches move back to its own dive. The rest of the logbook entry, including buddies, tags, equipment, media, notes and the dive number, stays on this dive.';
+    return 'This dive was combined from $count dives. Each one\'s profile, events, cylinders and gas switches move back to its own dive. The rest of the logbook entry, including buddies, tags, equipment, media, notes and the dive number, stays on this dive.';
   }
 
   @override
@@ -11648,13 +12185,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_sources_separateFailed => 'Could not separate this dive';
 
   @override
-  String get divePlanner_action_addTank => 'Add Tank';
+  String get divePlanner_action_addTank => 'Add Cylinder';
 
   @override
   String get divePlanner_action_deletePlan => 'Delete plan';
 
   @override
-  String get divePlanner_action_editTank => 'Edit Tank';
+  String get divePlanner_action_editTank => 'Edit Cylinder';
 
   @override
   String divePlanner_action_fillBestMix(String depth, String mix) {
@@ -11684,7 +12221,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot convert: plan has critical warnings';
 
   @override
-  String get divePlanner_error_reserveExceedsTank => 'Exceeds tank pressure';
+  String get divePlanner_error_reserveExceedsTank =>
+      'Exceeds cylinder pressure';
 
   @override
   String get divePlanner_error_reserveMustBePositive =>
@@ -11728,7 +12266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get divePlanner_hint_tankName => 'Enter tank name';
+  String get divePlanner_hint_tankName => 'Enter cylinder name';
 
   @override
   String get divePlanner_label_airBreaks => 'Air breaks';
@@ -11868,7 +12406,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get divePlanner_label_off => 'Off';
 
   @override
-  String get divePlanner_label_tanks => 'Tanks';
+  String get divePlanner_label_tanks => 'Cylinders';
 
   @override
   String get divePlanner_label_loopGases => 'Loop';
@@ -11880,26 +12418,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get divePlanner_label_noBailout => 'No bailout cylinder yet';
 
   @override
-  String get divePlanner_savedTanks_title => 'Saved tanks';
+  String get divePlanner_savedTanks_title => 'Saved cylinders';
 
   @override
-  String get divePlanner_savedTanks_save => 'Save a tank';
+  String get divePlanner_savedTanks_save => 'Save a cylinder';
 
   @override
-  String get divePlanner_savedTanks_saveTitle => 'Save tank as';
+  String get divePlanner_savedTanks_saveTitle => 'Save cylinder as';
 
   @override
-  String get divePlanner_savedTanks_nameField => 'Tank name';
+  String get divePlanner_savedTanks_nameField => 'Cylinder name';
 
   @override
-  String get divePlanner_savedTanks_saved => 'Tank saved';
+  String get divePlanner_savedTanks_saved => 'Cylinder saved';
 
   @override
   String get divePlanner_savedTanks_manage => 'Manage';
 
   @override
   String get divePlanner_savedTanks_empty =>
-      'No saved tanks yet. Save a tank from this plan to reuse it in other plans.';
+      'No saved cylinders yet. Save a cylinder from this plan to reuse it in other plans.';
 
   @override
   String get divePlanner_label_timeAxis => 'Time (min)';
@@ -11953,11 +12491,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_warning_gasLow(Object threshold) {
-    return 'Tank below $threshold reserve';
+    return 'Cylinder below $threshold reserve';
   }
 
   @override
-  String get divePlanner_warning_gasOut => 'Tank will be empty';
+  String get divePlanner_warning_gasOut => 'Cylinder will be empty';
 
   @override
   String get divePlanner_warning_otuWarning => 'OTU accumulation high';
@@ -12122,6 +12660,142 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_detail_section_access => 'Access & Logistics';
 
   @override
+  String get diveSites_detail_section_contact => 'Contact';
+
+  @override
+  String get diveSites_detail_section_openingHours => 'Opening Hours';
+
+  @override
+  String get diveSites_contact_mapsFailed => 'Could not open maps';
+
+  @override
+  String get diveSites_contact_linkFailed => 'Could not open the link';
+
+  @override
+  String get diveSites_contact_directions => 'Directions';
+
+  @override
+  String get diveSites_contact_address => 'Address';
+
+  @override
+  String get diveSites_contact_phone => 'Phone';
+
+  @override
+  String get diveSites_contact_email => 'Email';
+
+  @override
+  String get diveSites_contact_website => 'Website';
+
+  @override
+  String get diveSites_hours_alwaysOpen => 'Open 24/7';
+
+  @override
+  String get diveSites_hours_addSchedule => 'Add schedule';
+
+  @override
+  String get diveSites_hours_scheduleName => 'Name';
+
+  @override
+  String get diveSites_hours_scheduleName_hint => 'Summer';
+
+  @override
+  String get diveSites_hours_seasonal => 'Seasonal';
+
+  @override
+  String get diveSites_hours_seasonFrom => 'From';
+
+  @override
+  String get diveSites_hours_seasonTo => 'To';
+
+  @override
+  String get diveSites_hours_deleteSchedule => 'Delete schedule';
+
+  @override
+  String get diveSites_hours_closed => 'Closed';
+
+  @override
+  String get diveSites_hours_open24h => 'Open 24 hours';
+
+  @override
+  String get diveSites_hours_kindHours => 'Hours';
+
+  @override
+  String get diveSites_hours_addRange => 'Add hours';
+
+  @override
+  String get diveSites_hours_removeRange => 'Remove hours';
+
+  @override
+  String get diveSites_hours_copyDay => 'Copy to other days';
+
+  @override
+  String diveSites_hours_copyTitle(String day) {
+    return 'Copy $day to';
+  }
+
+  @override
+  String get diveSites_hours_selectAll => 'Select all';
+
+  @override
+  String get diveSites_hours_copy => 'Copy';
+
+  @override
+  String get diveSites_hours_note => 'Note';
+
+  @override
+  String get diveSites_hours_note_hint =>
+      'Book slots by phone, closed public holidays';
+
+  @override
+  String get diveSites_hours_invalid =>
+      'Some hours overlap or close before they open';
+
+  @override
+  String get diveSites_hours_noSchedule => 'No weekly hours yet';
+
+  @override
+  String diveSites_hours_openUntil(String time) {
+    return 'Open now, closes $time';
+  }
+
+  @override
+  String get diveSites_hours_openNoClose => 'Open now';
+
+  @override
+  String diveSites_hours_closedOpensAt(String when) {
+    return 'Closed, opens $when';
+  }
+
+  @override
+  String diveSites_hours_closedForSeason(String date) {
+    return 'Closed for the season, opens $date';
+  }
+
+  @override
+  String get diveSites_hours_closedNow => 'Closed';
+
+  @override
+  String diveSites_hours_span(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String diveSites_hours_namedSeason(String name, String season) {
+    return '$name, $season';
+  }
+
+  @override
+  String diveSites_merge_hoursSchedules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count schedules',
+      one: '$count schedule',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveSites_detail_section_altitude => 'Altitude';
 
   @override
@@ -12176,12 +12850,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Not available';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'View all $count dives',
-      one: 'View 1 dive',
+      other: 'Show all $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Show more';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Show less';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Open in Dives';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Newest $shown of $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profiles of $count dives at this site',
+      one: 'Profile of $count dive at this site',
     );
     return '$_temp0';
   }
@@ -12235,6 +12933,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
       'Parking availability, fees, tips';
+
+  @override
+  String get diveSites_edit_contact_address_label => 'Address';
+
+  @override
+  String get diveSites_edit_contact_address_hint => 'Street, town and postcode';
+
+  @override
+  String get diveSites_edit_contact_phone_label => 'Phone';
+
+  @override
+  String get diveSites_edit_contact_phone_hint => 'Booking or owner number';
+
+  @override
+  String get diveSites_edit_contact_email_label => 'Email';
+
+  @override
+  String get diveSites_edit_contact_email_hint => 'name@example.com';
+
+  @override
+  String get diveSites_edit_contact_website_label => 'Website';
+
+  @override
+  String get diveSites_edit_contact_website_hint => 'example.com';
+
+  @override
+  String get diveSites_edit_contact_emailInvalid =>
+      'Enter an email address like name@example.com';
+
+  @override
+  String get diveSites_edit_contact_websiteInvalid =>
+      'Enter a web address like example.com';
 
   @override
   String get diveSites_edit_access_parkingInfo_label => 'Parking Information';
@@ -12593,6 +13323,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_filter_section_depthRange => 'Max Depth Range';
 
   @override
+  String get diveSites_filter_section_altitudeRange => 'Altitude Range';
+
+  @override
   String get diveSites_filter_section_difficulty => 'Difficulty';
 
   @override
@@ -12674,6 +13407,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_import_quickSearch_maldives => 'Maldives';
 
   @override
+  String get diveSites_import_quickSearch_mediterranean => 'Mediterranean';
+
+  @override
   String get diveSites_import_quickSearch_philippines => 'Philippines';
 
   @override
@@ -12751,6 +13487,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String diveSites_list_activeFilter_depthRangeMin(Object min) {
     return '$min+';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeBoth(String min, String max) {
+    return 'Altitude $min-$max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMax(String max) {
+    return 'Altitude up to $max';
+  }
+
+  @override
+  String diveSites_list_activeFilter_altitudeRangeMin(String min) {
+    return 'Altitude $min+';
   }
 
   @override
@@ -12933,6 +13684,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location lookup is unavailable. Check your connection and try again.';
 
   @override
+  String get diveSites_backfill_confirm_mayStayEmpty =>
+      'Some fields may stay empty: OpenStreetMap often has no body of water for a pool, cenote or quarry, and no town for a site offshore.';
+
+  @override
+  String diveSites_backfill_confirm_alreadyLookedUp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count other sites were looked up before and OpenStreetMap had nothing more for them.',
+      one:
+          '1 other site was looked up before and OpenStreetMap had nothing more for it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_backfill_nothingNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count sites still have empty location details, but OpenStreetMap had nothing more for them. Moving a site or clearing one of its fields offers it again.',
+      one:
+          '1 site still has empty location details, but OpenStreetMap had nothing more for it. Moving the site or clearing one of its fields offers it again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_backfill_summary_updated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Updated $count sites.',
+      one: 'Updated 1 site.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_backfill_summary_nothingToAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'OpenStreetMap had nothing to add for $count sites.',
+      one: 'OpenStreetMap had nothing to add for 1 site.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_backfill_summary_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lookups failed.',
+      one: '1 lookup failed.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveSites_list_menu_refreshPlaceNames => 'Refresh place names';
 
   @override
@@ -12975,6 +13789,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_list_selection_mergeTooltip => 'Merge Selected';
+
+  @override
+  String get diveSites_list_selection_editTooltip => 'Edit';
+
+  @override
+  String diveSites_bulkEdit_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Edit $count sites',
+      one: 'Edit $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_sectionClassification => 'Types and tags';
+
+  @override
+  String get diveSites_bulkEdit_sectionAccess => 'Entry and exit';
+
+  @override
+  String get diveSites_bulkEdit_none => 'None';
+
+  @override
+  String diveSites_bulkEdit_skipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count library sites you can\'t edit are skipped',
+      one: '$count library site you can\'t edit is skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_allSkipped =>
+      'None of these sites can be edited here: they belong to a shared site library you can only read.';
+
+  @override
+  String get diveSites_bulkEdit_allGone =>
+      'None of the selected sites exist any more.';
+
+  @override
+  String get diveSites_bulkEdit_nothingToSave =>
+      'Turn on a field to change it on every site.';
+
+  @override
+  String get diveSites_bulkEdit_confirmTitle => 'Apply changes?';
+
+  @override
+  String get diveSites_bulkEdit_confirmApply => 'Apply';
+
+  @override
+  String diveSites_bulkEdit_setField(String field, String value) {
+    return 'Set $field to $value';
+  }
+
+  @override
+  String diveSites_bulkEdit_clearField(String field) {
+    return 'Clear $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsAdd(String methods, String field) {
+    return 'Add $methods to $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_methodsRemove(String methods, String field) {
+    return 'Remove $methods from $field';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adding to all $count sites',
+      one: 'Adding to $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_bulkEdit_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removing from all $count sites',
+      one: 'Removing from $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_membershipEmpty =>
+      'None on the selected sites yet';
+
+  @override
+  String diveSites_bulkEdit_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Updated $count sites',
+      one: 'Updated $count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_bulkEdit_failed =>
+      'Could not save the changes. Try again.';
+
+  @override
+  String get diveSites_bulkEdit_undoFailed => 'Could not undo the edit.';
+
+  @override
+  String get diveSites_bulkEdit_loadFailed =>
+      'Could not load the selected sites.';
 
   @override
   String get diveSites_list_sort_title => 'Sort Sites';
@@ -13053,6 +13987,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Updated in the catalogue ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Changed: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (yours $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Your sites already carry everything the built-in catalogue has for them.';
 
@@ -13108,6 +14061,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Your site';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'was $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Built-in record';
 
   @override
@@ -13149,6 +14107,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'The built-in catalogue has more details for this site.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'The built-in catalogue has updated details for this site.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -13615,13 +14577,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveTypes_builtIn => 'Built-in';
 
   @override
-  String get diveTypes_builtInHeader => 'Built-in Dive Types';
-
-  @override
   String get diveTypes_custom => 'Custom';
-
-  @override
-  String get diveTypes_customHeader => 'Custom Dive Types';
 
   @override
   String diveTypes_deleteDialog_content(Object name) {
@@ -13705,6 +14661,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String diveTypes_snackbar_updated(Object name) {
     return 'Updated \"$name\"';
   }
+
+  @override
+  String diveTypes_order_dragHandle(String name) {
+    return 'Reorder $name';
+  }
+
+  @override
+  String get diveTypes_order_reset => 'Reset to alphabetical';
+
+  @override
+  String get diveTypes_order_resetDone => 'Dive types sorted alphabetically';
+
+  @override
+  String get diveTypes_order_undo => 'Undo';
 
   @override
   String get divelogsImport_fetch_button => 'Fetch Logbook';
@@ -13971,6 +14941,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get divers_edit_nameLabel => 'Name *';
+
+  @override
+  String get divers_edit_notFound => 'This diver no longer exists.';
 
   @override
   String get divers_edit_notesLabel => 'Notes';
@@ -14283,6 +15256,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_currentStrength_strong => 'Strong';
 
   @override
+  String get enum_exposureProtection_none => 'None';
+
+  @override
+  String get enum_exposureProtection_shorty => 'Shorty';
+
+  @override
+  String get enum_exposureProtection_wetsuit => 'Wetsuit';
+
+  @override
+  String get enum_exposureProtection_semiDry => 'Semi-dry';
+
+  @override
+  String get enum_exposureProtection_drysuit => 'Drysuit';
+
+  @override
   String get enum_diveMode_ccr => 'Closed Circuit Rebreather';
 
   @override
@@ -14391,7 +15379,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_equipmentType_harness => 'Harness';
 
   @override
-  String get enum_equipmentType_tankBand => 'Tank Band';
+  String get equipment_searchWords_cylinder => 'tank, bottle, stage, pony';
+
+  @override
+  String get equipment_searchWords_tankBand => 'tank band, cam band';
+
+  @override
+  String get enum_equipmentType_tankBand => 'Cylinder Band';
 
   @override
   String get enum_equipmentType_weightPocket => 'Weight Pocket';
@@ -14466,7 +15460,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_equipmentType_smb => 'SMB';
 
   @override
-  String get enum_equipmentType_tank => 'Tank';
+  String get enum_equipmentType_tank => 'Cylinder';
 
   @override
   String get enum_equipmentType_weights => 'Weights';
@@ -14497,6 +15491,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_equipmentType_vest => 'Vest';
+
+  @override
+  String get enum_equipmentType_shorts => 'Shorts';
 
   @override
   String get enum_equipmentType_wing => 'Wing';
@@ -14897,7 +15894,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_tankRole_oxygenSupply => 'O₂ Supply';
 
   @override
-  String get enum_tankRole_pony => 'Pony Bottle';
+  String get enum_tankRole_pony => 'Pony';
 
   @override
   String get enum_tankRole_sidemountLeft => 'Sidemount Left';
@@ -14910,6 +15907,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Suit Inflation';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Surface Supply';
 
   @override
   String get enum_tankRole_twinSet => 'Twin Set';
@@ -14967,6 +15967,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_logCategory_media => 'Media';
+
+  @override
+  String get enum_logCategory_backup => 'Backup';
 
   @override
   String get enum_visibility_excellent => 'Excellent (>30m / >100ft)';
@@ -15153,7 +16156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passport_fill_writeToTagTitle => 'Fill logged';
 
   @override
-  String get passport_fill_writeToTagBody => 'Write it to the tank\'s tag?';
+  String get passport_fill_writeToTagBody => 'Write it to the cylinder\'s tag?';
 
   @override
   String get passport_fill_writeToTag => 'Write to tag';
@@ -15817,7 +16820,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdf_sectionTechnical => 'Technical';
 
   @override
-  String get pdf_sectionMarineLife => 'Marine Life';
+  String get pdf_sectionMarineLife => 'Species';
 
   @override
   String get pdf_sectionNotes => 'Notes';
@@ -16279,12 +17282,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get equipment_detail_editTooltip => 'Edit Equipment';
-
-  @override
-  String get equipment_detail_editTooltipShort => 'Edit';
-
-  @override
   String equipment_detail_errorMessage(Object error) {
     return 'Error: $error';
   }
@@ -16313,6 +17310,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_detail_ownedForLabel => 'Owned For';
+
+  @override
+  String get equipment_ownershipEnd_retiredOnLabel => 'Retired on';
+
+  @override
+  String get equipment_ownershipEnd_soldOnLabel => 'Sold on';
+
+  @override
+  String get equipment_ownershipEnd_lostOnLabel => 'Lost on';
 
   @override
   String equipment_detail_parentWithStatus(String name, String status) {
@@ -16356,14 +17362,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_serviceClocks_remove => 'Remove';
 
   @override
+  String equipment_serviceClocks_remindersOwn(String days) {
+    return 'Reminders before due: $days';
+  }
+
+  @override
+  String get equipment_serviceClocks_remindersOff =>
+      'No reminders for this item';
+
+  @override
   String get equipment_serviceClocks_paused => 'Paused';
 
   @override
   String get equipment_serviceClocks_empty => 'No service clocks';
 
   @override
-  String get equipment_serviceClocks_unconfigured =>
-      'No interval set - tap to configure';
+  String get equipment_serviceClocks_unconfigured => 'No interval set';
 
   @override
   String equipment_serviceClocks_dueOn(String date) {
@@ -16391,6 +17405,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cylinderConfigs_title => 'Cylinder configurations';
+
+  @override
+  String get cylinderConfigs_edit_notFound =>
+      'This configuration no longer exists.';
 
   @override
   String get cylinderConfigs_empty => 'No configurations yet';
@@ -16529,7 +17547,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cylinderConfigs_overwriteTank(int number, String role) {
-    return 'Tank $number · $role';
+    return 'Cylinder $number · $role';
   }
 
   @override
@@ -16862,16 +17880,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_edit_appBar_cloneTitle => 'Clone Equipment';
 
   @override
-  String get equipment_edit_appBar_editTitle => 'Edit Equipment';
-
-  @override
   String get equipment_edit_appBar_newTitle => 'New Equipment';
-
-  @override
-  String get equipment_edit_appBar_saveButton => 'Save';
-
-  @override
-  String get equipment_edit_appBar_saveTooltip => 'Save equipment changes';
 
   @override
   String get equipment_edit_brandLabel => 'Brand';
@@ -16890,50 +17899,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn off all notifications for this item';
 
   @override
-  String get equipment_edit_discardDialog_content =>
-      'You have unsaved changes. Are you sure you want to leave?';
-
-  @override
-  String get equipment_edit_discardDialog_discard => 'Discard';
-
-  @override
-  String get equipment_edit_discardDialog_keepEditing => 'Keep Editing';
-
-  @override
-  String get equipment_edit_discardDialog_title => 'Discard Changes?';
-
-  @override
-  String get equipment_edit_embeddedHeader_cancelButton => 'Cancel';
-
-  @override
-  String get equipment_edit_embeddedHeader_editTitle => 'Edit Equipment';
-
-  @override
-  String get equipment_edit_embeddedHeader_newTitle => 'New Equipment';
-
-  @override
-  String get equipment_edit_embeddedHeader_saveButton => 'Save';
-
-  @override
-  String get equipment_edit_embeddedHeader_saveTooltip_edit =>
-      'Save equipment changes';
-
-  @override
-  String get equipment_edit_embeddedHeader_saveTooltip_new =>
-      'Add new equipment';
-
-  @override
-  String equipment_edit_errorMessage(Object error) {
-    return 'Error: $error';
-  }
-
-  @override
-  String get equipment_edit_errorTitle => 'Error';
-
-  @override
-  String get equipment_edit_loadingTitle => 'Loading...';
-
-  @override
   String get equipment_edit_modelLabel => 'Model';
 
   @override
@@ -16946,28 +17911,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_edit_nameValidation => 'Please enter a name';
 
   @override
-  String get equipment_edit_notFoundMessage =>
-      'This equipment item no longer exists.';
-
-  @override
-  String get equipment_edit_notFoundTitle => 'Equipment Not Found';
-
-  @override
   String get equipment_edit_notesHint =>
       'Additional notes about this equipment...';
 
   @override
   String get equipment_edit_notesLabel => 'Notes';
-
-  @override
-  String get equipment_edit_notificationsSubtitle =>
-      'Override global notification settings for this item';
-
-  @override
-  String get equipment_edit_notificationsTitle => 'Notifications (Optional)';
-
-  @override
-  String get equipment_edit_purchaseDateLabel => 'Purchase Date';
 
   @override
   String get equipment_edit_purchaseInfoTitle => 'Purchase Information';
@@ -16992,14 +17940,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_edit_serialNumberLabel => 'Serial Number';
-
-  @override
-  String get equipment_edit_snackbar_added => 'Equipment added';
-
-  @override
-  String equipment_edit_snackbar_error(Object error) {
-    return 'Error saving equipment: $error';
-  }
 
   @override
   String get equipment_edit_snackbar_hiddenByView =>
@@ -17038,6 +17978,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get equipment_edit_typeLockedHelper =>
       'A connected dive computer or transmitter keeps its type.';
+
+  @override
+  String get equipment_suggest_link => 'Can\'t find a fit? Suggest a category';
+
+  @override
+  String get equipment_suggest_title => 'Suggest a category';
+
+  @override
+  String get equipment_suggest_intro =>
+      'This opens a prefilled feature request on GitHub. You review it and post it from your browser.';
+
+  @override
+  String get equipment_suggest_kindQuestion => 'What are you suggesting?';
+
+  @override
+  String get equipment_suggest_kindCategory => 'New type of gear';
+
+  @override
+  String get equipment_suggest_kindSubcategory => 'New kind of a type';
+
+  @override
+  String get equipment_suggest_nameLabel => 'Name';
+
+  @override
+  String get equipment_suggest_parentSubcategoryLabel => 'A kind of';
+
+  @override
+  String get equipment_suggest_parentCategoryLabel => 'Closest existing type';
+
+  @override
+  String get equipment_suggest_parentNone => 'None';
+
+  @override
+  String get equipment_suggest_reasonLabel => 'Why is it needed?';
+
+  @override
+  String get equipment_suggest_reasonHint =>
+      'What sets it apart from the existing types?';
+
+  @override
+  String equipment_suggest_includeExample(String example) {
+    return 'Include this item as an example ($example)';
+  }
+
+  @override
+  String get equipment_suggest_open => 'Open in GitHub';
 
   @override
   String get equipment_edit_useCustomReminders => 'Use Custom Reminders';
@@ -17179,6 +18165,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_list_filterServiceDueSoon => 'Due Soon';
+
+  @override
+  String get equipment_list_filterServiceDueWithin => 'Due Within…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Due within $count days',
+      one: 'Due within 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'equipment due for service within $count days',
+      one: 'equipment due for service within 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nothing is overdue or due in the next $count days.',
+      one: 'Nothing is overdue or due in the next day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Due within';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Days';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Overdue gear, plus anything with a date due in the next $count days.',
+      one: 'Overdue gear, plus anything with a date due in the next day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Enter a whole number from $min to $max';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'Overdue';
@@ -17362,17 +18418,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_location_return_confirm => 'Mark returned';
 
   @override
-  String equipment_location_returned(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items returned',
-      one: '$count item returned',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String equipment_location_withBuddy(String name) {
     return 'With $name';
   }
@@ -17460,6 +18505,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_list_collapseAllGroups => 'Collapse all';
 
   @override
+  String get equipment_list_showParts => 'Show parts';
+
+  @override
+  String get equipment_list_hideParts => 'Hide parts';
+
+  @override
+  String equipment_list_partCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parts',
+      one: '1 part',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_list_partNamesSeparator => ', ';
+
+  @override
   String get equipment_location_activeFilter => 'Location';
 
   @override
@@ -17478,14 +18543,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'One heading per place, on this page only';
 
   @override
-  String get equipment_edit_locationLabel => 'Location';
+  String get equipment_arrange_nestParts => 'Show parts under their assembly';
 
   @override
-  String get equipment_edit_locationNone => 'Not set';
-
-  @override
-  String get equipment_edit_locationFailed =>
-      'Saved, but its location could not be set. Use Move on the item to set it.';
+  String get equipment_arrange_nestPartsSubtitle =>
+      'Fold each assembly\'s parts under it';
 
   @override
   String get equipment_locations_title => 'Locations';
@@ -17584,13 +18646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String equipment_clone_nameCopy(String name) {
     return '$name (copy)';
   }
-
-  @override
-  String get equipment_clone_partialCopy =>
-      'Cloned, but some service clocks, sets or documents could not be copied.';
-
-  @override
-  String get equipment_clone_snackbar_cloned => 'Equipment cloned';
 
   @override
   String get equipment_menu_clone => 'Clone';
@@ -17756,6 +18811,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick service date';
 
   @override
+  String get equipment_serviceDialog_serviceTimeClear => 'Clear time';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeHelper =>
+      'Dives from this time on count against the new interval. With no time, every dive that day counts.';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeLabel => 'Time';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeNotSet => 'Not set';
+
+  @override
+  String get equipment_serviceDialog_serviceTimeSemanticLabel =>
+      'Pick service time';
+
+  @override
   String get equipment_serviceDialog_serviceTypeLabel => 'Service type';
 
   @override
@@ -17785,16 +18857,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_serviceDialog_categoryLabel => 'Category';
 
   @override
-  String get equipment_serviceDialog_snackbar_added => 'Service record added';
-
-  @override
   String equipment_serviceDialog_snackbar_error(Object error) {
     return 'Error: $error';
   }
-
-  @override
-  String get equipment_serviceDialog_snackbar_updated =>
-      'Service record updated';
 
   @override
   String get equipment_serviceDialog_updateButton => 'Update';
@@ -17821,6 +18886,127 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_serviceCategory_calibration => 'Calibration';
 
   @override
+  String get equipment_serviceCategory_firmwareUpdate => 'Firmware update';
+
+  @override
+  String firmware_history_updatedTo(String version) {
+    return 'Firmware updated to $version';
+  }
+
+  @override
+  String firmware_history_changedTo(String version) {
+    return 'Firmware changed to $version';
+  }
+
+  @override
+  String get firmware_card_title => 'Firmware';
+
+  @override
+  String get firmware_badge_updateAvailable => 'Update available';
+
+  @override
+  String firmware_home_version(String version) {
+    return 'Firmware $version';
+  }
+
+  @override
+  String firmware_column_update(String installed, String latest) {
+    return '$installed (update: $latest)';
+  }
+
+  @override
+  String firmware_home_more(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more firmware updates',
+      one: '$count more firmware update',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String firmware_notify_title(String item) {
+    return 'Firmware update for $item';
+  }
+
+  @override
+  String firmware_notify_body(String version) {
+    return '$version is available. Tap for release notes.';
+  }
+
+  @override
+  String firmware_notify_bodySafety(String version) {
+    return '$version is a safety update. Tap for release notes.';
+  }
+
+  @override
+  String get firmware_notify_summaryTitle => 'Firmware updates available';
+
+  @override
+  String get firmware_notify_summaryBody =>
+      'Tap to see which gear has newer firmware.';
+
+  @override
+  String get firmware_card_installed => 'Installed';
+
+  @override
+  String get firmware_card_notRecorded => 'Not recorded';
+
+  @override
+  String firmware_card_updateAvailable(String version) {
+    return 'Update available: $version';
+  }
+
+  @override
+  String get firmware_card_upToDate => 'Up to date';
+
+  @override
+  String firmware_card_unknownVersion(String version) {
+    return 'Not in the firmware list. Latest: $version';
+  }
+
+  @override
+  String firmware_card_noVersion(String version) {
+    return 'Latest: $version. Record yours to compare.';
+  }
+
+  @override
+  String get firmware_card_safety => 'Safety';
+
+  @override
+  String get firmware_card_releaseNotes => 'Release notes';
+
+  @override
+  String get firmware_card_howToUpdate => 'How to update';
+
+  @override
+  String firmware_card_showAll(int count) {
+    return 'Show all releases ($count)';
+  }
+
+  @override
+  String get firmware_card_showFewer => 'Show fewer';
+
+  @override
+  String get firmware_card_log => 'Log firmware update';
+
+  @override
+  String get firmware_log_version => 'New version';
+
+  @override
+  String get firmware_log_versionRequired => 'Enter the version';
+
+  @override
+  String get firmware_log_date => 'Date';
+
+  @override
+  String get firmware_log_notes => 'Notes';
+
+  @override
+  String get firmware_log_saveFailed => 'Couldn\'t save the update. Try again.';
+
+  @override
   String get equipment_serviceCategory_warranty => 'Warranty Service';
 
   @override
@@ -17831,20 +19017,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_service_addButton => 'Add';
-
-  @override
-  String get equipment_service_deleteDialog_cancel => 'Cancel';
-
-  @override
-  String get equipment_service_deleteDialog_confirm => 'Delete';
-
-  @override
-  String equipment_service_deleteDialog_content(Object serviceType) {
-    return 'Are you sure you want to delete this $serviceType record?';
-  }
-
-  @override
-  String get equipment_service_deleteDialog_title => 'Delete Service Record?';
 
   @override
   String get equipment_service_deleteMenuItem => 'Delete';
@@ -17959,6 +19131,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_export_progress_inventory => 'Building inventory...';
 
   @override
+  String settings_export_progress_inventoryPhotos(int done, int total) {
+    return 'Adding photos ($done of $total)...';
+  }
+
+  @override
   String get settings_export_success_inventory => 'Inventory exported';
 
   @override
@@ -17998,6 +19175,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get equipmentReport_sheet_showPricesHelp =>
       'Turn off for a customs list';
+
+  @override
+  String get equipmentReport_sheet_includePhotos => 'Include photos';
+
+  @override
+  String get equipmentReport_sheet_includePhotosHelp =>
+      'Covers in the list, then each item\'s photos';
 
   @override
   String get equipmentReport_sheet_gear => 'Gear';
@@ -18081,6 +19265,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get equipmentReport_pdf_photosHeading => 'Photos';
+
+  @override
+  String get equipmentReport_pdf_photoUnavailable => 'Not on this device';
+
+  @override
+  String equipmentReport_pdf_morePhotos(int count) {
+    return '+$count more';
+  }
+
+  @override
+  String equipmentReport_pdf_photosUnavailableNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos are not on this device and print as empty frames.',
+      one: '$count photo is not on this device and prints as an empty frame.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get equipmentReport_pdf_overdue => 'overdue';
 
   @override
@@ -18156,15 +19362,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Currency for this item';
 
   @override
-  String get equipment_service_snackbar_deleted => 'Service record deleted';
-
-  @override
   String equipment_service_totalCostLabel(String currency) {
     return 'Total Service Cost ($currency)';
   }
-
-  @override
-  String get equipment_setDetail_addEquipmentButton => 'Add Equipment';
 
   @override
   String get equipment_setDetail_deleteDialog_cancel => 'Cancel';
@@ -18181,9 +19381,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_setDetail_deleteMenuItem => 'Delete';
-
-  @override
-  String get equipment_setDetail_editTooltip => 'Edit Set';
 
   @override
   String get equipment_setDetail_emptySet => 'No equipment in this set';
@@ -18217,9 +19414,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add equipment first before creating a set.';
 
   @override
-  String get equipment_setEdit_appBar_editTitle => 'Edit Set';
-
-  @override
   String get equipment_setEdit_appBar_newTitle => 'New Equipment Set';
 
   @override
@@ -18237,12 +19431,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get equipment_setEdit_errorTitle => 'Error';
-
-  @override
-  String get equipment_setEdit_loadingTitle => 'Loading...';
-
-  @override
   String get equipment_setEdit_nameHint => 'e.g., Warm Water Setup';
 
   @override
@@ -18255,38 +19443,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_setEdit_noEquipmentAvailable => 'No equipment available';
 
   @override
-  String get equipment_setEdit_notFoundMessage =>
-      'This equipment set no longer exists.';
-
-  @override
-  String get equipment_setEdit_notFoundTitle => 'Set Not Found';
-
-  @override
-  String get equipment_setEdit_saveTooltip_edit => 'Save equipment set changes';
-
-  @override
-  String get equipment_setEdit_saveTooltip_new => 'Create new equipment set';
-
-  @override
   String get equipment_setEdit_selectEquipmentSubtitle =>
       'Choose the equipment items to include in this set.';
-
-  @override
-  String get equipment_setEdit_selectEquipmentTitle => 'Select Equipment';
-
-  @override
-  String get equipment_setEdit_snackbar_created => 'Equipment set created';
-
-  @override
-  String get equipment_setEdit_snackbar_cloned => 'Equipment set cloned';
-
-  @override
-  String equipment_setEdit_snackbar_error(Object error) {
-    return 'Error saving equipment set: $error';
-  }
-
-  @override
-  String get equipment_setEdit_snackbar_updated => 'Equipment set updated';
 
   @override
   String get equipment_sets_appBar_title => 'Equipment Sets';
@@ -18331,9 +19489,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_snackbar_reactivated => 'Equipment reactivated';
-
-  @override
-  String get equipment_snackbar_purchased => 'Moved to your active gear';
 
   @override
   String get equipment_snackbar_retired => 'Equipment retired';
@@ -18399,10 +19554,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formatter_connector_at => 'at';
 
   @override
-  String get formatter_connector_from => 'From';
+  String formatter_dateRange_from(String date) {
+    return 'From $date';
+  }
 
   @override
-  String get formatter_connector_until => 'Until';
+  String formatter_dateRange_until(String date) {
+    return 'Until $date';
+  }
 
   @override
   String get gas_air_description => 'Standard air (21% O2)';
@@ -18530,11 +19689,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gasCalculators_consumption_diveTime => 'Dive Time';
 
   @override
+  String gasCalculators_consumption_semantics(
+    String volume,
+    String volumeSymbol,
+    String pressure,
+    String pressureSymbol,
+    String exceeds,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(exceeds, {
+      'yes': '. Warning: exceeds cylinder capacity',
+      'other': '',
+    });
+    return 'Gas consumption: $volume $volumeSymbol, $pressure $pressureSymbol$_temp0';
+  }
+
+  @override
   String gasCalculators_consumption_exceedsTank(
     Object pressure,
     Object symbol,
   ) {
-    return 'Exceeds tank capacity ($pressure $symbol)';
+    return 'Exceeds cylinder capacity ($pressure $symbol)';
   }
 
   @override
@@ -18554,7 +19728,7 @@ class AppLocalizationsEn extends AppLocalizations {
     Object fillPressure,
     Object pressureSymbol,
   ) {
-    return 'Tank capacity ($tankSize$volumeSymbol @ $fillPressure $pressureSymbol)';
+    return 'Cylinder capacity ($tankSize$volumeSymbol @ $fillPressure $pressureSymbol)';
   }
 
   @override
@@ -19372,7 +20546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gasCalculators_tab_rockBottom => 'Rock Bottom';
 
   @override
-  String get gasCalculators_tankSize => 'Tank Size';
+  String get gasCalculators_tankSize => 'Cylinder Size';
 
   @override
   String get gasCalculators_title => 'Gas Calculators';
@@ -19487,7 +20661,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Error loading sightings';
 
   @override
-  String get marineLife_siteSection_expectedSpecies => 'Expected Species';
+  String get marineLife_siteSection_expectedSpecies => 'Expected species';
 
   @override
   String get marineLife_siteSection_noExpected => 'No expected species added';
@@ -19504,7 +20678,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get marineLife_siteSection_spottedHere => 'Spotted Here';
+  String get marineLife_siteSection_spottedHere => 'Spotted here';
 
   @override
   String get marineLife_siteSection_title => 'Species';
@@ -19520,9 +20694,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marineLife_speciesDetail_divesLabel => 'Dives';
-
-  @override
-  String get marineLife_speciesDetail_editTooltip => 'Edit species';
 
   @override
   String marineLife_speciesDetail_errorPrefix(Object error) {
@@ -19562,6 +20733,68 @@ class AppLocalizationsEn extends AppLocalizations {
       'Failed to load sighting statistics';
 
   @override
+  String get marineLife_speciesDetail_firstSeenLabel => 'First seen';
+
+  @override
+  String get marineLife_speciesDetail_lastSeenLabel => 'Last seen';
+
+  @override
+  String get marineLife_speciesDetail_depthSeasonTitle => 'Depth and season';
+
+  @override
+  String get marineLife_speciesDetail_photoDepths => 'Photo depths';
+
+  @override
+  String get marineLife_speciesDetail_diveMaxDepth => 'Dive max depth';
+
+  @override
+  String get marineLife_speciesDetail_byMonth => 'Dives by month';
+
+  @override
+  String get marineLife_speciesDetail_timelineTitle => 'Timeline';
+
+  @override
+  String get marineLife_speciesDetail_useAsCover => 'Use as cover';
+
+  @override
+  String get marineLife_speciesDetail_changeCover => 'Change cover';
+
+  @override
+  String get marineLife_coverSheet_title => 'Choose a cover';
+
+  @override
+  String get marineLife_coverSheet_fromOutside => 'From your photos or files';
+
+  @override
+  String get marineLife_coverSheet_automatic => 'Let the app choose';
+
+  @override
+  String get marineLife_coverSheet_videoNotCover =>
+      'Pick a photo: a video can\'t be a cover';
+
+  @override
+  String marineLife_coverSheet_tileLabel(int index, int count) {
+    return 'Picture $index of $count';
+  }
+
+  @override
+  String get marineLife_speciesDetail_removeCover => 'Remove cover';
+
+  @override
+  String get marineLife_speciesDetail_cover => 'Cover';
+
+  @override
+  String get marineLife_speciesDetail_findPhotos => 'Find photos';
+
+  @override
+  String get marineLife_speciesDetail_openMedia => 'Open photo or video';
+
+  @override
+  String marineLife_speciesDetail_timelineDive(String date) {
+    return 'Dive on $date';
+  }
+
+  @override
   String marineLife_speciesDetail_taxonomyClassLabel(Object className) {
     return 'Class: $className';
   }
@@ -19573,14 +20806,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesEdit_addTitle => 'Add Species';
 
   @override
-  String marineLife_speciesEdit_addedSnackbar(Object name) {
-    return 'Added \"$name\"';
-  }
-
-  @override
-  String get marineLife_speciesEdit_backTooltip => 'Back';
-
-  @override
   String get marineLife_speciesEdit_categoryLabel => 'Category';
 
   @override
@@ -19588,56 +20813,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please enter a common name';
 
   @override
-  String get marineLife_speciesEdit_commonNameHint =>
-      'e.g., Ocellaris Clownfish';
-
-  @override
   String get marineLife_speciesEdit_commonNameLabel => 'Common Name';
-
-  @override
-  String get marineLife_speciesEdit_descriptionHint =>
-      'Brief description of the species...';
 
   @override
   String get marineLife_speciesEdit_descriptionLabel => 'Description';
 
   @override
-  String get marineLife_speciesEdit_editTitle => 'Edit Species';
-
-  @override
-  String marineLife_speciesEdit_errorLoading(Object error) {
-    return 'Error loading species: $error';
-  }
-
-  @override
-  String marineLife_speciesEdit_errorSaving(Object error) {
-    return 'Error saving species: $error';
-  }
-
-  @override
-  String get marineLife_speciesEdit_notFoundMessage =>
-      'This species no longer exists.';
-
-  @override
-  String get marineLife_speciesEdit_saveButton => 'Save';
-
-  @override
-  String get marineLife_speciesEdit_scientificNameHint =>
-      'e.g., Amphiprion ocellaris';
-
-  @override
   String get marineLife_speciesEdit_scientificNameLabel => 'Scientific Name';
 
   @override
-  String get marineLife_speciesEdit_taxonomyClassHint => 'e.g., Actinopterygii';
-
-  @override
   String get marineLife_speciesEdit_taxonomyClassLabel => 'Taxonomy Class';
-
-  @override
-  String marineLife_speciesEdit_updatedSnackbar(Object name) {
-    return 'Updated \"$name\"';
-  }
 
   @override
   String get marineLife_speciesManage_allFilter => 'All';
@@ -19766,19 +20951,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_suggest_couldNotOpen => 'Could not open the browser';
 
   @override
-  String get marineLife_suggest_copyLink => 'Copy link';
-
-  @override
-  String get marineLife_editCard_photos => 'Photos';
+  String get marineLife_editCard_photos => 'Media';
 
   @override
   String marineLife_speciesPhotos_title(Object count) {
-    return 'Photos ($count)';
+    return 'Media ($count)';
   }
 
   @override
   String get marineLife_speciesPhotos_empty =>
-      'Photos tagged with this species appear here.';
+      'Photos and videos tagged with this species appear here.';
 
   @override
   String get marineLife_speciesPhotos_tagPhotos => 'Tag photos';
@@ -19787,26 +20969,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesPhotos_addPhotos => 'Add photos';
 
   @override
-  String get marineLife_speciesPhotos_thumbnailLabel => 'Species photo';
+  String get marineLife_speciesPhotos_thumbnailLabel =>
+      'Species photo or video';
 
   @override
-  String marineLife_speciesPhotos_importAdded(int count) {
+  String marineLife_speciesPhotos_moreLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos added',
-      one: '1 photo added',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String marineLife_speciesPhotos_importSkipped(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count skipped',
-      one: '1 skipped',
+      other: '$count more photos and videos',
+      one: '$count more photo or video',
     );
     return '$_temp0';
   }
@@ -19843,17 +21015,6 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: 'Tag $count photos',
       one: 'Tag 1 photo',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String marineLife_tagPicker_tagged(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Tagged $count photos',
-      one: 'Tagged 1 photo',
     );
     return '$_temp0';
   }
@@ -19968,6 +21129,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_retry => 'Retry';
+
+  @override
+  String get marineLife_speciesPage_headerSpecies => 'Species';
+
+  @override
+  String marineLife_speciesPage_headerNewIn(String year) {
+    return 'New in $year';
+  }
+
+  @override
+  String get marineLife_speciesPage_headerGrowth => 'Life list growth';
+
+  @override
+  String get marineLife_speciesPage_lifeListTitle => 'Life list';
+
+  @override
+  String get marineLife_speciesPage_newestAdditions => 'Newest additions';
+
+  @override
+  String marineLife_speciesPage_withoutPhoto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count without a photo',
+      one: '$count without a photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_speciesPage_groupByTooltip => 'Group by';
+
+  @override
+  String get marineLife_speciesPage_groupBy_none => 'No grouping';
+
+  @override
+  String get marineLife_speciesPage_groupBy_firstSeen => 'Year first seen';
+
+  @override
+  String get marineLife_speciesPage_groupBy_trip => 'Trip';
+
+  @override
+  String get marineLife_speciesPage_groupBy_site => 'Site';
+
+  @override
+  String get marineLife_speciesPage_groupBy_noneShort => 'None';
+
+  @override
+  String marineLife_speciesPage_sortLabel(String value) {
+    return 'Sort: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_groupLabel(String value) {
+    return 'Group: $value';
+  }
+
+  @override
+  String marineLife_speciesPage_lifeListLine(
+    int count,
+    String species,
+    String year,
+  ) {
+    return '$species · $count new in $year';
+  }
+
+  @override
+  String get marineLife_speciesPage_noTrip => 'No trip';
+
+  @override
+  String get marineLife_speciesPage_noSite => 'No site';
+
+  @override
+  String get marineLife_speciesPage_showList => 'Show as list';
+
+  @override
+  String get marineLife_speciesPage_showCards => 'Show as cards';
+
+  @override
+  String get marineLife_speciesPage_practiceTooltip =>
+      'Practice naming species';
+
+  @override
+  String get marineLife_speciesPage_firstSeenHere => 'First seen here';
+
+  @override
+  String get marineLife_rarity_new => 'New';
+
+  @override
+  String get marineLife_rarity_seenOnce => 'Seen once';
+
+  @override
+  String get marineLife_rarity_notSeenLately => 'Not seen lately';
+
+  @override
+  String get marineLife_rarity_mastered => 'Mastered';
+
+  @override
+  String get marineLife_practice_title => 'ID practice';
+
+  @override
+  String get marineLife_practice_notEnough =>
+      'Practice needs at least 4 species with a confirmed photo crop. Tag and confirm photos of the species you have seen, then come back.';
+
+  @override
+  String get marineLife_practice_back => 'Back to species';
+
+  @override
+  String marineLife_practice_progress(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get marineLife_practice_question => 'Which species is this?';
+
+  @override
+  String get marineLife_practice_scientificNames => 'Scientific names';
+
+  @override
+  String get marineLife_practice_right => 'Right';
+
+  @override
+  String marineLife_practice_wrong(String name) {
+    return 'Not quite: it was $name';
+  }
+
+  @override
+  String get marineLife_practice_next => 'Next';
+
+  @override
+  String get marineLife_practice_finish => 'See results';
+
+  @override
+  String marineLife_practice_score(int right, int total) {
+    return '$right of $total right';
+  }
+
+  @override
+  String get marineLife_practice_missedTitle => 'To practise again';
+
+  @override
+  String get marineLife_practice_again => 'Practise again';
+
+  @override
+  String get marineLife_practice_done => 'Done';
 
   @override
   String get speciesMap_title => 'Species Map';
@@ -20177,6 +21483,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_speciesDetail_showFewer => 'Show fewer';
 
   @override
+  String get marineLife_speciesDetail_descriptionMore => 'Show more';
+
+  @override
+  String get marineLife_speciesDetail_descriptionLess => 'Show less';
+
+  @override
   String get marineLife_speciesDetail_unknownSite => 'Unknown site';
 
   @override
@@ -20263,12 +21575,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String media_diveMediaSection_unlinkSelectedTitle(int count) {
-    return 'Unlink $count items?';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return 'Unlink $_temp0?';
   }
 
   @override
   String media_library_unlinkConfirmTitle(int count) {
-    return 'Unlink $count items?';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return 'Unlink $_temp0?';
   }
 
   @override
@@ -20286,9 +21610,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count of these have a caption or favorite saved in Submersion, and those details are lost.',
+          '$count of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.',
       one:
-          '1 of these has a caption or favorite saved in Submersion, and those details are lost.',
+          '1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.',
     );
     return '$_temp0';
   }
@@ -20341,20 +21665,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get media_siteAttachment_moreOptions => 'More options';
-
-  @override
-  String media_siteAttachment_pageCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count pages',
-      one: '$count page',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String media_siteAttachment_saveError(Object error) {
     return 'Couldn\'t save: $error';
   }
@@ -20400,14 +21710,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'No maps, photos, or documents attached to this site';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Dive photo';
+  String get media_siteMediaSection_divePhotoLabel => 'Dive photo or video';
 
   @override
-  String get media_siteDivePhotos_title => 'Photos from dives';
+  String get media_siteDivePhotos_title => 'Media from dives';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Photos from dives ($count)';
+    return 'Media from dives ($count)';
   }
 
   @override
@@ -20418,7 +21728,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String media_siteMediaSection_unlinkSelectedTitle(int count) {
-    return 'Unlink $count items?';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return 'Unlink $_temp0?';
   }
 
   @override
@@ -20569,6 +21885,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String media_import_linkedExisting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count already in your library: linked',
+      one: 'Already in your library: linked',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String media_import_importingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -20608,6 +21935,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_photoPicker_tab_url => 'URL';
+
+  @override
+  String get media_photoPicker_feedElsewhereHint =>
+      'To add a feed of photos, use Import on the Media screen.';
+
+  @override
+  String get media_photoPicker_galleryOnlyHint =>
+      'To add files or links, use Import on the Media screen.';
+
+  @override
+  String get media_photoPicker_galleryOnlyLinksHint =>
+      'To add links, use Import on the Media screen.';
 
   @override
   String get media_photoPicker_clearSelectionButton => 'Clear';
@@ -20816,6 +22155,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'Put all on a site';
+
+  @override
+  String get media_photoPicker_files_allUnplaced => 'Keep all without a place';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip => 'Add to this dive';
 
   @override
@@ -20937,7 +22282,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_perdixOverlay_labelStop => 'STOP';
 
   @override
-  String get media_perdixOverlay_labelTank => 'TANK';
+  String get media_perdixOverlay_labelTank => 'CYL';
+
+  @override
+  String get media_perdixOverlay_labelCylinders => 'CYLINDERS';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'LEFT';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'RIGHT';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
 
   @override
   String get media_perdixOverlay_labelTemp => 'TEMP';
@@ -21095,6 +22455,98 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preparing the video stopped when Submersion went into the background. Share again to start over.';
 
   @override
+  String get media_overlayExport_action => 'Export with overlays';
+
+  @override
+  String get media_overlayExport_layers => 'Layers';
+
+  @override
+  String get media_overlayExport_layerFace => 'Dive computer';
+
+  @override
+  String get media_overlayExport_layerProfile => 'Dive profile';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'Species names';
+
+  @override
+  String get media_overlayExport_size => 'Overlay size';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'Small';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'Medium';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'Large';
+
+  @override
+  String get media_overlayExport_resolution => 'Resolution';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'Original';
+
+  @override
+  String get media_overlayExport_save => 'Save';
+
+  @override
+  String get media_overlayExport_share => 'Share';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'No dive linked';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned =>
+      'Not matched to the dive profile';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'No dive profile';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed =>
+      'Not analysed for species';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'No species named';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return 'Scanned $done of $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'Video export isn\'t available on Linux';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'Exported: $exported. Skipped: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'Saved';
+
+  @override
+  String get media_overlayExport_saveFailed =>
+      'Couldn\'t save the export. Try again.';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'Couldn\'t export: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'Drag the dive computer or the profile to move it';
+
+  @override
+  String get media_overlayExport_previewPosition => 'Preview position';
+
+  @override
+  String get media_overlayExport_nothing => 'Nothing here can be exported';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'Failed to write metadata';
 
@@ -21110,9 +22562,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_photoViewer_noPhotosAvailable => 'No photos available';
 
   @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'No photos or videos available';
+
+  @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
     return '$current / $total';
   }
+
+  @override
+  String get media_viewer_playOriginal => 'Play original';
+
+  @override
+  String get media_viewer_playMotion => 'Play motion';
+
+  @override
+  String get media_viewer_motionUnplayable =>
+      'This device cannot play the motion of this photo';
+
+  @override
+  String media_subscriptionBanner_message(
+    int count,
+    String name,
+    String error,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count photo subscriptions could not be updated, among them \"$name\": $error',
+      one: 'Photo subscription \"$name\" could not be updated: $error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_subscriptionBanner_open => 'Open';
+
+  @override
+  String media_pollInterval_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_pollInterval_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_pollInterval_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_sharePassword_title => 'Share password';
+
+  @override
+  String get media_sharePassword_needed =>
+      'This Synology Photos share needs its password.';
+
+  @override
+  String get media_sharePassword_rejected =>
+      'The share did not accept the password. Enter it again.';
+
+  @override
+  String get media_sharePassword_field => 'Password';
+
+  @override
+  String get media_sharePassword_save => 'Save and fetch';
+
+  @override
+  String get media_sharePassword_keychainNote =>
+      'It is kept in this device\'s keychain and never synced.';
+
+  @override
+  String get media_sharePassword_formSave => 'Save password and fetch';
+
+  @override
+  String get media_pollInterval_checkEvery => 'Check every';
+
+  @override
+  String get media_sharePassword_rejectedStatus =>
+      'The share did not accept the saved password.';
 
   @override
   String get media_photoViewer_playPauseVideoLabel => 'Play or pause video';
@@ -21122,6 +22671,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_photoViewer_seekVideoLabel => 'Seek video position';
+
+  @override
+  String get media_photoViewer_muteVideoLabel => 'Mute video';
+
+  @override
+  String get media_photoViewer_unmuteVideoLabel => 'Unmute video';
+
+  @override
+  String get media_photoViewer_videoVolumeLabel => 'Video volume';
 
   @override
   String get media_photoViewer_shareTooltip => 'Share photo';
@@ -21200,6 +22758,23 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get media_scanResults_offDiveTitle => 'Not during a dive';
+
+  @override
+  String get media_scanResults_offDiveSubtitle => 'Kept on the trip itself';
+
+  @override
+  String media_scanResults_moveSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count trip photos to this dive',
+      one: 'Move $count trip photo to this dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get media_scanResults_noPhotosFound => 'No photos found';
 
   @override
@@ -21207,11 +22782,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_scanResults_unknownSite => 'Unknown site';
-
-  @override
-  String media_scanResults_unmatchedWarning(Object count) {
-    return '$count photos could not be matched to any dive (taken outside dive times)';
-  }
 
   @override
   String get media_unavailablePlaceholder_fileNotFound => 'File not found';
@@ -21285,6 +22855,304 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_courses => 'Courses';
 
   @override
+  String get nav_reference => 'Reference';
+
+  @override
+  String get training_reference_handSignals_title => 'Hand signals';
+
+  @override
+  String get training_reference_handSignals_subtitle =>
+      'Underwater, at the surface and with a light';
+
+  @override
+  String get training_reference_pickTopic => 'Choose a topic to read it.';
+
+  @override
+  String get training_signals_briefingNote =>
+      'Signals vary between agencies and regions. Agree on them with your buddy at the briefing.';
+
+  @override
+  String get training_signals_credit =>
+      'Illustrations: Peter Southwood and Thomei08 via Wikimedia Commons, and Submersion contributors. CC BY-SA 3.0.';
+
+  @override
+  String get training_signals_group_basics => 'Basics';
+
+  @override
+  String get training_signals_group_air => 'Air';
+
+  @override
+  String get training_signals_group_buddy => 'Buddy and direction';
+
+  @override
+  String get training_signals_group_problems => 'Problems';
+
+  @override
+  String get training_signals_group_surface => 'At the surface';
+
+  @override
+  String get training_signals_group_light => 'Light signals';
+
+  @override
+  String get training_signals_ok_name => 'OK';
+
+  @override
+  String get training_signals_ok_how =>
+      'Join thumb and index finger in a ring, other fingers straight.';
+
+  @override
+  String get training_signals_ok_means =>
+      'Are you OK? Or, as a reply: I\'m OK.';
+
+  @override
+  String get training_signals_problem_name => 'Problem';
+
+  @override
+  String get training_signals_problem_how =>
+      'Hold a flat hand palm down, fingers apart, and rock it from side to side.';
+
+  @override
+  String get training_signals_problem_means =>
+      'Something is wrong. Point at the problem if you can.';
+
+  @override
+  String get training_signals_up_name => 'Up';
+
+  @override
+  String get training_signals_up_how =>
+      'Make a fist with the thumb pointing up.';
+
+  @override
+  String get training_signals_up_means => 'Go up, or end the dive.';
+
+  @override
+  String get training_signals_down_name => 'Down';
+
+  @override
+  String get training_signals_down_how =>
+      'Make a fist with the thumb pointing down.';
+
+  @override
+  String get training_signals_down_means => 'Go down.';
+
+  @override
+  String get training_signals_stop_name => 'Stop';
+
+  @override
+  String get training_signals_stop_how =>
+      'Hold up a flat hand, fingers together, palm towards your buddy.';
+
+  @override
+  String get training_signals_stop_means => 'Stop, or hold where you are.';
+
+  @override
+  String get training_signals_slowDown_name => 'Slow down';
+
+  @override
+  String get training_signals_slowDown_how =>
+      'Move a flat hand, palm down, slowly up and down.';
+
+  @override
+  String get training_signals_slowDown_means =>
+      'Slow down, take it easy, relax.';
+
+  @override
+  String get training_signals_levelOff_name => 'Level off';
+
+  @override
+  String get training_signals_levelOff_how =>
+      'Move a flat hand, palm down and fingers spread, slowly from side to side.';
+
+  @override
+  String get training_signals_levelOff_means => 'Stay at this depth.';
+
+  @override
+  String get training_signals_lowOnAir_name => 'Low on air';
+
+  @override
+  String get training_signals_lowOnAir_how =>
+      'Hold up a clenched fist, steady, palm side forward.';
+
+  @override
+  String get training_signals_lowOnAir_means =>
+      'I\'m low on gas, or on reserve.';
+
+  @override
+  String get training_signals_outOfAir_name => 'Out of air';
+
+  @override
+  String get training_signals_outOfAir_how =>
+      'Draw a flat hand across your throat.';
+
+  @override
+  String get training_signals_outOfAir_means => 'I\'m out of air. Emergency.';
+
+  @override
+  String get training_signals_shareAir_name => 'Share air';
+
+  @override
+  String get training_signals_shareAir_how =>
+      'Point to your mouth with fingers and thumb together, moving the hand to and fro.';
+
+  @override
+  String get training_signals_shareAir_means => 'Give me air now.';
+
+  @override
+  String get training_signals_checkGas_name => 'Check your gas';
+
+  @override
+  String get training_signals_checkGas_how =>
+      'Hold one hand flat, palm up, and lay two fingers of the other hand across it.';
+
+  @override
+  String get training_signals_checkGas_means =>
+      'How much gas do you have left?';
+
+  @override
+  String get training_signals_stayTogether_name => 'Stay together';
+
+  @override
+  String get training_signals_stayTogether_how =>
+      'Hold both index fingers side by side, touching.';
+
+  @override
+  String get training_signals_stayTogether_means => 'Stay with your buddy.';
+
+  @override
+  String get training_signals_followMe_name => 'Follow me';
+
+  @override
+  String get training_signals_followMe_how =>
+      'Point the way with your index finger.';
+
+  @override
+  String get training_signals_followMe_means => 'Follow me in this direction.';
+
+  @override
+  String get training_signals_look_name => 'Look';
+
+  @override
+  String get training_signals_look_how =>
+      'Point two fingers at your eyes, then at what to see.';
+
+  @override
+  String get training_signals_look_means => 'Look at that.';
+
+  @override
+  String get training_signals_turnAround_name => 'Turn around';
+
+  @override
+  String get training_signals_turnAround_how =>
+      'Raise your index finger and circle it.';
+
+  @override
+  String get training_signals_turnAround_means => 'Turn around, or head back.';
+
+  @override
+  String get training_signals_earProblem_name => 'Ear problem';
+
+  @override
+  String get training_signals_earProblem_how => 'Point at your ear.';
+
+  @override
+  String get training_signals_earProblem_means => 'I can\'t clear this ear.';
+
+  @override
+  String get training_signals_cramp_name => 'Cramp';
+
+  @override
+  String get training_signals_cramp_how =>
+      'Clench and open your fist, then point at the cramp.';
+
+  @override
+  String get training_signals_cramp_means => 'I have a cramp.';
+
+  @override
+  String get training_signals_cold_name => 'Cold';
+
+  @override
+  String get training_signals_cold_how =>
+      'Cross your arms and rub your upper arms.';
+
+  @override
+  String get training_signals_cold_means => 'I\'m cold.';
+
+  @override
+  String get training_signals_dizzy_name => 'Dizzy';
+
+  @override
+  String get training_signals_dizzy_how =>
+      'Circle your index finger beside your head.';
+
+  @override
+  String get training_signals_dizzy_means => 'I feel dizzy.';
+
+  @override
+  String get training_signals_surfaceOkHead_name => 'OK, hand on head';
+
+  @override
+  String get training_signals_surfaceOkHead_how =>
+      'Touch the top of your head with one hand, elbow out to the side.';
+
+  @override
+  String get training_signals_surfaceOkHead_means =>
+      'I\'m OK. Seen from further away than the hand signal.';
+
+  @override
+  String get training_signals_surfaceOkArms_name => 'OK, both arms';
+
+  @override
+  String get training_signals_surfaceOkArms_how =>
+      'Join both hands above your head in a large ring.';
+
+  @override
+  String get training_signals_surfaceOkArms_means =>
+      'I\'m OK. Seen from far away, such as from the boat.';
+
+  @override
+  String get training_signals_surfaceDistress_name => 'Help';
+
+  @override
+  String get training_signals_surfaceDistress_how =>
+      'Wave one or both arms in a wide arc.';
+
+  @override
+  String get training_signals_surfaceDistress_means =>
+      'Emergency. Come and get me now.';
+
+  @override
+  String get training_signals_lightOk_name => 'OK with a light';
+
+  @override
+  String get training_signals_lightOk_how =>
+      'Draw a slow circle with the beam on the bottom.';
+
+  @override
+  String get training_signals_lightOk_means =>
+      'Are you OK? Or, as a reply: I\'m OK.';
+
+  @override
+  String get training_signals_lightAttention_name => 'Attention';
+
+  @override
+  String get training_signals_lightAttention_how =>
+      'Move the beam slowly from side to side.';
+
+  @override
+  String get training_signals_lightAttention_means =>
+      'Look at me, or look here.';
+
+  @override
+  String get training_signals_lightEmergency_name => 'Emergency';
+
+  @override
+  String get training_signals_lightEmergency_how =>
+      'Rapidly move the beam from side to side until your buddy looks, then point it away from their eyes.';
+
+  @override
+  String get training_signals_lightEmergency_means => 'I need help now.';
+
+  @override
   String get nav_diveCenters => 'Dive Centers';
 
   @override
@@ -21349,7 +23217,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_import_review_chooseDive => 'Choose dive';
 
   @override
+  String get media_import_review_keepUnplaced => 'Keep without a place';
+
+  @override
+  String get media_import_review_unplaced =>
+      'Keep in the library, no dive or site';
+
+  @override
+  String get media_import_review_allOnSite => 'Put the rest on a site';
+
+  @override
+  String get media_import_review_allUnplaced => 'Keep the rest without a place';
+
+  @override
   String get media_console_sources => 'Sources';
+
+  @override
+  String get media_console_identify => 'Identify species';
+
+  @override
+  String get media_identify_notKeptBanner =>
+      'Not in your library. Nothing is kept unless you keep it.';
+
+  @override
+  String get media_identify_keep => 'Keep';
+
+  @override
+  String get media_identify_kept => 'Kept in your library';
+
+  @override
+  String get media_identify_leaveTitle => 'Leave without keeping?';
+
+  @override
+  String get media_identify_leaveBody =>
+      'The species you chose on files you have not kept will be lost.';
+
+  @override
+  String get media_identify_leave => 'Leave';
+
+  @override
+  String get media_identify_keepTitle => 'Keep in your library';
+
+  @override
+  String get media_identify_keepOnDive => 'Put on a dive';
+
+  @override
+  String get media_identify_keepOnSite => 'Put on a site';
+
+  @override
+  String get media_identify_keepUnplaced => 'Keep without a place';
+
+  @override
+  String get media_identify_keepThis => 'This file';
+
+  @override
+  String get media_identify_keepAll => 'All files not kept yet';
+
+  @override
+  String get media_identify_cameraTitle => 'Identify';
+
+  @override
+  String get media_identify_photo => 'Photo';
+
+  @override
+  String get media_identify_video => 'Video';
+
+  @override
+  String get media_identify_namesOn => 'Names';
+
+  @override
+  String get media_identify_noLocation =>
+      'Suggestions only, from anywhere: your location is not used.';
+
+  @override
+  String get media_identify_namesPaused =>
+      'Names paused: the device is low on memory.';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'Submersion can\'t use the camera. Allow camera access in Settings, or pick files instead.';
+
+  @override
+  String get media_identify_pickFiles => 'Pick files';
+
+  @override
+  String get media_identify_takePhoto => 'Take photo';
+
+  @override
+  String get media_identify_record => 'Record';
+
+  @override
+  String get media_identify_stop => 'Stop';
+
+  @override
+  String get media_identify_captures => 'Photos and clips taken';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return '$name could not be kept';
+  }
 
   @override
   String get media_sources_browseHeader => 'Browse by source';
@@ -21371,6 +23337,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_sources_neverScanned => 'Never scanned';
+
+  @override
+  String get media_sources_removeFolderTitle => 'Stop watching this folder?';
+
+  @override
+  String media_sources_removeFolderBody(String folder) {
+    return 'Submersion forgets the files it found in $folder, so missing photos are no longer looked for there. No photo or file is deleted.';
+  }
 
   @override
   String get media_source_gallery => 'Photo library';
@@ -21416,6 +23390,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_smartAlbum_delete => 'Delete album';
+
+  @override
+  String media_smartAlbum_deleteConfirmTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get media_smartAlbum_deleteConfirmBody =>
+      'Only the saved filter goes. No photos or videos change.';
 
   @override
   String get media_smartAlbum_deleteFailed => 'Could not delete album';
@@ -21617,6 +23600,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_divePicker_search => 'Search dives';
 
   @override
+  String media_library_moveConfirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '$count item',
+    );
+    return 'Move $_temp0?';
+  }
+
+  @override
+  String media_library_moveConfirmBody(int count, String dive) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The items move to $dive, off any dive they are on now.',
+      one: 'The item moves to $dive, off any dive it is on now.',
+    );
+    return '$_temp0 Site and gear links stay as they are.';
+  }
+
+  @override
+  String get media_library_moveConfirmAction => 'Move';
+
+  @override
+  String get media_library_moveDiveOpenHint =>
+      'A dive in this move is open for editing. Save, cancel or lock it, then try again.';
+
+  @override
+  String get media_library_moveFailed => 'Could not move the items';
+
+  @override
+  String get media_library_unlinkFailed => 'Could not unlink the items';
+
+  @override
+  String media_library_moveDiveName(String label, String date) {
+    return '$label, $date';
+  }
+
+  @override
   String get media_library_moveToDive => 'Move to dive';
 
   @override
@@ -21629,7 +23652,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_library_sectionSitePictures => 'Site pictures';
 
   @override
+  String get media_library_sectionTripPictures => 'Trip pictures';
+
+  @override
   String get media_library_sectionEquipmentPictures => 'Equipment pictures';
+
+  @override
+  String get media_library_sectionDiveCenterPictures => 'Dive center pictures';
 
   @override
   String get media_library_diveHeaderHint => 'Open this dive';
@@ -21648,13 +23677,32 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String media_library_diveCenterHeader(String name) {
+    return 'Dive center: $name';
+  }
+
+  @override
   String get media_library_siteHeaderHint => 'Open this site';
+
+  @override
+  String media_library_tripHeader(String name) {
+    return 'Trip: $name';
+  }
+
+  @override
+  String get media_library_tripHeaderHint => 'Open this trip';
 
   @override
   String get media_library_equipmentHeaderHint => 'Open this equipment';
 
   @override
+  String get media_library_diveCenterHeaderHint => 'Open this dive center';
+
+  @override
   String get media_library_untitledEquipment => 'Untitled equipment';
+
+  @override
+  String get media_library_untitledDiveCenter => 'Untitled dive center';
 
   @override
   String get media_library_viewMode_byDive => 'By dive';
@@ -21751,6 +23799,67 @@ class AppLocalizationsEn extends AppLocalizations {
       'Moved to another dive since you unlocked it. Cancel, then unlock it again.';
 
   @override
+  String get media_viewer_unlinkFromDive => 'Unlink from dive';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'Unlink from site';
+
+  @override
+  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Will be unlinked from this dive center when you save';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Unlink from dive center';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'Unlink from gear';
+
+  @override
+  String get media_viewer_unlink => 'Unlink';
+
+  @override
+  String get media_viewer_unlinkHeldDive =>
+      'Will be unlinked from this dive when you save';
+
+  @override
+  String get media_viewer_unlinkHeldSite =>
+      'Will be unlinked from this site when you save';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Will be unlinked from this trip when you save';
+
+  @override
+  String get media_viewer_unlinkHeldGear =>
+      'Will be unlinked from this gear item when you save';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary =>
+      'Will be removed from your library when you save';
+
+  @override
+  String get media_viewer_unlinkUndo => 'Undo';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive site or gear item still uses it. Your original file is not affected.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or gear item still uses it. Your original file is not affected.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or dive site still uses it. Your original file is not affected.';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       'The file you located has changed or moved since. Locate it again, or cancel.';
 
@@ -21824,11 +23933,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nav_search => 'Search';
 
   @override
-  String plannerCanvas_bailout_available(String liters) {
-    return 'Available $liters';
-  }
-
-  @override
   String get plannerCanvas_bailout_insufficient =>
       'Bailout gas insufficient for the worst case';
 
@@ -21839,6 +23943,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String plannerCanvas_bailout_required(String liters) {
     return 'Required $liters';
   }
+
+  @override
+  String plannerCanvas_issue_bailoutReserve(String threshold) {
+    return 'Bailout cylinder below $threshold reserve in the worst case';
+  }
+
+  @override
+  String get plannerCanvas_issue_bailoutGasOut =>
+      'Bailout cylinder runs empty in the worst case';
+
+  @override
+  String plannerCanvas_bailout_usableOfTotal(String usable, String total) {
+    return 'Usable $usable (total $total)';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_title => 'Bailout gas';
+
+  @override
+  String get plannerCanvas_bailoutInfo_summary =>
+      'Whether the bailout gas suffices is checked for each cylinder: even when the sum fits, one cylinder can fall below the reserve. It is then marked red and listed under warnings.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_requiredTerm => 'Required';
+
+  @override
+  String get plannerCanvas_bailoutInfo_required =>
+      'The gas the emergency ascent needs in the worst case: the loop fails at the worst moment, then the hypercapnia phase (if enabled) and the open-circuit ascent at the stressed breathing rate, decompression stops included.';
+
+  @override
+  String get plannerCanvas_bailoutInfo_usableTerm => 'Usable';
+
+  @override
+  String plannerCanvas_bailoutInfo_usable(String reserve) {
+    return 'The content of all bailout cylinders less the $reserve reserve in each (Setup, Gas, Reserve).';
+  }
+
+  @override
+  String get plannerCanvas_bailoutInfo_totalTerm => 'Total';
+
+  @override
+  String get plannerCanvas_bailoutInfo_total =>
+      'The full content of all bailout cylinders, down to empty.';
 
   @override
   String get plannerCanvas_bailout_title => 'Bailout (open circuit)';
@@ -21861,6 +24008,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannerCanvas_ccr_switchDepth => 'Setpoint switch depth';
+
+  @override
+  String get plannerCanvas_ccr_switchDepthOffNote =>
+      'No switch by depth: low setpoint throughout';
 
   @override
   String get plannerCanvas_pscr_ratio => 'pSCR ratio';
@@ -22200,7 +24351,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plannerSeries_fillAll => 'Fill all tanks';
+  String get plannerSeries_fillAll => 'Fill all cylinders';
 
   @override
   String get plannerSeries_createPlannedDive => 'Create planned dive';
@@ -22343,6 +24494,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value over the $limit limit for this diving day';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'Highest daily ESOT allows only $allowed diving days in a run';
+  }
+
+  @override
   String plannerCanvas_issue_gasDensityHigh(String value) {
     return 'Gas density $value g/L over recommended limit';
   }
@@ -22457,6 +24618,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Could not be calculated';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Deco zone from $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'No decompression required';
 
   @override
@@ -22499,14 +24665,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerCanvas_chartMode_bailout => 'Bailout';
 
   @override
-  String get plannerCanvas_chartMode_ccr => 'CCR';
-
-  @override
-  String get plannerCanvas_chartMode_scr => 'SCR';
-
-  @override
   String plannerCanvas_scrub_tts(String minutes) {
     return 'TTS $minutes′';
+  }
+
+  @override
+  String get plannerCanvas_rmvPhase_problemSolving => 'Problem solving';
+
+  @override
+  String get plannerCanvas_rmvPhase_hypercapnia => 'Hypercapnia';
+
+  @override
+  String get plannerCanvas_rmvPhase_stressed => 'Stressed';
+
+  @override
+  String get plannerCanvas_rmvPhase_deco => 'Deco';
+
+  @override
+  String plannerCanvas_scrub_rmv(String phase, String rate) {
+    return '$phase $rate';
   }
 
   @override
@@ -22583,6 +24760,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerCanvas_turnRule_none => 'None';
 
   @override
+  String get plannerCanvas_turnRule_quarters => 'Quarters';
+
+  @override
+  String get plannerCanvas_turnRule_sixths => 'Sixths';
+
+  @override
   String get plannerCanvas_turnRule_thirds => 'Thirds';
 
   @override
@@ -22631,6 +24814,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planning_card_weightCalculator_title => 'Weight Calculator';
 
   @override
+  String get planning_card_trimCalculator_title => 'Trim Calculator';
+
+  @override
+  String get planning_card_trimCalculator_subtitle =>
+      'How your lead and gear balance you';
+
+  @override
   String get planning_info_disclaimer =>
       'These tools are for planning purposes only. Always verify calculations and follow your dive training.';
 
@@ -22651,6 +24841,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Profile shows buoyancy';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Profile shows deco zone';
+
+  @override
+  String get settings_conflict_field_defaultShowTrim => 'Profile shows trim';
 
   @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
@@ -22676,6 +24873,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planning_summary_savedPlans => 'Saved plans';
+
+  @override
+  String get planning_summary_deleteChanged =>
+      'These plans changed in the meantime, so nothing was deleted. Check them and try again.';
 
   @override
   String get planning_summary_noPlans => 'No saved plans yet';
@@ -23048,6 +25249,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'A gas switch broke the rule of fifths';
 
   @override
+  String get safetySettings_rule_gasSharing => 'Gas sharing';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Gave gas to a buddy for $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Breathed a buddy\'s gas for $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x usual gas use';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'cylinder not used';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team\'s gas. The review finds it when two diver profiles logged the same dive with cylinder pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth.';
+
+  @override
   String get safetySettings_rule_highSurfaceGf =>
       'High surfacing gradient factor';
 
@@ -23179,18 +25405,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Coordinates copied to clipboard';
 
   @override
-  String get diveDetailSection_weights_name => 'Weights';
+  String get diveDetailSection_weights_name => 'Weights and buoyancy';
 
   @override
   String get diveDetailSection_weights_description =>
-      'Weight breakdown, total weight';
+      'Weights carried, buoyancy through the dive, lead for next time, ditchable weight';
 
   @override
   String get diveDetailSection_buoyancy_name => 'Buoyancy';
-
-  @override
-  String get diveDetailSection_buoyancy_description =>
-      'Buoyancy through the dive, lead for next time, ditchable weight';
 
   @override
   String buoyancy_verdictBuoyant(String depth, String amount) {
@@ -23234,13 +25456,472 @@ class AppLocalizationsEn extends AppLocalizations {
   String get buoyancy_minDitchable => 'Min ditchable weight';
 
   @override
+  String get trim_card_caption =>
+      'For the safety-stop check, with the gas left then. The tilt pictures the pull, not an angle.';
+
+  @override
+  String get trim_card_openCalculator => 'Check trim';
+
+  @override
+  String get trim_calculator_changeDive => 'Change dive';
+
+  @override
+  String get trim_calculator_pickDive => 'Choose a dive';
+
+  @override
+  String get trim_calculator_searchDives => 'Search dives';
+
+  @override
+  String trim_calculator_noMatches(String query) {
+    return 'No dives match \"$query\"';
+  }
+
+  @override
+  String get trim_calculator_noDives =>
+      'Log a dive to check its trim. The calculator opens on your latest dive.';
+
+  @override
+  String get trim_calculator_cannotModel =>
+      'This dive has no cylinders or exposure suit, so its trim can\'t be worked out. Choose another dive.';
+
+  @override
+  String get trim_calculator_diveMissing =>
+      'That dive is no longer in your log. Choose another dive.';
+
+  @override
+  String get trim_tryout_arms => 'Arms';
+
+  @override
+  String get trim_tryout_armsSides => 'At your sides';
+
+  @override
+  String get trim_tryout_armsAhead => 'Reaching ahead';
+
+  @override
+  String get trim_tryout_knees => 'Knees';
+
+  @override
+  String get trim_tryout_kneesStraight => 'Straight';
+
+  @override
+  String get trim_tryout_tankHeight => 'Cylinder height';
+
+  @override
+  String get trim_tryout_tankAsLogged => 'As logged';
+
+  @override
+  String trim_tryout_tankShiftUp(String distance) {
+    return '$distance up';
+  }
+
+  @override
+  String trim_tryout_tankShiftDown(String distance) {
+    return '$distance down';
+  }
+
+  @override
+  String get trim_tryout_time => 'Time';
+
+  @override
+  String get trim_tryout_addTestItem => 'Add test item';
+
+  @override
+  String get trim_tryout_testName => 'Name';
+
+  @override
+  String get trim_tryout_nameRequired => 'Enter a name';
+
+  @override
+  String get trim_tryout_reset => 'Reset';
+
+  @override
+  String get trim_bar_changed => 'Changed';
+
+  @override
+  String trim_tryout_testWeight(String unit) {
+    return 'Weight ($unit)';
+  }
+
+  @override
+  String trim_tryout_weightRange(String min, String max) {
+    return 'Enter a weight from $min to $max';
+  }
+
+  @override
+  String trim_tryout_timeLabel(String time, String depth) {
+    return '$time, $depth';
+  }
+
+  @override
+  String trim_tryout_moments(String pitch, String roll) {
+    return 'Pitch $pitch, roll $roll';
+  }
+
+  @override
+  String get trim_fixes_title => 'What would level you';
+
+  @override
+  String get trim_fix_apply => 'Apply';
+
+  @override
+  String get trim_level_noFix => 'Nothing simple would level you';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Level me: $count fixes',
+      one: 'Level me: 1 fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_fix_lessLead(String weight) {
+    return 'Carry $weight less lead';
+  }
+
+  @override
+  String trim_fix_tankUp(String distance) {
+    return 'Slide the cylinder $distance up the band';
+  }
+
+  @override
+  String trim_fix_tankDown(String distance) {
+    return 'Slide the cylinder $distance down the band';
+  }
+
+  @override
+  String get trim_fix_lighterFins => 'Lighter fins, near neutral in the water';
+
+  @override
+  String trim_fix_heavierFins(String weight) {
+    return 'Heavier fins, about $weight a pair';
+  }
+
+  @override
+  String trim_fix_moveLead(String weight, String from, String to) {
+    return 'Move $weight of lead from $from to $to';
+  }
+
+  @override
+  String trim_fix_moveLeftToRight(String weight) {
+    return 'Move $weight of lead from your left side to your right';
+  }
+
+  @override
+  String trim_fix_moveRightToLeft(String weight) {
+    return 'Move $weight of lead from your right side to your left';
+  }
+
+  @override
+  String trim_fix_then(String verdict) {
+    return 'Then: $verdict';
+  }
+
+  @override
+  String get trim_verdict_level => 'Level';
+
+  @override
+  String get trim_verdict_slightlyFeetHeavy => 'Slightly feet-heavy';
+
+  @override
+  String get trim_verdict_feetHeavy => 'Feet-heavy';
+
+  @override
+  String get trim_verdict_slightlyHeadHeavy => 'Slightly head-heavy';
+
+  @override
+  String get trim_verdict_headHeavy => 'Head-heavy';
+
+  @override
+  String get trim_roll_slightlyLeft => 'rolls slightly left';
+
+  @override
+  String get trim_roll_left => 'rolls left';
+
+  @override
+  String get trim_roll_slightlyRight => 'rolls slightly right';
+
+  @override
+  String get trim_roll_right => 'rolls right';
+
+  @override
+  String get trim_rollReading_level => 'No roll';
+
+  @override
+  String get trim_rollReading_slightlyLeft => 'Rolls slightly left';
+
+  @override
+  String get trim_rollReading_left => 'Rolls left';
+
+  @override
+  String get trim_rollReading_slightlyRight => 'Rolls slightly right';
+
+  @override
+  String get trim_rollReading_right => 'Rolls right';
+
+  @override
+  String trim_behind_semantics(String reading) {
+    return 'From behind: $reading';
+  }
+
+  @override
+  String get trim_gauge_pitch => 'Pitch';
+
+  @override
+  String get trim_gauge_roll => 'Roll';
+
+  @override
+  String get trim_gauge_headHeavy => 'Head-heavy';
+
+  @override
+  String get trim_gauge_feetHeavy => 'Feet-heavy';
+
+  @override
+  String get trim_gauge_left => 'Left';
+
+  @override
+  String get trim_gauge_right => 'Right';
+
+  @override
+  String get trim_behind_title => 'From behind';
+
+  @override
+  String get trim_stage_tryout => 'Try-out: nothing is saved.';
+
+  @override
+  String get trim_stage_dragHint => 'Drag a weight on either diver to move it.';
+
+  @override
+  String get trim_stage_atStop => 'safety stop';
+
+  @override
+  String get trim_stage_side => 'From the side';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count light items not shown',
+      one: '1 light item not shown',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'Try an item';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more light items',
+      one: '1 more light item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Gear';
+
+  @override
+  String get trim_gear_removeTest => 'Remove this item';
+
+  @override
+  String get trim_weights_none => 'No weights yet.';
+
+  @override
+  String get trim_weights_title => 'Weights';
+
+  @override
+  String trim_lead_total(String weight) {
+    return '$weight in all';
+  }
+
+  @override
+  String trim_lead_need(String weight) {
+    return 'You need about $weight.';
+  }
+
+  @override
+  String get trim_lead_weight => 'Weight';
+
+  @override
+  String get trim_lead_carriedIn => 'Carried in';
+
+  @override
+  String get trim_lead_side => 'Side';
+
+  @override
+  String get trim_side_split => 'Split';
+
+  @override
+  String get trim_lead_add => 'Add a weight';
+
+  @override
+  String get trim_lead_remove => 'Remove this weight';
+
+  @override
+  String get trim_start_gear => 'From your gear';
+
+  @override
+  String get trim_start_dive => 'From a dive';
+
+  @override
+  String get trim_rig_heading => 'Rig';
+
+  @override
+  String trim_rig_checkedAt(String pressure) {
+    return 'Checked at the safety stop, cylinders at $pressure.';
+  }
+
+  @override
+  String get trim_rig_needCylinder => 'Add a cylinder to see your trim.';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Sinks $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Floats $weight';
+  }
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% forward';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return '$degrees° bent';
+  }
+
+  @override
+  String get trim_chip_left => 'L';
+
+  @override
+  String get trim_chip_right => 'R';
+
+  @override
+  String get trim_testItem => 'Test item';
+
+  @override
+  String get trim_spot_head => 'Head';
+
+  @override
+  String get trim_spot_mouth => 'Mouth';
+
+  @override
+  String get trim_spot_chest => 'Chest';
+
+  @override
+  String get trim_spot_chestClip => 'Chest D-ring';
+
+  @override
+  String get trim_spot_upperBack => 'Upper back';
+
+  @override
+  String get trim_spot_backTank => 'Back';
+
+  @override
+  String get trim_spot_wing => 'Wing';
+
+  @override
+  String get trim_spot_trimPockets => 'Trim pockets';
+
+  @override
+  String get trim_spot_backplate => 'Backplate';
+
+  @override
+  String get trim_spot_buttDRing => 'Butt D-ring';
+
+  @override
+  String get trim_spot_waist => 'Waist';
+
+  @override
+  String get trim_spot_hipPockets => 'Hip pockets';
+
+  @override
+  String get trim_spot_sidemount => 'Side';
+
+  @override
+  String get trim_spot_stageClip => 'Stage clips';
+
+  @override
+  String get trim_spot_console => 'Console';
+
+  @override
+  String get trim_spot_thigh => 'Thigh';
+
+  @override
+  String get trim_spot_calf => 'Calf';
+
+  @override
+  String get trim_spot_ankles => 'Ankles';
+
+  @override
+  String get trim_spot_feet => 'Feet';
+
+  @override
+  String get trim_spot_fins => 'Fins';
+
+  @override
+  String get trim_spot_hand => 'Hand';
+
+  @override
+  String get trim_spot_wrist => 'Wrist';
+
+  @override
+  String get trim_spot_cameraArm => 'Camera arm';
+
+  @override
+  String get trim_spot_floatPoint => 'Spread over the body';
+
+  @override
+  String get trim_spot_noSpot => 'No fixed spot';
+
+  @override
+  String trim_figure_summaryNoLead(String verdict) {
+    return 'Trim figure: $verdict.';
+  }
+
+  @override
+  String diveLog_detail_weight_withSide(String name, String side) {
+    return '$name ($side)';
+  }
+
+  @override
+  String trim_verdictLine(String pitch, String roll) {
+    return '$pitch, $roll';
+  }
+
+  @override
+  String trim_figure_summary(String verdict, String lead) {
+    return 'Trim figure: $verdict. Lead: $lead.';
+  }
+
+  @override
+  String trim_chip_weight(String name, String weight) {
+    return '$name $weight';
+  }
+
+  @override
+  String get trim_chip_note => 'spot not known';
+
+  @override
   String get buoyancy_ditchWarning => 'More than you can ditch';
 
   @override
   String get buoyancy_drysuitGas => 'Drysuit gas added';
 
   @override
-  String get buoyancy_estimatedPressures => 'Tank pressures are estimated';
+  String get buoyancy_estimatedPressures => 'Cylinder pressures are estimated';
 
   @override
   String get buoyancy_linkSuitHint =>
@@ -23252,7 +25933,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get buoyancy_tankMaterialAssumedHint =>
-      'Tank material not set, so aluminum was assumed: set the material or pick a tank preset';
+      'Cylinder material not set, so aluminum was assumed: set the material or pick a cylinder preset';
 
   @override
   String get buoyancy_chartNet => 'Net';
@@ -23359,7 +26040,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String buoyancy_causeGas(String amount) {
-    return 'Gas breathed left the tanks $amount lighter';
+    return 'Gas breathed left the cylinders $amount lighter';
   }
 
   @override
@@ -23423,7 +26104,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveDetailSection_tanks_description =>
-      'Cylinder list, gas mixes, pressures, MOD/MND, per-tank consumption';
+      'Cylinder list, gas mixes, pressures, MOD/MND, per-cylinder consumption';
 
   @override
   String get diveDetailSection_buddies_name => 'Buddies';
@@ -23525,6 +26206,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Satellite water conditions at the site';
 
   @override
+  String get siteDetailSection_nearby_description =>
+      'Your other sites and built-in sites close by';
+
+  @override
   String get siteDetailSection_marineLife_description =>
       'Species seen at this site';
 
@@ -23534,7 +26219,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Photos from the dives logged at this site';
+      'Media from the dives logged at this site';
 
   @override
   String get siteDetailSection_tags_description => 'Tags on this site';
@@ -23555,7 +26240,126 @@ class AppLocalizationsEn extends AppLocalizations {
       'Entry and exit, parking, mooring, access notes';
 
   @override
+  String get siteDetailSection_contact_description =>
+      'Address, phone, email and website';
+
+  @override
+  String get siteDetailSection_openingHours_description =>
+      'Opening days and hours, by season';
+
+  @override
   String get siteDetailSection_notes_description => 'Your notes about the site';
+
+  @override
+  String get equipmentDetailSection_manufacturer_description =>
+      'Product, manual and support pages from the catalogue';
+
+  @override
+  String get equipmentDetailSection_firmware_description =>
+      'The firmware the item runs, and newer releases';
+
+  @override
+  String get equipmentDetailSection_divePhotos_description =>
+      'Dive photos and videos that show the item';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_name => 'Usage and sharing';
+
+  @override
+  String get settings_equipmentDetailSections_title =>
+      'Equipment Detail Sections';
+
+  @override
+  String get settings_appearance_header_equipmentDetails => 'Equipment Details';
+
+  @override
+  String get settings_conflict_field_equipmentDetailSections =>
+      'Equipment detail sections';
+
+  @override
+  String get equipmentDetailSection_transmitter_name => 'Transmitter';
+
+  @override
+  String get equipmentDetailSection_passport_name => 'Passport';
+
+  @override
+  String get equipmentDetailSection_condition_name => 'Condition';
+
+  @override
+  String get equipmentDetailSection_diveComputer_description =>
+      'Download dives and manage the computer\'s connection';
+
+  @override
+  String get equipmentDetailSection_details_description =>
+      'Brand, model, serial number, purchase and size';
+
+  @override
+  String get equipmentDetailSection_transmitter_description =>
+      'Serial, channel and the cylinder it reports for';
+
+  @override
+  String get equipmentDetailSection_location_description =>
+      'Where the item is kept, and its recent moves';
+
+  @override
+  String get equipmentDetailSection_passport_description =>
+      'Cylinder fills and inspections, or the gear tag';
+
+  @override
+  String get equipmentDetailSection_twinSet_description =>
+      'The cylinder this one is paired with';
+
+  @override
+  String get equipmentDetailSection_serviceClocks_description =>
+      'When the next service is due';
+
+  @override
+  String get equipmentDetailSection_exposure_description =>
+      'What the item has been through on your dives';
+
+  @override
+  String get equipmentDetailSection_condition_description =>
+      'Condition findings and trends';
+
+  @override
+  String get equipmentDetailSection_childItems_description =>
+      'Cells and batteries installed in the item';
+
+  @override
+  String get equipmentDetailSection_photos_description =>
+      'Reference photos of the item';
+
+  @override
+  String get equipmentDetailSection_observations_description =>
+      'Check-ins with condition notes and photos';
+
+  @override
+  String get equipmentDetailSection_components_description =>
+      'The parts the item is assembled from';
+
+  @override
+  String get equipmentDetailSection_unitConfigurations_description =>
+      'The rebreather\'s saved configurations';
+
+  @override
+  String get equipmentDetailSection_linkedFiles_description =>
+      'Files linked before Documents existed';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_description =>
+      'Who used the item, and every share';
+
+  @override
+  String get equipmentDetailSection_serviceHistory_description =>
+      'Past services and repairs';
+
+  @override
+  String get equipmentDetailSection_notes_description =>
+      'Your notes about the item';
+
+  @override
+  String get equipmentDetailSection_documents_description =>
+      'Manuals, invoices and certificates';
 
   @override
   String get settings_siteDetailSections_title => 'Site Detail Sections';
@@ -23659,11 +26463,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_appearance_metric_computerRmv => 'RMV (computer)';
 
   @override
+  String get settings_appearance_metric_decoZone => 'Deco zone';
+
+  @override
+  String get settings_appearance_metric_trim => 'Trim';
+
+  @override
   String get settings_appearance_metric_events => 'Events';
 
   @override
   String get settings_appearance_metric_estimatedTankPressure =>
-      'Estimated Tank Pressure';
+      'Estimated Cylinder Pressure';
 
   @override
   String get settings_appearance_metric_gasDensity => 'Gas Density';
@@ -23727,15 +26537,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_appearance_pressureThresholdMarkers_subtitleFull =>
-      'Show markers when tank pressure crosses 2/3, 1/2, and 1/3 thresholds';
+      'Show markers when cylinder pressure crosses 2/3, 1/2, and 1/3 thresholds';
 
   @override
   String get settings_appearance_metricsFollowViewport =>
       'Keep overlays in view when zooming';
 
   @override
-  String get settings_appearance_metricsFollowViewport_subtitle =>
-      'Fit overlays such as NDL and ppO2 to the visible area instead of magnifying them with the depth axis';
+  String get settings_appearance_profileZoom => 'Zoom';
+
+  @override
+  String get settings_appearance_zoomTimeOnly_conflict =>
+      'Profile zoom: time only';
 
   @override
   String get settings_appearance_rightYAxisMetric => 'Right Y-axis metric';
@@ -23811,7 +26624,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_metricColors_pressureCustom =>
-      'Used on single-tank dives';
+      'Used on single-cylinder dives';
 
   @override
   String settings_metricColors_sheetTitle(String metric) {
@@ -23866,6 +26679,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_navCustomization_descriptionDesktop =>
       'Drag items to reorder the sidebar. Home always stays at the top.';
+
+  @override
+  String get settings_navCustomization_deviceOnlyNote =>
+      'Saved on this device only. Your other devices keep their own layout.';
 
   @override
   String get settings_navCustomization_scopePhone => 'Phone';
@@ -23943,7 +26760,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navShortcut_short_weighting => 'Weighting';
 
   @override
+  String get navShortcut_short_trim => 'Trim';
+
+  @override
   String get navShortcut_short_surfaceInterval => 'Surface int.';
+
+  @override
+  String get navShortcut_short_unitConverter => 'Units';
 
   @override
   String get navShortcut_short_blender => 'Blender';
@@ -24308,6 +27131,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'Library restored';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Library restored. $count shared documents could not be restored: their pages are no longer in storage.',
+      one:
+          'Library restored. $count shared document could not be restored: its pages are no longer in storage.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.';
 
@@ -24318,6 +27154,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sharedLibrary_backups_importRefused =>
       'That file is not a backup of this library.';
+
+  @override
+  String get sharedLibrary_backups_tooLarge =>
+      'That backup is too large to open, or its size could not be read.';
+
+  @override
+  String get sharedLibrary_backups_libraryTooLarge =>
+      'This library is too large to back up.';
 
   @override
   String get sharedLibrary_backups_ownersOnly => 'Only owners manage backups.';
@@ -24999,6 +27843,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'They apply automatically once this device\'s app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at $address, or wait for the next stable release.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Reload this page to receive them.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'They arrive once this site is updated to a version at least as new.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Connected to $providerName';
   }
@@ -25292,6 +28149,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Additional credentials';
 
   @override
+  String get settings_conflict_field_credentialCardNumbers =>
+      'Additional credential card numbers';
+
+  @override
   String get settings_conflict_field_advisoryKey => 'Built-in advice';
 
   @override
@@ -25347,7 +28208,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_applyDefaultTankToImports =>
-      'Default tank on imported dives';
+      'Default cylinder on imported dives';
 
   @override
   String get settings_conflict_field_ascentGasSet => 'Ascent gases';
@@ -25394,6 +28255,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_divePlanListSort => 'Saved plans sort';
+
+  @override
+  String get settings_conflict_field_suggestRegulatorFromLastDive =>
+      'Suggest regulator from last dive';
 
   @override
   String get settings_conflict_field_tripListSort => 'Trip list sort';
@@ -25444,6 +28309,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_listArrangementHlc =>
       'List arrangement record';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelHlc =>
+      'Species suggestion clock';
+
+  @override
+  String get settings_conflict_field_marineLifeNamingLevelAdopted =>
+      'Suggestion level carried over';
 
   @override
   String settings_conflict_sortValue(String field, String direction) {
@@ -25508,7 +28381,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_bookmarkRef => 'File access';
 
   @override
-  String get settings_conflict_field_bottleLabel => 'Bottle number';
+  String get settings_conflict_field_bottleLabel => 'Cylinder number';
 
   @override
   String get settings_conflict_field_buddyListViewMode => 'Buddy list view';
@@ -25562,6 +28435,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_ccrSetpointLow => 'CCR low setpoint';
+
+  @override
+  String get settings_conflict_field_ccrSetpointSwitchDepth =>
+      'Setpoint switch depth';
 
   @override
   String get settings_conflict_field_channelIndex => 'Channel';
@@ -25782,7 +28659,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowEstimatedTankPressure =>
-      'Profile shows estimated tank pressure';
+      'Profile shows estimated cylinder pressure';
 
   @override
   String get settings_conflict_field_defaultShowEvents =>
@@ -25837,7 +28714,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowPressure =>
-      'Profile shows tank pressure';
+      'Profile shows cylinder pressure';
 
   @override
   String get settings_conflict_field_defaultShowSac =>
@@ -25864,10 +28741,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Default start pressure';
 
   @override
-  String get settings_conflict_field_defaultTankPreset => 'Default tank preset';
+  String get settings_conflict_field_defaultTankPreset =>
+      'Default cylinder preset';
 
   @override
-  String get settings_conflict_field_defaultTankVolume => 'Default tank volume';
+  String get settings_conflict_field_defaultTankVolume =>
+      'Default cylinder volume';
 
   @override
   String get settings_conflict_field_defaultTtsSource =>
@@ -25980,6 +28859,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_diveDetailLayout => 'Dive detail layout';
 
   @override
+  String get settings_conflict_field_diveDetailOrderCustomised =>
+      'Dive detail card order customised';
+
+  @override
   String get settings_conflict_field_diveDetailSections =>
       'Dive detail sections';
 
@@ -26000,7 +28883,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_divePlanSegments_type => 'Segment';
 
   @override
-  String get settings_conflict_field_divePlanTanks_role => 'Tank role';
+  String get settings_conflict_field_divePlanTanks_role => 'Cylinder role';
 
   @override
   String get settings_conflict_field_diveProfileEvents_severity => 'Severity';
@@ -26158,6 +29041,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Gas switches edited by hand';
 
   @override
+  String get settings_conflict_field_handSetFields => 'Values set by hand';
+
+  @override
+  String get settings_conflict_field_removedCylinders => 'Removed cylinders';
+
+  @override
   String get settings_conflict_field_mediaTimeOffsetSeconds =>
       'Media time shift';
 
@@ -26306,7 +29195,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_hiddenTankPresetIds =>
-      'Hidden tank presets';
+      'Hidden cylinder presets';
 
   @override
   String get settings_conflict_field_highO2ThresholdPercent =>
@@ -26490,6 +29379,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_locale => 'Language';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA charts';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Seamarks';
+
+  @override
   String get settings_conflict_field_longitude => 'Longitude';
 
   @override
@@ -26524,7 +29419,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_matchConfidence => 'Match';
 
   @override
-  String get settings_conflict_field_material => 'Tank material';
+  String get settings_conflict_field_material => 'Cylinder material';
 
   @override
   String get settings_conflict_field_maxAscentRate => 'Maximum ascent rate';
@@ -26547,11 +29442,182 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSighting =>
-      'Sighting logged by the app';
+      'Sighting logged for this tag';
 
   @override
   String get settings_conflict_field_mediaSpecies_createdSpecies =>
       'Species added by the app';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_packVersion =>
+      'Model pack version';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_detectorId =>
+      'Detector';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_classifierId =>
+      'Naming model';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_locationCell =>
+      'Region cell';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_analysedAt =>
+      'Analysed';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_imageWidth =>
+      'Analysed image width';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_imageHeight =>
+      'Analysed image height';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_detectionCount =>
+      'Animals found';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_scannedMs =>
+      'Video scanned up to';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_videoDurationMs =>
+      'Video length';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_scannedRanges =>
+      'Stretches of video scanned';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_analysedBy =>
+      'Analysed on device';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_runId =>
+      'Analysis';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationRuns_namingBars =>
+      'Naming bars';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_boxX =>
+      'Box left edge';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_boxY =>
+      'Box top edge';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_boxWidth =>
+      'Box width';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_boxHeight =>
+      'Box height';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_boxPixelWidth =>
+      'Box width in pixels';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_boxPixelHeight =>
+      'Box height in pixels';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_detectorScore =>
+      'Detector score';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_openScore =>
+      'Likeness score';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_candidatesJson =>
+      'Possible species';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_locationLimited =>
+      'Limited to species nearby';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_suggestable =>
+      'Suggested';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_decision =>
+      'Decision';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_decidedSpeciesId =>
+      'Species decided';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_decidedAt =>
+      'Decided';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_claimedSpeciesId =>
+      'Species named from the picture';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_startMs =>
+      'First seen';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_endMs => 'Last seen';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_bestMs =>
+      'Best moment';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_trackPath =>
+      'Path through the video';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_confident =>
+      'Confident match';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_specific =>
+      'Looks like something in particular';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_runId => 'Analysis';
+
+  @override
+  String get settings_conflict_field_mediaIdentifications_decisionHlc =>
+      'Decision clock';
+
+  @override
+  String get settings_conflict_field_speciesCovers_identificationId =>
+      'Cover crop';
+
+  @override
+  String get settings_conflict_field_speciesPractice_box => 'Practice box';
+
+  @override
+  String get settings_conflict_field_speciesPractice_dueAt => 'Practice due';
+
+  @override
+  String get settings_conflict_field_speciesPractice_rightCount =>
+      'Named right';
+
+  @override
+  String get settings_conflict_field_speciesPractice_wrongCount =>
+      'Named wrong';
+
+  @override
+  String get settings_conflict_field_speciesPractice_lastPractisedAt =>
+      'Last practised';
+
+  @override
+  String get settings_conflict_field_mediaIdentificationCrops_jpeg => 'Crop';
 
   @override
   String get settings_conflict_field_medicalClearanceExpiryDate =>
@@ -26624,6 +29690,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_parkingInfo => 'Parking';
+
+  @override
+  String get settings_conflict_field_address => 'Address';
+
+  @override
+  String get settings_conflict_field_openingHours => 'Opening hours';
 
   @override
   String get settings_conflict_field_passportId => 'Cylinder passport';
@@ -26724,7 +29796,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_presetJson => 'Preset';
 
   @override
-  String get settings_conflict_field_presetName => 'Tank preset';
+  String get settings_conflict_field_presetName => 'Cylinder preset';
 
   @override
   String get settings_conflict_field_pressure => 'Pressure';
@@ -26760,6 +29832,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_socialHandle => 'Social handle';
+
+  @override
+  String get settings_conflict_field_nameSuffix => 'Name suffix';
 
   @override
   String get settings_conflict_field_priorDiveTimeSeconds =>
@@ -26974,6 +30049,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_serviceDate => 'Service date';
 
   @override
+  String get settings_conflict_field_serviceTime => 'Service time';
+
+  @override
   String get settings_conflict_field_serviceReminderDays =>
       'Service reminder days';
 
@@ -26983,6 +30061,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_setpointSwitchDepth =>
       'Setpoint switch depth';
+
+  @override
+  String get settings_conflict_field_setpointSwitchOff => 'Setpoint switch off';
 
   @override
   String get settings_conflict_field_settings_key => 'Setting';
@@ -27096,7 +30177,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Map behind site cards';
 
   @override
-  String get settings_conflict_field_showCountryFlags => 'Country flags';
+  String get settings_conflict_field_showCountryFlags =>
+      'Country flags (sites)';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags =>
+      'Country flags (dives)';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags =>
+      'Country flags (buddies)';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags =>
+      'Country flags (trips)';
+
+  @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Country flags (dive centers)';
 
   @override
   String get settings_conflict_field_countryCode => 'Country code';
@@ -27183,11 +30281,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_sourceRef => 'Source file or device';
 
   @override
-  String get settings_conflict_field_sourceTankId => 'Carried over from tank';
+  String get settings_conflict_field_sourceTankId =>
+      'Carried over from cylinder';
 
   @override
   String get settings_conflict_field_sourceTankIndex =>
-      'Tank number in the source log';
+      'Cylinder number in the source log';
 
   @override
   String get settings_conflict_field_sourceType => 'Source';
@@ -27261,6 +30360,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_summaryMaxDepth => 'Planned maximum depth';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Planned runtime on the table';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'Planned runtime';
 
   @override
@@ -27289,16 +30392,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_takenAt => 'Taken';
 
   @override
-  String get settings_conflict_field_tankMaterial => 'Tank material';
+  String get settings_conflict_field_tankMaterial => 'Cylinder material';
 
   @override
-  String get settings_conflict_field_tankName => 'Tank name';
+  String get settings_conflict_field_tankName => 'Cylinder name';
 
   @override
-  String get settings_conflict_field_tankOrder => 'Tank order';
+  String get settings_conflict_field_tankOrder => 'Cylinder order';
 
   @override
-  String get settings_conflict_field_tankRole => 'Tank role';
+  String get settings_conflict_field_tankRole => 'Cylinder role';
 
   @override
   String get settings_conflict_field_targetCount => 'Target';
@@ -27378,7 +30481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_trimTankPressureAtSurfacing =>
-      'Tank pressure trimmed at surfacing';
+      'Cylinder pressure trimmed at surfacing';
 
   @override
   String get settings_conflict_field_tripChecklistItems_category => 'Category';
@@ -27419,6 +30522,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_uploadFactsHlc => 'Upload record';
+
+  @override
+  String get settings_conflict_field_bagHlc => 'Bag record';
 
   @override
   String get settings_conflict_field_url => 'Address';
@@ -27485,10 +30591,45 @@ class AppLocalizationsEn extends AppLocalizations {
       'Moderate visibility from';
 
   @override
+  String get settings_conflict_field_visibilityScaleFreshPreset =>
+      'Fresh water visibility scale';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishPreset =>
+      'Brackish water visibility scale';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshExcellentM =>
+      'Fresh water: Excellent visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshGoodM =>
+      'Fresh water: Good visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleFreshModerateM =>
+      'Fresh water: Moderate visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishExcellentM =>
+      'Brackish water: Excellent visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishGoodM =>
+      'Brackish water: Good visibility from';
+
+  @override
+  String get settings_conflict_field_visibilityScaleBrackishModerateM =>
+      'Brackish water: Moderate visibility from';
+
+  @override
   String get settings_conflict_field_volume => 'Volume';
 
   @override
   String get settings_conflict_field_volumeL => 'Volume';
+
+  @override
+  String get settings_conflict_field_ratedCapacityCuft => 'Rated capacity';
 
   @override
   String get settings_conflict_field_volumeLiters => 'Volume';
@@ -27702,9 +30843,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documents_edit_newTitle => 'New document';
 
   @override
-  String get documents_edit_editTitle => 'Edit document';
-
-  @override
   String get documents_field_type => 'Type';
 
   @override
@@ -27715,6 +30853,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documents_field_issuerInsurance => 'Insurer';
+
+  @override
+  String get documents_field_issuerMedical => 'Doctor';
 
   @override
   String get documents_field_referenceNumber => 'Number';
@@ -27816,14 +30957,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documents_deleted => 'Document deleted';
-
-  @override
-  String get documents_saved => 'Document saved';
-
-  @override
-  String documents_error_save(String error) {
-    return 'Couldn\'t save the document: $error';
-  }
 
   @override
   String documents_error_load(String error) {
@@ -27958,6 +31091,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documents_detail_owner => 'Filed under';
 
   @override
+  String get documents_owners_add => 'File under another record';
+
+  @override
+  String get documents_linkedExisting => 'Already in your library: linked';
+
+  @override
   String get documents_owner_pickerTitle => 'File under';
 
   @override
@@ -28017,6 +31156,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_homeChips_documents => 'Documents';
+
+  @override
+  String get settings_homeChips_medical => 'Medical clearance';
 
   @override
   String notifications_document_expiresSoon_title(String title) {
@@ -28164,7 +31306,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settings_conflict_ref_plannedTank => 'Planned tank';
+  String get settings_conflict_ref_plannedTank => 'Planned cylinder';
 
   @override
   String get settings_conflict_ref_preDiveChecklistTemplate =>
@@ -28222,7 +31364,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_ref_tag => 'Tag';
 
   @override
-  String get settings_conflict_ref_tank => 'Tank';
+  String get settings_conflict_ref_tank => 'Cylinder';
 
   @override
   String get settings_conflict_ref_weight => 'Weight';
@@ -28241,6 +31383,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_ref_transmitter => 'Transmitter';
+
+  @override
+  String get settings_conflict_ref_packedIn => 'Packed in';
 
   @override
   String get settings_conflict_ref_trip => 'Trip';
@@ -28324,6 +31469,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_requirementKind_dive => 'Dives';
+
+  @override
+  String get enum_requirementKind_ccrHours => 'CCR hours';
+
+  @override
+  String get enum_requirementKind_diveQuery => 'Matching dives';
 
   @override
   String get enum_preDiveSessionStatus_aborted => 'Aborted';
@@ -28419,6 +31570,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_tankRoleSource_transmitterName => 'Transmitter name';
 
   @override
+  String get enum_tankRoleSource_sidemountStandIn =>
+      'Dive computer\'s sidemount setting';
+
+  @override
   String get enum_safetySeverity_caution => 'Caution';
 
   @override
@@ -28461,7 +31616,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_qualityCategory_source => 'Source';
 
   @override
-  String get enum_qualityCategory_tank => 'Tank';
+  String get enum_qualityCategory_tank => 'Cylinder';
 
   @override
   String get enum_qualityCategory_temperature => 'Temperature';
@@ -28800,18 +31955,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_photosVideos_title => 'Photos & videos';
 
   @override
-  String get settings_speciesId_title => 'Marine life identification';
+  String get settings_speciesId_title => 'Species identification';
 
   @override
   String get settings_speciesId_entrySubtitle =>
-      'Find fish in your photos and videos and suggest what they are';
+      'Suggest the species in your photos and videos';
+
+  @override
+  String get settings_speciesId_entrySubtitlePhotos =>
+      'Suggest the species in your photos';
+
+  @override
+  String get speciesId_downloadPrompt_title =>
+      'Identify species in your photos and videos';
+
+  @override
+  String get speciesId_downloadPrompt_titlePhotos =>
+      'Identify species in your photos';
+
+  @override
+  String get speciesId_downloadPrompt_subtitle =>
+      'Download the species identification model to get suggestions';
+
+  @override
+  String get speciesId_downloadPrompt_dismiss => 'Don\'t show again';
+
+  @override
+  String get speciesId_downloadPrompt_setUp => 'Set up';
 
   @override
   String get settings_speciesId_intro =>
-      'Finds fish in your photos and videos and suggests what they are. Runs on this device. Your photos and videos never leave it.';
+      'Suggests the species in your photos and videos. Runs on this device. Your photos and videos never leave it.';
+
+  @override
+  String get settings_speciesId_introPhotos =>
+      'Suggests the species in your photos. Runs on this device. Your photos never leave it.';
+
+  @override
+  String get settings_speciesId_linuxFfmpegHint =>
+      'Install ffmpeg to identify species in your videos too.';
 
   @override
   String get settings_speciesId_model => 'Model';
+
+  @override
+  String get settings_speciesId_diverModel => 'Find divers in photos';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Marks the divers on your photos, so you can say who each one is.';
 
   @override
   String get settings_speciesId_modelNotDownloaded => 'Not downloaded';
@@ -28871,6 +32063,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settings_speciesId_downloadConfirmBodyHardware(String size) {
+    return 'This downloads $size and keeps it on this device. Windows may also download an engine for your graphics card or NPU from Microsoft. You can remove the model at any time.';
+  }
+
+  @override
+  String get settings_speciesId_checkFailed =>
+      'Could not reach the download server. Check your connection and try again.';
+
+  @override
   String get settings_speciesId_downloadFailed =>
       'The download did not finish. Try again to continue where it stopped.';
 
@@ -28884,7 +32085,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_speciesId_toggle =>
-      'Identify fish when I open a photo or video';
+      'Identify species when I open a photo or video';
+
+  @override
+  String get settings_speciesId_togglePhotos =>
+      'Identify species when I open a photo';
 
   @override
   String get settings_speciesId_autoApply =>
@@ -28913,7 +32118,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_speciesId_sightingStraightAway => 'Straight away';
 
   @override
-  String get settings_speciesId_levelTitle => 'Name a fish when the app is';
+  String get settings_speciesId_levelTitle =>
+      'How readily to suggest a species';
 
   @override
   String get settings_speciesId_levelSurer => 'Surer';
@@ -28926,7 +32132,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settings_speciesId_levelSurerAccuracy(int percent) {
-    return 'Fewest names. About $percent% right';
+    return 'Fewest names. About $percent% right on photos';
   }
 
   @override
@@ -28935,17 +32141,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settings_speciesId_levelBalancedAccuracy(int percent) {
-    return 'More names. About $percent% right';
+    return 'More names. About $percent% right on photos';
   }
 
   @override
   String settings_speciesId_levelEagerAccuracy(int percent) {
-    return 'Most names. About $percent% right';
+    return 'Most names. About $percent% right on photos';
   }
 
   @override
   String settings_speciesId_levelFallback(String chosen, String inForce) {
     return '$chosen is not in this version of the model, so the app uses $inForce until an update adds $chosen. Choose $inForce to keep using it.';
+  }
+
+  @override
+  String get settings_speciesId_boxLimit => 'Animals per photo or frame';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'The most animals found in one photo or video frame. A higher limit finds more of a crowded scene but takes longer. Photos and videos already looked at keep what they found until you choose Analyse again.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'Model default ($count)';
   }
 
   @override
@@ -28964,14 +32182,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_speciesId_clearConfirmBody =>
-      'This removes every suggestion and its cropped image. Species you have tagged are not affected.';
+      'This removes every suggestion and its cropped image, on every device that syncs this logbook. Species you have tagged are not affected.';
 
   @override
   String get settings_speciesId_credits => 'Credits and licences';
 
   @override
   String get settings_speciesId_unsupported =>
-      'Marine life identification is not available on this device yet.';
+      'Species identification is not available on this device yet.';
 
   @override
   String get settings_speciesId_notEligible =>
@@ -29020,6 +32238,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String settings_data_sync_status_synced(String when) {
     return 'Synced $when';
+  }
+
+  @override
+  String settings_data_sync_lastSynced(String when) {
+    return 'Last synced $when';
   }
 
   @override
@@ -29131,6 +32354,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataHealth_media_transfersPaused => 'Photo transfers are paused';
+
+  @override
+  String dataHealth_media_subscriptionPassword(String name) {
+    return 'Photo subscription $name needs its password';
+  }
+
+  @override
+  String dataHealth_media_subscriptionFailing(String name) {
+    return 'Photo subscription $name could not be updated';
+  }
+
+  @override
+  String dataHealth_media_immichKeyRejected(String name) {
+    return 'Immich server $name no longer accepts this device\'s API key';
+  }
+
+  @override
+  String dataHealth_media_immichFailing(String name) {
+    return 'Immich server $name could not be checked for photos';
+  }
 
   @override
   String dataHealth_facts_dives(int count) {
@@ -29280,12 +32523,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_decompression_ccrPpO2LimitsTitle => 'ppO2 limits CCR';
 
   @override
-  String settings_decompression_ccrPpO2LimitsSubtitle(
+  String settings_decompression_ccrPpO2LimitsSubtitleWithSwitch(
     String low,
     String high,
     String dil,
+    String depth,
   ) {
-    return 'Setpoint low $low · high $high · Dil MOD $dil bar';
+    return 'Setpoint low $low · high $high · Dil MOD $dil bar · switch $depth';
   }
 
   @override
@@ -29312,6 +32556,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_decompression_ccrDialog_diluentModHint =>
       'ppO2 the diluent may reach on a flush; sets its MOD';
+
+  @override
+  String get settings_decompression_ccrDialog_switchDepth =>
+      'Setpoint switch depth';
+
+  @override
+  String get settings_decompression_ccrDialog_switchDepthHint =>
+      'High setpoint below, low setpoint above';
 
   @override
   String get settings_decompression_ppO2Dialog_info =>
@@ -29732,11 +32984,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_manage_tags_subtitle => 'Manage, merge, and delete tags';
 
   @override
-  String get settings_manage_tankPresets => 'Tank Presets';
+  String get settings_manage_tankPresets => 'Cylinder Presets';
 
   @override
   String get settings_manage_tankPresets_subtitle =>
-      'Manage custom tank configurations';
+      'Manage custom cylinder configurations';
 
   @override
   String get settings_manage_weightPresets => 'Weight Presets';
@@ -29972,6 +33224,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_notifications_draftReminder_subtitle =>
       'Three days after a draft dive\'s exit, if it is still waiting for a download';
+
+  @override
+  String get settings_notifications_firmwareChecks =>
+      'Check for firmware updates';
+
+  @override
+  String get settings_notifications_firmwareChecks_subtitle =>
+      'Reads the public firmware list once a day. Nothing about you is sent.';
+
+  @override
+  String get settings_notifications_firmwareNotices =>
+      'Firmware update notifications';
+
+  @override
+  String get settings_notifications_firmwareNotices_subtitle =>
+      'Once per new release for each piece of gear';
 
   @override
   String get settings_notifications_enableServiceReminders =>
@@ -30526,7 +33794,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_section_diverProfile_title => 'Diver Profile';
 
   @override
-  String get settings_section_manage_subtitle => 'Dive types & tank presets';
+  String get settings_section_manage_subtitle =>
+      'Dive types & cylinder presets';
 
   @override
   String get settings_section_manage_title => 'Manage';
@@ -31044,12 +34313,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String settings_units_gasConsumption_rmv_subtitle(String unit) {
-    return 'Gas volume breathed per minute at the surface ($unit). Needs a tank volume.';
+    return 'Gas volume breathed per minute at the surface ($unit). Needs a cylinder volume.';
   }
 
   @override
   String settings_units_gasConsumption_sac_subtitle(String unit) {
-    return 'Tank pressure drop per minute ($unit). Works with any logged pressures.';
+    return 'Cylinder pressure drop per minute ($unit). Works with any logged pressures.';
   }
 
   @override
@@ -31057,12 +34326,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_units_gasConsumption => 'Gas consumption';
-
-  @override
-  String get settings_units_defaultCurrency => 'Default Currency';
-
-  @override
-  String get settings_units_dialog_defaultCurrency => 'Default Currency';
 
   @override
   String get settings_units_temperature => 'Temperature';
@@ -31163,6 +34426,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_updates_checking => 'Checking...';
 
   @override
+  String get settings_updates_checkFailed => 'Couldn\'t check for updates';
+
+  @override
   String settings_updates_downloading(String progress) {
     return 'Downloading... $progress%';
   }
@@ -31181,6 +34447,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Get new features early through the beta program';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Try the beta web app';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'New features early, at $address. It keeps its own library; sync to see your dives there.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Use the stable web app';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'At $address. It keeps its own library, separate from this one.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Last checked';
@@ -31205,6 +34487,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_updates_upToDate => 'Up to date';
+
+  @override
+  String get settings_updates_updateAvailable => 'Update available';
+
+  @override
+  String get settings_updates_updateReadyToInstall => 'Update ready to install';
 
   @override
   String settings_updates_versionAvailable(String version) {
@@ -31352,10 +34640,348 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_category_gas_title => 'Air Consumption';
 
   @override
-  String get insights_category_geographic_subtitle => 'Countries & regions';
+  String get insights_category_geographic_subtitle =>
+      'Countries, regions & waters';
 
   @override
   String get insights_category_geographic_title => 'Geographic';
+
+  @override
+  String get insights_category_map_title => 'Map';
+
+  @override
+  String get insights_category_map_subtitle => 'Your dives, layer by layer';
+
+  @override
+  String get insights_map_layers_title => 'Layers';
+
+  @override
+  String get insights_map_layers_show => 'Show layers';
+
+  @override
+  String get insights_map_layers_hide => 'Hide layers';
+
+  @override
+  String get insights_map_legend_show => 'Show legend';
+
+  @override
+  String get insights_map_legend_hide => 'Hide legend';
+
+  @override
+  String get insights_map_group_yourDives => 'Your dives';
+
+  @override
+  String get insights_map_layer_sites => 'Sites';
+
+  @override
+  String get insights_map_layer_density => 'Dive density';
+
+  @override
+  String get insights_map_layer_journey => 'Journey lines';
+
+  @override
+  String get insights_map_sizeBy => 'Size by';
+
+  @override
+  String get insights_map_colorBy => 'Color by';
+
+  @override
+  String get insights_map_size_dives => 'Dives';
+
+  @override
+  String get insights_map_size_time => 'Time underwater';
+
+  @override
+  String get insights_map_size_same => 'Same size';
+
+  @override
+  String get insights_map_color_none => 'One color';
+
+  @override
+  String get insights_map_color_measures => 'Measures';
+
+  @override
+  String get insights_map_color_categories => 'Categories';
+
+  @override
+  String get insights_map_measure_deepest => 'Deepest depth';
+
+  @override
+  String get insights_map_measure_rating => 'Rating';
+
+  @override
+  String get insights_map_category_circuit => 'Circuit';
+
+  @override
+  String get insights_map_legend_noData => 'No data';
+
+  @override
+  String get insights_map_legend_other => 'Other';
+
+  @override
+  String insights_map_legend_size(String measure) {
+    return 'Size: $measure';
+  }
+
+  @override
+  String get insights_map_legend_densityLow => 'Fewer dives';
+
+  @override
+  String get insights_map_legend_densityHigh => 'More dives';
+
+  @override
+  String get insights_map_legend_journey =>
+      'Thicker lines were traveled more often. Fainter lines are older.';
+
+  @override
+  String insights_map_offMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives aren\'t on the map',
+      one: '$count dive isn\'t on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_sites(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites',
+      one: '$count site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_empty_title => 'No dives on the map yet';
+
+  @override
+  String get insights_map_empty_body =>
+      'Dives appear here once their sites have coordinates.';
+
+  @override
+  String insights_map_semantics_site(String name, String dives) {
+    return '$name, $dives';
+  }
+
+  @override
+  String get insights_map_size_species => 'Species seen';
+
+  @override
+  String get insights_map_size_money => 'Money spent';
+
+  @override
+  String get insights_map_measure_species => 'Species seen';
+
+  @override
+  String get insights_map_measure_spentPerDive => 'Spent per dive';
+
+  @override
+  String get insights_map_measure_firstVisit => 'First visit';
+
+  @override
+  String get insights_map_measure_lastVisit => 'Last visit';
+
+  @override
+  String get insights_map_measure_yearChange =>
+      'Last 12 months vs the 12 before';
+
+  @override
+  String get insights_map_measure_gearShare => 'Gear used';
+
+  @override
+  String get insights_map_category_tide => 'Tide';
+
+  @override
+  String get insights_map_category_tag => 'Tag';
+
+  @override
+  String get insights_map_category_customField => 'Custom field';
+
+  @override
+  String get insights_map_category_course => 'Training course';
+
+  @override
+  String get insights_map_noValue_species => 'No species logged';
+
+  @override
+  String insights_map_noValue_money(String currency) {
+    return 'No money in $currency';
+  }
+
+  @override
+  String get insights_map_noValue_yearChange => 'No dives in either period';
+
+  @override
+  String get insights_map_noValue_tide => 'No tide recorded';
+
+  @override
+  String get insights_map_noValue_tag => 'No tags';
+
+  @override
+  String get insights_map_noValue_customField => 'Field not set';
+
+  @override
+  String get insights_map_noValue_course => 'No course dives';
+
+  @override
+  String get insights_map_option_field => 'Field';
+
+  @override
+  String get insights_map_option_item => 'Item';
+
+  @override
+  String get insights_map_option_currency => 'Currency';
+
+  @override
+  String get insights_map_reason_noFields => 'No custom fields logged';
+
+  @override
+  String get insights_map_reason_noGear => 'No gear logged';
+
+  @override
+  String get insights_map_reason_noCosts => 'No costs logged';
+
+  @override
+  String get insights_map_legend_ignoresDates => 'Ignores the date range';
+
+  @override
+  String insights_map_legend_money(String measure, String currency) {
+    return '$measure ($currency)';
+  }
+
+  @override
+  String get insights_map_age_underMonth => 'Under 1 month';
+
+  @override
+  String get insights_map_lastVisit_withinMonth => 'Within the last month';
+
+  @override
+  String insights_map_legend_named(String measure, String name) {
+    return '$measure: $name';
+  }
+
+  @override
+  String insights_map_lastVisit_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months ago',
+      one: '$count month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_lastVisit_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years ago',
+      one: '$count year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_monthsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count months',
+      one: '$from–$count month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_yearsRange(int count, int from) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$from–$count years',
+      one: '$from–$count year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_change_fewer => 'Fewer dives';
+
+  @override
+  String get insights_map_change_same => 'Same number of dives';
+
+  @override
+  String get insights_map_change_more => 'More dives';
+
+  @override
+  String insights_map_species_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count species',
+      one: '$count species',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '$count month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_age_years(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '$count year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyFewer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count fewer dives',
+      one: 'At least $count fewer dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_change_manyMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count more dives',
+      one: 'At least $count more dive',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get insights_category_marineLife_subtitle => 'Species sightings';
@@ -31942,11 +35568,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_gas_sacTrend_title => 'Gas consumption trend';
 
   @override
-  String get insights_gas_tankConfig_title => 'Tank configuration';
+  String get insights_gas_tankConfig_title => 'Cylinder configuration';
 
   @override
   String get insights_gas_tankConfig_subtitle =>
-      'Dives by how the tanks were set up';
+      'Dives by how the cylinders were set up';
 
   @override
   String get insights_gas_tankConfig_configurationHeading => 'Configuration';
@@ -31958,7 +35584,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
 
   @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Surface supply';
+
+  @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
+
+  @override
+  String get insights_gas_tankConfig_sidemountRebreather =>
+      'Sidemount rebreather';
 
   @override
   String get insights_gas_tankConfig_twinBackmount => 'Twin backmount';
@@ -31970,7 +35603,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_gas_tankConfig_other => 'Other';
 
   @override
-  String get insights_gas_tankConfig_noTanks => 'No tanks logged';
+  String get insights_gas_tankConfig_noTanks => 'No cylinders logged';
 
   @override
   String get insights_gas_tankConfig_stages => 'Stage(s)';
@@ -32070,7 +35703,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_error =>
-      'Unable to load tank configuration';
+      'Unable to load cylinder configuration';
 
   @override
   String get insights_focus_title => 'Dive focus';
@@ -32473,7 +36106,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_focus_factor_gas => 'Gas';
 
   @override
-  String get insights_focus_factor_tankVolume => 'Tank size';
+  String get insights_focus_factor_tankVolume => 'Cylinder size';
 
   @override
   String get insights_focus_factor_suit => 'Suit';
@@ -32571,6 +36204,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_geographic_trips_title => 'Dives Per Trip';
+
+  @override
+  String get insights_geographic_waters_empty =>
+      'No dives at a site with a body of water';
+
+  @override
+  String get insights_geographic_waters_error =>
+      'Failed to load body of water data';
+
+  @override
+  String get insights_geographic_waters_subtitle => 'Dives by body of water';
+
+  @override
+  String insights_geographic_waters_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
+    return '$count bodies of water. Top: $topName with $topCount dives';
+  }
+
+  @override
+  String get insights_geographic_waters_title => 'Bodies of Water';
 
   @override
   String get insights_listContent_selectedSuffix => ', selected';
@@ -33454,6 +37110,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_social_soloVsBuddy_withBuddy => 'With Buddy';
 
   @override
+  String insights_social_othersRoles_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_empty =>
+      'No one else was on these dives';
+
+  @override
+  String get insights_social_othersRoles_error => 'Failed to load role data';
+
+  @override
+  String insights_social_othersRoles_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '$count person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_social_othersRoles_subtitle =>
+      'Dives on which someone you dived with held each role';
+
+  @override
+  String get insights_social_othersRoles_title => 'Roles of others';
+
+  @override
   String get insights_social_myRole_title => 'My role';
 
   @override
@@ -34239,7 +37931,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Choose at least one: dives, sites, equipment, media, or documents';
+      'Choose at least one: dives, sites, equipment, media, documents, dive centers, or buddies';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -34431,13 +38123,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tank_al100_displayName => 'AL100';
 
   @override
-  String get tank_al30Stage_description => 'Aluminum 30 cu ft stage tank';
+  String get tank_al30Stage_description => 'Aluminum 30 cu ft stage cylinder';
 
   @override
   String get tank_al30Stage_displayName => 'AL30 Stage';
 
   @override
-  String get tank_al40Stage_description => 'Aluminum 40 cu ft stage tank';
+  String get tank_al40Stage_description => 'Aluminum 40 cu ft stage cylinder';
 
   @override
   String get tank_al40Stage_displayName => 'AL40 Stage';
@@ -34671,7 +38363,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tracks_empty_body =>
-      'Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and Seacraft ENC navigation logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.';
+      'Record a GPS track on your phone during a dive day, or import GPX, KML, CSV or FIT files and navigation console logs. GPS tracks are matched to your dives automatically; you choose the dive for each underwater track.';
 
   @override
   String get tracks_empty_clearFilters => 'Clear filters';
@@ -34704,6 +38396,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transfer_computers_appleWatchSubtitle =>
       'Import dives via Apple HealthKit';
+
+  @override
+  String get transfer_section_navConsolesTitle => 'Navigation consoles';
+
+  @override
+  String get transfer_section_navConsolesSubtitle =>
+      'Download underwater routes from a console';
+
+  @override
+  String get transfer_navConsoles_seacraftEncTitle => 'Seacraft ENC';
+
+  @override
+  String get transfer_navConsoles_seacraftEncSubtitle =>
+      'Download underwater routes over Bluetooth';
 
   @override
   String get transfer_computers_appleWatchTitle => 'Import from Apple Watch';
@@ -34968,7 +38674,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.';
+      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'About Import';
@@ -34979,7 +38689,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud';
+      'CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'File Import';
@@ -35067,7 +38781,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transfer_section_exportTitle => 'File Export';
 
   @override
-  String get transfer_section_importSubtitle => 'CSV, UDDF files';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF, and logbooks from other apps';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'CSV, UDDF files';
 
   @override
   String get transfer_section_importTitle => 'File Import';
@@ -35132,6 +38850,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Also removes $count photos kept on the trip itself. The original files are not touched.',
+      one:
+          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trips_delete_sideTripsStandalone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -35167,6 +38898,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_detail_dives_empty => 'No dives in this trip yet';
+
+  @override
+  String get trips_detail_dives_undated => 'Set the trip\'s dates to add dives';
+
+  @override
+  String get trips_detail_dives_undatedAction => 'Set dates';
+
+  @override
+  String get trips_sitting_notSaved => 'Not saved yet';
+
+  @override
+  String get trips_sitting_takeOut => 'Take out';
 
   @override
   String get trips_detail_dives_errorLoading => 'Unable to load dives';
@@ -35215,26 +38958,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add dives first to link photos';
 
   @override
-  String get trips_detail_scan_errorLinking =>
-      'Couldn\'t link the photos. Try again.';
-
-  @override
   String get trips_detail_scan_errorScanning =>
       'Couldn\'t scan for photos. Try again.';
-
-  @override
-  String trips_detail_scan_linkedPhotos(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Linked $count photos',
-      one: 'Linked 1 photo',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trips_detail_scan_linkingPhotos => 'Linking photos...';
 
   @override
   String get trips_detail_sectionTitle_notes => 'Notes';
@@ -35253,12 +38978,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_detail_tab_checklist => 'Checklist';
-
-  @override
-  String get trips_detail_tooltip_edit => 'Edit trip';
-
-  @override
-  String get trips_detail_tooltip_editShort => 'Edit';
 
   @override
   String get trips_detail_tooltip_moreOptions => 'More options';
@@ -35340,28 +39059,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_edit_appBar_add => 'Add Trip';
 
   @override
-  String get trips_edit_appBar_edit => 'Edit Trip';
-
-  @override
-  String get trips_edit_button_cancel => 'Cancel';
-
-  @override
-  String get trips_edit_button_save => 'Save';
-
-  @override
-  String get trips_edit_dialog_discard => 'Discard';
-
-  @override
-  String get trips_edit_dialog_discardContent =>
-      'You have unsaved changes. Are you sure you want to leave?';
-
-  @override
-  String get trips_edit_dialog_discardTitle => 'Discard Changes?';
-
-  @override
-  String get trips_edit_dialog_keepEditing => 'Keep Editing';
-
-  @override
   String trips_edit_durationDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
@@ -35374,6 +39071,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_edit_hint_liveaboardName => 'e.g., MY Blue Force One';
+
+  @override
+  String get trips_edit_label_visibilityScale => 'Visibility scale';
+
+  @override
+  String get trips_visibilityScale_useDefault => 'Use my default';
+
+  @override
+  String get trips_visibilityScale_useDefaultSubtitle =>
+      'Your scales from Settings, by water type';
+
+  @override
+  String get trips_visibilityScale_intro =>
+      'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.';
+
+  @override
+  String get trips_visibilityReRate_title => 'Re-rate visibility?';
+
+  @override
+  String get trips_visibilityReRate_body =>
+      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+
+  @override
+  String trips_visibilityReRate_line(
+    String band,
+    String from,
+    String to,
+    int count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$band: $from becomes $to ($_temp0)';
+  }
+
+  @override
+  String get trips_visibilityReRate_apply => 'Re-rate dives';
+
+  @override
+  String get trips_visibilityReRate_keep => 'Keep as logged';
+
+  @override
+  String trips_visibilityReRate_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Re-rated $count dives',
+      one: 'Re-rated $count dive',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_edit_hint_location => 'e.g., Egypt, Red Sea';
@@ -35422,45 +39173,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_edit_returnFlightNotSet => 'Not set';
 
   @override
+  String get trips_edit_clearDates => 'Clear dates';
+
+  @override
+  String get trips_edit_clearDatesRefused =>
+      'This trip has dives, so it keeps its dates. Move or remove its dives first.';
+
+  @override
+  String get trips_edit_label_dates => 'Dates';
+
+  @override
+  String get trips_edit_datesNotSet => 'Not set';
+
+  @override
   String get trips_edit_label_startDate => 'Start Date';
 
   @override
   String get trips_edit_label_tripName => 'Trip Name *';
 
   @override
-  String get trips_edit_sectionTitle_dates => 'Trip Dates';
-
-  @override
-  String get trips_edit_sectionTitle_location => 'Location';
-
-  @override
-  String get trips_edit_sectionTitle_notes => 'Notes';
-
-  @override
-  String get trips_edit_semanticLabel_save => 'Save trip';
-
-  @override
-  String get trips_edit_snackBar_added => 'Trip added successfully';
-
-  @override
-  String get trips_edit_snackBar_errorLoading =>
-      'Couldn\'t load the trip. Try again.';
-
-  @override
-  String get trips_edit_snackBar_errorSaving =>
-      'Couldn\'t save the trip. Try again.';
-
-  @override
-  String get trips_edit_snackBar_updated => 'Trip updated successfully';
-
-  @override
   String get trips_edit_validation_nameRequired => 'Please enter a trip name';
-
-  @override
-  String get trips_gallery_accessDenied => 'Photo library access denied';
-
-  @override
-  String get trips_gallery_addDivesFirst => 'Add dives first to link photos';
 
   @override
   String get trips_gallery_appBar_title => 'Trip Photos';
@@ -35489,35 +39221,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_gallery_empty_title => 'No photos in this trip';
 
   @override
-  String get trips_gallery_errorLinking =>
-      'Couldn\'t link the photos. Try again.';
-
-  @override
-  String get trips_gallery_errorScanning =>
-      'Couldn\'t scan for photos. Try again.';
-
-  @override
   String get trips_gallery_error_loading => 'Couldn\'t load the photos.';
 
   @override
-  String trips_gallery_linkedPhotos(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Linked $count photos',
-      one: 'Linked 1 photo',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get trips_gallery_linkingPhotos => 'Linking photos...';
-
-  @override
   String get trips_gallery_tooltip_scan => 'Scan device gallery';
-
-  @override
-  String get trips_gallery_tripNotFound => 'Trip not found';
 
   @override
   String get trips_list_button_retry => 'Retry';
@@ -35565,6 +39272,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_list_pastSection => 'Past Trips';
+
+  @override
+  String get trips_list_undatedSection => 'Not Dated Yet';
+
+  @override
+  String get trips_list_datesNotSet => 'Dates not set';
 
   @override
   String get trips_list_sort_title => 'Sort Trips';
@@ -35645,6 +39358,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_photos_tooltip_scan => 'Scan device gallery';
 
   @override
+  String get trips_photos_addPhotos => 'Add photos';
+
+  @override
+  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+
+  @override
   String get trips_photos_viewAll => 'View All';
 
   @override
@@ -35678,6 +39397,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_picker_sheetTitle => 'Select Trip';
+
+  @override
+  String get trips_detail_dives_planDive => 'Log a dive in advance';
+
+  @override
+  String get trips_picker_section_diveDate => 'On this dive\'s date';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Other trips';
+
+  @override
+  String get trips_picker_searchHint => 'Search trips';
+
+  @override
+  String get trips_picker_noSearchMatches => 'No trips match your search';
 
   @override
   String trips_picker_suggestedPrefix(Object name) {
@@ -35782,9 +39516,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shore dives over one or more days';
 
   @override
-  String get trips_edit_sectionTitle_vessel => 'Vessel Details';
-
-  @override
   String get trips_edit_label_vesselName => 'Vessel Name *';
 
   @override
@@ -35807,9 +39538,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_edit_label_capacity => 'Passenger Capacity';
-
-  @override
-  String get trips_edit_sectionTitle_planning => 'Planning';
 
   @override
   String get trips_edit_label_diversSharing => 'Divers sharing cylinders';
@@ -35946,6 +39674,41 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get trips_bags_choose => 'Choose a bag';
+
+  @override
+  String get trips_bags_none => 'Unassigned';
+
+  @override
+  String get trips_bags_move => 'Move to bag';
+
+  @override
+  String get trips_bags_section => 'Bags';
+
+  @override
+  String trips_bags_total(String weight) {
+    return 'Total weight: $weight';
+  }
+
+  @override
+  String trips_bags_subtotal(String weight) {
+    return 'Known subtotal: $weight';
+  }
+
+  @override
+  String trips_bags_missing(String items) {
+    return 'Missing weight: $items';
+  }
+
+  @override
+  String trips_bags_missingMore(String names, int count) {
+    return '$names +$count';
+  }
+
+  @override
+  String get trips_bags_missingSeparator => ', ';
 
   @override
   String get trips_gear_add_action => 'Add';
@@ -36089,8 +39852,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dive tanks not linked to a cylinder',
-      one: '$count dive tank not linked to a cylinder',
+      other: '$count dive cylinders not linked to one on this board',
+      one: '$count dive cylinder not linked to one on this board',
     );
     return '$_temp0';
   }
@@ -36100,7 +39863,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trips_cylinders_record_tank(int number) {
-    return 'Tank $number';
+    return 'Cylinder $number';
   }
 
   @override
@@ -36171,7 +39934,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String trips_cylinders_bottle(String label) {
-    return 'Bottle $label';
+    return 'Cylinder $label';
   }
 
   @override
@@ -36232,9 +39995,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Delete this cylinder and its fills? $count dives used it. Those dives keep their tanks; only the link is removed.',
+          'Delete this cylinder and its fills? $count dives used it. Those dives keep their own record of it; only the link is removed.',
       one:
-          'Delete this cylinder and its fills? $count dive used it. That dive keeps its tank; only the link is removed.',
+          'Delete this cylinder and its fills? $count dive used it. That dive keeps its own record of the cylinder; only the link is removed.',
     );
     return '$_temp0';
   }
@@ -36297,7 +40060,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_cylinders_fill_analyzedHe => 'He analyzed (%)';
 
   @override
-  String get trips_cylinders_fill_bottle => 'Bottle number';
+  String get trips_cylinders_fill_bottle => 'Cylinder number';
 
   @override
   String get trips_cylinders_fill_cost => 'Cost';
@@ -36360,9 +40123,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_cylinders_edit_presetCustom => 'Custom';
-
-  @override
-  String get trips_edit_sectionTitle_embarkDisembark => 'Embark / Disembark';
 
   @override
   String get trips_edit_label_embarkPort => 'Embark Port';
@@ -36510,6 +40270,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_overview_plan_notSet => 'Not set';
 
   @override
+  String trips_overview_plan_runtime(int minutes) {
+    return '$minutes min per dive';
+  }
+
+  @override
   String get trips_detail_sectionTitle_vessel => 'Vessel';
 
   @override
@@ -36568,12 +40333,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_itinerary_error_loading => 'Couldn\'t load the itinerary.';
 
   @override
-  String get trips_itinerary_daySaveError =>
-      'Couldn\'t save the day. Try again.';
-
-  @override
   String get trips_itinerary_empty =>
       'No itinerary yet. Generate one from the trip dates.';
+
+  @override
+  String get trips_itinerary_undated =>
+      'Set the trip\'s dates to plan its days';
 
   @override
   String get trips_itinerary_fillMissing => 'Fill in missing days';
@@ -36792,7 +40557,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeNoTankPressureTitle =>
-      'Tank pressure not recorded';
+      'Cylinder pressure not recorded';
 
   @override
   String get universalImport_summary_noticeNoTankPressureBody =>
@@ -37136,7 +40901,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
-      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.';
+      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
+      'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -37500,6 +41269,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get universalImport_step_review => 'Review';
 
   @override
+  String get universalImport_step_selectFile => 'Select File';
+
+  @override
+  String get universalImport_step_confirmSource => 'Confirm Source';
+
+  @override
+  String get universalImport_step_mapFields => 'Map Fields';
+
+  @override
+  String get universalImport_step_divers => 'Divers';
+
+  @override
+  String get universalImport_step_photos => 'Photos';
+
+  @override
+  String get importWizard_step_scan => 'Scan';
+
+  @override
+  String get importWizard_step_confirm => 'Confirm';
+
+  @override
+  String get importWizard_step_download => 'Download';
+
+  @override
+  String get importWizard_step_signIn => 'Sign In';
+
+  @override
+  String get importWizard_step_fetch => 'Fetch';
+
+  @override
+  String get importWizard_step_permissions => 'Permissions';
+
+  @override
+  String get importWizard_step_dateRange => 'Date Range';
+
+  @override
+  String get importWizard_step_files => 'Files';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'Detected $format file';
+  }
+
+  @override
+  String get universalImport_detected_unknown => 'File format not recognized';
+
+  @override
+  String get universalImport_detected_sqlite => 'Detected SQLite database';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'Detected $app $format file';
+  }
+
+  @override
   String get universalImport_title => 'File Import';
 
   @override
@@ -37614,6 +41438,67 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveComputer_autoDownload_disableTitle =>
       'Skip auto-connect for this computer';
+
+  @override
+  String get diveComputer_standIn_title => 'Sidemount with a stand-in gas';
+
+  @override
+  String get diveComputer_standIn_realGas => 'Real gas is on';
+
+  @override
+  String get diveComputer_standIn_transmitter1Side => 'Transmitter 1 is';
+
+  @override
+  String get diveComputer_standIn_subtitle =>
+      'For a computer with no sidemount mode. On a dive with two close mixes, the other cylinder takes the real gas.';
+
+  @override
+  String diveComputer_standIn_transmitter(int number) {
+    return 'Transmitter $number';
+  }
+
+  @override
+  String get diveComputer_standIn_left => 'Left';
+
+  @override
+  String get diveComputer_standIn_right => 'Right';
+
+  @override
+  String get diveComputer_standIn_applyPast => 'Apply to past dives';
+
+  @override
+  String get diveComputer_standIn_offerTitle => 'Fix past dives?';
+
+  @override
+  String diveComputer_standIn_offerBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fix $count past dives from this computer?',
+      one: 'Fix 1 past dive from this computer?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_fix => 'Fix';
+
+  @override
+  String get diveComputer_standIn_notNow => 'Not now';
+
+  @override
+  String diveComputer_standIn_fixed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives fixed',
+      one: '1 dive fixed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveComputer_standIn_noneToFix => 'No past dives to fix';
 
   @override
   String get diveComputer_clockSync_appSettingOff => 'App setting: off';
@@ -38278,17 +42163,145 @@ class AppLocalizationsEn extends AppLocalizations {
   String get divePlanner_segmentEditor_duration => 'Duration (min)';
 
   @override
-  String get divePlanner_segmentEditor_splitAtRate => 'Use configured rate';
+  String divePlanner_segmentEditor_splitDescendAt(Object rate) {
+    return 'Descend at $rate';
+  }
 
   @override
-  String get divePlanner_segmentEditor_splitAtRateHint =>
-      'Travel at the configured rate, the rest of the duration as hold time';
+  String divePlanner_segmentEditor_splitAscendAt(Object rate) {
+    return 'Ascend at $rate';
+  }
+
+  @override
+  String divePlanner_segmentEditor_splitRemainder(Object depth) {
+    return 'Remaining time at $depth';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Descent $from → $to at $rate ($travel min), then $hold min at $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentSplit(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+    Object hold,
+  ) {
+    return 'Ascent $from → $to at $rate ($travel min), then $hold min at $to';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedDescentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Descent $from → $to at $rate takes $travel min';
+  }
+
+  @override
+  String divePlanner_segmentEditor_derivedAscentTravelOnly(
+    Object from,
+    Object to,
+    Object rate,
+    Object travel,
+  ) {
+    return 'Ascent $from → $to at $rate takes $travel min';
+  }
+
+  @override
+  String divePlanner_maxDuration_found(String minutes, String limit) {
+    return 'Max. $minutes min ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_tooLong(String minutes, String limit) {
+    return 'Too long: max. $minutes min ($limit)';
+  }
+
+  @override
+  String get divePlanner_maxDuration_apply => 'Apply';
+
+  @override
+  String get divePlanner_maxDuration_computing =>
+      'Working out the maximum duration…';
+
+  @override
+  String divePlanner_maxDuration_exceeded(String limit) {
+    return 'Gas limit already exceeded ($limit)';
+  }
+
+  @override
+  String divePlanner_maxDuration_noLimit(String minutes) {
+    return 'No gas limit within $minutes min';
+  }
+
+  @override
+  String get divePlanner_maxDuration_unknown =>
+      'The maximum duration needs a start pressure and a size on the cylinders';
+
+  @override
+  String get divePlanner_maxDuration_failed =>
+      'The maximum duration could not be worked out';
+
+  @override
+  String divePlanner_maxDuration_limitOn(String limit, String cylinder) {
+    return '$limit, $cylinder';
+  }
+
+  @override
+  String get divePlanner_maxDuration_limitGasOut => 'cylinder empty';
+
+  @override
+  String get divePlanner_maxDuration_limitMinGas => 'minimum gas';
+
+  @override
+  String get divePlanner_maxDuration_limitTurn => 'turn pressure';
+
+  @override
+  String get divePlanner_maxDuration_limitReserve => 'reserve';
+
+  @override
+  String get divePlanner_maxDuration_limitBailoutReserve => 'bailout reserve';
+
+  @override
+  String get divePlanner_maxDuration_limitWorstCase => 'worst case';
+
+  @override
+  String divePlanner_maxDuration_notes(String notes) {
+    return 'At this duration: $notes';
+  }
+
+  @override
+  String get divePlanner_maxDuration_noteCnsCritical => 'CNS over 100%';
+
+  @override
+  String get divePlanner_maxDuration_noteCnsWarning => 'CNS high';
+
+  @override
+  String get divePlanner_maxDuration_noteOtu => 'OTU high';
+
+  @override
+  String get divePlanner_maxDuration_noteEsot => 'ESOT high';
+
+  @override
+  String get divePlanner_maxDuration_noteDeco => 'decompression required';
 
   @override
   String get divePlanner_segmentEditor_editTitle => 'Edit Segment';
 
   @override
-  String get divePlanner_segmentEditor_tankGas => 'Tank / Gas';
+  String get divePlanner_segmentEditor_tankGas => 'Cylinder / Gas';
 
   @override
   String get divePlanner_segmentList_addSegment => 'Add Segment';
@@ -38301,6 +42314,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return 'Bottom $depth for $minutes min';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Bottom $depth for $minutes min, descent included';
   }
 
   @override
@@ -38415,7 +42436,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gasCalculators_rockBottom_stressedSacRates => 'Stressed RMV';
 
   @override
-  String get gasCalculators_rockBottom_tankSize => 'Tank Size';
+  String get gasCalculators_rockBottom_tankSize => 'Cylinder Size';
 
   @override
   String get gasCalculators_rockBottom_totalReserveNeeded =>
@@ -38567,16 +42588,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gpsTrack_editCard_trim => 'Trim';
 
   @override
-  String get gpsTrack_action_trim => 'Trim...';
+  String get gpsTrack_editCard_nameHint => 'Track name';
 
   @override
   String get gpsTrack_action_split => 'Split...';
 
   @override
   String get gpsTrack_action_resetTrim => 'Reset trim';
-
-  @override
-  String get gpsTrack_edit_applyTrim => 'Apply trim';
 
   @override
   String get gpsTrack_edit_confirmSplit => 'Split here';
@@ -38590,6 +42608,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gpsTrack_import_action => 'Import track...';
+
+  @override
+  String get gpsTrack_import_fromFile => 'Import a file...';
 
   @override
   String get gpsTrack_import_reviewTitle => 'Review Import';
@@ -38756,16 +42777,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maps_compass_resetTooltip => 'North up';
 
   @override
+  String get maps_myLocation_markerLabel => 'Your location';
+
+  @override
+  String get maps_myLocation_tooltip => 'Show my location';
+
+  @override
   String get maps_heatMap_hide => 'Hide Heat Map';
 
   @override
   String get maps_heatMap_overlayOff => 'Heat map overlay is off';
 
   @override
-  String get maps_depthOverlay_show => 'Show depth overlay';
+  String get maps_layers_tooltip => 'Map layers';
 
   @override
-  String get maps_depthOverlay_hide => 'Hide depth overlay';
+  String get maps_layers_basemap => 'Basemap';
+
+  @override
+  String get maps_layers_chartOverlays => 'Chart overlays';
+
+  @override
+  String get maps_overlay_seamarks => 'Seamarks';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Buoys, lights and wrecks';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA charts';
+
+  @override
+  String get maps_overlay_noaa_hint => 'US waters only';
+
+  @override
+  String get maps_overlay_depth => 'Depth contours';
+
+  @override
+  String get maps_overlay_depth_hint => 'Zoom in near the coast';
 
   @override
   String get maps_heatMap_overlayOn => 'Heat map overlay is on';
@@ -38978,14 +43026,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'The box crosses the date line. Keep it on one side, or draw two boxes.';
 
   @override
-  String get tankPresets_addPreset => 'Add tank preset';
+  String get tankPresets_addPreset => 'Add cylinder preset';
 
   @override
   String get tankPresets_builtInPresets => 'Built-in Presets';
 
   @override
   String get tankPresets_builtInPresets_description =>
-      'Switch off the presets you don\'t use to hide them from the tank pickers. The default preset is always shown.';
+      'Switch off the presets you don\'t use to hide them from the cylinder pickers. The default preset is always shown.';
 
   @override
   String get tankPresets_currentDefault => 'Current default';
@@ -38994,15 +43042,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tankPresets_customPresets => 'Custom Presets';
 
   @override
-  String get tankPresets_defaultSettings => 'Default Tank';
+  String get tankPresets_defaultSettings => 'Default Cylinder';
 
   @override
   String get tankPresets_defaultSettings_description =>
-      'The starred preset is used as the default tank when logging new dives.';
+      'The starred preset is used as the default cylinder when logging new dives.';
 
   @override
   String tankPresets_deleteDefaultMessage(String name) {
-    return 'Are you sure you want to delete \"$name\"? This is your current default tank preset and will be reset to AL80.';
+    return 'Are you sure you want to delete \"$name\"? This is your current default cylinder preset and will be reset to AL80.';
   }
 
   @override
@@ -39014,11 +43062,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tankPresets_deletePreset => 'Delete preset';
 
   @override
-  String get tankPresets_deleteTitle => 'Delete Tank Preset?';
+  String get tankPresets_deleteTitle => 'Delete Cylinder Preset?';
 
   @override
   String tankPresets_deleted(Object name) {
     return 'Deleted \"$name\"';
+  }
+
+  @override
+  String get tankPresets_duplicatePreset => 'Duplicate';
+
+  @override
+  String tankPresets_duplicateName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String tankPresets_duplicateNameNumbered(String name, int number) {
+    return '$name (copy $number)';
   }
 
   @override
@@ -39031,7 +43092,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tankPresets_edit_descriptionHint =>
-      'e.g., My rental tank from dive shop';
+      'e.g., My rental cylinder from dive shop';
 
   @override
   String get tankPresets_edit_descriptionOptional => 'Description (optional)';
@@ -39047,6 +43108,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tankPresets_edit_notFound =>
+      'This cylinder preset no longer exists.';
+
+  @override
   String tankPresets_edit_gasCapacity(Object capacity) {
     return '• Gas capacity: $capacity cuft';
   }
@@ -39059,7 +43124,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tankPresets_edit_nameHelper =>
-      'A friendly name for this tank preset';
+      'A friendly name for this cylinder preset';
 
   @override
   String get tankPresets_edit_nameHint => 'e.g., My AL80';
@@ -39074,10 +43139,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tankPresets_edit_required => 'Required';
 
   @override
-  String get tankPresets_edit_tankSpecifications => 'Tank Specifications';
+  String get tankPresets_edit_tankSpecifications => 'Cylinder Specifications';
 
   @override
-  String get tankPresets_edit_title => 'Edit Tank Preset';
+  String get tankPresets_edit_title => 'Edit Cylinder Preset';
 
   @override
   String tankPresets_edit_updated(Object name) {
@@ -39127,14 +43192,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tankPresets_applyToImports_subtitle =>
-      'Fill in missing tank data on imported dives using the default preset';
+      'Fill in missing cylinder data on imported dives using the default preset';
 
   @override
   String get tankPresets_defaultStartPressure => 'Default start pressure';
 
   @override
   String get tankPresets_defaultStartPressure_subtitle =>
-      'Filled in on new tanks, and on imported tanks with no start pressure when the default tank is applied to imports';
+      'Filled in on new cylinders, and on imported cylinders with no start pressure when the default cylinder is applied to imports';
 
   @override
   String tankPresets_defaultStartPressure_range(String max, String min) {
@@ -39142,19 +43207,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tankPresets_new_title => 'New Tank Preset';
+  String get tankPresets_new_title => 'New Cylinder Preset';
 
   @override
-  String get tankPresets_noPresets => 'No tank presets available';
+  String get tankPresets_noPresets => 'No cylinder presets available';
 
   @override
   String get tankPresets_setAsDefault => 'Set as default';
 
   @override
-  String get tankPresets_showInPickers => 'Show in tank pickers';
+  String get tankPresets_showInPickers => 'Show in cylinder pickers';
 
   @override
-  String get tankPresets_title => 'Tank Presets';
+  String get tankPresets_suggestRegulator => 'Suggest regulator from last dive';
+
+  @override
+  String get tankPresets_suggestRegulator_subtitle =>
+      'Choosing a cylinder size fills in the regulator used with it on your last dive';
+
+  @override
+  String get tankPresets_title => 'Cylinder Presets';
 
   @override
   String get tools_gpsLogger_title => 'GPS Logger';
@@ -39187,7 +43259,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_tankPressureAtSurfacing_title =>
-      'Tank pressure at surfacing';
+      'Cylinder pressure at surfacing';
 
   @override
   String get settings_tankPressureAtSurfacing_subtitle =>
@@ -39290,13 +43362,47 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adds heart rate during and after each dive, overnight HRV and the sleep before it.';
 
   @override
+  String get settings_appleHealth_export_title => 'Save dives to Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Dives from $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => 'Also save earlier dives';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Choose the first date to save dives from';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Saving dives to Apple Health: $done of $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Saved: $saved. Skipped: $skipped.';
+  }
+
+  @override
+  String settings_appleHealth_backfill_failed(int count) {
+    return 'Failed: $count.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'For: $name';
   }
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'Your health data is stored locally on this device and is never shared with third parties. Submersion only reads data from Apple HealthKit and does not write any data back to HealthKit.';
+      'Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -39313,6 +43419,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_edit_label_precipitation => 'Precipitation';
+
+  @override
+  String get diveLog_edit_label_weatherConditions => 'Weather Conditions';
 
   @override
   String get diveLog_edit_label_humidity => 'Humidity';
@@ -39356,6 +43465,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_label_precipitation => 'Precipitation';
 
   @override
+  String get diveLog_detail_label_weatherConditions => 'Weather Conditions';
+
+  @override
   String get diveLog_detail_label_humidity => 'Humidity';
 
   @override
@@ -39378,10 +43490,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dropTarget_error_readFailed => 'Could not read file';
-
-  @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      'To link photos and videos, drop them on Media, a dive or a dive site';
 
   @override
   String dropTarget_error_someUnreadable(int count) {
@@ -39429,6 +43537,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_precipitation_hail => 'Hail';
+
+  @override
+  String get enum_weatherCondition_fog => 'Fog';
+
+  @override
+  String get enum_weatherCondition_haze => 'Haze';
+
+  @override
+  String get enum_weatherCondition_storm => 'Storm';
+
+  @override
+  String get enum_weatherCondition_thunderstorm => 'Thunderstorm';
 
   @override
   String get columnConfig_title => 'Dive Details List Fields';
@@ -39489,7 +43609,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveField_category_gas => 'Gas';
 
   @override
-  String get diveField_category_tank => 'Tank';
+  String get diveField_category_tank => 'Cylinder';
 
   @override
   String get diveField_category_weight => 'Weight';
@@ -39575,11 +43695,41 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show long breaks in diving as a narrow hatched band';
 
   @override
+  String get settings_notifications_hapticFeedback => 'Haptic feedback';
+
+  @override
+  String get settings_notifications_hapticFeedback_subtitle =>
+      'Short vibrations confirm actions and mark the end of a list';
+
+  @override
+  String get settings_notifications_header_haptics => 'Haptics';
+
+  @override
+  String get settings_section_notifications_subtitle_haptics =>
+      'Service reminders & haptics';
+
+  @override
   String get settings_appearance_countryFlags_title => 'Country flags';
 
   @override
-  String get settings_appearance_countryFlags_subtitle =>
-      'Show a small flag beside site locations and trips';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      'Show a small flag beside each site\'s location';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      'Show a small flag beside each dive\'s site location';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      'Show a small flag on each buddy\'s photo';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips =>
+      'Show the flags of each trip\'s countries';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Show a small flag beside each dive center\'s location';
 
   @override
   String get settings_appearance_mapStyle => 'Map Style';
@@ -39592,6 +43742,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => 'Satellite';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => 'Nautical';
 
   @override
   String get settings_appearance_bathymetryRefresh =>
@@ -39817,6 +43970,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reparseBatch_cancelling => 'Cancelling...';
 
   @override
+  String get reparseBatch_alreadyRunning =>
+      'Another re-parse was already running, so yours did not start. Start it again once this one finishes.';
+
+  @override
   String get reparseBatch_resultTitle => 'Re-parse finished';
 
   @override
@@ -39856,6 +44013,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String reparseBatch_resultHandSetKept(int count) {
+    return 'Dives that kept values you set by hand: $count';
+  }
+
+  @override
   String get reparseBatch_failedListHeader => 'Failed dives';
 
   @override
@@ -39881,6 +44043,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String reparseBatch_confirmSkipped(int count) {
     return 'Selected dives without raw data (skipped): $count';
   }
+
+  @override
+  String get reparseBatch_confirmHandSetKept =>
+      'Values you set by hand are kept.';
+
+  @override
+  String get reparseBatch_confirmOlderEditsMayChange =>
+      'Dive mode, diluent, conservatism, bottom time and cylinder values you changed in an older version of the app may be replaced.';
 
   @override
   String get reparseBatch_noneWithRawData =>
@@ -40044,6 +44214,65 @@ class AppLocalizationsEn extends AppLocalizations {
       'Resync from original file';
 
   @override
+  String get handSetReview_reparseTitle => 'Re-parse this dive?';
+
+  @override
+  String get handSetReview_resyncTitle => 'Resync this dive?';
+
+  @override
+  String get handSetReview_message =>
+      'You set these values by hand, and the new reading differs. Keep yours or replace each one.';
+
+  @override
+  String handSetReview_yours(String value) {
+    return 'Yours: $value';
+  }
+
+  @override
+  String handSetReview_fromComputer(String value) {
+    return 'Computer: $value';
+  }
+
+  @override
+  String handSetReview_fromFile(String value) {
+    return 'File: $value';
+  }
+
+  @override
+  String get handSetReview_keep => 'Keep';
+
+  @override
+  String get handSetReview_replace => 'Replace';
+
+  @override
+  String get handSetReview_resyncAction => 'Resync';
+
+  @override
+  String handSetReview_cylinderGasMix(int number) {
+    return 'Cylinder $number: Gas mix';
+  }
+
+  @override
+  String handSetReview_cylinderStartPressure(int number) {
+    return 'Cylinder $number: Start pressure';
+  }
+
+  @override
+  String handSetReview_cylinderEndPressure(int number) {
+    return 'Cylinder $number: End pressure';
+  }
+
+  @override
+  String handSetReview_cylinderVolume(int number) {
+    return 'Cylinder $number: Volume';
+  }
+
+  @override
+  String handSetReview_cylinderRole(int number) {
+    return 'Cylinder $number: Role';
+  }
+
+  @override
   String get diveLog_detail_resyncSuccess =>
       'Dive updated from the original file';
 
@@ -40070,6 +44299,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_detail_resyncFailed_ambiguousDiver =>
       'Could not resync: the original file has a matching dive for more than one diver, and this dive does not record which one it came from';
+
+  @override
+  String get diveLog_detail_resyncFailed_ambiguousCopy =>
+      'Could not resync: the original file holds this dive more than once, and this dive does not record which copy it came from';
+
+  @override
+  String get diveLog_detail_resyncFailed_diveChanged =>
+      'Could not resync: the dive changed while its original file was being read, so nothing was written. Try again in a moment';
 
   @override
   String get diveLog_detail_resyncFailed_unexpectedError =>
@@ -40763,6 +45000,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bodyWeight_deleteTooltip => 'Delete entry';
 
   @override
+  String get bodyWeight_deleteConfirmTitle => 'Delete this measurement?';
+
+  @override
+  String bodyWeight_deleteConfirmBody(String weight, String date) {
+    return '$weight on $date will be deleted. This cannot be undone.';
+  }
+
+  @override
   String get bodyWeight_heightLabel => 'Height (cm)';
 
   @override
@@ -40800,9 +45045,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diverProfile_bodyWeight_title => 'Body Weight';
 
   @override
-  String get equipment_edit_advanced_title => 'Advanced';
-
-  @override
   String get planner_gearWeights_accept => 'Use as planned weight';
 
   @override
@@ -40831,7 +45073,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tools_weight_addGear => 'Add gear';
 
   @override
-  String get tools_weight_addTank => 'Add tank';
+  String get tools_weight_addTank => 'Add cylinder';
 
   @override
   String tools_weight_basedOnDives(int count) {
@@ -40898,7 +45140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tools_weight_source_userSpec => 'from your gear specs';
 
   @override
-  String get tools_weight_tanks => 'Tanks';
+  String get tools_weight_tanks => 'Cylinders';
 
   @override
   String get tools_weight_useSet => 'Use set';
@@ -41199,7 +45441,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dive3d_readout_tank(int n) {
-    return 'Tank $n';
+    return 'Cylinder $n';
   }
 
   @override
@@ -41467,6 +45709,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String signedIn,
   ) {
     return 'Submersion uses $expected, but you signed in as $signedIn.';
+  }
+
+  @override
+  String settings_accounts_differentAccount_otherAccountBody(String signedIn) {
+    return '$signedIn is a different account from the one Submersion uses, even if its email address is the same.';
   }
 
   @override
@@ -41775,6 +46022,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrLabel_connection => 'Connection';
 
   @override
+  String get attrLabel_din_thread => 'DIN thread';
+
+  @override
   String get attrLabel_cold_water_rated => 'Cold-water rated';
 
   @override
@@ -41847,6 +46097,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrLabel_sock_type => 'Type';
 
   @override
+  String get attrLabel_shorts_type => 'Type';
+
+  @override
   String get attrLabel_buoyancy_kg => 'Buoyancy';
 
   @override
@@ -41886,6 +46139,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrLabel_installed_date => 'Installed';
 
   @override
+  String get attrLabel_ownership_end_date => 'Ownership ended';
+
+  @override
   String get attrLabel_rechargeable => 'Rechargeable';
 
   @override
@@ -41914,10 +46170,46 @@ class AppLocalizationsEn extends AppLocalizations {
       'From the receipt or product label, not the serial number';
 
   @override
-  String get attrLabel_retailer => 'Retailer';
+  String get settings_conflict_ref_soldBy => 'Sold by';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Buddy';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Dive center';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'Keep \"$name\" as typed';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Clear seller';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Bought from $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Bought here';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'Seller';
 
   @override
   String get attrLabel_product_url => 'Web link';
+
+  @override
+  String get attrLabel_firmware_version => 'Firmware version';
+
+  @override
+  String get attrLabel_firmware_page_url => 'Firmware page';
 
   @override
   String get attrLabel_color => 'Color';
@@ -42217,6 +46509,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrChoice_connection_yoke => 'Yoke (INT)';
 
   @override
+  String get attrChoice_din_thread_g58_200 => 'G 5/8\", 200 bar';
+
+  @override
+  String get attrChoice_din_thread_g58_300 => 'G 5/8\", 300 bar';
+
+  @override
+  String get attrChoice_din_thread_m26x2 => 'M26×2 (nitrox/O2)';
+
+  @override
   String get attrChoice_hose_type_lp => 'LP (low pressure)';
 
   @override
@@ -42325,6 +46626,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attrChoice_mount_hud => 'HUD';
 
   @override
+  String get attrChoice_mount_naked => 'Naked';
+
+  @override
   String get attrChoice_connectivity_ble => 'Bluetooth (BLE)';
 
   @override
@@ -42422,6 +46726,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attrChoice_sock_type_drysuit => 'Drysuit (thermal)';
+
+  @override
+  String get attrChoice_shorts_type_neoprene => 'Neoprene';
+
+  @override
+  String get attrChoice_shorts_type_tech => 'Tech (pockets)';
+
+  @override
+  String get attrChoice_shorts_type_board => 'Board (cloth)';
 
   @override
   String get attrChoice_dpv_style_tow_behind => 'Tow-behind';
@@ -42615,6 +46928,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insights_suitType_style_semiDry => 'semi-dry';
 
   @override
+  String get insights_suitType_none => 'No suit';
+
+  @override
   String get diveLog_filter_sectionSuitThickness => 'Suit thickness (mm)';
 
   @override
@@ -42777,11 +47093,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_detail_sacSegmentsNoPressure =>
-      'Only start and end tank pressures were recorded, so gas use can\'t be split into segments. A breakdown needs pressure readings taken during the dive, such as from an air-integrated transmitter. The whole-dive average appears under Cylinders.';
+      'Only start and end cylinder pressures were recorded, so gas use can\'t be split into segments. A breakdown needs pressure readings taken during the dive, such as from an air-integrated transmitter. The whole-dive average appears under Cylinders.';
 
   @override
   String get diveLog_detail_sacSegmentsNoPressure_subtitle =>
-      'No tank pressure recorded during the dive';
+      'No cylinder pressure recorded during the dive';
 
   @override
   String get diveLog_detail_sacSegments_time => 'Time';
@@ -42821,17 +47137,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String diveLog_detail_sacSegments_peak(String rate, String range) {
-    return 'Peak $rate at $range';
-  }
-
-  @override
   String diveLog_detail_sacSegments_average(String rate) {
     return 'Average $rate';
   }
 
   @override
   String get diveLog_detail_sacSegments_summaryAverage => 'Average';
+
+  @override
+  String diveLog_detail_sacSegments_averageMark(String rate) {
+    return 'avg $rate';
+  }
 
   @override
   String get diveLog_detail_sacSegments_summaryPeak => 'Peak';
@@ -43054,6 +47370,187 @@ class AppLocalizationsEn extends AppLocalizations {
       'No diver profile data. Add emergency contacts, medical and insurance details in Diver Profile settings.';
 
   @override
+  String get emergencyTag_title => 'Emergency tag';
+
+  @override
+  String get emergencyTag_intro =>
+      'Put your emergency details on an NFC tag or a printed card for your gear. Whoever helps you can read them with their own phone, without Submersion.';
+
+  @override
+  String get emergencyTag_warning =>
+      'Anyone who taps the tag can read everything on it, at any time, until you rewrite or remove it.';
+
+  @override
+  String get emergencyTag_tap_title => 'When someone taps the tag';
+
+  @override
+  String get emergencyTag_tap_link => 'Open a web page';
+
+  @override
+  String get emergencyTag_tap_linkHint =>
+      'Shows your details on any phone with a signal.';
+
+  @override
+  String get emergencyTag_tap_call => 'Call a number';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'Any phone offers to call it, even with no signal.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'The tag also carries your details as plain text, which NFC reader apps show without a signal.';
+
+  @override
+  String get emergencyTag_includeText => 'Also write the details as plain text';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'NFC reader apps show it with no signal. Turn it off to fit more details in the link.';
+
+  @override
+  String get emergencyTag_callTarget => 'Number to call';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'Emergency contact 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'Emergency contact 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => 'Insurer\'s 24-hour line';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'Add a phone number to an emergency contact, or your insurer\'s 24-hour line, to use this.';
+
+  @override
+  String get emergencyTag_include_title => 'What to include';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'Your name is always included.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'Year of birth';
+
+  @override
+  String get emergencyTag_field_allergies => 'Allergies';
+
+  @override
+  String get emergencyTag_field_medications => 'Medications';
+
+  @override
+  String get emergencyTag_field_bloodType => 'Blood type';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'Medical notes';
+
+  @override
+  String get emergencyTag_field_contact1 => 'Emergency contact 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'Emergency contact 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'Insurance';
+
+  @override
+  String get emergencyTag_field_policy => 'Policy number';
+
+  @override
+  String get emergencyTag_notRecorded => 'Not recorded';
+
+  @override
+  String get emergencyTag_preview_title => 'Preview';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'About $bytesString bytes on the tag.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'Fits an $tag tag or larger.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'Too big for common tags. Some details will be left off to fit.';
+
+  @override
+  String get emergencyTag_write => 'Write NFC tag';
+
+  @override
+  String get emergencyTag_print => 'Print card';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'Couldn\'t save your emergency tag choices. Please try again.';
+
+  @override
+  String get emergencyTag_open => 'Emergency tag';
+
+  @override
+  String get emergencyTag_text_header => 'EMERGENCY INFO';
+
+  @override
+  String get emergencyTag_text_name => 'Name';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'born $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'Emergency contact';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'policy $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return '24h line $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'Written $date with Submersion';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'Some details were left off to fit the tag.';
+
+  @override
+  String get emergencyTag_card_qrLink => 'Scan for these details on a phone.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'Scan to call.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'This tag holds only the link. Its web page shows these details:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'The card could not be made. Please try again.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'This tag is too small ($capacity bytes) to hold even your name and the link or number.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'Emergency tag choices';
+
+  @override
   String get addChamber_title => 'Add chamber';
 
   @override
@@ -43157,9 +47654,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'What would help next time (optional)';
 
   @override
-  String get incidentEdit_save => 'Save';
-
-  @override
   String get incidentEdit_privacyNote =>
       'Near-miss reports sync between your devices and are included in your backups, but are never included in exports or shared logbook pages.';
 
@@ -43194,7 +47688,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get incidentCategory_buddySeparation => 'Buddy separation';
 
   @override
-  String get incidentCategory_marineLife => 'Marine life';
+  String get incidentCategory_marineLife => 'Aquatic life';
 
   @override
   String get incidentCategory_boatSurface => 'Boat / surface';
@@ -43345,6 +47839,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add heart rate from Apple Health';
 
   @override
+  String get diveLog_appleHealth_denied =>
+      'Allow Submersion to save workouts in Settings > Privacy & Security > Health';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Saving dives to Apple Health needs iOS or iPadOS 17 or later';
+
+  @override
   String diveLog_detail_linkedIncidents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -43361,6 +47863,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planning_card_cnsOtu_subtitle => 'Live decay since your last dive';
+
+  @override
+  String get planning_card_unitConverter_title => 'Unit converter';
+
+  @override
+  String get planning_card_unitConverter_subtitle =>
+      'Depth, pressure, cylinders and gas use';
+
+  @override
+  String get unitConverter_category_gasVolume => 'Gas volume';
+
+  @override
+  String get unitConverter_category_cylinder => 'Cylinder';
+
+  @override
+  String get unitConverter_category_sacRmv => 'SAC / RMV';
+
+  @override
+  String get unitConverter_yourUnit => 'Your unit';
+
+  @override
+  String get unitConverter_error_number => 'Enter a number';
+
+  @override
+  String get unitConverter_error_notNegative => 'Enter zero or more';
+
+  @override
+  String get unitConverter_error_positive => 'Must be greater than 0';
+
+  @override
+  String unitConverter_fieldSemantics(String quantity, String unit) {
+    return '$quantity, $unit';
+  }
+
+  @override
+  String get unitConverter_cylinder_waterVolume => 'Water volume';
+
+  @override
+  String get unitConverter_cylinder_ratedCapacity => 'Rated capacity';
+
+  @override
+  String get unitConverter_cylinder_workingPressure => 'Working pressure';
+
+  @override
+  String unitConverter_cylinder_matches(String name) {
+    return 'Matches $name';
+  }
+
+  @override
+  String unitConverter_cylinder_readAs(String name, String rated) {
+    return 'Read as $name, rated $rated cuft';
+  }
+
+  @override
+  String get unitConverter_cylinder_custom => 'Custom';
+
+  @override
+  String get unitConverter_rates_rmvHeading => 'RMV (volume per minute)';
+
+  @override
+  String get unitConverter_rates_sacHeading => 'SAC (pressure per minute)';
+
+  @override
+  String get unitConverter_rates_measuredOn => 'Measured on';
+
+  @override
+  String get unitConverter_unit_litersPerMinute => 'Liters per minute';
+
+  @override
+  String get unitConverter_unit_cuftPerMinute => 'Cubic feet per minute';
+
+  @override
+  String get unitConverter_unit_barPerMinute => 'Bar per minute';
+
+  @override
+  String get unitConverter_unit_psiPerMinute => 'PSI per minute';
+
+  @override
+  String get unitConverter_commonValues => 'Common values';
+
+  @override
+  String unitConverter_rates_measuredOnCylinder(String name) {
+    return 'Measured on $name';
+  }
+
+  @override
+  String get unitConverter_rates_change => 'Change';
 
   @override
   String get settings_section_safety_title => 'Safety';
@@ -43607,6 +48196,86 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 battery cycle',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get equipmentCondition_exposure_lastDivedLabel => 'Last dived';
+
+  @override
+  String get equipmentCondition_exposure_divesLabel => 'Dives';
+
+  @override
+  String get equipmentCondition_exposure_hoursLabel => 'Hours';
+
+  @override
+  String get equipmentCondition_exposure_today => 'Today';
+
+  @override
+  String equipmentCondition_exposure_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '$count day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentCondition_exposure_monthsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months ago',
+      one: '$count month ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentCondition_exposure_yearsAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years ago',
+      one: '$count year ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentCondition_exposure_lastDivedSemantic(
+    String ago,
+    String date,
+  ) {
+    return 'Last dived $ago, on $date';
+  }
+
+  @override
+  String get equipmentCondition_exposure_range12Months => '12 months';
+
+  @override
+  String get equipmentCondition_exposure_rangeAllYears => 'All years';
+
+  @override
+  String equipmentCondition_exposure_last12Months(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives in the last 12 months',
+      one: '$count dive in the last 12 months',
+      zero: 'No dives in the last 12 months',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipmentCondition_exposure_barTooltip(
+    String period,
+    String dives,
+    String hours,
+  ) {
+    return '$period\n$dives, $hours';
   }
 
   @override
@@ -44330,7 +48999,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataQuality_chip_gas => 'Gas';
 
   @override
-  String get dataQuality_chip_tanks => 'Tanks';
+  String get dataQuality_chip_tanks => 'Cylinders';
 
   @override
   String get dataQuality_chip_duplicates => 'Duplicates';
@@ -44522,7 +49191,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dataQuality_msg_pressureEndpoint(String record, String series) {
-    return 'Tank record says $record but the sensor series shows $series';
+    return 'Cylinder record says $record but the sensor series shows $series';
   }
 
   @override
@@ -44545,6 +49214,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dataQuality_msg_pressureMixed =>
       'The pressure series mixes the readings of two sources';
+
+  @override
+  String dataQuality_msg_pressureCrossed(int first, int second) {
+    return 'The pressure series of cylinders $first and $second are on each other\'s cylinder: each matches the other cylinder\'s start and end pressure';
+  }
 
   @override
   String dataQuality_msg_sac(String sac) {
@@ -44581,13 +49255,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dataQuality_msg_starterCylinder(int tankNumber) {
+    return 'Cylinder $tankNumber is the default cylinder a new dive starts with, never edited, and none of this dive\'s computers recorded its gas. It still counts toward gas use and statistics.';
+  }
+
+  @override
   String dataQuality_msg_switchMod(String depth, String mod) {
     return 'Gas switch at $depth is beyond that gas\'s MOD of $mod';
   }
 
   @override
   String dataQuality_msg_tankInactive(String drop) {
-    return 'This tank lost $drop while the gas timeline says it was not in use';
+    return 'This cylinder lost $drop while the gas timeline says it was not in use';
   }
 
   @override
@@ -44654,12 +49333,20 @@ class AppLocalizationsEn extends AppLocalizations {
     String role,
     String ocDrop,
   ) {
-    return 'Tank $tankNumber is marked $role from its transmitter\'s name, but it lost $ocDrop after the switch to open circuit and almost none on the loop, so it looks like the bailout. A bailout that was never breathed, or one breathed without a gas switch on the computer, cannot be detected this way.';
+    return 'Cylinder $tankNumber is marked $role from its transmitter\'s name, but it lost $ocDrop after the switch to open circuit and almost none on the loop, so it looks like the bailout. A bailout that was never breathed, or one breathed without a gas switch on the computer, cannot be detected this way.';
   }
 
   @override
   String get dataQuality_msg_twinTanks =>
-      'Two tanks carry a near-identical pressure series';
+      'Two cylinders carry a near-identical pressure series';
+
+  @override
+  String get dataQuality_msg_copiedSeries =>
+      'One pressure series is copied onto two cylinders with different gases';
+
+  @override
+  String get dataQuality_msg_copiedSeriesRoles =>
+      'One pressure series is copied onto two cylinders of different roles';
 
   @override
   String dataQuality_msg_sourceDepth(String primary, String source) {
@@ -44678,6 +49365,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dataQuality_msg_sourceTemp(String primary, String source) {
     return 'Sources disagree on water temperature: $primary vs. $source';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimary(String value) {
+    return '$value (primary)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValuePrimaryWindow(String value) {
+    return '$value (primary, same stretch)';
+  }
+
+  @override
+  String dataQuality_msg_sourceValueNamed(String value, String source) {
+    return '$value ($source)';
   }
 
   @override
@@ -44871,6 +49573,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_repairLabel_removeStarterCylinder => 'Remove cylinder';
+
+  @override
   String get dataQuality_repairLabel_recompute => 'Recalculate from profile';
 
   @override
@@ -44880,11 +49585,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dataQuality_repairLabel_setFromSeries => 'Use sensor values';
 
   @override
-  String get dataQuality_repairLabel_swapSeries => 'Swap tank series';
+  String get dataQuality_repairLabel_swapSeries => 'Swap cylinder series';
+
+  @override
+  String get dataQuality_repairLabel_uncrossSeries =>
+      'Move each series to its cylinder';
 
   @override
   String get dataQuality_repairLabel_reassignSeries =>
-      'Move series to another tank';
+      'Move series to another cylinder';
+
+  @override
+  String dataQuality_repairLabel_removeCopiedSeries(String gas) {
+    return 'Remove the copy from the $gas cylinder';
+  }
 
   @override
   String dataQuality_repairLabel_addGasSwitches(int count) {
@@ -44997,6 +49711,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dataQuality_redundantSources_button =>
+      'Remove redundant file sources';
+
+  @override
+  String dataQuality_redundantSources_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Remove $count redundant file sources?',
+      one: 'Remove 1 redundant file source?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataQuality_redundantSources_body =>
+      'Each one only repeats a downloaded recording of the same computer on the same dive and owns no profile, cylinder or event of its own. A serial number only it knows moves to the downloaded source. Undo puts everything back.';
+
+  @override
+  String get dataQuality_redundantSources_confirm => 'Remove';
+
+  @override
+  String get dataQuality_redundantSources_none =>
+      'No file source here can be removed safely';
+
+  @override
+  String dataQuality_redundantSources_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count file sources',
+      one: 'Removed 1 file source',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dataQuality_action_dismissAllShown(int count) {
     return 'Dismiss all shown ($count)';
   }
@@ -45046,6 +49797,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataQuality_setPrimary_confirm => 'Make primary';
+
+  @override
+  String dataQuality_setPrimary_effectDuration(String duration) {
+    return 'The dive time becomes $duration.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectDepth(String depth) {
+    return 'The max depth becomes $depth.';
+  }
+
+  @override
+  String dataQuality_setPrimary_effectTemp(String temperature) {
+    return 'The water temperature becomes $temperature.';
+  }
 
   @override
   String get dataQuality_repairLabel_compare => 'Compare profiles';
@@ -45103,6 +49869,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_reuploadQueued => 'Re-upload queued';
+
+  @override
+  String get settings_mediaStorage_quality_downgradeTitle =>
+      'Replace the full-quality copy?';
+
+  @override
+  String settings_mediaStorage_quality_downgradeBody(String level) {
+    return 'The original kept in your storage is replaced with a $level copy. The photo on this device is kept.';
+  }
+
+  @override
+  String get settings_mediaStorage_quality_downgradeConfirm => 'Replace';
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
@@ -45269,6 +50047,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_visibilityBand_poor => 'Poor';
 
   @override
+  String get enum_swellBand_none => 'None';
+
+  @override
+  String get enum_swellBand_small => 'Small';
+
+  @override
+  String get enum_swellBand_medium => 'Medium';
+
+  @override
+  String get enum_swellBand_high => 'High';
+
+  @override
   String visibility_range_between(String min, String max, String unit) {
     return '$min-$max $unit';
   }
@@ -45382,6 +50172,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_visibilityScale_customUnset => 'Set your own distances';
 
   @override
+  String get settings_visibilityScale_sameAsSalt => 'Same as salt';
+
+  @override
+  String get settings_visibilityScale_perWaterType => 'Per water type';
+
+  @override
+  String get settings_visibilityScale_usesSalt => 'Uses the salt water scale';
+
+  @override
+  String get settings_visibilityScales_title => 'Visibility scales';
+
+  @override
+  String get settings_visibilityScales_intro =>
+      'Each dive is labelled on the scale for its water type. Dives with no water type use the salt water scale.';
+
+  @override
   String get settings_visibilityScale_customHelp =>
       'Enter the shortest distance that still counts for each label.';
 
@@ -45414,6 +50220,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_selection_deselectAllTooltip => 'Deselect all';
+
+  @override
+  String get common_selection_selectAllLoadFailed =>
+      'Could not load every item, so Select all was not applied. Try again.';
 
   @override
   String common_bulkDelete_title(int count) {
@@ -45545,6 +50355,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_diveField_precipitation => 'Precipitation';
 
   @override
+  String get enum_diveField_weatherConditions => 'Weather Conditions';
+
+  @override
   String get enum_diveField_humidity => 'Humidity';
 
   @override
@@ -45560,7 +50373,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_diveField_diluentGas => 'Diluent Gas';
 
   @override
-  String get enum_diveField_tankCount => 'Tank Count';
+  String get enum_diveField_tankCount => 'Cylinder Count';
 
   @override
   String get enum_diveField_startPressure => 'Start Pressure';
@@ -45732,6 +50545,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_diveField_precipitation_short => 'Precip';
+
+  @override
+  String get enum_diveField_weatherConditions_short => 'Conditions';
 
   @override
   String get enum_diveField_humidity_short => 'Humid';
@@ -46002,6 +50818,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_diveField_scrubberDuration_short => 'Scrubber Min';
 
   @override
+  String get enum_diveField_exposureProtection => 'Exposure Protection';
+
+  @override
+  String get enum_diveField_exposureProtection_short => 'Suit';
+
+  @override
   String get enum_diveField_weatherDescription_short => 'Weather';
 
   @override
@@ -46014,7 +50836,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_diveField_diluentGas_short => 'Dil';
 
   @override
-  String get enum_diveField_tankCount_short => 'Tanks';
+  String get enum_diveField_tankCount_short => 'Cylinders';
 
   @override
   String get enum_diveField_startPressure_short => 'Start P';
@@ -46176,6 +50998,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_siteField_mooringNumber => 'Mooring Number';
 
   @override
+  String get enum_siteField_address => 'Address';
+
+  @override
+  String get enum_siteField_phone => 'Phone';
+
+  @override
+  String get enum_siteField_email => 'Email';
+
+  @override
+  String get enum_siteField_website => 'Website';
+
+  @override
   String get enum_siteField_hazards => 'Hazards';
 
   @override
@@ -46249,6 +51083,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_siteField_mooringNumber_short => 'Mooring';
+
+  @override
+  String get enum_siteField_address_short => 'Address';
+
+  @override
+  String get enum_siteField_phone_short => 'Phone';
+
+  @override
+  String get enum_siteField_email_short => 'Email';
+
+  @override
+  String get enum_siteField_website_short => 'Web';
 
   @override
   String get enum_siteField_hazards_short => 'Hazards';
@@ -46731,6 +51577,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Instructor Number';
 
   @override
+  String get enum_courseField_cost => 'Cost';
+
+  @override
   String get enum_courseField_location => 'Location';
 
   @override
@@ -46759,6 +51608,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'Instr. #';
+
+  @override
+  String get enum_courseField_cost_short => 'Cost';
 
   @override
   String get enum_courseField_location_short => 'Location';
@@ -48480,34 +53332,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get species_convict_tang_desc =>
       'Pale surgeonfish with six vertical black bars, often seen grazing in large schools on Indo-Pacific reef flats.';
-
-  @override
-  String get species_great_hammerhead_name => 'Scalloped Hammerhead';
-
-  @override
-  String get species_great_hammerhead_desc =>
-      'Distinctive shark with a scalloped hammer-shaped head, forms large schools at seamounts and offshore islands.';
-
-  @override
-  String get species_wobbegong_name => 'Spotted Wobbegong';
-
-  @override
-  String get species_wobbegong_desc =>
-      'Flat, well-camouflaged carpet shark with fringed lobes around the mouth, found on Australian temperate reefs.';
-
-  @override
-  String get species_manta_ray_name => 'Reef Manta Ray';
-
-  @override
-  String get species_manta_ray_desc =>
-      'Graceful giant reaching 5m wingspan that visits cleaning stations and feeds on plankton at Indo-Pacific reefs.';
-
-  @override
-  String get species_oceanic_manta_name => 'Oceanic Manta Ray';
-
-  @override
-  String get species_oceanic_manta_desc =>
-      'The largest ray species with wingspans exceeding 7m, encountered at offshore seamounts and cleaning stations.';
 
   @override
   String get species_undulated_moray_name => 'Undulated Moray Eel';
@@ -51627,6 +56451,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tall feathery-headed grass forming dense beds along lake shores, its submerged stems sheltering fry and dragonfly larvae.';
 
   @override
+  String get species_red_scorpionfish_name => 'Red Scorpionfish';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Large mottled red scorpionfish with fleshy head flaps and venomous spines, lying motionless on Mediterranean and eastern Atlantic rocky bottoms.';
+
+  @override
+  String get species_mediterranean_parrotfish_name =>
+      'Mediterranean Parrotfish';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Two-banded Seabream';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.';
+
+  @override
+  String get species_bowmouth_guitarfish_name => 'Bowmouth Guitarfish';
+
+  @override
+  String get species_bowmouth_guitarfish_desc =>
+      'Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.';
+
+  @override
   String get common_action_done => 'Done';
 
   @override
@@ -51793,6 +56646,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String media_credentials_authLabel(String authType) {
     return 'Auth: $authType';
   }
+
+  @override
+  String get media_credentials_secretMissing =>
+      'Password missing on this device';
 
   @override
   String get media_credentials_deleteBody =>
@@ -52270,16 +57127,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too large, or a format Documents cannot hold';
 
   @override
-  String get equipment_documents_removeTitle => 'Remove document?';
-
-  @override
-  String get equipment_documents_removeContent =>
-      'It stops being attached to this item. Your original file is never touched.';
-
-  @override
-  String get equipment_documents_removed => 'Document removed';
-
-  @override
   String equipment_documents_loadError(String error) {
     return 'Could not load documents: $error';
   }
@@ -52307,6 +57154,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String diveLog_filter_sectionDepthRangeUnit(String unit) {
     return 'Depth Range ($unit)';
+  }
+
+  @override
+  String diveLog_filter_sectionAltitudeRangeUnit(String unit) {
+    return 'Altitude Range ($unit)';
   }
 
   @override
@@ -52372,6 +57224,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_filterChip_altitudeRange(String min, String max, String unit) {
+    return 'Altitude $min to $max$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMin(String value, String unit) {
+    return 'Altitude over $value$unit';
+  }
+
+  @override
+  String diveLog_filterChip_altitudeMax(String value, String unit) {
+    return 'Altitude under $value$unit';
+  }
+
+  @override
   String diveLog_filterChip_waterTypeCount(Object count) {
     return '$count water types';
   }
@@ -52383,16 +57250,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String diveLog_filterChip_tankConfigCount(Object count) {
-    return '$count tank configurations';
+    return '$count cylinder configurations';
   }
 
   @override
   String diveLog_filterChip_tankExtrasCount(Object count) {
-    return '$count tank extras';
+    return '$count cylinder extras';
   }
 
   @override
-  String get diveLog_filter_sectionSpecies => 'Marine life';
+  String get diveLog_filter_sectionSpecies => 'Species';
 
   @override
   String diveLog_filter_sectionVisibilityUnit(Object unit) {
@@ -52524,6 +57391,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName, $country';
+  }
+
+  @override
+  String diveLog_listPage_semanticsNamedDive(String diveName, String label) {
+    return '$diveName, $label';
+  }
+
+  @override
+  String diveLog_listPage_dateAfterSite(String date) {
+    return '· $date';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Draft dive at $siteName';
   }
@@ -52559,6 +57441,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_sortField_serviceDue => 'Service Due';
+
+  @override
+  String get enum_sortField_hoseLength => 'Hose Length';
 
   @override
   String get listViewMode_tooltip => 'View mode';
@@ -52837,7 +57722,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_decompression_gtrReserve_subtitle =>
-      'Tank pressure the gas time remaining counts down to. The calculated GTR assumes a direct ascent at 10 m/min with no stops.';
+      'Cylinder pressure the gas time remaining counts down to. The calculated GTR assumes a direct ascent at 10 m/min with no stops.';
 
   @override
   String settings_fixDiveTimes_applied(int count, String hours, int hoursAbs) {
@@ -53520,6 +58405,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Region downloads can\'t use a SOCKS5 proxy: switch to an HTTP proxy or to No proxy in the network settings.';
 
   @override
+  String get maps_regionDownload_seamarksOnline => 'Seamarks stay online only';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Depth: $count squares';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'Depth covers only the middle of this area';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Saving depth: $done / $total squares';
+  }
+
+  @override
   String get diveLog_map_title => 'Dive Activity';
 
   @override
@@ -53534,6 +58436,11 @@ class AppLocalizationsEn extends AppLocalizations {
     Object photoLabel,
   ) {
     return '$date ($count $photoLabel)';
+  }
+
+  @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Not during a dive ($count $photoLabel)';
   }
 
   @override
@@ -53612,7 +58519,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Plan preview: Descent to $depth, bottom time $minutes minutes, ascent with safety stop';
+    return 'Plan preview: Descent to $depth, bottom time $minutes minutes including the descent, ascent with safety stop';
   }
 
   @override
@@ -53625,7 +58532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Bottom time: $minutes min';
+    return 'Bottom time: $minutes min, descent included';
   }
 
   @override
@@ -53658,6 +58565,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoUpdate_banner_download => 'Download';
 
   @override
+  String get autoUpdate_banner_install => 'Install';
+
+  @override
+  String get autoUpdate_userCheckHeld =>
+      'The update is still downloading. Its window opens when it\'s ready.';
+
+  @override
   String autoUpdate_banner_packageManagerHint(String command) {
     return 'Update with: $command';
   }
@@ -53677,6 +58591,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_debugLog_empty =>
       'No log entries match the current filters';
+
+  @override
+  String get settings_debugLog_detailOffNotice =>
+      'Only warnings, errors, and backup and media activity are kept. Turn on debug mode to keep everything from now on.';
+
+  @override
+  String get settings_debugLog_detailOffAction => 'Turn on';
 
   @override
   String settings_debugLog_loadError(Object error) {
@@ -54671,6 +59592,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deco, no stop';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (interpolated)';
   }
@@ -54844,6 +59768,29 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_profileEditor_deleteProfile_failed =>
       'Could not delete the profile revision.';
+
+  @override
+  String get diveLog_profileEditor_removeSource => 'Remove This Source';
+
+  @override
+  String get diveLog_profileEditor_unsavedEditsHint =>
+      'Save or undo your edits to delete the profile.';
+
+  @override
+  String get diveLog_profileEditor_unsavedEditsHintWithSource =>
+      'Save or undo your edits to delete the profile or remove this source.';
+
+  @override
+  String get diveLog_profileEditor_deleteProfile_notPrimary =>
+      'Delete Entire Profile only deletes revisions of the primary source\'s profile.';
+
+  @override
+  String get diveLog_profileEditor_deleteProfile_onlyRevision =>
+      'This is the dive\'s only profile revision, so it can\'t be deleted.';
+
+  @override
+  String get diveLog_profileEditor_deleteProfile_historyFailed =>
+      'Couldn\'t load the profile revisions, so none can be deleted now.';
 
   @override
   String get diveLog_profileEditor_revisionLegacyHint =>
@@ -55384,6 +60331,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'The database in this tab stopped working. Reload the page, then try again.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Reload page';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'The previous library could not be read; re-established this backend from this device\'s library.';
 
@@ -55468,6 +60422,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_editCard_color => 'Color';
 
   @override
+  String get media_editCard_unlink => 'Unlink';
+
+  @override
   String get media_editCard_details => 'Details';
 
   @override
@@ -55480,6 +60437,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_otherSpecies => 'Other species...';
 
   @override
+  String get media_species_changeSpecies => 'Change species';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Change species of $name';
+  }
+
+  @override
   String get media_species_noDiveHint =>
       'This photo is not linked to a dive. Search for a species to tag it.';
 
@@ -55490,8 +60455,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_suggested => 'Suggested';
 
   @override
-  String media_species_suggestedChip(String name, int percent) {
-    return '$name $percent%';
+  String media_species_suggestedChipLabel(String name) {
+    return 'Suggested: $name';
   }
 
   @override
@@ -55526,13 +60491,193 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_unnamedFishLocked => 'Unnamed fish';
 
   @override
+  String get media_species_unnamedDiver => 'Unnamed diver, tap to name';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Unnamed diver';
+
+  @override
+  String media_species_moreChips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more species',
+      one: '$count more species',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_species_listLocked => 'Unlock to add or dismiss';
+
+  @override
+  String get media_labels_action => 'Species labels';
+
+  @override
+  String get media_labels_names => 'Names and likely animals';
+
+  @override
+  String get media_labels_allLife => 'Everything detected';
+
+  @override
+  String get media_labels_off => 'No labels';
+
+  @override
+  String get media_labels_analyse => 'Analyse';
+
+  @override
+  String get media_labels_analyseAgain => 'Analyse again';
+
+  @override
+  String get media_labels_statusNoModel => 'No species model installed';
+
+  @override
+  String get media_labels_statusNotAnalysed => 'Not analysed yet';
+
+  @override
+  String get media_labels_statusAnalysing => 'Analysing...';
+
+  @override
+  String media_labels_statusAnalysingPercent(String percent) {
+    return 'Analysing, $percent';
+  }
+
+  @override
+  String media_labels_statusDownloadingPercent(String percent) {
+    return 'Downloading the video, $percent';
+  }
+
+  @override
+  String get media_labels_downloadFailed =>
+      'The video could not be downloaded to analyse it';
+
+  @override
+  String media_labels_statusFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count found',
+      one: '$count found',
+      zero: 'Nothing found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_labels_statusPartlyFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Partly analysed, $count found',
+      one: 'Partly analysed, $count found',
+      zero: 'Partly analysed, nothing found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_labels_buttonNotAnalysed => 'Species labels: not analysed';
+
+  @override
+  String get media_labels_buttonAnalysing => 'Species labels: analysing';
+
+  @override
+  String get media_labels_buttonPartlyAnalysed =>
+      'Species labels: partly analysed';
+
+  @override
+  String get media_labels_buttonOutdated => 'Species labels: out of date';
+
+  @override
+  String get media_labels_buttonAnalysed => 'Species labels: analysed';
+
+  @override
+  String media_labels_foundNoneNamed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count found, none named',
+      one: '$count found, none named',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_labels_showAllLife => 'Show everything detected';
+
+  @override
   String get media_species_possibleMatches => 'Possible matches';
 
   @override
   String get media_species_cropUnavailable => 'Image not on this device';
 
   @override
+  String media_species_cropCountPhoto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in this photo',
+      one: '$count in this photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_species_cropCountVideo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in this video',
+      one: '$count in this video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_species_cropBestOfVideo(int shown, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown best of $count sightings',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_species_seenAt => 'Seen at';
+
+  @override
+  String media_species_seenStretch(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String media_species_playFrom(String time) {
+    return 'Play from $time';
+  }
+
+  @override
+  String get media_species_nextSighting => 'Next sighting';
+
+  @override
+  String get media_species_openSpeciesPage => 'Species page';
+
+  @override
+  String get media_species_notThisOne => 'Not this one';
+
+  @override
+  String get media_species_cropSuggested => 'Suggested, not tagged';
+
+  @override
+  String media_species_cropThumb(int index, int count) {
+    return 'Image $index of $count';
+  }
+
+  @override
   String get media_species_taggedOnPhoto => 'Tagged on this photo';
+
+  @override
+  String get media_species_taggedOnVideo => 'Tagged on this video';
 
   @override
   String media_species_removeTag(String name) {
@@ -55549,29 +60694,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speciesReview_title => 'Species to review';
-
-  @override
-  String get speciesReview_tagged => 'Tagged by the app, not yet confirmed';
-
-  @override
-  String get speciesReview_suggested => 'Suggested';
-
-  @override
-  String get speciesReview_confirm => 'Confirm';
-
-  @override
-  String get speciesReview_remove => 'Remove';
-
-  @override
-  String get speciesReview_confirmAll => 'Confirm all';
-
-  @override
-  String get speciesReview_add => 'Add';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return 'Dismiss $name';
-  }
 
   @override
   String speciesReview_onPhotos(int count) {
@@ -55599,29 +60721,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return 'on $count photos and videos';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged tagged, $suggested suggested)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'Tagged by the app';
-
-  @override
-  String get speciesReview_itemSuggested => 'Suggested';
-
-  @override
-  String get speciesReview_confirmed => 'Confirmed';
-
-  @override
-  String get speciesReview_removed => 'Removed';
-
-  @override
-  String get speciesReview_added => 'Added';
-
-  @override
-  String get speciesReview_dismissed => 'Dismissed';
 
   @override
   String get speciesReview_undo => 'Undo';
@@ -55658,7 +60757,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speciesReview_resume => 'Resume';
 
   @override
-  String get speciesReview_allChecked => 'All photos checked';
+  String get speciesReview_checkAgain => 'Check again';
+
+  @override
+  String get speciesReview_checkAgainTitle => 'Check this dive again?';
+
+  @override
+  String get speciesReview_checkAgainBody =>
+      'Every photo and video on this dive is analysed again. Your species tags stay. Suggestions you dismissed come back.';
 
   @override
   String speciesReview_count(int count) {
@@ -55731,10 +60837,131 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_decided => 'Decided';
+  String get speciesReview_saveFailed => 'Couldn\'t save. Try again.';
 
   @override
-  String get speciesReview_saveFailed => 'Couldn\'t save. Try again.';
+  String get speciesReview_yes => 'Yes';
+
+  @override
+  String get speciesReview_no => 'No';
+
+  @override
+  String get speciesReview_resultTagged => 'Tagged';
+
+  @override
+  String get speciesReview_resultNotTagged => 'Not tagged';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'Tagged on $tagged of $total';
+  }
+
+  @override
+  String get speciesReview_another => 'Another species';
+
+  @override
+  String speciesReview_anotherTooltip(String name) {
+    return 'Not $name: name the right species';
+  }
+
+  @override
+  String get speciesReview_anotherTitle => 'What is it?';
+
+  @override
+  String get speciesReview_searchAllSpecies => 'Search all species';
+
+  @override
+  String speciesReview_resultNamedAs(String name) {
+    return 'Tagged as $name';
+  }
+
+  @override
+  String speciesReview_resultAnother(int count, int total) {
+    return 'Another species on $count of $total';
+  }
+
+  @override
+  String get speciesReview_rightSpecies => 'Is this the right species?';
+
+  @override
+  String speciesReview_progress(int done, int total) {
+    return 'Answered $done of $total';
+  }
+
+  @override
+  String get speciesReview_answerAll => 'Answer all';
+
+  @override
+  String get speciesReview_yesToTags => 'Yes to all the app\'s tags';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Yes to all suggestions';
+
+  @override
+  String get speciesReview_noToSuggestions => 'No to all suggestions';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Yes to the app\'s tags on every dive';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Yes to suggestions on every dive';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'No to suggestions on every dive';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more photos',
+      one: '1 more photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name, photo $index of $total';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo, $answer';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'The app tagged this';
+
+  @override
+  String get speciesReview_previewSuggested => 'The app suggests this';
+
+  @override
+  String get speciesReview_openInViewer => 'Open in viewer';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'Not $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'Previous photo';
+
+  @override
+  String get speciesReview_next => 'Next photo';
+
+  @override
+  String speciesReview_position(int index, int total) {
+    return '$index of $total';
+  }
 
   @override
   String speciesReview_summaryUnreadable(int count) {
@@ -55746,6 +60973,182 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'Find species';
+
+  @override
+  String get speciesBatch_findInLogbook => 'Find species in all dives';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'Looks at the photos and videos of every dive';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'Counting photos and videos: $done of $total dives';
+  }
+
+  @override
+  String get speciesBatch_countFailed =>
+      'The photos and videos could not be counted.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos and videos',
+      one: '1 photo or video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives, $items to look at.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'Nothing new to look at. Confident matches already found in $dives will be tagged.';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'All photos and videos of these dives are already checked.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'None of these dives has a photo or video.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of them are not on this device.',
+      one: '1 of them is not on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'Download and look at them';
+
+  @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Download, check, then delete again';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Each downloaded copy is deleted once its photo or video is checked. Copies that were already here stay. Originals in the photo library are kept by the system.';
+
+  @override
+  String get speciesBatch_onDeviceOnly => 'Only what is on this device';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'This can take a while. Keep the app open: the search pauses while the app is in the background.';
+
+  @override
+  String get speciesBatch_start => 'Start';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'A search for species is already running. Its progress stays in view on every page.';
+
+  @override
+  String get speciesBatch_progressTitle => 'Finding species';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'Dive $dive of $dives · $done of $total photos and videos';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground =>
+      'Paused while the app is in the background';
+
+  @override
+  String get speciesBatch_stopped => 'Species search stopped.';
+
+  @override
+  String get speciesBatch_stopping =>
+      'Stopping after the photo or video in progress…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not on this device were left out.',
+      one: '1 not on this device was left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'Review';
+
+  @override
+  String get speciesBatch_recheck =>
+      'Also look again at photos and videos already checked';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Every photo and video is analysed again. Your species tags stay. Suggestions you dismissed come back, and nothing is tagged automatically.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Finding species in $dives. Its progress stays in view on every page.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'Carrying on the search for species where it stopped, in $dives. Its progress stays in view on every page.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'New photos and videos';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives with new photos and videos: $items not yet checked for species.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Find species';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Not now';
 
   @override
   String media_species_confirmTag(String name) {
@@ -55780,6 +61183,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Who is this?';
+
+  @override
+  String get media_people_dismissMark => 'Don\'t ask about this one';
 
   @override
   String get media_people_searchHint => 'Search buddies';
@@ -56105,6 +61511,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_info_checkUnavailable => 'Could not check right now';
 
   @override
+  String get media_info_checkNeedsPassword =>
+      'Password missing or not accepted';
+
+  @override
   String get media_info_backupQueued => 'Queued for upload';
 
   @override
@@ -56123,6 +61533,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (computer)';
 
   @override
+  String get enum_profileMetric_trim => 'Trim';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'Cells';
 
   @override
@@ -56136,6 +61549,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'Trim';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2 Cell Spread';
@@ -56782,7 +62198,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLab_buoyancy_unavailable =>
-      'Buoyancy needs tanks or an exposure suit on the dive.';
+      'Buoyancy needs cylinders or an exposure suit on the dive.';
 
   @override
   String diveLab_sheet_ascentRate(String unit) {
@@ -57003,6 +62419,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get insights_conditions_precipitation_subtitle =>
       'Rain, snow and other precipitation on your dives';
+
+  @override
+  String get insights_conditions_weatherConditions_title =>
+      'Weather Conditions';
+
+  @override
+  String get insights_conditions_weatherConditions_subtitle =>
+      'Fog, haze and storms on your dives; a dive with several counts under each';
 
   @override
   String get insights_conditions_windSpeed_title => 'Wind Speed';
@@ -57669,6 +63093,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhoto_source_library => 'Choose from Library';
 
   @override
+  String get profilePhoto_source_files => 'Choose from Files';
+
+  @override
   String get profilePhoto_source_file => 'Choose File';
 
   @override
@@ -57703,16 +63130,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveComputer_merge_title => 'Merge Dive Computers';
 
   @override
-  String diveComputer_merge_intro(int count) {
-    return '$count records will become one. Dives, profiles and download history move to the record you keep. The other records are deleted.';
+  String diveComputer_merge_itemsIntro(int count) {
+    return '$count items will become one. Dives, service history, documents and photos move to the item you keep, and the other items are deleted.';
   }
 
   @override
-  String get diveComputer_merge_gearNote =>
-      'Each other record\'s Equipment item is folded into this one: its service history, documents and photos move here, and the emptied item is deleted.';
+  String diveComputer_merge_recordsIntro(int count) {
+    return 'This computer has $count records for the same device. They will become one, and its dives, profiles and download history are kept.';
+  }
 
   @override
-  String get diveComputer_merge_keepLabel => 'Keep this record';
+  String get diveComputer_merge_keepItemLabel => 'Keep this item';
+
+  @override
+  String get diveComputer_merge_addedByHand => 'Added by hand';
+
+  @override
+  String get diveComputer_merge_noItem => 'No Equipment item';
+
+  @override
+  String diveComputer_merge_recordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemAffectedDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives will move to the item you keep.',
+      one: '1 dive will move to the item you keep.',
+      zero: 'No dives are linked to the other items.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveComputer_merge_itemsSnackbar(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items merged into $name',
+      one: '1 item merged into $name',
+    );
+    return '$_temp0';
+  }
 
   @override
   String diveComputer_merge_serialLabel(String serial) {
@@ -57721,18 +63189,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveComputer_merge_noSerial => 'No serial number';
-
-  @override
-  String diveComputer_merge_affectedDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dives will move to the record you keep.',
-      one: '1 dive will move to the record you keep.',
-      zero: 'No dives are attached to the other records.',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveComputer_merge_serialMismatchWarning =>
@@ -57885,6 +63341,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backup_history_device_anotherDevice => 'Another device';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backups',
+      one: '1 backup',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backups',
+      one: '1 backup',
+    );
+    return '$date, $_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => 'Next month';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label, pinned';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => 'Previous month';
+
+  @override
+  String get backup_history_view_calendar => 'Calendar';
+
+  @override
+  String get backup_history_view_list => 'List';
+
+  @override
   String get backup_history_device_thisDevice => 'This device';
 
   @override
@@ -57985,7 +63480,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String transmitters_apply_content(int tanks, int dives) {
-    return '$tanks cylinders on $dives dives carrying this transmitter need its setup. Empty size, material, name and gear fields will be filled, and a role still set to Back Gas or read from the transmitter\'s name will be replaced.';
+    return '$tanks cylinders on $dives dives carrying this transmitter need its setup. Empty size, material and gear fields will be filled, and a role still set to Back Gas or read from the transmitter\'s name will be replaced.';
   }
 
   @override
@@ -58044,6 +63539,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transmitters_edit_title => 'Edit transmitter';
+
+  @override
+  String get transmitters_edit_notFound =>
+      'This transmitter key no longer exists.';
 
   @override
   String get transmitters_new_title => 'New transmitter';
@@ -58107,6 +63606,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_tank_reassignSeries => 'Reassign pressure series';
+
+  @override
+  String get diveLog_tank_makeSidemountPair => 'Make sidemount pair';
+
+  @override
+  String get diveLog_tank_sidemountSheetTitle => 'Sidemount pair';
+
+  @override
+  String get diveLog_tank_sidemountRealGas => 'Real gas is in';
+
+  @override
+  String get diveLog_tank_sidemountLeft => 'Left cylinder';
+
+  @override
+  String get diveLog_tank_sidemountApply => 'Apply';
 
   @override
   String get diveLog_tank_reassignPending =>
@@ -58194,19 +63708,81 @@ class AppLocalizationsEn extends AppLocalizations {
       'Transmitter serial mismatch';
 
   @override
+  String get dataQuality_detector_starter_cylinder => 'Unused default cylinder';
+
+  @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
     return 'Transmitter $serial is linked to a gear item recorded with a different serial';
+  }
+
+  @override
+  String get dataQuality_detector_teric_serial_order => 'Reversed Teric serial';
+
+  @override
+  String dataQuality_msg_tericSerialOrder(String pairs) {
+    return 'The Teric stored transmitter serials with their digit pairs reversed: $pairs';
+  }
+
+  @override
+  String dataQuality_msg_tericSerialPair(String stored, String corrected) {
+    return '$stored is $corrected';
+  }
+
+  @override
+  String get dataQuality_msg_tericSerialListSeparator => ', ';
+
+  @override
+  String get dataQuality_repairLabel_correctTericSerials =>
+      'Correct Teric serials';
+
+  @override
+  String dataQuality_tericSerials_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Serials corrected on $count dives',
+      one: 'Serials corrected on 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_merged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Duplicate cylinders merged on $count dives',
+      one: 'Duplicate cylinders merged on 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_mergeFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Duplicate cylinders could not be merged on $count dives',
+      one: 'Duplicate cylinders could not be merged on 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dataQuality_tericSerials_conflicts(int count) {
+    return 'Transmitter entries to review: $count';
   }
 
   @override
   String get dataQuality_repairLabel_useAsBailout => 'Use as bailout';
 
   @override
-  String get dataQuality_useAsBailout_title => 'Make this tank the bailout?';
+  String get dataQuality_useAsBailout_title =>
+      'Make this cylinder the bailout?';
 
   @override
   String dataQuality_useAsBailout_merge(int tankNumber) {
-    return 'Removes the duplicate Bailout cylinder (switches move to Tank $tankNumber)';
+    return 'Removes the duplicate Bailout cylinder (switches move to Cylinder $tankNumber)';
   }
 
   @override
@@ -58244,6 +63820,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backup_unrecognized_explanation =>
       'These files are in your backups folder but not in this device\'s backup history. Only a file this device wrote can be deleted here: anything else may be another device\'s only copy.';
+
+  @override
+  String get backup_unrecognized_explanation_appPrivate =>
+      'These files are in your backups folder but not in this device\'s backup history. This folder is private to Submersion on this device, so no other device uses these files and any of them can be deleted here.';
+
+  @override
+  String backup_unrecognized_confirm_foreignWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count selected files may have been made by another device, an earlier install or an older version of Submersion. If they hold dives you do not have anywhere else, those dives will be lost.',
+      one:
+          'One selected file may have been made by another device, an earlier install or an older version of Submersion. If it holds dives you do not have anywhere else, those dives will be lost.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get backup_unrecognized_empty => 'No unrecognized backup files.';
@@ -58547,9 +64140,6 @@ class AppLocalizationsEn extends AppLocalizations {
       ' (coarse bathymetry: only land conflicts checked)';
 
   @override
-  String get navTrack_detail_renameTrackTitle => 'Rename track';
-
-  @override
   String get navTrack_detail_deleteTrackTitle => 'Delete track?';
 
   @override
@@ -58569,9 +64159,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navTrack_detail_defaultTrackTitle => 'Underwater track';
-
-  @override
-  String get navTrack_detail_menuRename => 'Rename';
 
   @override
   String get navTrack_detail_menuChangeDive => 'Change dive';
@@ -58638,6 +64225,81 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get navTrack_console_title => 'Console settings';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan loaded';
+
+  @override
+  String get navTrack_console_mode => 'Mode';
+
+  @override
+  String get navTrack_console_calibration => 'Compass calibration';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Age $age · quality $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declination';
+
+  @override
+  String get navTrack_console_deviation => 'Deviation';
+
+  @override
+  String get navTrack_console_distanceLog => 'Distance measurement';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'External sensor, $pulses pulses per 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Constant speed, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Mounting angle';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Selected target';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Unnamed plan';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Waypoint $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance at $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'This plan has no start point, so it is not drawn on the map.';
+
+  @override
+  String get navTrack_console_planStart => 'Start';
+
+  @override
+  String get navTrack_map_showPlan => 'Show planned course';
+
+  @override
+  String get navTrack_map_hidePlan => 'Hide planned course';
+
+  @override
   String get navTrack_detail_noDiveLinked => 'No dive linked';
 
   @override
@@ -58683,7 +64345,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get navTrack_review_sourceLabel => 'Seacraft ENC log';
+  String get navTrack_review_sourceLabel => 'Navigation console log';
 
   @override
   String get navTrack_review_nameHint => 'Name (optional)';
@@ -58780,6 +64442,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String navTrack_match_confirmTitle(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Link $count underwater tracks?',
+      one: 'Link $count underwater track?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navTrack_match_confirmBody =>
+      'Each of these tracks overlaps exactly one dive in time.';
+
+  @override
+  String get navTrack_match_confirmLink => 'Link';
+
+  @override
+  String get navTrack_match_notNow => 'Not now';
+
+  @override
+  String navTrack_match_linkedResult(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count underwater tracks linked',
+      one: '$count underwater track linked',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get navTrack_seascape_trackTitle => 'Track seascape';
 
   @override
@@ -58787,8 +64481,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This track has no usable seascape.';
 
   @override
-  String get navTrack_handoff_recognized =>
-      'Seacraft ENC navigation log recognised';
+  String get navTrack_handoff_recognized => 'Navigation console log recognised';
 
   @override
   String get navTrack_handoff_trackDescription =>
@@ -58904,11 +64597,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navTrack_importError_unsupportedFormat =>
-      'This file is not a Seacraft ENC navigation log.';
+      'This file is not a navigation console log.';
 
   @override
   String get navTrack_importError_unreadable =>
-      'This file could not be read as a Seacraft ENC navigation log.';
+      'This file could not be read as a navigation console log.';
 
   @override
   String get navTrack_importError_trackTooShort =>
@@ -59064,15 +64757,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_rental_applied =>
-      'Weights and tanks copied from your last dive here.';
+      'Weights and cylinders copied from your last dive here.';
 
   @override
   String get diveCenters_rental_applyConfirmTitle =>
-      'Replace weights and tanks?';
+      'Replace weights and cylinders?';
 
   @override
   String get diveCenters_rental_applyConfirmBody =>
-      'This dive already has weights or tanks. Replace them with the ones from your last dive here?';
+      'This dive already has weights or cylinders. Replace them with the ones from your last dive here?';
 
   @override
   String get diveCenters_rental_applyConfirmReplace => 'Replace';
@@ -59093,7 +64786,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get diveCenters_rental_tanksLabel => 'Tanks';
+  String get diveCenters_rental_tanksLabel => 'Cylinders';
 
   @override
   String get diveCenters_rental_verdictWorked => 'Worked';
@@ -59376,6 +65069,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_depth => 'Max depth';
 
   @override
+  String get query_dives_altitude => 'Altitude';
+
+  @override
   String get query_dives_diveMaster => 'Dive master';
 
   @override
@@ -59400,10 +65096,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_exitMethod => 'Exit method';
 
   @override
+  String get query_dives_exposureProtection => 'Exposure protection';
+
+  @override
+  String get query_dives_weatherConditions => 'Weather conditions';
+
+  @override
   String get query_dives_favorite => 'Favorite';
 
   @override
-  String get query_dives_gasCount => 'Number of tanks';
+  String get query_dives_gasCount => 'Number of cylinders';
 
   @override
   String get query_dives_gear => 'Gear';
@@ -59412,7 +65114,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_hasProfile => 'Has profile';
 
   @override
-  String get query_dives_tankConfig => 'Tank configuration';
+  String get query_dives_gas => 'Gas mix';
+
+  @override
+  String get query_dives_timeOfDay => 'Time of day';
+
+  @override
+  String get query_dives_tankConfig => 'Cylinder configuration';
 
   @override
   String get query_dives_stages => 'Stage(s)';
@@ -59511,7 +65219,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_dives_tags => 'Tags';
 
   @override
-  String get query_dives_tanks => 'Tanks';
+  String get query_dives_tanks => 'Cylinders';
 
   @override
   String get query_dives_trip => 'Trip';
@@ -59521,6 +65229,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_dives_visibility => 'Visibility';
+
+  @override
+  String get query_dives_swell => 'Swell height';
 
   @override
   String get query_dives_waterTemp => 'Water temperature';
@@ -59619,7 +65330,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_entity_tags => 'Tags';
 
   @override
-  String get query_entity_tanks => 'Tanks';
+  String get query_entity_tanks => 'Cylinders';
 
   @override
   String get query_entity_trips => 'Trips';
@@ -59691,6 +65402,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_equipment_serviceDue => 'Service due';
 
   @override
+  String get query_equipment_serviceDueInDays => 'Service due in (days)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Due soon';
 
   @override
@@ -59760,6 +65474,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_siteTypes_name => 'Name';
 
   @override
+  String get query_sites_bodyOfWater => 'Body of water';
+
+  @override
   String get query_sites_city => 'City';
 
   @override
@@ -59788,6 +65505,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_sites_maxDepth => 'Max depth';
+
+  @override
+  String get query_sites_altitude => 'Altitude';
 
   @override
   String get query_sites_name => 'Name';
@@ -59860,6 +65580,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_tanks_o2 => 'Oxygen';
+
+  @override
+  String get query_tanks_role => 'Role';
 
   @override
   String get query_tanks_startPressure => 'Start pressure';
@@ -60293,6 +66016,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_trigger_afterManualSite => 'After creating a site by hand';
 
   @override
+  String get rules_trigger_afterEditDive => 'After editing a dive';
+
+  @override
+  String get rules_trigger_afterEditSite => 'After editing a site';
+
+  @override
   String get rules_trigger_onDemandOnly => 'Only when you run it';
 
   @override
@@ -60488,6 +66217,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_field_precipitation => 'precipitation';
 
   @override
+  String get rules_field_weatherConditions => 'weather conditions';
+
+  @override
   String get rules_field_humidity => 'humidity';
 
   @override
@@ -60582,6 +66314,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can always run a rule yourself, from the Rules page or on selected items.';
 
   @override
+  String get rules_edit_afterEditNoCondition =>
+      'On an edit, a rule runs only when the save makes its condition true. Add a condition for it to run after edits.';
+
+  @override
+  String get rules_edit_afterEditNoConditionDive =>
+      'On an edit, a rule runs only when the save makes its condition true, or when a planned dive is logged. Add a condition for it to run after other edits.';
+
+  @override
   String get rules_edit_if => 'If';
 
   @override
@@ -60610,6 +66350,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rules_edit_noActions => 'Add at least one action.';
+
+  @override
+  String get rules_edit_notFound => 'This rule no longer exists.';
 
   @override
   String get rules_picker_search => 'Search actions';
@@ -60852,6 +66595,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_history_triggerCreatedByHand => 'Created by hand';
 
   @override
+  String get rules_history_triggerEdited => 'Edited by hand';
+
+  @override
   String get rules_history_triggerOnDemandAll => 'Run by hand on everything';
 
   @override
@@ -60948,6 +66694,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String rules_create_changedSites(String rules) {
     return 'Rules changed these sites: $rules';
+  }
+
+  @override
+  String rules_create_changedDives(String rules) {
+    return 'Rules changed these dives: $rules';
   }
 
   @override
@@ -61226,6 +66977,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Favorite dive types';
 
   @override
+  String get settings_conflict_field_diveRoleOrder => 'Dive role order';
+
+  @override
+  String get settings_conflict_field_diveTypeOrder => 'Dive type order';
+
+  @override
   String get backup_restore_copyInOtherAccount =>
       'This backup\'s only copy is in another account. Choose that account for the backup copy, then try again.';
 
@@ -61258,6 +67015,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String settings_backups_alsoCopyTo(String account) {
     return 'Also copy to $account';
   }
+
+  @override
+  String settings_backups_copyFolder(String folder) {
+    return 'In $folder';
+  }
+
+  @override
+  String get settings_backups_copyHiddenGoogleDrive =>
+      'In Submersion\'s private app folder, which Google Drive does not list. Restore from History.';
+
+  @override
+  String get settings_backups_copyHiddenICloud =>
+      'In Submersion\'s private iCloud folder, which iCloud Drive does not list. Restore from History.';
 
   @override
   String get settings_backups_addCopyAccount => 'Copy to another account too';
@@ -61322,6 +67092,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_photos_sourcesHeader => 'Where photos come from';
+
+  @override
+  String get settings_photos_speciesHeader => 'Species';
 
   @override
   String get settings_photos_library => 'Photo library and files';
@@ -61698,6 +67471,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_info_noTags => 'No tags yet';
 
   @override
+  String get media_info_gear => 'Gear';
+
+  @override
+  String get media_info_noGear => 'No gear linked';
+
+  @override
+  String get media_info_editGear => 'Edit gear';
+
+  @override
+  String get media_info_attachedTo => 'Attached to';
+
+  @override
+  String get media_info_attachedToAdd => 'Attach to another record';
+
+  @override
+  String media_info_attachedToRemove(String name) {
+    return 'Remove from $name';
+  }
+
+  @override
+  String media_info_openGear(String name) {
+    return 'Open $name';
+  }
+
+  @override
+  String get media_gearSheet_title => 'Gear in this photo';
+
+  @override
+  String get media_gearSheet_onThisDive => 'On this dive';
+
+  @override
+  String get media_gearSheet_yourGear => 'Your gear';
+
+  @override
+  String get media_gearSheet_search => 'Search gear';
+
+  @override
+  String get media_gearSheet_empty => 'No gear in your inventory yet';
+
+  @override
+  String get media_library_linkToGear => 'Link to gear';
+
+  @override
+  String media_bulkGear_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gear on $count media items',
+      one: 'Gear on 1 media item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Linking to all $count media items',
+      one: 'Linking to 1 media item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Unlinking from all $count media items',
+      one: 'Unlinking from 1 media item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Updated gear on $count media items',
+      one: 'Updated gear on 1 media item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_failed(String error) {
+    return 'Could not update gear: $error';
+  }
+
+  @override
+  String get media_bulkGear_undoFailed => 'Couldn\'t undo the gear change.';
+
+  @override
   String media_info_showWithTag(String tagName) {
     return 'Show media tagged $tagName';
   }
@@ -61715,7 +67583,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_library_filter_attachedSite => 'Site';
 
   @override
+  String get media_library_filter_attachedTrip => 'Trip';
+
+  @override
   String get media_library_filter_attachedEquipment => 'Equipment';
+
+  @override
+  String get media_library_filter_attachedDiveCenter => 'Dive center';
 
   @override
   String get media_library_filter_attachedUnlinked => 'Unlinked';
@@ -61902,6 +67776,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_item_signInAction => 'Sign in';
+
+  @override
+  String settings_setUpDevice_item_subscriptionPassword(String name) {
+    return 'The photo album $name needs its password on this device.';
+  }
+
+  @override
+  String get settings_setUpDevice_item_enterPasswordAction => 'Enter password';
 
   @override
   String get settings_setUpDevice_item_reconnectAction => 'Reconnect';
@@ -62714,6 +68596,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_label_reparse => 'Reparsed dives';
 
   @override
+  String get changeLog_label_resync => 'Resynced a dive from its original file';
+
+  @override
   String get changeLog_label_splitDive => 'Split a dive';
 
   @override
@@ -62722,6 +68607,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get changeLog_label_removeDuplicateCylinders =>
       'Removed duplicate cylinders';
+
+  @override
+  String get changeLog_label_sidemountStandIn =>
+      'Made sidemount pairs from a stand-in gas';
+
+  @override
+  String get changeLog_label_moveMedia => 'Moved to another dive';
+
+  @override
+  String get changeLog_label_unlinkMedia => 'Unlinked from the library';
+
+  @override
+  String get changeLog_label_removeGearPhotos => 'Removed gear photos';
+
+  @override
+  String get changeLog_label_visibilityReRate =>
+      'Re-rated visibility on a trip\'s scale';
 
   @override
   String get changeLog_label_updatePlannedDives => 'Updated planned dives';
@@ -62750,7 +68652,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_label_mediaRepair => 'Repaired media links';
 
   @override
-  String get changeLog_label_marineLifeId => 'Marine life identification';
+  String get changeLog_label_marineLifeId => 'Species identification';
 
   @override
   String get changeLog_label_speciesReview => 'Species review';
@@ -62761,6 +68663,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changeLog_label_galleryBackfill => 'Linked photos to cloud copies';
+
+  @override
+  String get changeLog_label_connectorPoll => 'Linked new photos from Immich';
 
   @override
   String get changeLog_label_mediaCleanup => 'Cleaned up unused files';
@@ -62792,6 +68697,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changeLog_table_safetyFinding => 'Safety finding';
+
+  @override
+  String get changeLog_table_conditionFinding => 'Condition finding';
 
   @override
   String get changeLog_table_pressureSeries => 'Pressure readings';
@@ -62871,6 +68779,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_undoEntry => 'Undo this change';
 
   @override
+  String get changeLog_undoByDive => 'Undo for some dives…';
+
+  @override
+  String get changeLog_undoByDive_title => 'Undo which dives?';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Undo $count dives of this entry?',
+      one: 'Undo 1 dive of this entry?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'Undo';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'Removes what this added and reverses its other changes. Asks first, and lists anything you have edited since.';
 
@@ -62935,6 +68874,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changeLog_block_inUse => 'Later data still uses this record.';
+
+  @override
+  String get changeLog_block_sharedLibrary =>
+      'This document belongs to a shared site library. Change it on the document\'s page.';
 
   @override
   String get changeLog_reverted => 'Reverted';
@@ -63279,10 +69222,56 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'Link to dive center';
+
+  @override
   String get media_import_review_linkToGear => 'Link to equipment';
 
   @override
   String get equipment_photos_title => 'Photos';
+
+  @override
+  String get equipment_divePhotos_title => 'In dive photos';
+
+  @override
+  String get equipment_divePhotos_empty =>
+      'Link photos from your dives that show this item.';
+
+  @override
+  String get equipment_divePhotos_link => 'Link photos';
+
+  @override
+  String equipment_divePhotos_showAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get equipment_divePhotos_unlink => 'Unlink';
+
+  @override
+  String equipment_divePhotos_sheetTitle(String name) {
+    return 'Link photos to $name';
+  }
+
+  @override
+  String get equipment_divePhotos_divesWithGear => 'Dives with this gear';
+
+  @override
+  String get equipment_divePhotos_allPhotos => 'All photos';
+
+  @override
+  String equipment_divePhotos_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apply $count changes',
+      one: 'Apply 1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_divePhotos_noPhotos => 'No photos here yet';
 
   @override
   String get equipment_photos_add => 'Add photos';
@@ -63296,6 +69285,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_photos_clearCover => 'Remove cover photo';
+
+  @override
+  String get media_cover_choose => 'Choose cover photo';
+
+  @override
+  String get media_cover_remove => 'Remove cover photo';
+
+  @override
+  String get media_cover_useAsCover => 'Use as cover photo';
+
+  @override
+  String get media_cover_chooserTitle => 'Choose a cover photo';
+
+  @override
+  String get media_cover_chooserEmpty =>
+      'Add photos or videos to choose a cover photo';
+
+  @override
+  String get media_cover_semanticLabel => 'Cover photo';
 
   @override
   String get equipment_photos_remove => 'Remove';
@@ -63372,6 +69380,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Minutes left at the current depth before the model calls for decompression stops. It counts down while the diver stays deep and grows again on the way up.';
 
   @override
+  String get info_term_decoZone_label => 'Deco zone';
+
+  @override
+  String get info_term_decoZone_body =>
+      'The depth where the most loaded tissue is exactly at the pressure around you. Shallower than this, you are decompressing.';
+
+  @override
   String get info_term_ceiling_label => 'Ceiling';
 
   @override
@@ -63433,7 +69448,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar.';
+      'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar; each minute above a ppO2 of 0.5 bar adds ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (oxygen partial pressure)';
@@ -63756,6 +69771,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shearwater\'s Avelo mode logs these as the dive computer recorded them: Avelo buoyancy (negative is heavy), the gas left in the Hydrotank as a percentage, and the computer\'s own RMV. They are not calculated by the app, and the buoyancy is not the modelled buoyancy of the Buoyancy card.';
 
   @override
+  String get info_term_trimProfile_label => 'Trim';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.';
+
+  @override
   String get info_term_hypercapnia_label => 'Hypercapnia';
 
   @override
@@ -63889,11 +69911,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start is the CNS% carried in from earlier dives, already reduced by the time since. This dive is what the dive itself added on top.';
 
   @override
-  String get info_term_otuWindows_label => 'Daily and weekly OTU';
+  String get info_term_otuWindows_label => 'OTU over consecutive diving days';
 
   @override
   String get info_term_otuWindows_body =>
-      'Daily OTU counts every dive since midnight, and weekly OTU is a rolling total of the last seven days. Each is shown against the app\'s limit for that period.';
+      'OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.';
+
+  @override
+  String get info_term_esot_label => 'ESOT (Equivalent Surface Oxygen Time)';
+
+  @override
+  String get info_term_esot_body =>
+      'ESOT weighs each minute by ppO2 to the power 2.285 and carries from dive to dive, recovering between dives until a 12 h rest clears it. DMAC 35 (revision 1, written for working divers) caps it at 660 on a run\'s first day, 500 on days 2 to 5 and 450 after, and the run\'s highest day allows 7, 5 or 1 diving days before two days off.';
 
   @override
   String get info_term_maxPpO2_label => 'Max ppO2';
@@ -64115,11 +70144,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A dive with several types counts once under each, so the bars can add up to more than the number of dives.';
 
   @override
-  String get info_term_gasMixCounting_label => 'Several mixes';
+  String get info_term_gasMixCounting_label => 'Bottom gas';
 
   @override
   String get info_term_gasMixCounting_body =>
-      'A dive that breathed more than one mix counts once under each, so the bars can add up to more than the number of dives.';
+      'Each dive counts once, by the gas in its bottom-gas cylinders: back gas, twin set, sidemount, an Avelo Hydrotank, or the diluent on a CCR dive. Stage, deco and bailout cylinders do not change it, so an air dive with an EAN50 deco cylinder counts as Air.';
 
   @override
   String get info_term_cylinderRole_label => 'Cylinder role';
@@ -64143,11 +70172,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'A thicker line means more dives shared by the two points it joins.';
 
   @override
-  String get info_term_hops_label => 'Hops';
+  String get info_term_hops_label => 'Reach';
 
   @override
   String get info_term_hops_body =>
-      'How many links away from the chosen point the view reaches. One hop shows its direct connections only.';
+      'How far the map reaches from its centre. Direct shows what shares a dive with it; 2 steps adds what shares a dive with those.';
 
   @override
   String get info_term_lastStop_label => 'Last stop';
@@ -64306,7 +70335,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. Daily OTU resets at midnight and weekly OTU covers the last seven days.';
+      'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving. Some dive computers warn sooner, at 300 OTU a day; the limits here follow the published REPEX tables (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
@@ -64418,11 +70447,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_insights_gasMix_summary =>
-      'How many dives breathed each gas mix.';
+      'How many dives used each gas mix as their bottom gas.';
 
   @override
   String get info_insights_tankConfig_summary =>
-      'How the cylinders were set up on each dive, counted from the cylinders\' logged roles.';
+      'How the cylinders were set up on each dive. Each row is counted from the cylinders\' logged roles, except that Rebreather also counts dives logged with a rebreather dive mode and Multi-gas counts the mixes breathed.';
+
+  @override
+  String get info_insights_tankConfig_decoGasBody =>
+      'Counts dives that carried a cylinder with the Deco role, whether or not it was breathed.';
+
+  @override
+  String get info_insights_tankConfig_multiGasBody =>
+      'Counts dives that breathed two different open-circuit mixes. A cylinder counts as breathed when the dive starts on it, a gas switch names it, its pressure drops or it was added by hand to a downloaded dive (unless it is a pony or bailout, or its start and end pressures match), and every cylinder counts on a dive with no profile, gas switch or pressure drop.';
+
+  @override
+  String get info_insights_tankConfig_sidemountRebreatherBody =>
+      'Counts rebreather dives whose rebreather, in the dive\'s equipment, has its Mount set to Sidemount. Other rebreather dives count under Rebreather.';
 
   @override
   String get info_insights_sacRecords_summary =>
@@ -64759,7 +70800,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes.';
+      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -64783,7 +70824,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_equipment_exposure_summary =>
-      'How much use this item has seen, counted in each of the units its service clocks use.';
+      'How much use this item has seen, counted in each of the units its service clocks use. The chart counts its dives per month or per year, up to today.';
 
   @override
   String get info_site_altitude_summary =>
@@ -64895,7 +70936,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get equipment_setEdit_tanks_title => 'Tanks';
+  String get equipment_setEdit_tanks_title => 'Cylinders';
 
   @override
   String get equipment_setEdit_tanks_add => 'Add cylinder configuration';
@@ -64917,7 +70958,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_setEdit_bundle_noGearHint =>
-      'A set with no gear does not appear on a dive as a set, so its weights and tanks have to be removed by hand.';
+      'A set with no gear does not appear on a dive as a set, so its weights and cylinders have to be removed by hand.';
 
   @override
   String equipment_setDetail_fromSet(String setName) {
@@ -64963,7 +71004,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rules_change_weights => 'Weights';
 
   @override
-  String get rules_change_tanks => 'Tanks';
+  String get rules_change_tanks => 'Cylinders';
 
   @override
   String preDive_setChecks_weights(String total, String breakdown) {
@@ -65032,4 +71073,3084 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diverProfile_bodyEstimate_note =>
       'Used only to estimate body composition for weight prediction.';
+
+  @override
+  String get dashboard_header_quickActions => 'Quick actions';
+
+  @override
+  String get dashboard_header_allClear => 'All clear';
+
+  @override
+  String dashboard_header_clearCount(int count) {
+    return '$count all clear';
+  }
+
+  @override
+  String get dashboard_header_statusTitle => 'Status';
+
+  @override
+  String get dashboard_panel_loadError => 'Couldn\'t load this';
+
+  @override
+  String get dashboard_key_dives => 'Dives';
+
+  @override
+  String get dashboard_key_timeUnder => 'Time under';
+
+  @override
+  String get dashboard_key_lastDive => 'Last dive';
+
+  @override
+  String get dashboard_key_avgSac => 'Avg SAC';
+
+  @override
+  String get dashboard_key_avgRmv => 'Avg RMV';
+
+  @override
+  String get dashboard_key_deepestThisYear => 'Deepest this year';
+
+  @override
+  String get dashboard_key_nextTrip => 'Next trip';
+
+  @override
+  String get dashboard_key_avgDepth => 'Avg depth';
+
+  @override
+  String get dashboard_key_species => 'Species';
+
+  @override
+  String dashboard_key_countThisYear(int count) {
+    return '+$count this year';
+  }
+
+  @override
+  String dashboard_key_hoursThisYear(String hours) {
+    return '+$hours h this year';
+  }
+
+  @override
+  String get dashboard_key_hoursUnit => 'h';
+
+  @override
+  String dashboard_key_daysUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_key_vsPrevious(String change) {
+    return '$change vs previous 10';
+  }
+
+  @override
+  String get dashboard_key_now => 'now';
+
+  @override
+  String dashboard_key_lastYear(String value) {
+    return 'Last year $value';
+  }
+
+  @override
+  String dashboard_key_tripChecklist(String name, int done, int total) {
+    return 'checklist $done/$total · $name';
+  }
+
+  @override
+  String dashboard_panel_activity(int months) {
+    return 'Activity, $months months';
+  }
+
+  @override
+  String dashboard_panel_activitySummary(int dives, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives dives',
+      one: '1 dive',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get dashboard_panel_recentOutings => 'Recent outings';
+
+  @override
+  String dashboard_outings_summary(int outings, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      outings,
+      locale: localeName,
+      other: '$outings outings',
+      one: '1 outing',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives dives',
+      one: '1 dive',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String dashboard_outings_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_outings_maxDepth(String depth) {
+    return '$depth max';
+  }
+
+  @override
+  String dashboard_outings_species(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count species',
+      one: '1 species',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboard_outings_empty =>
+      'Your outings will show here once you log a dive';
+
+  @override
+  String get dashboard_outings_unnamed => 'Dives';
+
+  @override
+  String get dashboard_panel_divesPerMonth => 'Dives per month';
+
+  @override
+  String get dashboard_panel_sacTrend => 'SAC trend';
+
+  @override
+  String get dashboard_panel_rmvTrend => 'RMV trend';
+
+  @override
+  String get dashboard_panel_noSac => 'No dives with gas data yet';
+
+  @override
+  String get dashboard_panel_depthMix => 'Depth mix';
+
+  @override
+  String get dashboard_panel_noDives => 'No dives yet';
+
+  @override
+  String get dashboard_panel_gasMix => 'Gas mix';
+
+  @override
+  String get dashboard_panel_diveTypes => 'Dive types';
+
+  @override
+  String dashboard_panel_avgValue(String value) {
+    return 'avg $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active of $months months';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label up $points points in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label down $points points in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Most: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'busiest $month, $count';
+  }
+
+  @override
+  String get dashboard_panel_topSites => 'Top sites';
+
+  @override
+  String get dashboard_panel_topBuddies => 'Top buddies';
+
+  @override
+  String get dashboard_panel_noBuddies => 'No buddies logged yet';
+
+  @override
+  String get dashboard_panel_gearService => 'Gear service';
+
+  @override
+  String get dashboard_panel_noGear => 'Add gear to track its service';
+
+  @override
+  String get dashboard_panel_addGear => 'Add gear';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Add a buddy';
+
+  @override
+  String get dashboard_panel_overdue => 'Overdue';
+
+  @override
+  String dashboard_panel_daysLeft(int days) {
+    return '$days d';
+  }
+
+  @override
+  String dashboard_panel_divesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_panel_hoursLeft(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String get dashboard_panel_comingDue => 'Coming due';
+
+  @override
+  String get dashboard_panel_nothingDue => 'Nothing due in the next year';
+
+  @override
+  String dashboard_panel_inDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'in $days days',
+      one: 'tomorrow',
+      zero: 'today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboard_panel_tripChecklist => 'Trip checklist';
+
+  @override
+  String get dashboard_panel_latestProfile => 'Latest profile';
+
+  @override
+  String get dashboard_panel_latestVsAverage => 'Latest dive vs average';
+
+  @override
+  String dashboard_panel_vsAverage(String value, String average) {
+    return '$value · avg $average';
+  }
+
+  @override
+  String get dashboard_panel_maxDepth => 'Max depth';
+
+  @override
+  String get dashboard_panel_runtime => 'Runtime';
+
+  @override
+  String get dashboard_panel_sac => 'SAC';
+
+  @override
+  String get dashboard_panel_rmv => 'RMV';
+
+  @override
+  String get dashboard_panel_recentDives => 'Recent dives';
+
+  @override
+  String get dashboard_panel_colDive => 'Dive';
+
+  @override
+  String get dashboard_panel_colDate => 'Date';
+
+  @override
+  String get dashboard_panel_colDepth => 'Depth';
+
+  @override
+  String get dashboard_panel_colTime => 'Time';
+
+  @override
+  String get dashboard_panel_speciesSeen => 'Species seen lately';
+
+  @override
+  String dashboard_panel_speciesTotal(int count) {
+    return '$count total';
+  }
+
+  @override
+  String dashboard_panel_onDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashboard_panel_firstDive => 'Log or import your first dive';
+
+  @override
+  String get dashboard_panel_import => 'Import';
+
+  @override
+  String get settings_homeLayout_sectionTitle => 'Layout';
+
+  @override
+  String get settings_homeLayout_description =>
+      'Pick a starting layout, then show, hide or drag panels below. Your changes make it Custom.';
+
+  @override
+  String get settings_homeLayout_balanced => 'Balanced';
+
+  @override
+  String get settings_homeLayout_ready => 'Ready';
+
+  @override
+  String get settings_homeLayout_trends => 'Trends';
+
+  @override
+  String get settings_homeLayout_logbook => 'Logbook';
+
+  @override
+  String get settings_homeLayout_replaceTitle => 'Replace your layout?';
+
+  @override
+  String settings_homeLayout_replaceMessage(String preset) {
+    return 'Your own arrangement of panels will be replaced by the $preset layout.';
+  }
+
+  @override
+  String get settings_homeLayout_replace => 'Replace';
+
+  @override
+  String get settings_homePanels_sectionTitle => 'Panels';
+
+  @override
+  String get settings_homePanels_resetMessage =>
+      'This returns Home to the Balanced layout.';
+
+  @override
+  String get settings_homePanels_keyNumbers => 'Key numbers';
+
+  @override
+  String settings_homePanels_keyNumbersCount(int shown, int total) {
+    return '$shown of $total';
+  }
+
+  @override
+  String get settings_homePanels_activityCalendar => 'Activity calendar';
+
+  @override
+  String get settings_homePanels_recentOutings => 'Recent outings';
+
+  @override
+  String get settings_homeKeyNumbers_description =>
+      'Choose the numbers shown at the top of Home. A number with nothing to show yet is left out.';
+
+  @override
+  String get dashboard_hero_error => 'Ready to explore the depths?';
+
+  @override
+  String get dashboard_hero_loading => 'Loading your dive stats...';
+
+  @override
+  String get dashboard_hero_noDives => 'Ready to log your first dive?';
+
+  @override
+  String get dashboard_hero_statDives => 'dives';
+
+  @override
+  String get dashboard_hero_statHours => 'hours';
+
+  @override
+  String get dashboard_hero_statSites => 'sites';
+
+  @override
+  String get dashboard_hero_statCountries => 'countries';
+
+  @override
+  String get dashboard_quickActions_sectionTitle => 'Quick Actions';
+
+  @override
+  String get dashboard_quickActions_insights => 'Insights';
+
+  @override
+  String get equipment_catalogue_offerLine =>
+      'Built-in equipment catalogue has details for this model';
+
+  @override
+  String get equipment_catalogue_updatedLine =>
+      'The catalogue has updated details for this model';
+
+  @override
+  String get equipment_catalogue_review => 'Review';
+
+  @override
+  String get equipment_catalogue_linkedLine =>
+      'Linked to the equipment catalogue';
+
+  @override
+  String get equipment_catalogue_unlink => 'Unlink';
+
+  @override
+  String equipment_catalogue_sheetSource(String publisher, String date) {
+    return 'From $publisher, checked $date';
+  }
+
+  @override
+  String get equipment_catalogue_publisher_manufacturer => 'the manufacturer';
+
+  @override
+  String get equipment_catalogue_publisher_libdivecomputer => 'libdivecomputer';
+
+  @override
+  String get equipment_catalogue_publisher_thirdParty => 'a third party';
+
+  @override
+  String get equipment_catalogue_col_yours => 'Yours';
+
+  @override
+  String get equipment_catalogue_col_catalogue => 'Catalogue';
+
+  @override
+  String equipment_catalogue_was(String value) {
+    return 'was $value';
+  }
+
+  @override
+  String get equipment_catalogue_none => 'None';
+
+  @override
+  String get equipment_catalogue_linksNote =>
+      'Manufacturer links show on the gear page once linked.';
+
+  @override
+  String get equipment_catalogue_notThisModel => 'Not this model';
+
+  @override
+  String get equipment_catalogue_noThanks => 'No thanks';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'Check gear against equipment catalogue';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Catalogue details for your gear';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Same model ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Check these ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Updated in the catalogue ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Changed: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (yours $yours)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Adds: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'manufacturer links';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'Links it to this model';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catalogue: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Apply ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Nothing in the catalogue matches your gear yet. New models arrive with catalogue updates.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Updated $count items',
+      one: 'Updated $count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => 'Could not apply the changes';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Nothing was updated. The gear changed since this list was made, or needs its brand and model.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Could not read your gear or the catalogue';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Catalogue details are available for your gear';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Review';
+
+  @override
+  String equipment_catalogue_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Apply $count',
+      one: 'Apply $count',
+      zero: 'Link only',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogue_nothingToFill =>
+      'Your values already match this model. Linking it shows the manufacturer\'s links on the gear page.';
+
+  @override
+  String get equipment_catalogueBrowser_title => 'Equipment catalogue';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'Choose a model';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'Browse catalogue';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => 'Type';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'Maker';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'Any maker';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'Search models';
+
+  @override
+  String get equipment_catalogueBrowser_sort => 'Sort';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => 'Name';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => 'Low to high';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count models',
+      one: '$count model',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · catalogue of $date';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'No models match in $type.';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'Suggest a model';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind =>
+      'Can\'t find your model? Suggest it';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'The equipment catalogue isn\'t available on this device.';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return 'Compare ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit =>
+      'You can compare up to four models.';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return 'Compare $name';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => 'In your gear';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt =>
+      'Choose a model to see its details.';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return 'In your gear: $name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items in your gear',
+      one: '$count item in your gear',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => 'Specs';
+
+  @override
+  String get equipment_catalogueModel_noSpecs =>
+      'The catalogue has no specs for this model yet.';
+
+  @override
+  String get equipment_catalogueModel_aliases => 'Also known as';
+
+  @override
+  String get equipment_catalogueModel_links => 'Maker\'s pages';
+
+  @override
+  String get equipment_catalogueModel_sources => 'Sources';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return 'From $publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return 'Gives $fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => 'Source page';
+
+  @override
+  String get equipment_catalogueModel_similar => 'Similar models';
+
+  @override
+  String get equipment_catalogueModel_addToGear => 'Add to my gear';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => 'Add to wanted';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection =>
+      'Suggest a correction';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'Use this model';
+
+  @override
+  String get equipment_catalogueModel_notFound =>
+      'This model isn\'t in the catalogue on this device.';
+
+  @override
+  String get equipment_catalogueModel_browse => 'Browse the catalogue';
+
+  @override
+  String get equipment_catalogueCompare_title => 'Compare models';
+
+  @override
+  String get equipment_catalogueCompare_notListed => 'Not listed';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return 'Remove $name from the comparison';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough =>
+      'Choose at least two models to compare.';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle =>
+      'Suggest a correction';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => 'Suggest a model';
+
+  @override
+  String get equipment_catalogueSuggest_field => 'Field';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'Something else';
+
+  @override
+  String get equipment_catalogueSuggest_current => 'Current value';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => 'Suggested value';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => 'Include its unit';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired =>
+      'Enter a suggested value';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => 'Enter the maker';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'Enter the model';
+
+  @override
+  String get equipment_catalogueSuggest_specs => 'Specs to include';
+
+  @override
+  String get equipment_catalogueSuggest_source => 'Source link';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'Where the maker publishes it. The catalogue takes the maker\'s own pages and documents, not shops or reviews.';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'Note';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'This is posted publicly on GitHub, from your own account:';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'Open on GitHub';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'Suggest for the catalogue';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => 'View in catalogue';
+
+  @override
+  String get equipment_manufacturer_title => 'From the manufacturer';
+
+  @override
+  String get equipment_manufacturer_product => 'Product page';
+
+  @override
+  String get equipment_manufacturer_manual => 'Manual';
+
+  @override
+  String get equipment_manufacturer_support => 'Support';
+
+  @override
+  String get equipment_manufacturer_unlink => 'Unlink from catalogue';
+
+  @override
+  String get settings_equipmentCatalogue_title =>
+      'Download equipment catalogue updates';
+
+  @override
+  String get settings_equipmentCatalogue_subtitle =>
+      'Checks GitHub at most once a day. Nothing about you or your gear is sent.';
+
+  @override
+  String equipment_manufacturer_checked(String date) {
+    return 'Checked $date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Environmentally sealed';
+
+  @override
+  String get attrLabel_lp_ports => 'LP ports';
+
+  @override
+  String get attrLabel_hp_ports => 'HP ports';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Internal volume (mL)';
+
+  @override
+  String get attrHelper_burn_time_h => 'At full power, as the maker states it';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'The weight its pockets hold';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'About $value, like the $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'Use';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'Estimated from the $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'about $value';
+  }
+
+  @override
+  String get currencyPicker_searchHint => 'Search by code or name';
+
+  @override
+  String get currencyPicker_section_preferred => 'Preferred';
+
+  @override
+  String get currencyPicker_section_all => 'All currencies';
+
+  @override
+  String get currencyPicker_noMatches => 'No currency matches';
+
+  @override
+  String get settings_currencies_title => 'Currencies';
+
+  @override
+  String get settings_currencies_subtitle =>
+      'Default currency and the ones listed first in pickers';
+
+  @override
+  String get settings_currencies_enabled => 'Enabled currencies';
+
+  @override
+  String get settings_currencies_enabledHint =>
+      'Listed first in every currency picker, in this order. Drag to reorder. Tap the star to choose the default.';
+
+  @override
+  String get settings_currencies_other => 'Other currencies';
+
+  @override
+  String get settings_currencies_default => 'Default';
+
+  @override
+  String get settings_currencies_setDefault => 'Set as default currency';
+
+  @override
+  String get settings_currencies_reset => 'Reset to defaults';
+
+  @override
+  String get settings_currencies_resetDone => 'Enabled currencies reset';
+
+  @override
+  String get settings_currencies_undo => 'Undo';
+
+  @override
+  String get settings_conflict_field_preferredCurrencyCodes =>
+      'Enabled currencies';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'Share with $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint =>
+      'Every member of the library can open it';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'Shared with $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'Only you';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => 'Remove from library';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'Stop sharing with $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'Other members lose this document on their next sync. You keep a private copy.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'Stop sharing';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'Remove from $library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'Every member loses this document on their next sync.';
+
+  @override
+  String get documents_libraryShare_removed => 'Removed from the library';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'Last edited by $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'Shared libraries';
+
+  @override
+  String get popOut_openProfileWindow => 'Open in a new window';
+
+  @override
+  String get popOut_pin => 'Pin to this dive';
+
+  @override
+  String get popOut_unpin => 'Follow the main window';
+
+  @override
+  String get popOut_selectDivePlaceholder => 'Select a dive in the main window';
+
+  @override
+  String get popOut_lockedPlaceholder => 'Unlock Submersion in the main window';
+
+  @override
+  String popOut_windowTitle(String dive) {
+    return 'Profile: $dive';
+  }
+
+  @override
+  String get popOut_connectFailed =>
+      'This window could not reach the logbook. Close it and try again.';
+
+  @override
+  String get trips_siteWishes_title => 'Sites to dive';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Add site';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Add the sites you hope to dive on this trip. Log a dive at any of them in advance; each is ticked off once you log a dive there.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'Could not load the sites to dive';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Not planned yet';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Planned for $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Checked off';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Dived on $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dived $count times',
+      one: 'Dived once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'A dive logged here ticks this off';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Site options';
+
+  @override
+  String get trips_siteWishes_planDive => 'Log a dive here in advance';
+
+  @override
+  String get trips_siteWishes_openDive => 'Open dive';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Open planned dive';
+
+  @override
+  String get trips_siteWishes_openSite => 'Open site';
+
+  @override
+  String get trips_siteWishes_remove => 'Remove from list';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Checked off';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Good afternoon';
+
+  @override
+  String get dashboard_greeting_evening => 'Good evening';
+
+  @override
+  String get dashboard_greeting_morning => 'Good morning';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Diver';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 dive logged';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count dives logged';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 dive';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count dives';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours hours underwater';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minutes underwater';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'Dashboard greeting banner';
+
+  @override
+  String get dashboard_hero_search => 'Search dives, sites, buddies, gear';
+
+  @override
+  String dashboard_hero_searchWithShortcut(String label, String shortcut) {
+    return '$label ($shortcut)';
+  }
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'Life support';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'Buoyancy & trim';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'Exposure protection';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'Vision & propulsion';
+
+  @override
+  String get equipment_typeGroup_instruments => 'Instruments';
+
+  @override
+  String get equipment_typeGroup_accessories => 'Accessories';
+
+  @override
+  String get equipment_typeGroup_transport => 'Transport';
+
+  @override
+  String get equipment_typeGroup_consumables => 'Consumables & other';
+
+  @override
+  String get equipment_typePicker_searchHint => 'Search by name or term';
+
+  @override
+  String get equipment_typePicker_noMatches => 'No type matches';
+
+  @override
+  String get equipment_typePicker_anyType => 'Any type';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Prices as of';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Price type';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Charged per';
+
+  @override
+  String get settings_conflict_field_amount => 'Amount';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'From price';
+
+  @override
+  String get settings_conflict_field_quantity => 'Quantity';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Unit price';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Planned or paid';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Paid on';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Offered on dive centers';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Cost currency';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Single dive';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Dive package';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Gear rental';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Nitrox fill';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Boat fee';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Park fee';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Course';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Other';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'per dive';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'per day';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'per fill';
+
+  @override
+  String get diveCenters_prices_unit_each => 'each';
+
+  @override
+  String get trips_costs_status_planned => 'Planned';
+
+  @override
+  String get trips_costs_status_paid => 'Paid';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Prices';
+
+  @override
+  String get diveCenters_prices_empty => 'No prices for this center yet.';
+
+  @override
+  String get diveCenters_prices_add => 'Add price';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'as of $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Checked today';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Clear date';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount a dive';
+  }
+
+  @override
+  String diveCenters_prices_fromPerDive(String amount) {
+    return 'from $amount a dive';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-dive package',
+      one: '$count-dive package',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'New price';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Edit price';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Type';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Name (optional)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Dives in the package';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Price';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Currency';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Charged';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Notes';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Enter a price of zero or more';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Enter how many dives, 1 or more';
+
+  @override
+  String get tags_manage_scope_centers => 'Dive centers';
+
+  @override
+  String get tags_manage_useForCenters => 'Use for dive centers';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+      zero: '0 dive centers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This tag is on $count dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.',
+      one:
+          'This tag is on $count dive center. Turning off \"Use for dive centers\" removes it from that dive center.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+    );
+    return '\"$tagName\" will be removed from $_temp0. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+    );
+    return 'These tags will be removed from $_temp0 total. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '$count dive center',
+    );
+    return 'This will affect $_temp0 total.';
+  }
+
+  @override
+  String get query_centers_tags => 'Tags';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'Show dive centers tagged $tag';
+  }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Price per dive';
+
+  @override
+  String get diveLog_edit_row_cost => 'Cost';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Currency';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'From the center\'s price list';
+
+  @override
+  String get diveLog_detail_label_cost => 'Cost';
+
+  @override
+  String get trips_detail_tab_costs => 'Costs';
+
+  @override
+  String get trips_costs_empty =>
+      'Record what this trip costs: packages, rentals, fees. Planned lines are an estimate; paid lines count as spent.';
+
+  @override
+  String get trips_costs_addLine => 'Add line';
+
+  @override
+  String get trips_costs_estimate => 'Estimate from prices';
+
+  @override
+  String get trips_costs_markPaid => 'Mark paid';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'Planned $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$amount a dive over $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fills (from cylinders)',
+      one: '$count fill (from cylinders)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'Dive $number (own cost)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'A dive (own cost)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'On $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'Couldn\'t load the costs';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'New cost line';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'Edit cost line';
+
+  @override
+  String get trips_costs_descriptionLabel => 'What it was for';
+
+  @override
+  String get trips_costs_centerLabel => 'Dive center (optional)';
+
+  @override
+  String get trips_costs_noCenter => 'None';
+
+  @override
+  String get trips_costs_quantityLabel => 'Quantity';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'Price each';
+
+  @override
+  String get trips_costs_paidOnLabel => 'Paid on';
+
+  @override
+  String get trips_costs_quantityInvalid => 'Enter a quantity above zero';
+
+  @override
+  String get trips_costs_estimate_center => 'Dive center';
+
+  @override
+  String get trips_costs_estimate_dives => 'Dives on the trip';
+
+  @override
+  String get trips_costs_estimate_currency => 'Prices in';
+
+  @override
+  String get trips_costs_estimate_suggested => 'Cheapest mix of dives';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$amount for $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count single dives',
+      one: '$count single dive',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'Also add';
+
+  @override
+  String get trips_costs_estimate_add => 'Add as planned lines';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'This center has no dive prices yet.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'No dive center has prices yet. Add them on a center\'s page.';
+
+  @override
+  String get insights_spending_title => 'Dive spending';
+
+  @override
+  String get insights_spending_subtitle => 'Paid trip costs, fills and dives';
+
+  @override
+  String get insights_spending_total => 'Spent';
+
+  @override
+  String get insights_spending_perDive => 'Per dive';
+
+  @override
+  String get insights_spending_byYear => 'By year';
+
+  @override
+  String get insights_spending_byCenter => 'By dive center';
+
+  @override
+  String get insights_spending_noCenter => 'No dive center';
+
+  @override
+  String get insights_spending_empty =>
+      'No costs recorded yet. Add them on a trip\'s Costs tab or a dive\'s Details.';
+
+  @override
+  String get insights_spending_error => 'Couldn\'t load dive spending';
+
+  @override
+  String diveCenters_prices_diveCountTooMany(int max) {
+    return 'A package covers at most $max dives';
+  }
+
+  @override
+  String trips_costs_estimate_divesTooMany(int max) {
+    return 'Enter $max dives or fewer';
+  }
+
+  @override
+  String get settings_offline_title => 'Offline on this device';
+
+  @override
+  String get settings_offline_rowOff => 'Off';
+
+  @override
+  String settings_offline_rowVideosAndPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos and photos, $keptString of $totalString videos';
+  }
+
+  @override
+  String settings_offline_rowVideos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Videos, $keptString of $totalString kept';
+  }
+
+  @override
+  String settings_offline_rowPhotos(int kept, int total) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Photos, $keptString of $totalString kept';
+  }
+
+  @override
+  String get settings_offline_keepVideos => 'Keep videos on this device';
+
+  @override
+  String get settings_offline_keepPhotos => 'Keep photos on this device';
+
+  @override
+  String settings_offline_keptLine(int kept, int total, String size) {
+    final intl.NumberFormat keptNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String keptString = keptNumberFormat.format(kept);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$keptString of $totalString kept, $size';
+  }
+
+  @override
+  String settings_offline_allKept(int total, String size) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'All $totalString kept, $size';
+  }
+
+  @override
+  String get settings_offline_nothingYet => 'Nothing to keep yet';
+
+  @override
+  String get settings_offline_useMobileData => 'Use cellular data';
+
+  @override
+  String get settings_offline_waitsForWifi => 'Off: downloads wait for Wi-Fi';
+
+  @override
+  String get settings_offline_limit => 'Storage limit';
+
+  @override
+  String get settings_offline_limitNone => 'No limit';
+
+  @override
+  String settings_offline_limitBody(String store) {
+    return 'Keeps the newest photos and videos that fit. Older ones play from $store.';
+  }
+
+  @override
+  String get settings_offline_limitField => 'Limit in GB';
+
+  @override
+  String settings_offline_limitInvalid(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Enter a whole number from 1 to $maxString';
+  }
+
+  @override
+  String get settings_offline_limitLowerTitle => 'Lower the storage limit?';
+
+  @override
+  String settings_offline_limitReached(String date, String store) {
+    return 'Storage limit reached: copies back to $date. Older ones play from $store.';
+  }
+
+  @override
+  String settings_offline_limitTooLarge(int count, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString items are larger than the whole limit. They play from $store.',
+      one:
+          '$countString item is larger than the whole limit. It plays from $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_holdWaitingForWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get settings_offline_holdOffline => 'No connection';
+
+  @override
+  String settings_offline_holdLowStorage(String free) {
+    return 'Paused: $free free on this device';
+  }
+
+  @override
+  String settings_offline_holdNoStore(String store) {
+    return 'Connect $store on this device to keep copies';
+  }
+
+  @override
+  String get settings_offline_holdNoStoreGeneric =>
+      'Connect the cloud account on this device to keep copies';
+
+  @override
+  String settings_offline_downloading(String name, String done, String total) {
+    return 'Downloading $name, $done of $total';
+  }
+
+  @override
+  String settings_offline_downloadingName(String name) {
+    return 'Downloading $name';
+  }
+
+  @override
+  String get settings_offline_keepOpen =>
+      'Downloads run while Submersion is open. For a large first download, keep it open on Wi-Fi.';
+
+  @override
+  String settings_offline_failures(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString couldn\'t download',
+      one: '1 couldn\'t download',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_failuresTitle => 'Couldn\'t download';
+
+  @override
+  String get settings_offline_retry => 'Retry';
+
+  @override
+  String get settings_offline_retryAll => 'Retry all';
+
+  @override
+  String get settings_offline_errorNotFound => 'Not in the cloud copy';
+
+  @override
+  String get settings_offline_errorHash => 'The downloaded file didn\'t match';
+
+  @override
+  String get settings_offline_errorTransient =>
+      'Couldn\'t connect. Trying again later.';
+
+  @override
+  String get settings_offline_remove => 'Remove offline copies';
+
+  @override
+  String get settings_offline_removeConfirmTitle => 'Remove offline copies?';
+
+  @override
+  String settings_offline_removeBody(int count, String size, String store) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Removes $countString copies, $size, from this device. They stay in $store.',
+      one: 'Removes 1 copy, $size, from this device. It stays in $store.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_offline_offVideosTitle => 'Remove kept videos?';
+
+  @override
+  String get settings_offline_offPhotosTitle => 'Remove kept photos?';
+
+  @override
+  String get settings_offline_removeAction => 'Remove';
+
+  @override
+  String get settings_offline_theCloud => 'the cloud';
+
+  @override
+  String get settings_storageUsage_category_offlineCopies => 'Offline copies';
+
+  @override
+  String get settings_storageUsage_category_lakeTiles => 'Lake depth tiles';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Offline lakes';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_title =>
+      'Weather for the new site?';
+
+  @override
+  String diveLog_edit_siteWeatherReplace_body(String site) {
+    return 'This dive already has weather data. Replace it with the weather at $site? Air temperature and surface pressure are kept.';
+  }
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_keep => 'Keep';
+
+  @override
+  String get diveLog_edit_siteWeatherReplace_replace => 'Replace';
+
+  @override
+  String get settings_conflict_field_linked => 'Linked';
+
+  @override
+  String get settings_conflict_field_siteDiveTypeIds => 'Dive types here';
+
+  @override
+  String siteTypes_addsDiveTypes(String names) {
+    return 'Adds $names';
+  }
+
+  @override
+  String get siteTypes_addsNoDiveTypes => 'Adds no dive types';
+
+  @override
+  String siteTypes_mappingSheet_title(String name) {
+    return 'Dive types for $name';
+  }
+
+  @override
+  String get siteTypes_mappingSheet_hint =>
+      'Assigning a site of this type to a dive adds the dive types ticked here. A site with its own dive types uses those instead.';
+
+  @override
+  String siteTypes_mappingSheet_matchesByName(String names) {
+    return 'Matches by name: $names';
+  }
+
+  @override
+  String siteTypes_mappingSheet_hiddenType(String name) {
+    return '$name (hidden)';
+  }
+
+  @override
+  String get diveSites_diveTypesHere => 'Dive types here';
+
+  @override
+  String diveSites_diveTypesFromSiteTypes(String names) {
+    return 'From site types: $names';
+  }
+
+  @override
+  String get diveSites_diveTypesNoneFromSiteTypes => 'None from site types';
+
+  @override
+  String get diveSites_diveTypesChooseForSite => 'Choose for this site';
+
+  @override
+  String get diveSites_diveTypesUseDefaults => 'Use site type defaults';
+
+  @override
+  String get diveSites_diveTypesNoneFromSite => 'No dive types from this site';
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmitter';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'None';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'When a download reports exactly this configuration\'s transmitters, the cylinder this transmitter reported takes this one\'s role, label and size.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Set up by cylinder configurations';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsTitle =>
+      'Pick a cylinder configuration';
+
+  @override
+  String get universalImport_summary_noticeNoConfigurationFitsBody =>
+      'Some dives\' transmitters fit no cylinder configuration, or fit more than one, so no configuration set their cylinders up. Open a dive\'s cylinders and use Apply configuration.';
+
+  @override
+  String get info_plannerOverhead_summary =>
+      'Plans a cave or overhead dive on open circuit with the team\'s turn rule. Every number and formula behind it is shown.';
+
+  @override
+  String get info_plannerOverhead_howToUse =>
+      'The turn rule, stress factor and problem-solving time come from the plan\'s Contingencies and gas settings. Add your buddies under Team. Mark junctions between the segments to plan side passages and loops. Add a heading or a current to a passage where you know it.';
+
+  @override
+  String get plannerOverhead_enable => 'Plan as overhead dive';
+
+  @override
+  String get plannerOverhead_unavailable =>
+      'Overhead planning is for open circuit without a DPV mission';
+
+  @override
+  String get plannerOverhead_section_title => 'Overhead';
+
+  @override
+  String get plannerOverhead_team_title => 'Team';
+
+  @override
+  String get plannerOverhead_team_you => 'You';
+
+  @override
+  String plannerOverhead_team_youSummary(String sac, String volume) {
+    return '$sac · back gas $volume';
+  }
+
+  @override
+  String plannerOverhead_team_buddySummary(
+    String sac,
+    String cylinder,
+    String start,
+    String reserve,
+  ) {
+    return '$sac · $cylinder from $start, reserve $reserve';
+  }
+
+  @override
+  String get plannerOverhead_team_add => 'Add diver';
+
+  @override
+  String get plannerOverhead_team_remove => 'Remove diver';
+
+  @override
+  String plannerOverhead_team_defaultName(int number) {
+    return 'Diver $number';
+  }
+
+  @override
+  String get plannerOverhead_team_solo => 'No buddies: planned as a solo dive.';
+
+  @override
+  String get plannerOverhead_buddy_title => 'Diver';
+
+  @override
+  String get plannerOverhead_buddy_name => 'Name';
+
+  @override
+  String get plannerOverhead_buddy_sac => 'RMV at work';
+
+  @override
+  String get plannerOverhead_buddy_start => 'Start pressure';
+
+  @override
+  String get plannerOverhead_buddy_cylinder => 'Back gas';
+
+  @override
+  String get plannerOverhead_buddy_cylinderHint =>
+      'Doubles and sidemount: enter the total of both cylinders.';
+
+  @override
+  String get plannerOverhead_buddy_reserve => 'Reserve';
+
+  @override
+  String get plannerOverhead_entrance => 'Passage from the entrance';
+
+  @override
+  String get plannerOverhead_heading => 'Compass heading';
+
+  @override
+  String get plannerOverhead_current => 'Current';
+
+  @override
+  String get plannerOverhead_currentOut => 'Flows out';
+
+  @override
+  String get plannerOverhead_currentIn => 'Flows in';
+
+  @override
+  String get plannerOverhead_pace => 'Team pace';
+
+  @override
+  String get plannerOverhead_paceHelp =>
+      'The slowest diver\'s swim speed. Used only where a passage has a current.';
+
+  @override
+  String get plannerOverhead_marker_add => 'Add junction or turn';
+
+  @override
+  String get plannerOverhead_marker_title => 'Route marker';
+
+  @override
+  String get plannerOverhead_marker_junction => 'Junction';
+
+  @override
+  String get plannerOverhead_marker_turnBack => 'Back to';
+
+  @override
+  String get plannerOverhead_marker_label => 'Junction name';
+
+  @override
+  String get plannerOverhead_marker_labelHelp =>
+      'A new name marks a new junction. A name already used means you are back at that junction by another passage.';
+
+  @override
+  String get plannerOverhead_marker_turnBackHelp =>
+      'The planner swims the passages since that junction back the same way.';
+
+  @override
+  String get plannerOverhead_marker_nextPassage => 'Passage after this marker';
+
+  @override
+  String get plannerOverhead_marker_delete => 'Remove marker';
+
+  @override
+  String plannerOverhead_marker_junctionChip(String label) {
+    return 'At $label';
+  }
+
+  @override
+  String plannerOverhead_marker_turnBackChip(String label) {
+    return 'Back to $label';
+  }
+
+  @override
+  String get plannerOverhead_marker_bend => 'Bend';
+
+  @override
+  String get plannerOverhead_marker_bendHelp =>
+      'The passage changes direction here, with no junction. The heading and current below apply from here on.';
+
+  @override
+  String plannerOverhead_marker_bendChip(String heading) {
+    return 'Bend, compass heading $heading°';
+  }
+
+  @override
+  String get plannerOverhead_marker_ignored =>
+      'This junction is not reached before this point, so the marker is ignored';
+
+  @override
+  String plannerOverhead_marker_dependentsTitle(String label) {
+    return 'Markers lead back to $label';
+  }
+
+  @override
+  String plannerOverhead_marker_dependentsBody(int count, String label) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count markers lead back to $label. Without this junction they find no way there and are ignored.',
+      one:
+          'A marker leads back to $label. Without this junction it finds no way there and is ignored.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_marker_dependentsRemove => 'Remove them too';
+
+  @override
+  String get plannerOverhead_marker_dependentsKeep => 'Keep them';
+
+  @override
+  String plannerOverhead_result_turnAt(String minutes) {
+    return 'Team turns at $minutes min';
+  }
+
+  @override
+  String plannerOverhead_result_turnEnd(String minutes) {
+    return 'Turn rule not reached: the team turns at the end of the way in, $minutes min';
+  }
+
+  @override
+  String get plannerOverhead_result_noRule =>
+      'No turn rule set: the check runs to the end of the way in';
+
+  @override
+  String plannerOverhead_result_adjusted(String fraction) {
+    return 'Adjusted for current: $fraction of usable gas for the way in';
+  }
+
+  @override
+  String plannerOverhead_result_needs(String have, String need) {
+    return '$have / $need';
+  }
+
+  @override
+  String get plannerOverhead_result_legend =>
+      'Worst case: gas above the reserve / gas needed to get yourself and a partner out under stress.';
+
+  @override
+  String get plannerOverhead_result_legendSolo =>
+      'Worst case: gas above the reserve / gas needed to get yourself out under stress.';
+
+  @override
+  String get plannerOverhead_result_assumptions => 'Assumptions & formulas';
+
+  @override
+  String get plannerOverhead_result_noGas =>
+      'Give a back-gas cylinder a size and a start pressure';
+
+  @override
+  String get plannerOverhead_col_diver => 'Diver';
+
+  @override
+  String get plannerOverhead_col_start => 'Start';
+
+  @override
+  String get plannerOverhead_col_turn => 'Turn';
+
+  @override
+  String get plannerOverhead_col_atTurn => 'At turn';
+
+  @override
+  String get plannerOverhead_col_worstCase => 'Worst case';
+
+  @override
+  String get plannerOverhead_status_ok => 'Covered';
+
+  @override
+  String get plannerOverhead_status_short => 'Short';
+
+  @override
+  String get plannerOverhead_sheet_inputs => 'Inputs';
+
+  @override
+  String plannerOverhead_sheet_rule(String fraction) {
+    return 'Turn rule: $fraction of usable gas for the way in (f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_noRule =>
+      'Turn rule: none, so no turn pressure by rule';
+
+  @override
+  String plannerOverhead_sheet_current(String factor, String fraction) {
+    return 'Current: the exit takes $factor times as long as without it (k), so the way in gets $fraction (f\' = f / k)';
+  }
+
+  @override
+  String plannerOverhead_sheet_stress(String factor) {
+    return 'Stress factor: $factor (stressed RMV / RMV at work, from the plan\'s gas settings)';
+  }
+
+  @override
+  String plannerOverhead_sheet_problemSolving(String minutes) {
+    return 'Problem-solving time: $minutes min at the depth of each point';
+  }
+
+  @override
+  String plannerOverhead_sheet_reserve(String pressure) {
+    return 'Floor: the reserve, $pressure. No minimum gas: an overhead has no direct ascent.';
+  }
+
+  @override
+  String plannerOverhead_sheet_pace(String speed) {
+    return 'Team pace: $speed';
+  }
+
+  @override
+  String plannerOverhead_sheet_currentNoEffect(String factor, String fraction) {
+    return 'Current: the exit takes $factor times as long as without it (k). At 1 or less the way in keeps $fraction (f\' = f)';
+  }
+
+  @override
+  String get plannerOverhead_sheet_currentBlocked =>
+      'Current: a passage\'s current is as fast as the team pace or faster, so the exit cannot be timed and k is not computed';
+
+  @override
+  String plannerOverhead_sheet_passageCurrent(
+    String passage,
+    String direction,
+    String speed,
+  ) {
+    return '$passage: $direction, $speed';
+  }
+
+  @override
+  String plannerOverhead_passageName(String number, String from, String to) {
+    return 'Passage $number, $from to $to';
+  }
+
+  @override
+  String get plannerOverhead_node_sideEnd => 'End of side passage';
+
+  @override
+  String get plannerOverhead_node_wayInEnd => 'End of the way in';
+
+  @override
+  String plannerOverhead_sketch_semanticsOnExit(String passage) {
+    return '$passage, on the exit';
+  }
+
+  @override
+  String plannerOverhead_sketch_semanticsTurn(String passage) {
+    return 'The team turns in $passage';
+  }
+
+  @override
+  String get plannerOverhead_sketch_schematicBent =>
+      'Schematic. A passage\'s heading and length do not meet the junction it leads to, so it is bent to fit.';
+
+  @override
+  String get plannerOverhead_sheet_divers => 'Divers';
+
+  @override
+  String plannerOverhead_sheet_diver(
+    String name,
+    String start,
+    String floor,
+    String usable,
+    String share,
+    String sac,
+  ) {
+    return '$name: start $start, floor $floor, usable U $usable, share A $share, stressed RMV $sac';
+  }
+
+  @override
+  String get plannerOverhead_sheet_formulas => 'Formulas';
+
+  @override
+  String get plannerOverhead_sheet_f1 =>
+      'Usable gas: U = V × (P start − P floor)';
+
+  @override
+  String get plannerOverhead_sheet_f2 => 'Share for the way in: A = f\' × U';
+
+  @override
+  String get plannerOverhead_sheet_f3 =>
+      'Turn pressure by rule: P start − A / V';
+
+  @override
+  String get plannerOverhead_sheet_f4 =>
+      'The first diver to use their share turns the team.';
+
+  @override
+  String get plannerOverhead_sheet_f5 =>
+      'Worst case, at every point up to the turn: gas above the floor ≥ exit gas for the donor and the neediest partner, at RMV × stress factor, plus the problem-solving time.';
+
+  @override
+  String get plannerOverhead_sheet_f6 =>
+      'Exit: the shortest way by time through passages dived on this dive.';
+
+  @override
+  String get plannerOverhead_sheet_f7 =>
+      'With current c and pace v: distance = time in × (v − c), time out = distance / (v + c).';
+
+  @override
+  String get plannerOverhead_sheet_limits => 'Limits';
+
+  @override
+  String get plannerOverhead_sheet_l1 => 'Ideal gas: litres = volume × bar.';
+
+  @override
+  String get plannerOverhead_sheet_l2 => 'No stage drops, lines or lights.';
+
+  @override
+  String get plannerOverhead_sheet_l3 =>
+      'Sharing at the same pace as the way in; the stress factor covers slower swimming.';
+
+  @override
+  String get plannerOverhead_sheet_l4 =>
+      'Ascent and deco after the exit are computed as for any plan and are not part of the rule.';
+
+  @override
+  String get plannerOverhead_sheet_l5 =>
+      'The planner recommends no rule and changes nothing in the plan.';
+
+  @override
+  String get plannerOverhead_sketch_title => 'Route sketch';
+
+  @override
+  String get plannerOverhead_sketch_entrance => 'Entrance';
+
+  @override
+  String get plannerOverhead_sketch_wayIn => 'Way in';
+
+  @override
+  String get plannerOverhead_sketch_exit => 'Exit';
+
+  @override
+  String get plannerOverhead_sketch_turn => 'Turn';
+
+  @override
+  String get plannerOverhead_sketch_schematic =>
+      'Schematic. Add a heading to every passage to draw it to scale.';
+
+  @override
+  String get plannerOverhead_sketch_turnHelp =>
+      'The cross marks the turn: where the team turns back, at the latest where the turn rule leaves just enough gas to get everyone out.';
+
+  @override
+  String get plannerOverhead_sketch_pastTurn =>
+      'This plan goes on past the turn. By the turn rule the team must turn back at the cross.';
+
+  @override
+  String plannerOverhead_slate_assumptions(
+    String rule,
+    String stress,
+    String minutes,
+  ) {
+    return 'Rule $rule, stress factor $stress, problem-solving $minutes min, ideal gas';
+  }
+
+  @override
+  String get plannerOverhead_slate_noRule => 'none';
+
+  @override
+  String get plannerOverhead_slate_disclaimer =>
+      'Computed from the inputs shown. Check every number before the dive; the planner gives no advice.';
+
+  @override
+  String plannerOverhead_issue_shortfall(
+    String have,
+    String need,
+    String minute,
+  ) {
+    return 'Worst case at minute $minute: $have above the reserve, $need needed for the exit under stress';
+  }
+
+  @override
+  String plannerOverhead_issue_shortfallPair(
+    String have,
+    String need,
+    String minute,
+    String donor,
+    String receiver,
+  ) {
+    return 'Worst case at minute $minute, donor $donor, partner $receiver: $have above the reserve, $need needed for the exit under stress';
+  }
+
+  @override
+  String plannerOverhead_issue_pastTurn(String turn, String wayIn) {
+    return 'The plan goes past the turn point ($wayIn of $turn min)';
+  }
+
+  @override
+  String get plannerOverhead_issue_blocked =>
+      'A current is as fast as the team pace or faster: the team cannot make way';
+
+  @override
+  String plannerOverhead_issue_ascent(String left, String need) {
+    return 'The worst case leaves $left back gas for an ascent that needs $need';
+  }
+
+  @override
+  String get settings_immich_title => 'Immich';
+
+  @override
+  String get settings_immich_subtitle =>
+      'Link photos and videos from your Immich server to dives';
+
+  @override
+  String get settings_immich_description =>
+      'Submersion links the photos and videos on your Immich server that were taken during your dives. The server address syncs to your other devices. The API key stays on this device.';
+
+  @override
+  String get settings_immich_serverUrl => 'Server address';
+
+  @override
+  String get settings_immich_serverUrlInvalid =>
+      'Enter an address that starts with https:// or http://';
+
+  @override
+  String get settings_immich_apiKey => 'API key';
+
+  @override
+  String get settings_immich_apiKeyHelp =>
+      'Create a key in Immich under Account Settings > API Keys with these permissions: asset.read, asset.view, asset.download, album.read, user.read, partner.read.';
+
+  @override
+  String get settings_immich_httpWarning =>
+      'Without https, the API key travels unencrypted';
+
+  @override
+  String get settings_immich_save => 'Test and save';
+
+  @override
+  String settings_immich_connectedAs(String name) {
+    return 'Connected to Immich as $name';
+  }
+
+  @override
+  String settings_immich_signedInAs(String name) {
+    return 'Signed in as $name';
+  }
+
+  @override
+  String get settings_immich_error_unreachable =>
+      'The server could not be reached';
+
+  @override
+  String get settings_immich_error_keyRejected =>
+      'The server did not accept the API key';
+
+  @override
+  String get settings_immich_error_tooOld =>
+      'This Immich version is too old for Submersion';
+
+  @override
+  String get settings_immich_error_badAnswer =>
+      'The address does not answer like an Immich server';
+
+  @override
+  String settings_immich_error_status(int code) {
+    return 'The server answered with error $code';
+  }
+
+  @override
+  String get settings_immich_error_albumsUnreadable =>
+      'None of the chosen albums could be read. Check them under Albums to scan.';
+
+  @override
+  String get settings_connectedAccounts_usage_immich => 'Immich';
+
+  @override
+  String get settings_immich_scanAll => 'Scan all dives';
+
+  @override
+  String get settings_immich_scan_running => 'Scanning Immich...';
+
+  @override
+  String settings_immich_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
+    return '$attached linked, $suggested suggested, $skipped already linked';
+  }
+
+  @override
+  String get settings_immich_scan_failed => 'The last scan failed';
+
+  @override
+  String get media_immich_scanTooltip => 'Scan Immich for photos';
+
+  @override
+  String get media_scanMenu_tooltip => 'Scan for photos';
+
+  @override
+  String get media_immich_suggestions_title => 'Suggested from Immich';
+
+  @override
+  String get settings_immich_albums_title => 'Albums to scan';
+
+  @override
+  String get settings_immich_albums_all =>
+      'Your timeline and every shared album';
+
+  @override
+  String settings_immich_albums_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count albums',
+      one: '$count album',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_immich_albums_none =>
+      'This Immich account has no albums.';
+
+  @override
+  String get settings_immich_autoPoll_title =>
+      'Check for new photos automatically';
+
+  @override
+  String get settings_immich_autoPoll_subtitle =>
+      'When the app starts, links photos taken on dives of the last 90 days';
+
+  @override
+  String get settings_immich_autoPoll_failed =>
+      'The last automatic check failed';
+
+  @override
+  String get settings_immich_partners_title => 'Include partners\' photos';
+
+  @override
+  String settings_immich_partners_subtitle(String names) {
+    return 'From $names';
+  }
+
+  @override
+  String get settings_immich_partners_listSeparator => ', ';
+
+  @override
+  String get settings_immich_partners_noneInTimeline =>
+      'Show a partner in your Immich timeline to include their photos';
+
+  @override
+  String get media_immich_openInImmich => 'Open in Immich';
+
+  @override
+  String get navTrack_detail_menuExportOriginalFiles => 'Export original files';
+
+  @override
+  String get tracks_import_fromNavConsole =>
+      'Download from a navigation console';
+
+  @override
+  String get seacraftEnc_download_title => 'Download from Seacraft ENC';
+
+  @override
+  String get seacraftEnc_download_bluetoothOff =>
+      'Bluetooth is off. Switch it on to reach the console.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnauthorized =>
+      'Submersion may not use Bluetooth. Allow it in the system settings.';
+
+  @override
+  String get seacraftEnc_download_bluetoothUnsupported =>
+      'Bluetooth is not available on this device.';
+
+  @override
+  String get seacraftEnc_download_tryAgain => 'Try again';
+
+  @override
+  String get seacraftEnc_download_scanHint =>
+      'Switch the console on and close the Seacraft app: while it is connected, the console cannot be found.';
+
+  @override
+  String get seacraftEnc_download_searching => 'Searching for consoles...';
+
+  @override
+  String get seacraftEnc_download_scanFailed =>
+      'Searching for consoles failed. Check that Bluetooth is on, then search again.';
+
+  @override
+  String seacraftEnc_download_connecting(String name) {
+    return 'Connecting to $name...';
+  }
+
+  @override
+  String get seacraftEnc_download_connectFailed =>
+      'Could not read the console. Check that it is switched on and close by, then search again.';
+
+  @override
+  String get seacraftEnc_download_searchAgain => 'Search again';
+
+  @override
+  String get seacraftEnc_download_disconnected =>
+      'The connection to the console was lost.';
+
+  @override
+  String get seacraftEnc_download_noRoutes => 'The console holds no routes.';
+
+  @override
+  String seacraftEnc_download_routeTitle(String number) {
+    return 'Route $number';
+  }
+
+  @override
+  String seacraftEnc_download_routeDetails(String size, String duration) {
+    return '$size, about $duration';
+  }
+
+  @override
+  String get seacraftEnc_download_withGps => 'with GPS';
+
+  @override
+  String get seacraftEnc_download_gpsOnly => 'GPS fixes only, no recording';
+
+  @override
+  String get seacraftEnc_download_imported => 'Already imported';
+
+  @override
+  String seacraftEnc_download_start(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Download $count routes',
+      one: 'Download $count route',
+      zero: 'Download',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get seacraftEnc_download_waiting => 'Waiting';
+
+  @override
+  String seacraftEnc_download_progress(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get seacraftEnc_download_review => 'Review';
+
+  @override
+  String get seacraftEnc_download_saved => 'Saved';
+
+  @override
+  String get seacraftEnc_download_failed => 'Failed';
+
+  @override
+  String get seacraftEnc_download_leaveTitle => 'Leave the download?';
+
+  @override
+  String get seacraftEnc_download_leaveMessage =>
+      'Routes still downloading or not yet saved are lost. You can download them again later.';
+
+  @override
+  String get seacraftEnc_download_leave => 'Leave';
+
+  @override
+  String get seacraftEnc_download_stay => 'Stay';
+
+  @override
+  String get seacraftEnc_download_switchTitle => 'Switch console?';
+
+  @override
+  String seacraftEnc_download_switchMessage(String console) {
+    return 'Routes you downloaded from $console and have not reviewed yet will be dropped. They are still on that console.';
+  }
+
+  @override
+  String get seacraftEnc_download_switch => 'Switch';
+
+  @override
+  String get seacraftEnc_download_stop => 'Stop';
+
+  @override
+  String get seacraftEnc_download_selectAll => 'Select all';
+
+  @override
+  String get seacraftEnc_download_selectNone => 'Select none';
+
+  @override
+  String get seacraftEnc_download_failedDamaged => 'Damaged data. Try again.';
+
+  @override
+  String get seacraftEnc_download_failedNoAnswer =>
+      'The console stopped answering.';
+
+  @override
+  String get seacraftEnc_download_failedConnection =>
+      'The connection was lost.';
+
+  @override
+  String seacraftEnc_download_recordedAt(String date) {
+    return 'Recorded $date';
+  }
+
+  @override
+  String get diveDetailSection_incidents_name => 'Near-misses';
+
+  @override
+  String get diveDetailSection_incidents_description =>
+      'Near-miss reports for the dive, by category and severity';
+
+  @override
+  String get diveIncidents_empty => 'No near-misses linked to this dive.';
+
+  @override
+  String get diveIncidents_contributingFactors => 'What contributed';
+
+  @override
+  String get diveIncidents_lessonsLearned => 'What would help next time';
+
+  @override
+  String get buddies_list_groupBy_none => 'None';
+
+  @override
+  String get buddies_list_groupBy_group => 'Buddy group';
+
+  @override
+  String get buddies_list_groupBy_tag => 'Tag';
+
+  @override
+  String get settings_conflict_field_buddyListGroupBy => 'Buddies: grouping';
+
+  @override
+  String get settings_conflict_field_appliesToBuddies => 'Offered on buddies';
+
+  @override
+  String get settings_conflict_field_groupId => 'Buddy group';
+
+  @override
+  String get tags_manage_scope_buddies => 'Buddies';
+
+  @override
+  String get tags_manage_useForBuddies => 'Use for buddies';
+
+  @override
+  String tags_manage_buddyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+      zero: '0 buddies',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This tag is on $count buddies. Turning off \"Use for buddies\" removes it from those buddies.',
+      one:
+          'This tag is on $count buddy. Turning off \"Use for buddies\" removes it from that buddy.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_buddies(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return '\"$tagName\" will be removed from $_temp0. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return 'These tags will be removed from $_temp0 total. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_buddies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buddies',
+      one: '$count buddy',
+    );
+    return 'This will affect $_temp0 total.';
+  }
+
+  @override
+  String get buddies_list_groupBy => 'Group by';
+
+  @override
+  String get buddies_group_noGroup => 'No group';
+
+  @override
+  String get buddies_group_noTags => 'No tags';
+
+  @override
+  String get buddies_groups_manage => 'Manage groups';
+
+  @override
+  String get buddies_group_emptyHintGroups =>
+      'Make groups for the shops, clubs and crews you dive with.';
+
+  @override
+  String get buddies_group_emptyHintTags =>
+      'Tag your buddies to group them here.';
+
+  @override
+  String get buddies_groups_title => 'Buddy groups';
+
+  @override
+  String get buddies_groups_new => 'New group';
+
+  @override
+  String get buddies_groups_edit => 'Edit group';
+
+  @override
+  String get buddies_groups_name => 'Name';
+
+  @override
+  String get buddies_groups_nameRequired => 'Enter a name';
+
+  @override
+  String get buddies_groups_duplicateName => 'Another group has this name';
+
+  @override
+  String get buddies_groups_noCenter => 'No dive center';
+
+  @override
+  String get buddies_groups_centerHelp =>
+      'On dives at this center, the buddy picker lists this group first.';
+
+  @override
+  String get buddies_groups_clearCenter => 'Clear dive center';
+
+  @override
+  String get buddies_groups_notes => 'Notes';
+
+  @override
+  String get buddies_groups_members => 'Members';
+
+  @override
+  String get buddies_groups_addMembers => 'Add members';
+
+  @override
+  String get buddies_groups_searchBuddies => 'Search buddies';
+
+  @override
+  String get buddies_groups_delete => 'Delete group';
+
+  @override
+  String buddies_groups_deleteConfirm(String name) {
+    return 'Delete \"$name\"? The buddies stay; only the group goes.';
+  }
+
+  @override
+  String get buddies_groups_empty => 'Group your buddies';
+
+  @override
+  String buddies_groups_removeMember(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get buddies_section_groups => 'Groups';
+
+  @override
+  String get buddies_groups_addToGroup => 'Add to group';
+
+  @override
+  String get buddies_groups_newEllipsis => 'New group…';
+
+  @override
+  String buddies_groups_removeFrom(String name) {
+    return 'Remove from $name';
+  }
+
+  @override
+  String buddies_detail_showBuddiesWith(String tag) {
+    return 'Show buddies tagged $tag';
+  }
+
+  @override
+  String get buddies_picker_allBuddies => 'All buddies';
+
+  @override
+  String get diveCenters_detail_people => 'People';
+
+  @override
+  String get query_buddies_groups => 'Groups';
+
+  @override
+  String get query_buddies_tags => 'Tags';
+
+  @override
+  String get query_buddyGroups_name => 'Name';
+
+  @override
+  String get query_buddyGroups_notes => 'Notes';
+
+  @override
+  String get query_buddyGroups_memberCount => 'Member count';
+
+  @override
+  String get query_buddyGroups_members => 'Members';
+
+  @override
+  String get query_entity_buddyGroups => 'Buddy groups';
+
+  @override
+  String get buddies_groups_notFound => 'This group no longer exists';
+
+  @override
+  String get buddies_groups_saveFailed => 'Couldn\'t save the group';
+
+  @override
+  String get buddies_groups_loadFailed => 'Couldn\'t load the group';
+
+  @override
+  String get buddies_groups_deleteFailed => 'Couldn\'t delete the group';
+
+  @override
+  String get training_reference_flags_title => 'Flags and shapes';
+
+  @override
+  String get training_reference_flags_subtitle =>
+      'Dive, boat and beach flags, and dive boat signals';
+
+  @override
+  String get training_flags_briefingNote =>
+      'Learn to recognise them here, but on the day follow local rules and the lifeguards. Beach flags differ by country.';
+
+  @override
+  String get training_flags_sources =>
+      'Sources: International Code of Signals, COLREGS Rule 27, US state boating law (such as Florida Statutes 327.331), RNLI and United States Lifesaving Association. Artwork: Wikimedia Commons (public domain) and Submersion contributors (CC BY-SA 4.0).';
+
+  @override
+  String get training_flags_group_diveFlags => 'Dive flags';
+
+  @override
+  String get training_flags_group_boatSignals => 'Dive boat signals';
+
+  @override
+  String get training_flags_group_codeFlags => 'Code flags';
+
+  @override
+  String get training_flags_group_beachFlags => 'Beach flags';
+
+  @override
+  String get training_flags_alpha_name => 'Code flag A (Alpha)';
+
+  @override
+  String get training_flags_alpha_means =>
+      'I have a diver down; keep well clear at slow speed. A small dive boat shows a rigid replica.';
+
+  @override
+  String get training_flags_diverDown_name => 'Diver-down flag';
+
+  @override
+  String get training_flags_diverDown_means =>
+      'Divers in the water nearby; keep clear and slow down.';
+
+  @override
+  String get training_flags_diverDown_where =>
+      'North America and some other countries, often on a float';
+
+  @override
+  String get training_flags_dayShape_name => 'Ball, diamond, ball';
+
+  @override
+  String get training_flags_dayShape_means =>
+      'By day: a vessel that cannot easily manoeuvre, such as one with divers down. Keep clear.';
+
+  @override
+  String get training_flags_nightLights_name => 'Red, white, red lights';
+
+  @override
+  String get training_flags_nightLights_means =>
+      'By night: the same as ball, diamond, ball. Keep clear.';
+
+  @override
+  String get training_flags_oscar_name => 'O (Oscar)';
+
+  @override
+  String get training_flags_oscar_means => 'Man overboard';
+
+  @override
+  String get training_flags_victor_name => 'V (Victor)';
+
+  @override
+  String get training_flags_victor_means =>
+      'I require assistance (not distress)';
+
+  @override
+  String get training_flags_whiskey_name => 'W (Whiskey)';
+
+  @override
+  String get training_flags_whiskey_means => 'I require medical assistance';
+
+  @override
+  String get training_flags_novemberCharlie_name =>
+      'N over C (November, Charlie)';
+
+  @override
+  String get training_flags_novemberCharlie_means =>
+      'I am in distress and require immediate assistance';
+
+  @override
+  String get training_flags_beachRedYellow_name => 'Red and yellow';
+
+  @override
+  String get training_flags_beachRedYellow_means =>
+      'Lifeguarded area: the safest place to swim. Flown in pairs at its edges.';
+
+  @override
+  String get training_flags_beachRedYellow_where => 'UK, Australia and the US';
+
+  @override
+  String get training_flags_beachRed_name => 'Red';
+
+  @override
+  String get training_flags_beachRed_means =>
+      'Danger: do not enter the water (UK). High hazard from surf or currents (US).';
+
+  @override
+  String get training_flags_beachRed_where => 'Meaning differs by country';
+
+  @override
+  String get training_flags_beachDoubleRed_name => 'Double red';
+
+  @override
+  String get training_flags_beachDoubleRed_means =>
+      'Water closed to the public';
+
+  @override
+  String get training_flags_beachDoubleRed_where => 'US';
+
+  @override
+  String get training_flags_beachYellow_name => 'Yellow';
+
+  @override
+  String get training_flags_beachYellow_means =>
+      'Medium hazard: take care in the water';
+
+  @override
+  String get training_flags_beachYellow_where => 'US and others';
+
+  @override
+  String get training_flags_beachChequered_name => 'Black and white chequered';
+
+  @override
+  String get training_flags_beachChequered_means =>
+      'Zone for surfboards and other craft: swimmers stay out';
+
+  @override
+  String get training_flags_beachChequered_where => 'UK and others';
+
+  @override
+  String get training_flags_beachPurple_name => 'Purple';
+
+  @override
+  String get training_flags_beachPurple_means =>
+      'Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks';
+
+  @override
+  String get training_flags_beachPurple_where => 'US';
 }

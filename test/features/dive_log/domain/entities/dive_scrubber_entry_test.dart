@@ -1,49 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_scrubber_entry.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 
 void main() {
   group('gas class', () {
-    test('no tanks is unclassified, not air', () {
-      expect(DiveScrubberGas.of(), isNull);
-    });
-
-    test('up to 22% O2 is air, like the chart', () {
-      expect(DiveScrubberGas.of(maxO2: 21, maxHe: 0), DiveScrubberGas.air);
-      expect(DiveScrubberGas.of(maxO2: 22.0, maxHe: 0), DiveScrubberGas.air);
-      expect(DiveScrubberGas.of(maxO2: 22), DiveScrubberGas.air);
-    });
-
-    test('any O2 above 22% without helium is nitrox', () {
-      expect(DiveScrubberGas.of(maxO2: 22.5, maxHe: 0), DiveScrubberGas.nitrox);
-      expect(DiveScrubberGas.of(maxO2: 32), DiveScrubberGas.nitrox);
-      expect(DiveScrubberGas.of(maxO2: 100, maxHe: 0), DiveScrubberGas.nitrox);
-    });
-
-    test('any helium is trimix, whatever the O2', () {
-      expect(DiveScrubberGas.of(maxO2: 18, maxHe: 45), DiveScrubberGas.trimix);
-      expect(DiveScrubberGas.of(maxO2: 50, maxHe: 0.5), DiveScrubberGas.trimix);
-      expect(DiveScrubberGas.of(maxHe: 10), DiveScrubberGas.trimix);
-    });
-
-    test('agrees with the chart, oxygen counting as nitrox', () {
-      const o2s = <double>[0, 18, 21, 22, 22.5, 32, 50, 98.9, 99, 100];
-      const hes = <double>[0, 0.5, 10, 45];
-      for (final o2 in o2s) {
-        for (final he in hes) {
-          final chart = GasColors.forMixPercent(o2, he);
-          final expected = chart == GasColors.trimix
-              ? DiveScrubberGas.trimix
-              : chart == GasColors.air
-              ? DiveScrubberGas.air
-              : DiveScrubberGas.nitrox;
-          expect(
-            DiveScrubberGas.of(maxO2: o2, maxHe: he),
-            expected,
-            reason: 'O2 $o2, He $he',
-          );
-        }
-      }
+    // The dive's gas class from its bottom gas (issue #5510), as the
+    // repository reads it with diveGasClassSql.
+    test('follows the dive gas class', () {
+      expect(DiveScrubberGas.ofClass(null), isNull);
+      expect(DiveScrubberGas.ofClass(DiveGasClass.air), DiveScrubberGas.air);
+      expect(
+        DiveScrubberGas.ofClass(DiveGasClass.nitrox),
+        DiveScrubberGas.nitrox,
+      );
+      expect(
+        DiveScrubberGas.ofClass(DiveGasClass.trimix),
+        DiveScrubberGas.trimix,
+      );
     });
 
     test('classes rank air, nitrox, trimix', () {

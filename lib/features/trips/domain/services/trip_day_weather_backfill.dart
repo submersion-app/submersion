@@ -53,9 +53,9 @@ class TripDayWeatherBackfill {
       // recorded. Never override it with a fetched summary.
       //
       // Renderability, not mere presence, is the test. A dive whose weather
-      // lookup resolved nothing still stores Precipitation.none, because
-      // WeatherMapper never returns null precipitation, and that renders as a
-      // blank badge. Skipping on presence alone would leave such a day
+      // lookup resolved nothing may still store Precipitation.none, because
+      // WeatherMapper turned a missing reading into `none` before #5427, and
+      // that renders as a blank badge. Skipping on presence alone would leave such a day
       // permanently badge-free.
       if (day.weather?.isRenderable ?? false) continue;
 

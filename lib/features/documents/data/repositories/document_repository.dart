@@ -12,6 +12,7 @@ import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/documents/data/repositories/document_owner_options_repository.dart';
 import 'package:submersion/features/certifications/domain/certification_title.dart';
+import 'package:submersion/features/documents/data/repositories/document_owner_link_repository.dart';
 import 'package:submersion/features/documents/data/repositories/document_row_mapper.dart';
 import 'package:submersion/features/documents/data/services/clearance_delete_events.dart';
 import 'package:submersion/features/documents/domain/clearance_supersession.dart';
@@ -130,6 +131,9 @@ class DocumentRepository with _DocumentClearanceQueries {
     TableUpdateQuery.allOf([
       TableUpdateQuery.onTable(_db.documents),
       TableUpdateQuery.onTable(_db.documentPages),
+      // What a document is filed under (issue #5272): a record's card and
+      // a sync write these links alone.
+      TableUpdateQuery.onTable(_db.documentOwnerLinks),
       TableUpdateQuery.onTable(_db.certifications),
     ]),
   );
@@ -162,46 +166,65 @@ class DocumentRepository with _DocumentClearanceQueries {
     final row = await (_db.select(
       _db.documents,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
-    return row == null ? null : documentFromRow(row);
+    if (row == null) return null;
+    return documentFromRow(row, owners: await _links.ownersOf(id));
   }
 
-  /// The documents [owner] holds, optionally only [diverId]'s.
+  /// The records each document is filed under (issue #5272).
+  DocumentOwnerLinkRepository get _links =>
+      DocumentOwnerLinkRepository(syncRepository: _syncRepository);
+
+  /// [docs] with their owners.
+  @override
+  Future<List<Document>> _withOwners(List<Document> docs) async {
+    if (docs.isEmpty) return docs;
+    final owners = await _links.ownersOfMany(docs.map((d) => d.id));
+    return [for (final d in docs) d.copyWith(owners: owners[d.id] ?? const [])];
+  }
+
+  /// SQL for "a shared site library [viewer] belongs to" (issue #4713);
+  /// [viewer] is a placeholder or a column.
+  static String _libraryOfMember(String viewer) =>
+      'shared_library_id IN (SELECT library_id FROM '
+      'shared_library_memberships WHERE diver_id = $viewer)';
+
+  /// The documents [owner] holds, optionally only those [diverId] sees: its
+  /// own, and the ones shared with a site library it belongs to.
   Future<List<Document>> getForOwner(
     DocumentOwner owner, {
     String? diverId,
   }) async {
-    if (!owner.isPersonal) {
-      // Drift has no dynamic column lookup on the typed table; use SQL.
-      final column = kDocumentOwnerColumns[owner.kind]!;
-      return _db
-          .customSelect(
-            'SELECT * FROM documents WHERE $column = ? '
-            '${diverId == null ? '' : 'AND diver_id = ? '}'
-            'ORDER BY ${_documentOrder()}',
-            variables: [
-              Variable.withString(owner.id!),
-              if (diverId != null) Variable.withString(diverId),
+    // Filed under [owner] by a link (issue #5272); Personal is no link.
+    final filed = owner.isPersonal
+        ? 'NOT ${DocumentOwnerLinkRepository.hasAnyOwnerSql(alias: 'documents')}'
+        : DocumentOwnerLinkRepository.ownedBySql(
+            owner.kind,
+            alias: 'documents',
+          );
+    final visible = owner.isPersonal
+        ? 'AND diver_id = ? '
+        : 'AND (diver_id = ? OR ${_libraryOfMember('?')}) ';
+    final docs = await _db
+        .customSelect(
+          'SELECT * FROM documents WHERE $filed '
+          '${diverId == null ? '' : visible}'
+          'ORDER BY ${_documentOrder()}',
+          variables: [
+            if (!owner.isPersonal) Variable.withString(owner.id!),
+            if (diverId != null) ...[
+              Variable.withString(diverId),
+              if (!owner.isPersonal) Variable.withString(diverId),
             ],
-            readsFrom: {_db.documents},
-          )
-          .map((r) => documentFromRow(_db.documents.map(r.data)))
-          .get();
-    }
-    final q = _db.select(_db.documents)
-      ..where(
-        (t) =>
-            t.diveId.isNull() &
-            t.siteId.isNull() &
-            t.tripId.isNull() &
-            t.equipmentId.isNull() &
-            t.courseId.isNull() &
-            t.certificationId.isNull() &
-            t.buddyId.isNull() &
-            t.diveCenterId.isNull(),
-      )
-      ..orderBy(_documentOrderTerms);
-    if (diverId != null) q.where((t) => t.diverId.equals(diverId));
-    return (await q.get()).map(documentFromRow).toList();
+          ],
+          readsFrom: {
+            _db.documents,
+            _db.documentOwnerLinks,
+            _db.sharedLibraryMemberships,
+          },
+        )
+        .map((r) => documentFromRow(_db.documents.map(r.data)))
+        .get();
+    return _withOwners(docs);
   }
 
   /// Every document of [diverId], with a display label for its owner, or
@@ -218,9 +241,21 @@ class DocumentRepository with _DocumentClearanceQueries {
     );
   }
 
+  /// The documents shared with the site libraries [diverId] belongs to,
+  /// with their site's name as the owner label (issue #4713).
+  Future<List<DocumentListEntry>> getSharedForDiver(String diverId) =>
+      _entries('d.${_libraryOfMember('?')}', [diverId]);
+
   /// One document with its owner label, for the detail page.
   Future<DocumentListEntry?> getEntryById(String id) async =>
       (await _entries('d.id = ?', [id])).firstOrNull;
+
+  /// SQL for the first record of [column] the document row `d` is filed
+  /// under, or NULL.
+  static String _first(String column) =>
+      '(SELECT dol.$column FROM document_owner_links dol '
+      'WHERE dol.document_id = d.id AND dol.$column IS NOT NULL '
+      'ORDER BY dol.created_at, dol.id LIMIT 1)';
 
   Future<List<DocumentListEntry>> _entries(
     String where,
@@ -231,7 +266,13 @@ class DocumentRepository with _DocumentClearanceQueries {
           'SELECT d.*, '
           '(SELECT COUNT(*) FROM document_pages p WHERE p.document_id = d.id) '
           'AS page_count, '
-          'COALESCE(s.name, t.name, e.name, c.name, cert.name, b.name, '
+          'COALESCE(s.name, t.name, e.name, c.name, cert.name, '
+          // A buddy owner with its suffix (issue #5795), as buddyLabel
+          // formats it; null when no buddy is joined.
+          // TRIM with tab, LF and CR too, as Dart's trim reads blanks.
+          "b.name || CASE WHEN TRIM(COALESCE(b.name_suffix, ''), "
+          "' ' || char(9, 10, 13)) = '' THEN '' ELSE ' (' || "
+          "TRIM(b.name_suffix, ' ' || char(9, 10, 13)) || ')' END, "
           'dc.name) AS owner_label, '
           'dv.id AS owner_dive_id, dv.dive_number AS owner_dive_number, '
           'dv.name AS owner_dive_name, dvs.name AS owner_dive_site, '
@@ -239,23 +280,32 @@ class DocumentRepository with _DocumentClearanceQueries {
           'cert.name AS cert_name, cert.agency AS cert_agency, '
           'cert.level AS cert_level '
           'FROM documents d '
-          'LEFT JOIN dive_sites s ON s.id = d.site_id '
-          'LEFT JOIN trips t ON t.id = d.trip_id '
-          'LEFT JOIN equipment e ON e.id = d.equipment_id '
-          'LEFT JOIN courses c ON c.id = d.course_id '
-          'LEFT JOIN certifications cert ON cert.id = d.certification_id '
-          'LEFT JOIN buddies b ON b.id = d.buddy_id '
-          'LEFT JOIN dive_centers dc ON dc.id = d.dive_center_id '
-          'LEFT JOIN dives dv ON dv.id = d.dive_id '
+          // Each to the document's first link of that kind (issue #5272):
+          // the list's label names the first record it is filed under.
+          'LEFT JOIN dive_sites s ON s.id = ${_first('site_id')} '
+          'LEFT JOIN trips t ON t.id = ${_first('trip_id')} '
+          'LEFT JOIN equipment e ON e.id = ${_first('equipment_id')} '
+          'LEFT JOIN courses c ON c.id = ${_first('course_id')} '
+          'LEFT JOIN certifications cert '
+          'ON cert.id = ${_first('certification_id')} '
+          'LEFT JOIN buddies b ON b.id = ${_first('buddy_id')} '
+          'LEFT JOIN dive_centers dc ON dc.id = ${_first('dive_center_id')} '
+          'LEFT JOIN dives dv ON dv.id = ${_first('dive_id')} '
           'LEFT JOIN dive_sites dvs ON dvs.id = dv.site_id '
           'WHERE $where '
           'ORDER BY ${_documentOrder('d.')}',
           variables: [for (final arg in args) Variable.withString(arg)],
-          readsFrom: {_db.documents, _db.documentPages},
+          readsFrom: {_db.documents, _db.documentPages, _db.documentOwnerLinks},
         )
         .get();
+    final owners = await _links.ownersOfMany(
+      rows.map((r) => r.read<String>('id')),
+    );
     DocumentListEntry entry(QueryRow r) {
-      final document = documentFromRow(_db.documents.map(r.data));
+      final document = documentFromRow(
+        _db.documents.map(r.data),
+        owners: owners[r.read<String>('id')] ?? const [],
+      );
       final pageCount = r.read<int>('page_count');
       final diveId = r.readNullable<String>('owner_dive_id');
       if (diveId == null) {
@@ -328,6 +378,7 @@ class DocumentRepository with _DocumentClearanceQueries {
         t.createdAt,
         t.updatedAt,
         t.hlc,
+        t.libraryFileId,
       ])
       ..where(t.documentId.equals(documentId))
       ..orderBy([OrderingTerm(expression: t.pageIndex)]);
@@ -345,6 +396,7 @@ class DocumentRepository with _DocumentClearanceQueries {
           createdAt: DateTime.fromMillisecondsSinceEpoch(r.read(t.createdAt)!),
           updatedAt: DateTime.fromMillisecondsSinceEpoch(r.read(t.updatedAt)!),
           hlc: r.read(t.hlc),
+          libraryFileId: r.read(t.libraryFileId),
         ),
     ];
   }
@@ -381,18 +433,32 @@ class DocumentRepository with _DocumentClearanceQueries {
     );
     try {
       await _db.transaction(() async {
-        if (doc.isPrimary) {
-          await _clearOtherPrimaries(doc.diverId, id, nowMs);
+        // A library document has no diver, so no primary to clear.
+        final primaryOf = doc.isPrimary ? doc.diverId : null;
+        if (primaryOf != null) {
+          await _clearOtherPrimaries(primaryOf, id, nowMs);
         }
         await _db
             .into(_db.documents)
             .insertOnConflictUpdate(documentCompanion(doc, updatedAt: nowMs));
-        await _syncRepository.markRecordPending(
-          entityType: _docEntity,
-          recordId: id,
-          localUpdatedAt: nowMs,
-        );
-        await _replacePages(id, pages, nowMs);
+        // A shared library document travels by its library, never by the
+        // personal sync (issue #4713): no clock, no tombstones.
+        final library = doc.isShared;
+        if (!library) {
+          await _syncRepository.markRecordPending(
+            entityType: _docEntity,
+            recordId: id,
+            localUpdatedAt: nowMs,
+          );
+        }
+        await _replacePages(id, pages, nowMs, library: library);
+        // The records it is filed under (issue #5272): exactly [doc]'s. A
+        // library document keeps its site link, written by its bridge.
+        if (library) {
+          await _links.addAll(id, doc.owners);
+        } else {
+          await _links.replaceAll(id, doc.owners);
+        }
         if (tagIds != null) {
           await _tagLinks.replaceTags(id, tagIds, notify: false);
         }
@@ -441,8 +507,9 @@ class DocumentRepository with _DocumentClearanceQueries {
   Future<void> _replacePages(
     String documentId,
     List<DocumentPage> pages,
-    int now,
-  ) async {
+    int now, {
+    bool library = false,
+  }) async {
     // Without content: a stored page's bytes are read only to compare them
     // with a replacement of the same size.
     final existing = {
@@ -497,14 +564,18 @@ class DocumentRepository with _DocumentClearanceQueries {
                 bytes: Value(bytes),
                 createdAt: Value(old?.createdAt.millisecondsSinceEpoch ?? now),
                 updatedAt: Value(now),
+                // New bytes are a new library file (issue #4713).
+                libraryFileId: const Value(null),
               ),
             );
       }
-      await _syncRepository.markRecordPending(
-        entityType: _pageEntity,
-        recordId: pageId,
-        localUpdatedAt: now,
-      );
+      if (!library) {
+        await _syncRepository.markRecordPending(
+          entityType: _pageEntity,
+          recordId: pageId,
+          localUpdatedAt: now,
+        );
+      }
     }
     final gone = [
       for (final id in existing.keys)
@@ -512,6 +583,7 @@ class DocumentRepository with _DocumentClearanceQueries {
     ];
     if (gone.isEmpty) return;
     await (_db.delete(_db.documentPages)..where((t) => t.id.isIn(gone))).go();
+    if (library) return;
     await _syncRepository.logDeletions(
       entityType: _pageEntity,
       recordIds: gone,
@@ -523,10 +595,11 @@ class DocumentRepository with _DocumentClearanceQueries {
     SyncEventBus.notifyLocalChange();
   }
 
-  /// Deletes and tombstones every document an owner holds. Owner delete
+  /// Takes every document off an owner that is being deleted, tombstoned,
+  /// and deletes the ones filed under nothing else (issue #5272): a
+  /// document still filed under another record stays there. Owner delete
   /// paths call this inside their own transaction, before deleting the
-  /// owner: the schema's SET NULL would otherwise turn the documents into
-  /// personal ones, and no cascade writes a tombstone.
+  /// owner: its links would otherwise cascade with no tombstone.
   Future<void> deleteForOwner(DocumentOwnerKind kind, String ownerId) =>
       deleteForOwners(kind, [ownerId]);
 
@@ -534,18 +607,58 @@ class DocumentRepository with _DocumentClearanceQueries {
     DocumentOwnerKind kind,
     List<String> ownerIds,
   ) async {
-    final column = kDocumentOwnerColumns[kind];
-    if (column == null) {
+    if (!kDocumentOwnerColumns.containsKey(kind)) {
       throw ArgumentError.value(kind, 'kind', 'needs an owner kind');
     }
     if (ownerIds.isEmpty) return;
-    await _deleteIds((await _ownersOf(kind, ownerIds)).keys.toList());
+    final byOwner = {
+      for (final ownerId in ownerIds.toSet())
+        DocumentOwner(kind, ownerId): await _links.documentIdsOf(
+          DocumentOwner(kind, ownerId),
+        ),
+    };
+    final affected = {for (final ids in byOwner.values) ...ids};
+    // A shared library document never touches personal sync (issue
+    // #4713), its links included: it goes whole below, untombstoned, and
+    // only a diver's own document is unlinked here, tombstoned.
+    final library = await _libraryAmong(affected.toList());
+    for (final MapEntry(key: owner, value: ids) in byOwner.entries) {
+      for (final id in ids) {
+        if (!library.contains(id)) await _links.unlink(id, owner);
+      }
+    }
+    final stillFiled = await _links.ownersOfMany(affected);
+    await _deleteIds([
+      for (final id in affected)
+        if (library.contains(id) || (stillFiled[id]?.isEmpty ?? true)) id,
+    ]);
   }
 
   Future<void> _deleteIds(List<String> ids) async {
     if (ids.isEmpty) return;
     // Read before the rows go: afterwards nothing says whose they were.
     final clearances = await _clearancesByDiverOf(ids);
+    // A shared library document was never on the personal-sync wire: its
+    // rows go without a tombstone (issue #4713).
+    final library = await _libraryAmong(ids);
+    if (library.isNotEmpty) {
+      for (final chunk in library.toList().slices(_inListChunk)) {
+        await (_db.delete(
+          _db.documentTags,
+        )..where((t) => t.documentId.isIn(chunk))).go();
+        await (_db.delete(
+          _db.documentOwnerLinks,
+        )..where((t) => t.documentId.isIn(chunk))).go();
+        await (_db.delete(
+          _db.documentPages,
+        )..where((t) => t.documentId.isIn(chunk))).go();
+        await (_db.delete(_db.documents)..where((t) => t.id.isIn(chunk))).go();
+      }
+      ids = [
+        for (final id in ids)
+          if (!library.contains(id)) id,
+      ];
+    }
     final pageIds = <String>[];
     for (final chunk in ids.slices(_inListChunk)) {
       pageIds.addAll(
@@ -558,8 +671,10 @@ class DocumentRepository with _DocumentClearanceQueries {
       await (_db.delete(
         _db.documentPages,
       )..where((t) => t.documentId.isIn(chunk))).go();
-      // The cascade would remove the tag links too, but writes no tombstone.
+      // The cascade would remove the tag and owner links too, but writes no
+      // tombstone.
       await _tagLinks.deleteLinksFor(chunk);
+      await _links.unlinkAllFor(chunk);
       await (_db.delete(_db.documents)..where((t) => t.id.isIn(chunk))).go();
     }
     await _syncRepository.logDeletions(
@@ -594,59 +709,99 @@ class DocumentRepository with _DocumentClearanceQueries {
   }
 
   /// Moves every document of [fromIds] to [toId], for a merge that is
-  /// about to delete [fromIds]. Returns document id -> previous owner id,
-  /// for [restoreOwners] on undo.
+  /// about to delete [fromIds]: filed under [toId], off [fromIds]. Returns
+  /// document id -> its first previous owner id, for [restoreOwners] on
+  /// undo.
   Future<Map<String, String>> reassignOwner(
     DocumentOwnerKind kind,
     List<String> fromIds,
     String toId,
   ) async {
-    final moves = await _ownersOf(kind, fromIds);
-    await _setOwners(kind, {for (final id in moves.keys) id: toId});
+    final found = await _ownersOf(kind, fromIds);
+    // A shared library document stays filed on its library site.
+    final library = await _libraryAmong(found.keys.toList());
+    final moves = {
+      for (final e in found.entries)
+        if (!library.contains(e.key)) e.key: e.value,
+    };
+    final from = fromIds.toSet();
+    await _db.transaction(() async {
+      for (final id in moves.keys) {
+        await _links.link(id, DocumentOwner(kind, toId));
+        for (final owner in await _links.ownersOf(id)) {
+          if (owner.kind == kind && from.contains(owner.id)) {
+            await _links.unlink(id, owner);
+          }
+        }
+      }
+    });
     return moves;
   }
 
   /// Puts each document of [owners] (document id -> owner id) back under
-  /// that owner: the undo of [reassignOwner].
+  /// that owner, and off [movedTo] when the merge put it there: the undo
+  /// of [reassignOwner].
   Future<void> restoreOwners(
     DocumentOwnerKind kind,
-    Map<String, String> owners,
-  ) => _setOwners(kind, owners);
-
-  /// Files each of [documentIds] under the dive [diveId], or as Personal
-  /// for null ([setOwner]).
-  Future<void> setDiveOwner(List<String> documentIds, String? diveId) =>
-      setOwner(DocumentOwnerKind.dive, documentIds, diveId);
-
-  /// Files each of [documentIds] under the [kind] record [ownerId], or as
-  /// Personal for null, marking each pending (issue #4527: a sitting on the
-  /// record holds the link until Save). A document has one owner, so filing
-  /// it under the record moves it from wherever it was.
-  Future<void> setOwner(
-    DocumentOwnerKind kind,
-    List<String> documentIds,
-    String? ownerId,
-  ) async {
-    if (documentIds.isEmpty) return;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final columns = {for (final c in kDocumentOwnerColumns.values) c};
-    final ownerColumn = kDocumentOwnerColumns[kind]!;
-    final assignments = [
-      for (final c in columns) c == ownerColumn ? '$c = ?' : '$c = NULL',
-    ].join(', ');
+    Map<String, String> owners, {
+    String? movedTo,
+  }) async {
     await _db.transaction(() async {
-      for (final id in documentIds) {
-        await _db.customStatement(
-          'UPDATE documents SET $assignments, updated_at = ? WHERE id = ?',
-          [ownerId, now, id],
-        );
-        await _syncRepository.markRecordPending(
-          entityType: _docEntity,
-          recordId: id,
-          localUpdatedAt: now,
-        );
+      for (final MapEntry(key: id, value: ownerId) in owners.entries) {
+        await _links.link(id, DocumentOwner(kind, ownerId));
+        if (movedTo != null && movedTo != ownerId) {
+          await _links.unlink(id, DocumentOwner(kind, movedTo));
+        }
       }
     });
+  }
+
+  /// Files each of [documentIds] under [owner] too, keeping its other
+  /// records (issue #5272; a sitting on the record holds the link until
+  /// Save, issue #4527). A shared library document keeps its one site
+  /// (issue #4713).
+  Future<void> linkOwner(DocumentOwner owner, List<String> documentIds) async {
+    if (documentIds.isEmpty || owner.isPersonal) return;
+    final library = await _libraryAmong(documentIds);
+    if (library.isNotEmpty) {
+      throw StateError('shared library documents keep their site: $library');
+    }
+    await _db.transaction(() async {
+      for (final id in documentIds) {
+        await _links.link(id, owner);
+      }
+    });
+  }
+
+  /// Takes each of [documentIds] off [owner] alone, tombstoned; one filed
+  /// under nothing else becomes Personal.
+  Future<void> unlinkOwner(
+    DocumentOwner owner,
+    List<String> documentIds,
+  ) async {
+    if (documentIds.isEmpty || owner.isPersonal) return;
+    await _db.transaction(() async {
+      for (final id in documentIds) {
+        await _links.unlink(id, owner);
+      }
+    });
+  }
+
+  /// The shared library documents among [ids].
+  Future<Set<String>> _libraryAmong(List<String> ids) async {
+    final out = <String>{};
+    for (final chunk in ids.slices(_inListChunk)) {
+      final rows =
+          await (_db.selectOnly(_db.documents)
+                ..addColumns([_db.documents.id])
+                ..where(
+                  _db.documents.id.isIn(chunk) &
+                      _db.documents.sharedLibraryId.isNotNull(),
+                ))
+              .get();
+      out.addAll(rows.map((r) => r.read(_db.documents.id)!));
+    }
+    return out;
   }
 
   Future<Map<String, String>> _ownersOf(
@@ -659,43 +814,23 @@ class DocumentRepository with _DocumentClearanceQueries {
     }
     final out = <String, String>{};
     // Chunked under SQLite's bound-variable limit: a bulk dive delete or
-    // merge can pass thousands of ids (#1953).
+    // merge can pass thousands of ids (#1953). By the owner links (issue
+    // #5272); a document on two of them maps to the first.
     for (final chunk in ownerIds.slices(_inListChunk)) {
       final placeholders = List.filled(chunk.length, '?').join(', ');
       final rows = await _db
           .customSelect(
-            'SELECT id, $column AS owner FROM documents '
-            'WHERE $column IN ($placeholders)',
+            'SELECT document_id AS id, $column AS owner '
+            'FROM document_owner_links WHERE $column IN ($placeholders) '
+            'ORDER BY created_at, id',
             variables: [for (final o in chunk) Variable.withString(o)],
           )
           .get();
       for (final r in rows) {
-        out[r.read<String>('id')] = r.read<String>('owner');
+        out.putIfAbsent(r.read<String>('id'), () => r.read<String>('owner'));
       }
     }
     return out;
-  }
-
-  Future<void> _setOwners(
-    DocumentOwnerKind kind,
-    Map<String, String> owners,
-  ) async {
-    if (owners.isEmpty) return;
-    final column = kDocumentOwnerColumns[kind]!;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await _db.transaction(() async {
-      for (final MapEntry(key: id, value: ownerId) in owners.entries) {
-        await _db.customStatement(
-          'UPDATE documents SET $column = ?, updated_at = ? WHERE id = ?',
-          [ownerId, now, id],
-        );
-        await _syncRepository.markRecordPending(
-          entityType: _docEntity,
-          recordId: id,
-          localUpdatedAt: now,
-        );
-      }
-    });
   }
 
   /// The documents of [ownerIds] with their pages and tags, for an
@@ -770,7 +905,10 @@ class DocumentRepository with _DocumentClearanceQueries {
     if (diverId != null) q.where((t) => t.diverId.equals(diverId));
     final out = <String, Document>{};
     for (final row in await q.get()) {
-      out.putIfAbsent(row.diverId, () => documentFromRow(row));
+      // A library document has no diver: never anyone's primary policy.
+      final rowDiver = row.diverId;
+      if (rowDiver == null) continue;
+      out.putIfAbsent(rowDiver, () => documentFromRow(row));
     }
     return out;
   }

@@ -89,8 +89,8 @@ mixin _PlanCanvasSeriesFlows on ConsumerState<PlanCanvasPage> {
   /// Backs out of a route whose plan was not opened: this page's [widget]
   /// planId names a plan the editor does not hold, and Delete prefers it.
   void _leaveUnopenedRoute() {
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
+    if (canGoBack(context)) {
+      goBack(context);
     } else {
       context.go('/planning/dive-planner');
     }
@@ -111,9 +111,11 @@ mixin _PlanCanvasSeriesFlows on ConsumerState<PlanCanvasPage> {
         return;
     }
     if (!mounted) return;
-    // The planner can be the only page on its navigator, reached by go.
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
+    // The planner can be the only page on its navigator: reached by go,
+    // with nothing to go back to, or pushed from a dive into the planning
+    // shell, which goes back to the dive.
+    if (canGoBack(context)) {
+      goBack(context);
     } else {
       context.go('/planning');
     }

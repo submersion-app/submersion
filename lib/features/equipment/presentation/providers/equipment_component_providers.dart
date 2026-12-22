@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_component_repository.dart';
@@ -5,6 +6,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_componen
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/services/components_index.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_departed_status.dart';
 
 // The index moved to the domain layer so repositories can build one; every
 // presentation import keeps resolving it from here.
@@ -25,6 +27,42 @@ final equipmentComponentsIndexProvider = FutureProvider<ComponentsIndex>((
   ref.invalidateSelfWhen(repository.watchComponentEdgeChanges());
   return ComponentsIndex.fromRows(await repository.getAllComponents());
 });
+
+/// The components index as gear in service reads it (issue #5745): an
+/// assembly that has left the kit holds none of its parts still in service
+/// ([ComponentsIndex.withoutRetiredHolds]). Tanks taken out of a retired
+/// twin set and dived as sidemount stand on their own in the Equipment
+/// list and name no set in their chips, while the set's own Components card
+/// still lists them.
+///
+/// Statuses come from the diver's whole gear, retired included, so only an
+/// assembly known to have left the kit lets go of a part known to be in
+/// service. Until that gear loads, and wherever none is known, it is the
+/// stored index. Derived once per change, so a list of a thousand tiles
+/// filters the edges once rather than per tile.
+final equipmentInServiceComponentsIndexProvider =
+    Provider<AsyncValue<ComponentsIndex>>((ref) {
+      final index = ref.watch(equipmentComponentsIndexProvider);
+      final gear = ref.watch(allEquipmentProvider).value;
+      if (gear == null) return index;
+      // Classified as the departed badge reads them: Lost gear is gone even
+      // on a row still marked active, and wishlist gear is in neither set.
+      final inService = <String>{};
+      final leftKit = <String>{};
+      for (final item in gear) {
+        switch (departedStatusOf(item)) {
+          case null:
+            inService.add(item.id);
+          case EquipmentStatus.wanted:
+            break;
+          case _:
+            leftKit.add(item.id);
+        }
+      }
+      return index.whenData(
+        (i) => i.withoutRetiredHolds(inService: inService, leftKit: leftKit),
+      );
+    });
 
 /// The hydrated parts of one assembly, in sort order (Components card).
 final equipmentComponentsProvider =
@@ -113,6 +151,46 @@ final equipmentRollupClockProvider = FutureProvider<Map<String, RollupClock>>((
 ) async {
   final evaluated = await ref.watch(activeEquipmentClocksProvider.future);
   final index = await ref.watch(equipmentComponentsIndexProvider.future);
+  return rollUpClocks(
+    evaluated,
+    (id) => [
+      for (final edge in index.byParent[id] ?? const <EquipmentComponent>[])
+        edge.componentEquipmentId,
+    ],
+  );
+});
+
+/// The rollup of [equipmentRollupClockProvider] over both "part of" links
+/// (issue #5071): components and the parts installed in a host, so a folded
+/// assembly row in the Equipment list's assembly view still names a due cell
+/// hidden under it. Only that row reads it; every other surface keeps the
+/// components-only rollup.
+final equipmentAssemblyRollupClockProvider =
+    FutureProvider<Map<String, RollupClock>>((ref) async {
+      final evaluated = await ref.watch(activeEquipmentClocksProvider.future);
+      final index = await ref.watch(equipmentComponentsIndexProvider.future);
+      final installed = <String, List<String>>{};
+      for (final e in evaluated) {
+        final host = e.item.parentEquipmentId;
+        if (host == null || !e.item.isFitted) continue;
+        installed.putIfAbsent(host, () => []).add(e.item.id);
+      }
+      return rollUpClocks(
+        evaluated,
+        (id) => [
+          for (final edge in index.byParent[id] ?? const <EquipmentComponent>[])
+            edge.componentEquipmentId,
+          ...?installed[id],
+        ],
+      );
+    });
+
+/// Worst clock across each item in [evaluated] and everything [childrenOf]
+/// reaches below it, keyed by item id; see [equipmentRollupClockProvider].
+Map<String, RollupClock> rollUpClocks(
+  List<EquipmentClocks> evaluated,
+  Iterable<String> Function(String id) childrenOf,
+) {
   final byId = {for (final e in evaluated) e.item.id: e};
   final memo = <String, RollupClock?>{};
   final visiting = <String>{};
@@ -136,12 +214,12 @@ final equipmentRollupClockProvider = FutureProvider<Map<String, RollupClock>>((
         consider((ownerId: id, ownerName: own.item.name, status: status));
       }
     }
-    for (final edge in index.byParent[id] ?? const <EquipmentComponent>[]) {
-      consider(rollupFor(edge.componentEquipmentId));
+    for (final child in childrenOf(id)) {
+      consider(rollupFor(child));
     }
     visiting.remove(id);
     return memo[id] = worst;
   }
 
   return {for (final e in evaluated) e.item.id: ?rollupFor(e.item.id)};
-});
+}

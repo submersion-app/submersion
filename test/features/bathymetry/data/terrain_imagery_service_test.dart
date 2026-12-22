@@ -115,4 +115,35 @@ void main() {
       isNull,
     );
   });
+
+  test('Nautical drapes Ocean Base at zoom 13 at most', () async {
+    final png = await tilePng();
+    final requested = <String>[];
+    final client = MockClient((request) async {
+      requested.add(request.url.toString());
+      return http.Response.bytes(png, 200);
+    });
+    // A 0.01 degree square would pick zoom 17 for a style that has it.
+    final small = BathymetryGrid(
+      originLat: 0,
+      originLon: 0.2,
+      cellSizeLatDeg: 0.005,
+      cellSizeLonDeg: 0.005,
+      rows: 2,
+      cols: 2,
+      depthsMeters: const [10, 20, 30, 40],
+      sourceId: 'test',
+      resolutionMeters: 100,
+      fetchedAt: DateTime.utc(2026, 8, 15),
+    );
+
+    await TerrainImageryService(
+      client,
+    ).fetch(grid: small, style: MapStyle.nautical);
+
+    expect(requested, isNotEmpty);
+    for (final url in requested) {
+      expect(url, contains('World_Ocean_Base/MapServer/tile/13/'));
+    }
+  });
 }

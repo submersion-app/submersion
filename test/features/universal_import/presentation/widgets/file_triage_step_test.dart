@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -57,6 +59,41 @@ void main() {
     expect(find.textContaining('CSV files'), findsNothing);
   });
 
+  // A browser pick has no path, only the bytes it was read into (#5439).
+  testWidgets('offers the Suunto importer for path-less picks', (tester) async {
+    PickedImportFile inMemory(String name) => PickedImportFile(
+      name: name,
+      bytes: Uint8List.fromList('{}'.codeUnits),
+      detection: const DetectionResult(
+        format: ImportFormat.suuntoJson,
+        confidence: 1,
+      ),
+      status: ImportFileStatus.excludedCsv,
+    );
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container
+        .read(universalImportNotifierProvider.notifier)
+        .debugSetFilesForTest([inMemory('a.json'), inMemory('b.json')]);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: FileTriageStep()),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey('triage-import-with-suunto')),
+      findsOneWidget,
+    );
+  });
+
   // A hand-off file is excluded from the batch like a CSV, but it is not a
   // CSV: its row names its own format (#1445).
   testWidgets('labels an excluded hand-off file by its own format', (
@@ -93,8 +130,49 @@ void main() {
     );
 
     expect(find.text('Import individually (Suunto JSON)'), findsOneWidget);
-    expect(find.text('Import individually (Seacraft ENC log)'), findsOneWidget);
+    expect(
+      find.text('Import individually (Navigation console log)'),
+      findsOneWidget,
+    );
     expect(find.text('Import individually (CSV)'), findsNothing);
+  });
+
+  // "Navigation console log" describes a kind of device rather than naming a
+  // product, so unlike the other format names it is translated.
+  testWidgets('names a navigation console log in the diver\'s language', (
+    tester,
+  ) async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container
+        .read(universalImportNotifierProvider.notifier)
+        .debugSetFilesForTest([
+          file('013.DAT', ImportFormat.navTrack, ImportFileStatus.pending),
+          file(
+            '005.DAT.csv',
+            ImportFormat.navTrack,
+            ImportFileStatus.excludedCsv,
+          ),
+        ]);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          locale: Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: FileTriageStep()),
+        ),
+      ),
+    );
+
+    expect(find.text('Navigationskonsolen-Protokoll'), findsOneWidget);
+    expect(
+      find.text('Einzeln importieren (Navigationskonsolen-Protokoll)'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Navigation console log'), findsNothing);
   });
 
   testWidgets('lists files with format names and greys excluded ones', (

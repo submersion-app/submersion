@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
+import 'package:submersion/features/equipment/query/service_due_within_query.dart';
 import 'package:submersion/features/explore/presentation/explore_handoff.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_query_providers.dart';
@@ -49,6 +51,58 @@ void main() {
     );
     expect(f.status, EquipmentStatus.retired);
     expect(f.query, AndNode([regulators, named]));
+  });
+
+  // The Due within chip reads the factory kit whatever the diver's default
+  // view (#2628). Explore's "due in the next N days" is the same condition
+  // (#1713), so it becomes that choice: a query under the default view
+  // would leave out gear the chip lists.
+  group('a due-within clause (#1713)', () {
+    test('becomes the Due within choice beside other conditions', () {
+      final f = exploreEquipmentFilter(
+        AndNode([regulators, serviceDueWithinNode(30)]),
+      );
+      expect(f.serviceDue, ServiceDueFilter.withinDays);
+      expect(f.serviceDueWithinDays, 30);
+      expect(f.status, isNull);
+      expect(f.allStatuses, isFalse);
+      expect(f.query, regulators);
+    });
+
+    test('alone it is exactly the chip', () {
+      expect(
+        exploreEquipmentFilter(serviceDueWithinNode(14)),
+        const EquipmentFilterState(
+          serviceDue: ServiceDueFilter.withinDays,
+          serviceDueWithinDays: 14,
+        ),
+      );
+    });
+
+    test('beside a named status it stays in the query', () {
+      final f = exploreEquipmentFilter(
+        AndNode([status('loaned'), serviceDueWithinNode(30)]),
+      );
+      expect(f.status, EquipmentStatus.loaned);
+      expect(f.serviceDue, isNull);
+      expect(f.query, serviceDueWithinNode(30));
+    });
+
+    test('under every status it stays in the query', () {
+      final not = NotNode(status('retired'));
+      final f = exploreEquipmentFilter(
+        AndNode([not, serviceDueWithinNode(30)]),
+      );
+      expect(f.allStatuses, isTrue);
+      expect(f.serviceDue, isNull);
+      expect(f.query, AndNode([not, serviceDueWithinNode(30)]));
+    });
+
+    test('a window the sheet cannot show stays in the query', () {
+      final f = exploreEquipmentFilter(serviceDueWithinNode(0));
+      expect(f.serviceDue, isNull);
+      expect(f.query, serviceDueWithinNode(0));
+    });
   });
 
   test('no status keeps the default view and the whole query', () {

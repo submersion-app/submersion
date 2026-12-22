@@ -66,6 +66,7 @@ void main() {
         'source_conflict',
         'transmitter_role',
         'transmitter_gear_serial_mismatch',
+        'starter_cylinder',
       ];
       for (final id in ids) {
         final title = detectorTitle(l10n, id);
@@ -150,7 +151,7 @@ void main() {
       'ocDropBar': 60.0,
       'role': 'oxygenSupply',
     });
-    expect(detail, contains('Tank 2'));
+    expect(detail, contains('Cylinder 2'));
     expect(detail, contains(l10n.enum_tankRole_oxygenSupply));
     expect(detail, contains('P60.0'));
   });
@@ -288,6 +289,19 @@ void main() {
   });
 
   group('pressure_anomaly', () {
+    test('crossed branch names both cylinders by number (#5500)', () {
+      final d = detailFor('pressure_anomaly', {
+        'tankId': 'right',
+        'crossedTankIdB': 'left',
+        'tankPositionA': 0,
+        'tankPositionB': 1,
+        // A crossed finding carries no record or series bar, but it is
+        // checked before the endpoint branch all the same.
+        'recordBar': 1.0,
+      });
+      expect(d, contains('cylinders 1 and 2'));
+    });
+
     test('swap branch reverses endpoints through the formatter', () {
       final d = detailFor('pressure_anomaly', {
         'startBar': 50.0,
@@ -335,6 +349,16 @@ void main() {
         expect(d, isNot(contains('L/min')));
       },
     );
+  });
+
+  group('starter_cylinder (#5798)', () {
+    test('names the cylinder by its number on the dive page', () {
+      final d = detailFor('starter_cylinder', {
+        'tankId': 't1',
+        'tankPosition': 0,
+      });
+      expect(d, startsWith('Cylinder 1 is the default cylinder'));
+    });
   });
 
   group('impossible_gas_mix (#4714)', () {
@@ -646,6 +670,41 @@ void main() {
           'sourceSeconds': 4018,
         }),
         'Sources disagree on dive duration: 23 min vs. 67 min',
+      );
+    });
+
+    // Issue #4574: which value belongs to which source.
+    test('names the primary and the disagreeing source by their value', () {
+      final d = buildFindingMessage(
+        l10n,
+        finding('source_conflict', {
+          'primarySeconds': 2880,
+          'sourceSeconds': 480,
+        }),
+        fmt,
+        sourceName: 'Perdix',
+      ).detail;
+      expect(
+        d,
+        'Sources disagree on dive duration: 48 min (primary) vs. '
+        '8 min (Perdix)',
+      );
+    });
+
+    test('making the source primary states the value it brings', () {
+      String? effect(Map<String, Object?> p) =>
+          setPrimarySourceEffect(l10n, finding('source_conflict', p), fmt);
+      expect(
+        effect({'primarySeconds': 2880, 'sourceSeconds': 480}),
+        'The dive time becomes 8 min.',
+      );
+      expect(
+        effect({'primaryMaxDepth': 30.0, 'sourceMaxDepth': 33.0}),
+        contains('D33.0'),
+      );
+      expect(
+        setPrimarySourceEffect(l10n, finding('sample_gap', const {}), fmt),
+        isNull,
       );
     });
 

@@ -10,8 +10,11 @@ import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/field_attribution_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_figure.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -160,12 +163,15 @@ Widget _buildCard({
   );
   return testAppRouter(
     router: router,
-    locale: locale,
+    // English unless a test asks otherwise: the titles asserted are, and the
+    // host's own locale must not decide them.
+    locale: locale ?? const Locale('en'),
     overrides: [
       cylinderSacProvider.overrideWith((ref, id) async => cylinderSacs),
       tankPressuresProvider.overrideWith((ref, id) async => tankPressures),
       diveDataSourcesProvider.overrideWith((ref, id) async => dataSources),
       transmittersProvider.overrideWith((ref) async => registry),
+      gasSwitchesProvider.overrideWith((ref, id) async => []),
       ...extraOverrides,
     ],
   );
@@ -470,6 +476,54 @@ void main() {
       );
     });
 
+    testWidgets('a number title that says the role shows no role line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([
+            const DiveTank(id: 'tank-1', name: 'Cylinder 2'),
+            const DiveTank(id: 'tank-2', order: 1),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Back Gas 2'), findsOneWidget);
+      expect(find.byKey(const Key('tank-role-tank-2')), findsNothing);
+    });
+
+    testWidgets('an unnamed tank goes by its role, its size under it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([
+            const DiveTank(
+              id: 'tank-1',
+              presetName: 'al80',
+              volume: 11.1,
+              role: TankRole.sidemountLeft,
+            ),
+            const DiveTank(
+              id: 'tank-2',
+              presetName: 'al80',
+              volume: 11.1,
+              role: TankRole.sidemountRight,
+              order: 1,
+            ),
+          ]),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The role is the title, said once, with no role line repeating it.
+      expect(find.text('Sidemount Left'), findsOneWidget);
+      expect(find.text('Sidemount Right'), findsOneWidget);
+      expect(find.byKey(const Key('tank-role-tank-1')), findsNothing);
+      expect(find.text('AL80'), findsNWidgets(2));
+    });
+
     testWidgets('a tank with neither a name nor a size is numbered', (
       tester,
     ) async {
@@ -478,7 +532,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Tank 1'), findsOneWidget);
+      expect(find.text('Cylinder 1'), findsOneWidget);
     });
 
     testWidgets('every tank gets its own figure', (tester) async {
@@ -676,7 +730,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // The dots are drawn between the items...
-      expect(find.text(' · '), findsWidgets);
+      expect(
+        tester
+            .renderObjectList<RenderDotJoinedWrap>(find.byType(DotJoinedWrap))
+            .expand((wrap) => wrap.separatorRects),
+        isNotEmpty,
+      );
       // ...but no semantics node carries one.
       expect(find.bySemanticsLabel(RegExp('·')), findsNothing);
       // The items themselves are still read.
@@ -868,6 +927,68 @@ void main() {
       expect(find.byType(ObservationStatusChip), findsOneWidget);
     });
 
+    testWidgets('a cylinder two computers recorded shows both, primary first '
+        '(#5804)', (tester) async {
+      // The Perdix was imported first and owns the cylinder; the Petrel,
+      // which shares it, is the primary computer.
+      final tank = _makeTank(
+        computerId: 'perdix',
+      ).copyWith(sharedComputerIds: const ['petrel']);
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([tank]),
+          dataSources: [
+            _makeSource(
+              id: 'src-perdix',
+              computerId: 'perdix',
+              computerModel: 'Perdix 2',
+            ),
+            _makeSource(
+              id: 'src-petrel',
+              computerId: 'petrel',
+              isPrimary: true,
+              computerModel: 'Petrel 2',
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final badges = tester
+          .widgetList<FieldAttributionBadge>(find.byType(FieldAttributionBadge))
+          .map((b) => b.sourceName)
+          .toList();
+      expect(badges, ['Petrel 2', 'Perdix 2']);
+    });
+
+    testWidgets('rows from two files that name no computer are badged by '
+        'file, as the trip gaps name them (#5804)', (tester) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([
+            _makeTank(id: 'tank-a').copyWith(sourceId: 'src-a'),
+            _makeTank(id: 'tank-b').copyWith(sourceId: 'src-b'),
+            // A cylinder added by hand names no source and stays unbadged.
+            _makeTank(id: 'tank-manual'),
+          ]),
+          dataSources: [
+            _makeSource(
+              id: 'src-a',
+              isPrimary: true,
+            ).copyWith(sourceFileName: 'a.uddf'),
+            _makeSource(id: 'src-b').copyWith(sourceFileName: 'b.uddf'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final badges = tester
+          .widgetList<FieldAttributionBadge>(find.byType(FieldAttributionBadge))
+          .map((b) => b.sourceName)
+          .toList();
+      expect(badges, ['a.uddf', 'b.uddf']);
+    });
+
     group('on a narrow card', () {
       // A phone, or half of a paired row on a wide pane. The test font sets
       // every glyph a full em wide, so this width exaggerates the squeeze;
@@ -903,6 +1024,34 @@ void main() {
         expect(find.text('Used 150 bar'), findsOneWidget);
         expect(find.text('SAC 2.0 bar/min'), findsOneWidget);
         expect(find.text('RMV 22.2 L/min'), findsOneWidget);
+      });
+
+      testWidgets('the details run under the figure, the menu beside it', (
+        tester,
+      ) async {
+        // Issue #5041: beside the figure, and beside the menu, the details
+        // had a column too narrow to read on a phone.
+        await pumpNarrow(tester);
+
+        final figure = tester.getRect(find.byType(TankFigure));
+        final details = tester.getRect(
+          find.ancestor(
+            of: find.text('MOD 33m'),
+            matching: find.byType(DotJoinedWrap),
+          ),
+        );
+        expect(details.top, greaterThanOrEqualTo(figure.bottom));
+        expect(details.left, figure.left);
+
+        // The menu sits under the title, in the room beside the figure.
+        final menu = tester.getRect(
+          find.byKey(const Key('tank-gear-menu-tank-1')),
+        );
+        expect(menu.left, greaterThan(figure.right));
+        expect(
+          menu.top,
+          greaterThanOrEqualTo(tester.getBottomLeft(find.text('11.1 L')).dy),
+        );
       });
 
       testWidgets('the longer German labels fit', (tester) async {
@@ -953,6 +1102,33 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(TankFigure), findsNWidgets(3));
         expect(find.text('Used 5 bar'), findsOneWidget);
+      });
+
+      testWidgets('three long computer names on one cylinder wrap (#5804)', (
+        tester,
+      ) async {
+        await pumpNarrow(
+          tester,
+          tank: _makeTank(
+            computerId: 'comp-1',
+          ).copyWith(sharedComputerIds: const ['comp-2', 'comp-3']),
+          dataSources: [
+            for (final (i, model) in const [
+              'Shearwater Perdix 2 Black',
+              'Shearwater Petrel 3 (backup)',
+              'Garmin Descent Mk3i 51mm',
+            ].indexed)
+              _makeSource(
+                id: 'src-$i',
+                computerId: 'comp-${i + 1}',
+                isPrimary: i == 0,
+                computerModel: model,
+              ),
+          ],
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(FieldAttributionBadge), findsNWidgets(3));
       });
 
       testWidgets('a transmitter, source badge and check-in fit together', (
@@ -1294,7 +1470,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Truck 2 · Bottle 14'), findsOneWidget);
+      expect(find.text('Truck 2 · Cylinder 14'), findsOneWidget);
     });
 
     testWidgets('an unlinked tank shows no trip cylinder line', (tester) async {
@@ -1303,7 +1479,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('tank-trip-cylinder-tank-1')), findsNothing);
-      expect(find.textContaining('Bottle'), findsNothing);
+      expect(find.textContaining(' · Cylinder'), findsNothing);
     });
   });
 
@@ -1314,5 +1490,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(InfoButton), findsOneWidget);
     expect(await openEveryInfoSheet(tester), greaterThan(0));
+  });
+
+  group('one source for gas used and rates (#5308)', () {
+    // 55 minutes at 6 m, a transmitter that stopped after six minutes.
+    final profile = [
+      const DiveProfilePoint(timestamp: 0, depth: 0),
+      for (var t = 30; t <= 3300; t += 30)
+        DiveProfilePoint(timestamp: t, depth: 6),
+      const DiveProfilePoint(timestamp: 3330, depth: 0),
+    ];
+    final dive = _makeDive([
+      _makeTank(startPressure: 204, endPressure: 81),
+    ]).copyWith(profile: profile, runtime: const Duration(seconds: 3330));
+    final partial = {
+      'tank-1': [
+        for (var t = 10; t <= 370; t += 5)
+          TankPressurePoint(
+            tankId: 'tank-1',
+            timestamp: t,
+            pressure: 204.5 - 18.6 * (t - 10) / 360,
+          ),
+      ],
+    };
+    List<CylinderSac> rows() => const GasAnalysisService().calculateCylinderSac(
+      dive: dive,
+      profile: profile,
+      tankPressures: partial,
+    );
+    String gasUsedText(WidgetTester tester) => tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere((t) => t.startsWith('Gas used'));
+
+    testWidgets('a series that stops early is flagged', (tester) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: dive,
+          cylinderSacs: rows(),
+          tankPressures: partial,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tank-partial-series-tank-1')), findsOne);
+      expect(
+        find.textContaining('Transmitter readings cover 6 of 56 min'),
+        findsOne,
+      );
+    });
+
+    testWidgets('editing an unchanged dive shows the locked figures', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: dive,
+          cylinderSacs: rows(),
+          tankPressures: partial,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final locked = gasUsedText(tester);
+
+      await tester.pumpWidget(
+        _buildCard(
+          dive: dive,
+          // A stored row that no longer matches the dive: the sitting must
+          // not read it.
+          cylinderSacs: [_makeSac(tankVolume: 0.0111)],
+          tankPressures: partial,
+          unlocked: true,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(gasUsedText(tester), locked);
+      // 204 to 81 bar of the 11.1 L cylinder, not the stored row's size.
+      expect(locked, contains('${rows().single.gasUsedLiters!.round()} L'));
+    });
   });
 }

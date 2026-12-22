@@ -21,7 +21,7 @@ String mediaPeopleSummary(
   final picked = selection.buddyIds;
   final named = [
     for (final b in buddies ?? const <Buddy>[])
-      if (picked.contains(b.id)) b.name,
+      if (picked.contains(b.id)) b.labelWithSuffix,
   ]..sort((a, b) => compareTextForSort(a, b));
   // Removed buddies all share one label, so it is named once and the
   // rest of them counted, rather than read out as "Removed buddy, Removed

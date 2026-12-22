@@ -1,7 +1,12 @@
+import 'package:drift/drift.dart';
+
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_dive_relink.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series_revision.dart';
 import 'package:submersion/features/dive_roles/domain/services/dive_role_set.dart';
@@ -40,6 +45,13 @@ class DiveMergeSnapshot {
     this.profileRevisions = const [],
     this.navTrackRows = const [],
     this.linkedRows = const [],
+    this.scenarioRows = const [],
+    this.courseCreditRows = const [],
+    this.creditCourses = const {},
+    this.planLinks = const [],
+    this.speciesTagRows = const [],
+    this.findings = const DiveFoldFindings(),
+    this.foldedDives = const {},
   });
 
   /// The id assigned to the new merged dive.
@@ -101,9 +113,9 @@ class DiveMergeSnapshot {
     };
   }
 
-  /// Media id -> original dive id, so an undo can point media back at its
-  /// source dive.
-  final Map<String, String> mediaDiveIds;
+  /// Media id -> its source dives (issue #5272: maybe several), so an undo
+  /// can put the photo back on them.
+  final Map<String, Set<String>> mediaDiveIds;
 
   /// Document id -> original dive id (issue #2613), so an undo can file
   /// each document under its source dive again.
@@ -127,6 +139,35 @@ class DiveMergeSnapshot {
   /// an undo to point back.
   final List<DiveLinkedRow> linkedRows;
 
+  /// The Dive Lab scenarios of the captured dives, which a fold moves to the
+  /// dive it keeps along the combined timeline, for an undo to put back on
+  /// their own dives and branch points.
+  final List<DiveScenario> scenarioRows;
+
+  /// The dives' course requirement credits and the plan links to them,
+  /// which a fold moves to the dive it keeps, for an undo to put back.
+  final List<CourseRequirementDiveRow> courseCreditRows;
+
+  /// The course of each requirement [courseCreditRows] credit, as it was
+  /// when captured (see `DiveFoldCredits.restore`).
+  final Map<String, String> creditCourses;
+  final List<PlanDiveLink> planLinks;
+
+  /// The photo species tags on [sightingRows], whose link a fold moves to
+  /// the kept dive's sighting, for an undo to point back.
+  final List<MediaSpecy> speciesTagRows;
+
+  /// The dives' safety review and quality findings, dismissals included,
+  /// which cascade with the dive, for an undo to restore.
+  final DiveFoldFindings findings;
+
+  /// The dives a fold moves onto the dive it keeps, in its order of
+  /// precedence (a combine's earliest segment first, a consolidation's
+  /// secondaries as given), each with the seconds it is moved along the
+  /// kept dive's timeline. An undo reads from it what the fold itself left
+  /// on the kept dive, so a change the diver made there since is kept.
+  final Map<String, int> foldedDives;
+
   /// The sync key (entity type, record id) of every data source, tide record,
   /// health record and gear link, the children an undo restores by a verbatim batch insert
   /// and then marks pending (#2670).
@@ -140,18 +181,23 @@ class DiveMergeSnapshot {
 
   /// Reads (does not mutate) every row belonging to [diveIds] so a merge
   /// can later be applied and, if needed, undone.
+  ///
+  /// [foldedDives] is recorded as [DiveMergeSnapshot.foldedDives].
   static Future<DiveMergeSnapshot> capture(
     AppDatabase db,
     List<String> diveIds,
-    String mergedDiveId,
-  ) async {
-    final mediaRows = await (db.select(
-      db.media,
-    )..where((t) => t.diveId.isIn(diveIds))).get();
+    String mergedDiveId, {
+    Map<String, int> foldedDives = const {},
+  }) async {
     final series = ProfileSeriesRepository(
       database: db,
       syncRepository: SyncRepository(database: db),
     );
+    final sightingRows = await (db.select(
+      db.sightings,
+    )..where((t) => t.diveId.isIn(diveIds))).get();
+    final credits = DiveFoldCredits(db, SyncRepository(database: db));
+    final creditRows = await credits.readCredits(diveIds);
 
     return DiveMergeSnapshot(
       mergedDiveId: mergedDiveId,
@@ -182,9 +228,7 @@ class DiveMergeSnapshot {
       buddyRows: await (db.select(
         db.diveBuddies,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
-      sightingRows: await (db.select(
-        db.sightings,
-      )..where((t) => t.diveId.isIn(diveIds))).get(),
+      sightingRows: sightingRows,
       eventRows: await (db.select(
         db.diveProfileEvents,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
@@ -206,13 +250,8 @@ class DiveMergeSnapshot {
       buddyRoleRows: await (db.select(
         db.diveBuddyRoles,
       )..where((t) => t.diveId.isIn(diveIds))).get(),
-      mediaDiveIds: {for (final m in mediaRows) m.id: m.diveId!},
-      documentDiveIds: {
-        for (final d in await (db.select(
-          db.documents,
-        )..where((t) => t.diveId.isIn(diveIds))).get())
-          d.id: d.diveId!,
-      },
+      mediaDiveIds: await readMediaDiveIds(db, diveIds),
+      documentDiveIds: await _documentDiveIds(db, diveIds),
       profileSeriesRows: await series.getRowsForDives(diveIds),
       tankSeriesRows: await TankPressureSeriesRepository(
         database: db,
@@ -224,6 +263,37 @@ class DiveMergeSnapshot {
       ],
       navTrackRows: await NavTrackRepository().linkedRowsForDives(diveIds),
       linkedRows: await DiveFoldLinks().read(diveIds),
+      scenarioRows: await (db.select(
+        db.diveScenarios,
+      )..where((t) => t.diveId.isIn(diveIds))).get(),
+      courseCreditRows: creditRows,
+      creditCourses: await credits.coursesOf({
+        for (final r in creditRows) r.requirementId,
+      }),
+      planLinks: await credits.readPlanLinks(diveIds),
+      speciesTagRows: await readSightingTags(db, [
+        for (final r in sightingRows) r.id,
+      ]),
+      findings: await DiveFoldFindings.read(db, diveIds),
+      foldedDives: foldedDives,
     );
   }
+}
+
+/// Document id -> its first source dive among [diveIds] (issue #5272: a
+/// document can be filed under several).
+Future<Map<String, String>> _documentDiveIds(
+  AppDatabase db,
+  List<String> diveIds,
+) async {
+  final links =
+      await (db.select(db.documentOwnerLinks)
+            ..where((t) => t.diveId.isIn(diveIds))
+            ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+          .get();
+  final out = <String, String>{};
+  for (final l in links) {
+    out.putIfAbsent(l.documentId, () => l.diveId!);
+  }
+  return out;
 }

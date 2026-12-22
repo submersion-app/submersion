@@ -198,17 +198,20 @@ class ChangeLogRepository {
   }
 
   /// How many of [operationId]'s records the entry's page can list, of
-  /// [onlyRoots] if given ([ChangeLogOperation.shownRoots]).
+  /// [onlyRoots] if given ([ChangeLogOperation.shownRoots]), without those
+  /// an undo of part of it took back with [leaveOutUndone] (issue #5127).
   Future<int> countEvents(
     String operationId, {
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) async {
     final listed = _listedEvent('change_log_events');
     final under = _under(onlyRoots);
     final row = await _db
         .customSelect(
           'SELECT COUNT(*) AS c FROM change_log_events WHERE operation_id = ? '
-          'AND ${listed.sql} ${under.sql}',
+          'AND ${listed.sql} ${under.sql}'
+          '${leaveOutUndone ? ' AND $_notUndone' : ''}',
           variables: [
             Variable<String>(operationId),
             ...listed.variables,
@@ -218,6 +221,84 @@ class ChangeLogRepository {
         .getSingle();
     return row.read<int>('c');
   }
+
+  /// How many of [operationId]'s listed records sit under each root in
+  /// [table], in the order the roots first came, of [onlyRoots] if given:
+  /// the dives a run over many dives tagged, to undo it dive by dive
+  /// (issue #5127). A record with no root of its own counts under itself.
+  /// A record an undo of the entry already took back is left out, so a dive
+  /// undone on its own is not offered again.
+  Future<Map<ChangeLogRoot, int>> countEventsByRoot(
+    String operationId, {
+    required String table,
+    Set<ChangeLogRoot>? onlyRoots,
+  }) async {
+    final listed = _listedEvent('change_log_events');
+    final under = _under(onlyRoots);
+    final rows = await _db
+        .customSelect(
+          'SELECT COALESCE(root_id, record_id) AS rid, COUNT(*) AS c '
+          'FROM change_log_events WHERE operation_id = ? '
+          'AND COALESCE(root_table, table_name) = ? '
+          'AND ${listed.sql} ${under.sql} AND $_notUndone '
+          'GROUP BY rid ORDER BY MIN(id)',
+          variables: [
+            Variable<String>(operationId),
+            Variable<String>(table),
+            ...listed.variables,
+            ...under.variables,
+          ],
+        )
+        .get();
+    return {
+      for (final row in rows)
+        (table: table, id: row.read<String>('rid')): row.read<int>('c'),
+    };
+  }
+
+  /// Whether anything of [operationId] outside [roots] is still to undo:
+  /// none left means undoing [roots] undoes the entry as a whole, so it
+  /// shows as undone once its dives were undone one by one (issue #5127).
+  Future<bool> hasOpenEventsOutside(
+    String operationId,
+    Set<ChangeLogRoot> roots,
+  ) async {
+    final under = _under(roots);
+    final row = await _db
+        .customSelect(
+          'SELECT EXISTS (SELECT 1 FROM change_log_events '
+          // An event whose root is not filled in yet compares as NULL:
+          // COALESCE counts it as outside, never as one of [roots].
+          'WHERE operation_id = ? AND NOT COALESCE((1 ${under.sql}), 0) '
+          'AND $_notUndone) AS open',
+          variables: [Variable<String>(operationId), ...under.variables],
+        )
+        .getSingle();
+    return row.read<int>('open') != 0;
+  }
+
+  /// The id of [operationId]'s newest event, settled or not, or null with
+  /// none: what tells a revert whether the entry grew after it was planned
+  /// (issue #5127).
+  Future<int?> newestEventId(String operationId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT MAX(id) AS id FROM change_log_events WHERE operation_id = ?',
+          variables: [Variable<String>(operationId)],
+        )
+        .getSingle();
+    return row.read<int?>('id');
+  }
+
+  /// A record of `change_log_events` no live undo of its entry took back:
+  /// an undo that was itself undone gives the record back to its entry.
+  static const _notUndone =
+      'NOT EXISTS (SELECT 1 FROM change_log_events u '
+      'JOIN change_log_operations uo ON uo.id = u.operation_id '
+      'WHERE uo.revert_of_id = change_log_events.operation_id '
+      'AND uo.reverted_by_id IS NULL '
+      'AND u.table_name = change_log_events.table_name '
+      'AND u.record_id = change_log_events.record_id)';
 
   /// `AND` an event's root is one of [roots], or nothing when null.
   static ChangeLogSql _under(Set<ChangeLogRoot>? roots) {
@@ -252,11 +333,16 @@ class ChangeLogRepository {
   /// given ([ChangeLogOperation.shownRoots]). Machine rows are kept only to
   /// restore a deleted record, so they are left out unless asked for, all
   /// but the columns of [changeLogShownMachineColumns] a diver changes.
+  ///
+  /// [leaveOutUndone] leaves out records an undo of part of the entry
+  /// already took back (issue #5127), so undoing the rest does not plan
+  /// them again.
   Future<List<ChangeLogEvent>> getEvents(
     String operationId, {
     bool includeMachineRows = false,
     int? limit,
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) async {
     final listed = includeMachineRows
         ? null
@@ -266,6 +352,7 @@ class ChangeLogRepository {
         .customSelect(
           'SELECT * FROM change_log_events WHERE operation_id = ? '
           '${listed == null ? '' : 'AND ${listed.sql} '}${under.sql} '
+          '${leaveOutUndone ? 'AND $_notUndone ' : ''}'
           'ORDER BY id ${limit == null ? '' : 'LIMIT ?'}',
           variables: [
             Variable<String>(operationId),

@@ -16,18 +16,23 @@ extension _VideoScanning on MediaIdentificationService {
     required int? cell,
     required bool cropsPresent,
     required bool embeddingsPresent,
+    required bool madeHere,
     required int generation,
   }) async {
     final manifest = pack.pack.manifest;
-    final action = decideVideoRefresh(
-      run: run,
-      packVersion: manifest.packVersion,
-      detectorId: _runDetectorId(manifest, video: true),
-      classifierId: manifest.classifier.embeddingId,
-      cell: cell,
-      cropsPresent: cropsPresent,
-      embeddingsPresent: embeddingsPresent,
-    );
+    // A fresh request scans from the start whatever the video needs.
+    final action = job.fresh
+        ? VideoRefreshAction.rescan
+        : decideVideoRefresh(
+            run: run,
+            packVersion: manifest.packVersion,
+            detectorId: _runDetectorId(manifest, video: true),
+            classifierId: manifest.classifier.embeddingId,
+            cell: cell,
+            cropsPresent: cropsPresent,
+            embeddingsPresent: embeddingsPresent,
+            madeHere: madeHere,
+          );
     switch (action) {
       case VideoRefreshAction.none:
         return false;
@@ -67,15 +72,22 @@ extension _VideoScanning on MediaIdentificationService {
           job.outcome = RunItemOutcome.unreadable;
           return false;
         }
+        // Dismissals come back only for a video that is looked at again.
+        var rows = stored;
+        if (job.fresh) {
+          final reopened = await _reopen(job, stored);
+          if (reopened == null) return false;
+          rows = reopened;
+        }
         // What the diver said about a fish (a decision, or a claim from
         // the frame) is carried to the fresh track of the same fish; the
         // app's own guesses are found again.
         final carry = [
-          for (final i in stored)
+          for (final i in rows)
             if (i.saidByDiver) i,
         ];
         final dropped = [
-          for (final i in stored)
+          for (final i in rows)
             if (!carry.contains(i)) i.id,
         ];
         final start = MediaIdentificationRun(
@@ -89,6 +101,13 @@ extension _VideoScanning on MediaIdentificationService {
           imageHeight: run?.imageHeight ?? 0,
           detectionCount: carry.length,
           scannedMs: 0,
+          // Known already: the analysed stretches show from the start.
+          videoDurationMs: run?.videoDurationMs,
+          // A scan from the start is a new run here (issue #4876); its
+          // later chunks keep this id.
+          analysedBy: await _deviceId(),
+          runId: _newRunId(),
+          namingBars: NamingBars.fromNaming(manifest.naming),
         );
         if (_databaseGeneration() != generation) return false;
         await _identifications.storeRun(
@@ -98,6 +117,8 @@ extension _VideoScanning on MediaIdentificationService {
         );
         await _embeddings.delete(dropped);
         await _crops.delete(job.item.id, dropped);
+        // From here a job put back carries on rather than starting over.
+        job.freshStarted();
         return _scanVideo(job, pack, cell, reader, start, generation, carry);
     }
   }
@@ -106,6 +127,28 @@ extension _VideoScanning on MediaIdentificationService {
   /// (its location arrived late) waits for the scan to end, then names
   /// what was found for the new place, rather than stopping the scan.
   bool _otherWaiting(_Job job) => _waiting.keys.any((id) => id != job.item.id);
+
+  /// Whether [job]'s scan should give way, to be put back: a pack change, a
+  /// request for other media, or a carried-on scan held back (issue #5334).
+  bool _yields(_Job job) =>
+      _paused > 0 || _otherWaiting(job) || (job.carryOn && _carryOnBlocked);
+
+  /// Whether the diver asked for this same video again from the start
+  /// (issue #4825): the scan under way gives way to it.
+  bool _freshWaiting(_Job job) =>
+      (job.fromRun ? _runWaiting : _waiting)[job.item.id]?.fresh ?? false;
+
+  /// The scan of [job]'s video has read on to [progress] inside a chunk
+  /// (issue #5141). Watchers are told once a whole percent is passed, which
+  /// is as fine as the menu shows it, not at every frame.
+  void _scanMoved(_Job job, double progress) {
+    if (!identical(_running, job)) return;
+    final before = _videoProgress;
+    _videoProgress = progress;
+    if (before == null || (progress * 100).floor() != (before * 100).floor()) {
+      _changed();
+    }
+  }
 
   /// Scans [job]'s video a chunk at a time from [from]. Between chunks it
   /// stops when the video was left, another logbook opened, a pack change
@@ -128,7 +171,8 @@ extension _VideoScanning on MediaIdentificationService {
     } on Object catch (e) {
       _log.debug('Naming without a worker isolate', error: e);
     }
-    final scan = VideoIdentificationScan(
+    late final VideoIdentificationScan scan;
+    scan = VideoIdentificationScan(
       engine: _engine,
       pack: pack,
       identifications: _identifications,
@@ -152,22 +196,26 @@ extension _VideoScanning on MediaIdentificationService {
         await _ensureLoaded(pack);
       },
       memoryReadout: _memoryReadout,
+      onProgress: () => _scanMoved(job, scan.progress),
       keepGoing: () =>
-          !job.cancelled &&
+          !job.stopForLeaving() &&
           !_disposed &&
-          _paused == 0 &&
-          !_otherWaiting(job) &&
+          !_yields(job) &&
+          !_freshWaiting(job) &&
           _databaseGeneration() == generation,
     );
     _videoProgress = scan.progress;
     _changed();
     try {
       while (true) {
-        if (job.cancelled || _disposed || _databaseGeneration() != generation) {
+        if (job.stopForLeaving() ||
+            _disposed ||
+            _freshWaiting(job) ||
+            _databaseGeneration() != generation) {
           await scan.finish();
           return false;
         }
-        if (_paused > 0 || _otherWaiting(job)) {
+        if (_yields(job)) {
           await scan.finish();
           return true;
         }
@@ -186,13 +234,19 @@ extension _VideoScanning on MediaIdentificationService {
           return !job.cancelled &&
               !_disposed &&
               _databaseGeneration() == generation &&
-              (_paused > 0 || _otherWaiting(job));
+              _yields(job);
         }
         // The chip row and sheet agree with the labels, which reconcile in
         // memory, while the scan is still running (issue #4709).
         await reconcile(job.item.id);
+        // Then only the clearest crops of each species stay (issue #5032).
+        if (_databaseGeneration() == generation) {
+          await _capper.cap(job.item.id);
+        }
         _videoProgress = scan.progress;
         _changed();
+        // It got further: a later background stop gets its own retry.
+        job.foregroundRetried = false;
         if (!more) {
           // The end, another logbook, or a file that cannot be opened any
           // more: in the last, the tracks open where it stopped are kept.
@@ -212,6 +266,10 @@ extension _VideoScanning on MediaIdentificationService {
       }
       return false;
     } finally {
+      // A finish names and stores the tracks still open, with their crops.
+      if (_databaseGeneration() == generation) {
+        await _capper.cap(job.item.id);
+      }
       _armIdleUnload();
       await worker?.close();
     }

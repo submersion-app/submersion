@@ -40,12 +40,12 @@ The quickest full run bundles the suite (see
 [Shared Isolates in CI](#shared-isolates-in-ci)):
 
 ```bash
-scripts/run_all_tests.sh
+scripts/testing/run_all_tests.sh
 ```
 
 It runs from the repository root wherever you start it, excludes performance
 tests, and passes options to `flutter test`, such as
-`scripts/run_all_tests.sh --coverage`. The whole suite goes to one
+`scripts/testing/run_all_tests.sh --coverage`. The whole suite goes to one
 `flutter test` call, so a coverage report covers all of it. It takes options
 only: to run particular files, use `flutter test <paths>`. `TEST_CONCURRENCY=N`
 sets the number of parallel test isolates (default: the core count, at most
@@ -440,9 +440,13 @@ CI bundle, or through `flutter test` locally.
   The harness's `HttpClient` then answers that host from memory
   (`test/helpers/fake_hosts.dart`): a 503 "offline" by default, which is what
   the code meets on a device without a network, or a given response such as
-  `FakeResponse.json({...})`. `fakeHostRequests` lists what was asked. The
+  `FakeResponse.json({...})`, or `FakeResponse.bytes(...)` for a body that is
+  not text, such as a map tile. `fakeHostRequests` lists what was asked. The
   answer arrives inside a widget test's fake clock, and declarations last one
-  test. Where the code takes a client, injecting one (`MockClient` from
+  test. `FakeResponse.redirect(location)` answers with a redirect: the
+  harness's client follows redirects itself, as dart:io would, between fake
+  hosts and loopback servers in either direction, and refuses a hop to any
+  other host. Where the code takes a client, injecting one (`MockClient` from
   `package:http/testing.dart`) works too; `loadPdfRoboto()` loads real fonts
   for a PDF test that needs them.
 - **A time limit per test.** A test fails after `testTimeLimit`
@@ -490,8 +494,8 @@ depends on the direction or size of the offset.
 that made the cost of a run follow the number of test files, so the test job
 runs bundles instead: generated entrypoints that import many test files and
 call each one's `main()` inside a group named after the file
-(`scripts/bundle_tests.py`, issue #2500). A full local run with
-`scripts/run_all_tests.sh` (or `RUN_ALL_TESTS=1` on a push) uses bundles too, of
+(`scripts/testing/bundle_tests.py`, issue #2500). A full local run with
+`scripts/testing/run_all_tests.sh` (or `RUN_ALL_TESTS=1` on a push) uses bundles too, of
 up to 40 files so they spread evenly over the local workers (issue #2512).
 
 The pre-push hook's run of the affected test files stays unbundled below 100
@@ -503,14 +507,14 @@ on the mix, since database and migration tests stay slow however they load. At
 `-j 16`, an even sample of 522 files went from about 6 minutes to about 2, a real
 424-file push from 293 to 268 seconds, and 86 files took the same either way,
 but about 3 minutes in 40-file bundles, which is why the size follows the worker
-count. `scripts/run_all_tests.sh` raises the limit for plain tests from 2 to 5
+count. `scripts/testing/run_all_tests.sh` raises the limit for plain tests from 2 to 5
 minutes, because on a very busy machine a slow test can reach 2 minutes in a
 bundle. The same variable works by hand, with the list named by an absolute path:
 
 ```bash
 list="$(mktemp)"
 printf '%s\n' test/a_test.dart test/b_test.dart > "$list"
-TEST_FILES_FROM="$list" scripts/run_all_tests.sh
+TEST_FILES_FROM="$list" scripts/testing/run_all_tests.sh
 ```
 
 ### The rule: put back what you replace
@@ -550,7 +554,7 @@ file that throws while declaring fails in a test named `declares its tests`,
 and one that leaves a global changed fails in `declares its tests without
 changing global state`. The other files in the bundle still run.
 
-A shared isolate exposes three more things:
+A shared isolate exposes four more things:
 
 - Code in the body of `main()` or `group()` runs while the file is declared,
   before any test. By then an earlier file has set up the test binding. Build
@@ -558,6 +562,11 @@ A shared isolate exposes three more things:
   test, or make it `late final`.
 - A warm isolate is faster than a cold one. An assertion that two timestamps
   differ needs the difference built in, not left to the clock.
+- Work a test starts and does not await keeps running after the test ends,
+  into the next test's database. Wait for it before the test returns: for a
+  sync, until `SyncCoordinator.busy` is false. `SyncCoordinator.reset()` in
+  `tearDown` only stops a leftover turn from counting toward `busy`; the turn
+  itself runs on (issue #4900).
 - The theme presets are built once per isolate, by the first test that reads
   them, and building them starts google_fonts loads. A `testWidgets` body that
   is first strands those loads on its fake clock, and they never complete, so
@@ -576,13 +585,13 @@ A shared isolate exposes three more things:
 
 ```bash
 # The bundle that runs a given test file:
-flutter test $(python3 scripts/bundle_tests.py --containing test/path/to/my_test.dart)
+flutter test $(python3 scripts/testing/bundle_tests.py --containing test/path/to/my_test.dart)
 
 # A whole CI shard. The shard count is TOTAL_SHARDS in .github/workflows/ci.yaml:
-flutter test --exclude-tags performance $(python3 scripts/bundle_tests.py --shard 2 --total-shards 6)
+flutter test --exclude-tags performance $(python3 scripts/testing/bundle_tests.py --shard 2 --total-shards 6)
 
 # Exactly these files, in this order, in one isolate:
-flutter test $(python3 scripts/bundle_tests.py --files test/a_test.dart test/b_test.dart)
+flutter test $(python3 scripts/testing/bundle_tests.py --files test/a_test.dart test/b_test.dart)
 ```
 
 A failure names the file it came from: every test in a bundle sits in a group
@@ -656,7 +665,7 @@ still there when the trimmed selection is not worth waiting for.
 A pull request's CI tests the merge of the branch into `main`, so a failure on
 `main` turns every open pull request red too. When a required job fails on a
 pull request, `CI Success` compares each failed job with the same job in
-`main`'s CI/CD run (`scripts/report_inherited_failures.py`) and annotates it:
+`main`'s CI/CD run (`scripts/testing/report_inherited_failures.py`) and annotates it:
 
 | Annotation | Meaning |
 |---|---|
@@ -729,7 +738,7 @@ from the Script Tests job for the scripts in its `guards` list
 ### What counts
 
 Before each test shard uploads its report, CI removes the lines of trivial
-members (`scripts/filter_trivial_coverage.py`):
+members (`scripts/testing/filter_trivial_coverage.py`):
 
 - `copyWith`, when its body only copies fields into a constructor
   (`name: name ?? this.name`, `name: this.name`);
@@ -751,7 +760,7 @@ target no longer asks for one.
 
 ```bash
 flutter test --coverage test/path/to/the/tests/you/changed
-python3 scripts/filter_trivial_coverage.py coverage/lcov.info
+python3 scripts/testing/filter_trivial_coverage.py coverage/lcov.info
 ```
 
 Then compare the lines your change adds (`git diff --unified=0 origin/main...HEAD -- lib/`)

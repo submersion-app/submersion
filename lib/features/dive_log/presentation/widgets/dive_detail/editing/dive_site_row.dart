@@ -12,9 +12,13 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_suggestion_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/site_types/presentation/providers/site_type_providers.dart';
 import 'package:submersion/features/weather/domain/services/altitude_resolver.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -45,7 +49,12 @@ class DiveSiteRow extends ConsumerWidget {
           label: l10n.diveLog_edit_row_site,
           value: site?.name,
           placeholder: l10n.diveLog_edit_row_addSite,
-          onTap: () => pickSiteForSitting(context, ref, session),
+          onTap: () => pickSiteForSitting(
+            context,
+            ref,
+            session,
+            near: _suggestedPoint(ref, session),
+          ),
           onClear: site == null
               ? null
               : () => readDiveSiteAssigner(context)(session, null),
@@ -55,6 +64,18 @@ class DiveSiteRow extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The point the dive's site suggestion found (its photos' location, say),
+/// when the page already holds that suggestion: the suggestion card watches
+/// it, so the row reads what the card shows and starts no matching of its
+/// own. Null once the diver has turned the suggestion down in the sitting
+/// (issue #5627).
+GeoPoint? _suggestedPoint(WidgetRef ref, EditSession<Dive> session) {
+  if (session.isHeld(siteSuggestionDismissKey)) return null;
+  final suggestion = siteSuggestionForDiveProvider(session.working.id);
+  if (!ref.exists(suggestion)) return null;
+  return ref.read(suggestion).value?.point;
 }
 
 /// Puts a site on the dive of a sitting, with its rules ([assignDiveSite]).
@@ -70,19 +91,28 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
     elevationService: container.read(elevationServiceProvider),
   );
   final sites = container.read(siteRepositoryProvider);
-  Future<List<String>> siteDiveTypeIds(String siteId) async =>
-      diveTypeIdsForSiteTypes(
-        siteTypes: await container.read(
-          siteTypesForSiteProvider(siteId).future,
-        ),
-        diveTypes: await container.read(diveTypesProvider.future),
-      );
+  // The site's own list replaces what its types add under the diver's
+  // mapping (issue #2026).
+  Future<List<String>> siteDiveTypeIds(DiveSite site) async {
+    final own = site.diveTypeIds;
+    return resolveSiteDiveTypeIds(
+      siteDiveTypeIds: own,
+      siteTypes: own != null
+          ? const []
+          : await container.read(siteTypesForSiteProvider(site.id).future),
+      diveTypes: await container.read(diveTypesProvider.future),
+      links: own != null
+          ? const []
+          : await container.read(siteTypeDiveTypeLinksProvider.future),
+    );
+  }
+
   return (session, site) {
     final before = session.working.site?.id;
     assignDiveSite(
       session,
       site,
-      siteDiveTypeIds: siteDiveTypeIds,
+      siteDiveTypeIds: (_) => siteDiveTypeIds(site!),
       resolver: resolver,
       writeSiteAltitude: sites.fillSiteAltitudeIfEmpty,
     );
@@ -96,29 +126,45 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
 
 const _pickerOpenKey = 'sitePickerOpen';
 
-/// Opens the site picker for the dive [session] holds, on its own GPS or,
-/// lacking that, on the area of the dives logged around it, and puts the
-/// site picked or created on the dive. One sheet at a time: a second tap
-/// while the first is opening does nothing.
+/// Opens the site picker for the dive [session] holds, and puts the site
+/// picked or created on the dive. One sheet at a time: a second tap while
+/// the first is opening does nothing.
+///
+/// The picker searches around the dive's own GPS, else around [near] when
+/// given (the point a site suggestion found, which may be older than the
+/// dive's GPS), else around where its photos place it (issue #5627), else
+/// around the sites of its trip, and only lacking all of these around the
+/// device's location. A measured fix outranks [near], as it does when the
+/// suggestion picks its point. A new site made from the picker starts at
+/// the point the picker used; with none, it starts with no location. The
+/// lookups run under the one-sheet guard.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
 /// sitting; only the dive's link to it is held.
 Future<void> pickSiteForSitting(
   BuildContext context,
   WidgetRef ref,
-  EditSession<Dive> session,
-) async {
+  EditSession<Dive> session, {
+  GeoPoint? near,
+}) async {
   if (session.recall<bool>(_pickerOpenKey) ?? false) return;
   session.remember(_pickerOpenKey, true);
   try {
     // Read now: the sheet can close after this widget has gone.
     final assign = readDiveSiteAssigner(context);
     final anchors = ref.read(siteAreaAnchorRepositoryProvider);
+    final media = ref.read(mediaRepositoryProvider);
     final dive = session.working;
-    final gps = dive.entryLocation ?? dive.exitLocation;
-    // A dive with its own GPS needs no inference.
+    var gps = _ownGpsOf(dive) ?? near;
+    if (gps == null) {
+      final photo = await _photoPointOf(media, dive.id);
+      // GPS that reached the dive during the lookup comes first.
+      gps = _ownGpsOf(session.working) ?? photo;
+    }
+    // A known point needs no inference.
     final area = gps == null ? await _areaOf(ref, anchors, dive) : null;
-    // A sitting saved or cancelled while the area loaded opens no picker.
+    // A sitting saved or cancelled while the photos or the area loaded
+    // opens no picker.
     if (!context.mounted || session.isDisposed || session.isFrozen) return;
     final site = await pickOrCreateSite(
       context,
@@ -135,8 +181,30 @@ Future<void> pickSiteForSitting(
   }
 }
 
-/// Where [dive] probably was, from the dives logged around it. Null when
-/// nothing says; never fails the picker.
+/// The dive's own GPS: its entry fix, else its exit fix.
+GeoPoint? _ownGpsOf(Dive dive) => dive.entryLocation ?? dive.exitLocation;
+
+/// Where the photos of the dive [diveId] place it: the fix nearest its
+/// entry time, the point its site suggestion uses too. Read directly, so it
+/// holds when the dive has no suggestion (a located site, or one the diver
+/// dismissed). Null when there is none; never fails the picker.
+Future<GeoPoint?> _photoPointOf(MediaRepository media, String diveId) async {
+  try {
+    final fixes = await media.getBestPhotoGpsForDives([diveId]);
+    return fixes[diveId]?.location;
+  } catch (error, stackTrace) {
+    _log.warning(
+      'Could not read where the dive\'s photos place it for the site picker',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    return null;
+  }
+}
+
+/// Where [dive] probably was, from its trip's sites: the trip it is filed
+/// in, else the one covering its day. Null when there is none; never fails
+/// the picker.
 Future<SiteAreaAnchor?> _areaOf(
   WidgetRef ref,
   SiteAreaAnchorRepository anchors,

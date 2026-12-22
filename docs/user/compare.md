@@ -64,8 +64,9 @@ When you download from a dive computer, a dive that matches nothing in your log
 is offered as **Fill planned dive** if you have a planned dive on the same day
 or the day before. That covers a dive pushed back a day and a night dive logged
 after midnight. If several planned dives fit, the closest in time wins. The
-planned dive keeps its id, so the link to the plan survives, and a dive that
-happened on a different day moves to that day. You can choose a different planned
+planned dive keeps its id, so the link to the plan survives, and it takes the
+start time your computer recorded in place of the planned one, moving to another
+day if that is when you dived. You can choose a different planned
 dive, or import the download as a new dive, before you finish.
 
 ### Link by hand
@@ -97,7 +98,7 @@ duplicate it and edit the copy.
 ## What-ifs
 
 On the Compare page you can branch the dive at any moment and change what
-happened next: lose a tank, switch gas, ascend earlier or change gradient
+happened next: lose a cylinder, switch gas, ascend earlier or change gradient
 factors. What-ifs always branch from the dive, never from the plan. Save one to
 keep it as a chip on the dive.
 

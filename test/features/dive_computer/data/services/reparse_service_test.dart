@@ -17,6 +17,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_computer/data/services/transmitter_registry_matcher.dart';
 import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
 
+import '../../../../helpers/removed_cylinders_fixture.dart';
+
 void main() {
   late AppDatabase db;
   late ReparseService service;
@@ -864,38 +866,39 @@ void main() {
       expect(dive.cnsEnd, 55.0);
     });
 
-    test(
-      'clears DiveDataSources.cns when the re-parse reports no CNS',
-      () async {
-        // Arrange
-        await insertDive('dive-1', cnsEnd: 12.0);
-        await insertComputer('comp-1');
-        await insertSource(
-          id: 'src-1',
-          diveId: 'dive-1',
-          computerId: 'comp-1',
-          isPrimary: true,
-          cns: 12.0,
-        );
+    test('clears DiveDataSources.cns but keeps the dive cnsEnd when the '
+        're-parse reports no CNS (issue #5527)', () async {
+      // Arrange
+      await insertDive('dive-1', cnsEnd: 12.0);
+      await insertComputer('comp-1');
+      await insertSource(
+        id: 'src-1',
+        diveId: 'dive-1',
+        computerId: 'comp-1',
+        isPrimary: true,
+        cns: 12.0,
+      );
 
-        // Act: the default samples carry no CNS at all.
-        await service.applyParsedUpdate(
-          diveId: 'dive-1',
-          sourceRowId: 'src-1',
-          parsed: makeParsedDive(),
-          descriptorVendor: 'Shearwater',
-          descriptorProduct: 'Perdix',
-          descriptorModel: 42,
-          libdivecomputerVersion: '0.9.0',
-        );
+      // Act: the default samples carry no CNS at all.
+      await service.applyParsedUpdate(
+        diveId: 'dive-1',
+        sourceRowId: 'src-1',
+        parsed: makeParsedDive(),
+        descriptorVendor: 'Shearwater',
+        descriptorProduct: 'Perdix',
+        descriptorModel: 42,
+        libdivecomputerVersion: '0.9.0',
+      );
 
-        // Assert: a stale value is not left behind on either row.
-        final src = await getSource('src-1');
-        final dive = await getDive('dive-1');
-        expect(src.cns, isNull);
-        expect(dive.cnsEnd, isNull);
-      },
-    );
+      // Assert: the source row records the computer's own answer, none,
+      // while the dive keeps the value it had, which may have come from a
+      // file import, a source promotion or the combined-dive repair, as
+      // water temperature and GPS already do.
+      final src = await getSource('src-1');
+      final dive = await getDive('dive-1');
+      expect(src.cns, isNull);
+      expect(dive.cnsEnd, 12.0);
+    });
 
     test('derives water temp from profile samples when the computer reports no '
         'top-level minimum', () async {
@@ -1142,11 +1145,22 @@ void main() {
     test('a secondary reading leaves a stored surface pressure and the dive '
         'alone', () async {
       await twoComputerDive(surfacePressure: 0.8);
+      // A water temperature of its own and a parse with no deco settings:
+      // a secondary reading fills both on a dive with none, as its download
+      // does.
+      await (db.update(db.dives)..where((t) => t.id.equals('dive-1'))).write(
+        const DivesCompanion(waterTemp: Value(16.0)),
+      );
 
       await service.applyParsedUpdate(
         diveId: 'dive-1',
         sourceRowId: 'src-2',
-        parsed: makeParsedDive(surfacePressureBar: 0.961),
+        parsed: makeParsedDive(
+          surfacePressureBar: 0.961,
+          decoAlgorithm: null,
+          gfLow: null,
+          gfHigh: null,
+        ),
         descriptorVendor: null,
         descriptorProduct: null,
         descriptorModel: null,
@@ -2142,7 +2156,7 @@ void main() {
       expect(tank.tankRole, 'diluent');
       expect(tank.volume, 3.0);
       expect(tank.equipmentId, 'g1');
-      expect(tank.tankName, 'Dil');
+      expect(tank.tankName, isNull);
       expect(tank.sourceTankIndex, 0);
     });
 
@@ -2632,6 +2646,9 @@ void main() {
             const DiveTanksCompanion(
               id: Value('tank-0'),
               diveId: Value('dive-1'),
+              // A download before v200 recorded the computer, not the index;
+              // a row with neither on an accounted dive is the diver's own.
+              computerId: Value('comp-1'),
               startPressure: Value(200.0),
               endPressure: Value(50.0),
               o2Percent: Value(32.0),
@@ -2640,6 +2657,9 @@ void main() {
               tankName: Value('My Primary AL80'),
             ),
           );
+      // Accounted for, so the parse's second cylinder is one it gained
+      // (issue #5520).
+      await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
 
       final parsed = makeParsedDive(
         tanks: [
@@ -3302,7 +3322,8 @@ void main() {
         isPrimary: true,
       );
 
-      // A stale switch that must be cleared and replaced by the re-parse.
+      // A stale switch the computer logged, which the re-parse must clear
+      // and replace (only the computer's own switches are replaced, #5525).
       await db
           .into(db.diveTanks)
           .insert(
@@ -3322,9 +3343,13 @@ void main() {
               diveId: const Value('dive-1'),
               timestamp: const Value(10),
               tankId: const Value('stale-tank'),
+              computerId: const Value('comp-1'),
               createdAt: Value(nowMs),
             ),
           );
+      // Accounted for, so the deco cylinder is one the parse gained (issue
+      // #5520).
+      await markCylindersAccounted(db, 'dive-1', sourceId: 'src-1');
 
       final parsed = makeParsedDive(
         gasMixes: [
@@ -3983,7 +4008,8 @@ void main() {
       expect(dive.diveMode, 'oc');
     });
 
-    test('bottomTime falls back to durationSeconds when < 3 samples', () async {
+    test('bottomTime is unset, not the runtime, when < 3 samples '
+        '(issue #5184)', () async {
       await insertDive('dive-1');
       await insertComputer('comp-1');
       await insertSource(
@@ -4013,7 +4039,8 @@ void main() {
       );
 
       final dive = await getDive('dive-1');
-      expect(dive.bottomTime, 1800);
+      expect(dive.runtime, 1800);
+      expect(dive.bottomTime, isNull);
     });
 
     test('bottomTime never exceeds durationSeconds when the sample stream '
@@ -4062,46 +4089,43 @@ void main() {
       expect(dive.bottomTime, 13);
     });
 
-    test(
-      'bottomTime falls back to durationSeconds when maxDepth is 0',
-      () async {
-        await insertDive('dive-1');
-        await insertComputer('comp-1');
-        await insertSource(
-          id: 'src-1',
-          diveId: 'dive-1',
-          computerId: 'comp-1',
-          isPrimary: true,
-        );
+    test('bottomTime is unset, not the runtime, when maxDepth is 0', () async {
+      await insertDive('dive-1');
+      await insertComputer('comp-1');
+      await insertSource(
+        id: 'src-1',
+        diveId: 'dive-1',
+        computerId: 'comp-1',
+        isPrimary: true,
+      );
 
-        // All samples at depth 0 -- maxDepth <= 0 returns null
-        final parsed = makeParsedDive(
-          maxDepthMeters: 0.0,
-          durationSeconds: 600,
-          samples: [
-            pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0.0),
-            pigeon.ProfileSample(timeSeconds: 60, depthMeters: 0.0),
-            pigeon.ProfileSample(timeSeconds: 120, depthMeters: 0.0),
-            pigeon.ProfileSample(timeSeconds: 180, depthMeters: 0.0),
-          ],
-        );
+      // All samples at depth 0 -- maxDepth <= 0 returns null
+      final parsed = makeParsedDive(
+        maxDepthMeters: 0.0,
+        durationSeconds: 600,
+        samples: [
+          pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0.0),
+          pigeon.ProfileSample(timeSeconds: 60, depthMeters: 0.0),
+          pigeon.ProfileSample(timeSeconds: 120, depthMeters: 0.0),
+          pigeon.ProfileSample(timeSeconds: 180, depthMeters: 0.0),
+        ],
+      );
 
-        await service.applyParsedUpdate(
-          diveId: 'dive-1',
-          sourceRowId: 'src-1',
-          parsed: parsed,
-          descriptorVendor: null,
-          descriptorProduct: null,
-          descriptorModel: null,
-          libdivecomputerVersion: null,
-        );
+      await service.applyParsedUpdate(
+        diveId: 'dive-1',
+        sourceRowId: 'src-1',
+        parsed: parsed,
+        descriptorVendor: null,
+        descriptorProduct: null,
+        descriptorModel: null,
+        libdivecomputerVersion: null,
+      );
 
-        final dive = await getDive('dive-1');
-        expect(dive.bottomTime, 600);
-      },
-    );
+      final dive = await getDive('dive-1');
+      expect(dive.bottomTime, isNull);
+    });
 
-    test('bottomTime falls back to durationSeconds when the bottom span '
+    test('bottomTime is unset, not the runtime, when the bottom span '
         'is zero', () async {
       await insertDive('dive-1');
       await insertComputer('comp-1');
@@ -4137,8 +4161,8 @@ void main() {
 
       final dive = await getDive('dive-1');
       // Ascent start (t=0) minus surface departure (t=0) is zero, so bottom
-      // time returns null and falls back to durationSeconds.
-      expect(dive.bottomTime, 1200);
+      // time is null, as a fresh download of it would leave it.
+      expect(dive.bottomTime, isNull);
     });
   });
 
@@ -4198,6 +4222,31 @@ void main() {
       final sources = await service.getSourcesForDiveReparse('dive-1');
       expect(sources.length, 1);
       expect(sources.first.id, 'src-1');
+    });
+
+    test('returns the primary source first, so a value only one source may '
+        'fill (surface pressure) is the primary\'s, as on download', () async {
+      await insertDive('dive-1');
+      await insertComputer('comp-1');
+      final now = DateTime.fromMillisecondsSinceEpoch(nowMs);
+      for (final (id, primary) in [('secondary', false), ('primary', true)]) {
+        await db
+            .into(db.diveDataSources)
+            .insert(
+              DiveDataSourcesCompanion(
+                id: Value(id),
+                diveId: const Value('dive-1'),
+                computerId: const Value('comp-1'),
+                isPrimary: Value(primary),
+                rawData: Value(Uint8List.fromList([1, 2, 3])),
+                importedAt: Value(now),
+                createdAt: Value(now),
+              ),
+            );
+      }
+
+      final sources = await service.getSourcesForDiveReparse('dive-1');
+      expect(sources.map((s) => s.id), ['primary', 'secondary']);
     });
 
     test('returns empty list when no sources have raw data', () async {

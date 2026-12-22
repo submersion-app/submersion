@@ -241,13 +241,14 @@ class NotificationScheduler {
   }
 
   /// Cancel usage reminders that no longer belong to their clock's current
-  /// anchor: the clock is no longer due (a service record moved the anchor,
-  /// or the schedule was removed or paused), or the reminder was armed
-  /// against a different anchor (the clock is still due, but a record moved
-  /// the anchor in either direction). The platform notification is
+  /// usage period ([ServiceClockStatus.usagePeriodStart]): the clock is no
+  /// longer due (a service record moved it, or the schedule was removed or
+  /// paused), or the reminder was armed against a different period (the
+  /// clock is still due, but a record moved it in either direction, a later
+  /// service on the same day included). The platform notification is
   /// cancelled by its recorded id and the ledger row dropped, so
   /// [_scheduleUsageReminder] can arm exactly one against the current
-  /// anchor.
+  /// period.
   Future<void> _reconcileUsageReminders({
     required EquipmentItem item,
     required List<ServiceClockStatus> statuses,
@@ -262,7 +263,7 @@ class NotificationScheduler {
       final current =
           status != null &&
           _usageDue(status) &&
-          row.createdAt == status.anchor.millisecondsSinceEpoch;
+          row.createdAt == status.usagePeriodStart.millisecondsSinceEpoch;
       if (current) continue;
       await _notificationService.cancelNotification(row.notificationId);
       await _scheduledNotificationRepository.deleteById(row.id);
@@ -284,7 +285,7 @@ class NotificationScheduler {
   }
 
   /// One local notification when a usage clock reaches due-soon or
-  /// overdue, deduplicated per (schedule, anchor). Fires at the next
+  /// overdue, deduplicated per (schedule, usage period start). Fires at the next
   /// reminder time. Rescheduling everything (settings change) re-arms it
   /// once, which is acceptable for a clock that is still due.
   Future<void> _scheduleUsageReminder({
@@ -295,7 +296,7 @@ class NotificationScheduler {
     if (item.customReminderEnabled == false) return;
     final already = await _scheduledNotificationRepository.hasUsageReminder(
       scheduleId: status.schedule.id,
-      anchor: status.anchor,
+      anchor: status.usagePeriodStart,
     );
     if (already) return;
 
@@ -327,9 +328,10 @@ class NotificationScheduler {
       reminderDaysBefore: kUsageReminderDaysBefore,
       notificationId: notificationId,
       scheduleId: status.schedule.id,
-      // The anchor this reminder was armed against, not the wall clock, so
-      // a backdated record still reads as a different anchor.
-      createdAt: status.anchor.millisecondsSinceEpoch,
+      // The usage period this reminder was armed against, not the wall
+      // clock, so a backdated record, or a later one the same day, still
+      // reads as a different period (issue #5851).
+      createdAt: status.usagePeriodStart.millisecondsSinceEpoch,
     );
   }
 
@@ -345,7 +347,14 @@ class NotificationScheduler {
     final trips = await _tripRepository.getAllTrips(diverId: diverId);
     final now = DateTime.now();
     for (final trip in trips) {
-      if (!trip.startDate.isAfter(now)) continue;
+      final tripStart = trip.startDate, tripEnd = trip.endDate;
+      // A trip with no dates has no start to remind before; one whose
+      // dates were cleared drops the reminder it had (issue #5287).
+      if (tripStart == null || tripEnd == null) {
+        await _notificationService.cancelTripServiceReminder(trip.id);
+        continue;
+      }
+      if (!tripStart.isAfter(now)) continue;
 
       // Count distinct ITEMS with any blocking clock -- the notification
       // says "N items", and one item with hydro + VIP both due is still one
@@ -355,17 +364,16 @@ class NotificationScheduler {
         for (final status in statusesByItem[item.id] ?? const []) {
           final blocks =
               status.severity == ServiceClockSeverity.overdue ||
-              (status.dueDate != null &&
-                  status.dueDate!.isBefore(trip.endDate));
+              (status.dueDate != null && status.dueDate!.isBefore(tripEnd));
           if (blocks) blockedItemIds.add(item.id);
         }
       }
       if (blockedItemIds.isEmpty) continue;
 
       final fireAt = DateTime(
-        trip.startDate.year,
-        trip.startDate.month,
-        trip.startDate.day,
+        tripStart.year,
+        tripStart.month,
+        tripStart.day,
         settings.reminderTime.hour,
         settings.reminderTime.minute,
       ).subtract(Duration(days: settings.tripServiceLeadDays));
@@ -499,14 +507,15 @@ class NotificationScheduler {
             clearanceDiversRebuilt.add(payloadDiver)) {
           await _settleClearances(payloadDiver, settings);
         }
-      } else if (!document.remindsOnExpiry) {
+      } else if (!document.remindsOnExpiry || document.diverId == null) {
+        // A library document reminds no one (issue #4713).
         await _notificationService.cancelDocumentReminders(id);
       } else if (document.diverId != diverId) {
         // Only a clearance settles its diver's others: a type change is an
         // edit's concern, not a full schedule's.
         if (document.type != DocumentType.medicalClearance) {
           await _armDocument(document, settings);
-        } else if (clearanceDiversRebuilt.add(document.diverId)) {
+        } else if (clearanceDiversRebuilt.add(document.diverId!)) {
           await updateForDocument(document, settings);
         }
       } else if (!remindingIds.contains(id)) {
@@ -534,11 +543,17 @@ class NotificationScheduler {
     AppSettings settings,
   ) async {
     if (DemoModeGate.instance.isActive) return;
+    final diverId = document.diverId;
+    if (diverId == null) {
+      // A library document reminds no one (issue #4713).
+      await _notificationService.cancelDocumentReminders(document.id);
+      return;
+    }
     if (document.type == DocumentType.medicalClearance) {
       return _updateClearances(document, settings);
     }
     await _armDocument(document, settings);
-    await _settleClearances(document.diverId, settings);
+    await _settleClearances(diverId, settings);
   }
 
   /// Re-arms [diverId]'s medical clearances from the database, so only
@@ -564,7 +579,7 @@ class NotificationScheduler {
   }
 
   Future<void> _updateClearances(Document changed, AppSettings settings) async {
-    final clearances = await _settleClearances(changed.diverId, settings);
+    final clearances = await _settleClearances(changed.diverId!, settings);
     if (!clearances.any((c) => c.id == changed.id)) {
       await _notificationService.cancelDocumentReminders(changed.id);
     }
@@ -593,7 +608,8 @@ class NotificationScheduler {
   Future<void> _armDocument(Document document, AppSettings settings) async {
     if (DemoModeGate.instance.isActive) return;
     await _notificationService.cancelDocumentReminders(document.id);
-    if (!settings.notificationsEnabled) return;
+    final diverId = document.diverId;
+    if (!settings.notificationsEnabled || diverId == null) return;
     final l10n = l10nForLocaleTag(settings.locale);
     final title = documentDisplayTitle(l10n, document);
     for (final r in documentReminderPlan(
@@ -604,7 +620,7 @@ class NotificationScheduler {
       final expiryDay = r.stage == DocumentReminderStage.expiryDay;
       await _notificationService.scheduleDocumentReminder(
         documentId: document.id,
-        diverId: document.diverId,
+        diverId: diverId,
         title: expiryDay
             ? l10n.notifications_document_expiresToday_title(title)
             : l10n.notifications_document_expiresSoon_title(title),

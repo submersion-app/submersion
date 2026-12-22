@@ -31,8 +31,8 @@ void main() {
           .where((f) => f.ruleId == SafetyRuleId.lateGasSwitch)
           .toList();
 
-  test('engine version is 12', () {
-    expect(SafetyReviewService.engineVersion, 12);
+  test('engine version is 14', () {
+    expect(SafetyReviewService.engineVersion, 14);
   });
 
   test('one finding per window, severity by extra deco', () {

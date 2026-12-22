@@ -34,6 +34,8 @@ void main() {
     when(
       importService.unmatchedTransmitterSerials,
     ).thenReturn(const <String>[]);
+    // Nor any dive no cylinder configuration fits (issue #5323).
+    when(importService.countFittingNoConfiguration(any)).thenReturn(0);
     computerRepo = MockDiveComputerRepository();
     diveRepo = MockDiveRepository();
     consolidationService = MockDiveConsolidationService();

@@ -11,6 +11,7 @@ import 'package:submersion/features/trips/presentation/providers/trip_cylinder_p
 import 'package:submersion/features/trips/presentation/providers/trip_fill_forecast_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_flight_countdown_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_under_way_cards.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_cylinders_summary_card.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../../helpers/mock_providers.dart';
@@ -107,6 +108,27 @@ void main() {
       tester.getTopLeft(find.byKey(cylinders)).dy,
       lessThan(tester.getTopLeft(find.byType(TripFlightCountdownCard)).dy),
     );
+  });
+
+  // One edge for the cards of a trip's Overview (issue #5909): a card's
+  // Material is its surface, without its margin.
+  testWidgets('the countdown card lines up with the cylinders card', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      trip(start: day(-1), end: day(1), returnFlightAt: day(1)),
+    );
+    Rect surface(Type card) => tester.getRect(
+      find
+          .descendant(of: find.byType(card), matching: find.byType(Material))
+          .first,
+    );
+    final cylinders = surface(TripCylindersSummaryCard);
+    final countdown = surface(TripFlightCountdownCard);
+    expect(cylinders.left, 16);
+    expect(countdown.left, cylinders.left);
+    expect(countdown.right, cylinders.right);
   });
 
   testWidgets('a trip under way with no return flight shows no countdown', (

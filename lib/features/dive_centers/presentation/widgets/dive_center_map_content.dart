@@ -4,20 +4,21 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_camera_animator.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
+import 'package:submersion/features/maps/presentation/widgets/my_location_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/my_location_layer.dart';
 import 'package:submersion/shared/widgets/map_list_layout/map_info_card.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
 
@@ -113,17 +114,23 @@ class _DiveCenterMapContentState extends ConsumerState<DiveCenterMapContent>
     return Stack(
       children: [
         _buildMap(context, centers),
-        // Fit all centers control
+        // Fit all centers and Show my location controls
         Positioned(
           top: 8,
           right: 8,
           child: Card(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: IconButton(
-                icon: const Icon(Icons.my_location, size: 20),
-                tooltip: context.l10n.diveCenters_tooltip_fitAllCenters,
-                onPressed: () => _camera.fitAll(_centerPoints(centers)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(kFitAllIcon, size: 20),
+                    tooltip: context.l10n.diveCenters_tooltip_fitAllCenters,
+                    onPressed: () => _camera.fitAll(_centerPoints(centers)),
+                  ),
+                  MyLocationButton(onLocated: _camera.animateTo, iconSize: 20),
+                ],
               ),
             ),
           ),
@@ -195,14 +202,7 @@ class _DiveCenterMapContentState extends ConsumerState<DiveCenterMapContent>
               cameraConstraint: worldMapCameraConstraint,
             ),
             children: [
-              TileLayer(
-                urlTemplate: ref.watch(mapTileUrlProvider),
-                userAgentPackageName: 'app.submersion',
-                maxZoom: ref.watch(mapTileMaxZoomProvider),
-                tileProvider: TileCacheService.instance.tileProviderFor(
-                  urlTemplate: ref.watch(mapTileUrlProvider),
-                ),
-              ),
+              const SubmersionMapLayers(overlays: MapOverlayScope.all),
               WorldWrappedMarkerClusterLayer(
                 options: MarkerClusterLayerOptions(
                   maxClusterRadius: 80,
@@ -238,6 +238,8 @@ class _DiveCenterMapContentState extends ConsumerState<DiveCenterMapContent>
                   },
                 ),
               ),
+              // The device, once Show my location has found it (#4808).
+              const MyLocationLayer(),
               const MapAttribution(),
             ],
           ),
@@ -315,6 +317,7 @@ class _DiveCenterMapContentState extends ConsumerState<DiveCenterMapContent>
       subtitle: subtitle.isNotEmpty ? subtitle : null,
       leading: DiveCenterAvatar(
         logo: center.logo,
+        shape: DiveCenterAvatarShape.roundedSquare,
         iconColor: colorScheme.primary,
         iconSize: 24,
       ),

@@ -6,23 +6,30 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/dive_log/presentation/providers/open_dive_sitting_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_editing_page_provider.dart';
+import 'package:submersion/features/equipment/presentation/helpers/gear_photo_import_helper.dart';
+import 'package:submersion/features/equipment/presentation/providers/open_gear_sitting_provider.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/helpers/media_drop_destination.dart';
 import 'package:submersion/features/media/presentation/helpers/photo_import_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/site_media_import_helper.dart';
 import 'package:submersion/features/media/presentation/pages/media_import_view.dart';
+import 'package:submersion/features/trips/presentation/helpers/trip_media_import_helper.dart';
+import 'package:submersion/features/trips/presentation/providers/open_trip_sitting_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
-/// Imports photos and videos dropped onto the app window.
+/// Imports photos and videos dropped onto the app window. [folderPaths] names
+/// the paths found in dropped folders, whose files a dive takes only once they
+/// are placed (see `FilesTabState.folderPaths`).
 typedef MediaDropHandler =
     Future<void> Function(
       BuildContext context,
       WidgetRef ref,
       MediaDropDestination destination,
-      List<String> paths,
-    );
+      List<String> paths, {
+      Set<String> folderPaths,
+    });
 
 /// Opens the importer [destination] names, with the dropped [paths] staged
 /// in the picker's Files tab for review: the same importer the dive, site or
@@ -32,16 +39,19 @@ typedef MediaDropHandler =
 /// A dive deleted between the drop and this lookup falls back to the Media
 /// section's importer, which matches the files to dives by capture time.
 ///
-/// A dive takes files only in its open sitting, held there until Save; a
-/// drop on a locked dive, one being saved, or one the list pane shows is
-/// refused with a hint (issue #4527). So does a site whose page edits in
-/// place; on any other site's page the files are imported at once.
+/// A dive takes files only in its open sitting, held there until Save,
+/// whether its own page or the list pane shows it; a drop on a locked dive
+/// or one being saved is refused with a hint (issue #4527). So does a site
+/// whose page edits in place; on any other site's page the files are
+/// imported at once. A gear item takes photos as a dive does: held in its
+/// open sitting, refused with a hint while it is locked (issue #5374).
 Future<void> importDroppedMedia(
   BuildContext context,
   WidgetRef ref,
   MediaDropDestination destination,
-  List<String> paths,
-) async {
+  List<String> paths, {
+  Set<String> folderPaths = const {},
+}) async {
   final target = destination.target;
   if (target is SiteAttachTarget) {
     final page = ref.read(siteEditingPageProvider);
@@ -59,6 +69,54 @@ Future<void> importDroppedMedia(
     }
     return;
   }
+  if (target is EquipmentAttachTarget) {
+    final open = openGearSittingFor(
+      ref.read(openGearSittingsProvider),
+      target.equipmentId,
+    );
+    switch (gearDropAnswer(open: open, equipmentId: target.equipmentId)) {
+      case GearDropAnswer.refuse:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.equipment_photos_dropUnlockHint)),
+        );
+      case GearDropAnswer.hold:
+        open!.showPhotosCard();
+        // coverage:ignore-start
+        // Ends in showPhotoPicker, like _holdDropped below.
+        await GearPhotoImportHelper.holdPhotosInSitting(
+          context: context,
+          ref: ref,
+          session: open.session!,
+          initialFilePaths: paths,
+        );
+      // coverage:ignore-end
+    }
+    return;
+  }
+  if (target is TripAttachTarget) {
+    final open = openTripSittingFor(
+      ref.read(openTripSittingsProvider),
+      target.tripId,
+    );
+    final session = tripDropSitting(open: open, tripId: target.tripId);
+    if (session == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.trips_photos_dropUnlockHint)),
+      );
+      return;
+    }
+    open!.showPhotos();
+    // coverage:ignore-start
+    // Ends in showPhotoPicker, like _holdDropped below.
+    await TripMediaImportHelper.addPhotosInSitting(
+      context,
+      ref,
+      session,
+      initialFilePaths: paths,
+    );
+    // coverage:ignore-end
+    return;
+  }
   if (target is! DiveAttachTarget) {
     return _importDropped(context, ref, destination, paths);
   }
@@ -71,7 +129,16 @@ Future<void> importDroppedMedia(
     case DiveDropAnswer.hold:
       final session = open!.session;
       open.showMediaCard();
-      await _holdDropped(context, ref, session, paths);
+      // coverage:ignore-start
+      // Ends in showPhotoPicker, like _holdDropped below; see the note there.
+      await _holdDropped(
+        context,
+        ref,
+        session,
+        paths,
+        folderPaths: folderPaths,
+      );
+    // coverage:ignore-end
   }
 }
 
@@ -86,13 +153,15 @@ Future<void> _holdDropped(
   BuildContext context,
   WidgetRef ref,
   EditSession<Dive> session,
-  List<String> paths,
-) async {
+  List<String> paths, {
+  required Set<String> folderPaths,
+}) async {
   await PhotoImportHelper.importPhotosForDive(
     context: context,
     ref: ref,
     dive: session.working,
     initialFilePaths: paths,
+    initialFolderPaths: folderPaths,
     onHold: (adds) => addMediaToSitting(session, adds),
   );
 }

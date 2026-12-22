@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/trim_calculator/presentation/trim_calculator_navigation.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// How a planning tool opens when its row is tapped.
@@ -85,6 +86,9 @@ const String kDivePlannerToolId = 'dive-planner';
 /// Id of the gas calculators hub, which owns a second level of tools.
 const String kGasCalculatorsToolId = 'gas-calculators';
 
+/// Id of the unit converter (issue #5863).
+const String kUnitConverterToolId = 'unit-converter';
+
 /// Id of the full planned-dives list.
 ///
 /// Like the planner, it is a full-page push: it carries its own sort and
@@ -122,6 +126,16 @@ List<PlanningTool> planningToolsOf(BuildContext context) {
       subtitle: context.l10n.planning_card_weightCalculator_subtitle,
     ),
     PlanningTool(
+      id: kTrimCalculatorToolId,
+      icon: Icons.balance,
+      color: colorScheme.primary.withValues(alpha: 0.8),
+      title: context.l10n.planning_card_trimCalculator_title,
+      subtitle: context.l10n.planning_card_trimCalculator_subtitle,
+      // A workbench of two divers beside a panel: too wide for what a
+      // master pane leaves (issue #5249).
+      presentation: PlanningToolPresentation.pushedPage,
+    ),
+    PlanningTool(
       id: 'surface-interval',
       icon: Icons.timer,
       color: Colors.teal,
@@ -141,6 +155,13 @@ List<PlanningTool> planningToolsOf(BuildContext context) {
       color: colorScheme.secondary,
       title: context.l10n.safetySettings_cnsOtuHeader,
       subtitle: context.l10n.planning_card_cnsOtu_subtitle,
+    ),
+    PlanningTool(
+      id: kUnitConverterToolId,
+      icon: Icons.swap_horiz,
+      color: colorScheme.primary,
+      title: context.l10n.planning_card_unitConverter_title,
+      subtitle: context.l10n.planning_card_unitConverter_subtitle,
     ),
   ];
 }

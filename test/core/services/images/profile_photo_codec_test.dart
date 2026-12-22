@@ -38,6 +38,135 @@ void main() {
     expect(centre.b, greaterThanOrEqualTo(250));
   });
 
+  /// A 64x64 transparent PNG with an opaque [stroke] block in its top half,
+  /// standing in for a logo exported on a transparent background.
+  Uint8List logoPng(img.Color stroke) {
+    final source = img.Image(width: 64, height: 64, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(255, 255, 255, 0));
+    img.fillRect(source, x1: 0, y1: 0, x2: 63, y2: 31, color: stroke);
+    return Uint8List.fromList(img.encodePng(source));
+  }
+
+  test('a white logo on transparency keeps contrast on a dark backing', () {
+    // Issue #5153: the JPEG encoder blended transparency onto white, so a
+    // white logo was stored white on white.
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(255, 255, 255, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    expect(result.outcome, ImageEncodeOutcome.encoded);
+    final out = _decode(result.bytes!);
+    expect(out.getPixel(32, 8).r, greaterThanOrEqualTo(240));
+    final background = out.getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, lessThanOrEqualTo(40));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
+  test('a grey+alpha PNG logo is flattened onto its backing too', () {
+    // Optimisers often store monochrome art as grey+alpha, which decodes to a
+    // 2-channel image. The JPEG encoder only blends pixels with more than 3
+    // channels, so relying on it left these on their raw grey.
+    // Built from raw interleaved grey+alpha bytes: package:image's convert()
+    // and setPixelRgba both leave a 2-channel image's alpha at full. White
+    // strokes in the top half; white at alpha 0 below, as exporters store it.
+    final greyAlpha = Uint8List(64 * 64 * 2);
+    for (var i = 0; i < 64 * 64; i++) {
+      greyAlpha[i * 2] = 255;
+      greyAlpha[i * 2 + 1] = i < 64 * 32 ? 255 : 0;
+    }
+    final png = Uint8List.fromList(
+      img.encodePng(
+        img.Image.fromBytes(
+          width: 64,
+          height: 64,
+          bytes: greyAlpha.buffer,
+          numChannels: 2,
+        ),
+      ),
+    );
+    expect(img.decodePng(png)!.numChannels, 2, reason: 'precondition');
+
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: png,
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    final out = _decode(result.bytes!);
+    expect(out.getPixel(32, 8).r, greaterThanOrEqualTo(240));
+    final background = out.getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, lessThanOrEqualTo(40));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
+  test('a dark logo on transparency still lands on white', () {
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(12, 40, 90, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+      ),
+    );
+
+    final background = _decode(result.bytes!).getPixel(32, 56);
+    expect(background.r, greaterThanOrEqualTo(240));
+    expect(background.g, greaterThanOrEqualTo(240));
+    expect(background.b, greaterThanOrEqualTo(240));
+  });
+
+  test('a white card with small transparent corners keeps white corners', () {
+    // Only the corners are transparent, so the backing shows in slivers and
+    // must stay the encoder's white rather than turning dark.
+    final source = img.Image(width: 64, height: 64, numChannels: 4);
+    img.fill(source, color: img.ColorRgba8(255, 255, 255, 255));
+    img.fillRect(
+      source,
+      x1: 0,
+      y1: 0,
+      x2: 7,
+      y2: 7,
+      color: img.ColorRgba8(0, 0, 0, 0),
+    );
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: Uint8List.fromList(img.encodePng(source)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'card.png',
+      ),
+    );
+
+    final corner = _decode(result.bytes!).getPixel(2, 2);
+    expect(corner.r, greaterThanOrEqualTo(240));
+    expect(corner.g, greaterThanOrEqualTo(240));
+    expect(corner.b, greaterThanOrEqualTo(240));
+  });
+
+  test('an explicit backing wins over the automatic choice', () {
+    // The crop dialog passes the backing it previewed, so what the diver saw
+    // is what gets stored.
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: logoPng(img.ColorRgba8(255, 255, 255, 255)),
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'logo.png',
+        transparentBacking: const Color(0xFF00FF00),
+      ),
+    );
+
+    final background = _decode(result.bytes!).getPixel(32, 56);
+    expect(background.r, lessThanOrEqualTo(40));
+    expect(background.g, greaterThanOrEqualTo(220));
+    expect(background.b, lessThanOrEqualTo(40));
+  });
+
   test('a landscape source becomes a 512x512 square', () {
     final result = runImageEncodeRequest(
       ImageEncodeRequest.fromBytes(
@@ -220,10 +349,10 @@ void main() {
     expect(out.width, out.height, reason: 'avatars are square');
   });
 
-  test('a wrong declared extension is why contact photos declare none', () {
-    // decodeNamedImage picks the decoder purely by extension and does NOT
-    // fall back when that decoder fails, so calling PNG bytes '.jpg' hands
-    // them to the JPEG decoder. This pins the hazard the contacts paths avoid.
+  test('a file whose extension does not match its bytes is read by its '
+      'signature', () {
+    // decodeNamedImage picks the decoder by extension alone, so PNG bytes
+    // called '.jpg' (common in Downloads) once failed in the JPEG decoder.
     final image = img.Image(width: 120, height: 120);
     img.fill(image, color: img.ColorRgb8(20, 90, 160));
     final png = Uint8List.fromList(img.encodePng(image));
@@ -235,15 +364,71 @@ void main() {
         declaredName: 'contact.jpg',
       ),
     );
-    final probed = runImageEncodeRequest(
-      ImageEncodeRequest.fromBytes(bytes: png, spec: ImageEncodeSpec.avatar),
+
+    expect(mislabelled.outcome, ImageEncodeOutcome.encoded);
+    final out = _decode(mislabelled.bytes!);
+    expect(out.width, 120);
+    final centre = out.getPixel(60, 60);
+    expect(centre.b, greaterThan(centre.r));
+  });
+
+  test('the signature fallback trusts no permissive format', () {
+    // TGA has no magic number and its probe accepts loose bytes, so the
+    // generic probe reads a TGA that the fallback must not: arbitrary bytes
+    // named .jpg would otherwise be stored as a garbage picture.
+    final image = img.Image(width: 8, height: 8);
+    img.fill(image, color: img.ColorRgb8(200, 40, 40));
+    final tga = Uint8List.fromList(img.encodeTga(image));
+    expect(
+      img.decodeImage(tga),
+      isNotNull,
+      reason:
+          'the generic probe reads it, so only the fallback list can '
+          'refuse it',
     );
 
-    expect(probed.outcome, ImageEncodeOutcome.encoded);
-    expect(
-      mislabelled.outcome,
-      isNot(ImageEncodeOutcome.encoded),
-      reason: 'a wrong extension must not be trusted over the actual bytes',
+    final result = runImageEncodeRequest(
+      ImageEncodeRequest.fromBytes(
+        bytes: tga,
+        spec: ImageEncodeSpec.avatar,
+        declaredName: 'card.jpg',
+      ),
     );
+
+    expect(result.outcome, ImageEncodeOutcome.undecodable);
+  });
+
+  test('an unknown extension is read by signature alone, never by a '
+      'permissive format', () {
+    final image = img.Image(width: 8, height: 8);
+    img.fill(image, color: img.ColorRgb8(200, 40, 40));
+    final tga = Uint8List.fromList(img.encodeTga(image));
+    final jpeg = Uint8List.fromList(img.encodeJpg(image));
+
+    ImageEncodeOutcome outcome(Uint8List bytes, String name) =>
+        runImageEncodeRequest(
+          ImageEncodeRequest.fromBytes(
+            bytes: bytes,
+            spec: ImageEncodeSpec.avatar,
+            declaredName: name,
+          ),
+        ).outcome;
+
+    // A browser download can end in .jpeg_large or similar.
+    expect(outcome(jpeg, 'card.jpeg_large'), ImageEncodeOutcome.encoded);
+    expect(outcome(tga, 'card.jpeg_large'), ImageEncodeOutcome.undecodable);
+  });
+
+  test('the fallback skips the format the name already tried', () {
+    // A corrupt card.jpg fails in the JPEG decoder; the fallback must not
+    // decode it as JPEG a second time, but still tries every other format.
+    final image = img.Image(width: 16, height: 16);
+    img.fill(image, color: img.ColorRgb8(10, 120, 200));
+    final jpeg = Uint8List.fromList(img.encodeJpg(image));
+    final png = Uint8List.fromList(img.encodePng(image));
+
+    expect(decodeImageBySignature(jpeg), isNotNull);
+    expect(decodeImageBySignature(jpeg, skip: img.ImageFormat.jpg), isNull);
+    expect(decodeImageBySignature(png, skip: img.ImageFormat.jpg), isNotNull);
   });
 }

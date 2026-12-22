@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -30,6 +31,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/contingency_chips.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_chart_readouts.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_stop_list.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_status_chips.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
@@ -104,6 +106,33 @@ void main() {
     expect(find.byType(BackButton), findsNothing);
   });
 
+  testWidgets('a phone chart too short for the stop list still leaves its '
+      'stops untagged', (tester) async {
+    // 30% of a short body clamps the chart to its 160 dp floor, where a deco
+    // plan's issues pill leaves the readouts no room for a stop row. Tags
+    // there cover each other and the readouts, so the stops are left to the
+    // full-screen chart and the Results tab instead.
+    await setSize(tester, const Size(420, 560));
+    await tester.pumpWidget(harness());
+    ProviderScope.containerOf(tester.element(find.byType(PlanCanvasPage)))
+        .read(divePlanNotifierProvider.notifier)
+        .addSimplePlan(maxDepth: 50, bottomTimeMinutes: 25);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PlanStopList), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(PlanStopList)).height,
+      0,
+      reason: 'no stop row fits',
+    );
+    expect(
+      tester
+          .widget<PlanProfileChart>(find.byType(PlanProfileChart))
+          .showStopTags,
+      isFalse,
+    );
+  });
+
   testWidgets('phone layout shows chart, readouts, tab deck, no chip rows', (
     tester,
   ) async {
@@ -113,6 +142,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PlanProfileChart), findsOneWidget);
+    // The stops are listed in the readouts instead of tagged on the chart.
+    expect(
+      tester
+          .widget<PlanProfileChart>(find.byType(PlanProfileChart))
+          .showStopTags,
+      isFalse,
+    );
     expect(find.byType(PlanChartReadouts), findsOneWidget);
     expect(find.byType(PlanStatusChips), findsNothing);
     expect(find.text('Base'), findsOneWidget);
@@ -122,6 +158,67 @@ void main() {
     expect(find.byType(PlanTankList), findsOneWidget);
     expect(find.byType(SegmentList), findsNothing);
     expect(find.byType(DraggableScrollableSheet), findsNothing);
+  });
+
+  testWidgets('the phone layout keeps its scroll offset across the wide one', (
+    tester,
+  ) async {
+    // The full-screen chart hides the shell's rail (#5966), which can widen
+    // a landscape phone past the breakpoint while the canvas waits beneath
+    // it; coming back must not drop the diver at the top of the deck.
+    await setSize(tester, const Size(700, 600));
+    await tester.pumpWidget(harness());
+    seed(tester);
+    await tester.pumpAndSettle();
+    ScrollPosition deck() => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(CustomScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+    deck().jumpTo(200);
+    await tester.pump();
+
+    await setSize(tester, const Size(900, 600));
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(CustomScrollView),
+      findsNothing,
+      reason: 'the wide layout took over',
+    );
+    await setSize(tester, const Size(700, 600));
+    await tester.pumpAndSettle();
+
+    expect(deck().pixels, 200);
+  });
+
+  testWidgets('Page Down from the planner scrolls the phone deck', (
+    tester,
+  ) async {
+    // The deck keeps its offset with the page's own controller (#5966). That
+    // controller must still be the primary one: keyboard scrolling from the
+    // planner's page-level focus reaches the deck through it.
+    await setSize(tester, const Size(700, 600));
+    await tester.pumpWidget(harness());
+    seed(tester);
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+
+    final deck = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(deck.position.pixels, greaterThan(0));
   });
 
   testWidgets('phone tabs switch between tanks, plan, setup, results', (
@@ -136,7 +233,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SegmentList), findsOneWidget);
 
-    await tester.tap(find.text('Tanks'));
+    await tester.tap(find.text('Cylinders'));
     await tester.pumpAndSettle();
     expect(find.byType(PlanTankList), findsOneWidget);
 
@@ -160,7 +257,7 @@ void main() {
     // Scoped to the deck: "Tanks" also appears as the section header of the
     // tab body, which is the Tanks pane by default.
     final xs = <String, double>{
-      for (final label in ['Tanks', 'Plan', 'Setup', 'Results'])
+      for (final label in ['Cylinders', 'Plan', 'Setup', 'Results'])
         label: tester
             .getTopLeft(
               find.descendant(
@@ -170,7 +267,7 @@ void main() {
             )
             .dx,
     };
-    expect(xs['Tanks']!, lessThan(xs['Plan']!));
+    expect(xs['Cylinders']!, lessThan(xs['Plan']!));
     expect(xs['Plan']!, lessThan(xs['Setup']!));
     expect(xs['Setup']!, lessThan(xs['Results']!));
   });
@@ -387,8 +484,10 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanCanvasPage)),
     );
+    // Long enough that the bailout from the end of the bottom differs from
+    // the loop plan's own ascent (#5269).
     container.read(divePlanNotifierProvider.notifier)
-      ..addSimplePlan(maxDepth: 30, bottomTimeMinutes: 25)
+      ..addSimplePlan(maxDepth: 30, bottomTimeMinutes: 45)
       ..updateMode(domain.PlanMode.ccr)
       ..addTank(
         const DiveTank(

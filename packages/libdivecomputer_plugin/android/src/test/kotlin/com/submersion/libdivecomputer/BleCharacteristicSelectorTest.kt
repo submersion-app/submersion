@@ -45,6 +45,7 @@ class BleCharacteristicSelectorTest {
         const val UBLOX_CREDITS = "2456e1b9-26e2-8f83-e744-f34f01e9d704"
         const val SEAC_SERVICE = "84968ffe-d26d-478a-b953-5010bcf58bca"
         const val SEAC_DATA = "43c620c2-1b09-4951-bc1e-9c75298cddeb"
+        const val DIVESOFT_SERVICE = "0000fcef-0000-1000-8000-00805f9b34fb"
     }
 
     private data class Resolved(val write: UUID, val response: UUID, val serviceIndex: Int)
@@ -386,6 +387,29 @@ class BleCharacteristicSelectorTest {
                 "6e400001-b5a3-f393-e0a9-e50e24dc10b8",
                 char("6e400002-b5a3-f393-e0a9-e50e24dc10b8", W),
                 char("6e400006-b5a3-f393-e0a9-e50e24dc10b8", I)
+            )
+        )
+        val result = resolve(services, BleCharacteristicSelector.select(services))
+        assertEquals(1, result?.serviceIndex)
+    }
+
+    // Issue #5394: Divesoft's own service (0xFCEF, the 16-bit UUID the
+    // Bluetooth SIG assigned to Divesoft s.r.o.) is preferred, as in
+    // Subsurface. A service elsewhere with the higher raw score must not
+    // take the link, or the computer's replies arrive on a characteristic
+    // nobody subscribed to.
+    @Test
+    fun divesoftServiceIsPreferred() {
+        val services = listOf(
+            service(
+                "0000cccc-0000-1000-8000-00805f9b34fb",
+                char("0000ccc1-0000-1000-8000-00805f9b34fb", WNR, W),
+                char("0000ccc2-0000-1000-8000-00805f9b34fb", N, I)
+            ),
+            service(
+                DIVESOFT_SERVICE,
+                char("0000fce1-0000-1000-8000-00805f9b34fb", W),
+                char("0000fce2-0000-1000-8000-00805f9b34fb", I)
             )
         )
         val result = resolve(services, BleCharacteristicSelector.select(services))

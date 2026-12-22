@@ -8,5 +8,9 @@ extension BeforeOpenCourseLinks on AppDatabase {
   Future<void> _assertCourseLinks() async {
     await _assertDiveCourseSchema();
     await seedDiveCourseLinks(this);
+    // v386 backstop: every requirement read selects the whole row.
+    await _assertCourseRequirementConditionColumns();
+    // v460 backstop: every course read selects the whole row.
+    await _assertCourseCostColumns();
   }
 }

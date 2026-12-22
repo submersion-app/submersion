@@ -445,6 +445,21 @@ void main() {
       endCns: 20,
     );
 
+    test('a new interval brings the run of diving days into the editor '
+        '(#5215)', () async {
+      final c = await makeContainer();
+      series(c).followDive(follow(), surfaceInterval: const Duration(hours: 2));
+      expect(editor(c).initialOtuRunDays, 1);
+
+      // 11:00 on the 25th plus 20 hours: 07:00 on the 26th, the next day.
+      c
+          .read(divePlanNotifierProvider.notifier)
+          .setSurfaceInterval(const Duration(hours: 20));
+
+      expect(editor(c).initialOtuRunDays, 2);
+      expect(editor(c).initialOtuEarlierDays, 40);
+    });
+
     test('the first dive starts from it in the editor', () async {
       final c = await makeContainer();
       series(c).followDive(follow(), surfaceInterval: const Duration(hours: 2));

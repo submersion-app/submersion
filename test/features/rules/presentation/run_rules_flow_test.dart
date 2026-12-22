@@ -6,6 +6,8 @@ import 'package:submersion/features/rules/data/repositories/rule_repository.dart
 import 'package:submersion/features/rules/domain/entities/rule_action.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/features/rules/domain/entities/rule_run.dart';
 
 import '../../../helpers/test_database.dart';
 import '../rules_fixture.dart';
@@ -61,8 +63,16 @@ void main() {
 
   Future<void> openPreview(WidgetTester tester) async {
     await tester.tap(find.text('go'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: ruleRunOutcome);
   }
+
+  /// Undo's snackbar waits behind the one whose Undo was tapped, and that
+  /// one only leaves as fake time passes: step it on each round.
+  Future<void> waitForUndone(WidgetTester tester) => settleRuleWork(
+    tester,
+    until: find.text('Undone.'),
+    step: const Duration(milliseconds: 100),
+  );
 
   testWidgets('with every dive rule off, a run says so', (tester) async {
     await tester.runAsync(() async {
@@ -150,14 +160,14 @@ void main() {
     await pumpHost(tester);
     await openPreview(tester);
     await tester.tap(find.text('Apply to 1 dive'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Rules changed 1 dive'));
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), [
       'deep',
       'recreational',
     ]);
     expect(find.text('Rules changed 1 dive'), findsOneWidget);
     await tester.tap(find.text('Undo'));
-    await settleRuleWork(tester);
+    await waitForUndone(tester);
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), [
       'recreational',
     ]);
@@ -196,13 +206,13 @@ void main() {
     await tester.pumpAndSettle();
     await openPreview(tester);
     await tester.tap(find.text('Apply to 1 dive'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Rules changed 1 dive'));
     expect(find.text('Rules changed 1 dive'), findsOneWidget);
     // The widget whose ref started the run is disposed before Undo.
     show.value = false;
     await tester.pump();
     await tester.tap(find.text('Undo'));
-    await settleRuleWork(tester);
+    await waitForUndone(tester);
     expect(await tester.runAsync(() => ruleDiveTypes(db, 'd35')), [
       'recreational',
     ]);
@@ -215,7 +225,7 @@ void main() {
     await openPreview(tester);
     await tester.runAsync(() => seedRuleDive(db, 'd50', maxDepth: 50));
     await tester.tap(find.text('Apply to 1 dive'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.text('Rules changed 2 dives'));
     expect(find.text('Rules changed 2 dives'), findsOneWidget);
   });
 
@@ -250,10 +260,59 @@ void main() {
       ),
     );
     await tester.tap(find.text('Apply to 1 dive'));
-    await settleRuleWork(tester);
+    await settleRuleWork(tester, until: find.textContaining('already match'));
     expect(
       find.text('No changes: these dives already match your rules.'),
       findsOneWidget,
     );
+  });
+
+  group('ruleChangesSnackBar (#4411)', () {
+    const result = RuleRunResult(
+      runId: 'run-1',
+      changes: [
+        RuleChange(
+          subject: RuleSubject.sites,
+          targetId: 's1',
+          ruleId: 'r1',
+          ruleName: 'Red Sea',
+          field: 'tags',
+          before: <String>[],
+          after: ['red'],
+        ),
+      ],
+      changedTargetCount: 2,
+      changedCountByRule: {'Red Sea': 2},
+      skippedRuleNames: [],
+      skippedActionRuleNames: [],
+      targetCount: 2,
+      outOfScopeCount: 0,
+    );
+
+    String textOf(SnackBar bar) => (bar.content as Text).data!;
+
+    test('several sites read "these sites", with any notes after', () {
+      final bar = ruleChangesSnackBar(
+        AppLocalizationsEn(),
+        null,
+        result,
+        subject: RuleSubject.sites,
+        single: false,
+        notes: const ['A note'],
+      );
+      expect(textOf(bar), 'Rules changed these sites: Red Sea\nA note');
+      expect(bar.action, isNull);
+    });
+
+    test('one site reads "this site"', () {
+      final bar = ruleChangesSnackBar(
+        AppLocalizationsEn(),
+        null,
+        result,
+        subject: RuleSubject.sites,
+        single: true,
+      );
+      expect(textOf(bar), 'Rules changed this site: Red Sea');
+    });
   });
 }

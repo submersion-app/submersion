@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label.dart';
+import 'package:submersion/features/dive_types/domain/dive_type_order.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -70,4 +71,18 @@ DiveTypeListVisibilityPredicate watchDiveTypeListVisibilityPredicate(
 ) {
   final typesById = watchDiveTypesById(ref);
   return (id) => typesById[id]?.showInListView ?? true;
+}
+
+/// Sorts a dive's type ids into the diver's own order of dive types (issue
+/// #5418), for display only: the dive keeps its stored order.
+typedef DiveTypeIdOrder = List<String> Function(Iterable<String> ids);
+
+/// Builds a [DiveTypeIdOrder] from the currently loaded dive types. Same
+/// call-once-per-list contract as [watchDiveTypesById].
+///
+/// Ids with no rank (types not loaded yet, or deleted under a dive that
+/// still names them) keep their stored order after the ranked ones.
+DiveTypeIdOrder watchDiveTypeIdOrder(WidgetRef ref) {
+  final ranks = ref.watch(diveTypeRanksProvider);
+  return (ids) => sortedByDiveTypeRank(ids, ranks);
 }

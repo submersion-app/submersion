@@ -86,11 +86,22 @@ class _SpeciesPickerDialogState extends ConsumerState<SpeciesPickerDialog> {
                     children: [
                       Icon(MdiIcons.fish, color: colorScheme.primary),
                       const SizedBox(width: 8),
-                      Text(
-                        context.l10n.marineLife_speciesPicker_title,
-                        style: Theme.of(context).textTheme.titleLarge,
+                      // Takes all the room the close button leaves, so it
+                      // shrinks only a translation too long for a narrow
+                      // dialog (#5811). A Flexible beside a Spacer would get
+                      // half that room and shrink titles that fit.
+                      Expanded(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              context.l10n.marineLife_speciesPicker_title,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ),
+                        ),
                       ),
-                      const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close),
                         tooltip:
@@ -243,15 +254,23 @@ class _SpeciesPickerDialogState extends ConsumerState<SpeciesPickerDialog> {
               ),
               child: Row(
                 children: [
-                  Text(
-                    context.l10n.marineLife_speciesPicker_selectedCount(
-                      _selectedIds.length,
-                    ),
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                  // Takes the room the buttons leave and shrinks a count
+                  // too long for it, as on a phone in French (#5811).
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          context.l10n.marineLife_speciesPicker_selectedCount(
+                            _selectedIds.length,
+                          ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(
@@ -302,10 +321,15 @@ class _SpeciesPickerDialogState extends ConsumerState<SpeciesPickerDialog> {
       );
     }
 
-    // Group by category
+    // Group by category, each listed by the names on screen: the catalog
+    // arrives ordered by the stored English names (issue #656).
     final grouped = <SpeciesCategory, List<Species>>{};
     for (final species in filtered) {
       grouped.putIfAbsent(species.category, () => []).add(species);
+    }
+    final l10n = context.l10n;
+    for (final MapEntry(:key, :value) in grouped.entries.toList()) {
+      grouped[key] = speciesInDisplayOrder(value, l10n);
     }
 
     return ListView.builder(

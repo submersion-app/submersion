@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/presentation/localizations/week_start_material_localizations.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/weekday_filter_selector.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/all_filter_chip.dart';
 
 Future<BuildContext> _pump(
   WidgetTester tester, {
@@ -33,11 +34,54 @@ Future<BuildContext> _pump(
   return capturedContext;
 }
 
+/// The day chips, without the row's leading All chip.
+final _dayChips = find.byElementPredicate(
+  (e) =>
+      e.widget is FilterChip &&
+      e.findAncestorWidgetOfExactType<AllFilterChip>() == null,
+);
+
+bool _allSelected(WidgetTester tester) => tester
+    .widget<FilterChip>(
+      find.descendant(
+        of: find.byKey(WeekdayFilterSelector.allChipKey),
+        matching: find.byType(FilterChip),
+      ),
+    )
+    .selected;
+
 void main() {
   testWidgets('renders all seven weekdays as chips', (tester) async {
     await _pump(tester, selected: const [], onChanged: (_) {});
 
-    expect(find.byType(FilterChip), findsNWidgets(7));
+    expect(_dayChips, findsNWidgets(7));
+  });
+
+  testWidgets('leads with an All chip, ticked when no day is chosen', (
+    tester,
+  ) async {
+    await _pump(tester, selected: const [], onChanged: (_) {});
+
+    expect(_allSelected(tester), isTrue);
+    expect(
+      tester.getTopLeft(find.byKey(WeekdayFilterSelector.allChipKey)).dx,
+      lessThan(tester.getTopLeft(_dayChips.first).dx),
+    );
+  });
+
+  testWidgets('All clears the chosen days in one tap', (tester) async {
+    List<int>? result;
+    await _pump(
+      tester,
+      selected: const [1, 3],
+      onChanged: (weekdays) => result = weekdays,
+    );
+
+    expect(_allSelected(tester), isFalse);
+    await tester.tap(find.byKey(WeekdayFilterSelector.allChipKey));
+    await tester.pumpAndSettle();
+
+    expect(result, isEmpty);
   });
 
   testWidgets('orders chips starting from the locale week start', (
@@ -51,7 +95,7 @@ void main() {
         : materialLocalizations.firstDayOfWeekIndex;
     final expectedFirstLabel = weekdayAbbreviation(context, firstWeekday);
 
-    final firstChip = tester.widget<FilterChip>(find.byType(FilterChip).first);
+    final firstChip = tester.widget<FilterChip>(_dayChips.first);
     final labelText = (firstChip.label as Text).data;
 
     expect(labelText, expectedFirstLabel);
@@ -73,7 +117,7 @@ void main() {
     // for the wrong reason.
     expect(MaterialLocalizations.of(context).firstDayOfWeekIndex, 1);
 
-    final firstChip = tester.widget<FilterChip>(find.byType(FilterChip).first);
+    final firstChip = tester.widget<FilterChip>(_dayChips.first);
     expect(
       (firstChip.label as Text).data,
       weekdayAbbreviation(context, DateTime.monday),
@@ -83,7 +127,7 @@ void main() {
   testWidgets('marks selected weekdays as selected chips', (tester) async {
     await _pump(tester, selected: const [1], onChanged: (_) {});
 
-    final chips = tester.widgetList<FilterChip>(find.byType(FilterChip));
+    final chips = tester.widgetList<FilterChip>(_dayChips);
     final selectedCount = chips.where((c) => c.selected).length;
 
     expect(selectedCount, 1);
@@ -97,7 +141,7 @@ void main() {
       onChanged: (weekdays) => result = weekdays,
     );
 
-    await tester.tap(find.byType(FilterChip).first);
+    await tester.tap(_dayChips.first);
     await tester.pumpAndSettle();
 
     expect(result, hasLength(1));
@@ -111,7 +155,7 @@ void main() {
       onChanged: (weekdays) => result = weekdays,
     );
 
-    await tester.tap(find.byType(FilterChip).first);
+    await tester.tap(_dayChips.first);
     await tester.pumpAndSettle();
 
     expect(result, hasLength(6));
@@ -146,7 +190,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final labels = [
-      for (final chip in tester.widgetList<FilterChip>(find.byType(FilterChip)))
+      for (final chip in tester.widgetList<FilterChip>(_dayChips))
         (chip.label as Text).data,
     ];
     expect(labels, [

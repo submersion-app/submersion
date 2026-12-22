@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Variable;
+import 'package:submersion/core/database/media_owner_sql.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/agent_access/data/writes/writable_entity.dar
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/repositories/site_attachment_repository.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
@@ -51,6 +53,7 @@ class MediaWrites extends WritableEntry {
   final MediaTransferQueueRepository Function()? _transferQueue;
   final _people = MediaPeopleRepository();
   final _speciesTags = MediaSpeciesRepository();
+  final _gear = MediaGearRepository();
   final _colors = MediaColorAdjustmentRepository();
   final _attachments = SiteAttachmentRepository();
 
@@ -78,8 +81,9 @@ class MediaWrites extends WritableEntry {
       'end. people is the whole list, each a buddy_id or a diver_id with an '
       'optional box (x, y, width, height, 0 to 1) and, on a video, '
       'video_position_ms; a person once per photo. A new species tag on a '
-      'dive photo logs the dive\'s sighting when it has none. A delete holds '
-      'the cloud copy\'s delete.';
+      'dive photo logs the dive\'s sighting when it has none. equipment_ids '
+      'are the gear items shown in a photo or video; linking one leaves it '
+      'an ordinary photo. A delete holds the cloud copy\'s delete.';
 
   @override
   late final Map<String, FieldCodec> fields = {
@@ -118,15 +122,20 @@ class MediaWrites extends WritableEntry {
   @override
   final Map<String, RelationSpec> relations = const {
     'species_ids': RelationSpec(refEntity: 'species'),
+    'equipment_ids': RelationSpec(refEntity: 'equipment'),
   };
 
   @override
   Set<String> get requiredOnCreate => const {};
 
   @override
-  Future<Set<String>> currentRelation(String id, String relation) async => {
-    for (final t in await _speciesTags.getTagsForMedia(id)) t.speciesId,
-  };
+  Future<Set<String>> currentRelation(String id, String relation) async =>
+      switch (relation) {
+        'equipment_ids' => (await _gear.gearIdsFor(id)).toSet(),
+        _ => {
+          for (final t in await _speciesTags.getTagsForMedia(id)) t.speciesId,
+        },
+      };
 
   /// What a read leaves out that a write takes: the people, as a list a
   /// write sends back unchanged.
@@ -176,6 +185,17 @@ class MediaWrites extends WritableEntry {
         );
       }
     }
+    // Gear shows in photos and videos only (issue #5046): a document, a
+    // signature or a gear photo takes none.
+    if ((check.relations['equipment_ids']?.add ?? const <String>{})
+            .isNotEmpty &&
+        !await _gearLinkable(check.id!)) {
+      return const PlanBlock(
+        BlockReason.invalidValue,
+        'equipment_ids: gear is linked to photos and videos only, not to a '
+        'document, a signature or a gear photo.',
+      );
+    }
     if ((v.containsKey('attachment_category') ||
             v.containsKey('attachment_display_size')) &&
         check.document?['site_id'] == null) {
@@ -194,6 +214,9 @@ class MediaWrites extends WritableEntry {
     }
     return null;
   }
+
+  /// Whether media [id] is a photo or video gear can be linked to.
+  Future<bool> _gearLinkable(String id) => _gear.isLinkable(id);
 
   @override
   Future<SideEffects> sideEffects(
@@ -218,9 +241,31 @@ class MediaWrites extends WritableEntry {
       };
       sightings = added.where((s) => !logged.contains(s)).length;
     }
+    // Untagging takes the sighting a tag logged (issue #5845). Tags the
+    // set's earlier untags remove are gone by then, and so are the tags of
+    // every photo the set deletes, before or after: a delete never lists
+    // what an untag shares, so the last untag lists what they take together.
+    final removed = update.relations['species_ids']?.remove ?? const {};
+    final soFar = update.soFar;
+    final deletedBefore = {
+      ...?soFar.deleted[name],
+      ...?update.deletedInSet[name],
+    };
     return SideEffects(
       parts: parts,
       created: {if (sightings > 0) 'sightings': sightings},
+      records: removed.isEmpty
+          ? const {}
+          : await _tagging.untagReach(
+              id,
+              removed,
+              leavesToo: (t) =>
+                  deletedBefore.contains(t.mediaId) ||
+                  (soFar.unlinked[('species', t.speciesId)]?[name]?.contains(
+                        t.mediaId,
+                      ) ??
+                      false),
+            ),
     );
   }
 
@@ -234,12 +279,31 @@ class MediaWrites extends WritableEntry {
       'id = ?1 AND remote_uploaded_at IS NOT NULL',
       id,
     );
+    // Deleting the photo takes the sightings its tags logged (issue #5845).
+    // Photos the set deletes with it go too: what they take together is
+    // listed once, on the last of them by id.
+    final tagged = [
+      for (final tag in await _speciesTags.getTagsForMedia(id)) tag.speciesId,
+    ];
+    final going = {id, ...?alongside[name]};
     return DeleteReach(
-      records: {if (cloud > 0) 'cloud_copies': cloud},
+      records: {
+        if (cloud > 0) 'cloud_copies': cloud,
+        if (tagged.isNotEmpty)
+          ...await _tagging.untagReach(
+            id,
+            tagged,
+            leavesToo: (t) => going.contains(t.mediaId),
+            countsHere: (holders) =>
+                holders.every((t) => t.mediaId.compareTo(id) <= 0),
+          ),
+      },
       parts: await countOwned(const {
         'media_people': 'media_id',
+        'media_diver_dismissals': 'media_id',
         'media_species': 'media_id',
         'media_tags': 'media_id',
+        'media_equipment': 'media_id',
         'media_enrichment': 'media_id',
       }, id),
     );
@@ -256,9 +320,11 @@ class MediaWrites extends WritableEntry {
     if (v.containsKey('dive_id')) {
       final dive = v['dive_id'] as String?;
       if (dive == null) {
-        await media.unlinkFromDive([id]);
+        // Clearing dive_id leaves the photo's first dive (issue #5272).
+        final first = (await media.getMediaById(id))?.diveId;
+        if (first != null) await media.unlinkFromDive([id], first);
       } else {
-        await media.reassignMediaToDive([id], dive);
+        await _tagging.moveMediaToDive([id], dive);
       }
     }
     if (v.containsKey('manual_elapsed_s')) {
@@ -274,6 +340,10 @@ class MediaWrites extends WritableEntry {
       for (final s in species.remove) {
         await _tagging.untagPhoto(mediaId: id, speciesId: s);
       }
+    }
+    if (update.relations['equipment_ids'] case final gear?) {
+      await _gear.addGear([id], gear.add.toList(), notify: false);
+      await _gear.removeGear([id], gear.remove.toList(), notify: false);
     }
     if (v.containsKey('color_adjustment')) {
       await _colors.setColorAdjustment(
@@ -327,8 +397,10 @@ class MediaWrites extends WritableEntry {
     final row = await _r.db
         .customSelect(
           'SELECT COALESCE('
-          '(SELECT d.diver_id FROM dives d WHERE d.id = m.dive_id), '
-          '(SELECT s.diver_id FROM dive_sites s WHERE s.id = m.site_id)'
+          '(SELECT d.diver_id FROM dives d '
+          "WHERE d.id = ${mediaFirstOwnerSql('m', 'dive_id')}), "
+          '(SELECT s.diver_id FROM dive_sites s '
+          "WHERE s.id = ${mediaFirstOwnerSql('m', 'site_id')})"
           ') AS owner FROM media m WHERE m.id = ?',
           variables: [Variable.withString(mediaId)],
         )

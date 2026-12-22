@@ -19,6 +19,7 @@ import 'package:submersion/features/insights/presentation/pages/insights_conditi
 import 'package:submersion/features/insights/presentation/pages/insights_equipment_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_gas_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_geographic_page.dart';
+import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_marine_life_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_observations_page.dart';
 import 'package:submersion/features/insights/presentation/pages/insights_overview_page.dart';
@@ -30,6 +31,7 @@ import 'package:submersion/features/insights/presentation/pages/records_page.dar
 import 'package:submersion/features/maps/presentation/pages/dive_activity_map_page.dart';
 import 'package:submersion/features/maps/presentation/pages/offline_maps_page.dart';
 import 'package:submersion/features/planner/presentation/pages/plan_canvas_page.dart';
+import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_disclaimer_gate.dart';
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
 import 'package:submersion/features/safety/presentation/pages/emergency_card_page.dart';
@@ -38,6 +40,8 @@ import 'package:submersion/features/settings/presentation/pages/cloud_sync_page.
 import 'package:submersion/features/settings/presentation/pages/diver_profile_hub_page.dart';
 import 'package:submersion/features/surface_interval_tool/presentation/pages/surface_interval_tool_page.dart';
 import 'package:submersion/features/transfer/presentation/pages/transfer_computers_page.dart';
+import 'package:submersion/features/trim_calculator/presentation/pages/trim_calculator_page.dart';
+import 'package:submersion/features/unit_converter/presentation/pages/unit_converter_page.dart';
 import 'package:submersion/features/weight_planner/presentation/pages/weight_planner_page.dart';
 import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/leave_running_import_dialog.dart';
@@ -52,10 +56,13 @@ typedef NavShortcutPageBuilder = Widget Function(Map<String, String> query);
 /// to `kNavShortcuts` by `nav_shortcut_pages_test.dart`.
 final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   // Planning.
-  'dive-planner': (_) => const PlanCanvasPage(),
+  // A fresh start, like the hub's Dive Planner row (#5872).
+  'dive-planner': (_) => const PlanCanvasPage(startFresh: true),
   'deco-calculator': (_) => const DecoCalculatorPage(),
   'gas-calculators': (_) => const GasCalculatorsPage(),
   'weight-calculator': (_) => const WeightPlannerPage(),
+  'trim-calculator': (_) => const TrimCalculatorPage(),
+  'unit-converter': (_) => const UnitConverterPage(),
   'surface-interval': (_) => const SurfaceIntervalToolPage(),
   'no-fly': (_) => const NoFlyPage(),
   'cns-otu': (_) => const CnsOtuPage(),
@@ -69,6 +76,7 @@ final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   'insights-conditions': (_) => const InsightsConditionsPage(),
   'insights-social': (_) => const InsightsSocialPage(),
   'insights-geographic': (_) => const InsightsGeographicPage(),
+  'insights-map': (_) => const InsightsMapPage(),
   'insights-marine-life': (_) => const InsightsMarineLifePage(),
   'insights-time-patterns': (_) => const InsightsTimePatternsPage(),
   'insights-equipment': (_) => const InsightsEquipmentPage(),
@@ -97,6 +105,26 @@ final Map<String, NavShortcutPageBuilder> kNavShortcutPages = Map.unmodifiable({
   'import-wizard': (_) => const UniversalImportWizardRoute(),
   'transfer-computers': (_) => const TransferComputersPage(),
 });
+
+/// Work a shortcut does on every tap, keyed by `NavShortcut.id`, run by the
+/// shell just before it goes to the alias location.
+///
+/// A page's own `initState` covers a tap that builds the page. A tap can
+/// instead return to the alias page still mounted under a page pushed above
+/// it, such as the planner under a saved plan opened from it: `go` keeps
+/// that page's State, so `initState` does not run again (#5872).
+final Map<String, void Function(ProviderReader read)> kNavShortcutTapActions =
+    Map.unmodifiable({
+      'dive-planner': (ProviderReader read) => startNewPlanUnlessUnsaved(read),
+    });
+
+/// Runs the tap action of the shortcut whose alias location [location] is,
+/// if it has one (see [kNavShortcutTapActions]).
+void runNavShortcutTapAction(String location, ProviderReader read) {
+  final id = navShortcutForLocation(Uri.parse(location))?.id;
+  if (id == null) return;
+  kNavShortcutTapActions[id]?.call(read);
+}
 
 /// The alias route every nav shortcut opens on (#2936).
 ///

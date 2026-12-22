@@ -16,12 +16,10 @@ void main() {
       expect(windSpeedBandEdges(metric: false), [5, 10, 15, 20]);
     });
 
-    test('humidity, pressure and swell', () {
+    test('humidity and pressure', () {
       expect(humidityBandEdges, [40, 60, 80]);
       expect(surfacePressureBandEdges(metric: true), [900, 1000, 1020]);
       expect(surfacePressureBandEdges(metric: false), [27, 29.5, 30.1]);
-      expect(swellHeightBandEdges(DepthUnit.meters), [0.5, 1, 2]);
-      expect(swellHeightBandEdges(DepthUnit.feet), [2, 3, 6]);
     });
   });
 

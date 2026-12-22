@@ -90,6 +90,15 @@ DateTime? calendarDay(Object? value) {
   return DateTime(day.year, day.month, day.day);
 }
 
+/// A `YYYY-MM-DD` value as UTC midnight of that day, the way the price
+/// list's as-of date and a cost line's paid day are stored (issue #5286);
+/// null for anything else.
+DateTime? utcCalendarDay(Object? value) {
+  if (value is! String) return null;
+  final day = DateTime.parse(value);
+  return DateTime.utc(day.year, day.month, day.day);
+}
+
 /// Why the day under [key] falls outside [from] to [to], or null.
 PlanBlock? dayRangeProblem(
   WriteCheck check,

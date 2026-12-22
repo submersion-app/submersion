@@ -105,11 +105,13 @@ Future<List<ServiceRecord>> loadUddfServiceRecords(
           serviceCategory: r.serviceCategory,
           serviceKindId: r.serviceKindId,
           serviceDate: r.serviceDate,
+          serviceTimeMinutes: r.serviceTimeMinutes,
           provider: r.provider,
           cost: r.cost,
           currency: r.currency,
           nextServiceDue: r.nextServiceDue,
           notes: r.notes,
+          firmwareVersion: r.firmwareVersion,
         ),
   ];
 }

@@ -27,7 +27,7 @@ class DiveVolumeHint extends StatelessWidget {
       volumeSymbol: volumeSymbol,
       // Locked, the hint reads only (issue #4527).
       onTap: edit != null && edit.isUnlocked
-          ? () => edit.addCard(DiveDetailSectionId.tanks.name)
+          ? () => edit.showCard(DiveDetailSectionId.tanks.name)
           : null,
     );
   }

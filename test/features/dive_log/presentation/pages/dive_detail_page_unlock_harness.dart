@@ -20,7 +20,7 @@ import 'package:submersion/features/trips/domain/services/trip_date_stretch.dart
 import 'package:submersion/features/weather/data/services/weather_service.dart';
 import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
-import 'package:submersion/shared/widgets/app_bar_text_action.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_action.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_shortcuts.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_exit_blocker.dart';
 
@@ -109,6 +109,32 @@ class FakeWeather extends WeatherService {
 }
 
 /// Counts refreshes of the site list instead of reading sites.
+/// Records the favourites set from the page instead of writing them.
+class FavoriteSpyList extends PaginatedDiveListNotifier {
+  FavoriteSpyList(super.repository, super.ref);
+
+  /// The favourites set, as (dive id, favourite) pairs, in order.
+  final favoriteWrites = <(String, bool)>[];
+
+  /// Thrown by [setFavorite] when set, standing in for a failed write.
+  Object? favoriteError;
+
+  @override
+  Future<void> setFavorite(String diveId, bool isFavorite) async {
+    favoriteWrites.add((diveId, isFavorite));
+    final error = favoriteError;
+    if (error != null) throw error;
+  }
+}
+
+/// Overrides the dive list with a [FavoriteSpyList], handed to [onMade].
+Override favoriteSpyOverride(void Function(FavoriteSpyList) onMade) =>
+    paginatedDiveListProvider.overrideWith((ref) {
+      final list = FavoriteSpyList(ref.watch(diveRepositoryProvider), ref);
+      onMade(list);
+      return list;
+    });
+
 class SpySites extends SiteListNotifier {
   SpySites(super.repository, super.ref);
 
@@ -330,9 +356,9 @@ Future<void> openNotes(WidgetTester tester) async {
   await settle(tester);
 }
 
-AppBarTextAction action(WidgetTester tester, String label) =>
-    tester.widget<AppBarTextAction>(
-      find.byWidgetPredicate((w) => w is AppBarTextAction && w.label == label),
+RecordEditAction action(WidgetTester tester, String label) =>
+    tester.widget<RecordEditAction>(
+      find.byWidgetPredicate((w) => w is RecordEditAction && w.label == label),
     );
 
 String location(GoRouter router) => router.state.uri.toString();

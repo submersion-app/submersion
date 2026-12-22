@@ -126,7 +126,7 @@ void main() {
       expect(k1.workingPressure, 232);
       expect(k1.tankMaterial, 'steel');
       expect(k1.tankRole, 'sidemountLeft');
-      expect(k1.tankName, 'T2');
+      expect(k1.tankName, isNull);
     });
 
     test('keeps what the tank already has: fill-only', () async {
@@ -176,7 +176,7 @@ void main() {
       final result = await repo.applyToDives(['d1']);
 
       expect(result.tanksUpdated, 0);
-      expect((await tank('k1')).tankName, isNull);
+      expect((await tank('k1')).volume, isNull);
     });
 
     test("uses only the dive's own diver's transmitters", () async {
@@ -216,9 +216,9 @@ void main() {
       final result = await repo.applyToDives(['d1', 'd2']);
 
       expect(result.tanksUpdated, 1);
-      expect((await tank('k1')).tankName, 'T2');
+      expect((await tank('k1')).volume, 10);
       expect(
-        (await tank('k2')).tankName,
+        (await tank('k2')).volume,
         isNull,
         reason: "diver-1's dive does not take a diverless entry",
       );

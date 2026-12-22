@@ -20,6 +20,7 @@ import 'package:submersion/features/change_log/domain/entities/change_log_operat
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/presentation/change_log_labels.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 void main() {
@@ -29,6 +30,7 @@ void main() {
     expect(changeLogTableLabel(l, 'dive_safety_findings'), 'Safety finding');
     expect(changeLogTableLabel(l, 'tank_pressure_series'), 'Pressure readings');
     expect(changeLogTableLabel(l, 'nav_tracks'), 'Underwater track');
+    expect(changeLogTableLabel(l, 'equipment_findings'), 'Condition finding');
     // A dive's first type is a row of its own, not "Dive Dive Types".
     expect(changeLogTableLabel(l, 'dive_dive_types'), 'Dive type');
   });
@@ -51,6 +53,43 @@ void main() {
     );
 
     expect(changeLogTitle(l, operation), 'Fix buddy names');
+  });
+
+  // Issue #656: the entry stores the species' English name; a built-in that
+  // still carries it is titled in the diver's language.
+  group('a species entry', () {
+    ChangeLogOperation speciesEdit(String id, String label) =>
+        ChangeLogOperation(
+          id: 'op',
+          source: ChangeLogSource.manual,
+          rootTable: 'species',
+          rootId: id,
+          rootLabel: label,
+          startedAt: DateTime(2026, 11, 2),
+          endedAt: DateTime(2026, 11, 2),
+        );
+
+    test('a built-in species is titled in the locale', () {
+      final de = AppLocalizationsDe();
+
+      expect(
+        changeLogRecordTitle(de, speciesEdit('sp_whale_shark', 'Whale Shark')),
+        'Walhai',
+      );
+    });
+
+    test('a renamed or custom species keeps its stored name', () {
+      final de = AppLocalizationsDe();
+
+      expect(
+        changeLogRecordTitle(de, speciesEdit('sp_whale_shark', 'Spotty')),
+        'Spotty',
+      );
+      expect(
+        changeLogRecordTitle(de, speciesEdit('a-uuid', 'Whale Shark')),
+        'Whale Shark',
+      );
+    });
   });
 
   group('an editing sitting', () {
@@ -203,6 +242,20 @@ void main() {
       expect(
         changeLogStoredLabel(l, 'record_edit:media:tags'),
         'Edited photo: Tags',
+      );
+    });
+
+    test('a photo sitting names its gear (issue #5046)', () {
+      expect(
+        changeLogStoredLabel(l, 'record_edit:media:gear'),
+        'Edited photo: Gear',
+      );
+    });
+
+    test('a photo sitting names the records it is attached to (#5272)', () {
+      expect(
+        changeLogStoredLabel(l, 'record_edit:media:owners'),
+        'Edited photo: Attached to',
       );
     });
 
@@ -360,5 +413,20 @@ void main() {
 
       expect(subtitle, endsWith(l.changeLog_thisDevice));
     });
+  });
+
+  test('the media library bulk actions read as themselves', () {
+    expect(
+      changeLogStoredLabel(l, ChangeLogLabels.moveMedia),
+      'Moved to another dive',
+    );
+    expect(
+      changeLogStoredLabel(l, ChangeLogLabels.unlinkMedia),
+      'Unlinked from the library',
+    );
+    expect(
+      changeLogStoredLabel(l, ChangeLogLabels.removeGearPhotos),
+      'Removed gear photos',
+    );
   });
 }

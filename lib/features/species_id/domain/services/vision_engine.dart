@@ -11,7 +11,11 @@ abstract class VisionEngine {
   /// The engine name a model pack's files are labelled with.
   static const String coreMlEngine = 'coreml';
 
-  /// [coreMlEngine] on iPhone, iPad and Mac; null where there is no engine.
+  /// ONNX Runtime's, on Android, Windows and Linux.
+  static const String onnxEngine = 'onnx';
+
+  /// [coreMlEngine] on iPhone, iPad and Mac, [onnxEngine] on Android,
+  /// Windows and Linux; null where there is no engine.
   String? get engineName;
 
   Future<VisionAvailability> availability();
@@ -23,14 +27,26 @@ abstract class VisionEngine {
   /// Detects, crops and embeds. Exactly one of [path] and [bytes] is set.
   Future<VisionAnalysis> analyze({String? path, Uint8List? bytes});
 
+  /// Runs only the loaded people detector over a photo (issue #5887): the
+  /// diver check of a photo already scanned for animals. Exactly one of
+  /// [path] and [bytes] is set. Read as [analyze] reads its people. Throws
+  /// `not_loaded` with no models loaded; with no people detector loaded its
+  /// people are null.
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes});
+
   /// Runs the detector over the video at [path] from [startMs] to [endMs],
   /// one frame every [sampleIntervalMs] (issue #4675). Boxes are
   /// normalised against the video as the player displays it.
+  ///
+  /// [onFrame] is told each frame's time as its detection is done, so a
+  /// slow device shows the chunk moving (issue #5141); an engine whose
+  /// native pass replies once for the whole chunk tells it nothing.
   Future<VideoDetections> detectVideo({
     required String path,
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    void Function(int ms)? onFrame,
   });
 
   /// Crops and embeds each of [moments] of the video at [path], in order.
@@ -50,6 +66,18 @@ abstract class VisionEngine {
 
   /// Marks [directory] as not to be included in device backups.
   Future<void> excludeFromBackup(String directory);
+}
+
+/// An engine that can fetch a hardware engine for this device's GPU or NPU
+/// (Windows ML on Windows), as part of the pack's download and never at
+/// another time, so the confirmation can say so.
+abstract interface class HardwareEngineSource {
+  /// Whether the pack's download would also fetch an engine.
+  Future<bool> offersEngineToFetch();
+
+  /// Fetches it; true when one became ready. Never fails the download: the
+  /// models still run on DirectML or the processor without it.
+  Future<bool> fetchEngine();
 }
 
 /// A failure the native engine reported.

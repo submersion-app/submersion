@@ -16,6 +16,7 @@ import 'package:submersion/features/media/domain/value_objects/verify_result.dar
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_playback_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
@@ -87,8 +88,15 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
   @override
   Future<void> pause(int playerId) async => playing = false;
 
+  /// Every volume a player was given, oldest first.
+  final List<double> volumes = [];
+
+  /// The volume the player was last given, or null when none was.
+  double? get volume => volumes.isEmpty ? null : volumes.last;
+
   @override
-  Future<void> setVolume(int playerId, double volume) async {}
+  Future<void> setVolume(int playerId, double volume) async =>
+      volumes.add(volume);
 
   @override
   Future<void> setPlaybackSpeed(int playerId, double speed) async {}
@@ -150,6 +158,13 @@ void useVideoPlatform(VideoPlayerPlatform platform) {
 /// opens it; it only has to be a valid path on every OS (issue #2279).
 String tempVideoPath(String id) => p.join(Directory.systemTemp.path, '$id.mp4');
 
+/// The clips here are stand-ins the fake player never opens, so they need
+/// not exist: reading one's first byte is taken as done. Playback reads a
+/// linked file before it plays it (issue #5492).
+final standInVideoFilesOpen = videoFileProbeProvider.overrideWithValue(
+  (_) async {},
+);
+
 MediaItem video(String id) => MediaItem(
   id: id,
   mediaType: MediaType.video,
@@ -161,16 +176,21 @@ MediaItem video(String id) => MediaItem(
   updatedAt: DateTime.utc(2026, 7, 1),
 );
 
-/// Opens the viewer on one clip ('v1') played by a fresh [FakeVideoPlatform],
-/// initialized and ready, and returns the platform. [overrides] go on top of
-/// the harness's own.
+/// Opens the viewer on one clip ('v1'), or on [mediaList] at 'v1', played by
+/// a fresh [FakeVideoPlatform], initialized and ready, and returns the
+/// platform ([platform] when given). [overrides] go on top of the harness's
+/// own.
 Future<FakeVideoPlatform> pumpVideoViewer(
   WidgetTester tester,
   SharedPreferences prefs, {
   List<Override> overrides = const [],
+  List<MediaItem>? mediaList,
+  FakeVideoPlatform? platform,
+  Duration? initialVideoPosition,
+  String? focusSpeciesId,
 }) async {
-  final platform = FakeVideoPlatform();
-  useVideoPlatform(platform);
+  final player = platform ?? FakeVideoPlatform();
+  useVideoPlatform(player);
   await tester.runAsync(() async {
     await tester.pumpWidget(
       ProviderScope(
@@ -181,6 +201,7 @@ Future<FakeVideoPlatform> pumpVideoViewer(
               MediaSourceType.localFile: UnavailableVideoResolver(),
             }),
           ),
+          standInVideoFilesOpen,
           resolvedFilePathProvider.overrideWith(
             (ref, MediaItem arg) async => tempVideoPath('v1'),
           ),
@@ -190,16 +211,21 @@ Future<FakeVideoPlatform> pumpVideoViewer(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: MediaViewerPage(mediaList: [video('v1')], initialMediaId: 'v1'),
+          home: MediaViewerPage(
+            mediaList: mediaList ?? [video('v1')],
+            initialMediaId: 'v1',
+            initialVideoPosition: initialVideoPosition,
+            focusSpeciesId: focusSpeciesId,
+          ),
         ),
       ),
     );
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    platform.completeInitialization();
+    player.completeInitialization();
     await Future<void>.delayed(const Duration(milliseconds: 150));
     await tester.pump();
     await Future<void>.delayed(const Duration(milliseconds: 50));
     await tester.pump();
   });
-  return platform;
+  return player;
 }

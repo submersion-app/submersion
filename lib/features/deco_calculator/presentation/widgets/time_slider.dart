@@ -3,14 +3,17 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
+import 'package:submersion/shared/haptics/app_haptics.dart';
 
-/// Slider for adjusting bottom time (0-120 minutes).
+/// Slider for adjusting bottom time, from the shortest the depth allows
+/// ([calcMinTimeProvider]) to 120 minutes.
 class TimeSlider extends ConsumerWidget {
   const TimeSlider({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final time = ref.watch(calcTimeProvider);
+    final time = ref.watch(calcEffectiveTimeProvider);
+    final minTime = ref.watch(calcMinTimeProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -68,12 +71,17 @@ class TimeSlider extends ConsumerWidget {
             ),
             child: Slider(
               value: time.toDouble(),
-              min: 0,
+              min: minTime.toDouble(),
               max: 120,
-              divisions: 120,
-              onChanged: (value) {
-                ref.read(calcTimeProvider.notifier).state = value.toInt();
-              },
+              divisions: 120 - minTime,
+              onChanged: AppHaptics.of(context).slider(
+                (value) {
+                  ref.read(calcTimeProvider.notifier).state = value.round();
+                },
+                min: minTime.toDouble(),
+                max: 120,
+                stepped: true,
+              ),
             ),
           ),
         ),
@@ -83,7 +91,7 @@ class TimeSlider extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                context.l10n.decoCalculator_timeValueMin('0'),
+                context.l10n.decoCalculator_timeValueMin(minTime.toString()),
                 style: textTheme.labelSmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

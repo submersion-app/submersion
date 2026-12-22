@@ -9,8 +9,10 @@ import 'package:submersion/features/maps/presentation/pages/offline_maps_page.da
 import 'package:submersion/features/media/presentation/pages/media_sources_page.dart';
 import 'package:submersion/features/media/presentation/pages/network_sources_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/photos_videos_page.dart';
+import 'package:submersion/features/media_store/presentation/pages/offline_copies_page.dart';
 import 'package:submersion/features/media_store/presentation/pages/transfers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/data_tools_page.dart';
+import 'package:submersion/features/settings/presentation/pages/immich_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/import_options_page.dart';
 import 'package:submersion/features/settings/presentation/pages/cloud_sync_page.dart';
 import 'package:submersion/features/settings/presentation/pages/nearby_pair_page.dart';
@@ -86,12 +88,14 @@ Widget? dataPanePage(Uri location) {
     ['setup'] => SetUpDevicePage.fromUri(location),
     ['photos-media'] => const PhotosVideosPage(),
     ['photos-media', 'uploads'] => const TransfersPage(),
+    ['photos-media', 'offline'] => const OfflineCopiesPage(),
     ['media-sources'] => const MediaSourcesPage(),
     ['media-sources', 'network-sources'] => const NetworkSourcesPage(),
     ['marine-life-identification'] => const MarineLifeIdentificationPage(),
     // Hidden pending Adobe review; while it is, the route redirects to Media
     // Sources, so a push is left to the router.
     ['lightroom'] when lightroomUiEnabled => const LightroomSettingsPage(),
+    ['immich'] => const ImmichSettingsPage(),
     ['media-storage'] => const PhotosVideosPage(),
     ['media-storage', 'transfers'] => const TransfersPage(),
     ['connected-accounts'] => const ConnectedAccountsPage(),

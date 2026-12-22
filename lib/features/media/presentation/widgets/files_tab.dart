@@ -3,17 +3,23 @@ import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/media_file_types.dart';
-import 'package:submersion/features/media/domain/value_objects/matched_selection.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/providers/files_tab_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/file_review_pane.dart';
 import 'package:submersion/features/media/presentation/helpers/files_tab_staging.dart';
+import 'package:submersion/features/media/presentation/helpers/picked_media_links.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/helpers/offer_site_review_after_import.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/media/presentation/helpers/media_hold.dart';
+
+const _log = LoggerService('filesTab');
 
 /// Files tab in the photo picker.
 ///
@@ -47,10 +53,11 @@ class FilesTab extends ConsumerWidget {
   /// What this picker session attaches its files to, when it has an owner.
   ///
   /// A [DiveAttachTarget] backs the review pane's "add all to this dive"
-  /// action and makes turning auto-match off produce a usable selection
-  /// instead of an inert one: [FilesTabNotifier.commit] only persists files
-  /// sitting in [MatchedSelection.matched], so without a manual target a
-  /// photo the date matcher rejected had no route into the database.
+  /// action, and makes the commit button take the hand-picked files the date
+  /// matcher rejected to that dive: the user picked them on it (a folder
+  /// scan's stay out, see [FilesTabState.folderPaths]). Counting only the
+  /// matched files left an Android video whose time could not be placed
+  /// under a disabled "Link 0", seen but never saved (issue #5063).
   ///
   /// A [SiteAttachTarget] switches the tab out of dive mode entirely; see
   /// [_ownsEveryFile]. Null when the picker was opened with no owning entity
@@ -75,7 +82,12 @@ class FilesTab extends ConsumerWidget {
   /// one to offer.
   String? get _assignableDiveId => switch (target) {
     DiveAttachTarget(:final diveId) => diveId,
-    SiteAttachTarget() || EquipmentAttachTarget() || null => null,
+    SiteAttachTarget() ||
+    TripAttachTarget() ||
+    EquipmentAttachTarget() ||
+    DiveCenterAttachTarget() ||
+    UnplacedAttachTarget() ||
+    null => null,
   };
 
   // coverage:ignore-start
@@ -89,19 +101,83 @@ class FilesTab extends ConsumerWidget {
       return;
     }
     final container = ProviderScope.containerOf(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     // FileType.media admits both images and videos at the OS picker layer.
     // Their capture time is recovered by ExifExtractor (JPEG EXIF or the
-    // MP4/MOV mvhd) so both match dives; see class doc.
-    final result = await FilePicker.pickFiles(type: FileType.media);
+    // MP4/MOV mvhd) so both match dives; see class doc. The Android options
+    // report where each pick came from, so a photo the library holds is
+    // linked there rather than to the cache copy file_picker makes, which
+    // the OS may clear (issue #5400).
+    final result = await FilePicker.pickFiles(
+      type: FileType.media,
+      androidOptions: pickedMediaAndroidOptions,
+    );
     if (result.isEmpty) return;
+    // Looking each pick up in the library takes platform calls: the tab
+    // shows progress from here, not only once the metadata reads start. The
+    // notifier is shared and outlives this page, so the progress is cleared
+    // on every way out that does not reach staging, while this page is
+    // still up: once it is gone a newer picker session may be staging, and
+    // opening one clears what this one left.
+    final notifier = container.read(filesTabNotifierProvider.notifier)
+      ..setExtractionProgress(done: 0, total: result.length);
+    void clearProgress() => notifier.setExtractionProgress(done: 0, total: 0);
 
-    final paths = [for (final pf in result) ?pf.path];
+    final PickedGalleryLinks picks;
+    try {
+      picks = await linkPicksToGallery(
+        result,
+        link: container.read(pickedMediaGalleryLinkProvider),
+        alreadyLinkedIds: () => _galleryIdsOnDive(container),
+        // Without photo access a library pick can only keep its cache copy.
+        ensureAccess: () =>
+            ensurePhotoAccess(container.read(photoPickerServiceProvider)),
+      );
+    } catch (_) {
+      if (context.mounted) clearProgress();
+      rethrow;
+    }
+    if (!context.mounted) return;
+    if (picks.paths.isEmpty) clearProgress();
+    if (picks.alreadyLinked > 0) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.media_import_allAlreadyLinked(picks.alreadyLinked),
+          ),
+        ),
+      );
+    }
+    if (picks.paths.isEmpty) return;
     await stageFilesForReview(
       container,
-      paths,
+      picks.paths,
       target: target,
       isActive: () => context.mounted,
+      galleryAssetIds: picks.assetIds,
     );
+  }
+
+  /// The library assets the dive this session is on already links, as
+  /// this device knows them: what the Gallery tab leaves out, the Files tab
+  /// leaves out too. Empty with no dive, or when they cannot be read, which
+  /// only lets a duplicate through.
+  Future<Set<String>> _galleryIdsOnDive(ProviderContainer container) async {
+    final diveId = _assignableDiveId;
+    if (diveId == null) return const {};
+    try {
+      return await container
+          .read(linkedGalleryAssetsProvider)
+          .idsOnThisDevice(
+            await container
+                .read(mediaRepositoryProvider)
+                .getGalleryLinksForDive(diveId),
+          );
+    } on Object catch (error) {
+      _log.warning('Could not read the dive\'s linked photos', error: error);
+      return const {};
+    }
   }
 
   Future<void> _pickFolder(BuildContext context) async {
@@ -122,6 +198,7 @@ class FilesTab extends ConsumerWidget {
       paths,
       target: target,
       isActive: () => context.mounted,
+      folderPaths: paths.toSet(),
     );
   }
   // coverage:ignore-end
@@ -212,7 +289,7 @@ class FilesTab extends ConsumerWidget {
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: _committableCount(state) == 0
+                  onPressed: _committableCount(context, state) == 0
                       ? null
                       // coverage:ignore-start
                       : () => _commit(context, ref),
@@ -227,12 +304,34 @@ class FilesTab extends ConsumerWidget {
   }
 
   /// How many staged files [FilesTabNotifier.commit] would actually persist.
-  int _committableCount(FilesTabState state) => _ownsEveryFile
-      ? state.files.length
-      : state.match.totalFiles - state.match.unmatched.length;
+  ///
+  /// Opened from a dive, the hand-picked files the matcher could not place
+  /// count too: they go to the dive (issue #5063). In a sitting on that dive,
+  /// files matched to another dive do not: [FilesTabNotifier.heldRows] leaves
+  /// them out. With no owner, the unmatched files count once the Unmatched
+  /// group's chips send them to a site or keep them with no place: commit
+  /// persists every one of them then (issue #5235).
+  int _committableCount(BuildContext context, FilesTabState state) {
+    if (_ownsEveryFile) return state.files.length;
+    final diveId = _assignableDiveId;
+    final unplaced = switch (target) {
+      DiveAttachTarget() => state.unmatchedForTarget.length,
+      // commit() persists the unmatched files only to a site or with no
+      // place, so only those two targets count them.
+      null
+          when state.unmatchedTarget is SiteAttachTarget ||
+              state.unmatchedTarget is UnplacedAttachTarget =>
+        state.match.unmatched.length,
+      _ => 0,
+    };
+    if (diveId != null && MediaHoldScope.maybeOf(context) != null) {
+      return (state.match.matched[diveId]?.length ?? 0) + unplaced;
+    }
+    return state.match.totalFiles - state.match.unmatched.length + unplaced;
+  }
 
   String _commitLabel(BuildContext context, FilesTabState state) {
-    final count = _committableCount(state);
+    final count = _committableCount(context, state);
     // Only a site session names its destination; a gear session (issue
     // #3355) uses the plain label.
     return target is SiteAttachTarget
@@ -287,13 +386,50 @@ class FilesTab extends ConsumerWidget {
       navigator.pop();
       return;
     }
-    // commit() clears the staged state, so snapshot the dives first.
-    final diveIds = ref
-        .read(filesTabNotifierProvider)
-        .match
-        .matched
-        .keys
-        .toList();
+    // Opened from a trip's sitting (issue #1746): every file is the trip's
+    // own, held until Save.
+    final trip = target;
+    if (hold != null && trip is TripAttachTarget) {
+      final rows = await notifier.heldTripRows(trip.tripId);
+      hold([
+        for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
+      ]);
+      navigator.pop();
+      return;
+    }
+    // Opened from a sitting on a gear item (issue #4527, phase 3, plan 6):
+    // every file is the item's, or its check-in's, held until Save.
+    final gear = target;
+    if (hold != null && gear is EquipmentAttachTarget) {
+      final rows = await notifier.heldEquipmentRows(
+        gear.equipmentId,
+        observationId: gear.observationId,
+      );
+      hold([
+        for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
+      ]);
+      navigator.pop();
+      return;
+    }
+    // Opened from a sitting on a dive center (issue #1744): every file is
+    // the center's, linked, held until Save.
+    final center = target;
+    if (hold != null && center is DiveCenterAttachTarget) {
+      final rows = await notifier.heldDiveCenterRows(center.diveCenterId);
+      hold([
+        for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
+      ]);
+      navigator.pop();
+      return;
+    }
+    // commit() clears the staged state, so snapshot the dives first,
+    // including the target dive when it takes the unmatched files.
+    final staged = ref.read(filesTabNotifierProvider);
+    final diveIds = {
+      ...staged.match.matched.keys,
+      if (dive is DiveAttachTarget && staged.unmatchedForTarget.isNotEmpty)
+        dive.diveId,
+    }.toList();
     final created = await notifier.commit(target: target);
     if (!context.mounted) return;
     // Both snackbars go to the root messenger and so are enqueued before the

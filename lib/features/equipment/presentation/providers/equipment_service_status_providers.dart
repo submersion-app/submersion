@@ -30,10 +30,15 @@ final equipmentServiceStatusCacheProvider = FutureProvider.autoDispose<void>((
   await ref.read(equipmentServiceStatusRepositoryProvider).replaceAll({
     for (final e in evaluated)
       e.item.id: e.statuses.isEmpty
-          ? (severity: ServiceClockSeverity.ok.name, dueDate: null)
+          ? (
+              severity: ServiceClockSeverity.ok.name,
+              dueDate: null,
+              soonestDueDate: null,
+            )
           : (
               severity: e.statuses.first.severity.name,
               dueDate: e.statuses.first.dueDate?.millisecondsSinceEpoch,
+              soonestDueDate: soonestDueDateMs(e.statuses),
             ),
   }, computedAt: DateTime.now().millisecondsSinceEpoch);
 });

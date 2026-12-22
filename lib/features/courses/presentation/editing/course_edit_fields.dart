@@ -29,6 +29,8 @@ Course _with(
   Object? instructorName = _keep,
   Object? instructorNumber = _keep,
   Object? location = _keep,
+  Object? cost = _keep,
+  Object? costCurrency = _keep,
   String? notes,
 }) => Course(
   id: c.id,
@@ -42,6 +44,8 @@ Course _with(
   instructorNumber: _or<String>(instructorNumber, c.instructorNumber),
   certificationId: c.certificationId,
   location: _or<String>(location, c.location),
+  cost: _or<double>(cost, c.cost),
+  costCurrency: _or<String>(costCurrency, c.costCurrency),
   notes: notes ?? c.notes,
   createdAt: c.createdAt,
   updatedAt: c.updatedAt,
@@ -93,6 +97,23 @@ final courseLocationField = EditField<Course, String?>(
   read: (c) => c.location,
   write: (c, v) => _with(c, location: _orNone(v)),
   equals: _sameText,
+);
+
+/// What the diver paid for the course (issue #5912), in
+/// [courseCostCurrencyField]'s currency. Empty is no cost.
+final courseCostField = EditField<Course, double?>(
+  id: 'cost',
+  cardId: _details,
+  read: (c) => c.cost,
+  write: (c, v) => _with(c, cost: v),
+);
+
+/// The currency of [courseCostField]; null is the diver's default currency.
+final courseCostCurrencyField = EditField<Course, String?>(
+  id: 'costCurrency',
+  cardId: _details,
+  read: (c) => c.costCurrency,
+  write: (c, v) => _with(c, costCurrency: v),
 );
 
 /// The instructor: the buddy picked, and the name and number recorded. One

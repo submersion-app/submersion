@@ -1,3 +1,4 @@
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_color_overrides.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +32,7 @@ import 'package:submersion/features/dive_sites/domain/matching/site_match_sensit
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
@@ -45,6 +47,7 @@ import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dar
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/core/constants/o2_cell_unit.dart';
+import 'package:submersion/core/constants/profile_zoom_mode.dart';
 
 typedef Override = riverpod.Override;
 
@@ -52,6 +55,9 @@ typedef Override = riverpod.Override;
 class _MockSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
   _MockSettingsNotifier() : super(const AppSettings());
+
+  @override
+  Future<void> reload() async {}
 
   /// Already "loaded": the mock's state is supplied up front.
   @override
@@ -203,18 +209,30 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setDefaultCurrency(String currencyCode) async =>
       state = state.copyWith(defaultCurrency: currencyCode);
+
+  @override
+  Future<void> setPreferredCurrencyCodes(List<String> codes) async =>
+      state = state.copyWith(
+        preferredCurrencyCodes: normalizePreferredCurrencyCodes(codes),
+      );
+
   @override
   Future<void> setVisibilityScale({
-    required VisibilityScalePreset preset,
+    WaterType waterType = WaterType.salt,
+    required VisibilityScalePreset? preset,
     double? excellentM,
     double? goodM,
     double? moderateM,
-  }) async => state = state.copyWith(
-    visibilityScalePreset: preset,
-    visibilityScaleExcellentM: excellentM,
-    visibilityScaleGoodM: goodM,
-    visibilityScaleModerateM: moderateM,
-  );
+  }) async {
+    state = state.withVisibilityScale(
+      waterType: waterType,
+      preset: preset,
+      excellentM: excellentM,
+      goodM: goodM,
+      moderateM: moderateM,
+    );
+  }
+
   @override
   Future<void> setAltitudeUnit(AltitudeUnit unit) async =>
       state = state.copyWith(altitudeUnit: unit);
@@ -264,6 +282,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setApplyDefaultTankToImports(bool value) async =>
       state = state.copyWith(applyDefaultTankToImports: value);
   @override
+  Future<void> setSuggestRegulatorFromLastDive(bool value) async =>
+      state = state.copyWith(suggestRegulatorFromLastDive: value);
+  @override
   Future<void> setGfLow(int value) async =>
       state = state.copyWith(gfLow: value);
   @override
@@ -312,9 +333,11 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     required double setpointLow,
     required double setpointHigh,
     required double diluentModPpO2,
+    double? setpointSwitchDepth,
   }) async => state = state.copyWith(
     ccrSetpointLow: setpointLow,
     ccrSetpointHigh: setpointHigh,
+    ccrSetpointSwitchDepth: setpointSwitchDepth,
     ccrDiluentModPpO2: diluentModPpO2,
   );
   @override
@@ -361,25 +384,18 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   }
 
   @override
-  Future<void> setHomeCardEnabled(String cardId, bool enabled) async {
-    final hidden = {...state.hiddenHomeCards};
-    if (enabled) {
-      hidden.remove(cardId);
-    } else {
-      hidden.add(cardId);
-    }
-    state = state.copyWith(hiddenHomeCards: hidden);
-  }
-
-  @override
-  Future<void> setHomeCardOrder(List<String> order) async =>
-      state = state.copyWith(homeCardOrder: order);
-
-  @override
-  Future<void> resetHomeCards() async => state = state.copyWith(
-    homeCardOrder: const <String>[],
-    hiddenHomeCards: const <String>{},
+  Future<void> setHomePanelLayout({
+    required List<String> order,
+    required Set<String> hidden,
+  }) async => state = state.copyWith(
+    homePanelOrder: order,
+    hiddenHomePanels: hidden,
+    homeQuickActionsPlaced: true,
   );
+
+  @override
+  Future<void> setHiddenHomeKeyNumbers(Set<String> hidden) async =>
+      state = state.copyWith(hiddenHomeKeyNumbers: hidden);
 
   @override
   Future<void> setSafetyRuleEnabled(SafetyRuleId rule, bool enabled) async {
@@ -624,6 +640,12 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setMapStyle(MapStyle style) async =>
       state = state.copyWith(mapStyle: style);
   @override
+  Future<void> setMapSeamarks(bool value) async =>
+      state = state.copyWith(mapSeamarks: value);
+  @override
+  Future<void> setMapNoaaCharts(bool value) async =>
+      state = state.copyWith(mapNoaaCharts: value);
+  @override
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) async =>
       state = state.copyWith(siteMatchSensitivity: value);
   @override
@@ -663,6 +685,19 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowCountryFlags(bool value) async =>
       state = state.copyWith(showCountryFlags: value);
+  @override
+  Future<void> setShowDiveCountryFlags(bool value) async =>
+      state = state.copyWith(showDiveCountryFlags: value);
+  @override
+  Future<void> setShowBuddyCountryFlags(bool value) async =>
+      state = state.copyWith(showBuddyCountryFlags: value);
+  @override
+  Future<void> setShowTripCountryFlags(bool value) async =>
+      state = state.copyWith(showTripCountryFlags: value);
+
+  @override
+  Future<void> setShowDiveCenterCountryFlags(bool value) async =>
+      state = state.copyWith(showDiveCenterCountryFlags: value);
   @override
   Future<void> setTissueColorScheme(TissueColorScheme scheme) async =>
       state = state.copyWith(tissueColorScheme: scheme);
@@ -804,12 +839,24 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(defaultShowComputerRmv: value);
 
   @override
+  Future<void> setDefaultShowDecoZone(bool value) async =>
+      state = state.copyWith(defaultShowDecoZone: value);
+
+  @override
+  Future<void> setDefaultShowTrim(bool value) async =>
+      state = state.copyWith(defaultShowTrim: value);
+
+  @override
   Future<void> setO2CellUnit(O2CellUnit value) async =>
       state = state.copyWith(o2CellUnit: value);
 
   @override
   Future<void> setCounterdiffusionShowAll(bool value) async =>
       state = state.copyWith(counterdiffusionShowAll: value);
+
+  @override
+  Future<void> setHapticFeedbackEnabled(bool value) async =>
+      state = state.copyWith(hapticFeedbackEnabled: value);
 
   @override
   Future<void> setDefaultShowGtr(bool value) async =>
@@ -845,6 +892,13 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     List<DiveDetailSectionConfig> sections,
   ) async => state = state.copyWith(diveDetailSections: sections);
   @override
+  Future<void> reorderDiveDetailSections(
+    List<DiveDetailSectionConfig> sections,
+  ) async => state = state.copyWith(
+    diveDetailSections: sections,
+    diveDetailOrderCustomised: true,
+  );
+  @override
   Future<void> resetDiveDetailSections() async =>
       state = state.copyWith(clearDiveDetailSections: true);
   @override
@@ -874,6 +928,31 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(clearSiteDetailSections: true);
 
   @override
+  Future<void> setEquipmentDetailSections(
+    List<EquipmentDetailSectionConfig> sections,
+  ) async => state = state.copyWith(equipmentDetailSections: sections);
+
+  @override
+  Future<void> resetEquipmentDetailSections() async =>
+      state = state.copyWith(clearEquipmentDetailSections: true);
+
+  @override
+  Future<void> setDiveTypeOrder(List<String> ids) async =>
+      state = state.copyWith(diveTypeOrder: ids);
+
+  @override
+  Future<void> resetDiveTypeOrder() async =>
+      state = state.copyWith(clearDiveTypeOrder: true);
+
+  @override
+  Future<void> setDiveRoleOrder(List<String> ids) async =>
+      state = state.copyWith(diveRoleOrder: List.unmodifiable(ids));
+
+  @override
+  Future<void> resetDiveRoleOrder() async =>
+      state = state.copyWith(clearDiveRoleOrder: true);
+
+  @override
   Future<void> setSiteDetailLayout(DiveDetailLayout layout) async =>
       state = state.copyWith(siteDetailLayout: layout);
 
@@ -893,6 +972,19 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setProfileMetricsFollowViewport(bool value) async =>
       state = state.copyWith(profileMetricsFollowViewport: value);
+
+  @override
+  Future<void> setMarineLifeNamingLevel(String id) async =>
+      state = state.copyWith(marineLifeNamingLevel: id);
+
+  @override
+  Future<void> setProfileZoomMode(ProfileZoomMode mode) async =>
+      state = state.copyWith(
+        profileZoomTimeOnly: mode == ProfileZoomMode.timeOnly,
+        profileMetricsFollowViewport: mode == ProfileZoomMode.timeOnly
+            ? state.profileMetricsFollowViewport
+            : mode == ProfileZoomMode.keepOverlaysInView,
+      );
 
   @override
   Future<void> setPerdixOverlayEnabled(bool value) async =>

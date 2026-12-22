@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -768,6 +769,78 @@ void main() {
       },
     );
 
+    test('a file linked for a dive center target is a link', () async {
+      // A dive center's own photo (issue #1744): owned outright, and a link
+      // to the picked file, never a copy in the app's storage.
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      final a = _ef('/a.jpg');
+      notifier.setFiles([
+        a,
+      ], match: MatchedSelection(matched: const {}, unmatched: [a]));
+      final captured = <MediaItem>[];
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        return _saved('saved-1');
+      });
+
+      await notifier.commit(target: const DiveCenterAttachTarget('c1'));
+
+      final row = captured.single;
+      expect(row.diveCenterId, 'c1');
+      expect(row.diveId, isNull);
+      expect(row.siteId, isNull);
+      expect(row.equipmentId, isNull);
+      expect(row.sourceType, MediaSourceType.localFile);
+      expect(row.localPath, '/a.jpg');
+    });
+
+    test('a pick from the photo library is linked there (#5400)', () async {
+      // On Android the picked path is file_picker's cache copy, which the OS
+      // may clear: a pick the library holds is linked to its asset, the way
+      // the Gallery tab links it, so it is still there the next day.
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      const cachePath =
+          '/data/user/0/app.submersion/cache/file_picker/1733/VID_1.mp4';
+      final a = ExtractedFile(
+        sourcePath: cachePath,
+        file: File(cachePath),
+        metadata: MediaSourceMetadata(
+          mimeType: 'video/mp4',
+          takenAt: DateTime.utc(2024, 1, 1, 10),
+          durationSeconds: 106,
+        ),
+        galleryAssetId: '42',
+      );
+      notifier.setFiles(
+        [a],
+        match: MatchedSelection(
+          matched: {
+            'dive-1': [a],
+          },
+          unmatched: const [],
+        ),
+      );
+      final captured = <MediaItem>[];
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        return _saved('saved-1');
+      });
+
+      await notifier.commit(target: const DiveAttachTarget('dive-1'));
+
+      final row = captured.single;
+      expect(row.diveId, 'dive-1');
+      expect(row.sourceType, MediaSourceType.platformGallery);
+      expect(row.platformAssetId, '42');
+      expect(row.localPath, isNull);
+      expect(row.bookmarkRef, isNull);
+      expect(row.originalFilename, 'VID_1.mp4');
+      expect(row.mediaType, MediaType.video);
+      expect(row.durationSeconds, 106);
+      // No bookmark is minted for a file the row no longer points at.
+      verifyNever(mockPlatform.createBookmark(any));
+    });
+
     test('persists files the dive matcher rejected', () async {
       // The exact state from the issue: auto-match ran, matched no dive, and
       // parked everything in `unmatched`. Under the dive-keyed commit this
@@ -941,6 +1014,115 @@ void main() {
 
       expect(captured.map((m) => m.diveId), ['dive-a', 'dive-b']);
       expect(captured.map((m) => m.siteId), [null, null]);
+    });
+
+    // Issue #5063: picked on a dive, a file the matcher could not place is
+    // that dive's, instead of being skipped.
+    test('persists unmatched files against the opening dive', () async {
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      final a = _ef('/a.jpg');
+      final b = _ef('/b.jpg');
+      notifier.setFiles(
+        [a, b],
+        match: MatchedSelection(
+          matched: {
+            'dive-b': [a],
+          },
+          unmatched: [b],
+        ),
+      );
+
+      when(
+        mockPlatform.createBookmark(any),
+      ).thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
+      when(mockBookmarkStorage.write(any, any)).thenAnswer((_) async {});
+      final captured = <MediaItem>[];
+      var counter = 0;
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        counter += 1;
+        return _saved('saved-$counter');
+      });
+
+      await notifier.commit(target: const DiveAttachTarget('dive-a'));
+
+      expect(captured.map((m) => (m.originalFilename, m.diveId)), [
+        ('a.jpg', 'dive-b'),
+        ('b.jpg', 'dive-a'),
+      ]);
+    });
+
+    test('skips the unmatched files of a folder scan', () async {
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      final a = _ef('/a.jpg');
+      final b = _ef('/b.jpg');
+      notifier.setFiles(
+        [a, b],
+        match: MatchedSelection(
+          matched: {
+            'dive-a': [a],
+          },
+          unmatched: [b],
+        ),
+        folderPaths: {'/b.jpg'},
+      );
+
+      when(
+        mockPlatform.createBookmark(any),
+      ).thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
+      when(mockBookmarkStorage.write(any, any)).thenAnswer((_) async {});
+      final captured = <MediaItem>[];
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        return _saved('saved-${captured.length}');
+      });
+
+      await notifier.commit(target: const DiveAttachTarget('dive-a'));
+
+      expect(captured.map((m) => m.originalFilename), ['a.jpg']);
+    });
+
+    // One drop can hold a folder and loose files: only the loose ones were
+    // chosen for the dive.
+    test('takes a loose file to the dive but not a folder\'s', () async {
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      final scanned = _ef('/card/scanned.jpg');
+      final loose = _ef('/loose.mp4');
+      notifier.setFiles(
+        [scanned, loose],
+        match: MatchedSelection(matched: const {}, unmatched: [scanned, loose]),
+        folderPaths: {'/card/scanned.jpg'},
+      );
+
+      when(
+        mockPlatform.createBookmark(any),
+      ).thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
+      when(mockBookmarkStorage.write(any, any)).thenAnswer((_) async {});
+      final captured = <MediaItem>[];
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        return _saved('saved-${captured.length}');
+      });
+
+      await notifier.commit(target: const DiveAttachTarget('dive-a'));
+
+      expect(captured.map((m) => (m.originalFilename, m.diveId)), [
+        ('loose.mp4', 'dive-a'),
+      ]);
+    });
+
+    test('clearStagedFiles forgets which files a folder scan found', () {
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      notifier.setFiles(
+        [_ef('/a.jpg')],
+        match: MatchedSelection.empty(),
+        folderPaths: {'/a.jpg'},
+      );
+      expect(notifier.state.folderPaths, {'/a.jpg'});
+
+      notifier.clearStagedFiles();
+
+      expect(notifier.state.folderPaths, isEmpty);
     });
   });
 
@@ -1170,5 +1352,106 @@ void main() {
         DateTime.utc(2025, 12, 27, 11, 47),
       );
     });
+  });
+
+  // Issue #5122: with no owner, the unmatched files can go to one site or be
+  // kept with no place instead of being left out.
+  group('commit with an unmatched target', () {
+    late List<MediaItem> captured;
+
+    setUp(() {
+      when(
+        mockPlatform.createBookmark(any),
+      ).thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
+      when(mockBookmarkStorage.write(any, any)).thenAnswer((_) async {});
+      captured = [];
+      var counter = 0;
+      when(mockRepo.createMedia(any)).thenAnswer((invocation) async {
+        captured.add(invocation.positionalArguments.first as MediaItem);
+        counter += 1;
+        return _saved('saved-$counter');
+      });
+    });
+
+    void stage(FilesTabNotifier notifier) {
+      final matched = _ef(p.join(Directory.systemTemp.path, 'matched.jpg'));
+      final loose = _ef(p.join(Directory.systemTemp.path, 'loose.mp4'));
+      notifier.setFiles(
+        [matched, loose],
+        match: MatchedSelection(
+          matched: {
+            'd1': [matched],
+          },
+          unmatched: [loose],
+        ),
+      );
+    }
+
+    test('keeps the unmatched files retained with no links', () async {
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      stage(notifier);
+      notifier.setUnmatchedTarget(const UnplacedAttachTarget());
+
+      final created = await notifier.commit();
+
+      expect(created, hasLength(2));
+      final kept = captured.singleWhere((m) => m.diveId == null);
+      expect(kept.siteId, isNull);
+      expect(kept.equipmentId, isNull);
+      expect(kept.retainInLibrary, isTrue);
+      expect(
+        captured.singleWhere((m) => m.diveId == 'd1').retainInLibrary,
+        isFalse,
+      );
+    });
+
+    test('puts the unmatched files on the chosen site', () async {
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      stage(notifier);
+      notifier.setUnmatchedTarget(const SiteAttachTarget('site-1'));
+
+      await notifier.commit();
+
+      final placed = captured.singleWhere((m) => m.diveId == null);
+      expect(placed.siteId, 'site-1');
+      expect(placed.retainInLibrary, isFalse);
+    });
+
+    test('a new import starts with no choice for unmatched files', () {
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      stage(notifier);
+      notifier.setUnmatchedTarget(const UnplacedAttachTarget());
+
+      notifier.clearStagedFiles();
+
+      expect(container.read(filesTabNotifierProvider).unmatchedTarget, isNull);
+    });
+
+    test('clearing the choice leaves them out again', () async {
+      final notifier = container.read(filesTabNotifierProvider.notifier);
+      stage(notifier);
+      notifier
+        ..setUnmatchedTarget(const UnplacedAttachTarget())
+        ..setUnmatchedTarget(null);
+
+      final created = await notifier.commit();
+
+      expect(created, hasLength(1));
+      expect(captured.single.diveId, 'd1');
+    });
+
+    test(
+      'a dive session ignores it: the dive takes them (issue #5063)',
+      () async {
+        final notifier = container.read(filesTabNotifierProvider.notifier);
+        stage(notifier);
+        notifier.setUnmatchedTarget(const UnplacedAttachTarget());
+
+        await notifier.commit(target: const DiveAttachTarget('d1'));
+
+        expect(captured.map((m) => m.diveId), everyElement('d1'));
+        expect(captured.any((m) => m.retainInLibrary), isFalse);
+      },
+    );
   });
 }

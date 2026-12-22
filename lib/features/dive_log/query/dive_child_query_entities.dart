@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
@@ -33,6 +34,13 @@ QueryField _text(String subject, String key, String column) => QueryField(
   labelKey: 'query_${subject}_$key',
 );
 
+/// A cylinder's role as the app reads it: the stored name when this build
+/// knows it, else back gas ([TankRole.fromName]'s fallback).
+final _tankRoleSql =
+    "(CASE WHEN {r}.tank_role IN "
+    "(${TankRole.values.map((r) => "'${r.name}'").join(', ')}) "
+    "THEN {r}.tank_role ELSE '${TankRole.backGas.name}' END)";
+
 final tankQueryEntity = QueryEntity(
   subject: QuerySubject.tanks,
   table: 'dive_tanks',
@@ -54,6 +62,23 @@ final tankQueryEntity = QueryEntity(
       "CASE WHEN ${breathingTankSql('{r}')} THEN {r}.he_percent END",
       dimension: FieldDimension.percent,
       emptySql: '{r}.he_percent IS NULL',
+    ),
+    // What the cylinder was for (issue #5495), so `tanks[role = backGas and
+    // o2 > 21]` finds a nitrox dive and not an air dive with a nitrox deco
+    // bottle. Not limited to breathing gas: a suit inflation bottle's role is
+    // a fact about the dive even though its gas is not breathed. An empty or
+    // unknown role (a newer peer's) reads as back gas, as TankRole.fromName
+    // and the tank configuration classifier read it, so a cylinder the dive
+    // shows as back gas matches `role = backGas`. The role is never unset,
+    // so `:none` and `:any` are not offered.
+    QueryField(
+      key: 'role',
+      type: FieldType.enumName,
+      sql: _tankRoleSql,
+      emptySql: '0',
+      labelKey: 'query_tanks_role',
+      enumValues: [for (final role in TankRole.values) role.name],
+      ops: const {QueryOp.eq, QueryOp.neq, QueryOp.inList},
     ),
     _num(
       'tanks',

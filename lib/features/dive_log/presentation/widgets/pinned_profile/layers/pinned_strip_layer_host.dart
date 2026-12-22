@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/dive_detail_sections.dart';
@@ -17,11 +18,13 @@ import 'package:submersion/features/dive_log/presentation/providers/gas_analysis
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
+import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
-    show ChartSourceOverlay, DiveProfileChart;
+    show ChartSourceOverlay;
 import 'package:submersion/features/dive_log/presentation/widgets/photo_marker_layout.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_hidden_metrics.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/pinned_strip_layer_animator.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_input_memo.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_layer_data.dart';
@@ -72,6 +75,7 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
 
   /// The locale the style's tank names were made in.
   Locale? _styleLocale;
+  Map<String, String>? _tankTitles;
 
   /// What the inputs derive from the providers, kept while those values
   /// are, so unchanged inputs are the same objects and the data is reused.
@@ -116,17 +120,23 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
       settingsProvider.select((s) => s.profileMetricColors),
     );
     final locale = Localizations.localeOf(context);
+    // Named as every other screen of the dive names its cylinders.
+    final namer = CylinderNamer.watch(context, ref, widget.dive.tanks);
+    final tankTitles = {
+      for (final tank in widget.dive.tanks) tank.id: namer.titleWithGas(tank),
+    };
     final previous = _builtWith;
     if (previous != null &&
         _styleLocale == locale &&
+        mapEquals(_tankTitles, tankTitles) &&
         previous.palette.overrides == overrides &&
         previous.palette.temperatureAuto == theme.colorScheme.tertiary &&
         previous.brightness == theme.brightness &&
         previous.colorScheme == theme.colorScheme) {
       return previous;
     }
-    final l10n = context.l10n;
     _styleLocale = locale;
+    _tankTitles = tankTitles;
     return StripLayerStyle(
       palette: ProfileMetricPalette(
         overrides: overrides,
@@ -134,11 +144,8 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
       ),
       brightness: theme.brightness,
       colorScheme: theme.colorScheme,
-      // Named as the full chart's tooltip names a tank.
-      tankLabel: (tank, index) => DiveProfileChart.tankTooltipLabel(
-        tank,
-        DiveProfileChart.tankDefaultLabel(l10n, tank, index),
-      ),
+      tankLabel: (tank, index) =>
+          tankTitles[tank?.id] ?? namer.orphanTitle(index),
     );
   }
 
@@ -168,7 +175,6 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
     return StripLayerInputs(
       profile: profile,
       analysis: analysis,
-      sacScale: calculateSacNormalizationFactor(dive, analysis),
       // The chart's tank series, kept while its sources are: without the
       // estimates it is built afresh from the measured series every call.
       tanks: _tankSeries(id),
@@ -195,6 +201,12 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
         context.l10n.diveLog_legend_label_plan,
       ], () => plan?.copyWith(name: context.l10n.diveLog_legend_label_plan)),
       otherSources: _otherSources(id, sourceId),
+      species: watchSpeciesHighlight(
+        ref,
+        dive,
+        brightness: Theme.of(context).brightness,
+      ),
+      hiddenComputerMetrics: watchHiddenComputerMetrics(ref, id, analysis),
     );
   }
 

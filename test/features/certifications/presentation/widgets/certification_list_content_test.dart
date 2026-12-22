@@ -1237,10 +1237,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Each agency name appears three times: its tile's leading badge and
-      // credentials subtitle (pre-existing), plus the new group header.
-      expect(find.text('PADI'), findsNWidgets(3));
-      expect(find.text('SSI'), findsNWidgets(3));
+      // Each agency name appears twice: its tile's credentials subtitle and
+      // the group header. The tile leads with the logo, not a text badge
+      // (issue #5349).
+      expect(find.text('PADI'), findsNWidgets(2));
+      expect(find.text('SSI'), findsNWidgets(2));
       expect(find.text('Expired'), findsNothing);
     });
 

@@ -49,6 +49,7 @@ void main() {
     Future<String?> Function()? backupsDirectoryPath,
     Future<String> Function()? databasePath,
     Future<int> Function()? importedFileBytes,
+    Future<int> Function()? keptCopyBytes,
   }) {
     return StorageInventory(
       supportDirectory: () async => support,
@@ -70,20 +71,23 @@ void main() {
           networkImageDirectory ??
           () async => Directory(p.join(temporary.path, 'libCachedImageData')),
       importedFileBytes: importedFileBytes ?? () async => 0,
+      keptCopyBytes: keptCopyBytes,
     );
   }
 
   StorageCategory categoryFor(StorageInventory inventory, String id) =>
       inventory.categories.firstWhere((c) => c.id == id);
 
-  test('exposes exactly the fifteen documented categories', () {
+  test('exposes exactly the seventeen documented categories', () {
     marineLifeIdEnabled = false;
     addTearDown(resetMarineLifeIdEnabled);
     final ids = build().categories.map((c) => c.id).toList();
 
-    expect(ids, hasLength(15));
-    expect(ids.toSet(), hasLength(15), reason: 'ids must be unique');
+    expect(ids, hasLength(17));
+    expect(ids.toSet(), hasLength(17), reason: 'ids must be unique');
     expect(ids, contains(StorageCategoryId.database));
+    expect(ids, contains(StorageCategoryId.lakeTiles));
+    expect(ids, contains(StorageCategoryId.offlineLakes));
     expect(ids, contains(StorageCategoryId.exports));
     expect(ids, contains(StorageCategoryId.importedFiles));
   });
@@ -98,11 +102,11 @@ void main() {
       expect(ids, isNot(contains(StorageCategoryId.identificationCrops)));
     });
 
-    test('with the feature on there are seventeen, measuring the model and '
+    test('with the feature on there are nineteen, measuring the model and '
         'the crops', () async {
       marineLifeIdEnabled = true;
       final inventory = build();
-      expect(inventory.categories, hasLength(17));
+      expect(inventory.categories, hasLength(19));
       await writeFile(
         p.join(support.path, 'species_id', 'pack', '1', 'detector.bin'),
         700,
@@ -446,6 +450,29 @@ void main() {
       );
     });
 
+    test('measures the lake tiles and the offline lakes (#1511)', () async {
+      await writeFile(
+        p.join(osCache.path, 'Submersion', 'lake_tiles', 'ch-a', 'r', '1'),
+        300,
+      );
+      final kept = p.join(support.path, 'Submersion');
+      await writeFile(p.join(kept, 'lake_offline', 'ch-a-r.pmtiles'), 5000);
+      await writeFile(p.join(kept, 'lake_pack', 'manifest.json'), 40);
+
+      final inventory = build(location: phoneLocation(osCache));
+
+      // The kept coverage counts with the tiles: no diver downloaded it as
+      // an offline lake.
+      expect(
+        await categoryFor(inventory, StorageCategoryId.lakeTiles).measure(),
+        340,
+      );
+      expect(
+        await categoryFor(inventory, StorageCategoryId.offlineLakes).measure(),
+        5000,
+      );
+    });
+
     test('the temporary row does not count the caches', () async {
       // On a phone the temp directory and the cache directory are the same
       // place, so the caches sit under the root this row walks.
@@ -482,4 +509,23 @@ void main() {
       );
     },
   );
+
+  test('offline copies are a media cache category measured from the index '
+      '(issue #5443)', () async {
+    final inventory = build(keptCopyBytes: () async => 1234);
+
+    final offline = inventory.categories.singleWhere(
+      (c) => c.id == StorageCategoryId.offlineCopies,
+    );
+
+    expect(offline.group, StorageGroup.mediaCache);
+    expect(await offline.measure(), 1234);
+  });
+
+  test('with nothing to keep there is no offline copies category', () {
+    expect(
+      build().categories.map((c) => c.id),
+      isNot(contains(StorageCategoryId.offlineCopies)),
+    );
+  });
 }

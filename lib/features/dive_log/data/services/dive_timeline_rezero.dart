@@ -1,15 +1,19 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
+import 'package:submersion/features/dive_log/data/services/consolidation_sighting_times.dart';
 
 /// Makes the moment [offset] seconds along [diveId]'s timeline its new zero.
 ///
 /// Everything on the timeline moves back by [offset] together, so the
 /// remaining strands stay aligned with one another and each of their recorded
-/// offsets stays true, and a photo stays at its moment. Run after any departing
+/// offsets stays true, and a photo, a sighting and a scenario's branch point
+/// stay at their moment. Run after any departing
 /// source's rows are gone, inside the caller's transaction.
 Future<void> rezeroDiveTimeline({
   required AppDatabase db,
@@ -60,7 +64,16 @@ Future<void> rezeroDiveTimeline({
   }
   final pinned =
       await (db.select(db.media)..where(
-            (t) => t.diveId.equals(diveId) & t.manualElapsedSeconds.isNotNull(),
+            (t) =>
+                existsQuery(
+                  db.selectOnly(db.mediaOwnerLinks)
+                    ..addColumns([db.mediaOwnerLinks.id])
+                    ..where(
+                      db.mediaOwnerLinks.mediaId.equalsExp(t.id) &
+                          db.mediaOwnerLinks.diveId.equals(diveId),
+                    ),
+                ) &
+                t.manualElapsedSeconds.isNotNull(),
           ))
           .get();
   for (final row in pinned) {
@@ -93,6 +106,43 @@ Future<void> rezeroDiveTimeline({
     );
     await sync.markRecordPending(
       entityType: 'mediaEnrichment',
+      recordId: row.id,
+      localUpdatedAt: now,
+    );
+  }
+  // What the diver placed on the timeline moves with it too: a timed
+  // sighting (issue #5092) and a Dive Lab scenario's branch point are read
+  // against the profile's time axis. Neither goes before the new start, as
+  // a combine shifting a sighting onto its target never does.
+  final timed = await (db.select(
+    db.sightings,
+  )..where((t) => t.diveId.equals(diveId) & t.seenAtSeconds.isNotNull())).get();
+  for (final row in timed) {
+    await (db.update(db.sightings)..where((t) => t.id.equals(row.id))).write(
+      SightingsCompanion(
+        seenAtSeconds: Value(shiftedSightingTime(row.seenAtSeconds, -offset)),
+      ),
+    );
+    await sync.markRecordPending(
+      entityType: 'sightings',
+      recordId: row.id,
+      localUpdatedAt: now,
+    );
+  }
+  final scenarios = await (db.select(
+    db.diveScenarios,
+  )..where((t) => t.diveId.equals(diveId))).get();
+  for (final row in scenarios) {
+    await (db.update(
+      db.diveScenarios,
+    )..where((t) => t.id.equals(row.id))).write(
+      DiveScenariosCompanion(
+        branchSeconds: Value(math.max(0, row.branchSeconds - offset)),
+        updatedAt: Value(now),
+      ),
+    );
+    await sync.markRecordPending(
+      entityType: 'diveScenarios',
       recordId: row.id,
       localUpdatedAt: now,
     );

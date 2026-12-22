@@ -9,7 +9,7 @@ import 'package:submersion/features/dive_log/domain/services/unreadable_series_e
 import 'package:submersion/features/import_wizard/data/adapters/suunto_buddy_writer.dart';
 import 'package:submersion/features/import_wizard/data/adapters/suunto_cloud_adapter.dart';
 import 'package:submersion/features/import_wizard/data/adapters/suunto_journal_writer.dart';
-import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/import_wizard/data/adapters/suunto_route_writer.dart';
 import 'package:submersion/features/import_wizard/domain/models/duplicate_action.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_bundle.dart';
@@ -42,7 +42,7 @@ class _RecordingJournalWriter implements SuuntoJournalWriter {
     String diveId,
     SuuntoParsedDive parsed,
     String diverId, {
-    required VisibilityScale scale,
+    required VisibilityScales scales,
   }) async {
     attached.add((diveId, parsed, diverId));
   }

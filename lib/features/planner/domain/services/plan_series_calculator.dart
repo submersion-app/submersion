@@ -1,14 +1,23 @@
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/diving_day_run.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/entities/series_follow.dart';
+import 'package:submersion/features/planner/domain/services/esot_issue.dart';
 import 'package:submersion/features/planner/domain/services/logged_dive_chain.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_state_outcome.dart';
 
-/// How long a dive's OTU counts towards a later dive: the daily limit.
+/// How long a dive's OTU is carried into a later dive's own figure.
 const otuCarryWindow = Duration(hours: 24);
 
 /// One dive of a series as computed: its inputs with everything the earlier
@@ -46,6 +55,11 @@ class SeriesDiveResult {
   /// The OTU of this dive alone: as dived, else as planned.
   double get ownOtu =>
       actual?.followed.otu ?? outcome.otuTotal - (state.initialOtu ?? 0);
+
+  /// The ESOT (DMAC 35) of this dive alone: as dived, else as planned.
+  double get ownEsot =>
+      actual?.esotStatus?.esot ??
+      outcome.esotTotal - (state.initialEsot?.dose ?? 0);
 }
 
 /// A surface interval shorter than this is flagged.
@@ -189,7 +203,16 @@ DivePlanState carriedState(
     startDateTime: timing.start,
     clearStartDateTime: timing.start == null,
   );
-  final otu = _carriedOtu(index, timing.interval, earlier, follow);
+  final carry = _carriedOtu(
+    index,
+    timing.interval,
+    earlier,
+    follow,
+    day: timing.start == null ? null : _day(timing.start!),
+  );
+  final otu = carry.otu;
+  final run = _otuRun(timing.start, otu, earlier, follow);
+  final esot = _carriedEsot(index, timing, earlier, follow);
 
   if (index == 0 && follow == null) return timed;
   if (index == 0) {
@@ -200,6 +223,12 @@ DivePlanState carriedState(
       clearInitialTissueState: tissues == null,
       initialCns: follow.endCns,
       initialOtu: otu,
+      initialOtuRunDays: run?.days ?? 1,
+      initialOtuRunPrior: run?.prior ?? 0,
+      initialOtuEarlierDays: carry.earlierDays,
+      initialEsot: esot.dose,
+      initialEsotRun: esot.run,
+      clearInitialEsotRun: esot.run == null,
       tanks: followedTankPressures(
         dive.state.tanks,
         follow,
@@ -242,9 +271,183 @@ DivePlanState carriedState(
         : environmentForPlan(previous.state),
     initialCns: actual?.endCns ?? previous.outcome.cnsEnd,
     initialOtu: otu,
+    initialOtuRunDays: run?.days ?? 1,
+    initialOtuRunPrior: run?.prior ?? 0,
+    initialOtuEarlierDays: carry.earlierDays,
+    initialEsot: esot.dose,
+    initialEsotRun: esot.run,
+    clearInitialEsotRun: esot.run == null,
     tanks: tanks,
   );
 }
+
+/// The ESOT (DMAC 35) the dive at [index] starts with (#5254): the dose the
+/// dive before it (or the followed dive) surfaced with, recovered over the
+/// interval, and the run of diving days read for the dive's day. A dive
+/// that has been dived carries what its log says. Without a start there is
+/// no calendar, so no run: the dose alone carries.
+({EsotDose dose, EsotRun? run}) _carriedEsot(
+  int index,
+  ({Duration interval, DateTime? start}) timing,
+  List<SeriesDiveResult> earlier,
+  SeriesFollow? follow,
+) {
+  EsotDose before;
+  EsotRun? run;
+  if (index == 0) {
+    final status = follow?.esotStatus;
+    before = status?.end ?? _loggedEsot(follow);
+    run = status?.run;
+  } else {
+    final previous = earlier[index - 1];
+    final logged = previous.actual?.esotStatus;
+    if (logged != null) {
+      before = logged.end;
+      run = logged.run;
+    } else {
+      final state = previous.state;
+      final rebreather = state.mode != PlanMode.oc;
+      final airOnly = esotAirOnly(state.mode, state.tanks);
+      before = (state.initialEsot ?? EsotDose.zero).plusDive(
+        esot: previous.ownEsot,
+        exposure: Duration(seconds: previous.runtimeSeconds),
+        rebreather: rebreather,
+      );
+      final from = state.startDateTime;
+      if (from != null) {
+        final to = from.add(Duration(seconds: previous.runtimeSeconds));
+        var dived = state.initialEsotRun ?? EsotRun.empty;
+        for (
+          var day = _day(from);
+          !day.isAfter(lastDayOfDive(from, to));
+          day = _nextDay(day)
+        ) {
+          dived = dived.withDive(
+            day: day,
+            counted: !airOnly,
+            endDose: before.dose,
+            rebreather: rebreather,
+          );
+        }
+        run = dived;
+      }
+    }
+  }
+  final start = timing.start;
+  return (
+    dose: before.afterInterval(timing.interval),
+    run: start == null || run == null ? null : run.asOf(_day(start)),
+  );
+}
+
+/// The run of consecutive diving days the dive starting at [start] joins
+/// (#5215): its days, and the OTU of its earlier dives beyond [carried], the
+/// part the 24-hour carry already holds. Null without a [start]: with no
+/// calendar there are no days to count.
+({int days, double prior})? _otuRun(
+  DateTime? start,
+  double carried,
+  List<SeriesDiveResult> earlier,
+  SeriesFollow? follow,
+) {
+  if (start == null) return null;
+  final dives = <({DateTime start, DateTime end, double otu})>[];
+  final marked = <DateTime>{};
+  void markDays(DateTime first, DateTime last) {
+    for (var d = _day(first); !d.isAfter(last); d = _nextDay(d)) {
+      marked.add(d);
+    }
+  }
+
+  void mark(DateTime from, DateTime to) =>
+      markDays(from, lastDayOfDive(from, to));
+
+  final followedRun = follow?.otuRun;
+  if (follow != null && followedRun != null) {
+    // The logged run ends on the day the followed dive started, as
+    // otuRunProvider counts it; one across midnight marks the next day too.
+    // Day by day when known, so a later window can leave the oldest out.
+    final followed = follow.followed;
+    final last = _day(followed.start);
+    final first = DateTime.utc(
+      last.year,
+      last.month,
+      last.day - (followedRun.days - 1),
+    );
+    markDays(first, lastDayOfDive(followed.start, followed.end));
+    final perDay = followedRun.perDay;
+    if (perDay.length == followedRun.days) {
+      for (final (i, otu) in perDay.indexed) {
+        final day = DateTime.utc(first.year, first.month, first.day + i);
+        dives.add((start: day, end: day, otu: otu));
+      }
+    } else {
+      dives.add((start: last, end: last, otu: followedRun.otu));
+    }
+  } else if (follow != null) {
+    for (final logged in follow.loggedDives) {
+      mark(logged.start, logged.end);
+      dives.add((start: logged.start, end: logged.end, otu: logged.otu ?? 0));
+    }
+  }
+  for (final result in earlier) {
+    final from = result.state.startDateTime;
+    if (from == null) continue;
+    final to = from.add(Duration(seconds: result.runtimeSeconds));
+    mark(from, to);
+    dives.add((start: from, end: to, otu: result.ownOtu));
+  }
+
+  var first = _day(start);
+  var days = 1;
+  while (days < OtuRun.maxDays) {
+    final previous = DateTime.utc(first.year, first.month, first.day - 1);
+    if (!marked.contains(previous)) break;
+    first = previous;
+    days++;
+  }
+  var total = 0.0;
+  for (final dive in dives) {
+    if (!lastDayOfDive(dive.start, dive.end).isBefore(first)) {
+      total += dive.otu;
+    }
+  }
+  final prior = total - carried;
+  return (days: days, prior: prior < 0 ? 0.0 : prior);
+}
+
+/// The dose the followed dive surfaced with, from the logged dives of
+/// [follow] alone, for when its own ESOT status could not be read. A dive
+/// whose ESOT is not known makes the dose a minimum. No run is read from them.
+EsotDose _loggedEsot(SeriesFollow? follow) {
+  if (follow == null) return EsotDose.zero;
+  final logged = follow.loggedDives;
+  final status = esotStatusFor(
+    dives: [
+      for (final dive in logged)
+        EsotDive(
+          id: dive.id,
+          entry: dive.start,
+          exit: dive.end,
+          esot: dive.esot ?? 0,
+          // Not analysed: unknown. Analysed: what its analysis read, a
+          // gauge dive staying unknown and a loop a rebreather.
+          gas: dive.esot == null
+              ? EsotGas.unknown
+              : dive.esotGas ?? EsotGas.enriched,
+        ),
+    ],
+    diveId: follow.followed.id,
+    // The logged dives reach back to a 48-hour gap, so nothing before them
+    // carries in.
+    windowStart: logged.first.start.subtract(const Duration(days: 1)),
+  );
+  return status?.end ?? EsotDose.zero;
+}
+
+DateTime _day(DateTime t) => DateTime.utc(t.year, t.month, t.day);
+
+DateTime _nextDay(DateTime d) => DateTime.utc(d.year, d.month, d.day + 1);
 
 /// [tank] as a later dive starts it. It carries what was left in its source
 /// tank only while that is the same tank, the same size and gas. A linked
@@ -321,13 +524,21 @@ DateTime? previousEnd(
 /// included, that ended less than [otuCarryWindow] before the dive at
 /// [index] starts, [interval] after the one before it. Times run from the
 /// first planned dive's start; each dive starts its surface interval after
-/// the one before ends, as settled in [earlier].
-double _carriedOtu(
+/// the one before ends, as settled in [earlier]. earlierDays is the part of
+/// it from dives that ended on a calendar day before [day], the dive's own.
+({double otu, double earlierDays}) _carriedOtu(
   int index,
   Duration interval,
   List<SeriesDiveResult> earlier,
-  SeriesFollow? follow,
-) {
+  SeriesFollow? follow, {
+  DateTime? day,
+}) {
+  bool beforeDay(DateTime? from, DateTime? to) =>
+      day != null &&
+      from != null &&
+      to != null &&
+      lastDayOfDive(from, to).isBefore(day);
+
   final ends = <int>[];
   var clock = 0;
   for (var j = 0; j < index; j++) {
@@ -338,6 +549,7 @@ double _carriedOtu(
   final start = index == 0 ? 0 : clock + interval.inSeconds;
 
   var otu = 0.0;
+  var earlierDays = 0.0;
   if (follow != null) {
     // The first planned dive starts its interval when the followed dive ends.
     final followedEnd = follow.followed.end;
@@ -347,14 +559,19 @@ double _carriedOtu(
     for (final logged in follow.loggedDives) {
       final sinceEnd =
           start + firstStart + followedEnd.difference(logged.end).inSeconds;
-      if (sinceEnd < otuCarryWindow.inSeconds) otu += logged.otu ?? 0;
+      if (sinceEnd >= otuCarryWindow.inSeconds) continue;
+      otu += logged.otu ?? 0;
+      if (beforeDay(logged.start, logged.end)) earlierDays += logged.otu ?? 0;
     }
   }
   for (var j = 0; j < index; j++) {
     if (start - ends[j] >= otuCarryWindow.inSeconds) continue;
     otu += earlier[j].ownOtu;
+    final from = earlier[j].state.startDateTime;
+    final to = from?.add(Duration(seconds: earlier[j].runtimeSeconds));
+    if (beforeDay(from, to)) earlierDays += earlier[j].ownOtu;
   }
-  return otu;
+  return (otu: otu, earlierDays: earlierDays);
 }
 
 /// What was left in each of [tanks] after the dive was dived, from the logged

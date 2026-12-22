@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 
 void main() {
   final taken = DateTime.utc(2024, 5, 1, 10);
@@ -148,6 +149,33 @@ void main() {
       );
     });
 
+    test('the media document carries tripId (issue #1746)', () {
+      expect(
+        mediaDocument(signature().copyWith(tripId: 't1'))['trip_id'],
+        't1',
+      );
+    });
+
+    // Issue #5272: a photo can be on several records; dive_id stays its
+    // first dive.
+    test('the media document lists every record the photo is on', () {
+      final m = mediaDocument(
+        signature().copyWith(
+          owners: const MediaOwners([
+            MediaOwnerRef(MediaOwnerKind.dive, 'd1'),
+            MediaOwnerRef(MediaOwnerKind.site, 's1'),
+            MediaOwnerRef(MediaOwnerKind.dive, 'd2'),
+          ]),
+        ),
+      );
+      expect(m['owners'], [
+        {'kind': 'dive', 'id': 'd1'},
+        {'kind': 'site', 'id': 's1'},
+        {'kind': 'dive', 'id': 'd2'},
+      ]);
+      expect(m['dive_id'], 'd1');
+    });
+
     test('media documents never carry imageData', () {
       final m = mediaDocument(signature());
       expect(m.keys, isNot(contains('imageData')));
@@ -174,6 +202,8 @@ void main() {
           name: 'Blue Hole',
           country: 'Belize',
           location: GeoPoint(17.3, -87.5),
+          altitude: 450,
+          waterType: WaterType.fresh,
         ),
         trip: Trip(
           id: 'trip-1',
@@ -207,7 +237,13 @@ void main() {
         'region': null,
         'latitude': 17.3,
         'longitude': -87.5,
+        'altitude_m': 450.0,
+        'water_type': 'fresh',
       });
+      // The dive's own keys stay its own values (issue #5040): the site's
+      // are read through, and an agent writing them back would pin them.
+      expect(doc['altitude_m'], isNull);
+      expect(doc['water_type'], isNull);
       expect(doc['trip'], {'id': 'trip-1', 'name': 'Belize 2024'});
       expect(doc['dive_center'], {'id': 'c1', 'name': 'Reef Divers'});
       final weight = diveWeightDocument(linked.weights.single);

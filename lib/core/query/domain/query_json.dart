@@ -31,13 +31,21 @@ Map<String, Object?> _node(QueryNode n) => switch (n) {
 };
 
 Map<String, Object?> _value(QueryValue v) => switch (v) {
-  NumberValue(:final value, :final typedUnit, :final grain, :final shown) => {
-    'k': 'num',
-    'v': value,
-    if (typedUnit != null) 'u': typedUnit.name,
-    'g': ?grain,
-    's': ?shown,
-  },
+  NumberValue(
+    :final value,
+    :final typedUnit,
+    :final grain,
+    :final shown,
+    :final belowGrain,
+  ) =>
+    {
+      'k': 'num',
+      'v': value,
+      if (typedUnit != null) 'u': typedUnit.name,
+      'g': ?grain,
+      's': ?shown,
+      'gb': ?belowGrain,
+    },
   StringValue(:final value) => {'k': 'str', 'v': value},
   BoolValue(:final value) => {'k': 'bool', 'v': value},
   EnumValue(:final name, :final label) => {
@@ -132,6 +140,12 @@ QueryValue _readValue(Map<String, Object?> m) {
       if (shown != null && (shown is! num || !shown.isFinite)) {
         throw const QueryJsonException('bad shown number');
       }
+      // Absent before issue #5214, and for every band that is as wide below
+      // its value as above. A width like 'g', and only beside one.
+      final gb = m['gb'];
+      if (gb != null && (g == null || gb is! num || !gb.isFinite || gb <= 0)) {
+        throw const QueryJsonException('bad number lower grain');
+      }
       return NumberValue(
         v.toDouble(),
         u == null
@@ -142,6 +156,7 @@ QueryValue _readValue(Map<String, Object?> m) {
               ),
         grain: (g as num?)?.toDouble(),
         shown: (shown as num?)?.toDouble(),
+        belowGrain: (gb as num?)?.toDouble(),
       );
     case 'str':
       return StringValue(_str(m['v']));

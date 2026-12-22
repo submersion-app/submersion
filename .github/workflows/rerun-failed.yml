@@ -1,0 +1,69 @@
+name: Re-run failed CI
+
+# Lets a pull request's author, or anyone with triage access or higher,
+# re-run the failed jobs on the PR's head commit by commenting
+# `/rerun-failed` (issue #5926). Contributors who work from a fork cannot
+# re-run a job themselves: GitHub wants write access, so a job that failed
+# for an infrastructure reason used to cost an empty commit and a full
+# 45 to 60 minute CI run. The rules (who, which runs, the limit of three
+# re-runs per run) live in scripts/bots/rerun_failed_ci.py, which Script
+# Tests in ci.yaml unit-tests together with the shape of this file.
+#
+# issue_comment always runs this file and the script as they exist on main,
+# so a pull request cannot edit the gate that judges it. That makes the
+# write token safe here only because this job never checks out or executes
+# PR code: the checkout below is main's scripts/ folder, every PR field
+# reaches the script through env vars as data, and the comment's text is not
+# passed at all (the script reads it by comment id). Keep it that way. One
+# consequence: the PR that adds this file cannot exercise it before merging.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  actions: write
+  contents: read
+  # The reply and reaction go through the Issues endpoints; like
+  # artifact-links.yml, grant issues: write so they cannot 403.
+  issues: write
+  pull-requests: write
+
+concurrency:
+  # One handler per PR at a time, so two quick comments do not race on the
+  # same runs. A running handler is never cancelled, but GitHub keeps only
+  # one pending run per group: a burst of comments can drop the middle ones
+  # unanswered, and the last one still re-runs whatever has failed.
+  group: rerun-failed-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  rerun-failed:
+    name: Re-run failed CI
+    # A cheap first filter so ordinary comments start no runner; the script
+    # re-checks the exact rule (the trimmed first line is the command). Like
+    # startsWith, which ignores case, the script's check ignores case too.
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/rerun-failed')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # No checkout target: under issue_comment the default is main. Never
+      # point this at the PR head; that would run untrusted code with this
+      # token.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Re-run the failed jobs and reply
+        # Untrusted fields reach the script only through env vars, never
+        # through expression interpolation inside the shell text. The comment
+        # body is not passed: Linux caps one env string at 128 KiB, so the
+        # script fetches it by id.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENTER: ${{ github.event.comment.user.login }}
+        run: python3 scripts/bots/rerun_failed_ci.py

@@ -177,6 +177,16 @@ class _SiteImportPageState extends ConsumerState<SiteImportPage> {
                       _onSearch();
                     },
                   ),
+                  // The search also finds the seas inside it (#4990): the
+                  // Adriatic, the Aegean and the rest.
+                  _QuickSearchChip(
+                    label:
+                        context.l10n.diveSites_import_quickSearch_mediterranean,
+                    onTap: () {
+                      _searchController.text = 'Mediterranean';
+                      _onSearch();
+                    },
+                  ),
                   _QuickSearchChip(
                     label: context.l10n.diveSites_import_quickSearch_thailand,
                     onTap: () {

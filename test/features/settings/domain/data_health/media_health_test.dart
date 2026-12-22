@@ -6,21 +6,33 @@ void main() {
   MediaHealthInputs inputs({
     bool storeAttachedHere = true,
     bool storeAnnounced = true,
-    bool lightroomConnected = false,
+    bool photoServiceConnected = false,
     int mediaSetupItems = 0,
-    int lightroomSetupItems = 0,
+    int photoServiceSetupItems = 0,
     bool transfersWaitingWithReason = false,
     bool storeUnreachable = false,
     String? storeLabel,
+    int subscriptionCount = 0,
+    String? subscriptionNeedingPassword,
+    String? subscriptionFailing,
+    int immichSetupItems = 0,
+    String? immichKeyRejected,
+    String? immichFailing,
   }) => MediaHealthInputs(
     storeAttachedHere: storeAttachedHere,
     storeAnnounced: storeAnnounced,
-    lightroomConnected: lightroomConnected,
+    photoServiceConnected: photoServiceConnected,
     storeSetupItems: mediaSetupItems,
-    lightroomSetupItems: lightroomSetupItems,
+    photoServiceSetupItems: photoServiceSetupItems,
     transfersWaitingWithReason: transfersWaitingWithReason,
     storeUnreachable: storeUnreachable,
     storeLabel: storeLabel,
+    subscriptionCount: subscriptionCount,
+    subscriptionNeedingPassword: subscriptionNeedingPassword,
+    subscriptionFailing: subscriptionFailing,
+    immichSetupItems: immichSetupItems,
+    immichKeyRejected: immichKeyRejected,
+    immichFailing: immichFailing,
   );
 
   void expectHealth(FeatureHealth h, HealthLevel level, HealthReason reason) {
@@ -60,7 +72,7 @@ void main() {
         inputs(
           storeAttachedHere: false,
           storeAnnounced: false,
-          lightroomConnected: false,
+          photoServiceConnected: false,
           mediaSetupItems: 1,
         ),
       ),
@@ -83,7 +95,7 @@ void main() {
         inputs(
           storeAttachedHere: false,
           storeAnnounced: false,
-          lightroomConnected: true,
+          photoServiceConnected: true,
         ),
       ),
       HealthLevel.healthy,
@@ -110,7 +122,7 @@ void main() {
   group('findings (#4561)', () {
     test('store and Lightroom setup items each get their own finding', () {
       final h = evaluateMediaHealth(
-        inputs(mediaSetupItems: 1, lightroomSetupItems: 1),
+        inputs(mediaSetupItems: 1, photoServiceSetupItems: 1),
       );
       expectHealth(h, HealthLevel.attention, HealthReason.mediaFinishSetup);
       expect(
@@ -127,11 +139,59 @@ void main() {
         inputs(
           storeAttachedHere: false,
           storeAnnounced: false,
-          lightroomSetupItems: 1,
+          photoServiceSetupItems: 1,
         ),
       );
       expectHealth(h, HealthLevel.attention, HealthReason.mediaFinishSetup);
       expect(h.findings.single.subjectId, mediaSetupLightroom);
+    });
+
+    test('an Immich sign-in is its own finding, apart from Lightroom', () {
+      final h = evaluateMediaHealth(
+        inputs(
+          storeAttachedHere: false,
+          storeAnnounced: false,
+          photoServiceSetupItems: 1,
+          immichSetupItems: 1,
+        ),
+      );
+      expectHealth(h, HealthLevel.attention, HealthReason.mediaFinishSetup);
+      expect(
+        [for (final f in h.findings) (f.reason, f.subjectId)],
+        [
+          (HealthReason.mediaFinishSetup, mediaSetupLightroom),
+          (HealthReason.mediaFinishSetup, mediaSetupImmich),
+        ],
+      );
+    });
+
+    test("an Immich server's refused key and failed check need attention, "
+        'named', () {
+      final h = evaluateMediaHealth(
+        inputs(
+          storeAttachedHere: false,
+          storeAnnounced: false,
+          photoServiceConnected: true,
+          immichKeyRejected: 'photos.example.test',
+          immichFailing: 'other.test',
+        ),
+      );
+      expectHealth(
+        h,
+        HealthLevel.attention,
+        HealthReason.mediaImmichKeyRejected,
+      );
+      expect(
+        [for (final f in h.findings) (f.reason, f.subjectId, f.name)],
+        [
+          (
+            HealthReason.mediaImmichKeyRejected,
+            mediaSetupImmich,
+            'photos.example.test',
+          ),
+          (HealthReason.mediaImmichFailing, mediaSetupImmich, 'other.test'),
+        ],
+      );
     });
 
     test('an attached store that cannot be opened needs attention', () {
@@ -150,12 +210,77 @@ void main() {
       final h = evaluateMediaHealth(
         inputs(
           storeAttachedHere: false,
-          lightroomConnected: true,
+          photoServiceConnected: true,
           storeUnreachable: true,
         ),
       );
       expectHealth(h, HealthLevel.healthy, HealthReason.ok);
       expect(h.findings, isEmpty);
+    });
+  });
+
+  group('photo subscriptions', () {
+    test('subscriptions alone count as set up', () {
+      final h = evaluateMediaHealth(
+        inputs(
+          storeAttachedHere: false,
+          storeAnnounced: false,
+          subscriptionCount: 1,
+        ),
+      );
+      expectHealth(h, HealthLevel.healthy, HealthReason.ok);
+    });
+
+    test('a subscription wanting its password needs attention', () {
+      final h = evaluateMediaHealth(
+        inputs(
+          storeAttachedHere: false,
+          storeAnnounced: false,
+          subscriptionCount: 2,
+          subscriptionNeedingPassword: 'Dives',
+        ),
+      );
+      expectHealth(
+        h,
+        HealthLevel.attention,
+        HealthReason.mediaSubscriptionNeedsPassword,
+      );
+      expect(h.name, 'Dives');
+      expect(h.subjectId, mediaSetupSubscriptions);
+    });
+
+    test('a failing subscription needs attention', () {
+      final h = evaluateMediaHealth(
+        inputs(subscriptionCount: 1, subscriptionFailing: 'Feed'),
+      );
+      expectHealth(
+        h,
+        HealthLevel.attention,
+        HealthReason.mediaSubscriptionFailing,
+      );
+      expect(
+        findingFor(h, {
+          HealthReason.mediaSubscriptionFailing,
+        }, subjectId: mediaSetupSubscriptions)?.name,
+        'Feed',
+      );
+    });
+
+    test('both findings are kept for the Network sources row', () {
+      final h = evaluateMediaHealth(
+        inputs(
+          subscriptionCount: 2,
+          subscriptionNeedingPassword: 'A',
+          subscriptionFailing: 'B',
+        ),
+      );
+      expect(
+        h.findings.map((f) => f.reason),
+        containsAll([
+          HealthReason.mediaSubscriptionNeedsPassword,
+          HealthReason.mediaSubscriptionFailing,
+        ]),
+      );
     });
   });
 }

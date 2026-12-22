@@ -18,11 +18,13 @@ const Set<String> kMirroredDiveFields = {
   'waterTemp', 'airTemp', 'visibility', 'visibilityMeters',
   'visibilityMinMeters', 'visibilityMaxMeters',
   'currentDirection', 'currentStrength', 'swellHeight',
+  'swellMinMeters', 'swellMaxMeters',
   'entryMethod', 'exitMethod',
   // the boat and the sea it left on (#3229)
   'diveOperator', 'boatName', 'boatCaptain', 'surfaceConditions',
   // weather
   'windSpeed', 'windDirection', 'cloudCover', 'precipitation', 'humidity',
+  'weatherConditions',
   'weatherDescription', 'weatherCode', 'weatherSource', 'weatherFetchedAt',
   // what kind of dive (resolved per profile by the service)
   'diveTypeIds', 'diveType', 'tags',
@@ -32,6 +34,8 @@ const Set<String> kMirroredDiveFields = {
 /// gear, breathing configuration, opinions, people (rebuilt by the service
 /// from the buddy group) and provenance.
 const Set<String> kUnmirroredDiveFields = {
+  // The suit each diver wore is their own (issue #5144).
+  'exposureProtection',
   'diveNumber',
   'name',
   'bottomTime',
@@ -67,12 +71,18 @@ const Set<String> kUnmirroredDiveFields = {
   'weights',
   'weightingFeedback',
   'weightingFeedbackKg',
+  'cost',
+  'costCurrency',
   'isFavorite',
   'excludedFromStats',
   'excludedFromGasStats',
   'gasSwitchesEdited',
+  // The diver's own corrections to this dive's values (issue #4909).
+  'handSetFields',
   // The correction for the diver's own camera (issue #4539).
   'mediaTimeOffsetSeconds',
+  // The photo the diver chose to stand for this dive (issue #2023).
+  'coverMediaId',
   // A draft is the diver's own mark at the site; a mirrored dive is a plan.
   'isDraft',
   'diveMode',
@@ -137,6 +147,8 @@ Dive mirroredDiveFrom(
     currentDirection: source.currentDirection,
     currentStrength: source.currentStrength,
     swellHeight: source.swellHeight,
+    swellMinMeters: source.swellMinMeters,
+    swellMaxMeters: source.swellMaxMeters,
     surfaceConditions: source.surfaceConditions,
     diveOperator: source.diveOperator,
     boatName: source.boatName,
@@ -147,6 +159,7 @@ Dive mirroredDiveFrom(
     windDirection: source.windDirection,
     cloudCover: source.cloudCover,
     precipitation: source.precipitation,
+    weatherConditions: source.weatherConditions,
     humidity: source.humidity,
     weatherDescription: source.weatherDescription,
     weatherCode: source.weatherCode,

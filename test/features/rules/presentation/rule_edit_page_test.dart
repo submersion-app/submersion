@@ -17,7 +17,7 @@ import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/pages/rule_edit_page.dart';
 import 'package:submersion/features/rules/presentation/providers/rule_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/shared/widgets/app_bar_text_action.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_action.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
@@ -73,7 +73,9 @@ void main() {
   }
 
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey('rule_save')));
+    // The bar's Save enables on the frame after the edit.
+    await tester.pump();
+    await tester.tap(find.widgetWithText(RecordEditAction, 'Save'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
@@ -192,8 +194,8 @@ void main() {
     await pumpEditor(tester);
     await tester.enterText(find.byKey(const ValueKey('rule_name')), 'Empty');
     await tester.pump();
-    final button = tester.widget<AppBarTextAction>(
-      find.byKey(const ValueKey('rule_save')),
+    final button = tester.widget<RecordEditAction>(
+      find.widgetWithText(RecordEditAction, 'Save'),
     );
     expect(button.onPressed, isNull);
   });
@@ -254,7 +256,7 @@ void main() {
     });
     await pumpEditor(tester, ruleId: id);
     expect(find.textContaining('Made by a newer version'), findsOneWidget);
-    expect(find.byKey(const ValueKey('rule_save')), findsNothing);
+    expect(find.widgetWithText(RecordEditAction, 'Save'), findsNothing);
   });
 
   testWidgets('Save waits while the condition text does not parse', (
@@ -278,8 +280,8 @@ void main() {
       of: find.byKey(const ValueKey('rule_condition_dives')),
       matching: find.byType(TextField),
     );
-    AppBarTextAction save() =>
-        tester.widget(find.byKey(const ValueKey('rule_save')));
+    RecordEditAction save() =>
+        tester.widget(find.widgetWithText(RecordEditAction, 'Save'));
 
     await tester.enterText(field, 'depth > 30 and site = "Nowhere"');
     await tester.pumpAndSettle();
@@ -357,8 +359,8 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('rule_action_ok')));
     await tester.pumpAndSettle();
-    final save = tester.widget<AppBarTextAction>(
-      find.byKey(const ValueKey('rule_save')),
+    final save = tester.widget<RecordEditAction>(
+      find.widgetWithText(RecordEditAction, 'Save'),
     );
     expect(save.onPressed, isNotNull);
   });
@@ -419,5 +421,106 @@ void main() {
     );
     expect(row!.read<String>('name'), 'Renamed');
     expect(row.read<String>('condition_json'), stored);
+  });
+
+  testWidgets('the edit trigger box stores and reloads (#4411)', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await tester.enterText(find.byKey(const ValueKey('rule_name')), 'Wreck');
+    await tester.ensureVisible(find.text('After editing a dive'));
+    await tester.tap(find.text('After editing a dive'));
+    await tester.pumpAndSettle();
+    await addAction(tester, 'Add dive types');
+    await tester.tap(find.text('Deep'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await save(tester);
+    final rules = await tester.runAsync(saved);
+    expect(rules!.single.triggers, {
+      RuleTrigger.afterImport,
+      RuleTrigger.afterEdit,
+    });
+    await pumpEditor(tester, ruleId: rules.single.id);
+    final box = tester.widget<CheckboxListTile>(
+      find.widgetWithText(CheckboxListTile, 'After editing a dive'),
+    );
+    expect(box.value, isTrue);
+  });
+
+  testWidgets('a new site rule offers After editing a site (#4411)', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await tester.tap(find.text('Sites'));
+    await tester.pumpAndSettle();
+    expect(find.text('After editing a site'), findsOneWidget);
+    expect(find.text('After editing a dive'), findsNothing);
+  });
+
+  testWidgets(
+    'the no-condition note shows only with the edit trigger (#4411)',
+    (tester) async {
+      const note =
+          'On an edit, a rule runs only when the save makes its condition '
+          'true, or when a planned dive is logged. Add a condition for it to '
+          'run after other edits.';
+      await pumpEditor(tester);
+      expect(find.text(note), findsNothing);
+      await tester.ensureVisible(find.text('After editing a dive'));
+      await tester.tap(find.text('After editing a dive'));
+      await tester.pumpAndSettle();
+      expect(find.text(note), findsOneWidget);
+      final field = find.descendant(
+        of: find.byKey(const ValueKey('rule_condition_dives')),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(field, 'depth > 30');
+      await tester.pumpAndSettle();
+      expect(find.text(note), findsNothing);
+    },
+  );
+
+  // Review fix: a condition that no longer loads is still a condition, so
+  // the note asking for one stays away.
+  testWidgets('no note for an edit rule whose condition will not load', (
+    tester,
+  ) async {
+    const stored =
+        '{"version":1,"node":{"t":"cond","path":["noSuchField"],'
+        '"op":"eq","value":{"k":"str","v":"x"}}}';
+    late String id;
+    await tester.runAsync(() async {
+      id = await repo.create(
+        diverId: 'me',
+        subject: RuleSubject.dives,
+        name: 'Broken',
+        triggers: const {RuleTrigger.afterEdit},
+        condition: null,
+        actions: const [AppendDiveNotesAction('x')],
+      );
+      await db.customStatement(
+        "UPDATE rules SET condition_json = '$stored' WHERE id = '$id'",
+      );
+    });
+    await pumpEditor(tester, ruleId: id);
+    expect(find.textContaining('no longer valid'), findsOneWidget);
+    expect(find.textContaining('Add a condition'), findsNothing);
+  });
+
+  testWidgets('a site rule shows the site note with no condition (#4411)', (
+    tester,
+  ) async {
+    const note =
+        'On an edit, a rule runs only when the save makes its condition '
+        'true. Add a condition for it to run after edits.';
+    await pumpEditor(tester);
+    await tester.tap(find.text('Sites'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('After editing a site'));
+    await tester.tap(find.text('After editing a site'));
+    await tester.pumpAndSettle();
+    expect(find.text(note), findsOneWidget);
   });
 }

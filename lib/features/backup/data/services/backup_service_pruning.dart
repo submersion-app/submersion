@@ -24,19 +24,80 @@ extension BackupServicePruning on BackupService {
   /// device has pinned keeps that copy. With "count backups from all
   /// devices" on for this folder, the whole folder is then pruned to
   /// [keepCount] as well (issue #3503). Neither step can fail the prune.
-  Future<void> pruneOldBackups(int keepCount) async {
-    final history = getBackupHistory(); // Already sorted newest-first
-    final eligible = history
-        .where((r) => r.type == BackupType.manual && !r.pinned)
-        .toList();
-    final pruned = eligible.length <= keepCount
+  Future<void> pruneOldBackups(int keepCount) => _oneAtATime(
+    () => _pruneRecords(
+      previewOwnRetention(keepCount),
+      keepCount: keepCount,
+      allowAcrossDevices: true,
+    ),
+  );
+
+  /// Runs [prune] once every prune of this device's history started before
+  /// it in this isolate has ended, so a backup's prune, a lower Keep number
+  /// and a cross-device apply never work on the history at once (PR #5305
+  /// review). Each one
+  /// reads the history only once it runs. The background worker on Android
+  /// runs in its own isolate and is not covered.
+  Future<T> _oneAtATime<T>(Future<T> Function() prune) {
+    final store = _preferences.store;
+    final before = BackupService._pruneTails[store] ?? Future<void>.value();
+    final run = before.then((_) => prune());
+    // A failed prune must not block the ones after it.
+    BackupService._pruneTails[store] = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
+
+  /// The backups [pruneOldBackups] would remove from this device's history
+  /// with [keepCount] right now, newest first: the manual, unpinned ones past
+  /// the newest [keepCount]. Reads the history only (issue #5304).
+  List<BackupRecord> previewOwnRetention(int keepCount) {
+    final eligible =
+        getBackupHistory() // Already sorted newest-first
+            // Automatic backups are manual-type records too; only pre-migration
+            // and pinned records are exempt.
+            .where((r) => r.type == BackupType.manual && !r.pinned)
+            .toList();
+    return eligible.length <= keepCount
         ? const <BackupRecord>[]
         : eligible.sublist(keepCount);
-    if (pruned.isNotEmpty) {
-      // Automatic backups are manual-type records too; only pre-migration
-      // and pinned records are exempt.
-      _log.info('Pruning ${pruned.length} old backups');
-    }
+  }
+
+  /// Prunes the backups of [planned], a [previewOwnRetention] the diver has
+  /// confirmed, that a fresh preview with [keepCount] still lists, so
+  /// nothing the diver was not shown goes (issue #5304). Runs the same steps
+  /// as [pruneOldBackups] for this device's history, never the cross-device
+  /// one. Returns how many of them left the history; one that keeps a cloud
+  /// copy (pinned elsewhere, or held for an unreadable folder) stays.
+  Future<int> applyOwnRetention(List<BackupRecord> planned, int keepCount) =>
+      _oneAtATime(() => _applyOwnRetention(planned, keepCount));
+
+  Future<int> _applyOwnRetention(
+    List<BackupRecord> planned,
+    int keepCount,
+  ) async {
+    final ids = {for (final r in planned) r.id};
+    final pruned = [
+      for (final r in previewOwnRetention(keepCount))
+        if (ids.contains(r.id)) r,
+    ];
+    if (pruned.isEmpty) return 0;
+    await _pruneRecords(
+      pruned,
+      keepCount: keepCount,
+      allowAcrossDevices: false,
+    );
+    final left = {for (final r in _preferences.getHistory()) r.id};
+    return pruned.where((r) => !left.contains(r.id)).length;
+  }
+
+  /// The steps of [pruneOldBackups] for the records [pruned]; the
+  /// cross-device step only with [allowAcrossDevices].
+  Future<void> _pruneRecords(
+    List<BackupRecord> pruned, {
+    required int keepCount,
+    required bool allowAcrossDevices,
+  }) async {
+    if (pruned.isNotEmpty) _log.info('Pruning ${pruned.length} old backups');
     final toDelete = await _pruneLocalCopies(pruned);
 
     // The folder is listed only when something needs it: listing a cloud
@@ -44,7 +105,8 @@ extension BackupServicePruning on BackupService {
     final here = await _cloudCopyCheck();
     final ownCloud = toDelete.any((r) => r.cloudFileId != null && here(r));
     final folderKey = await crossDeviceRetentionAccountKey();
-    final acrossDevices = _crossDeviceRetentionActiveFor(folderKey);
+    final acrossDevices =
+        allowAcrossDevices && _crossDeviceRetentionActiveFor(folderKey);
     final deviceId = await thisDeviceIdOrNull();
     final markersStale = _pinMarkersStale(here, folderKey, deviceId: deviceId);
     final listing = ownCloud || acrossDevices || markersStale
@@ -57,7 +119,10 @@ extension BackupServicePruning on BackupService {
     final deleted = await _pruneOwnHistory(
       toDelete,
       here: here,
-      pinnedElsewhere: _stemsPinnedElsewhere(listing, deviceId: deviceId),
+      pinnedElsewhere: listing == null
+          ? null
+          : _stemsPinnedElsewhere(listing, deviceId: deviceId),
+      deviceId: deviceId,
       // Without a listing the pins of other devices are unknown, so no cloud
       // copy goes this round; its record waits for the next prune.
       holdCloudCopies: ownCloud && listing == null,
@@ -144,15 +209,20 @@ extension BackupServicePruning on BackupService {
   /// [pruneOldBackups] for this device's own history: deletes [toDelete],
   /// whose local copies [_pruneLocalCopies] has already deleted where it
   /// could, and their cloud copies, except a cloud copy whose stem is in
-  /// [pinnedElsewhere], which stays in the folder. [here] says whether a
+  /// [pinnedElsewhere] (null when the folder was not listed), which stays
+  /// in the folder. [here] says whether a
   /// record's cloud copy is in this folder. With [holdCloudCopies],
-  /// a record with a cloud copy here is left for the next prune. Returns the
-  /// ids of the cloud copies deleted.
+  /// a record with a cloud copy here is left for the next prune. Copies in
+  /// other accounts go with their records unless another device than
+  /// [deviceId] has pinned them there (issue #5675); a record with one in an
+  /// account that cannot be looked up or listed is left for the next prune
+  /// as well. Returns the ids of the cloud copies deleted.
   Future<Set<String>> _pruneOwnHistory(
     List<BackupRecord> toDelete, {
     required bool Function(BackupRecord) here,
-    required Set<String> pinnedElsewhere,
+    required Set<String>? pinnedElsewhere,
     required bool holdCloudCopies,
+    required String? deviceId,
   }) async {
     if (toDelete.isEmpty) return const {};
     if (holdCloudCopies) {
@@ -164,21 +234,39 @@ extension BackupServicePruning on BackupService {
           if (r.cloudFileId == null || !here(r)) r,
       ];
     }
+    // The same for a copy in another account (issue #5675), before anything
+    // is deleted: its pins must be read, or the record stays as it is. The
+    // main folder's, read above, are not read again.
+    final provider = _cloudProvider;
+    final pins = _accountPins(
+      deviceId,
+      known: {
+        if (provider != null && pinnedElsewhere != null)
+          provider: pinnedElsewhere,
+      },
+    );
+    final ready = <BackupRecord>[];
+    for (final record in toDelete) {
+      if (!await _heldForPins(record, pins)) ready.add(record);
+    }
+    toDelete = ready;
 
     // Cloud copies next, pushed in one batch on a backend that defers
     // deletes (Git). A record goes only after that push: if it fails, the
     // records whose cloud copy it covered stay, cloud-only, and the next
     // prune deletes them again.
-    final provider = _cloudProvider;
     var cloudPushed = true;
     final deleted = <String>{};
     if (provider != null) {
       for (final record in toDelete) {
         final id = record.cloudFileId;
-        // A copy in another account is left where it is, and so is one
-        // another device has pinned.
+        // A copy the main provider does not reach is left to _deleteBackup,
+        // which reaches it through the roster and checks that account's
+        // pins (issue #5675); one another device has pinned here stays.
         if (id == null || !here(record)) continue;
-        if (pinnedElsewhere.contains(backupStem(record.filename))) continue;
+        if (pinnedElsewhere?.contains(backupStem(record.filename)) ?? false) {
+          continue;
+        }
         try {
           await provider.deleteFile(id);
           deleted.add(id);
@@ -216,6 +304,7 @@ extension BackupServicePruning on BackupService {
           record,
           deleteCloud: false,
           extraFlushes: extraFlushes,
+          pins: pins,
         );
       } catch (e, st) {
         // Best-effort: pruning is a side effect of the operation that

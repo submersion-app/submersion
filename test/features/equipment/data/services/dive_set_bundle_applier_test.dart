@@ -81,7 +81,12 @@ void main() {
     }
   }
 
-  Future<void> preset(String id, double kg, {String type = 'belt'}) async {
+  Future<void> preset(
+    String id,
+    double kg, {
+    String type = 'belt',
+    String? side,
+  }) async {
     await db
         .into(db.weightPresets)
         .insert(
@@ -102,6 +107,7 @@ void main() {
             weightType: type,
             amountKg: kg,
             createdAt: t,
+            side: Value(side),
           ),
         );
   }
@@ -256,6 +262,16 @@ void main() {
     expect(tanks.map((x) => x.tankRole), ['backGas', 'deco']);
     expect(tanks.map((x) => x.o2Percent), [32, 50]);
     expect(tanks.map((x) => x.tankOrder), [0, 1]);
+  });
+
+  test('a set\'s weights keep their side (#5028)', () async {
+    await preset('pocketL', 2, type: 'integrated', side: 'left');
+    await set('rig', presets: ['pocketL']);
+    await applier.apply(diveId: 'dive1', setIds: ['rig']);
+    final rows = await (db.select(
+      db.diveWeights,
+    )..where((w) => w.diveId.equals('dive1'))).get();
+    expect(rows.single.side, 'left');
   });
 
   test('leaves weights alone when the dive has weight rows', () async {
@@ -601,6 +617,39 @@ void main() {
       expect(await weightsOf('dive1'), isEmpty);
     });
 
+    test(
+      'swaps left and right pockets logged in the other order (#5028)',
+      () async {
+        await preset('pocketL', 3, type: 'integrated', side: 'left');
+        await preset('pocketR', 3, type: 'integrated', side: 'right');
+        await set('pair', presets: ['pocketL', 'pocketR']);
+        // The same two weights on the dive, right first.
+        for (final (id, side) in const [('a-r', 'right'), ('b-l', 'left')]) {
+          await db
+              .into(db.diveWeights)
+              .insert(
+                DiveWeightsCompanion.insert(
+                  id: id,
+                  diveId: 'dive1',
+                  weightType: 'integrated',
+                  amountKg: 3,
+                  createdAt: t,
+                  side: Value(side),
+                ),
+              );
+        }
+        expect(
+          await applier.swapWeights(
+            diveId: 'dive1',
+            fromSetId: 'pair',
+            toSetId: 'fenced',
+          ),
+          isTrue,
+        );
+        expect(await weightsOf('dive1'), [closeTo(2.72, 1e-9)]);
+      },
+    );
+
     test('does nothing when the old set carried no weights', () async {
       expect(
         await applier.swapWeights(
@@ -612,6 +661,123 @@ void main() {
       );
       expect(await weightsOf('dive1'), isEmpty);
     });
+  });
+
+  // Issue #5323: a cylinder that names a transmitter takes the tank that
+  // transmitter reported, wherever it sits on the dive.
+  test('a cylinder naming a transmitter fills the tank it reported', () async {
+    for (final id in ['gps', 'spare']) {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: id,
+              name: id,
+              type: 'transmitter',
+              diverId: const Value('d1'),
+              createdAt: t,
+              updatedAt: t,
+            ),
+          );
+    }
+    for (final (id, serial, item) in [
+      ('k1', ' 111111 ', 'gps'),
+      // A zero serial is no serial, so it puts nothing on the map.
+      ('k2', '0', 'gps'),
+      ('k3', '333333', 'spare'),
+    ]) {
+      await db
+          .into(db.transmitters)
+          .insert(
+            TransmittersCompanion.insert(
+              id: id,
+              diverId: const Value('d1'),
+              transmitterSerial: Value(serial),
+              label: id,
+              tankRole: 'backGas',
+              transmitterEquipmentId: Value(item),
+              createdAt: t,
+              updatedAt: t,
+            ),
+          );
+    }
+    await config('onGps', [('backGas', 11.1, 32)]);
+    await (db.update(
+      db.cylinderConfigItems,
+    )..where((i) => i.configId.equals('onGps'))).write(
+      const CylinderConfigItemsCompanion(transmitterEquipmentId: Value('gps')),
+    );
+    await set('rig', configs: ['onGps']);
+    await tank('t0', 'dive1');
+    await tank('t1', 'dive1', order: 1);
+    await (db.update(db.diveTanks)..where((x) => x.id.equals('t1'))).write(
+      const DiveTanksCompanion(transmitterSerial: Value('111111')),
+    );
+
+    final changed = await applier.apply(diveId: 'dive1', setIds: ['rig']);
+
+    expect(changed.tanks, isTrue);
+    final tanks = await tanksOf('dive1');
+    expect(tanks.map((x) => x.volume), [null, closeTo(11.1, 1e-9)]);
+  });
+
+  // Another diver's key on a shared transmitter item is theirs: its serial
+  // claims nothing on this diver's dive, as their downloads read only
+  // their own registry.
+  test('another diver\'s key on a shared transmitter claims no tank', () async {
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion.insert(
+            id: 'd2',
+            name: 'd2',
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'gps',
+            name: 'gps',
+            type: 'transmitter',
+            diverId: const Value('d1'),
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await db
+        .into(db.transmitters)
+        .insert(
+          TransmittersCompanion.insert(
+            id: 'theirs',
+            diverId: const Value('d2'),
+            transmitterSerial: const Value('222222'),
+            label: 'theirs',
+            tankRole: 'backGas',
+            transmitterEquipmentId: const Value('gps'),
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await config('onGps', [('backGas', 11.1, 32)]);
+    await (db.update(
+      db.cylinderConfigItems,
+    )..where((i) => i.configId.equals('onGps'))).write(
+      const CylinderConfigItemsCompanion(transmitterEquipmentId: Value('gps')),
+    );
+    await set('rig', configs: ['onGps']);
+    await tank('t0', 'dive1');
+    await tank('t1', 'dive1', order: 1);
+    await (db.update(db.diveTanks)..where((x) => x.id.equals('t1'))).write(
+      const DiveTanksCompanion(transmitterSerial: Value('222222')),
+    );
+
+    await applier.apply(diveId: 'dive1', setIds: ['rig']);
+
+    final tanks = await tanksOf('dive1');
+    expect(tanks.map((x) => x.volume), [closeTo(11.1, 1e-9), null]);
   });
 }
 

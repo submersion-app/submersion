@@ -39,6 +39,7 @@ void main() {
     WidgetTester tester, {
     List<Sighting> sightings = const [turtle, ray],
     String? siteId,
+    Locale locale = const Locale('en'),
   }) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
@@ -47,7 +48,7 @@ void main() {
       ProviderScope(
         overrides: await getBaseOverrides(),
         child: MaterialApp(
-          locale: const Locale('en'),
+          locale: locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -77,6 +78,39 @@ void main() {
 
     await tester.tap(find.byTooltip('Remove sighting').first);
     expect(changes.single.map((s) => s.id), ['s2']);
+  });
+
+  // Issue #656: rows read by the names shown, and each still edits the
+  // sighting it shows.
+  testWidgets('rows follow the shown names; remove takes the row tapped', (
+    tester,
+  ) async {
+    const greatWhite = Sighting(
+      id: 'gw',
+      diveId: 'd1',
+      speciesId: 'sp_great_white_shark',
+      speciesName: 'Great White Shark',
+      speciesCategory: SpeciesCategory.shark,
+    );
+    const whale = Sighting(
+      id: 'wh',
+      diveId: 'd1',
+      speciesId: 'sp_whale_shark',
+      speciesName: 'Whale Shark',
+      speciesCategory: SpeciesCategory.shark,
+    );
+    await pump(
+      tester,
+      sightings: const [greatWhite, whale],
+      locale: const Locale('de'),
+    );
+    expect(
+      tester.getTopLeft(find.text('Walhai')).dy,
+      lessThan(tester.getTopLeft(find.text('Weißer Hai')).dy),
+    );
+
+    await tester.tap(find.byTooltip('Sichtung entfernen').first);
+    expect(changes.single.map((s) => s.id), ['gw']);
   });
 
   testWidgets('Add opens the species picker and calls back with the new '

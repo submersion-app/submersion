@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -13,6 +15,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dar
 import 'package:submersion/features/dive_log/presentation/widgets/profile_legend_config.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/cylinder_namer_fixture.dart';
 
 const _tanks = [
   DiveTank(id: 'tank-1', name: 'D80', gasMix: GasMix(o2: 21), order: 0),
@@ -42,6 +46,7 @@ Future<List<ActiveLegendEntry>> _entries(
           result = activeLegendEntries(
             context,
             config: config,
+            cylinderNamer: testCylinderNamer(config.tanks ?? const []),
             state: state,
             palette: ProfileMetricPalette(
               overrides: overrides,
@@ -58,6 +63,38 @@ Future<List<ActiveLegendEntry>> _entries(
 
 void main() {
   group('activeLegendEntries', () {
+    testWidgets('leaves out hidden computer lines of the active source '
+        '(#5299)', (tester) async {
+      final entries = await _entries(
+        tester,
+        config: const ProfileLegendConfig(
+          hasNdlData: true,
+          hasTtsData: true,
+          hiddenActiveComputerMetrics: {ComputerMetric.tts},
+        ),
+        state: const ProfileLegendState(showNdl: true, showTts: true),
+      );
+      final labels = entries.map((e) => e.label);
+
+      expect(labels, contains('NDL'));
+      expect(labels, isNot(contains('TTS')));
+    });
+
+    testWidgets('leaves out hidden deco stops of the active source (#5288)', (
+      tester,
+    ) async {
+      final entries = await _entries(
+        tester,
+        config: const ProfileLegendConfig(
+          hasDecoStopCurve: true,
+          hidesActiveDecoStops: true,
+        ),
+        state: const ProfileLegendState(),
+      );
+
+      expect(entries.map((e) => e.label), isNot(contains('Deco stops')));
+    });
+
     testWidgets('calls the ceiling calculated under the computer\'s stops '
         '(#2552)', (tester) async {
       final entries = await _entries(
@@ -127,6 +164,39 @@ void main() {
       expect(
         several.map((e) => e.color),
         isNot(contains(const Color(0xFF00E676))),
+      );
+    });
+
+    testWidgets('numbers each cylinder as the cylinder card does (#5500)', (
+      tester,
+    ) async {
+      // A stage without a transmitter listed first: the two back-gas
+      // cylinders after it, which go by their numbers (no name, role or
+      // size), are 2 and 3 on the card, so they are 2 and 3 here too.
+      final entries = await _entries(
+        tester,
+        config: const ProfileLegendConfig(
+          hasMultiTankPressure: true,
+          tanks: [
+            DiveTank(id: 'stage', role: TankRole.stage),
+            DiveTank(id: 'right', order: 1),
+            DiveTank(id: 'left', order: 2),
+          ],
+          tankPressures: {
+            'left': [
+              TankPressurePoint(tankId: 'left', timestamp: 0, pressure: 200),
+            ],
+            'right': [
+              TankPressurePoint(tankId: 'right', timestamp: 0, pressure: 210),
+            ],
+          },
+        ),
+        state: const ProfileLegendState(showPressure: true),
+      );
+
+      expect(
+        entries.map((e) => e.label),
+        containsAllInOrder(['Cylinder 2 (Air)', 'Cylinder 3 (Air)']),
       );
     });
 

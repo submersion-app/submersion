@@ -5,6 +5,7 @@ import 'package:submersion/features/equipment/domain/models/equipment_default_vi
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
 import 'package:submersion/features/equipment/query/equipment_attr_condition_query.dart';
 import 'package:submersion/features/equipment/query/equipment_query_entity.dart';
+import 'package:submersion/features/equipment/query/service_due_within_query.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
 
@@ -60,6 +61,9 @@ extension EquipmentFilterQuery on EquipmentFilterState {
         ),
         ServiceDueFilter.overdue => _c('serviceDue', QueryOp.eq, e('overdue')),
         ServiceDueFilter.dueSoon => _c('serviceDue', QueryOp.eq, e('dueSoon')),
+        ServiceDueFilter.withinDays => serviceDueWithinNode(
+          serviceDueWithinDays!,
+        ),
       });
     }
     if (type != null) parts.add(_c('type', QueryOp.eq, e(type!.name)));

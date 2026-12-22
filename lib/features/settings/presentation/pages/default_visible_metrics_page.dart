@@ -78,6 +78,12 @@ class DefaultVisibleMetricsPage extends ConsumerWidget {
             value: settings.defaultShowComputerRmv,
             onChanged: notifier.setDefaultShowComputerRmv,
           ),
+          // The angle a computer such as the Halcyon Symbios logs (#5098).
+          SwitchListTile(
+            title: Text(context.l10n.settings_appearance_metric_trim),
+            value: settings.defaultShowTrim,
+            onChanged: notifier.setDefaultShowTrim,
+          ),
           SwitchListTile(
             title: Text(context.l10n.settings_appearance_metric_events),
             value: settings.defaultShowEvents,
@@ -97,6 +103,11 @@ class DefaultVisibleMetricsPage extends ConsumerWidget {
             title: Text(context.l10n.settings_appearance_metric_ceiling),
             value: settings.showCeilingOnProfile,
             onChanged: notifier.setShowCeilingOnProfile,
+          ),
+          SwitchListTile(
+            title: Text(context.l10n.settings_appearance_metric_decoZone),
+            value: settings.defaultShowDecoZone,
+            onChanged: notifier.setDefaultShowDecoZone,
           ),
           SwitchListTile(
             title: Text(context.l10n.diveLog_legend_label_decoStops),

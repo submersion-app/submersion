@@ -1,8 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 /// A per-dive role (built-in or user-defined) from the dive_roles table.
-/// Built-in ids are the historical per-dive role names (buddy, diveGuide,
-/// instructor, student, diveMaster, solo); custom ids are UUIDs.
+/// Built-in ids are stable slugs (buddy, diveGuide, instructor, student,
+/// diveMaster, solo, rearGuard, supportDiver, safetyDiver, otherDiver);
+/// custom ids are UUIDs.
 class DiveRole extends Equatable {
   final String id;
   final String? diverId;
@@ -32,6 +33,10 @@ class DiveRole extends Equatable {
   static const String supportDiverId = 'supportDiver';
   static const String safetyDiverId = 'safetyDiver';
 
+  /// Someone who was on the dive without being the diver's buddy (issue
+  /// #5361). The buddy statistics leave them out.
+  static const String otherDiverId = 'otherDiver';
+
   /// Built-in ids in seed sortOrder. Must match kSeedBuiltInDiveRolesSql.
   static const List<String> builtInIds = [
     buddyId,
@@ -43,7 +48,12 @@ class DiveRole extends Equatable {
     rearGuardId,
     supportDiverId,
     safetyDiverId,
+    otherDiverId,
   ];
+
+  /// Roles that describe someone else on the dive and never the diver, so
+  /// the picker for the diver's own role leaves them out (issue #5361).
+  static const Set<String> othersOnlyIds = {otherDiverId};
 
   /// Roles that lead the dive. Interchange formats with a single leader
   /// field (UDDF and Subsurface `<divemaster>`) carry these people there.

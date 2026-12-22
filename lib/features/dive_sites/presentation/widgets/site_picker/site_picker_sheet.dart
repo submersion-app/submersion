@@ -62,8 +62,8 @@ final class SitePickerCreateRequested extends SitePickerResult {
 /// [showBuiltIn] also offers sites from the built-in catalogue, near the
 /// dive and when searching. Picking one creates a site of the diver's, so
 /// it is for callers whose pick may create a site, never a filter.
-/// [areaAnchor] is where a dive with no GPS probably was, taken from the
-/// dives around it; "near here" is then measured from it.
+/// [areaAnchor] is where a dive with no GPS probably was, taken from its
+/// trip: the trip's sites lead, and "near here" is measured from it.
 Future<SitePickerResult?> showSitePicker(
   BuildContext context, {
   String? selectedSiteId,
@@ -172,8 +172,8 @@ class SitePickerSheet extends ConsumerStatefulWidget {
   final LocationResult? currentLocation;
   final GeoPoint? diveLocation;
 
-  /// Where the dive probably was, inferred from the dives around it. Used
-  /// when the dive has no GPS of its own, ahead of the device's location.
+  /// Where the dive probably was, inferred from its trip. Used when the
+  /// dive has no GPS of its own, ahead of the device's location.
   final SiteAreaAnchor? areaAnchor;
   final void Function(DiveSite) onSiteSelected;
 
@@ -239,11 +239,12 @@ class _SitePickerSheetState extends ConsumerState<SitePickerSheet>
     // Callers that already know where the dive is (or where the device is)
     // cost nothing here. The rest (editing an imported dive, bulk edit)
     // would otherwise get no Nearby section at all (#965).
-    // A dive placed by the dives around it needs no fix either: the
-    // device may be at home, far from where the dive was.
+    // A dive placed by its trip's located sites needs no fix either: the
+    // device may be at home, far from where the dive was. A trip none of
+    // whose sites has coordinates still asks.
     if (widget.useDeviceLocation &&
         widget.diveLocation == null &&
-        widget.areaAnchor == null &&
+        widget.areaAnchor?.point == null &&
         widget.currentLocation == null) {
       unawaited(_resolveDeviceLocation());
     }
@@ -287,17 +288,18 @@ class _SitePickerSheetState extends ConsumerState<SitePickerSheet>
   }
 
   /// The point distances are measured from: the dive's GPS if present, then
-  /// the area inferred from the dives around it, then a device location
-  /// supplied by the caller, then one this sheet resolved.
+  /// the located site of the dive's trip, then a device location supplied by
+  /// the caller, then one this sheet resolved. A trip none of whose sites
+  /// has coordinates gives no point, and the device stands in.
   GeoPoint? get _anchor {
     if (widget.diveLocation != null) return widget.diveLocation;
-    if (widget.areaAnchor != null) return widget.areaAnchor!.point;
+    if (widget.areaAnchor?.point case final point?) return point;
     final cl = widget.currentLocation ?? _deviceLocation;
     return cl == null ? null : GeoPoint(cl.latitude, cl.longitude);
   }
 
-  /// Whether [_anchor] is the inferred area rather than a measured point.
-  /// Lists then go by name, with no distances: distance from a neighbouring
+  /// Whether the lists are built on the dive's trip rather than a measured
+  /// point. They then go by name, with no distances: distance from another
   /// dive's site says little about this dive.
   bool get _anchorIsInferred =>
       widget.diveLocation == null && widget.areaAnchor != null;
@@ -386,12 +388,19 @@ class _SitePickerSheetState extends ConsumerState<SitePickerSheet>
     // One filter pass and one distance per site per build, shared by the
     // caption, the hint and the list.
     final visible = query.isEmpty ? sites : sites.where(matches).toList();
+    // A trip's own sites are nearby however far from the anchor they lie,
+    // and whether or not they have coordinates (#5191).
+    final tripSiteIds = _anchorIsInferred
+        ? widget.areaAnchor!.siteIds
+        : const <String>{};
     final nearby =
         [
           for (final site in visible)
-            if (_distanceToSite(site) case final distance?
-                when distance < sitePickerNearbyRadiusMeters)
-              (site: site, distance: distance),
+            if (_distanceToSite(site) case final distance
+                when (distance != null &&
+                        distance < sitePickerNearbyRadiusMeters) ||
+                    tripSiteIds.contains(site.id))
+              (site: site, distance: distance ?? double.infinity),
         ]..sort(
           _anchorIsInferred
               ? (a, b) => compareTextForSort(a.site.name, b.site.name)

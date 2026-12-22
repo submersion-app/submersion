@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
 
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 
 /// Opens a player for a [VideoPlayback] and reopens it once when a
 /// streamed link goes stale (issue #4162).
@@ -17,20 +19,68 @@ import 'package:submersion/features/media/data/streaming/video_playback_plan.dar
 /// from a fresh link at the same position and play state, once: a second
 /// failure before playback moves past the resume point moves on to the next
 /// candidate, and with none left the caller is told there is nothing.
+///
+/// Every player it opens, a reopened one included, takes [volume] before it
+/// can play, so a muted viewer never plays a moment of sound (issue #4817).
+///
+/// A file linked through a bookmark is opened through a lease held until
+/// [dispose], and a file that does not open within [fileOpenTimeout] fails
+/// rather than leaves the viewer waiting (issue #5492).
 class VideoPlaybackOpener {
   VideoPlaybackOpener(
     this.playback, {
     required void Function(VideoPlayerController controller) release,
-    VideoPlayerController Function(Uri url)? network,
+    VideoPlayerController Function(Uri url, Map<String, String> headers)?
+    network,
     VideoPlayerController Function(String path)? file,
+    double Function()? volume,
+    VideoFileLeaser? lease,
+    this.fileOpenTimeout = const Duration(seconds: 30),
   }) : _release = release,
-       _network = network ?? VideoPlayerController.networkUrl,
-       _file = file ?? ((path) => VideoPlayerController.file(File(path)));
+       _volume = volume,
+       _lease = lease,
+       _network =
+           network ??
+           ((url, headers) => VideoPlayerController.networkUrl(
+             url,
+             httpHeaders: headers,
+             videoPlayerOptions: _options,
+           )),
+       _file =
+           file ??
+           ((path) => VideoPlayerController.file(
+             File(path),
+             videoPlayerOptions: _options,
+           ));
+
+  /// Players mix with other audio rather than take it over: a dive video
+  /// opens muted, and opening one must not stop the diver's music or podcast
+  /// (issue #4817). An unmuted video plays over that audio too.
+  static final _options = VideoPlayerOptions(mixWithOthers: true);
 
   final VideoPlayback playback;
   final void Function(VideoPlayerController controller) _release;
-  final VideoPlayerController Function(Uri url) _network;
+  final VideoPlayerController Function(Uri url, Map<String, String> headers)
+  _network;
   final VideoPlayerController Function(String path) _file;
+
+  /// The volume a player opens at, read at each open; null leaves the
+  /// player's own default.
+  final double Function()? _volume;
+
+  /// Opens a bookmarked file for as long as its player plays; null plays
+  /// every file from its plain path.
+  final VideoFileLeaser? _lease;
+
+  /// How long a file may take to open, its bookmark's resolve and its
+  /// player's initialisation together. A file is on this device
+  /// (or a mounted share), so a player that has not opened by then never
+  /// will; a stream has no such limit, a slow network being no failure.
+  final Duration fileOpenTimeout;
+
+  /// The access the open file's player reads it through, let go on
+  /// [dispose].
+  VideoFileLease? _held;
 
   static const _log = LoggerService(
     'VideoPlaybackOpener',
@@ -62,15 +112,39 @@ class VideoPlaybackOpener {
   /// An initialised player, or the last candidate's error.
   Future<VideoPlayerController> open() async {
     switch (playback) {
-      case FilePlayback(:final path):
-        final controller = _file(path);
+      case FilePlayback(:final path, :final bookmarkRef):
+        final leaser = _lease;
+        // One limit for the whole open, the bookmark's resolve included: it
+        // touches the volume, which a share that dropped can leave waiting.
+        final elapsed = clock.stopwatch()..start();
+        final lease = bookmarkRef == null || leaser == null
+            ? null
+            : await leaseWithin(
+                leaser(path: path, bookmarkRef: bookmarkRef),
+                fileOpenTimeout,
+              );
+        final left = fileOpenTimeout - elapsed.elapsed;
+        final controller = _file(lease?.path ?? path);
         try {
-          await controller.initialize();
-          return controller;
+          await _initialize(
+            controller,
+            timeout: left.isNegative ? Duration.zero : left,
+          );
         } on Object {
           _release(controller);
+          if (lease != null) _letGo(lease);
           rethrow;
         }
+        if (lease != null) {
+          // After dispose the caller releases the player at once, so its
+          // access goes with it.
+          if (_disposed) {
+            _letGo(lease);
+          } else {
+            _held = lease;
+          }
+        }
+        return controller;
       case StreamPlayback(:final candidates):
         Object? lastError;
         StackTrace? lastStack;
@@ -163,6 +237,9 @@ class VideoPlaybackOpener {
   void dispose() {
     _disposed = true;
     _unwatch();
+    final held = _held;
+    _held = null;
+    if (held != null) _letGo(held);
     for (final (candidate, url) in List.of(_open)) {
       _close(candidate, url);
     }
@@ -209,9 +286,9 @@ class VideoPlaybackOpener {
       throw StateError('the opener was disposed');
     }
     _open.add((candidate, url));
-    final controller = _network(url);
+    final controller = _network(url, candidate.headers);
     try {
-      await controller.initialize();
+      await _initialize(controller);
     } on Object {
       _release(controller);
       _close(candidate, url);
@@ -220,6 +297,31 @@ class VideoPlaybackOpener {
     _candidate = candidate;
     _url = url;
     return controller;
+  }
+
+  /// Lets go of a file's access without waiting on it, logging a failure.
+  void _letGo(VideoFileLease lease) {
+    unawaited(
+      lease.release().catchError((Object e, StackTrace stackTrace) {
+        _log.warning(
+          'A video file\'s access could not be released',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }),
+    );
+  }
+
+  /// Initialises [controller] and gives it the opening volume, before
+  /// anything can play it; a [timeout] bounds the initialisation.
+  Future<void> _initialize(
+    VideoPlayerController controller, {
+    Duration? timeout,
+  }) async {
+    final initializing = controller.initialize();
+    await (timeout == null ? initializing : initializing.timeout(timeout));
+    final volume = _volume;
+    if (volume != null) await controller.setVolume(volume());
   }
 
   /// The candidate after [candidate], or null when it is the last.

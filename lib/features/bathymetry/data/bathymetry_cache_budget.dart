@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 
 /// The most grid bytes `bathymetry_cache` keeps (issue #4258). About 1,500
 /// base squares, or 40 sites with every zoom stage cached, in the compact
@@ -42,6 +43,10 @@ Expression<int> bathymetryStoredBytes($BathymetryCacheTable t) => coalesce([
 ///
 /// Reads only the key, size and stamps through `bathymetry_cache_budget_idx`
 /// (see [bathymetryStoredBytes]), so never a grid page.
+///
+/// Grids a downloaded map region holds (`BathymetryRegionPinStore`) count
+/// toward neither the total nor the candidates: the diver downloaded them to
+/// have them offline (issue #5356).
 Future<int> evictBathymetryCacheOverBudget(
   LocalCacheDatabase db, {
   int budgetBytes = kBathymetryCacheByteBudget,
@@ -55,7 +60,7 @@ Future<int> evictBathymetryCacheOverBudget(
   final sum =
       await (db.selectOnly(t)
             ..addColumns([stored])
-            ..where(t.status.equals('ok')))
+            ..where(t.status.equals('ok') & notPinned(db, t.cacheKey)))
           .map((r) => r.read(stored) ?? 0)
           .getSingle();
   if (sum <= budgetBytes) return 0;
@@ -63,7 +68,7 @@ Future<int> evictBathymetryCacheOverBudget(
   final rows =
       await (db.selectOnly(t)
             ..addColumns([t.cacheKey, size, t.lastUsedAt, t.fetchedAt])
-            ..where(t.status.equals('ok')))
+            ..where(t.status.equals('ok') & notPinned(db, t.cacheKey)))
           .map(
             (r) => (
               key: r.read(t.cacheKey)!,

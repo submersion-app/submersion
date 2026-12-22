@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -79,7 +80,9 @@ void main() {
           sourceProfilesProvider(
             dive.id,
           ).overrideWith((ref) async => <String, SourceProfile>{}),
-          weeklyOtuProvider(dive.id).overrideWith((ref) async => 0.0),
+          otuRunProvider(
+            dive.id,
+          ).overrideWith((ref) async => const OtuRun.singleDay(0)),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,

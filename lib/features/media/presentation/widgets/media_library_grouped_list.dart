@@ -9,7 +9,10 @@ import 'package:submersion/features/media/presentation/providers/media_learned_a
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/justified_media_scroll_view.dart';
+import 'package:submersion/features/media/presentation/helpers/media_group_labels.dart';
+import 'package:submersion/features/media/presentation/helpers/media_scrubber_labels.dart';
 import 'package:submersion/features/media/presentation/widgets/media_group_header.dart';
+import 'package:submersion/features/media/presentation/widgets/media_library_scrubber.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/media_library_groupers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -28,6 +31,7 @@ class MediaLibraryGroupedList extends ConsumerStatefulWidget {
     required this.rowHeight,
     this.selectedIds = const {},
     this.isSelectionMode = false,
+    this.scrubberView,
   });
 
   final List<MediaLibraryGroup> groups;
@@ -46,6 +50,10 @@ class MediaLibraryGroupedList extends ConsumerStatefulWidget {
   /// checked.
   final bool isSelectionMode;
 
+  /// The Library view whose scrubber the list gets, or null for none
+  /// (issue #5449).
+  final MediaScrubberView? scrubberView;
+
   @override
   ConsumerState<MediaLibraryGroupedList> createState() =>
       _MediaLibraryGroupedListState();
@@ -55,30 +63,18 @@ class _MediaLibraryGroupedListState
     extends ConsumerState<MediaLibraryGroupedList> {
   MediaGroupHeaderMeasurer? _measurer;
 
-  /// A linked dive's header label. Unlinked has no plain header: its section
-  /// heading names it (issue #4224).
+  /// A linked dive's header label (see [mediaDiveGroupLabel]).
   String _diveHeaderLabel(
     BuildContext context,
     UnitFormatter units,
     DiveGroupHeader header,
-  ) {
-    final siteName = header.siteName;
-    final parts = <String>[
-      if (header.diveNumber != null) '#${header.diveNumber}',
-      if (siteName != null && siteName.isNotEmpty) siteName,
-    ];
-    if (parts.isEmpty) {
-      final date = header.diveDateTime;
-      if (date != null) {
-        return units.formatDate(date);
-      }
-      // A linked dive with no number, site or date still needs a visible
-      // label: the header is this view's only route to that dive, and an
-      // empty string renders a zero-size, untappable target.
-      return context.l10n.media_library_untitledDiveHeader;
-    }
-    return parts.join(' · ');
-  }
+  ) => mediaDiveGroupLabel(
+    diveNumber: header.diveNumber,
+    siteName: header.siteName,
+    diveDateTime: header.diveDateTime,
+    units: units,
+    l10n: context.l10n,
+  );
 
   /// A by-dive mode header that opens [route]. Inert while a selection is in
   /// progress, matching the tiles below it: a tap landing a few pixels high
@@ -94,17 +90,11 @@ class _MediaLibraryGroupedListState
     hint: hint,
   );
 
-  /// [template] around [name] when it has text, else [fallback] on its own:
-  /// an empty label renders a zero-size, untappable header, and the fallback
-  /// inside the template would read "Site: Site".
   static String _named(
     String? name,
     String Function(String name) template,
     String fallback,
-  ) {
-    final trimmed = name?.trim();
-    return trimmed == null || trimmed.isEmpty ? fallback : template(trimmed);
-  }
+  ) => mediaNamedGroupLabel(name, template, fallback);
 
   /// The section heading a by-dive group of [kind] opens when the group
   /// before it was of another kind (issue #4224). Dives, which come first,
@@ -114,6 +104,11 @@ class _MediaLibraryGroupedListState
     MediaAttachmentKind kind,
   ) => switch (kind) {
     MediaAttachmentKind.dive => null,
+    MediaAttachmentKind.trip => MediaGroupHeaderSpec(
+      kind: MediaGroupHeaderKind.section,
+      label: context.l10n.media_library_sectionTripPictures,
+      icon: Icons.luggage_outlined,
+    ),
     MediaAttachmentKind.site => MediaGroupHeaderSpec(
       kind: MediaGroupHeaderKind.section,
       label: context.l10n.media_library_sectionSitePictures,
@@ -123,6 +118,11 @@ class _MediaLibraryGroupedListState
       kind: MediaGroupHeaderKind.section,
       label: context.l10n.media_library_sectionEquipmentPictures,
       icon: Icons.build_outlined,
+    ),
+    MediaAttachmentKind.diveCenter => MediaGroupHeaderSpec(
+      kind: MediaGroupHeaderKind.section,
+      label: context.l10n.media_library_sectionDiveCenterPictures,
+      icon: Icons.storefront_outlined,
     ),
     MediaAttachmentKind.unlinked => MediaGroupHeaderSpec(
       kind: MediaGroupHeaderKind.section,
@@ -178,6 +178,19 @@ class _MediaLibraryGroupedListState
               hint: context.l10n.media_library_diveHeaderHint,
             ),
           ]);
+        case TripGroupHeader(:final tripId, :final tripName):
+          headers.add([
+            ...opening(MediaAttachmentKind.trip),
+            _linkHeader(
+              _named(
+                tripName,
+                context.l10n.media_library_tripHeader,
+                context.l10n.media_library_filter_trip,
+              ),
+              route: '/trips/$tripId',
+              hint: context.l10n.media_library_tripHeaderHint,
+            ),
+          ]);
         case SiteGroupHeader(:final siteId, :final siteName):
           headers.add([
             ...opening(MediaAttachmentKind.site),
@@ -202,6 +215,19 @@ class _MediaLibraryGroupedListState
               ),
               route: '/equipment/$equipmentId',
               hint: context.l10n.media_library_equipmentHeaderHint,
+            ),
+          ]);
+        case DiveCenterGroupHeader(:final diveCenterId, :final name):
+          headers.add([
+            ...opening(MediaAttachmentKind.diveCenter),
+            _linkHeader(
+              _named(
+                name,
+                context.l10n.media_library_diveCenterHeader,
+                context.l10n.media_library_untitledDiveCenter,
+              ),
+              route: '/dive-centers/$diveCenterId',
+              hint: context.l10n.media_library_diveCenterHeaderHint,
             ),
           ]);
       }
@@ -244,7 +270,12 @@ class _MediaLibraryGroupedListState
     final selectedIds = widget.selectedIds;
     final isSelectionMode = widget.isSelectionMode;
 
-    return JustifiedMediaScrollView(
+    Widget view(
+      ScrollController? controller,
+      ValueChanged<JustifiedMediaTable>? onTable,
+    ) => JustifiedMediaScrollView(
+      controller: controller,
+      onTableChanged: onTable,
       sectionsFor: (paneWidth) =>
           _sections(context, headers, learned, paneWidth),
       rowHeight: widget.rowHeight,
@@ -271,6 +302,15 @@ class _MediaLibraryGroupedListState
           onTap: () => widget.onTileTap(entry),
         );
       },
+    );
+    final scrubberView = widget.scrubberView;
+    if (scrubberView == null) return view(null, null);
+    return MediaLibraryScrubber(
+      view: scrubberView,
+      loadedEntries: [for (final group in groups) ...group.entries],
+      sectionSizes: [for (final group in groups) group.entries.length],
+      topPadding: 0,
+      builder: view,
     );
   }
 }

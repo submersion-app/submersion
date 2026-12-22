@@ -10,6 +10,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/storage/local_cache_sweep.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_cache_budget.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_region_pins.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
@@ -201,6 +202,18 @@ void main() {
       expect(await gridKeys(), unorderedEquals(current));
     });
 
+    test('keeps a superseded grid a downloaded region still holds', () async {
+      await putGrid('12.16,-68.30@8000v4');
+      await putGrid('12.18,-68.30@8000v4');
+      await BathymetryRegionPinStore(
+        local,
+      ).pin('region-a', ['12.16,-68.30@8000v4']);
+
+      await sweep().run(now: now);
+
+      expect(await gridKeys(), ['12.16,-68.30@8000v4']);
+    });
+
     test('evicts current grids past the byte budget, oldest read first '
         '(#4258)', () async {
       const half = kBathymetryCacheByteBudget ~/ 2;
@@ -351,6 +364,53 @@ void main() {
           (r) => r.mediaId,
         ),
         ['media-live'],
+      );
+    });
+
+    test('deletes diver checks and marks whose photo is gone', () async {
+      // A photo a peer deleted: sync's media tombstone drops its fish rows
+      // itself, so nothing else finds its diver check (issue #5887).
+      await addMedia('media-live');
+      for (final id in ['media-live', 'media-gone']) {
+        await local
+            .into(local.diverChecks)
+            .insert(
+              DiverChecksCompanion.insert(
+                mediaId: id,
+                peopleDetectorId: 'people-1',
+                checkedAt: 0,
+              ),
+            );
+        for (final rank in [0, 1]) {
+          await local
+              .into(local.diverMarks)
+              .insert(
+                DiverMarksCompanion.insert(
+                  id: '$id:$rank',
+                  mediaId: id,
+                  rank: rank,
+                  boxX: 0.1,
+                  boxY: 0.1,
+                  boxWidth: 0.2,
+                  boxHeight: 0.4,
+                  score: 0.9,
+                ),
+              );
+        }
+      }
+
+      final report = await sweep().run(now: now);
+
+      expect(report.diverCheckRows, 1);
+      expect(report.diverMarkRows, 2);
+      expect(report.rowsDeleted, 3);
+      expect(
+        (await local.select(local.diverChecks).get()).map((r) => r.mediaId),
+        ['media-live'],
+      );
+      expect(
+        (await local.select(local.diverMarks).get()).map((r) => r.mediaId),
+        ['media-live', 'media-live'],
       );
     });
 

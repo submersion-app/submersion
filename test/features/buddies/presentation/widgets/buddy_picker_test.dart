@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart'
     show BuddyWithDiveCount;
@@ -12,6 +13,8 @@ import 'package:submersion/features/dive_roles/presentation/providers/dive_role_
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../helpers/fake_buddy_list_notifier.dart';
 
 final _now = DateTime(2024, 1, 1);
 
@@ -125,6 +128,31 @@ void main() {
 
       // Bob has Advanced Open Water certification
       expect(find.text('Advanced Open Water'), findsOneWidget);
+    });
+
+    testWidgets('the star saves a favourite without picking the buddy '
+        '(issue #5298)', (tester) async {
+      final notifier = FakeBuddyListNotifier();
+      final picks = <List<BuddyWithRole>>[];
+      await tester.pumpWidget(
+        _buildPicker(
+          onChanged: picks.add,
+          overrides: [
+            allBuddiesWithDiveCountProvider.overrideWith(
+              (ref) async => _testBuddiesWithCount,
+            ),
+            buddyListNotifierProvider.overrideWith((ref) => notifier),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openSheet(tester);
+
+      await tester.tap(find.byIcon(Icons.star_border).first);
+      await tester.pumpAndSettle();
+
+      expect(notifier.favoriteWrites, [('1', true)]);
+      expect(picks, isEmpty);
     });
 
     testWidgets('debounces search input by 300ms', (tester) async {
@@ -531,7 +559,7 @@ void main() {
     /// The buddy names as the sheet actually renders them, top to bottom.
     List<String> renderedNames(WidgetTester tester) => [
       for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
-        (tile.title! as Text).data!,
+        (tile.title! as BuddyName).name,
     ];
 
     Future<void> pumpSheet(WidgetTester tester) async {

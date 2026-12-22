@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/constants/tank_presets.dart';
-import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -16,18 +16,23 @@ import 'package:submersion/features/dive_log/domain/entities/dive_data_source.da
 import 'package:submersion/features/dive_log/domain/services/avelo_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/hydrotank_contents.dart';
 import 'package:submersion/features/dive_log/domain/services/logged_tank_mod.dart';
+import 'package:submersion/features/dive_log/domain/services/shared_window_rmv.dart';
 import 'package:submersion/features/dive_log/domain/services/source_name_resolver.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_lookup.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
+import 'package:submersion/features/dive_log/presentation/helpers/source_name_labels.dart';
 import 'package:submersion/features/dive_log/presentation/info/cylinders_info.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
-import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/avelo_summary_block.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/cylinder_hose_note.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card_figures.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/field_attribution_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_cursor_line.dart';
@@ -55,8 +60,9 @@ import 'package:submersion/shared/widgets/record_editing/record_operation_gate.d
 /// Unified card showing every cylinder on a dive: each tank drawn as a
 /// figure filled to show the gas left and the gas used, labelled with its
 /// start, end and used pressures (issue #3773), beside what the tank is, its
-/// gas, and a quiet detail block (gas used, loop use on a CCR dive, SAC and
-/// RMV, MOD/MND, trip cylinder, transmitter, check-in). Issue #3675 had first
+/// gas (with the check-in and cylinder menu at the end of that line), and a
+/// quiet detail block (gas used, loop use on a CCR dive, SAC and RMV,
+/// MOD/MND, trip cylinder, transmitter). Issue #3675 had first
 /// made the stack of differently styled lines a table.
 ///
 /// Replaces the former Tanks card and SAC by Cylinder block. Occupies the
@@ -97,9 +103,16 @@ class CylindersCard extends ConsumerWidget {
     // keyed by an old tank id (#276), so the figure's Start and End read the
     // same series as its cursor line.
     final seriesByTank = resolveTankPressureSeries(dive.tanks, tankPressures);
-    final cylinderSacs =
-        ref.watch(cylinderSacProvider(dive.id)).value ?? const <CylinderSac>[];
+    final cylinderSacs = watchCylinderSacs(
+      ref,
+      dive,
+      inSitting: sitting != null,
+      tankPressures: tankPressures,
+    );
     final sacByTankId = {for (final c in cylinderSacs) c.tankId: c};
+    final sharedRmvs = {
+      for (final c in cylinderSacs) c.tankId: sharedWindowRmv(c, cylinderSacs),
+    };
     // The pressure lines the profile chart draws, for the tank figures to
     // read at its cursor (issue #4291). Always watched, so a figure keeps
     // room for its cursor label before the cursor arrives.
@@ -110,10 +123,8 @@ class CylindersCard extends ConsumerWidget {
     final dataSources =
         ref.watch(diveDataSourcesProvider(dive.id)).value ??
         const <DiveDataSource>[];
-    // Only badge tanks once there's more than one source to disambiguate —
-    // a single-source dive never needs attribution.
-    final showSourceBadges = dataSources.length >= 2;
-    final computerNames = _computerDisplayNames(context, dataSources);
+    // Badges name every computer that recorded a cylinder (issue #5804).
+    final sourceLabels = sourceNameLabelsFor(context);
     // Serials of a transmitter that is set up get a plain caption; the rest
     // get an Assign button (issue #1365). Set up, not merely registered: a
     // download registers every serial it sees (issue #3676). Read through
@@ -123,6 +134,7 @@ class CylindersCard extends ConsumerWidget {
     final knownSerials = Transmitter.setUpSerials(
       ref.watch(transmittersProvider).value ?? const <Transmitter>[],
     );
+    final namer = CylinderNamer.watch(context, ref, dive.tanks);
     // Linked tanks name their trip cylinder and the bottle it held when the
     // dive started (decided 2026-09-28). Only read when a tank is linked.
     final tripId = dive.tripId ?? dive.trip?.id;
@@ -175,19 +187,49 @@ class CylindersCard extends ConsumerWidget {
                 ? seriesByTank[aveloTank.id]
                 : null,
           );
-    final rows = [
+    // What each figure says, read once, so every row's figure column can
+    // take the widest one's width (issue #5805).
+    final figureLabels = {
+      for (final tank in dive.tanks)
+        tank.id: cylinderFigureLabels(
+          l10n,
+          units,
+          dive,
+          tank,
+          series: seriesByTank[tank.id],
+          cursorLine: cursorLines[tank.id],
+        ),
+    };
+    List<Widget> rowsAt(BuildContext context, double figureWidth) => [
       for (final entry in dive.tanks.asMap().entries)
         _tankRow(
           context,
-          index: entry.key,
           tank: entry.value,
+          figureLabels: figureLabels[entry.value.id]!,
+          figureWidth: figureWidth,
+          namer: namer,
           aveloSummary: entry.value.id == aveloTank?.id ? aveloSummary : null,
           cylinderSac: sacByTankId[entry.value.id],
+          sharedRmv: sharedRmvs[entry.value.id],
           cursorLine: cursorLines[entry.value.id],
           series: seriesByTank[entry.value.id],
-          sourceName: showSourceBadges && entry.value.computerId != null
-              ? computerNames[entry.value.computerId]
-              : null,
+          sourceNames: [
+            ...tankRecorderNames(
+              computerId: entry.value.computerId,
+              sharedComputerIds: entry.value.sharedComputerIds,
+              sources: dataSources,
+              labels: sourceLabels,
+            ),
+            // A row of a source that names no computer is named by that
+            // source, as the trip gaps name it (issue #2716).
+            if (entry.value.computerId == null && entry.value.sourceId != null)
+              ?tankSourceName(
+                computerId: null,
+                sourceId: entry.value.sourceId,
+                sources: dataSources,
+                labels: sourceLabels,
+              ),
+          ],
           knownSerials: knownSerials,
           slotLabel: slotLabels[entry.value.tripCylinderId],
           showRole: showRoles,
@@ -200,51 +242,64 @@ class CylindersCard extends ConsumerWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // The shared title row: unlocked, it gains the pencil and the
-            // whole row opens the card, without growing.
-            RecordCardHeader(
-              title: l10n.diveLog_detail_section_cylinders,
-              trailing: HeaderInfoButton(
-                title: l10n.diveLog_detail_section_cylinders,
-                content: (context) => cylindersInfo(
-                  context.l10n,
-                  infoUnits(context),
-                  hasNitrox: dive.tanks.any((t) => t.gasMix.isNitrox),
-                  hasTrimix: dive.tanks.any((t) => t.gasMix.isTrimix),
-                  isRebreather: dive.isRebreather,
-                  hasBreathingGas: dive.breathingTanks.isNotEmpty,
-                  showsSac: display.showsSac,
-                  showsRmv: display.showsRmv,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            for (var i = 0; i < rows.length; i++) ...[
-              if (i > 0)
-                Divider(height: 1, color: theme.colorScheme.outlineVariant),
-              rows[i],
-            ],
-            // The ppO2 limits behind the MODs are said once here rather than
-            // on each row. A rule closes the table first, so the note reads
-            // as the card's, not as a detail of the last cylinder. A dive
-            // whose only cylinder is a suit inflation bottle shows no MOD,
-            // so it has no note (issue #4243).
-            if (rows.isNotEmpty && dive.breathingTanks.isNotEmpty) ...[
-              Divider(height: 1, color: theme.colorScheme.outlineVariant),
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  l10n.diveLog_cylinders_modNote(_modLimitsNote(l10n)),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+        // Measured inside the card, in the text style its figures take.
+        child: Builder(
+          builder: (context) {
+            final rows = rowsAt(
+              context,
+              // A hose draws no figure (issue #5753), so no width of its own.
+              sharedFigureWidth(context, [
+                for (final tank in dive.tanks)
+                  if (tank.role.isCylinder) figureLabels[tank.id]!,
+              ]),
+            );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The shared title row: unlocked, it gains the pencil and
+                // the whole row opens the card, without growing.
+                RecordCardHeader(
+                  title: l10n.diveLog_detail_section_cylinders,
+                  trailing: HeaderInfoButton(
+                    title: l10n.diveLog_detail_section_cylinders,
+                    content: (context) => cylindersInfo(
+                      context.l10n,
+                      infoUnits(context),
+                      hasNitrox: dive.tanks.any((t) => t.gasMix.isNitrox),
+                      hasTrimix: dive.tanks.any((t) => t.gasMix.isTrimix),
+                      isRebreather: dive.isRebreather,
+                      hasBreathingGas: dive.breathingTanks.isNotEmpty,
+                      showsSac: display.showsSac,
+                      showsRmv: display.showsRmv,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ],
+                const SizedBox(height: 4),
+                for (var i = 0; i < rows.length; i++) ...[
+                  if (i > 0)
+                    Divider(height: 1, color: theme.colorScheme.outlineVariant),
+                  rows[i],
+                ],
+                // The ppO2 limits behind the MODs are said once here rather
+                // than on each row. A rule closes the table first, so the
+                // note reads as the card's, not as a detail of the last
+                // cylinder. A dive whose only cylinder is a suit inflation
+                // bottle shows no MOD, so it has no note (issue #4243).
+                if (rows.isNotEmpty && dive.breathingTanks.isNotEmpty) ...[
+                  Divider(height: 1, color: theme.colorScheme.outlineVariant),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      l10n.diveLog_cylinders_modNote(_modLimitsNote(l10n)),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -356,16 +411,7 @@ class CylindersCard extends ConsumerWidget {
         gasLeft: contents.gasLeft,
         now: cursorSeconds != null ? contents.gasLeft : null,
       ),
-      label: liters == null
-          ? null
-          : l10n.diveLog_cylinders_figureWater(
-              units.formatVolume(
-                liters,
-                decimals: units.settings.volumeUnit == VolumeUnit.liters
-                    ? 1
-                    : 2,
-              ),
-            ),
+      label: liters == null ? null : hydrotankWaterLabel(l10n, units, liters),
     );
   }
 
@@ -381,12 +427,15 @@ class CylindersCard extends ConsumerWidget {
 
   Widget _tankRow(
     BuildContext context, {
-    required int index,
     required DiveTank tank,
+    required CylinderFigureLabels figureLabels,
+    required double figureWidth,
+    required CylinderNamer namer,
     required CylinderSac? cylinderSac,
+    required double? sharedRmv,
     required TankCursorLine? cursorLine,
     required List<TankPressurePoint>? series,
-    required String? sourceName,
+    required List<String> sourceNames,
     required Set<String> knownSerials,
     required TripCylinderTankLabel? slotLabel,
     required bool showRole,
@@ -411,30 +460,20 @@ class CylindersCard extends ConsumerWidget {
     // An Avelo Hydrotank is breathed, but its pressure rises and falls with
     // the water pumped in for buoyancy (issue #4657): its drop is no gas
     // used, so the card shows its pressures and says why it has no figures.
-    final waterDriven = tank.role.isUnmeasuredBreathingGas;
+    // A surface supply hose is breathed and unmeasured too (issue #5753),
+    // but holds no water: only the Hydrotank gets the water figure and note.
+    final unmeasured = tank.role.isUnmeasuredBreathingGas;
+    final waterDriven = tank.role == TankRole.hydrotank;
 
-    // Preset display name, falling back to formatted volume.
-    final preset = tank.presetName != null
-        ? TankPresets.byName(tank.presetName!)
-        : null;
-    // The figure is full at the tank's rated pressure, so a short fill shows
-    // as a tank never quite full; the preset fills in a tank's own gaps. A
-    // zero or negative value is "not recorded", not a rating, so it is a gap.
-    double? positive(double? value) =>
-        value != null && value > 0 ? value : null;
+    // Kept under the shown water label, so the card keeps its size while
+    // the cursor moves (see [cylinderFigureLabels]).
+    final waterLabelReserve = figureLabels.waterReserve;
     // Only the figure follows the profile cursor (issue #4291), so only it
     // rebuilds on every hover frame, not the whole card.
     final figure = Consumer(
       builder: (context, ref, _) {
         final cursorSeconds = _cursorSeconds(ref);
         final now = cursorLine?.pressureAt(cursorSeconds);
-        String? nowLabel(double? pressure) {
-          if (pressure == null) return null;
-          final shown = units.formatPressure(pressure);
-          return cursorLine!.estimated
-              ? l10n.diveLog_cylinders_figureNowEstimated(shown)
-              : l10n.diveLog_cylinders_figureNow(shown);
-        }
 
         // An Avelo Hydrotank with gas remaining is drawn as its estimated
         // water and gas (issue #4664), at the cursor or at the end. With the
@@ -447,7 +486,7 @@ class CylindersCard extends ConsumerWidget {
                 start: pressures.$1,
                 pressure: cursorShown ? now : pressures.$2,
                 cursorSeconds: cursorSeconds,
-                volume: positive(tank.volume) ?? preset?.volumeLiters,
+                volume: figureLabels.volumeLiters,
               )
             : null;
         final figure = TankFigure(
@@ -456,60 +495,58 @@ class CylindersCard extends ConsumerWidget {
               TankFillLevels.resolve(
                 start: pressures.$1,
                 end: pressures.$2,
-                rated:
-                    positive(tank.workingPressure) ??
-                    preset?.workingPressureBar,
+                rated: figureLabels.ratedPressure,
                 now: now,
               ),
           gasColor: GasColors.forGasMix(tank.gasMix),
-          volumeLiters: positive(tank.volume) ?? preset?.volumeLiters,
-          startLabel: l10n.diveLog_cylinders_figureStart(
-            units.formatPressure(pressures.$1),
-          ),
-          endLabel: l10n.diveLog_cylinders_figureEnd(
-            units.formatPressure(pressures.$2),
-          ),
-          usedLabel: !waterDriven && pressureUsed != null && pressureUsed >= 0
-              ? l10n.diveLog_cylinders_figureUsed(
-                  units.formatPressure(pressureUsed),
-                )
-              : null,
+          volumeLiters: figureLabels.volumeLiters,
+          startLabel: figureLabels.start,
+          endLabel: figureLabels.end,
+          usedLabel: figureLabels.used,
           markStart: pressures.$1 != null,
           markEnd: pressures.$2 != null,
-          nowLabel: nowLabel(now),
-          nowLabelReserve: nowLabel(cursorLine?.peak),
+          nowLabel: cursorPressureLabel(l10n, units, cursorLine, now),
+          nowLabelReserve: figureLabels.nowReserve,
         );
         final waterLabel = water?.label;
-        if (waterLabel == null) return figure;
+        if (waterLabel == null && waterLabelReserve == null) return figure;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             figure,
-            Text(
-              waterLabel,
-              key: Key('tank-water-label-${tank.id}'),
-              style: theme.textTheme.bodySmall,
+            // The reserve is the whole tank's water, at least as wide as
+            // any label: kept under the shown one, so neither the height
+            // nor the width changes while the cursor moves.
+            Stack(
+              children: [
+                if (waterLabelReserve != null)
+                  ExcludeSemantics(
+                    child: Opacity(
+                      opacity: 0,
+                      child: Text(
+                        waterLabelReserve,
+                        style: hydrotankWaterStyle(theme),
+                      ),
+                    ),
+                  ),
+                if (waterLabel != null)
+                  Text(
+                    waterLabel,
+                    key: Key('tank-water-label-${tank.id}'),
+                    style: hydrotankWaterStyle(theme),
+                  ),
+              ],
             ),
           ],
         );
       },
     );
-    final sizeLabel =
-        preset?.displayName ??
-        (tank.volume != null
-            ? units.formatTankVolume(
-                tank.volume,
-                tank.workingPressure,
-                cuftDecimals: 1,
-              )
-            : null);
-    final hasName = tank.name != null && tank.name!.isNotEmpty;
-    // A named tank keeps its size under the name; otherwise the size is
-    // what the diver knows the tank by.
-    final title = hasName
-        ? tank.name!
-        : sizeLabel ?? l10n.diveLog_tank_title(index + 1);
+    // Named as every other screen names it. A title that is not the size
+    // keeps the size under it, and one that is the role skips the role line.
+    final sizeLabel = namer.size(tank);
+    final title = namer.title(tank);
+    final roleLabel = tank.role.localizedName(l10n);
 
     final modDepth = units.formatDepthFloor(
       tank.gasMix.mod(
@@ -536,42 +573,69 @@ class CylindersCard extends ConsumerWidget {
     final breathing = tank.role.isBreathingGas;
 
     return CylinderBlock(
-      figure: figure,
+      // A surface supply hose is no cylinder (issue #5753): its role's glyph
+      // stands in the figure column, at the smallest cylinder's height and
+      // in its gas colour, and the block keeps the column so rows align.
+      figure: tank.role.isCylinder
+          ? figure
+          : Icon(
+              key: Key('tank-hose-figure-${tank.id}'),
+              tank.role.icon,
+              size: tankFigureMinHeight,
+              color: GasColors.forGasMix(tank.gasMix),
+            ),
+      figureWidth: figureWidth,
       icon: tank.role.icon,
       title: title,
       subtitle: [
-        if (hasName && sizeLabel != null) Text(sizeLabel),
-        if (showRole)
+        if (sizeLabel != null && sizeLabel != title) Text(sizeLabel),
+        if (showRole && !namer.titleNamesRole(tank) && roleLabel != title)
           KeyedSubtree(
             key: Key('tank-role-${tank.id}'),
-            child: Text(tank.role.localizedName(l10n)),
+            child: Text(roleLabel),
           ),
       ],
       gasMix: tank.gasMix,
-      gasLabel: l10n.diveLog_cylinders_gasSemantics(tank.gasMix.name),
+      gasLabel: l10n.diveLog_cylinders_gasSemantics(
+        tank.gasMix.localizedName(l10n),
+      ),
       details: [
         DotJoinedWrap(
           children: [
-            if (sourceName != null)
-              FieldAttributionBadge(sourceName: sourceName),
-            if (breathing && !waterDriven && hasUsed && gasUsedLiters != null)
+            // One item, so the badges sit together with no dot between.
+            if (sourceNames.isNotEmpty)
+              Wrap(
+                spacing: Spacing.s4,
+                runSpacing: Spacing.s2,
+                children: [
+                  for (final name in sourceNames)
+                    FieldAttributionBadge(sourceName: name),
+                ],
+              ),
+            if (breathing && !unmeasured && hasUsed && gasUsedLiters != null)
               Text(
                 l10n.diveLog_cylinders_gasUsed(
                   '${units.convertVolume(gasUsedLiters).round()} '
                   '${units.volumeSymbol}',
                 ),
               ),
-            if (breathing && !waterDriven)
-              if (cylinderSac?.loopRate case final loopRate?)
+            if (breathing && !unmeasured)
+              if (loopUseRate(units, cylinderSac) case final loopUse?)
                 Text(
                   key: Key('tank-loop-use-${tank.id}'),
-                  l10n.diveLog_cylinders_loopUse(units.formatRmv(loopRate)),
+                  l10n.diveLog_cylinders_loopUse(loopUse),
                 ),
             if (breathing &&
-                !waterDriven &&
+                !unmeasured &&
                 cylinderSac != null &&
                 cylinderSac.hasValidSac)
-              for (final line in _consumptionLines(l10n, cylinderSac))
+              for (final line in cylinderConsumptionItems(
+                l10n,
+                units,
+                display,
+                cylinderSac,
+                sharedRmv: sharedRmv,
+              ))
                 Text(line),
             if (breathing) ...[
               Text(l10n.diveLog_cylinders_mod(modDepth)),
@@ -579,6 +643,12 @@ class CylindersCard extends ConsumerWidget {
             ],
           ],
         ),
+        if (breathing && !unmeasured)
+          ?partialSeriesNote(
+            context,
+            tankId: tank.id,
+            cylinderSac: cylinderSac,
+          ),
         if (waterDriven)
           Text(
             l10n.diveLog_cylinders_hydrotankNote,
@@ -587,6 +657,8 @@ class CylindersCard extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+        if (!tank.role.isCylinder)
+          CylinderHoseNote(key: Key('tank-surface-supply-note-${tank.id}')),
         if (aveloSummary != null)
           AveloSummaryBlock(
             key: Key('tank-avelo-summary-${tank.id}'),
@@ -675,9 +747,11 @@ class CylindersCard extends ConsumerWidget {
   }
 
   /// The check-in of a linked cylinder, then the tank's cylinder menu
-  /// (issue #4494). The menu writes at once, so like Assign it shows only
-  /// where [canAssign] allows; its room is kept while hidden, so the row is
-  /// the same width locked and unlocked.
+  /// (issue #4494), at the end of the tank's title line, so they take no
+  /// width from its details (issue #5041). The menu writes at once, so it is
+  /// disabled until the page is unlocked with nothing to save (issue #4527);
+  /// it is shown at every lock state, so the line is the same width locked
+  /// and unlocked.
   Widget _trailing(
     DiveTank tank, {
     required bool checkInReadOnly,
@@ -705,7 +779,7 @@ class CylindersCard extends ConsumerWidget {
   }
 
   /// A cylinder that is a gear item (the registry wrote its equipment link)
-  /// gets the check-in button at the end of its detail block; any other
+  /// gets the check-in button on its title line; any other
   /// cylinder has none. The item loads through its own provider so the row
   /// never blocks on it.
   Widget? _checkInButton(
@@ -729,37 +803,5 @@ class CylindersCard extends ConsumerWidget {
         );
       },
     );
-  }
-
-  /// One labeled item per lane the diver displays. RMV needs this
-  /// cylinder's own volume; without one the RMV item is omitted here (the
-  /// summary row carries the volume hint, not every cylinder). Only called
-  /// when [CylinderSac.hasValidSac] is true.
-  List<String> _consumptionLines(AppLocalizations l10n, CylinderSac cylinder) {
-    final rmv = cylinder.rmv;
-    return [
-      if (display.showsSac)
-        '${l10n.gasConsumption_sac} ${units.formatSac(cylinder.sacRate!)}',
-      if (display.showsRmv && rmv != null)
-        '${l10n.gasConsumption_rmv} ${units.formatRmv(rmv)}',
-    ];
-  }
-
-  /// computerId -> display name via the shared source-name resolver.
-  Map<String, String> _computerDisplayNames(
-    BuildContext context,
-    List<DiveDataSource> dataSources,
-  ) {
-    final labels = SourceNameLabels(
-      unknownComputer: context.l10n.diveLog_sources_unknownComputer,
-      manualEntry: context.l10n.diveLog_sources_manualEntry,
-      importedFile: context.l10n.diveLog_sources_importedFile,
-      editedSuffix: context.l10n.diveLog_sources_editedSuffix,
-    );
-    return {
-      for (final source in dataSources)
-        if (source.computerId != null)
-          source.computerId!: resolveSourceName(source, labels),
-    };
   }
 }

@@ -25,8 +25,11 @@ void main() {
       'waterTemp',
       'airTemp',
       'visibility',
+      'swell',
+      'altitude',
       'rating',
       'o2',
+      'gas',
       'diveNumber',
       'waterType',
       'diveMode',
@@ -60,11 +63,15 @@ void main() {
     expect(exploreField('depth')!.dimension, FieldDimension.depth);
     expect(exploreField('sac')!.dimension, FieldDimension.pressureRate);
     expect(exploreField('o2')!.dimension, FieldDimension.percent);
+    // Read in the altitude unit, not the depth unit (#5783).
+    expect(exploreField('altitude')!.dimension, FieldDimension.altitude);
     expect(
       exploreField('waterType')!.enumValues,
       diveQueryEntity.field('waterType')!.enumValues,
     );
     expect(exploreField('weekday')!.enumValues, kWeekdayTokens);
+    // The dive's gas class from its bottom gas (issue #5510).
+    expect(exploreField('gas')!.enumValues, ['air', 'nitrox', 'trimix']);
   });
 
   test(
@@ -72,9 +79,15 @@ void main() {
     () {
       expect(exploreField('depth')!.accepts(401), isFalse);
       expect(exploreField('visibility')!.accepts(201), isFalse);
+      expect(exploreField('swell')!.accepts(31), isFalse);
       expect(exploreField('o2')!.accepts(0.5), isFalse);
       expect(exploreField('bottomTime')!.accepts(1441), isFalse);
       expect(exploreField('diveNumber')!.accepts(-1), isFalse);
+      // Altitude goes below sea level (the Dead Sea, about -430 m) and no
+      // higher than any mountain (#5783).
+      expect(exploreField('altitude')!.accepts(-430), isTrue);
+      expect(exploreField('altitude')!.accepts(-501), isFalse);
+      expect(exploreField('altitude')!.accepts(9001), isFalse);
     },
   );
 

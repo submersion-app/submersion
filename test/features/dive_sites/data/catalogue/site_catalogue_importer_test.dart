@@ -115,6 +115,28 @@ void main() {
               .getSingleOrNull())
           ?.read<String>('value');
 
+  test("the import keeps the catalogue's date (issue #5218)", () async {
+    final dated = jsonEncode({
+      'metadata': {
+        'format': 2,
+        'generated_at': '2026-11-17T01:54:24Z',
+        'sources': <String, Object?>{},
+      },
+      'sites': [_site('osm_node_1', 'One')],
+    });
+    await SiteCatalogueImporter(
+      database: db,
+      bundle: _Bundle(catalogue: dated, version: 'v1\n'),
+    ).importIfChanged();
+    expect(await meta('generated_at'), '2026-11-17T01:54:24.000Z');
+  });
+
+  test('revision 7 re-imports an unchanged version (issue #5218)', () {
+    // An installed copy imported by revision 6 holds no date; this build
+    // reads the same file again once to store it.
+    expect(kSiteCatalogueImportRevision, 7);
+  });
+
   test('first run imports every record and stores the version', () async {
     final bundle = _Bundle(catalogue: _three, version: 'v1\n');
 

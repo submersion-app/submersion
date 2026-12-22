@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -36,8 +37,20 @@ class EquipmentItem extends Equatable {
   /// The media row chosen to represent this item in the equipment list and
   /// page header (issue #3355); null shows the type icon. May name a row
   /// this device does not have. Written only through the cover action, never
-  /// by the edit form's save.
+  /// by an item's save.
   final String? coverMediaId;
+
+  /// The equipment catalogue record this item is (issue #5118), or null.
+  final String? catalogueId;
+
+  /// What the diver settled about catalogue records for this item.
+  final EquipmentCatalogueAnswers catalogueAnswers;
+
+  /// Who sold the item (issue #5140): a buddy or a saved dive centre, at
+  /// most one. The `retailer` attribute holds the seller's name either way;
+  /// see `resolveEquipmentSeller` for how the two read together.
+  final String? sellerBuddyId;
+  final String? sellerDiveCenterId;
 
   /// Row creation time (null for entities built before persistence); used as
   /// the last anchor fallback for service clocks.
@@ -64,6 +77,10 @@ class EquipmentItem extends Equatable {
     this.customReminderDays,
     this.parentEquipmentId,
     this.coverMediaId,
+    this.catalogueId,
+    this.catalogueAnswers = EquipmentCatalogueAnswers.empty,
+    this.sellerBuddyId,
+    this.sellerDiveCenterId,
     this.createdAt,
   });
 
@@ -85,6 +102,12 @@ class EquipmentItem extends Equatable {
   String? get thickness => attrText(EquipmentAttrKeys.thicknessMm);
   double? get buoyancyKg => attrNum(EquipmentAttrKeys.buoyancyKg);
   double? get weightKg => attrNum(EquipmentAttrKeys.dryWeightKg);
+
+  /// The installed firmware version as recorded on the item (issue #5104).
+  String? get firmwareVersion => attrText(EquipmentAttrKeys.firmwareVersion);
+
+  /// The maker's firmware page the diver saved for this item.
+  String? get firmwarePageUrl => attrText(EquipmentAttrKeys.firmwarePageUrl);
 
   /// The O2 cell slot this item sits in, 1 to 6 (the `o2Sensor1` to
   /// `o2Sensor6` a dive computer reports), or null when unset or out of that
@@ -160,7 +183,14 @@ class EquipmentItem extends Equatable {
   /// Agrees with `departedStatusOf` wherever that names a status, so the
   /// picker filters by the same status it labels (#3210).
   EquipmentStatus get effectiveStatus =>
-      !isActive && !_ownInactiveStatuses.contains(status)
+      effectiveStatusOf(status, isActive: isActive);
+
+  /// [effectiveStatus] for a stored [status] and is_active flag, for code
+  /// that reads the row rather than the entity.
+  static EquipmentStatus effectiveStatusOf(
+    EquipmentStatus status, {
+    required bool isActive,
+  }) => !isActive && !_ownInactiveStatuses.contains(status)
       ? EquipmentStatus.retired
       : status;
 
@@ -255,10 +285,37 @@ class EquipmentItem extends Equatable {
     return dueDate.difference(DateTime.now()).inDays;
   }
 
-  /// Ownership duration
+  /// When the item left the diver's hands (issue #5588), as stored. Only
+  /// meaningful while [hasEndedOwnership]; the editor clears it when the
+  /// item comes back.
+  DateTime? get ownershipEndDate {
+    final ms = attrNum(EquipmentAttrKeys.ownershipEndDate);
+    return ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms.round());
+  }
+
+  /// Retired, sold or lost: no longer the diver's (issue #5588). Read
+  /// through [effectiveStatus], so a legacy row retired by is_active alone
+  /// counts. Loaned gear is still owned; wanted gear never was.
+  bool get hasEndedOwnership => endsOwnershipStatuses.contains(effectiveStatus);
+
+  /// The statuses that end ownership (issue #5588).
+  static const endsOwnershipStatuses = {
+    EquipmentStatus.retired,
+    EquipmentStatus.sold,
+    EquipmentStatus.lost,
+  };
+
+  /// How long the diver has owned the item: from the purchase to today,
+  /// or, once it is gone, to [ownershipEndDate]. Null without a purchase
+  /// date, and for gone gear with no usable end date, since counting to
+  /// today would claim decades for gear sold long ago (issue #5588).
   Duration? get ownershipDuration {
-    if (purchaseDate == null) return null;
-    return DateTime.now().difference(purchaseDate!);
+    final bought = purchaseDate;
+    if (bought == null) return null;
+    if (!hasEndedOwnership) return DateTime.now().difference(bought);
+    final end = ownershipEndDate;
+    if (end == null || end.isBefore(bought)) return null;
+    return end.difference(bought);
   }
 
   EquipmentItem copyWith({
@@ -284,6 +341,12 @@ class EquipmentItem extends Equatable {
     bool clearParentEquipmentId = false,
     String? coverMediaId,
     bool clearCoverMediaId = false,
+    String? catalogueId,
+    bool clearCatalogueId = false,
+    EquipmentCatalogueAnswers? catalogueAnswers,
+    String? sellerBuddyId,
+    String? sellerDiveCenterId,
+    bool clearSellerLinks = false,
     DateTime? createdAt,
   }) {
     return EquipmentItem(
@@ -312,6 +375,15 @@ class EquipmentItem extends Equatable {
       coverMediaId: clearCoverMediaId
           ? null
           : (coverMediaId ?? this.coverMediaId),
+      catalogueId: clearCatalogueId ? null : (catalogueId ?? this.catalogueId),
+      catalogueAnswers: catalogueAnswers ?? this.catalogueAnswers,
+      // Cleared first, then any link given: one call moves a seller from a
+      // buddy to a centre.
+      sellerBuddyId:
+          sellerBuddyId ?? (clearSellerLinks ? null : this.sellerBuddyId),
+      sellerDiveCenterId:
+          sellerDiveCenterId ??
+          (clearSellerLinks ? null : this.sellerDiveCenterId),
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -338,6 +410,10 @@ class EquipmentItem extends Equatable {
     customReminderDays,
     parentEquipmentId,
     coverMediaId,
+    catalogueId,
+    catalogueAnswers,
+    sellerBuddyId,
+    sellerDiveCenterId,
     createdAt,
   ];
 }

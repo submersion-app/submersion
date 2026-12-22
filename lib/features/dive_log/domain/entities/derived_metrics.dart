@@ -46,7 +46,8 @@ enum SacTrend { rising, steady, falling }
 /// One five-minute slice of SAC. Computed by the engine and used for the
 /// mean, slope and change; not stored.
 class SacBucket {
-  /// Zero-based, so bucket n covers [n * kSacBucketSeconds, (n+1) * ...).
+  /// Zero-based, so bucket n covers the n-th five minutes of the dive's
+  /// underwater time, surface gaps left out (issue #5308).
   final int index;
 
   /// Bar per minute at surface pressure.
@@ -95,8 +96,9 @@ class DiveDerivedMetrics {
   final int? runtimeSeconds;
 
   /// The dive's gas-use window (see `gasUseWindowOf`): how long the diver was
-  /// underwater, with surface runs at the ends left out, and the mean depth
-  /// over it. Null when there is nothing to leave out (issue #2930). Set by
+  /// underwater, with surface runs at the ends and in the middle left out,
+  /// and the mean depth over it. Null when the profile has no sample
+  /// underwater (issues #2930, #5308). Set by
   /// `DerivedMetricsRepository` from the merged profile the dive page shows,
   /// not by the engine, which reads the primary series alone.
   final int? gasUseSeconds;
@@ -106,6 +108,19 @@ class DiveDerivedMetrics {
   /// window (see `surfaceBreathingOf`), for a dive read with its profile to
   /// stretch its own window alike. Null when nothing stretched it.
   final SurfaceBreathing? surfaceBreathing;
+
+  /// The water the diver spent the dive in, in Celsius (see
+  /// `ProfileWaterTemperature.inWaterOf`), which the Warmest dive record
+  /// ranks by. Null when the profile has no reading underwater. Set by
+  /// `DerivedMetricsRepository` from the merged profile the dive page shows
+  /// (issue #5579).
+  final double? inWaterTemperature;
+
+  /// The coldest plausible reading in the merged profile, in Celsius (see
+  /// `ProfileWaterTemperature.minimumOf`): the Min Temp a dive page shows
+  /// when the dive stores none, which the Coldest dive record falls back to.
+  /// Null when the profile has no plausible reading (issue #5663).
+  final double? profileMinTemperature;
 
   final UnsupportedReason? unsupportedReason;
 
@@ -129,6 +144,8 @@ class DiveDerivedMetrics {
     this.gasUseSeconds,
     this.gasUseAvgDepthMeters,
     this.surfaceBreathing,
+    this.inWaterTemperature,
+    this.profileMinTemperature,
     this.unsupportedReason,
     this.sacBuckets = const [],
   });
@@ -151,6 +168,8 @@ class DiveDerivedMetrics {
     int? runtimeSeconds,
     int? gasUseSeconds,
     double? gasUseAvgDepthMeters,
+    double? inWaterTemperature,
+    double? profileMinTemperature,
     UnsupportedReason? unsupportedReason,
     List<SacBucket>? sacBuckets,
   }) => DiveDerivedMetrics(
@@ -174,6 +193,8 @@ class DiveDerivedMetrics {
     gasUseSeconds: gasUseSeconds ?? this.gasUseSeconds,
     gasUseAvgDepthMeters: gasUseAvgDepthMeters ?? this.gasUseAvgDepthMeters,
     surfaceBreathing: surfaceBreathing,
+    inWaterTemperature: inWaterTemperature ?? this.inWaterTemperature,
+    profileMinTemperature: profileMinTemperature ?? this.profileMinTemperature,
     unsupportedReason: unsupportedReason ?? this.unsupportedReason,
     sacBuckets: sacBuckets ?? this.sacBuckets,
   );
@@ -201,6 +222,8 @@ class DiveDerivedMetrics {
     gasUseSeconds: window?.seconds,
     gasUseAvgDepthMeters: window?.avgDepth,
     surfaceBreathing: breathing,
+    inWaterTemperature: inWaterTemperature,
+    profileMinTemperature: profileMinTemperature,
     unsupportedReason: unsupportedReason,
     sacBuckets: sacBuckets,
   );

@@ -80,4 +80,8 @@ abstract interface class SiteCatalogue {
   /// Why the record [id] was withdrawn from the catalogue, or null when
   /// the catalogue lists no withdrawal for it.
   Future<CatalogueWithdrawal?> withdrawal(String id);
+
+  /// When the catalogue this device holds was generated, or null before an
+  /// import or when the file did not say (issue #5218).
+  Future<DateTime?> generatedAt();
 }

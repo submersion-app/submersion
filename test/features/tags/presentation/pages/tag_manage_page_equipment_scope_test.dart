@@ -147,8 +147,18 @@ void main() {
       'Use for equipment',
       'Use for media',
       'Use for documents',
+      'Use for dive centers',
+      'Use for buddies',
     ]);
-    expect(boxes.map((b) => b.value), [false, false, true, false, false]);
+    expect(boxes.map((b) => b.value), [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
   });
 
   testWidgets('turning off equipment confirms, then removes the links', (
@@ -198,6 +208,8 @@ void main() {
       'Use for sites',
       'Use for media',
       'Use for documents',
+      'Use for dive centers',
+      'Use for buddies',
     ]) {
       final box = find.widgetWithText(CheckboxListTile, label);
       await tester.ensureVisible(box);

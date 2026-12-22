@@ -16,6 +16,14 @@ void main() {
     backupPreferences = BackupPreferences(prefs);
   });
 
+  group('BackupPreferences history view (#5398)', () {
+    test('is unset by default and round-trips', () async {
+      expect(backupPreferences.historyView, isNull);
+      await backupPreferences.setHistoryView('calendar');
+      expect(backupPreferences.historyView, 'calendar');
+    });
+  });
+
   group('BackupPreferences settings', () {
     test('getSettings returns defaults when empty', () {
       final settings = backupPreferences.getSettings();

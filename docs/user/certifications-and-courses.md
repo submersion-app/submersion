@@ -16,13 +16,13 @@ instructor signatures.
 
 ### Adding a certification
 
-Tap **Add Certification** on the Certifications list.
+Tap **Add Certification** on the Certifications list. The new certification opens on its own page, unlocked: fill in its cards and tap **Save**. To change one later, open it, tap the lock, open the cards you want with their pencils and tap **Save**; one Save adds one entry to its **History**.
 
 | Field | Notes |
 |-------|-------|
 | **Agency** | Required. PADI, SSI, NAUI, SDI, TDI, GUE, RAID, BSAC, CMAS, IANTD, PSAI, FFESSM, ACUC, DAN or Other, plus any agencies you add yourself |
 | **Certification** | Required. Pick from the agency's catalog, grouped into **Progression** and **Specialties**, or choose **Add custom certification...** |
-| **Add another recognition** | For a card that one certification also counts as another, for example a crossover. These show as "Also recognized as" |
+| **Add another recognition** | For a card that one certification also counts as another, for example a crossover. These show as "Also recognized as". Each recognition from another agency has its own optional **Card Number**, for example the CMAS number of a card that is also a CMAS brevet |
 | **Name on card** | Optional, when the card's wording differs from the catalog name |
 | **Card Number** | Your diver number from the card |
 | **Issue Date** / **Expiry Date** | Leave the expiry empty for certifications that do not expire |
@@ -41,6 +41,26 @@ days of expiry its detail page shows "Expires in N days" and its wallet card is
 marked **EXPIRING**; after the date the card reads **EXPIRED** and the detail
 page says "This certification has expired". Certifications without an expiry
 date show **No Expiration**.
+
+### Renewed and outgrown certifications
+
+A certification you keep only as a record stops warning:
+
+- **Renewed cards.** When you add a newer card with the same agency, level and
+  name (a yearly licence, a replacement card), the older card is marked
+  **Superseded** on its own. Only the newest card warns as it runs out. The
+  name is compared ignoring case and surrounding spaces, and it counts even
+  with a level: two first aid cards with different course names are two
+  credentials, not a renewal.
+- **Outgrown cards.** For a card that is no longer in use, a 1-star card after
+  your 3-star for instance, unlock its detail page and choose **Archive** in the
+  menu. **Restore** makes it active again.
+
+A superseded or archived card keeps its dates and photos. It no longer shows
+an expiry warning, counts towards the home screen's certifications chip or
+Coming due panel, or takes part in currency. When the list is grouped by
+status it sits in an **Inactive** group at the end; otherwise a neutral badge
+marks it.
 
 ### Currency: refreshers and renewals
 
@@ -104,7 +124,7 @@ what it requires, and the training dives you made.
 
 ### Adding a course
 
-Tap **Add Course** on the Courses list.
+Tap **Add Course** on the Courses list. The new course opens on its own page, unlocked: fill in its cards and tap **Save**. To change a course later, including ticking requirements, crediting dives and marking it completed, open it and tap the lock first; **Save** writes it all as one entry in its **History**.
 
 | Field | Notes |
 |-------|-------|
@@ -114,6 +134,7 @@ Tap **Add Course** on the Courses list.
 | **Completed** / **Completion Date** | Switch on and set the date when you finish |
 | **Instructor** | Pick a buddy, or type the **Instructor Name** and **Instructor Number** |
 | **Location** | The dive center or shop |
+| **Cost** / **Currency** | What you paid for the course. With no currency picked, it is in your default currency; the picker's default entry takes a chosen currency back to it. It is not counted in Dive spending |
 | **Notes** | Anything else |
 | **Earned Certification** | The certification you received for this course |
 
@@ -152,6 +173,11 @@ records link to each other. **Export Training Log** creates a PDF of the course
 and its training dives.
 
 The Courses list can show **All**, **In Progress** or **Completed** courses.
+A course whose start date is still to come reads **Upcoming** and is listed with
+the courses in progress. Each status has its own icon: a check mark for
+completed, a calendar for upcoming and a cap for in progress. On a phone the
+status word opens the line under the course name, so the name and the date
+keep the room; on a wider screen it sits at the end of the row.
 
 ---
 

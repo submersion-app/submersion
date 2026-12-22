@@ -1,7 +1,11 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
+import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
+import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/services/tank_source_index.dart';
@@ -135,6 +139,83 @@ void main() {
     final byTank = await tankRepo.getTankPressuresForDive('d1');
     expect(byTank['tA']!.map((p) => p.pressure), [210.0]);
     expect(byTank['tB']!.map((p) => p.pressure), [200.0, 170.0]);
+  });
+
+  group('hand-set marks (#5057)', () {
+    Future<void> mark(String id, Set<CylinderHandSetField> fields) {
+      final db = DatabaseService.instance.database;
+      return (db.update(db.diveTanks)..where((t) => t.id.equals(id))).write(
+        DiveTanksCompanion(
+          handSetFields: Value(
+            HandSetMarks.encode({for (final f in fields) f.name}),
+          ),
+        ),
+      );
+    }
+
+    Future<Set<String>> marks(String id) async {
+      final db = DatabaseService.instance.database;
+      final r = await (db.select(
+        db.diveTanks,
+      )..where((t) => t.id.equals(id))).getSingle();
+      return HandSetMarks.decode(r.handSetFields);
+    }
+
+    // The diver's start pressure moves to the other cylinder with its
+    // value, so a re-parse keeps it there and overwrites the one left
+    // behind, which the computer read.
+    test('a pressure mark moves with its pressure', () async {
+      await seed();
+      await mark('tB', {
+        CylinderHandSetField.startPressure,
+        CylinderHandSetField.gasMix,
+      });
+
+      await tankRepo.exchangeTankSources(
+        diveId: 'd1',
+        tankIdA: 'tA',
+        tankIdB: 'tB',
+      );
+
+      expect((await row('tA'))['start'], 210.0);
+      expect(await marks('tA'), {CylinderHandSetField.startPressure.name});
+      expect((await row('tB'))['start'], 200.0);
+      expect(await marks('tB'), {CylinderHandSetField.gasMix.name});
+
+      // An undo runs the exchange again, which puts each mark back.
+      await tankRepo.exchangeTankSources(
+        diveId: 'd1',
+        tankIdA: 'tA',
+        tankIdB: 'tB',
+      );
+
+      expect(await marks('tA'), isEmpty);
+      expect(await marks('tB'), {
+        CylinderHandSetField.gasMix.name,
+        CylinderHandSetField.startPressure.name,
+      });
+    });
+
+    test('marks stay when the pressures stay', () async {
+      await seed();
+      await mark('tB', {
+        CylinderHandSetField.startPressure,
+        CylinderHandSetField.endPressure,
+      });
+
+      await tankRepo.exchangeTankSources(
+        diveId: 'd1',
+        tankIdA: 'tA',
+        tankIdB: 'tB',
+        includePressures: false,
+      );
+
+      expect(await marks('tA'), isEmpty);
+      expect(await marks('tB'), {
+        CylinderHandSetField.endPressure.name,
+        CylinderHandSetField.startPressure.name,
+      });
+    });
   });
 
   test('a swap drops a role read off the transmitter name (#2595)', () async {

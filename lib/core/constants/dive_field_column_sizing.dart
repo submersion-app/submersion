@@ -49,6 +49,8 @@ extension DiveFieldColumnSizing on DiveField {
         return 100;
       case DiveField.precipitation:
         return 100;
+      case DiveField.weatherConditions:
+        return 160;
       case DiveField.humidity:
         return 80;
       case DiveField.weatherDescription:
@@ -129,6 +131,8 @@ extension DiveFieldColumnSizing on DiveField {
         return 110;
       case DiveField.scrubberDuration:
         return 90;
+      case DiveField.exposureProtection:
+        return 160;
       case DiveField.notes:
         return 200;
       case DiveField.tags:
@@ -188,6 +192,8 @@ extension DiveFieldColumnSizing on DiveField {
       case DiveField.cloudCover:
         return 60;
       case DiveField.precipitation:
+        return 60;
+      case DiveField.weatherConditions:
         return 60;
       case DiveField.humidity:
         return 60;
@@ -265,6 +271,7 @@ extension DiveFieldColumnSizing on DiveField {
       case DiveField.windDirection:
       case DiveField.scrubberType:
       case DiveField.scrubberDuration:
+      case DiveField.exposureProtection:
         return 60;
       case DiveField.notes:
         return 80;

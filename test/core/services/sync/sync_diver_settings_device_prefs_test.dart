@@ -90,6 +90,96 @@ void main() {
     });
   }
 
+  // v389 (issue #5069): the Time only zoom choice uses the same null rule.
+  for (final batch in [false, true]) {
+    test('an incoming null never clears a local Time only choice '
+        '(${batch ? 'batch' : 'single'})', () async {
+      await insertRow('ds-389');
+      await db.customStatement(
+        "UPDATE diver_settings SET profile_zoom_time_only = 1 "
+        "WHERE id = 'ds-389'",
+      );
+      final exported = await serializer.fetchRecord('diverSettings', 'ds-389');
+      expect(exported!['profileZoomTimeOnly'], true);
+      final peer = Map<String, dynamic>.from(exported)
+        ..['profileZoomTimeOnly'] = null
+        ..['gfHigh'] = 70;
+
+      if (batch) {
+        await serializer.upsertRecords('diverSettings', [peer]);
+      } else {
+        await serializer.upsertRecord('diverSettings', peer);
+      }
+
+      final row = await readRow('ds-389');
+      expect(row.gfHigh, 70);
+      expect(row.profileZoomTimeOnly, isTrue);
+    });
+  }
+
+  // v456 (issue #5844): the marine life naming level was a per-device pref,
+  // so two synced devices counted different species to review. It now rides
+  // the row, with the same null rule.
+  test('a naming level exports and re-imports unchanged', () async {
+    await insertRow('ds-456');
+    await db.customStatement(
+      "UPDATE diver_settings SET marine_life_naming_level = 'surer' "
+      "WHERE id = 'ds-456'",
+    );
+    final exported = await serializer.fetchRecord('diverSettings', 'ds-456');
+    expect(exported!['marineLifeNamingLevel'], 'surer');
+
+    await (db.delete(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-456'))).go();
+    await serializer.upsertRecord('diverSettings', exported);
+
+    expect((await readRow('ds-456')).marineLifeNamingLevel, 'surer');
+  });
+
+  for (final batch in [false, true]) {
+    test('an incoming null never clears a local naming level '
+        '(${batch ? 'batch' : 'single'})', () async {
+      await insertRow('ds-456-null');
+      await db.customStatement(
+        "UPDATE diver_settings SET marine_life_naming_level = 'balanced' "
+        "WHERE id = 'ds-456-null'",
+      );
+      final exported = await serializer.fetchRecord(
+        'diverSettings',
+        'ds-456-null',
+      );
+      final peer = Map<String, dynamic>.from(exported!)
+        ..['marineLifeNamingLevel'] = null
+        ..['gfHigh'] = 70;
+
+      if (batch) {
+        await serializer.upsertRecords('diverSettings', [peer]);
+      } else {
+        await serializer.upsertRecord('diverSettings', peer);
+      }
+
+      final row = await readRow('ds-456-null');
+      expect(row.gfHigh, 70);
+      expect(row.marineLifeNamingLevel, 'balanced');
+    });
+  }
+
+  test('a peer level replaces an unset one', () async {
+    await insertRow('ds-456-peer');
+    final exported = await serializer.fetchRecord(
+      'diverSettings',
+      'ds-456-peer',
+    );
+    expect(exported!['marineLifeNamingLevel'], isNull);
+    final peer = Map<String, dynamic>.from(exported)
+      ..['marineLifeNamingLevel'] = 'surer';
+
+    await serializer.upsertRecord('diverSettings', peer);
+
+    expect((await readRow('ds-456-peer')).marineLifeNamingLevel, 'surer');
+  });
+
   test('a pre-v262 payload without the columns still applies', () async {
     await insertRow('ds-260');
     final exported = await serializer.fetchRecord('diverSettings', 'ds-260');

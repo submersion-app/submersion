@@ -1,5 +1,6 @@
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_agency.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_level.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -17,6 +18,7 @@ Map<String, Object?> buddyDocument(Buddy b) => {
   'diver_id': b.diverId,
   'linked_diver_id': b.linkedDiverId,
   'name': b.name,
+  'name_suffix': b.nameSuffix,
   'email': b.email,
   'phone': b.phone,
   'country': b.country,
@@ -36,6 +38,17 @@ Map<String, Object?> buddyDocument(Buddy b) => {
   'card_received_at': instant(b.cardReceivedAt),
 };
 
+/// The agent-facing document for a buddy group (issue #5814): a shop's
+/// people when it links a dive centre, or any other circle of buddies.
+Map<String, Object?> buddyGroupDocument(BuddyGroup g) => {
+  'id': g.id,
+  'diver_id': g.diverId,
+  'name': g.name,
+  'dive_center_id': g.diveCenterId,
+  'notes': g.notes,
+  'member_ids': g.memberIds,
+};
+
 /// A certification without its card images, which are bytes.
 Map<String, Object?> certificationDocument(Certification c) => {
   'id': c.id,
@@ -48,6 +61,9 @@ Map<String, Object?> certificationDocument(Certification c) => {
     for (final credential in c.additionalCredentials) credential.toJson(),
   ],
   'card_number': c.cardNumber,
+  'credential_card_numbers': {
+    for (final extra in c.additionalCardNumbers) extra.agency: extra.number,
+  },
   'issue_date': calendarDate(c.issueDate),
   'expiry_date': calendarDate(c.expiryDate),
   'instructor_name': c.instructorName,
@@ -56,6 +72,7 @@ Map<String, Object?> certificationDocument(Certification c) => {
   'course_id': c.courseId,
   'card_id': c.cardId,
   'notes': c.notes,
+  'is_archived': c.isArchived,
 };
 
 Map<String, Object?> currencyRuleDocument(CurrencyRule r) => {
@@ -73,16 +90,22 @@ Map<String, Object?> currencyRuleDocument(CurrencyRule r) => {
   'advisory_text': r.advisoryText,
   'supersedes_rule_id': r.supersedesRuleId,
   'is_built_in': r.isBuiltIn,
+  // A scope array this build cannot read decodes to the empty "any" above;
+  // the app matches such a rule to no card (issue #4942).
+  'unreadable_scope': r.unreadableScope,
 };
 
+// A mapping this build cannot read is shown as inheriting the rule, which
+// is what the engine applies in its place, not as the "any dive" it
+// decodes to (issue #4942).
 Map<String, Object?> currencyPrefDocument(CurrencyPref p) => {
   'id': p.id,
   'certification_id': p.certificationId,
   'rule_id': p.ruleId,
   'lapse_days_override': p.lapseDaysOverride,
   'lead_days_override': p.leadDaysOverride,
-  'counted_dive_type_ids': p.countedDiveTypeIds,
-  'counted_dive_modes': p.countedDiveModes == null
+  'counted_dive_type_ids': p.unreadableMapping ? null : p.countedDiveTypeIds,
+  'counted_dive_modes': p.unreadableMapping || p.countedDiveModes == null
       ? null
       : [for (final m in p.countedDiveModes!) m.name],
   'muted': p.muted,
@@ -128,6 +151,8 @@ Map<String, Object?> courseDocument(Course c) => {
   'instructor_number': c.instructorNumber,
   'certification_id': c.certificationId,
   'location': c.location,
+  'cost': c.cost,
+  'cost_currency': c.costCurrency,
   'notes': c.notes,
 };
 
@@ -140,6 +165,8 @@ Map<String, Object?> courseRequirementDocument(CourseRequirement r) => {
   'completed_at': instant(r.completedAt),
   'sort_order': r.sortOrder,
   'notes': r.notes,
+  'equipment_id': r.equipmentId,
+  'query_json': r.queryJson,
 };
 
 Map<String, Object?> speciesDocument(Species s) => {

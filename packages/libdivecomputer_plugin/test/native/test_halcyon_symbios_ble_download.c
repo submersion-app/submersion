@@ -6,6 +6,15 @@
 // (status, logbook and dive requests, ACK to advance, NAK to re-send the
 // current block) and can lose one block, deliver it late, or go silent.
 //
+// Issue #5276: the device can also lose an ACK. It then never sends the next
+// block, and the NAK that follows the timeout makes it re-send the block the
+// driver already has, which the driver used to reject as out of sequence.
+//
+// The device also gives up on its own about 5.3 s after its last block and
+// sends a NAK packet with error 4 (timeout). The driver's NAK after a 5 s read
+// timeout and a 300 ms wait landed about 60 ms after that, so the device
+// ignored it and the transfer failed. The fake keeps a clock for that case.
+//
 // Every check here is an assert, so a build that defines NDEBUG would pass
 // without checking anything.
 #undef NDEBUG
@@ -27,7 +36,15 @@
 #define CMD_ACK 0x06
 #define CMD_NAK 0x15
 
-typedef enum { FAULT_NONE, FAULT_LOST, FAULT_LATE, FAULT_SILENT } fault_t;
+typedef enum {
+    FAULT_NONE,
+    FAULT_LOST,
+    FAULT_LATE,
+    FAULT_LATE_AFTER_PURGE,  // lands with the NAK, after the driver's purge
+    FAULT_SILENT,
+    FAULT_ACK_LOST,
+    FAULT_ACK_DEAF,  // every ACK from fault_after_seq on is lost
+} fault_t;
 
 typedef struct {
     // Notifications waiting to be read, one packet each.
@@ -46,7 +63,8 @@ typedef struct {
     int streaming;
 
     // The fault hits the block that answers the ACK of block fault_after_seq
-    // in file fault_file (0 is the logbook, 1 the first dive).
+    // in file fault_file (0 is the logbook, 1 the first dive). FAULT_ACK_LOST
+    // drops that ACK itself, so the device stays on block fault_after_seq.
     fault_t fault;
     int fault_file;
     unsigned int fault_after_seq;
@@ -59,9 +77,19 @@ typedef struct {
     int files_started;
     int files_completed;
     int naks;
+    int stray_acks;  // ACKs that reached the device with no transfer open
     int timeouts;
     int timeout_ms;
     unsigned int last_sleep_ms;
+    int timeout_ms_at_timeout;  // timeout in force at the last read timeout
+
+    // The device's own timeout: with device_timeout_ms set, a transfer that
+    // waits that long after the last block sent is abandoned with a NAK
+    // packet (error 4), and later NAKs get no answer.
+    unsigned int device_timeout_ms;
+    unsigned long clock_ms;
+    unsigned long block_sent_ms;
+    int device_aborts;
     char trace[64];  // T read timeout, S sleep, P input purge, N NAK
 } fake_symbios_t;
 
@@ -128,6 +156,7 @@ static void reply_length(fake_symbios_t *io, unsigned char rsp,
 }
 
 static void send_block(fake_symbios_t *io, int allow_fault) {
+    io->block_sent_ms = io->clock_ms;
     size_t remaining = io->file_size - io->offset;
     io->block_bytes = remaining < BLOCK_SIZE ? remaining : BLOCK_SIZE;
     int last = io->offset + io->block_bytes >= io->file_size;
@@ -141,11 +170,14 @@ static void send_block(fake_symbios_t *io, int allow_fault) {
     size_t len = build_packet(packet, io->block_rsp, payload,
                               io->block_bytes + 2);
 
-    if (allow_fault && io->fault != FAULT_NONE && !io->fault_done &&
+    int block_fault = io->fault == FAULT_LOST || io->fault == FAULT_LATE ||
+                      io->fault == FAULT_LATE_AFTER_PURGE ||
+                      io->fault == FAULT_SILENT;
+    if (allow_fault && block_fault && !io->fault_done &&
         io->files_started - 1 == io->fault_file &&
         io->seq == io->fault_after_seq + 1) {
         io->fault_done = 1;
-        if (io->fault == FAULT_LATE) {
+        if (io->fault == FAULT_LATE || io->fault == FAULT_LATE_AFTER_PURGE) {
             memcpy(io->late, packet, len);
             io->late_len = len;
         } else if (io->fault == FAULT_SILENT) {
@@ -165,12 +197,24 @@ static void deliver_late(fake_symbios_t *io) {
     }
 }
 
+// [response, NAK, error code, crc8 over NAK and error code]
+static void device_tick(fake_symbios_t *io) {
+    if (io->device_timeout_ms == 0 || !io->streaming) return;
+    if (io->clock_ms - io->block_sent_ms < io->device_timeout_ms) return;
+    io->streaming = 0;
+    io->device_aborts++;
+    unsigned char packet[4] = {io->block_rsp, CMD_NAK, 0x04, 0};
+    packet[3] = checksum_crc8(packet + 1, 2, 0x00, 0x00);
+    enqueue(io, packet, sizeof(packet));
+}
+
 static int fake_write(void *userdata, const void *data, size_t size,
                       size_t *actual) {
     fake_symbios_t *io = (fake_symbios_t *)userdata;
     const unsigned char *cmd = (const unsigned char *)data;
     if (actual) *actual = size;
     if (size == 0) return LIBDC_STATUS_SUCCESS;
+    device_tick(io);
     if (cmd[0] == CMD_NAK) {
         io->naks++;
         trace(io, 'N');
@@ -210,7 +254,17 @@ static int fake_write(void *userdata, const void *data, size_t size,
         send_block(io, 1);
         break;
     case CMD_ACK:
-        if (!io->streaming) break;
+        if (!io->streaming) {
+            io->stray_acks++;
+            break;
+        }
+        if ((io->fault == FAULT_ACK_LOST || io->fault == FAULT_ACK_DEAF) &&
+            (!io->fault_done || io->fault == FAULT_ACK_DEAF) &&
+            io->files_started - 1 == io->fault_file &&
+            io->seq == io->fault_after_seq) {
+            io->fault_done = 1;
+            break;  // the ACK never reaches the firmware
+        }
         if (io->offset + io->block_bytes >= io->file_size) {
             io->streaming = 0;
             io->files_completed++;
@@ -234,6 +288,9 @@ static int fake_read(void *userdata, void *data, size_t size,
     fake_symbios_t *io = (fake_symbios_t *)userdata;
     if (io->queue_count == 0) {
         io->timeouts++;
+        io->timeout_ms_at_timeout = io->timeout_ms;
+        io->clock_ms += (unsigned long)io->timeout_ms;
+        device_tick(io);
         trace(io, 'T');
         if (actual) *actual = 0;
         return LIBDC_STATUS_TIMEOUT;
@@ -265,8 +322,10 @@ static int fake_purge(void *userdata, unsigned int direction) {
 static int fake_sleep(void *userdata, unsigned int milliseconds) {
     fake_symbios_t *io = (fake_symbios_t *)userdata;
     io->last_sleep_ms = milliseconds;
+    io->clock_ms += milliseconds;
+    device_tick(io);
     trace(io, 'S');
-    deliver_late(io);
+    if (io->fault != FAULT_LATE_AFTER_PURGE) deliver_late(io);
     return LIBDC_STATUS_SUCCESS;
 }
 
@@ -311,7 +370,7 @@ static void init(fake_symbios_t *io, fault_t fault, int file,
     io->fault_after_seq = after_seq;
 }
 
-static void test_clean_transfer_uses_a_five_second_timeout(void) {
+static void test_clean_transfer_ends_on_the_five_second_command_timeout(void) {
     fake_symbios_t io;
     init(&io, FAULT_NONE, 0, 0);
     int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 1));
@@ -320,7 +379,7 @@ static void test_clean_transfer_uses_a_five_second_timeout(void) {
     assert(io.files_completed == 1);
     assert(io.naks == 0);
     assert(io.timeouts == 0);
-    printf("PASS: test_clean_transfer_uses_a_five_second_timeout\n");
+    printf("PASS: test_clean_transfer_ends_on_the_five_second_command_timeout\n");
 }
 
 static void test_lost_logbook_block_is_requested_again(void) {
@@ -373,13 +432,108 @@ static void test_silent_device_still_fails_after_the_retries(void) {
     printf("PASS: test_silent_device_still_fails_after_the_retries\n");
 }
 
+// The reporter's trace: the ACK of block 0x7d was lost, the read timed out,
+// and the NAK brought back block 0x7d instead of 0x7e.
+static void test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_ACK_LOST, 0, 1);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 1));
+    assert(rc == LIBDC_STATUS_SUCCESS);
+    assert(io.files_completed == 1);
+    assert(io.naks == 1);
+    assert(io.timeouts == 1);
+    assert(io.stray_acks == 0);
+    assert(strstr(io.trace, "TSPN") != NULL);
+    printf("PASS: test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate\n");
+}
+
+static void test_lost_dive_ack_takes_the_resent_block_as_a_duplicate(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_ACK_LOST, 1, 2);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 2));
+    assert(rc == LIBDC_STATUS_SUCCESS);
+    assert(io.files_started == 2);
+    assert(io.files_completed == 2);
+    assert(io.naks == 1);
+    assert(io.timeouts == 1);
+    assert(io.stray_acks == 0);
+    printf("PASS: test_lost_dive_ack_takes_the_resent_block_as_a_duplicate\n");
+}
+
+// Repeating the ACK shares the block's retry budget: a device that never
+// takes an ACK fails after the same four timeouts as a silent one, instead
+// of looping or stalling for longer.
+static void test_device_that_drops_every_ack_still_fails(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_ACK_DEAF, 0, 1);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 1));
+    assert(rc == LIBDC_STATUS_TIMEOUT);
+    assert(io.files_completed == 0);
+    assert(io.naks == 3);
+    assert(io.timeouts == 4);
+    printf("PASS: test_device_that_drops_every_ack_still_fails\n");
+}
+
+// A block that lands after the purge is read in place of the copy the NAK
+// asks for, so that copy arrives next. It is an echo, not a lost ACK: the
+// ACK already went out, and a second one would put the device a block ahead.
+static void test_nak_echo_after_a_late_block_is_dropped_without_an_ack(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_LATE_AFTER_PURGE, 0, 1);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 1));
+    assert(rc == LIBDC_STATUS_SUCCESS);
+    assert(io.files_completed == 1);
+    assert(io.naks == 1);
+    assert(io.stray_acks == 0);
+    printf("PASS: test_nak_echo_after_a_late_block_is_dropped_without_an_ack\n");
+}
+
+// The reporter's 1.8.8 trace: the ACK of dive block 0x24 was lost 10 s into
+// the session, the device sent its timeout NAK 5.31 s later, and the driver's
+// NAK followed at 5.37 s and got no answer. A block read now times out after
+// 3 s, so the NAK lands about 2 s before the device gives up.
+static void test_lost_ack_is_recovered_before_the_device_gives_up(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_ACK_LOST, 1, 2);
+    io.device_timeout_ms = 5300;
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 2));
+    assert(rc == LIBDC_STATUS_SUCCESS);
+    assert(io.device_aborts == 0);
+    assert(io.files_completed == 2);
+    assert(io.naks == 1);
+    assert(io.timeouts == 1);
+    assert(io.timeout_ms_at_timeout == 3000);
+    assert(io.timeout_ms == 5000);  // restored for the next command
+    printf("PASS: test_lost_ack_is_recovered_before_the_device_gives_up\n");
+}
+
+// A device that is really silent still fails after four timeouts, now about
+// 13 s (4 x 3 s plus three 300 ms waits) instead of 21 s.
+static void test_silent_device_fails_on_the_block_timeout(void) {
+    fake_symbios_t io;
+    init(&io, FAULT_SILENT, 1, 1);
+    int rc = run(&io, entry_fingerprint(LOGBOOK_ENTRIES - 2));
+    assert(rc == LIBDC_STATUS_TIMEOUT);
+    assert(io.timeouts == 4);
+    assert(io.timeout_ms_at_timeout == 3000);
+    assert(io.clock_ms == 4 * 3000 + 3 * 300);
+    assert(io.timeout_ms == 5000);  // restored on the error path too
+    printf("PASS: test_silent_device_fails_on_the_block_timeout\n");
+}
+
 int main(void) {
     build_fixtures();
-    test_clean_transfer_uses_a_five_second_timeout();
+    test_clean_transfer_ends_on_the_five_second_command_timeout();
     test_lost_logbook_block_is_requested_again();
     test_lost_dive_block_is_requested_again();
     test_late_block_is_purged_before_the_nak();
     test_silent_device_still_fails_after_the_retries();
+    test_lost_logbook_ack_takes_the_resent_block_as_a_duplicate();
+    test_lost_dive_ack_takes_the_resent_block_as_a_duplicate();
+    test_device_that_drops_every_ack_still_fails();
+    test_nak_echo_after_a_late_block_is_dropped_without_an_ack();
+    test_lost_ack_is_recovered_before_the_device_gives_up();
+    test_silent_device_fails_on_the_block_timeout();
     printf("All Halcyon Symbios BLE download tests passed.\n");
     return 0;
 }

@@ -30,7 +30,8 @@ final class VideoScanner {
   }
 
   /// `{width, height, durationMs, frames: [{ms, boxes: [{x, y, width,
-  /// height, score}]}]}`. Throws `notForeground` when [stillWanted] turns
+  /// height, score}], people?}], peopleFailure?}`; a frame's `people` is
+  /// absent where the people detector did not run (issue #5887). Throws `notForeground` when [stillWanted] turns
   /// false (the app left the foreground) and `decodeFailed` when the reader
   /// fails: a chunk cut short is never returned as if it were whole.
   func detect(_ args: [String: Any], stillWanted: () -> Bool) throws -> [String: Any] {
@@ -96,12 +97,16 @@ final class VideoScanner {
         while next <= ms { next += interval }
         guard let image = frameImage(pixels, orientation: orientation) else { return .skip }
         let boxes = try pipeline.detectBoxes(in: image)
-        return .frame([
+        let frame: [String: Any] = [
           "ms": ms,
           "boxes": boxes.map { box -> [String: Any] in
             ["x": box.x, "y": box.y, "width": box.w, "height": box.h, "score": Double(box.score)]
           },
-        ])
+        ]
+        // No people detector over a video frame (issue #5887): no video
+        // tracker reads its boxes yet, and each sampled frame would pay for
+        // one more inference.
+        return .frame(frame)
       }
       switch step {
       case .frame(let frame): frames.append(frame)
@@ -120,6 +125,7 @@ final class VideoScanner {
       throw VisionError.decodeFailed(reader.error?.localizedDescription ?? "reader stopped early")
     }
     reply["frames"] = frames
+    if let failure = pipeline.peopleFailure { reply["peopleFailure"] = failure }
     return reply
   }
 
@@ -157,7 +163,7 @@ final class VideoScanner {
           return NSNull()
         }
         // Nil for a crop too small to read: that fish is simply not named.
-        return try pipeline.cropAndEmbed(image, x: x, y: y, w: w, h: h) ?? NSNull()
+        return try pipeline.cropAndEmbed(image, x: x, y: y, w: w, h: h, moment: true) ?? NSNull()
       }
     }
     if !moments.isEmpty, unread == moments.count {

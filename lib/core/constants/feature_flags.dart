@@ -35,15 +35,22 @@ import 'package:flutter/foundation.dart';
 /// route, and the per-dive / per-trip / photo-viewer scan and "Open in
 /// Lightroom" actions. If Adobe permanently rejects the integration, the
 /// Lightroom code and this flag can be deleted together in a follow-up cleanup.
+///
+/// The dive page's suggestions row (`connector_suggestions_row.dart`) holds
+/// Accept and Dismiss in the dive's Media card and hides while the dive is
+/// locked, for Lightroom and Immich alike (issue #4527).
 bool lightroomUiEnabled = false;
 
 /// Whether marine life identification is surfaced in the UI (issue #4668):
 /// the settings page, analysing photos as they are opened, and suggested
 /// species in the photo viewer.
 ///
-/// On wherever an engine runs (iPhone, iPad and Mac) and hidden on the web,
-/// Android, Windows and Linux, which have no engine yet. It asks
-/// [visionEngineRuns], as `ChannelVisionEngine` does, on every read, so the UI
+/// On wherever an engine runs and hidden on the web. Core ML runs on
+/// iPhone, iPad and Mac; the ONNX engine on Android, Windows and Linux
+/// (piece 3,
+/// docs/design/specs/2026-11-19-marine-life-identification-3-other-platforms-design.md),
+/// unless a build passes `--dart-define=MARINE_LIFE_ID_ONNX=false`.
+/// It asks [visionEngineRuns], as the engines do, on every read, so the UI
 /// never offers it on a platform with no engine. See
 /// docs/design/specs/2026-11-18-marine-life-release-gate-design.md.
 ///
@@ -60,9 +67,33 @@ bool get marineLifeIdEnabled =>
 @visibleForTesting
 set marineLifeIdEnabled(bool value) => _marineLifeIdOverride = value;
 
-/// Drops a test's override, so [marineLifeIdEnabled] follows the platform.
+/// Drops a test's override, so [marineLifeIdEnabled] follows the platform,
+/// and [marineLifeLabelsShown] with it.
 @visibleForTesting
-void resetMarineLifeIdEnabled() => _marineLifeIdOverride = null;
+void resetMarineLifeIdEnabled() {
+  _marineLifeIdOverride = null;
+  _marineLifeLabelsOverride = null;
+}
+
+/// Whether marine life results are shown (issue #4876): the labels over
+/// photos and videos, their modes, the species to review, the suggestions
+/// on a photo, and accepting, dismissing and naming from the frame. Unlike
+/// [marineLifeIdEnabled] it does not need an engine here: results analysed
+/// on another device sync, so a phone that can never run the models, the
+/// browser app included, still shows them. Analysing (and everything that
+/// offers it) stays behind [marineLifeIdEnabled].
+///
+/// Off only in a build passing `--dart-define=MARINE_LIFE_ID=false`. A test
+/// that turns [marineLifeIdEnabled] on or off turns this with it, unless it
+/// sets this too; [resetMarineLifeIdEnabled] drops both.
+bool get marineLifeLabelsShown =>
+    _marineLifeLabelsOverride ?? _marineLifeIdOverride ?? _marineLifeIdDefine;
+
+/// Overrides [marineLifeLabelsShown], for tests.
+@visibleForTesting
+set marineLifeLabelsShown(bool value) => _marineLifeLabelsOverride = value;
+
+bool? _marineLifeLabelsOverride;
 
 const _marineLifeIdDefine = bool.fromEnvironment(
   'MARINE_LIFE_ID',
@@ -70,10 +101,106 @@ const _marineLifeIdDefine = bool.fromEnvironment(
 );
 bool? _marineLifeIdOverride;
 
-/// Whether the on-device vision engine (Core ML) runs on [platform]: iPhone,
-/// iPad and Mac, and never in a browser, where Safari on a Mac still reports
-/// macOS. [marineLifeIdEnabled] and `ChannelVisionEngine` both ask this, so
-/// the UI and the engine cannot disagree about where it runs.
-bool visionEngineRuns(TargetPlatform platform, {bool web = kIsWeb}) =>
+/// Whether an on-device vision engine runs on [platform]: Core ML on iPhone,
+/// iPad and Mac ([coreMlRuns]), and the ONNX engine on Android, Windows and
+/// Linux unless [onnx] (the `MARINE_LIFE_ID_ONNX` define) is off; never in a
+/// browser, where Safari on a Mac still reports macOS.
+/// [marineLifeIdEnabled] and the engines all ask this, so the UI and the
+/// engine cannot disagree about where it runs.
+bool visionEngineRuns(
+  TargetPlatform platform, {
+  bool web = kIsWeb,
+  bool onnx = marineLifeOnnxPlatforms,
+}) =>
+    coreMlRuns(platform, web: web) ||
+    (!web &&
+        onnx &&
+        (platform == TargetPlatform.android ||
+            platform == TargetPlatform.windows ||
+            platform == TargetPlatform.linux));
+
+/// Whether the Core ML engine runs on [platform]: iPhone, iPad and Mac, never
+/// in a browser.
+bool coreMlRuns(TargetPlatform platform, {bool web = kIsWeb}) =>
     !web &&
     (platform == TargetPlatform.iOS || platform == TargetPlatform.macOS);
+
+/// Whether videos are scanned on [platform]: everywhere an engine can run
+/// but the web, and on Linux only where `ffmpeg` is installed, since frames
+/// are read through it there (issue #5195). [ffmpeg] overrides the cached
+/// [linuxFfmpegFound], for tests.
+bool visionVideoRuns(
+  TargetPlatform platform, {
+  bool web = kIsWeb,
+  bool? ffmpeg,
+}) =>
+    !web &&
+    (platform == TargetPlatform.iOS ||
+        platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.android ||
+        platform == TargetPlatform.windows ||
+        (platform == TargetPlatform.linux && (ffmpeg ?? linuxFfmpegFound)));
+
+/// Whether `ffmpeg` and `ffprobe` were found on PATH the last time Linux
+/// looked (issue #5195): before the main window's first frame, and again
+/// through `ffmpegProbeProvider` when the species
+/// identification and Photos & videos settings or the setup wizard's
+/// species step open and before unfinished scans are carried on, so
+/// installing it takes effect without a restart. False until a look
+/// succeeds, and everywhere but Linux. Set by `refreshLinuxFfmpeg`; tests pass
+/// [visionVideoRuns]'s `ffmpeg` instead, or call [resetLinuxFfmpegFound]
+/// in `addTearDown` after setting this.
+bool linuxFfmpegFound = false;
+
+/// Puts [linuxFfmpegFound] back to not found, for tests.
+@visibleForTesting
+void resetLinuxFfmpegFound() => linuxFfmpegFound = false;
+
+/// Turns the ONNX engine's platforms (Android, Windows, Linux) on. On since
+/// the pack carries ONNX models (published 2026-11-22) and the Android floor
+/// was settled: kept at 6.5 GiB, so 8 GB phones, after the Pixel 6a run
+/// failed. A build passing `--dart-define=MARINE_LIFE_ID_ONNX=false` turns
+/// them off. Only the exact
+/// word `false` does: any other value (`0`, `False`, `off`) leaves them on.
+/// It gates the engine and every screen that offers it, not packaging: the
+/// build hook ships ONNX Runtime in every Android, Windows and Linux build,
+/// so CI runs the real runtime and the turn-on build is the one tested.
+const bool marineLifeOnnxPlatforms = bool.fromEnvironment(
+  'MARINE_LIFE_ID_ONNX',
+  defaultValue: true,
+);
+
+/// Lifts the ONNX engine's memory floor, for the build that measures a 6 GB
+/// phone only. No released build sets it.
+const bool marineLifeIgnoreFloor = bool.fromEnvironment(
+  'MARINE_LIFE_ID_IGNORE_FLOOR',
+);
+
+/// Whether the app runs the model pack's people detector (issue #5887),
+/// which finds divers in photos and videos beside the animals.
+///
+/// On since the memory was measured with the extra model loaded (the
+/// phone memory findings in docs/design/findings/): it runs on every
+/// device above the engine's memory floor. A build passing
+/// `--dart-define=DIVER_DETECTION=false` turns it off; then the people
+/// model is never loaded, so memory use and scan time do not change.
+/// Tests may set it; a test that does must call
+/// [resetDiverDetectionEnabled] in `tearDown` or `addTearDown`, and
+/// `applyGlobalTestDefaults` resets it before every test file.
+bool get diverDetectionEnabled =>
+    _diverDetectionOverride ?? _diverDetectionDefine;
+
+/// Overrides the build's choice, for tests.
+@visibleForTesting
+set diverDetectionEnabled(bool value) => _diverDetectionOverride = value;
+
+/// Drops a test's override, so [diverDetectionEnabled] follows the build.
+@visibleForTesting
+void resetDiverDetectionEnabled() => _diverDetectionOverride = null;
+
+bool? _diverDetectionOverride;
+
+const _diverDetectionDefine = bool.fromEnvironment(
+  'DIVER_DETECTION',
+  defaultValue: true,
+);

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/remeasured_on_font_change.dart';
 
 /// One cylinder of a dive plan as a chip: its name, role glyph, gas,
 /// pressure and size, and a MOD set by hand (issue #3567). Tapping it edits
@@ -58,7 +60,9 @@ class PlanTankChip extends StatelessWidget {
     // The avatar shows the role, not the gas initial it used to, so a named
     // cylinder carries its gas on the second line; an unnamed one is already
     // titled by its gas.
-    final gas = tank.name == null ? null : tank.gasMix.name;
+    final gas = tank.name == null
+        ? null
+        : tank.gasMix.localizedName(context.l10n);
     final details = [
       ?gas,
       pressureLabel ?? units.formatPressure(tank.startPressure),
@@ -68,7 +72,7 @@ class PlanTankChip extends StatelessWidget {
     // The screen-reader label already names the role, so the loop-slot badge
     // is added to the visible line only.
     final tankLabel = [
-      tank.name ?? tank.gasMix.name,
+      tank.name ?? tank.gasMix.localizedName(context.l10n),
       roleName,
       ...details,
     ].join(', ');
@@ -87,7 +91,7 @@ class PlanTankChip extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(tank.name ?? tank.gasMix.name),
+        Text(tank.name ?? tank.gasMix.localizedName(context.l10n)),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -118,15 +122,19 @@ class PlanTankChip extends StatelessWidget {
       ],
     );
 
+    // Re-measured when a font arrives late, or the label overflows its chip
+    // (issue #5473).
+    final freshLabel = RemeasuredOnFontChange(child: label);
+
     return Semantics(
       label: tankLabel,
       child: onEdit == null
           // Read-only, as on a logged dive: a plain chip, which does not grey
           // itself out as an input chip with nothing to do would.
-          ? Chip(avatar: avatar, label: label)
+          ? Chip(avatar: avatar, label: freshLabel)
           : InputChip(
               avatar: avatar,
-              label: label,
+              label: freshLabel,
               onPressed: onEdit,
               deleteIcon: onDelete != null
                   ? const Icon(Icons.close, size: 18)

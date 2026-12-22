@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
+import 'package:submersion/features/weather/domain/entities/weather_data.dart';
 
 /// How far along a bulk conditions run is.
 class BulkConditionsProgress {
@@ -59,6 +63,7 @@ class BulkConditionsService {
     required DiveRepository diveRepository,
     required WeatherService weatherService,
     this.requestDelay = const Duration(milliseconds: 150),
+    this.countSettleDelay = const Duration(milliseconds: 300),
   }) : _diveRepository = diveRepository,
        _weatherService = weatherService;
 
@@ -79,6 +84,29 @@ class BulkConditionsService {
         diverId: diverId,
         diveIds: diveIds,
       );
+
+  /// How long [watchCandidateCount] waits for writes to settle before it
+  /// counts again: a run writes one dive at a time, and a sync lands many.
+  final Duration countSettleDelay;
+
+  /// [countCandidates] among [diveIds], once at listen and again once writes
+  /// that could change it settle, such as a fetch filling gaps or a site
+  /// match giving a dive a location. Drives the import summary's row (#5336).
+  ///
+  /// A failed count arrives as an error event and the stream carries on, so
+  /// the next write that settles counts again. Built from stream operators
+  /// rather than an `async*` loop: cancelling a generator parked in
+  /// `await for` waits for the next write before it lets go.
+  Stream<int> watchCandidateCount({Set<String>? diveIds}) {
+    final settled = _diveRepository.watchConditionsInputs().debounce(
+      countSettleDelay,
+    );
+    final ticks = Stream<void>.multi((controller) {
+      controller.add(null);
+      controller.addStream(settled).whenComplete(controller.close);
+    });
+    return ticks.asyncMap((_) => countCandidates(diveIds: diveIds));
+  }
 
   /// How many dives, among [diveIds] when given, are missing conditions but
   /// have no site coordinates and no GPS fix, so a run will skip them. Does
@@ -111,74 +139,45 @@ class BulkConditionsService {
       diveIds: diveIds,
     );
 
-    // One archive response can serve every dive made at the same place on the
-    // same day, which on a two-tank morning or a liveaboard is most of them.
-    // The raw hourly block is cached, not a mapped result, so each dive still
-    // reads the sample for its own entry hour.
-    final cache = <_FetchKey, Map<String, dynamic>?>{};
-
     var filled = 0;
     var unavailable = 0;
     var unchanged = 0;
-    var cancelled = false;
 
-    for (final candidate in candidates) {
-      if (isCancelled?.call() ?? false) {
-        cancelled = true;
-        break;
-      }
-
-      final key = _keyFor(candidate);
-      final Map<String, dynamic>? hourly;
-      if (cache.containsKey(key)) {
-        hourly = cache[key];
-      } else {
-        hourly = await _fetch(candidate);
-        cache[key] = hourly;
-        // The pacing exists to space out the NEXT request. A run cancelled
-        // while this one was in flight has no next request, so waiting would
-        // only make the button feel unresponsive.
-        if (requestDelay > Duration.zero && !(isCancelled?.call() ?? false)) {
-          await Future<void>.delayed(requestDelay);
-        }
-      }
-
-      // Dive times are a wall clock flagged UTC. The request asked for the
-      // site's own timezone and the mapper matches on wall-clock fields, so
-      // the stored value is handed on as is.
-      final weather = hourly == null
-          ? null
-          : _weatherService.mapHourly(hourly, entryTime: candidate.dateTime);
-      if (weather == null) {
-        unavailable++;
-      } else {
-        final wrote = await _diveRepository.fillDiveConditions(
-          candidate.id,
-          windSpeed: weather.windSpeed,
-          windDirection: weather.windDirection,
-          cloudCover: weather.cloudCover,
-          precipitation: weather.precipitation,
-          humidity: weather.humidity,
-          weatherCode: weather.weatherCode,
-          airTemp: weather.airTemp,
-          surfacePressure: weather.surfacePressure,
-          source: WeatherSource.openMeteo,
-          fetchedAt: DateTime.now(),
-        );
-        if (wrote) {
-          filled++;
+    final cancelled = await fetchEach(
+      candidates,
+      isCancelled: isCancelled,
+      onEach: (candidate, weather) async {
+        if (weather == null) {
+          unavailable++;
         } else {
-          unchanged++;
+          final wrote = await _diveRepository.fillDiveConditions(
+            candidate.id,
+            windSpeed: weather.windSpeed,
+            windDirection: weather.windDirection,
+            cloudCover: weather.cloudCover,
+            precipitation: weather.precipitation,
+            humidity: weather.humidity,
+            weatherCode: weather.weatherCode,
+            airTemp: weather.airTemp,
+            surfacePressure: weather.surfacePressure,
+            source: WeatherSource.openMeteo,
+            fetchedAt: DateTime.now(),
+          );
+          if (wrote) {
+            filled++;
+          } else {
+            unchanged++;
+          }
         }
-      }
 
-      onProgress?.call(
-        BulkConditionsProgress(
-          completed: filled + unavailable + unchanged,
-          total: candidates.length,
-        ),
-      );
-    }
+        onProgress?.call(
+          BulkConditionsProgress(
+            completed: filled + unavailable + unchanged,
+            total: candidates.length,
+          ),
+        );
+      },
+    );
 
     return BulkConditionsResult(
       filled: filled,
@@ -187,6 +186,100 @@ class BulkConditionsService {
       total: candidates.length,
       cancelled: cancelled,
     );
+  }
+
+  /// Logged dives among [diveIds] that a fetch has a location for, newest
+  /// first: only those with an empty weather column when [missingOnly], as
+  /// [run] fetches for, or every one of them, for a fetch that replaces
+  /// weather already there. Does not contact the network.
+  Future<List<ConditionsCandidate>> candidates({
+    String? diverId,
+    Set<String>? diveIds,
+    bool missingOnly = true,
+  }) => _diveRepository.getConditionsCandidates(
+    diverId: diverId,
+    diveIds: diveIds,
+    missingOnly: missingOnly,
+  );
+
+  /// Fetches the archive's weather for each of [candidates] in order, and
+  /// hands it to [onEach] with the dive, null when the archive had nothing
+  /// for its place and day. Writes nothing itself: [run] fills the dives,
+  /// and an agent's fetch turns the weather into a plan the diver allows.
+  ///
+  /// [isCancelled] is polled before each dive. With [requestTimeout], an
+  /// archive request still unanswered after it is cancelled, so one stalled
+  /// connection cannot hold the whole run or stay open behind it: the dives at that place and day
+  /// are not handed on at all, which tells a stall (worth asking again) from
+  /// a day the archive has nothing for. Returns whether the run was cancelled
+  /// before every dive was reached.
+  Future<bool> fetchEach(
+    List<ConditionsCandidate> candidates, {
+    required Future<void> Function(
+      ConditionsCandidate candidate,
+      WeatherData? weather,
+    )
+    onEach,
+    bool Function()? isCancelled,
+    Duration? requestTimeout,
+  }) async {
+    // One archive response can serve every dive made at the same place on the
+    // same day, which on a two-tank morning or a liveaboard is most of them.
+    // The raw hourly block is cached, not a mapped result, so each dive still
+    // reads the sample for its own entry hour.
+    final cache = <_FetchKey, Map<String, dynamic>?>{};
+    // Places and days whose request stalled: not cached as "nothing", so a
+    // later call asks again, and not asked twice here, so each costs one
+    // timeout however many dives share it.
+    final stalled = <_FetchKey>{};
+
+    for (final candidate in candidates) {
+      if (isCancelled?.call() ?? false) return true;
+
+      final key = _keyFor(candidate);
+      if (stalled.contains(key)) continue;
+      final Map<String, dynamic>? hourly;
+      if (cache.containsKey(key)) {
+        hourly = cache[key];
+      } else {
+        var timedOut = false;
+        // Completed on a timeout so the stalled request is cancelled, not
+        // left holding a connection while the run moves on.
+        final abort = requestTimeout == null ? null : Completer<void>();
+        final request = _fetch(candidate, abortTrigger: abort?.future);
+        final answer = await (requestTimeout == null
+            ? request
+            : request.timeout(
+                requestTimeout,
+                onTimeout: () {
+                  timedOut = true;
+                  abort!.complete();
+                  return null;
+                },
+              ));
+        // The pacing exists to space out the NEXT request. A run cancelled
+        // while this one was in flight has no next request, so waiting would
+        // only make the button feel unresponsive.
+        if (requestDelay > Duration.zero && !(isCancelled?.call() ?? false)) {
+          await Future<void>.delayed(requestDelay);
+        }
+        if (timedOut) {
+          stalled.add(key);
+          continue;
+        }
+        cache[key] = answer;
+        hourly = answer;
+      }
+
+      // Dive times are a wall clock flagged UTC. The request asked for the
+      // site's own timezone and the mapper matches on wall-clock fields, so
+      // the stored value is handed on as is.
+      final weather = hourly == null
+          ? null
+          : _weatherService.mapHourly(hourly, entryTime: candidate.dateTime);
+      await onEach(candidate, weather);
+    }
+    return false;
   }
 
   _FetchKey _keyFor(ConditionsCandidate candidate) => (
@@ -203,12 +296,16 @@ class BulkConditionsService {
   /// is reported as unavailable rather than stranding the rest of the logbook.
   /// No second catch here: it would be unreachable, and swallowing a genuinely
   /// unexpected error would only hide it.
-  Future<Map<String, dynamic>?> _fetch(ConditionsCandidate candidate) {
+  Future<Map<String, dynamic>?> _fetch(
+    ConditionsCandidate candidate, {
+    Future<void>? abortTrigger,
+  }) {
     final wallClock = candidate.dateTime;
     return _weatherService.fetchHourly(
       latitude: candidate.latitude,
       longitude: candidate.longitude,
       date: DateTime(wallClock.year, wallClock.month, wallClock.day),
+      abortTrigger: abortTrigger,
     );
   }
 }

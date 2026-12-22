@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_pane_header.dart';
@@ -79,7 +80,7 @@ void main() {
             ),
             customTankPresetsProvider.overrideWith((ref) async => []),
             siteProvider(siteId).overrideWith((ref) async => site),
-            siteDiveCountProvider(siteId).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(siteId).overrideWith((ref) async => 0),
             diveProvider(diveId).overrideWith((ref) async => dive),
           ].cast(),
           child: MaterialApp.router(

@@ -24,12 +24,24 @@ NetworkInsertRequest _request(
       media: media,
       siteId: siteId,
     ),
+    TripAttachTarget(:final tripId) => NetworkInsertRequest(
+      media: media,
+      tripId: tripId,
+    ),
     EquipmentAttachTarget(:final equipmentId, :final observationId) =>
       NetworkInsertRequest(
         media: media,
         equipmentId: equipmentId,
         observationId: observationId,
       ),
+    DiveCenterAttachTarget(:final diveCenterId) => NetworkInsertRequest(
+      media: media,
+      diveCenterId: diveCenterId,
+    ),
+    UnplacedAttachTarget() => NetworkInsertRequest(
+      media: media,
+      unplaced: true,
+    ),
   };
 }
 
@@ -54,6 +66,7 @@ List<ImportCandidate> candidatesFor(
         title:
             title?.call(m) ??
             (m.entry?.caption ??
+                m.entry?.filename ??
                 m.uri.pathSegments.lastOrNull ??
                 m.uri.toString()),
         takenAt: m.takenAt,

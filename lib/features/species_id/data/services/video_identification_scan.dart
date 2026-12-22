@@ -8,6 +8,7 @@ import 'package:submersion/features/species_id/data/repositories/media_identific
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/naming_bars.dart';
 import 'package:submersion/features/species_id/domain/entities/scanned_ranges.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/entities/track_sample.dart';
@@ -88,6 +89,7 @@ class VideoIdentificationScan {
     Future<void> Function()? reload,
     bool Function()? keepGoing,
     MemoryReadout? memoryReadout,
+    void Function()? onProgress,
     this.chunkMs = 10000,
     this.firstChunkMs = 2000,
     this.sampleIntervalMs = videoSampleIntervalMs,
@@ -108,13 +110,23 @@ class VideoIdentificationScan {
        _playhead = playhead ?? _nowhere,
        _onFollowed = onFollowed,
        _memoryReadout = memoryReadout,
+       _onProgress = onProgress,
        _generation = generation ?? databaseGeneration(),
        _scanned = resumeFrom?.scanned ?? const ScannedRanges(),
        _durationMs = resumeFrom?.videoDurationMs,
        _width = resumeFrom?.imageWidth ?? 0,
        _height = resumeFrom?.imageHeight ?? 0,
        _detectionCount = resumeFrom?.detectionCount ?? 0,
+       _runId = resumeFrom?.runId,
+       _analysedBy = resumeFrom?.analysedBy,
        _carry = [...carry];
+
+  /// The run this scan continues and the device that made it (issue
+  /// #4876), written on every chunk: a run another device stored meanwhile
+  /// must not take over this scan's rows, so the last device to write wins
+  /// the video, as it does a photo.
+  final String? _runId;
+  final String? _analysedBy;
 
   /// Video per chunk once the scan is under way.
   final int chunkMs;
@@ -163,6 +175,15 @@ class VideoIdentificationScan {
   /// The [PlayheadReport.sequence] of the last report followed.
   var _honoured = 0;
 
+  /// Told each time [progress] moves inside a chunk, as its frames are
+  /// read (issue #5141).
+  final void Function()? _onProgress;
+
+  /// What the running chunk's pass 1 has read so far, counted in
+  /// [progress] until the chunk is stored or given up; null between
+  /// chunks.
+  ScannedStretch? _reading;
+
   /// Engine calls made by pass 2, so a chunk that embedded nothing logs no
   /// pass 2 reading.
   var _embedCalls = 0;
@@ -177,6 +198,10 @@ class VideoIdentificationScan {
 
   /// Follows the animals through one run of consecutive chunks.
   var _tracker = VideoTracker();
+
+  /// The longest gap between two sightings [_tracker] links in view, at
+  /// this scan's [sampleIntervalMs].
+  int get _liveGapMs => (_tracker.maxGapSamples + 1) * sampleIntervalMs;
 
   /// Where the current run of consecutive chunks has got; null before the
   /// first chunk of a run.
@@ -195,12 +220,18 @@ class VideoIdentificationScan {
   int _height;
   int _detectionCount;
 
-  /// 0 to 1: how much of the video is scanned, in whatever order.
+  /// 0 to 1: how much of the video is scanned, in whatever order, with
+  /// what the running chunk has read so far: a phone that takes minutes
+  /// over a chunk still shows it moving (issue #5141).
   double get progress {
     final duration = _durationMs;
     if (duration == null) return 0;
     if (duration <= 0) return 1;
-    return math.min(1, _scanned.coveredMs(duration) / duration);
+    final reading = _reading;
+    final scanned = reading == null
+        ? _scanned
+        : _scanned.add(reading.startMs, reading.endMs);
+    return math.min(1, scanned.coveredMs(duration) / duration);
   }
 
   /// The latest report not yet followed, or null.
@@ -228,6 +259,15 @@ class VideoIdentificationScan {
   /// file cannot be opened or another logbook opened meanwhile. Engine
   /// failures are thrown to the caller.
   Future<bool> runChunk() async {
+    try {
+      return await _runChunk();
+    } finally {
+      // Stored with the chunk, or given up with it.
+      _reading = null;
+    }
+  }
+
+  Future<bool> _runChunk() async {
     if (_broken) return false;
     final report = _newReport();
     final chunk = nextVideoChunk(
@@ -253,6 +293,7 @@ class VideoIdentificationScan {
         startMs: from,
         endMs: chunk.endMs,
         sampleIntervalMs: sampleIntervalMs,
+        onFrame: (ms) => _read(from, ms, chunk.endMs),
       ),
     );
     if (detections == null || _databaseGeneration() != _generation) {
@@ -322,6 +363,19 @@ class VideoIdentificationScan {
     return !_scanned.isComplete(duration);
   }
 
+  /// Pass 1 of the chunk from [fromMs] to [chunkEndMs] has read the frame
+  /// at [ms]: [progress] counts the video up to the next sample. Nothing
+  /// is counted before the video's length is known (the first chunk of a
+  /// fresh scan, which is short).
+  void _read(int fromMs, int ms, int chunkEndMs) {
+    if (_durationMs == null) return;
+    _reading = (
+      startMs: fromMs,
+      endMs: math.min(ms + sampleIntervalMs, chunkEndMs),
+    );
+    _onProgress?.call();
+  }
+
   /// Feeds a chunk's [frames] to the tracker and works out what to store:
   /// the tracks it closed, those still in view for [earlyNamingMs], and at
   /// the end of the video or where it meets a stretch scanned earlier, all
@@ -347,7 +401,7 @@ class VideoIdentificationScan {
     }
     final early = [
       for (final t in _tracker.openTracks)
-        if (t.endMs - t.startMs >= earlyNamingMs) t,
+        if (t.inViewMs(maxGapMs: _liveGapMs) >= earlyNamingMs) t,
     ];
     final toName = <TrackedAnimal>[];
     final toKeep = <TrackedAnimal>[];
@@ -382,8 +436,10 @@ class VideoIdentificationScan {
       openRows: byId,
       stored: stored,
       seamMs: seamMs,
-      maxGapMs: (_tracker.maxGapSamples + 1) * sampleIntervalMs,
+      maxGapMs: _liveGapMs,
+      lostGapMs: (_tracker.maxLostSamples + 1) * sampleIntervalMs,
       link: _tracker.link,
+      lostLink: _tracker.lostLink,
     );
     final joins = <TrackedAnimal, TrackedAnimal>{};
     for (final (:open, :later) in pairs) {
@@ -418,8 +474,10 @@ class VideoIdentificationScan {
 
   /// Starts a run of consecutive chunks at [startMs]: the open tracks of
   /// the run before are stored as when the scan stops, and the stored
-  /// tracks that end just before [startMs] are taken up again, so an animal
-  /// in view there carries on as the same track. Only across scanned video:
+  /// tracks that end up to 3 s before [startMs] are taken up again
+  /// ([VideoTracker.maxLostSamples]), so an animal in view there, or out
+  /// of sight for a moment, carries on as the same track (issue #5120).
+  /// Only across scanned video:
   /// a track is never linked over a stretch not scanned yet. One kept
   /// without a name is taken up however long before [startMs] it ended, so
   /// that it is named. False when another logbook opened.
@@ -440,7 +498,7 @@ class VideoIdentificationScan {
       }
       if (!_scanned.coversRange(end, startMs)) continue;
       final missed = ((startMs - end) / sampleIntervalMs).round() - 1;
-      if (missed > _tracker.maxGapSamples && !row.isPending) continue;
+      if (missed > _tracker.maxLostSamples && !row.isPending) continue;
       _continuing[row.id] = row;
       _tracker.resume(
         TrackedAnimal(
@@ -455,7 +513,10 @@ class VideoIdentificationScan {
           pending: row.isPending,
           namedWorth: row.isPending ? null : storedWorth(row),
         ),
-        missed: math.max(0, math.min(missed, _tracker.maxGapSamples)),
+        // A pending row from beyond the lost reach is taken up only to be
+        // named: out of reach, it links to nothing and closes on the next
+        // frame (issue #5120).
+        missed: math.max(0, math.min(missed, _tracker.maxLostSamples + 1)),
       );
     }
     return true;
@@ -589,6 +650,22 @@ class VideoIdentificationScan {
           for (final c in carry)
             if (!found.deleteIds.contains(c.id)) c,
         ];
+        // A dismissal brought back that the whole scan has not found again
+        // is only an old guess (issue #4825): it goes. A name the diver gave
+        // it stays theirs.
+        final stale = ranges.isComplete(duration)
+            ? [
+                for (final c in carryLeft)
+                  if (c.reopened && c.claimedSpeciesId == null) c.id,
+              ]
+            : const <String>[];
+        if (stale.isNotEmpty) {
+          deleted = [...deleted, ...stale];
+          carryLeft = [
+            for (final c in carryLeft)
+              if (!stale.contains(c.id)) c,
+          ];
+        }
         // The rows were read above: another logbook may have opened since.
         if (_databaseGeneration() != _generation) return null;
         run = MediaIdentificationRun(
@@ -607,11 +684,15 @@ class VideoIdentificationScan {
                 found.insert.length -
                 unsaid.length -
                 found.deleteIds.length -
-                away.length,
+                away.length -
+                stale.length,
           ),
           scannedMs: ranges.prefixEndMs,
           videoDurationMs: duration,
           scannedRanges: ranges,
+          analysedBy: _analysedBy,
+          runId: _runId,
+          namingBars: NamingBars.fromNaming(manifest.naming),
         );
         return (run: run, insert: inserted, deleteIds: deleted);
       },
@@ -636,7 +717,7 @@ class VideoIdentificationScan {
     }, classifierId: manifest.classifier.embeddingId);
     for (final i in inserted) {
       if (byId[i.id]?.cropJpeg case final jpeg?) {
-        await _crops.write(_item.id, i.id, jpeg);
+        await _crops.write(_item.id, i.id, jpeg, named: isNamed(i));
       }
     }
     await _crops.markAnalysed(_item.id);

@@ -22,7 +22,7 @@ abstract class FieldCodec {
   /// Plain text, stored exactly as sent, or with its ends trimmed when
   /// [trim], for a column whose repository trims it. A required field refuses
   /// a blank unless [allowBlank], for a column that holds no null but may be
-  /// empty.
+  /// empty; null then clears it to the empty text.
   const factory FieldCodec.text({
     int? maxLength,
     bool nullable,
@@ -106,10 +106,26 @@ abstract class FieldCodec {
     int maxLength,
   }) = _TextObjectCodec;
 
+  /// An object of free keys, each to a text of at most [maxLength]
+  /// characters, such as a card's extra numbers by agency id. The object
+  /// replaces the stored one whole, so a key left out has no value; a null
+  /// value is refused, as it would read as clearing only that key. A value
+  /// is trimmed, and a blank one leaves its key out. The parsed value is the
+  /// map as JSON with its keys sorted, so it compares with a document's
+  /// map.
+  const factory FieldCodec.textMap({int maxKeys, int maxLength}) =
+      _TextMapCodec;
+
   /// An object of ids, each to a list of ids, such as a dive's buddies to
   /// their roles. The parsed value is the map as JSON, keys and lists
   /// sorted, so it compares with a document's whatever order either is in.
-  const factory FieldCodec.idLists({int maxKeys, int maxItems}) = _IdListsCodec;
+  /// With [dropEmpty], an id with an empty list is left out, for a document
+  /// that does not list one, such as a trip's empty bags.
+  const factory FieldCodec.idLists({
+    int maxKeys,
+    int maxItems,
+    bool dropEmpty,
+  }) = _IdListsCodec;
 
   /// The id of a record of [refEntity]. The planner checks it as it checks
   /// a relation's links: the record must exist and be the owner's to use.
@@ -153,12 +169,16 @@ class _TextCodec extends FieldCodec {
   String get describe => 'text';
 
   /// A repository that trims a nullable text stores a blank one as null, so
-  /// the plan does too.
+  /// the plan does too. A text that may be blank but holds no null reads a
+  /// clear as the empty text, which is what its column stores for none
+  /// (issue #5780).
   @override
-  Object? parse(Object? raw) =>
-      trim && nullable && raw is String && raw.trim().isEmpty
-      ? null
-      : super.parse(raw);
+  Object? parse(Object? raw) {
+    if (raw == null && !nullable && allowBlank) return '';
+    return trim && nullable && raw is String && raw.trim().isEmpty
+        ? null
+        : super.parse(raw);
+  }
 
   @override
   Object parseValue(Object raw) {
@@ -509,11 +529,71 @@ class _TextObjectCodec extends FieldCodec {
   Object? wire(Object? value) => value is String ? jsonDecode(value) : value;
 }
 
+class _TextMapCodec extends FieldCodec {
+  const _TextMapCodec({this.maxKeys = 20, this.maxLength = 100});
+
+  final int maxKeys;
+  final int maxLength;
+
+  @override
+  String get describe =>
+      'an object of keys, each to text; it replaces the stored object '
+      'whole, so a key left out or blank has no value';
+
+  @override
+  Object parseValue(Object raw) {
+    if (raw is! Map) {
+      throw const FieldRefusal(
+        'This field takes an object of keys, each to text.',
+      );
+    }
+    if (raw.length > maxKeys) {
+      throw FieldRefusal('This field holds at most $maxKeys keys.');
+    }
+    final sorted = SplayTreeMap<String, String>();
+    for (final MapEntry(:key, :value) in raw.entries) {
+      if (key is! String || key.trim().isEmpty) {
+        throw const FieldRefusal('Each key is a text that is not blank.');
+      }
+      if (value is! String) {
+        throw FieldRefusal(
+          '$key takes text. The object replaces every value; leave $key '
+          'out to remove its value.',
+        );
+      }
+      final text = value.trim();
+      if (text.length > maxLength) {
+        throw FieldRefusal('$key holds at most $maxLength characters.');
+      }
+      if (text.isNotEmpty) sorted[key] = text;
+    }
+    return jsonEncode(sorted);
+  }
+
+  @override
+  Object? canonical(Object? documentValue) => documentValue is Map
+      ? jsonEncode(
+          SplayTreeMap<String, Object?>.of({
+            for (final MapEntry(:key, :value) in documentValue.entries)
+              '$key': value,
+          }),
+        )
+      : documentValue;
+
+  @override
+  Object? wire(Object? value) => value is String ? jsonDecode(value) : value;
+}
+
 class _IdListsCodec extends FieldCodec {
-  const _IdListsCodec({this.maxKeys = 100, this.maxItems = 20});
+  const _IdListsCodec({
+    this.maxKeys = 100,
+    this.maxItems = 20,
+    this.dropEmpty = false,
+  });
 
   final int maxKeys;
   final int maxItems;
+  final bool dropEmpty;
 
   @override
   String get describe => 'an object of ids, each to a list of ids';
@@ -538,7 +618,7 @@ class _IdListsCodec extends FieldCodec {
       if (ids.length != value.length) {
         throw FieldRefusal('$key names an id more than once.');
       }
-      sorted[key] = ids.toList()..sort();
+      if (ids.isNotEmpty || !dropEmpty) sorted[key] = ids.toList()..sort();
     }
     return jsonEncode(sorted);
   }

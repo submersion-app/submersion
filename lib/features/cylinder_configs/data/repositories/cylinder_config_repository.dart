@@ -10,6 +10,7 @@ import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_co
     as domain;
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart'
     as domain;
+import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 
 /// Persistence for reusable cylinder configurations.
 ///
@@ -80,6 +81,7 @@ class CylinderConfigRepository {
         hePercent: row.hePercent,
         defaultStartPressureBar: row.defaultStartPressureBar,
         decoSwitchDepth: row.decoSwitchDepth,
+        transmitterEquipmentId: row.transmitterEquipmentId,
         createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
       );
@@ -145,21 +147,25 @@ class CylinderConfigRepository {
     return _mapConfig(row, includeItems ? await _itemsFor(id) : const []);
   }
 
+  /// Creates a configuration and returns its id: [id] when given (an
+  /// editor's sitting chooses its new record's id as it opens, issue #4527),
+  /// a fresh one when not.
   Future<String> createConfig({
+    String? id,
     String? diverId,
     String? equipmentId,
     required String name,
     String description = '',
     int sortOrder = 0,
   }) async {
-    final id = _uuid.v4();
+    final configId = id ?? _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
 
     await _db
         .into(_db.cylinderConfigs)
         .insert(
           CylinderConfigsCompanion.insert(
-            id: id,
+            id: configId,
             diverId: Value(diverId),
             equipmentId: Value(equipmentId),
             name: name,
@@ -172,11 +178,11 @@ class CylinderConfigRepository {
 
     await _syncRepository.markRecordPending(
       entityType: _configEntity,
-      recordId: id,
+      recordId: configId,
       localUpdatedAt: now,
     );
     SyncEventBus.notifyLocalChange();
-    return id;
+    return configId;
   }
 
   Future<void> updateConfig(domain.CylinderConfig config) async {
@@ -207,9 +213,10 @@ class CylinderConfigRepository {
   /// each one still needs its own tombstone: a peer that has not seen the
   /// delete would otherwise push the child straight back.
   Future<void> deleteConfig(String id) async {
-    final itemIds = (await (_db.select(
+    final itemRows = await (_db.select(
       _db.cylinderConfigItems,
-    )..where((t) => t.configId.equals(id))).get()).map((r) => r.id).toList();
+    )..where((t) => t.configId.equals(id))).get();
+    final itemIds = itemRows.map((r) => r.id).toList();
     // The equipment sets that carried this configuration (issue #4525):
     // their link rows cascade with it and need tombstones too.
     final setLinkIds = (await (_db.select(
@@ -241,6 +248,48 @@ class CylinderConfigRepository {
     });
 
     SyncEventBus.notifyLocalChange();
+    await _rescanTransmitters({
+      for (final row in itemRows) ?row.transmitterEquipmentId,
+    });
+  }
+
+  /// Clears every configuration cylinder's link to Transmitter item
+  /// [equipmentId] (issue #5323) and stages each changed row. Call it before
+  /// the item is deleted: ON DELETE SET NULL would clear the link too, but
+  /// moves no clock and stages nothing, so a peer would keep it.
+  Future<void> unlinkFromDeletedEquipment(String equipmentId) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _db.transaction(() async {
+      final rows = await (_db.select(
+        _db.cylinderConfigItems,
+      )..where((t) => t.transmitterEquipmentId.equals(equipmentId))).get();
+      if (rows.isEmpty) return;
+      await (_db.update(
+        _db.cylinderConfigItems,
+      )..where((t) => t.transmitterEquipmentId.equals(equipmentId))).write(
+        CylinderConfigItemsCompanion(
+          transmitterEquipmentId: const Value(null),
+          updatedAt: Value(now),
+        ),
+      );
+      for (final row in rows) {
+        await _syncRepository.markRecordPending(
+          entityType: _itemEntity,
+          recordId: row.id,
+          localUpdatedAt: now,
+        );
+      }
+    });
+  }
+
+  /// Queues a rescan of the dives carrying [itemIds]' keys: a transmitter a
+  /// configuration names is set up by it (issue #5323), so the
+  /// unknown-transmitter finding on those dives follows each change.
+  Future<void> _rescanTransmitters(Set<String> itemIds) async {
+    final transmitters = TransmitterRepository();
+    for (final itemId in itemIds) {
+      await transmitters.rescanDivesForTransmitterItem(itemId);
+    }
   }
 
   /// Writes the desired end state of [configId]'s cylinders: inserts and
@@ -261,11 +310,20 @@ class CylinderConfigRepository {
     final normalized = <domain.CylinderConfigItem>[];
     for (var index = 0; index < desired.length; index++) {
       final item = desired[index];
+      // A surface supply hose is no cylinder (issue #5753): it stores no
+      // size, material, start pressure or transmitter, as a dive's hose
+      // row does not.
+      final hose = !item.tankRole.isCylinder;
       normalized.add(
         item.copyWith(
           id: item.id.isNotEmpty ? item.id : _uuid.v4(),
           configId: configId,
           sortOrder: index,
+          clearVolumeL: hose,
+          clearWorkingPressureBar: hose,
+          clearTankMaterial: hose,
+          clearDefaultStartPressureBar: hose,
+          clearTransmitterEquipmentId: hose,
         ),
       );
     }
@@ -302,6 +360,7 @@ class CylinderConfigRepository {
                 hePercent: Value(item.hePercent),
                 defaultStartPressureBar: Value(item.defaultStartPressureBar),
                 decoSwitchDepth: Value(item.decoSwitchDepth),
+                transmitterEquipmentId: Value(item.transmitterEquipmentId),
                 createdAt: Value(existing?.createdAt ?? now),
                 updatedAt: Value(now),
               ),
@@ -318,5 +377,13 @@ class CylinderConfigRepository {
       );
     }
     SyncEventBus.notifyLocalChange();
+    // The transmitters placed or taken off here (issue #5323).
+    final before = {
+      for (final row in existingRows) ?row.transmitterEquipmentId,
+    };
+    final after = {for (final item in normalized) ?item.transmitterEquipmentId};
+    await _rescanTransmitters(
+      before.difference(after).union(after.difference(before)),
+    );
   }
 }

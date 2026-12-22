@@ -14,12 +14,20 @@ enum BulkField {
   diveOperator,
   boatName,
   boatCaptain,
+
+  /// A dive's own cost and its currency (issue #5286), set apart so a rule
+  /// can set either.
+  cost,
+  costCurrency,
   trip,
   rating,
   isFavorite,
   excludedFromStats,
   excludedFromGasStats,
   waterType,
+
+  /// Water temperature, in Celsius, set or cleared on every dive (#5888).
+  waterTemp,
   visibility,
   currentDirection,
   currentStrength,
@@ -35,10 +43,17 @@ enum BulkField {
   decoAlgorithm,
   decoConservatism,
   diveComputerModel,
+
+  /// Air temperature, in Celsius (#5888). Cleared in bulk so Fetch
+  /// Conditions can fill the empty values.
+  airTemp,
   windSpeed,
   windDirection,
   cloudCover,
   precipitation,
+
+  /// Fog, haze, storm, thunderstorm (#5578): the whole set is replaced.
+  weatherConditions,
   humidity,
   weatherDescription,
   diveMode,
@@ -48,6 +63,10 @@ enum BulkField {
   diluentGas,
   scrubberType,
   scrubberDuration,
+
+  /// What the diver wore, for a suit that is not in their gear (#5144).
+  /// Lives with the equipment in the form, as on a single dive.
+  exposureProtection,
 
   /// The active diver's own roles on the dive. Lives in the Buddies group of
   /// the form, because that is where the single-dive editor puts it (#1220).
@@ -75,18 +94,23 @@ class BulkScalarInputs {
     this.diveOperator,
     this.boatName,
     this.boatCaptain,
+    this.cost,
+    this.costCurrency,
     this.tripId,
     this.rating,
     this.isFavorite,
     this.excludedFromStats,
     this.excludedFromGasStats,
     this.waterType,
+    this.waterTemp,
     this.visibilityMeters,
     this.visibilityMinMeters,
     this.visibilityMaxMeters,
     this.currentDirection,
     this.currentStrength,
     this.swellHeight,
+    this.swellMinMeters,
+    this.swellMaxMeters,
     this.surfaceConditions,
     this.entryMethod,
     this.exitMethod,
@@ -98,10 +122,12 @@ class BulkScalarInputs {
     this.decoAlgorithm,
     this.decoConservatism,
     this.diveComputerModel,
+    this.airTemp,
     this.windSpeed,
     this.windDirection,
     this.cloudCover,
     this.precipitation,
+    this.weatherConditions,
     this.humidity,
     this.weatherDescription,
     this.diveMode,
@@ -112,6 +138,7 @@ class BulkScalarInputs {
     this.diluentHe,
     this.scrubberType,
     this.scrubberDuration,
+    this.exposureProtection,
     this.notes,
   });
 
@@ -119,6 +146,8 @@ class BulkScalarInputs {
   final String? diveOperator;
   final String? boatName;
   final String? boatCaptain;
+  final double? cost;
+  final String? costCurrency;
   final String? tripId;
   final int? rating;
   final bool? isFavorite;
@@ -128,6 +157,7 @@ class BulkScalarInputs {
   final bool? excludedFromStats;
   final bool? excludedFromGasStats;
   final String? waterType;
+  final double? waterTemp; // celsius
 
   /// Measured visibility in meters. Replaces the pre-v144 bucket string:
   /// applying it also clears the legacy bucket on every touched dive, matching
@@ -141,6 +171,11 @@ class BulkScalarInputs {
   final String? currentDirection;
   final String? currentStrength;
   final double? swellHeight;
+
+  /// Low and high end of a swell range (issue #5197), set only when the
+  /// diver picked a band. Exclusive of [swellHeight].
+  final double? swellMinMeters;
+  final double? swellMaxMeters;
   final String? surfaceConditions;
   final String? entryMethod;
   final String? exitMethod;
@@ -152,10 +187,12 @@ class BulkScalarInputs {
   final String? decoAlgorithm;
   final int? decoConservatism;
   final String? diveComputerModel;
+  final double? airTemp; // celsius
   final double? windSpeed;
   final String? windDirection;
   final String? cloudCover;
   final String? precipitation;
+  final String? weatherConditions; // the column's JSON, null for none
   final double? humidity;
   final String? weatherDescription;
   final String? diveMode; // .code
@@ -166,6 +203,7 @@ class BulkScalarInputs {
   final double? diluentHe;
   final String? scrubberType;
   final int? scrubberDuration;
+  final String? exposureProtection; // .name
 
   final String? notes;
 }
@@ -183,6 +221,18 @@ DivesCompanion buildScalarCompanion(
       BulkField.diveOperator => c.copyWith(diveOperator: Value(i.diveOperator)),
       BulkField.boatName => c.copyWith(boatName: Value(i.boatName)),
       BulkField.boatCaptain => c.copyWith(boatCaptain: Value(i.boatCaptain)),
+      // A cost is in a currency: written together, as the diluent gate
+      // writes O2 and He, so a dive cannot keep its old currency under a
+      // new amount. No currency is the diver's default.
+      BulkField.cost => c.copyWith(
+        cost: Value(i.cost),
+        costCurrency: Value(_currencyCodeOrNull(i.costCurrency)),
+      ),
+      // Only a three-letter code: anything else would group as a currency
+      // of its own in every total, so it leaves the diver's default.
+      BulkField.costCurrency => c.copyWith(
+        costCurrency: Value(_currencyCodeOrNull(i.costCurrency)),
+      ),
       BulkField.trip => c.copyWith(tripId: Value(i.tripId)),
       BulkField.rating => c.copyWith(rating: Value(i.rating)),
       BulkField.excludedFromStats => c.copyWith(
@@ -195,6 +245,7 @@ DivesCompanion buildScalarCompanion(
         isFavorite: Value(i.isFavorite ?? false),
       ),
       BulkField.waterType => c.copyWith(waterType: Value(i.waterType)),
+      BulkField.waterTemp => c.copyWith(waterTemp: Value(i.waterTemp)),
       BulkField.visibility => c.copyWith(
         visibilityMeters: Value(i.visibilityMeters),
         visibilityMinMeters: Value(
@@ -213,7 +264,13 @@ DivesCompanion buildScalarCompanion(
       BulkField.currentStrength => c.copyWith(
         currentStrength: Value(i.currentStrength),
       ),
-      BulkField.swellHeight => c.copyWith(swellHeight: Value(i.swellHeight)),
+      // One swell shape (issue #5197): a height clears a range, so a typed
+      // number (here, or in the table editor) never leaves both.
+      BulkField.swellHeight => c.copyWith(
+        swellHeight: Value(i.swellHeight),
+        swellMinMeters: Value(i.swellHeight == null ? i.swellMinMeters : null),
+        swellMaxMeters: Value(i.swellHeight == null ? i.swellMaxMeters : null),
+      ),
       BulkField.surfaceConditions => c.copyWith(
         surfaceConditions: Value(i.surfaceConditions),
       ),
@@ -241,6 +298,7 @@ DivesCompanion buildScalarCompanion(
       BulkField.diveComputerModel => c.copyWith(
         diveComputerModel: Value(i.diveComputerModel),
       ),
+      BulkField.airTemp => c.copyWith(airTemp: Value(i.airTemp)),
       BulkField.windSpeed => c.copyWith(windSpeed: Value(i.windSpeed)),
       BulkField.windDirection => c.copyWith(
         windDirection: Value(i.windDirection),
@@ -248,6 +306,9 @@ DivesCompanion buildScalarCompanion(
       BulkField.cloudCover => c.copyWith(cloudCover: Value(i.cloudCover)),
       BulkField.precipitation => c.copyWith(
         precipitation: Value(i.precipitation),
+      ),
+      BulkField.weatherConditions => c.copyWith(
+        weatherConditions: Value(i.weatherConditions),
       ),
       BulkField.humidity => c.copyWith(humidity: Value(i.humidity)),
       BulkField.weatherDescription => c.copyWith(
@@ -265,6 +326,9 @@ DivesCompanion buildScalarCompanion(
       BulkField.scrubberDuration => c.copyWith(
         scrubberDurationMinutes: Value(i.scrubberDuration),
       ),
+      BulkField.exposureProtection => c.copyWith(
+        exposureProtection: Value(i.exposureProtection),
+      ),
       // Rides DiverRolesOp: a role set lives in dive_diver_roles (#1221).
       BulkField.diverRole => c,
       // Rides SiteOp, which snaps the site onto each dive (#3657).
@@ -273,4 +337,12 @@ DivesCompanion buildScalarCompanion(
     };
   }
   return c;
+}
+
+final RegExp _currencyCode = RegExp(r'^[A-Z]{3}$');
+
+/// [code] trimmed and upper-cased when it is an ISO 4217 shape, else null.
+String? _currencyCodeOrNull(String? code) {
+  final c = code?.trim().toUpperCase();
+  return c != null && _currencyCode.hasMatch(c) ? c : null;
 }

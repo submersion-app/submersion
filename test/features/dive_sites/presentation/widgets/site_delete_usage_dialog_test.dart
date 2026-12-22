@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_repository
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_list_content.dart';
 import 'package:submersion/features/planner/data/repositories/dive_plan_repository.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
@@ -104,7 +105,7 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(siteId).overrideWith((_) async => site),
-            siteDiveCountProvider(siteId).overrideWith((_) async => 0),
+            siteLogbookDiveCountProvider(siteId).overrideWith((_) async => 0),
             allDiversProvider.overrideWith((_) async => <Diver>[]),
           ],
           child: MaterialApp(

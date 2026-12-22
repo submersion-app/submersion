@@ -4,14 +4,18 @@ import 'package:equatable/equatable.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/ascent_rate_calculator.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
+import 'package:submersion/core/deco/deco_zone.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
 import 'package:submersion/features/dive_log/domain/services/ccr_gas_schedule.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_time_remaining.dart';
 import 'package:submersion/core/deco/entities/gradient_factor_source.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
@@ -94,6 +98,19 @@ class SacSegment extends Equatable {
   /// Segmentation type that produced this segment
   final SacSegmentationType? segmentationType;
 
+  /// Gas consumed in litres at 1 bar under the gas model, the same gas as
+  /// [gasConsumed]; null when a cylinder it came from has no known size
+  /// (issue #5308).
+  final double? gasLiters;
+
+  /// Seconds of this segment the diver was underwater, which [sacRate]
+  /// divides by; null where it is the whole segment (issue #5308).
+  final int? breathingSeconds;
+
+  /// The ambient pressure, in bar, [sacRate] was divided by; null where it
+  /// is not recorded.
+  final double? ambientBar;
+
   const SacSegment({
     required this.startTimestamp,
     required this.endTimestamp,
@@ -107,7 +124,31 @@ class SacSegment extends Equatable {
     this.gasMix,
     this.phase,
     this.segmentationType,
+    this.gasLiters,
+    this.breathingSeconds,
+    this.ambientBar,
   });
+
+  /// RMV over this segment in L/min at the surface, under the gas model:
+  /// [gasLiters] over the same time and ambient pressure as [sacRate]. Null
+  /// without [gasLiters]; zero where the segment used no gas.
+  double? get rmvRate {
+    final liters = gasLiters;
+    if (liters == null) return null;
+    final exposure = exposureBarMinutes;
+    if (exposure != null && exposure > 0) return liters / exposure;
+    if (gasConsumed <= 0 || sacRate <= 0) return liters > 0 ? null : 0;
+    return sacRate * liters / gasConsumed;
+  }
+
+  /// Breathing minutes times ambient pressure: what a rate over several
+  /// segments divides their gas by, so the mean of the parts is the rate of
+  /// the whole (issue #5308). Null where the segment did not record it.
+  double? get exposureBarMinutes {
+    final ambient = ambientBar;
+    if (ambient == null) return null;
+    return (breathingSeconds ?? durationSeconds) / 60.0 * ambient;
+  }
 
   /// Duration of this segment in seconds
   int get durationSeconds => endTimestamp - startTimestamp;
@@ -149,6 +190,9 @@ class SacSegment extends Equatable {
     gasMix,
     phase,
     segmentationType,
+    gasLiters,
+    breathingSeconds,
+    ambientBar,
   ];
 }
 
@@ -220,8 +264,9 @@ class ProfileAnalysis {
 
   /// Decompression stop level at each profile point (meters).
   ///
-  /// For calculated data this is [ceilingCurve] rounded up to the diver's stop
-  /// increment, which is what the chart draws as a stepped band. For
+  /// For calculated data this is the deepest stop of the ascent plan from each
+  /// point, 0 where the plan holds none even under a ceiling (#5296). The
+  /// chart draws it as a stepped band. For
   /// computer-sourced data the overlay in profile_analysis_provider.dart
   /// replaces it with the raw stop depths the computer reported.
   final List<double> decoStopCurve;
@@ -261,10 +306,52 @@ class ProfileAnalysis {
   /// computer-supplied ppO2 was available). Used to label the chart tooltip.
   final bool ppO2FromSensorAverage;
 
-  /// True when [decoStopCurve] holds the computer's recorded stops while
-  /// [ceilingCurve] stays the calculated curve, so the chart draws two models
-  /// on one axis and labels the ceiling as calculated (issue #2552).
+  /// True when [decoStopCurve] is the computer's while [ceilingCurve] stays the
+  /// calculated curve, so the chart labels the ceiling as calculated, with or
+  /// without stops to draw (issues #2552, #5288).
   final bool computerStopsWithCalculatedCeiling;
+
+  /// Whether the recorded data says which stops the computer asked for, none
+  /// included; null when no computer data was looked at.
+  final bool? hasComputerStopInfo;
+
+  /// True when [decoStopCurve] is the computer's, not the ascent plan's.
+  final bool decoStopsFromComputer;
+
+  /// Whether a spent NDL over an empty [decoStopCurve] is the ascent plan
+  /// clearing the ceiling on the way up (#5296): the NDL and the stops are
+  /// both the calculation's. A computer's band is empty also where it was in
+  /// deco and named no stop, and its NDL says nothing of the plan's stops.
+  bool get decoIsPlanned => recordedNdlCurve == null && !decoStopsFromComputer;
+
+  /// The calculated stops when [decoStopCurve] is the computer's but the
+  /// computer recorded no stops; null otherwise. Never drawn.
+  final List<double>? decoStopFallback;
+
+  /// [decoStopCurve], or the calculated stops where the computer recorded none.
+  /// For figures, which would otherwise read "no deco".
+  List<double> get decoStopCurveWithFallback =>
+      decoStopFallback ?? decoStopCurve;
+
+  /// The lines the computer recorded; null when no computer data was looked
+  /// at.
+  final Set<ComputerMetric>? recordedComputerMetrics;
+
+  /// On DC, the computer's NDL, TTS and CNS with their gaps left empty; null
+  /// when calculated. [ndlCurve], [ttsCurve] and [cnsCurve] fill the gaps
+  /// from the calculation for the figures (#5299). A short gap holds the
+  /// reading before it, so a computer that logs every few samples still
+  /// draws one line. When the computer flagged deco but logged no NDL
+  /// numbers, [recordedNdlCurve] is the calculated NDL with those flags, as
+  /// the profile shows it whichever NDL source the diver picked.
+  final List<int?>? recordedNdlCurve;
+  final List<int?>? recordedTtsCurve;
+  final List<double?>? recordedCnsCurve;
+
+  /// The NDL, TTS and CNS lines as the profile draws them.
+  List<int?> get displayNdlCurve => recordedNdlCurve ?? ndlCurve;
+  List<int?>? get displayTtsCurve => recordedTtsCurve ?? ttsCurve;
+  List<double?>? get displayCnsCurve => recordedCnsCurve ?? cnsCurve;
 
   /// SAC rate at each point (bar/min at surface) - null if no pressure data
   final List<double>? sacCurve;
@@ -310,6 +397,12 @@ class ProfileAnalysis {
 
   /// Cumulative OTU at each profile point
   final List<double>? otuCurve;
+
+  /// Cumulative ESOT (DMAC 35) of this dive alone at each profile point.
+  final List<double>? esotCurve;
+
+  /// What the dive breathed, as DMAC 35's diving-day rules read it.
+  final EsotGas esotGas;
 
   /// Maximum depth reached (meters)
   final double maxDepth;
@@ -368,6 +461,14 @@ class ProfileAnalysis {
   /// [gasSwitchEfficiency]; none when tissue loading is withheld.
   final CounterdiffusionAnalysis counterdiffusion;
 
+  /// The deco zone at each sample in meters, negative above the surface
+  /// (issue #5275). Empty unless the calculated profile owed deco: every dive
+  /// surfaces supersaturated. Never overlaid with computer data.
+  final List<double> decoZoneCurve;
+
+  /// Where the final ascent enters the deco zone, if it does.
+  final DecoZoneEntry? decoZoneEntry;
+
   const ProfileAnalysis({
     required this.ascentRates,
     required this.ascentRateStats,
@@ -385,6 +486,13 @@ class ProfileAnalysis {
     this.o2CellMvCurves,
     this.ppO2FromSensorAverage = false,
     this.computerStopsWithCalculatedCeiling = false,
+    this.hasComputerStopInfo,
+    this.decoStopsFromComputer = false,
+    this.decoStopFallback,
+    this.recordedComputerMetrics,
+    this.recordedNdlCurve,
+    this.recordedTtsCurve,
+    this.recordedCnsCurve,
     this.sacCurve,
     this.smoothedSacCurve,
     this.sacSegments,
@@ -399,6 +507,8 @@ class ProfileAnalysis {
     this.gtrCurve,
     this.cnsCurve,
     this.otuCurve,
+    this.esotCurve,
+    this.esotGas = EsotGas.air,
     required this.maxDepth,
     required this.averageDepth,
     required this.maxDepthTimestamp,
@@ -409,6 +519,8 @@ class ProfileAnalysis {
     this.inputsFingerprint,
     this.gasSwitchEfficiency,
     this.counterdiffusion = CounterdiffusionAnalysis.none,
+    this.decoZoneCurve = const [],
+    this.decoZoneEntry,
   });
 
   /// Whether diver went into decompression obligation
@@ -491,6 +603,16 @@ class ProfileAnalysis {
     List<List<int?>>? o2CellMvCurves,
     bool? ppO2FromSensorAverage,
     bool? computerStopsWithCalculatedCeiling,
+    bool? hasComputerStopInfo,
+    bool? decoStopsFromComputer,
+    List<double>? decoStopFallback,
+    Set<ComputerMetric>? recordedComputerMetrics,
+    List<int?>? recordedNdlCurve,
+    List<int?>? recordedTtsCurve,
+    List<double?>? recordedCnsCurve,
+    // Drops the recorded curves this copy is not given, so re-overlaying an
+    // analysis on Calc does not keep the DC lines of an earlier overlay.
+    bool clearRecordedCurves = false,
     List<double>? sacCurve,
     List<double>? smoothedSacCurve,
     List<SacSegment>? sacSegments,
@@ -505,6 +627,8 @@ class ProfileAnalysis {
     List<int?>? gtrCurve,
     List<double>? cnsCurve,
     List<double>? otuCurve,
+    List<double>? esotCurve,
+    EsotGas? esotGas,
     double? maxDepth,
     double? averageDepth,
     int? maxDepthTimestamp,
@@ -515,6 +639,8 @@ class ProfileAnalysis {
     String? inputsFingerprint,
     GasSwitchEfficiency? gasSwitchEfficiency,
     CounterdiffusionAnalysis? counterdiffusion,
+    List<double>? decoZoneCurve,
+    DecoZoneEntry? decoZoneEntry,
   }) {
     return ProfileAnalysis(
       ascentRates: ascentRates ?? this.ascentRates,
@@ -536,6 +662,22 @@ class ProfileAnalysis {
       computerStopsWithCalculatedCeiling:
           computerStopsWithCalculatedCeiling ??
           this.computerStopsWithCalculatedCeiling,
+      hasComputerStopInfo: hasComputerStopInfo ?? this.hasComputerStopInfo,
+      decoStopsFromComputer:
+          decoStopsFromComputer ??
+          (clearRecordedCurves ? false : this.decoStopsFromComputer),
+      decoStopFallback: decoStopFallback ?? this.decoStopFallback,
+      recordedComputerMetrics:
+          recordedComputerMetrics ?? this.recordedComputerMetrics,
+      recordedNdlCurve:
+          recordedNdlCurve ??
+          (clearRecordedCurves ? null : this.recordedNdlCurve),
+      recordedTtsCurve:
+          recordedTtsCurve ??
+          (clearRecordedCurves ? null : this.recordedTtsCurve),
+      recordedCnsCurve:
+          recordedCnsCurve ??
+          (clearRecordedCurves ? null : this.recordedCnsCurve),
       sacCurve: sacCurve ?? this.sacCurve,
       smoothedSacCurve: smoothedSacCurve ?? this.smoothedSacCurve,
       sacSegments: sacSegments ?? this.sacSegments,
@@ -550,6 +692,8 @@ class ProfileAnalysis {
       gtrCurve: gtrCurve ?? this.gtrCurve,
       cnsCurve: cnsCurve ?? this.cnsCurve,
       otuCurve: otuCurve ?? this.otuCurve,
+      esotCurve: esotCurve ?? this.esotCurve,
+      esotGas: esotGas ?? this.esotGas,
       maxDepth: maxDepth ?? this.maxDepth,
       averageDepth: averageDepth ?? this.averageDepth,
       maxDepthTimestamp: maxDepthTimestamp ?? this.maxDepthTimestamp,
@@ -561,6 +705,8 @@ class ProfileAnalysis {
       inputsFingerprint: inputsFingerprint ?? this.inputsFingerprint,
       gasSwitchEfficiency: gasSwitchEfficiency ?? this.gasSwitchEfficiency,
       counterdiffusion: counterdiffusion ?? this.counterdiffusion,
+      decoZoneCurve: decoZoneCurve ?? this.decoZoneCurve,
+      decoZoneEntry: decoZoneEntry ?? this.decoZoneEntry,
     );
   }
 
@@ -659,7 +805,10 @@ class ProfileAnalysisService {
   /// [o2Fraction] is the oxygen fraction (0.0-1.0), default air.
   /// [heFraction] is the helium fraction (0.0-1.0), default 0.
   /// [startCns] is starting CNS% from previous dives.
-  /// [pressures] is optional tank pressure data for SAC calculation.
+  /// [pressures] is optional tank pressure data, for gas time remaining and,
+  /// without [consumptionPressures], the SAC curve. [consumptionPressures]
+  /// is the cylinders' logged drops laid over the dive, in bar of the
+  /// reference cylinder (issue #5308), for the SAC curve.
   /// [diveMode] is the dive mode (OC, CCR, SCR), default OC.
   /// [setpointHigh] is the CCR high setpoint (bar), used for bottom phase.
   /// [setpointLow] is the optional CCR low setpoint (bar), for descent/ascent.
@@ -686,6 +835,7 @@ class ProfileAnalysisService {
     double heFraction = 0.0,
     double startCns = 0.0,
     List<double>? pressures,
+    List<double>? consumptionPressures,
     DiveMode diveMode = DiveMode.oc,
     double? setpointHigh,
     double? setpointLow,
@@ -771,6 +921,7 @@ class ProfileAnalysisService {
         o2Exposure: const O2Exposure(),
         ppO2Curve: const [],
         meanDepthCurve: meanDepthCurve,
+        esotGas: EsotGas.unknown,
         maxDepth: maxDepth,
         averageDepth: meanDepthCurve.last,
         maxDepthTimestamp: maxDepthTimestamp,
@@ -824,11 +975,14 @@ class ProfileAnalysisService {
             fHe: heFraction,
           );
     final ceilingCurve = decoStatuses.map((s) => s.ceilingMeters).toList();
-    final decoStopCurve = quantizeCeilingToStops(
-      ceilingCurve,
-      stopIncrement: _buhlmannAlgorithm.stopIncrement,
-    );
+    final decoStopCurve = decoStopCurveFromStatuses(decoStatuses);
     final ndlCurve = decoStatuses.map((s) => s.ndlSeconds).toList();
+    final decoZoneCurve = ndlCurve.any((ndl) => ndl < 0)
+        ? [
+            for (final status in decoStatuses)
+              decoZoneMeters(status.compartments, _environment),
+          ]
+        : const <double>[];
 
     final ocGasMetrics = useOcGasSegments
         ? _calculateOcGasAwareMetrics(
@@ -977,10 +1131,18 @@ class ProfileAnalysisService {
     List<double>? smoothedSacCurve;
     List<SacSegment>? sacSegments;
 
+    // The cylinders' logged drops laid over the dive (issue #5308), when the
+    // caller has them: the curve and its segments then add up to the dive's
+    // own gas and rate with no rescaling. Else the measured track.
+    final consumption =
+        consumptionPressures != null &&
+            consumptionPressures.length == depths.length
+        ? consumptionPressures
+        : pressures;
     if (!isRebreather &&
-        pressures != null &&
-        pressures.length == depths.length) {
-      sacCurve = _calculateSacCurve(depths, timestamps, pressures);
+        consumption != null &&
+        consumption.length == depths.length) {
+      sacCurve = _calculateSacCurve(depths, timestamps, consumption);
 
       if (sacCurve != null) {
         final depthSeries = PiecewiseLinearSeries(
@@ -989,7 +1151,7 @@ class ProfileAnalysisService {
         );
         final pressureSeries = PiecewiseLinearSeries(
           times: timestamps,
-          values: pressures,
+          values: consumption,
         );
 
         // Calculate 5-minute segment SAC values first (needed for fallback)
@@ -1109,6 +1271,20 @@ class ProfileAnalysisService {
     final otuCurve =
         ocGasMetrics?.otuCurve ??
         _calculateOtuCurve(ppO2Curve: ppO2Curve, timestamps: timestamps);
+    final esotCurve =
+        ocGasMetrics?.esotCurve ??
+        _calculateEsotCurve(ppO2Curve: ppO2Curve, timestamps: timestamps);
+    // A loop with no ppO2 data at all (no cells, no setpoint) reads zero on
+    // every sample: its oxygen is unknown, as on a gauge dive.
+    final esotGas = isRebreather && ppO2Curve.every((p) => p == 0)
+        ? EsotGas.unknown
+        : isRebreather
+        ? EsotGas.rebreather
+        : (ocGasMetrics?.o2Fractions ?? [o2Fraction]).any(
+            (fraction) => fraction > airO2Fraction + 1e-6,
+          )
+        ? EsotGas.enriched
+        : EsotGas.air;
 
     // Read-only technique feedback (#2939): its own engines, after every
     // curve above is final, so no deco value can move.
@@ -1146,7 +1322,7 @@ class ProfileAnalysisService {
       ndlCurve: ndlCurve,
       sampleTimestamps: timestamps,
       decoStatuses: decoStatuses,
-      o2Exposure: o2Exposure,
+      o2Exposure: o2Exposure.copyWith(esot: esotCurve.lastOrNull ?? 0),
       ppO2Curve: ppO2Curve,
       sacCurve: sacCurve,
       smoothedSacCurve: smoothedSacCurve,
@@ -1162,6 +1338,8 @@ class ProfileAnalysisService {
       gtrCurve: gtrCurve,
       cnsCurve: cnsCurve,
       otuCurve: otuCurve,
+      esotCurve: esotCurve,
+      esotGas: esotGas,
       maxDepth: maxDepth,
       averageDepth: averageDepth,
       maxDepthTimestamp: maxDepthTimestamp,
@@ -1171,6 +1349,17 @@ class ProfileAnalysisService {
       tissueLoadingWithheld: tissueLoadingWithheld,
       gasSwitchEfficiency: gasSwitchEfficiency,
       counterdiffusion: counterdiffusion,
+      decoZoneCurve: decoZoneCurve,
+      decoZoneEntry: decoZoneCurve.isEmpty
+          ? null
+          : decoZoneEntryOf([
+              for (var i = 0; i < decoZoneCurve.length; i++)
+                (
+                  seconds: timestamps[i],
+                  depthMeters: depths[i],
+                  zoneMeters: decoZoneCurve[i],
+                ),
+            ]),
     );
   }
 
@@ -1772,6 +1961,7 @@ class ProfileAnalysisService {
     O2Exposure o2Exposure,
     List<double> cnsCurve,
     List<double> otuCurve,
+    List<double> esotCurve,
   })
   _calculateOcGasAwareMetrics({
     required List<double> depths,
@@ -1794,8 +1984,10 @@ class ProfileAnalysisService {
     final ppO2Curve = _calculatePpCurve(depths, o2Fractions);
     final cnsCurve = <double>[startCns];
     final otuCurve = <double>[0.0];
+    final esotCurve = <double>[0.0];
     double cumulativeCns = startCns;
     double cumulativeOtu = 0.0;
+    double cumulativeEsot = 0.0;
     int timeAboveWarning = 0;
     int timeAboveCritical = 0;
     // The curve holds one gas per sample. A switch also needs both gases at
@@ -1811,6 +2003,7 @@ class ProfileAnalysisService {
       if (intervalEnd <= intervalStart) {
         cnsCurve.add(cumulativeCns);
         otuCurve.add(cumulativeOtu);
+        esotCurve.add(cumulativeEsot);
         continue;
       }
 
@@ -1873,6 +2066,7 @@ class ProfileAnalysisService {
           avgPpO2,
           duration,
         );
+        cumulativeEsot += EsotCalculator.esotForSegment(avgPpO2, duration);
 
         if (avgPpO2 > _o2ToxicityCalculator.ppO2CriticalThreshold) {
           timeAboveCritical += duration;
@@ -1884,6 +2078,7 @@ class ProfileAnalysisService {
 
       cnsCurve.add(cumulativeCns);
       otuCurve.add(cumulativeOtu);
+      esotCurve.add(cumulativeEsot);
     }
 
     final peak = O2ToxicityCalculator.peakPpO2(peakPpO2s, peakDepths);
@@ -1906,6 +2101,7 @@ class ProfileAnalysisService {
       ),
       cnsCurve: cnsCurve,
       otuCurve: otuCurve,
+      esotCurve: esotCurve,
     );
   }
 
@@ -2185,6 +2381,29 @@ class ProfileAnalysisService {
     }
 
     return otuCurve;
+  }
+
+  /// Calculate the cumulative ESOT curve (DMAC 35) from ppO2 data, one value
+  /// per sample, the way [_calculateOtuCurve] builds OTU. [analyze] returns
+  /// before this for an empty or mismatched profile, and every dive mode
+  /// builds [ppO2Curve] one value per sample, so the two always line up.
+  List<double> _calculateEsotCurve({
+    required List<double> ppO2Curve,
+    required List<int> timestamps,
+  }) {
+    final esotCurve = <double>[0.0];
+    double cumulativeEsot = 0.0;
+
+    for (int i = 1; i < ppO2Curve.length; i++) {
+      final duration = timestamps[i] - timestamps[i - 1];
+      if (duration > 0) {
+        final avgPpO2 = (ppO2Curve[i - 1] + ppO2Curve[i]) / 2.0;
+        cumulativeEsot += EsotCalculator.esotForSegment(avgPpO2, duration);
+      }
+      esotCurve.add(cumulativeEsot);
+    }
+
+    return esotCurve;
   }
 
   /// Get analysis at a specific timestamp.

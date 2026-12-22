@@ -230,27 +230,14 @@ Future<void> _runAfterCreate(
       }
       return;
     }
-    final rules = result.changedCountByRule.keys.join(', ');
-    final runId = result.runId!;
     messenger?.showSnackBar(
-      SnackBar(
-        content: Text(
-          [
-            subject == RuleSubject.dives
-                ? l.rules_create_changedDive(rules)
-                : ids.length == 1
-                ? l.rules_create_changedSite(rules)
-                : l.rules_create_changedSites(rules),
-            ...notes,
-          ].join('\n'),
-        ),
-        persist: false,
-        action: router == null
-            ? null
-            : SnackBarAction(
-                label: l.rules_create_details,
-                onPressed: () => router.push('/rules/history/$runId'),
-              ),
+      ruleChangesSnackBar(
+        l,
+        router,
+        result,
+        subject: subject,
+        single: ids.length == 1,
+        notes: notes,
       ),
     );
   } catch (e, st) {
@@ -258,6 +245,41 @@ Future<void> _runAfterCreate(
     // The save itself stands: say so, so no one saves the dive again.
     messenger?.showSnackBar(SnackBar(content: Text(l.rules_create_failed)));
   }
+}
+
+/// What a hand save says when its rules changed something (#3513, #4411):
+/// the rules by name, then any [notes], with Details opening the run
+/// [result] recorded (undo lives there). [single] picks "this site" over
+/// "these sites"; a dive save is always one dive.
+SnackBar ruleChangesSnackBar(
+  AppLocalizations l,
+  GoRouter? router,
+  RuleRunResult result, {
+  required RuleSubject subject,
+  required bool single,
+  List<String> notes = const [],
+}) {
+  final rules = result.changedCountByRule.keys.join(', ');
+  final runId = result.runId!;
+  return SnackBar(
+    content: Text(
+      [
+        subject == RuleSubject.dives
+            ? l.rules_create_changedDive(rules)
+            : single
+            ? l.rules_create_changedSite(rules)
+            : l.rules_create_changedSites(rules),
+        ...notes,
+      ].join('\n'),
+    ),
+    persist: false,
+    action: router == null
+        ? null
+        : SnackBarAction(
+            label: l.rules_create_details,
+            onPressed: () => router.push('/rules/history/$runId'),
+          ),
+  );
 }
 
 /// "Apply rules" in a list's selection bar (#3513): the enabled rules of

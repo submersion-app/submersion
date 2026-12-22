@@ -10,6 +10,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_a
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sort_sheet_layout.dart';
 import 'package:submersion/features/equipment/presentation/widgets/group_by_location_switch.dart';
+import 'package:submersion/features/equipment/presentation/widgets/nest_parts_switch.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -67,6 +68,12 @@ class EquipmentListSortSheet extends ConsumerWidget {
     // change can run after the sheet is closed (it waits for the diver's
     // settings to load), so it must not touch this widget's ref.
     void updateSort({EquipmentSortField? field, SortDirection? direction}) {
+      // The table re-sorts its rows by any column header the diver clicked,
+      // which would hide the order picked here (issue #2149). The table's
+      // sheet is the one without the grouping, so it hands the order back.
+      if (!showGrouping) {
+        ref.read(equipmentTableConfigProvider.notifier).clearSort();
+      }
       ref.read(settingsProvider.notifier).updateListArrangements((saved) {
         final current =
             decodeSortState(saved.equipmentSort, EquipmentSortField.values) ??
@@ -94,7 +101,12 @@ class EquipmentListSortSheet extends ConsumerWidget {
       fieldIcon: (field) => field.icon,
       onFieldSelected: (field) => updateSort(field: field),
       showGrouping: showGrouping,
-      pageGrouping: const GroupByLocationSwitch(),
+      // Page-only switches: where gear is kept, and parts under their
+      // assembly (issue #5071).
+      pageGrouping: const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [GroupByLocationSwitch(), NestPartsSwitch()],
+      ),
     );
   }
 }

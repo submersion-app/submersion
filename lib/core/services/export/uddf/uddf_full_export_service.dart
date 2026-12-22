@@ -31,6 +31,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_event.dart'
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/site_types/domain/entities/site_type_dive_type_link.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
@@ -95,6 +96,7 @@ class UddfFullExportService {
     // Site types and site tags (issue #1765): the custom type definitions,
     // and each exported site's type slugs and tag ids.
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     Map<String, List<String>> siteTypeIdsBySite = const {},
     Map<String, List<String>> siteTagIdsBySite = const {},
     // Each exported site's own features (issue #2200).
@@ -144,6 +146,7 @@ class UddfFullExportService {
                 diveGasSwitches?[dive.id] ?? const [],
                 tankPressures: chunk.tankPressures[dive.id]?.displayedByTank,
                 sources: sources,
+                removedCylinders: chunk.removedCylinders[dive.id],
               ),
         ).write(
           uddfDiveWriteOrder(dives, _dayOf),
@@ -268,29 +271,34 @@ class UddfFullExportService {
               attributes: {'id': 'trip_${trip.id}'},
               nest: () {
                 builder.element('name', nest: trip.name);
-                builder.element(
-                  'dateoftrip',
-                  nest: () {
-                    builder.element(
-                      'startdate',
-                      nest: () {
-                        builder.element(
-                          'datetime',
-                          nest: trip.startDate.toIso8601String(),
-                        );
-                      },
-                    );
-                    builder.element(
-                      'enddate',
-                      nest: () {
-                        builder.element(
-                          'datetime',
-                          nest: trip.endDate.toIso8601String(),
-                        );
-                      },
-                    );
-                  },
-                );
+                // A trip not dated yet has no dateoftrip; tripextended marks
+                // it so a restore keeps it undated (issue #5287).
+                final startDate = trip.startDate, endDate = trip.endDate;
+                if (startDate != null && endDate != null) {
+                  builder.element(
+                    'dateoftrip',
+                    nest: () {
+                      builder.element(
+                        'startdate',
+                        nest: () {
+                          builder.element(
+                            'datetime',
+                            nest: startDate.toIso8601String(),
+                          );
+                        },
+                      );
+                      builder.element(
+                        'enddate',
+                        nest: () {
+                          builder.element(
+                            'datetime',
+                            nest: endDate.toIso8601String(),
+                          );
+                        },
+                      );
+                    },
+                  );
+                }
                 if (trip.location != null && trip.location!.isNotEmpty) {
                   builder.element(
                     'geography',
@@ -354,6 +362,7 @@ class UddfFullExportService {
         UddfExportBuilders.buildApplicationData(
           builder,
           backup: true,
+          buddies: buddies,
           equipment: equipment,
           equipmentTagIdsByItem: equipmentTagIdsByItem,
           certifications: certifications,
@@ -371,6 +380,7 @@ class UddfFullExportService {
           tags: tags,
           customDiveTypes: customDiveTypes,
           customSiteTypes: customSiteTypes,
+          siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
           customDiveRoles: customDiveRoles,
           diveComputers: diveComputers,
           equipmentSets: equipmentSets,
@@ -379,7 +389,7 @@ class UddfFullExportService {
           components: components,
           gearLinkDives: dives,
           diveBuddies: diveBuddies,
-          visibilityRangeDives: dives,
+          bandPickDives: dives,
           streamed: sections,
         );
 
@@ -408,6 +418,7 @@ class UddfFullExportService {
     List<DiveSite>? sites,
     List<Tag>? tags,
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     Map<String, List<String>> siteTypeIdsBySite = const {},
     Map<String, List<String>> siteTagIdsBySite = const {},
     // Each exported site's own features (issue #2200).
@@ -438,6 +449,8 @@ class UddfFullExportService {
     CertificationCatalog? certificationCatalog,
     // A backup's courses and their links (issue #2515).
     List<Course>? courses,
+    // A backup's trips, dated or not (issue #5287).
+    List<Trip>? trips,
     UddfExportOptions options = const UddfExportOptions(),
     // Read each run's heavy data through this instead of from [dives],
     // [diveTankPressures] and [dataSources], as the settings export does.
@@ -458,10 +471,12 @@ class UddfFullExportService {
       dives: dives,
       certifications: certifications,
       courses: courses,
+      trips: trips,
       certificationCatalog: certificationCatalog,
       sites: sites,
       tags: tags,
       customSiteTypes: customSiteTypes,
+      siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
       siteTypeIdsBySite: siteTypeIdsBySite,
       siteTagIdsBySite: siteTagIdsBySite,
       siteFeaturesBySite: siteFeaturesBySite,
@@ -515,6 +530,7 @@ class UddfFullExportService {
     // Site types and site tags (issue #1765): the custom type definitions,
     // and each exported site's type slugs and tag ids.
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     Map<String, List<String>> siteTypeIdsBySite = const {},
     Map<String, List<String>> siteTagIdsBySite = const {},
     // Each exported site's own features (issue #2200).
@@ -568,6 +584,7 @@ class UddfFullExportService {
           diveTags: diveTags,
           customDiveTypes: customDiveTypes,
           customSiteTypes: customSiteTypes,
+          siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
           siteTypeIdsBySite: siteTypeIdsBySite,
           siteTagIdsBySite: siteTagIdsBySite,
           siteFeaturesBySite: siteFeaturesBySite,
@@ -619,6 +636,7 @@ class UddfFullExportService {
     // Site types and site tags (issue #1765): the custom type definitions,
     // and each exported site's type slugs and tag ids.
     List<SiteTypeEntity>? customSiteTypes,
+    List<SiteTypeDiveTypeLink>? siteTypeDiveTypeLinks,
     Map<String, List<String>> siteTypeIdsBySite = const {},
     Map<String, List<String>> siteTagIdsBySite = const {},
     // Each exported site's own features (issue #2200).
@@ -672,6 +690,7 @@ class UddfFullExportService {
           diveTags: diveTags,
           customDiveTypes: customDiveTypes,
           customSiteTypes: customSiteTypes,
+          siteTypeDiveTypeLinks: siteTypeDiveTypeLinks,
           siteTypeIdsBySite: siteTypeIdsBySite,
           siteTagIdsBySite: siteTagIdsBySite,
           siteFeaturesBySite: siteFeaturesBySite,

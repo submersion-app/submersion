@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_event.dart'
 import 'package:submersion/features/dive_log/presentation/providers/annotation_focus_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/annotation_placement_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_annotations_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/annotation_placement_banner.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_annotation_actions.dart';
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
@@ -31,7 +33,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_revi
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/utils/profile_extent_sync.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
+import 'package:submersion/features/dive_log/presentation/utils/sac_curve_volume.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cell_divergence_highlight.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/planned_profile_overlay.dart';
@@ -71,11 +73,23 @@ class FullscreenProfilePage extends ConsumerStatefulWidget {
   /// Profile card, the dashboard) the page shows no control that writes.
   final EditSession<Dive>? session;
 
+  /// Takes the close button's place, and turns off Escape's pop: in a
+  /// desktop pop-out window (issue #5078) the page is the whole window, so
+  /// there is nothing to go back to. Null keeps the close button.
+  final Widget? leading;
+
+  /// Whether the playback bar sits under the chart (phones never show it).
+  /// A desktop pop-out (issue #5078) is a chart to look at beside the main
+  /// window and leaves it out.
+  final bool showTransport;
+
   const FullscreenProfilePage({
     super.key,
     required this.diveId,
     this.onOpenInNotes,
     this.session,
+    this.leading,
+    this.showTransport = true,
   });
 
   @override
@@ -91,7 +105,8 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
 
   /// Width the chart header leaves for the legend and its zoom controls
   /// (plus the page's side padding) before the title starts to ellipsize.
-  static const double _legendReservedWidth = 150;
+  /// The controls, with the series filter's badge, need about 166 of it.
+  static const double _legendReservedWidth = 176;
 
   late final AppLifecycleListener _lifecycleListener;
 
@@ -137,10 +152,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     // the chart owns the display (#811). Mirrors photo_viewer_page. The
     // call is a no-op on desktop platforms, where the window itself goes
     // fullscreen instead when the setting asks for it (#3178).
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
+    enterImmersiveSystemUi(this);
     _windowFullscreen = ref.read(viewerWindowFullscreenProvider);
     _windowFullscreen.enter(this);
     _lifecycleListener = AppLifecycleListener(
@@ -150,17 +162,18 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     final session = widget.session;
     if (session != null && !session.isDisposed) {
       session.removeListener(_onSession);
     }
     _removePlaybackListener();
     _lifecycleListener.dispose();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
+    // Hand orientation back to the platform. Nothing locks the app at
+    // launch, and the folded iPhone Duo's portrait lock lives in UIKit, so
+    // it still applies, and lifts again if the phone unfolds later.
+    SystemChrome.setPreferredOrientations(const []);
     _windowFullscreen.exit(this);
     // Riverpod forbids mutating provider state synchronously from a widget
     // lifecycle callback (dispose included), so the cleanup itself is
@@ -317,13 +330,17 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
               Positioned(
                 top: 8,
                 left: 8,
-                child: IconButton(
-                  icon: const Icon(Icons.close),
-                  style: IconButton.styleFrom(
-                    backgroundColor: colorScheme.surface.withValues(alpha: 0.8),
-                  ),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
+                child:
+                    widget.leading ??
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      style: IconButton.styleFrom(
+                        backgroundColor: colorScheme.surface.withValues(
+                          alpha: 0.8,
+                        ),
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
               ),
             ],
           ),
@@ -457,14 +474,14 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
             color: sourceColorById[id] ?? sourceColorAt(0),
             computerId: sourceProfiles[id]!.computerId,
             points: sourceProfiles[id]!.points,
-            analysis: ref
-                .watch(
-                  sourceProfileAnalysisProvider((
-                    diveId: widget.diveId,
-                    sourceId: id,
-                  )),
-                )
-                .valueOrNull,
+            // The last analysis stays while it reloads, as on the detail
+            // page, so its stops do not blink.
+            analysis: ref.watch(
+              sourceProfileAnalysisProvider((
+                diveId: widget.diveId,
+                sourceId: id,
+              )).select((a) => a.value),
+            ),
           ),
       ?planned.overlay,
     ];
@@ -482,8 +499,9 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                   notifier.stepBackward,
               const SingleActivator(LogicalKeyboardKey.arrowRight):
                   notifier.stepForward,
-              const SingleActivator(LogicalKeyboardKey.escape): () =>
-                  Navigator.of(context).pop(),
+              const SingleActivator(LogicalKeyboardKey.escape): () {
+                if (widget.leading == null) Navigator.of(context).pop();
+              },
             },
             child: Focus(
               autofocus: true,
@@ -493,9 +511,16 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                     child: Stack(
                       children: [
                         Padding(
+                          // With no transport bar beneath, the time axis
+                          // keeps the same margin from the edge as the top.
                           padding: isPhone
                               ? const EdgeInsets.all(4)
-                              : const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                              : EdgeInsets.fromLTRB(
+                                  12,
+                                  8,
+                                  12,
+                                  widget.showTransport ? 0 : 8,
+                                ),
                           child: DiveProfileChart(
                             profile: chartProfile,
                             overlays: overlays.isEmpty ? null : overlays,
@@ -524,26 +549,31 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             // room beside it on the narrowest phones: there the
                             // title ellipsizes rather than the header
                             // overflowing (#1577 added the range toggle here).
+                            // The chart sits inside the SafeArea, so a side
+                            // inset (the folded iPhone Duo's bar column)
+                            // narrows the header too.
                             legendLeading: ConstrainedBox(
                               constraints: BoxConstraints(
                                 maxWidth: math.max(
                                   0,
                                   MediaQuery.sizeOf(context).width -
+                                      MediaQuery.paddingOf(context).horizontal -
                                       _legendReservedWidth,
                                 ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.close),
-                                    tooltip: context
-                                        .l10n
-                                        .diveLog_fullscreenProfile_close,
-                                    visualDensity: VisualDensity.compact,
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(),
-                                  ),
+                                  widget.leading ??
+                                      IconButton(
+                                        icon: const Icon(Icons.close),
+                                        tooltip: context
+                                            .l10n
+                                            .diveLog_fullscreenProfile_close,
+                                        visualDensity: VisualDensity.compact,
+                                        onPressed: () =>
+                                            Navigator.of(context).pop(),
+                                      ),
                                   Flexible(
                                     child: Padding(
                                       padding: const EdgeInsets.only(right: 4),
@@ -587,7 +617,9 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                                         .l10n
                                         .diveLog_detail_section_diveProfile,
                                     height: 40,
-                                    width: 40,
+                                    // Its icon ends the row; the gap to the compact button
+                                    // before it stays as between those buttons (issue #5242).
+                                    width: HeaderInfoButton.endAlignedWidth(40),
                                     content: diveProfileInfoFor,
                                   ),
                                 ],
@@ -596,10 +628,16 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             // Analysis curves: identical wiring to the chart on
                             // the dive detail page (DiveProfileChartHost)
                             ceilingCurve: analysis?.ceilingCurve,
+                            decoZoneCurve: analysis?.decoZoneCurve,
+                            decoZoneEntry: analysis?.decoZoneEntry,
                             decoStopCurve: analysis?.decoStopCurve,
                             labelCeilingAsCalculated:
                                 analysis?.computerStopsWithCalculatedCeiling ??
                                 false,
+                            hasComputerStopInfo: analysis?.hasComputerStopInfo,
+                            decoIsPlanned: analysis?.decoIsPlanned ?? true,
+                            recordedComputerMetrics:
+                                analysis?.recordedComputerMetrics,
                             ascentRates: analysis?.ascentRates,
                             events: chartEvents,
                             annotationPlacement: annotationPlacement != null,
@@ -607,7 +645,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             onAnnotationTap: chartActions.onMarkerTap,
                             onSecondaryTapAt: chartActions.onSecondaryTap,
                             focusedAnnotationId: focusedAnnotation,
-                            ndlCurve: analysis?.ndlCurve,
+                            ndlCurve: analysis?.displayNdlCurve,
                             sacCurve: analysis?.smoothedSacCurve,
                             environment:
                                 analysis?.environment ??
@@ -626,16 +664,18 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             gfCurve: analysis?.gfCurve,
                             surfaceGfCurve: analysis?.surfaceGfCurve,
                             meanDepthCurve: analysis?.meanDepthCurve,
-                            ttsCurve: analysis?.ttsCurve,
+                            ttsCurve: analysis?.displayTtsCurve,
                             gasSwitchEfficiency: analysis?.gasSwitchEfficiency,
                             counterdiffusion: analysis?.counterdiffusion,
                             gtrCurve: analysis?.gtrCurve,
-                            cnsCurve: analysis?.cnsCurve,
+                            cnsCurve: analysis?.displayCnsCurve,
                             otuCurve: analysis?.otuCurve,
-                            // In bar of the reference cylinder (#3109).
-                            tankVolume: dive.sacReferenceVolume,
-                            sacNormalizationFactor:
-                                calculateSacNormalizationFactor(dive, analysis),
+                            // In bar of the reference cylinder (#3109),
+                            // converted under the gas model (#5308).
+                            tankVolume: sacCurveLitersPerBar(
+                              dive,
+                              ref.watch(gasModelProvider),
+                            ),
                             markers: _calculateMarkers(
                               profile: chartProfile,
                               tanks: dive.tanks,
@@ -652,6 +692,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             showPressureThresholdMarkers:
                                 showPressureThresholdMarkers,
                             tanks: dive.tanks,
+                            onLoop: dive.isRebreather,
                             tankPressures: chartTankPressures?.pressures,
                             estimatedTankIds:
                                 chartTankPressures?.estimatedTankIds,
@@ -702,17 +743,14 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                                 ? null
                                 : laneFindings,
                             selectedSafetyFindingId: visibleSelectedFinding?.id,
-                            onSafetyFindingTap: (finding) {
-                              final selectionNotifier = ref.read(
-                                selectedSafetyFindingProvider(
+                            // The one rule the detail page uses: a finding
+                            // clears a highlighted species (issue #5092).
+                            onSafetyFindingTap: (finding) =>
+                                toggleSafetyFinding(
+                                  ref,
                                   widget.diveId,
-                                ).notifier,
-                              );
-                              selectionNotifier.state =
-                                  selectionNotifier.state?.id == finding.id
-                                  ? null
-                                  : finding;
-                            },
+                                  finding,
+                                ),
                             // No onSafetyFindingDismiss: findings are
                             // dismissed in the open Safety review card
                             // (issue #4527).
@@ -836,7 +874,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                         environment: dive.environment,
                       ),
                     ),
-                  if (!isPhone)
+                  if (!isPhone && widget.showTransport)
                     ProfileTransportBar(
                       diveId: widget.diveId,
                       // The same profile the chart renders: the scrub minimap

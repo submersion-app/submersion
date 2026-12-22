@@ -323,6 +323,31 @@ void main() {
       }
     });
 
+    // Values the diver set by hand (issue #4909): a mark follows its value.
+    test('each half keeps the marks of the values it took', () async {
+      final mergedId = await mergeTwoImports();
+      final before = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals(mergedId))).getSingle();
+      await db.customStatement(
+        "UPDATE dives SET hand_set_fields = '[\"diveMode\",\"runtime\"]' "
+        'WHERE id = ?',
+        [mergedId],
+      );
+
+      final restoredId = (await service.separate(diveId: mergedId)).single;
+
+      Future<Dive> row(String id) =>
+          (db.select(db.dives)..where((t) => t.id.equals(id))).getSingle();
+      final restored = await row(restoredId);
+      final kept = await row(mergedId);
+      // The mode came across unchanged; each half's runtime is its own.
+      expect(restored.runtime, isNot(before.runtime));
+      expect(restored.handSetFields, '["diveMode"]');
+      expect(kept.runtime, isNot(before.runtime));
+      expect(kept.handSetFields, '["diveMode"]');
+    });
+
     test('leaves the logbook entry on the surviving dive', () async {
       // The confirmation dialog promises buddies, tags, equipment, media,
       // notes and the dive number stay put. Restored dives are created by
@@ -481,6 +506,59 @@ void main() {
       // a: samples 0/900/1800 at depths 0/10/0, threshold 6 m.
       expect(kept.maxDepth, 10);
       expect(kept.bottomTime, 900);
+      // Neither row carries an average, so each is its own samples'
+      // time-weighted mean, as a download derives it, never the combined
+      // dive's.
+      expect(restored.avgDepth, closeTo(10, 0.001));
+      expect(kept.avgDepth, closeTo(5, 0.001));
+    });
+
+    test('a restored dive keeps a glitched temperature off and takes its '
+        'computer\'s deco settings as one set', () async {
+      await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9));
+      await seedDive(
+        'b',
+        entry: DateTime.utc(2026, 7, 1, 10),
+        depth: 20,
+        runtimeMin: 20,
+      );
+      // b's sensor glitched and b reported only a low factor.
+      await (db.update(
+        db.diveDataSources,
+      )..where((t) => t.id.equals('src-b'))).write(
+        const DiveDataSourcesCompanion(
+          waterTemp: Value(85.0),
+          gradientFactorLow: Value(40),
+        ),
+      );
+      final mergedId = (await merge.apply(['a', 'b'])).mergedDive.id;
+      // The combined dive shows a's recording, Buhlmann 30/70 with a
+      // conservatism.
+      await (db.update(db.dives)..where((t) => t.id.equals(mergedId))).write(
+        const DivesCompanion(
+          waterTemp: Value(24.0),
+          decoAlgorithm: Value('Buhlmann ZHL-16C'),
+          gradientFactorLow: Value(30),
+          gradientFactorHigh: Value(70),
+          decoConservatism: Value(2),
+        ),
+      );
+
+      final restoredId = (await service.separate(diveId: mergedId)).single;
+
+      final dives = await db.select(db.dives).get();
+      final restored = dives.firstWhere((d) => d.id == restoredId);
+      expect(restored.waterTemp, 24.0);
+      expect(restored.decoAlgorithm, isNull);
+      expect(restored.gradientFactorLow, 40);
+      expect(restored.gradientFactorHigh, isNull);
+      expect(restored.decoConservatism, isNull);
+      // a reported no deco settings, so the kept dive keeps its set whole.
+      final kept = dives.firstWhere((d) => d.id == mergedId);
+      expect(kept.decoAlgorithm, 'Buhlmann ZHL-16C');
+      expect(kept.gradientFactorLow, 30);
+      expect(kept.gradientFactorHigh, 70);
+      expect(kept.decoConservatism, 2);
     });
 
     test('refuses a dive whose series cannot be decoded', () async {
@@ -769,6 +847,56 @@ void main() {
                 ..where((t) => t.recordId.equals(keptTank.id)))
               .get();
       expect(keptTankSync, isNotEmpty);
+    });
+
+    // A cylinder's marks follow its values (issue #5057).
+    test('each half of a shared cylinder keeps only the marks of the values '
+        'it kept', () async {
+      await seedDive(
+        'a',
+        entry: DateTime.utc(2026, 7, 1, 9),
+        startPressure: 207,
+        endPressure: 150,
+        pressures: const [
+          TankPressureSample(timestamp: 60, pressure: 205),
+          TankPressureSample(timestamp: 1700, pressure: 150),
+        ],
+      );
+      await seedDive(
+        'b',
+        entry: DateTime.utc(2026, 7, 1, 10),
+        runtimeMin: 20,
+        startPressure: 150,
+        endPressure: 88,
+        pressures: const [
+          TankPressureSample(timestamp: 60, pressure: 150),
+          TankPressureSample(timestamp: 1100, pressure: 90),
+        ],
+      );
+      final mergedId = (await merge.apply(['a', 'b'])).mergedDive.id;
+      // The diver set the combined cylinder's mix and both pressures.
+      await db.customStatement(
+        "UPDATE dive_tanks SET hand_set_fields = "
+        "'[\"endPressure\",\"gasMix\",\"startPressure\"]' "
+        "WHERE dive_id = ?",
+        [mergedId],
+      );
+
+      final restoredId = (await service.separate(diveId: mergedId)).single;
+
+      Future<DiveTank> tankOf(String diveId) => (db.select(
+        db.diveTanks,
+      )..where((t) => t.diveId.equals(diveId))).getSingle();
+      // The last half keeps the combined end; its start is its own.
+      expect(
+        (await tankOf(restoredId)).handSetFields,
+        '["endPressure","gasMix"]',
+      );
+      // The first half keeps the combined start; its end is its own.
+      expect(
+        (await tankOf(mergedId)).handSetFields,
+        '["gasMix","startPressure"]',
+      );
     });
 
     test('a cylinder both breathed drops the combined usage duration '

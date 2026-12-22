@@ -129,7 +129,8 @@ class TransmitterAutoRegistrar {
   /// [serial], else back gas. An Avelo Hydrotank is passed over: it is a fact
   /// about the dive logged in Avelo mode (issue #4657), while the registry
   /// role applies to every dive with the transmitter, so the role before it
-  /// stands.
+  /// stands. A logged dive's role comes before a plan's, which can be dated
+  /// months ahead (issue #5166).
   Future<String> _latestRole(String serial, String? diverId) async {
     final row = await _db
         .customSelect(
@@ -138,7 +139,7 @@ class TransmitterAutoRegistrar {
           'WHERE TRIM(dt.transmitter_serial) = ? '
           "AND dt.tank_role IS NOT '${TankRole.hydrotank.name}' "
           'AND (? IS NULL OR d.diver_id = ?) '
-          'ORDER BY d.dive_date_time DESC, d.id LIMIT 1',
+          'ORDER BY d.is_planned, d.dive_date_time DESC, d.id LIMIT 1',
           variables: [
             Variable<String>(serial),
             Variable<String>(diverId),

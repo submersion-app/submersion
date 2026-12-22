@@ -3,13 +3,15 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/documents/presentation/providers/document_library_providers.dart';
 import 'package:submersion/features/documents/presentation/providers/document_providers.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_tile.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/documents/presentation/editing/record_document_links_sitting.dart';
-import 'package:submersion/features/documents/presentation/pages/document_edit_page.dart';
+import 'package:submersion/features/documents/presentation/editing/document_new_sitting.dart';
+import 'package:submersion/features/documents/presentation/pages/document_detail_page.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
@@ -27,10 +29,10 @@ class DocumentsSection<T> extends ConsumerWidget {
   /// The certification page shows its card images itself.
   final bool excludeCards;
 
-  /// The open Documents card's sitting on the record (issue #4527): Add
-  /// creates a Personal document at once and holds joining it to the record;
-  /// Remove holds detaching. On a page that offers editing and with no
-  /// sitting given, the card reads only.
+  /// The open Documents card's sitting on the record (issue #4527): Add opens
+  /// the new-document page, whose Save creates a Personal document, and holds
+  /// joining it to the record; Remove holds detaching. With no sitting given,
+  /// the card reads only.
   final EditSession<T>? editing;
 
   const DocumentsSection({
@@ -40,28 +42,28 @@ class DocumentsSection<T> extends ConsumerWidget {
     this.editing,
   });
 
-  /// A new document, filed as Personal until the sitting is saved.
+  /// A new document, filed as Personal until the sitting is saved: the
+  /// document page on a new document, its owner not offered, which pops
+  /// with the id of the document it created as Personal; that document is
+  /// then joined to the record in [session].
   Future<void> _addInSitting(
     BuildContext context,
     EditSession<T> session,
   ) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (pageContext) => Consumer(
-          builder: (pageContext, ref, _) => DocumentEditPage(
-            ownerFixed: true,
-            onSaved: (id) async {
-              final navigator = Navigator.of(pageContext);
-              final saved = await ref
-                  .read(documentRepositoryProvider)
-                  .getById(id);
-              if (saved != null) attachDocument(session, saved);
-              navigator.pop();
-            },
-          ),
+    final repository = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(documentRepositoryProvider);
+    final id = await Navigator.of(context).push<Object?>(
+      MaterialPageRoute<Object?>(
+        builder: (_) => const DocumentDetailPage.newDocument(
+          request: NewDocumentRequest(ownerFixed: true),
         ),
       ),
     );
+    if (id is! String || session.isDisposed) return;
+    final saved = await repository.getById(id);
+    if (saved != null && !session.isDisposed) attachDocument(session, saved);
   }
 
   @override
@@ -83,6 +85,15 @@ class DocumentsSection<T> extends ConsumerWidget {
     final tagsByDocument =
         ref.watch(tagsByItemProvider(TagScope.documents)).value ??
         const <String, List<Tag>>{};
+    // A shared site library's site (issue #4713): each tile says whose it is.
+    final library = owner.kind == DocumentOwnerKind.site && owner.id != null
+        ? ref.watch(siteLibraryViewProvider(owner.id!)).value
+        : null;
+    String? libraryLabel(Document d) => library == null
+        ? null
+        : d.isShared
+        ? library.libraryName
+        : l10n.documents_libraryShare_onlyYou;
     return Card(
       key: ValueKey('documents-section-${owner.kind.name}'),
       child: Padding(
@@ -184,10 +195,26 @@ class DocumentsSection<T> extends ConsumerWidget {
                               key: ValueKey('document-${d.id}'),
                               document: d,
                               tags: tagsByDocument[d.id] ?? const [],
+                              libraryLabel: libraryLabel(d),
                               onTap: () => context.push('/documents/${d.id}'),
                             ),
                           ),
-                          if (editing != null)
+                          // A shared document leaves the library for every
+                          // member, and only an editor or owner may do it.
+                          if (editing != null && d.isShared)
+                            if (library?.canEdit ?? false)
+                              IconButton(
+                                key: ValueKey(
+                                  'document-remove-library-${d.id}',
+                                ),
+                                icon: const Icon(Icons.cloud_off_outlined),
+                                tooltip: l10n
+                                    .documents_libraryShare_removeFromLibrary,
+                                onPressed: () => detachDocument(editing, d.id),
+                              )
+                            else
+                              const SizedBox.shrink()
+                          else if (editing != null)
                             IconButton(
                               key: ValueKey('document-remove-${d.id}'),
                               icon: const Icon(Icons.link_off),

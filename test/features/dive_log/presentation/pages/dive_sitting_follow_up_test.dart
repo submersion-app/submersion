@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/pages/dive_site_weather.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_sitting_follow_up.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_annotations_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/swell_input_mode_provider.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/swell_input/swell_entry.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -27,7 +31,11 @@ void main() {
   late List<Dive> tides;
   late List<(String, GeoPoint)> altitudeLookups;
 
-  setUp(() {
+  late SharedPreferences prefs;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
     adopted = [];
     builds = {};
     refreshed = [];
@@ -39,6 +47,9 @@ void main() {
         unitFormatterProvider.overrideWithValue(
           const UnitFormatter(AppSettings()),
         ),
+        swellInputModeProvider.overrideWith(
+          (ref) => SwellInputModeNotifier(prefs),
+        ),
         diveGearRefreshProvider.overrideWithValue(refreshed.add),
         diveTideRecordProvider.overrideWithValue(
           (dive) async => tides.add(dive),
@@ -48,6 +59,11 @@ void main() {
         ),
         divePlanLinkAdoptProvider.overrideWithValue(
           (planId, diveId) => adopted.add((planId, diveId)),
+        ),
+        // The weather fetch has tests of its own; here it never reaches
+        // the network.
+        diveWeatherFetchProvider.overrideWithValue(
+          (dive, location, {required replace}) async => true,
         ),
         diveAnnotationsProvider.overrideWith((ref, id) async {
           count('annotations');
@@ -94,6 +110,43 @@ void main() {
     await tester.pump();
     return made;
   }
+
+  group('the remembered swell input (#5197)', () {
+    Future<void> save(WidgetTester tester, Dive from, Dive to) async {
+      final f = await followUp(tester);
+      await f.run(
+        before: from,
+        after: to,
+        tripDateStretches: const [],
+        changedCardIds: const {'environment'},
+        mediaAfterCommit: const [],
+      );
+      await tester.pump();
+    }
+
+    testWidgets('a new height is remembered as Precise', (tester) async {
+      await save(tester, before, before.copyWith(swellHeight: 0.8));
+      expect(container.read(swellInputModeProvider), SwellInputMode.precise);
+    });
+
+    testWidgets('a new band pick is remembered as Range', (tester) async {
+      await prefs.setString('dive_edit_swell_input_mode', 'precise');
+      await save(
+        tester,
+        before,
+        before.copyWith(swellMinMeters: 0.5, swellMaxMeters: 1.25),
+      );
+      expect(container.read(swellInputModeProvider), SwellInputMode.range);
+    });
+
+    testWidgets('a save that left swell alone remembers nothing', (
+      tester,
+    ) async {
+      final measured = before.copyWith(swellHeight: 0.8);
+      await save(tester, measured, measured.copyWith(notes: 'x'));
+      expect(container.read(swellInputModeProvider), SwellInputMode.range);
+    });
+  });
 
   Future<void> run(
     WidgetTester tester,

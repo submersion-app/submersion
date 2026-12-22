@@ -14,6 +14,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/account_providers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/accounts/account_display_name.dart';
+import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -51,6 +52,7 @@ import 'package:submersion/features/media_store/data/thumbnail_generator.dart';
 import 'package:submersion/features/media_store/domain/media_backup_status.dart';
 import 'package:submersion/features/media_store/domain/media_transfer_summary.dart';
 import 'package:submersion/features/media_store/domain/media_upload_quality.dart';
+import 'package:submersion/features/media_store/presentation/providers/kept_copies_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
@@ -228,6 +230,7 @@ final mediaDeletionCoordinatorProvider = Provider<MediaDeletionCoordinator>((
       await purgeMediaCaches(
         items,
         thumbnails: ref.read(localThumbnailCacheProvider),
+        galleryThumbnails: ref.read(galleryDiskThumbnailsProvider),
         memo: ref.read(mediaTileImageMemoProvider),
         store: undoable
             ? null
@@ -239,7 +242,7 @@ final mediaDeletionCoordinatorProvider = Provider<MediaDeletionCoordinator>((
       // delete can still be undone (issue #4668). An analysis of one of
       // them finishes first, so it cannot write after the purge.
       final ids = [for (final item in items) item.id];
-      if (!undoable && marineLifeIdEnabled) {
+      if (!undoable && marineLifeLabelsShown) {
         await ref.read(mediaIdentificationServiceProvider).settle(ids);
       }
       await ref
@@ -545,6 +548,7 @@ final FutureProvider<MediaStoreResolver?> mediaStoreProbeResolverProvider =
           : MediaStoreResolver(
               store: store,
               cache: await openMediaCacheStore(mediaCachePrefsOrNull(ref)),
+              kept: keptCopyStoreIfAny(ref),
             );
       ref.onDispose(resolver.dispose);
       return resolver;
@@ -602,7 +606,11 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
       }
 
       final cache = await openMediaCacheStore(mediaCachePrefsOrNull(ref));
-      final resolver = MediaStoreResolver(store: store, cache: cache);
+      final resolver = MediaStoreResolver(
+        store: store,
+        cache: cache,
+        kept: keptCopyStoreIfAny(ref),
+      );
       // Same reason as worker.dispose below: a superseded runtime must not
       // leave its resolver's budget timers armed behind the one that
       // replaced it.
@@ -638,6 +646,7 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
       final registry = ref.watch(mediaSourceResolverRegistryProvider);
       Future<bool> takesOver() async =>
           takesOverStores(attachedId, (await stores.getActive())?.id);
+      final connectedAccounts = ref.watch(connectedAccountsRepositoryProvider);
       final pipeline = MediaUploadPipeline(
         mediaRepository: mediaRepository,
         queue: MediaTransferQueueRepository(),
@@ -648,6 +657,10 @@ final FutureProvider<MediaStoreRuntime?> mediaStoreRuntimeProvider =
         videoTranscoder: PlatformVideoTranscoder(),
         storeId: attachedId,
         takesOver: takesOver,
+        lightroomAccountIds: () async => {
+          for (final account in await connectedAccounts.getAll())
+            if (account.kind == AccountKind.adobeLightroom) account.id,
+        },
       );
       final deleteProcessor = MediaDeleteProcessor(
         queue: MediaTransferQueueRepository(),

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -12,6 +13,7 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/pages/certification_detail_page.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
+import 'package:submersion/features/certifications/presentation/widgets/certification_card_photos_layout.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -199,6 +201,95 @@ void main() {
           expect(find.text('Alice Instructor'), findsOneWidget);
         },
       );
+
+      testWidgets('a linked course still to come reads Upcoming (#5281)', (
+        tester,
+      ) async {
+        final overrides = await getBaseOverrides();
+        await withClock(Clock.fixed(DateTime(2026, 5, 24, 20)), () async {
+          await pumpDetail(tester, [
+            ...overrides,
+            certificationByIdProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith((ref) async => certificationWithIdOnly),
+            courseForCertificationProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith(
+              (ref) async => Course(
+                id: 'k1',
+                diverId: 'd1',
+                name: 'Rescue',
+                agency: 'padi',
+                startDate: DateTime(2026, 5, 27),
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ),
+            buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
+          ]);
+
+          expect(find.text('PADI - Upcoming'), findsOneWidget);
+        });
+      });
+
+      testWidgets('a linked course under way reads In Progress', (
+        tester,
+      ) async {
+        final overrides = await getBaseOverrides();
+        await withClock(Clock.fixed(DateTime(2026, 5, 28, 8)), () async {
+          await pumpDetail(tester, [
+            ...overrides,
+            certificationByIdProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith((ref) async => certificationWithIdOnly),
+            courseForCertificationProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith(
+              (ref) async => Course(
+                id: 'k1',
+                diverId: 'd1',
+                name: 'Rescue',
+                agency: 'padi',
+                startDate: DateTime(2026, 5, 27),
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ),
+            buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
+          ]);
+
+          expect(find.text('PADI - In Progress'), findsOneWidget);
+        });
+      });
+
+      testWidgets('a completed linked course reads Completed', (tester) async {
+        final overrides = await getBaseOverrides();
+        await withClock(Clock.fixed(DateTime(2026, 5, 28, 8)), () async {
+          await pumpDetail(tester, [
+            ...overrides,
+            certificationByIdProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith((ref) async => certificationWithIdOnly),
+            courseForCertificationProvider(
+              certificationWithIdOnly.id,
+            ).overrideWith(
+              (ref) async => Course(
+                id: 'k1',
+                diverId: 'd1',
+                name: 'Rescue',
+                agency: 'padi',
+                startDate: DateTime(2026, 5, 27),
+                completionDate: DateTime(2026, 5, 27),
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ),
+            buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
+          ]);
+
+          expect(find.text('PADI - Completed'), findsOneWidget);
+        });
+      });
 
       testWidgets(
         'hides the instructor section when instructorId does not resolve to a buddy',
@@ -467,6 +558,7 @@ void main() {
       additionalCredentials: const [
         CertificationCredential(agency: 'ssi', level: 'advancedOpenWater'),
       ],
+      credentialCardNumbers: const {'ssi': 'SSI-77', 'cmas': 'stale'},
       cardNumber: '123456789',
       expiryDate: DateTime(2020, 1, 1),
       instructorName: 'Ana Ruiz',
@@ -519,6 +611,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(row((l) => l == 'Card Number: 123456789'), findsOneWidget);
+      // An extra credential's own number, issue #5734; one for an agency
+      // the card no longer lists is not shown.
+      expect(row((l) => l == 'SSI Card Number: SSI-77'), findsOneWidget);
+      expect(row((l) => l.contains('stale')), findsNothing);
       expect(
         row((l) => l == 'Also recognized as: SSI Advanced Open Water'),
         findsOneWidget,
@@ -668,9 +764,19 @@ void main() {
       expect(find.text('Card Photos'), findsNothing);
     });
 
-    testWidgets('stacks front above back full-width, not side by side', (
+    void setViewWidth(WidgetTester tester, double width) {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = Size(width, 1600);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+    }
+
+    testWidgets('stacks front above back on a phone, not side by side', (
       tester,
     ) async {
+      setViewWidth(tester, 390);
       await pumpCert(
         tester,
         makeWithPhotos(photoFront: onePixelPng, photoBack: onePixelPng),
@@ -688,6 +794,27 @@ void main() {
       // different x instead.
       expect(backCenter.dy, greaterThan(frontCenter.dy));
       expect(backCenter.dx, closeTo(frontCenter.dx, 1));
+    });
+
+    testWidgets('puts front and back side by side on a wide pane, each '
+        'capped rather than the pane width (issue #5791)', (tester) async {
+      setViewWidth(tester, 1200);
+      await pumpCert(
+        tester,
+        makeWithPhotos(photoFront: onePixelPng, photoBack: onePixelPng),
+      );
+
+      final photos = find.byWidgetPredicate(
+        (w) => w is AspectRatio && w.aspectRatio == 1.586,
+      );
+      expect(photos, findsNWidgets(2));
+      final front = tester.getRect(photos.at(0));
+      final back = tester.getRect(photos.at(1));
+
+      expect(back.top, front.top);
+      expect(back.left, greaterThan(front.right));
+      expect(front.width, CertificationCardPhotosLayout.maxPhotoWidth);
+      expect(back.width, CertificationCardPhotosLayout.maxPhotoWidth);
     });
 
     testWidgets('renders each thumbnail uncropped (BoxFit.contain) at the '

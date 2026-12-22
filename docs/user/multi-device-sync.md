@@ -121,12 +121,17 @@ confirmation reverses the whole merge.
 
 ## What Syncs Between Devices
 
-Your whole dive log syncs: divers and their settings, dives (with tanks, weights,
+Your whole dive log syncs: divers and their settings, dives (with cylinders, weights,
 gear, buddies, tags, profiles and safety reviews), sites, trips, dive centers,
 equipment and its service history, certifications and courses, dive plans,
 species and sightings, presets, dive computers and the ways each one has been
 downloaded or imported, transmitters and cylinder fills,
 GPS tracks, saved searches, near-miss reports, and your photo and video links.
+
+A photo service's scan choices sync with its account: which Immich albums a
+scan reads, whether partners' photos count, and whether the app checks for
+new photos when it starts. The
+Immich API key does not; each device signs in with its own.
 
 How you leave each list also syncs, for each diver: its sort, its grouping and
 its view mode (dives, saved plans, trips, courses, buddies, dive centers, dive
@@ -144,11 +149,18 @@ device to the next:
 | Light or dark mode, and service reminder settings | Each device can look and notify its own way |
 | Which diver profile is active | Two people can share a library on different devices |
 | The navigation layout | Phones and computers have different room |
+| The media library's thumbnail size | A size that suits a computer is too large for a phone |
 | A dive computer's Bluetooth address or USB port, and which connection this device last downloaded it over | Each device pairs on its own. The first Bluetooth download on another device searches for the computer by its make and model, so switch the computer's Bluetooth on and keep it close |
 | The cloud provider and its sign-in, sync behaviour, and the encryption passphrase | Credentials never leave the device |
 | Backup settings and location, update channel, debug mode, database location, App Security | Device housekeeping |
 | Photo and video files | Only their links sync; the files themselves travel through [Media Sync](media-sync.md) |
 | The [change log](change-log.md) | Each device keeps its own record of what changed. A change from another device appears there as a synced change, and a revert syncs like any other edit |
+
+With three or more devices, a change can arrive before the thing it belongs
+to: a checklist item moved into a section that another device made, say,
+when that device's changes have not come in yet. The item waits on its own
+until the section arrives, then goes back into it. Editing the item in the
+meantime never takes it out of the section on your other devices.
 
 ## Sync Behavior
 

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/equipment/query/service_due_within_query.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
@@ -80,20 +81,19 @@ void main() {
     });
   });
 
-  group('days count forward from today', () {
-    test('within 30 days bounds the next due date', () {
+  group('days count forward from now', () {
+    // The same condition as the equipment filter's Due within chip (#1713):
+    // overdue gear, or gear whose soonest dated clock is at most N days out,
+    // worked out when the query runs.
+    test('within 30 days is overdue or due in at most 30 days', () {
       final r = lower(ParsedSubject.equipment, 'serviceDueWithin', 'lte', 30);
-      expect(r.nodes, [
-        cond('nextServiceDue', QueryOp.lte, DateValue(DateTime(2026, 10, 30))),
-      ]);
+      expect(r.nodes, [serviceDueWithinNode(30)]);
       expect(r.chip!.value, 30);
     });
 
     test('fewer than 30 days leaves out the thirtieth', () {
       final r = lower(ParsedSubject.equipment, 'serviceDueWithin', 'lt', 30);
-      expect(r.nodes, [
-        cond('nextServiceDue', QueryOp.lte, DateValue(DateTime(2026, 10, 29))),
-      ]);
+      expect(r.nodes, [serviceDueWithinNode(29)]);
       // The chip reports the window it applies.
       expect(r.chip!.value, 29);
     });

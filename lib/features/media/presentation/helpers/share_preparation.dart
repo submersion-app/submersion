@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -6,8 +8,11 @@ import 'package:share_plus/share_plus.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/helpers/connector_video_share.dart';
 import 'package:submersion/features/media/presentation/helpers/share_color_matrix.dart';
 import 'package:submersion/features/media/presentation/helpers/video_share_timeline.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
@@ -53,7 +58,9 @@ final class ShareReady extends SharePreparation {
   final List<XFile> files;
   final List<MediaItem> failedVideos;
 
-  /// The corrected copies written, to delete if the share is abandoned.
+  /// The corrected copies written, and the photo service originals
+  /// downloaded and not replaced by one, to delete if the share is
+  /// abandoned.
   final List<File> correctedCopies;
 }
 
@@ -75,9 +82,11 @@ final class ShareInterrupted extends SharePreparation {
 ///
 /// A video whose correction cannot be applied (no encoder, no file, an
 /// encoder failure) is listed in [ShareReady.failedVideos] and the rest
-/// carry on. [cancel] stops it ([ShareCancelled]); a failure or a stop the
-/// diver did not ask for during an encode in which the app went into the
-/// background (the [backgroundEntries] count moved) is [ShareInterrupted].
+/// carry on; a photo service video that cannot be downloaded is left out.
+/// [cancel] stops it ([ShareCancelled]), a download under way included; a
+/// failure or a stop the diver did not ask for during an encode in which
+/// the app went into the background (the [backgroundEntries] count moved)
+/// is [ShareInterrupted].
 Future<SharePreparation> prepareShareFiles(
   WidgetRef ref,
   List<MediaItem> items, {
@@ -123,7 +132,15 @@ Future<SharePreparation> _prepare(
   for (final item in items) {
     if (cancel.isCancelled) return abandon(const ShareCancelled());
     if (!videoMayNeedCorrection(ref, item)) {
-      final original = await _originalFile(ref, item);
+      // A photo service's video downloads here too: Cancel stops it, and
+      // the download goes with the copies if the share goes no further.
+      final original = await _originalFile(
+        ref,
+        item,
+        cancelled: cancel.whenCancelled,
+        downloads: written,
+      );
+      if (cancel.isCancelled) return abandon(const ShareCancelled());
       if (original != null) files.add(original);
       continue;
     }
@@ -131,13 +148,41 @@ Future<SharePreparation> _prepare(
     index++;
     onProgress(VideoShareProgress(index: index, total: total));
     final current = index;
-    final path = await _filePathFor(ref, item);
+    // A photo service's video is fetched first: the app holds only its
+    // poster frame. The download is the whole original, so it goes with
+    // the copies when the share goes no further (cancelled, interrupted,
+    // or the original declined after a failed correction), and at once
+    // when its corrected copy is made, which is what goes out instead.
+    // Cancel stops it: a long clip's original takes minutes to arrive.
+    final download = isConnectorVideo(item)
+        ? await ref.read(connectorVideoShareProvider)(
+            item,
+            cancelled: cancel.whenCancelled,
+          )
+        : null;
+    if (download != null) written.add(download);
+    if (cancel.isCancelled) return abandon(const ShareCancelled());
+    // Not had at all (offline, no key here, a key without
+    // `asset.download`): no correction failed, and no original could go
+    // out in its place, so it is not offered as one. The share goes on
+    // without it.
+    if (isConnectorVideo(item) && download == null) continue;
+    final path = isConnectorVideo(item)
+        ? download?.path
+        : await _filePathFor(ref, item);
     final bookmarkRef = item.bookmarkRef;
     if (path == null && (bookmarkRef == null || bookmarkRef.isEmpty)) {
       failed.add(item);
       continue;
     }
-    final timeline = await videoShareTimelineFor(ref, item, path: path);
+    // The viewer streams a photo service's video, so it has no frames to
+    // correct by and uses the poster's colour: the copy is corrected as the
+    // diver saw it, though it is encoded from the download.
+    final timeline = await videoShareTimelineFor(
+      ref,
+      item,
+      path: isConnectorVideo(item) ? null : path,
+    );
     if (timeline == null) {
       final original = await _originalFile(ref, item);
       if (original != null) files.add(original);
@@ -172,6 +217,10 @@ Future<SharePreparation> _prepare(
       if (opened == null) {
         failed.add(item);
         continue;
+      }
+      if (download != null) {
+        written.remove(download);
+        await deleteShareCopies([download]);
       }
       written.add(output);
       files.add(XFile(output.path, mimeType: 'video/mp4', name: filename));
@@ -221,11 +270,114 @@ Future<void> deleteShareCopies(List<File> copies) async {
   }
 }
 
-Future<XFile?> _originalFile(WidgetRef ref, MediaItem item) async {
-  final resolved = await ref.read(resolvedFullResolutionProvider(item).future);
-  if (resolved.isUnavailable || resolved.bytes == null) return null;
-  return writeShareFileFor(ref, item, resolved.bytes!);
+/// Whether a share of [items] shows the progress dialog, with its Cancel:
+/// for a video that may be re-encoded, and for a photo service's video,
+/// whose original downloads first and can take minutes.
+bool shareShowsVideoProgress(WidgetRef ref, List<MediaItem> items) => items.any(
+  (item) => isConnectorVideo(item) || videoMayNeedCorrection(ref, item),
+);
+
+/// The share file for [item] as it is. A photo service's video downloads
+/// first: [cancelled] stops that, and the download is added to [downloads].
+Future<XFile?> _originalFile(
+  WidgetRef ref,
+  MediaItem item, {
+  Future<void>? cancelled,
+  List<File>? downloads,
+}) async {
+  // The stored bytes of a photo service's video are its poster frame, which
+  // would go out under the video's name: share the video, or nothing.
+  if (isConnectorVideo(item)) {
+    final file = await ref.read(connectorVideoShareProvider)(
+      item,
+      cancelled: cancelled,
+    );
+    if (file == null) return null;
+    downloads?.add(file);
+    return XFile(
+      file.path,
+      name: item.shareFilename,
+      mimeType: item.shareMimeType,
+    );
+  }
+  final resolved = await ref.read(exportBytesProvider(item).future);
+  final original = resolved.bytes;
+  if (resolved.isUnavailable || original == null) return null;
+  final bytes = await _renditionToCorrect(ref, item, original) ?? original;
+  return writeShareFileFor(ref, namedForShareBytes(item, bytes), bytes);
 }
+
+/// A photo service's rendition, to share in place of its [original] when
+/// this platform cannot read the original (a RAW, a HEIC on Windows or
+/// Linux) and a colour correction applies: the correction needs pixels, and
+/// the rendition has them, as an overlay export falls back to it. Null for
+/// anything else, where the original goes out as it is.
+Future<Uint8List?> _renditionToCorrect(
+  WidgetRef ref,
+  MediaItem item,
+  Uint8List original,
+) async {
+  if (item.sourceType != MediaSourceType.serviceConnector ||
+      item.mediaType != MediaType.photo ||
+      await _decodable(original)) {
+    return null;
+  }
+  final rendition = (await ref.read(mediaBytesProvider(item).future)).bytes;
+  if (rendition == null || !await _decodable(rendition)) return null;
+  final matrix = await shareColorMatrixFor(ref, item, rendition);
+  return matrix.isIdentity ? null : rendition;
+}
+
+/// Whether this platform's image codecs read [bytes]. Only the header is
+/// parsed: nothing is decoded.
+Future<bool> _decodable(Uint8List bytes) async {
+  ui.ImmutableBuffer? buffer;
+  ui.ImageDescriptor? descriptor;
+  try {
+    buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    descriptor = await ui.ImageDescriptor.encoded(buffer);
+    return true;
+  } on Object {
+    return false;
+  } finally {
+    descriptor?.dispose();
+    buffer?.dispose();
+  }
+}
+
+/// [item] named for the [bytes] it shares. A photo service's preview
+/// stands in where its original cannot be had (a key without
+/// `asset.download`, the server offline): those bytes are a JPEG, or a WebP
+/// where the server makes its previews so, and go out as one, under the
+/// original's name with `.jpg` or `.webp`, never as the HEIC or RAW the
+/// original's name says. Any other item, or bytes of neither kind, keep the
+/// original's name.
+MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
+  if (item.sourceType != MediaSourceType.serviceConnector) return item;
+  final (extension, mime) = _isJpeg(bytes)
+      ? ('.jpg', 'image/jpeg')
+      : _isWebp(bytes)
+      ? ('.webp', 'image/webp')
+      : (null, null);
+  if (extension == null || item.shareMimeType == mime) return item;
+  return item.copyWith(
+    originalFilename:
+        '${p.basenameWithoutExtension(item.shareFilename)}$extension',
+  );
+}
+
+/// The JPEG start-of-image marker.
+bool _isJpeg(Uint8List bytes) =>
+    bytes.length > 2 &&
+    bytes[0] == 0xFF &&
+    bytes[1] == 0xD8 &&
+    bytes[2] == 0xFF;
+
+/// A RIFF container whose form type is `WEBP`.
+bool _isWebp(Uint8List bytes) =>
+    bytes.length >= 12 &&
+    String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
+    String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP';
 
 Future<String?> _filePathFor(WidgetRef ref, MediaItem item) async {
   try {

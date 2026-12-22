@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/maps/presentation/pages/region_picker_page.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
-import 'package:submersion/features/maps/presentation/widgets/map_style_button.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_layers_button.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -46,7 +46,7 @@ void main() {
     expect(find.byType(SegmentedButton<bool>), findsOneWidget);
     expect(find.byIcon(Icons.add), findsOneWidget);
     expect(find.byIcon(Icons.remove), findsOneWidget);
-    expect(find.byType(MapStyleButton), findsOneWidget);
+    expect(find.byType(MapLayersButton), findsOneWidget);
   });
 
   testWidgets('starts in Move mode and switches to Select', (tester) async {
@@ -68,7 +68,7 @@ void main() {
     await pumpPage(tester);
 
     final map = tester.getRect(find.byType(FlutterMap));
-    final button = tester.getRect(find.byType(MapStyleButton));
+    final button = tester.getRect(find.byType(MapLayersButton));
 
     expect(map.right - button.right, 16);
     expect(button.top - map.top, 16);

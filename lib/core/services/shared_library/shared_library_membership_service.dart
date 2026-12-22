@@ -238,6 +238,12 @@ class SharedLibraryMembershipService with _MembershipOwnership {
     required String diverId,
     required String displayName,
   }) async {
+    // A new library's folder never takes a library subfolder's name, those
+    // added since libraries were in use included (issue #4713); a library
+    // already under such a name keeps opening, so only creation refuses it.
+    if (SharedLibraryTransport.startsReserved(prefix)) {
+      throw ArgumentError.value(prefix, 'prefix', 'a library subfolder name');
+    }
     final t = await _transportFor(account: account, prefix: prefix);
     // A probe may be stale (another member created it meanwhile): writing
     // over a manifest would cut every existing member out.

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/deco_calculator/presentation/info/deco_calculator_info.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -119,7 +120,7 @@ class DecoCalculatorPage extends ConsumerWidget {
 
   void _addToPlan(BuildContext context, WidgetRef ref) {
     final depth = ref.read(calcDepthProvider);
-    final time = ref.read(calcTimeProvider);
+    final time = ref.read(calcEffectiveTimeProvider);
     final o2 = ref.read(calcO2Provider);
     final he = ref.read(calcHeProvider);
     final gasMix = GasMix(o2: o2, he: he);
@@ -148,6 +149,10 @@ class DecoCalculatorPage extends ConsumerWidget {
       planNotifier.updateWaterType(waterType);
     }
 
+    // The calculator descended at the Settings rate, so the plan does too
+    // rather than at a rate of its own (#5183).
+    planNotifier.updateRates(clearDescent: true);
+
     // Add the simple plan with calculator values
     planNotifier.addSimplePlan(maxDepth: depth, bottomTimeMinutes: time);
 
@@ -164,7 +169,7 @@ class DecoCalculatorPage extends ConsumerWidget {
             displayDepth.toStringAsFixed(0),
             units.depthSymbol,
             time.toString(),
-            gasMix.name,
+            gasMix.localizedName(context.l10n),
           ),
         ),
         duration: const Duration(seconds: 2),

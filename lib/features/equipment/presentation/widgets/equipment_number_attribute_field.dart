@@ -9,7 +9,7 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_attri
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
-/// One equipment number on the edit form, with a picker for the unit this
+/// One equipment number in the Details editor, with a picker for the unit this
 /// item's figure is in (issue #4534).
 ///
 /// The figure stays as typed: picking a unit relabels it rather than
@@ -227,7 +227,14 @@ class _EquipmentNumberAttributeFieldState
     return TextFormField(
       key: ValueKey('attr-field-${_def.key}'),
       controller: _controller,
-      decoration: InputDecoration(labelText: labelText, suffixIcon: picker),
+      decoration: InputDecoration(
+        labelText: labelText,
+        suffixIcon: picker,
+        // A number whose label alone is ambiguous (a BCD's pocket capacity
+        // beside its lift) says what it measures (issue #5145).
+        helperText: attributeHelperText(l10n, _def.key),
+        helperMaxLines: 3,
+      ),
       keyboardType: const TextInputType.numberWithOptions(
         decimal: true,
         signed: true,

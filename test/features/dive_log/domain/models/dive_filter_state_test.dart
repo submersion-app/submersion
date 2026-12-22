@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_gas_class.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_attr_condition.dart';
@@ -29,8 +30,7 @@ void main() {
         expect(filter.buddyNameFilter, isNull);
         expect(filter.buddyId, isNull);
         expect(filter.diveIds, isEmpty);
-        expect(filter.minO2Percent, isNull);
-        expect(filter.maxO2Percent, isNull);
+        expect(filter.gasClass, isNull);
         expect(filter.minRating, isNull);
         expect(filter.minBottomTimeMinutes, isNull);
         expect(filter.maxBottomTimeMinutes, isNull);
@@ -448,6 +448,15 @@ void main() {
         );
       });
 
+      test('an altitude filter follows site edits (#5783)', () {
+        // A dive reads its site's altitude, so raising a site to 900 m must
+        // refresh a list filtered on 800 m and over.
+        expect(
+          diveFilterTablesTouched(const DiveFilterState(minAltitude: 800)),
+          contains('dive_sites'),
+        );
+      });
+
       test('two filters differing only in an explore axis are unequal', () {
         // The id-set family is keyed on filter equality, so a missing field
         // here would serve one filter's cached dives for another.
@@ -560,6 +569,34 @@ void main() {
       );
     });
 
+    test('an altitude pair counts once, apart from depth (#5783)', () {
+      expect(
+        const DiveFilterState(
+          minAltitude: 800,
+          maxAltitude: 2000,
+        ).activeAxisCount,
+        1,
+      );
+      expect(
+        const DiveFilterState(minDepth: 10, minAltitude: 800).activeAxisCount,
+        2,
+      );
+    });
+
+    test('altitude bounds copy, clear and compare (#5783)', () {
+      const base = DiveFilterState(minAltitude: 800, maxAltitude: 2000);
+      expect(base.copyWith(minDepth: 5).minAltitude, 800);
+      final cleared = base.copyWith(clearMinAltitude: true);
+      expect((cleared.minAltitude, cleared.maxAltitude), (null, 2000.0));
+      expect(base.copyWith(clearMaxAltitude: true).maxAltitude, isNull);
+      expect(base, isNot(equals(base.copyWith(maxAltitude: 2100))));
+      expect(
+        base,
+        equals(const DiveFilterState(minAltitude: 800, maxAltitude: 2000)),
+      );
+      expect(base.hashCode, isNot(const DiveFilterState().hashCode));
+    });
+
     test('an explore bound pair counts once, like depth', () {
       expect(
         const DiveFilterState(
@@ -588,6 +625,8 @@ void main() {
         const DiveFilterState(diveCenterId: 'c'),
         const DiveFilterState(minDepth: 1),
         const DiveFilterState(maxDepth: 1),
+        const DiveFilterState(minAltitude: 1),
+        const DiveFilterState(maxAltitude: 1),
         const DiveFilterState(favoritesOnly: true),
         const DiveFilterState(excludedFromStatsOnly: true),
         const DiveFilterState(decoOnly: false),
@@ -601,8 +640,7 @@ void main() {
         const DiveFilterState(buddyNameFilter: 'a'),
         const DiveFilterState(buddyId: 'b'),
         const DiveFilterState(diveIds: ['d']),
-        const DiveFilterState(minO2Percent: 21),
-        const DiveFilterState(maxO2Percent: 40),
+        const DiveFilterState(gasClass: DiveGasClass.nitrox),
         const DiveFilterState(minRating: 1),
         const DiveFilterState(minBottomTimeMinutes: 1),
         const DiveFilterState(maxBottomTimeMinutes: 1),

@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/features/nav_track/data/services/parsers/seacraft_enc_bundle.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
 import 'package:submersion/core/models/log_entry.dart';
@@ -263,6 +265,76 @@ void main() {
         expect(notifier.state.fileBytes, isNull);
       },
     );
+
+    group('the console\'s own files', () {
+      Future<IncomingFileOutcome> receive(String name, Uint8List bytes) =>
+          handleIncomingFile(
+            bytes: bytes,
+            fileName: name,
+            currentPath: '/dashboard',
+            notifier: notifier,
+            messenger: null,
+          );
+
+      final dat = Uint8List(36 * 3);
+
+      test('a ZIP of one recording, as Export original files writes, goes '
+          'to the route review', () async {
+        final bundle = SeacraftEncBundle(routeNumber: '013', dat: dat).encode();
+        expect(
+          await receive('013.zip', bundle),
+          IncomingFileOutcome.navigateToNavTrackReview,
+        );
+      });
+
+      test(
+        'a console NNN.DAT of whole records goes to the route review',
+        () async {
+          expect(
+            await receive('013.DAT', dat),
+            IncomingFileOutcome.navigateToNavTrackReview,
+          );
+        },
+      );
+
+      test(
+        'another .dat or a ZIP of something else is not taken for one',
+        () async {
+          expect(
+            await receive('dive.dat', dat),
+            isNot(IncomingFileOutcome.navigateToNavTrackReview),
+          );
+          expect(
+            await receive('013.DAT', Uint8List(37)),
+            isNot(IncomingFileOutcome.navigateToNavTrackReview),
+          );
+          final other = SeacraftEncBundle(
+            routeNumber: '013',
+            dat: dat,
+          ).encode();
+          // The same archive bytes, but the recording renamed away in both
+          // the local and the central header.
+          final renamed = Uint8List.fromList(other);
+          var at = String.fromCharCodes(renamed).indexOf('013.DAT');
+          while (at >= 0) {
+            renamed.setRange(at, at + 7, 'NOT.TXT'.codeUnits);
+            at = String.fromCharCodes(renamed).indexOf('013.DAT');
+          }
+          expect(
+            await receive('logs.zip', renamed),
+            isNot(IncomingFileOutcome.navigateToNavTrackReview),
+          );
+          // Dive logs that happen to hold a recording are dive logs.
+          final logs = Archive()
+            ..add(ArchiveFile.bytes('013.DAT', dat))
+            ..add(ArchiveFile.bytes('dive.uddf', _uddfBytes));
+          expect(
+            await receive('logs.zip', ZipEncoder().encodeBytes(logs)),
+            isNot(IncomingFileOutcome.navigateToNavTrackReview),
+          );
+        },
+      );
+    });
 
     test('works with null messenger', () async {
       final result = await handleIncomingFile(

@@ -9,6 +9,7 @@ import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
 import 'package:submersion/features/media/data/services/local_thumbnail_cache.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -166,4 +167,58 @@ void main() {
       hashStillReferenced: (_) async => throw StateError('no database'),
     );
   });
+
+  // Issue #5332: a Photos row's tile thumbnails are kept on disk too.
+  test('removes the Photos thumbnails kept on disk', () async {
+    final gallery = GalleryDiskThumbnails(store: () async => store);
+    final row = MediaItem(
+      id: 'g1',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.platformGallery,
+      platformAssetId: 'A-1',
+      takenAt: DateTime(2026),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+    final jpeg = Uint8List.fromList(const [0xFF, 0xD8, 0xFF, 0xD9]);
+    await gallery.put(row, 800, 800, jpeg);
+
+    await purgeMediaCaches(
+      [row],
+      thumbnails: thumbnails,
+      galleryThumbnails: gallery,
+      memo: memo,
+    );
+
+    expect(await gallery.cached(row, 800, 800), isNull);
+  });
+
+  test(
+    'does not look for Photos copies of a row with no Photos asset',
+    () async {
+      final gallery = _CountingCopies(store);
+      final a = photo('a', writePng('a.png'));
+
+      await purgeMediaCaches(
+        [a],
+        thumbnails: thumbnails,
+        galleryThumbnails: gallery,
+        memo: memo,
+      );
+
+      expect(gallery.removals, 0);
+    },
+  );
+}
+
+/// Photos copies that count the rows they are asked to remove.
+class _CountingCopies extends GalleryDiskThumbnails {
+  _CountingCopies(MediaCacheStore store) : super(store: () async => store);
+  var removals = 0;
+
+  @override
+  Future<void> remove(MediaItem item) {
+    removals++;
+    return super.remove(item);
+  }
 }

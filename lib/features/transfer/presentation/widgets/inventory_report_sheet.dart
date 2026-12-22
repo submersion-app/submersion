@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/reports/inventory_report.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_location_providers.dart';
@@ -18,6 +19,10 @@ class InventoryReportSheet extends ConsumerStatefulWidget {
   /// Finds the prices switch in tests.
   @visibleForTesting
   static const pricesKey = ValueKey('inventoryReport.prices');
+
+  /// Finds the photos switch in tests.
+  @visibleForTesting
+  static const photosKey = ValueKey('inventoryReport.photos');
 
   /// Shows the sheet and returns the options, or null if dismissed.
   static Future<InventoryReportOptions?> show(BuildContext context) =>
@@ -38,10 +43,13 @@ class _InventoryReportSheetState extends ConsumerState<InventoryReportSheet> {
   InventoryGrouping _grouping = InventoryGrouping.type;
   String? _locationId;
   bool _showPrices = true;
+  bool _includePhotos = true;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    // The browser links no media, so it has no photos to print.
+    final canPrintPhotos = ref.watch(deviceCapabilitiesProvider).mediaAttach;
     final places = [
       for (final place
           in ref.watch(equipmentLocationsProvider).value ?? const [])
@@ -55,6 +63,7 @@ class _InventoryReportSheetState extends ConsumerState<InventoryReportSheet> {
           grouping: _grouping,
           locationId: _locationId,
           showPrices: _showPrices,
+          includePhotos: canPrintPhotos && _includePhotos,
         ),
       ),
       children: [
@@ -99,6 +108,15 @@ class _InventoryReportSheetState extends ConsumerState<InventoryReportSheet> {
           onChanged: (value) => setState(() => _showPrices = value),
           contentPadding: EdgeInsets.zero,
         ),
+        if (canPrintPhotos)
+          SwitchListTile(
+            key: InventoryReportSheet.photosKey,
+            title: Text(l10n.equipmentReport_sheet_includePhotos),
+            subtitle: Text(l10n.equipmentReport_sheet_includePhotosHelp),
+            value: _includePhotos,
+            onChanged: (value) => setState(() => _includePhotos = value),
+            contentPadding: EdgeInsets.zero,
+          ),
       ],
     );
   }

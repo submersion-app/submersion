@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -35,7 +36,7 @@ void main() {
             ...overrides,
             diveProvider(diveId).overrideWith((ref) async => dive),
             siteProvider(siteId).overrideWith((ref) async => site),
-            siteDiveCountProvider(siteId).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(siteId).overrideWith((ref) async => 0),
           ].cast<Override>(),
           child: const MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -71,7 +72,9 @@ void main() {
               ...overrides,
               diveProvider(diveId).overrideWith((ref) async => dive),
               siteProvider(siteId).overrideWith((ref) async => site),
-              siteDiveCountProvider(siteId).overrideWith((ref) async => 0),
+              siteLogbookDiveCountProvider(
+                siteId,
+              ).overrideWith((ref) async => 0),
             ].cast<Override>(),
             child: MaterialApp(
               localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -111,7 +114,7 @@ void main() {
             ...overrides,
             diveProvider(diveId).overrideWith((ref) async => dive),
             siteProvider(siteId).overrideWith((ref) async => site),
-            siteDiveCountProvider(siteId).overrideWith((ref) async => 0),
+            siteLogbookDiveCountProvider(siteId).overrideWith((ref) async => 0),
           ].cast<Override>(),
           child: MaterialApp(
             localizationsDelegates: AppLocalizations.localizationsDelegates,

@@ -23,15 +23,22 @@ void main() {
   // guard at pack time).
   const syncedTables = <String, String>{
     'divers': 'divers',
+    // The records a photo or document belongs to (v433, issue #5272).
+    'media_owner_links': 'mediaOwnerLinks',
+    'document_owner_links': 'documentOwnerLinks',
     'dives': 'dives',
     'diver_settings': 'diverSettings',
     'buddies': 'buddies',
     'dive_centers': 'diveCenters',
     'dive_center_gear_notes': 'diveCenterGearNotes',
+    'dive_center_prices': 'diveCenterPrices',
     'trips': 'trips',
     'liveaboard_detail_records': 'liveaboardDetails',
     'trip_itinerary_days': 'itineraryDays',
     'trip_day_weather': 'tripDayWeather',
+    'trip_site_wishes': 'tripSiteWishes',
+    'site_type_dive_types': 'siteTypeDiveTypes',
+    'trip_costs': 'tripCosts',
     'trip_cylinders': 'tripCylinders',
     'trip_cylinder_events': 'tripCylinderEvents',
     'checklist_templates': 'checklistTemplates',
@@ -64,6 +71,8 @@ void main() {
     'rule_runs': 'ruleRuns',
     'rule_run_changes': 'ruleRunChanges',
     'insight_observation_dismissals': 'insightObservationDismissals',
+    'species_covers': 'speciesCovers',
+    'species_practice': 'speciesPractice',
     'dive_computers': 'diveComputers',
     'dive_computer_connections': 'diveComputerConnections',
     'shared_library_memberships': 'sharedLibraryMemberships',
@@ -85,6 +94,10 @@ void main() {
     'site_species': 'siteSpecies',
     'media_species': 'mediaSpecies',
     'media_people': 'mediaPeople',
+    'media_diver_dismissals': 'mediaDiverDismissals',
+    'media_identification_runs': 'mediaIdentificationRuns',
+    'media_identifications': 'mediaIdentifications',
+    'media_identification_crops': 'mediaIdentificationCrops',
     'site_features': 'siteFeatures',
     'csv_presets': 'csvPresets',
     'view_configs': 'viewConfigs',
@@ -130,7 +143,12 @@ void main() {
     'site_tags': 'siteTags',
     'equipment_tags': 'equipmentTags',
     'media_tags': 'mediaTags',
+    'media_equipment': 'mediaEquipment',
     'document_tags': 'documentTags',
+    'dive_center_tags': 'diveCenterTags',
+    'buddy_groups': 'buddyGroups',
+    'buddy_group_members': 'buddyGroupMembers',
+    'buddy_tags': 'buddyTags',
     'equipment_shares': 'equipmentShares',
     'trip_equipment': 'tripEquipment',
     'trip_hides': 'tripHides',
@@ -259,7 +277,11 @@ void main() {
         if (parentEntity == null) continue; // parent not user-deletable
 
         final field = camel(fk.read<String>('from'));
-        final nullable = !(notNull[fk.read<String>('from')] ?? false);
+        // An owner link names one record and nothing else (issue #5272):
+        // its parent gone, it is dropped, though the column can be null.
+        final nullable =
+            !(notNull[fk.read<String>('from')] ?? false) &&
+            !_droppedWithParent.contains(childEntity);
 
         final refs = SyncService.parentRefs[childEntity] ?? const [];
         final match = refs
@@ -328,3 +350,7 @@ void main() {
     }
   });
 }
+
+/// Child entities whose nullable owner columns still drop the row when the
+/// parent goes: each row is one link to one record (issue #5272).
+const _droppedWithParent = {'mediaOwnerLinks', 'documentOwnerLinks'};

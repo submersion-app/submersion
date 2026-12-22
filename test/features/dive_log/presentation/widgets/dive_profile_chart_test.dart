@@ -22,6 +22,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_l
 import 'package:submersion/features/dive_log/presentation/widgets/o2_cell_readout.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_switch_dot_painter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_timeline_strip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/photo_marker_layout.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/ascent_rate_bar_overlay.dart';
@@ -167,7 +169,6 @@ Widget _buildChart({
   List<int>? ndlCurve,
   List<double>? sacCurve,
   double? tankVolume,
-  double sacNormalizationFactor = 1.0,
   List<double>? ppO2Curve,
   List<List<double?>>? o2SensorCurves,
   List<List<int?>>? o2CellMvCurves,
@@ -195,6 +196,8 @@ Widget _buildChart({
   int? playbackTimestamp,
   int? highlightedTimestamp,
   List<PhotoChartMarker>? photoMarkers,
+  bool onLoop = false,
+  bool markStartingCylinder = true,
 }) {
   return ProviderScope(
     overrides: [
@@ -209,6 +212,8 @@ Widget _buildChart({
           height: 300,
           child: DiveProfileChart(
             profile: profile ?? _makeProfile(),
+            onLoop: onLoop,
+            markStartingCylinder: markStartingCylinder,
             overlays: overlays,
             activeComputerId: activeComputerId,
             computerNames: computerNames,
@@ -221,7 +226,6 @@ Widget _buildChart({
             ndlCurve: ndlCurve,
             sacCurve: sacCurve,
             tankVolume: tankVolume,
-            sacNormalizationFactor: sacNormalizationFactor,
             ppO2Curve: ppO2Curve,
             o2SensorCurves: o2SensorCurves,
             o2CellMvCurves: o2CellMvCurves,
@@ -271,7 +275,6 @@ Widget _buildChartAllMetrics({
   List<int>? ndlCurve,
   List<double>? sacCurve,
   double? tankVolume,
-  double sacNormalizationFactor = 1.0,
   List<double>? ppO2Curve,
   List<List<double?>>? o2SensorCurves,
   List<List<int?>>? o2CellMvCurves,
@@ -319,7 +322,6 @@ Widget _buildChartAllMetrics({
             ndlCurve: ndlCurve,
             sacCurve: sacCurve,
             tankVolume: tankVolume,
-            sacNormalizationFactor: sacNormalizationFactor,
             ppO2Curve: ppO2Curve,
             o2SensorCurves: o2SensorCurves,
             o2CellMvCurves: o2CellMvCurves,
@@ -2218,12 +2220,7 @@ void main() {
       final sac = List.generate(10, (i) => i > 0 ? 0.5 + i * 0.05 : 0.0);
 
       await tester.pumpWidget(
-        _buildChart(
-          profile: profile,
-          sacCurve: sac,
-          tankVolume: 12.0,
-          sacNormalizationFactor: 1.1,
-        ),
+        _buildChart(profile: profile, sacCurve: sac, tankVolume: 12.0),
       );
       await tester.pumpAndSettle();
       expect(find.byType(DiveProfileChart), findsOneWidget);
@@ -2365,6 +2362,113 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(markerCount(), 1);
+    });
+
+    group('starting cylinder marker (#5500)', () {
+      const right = DiveTank(id: 'right', role: TankRole.sidemountRight);
+      const left = DiveTank(id: 'left', role: TankRole.sidemountLeft, order: 1);
+      GasSwitchWithTank switchTo(DiveTank tank, int timestamp) =>
+          GasSwitchWithTank(
+            gasSwitch: GasSwitch(
+              id: 'gs-${tank.id}-$timestamp',
+              diveId: 'dive-1',
+              timestamp: timestamp,
+              tankId: tank.id,
+              createdAt: DateTime(2026, 1, 1),
+            ),
+            tankName: tank.id,
+            gasMix: tank.gasMix.name,
+            o2Fraction: tank.gasMix.o2 / 100,
+            heFraction: tank.gasMix.he / 100,
+          );
+      List<LineChartBarData> markerBars(WidgetTester tester) => tester
+          .widget<LineChart>(find.byType(LineChart).first)
+          .data
+          .lineBarsData
+          .where(
+            (b) =>
+                b.color == Colors.transparent &&
+                b.barWidth == 0 &&
+                b.spots.length == 1 &&
+                b.dotData.show,
+          )
+          .toList();
+
+      testWidgets('marks the cylinder a sidemount dive starts on', (
+        tester,
+      ) async {
+        // Two Air cylinders, switches only after the start.
+        final profile = makeRichProfile();
+        await tester.pumpWidget(
+          _buildChart(
+            profile: profile,
+            tanks: const [right, left],
+            gasSwitches: [switchTo(left, 120), switchTo(right, 210)],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(markerBars(tester).map((b) => b.spots.single.x), [
+          profile.first.timestamp.toDouble(),
+          120,
+          210,
+        ]);
+      });
+
+      testWidgets('draws a starting row logged before the axis at its start', (
+        tester,
+      ) async {
+        // A second computer switched on early logged the starting gas.
+        await tester.pumpWidget(
+          _buildChart(
+            profile: makeRichProfile(),
+            tanks: const [right, left],
+            gasSwitches: [switchTo(left, -27), switchTo(right, 210)],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(markerBars(tester).map((b) => b.spots.single.x), [0, 210]);
+      });
+
+      testWidgets('leaves the start unmarked when told to', (tester) async {
+        await tester.pumpWidget(
+          _buildChart(
+            profile: makeRichProfile(),
+            tanks: const [right, left],
+            gasSwitches: [switchTo(left, 120), switchTo(right, 210)],
+            markStartingCylinder: false,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(markerBars(tester).map((b) => b.spots.single.x), [120, 210]);
+      });
+
+      testWidgets('starts a rebreather dive on its diluent', (tester) async {
+        const bailout = DiveTank(id: 'bailout', role: TankRole.bailout);
+        const diluent = DiveTank(
+          id: 'dil',
+          gasMix: GasMix(o2: 18, he: 45),
+          role: TankRole.diluent,
+          order: 1,
+        );
+        await tester.pumpWidget(
+          _buildChart(
+            profile: makeRichProfile(),
+            tanks: const [bailout, diluent],
+            gasSwitches: [switchTo(bailout, 210)],
+            onLoop: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final start = markerBars(tester).first;
+        final painter =
+            start.dotData.getDotPainter(start.spots.single, 0, start, 0)
+                as GasSwitchDotPainter;
+        expect(painter.gasColor, GasColors.trimix);
+      });
     });
 
     testWidgets('renders with playback timestamp cursor', (tester) async {
@@ -2614,95 +2718,6 @@ void main() {
   // =========================================================================
   // Static helper coverage
   // =========================================================================
-
-  group('DiveProfileChart.tankTooltipLabel', () {
-    test('appends the gas type to the fallback label', () {
-      final label = DiveProfileChart.tankTooltipLabel(
-        const DiveTank(id: 'tank-1', gasMix: GasMix(o2: 32)),
-        'Tank 1',
-      );
-      expect(label, 'Tank 1 (EAN32)');
-    });
-
-    test('uses the caller-provided fallback label', () {
-      final label = DiveProfileChart.tankTooltipLabel(
-        const DiveTank(id: 'tank-2', gasMix: GasMix(o2: 50)),
-        'Tank 2',
-      );
-      expect(label, 'Tank 2 (EAN50)');
-    });
-
-    test('honors a localized fallback label', () {
-      // The built-in tooltip passes a localized default (e.g. l10n
-      // diveLog_tank_title); the gas type is appended to whatever is given.
-      final label = DiveProfileChart.tankTooltipLabel(
-        const DiveTank(id: 'tank-1', gasMix: GasMix(o2: 32)),
-        'Cilindro 1',
-      );
-      expect(label, 'Cilindro 1 (EAN32)');
-    });
-
-    test('shows Air for a 21% mix', () {
-      final label = DiveProfileChart.tankTooltipLabel(
-        const DiveTank(id: 'tank-1', gasMix: GasMix(o2: 21)),
-        'Tank 1',
-      );
-      expect(label, 'Tank 1 (Air)');
-    });
-
-    test('appends the gas type to a custom tank name', () {
-      final label = DiveProfileChart.tankTooltipLabel(
-        const DiveTank(id: 'tank-1', name: 'Backgas', gasMix: GasMix(o2: 32)),
-        'Tank 1',
-      );
-      expect(label, 'Backgas (EAN32)');
-    });
-
-    test('falls back to the label without gas when tank is null', () {
-      expect(DiveProfileChart.tankTooltipLabel(null, 'Tank 1'), 'Tank 1');
-    });
-  });
-
-  group('DiveProfileChart.tankDefaultLabel (#4657)', () {
-    final l10n = lookupAppLocalizations(const Locale('en'));
-
-    test('an unnamed Avelo Hydrotank is called a Hydrotank', () {
-      const hydrotank = DiveTank(
-        id: 'h',
-        gasMix: GasMix(o2: 21),
-        role: TankRole.hydrotank,
-      );
-      expect(
-        DiveProfileChart.tankTooltipLabel(
-          hydrotank,
-          DiveProfileChart.tankDefaultLabel(l10n, hydrotank, 0),
-        ),
-        'Hydrotank (Air)',
-      );
-    });
-
-    test('a named Hydrotank keeps its name', () {
-      const named = DiveTank(
-        id: 'h',
-        name: 'Avelo',
-        gasMix: GasMix(o2: 21),
-        role: TankRole.hydrotank,
-      );
-      expect(
-        DiveProfileChart.tankTooltipLabel(
-          named,
-          DiveProfileChart.tankDefaultLabel(l10n, named, 0),
-        ),
-        'Avelo (Air)',
-      );
-    });
-
-    test('any other tank is numbered, and so is an unknown one', () {
-      const back = DiveTank(id: 'b', gasMix: GasMix(o2: 21));
-      expect(DiveProfileChart.tankDefaultLabel(l10n, back, 1), 'Tank 2');
-      expect(DiveProfileChart.tankDefaultLabel(l10n, null, 0), 'Tank 1');
-    });
-  });
 
   group('DiveProfileChart.tooltipRowText', () {
     test('keeps a full long label and its value with a separator', () {
@@ -3200,7 +3215,6 @@ void main() {
             ),
             sacCurve: List.generate(20, (i) => i > 0 ? 0.5 + i * 0.03 : 0.0),
             tankVolume: 12.0,
-            sacNormalizationFactor: 1.1,
             ndlCurve: List.generate(20, (i) => i < 10 ? 900 : -1),
             ppO2Curve: List.generate(20, (i) => 0.21 + i * 0.04),
             ppN2Curve: List.generate(20, (i) => 0.79 + i * 0.01),
@@ -3790,7 +3804,6 @@ void main() {
             ),
             sacCurve: List.generate(20, (i) => i > 0 ? 0.5 + i * 0.03 : 0.0),
             tankVolume: 12.0,
-            sacNormalizationFactor: 1.1,
             ndlCurve: List.generate(
               20,
               (i) => i < 5 ? 3700 : (i < 10 ? 600 - i * 30 : -1),

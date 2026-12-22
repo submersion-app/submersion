@@ -116,4 +116,55 @@ void main() {
       reason: 'finer than the display compares exactly',
     );
   });
+
+  // Issue #5214: visibility shows a tenth under 2 and whole units from 2 up.
+  group('a field finer below a threshold', () {
+    double? grain(num v) => displayGrain(
+      v,
+      null,
+      FieldDimension.depth,
+      kMetricPrefs,
+      decimals: 0,
+      finerBelow: 2,
+    );
+    double? below(num v) => displayGrainBelow(
+      v,
+      null,
+      FieldDimension.depth,
+      kMetricPrefs,
+      decimals: 0,
+      finerBelow: 2,
+    );
+
+    test('under it a typed number takes the finer step', () {
+      expect(grain(0.5), closeTo(0.1, 1e-12));
+      expect(grain(1), closeTo(0.1, 1e-12));
+      expect(below(1), isNull);
+    });
+
+    test('from it up the whole step applies', () {
+      expect(grain(3), closeTo(1, 1e-12));
+      expect(below(3), isNull);
+      expect(grain(12.5), isNull);
+    });
+
+    test('at the edge the band reaches down only to the finer tie', () {
+      expect(grain(2), closeTo(1, 1e-12));
+      // 1.95 to 2.5: half of 0.1 below 2.
+      expect(below(2), closeTo(0.1, 1e-12));
+    });
+
+    test('a number finer than the display has no lower step either', () {
+      // 2.3 is typed finer than whole units, so it compares exactly.
+      expect(grain(2.3), isNull);
+      expect(below(2.3), isNull);
+    });
+
+    test('no threshold, no lower step', () {
+      expect(
+        displayGrainBelow(2, null, FieldDimension.depth, kMetricPrefs),
+        isNull,
+      );
+    });
+  });
 }

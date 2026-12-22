@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/site_attachment_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -13,7 +14,10 @@ class _StubMediaRepository extends MediaRepository {
   int loads = 0;
 
   @override
-  Future<List<MediaItem>> getMediaForSite(String siteId) async {
+  Future<List<MediaItem>> getMediaForSiteVisibleTo(
+    String siteId, {
+    required String? diverId,
+  }) async {
     loads++;
     return const <MediaItem>[];
   }
@@ -53,6 +57,7 @@ void main() {
       overrides: [
         mediaRepositoryProvider.overrideWithValue(media),
         siteAttachmentRepositoryProvider.overrideWithValue(attachments),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
       ],
     );
     addTearDown(container.dispose);

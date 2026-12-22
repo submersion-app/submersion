@@ -3,14 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/immich_logo.dart';
+import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
+import 'package:submersion/features/settings/domain/data_health/media_health.dart';
+import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Settings page listing all media sources: the platform photo library,
-/// local-file diagnostics, network sources, and the Adobe Lightroom
-/// connector.
+/// local-file diagnostics, network sources, and the Immich and Adobe
+/// Lightroom connectors.
 class MediaSourcesPage extends ConsumerWidget {
   const MediaSourcesPage({super.key});
 
@@ -196,8 +201,16 @@ class MediaSourcesPage extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.cloud_outlined),
-              title: Text(
-                context.l10n.settings_photosMedia_networkSources_title,
+              title: HealthMarkedTitle(
+                title: Text(
+                  context.l10n.settings_photosMedia_networkSources_title,
+                ),
+                feature: DataFeature.media,
+                reasons: const {
+                  HealthReason.mediaSubscriptionNeedsPassword,
+                  HealthReason.mediaSubscriptionFailing,
+                },
+                subjectId: mediaSetupSubscriptions,
               ),
               subtitle: Text(
                 context.l10n.settings_photosMedia_networkSources_subtitle,
@@ -206,6 +219,25 @@ class MediaSourcesPage extends ConsumerWidget {
               onTap: () => context.pushSettingsPage(
                 '/settings/media-sources/network-sources',
               ),
+            ),
+          ),
+          const SizedBox(height: Spacing.s16),
+          Card(
+            child: ListTile(
+              leading: const ImmichLogo(),
+              title: HealthMarkedTitle(
+                title: Text(context.l10n.settings_immich_title),
+                feature: DataFeature.media,
+                reasons: const {
+                  HealthReason.mediaFinishSetup,
+                  HealthReason.mediaImmichKeyRejected,
+                  HealthReason.mediaImmichFailing,
+                },
+                subjectId: mediaSetupImmich,
+              ),
+              subtitle: Text(context.l10n.settings_immich_subtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.pushSettingsPage('/settings/immich'),
             ),
           ),
           // Lightroom entry point hidden pending Adobe review

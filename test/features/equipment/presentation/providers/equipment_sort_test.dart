@@ -2,7 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
+import 'package:submersion/core/models/sort_state_codec.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
@@ -237,6 +240,88 @@ void main() {
           field: EquipmentSortField.name,
           direction: SortDirection.ascending,
         ),
+      );
+    });
+  });
+
+  // Issue #2149: hoses by length, for a diver who owns dozens of them.
+  group('hoseLength', () {
+    EquipmentItem hose(
+      String id,
+      String name,
+      double? metres, {
+      EquipmentType type = EquipmentType.hose,
+      String? unit,
+    }) => EquipmentItem(
+      id: id,
+      name: name,
+      type: type,
+      attributes: [
+        if (metres != null || unit != null)
+          EquipmentAttribute.curated(
+            equipmentId: id,
+            key: EquipmentAttrKeys.hoseLength,
+            valueNum: metres,
+            valueUnit: unit,
+          ),
+      ],
+    );
+
+    List<String> order(List<EquipmentItem> items, SortDirection direction) =>
+        applyEquipmentSorting(
+          items,
+          SortState(field: EquipmentSortField.hoseLength, direction: direction),
+        ).map((e) => e.name).toList();
+
+    final b = hose('b', 'B', 0.56);
+    final a = hose('a', 'A', 0.15);
+    final c = hose('c', 'C hose', null);
+    final fins = hose('f', 'Fins', null, type: EquipmentType.fins);
+
+    test('ascending orders hoses shortest first, no-length items last by '
+        'name', () {
+      expect(order([fins, c, b, a], SortDirection.ascending), [
+        'A',
+        'B',
+        'C hose',
+        'Fins',
+      ]);
+    });
+
+    test('descending orders longest first, no-length items still last', () {
+      expect(order([fins, c, a, b], SortDirection.descending), [
+        'B',
+        'A',
+        'C hose',
+        'Fins',
+      ]);
+    });
+
+    test('equal lengths fall back to name in both directions', () {
+      final zed = hose('z', 'Zed', 0.56);
+      final abe = hose('y', 'Abe', 0.56);
+      for (final direction in SortDirection.values) {
+        expect(order([zed, abe], direction), ['Abe', 'Zed']);
+      }
+    });
+
+    test('a length row with no number counts as no length', () {
+      final unitOnly = hose('u', 'Unit only', null, unit: 'inches');
+      expect(order([unitOnly, b], SortDirection.ascending), ['B', 'Unit only']);
+      expect(order([unitOnly, b], SortDirection.descending), [
+        'B',
+        'Unit only',
+      ]);
+    });
+
+    test('round-trips through the sort codec', () {
+      const state = SortState(
+        field: EquipmentSortField.hoseLength,
+        direction: SortDirection.descending,
+      );
+      expect(
+        decodeSortState(encodeSortState(state), EquipmentSortField.values),
+        state,
       );
     });
   });

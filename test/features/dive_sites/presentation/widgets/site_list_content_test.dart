@@ -289,7 +289,7 @@ void main() {
     }
     expect(find.text('3 selected'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.merge_type));
+    await tapSelectionAction(tester, 'merge');
     await tester.pumpAndSettle();
     expect(find.text('Complete Merge'), findsOneWidget);
     await tester.tap(find.text('Complete Merge'));

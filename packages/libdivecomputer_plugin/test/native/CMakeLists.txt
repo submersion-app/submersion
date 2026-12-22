@@ -325,6 +325,46 @@ if(WIN32)
     target_link_libraries(test_download_clock_sync PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
+# The download cutoff (issue #5820) is shared by every binding: which dives
+# reach it and which backends stop there are pinned here once.
+add_executable(test_download_cutoff
+    test_download_cutoff.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_download_cutoff PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_download_cutoff PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_download_cutoff PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_download_cutoff PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #5820: the log lines naming a download's resume point and any
+# transferred dive that was not delivered.
+add_executable(test_download_log_lines
+    test_download_log_lines.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_download_log_lines PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_download_log_lines PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_download_log_lines PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_download_log_lines PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
 # Issue #422: the real Cressi Goa backend over a scripted BLE iostream that
 # answers the characteristic read ioctl the way every platform bridge does.
 add_executable(test_cressi_goa_ble_download
@@ -399,6 +439,68 @@ target_compile_definitions(test_shearwater_avelo_samples PRIVATE HAVE_CONFIG_H)
 if(WIN32)
     target_compile_definitions(test_shearwater_avelo_samples PRIVATE _CRT_SECURE_NO_WARNINGS)
     target_link_libraries(test_shearwater_avelo_samples PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #5098: the Halcyon Symbios trim record (a signed byte, degrees),
+# reported as DC_SAMPLE_TRIM, and carried by the wrapper.
+add_executable(test_halcyon_symbios_trim
+    test_halcyon_symbios_trim.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_halcyon_symbios_trim PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_halcyon_symbios_trim PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_halcyon_symbios_trim PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_halcyon_symbios_trim PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #5064: the Halcyon Symbios gas list keeps only the slots the diver
+# turned on (fork patch 0016); a gas switch or transmitter on a slot left out
+# brings it back. Goes through the wrapper, as download and re-parse do.
+add_executable(test_halcyon_symbios_gas_config
+    test_halcyon_symbios_gas_config.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_halcyon_symbios_gas_config PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_halcyon_symbios_gas_config PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_halcyon_symbios_gas_config PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_halcyon_symbios_gas_config PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #1801: the McLean Extreme tags the gas it breathed on the loop as
+# the diluent (fork patch 0013). Builds a record by hand; also goes through
+# the wrapper, the path download and re-parse share.
+add_executable(test_mclean_extreme_diluent_usage
+    test_mclean_extreme_diluent_usage.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_mclean_extreme_diluent_usage PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_mclean_extreme_diluent_usage PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_mclean_extreme_diluent_usage PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_mclean_extreme_diluent_usage PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
 # Regression test for issue #1223: a sample carrying two transmitter pressures
@@ -486,6 +588,69 @@ if(WIN32)
     target_link_libraries(test_ratio_ix3m2_record_type PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
+# Issue #5879: the Mares Icon HD family waits for its ACK one byte at a time.
+# A port that keeps sending other bytes must not keep that wait going forever,
+# must not log a warning per byte, and a cancel must end it. Drives the real
+# mares_iconhd.c through the wrapper over a scripted serial iostream.
+add_executable(test_mares_iconhd_ack_wait
+    test_mares_iconhd_ack_wait.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_mares_iconhd_ack_wait PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_mares_iconhd_ack_wait PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_mares_iconhd_ack_wait PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_mares_iconhd_ack_wait PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #5879: the Mares set-time command has no reply payload, so the clock
+# sync after a download reads zero bytes into a NULL buffer. The bridge must
+# not hand that NULL to a platform callback (the Darwin ones force-unwrap it).
+add_executable(test_mares_iconhd_clock_sync
+    test_mares_iconhd_clock_sync.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_mares_iconhd_clock_sync PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_mares_iconhd_clock_sync PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_mares_iconhd_clock_sync PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_mares_iconhd_clock_sync PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# Issue #5879: the bridge completes zero-length reads and writes itself. No
+# driver writes zero bytes, so the test #includes libdc_download.c to call the
+# static bridge functions directly (and does not link it a second time).
+add_executable(test_bridge_zero_length_io
+    test_bridge_zero_length_io.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_bridge_zero_length_io PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_bridge_zero_length_io PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_bridge_zero_length_io PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_bridge_zero_length_io PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
 # PR #342: the Cressi Leonardo logs a deco obligation in bit 11 of each sample
 # word and grades its ascent rate 0-3, of which only level 3 sounds the alarm.
 # Goes through the wrapper, because what the parser may leave unreported
@@ -565,6 +730,8 @@ add_test(NAME test_shearwater_common_download COMMAND test_shearwater_common_dow
 add_test(NAME test_uwatec_smart_ble_download COMMAND test_uwatec_smart_ble_download)
 add_test(NAME test_event_type_names COMMAND test_event_type_names)
 add_test(NAME test_download_clock_sync COMMAND test_download_clock_sync)
+add_test(NAME test_download_cutoff COMMAND test_download_cutoff)
+add_test(NAME test_download_log_lines COMMAND test_download_log_lines)
 add_test(NAME test_cressi_goa_ble_download COMMAND test_cressi_goa_ble_download)
 add_test(NAME test_halcyon_symbios_ble_download COMMAND test_halcyon_symbios_ble_download)
 add_test(NAME test_parse_raw_dive COMMAND test_parse_raw_dive
@@ -585,8 +752,14 @@ add_test(NAME test_shearwater_avelo_hydrotank COMMAND test_shearwater_avelo_hydr
 add_test(NAME test_shearwater_avelo_samples COMMAND test_shearwater_avelo_samples
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 )
+add_test(NAME test_halcyon_symbios_trim COMMAND test_halcyon_symbios_trim)
+add_test(NAME test_halcyon_symbios_gas_config COMMAND test_halcyon_symbios_gas_config)
+add_test(NAME test_mclean_extreme_diluent_usage COMMAND test_mclean_extreme_diluent_usage)
 add_test(NAME test_ratio_ix3m2_record_type COMMAND test_ratio_ix3m2_record_type)
 add_test(NAME test_cressi_leonardo_deco COMMAND test_cressi_leonardo_deco)
 add_test(NAME test_ble_connect_failure COMMAND test_ble_connect_failure)
 add_test(NAME test_bluetooth_route_policy COMMAND test_bluetooth_route_policy)
 add_test(NAME test_ble_services_wait COMMAND test_ble_services_wait)
+add_test(NAME test_mares_iconhd_ack_wait COMMAND test_mares_iconhd_ack_wait)
+add_test(NAME test_mares_iconhd_clock_sync COMMAND test_mares_iconhd_clock_sync)
+add_test(NAME test_bridge_zero_length_io COMMAND test_bridge_zero_length_io)

@@ -41,7 +41,8 @@ extension MediaMigrations on AppDatabase {
       'updated_at INTEGER NOT NULL, '
       'hlc TEXT, '
       'location TEXT, '
-      'nickname TEXT)',
+      'nickname TEXT, '
+      'provider_account_id TEXT)',
     );
     // v293: connected_accounts.location (issue #3482); a table created
     // before v293 gains it here.
@@ -49,6 +50,13 @@ extension MediaMigrations on AppDatabase {
     // v295: connected_accounts.nickname (issue #3522); a table created
     // before v295 gains it here.
     await _addColumnIfMissing('connected_accounts', 'nickname', 'TEXT');
+    // v457: connected_accounts.provider_account_id; a table created before
+    // v457 gains it here.
+    await _addColumnIfMissing(
+      'connected_accounts',
+      'provider_account_id',
+      'TEXT',
+    );
     final metaCols = await customSelect(
       "PRAGMA table_info('sync_metadata')",
     ).get();
@@ -267,6 +275,40 @@ extension MediaMigrations on AppDatabase {
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_media_equipment_id '
       'ON media(equipment_id)',
+    );
+  }
+
+  /// Idempotent DDL for the v421 media.trip_id column plus its lookup index
+  /// (issue #1746): a photo's home on a trip when it belongs to no dive.
+  /// Self-guards on the media table existing; no REFERENCES clause, for the
+  /// same reason as [_assertMediaEquipmentIdColumn].
+  Future<void> _assertMediaTripIdColumn() async {
+    final cols = await customSelect("PRAGMA table_info('media')").get();
+    if (cols.isEmpty) return;
+    final names = cols.map((c) => c.read<String>('name')).toSet();
+    if (!names.contains('trip_id')) {
+      await customStatement('ALTER TABLE media ADD COLUMN trip_id TEXT');
+    }
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_media_trip_id ON media(trip_id)',
+    );
+  }
+
+  /// v417: `media.dive_center_id` plus its index (issue #1744), the link
+  /// that makes a media row a photo of a dive center. Same shape and
+  /// dual-call contract as [_assertMediaEquipmentIdColumn]: self-guards on
+  /// the media table existing, and a migrated database enforces the link at
+  /// the repository layer because ALTER TABLE cannot add a foreign key.
+  Future<void> _assertMediaDiveCenterIdColumn() async {
+    final cols = await customSelect("PRAGMA table_info('media')").get();
+    if (cols.isEmpty) return;
+    final names = cols.map((c) => c.read<String>('name')).toSet();
+    if (!names.contains('dive_center_id')) {
+      await customStatement('ALTER TABLE media ADD COLUMN dive_center_id TEXT');
+    }
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_media_dive_center_id '
+      'ON media(dive_center_id)',
     );
   }
 

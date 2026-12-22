@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 
 import '../../../../helpers/test_database.dart';
+import '../../../../helpers/media_owner_test_helpers.dart';
 
 void main() {
   late AppDatabase db;
@@ -152,7 +153,7 @@ void main() {
             filePath: '/photos/$id.jpg',
             createdAt: 0,
             updatedAt: 0,
-          ).copyWith(diveId: Value(id)),
+          ).copyWith(legacyDiveId: Value(id)),
         );
   }
 
@@ -213,7 +214,10 @@ void main() {
       expect(snap.gasSwitchRows, hasLength(2));
       expect(snap.tankSeriesRows, hasLength(2));
       expect(snap.dataSourceRows, hasLength(2));
-      expect(snap.mediaDiveIds, {'media-a': 'a', 'media-b': 'b'});
+      expect(snap.mediaDiveIds, {
+        'media-a': {'a'},
+        'media-b': {'b'},
+      });
     });
   });
 
@@ -225,6 +229,11 @@ void main() {
         entry: DateTime.utc(2026, 7, 1, 10),
         depth: 20,
         runtimeMin: 20,
+      );
+
+      // b's turtle was seen 60 s into b (issue #5092).
+      await db.customStatement(
+        "UPDATE sightings SET seen_at_seconds = 60 WHERE id = 'sight-b'",
       );
 
       final outcome = await service.apply(['a', 'b']);
@@ -301,6 +310,8 @@ void main() {
       )..where((t) => t.diveId.equals(mergedId))).get();
       expect(sightings, hasLength(1));
       expect(sightings.single.count, 2);
+      // b starts 3600 s into the merged dive, and its time moves with it.
+      expect(sightings.single.seenAtSeconds, 3660);
 
       // Data sources carried, all non-primary.
       final sources = await (db.select(
@@ -311,7 +322,9 @@ void main() {
 
       // Media re-pointed, not orphaned.
       final media = await db.select(db.media).get();
-      expect(media.every((m) => m.diveId == mergedId), isTrue);
+      for (final m in media) {
+        expect(await mediaOwners(db, m.id, 'dive_id'), [mergedId]);
+      }
 
       // Merged stats.
       final mergedRow = await (db.select(
@@ -320,6 +333,62 @@ void main() {
       expect(mergedRow.maxDepth, 20);
       expect(mergedRow.runtime, 80 * 60); // createDive persists seconds.
     });
+
+    // Values the diver set by hand (issue #4909): a mark follows its value.
+    test('the combined dive keeps the marks of the values it took', () async {
+      await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9), depth: 10);
+      await seedDive(
+        'b',
+        entry: DateTime.utc(2026, 7, 1, 10),
+        depth: 20,
+        runtimeMin: 20,
+      );
+      // The diver corrected b's depth and a's runtime by hand.
+      await db.customStatement(
+        "UPDATE dives SET hand_set_fields = '[\"maxDepth\"]' WHERE id = 'b'",
+      );
+      await db.customStatement(
+        "UPDATE dives SET hand_set_fields = '[\"runtime\"]' WHERE id = 'a'",
+      );
+
+      final outcome = await service.apply(['a', 'b']);
+
+      final merged = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals(outcome.mergedDive.id))).getSingle();
+      // The deepest is b's corrected 20 m; the runtime spans both dives.
+      expect(merged.maxDepth, 20);
+      expect(merged.handSetFields, '["maxDepth"]');
+    });
+
+    // A cylinder's marks follow its values too (issue #5057).
+    test(
+      'a folded cylinder keeps only the marks of the values it took',
+      () async {
+        await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9));
+        await seedDive('b', entry: DateTime.utc(2026, 7, 1, 10));
+        // One cylinder breathed across both halves. The diver set a's volume
+        // and end pressure by hand; the fold keeps a's volume and start but
+        // takes b's end.
+        await db.customStatement(
+          "UPDATE dive_tanks SET start_pressure = 200, end_pressure = 120, "
+          "hand_set_fields = '[\"endPressure\",\"volume\"]' "
+          "WHERE id = 'tank-a'",
+        );
+        await db.customStatement(
+          "UPDATE dive_tanks SET start_pressure = 115, end_pressure = 50 "
+          "WHERE id = 'tank-b'",
+        );
+
+        final outcome = await service.apply(['a', 'b']);
+
+        final tanks = await (db.select(
+          db.diveTanks,
+        )..where((t) => t.diveId.equals(outcome.mergedDive.id))).get();
+        expect(tanks.single.endPressure, 50);
+        expect(tanks.single.handSetFields, '["volume"]');
+      },
+    );
 
     test('rejects overlapping selections', () async {
       await seedDive('a', entry: DateTime.utc(2026, 7, 1, 9), runtimeMin: 90);
@@ -574,10 +643,7 @@ void main() {
         expect(sources.every((s) => s.isPrimary), isTrue); // original flag back
 
         // Media pointers restored.
-        final media = await (db.select(
-          db.media,
-        )..where((t) => t.id.equals('media-a'))).getSingle();
-        expect(media.diveId, 'a');
+        expect(await mediaOwners(db, 'media-a', 'dive_id'), ['a']);
 
         // Merged dive tombstoned.
         final tombstones = await (db.select(

@@ -1,5 +1,6 @@
 import 'package:submersion/core/buoyancy/gear_buoyancy_traits.dart';
 import 'package:submersion/core/buoyancy/gear_feature.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -37,6 +38,10 @@ GearFeature? gearFeatureFromEquipment(EquipmentItem item) {
     size: attrs[EquipmentAttrKeys.size]?.valueText,
     thickness: thicknessText,
     buoyancyKg: attrs[EquipmentAttrKeys.buoyancyKg]?.valueNum,
+    buoyancyIsEstimate: isGearValueEstimated(
+      item,
+      EquipmentAttrKeys.buoyancyKg,
+    ),
     weightKg: attrs[EquipmentAttrKeys.dryWeightKg]?.valueNum,
     traits: GearBuoyancyTraits(
       primaryThicknessMm: attrs[EquipmentAttrKeys.thicknessMm]?.valueNum,
@@ -50,6 +55,7 @@ GearFeature? gearFeatureFromEquipment(EquipmentItem item) {
       gloveType: attrs[EquipmentAttrKeys.gloveType]?.valueText,
       insulationLevel: attrs[EquipmentAttrKeys.insulationLevel]?.valueText,
       sockType: attrs[EquipmentAttrKeys.sockType]?.valueText,
+      shortsType: attrs[EquipmentAttrKeys.shortsType]?.valueText,
       // A flag stores 1 or 0 in valueNum; no row means not recorded.
       hooded: switch (attrs[EquipmentAttrKeys.hooded]?.valueNum) {
         null => null,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -13,15 +14,14 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_sheet.dart';
 import 'package:submersion/features/tags/presentation/widgets/tag_chip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/selection_inset.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/widgets/entity_card/card_slot_resolver.dart';
@@ -31,6 +31,11 @@ import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_site_badge.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_card_photo_background.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/shared/widgets/record_list_card.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 /// Detailed list card for one dive site.
 ///
@@ -84,18 +89,36 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
 
     final showMapBackground = ref.watch(showMapBackgroundOnSiteCardsProvider);
     final location = site.location;
+    final highlighted = widget.isSelected || widget.isChecked;
+    // The cover the diver chose, behind the card whatever the map setting
+    // says (issue #2023); the map otherwise, as before.
+    final cover = highlighted
+        ? null
+        : ref.watch(
+            coverCardPhotoProvider((owner: CoverOwner.site, ownerId: site.id)),
+          );
     final shouldShowMap =
-        showMapBackground &&
-        location != null &&
-        !widget.isSelected &&
-        !widget.isChecked;
-    final primaryTextColor = shouldShowMap ? Colors.white : null;
-    final secondaryTextColor = shouldShowMap
-        ? Colors.white70
-        : colorScheme.onSurfaceVariant;
-    final statColor = shouldShowMap
-        ? Colors.white
-        : (accent ?? colorScheme.primary);
+        cover == null && showMapBackground && location != null && !highlighted;
+    // Over a cover, the colours the dive card uses over its photo.
+    final photoColors = cover == null
+        ? null
+        : RecordCardColors.forFill(
+            colorScheme,
+            DiveCardPhotoScrim.textBase(Theme.of(context).brightness),
+          );
+    final primaryTextColor =
+        photoColors?.primaryText ?? (shouldShowMap ? Colors.white : null);
+    // Over a photo on the light theme the faded secondary colour washes into
+    // the picture, so the details take the title's colour there, as on the
+    // dive card.
+    final secondaryTextColor = photoColors == null
+        ? (shouldShowMap ? Colors.white70 : colorScheme.onSurfaceVariant)
+        : Theme.of(context).brightness == Brightness.light
+        ? photoColors.primaryText
+        : photoColors.secondaryText;
+    final statColor =
+        photoColors?.accent ??
+        (shouldShowMap ? Colors.white : (accent ?? colorScheme.primary));
 
     final adapter = SiteFieldAdapter.instance;
     final slots = config.slots;
@@ -280,6 +303,7 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
                         if (subtitle != null) ...[
                           const SizedBox(height: 2),
                           LocationWithFlag(
+                            section: FlagSection.sites,
                             country: flagSite?.country,
                             countryCode: flagSite?.countryCode,
                             text: Text(
@@ -341,86 +365,78 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
         l10n.diveSites_list_tile_diveCount(entry.diveCount),
     ].join(', ');
 
+    if (cover != null) {
+      return EntityListItem(
+        clipBehavior: Clip.antiAlias,
+        onTap: widget.onTap,
+        semanticsLabel: semanticsLabel,
+        selected: widget.isSelected,
+        padding: EdgeInsets.zero,
+        child: DiveCardPhotoBackground(photo: cover, child: buildContent()),
+      );
+    }
+
     if (shouldShowMap) {
       final siteLocation = LatLng(location.latitude, location.longitude);
-      return Card(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      return EntityListItem(
         clipBehavior: Clip.antiAlias,
-        child: Semantics(
-          button: true,
-          selected: widget.isSelected,
-          label: semanticsLabel,
-          child: InkWell(
-            onTap: widget.onTap,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: LockedMapScrollPassthrough(
-                    child: FlutterMap(
-                      options: MapOptions(
-                        initialCenter: siteLocation,
-                        initialZoom: 13.0,
-                        interactionOptions: const InteractionOptions(
-                          flags: InteractiveFlag.none,
-                        ),
-                      ),
-                      children: [
-                        TileLayer(
-                          urlTemplate: ref.watch(mapTileUrlProvider),
-                          userAgentPackageName: 'app.submersion',
-                          maxZoom: ref.watch(mapTileMaxZoomProvider),
-                          tileProvider: TileCacheService.instance
-                              .tileProviderFor(
-                                urlTemplate: ref.watch(mapTileUrlProvider),
-                              ),
-                        ),
-                        const MapAttribution(),
-                      ],
+        onTap: widget.onTap,
+        semanticsLabel: semanticsLabel,
+        selected: widget.isSelected,
+        padding: EdgeInsets.zero,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: LockedMapScrollPassthrough(
+                child: LockedMapInteraction(
+                  builder: (locked) => FlutterMap(
+                    options: MapOptions(
+                      initialCenter: siteLocation,
+                      initialZoom: 13.0,
+                      interactionOptions: locked,
                     ),
+                    children: [
+                      const SubmersionMapLayers(overlays: MapOverlayScope.none),
+                      const MapAttribution(overlays: MapOverlayScope.none),
+                    ],
                   ),
                 ),
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: const [0.0, 0.3, 0.7, 1.0],
-                        colors: [
-                          Colors.black.withValues(alpha: 0.4),
-                          Colors.black.withValues(alpha: 0.5),
-                          Colors.black.withValues(alpha: 0.7),
-                          Colors.black.withValues(alpha: 0.85),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                buildContent(),
-              ],
+              ),
             ),
-          ),
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.0, 0.3, 0.7, 1.0],
+                    colors: [
+                      Colors.black.withValues(alpha: 0.4),
+                      Colors.black.withValues(alpha: 0.5),
+                      Colors.black.withValues(alpha: 0.7),
+                      Colors.black.withValues(alpha: 0.85),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            buildContent(),
+          ],
         ),
       );
     }
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    return EntityListItem(
       color: widget.isSelected
           ? colorScheme.primaryContainer.withValues(alpha: 0.5)
           : widget.isChecked
           ? colorScheme.primaryContainer.withValues(alpha: 0.3)
           : null,
-      child: Semantics(
-        button: true,
-        selected: widget.isSelected,
-        label: semanticsLabel,
-        child: InkWell(
-          onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: buildContent(),
-        ),
-      ),
+      onTap: widget.onTap,
+      semanticsLabel: semanticsLabel,
+      selected: widget.isSelected,
+      padding: EdgeInsets.zero,
+      child: buildContent(),
     );
   }
 }

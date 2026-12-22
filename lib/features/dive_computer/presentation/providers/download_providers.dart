@@ -8,6 +8,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/screen_awake.dart';
 
+import 'package:submersion/features/dive_computer/data/services/reparse_owner_settings.dart';
 import 'package:submersion/features/dive_computer/domain/services/reported_model_relabel.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
@@ -17,7 +18,7 @@ import 'package:submersion/features/dive_computer/data/services/parsed_dive_mapp
 import 'package:submersion/features/dive_computer/domain/entities/clock_sync.dart';
 import 'package:submersion/features/dive_computer/domain/entities/device_model.dart';
 import 'package:submersion/features/dive_computer/domain/entities/downloaded_dive.dart';
-import 'package:submersion/features/dive_computer/domain/services/first_sync_cutoff.dart';
+import 'package:submersion/features/dive_computer/domain/services/download_resume_point.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/discovery_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -29,6 +30,10 @@ import 'package:submersion/features/transmitters/presentation/providers/transmit
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
+import 'package:submersion/features/firmware/presentation/providers/firmware_recorder_provider.dart';
+import 'package:submersion/features/dive_computer/presentation/providers/sidemount_stand_in_providers.dart';
+
+part 'download_reparse_owner_settings.dart';
 
 /// Provider for the dive computer repository.
 final diveComputerRepositoryProvider = Provider<DiveComputerRepository>((ref) {
@@ -50,7 +55,12 @@ final diveImportServiceProvider = Provider<DiveImportService>((ref) {
         loadTransmitterMatcher(ref, diverId: diverId),
     omitUnusedOcGasesForImports: (diverId) =>
         loadOmitUnusedOcGasesForDownloads(ref, diverId: diverId),
+    trimTankPressureAtSurfacingForImports: (diverId) =>
+        loadTrimTankPressureAtSurfacingForDownloads(ref, diverId: diverId),
     tripForImports: ref.watch(importTripResolverProvider),
+    standInStoredFix: (computerId, diveId, setting) => ref
+        .read(sidemountStandInSweepProvider)
+        .applyToDive(computerId, diveId, setting),
   );
 });
 
@@ -155,6 +165,24 @@ Future<bool> loadOmitUnusedOcGasesForDownloads(
     fallbackNote: 'importing every gas',
   );
   return settings?.omitUnusedOcGases ?? false;
+}
+
+/// Whether an imported cylinder's end pressure, where it is derived from the
+/// cylinder's pressure series, is read at surfacing (issue #5000): the "Tank
+/// pressure at surfacing" setting of the diver the dives are imported for,
+/// read the same way as [loadDefaultTankPresetForDownloads]. On, the
+/// setting's default, when another diver's settings cannot be read.
+@visibleForTesting
+Future<bool> loadTrimTankPressureAtSurfacingForDownloads(
+  Ref ref, {
+  String? diverId,
+}) async {
+  final settings = await _importSettingsFor(
+    ref,
+    diverId,
+    fallbackNote: 'reading end pressures at surfacing',
+  );
+  return settings?.trimTankPressureAtSurfacing ?? true;
 }
 
 /// Whether [diverId] names a diver other than the active one (issue #2050).
@@ -330,16 +358,19 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
   /// the next one without rebuilding the notifier. Null means never
   /// (issue #1216).
   final bool Function(String? computerId)? _resolveClockSync;
+  final FirmwareReport? _reportFirmware;
 
   DownloadNotifier({
     required pigeon.DiveComputerService service,
     required DiveComputerRepository repository,
     bool Function()? trimTankPressureAtSurfacing,
     bool Function(String? computerId)? resolveClockSync,
+    FirmwareReport? reportFirmware,
   }) : _service = service,
        _repository = repository,
        _trimTankPressureAtSurfacing = trimTankPressureAtSurfacing,
        _resolveClockSync = resolveClockSync,
+       _reportFirmware = reportFirmware,
        super(const DownloadState());
 
   /// Set whether to download new dives only.
@@ -386,32 +417,22 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
       _downloadSubscription?.cancel();
       _downloadSubscription = _service.downloadEvents.listen(_onDownloadEvent);
 
-      // Determine fingerprint for incremental download. A stored fingerprint
-      // (from a completed prior download) always wins. With none stored, a
-      // first-sync cutoff is synthesized into a timestamp-floor fingerprint
-      // for Shearwater petrel-family devices (the fork treats an unmatched
-      // fingerprint as a timestamp floor; other backends never receive a
-      // synthesized value).
-      String? fingerprint;
-      if (state.newDivesOnly) {
-        fingerprint = _computer?.lastDiveFingerprint;
-        final cutoff = state.sinceCutoff;
-        final model = device.recognizedModel;
-        if (fingerprint == null &&
-            cutoff != null &&
-            supportsTimestampFingerprintFloor(
-              vendor: model?.manufacturer,
-              product: model?.model,
-            )) {
-          fingerprint = synthesizeShearwaterFingerprint(cutoff);
-        }
-      }
+      final model = device.recognizedModel;
+      final resume = resolveDownloadResumePoint(
+        computer: _computer,
+        newDivesOnly: state.newDivesOnly,
+        sinceCutoff: state.sinceCutoff,
+        vendor: model?.manufacturer,
+        product: model?.model,
+      );
+      _log.info(resume.logLine, category: LogCategory.libdc);
 
       final syncClock = _resolveClockSync?.call(computer?.id) ?? false;
       await _service.startDownload(
         device.toPigeon(),
-        fingerprint: fingerprint,
+        fingerprint: resume.fingerprint,
         syncClock: syncClock,
+        cutoff: resume.cutoff,
       );
     } catch (e, stackTrace) {
       _log.error(
@@ -576,7 +597,7 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
         firmwareVersion: firmwareVersion ?? computer.firmwareVersion,
         bluetoothAddress: address ?? computer.bluetoothAddress,
       );
-      await _repository.updateComputer(updated);
+      await _repository.updateComputer(updated, downloadStart: computer);
       // Nothing awaits this method: it is fired from the completion event so
       // the UI is not held behind a write. A startDownload for another
       // computer can therefore land while the write is in flight, and
@@ -585,6 +606,14 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
       // onto the wrong one. Only the call that still owns the field may
       // refresh it.
       if (identical(_computer, computer)) _computer = updated;
+      // Firmware history (issue #5104), after the registration's own update,
+      // which a failure here (logged below) never undoes.
+      final report = _reportFirmware;
+      if (report != null &&
+          firmwareVersion != null &&
+          updated.equipmentId != null) {
+        await report(updated, firmwareVersion, computer.firmwareVersion);
+      }
     } catch (e, stackTrace) {
       _log.error(
         'Device info persist failed for ${computer.displayName}',
@@ -644,6 +673,9 @@ class DownloadNotifier extends StateNotifier<DownloadState> {
     // Keep the screen-awake hold through the platform round trip -- the UI is
     // still on the download screen until it returns -- but release it in a
     // finally so a throwing cancel can't strand the hold.
+    // A cancel can still end in a "Download succeeded" line from the native
+    // side, so say here that the diver stopped it (issue #5820).
+    _log.info('Download cancelled by the diver', category: LogCategory.libdc);
     try {
       await _service.cancelDownload();
       state = state.copyWith(phase: DownloadPhase.cancelled);
@@ -690,6 +722,8 @@ final downloadNotifierProvider =
         // on the computers list applies to the very next download.
         resolveClockSync: (computerId) =>
             ref.read(clockSyncSettingsNotifierProvider).resolve(computerId),
+        // Firmware history for a reported version (issue #5104).
+        reportFirmware: ref.read(firmwareReportProvider),
       );
     });
 

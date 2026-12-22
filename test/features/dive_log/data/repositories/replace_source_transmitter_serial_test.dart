@@ -158,6 +158,45 @@ void main() {
     expect(byPressure[190.0]!.transmitterSerial, '76290');
   });
 
+  test('cylinders at order 0 that a relink stamped with the computer pair by '
+      'start pressure too', () async {
+    final diveId = await download(const [
+      TankData(index: 0, o2Percent: 21, startPressure: 190.0),
+      TankData(index: 1, o2Percent: 21, startPressure: 206.8),
+    ]);
+    // The same UDDF rows once a relink gave them the computer, still with
+    // no source index (issue #5151).
+    await (db.update(
+      db.diveTanks,
+    )..where((t) => t.diveId.equals(diveId))).write(
+      const DiveTanksCompanion(
+        sourceTankIndex: Value(null),
+        tankOrder: Value(0),
+      ),
+    );
+
+    await replaceWith(diveId, const [
+      TankData(
+        index: 0,
+        o2Percent: 21,
+        startPressure: 206.9,
+        transmitterSerial: '76287',
+      ),
+      TankData(
+        index: 1,
+        o2Percent: 21,
+        startPressure: 190.1,
+        transmitterSerial: '76290',
+      ),
+    ]);
+
+    final tanks = await tanksOf(diveId);
+    expect(tanks, hasLength(2), reason: 'no duplicate cylinder');
+    final byPressure = {for (final t in tanks) t.startPressure: t};
+    expect(byPressure[206.8]!.transmitterSerial, '76287');
+    expect(byPressure[190.0]!.transmitterSerial, '76290');
+  });
+
   test('a file cylinder whose pressure matches no reading keeps its order '
       'pairing and takes no serial', () async {
     final diveId = await download(const [

@@ -15,6 +15,7 @@ import 'package:submersion/core/database/tables/dive_plan_mission_tables.dart';
 import 'package:submersion/core/database/tables/dive_profile_tables.dart';
 import 'package:submersion/core/database/tables/dive_health_tables.dart';
 import 'package:submersion/core/database/tables/dive_tables.dart';
+import 'package:submersion/core/database/tables/diver_settings_tables.dart';
 import 'package:submersion/core/database/tables/diver_tables.dart';
 import 'package:submersion/core/database/tables/equipment_condition_tables.dart';
 import 'package:submersion/core/database/tables/document_tables.dart';
@@ -24,12 +25,17 @@ import 'package:submersion/core/database/tables/equipment_set_bundle_tables.dart
 import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/identification_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
+import 'package:submersion/core/database/tables/media_equipment_tables.dart';
+import 'package:submersion/core/database/tables/owner_link_tables.dart';
+import 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
 import 'package:submersion/core/database/tables/media_tables.dart';
 import 'package:submersion/core/database/tables/pre_dive_tables.dart';
 import 'package:submersion/core/database/tables/quality_tables.dart';
 import 'package:submersion/core/database/tables/insight_tables.dart';
+import 'package:submersion/core/database/tables/species_revamp_tables.dart';
 import 'package:submersion/core/database/tables/nearby_tables.dart';
+import 'package:submersion/core/database/tables/held_media_tables.dart';
 import 'package:submersion/core/database/tables/query_tables.dart';
 import 'package:submersion/core/database/tables/rule_tables.dart';
 import 'package:submersion/core/database/tables/safety_tables.dart';
@@ -39,6 +45,11 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
+import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
+import 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
+import 'package:submersion/core/database/tables/dive_center_price_tables.dart';
+import 'package:submersion/core/database/tables/buddy_group_tables.dart';
+import 'package:submersion/core/database/tables/trip_cost_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 import 'package:submersion/core/database/tables/weight_tables.dart';
 import 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -65,12 +76,17 @@ export 'package:submersion/core/database/tables/equipment_set_bundle_tables.dart
 export 'package:submersion/core/database/tables/equipment_tables.dart';
 export 'package:submersion/core/database/tables/identification_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
+export 'package:submersion/core/database/tables/media_equipment_tables.dart';
+export 'package:submersion/core/database/tables/owner_link_tables.dart';
+export 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
 export 'package:submersion/core/database/tables/media_tables.dart';
 export 'package:submersion/core/database/tables/pre_dive_tables.dart';
 export 'package:submersion/core/database/tables/quality_tables.dart';
 export 'package:submersion/core/database/tables/insight_tables.dart';
+export 'package:submersion/core/database/tables/species_revamp_tables.dart';
 export 'package:submersion/core/database/tables/nearby_tables.dart';
+export 'package:submersion/core/database/tables/held_media_tables.dart';
 export 'package:submersion/core/database/tables/query_tables.dart';
 export 'package:submersion/core/database/tables/rule_tables.dart';
 export 'package:submersion/core/database/tables/safety_tables.dart';
@@ -80,6 +96,11 @@ export 'package:submersion/core/database/tables/site_tables.dart';
 export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
+export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
+export 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
+export 'package:submersion/core/database/tables/dive_center_price_tables.dart';
+export 'package:submersion/core/database/tables/buddy_group_tables.dart';
+export 'package:submersion/core/database/tables/trip_cost_tables.dart';
 export 'package:submersion/core/database/tables/trip_tables.dart';
 export 'package:submersion/core/database/tables/weight_tables.dart';
 export 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -136,10 +157,18 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     MediaTags,
     // People tagged on photos and videos (v326, issue #1745)
     MediaPeople,
+    // Found divers not to be asked about (v462, issue #5887)
+    MediaDiverDismissals,
+    // Gear linked to photos and videos (v395, issue #5046)
+    MediaEquipment,
+    // The records a photo, video or document belongs to (v433, issue #5272)
+    MediaOwnerLinks,
+    DocumentOwnerLinks,
     PendingPhotoSuggestions,
     MediaRepairLog,
     MediaIdentificationRuns,
     MediaIdentifications,
+    MediaIdentificationCrops,
     MediaSmartAlbums,
     Settings,
     Buddies,
@@ -222,6 +251,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SyncPeerCursors,
     LocalPublishStates,
     NearbyPeers,
+    HeldMedia,
     // Maps & Visualization
     CachedRegions,
     // Notifications
@@ -232,6 +262,12 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LiveaboardDetailRecords,
     TripItineraryDays,
     TripDayWeather,
+    // A trip's site wish list (v409)
+    TripSiteWishes,
+    // The diver's site type to dive type mapping (v422, issue #2026)
+    SiteTypeDiveTypes,
+    // Trip cost lines (v414, issue #5286)
+    TripCosts,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -281,6 +317,13 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     CylinderConfigItems,
     // Rental gear memory (v221, issue #2075)
     DiveCenterGearNotes,
+    // Dive centre prices and tags (v414, issue #5286)
+    DiveCenterPrices,
+    DiveCenterTags,
+    // Buddy groups, their members and buddy tags (v451, issue #5814)
+    BuddyGroups,
+    BuddyGroupMembers,
+    BuddyTags,
     // Cylinder fill history (v228, issue #2334)
     CylinderFills,
     // Twin set pairings (v345, issue #4242)
@@ -301,6 +344,9 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SiteShares,
     // Insight observation dismissals (v265)
     InsightObservationDismissals,
+    // Species covers and ID practice (v383, issue #5027)
+    SpeciesCovers,
+    SpeciesPractice,
     // Certification currency (v271, issue #2267)
     CertificationCurrencyRules,
     CertificationCurrencyPrefs,
@@ -315,6 +361,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SharedLibraryMembers,
     SharedLibraryMemberships,
     SharedSiteStates,
+    // Shared library documents (v388, issue #4713)
+    SharedDocumentStates,
     SharedSiteSuggestions,
     SharedLibraryBackups,
     LibrarySiteNotes,
@@ -332,7 +380,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 379;
+  static const int currentSchemaVersion = 462;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -508,7 +556,72 @@ class AppDatabase extends _$AppDatabase {
   /// confirming the app's tags on every device. Peers below 378 are held
   /// until they update. Their own payloads still arrive here and decode
   /// cleanly: a missing column is null, the diver's own tag.
-  static const int minimumCompatibleSchemaVersion = 378;
+  ///
+  /// Raised 378 -> 381 by syncing marine life results (#4876): v381 gives
+  /// media_identification_runs and media_identifications their clocks and
+  /// adds media_identification_crops. A peer below 381 drops those keys and
+  /// moves its cursor past the changesets that carry them, so once it
+  /// upgraded it would never receive the results published before (nothing
+  /// triggers a full resync in normal use): the device that analysed
+  /// usually updates first. Held below the floor, it reads them all once it
+  /// updates. Its own payloads still arrive here and decode cleanly.
+  ///
+  /// Raised 381 -> 384 by gear on trip checklists (#4934): a v384 item with
+  /// an equipment link is done when that gear is packed for the trip, and
+  /// its own is_done column is ignored. A peer below 384 drops the link and
+  /// reads the stale is_done, so it shows packed gear as not packed, and a
+  /// tick there writes is_done without packing anything. Held below the
+  /// floor until it updates. Its own payloads still arrive here and decode
+  /// cleanly: a missing link is null, a plain item.
+  ///
+  /// Raised 384 -> 386 for derived course requirements: older readers treat
+  /// the new kinds as manually credited dives and discard the conditions.
+  /// Holding those readers also prevents them from publishing explicit nulls
+  /// for the discarded conditions after they upgrade.
+  ///
+  /// Raised 386 -> 398 by site-derived dive values (#5040): from v398 a
+  /// dive's altitude reads through to its site, so linking a site stores
+  /// none on the dive and the rung clears the copies older builds made. A
+  /// peer below 398 reads only the dive's own altitude, so it would show a
+  /// dive linked here with no altitude and replay its deco at sea level.
+  /// Held below the floor until it updates. Its own payloads still arrive
+  /// here, and the copies they carry are cleared after the apply.
+  ///
+  /// Raised 398 -> 402 by the time on a sighting (#5092): v402 adds the
+  /// synced column sightings.seen_at_seconds, where null is no time. A peer
+  /// below 402 drops the time. Once that peer upgrades, the column is null
+  /// there, and its next edit of the sighting publishes an explicit null,
+  /// which the merge applies as a real value (only an omitted key is
+  /// refilled from the local row), erasing the diver's time on every
+  /// device. Peers below 402 are held until they update. Their own payloads
+  /// still arrive here and decode cleanly: a missing time is null.
+  ///
+  /// Raised 402 -> 411 by the plan's printed runtime (#5240): v411 adds the
+  /// synced column dive_plans.summary_printed_runtime_minutes, which must
+  /// describe the plan's current summary_runtime_seconds. A reader below
+  /// 411 that edits a plan would publish a new runtime without it. Peers
+  /// below 411 are held until they update. Their own payloads still arrive
+  /// here: overlayOntoLocal clears the printed runtime when such a payload
+  /// changes the plan's runtime, so the lists round the total instead of
+  /// showing the old plan's figure.
+  ///
+  /// Raised 411 -> 433 by owner links (#5272): from v433 a photo, video or
+  /// document names its owners in media_owner_links and
+  /// document_owner_links, and its old single owner columns are null (but
+  /// for an owner a sync has not brought yet, #5719). A reader below 433
+  /// would see every such item as having no owner, and its orphan sweep
+  /// would delete them a day later and sync the deletions back. Peers below
+  /// 433 are held until they update. Their own payloads still arrive here:
+  /// the old columns keep their JSON keys, and a trigger turns what they
+  /// write into links (assertLegacyOwnerTriggers).
+  ///
+  /// Raised 433 -> 442 by trips without dates (#5287): from v442 a trip may
+  /// have no start or end date. A reader below 442 holds both columns as
+  /// NOT NULL, so it would reject such a row or fail to map it. Peers below
+  /// 442 are held until they update. Their own payloads still arrive here:
+  /// they always carry both dates. The same rung adds the synced
+  /// trip_checklist_items.due_offset_days, which older payloads omit.
+  static const int minimumCompatibleSchemaVersion = 442;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -1752,16 +1865,16 @@ class AppDatabase extends _$AppDatabase {
     374,
     // v375: media_identification_runs and media_identifications, what the
     // on-device model found on each photo (issue #4668). Tables with no
-    // hlc, never synced, so the floor does not move. Renumbered from 374,
-    // which main took for #4660.
+    // hlc then, not synced until v381, so the floor did not move.
+    // Renumbered from 374, which main took for #4660.
     375,
     // v376: video columns on media_identification_runs and
-    // media_identifications (issue #4675). Columns on tables that never
-    // sync, no backfill; the floor does not move.
+    // media_identifications (issue #4675). Columns on tables not synced
+    // until v381, no backfill; the floor did not move.
     376,
     // v377: media_identification_runs.scanned_ranges, the stretches of a
-    // video scanned (issue #4709). A column on a table that never syncs, no
-    // backfill; the floor does not move.
+    // video scanned (issue #4709). A column on a table not synced until
+    // v381, no backfill; the floor did not move.
     377,
     // v378: media_species.unconfirmed, created_sighting and created_species,
     // the marks on a tag the app applied (issue #4727). Synced columns, no
@@ -1770,6 +1883,324 @@ class AppDatabase extends _$AppDatabase {
     // v379: diver_settings visibility and colour of the three Avelo profile
     // lines (issue #4664). Additive and defaulted; the floor does not move.
     379,
+    // v380: a lone download stamped as combined gets its source back as
+    // primary, and a live series duplicating its source's own under another
+    // computer's label is demoted (issue #4847). Data only; the floor does
+    // not move.
+    380,
+    // v381: marine life results sync (issue #4876): clocks on both
+    // identification tables, a run's maker, run id and naming bars, the
+    // decision clock, and media_identification_crops. The floor rises to
+    // 381 (see minimumCompatibleSchemaVersion).
+    381,
+    // v382: dives.hand_set_fields, the computer-written values the diver set
+    // by hand, which a re-parse and a resync keep (issue #4909). Nullable,
+    // no backfill; the floor does not move.
+    382,
+    // v383: species_covers and species_practice, a diver's cover crop and
+    // ID practice boxes per species (issue #5027). Additive; the floor does
+    // not move.
+    383,
+    // v384: optional inventory link on trip checklist items (issue #4934).
+    // The floor rises to 384 (see minimumCompatibleSchemaVersion).
+    384,
+    // v385: optional bag assignment on packed trip gear, with its own clock
+    // (issue #4945). Nullable, no backfill; the floor does not move.
+    385,
+    // v386: the equipment and dive query for derived course requirements.
+    // New kinds require the sync floor to rise to 386.
+    386,
+    // v387: diver_settings.ccr_setpoint_switch_depth and
+    // dive_plans.setpoint_switch_off, the diver-wide CCR setpoint switch
+    // depth and a plan's no-switch flag (issue #3793). Additive and
+    // defaulted; the floor does not move.
+    387,
+    // v388: a dive site's address, contact details and opening hours
+    // (issue #5073). Nullable, no backfill; the floor does not move.
+    388,
+    // v389: diver_settings.profile_zoom_time_only, the profile chart's Time
+    // only zoom choice (issue #5069). Nullable, no backfill; the floor does
+    // not move. Numbered 389 because open work claims 388.
+    389,
+    // v393: the built-in BCD/wing inspection kind applies to wings (issue
+    // #5110). Built-in reference data never syncs; the floor does not move.
+    393,
+    // v394: tank_presets.rated_capacity_cuft, the rated capacity a copy of a
+    // built-in preset keeps (issue #800). Nullable; the floor does not move.
+    394,
+    // v395: media_equipment, gear items linked to photos and videos (issue
+    // #5046). A new synced table; the floor does not move.
+    395,
+    // v396: diver_settings.show_dive_country_flags, show_buddy_country_flags
+    // and show_trip_country_flags, seeded from show_country_flags (issue
+    // #5001). The floor does not move.
+    396,
+    // v397: equipment.seller_buddy_id and equipment.seller_dive_center_id,
+    // who sold a gear item (issue #5140). Nullable, no backfill; the floor
+    // does not move. Numbered 397 because open work claims 395.
+    397,
+    // v398 (issue #5040): a dive reads its site's altitude and water type;
+    // the copies linking a site made are cleared and an empty entry or exit
+    // method is filled from a site listing one. The floor rises to 398 (see
+    // minimumCompatibleSchemaVersion). Numbered 398 because main and open
+    // work hold 388 to 397.
+    398,
+    // v399: documents shared through a shared site library (issue #4713):
+    // documents.diver_id nullable (table rebuild), documents.
+    // shared_library_id, document_pages.library_file_id and the device-local
+    // shared_document_states. Library rows never travel by personal sync,
+    // so the floor does not move. Numbered 399 because main and open work
+    // hold 388 to 398.
+    399,
+    // v400: service_records.firmware_version, the version a firmware update
+    // installed (issue #5104). Nullable, no backfill; the floor does not
+    // move. Numbered 400 because main and open work hold 388 to 399.
+    400,
+    // v401: the device-local held_media table, for keeping media with no
+    // place away from older devices (issue #5122). Never synced, so the
+    // floor does not move. A build below it deletes such media. Numbered
+    // 401 because open work claims 397 to 400.
+    401,
+    // v402: sightings.seen_at_seconds, when in the dive a species was seen
+    // (issue #5092). Nullable, no backfill; the floor rises to 402.
+    // Numbered 402 when main held 400 and open work claimed up to 401;
+    // main has since landed 401 and 403 on either side of it.
+    402,
+    // v403: diver_settings.preferred_currency_codes, the currencies a diver
+    // lists first in the pickers (issue #4997). Nullable, no backfill; the
+    // floor does not move. Numbered 403 because main and open work hold 388
+    // to 402.
+    403,
+    // v404: divers.emergency_tag_share, the diver's emergency tag choices
+    // as JSON (issue #5060). Nullable, no backfill; the floor does not move.
+    404,
+    // v405: equipment.catalogue_id and equipment.catalogue_answers, an
+    // item's equipment catalogue link and answers (issue #5118). Nullable,
+    // no backfill; the floor does not move. Numbered 405: main holds 399 to
+    // 403 and open work claims 402 and 404.
+    405,
+    // v406: diver_settings visibility and colour of the trim profile line
+    // (issue #5098). Additive and defaulted; the floor does not move.
+    406,
+    // v407: dive_weights.side and weight_preset_entries.side, the side a
+    // weight is carried on, for the trim figure's roll (issue #5028).
+    // Nullable, null meaning both sides; no backfill, the floor does not move.
+    407,
+    // v408: diver_settings.equipment_detail_sections, the gear item page's
+    // card order and visibility (issue #4975). Additive nullable column, no
+    // backfill; the floor does not move. Numbered 408: main holds up to 406
+    // and open work claims 407.
+    408,
+    // v409: trip_site_wishes, the dive sites a diver wants to dive on a
+    // trip. A new synced entity; the floor does not move. Numbered 409:
+    // main holds 397 to 408 and open work claims 404.
+    409,
+    410,
+    // v411: dive_plans.summary_printed_runtime_minutes, the runtime a plan's
+    // own table prints, for the saved plans lists (issue #5240). Nullable,
+    // no backfill; the floor rises to 411. Numbered 411: main holds up to
+    // 409 and open work (#5291) claims 410.
+    411,
+    // v412: cylinder_config_items.transmitter_equipment_id, the Transmitter
+    // gear item on a saved cylinder (issue #5323). Nullable, no backfill; the
+    // floor does not move.
+    412,
+    // v413: diver_settings.show_dive_center_country_flags, seeded from
+    // show_country_flags (issue #5333). The floor does not move. Numbered
+    // 413 because open work (#5326) claims 412.
+    413,
+    // v414: dive centre prices, trip cost lines, dives.cost and
+    // cost_currency, dive_centers.prices_as_of, and centre tags (issue
+    // #5286). New tables and nullable or defaulted columns; the floor does
+    // not move. Numbered 414: open work claims 412 (#5326) and 413 (#5342).
+    414,
+    // v415: diver_settings.map_seamarks and map_noaa_charts, the chart
+    // overlay switches (issue #5356). Defaulted off, no backfill; the floor
+    // does not move. Numbered 415: main holds 413 and 414, and open work
+    // (#5326) claims 412.
+    415,
+    // v416: equipment_service_status.soonest_due_date, each item's earliest
+    // dated service clock, for the "due within N days" filter (issue #1713).
+    // A local cache column, nullable, no backfill; the floor does not move.
+    416,
+    // v417: media.dive_center_id and its index, a dive center's own photos
+    // (issue #1744). Nullable, no backfill; the floor does not move.
+    // Numbered 417: main holds 416.
+    417,
+    // v418: dive_tanks.hand_set_fields (issue #5057), cylinder values the
+    // diver set by hand. Nullable, no backfill; the floor does not move.
+    418,
+    // v419: a source's duration that still holds a bottom time becomes the
+    // runtime its entry and exit span (issue #5325). Data only; the floor
+    // does not move. Numbered 419: open work (#5403, #5417) claims 418.
+    419,
+    // v420: diver_settings.dive_type_order, each diver's own order of dive
+    // types (issue #5418). Additive nullable column, no backfill; the floor
+    // does not move. Numbered 420: main holds 419 and open work claims 418.
+    420,
+    // v421: media.trip_id, a photo's home on a trip when it belongs to no
+    // dive (issue #1746). Nullable, no backfill; the floor does not move.
+    // Numbered 421: main holds 418 to 420.
+    421,
+    // v422 (issue #2026): site_type_dive_types, the diver's edits to which
+    // dive types a site type adds, and dive_sites.dive_type_ids, a site's
+    // own list. A new synced table and a nullable column, no backfill; the
+    // floor does not move. Numbered 422: main holds 421.
+    422,
+    // v423: cover_media_id on dive_sites, dives and trips, the photo a diver
+    // chose to stand for the record (issue #2023). Nullable, no backfill;
+    // the floor does not move. Numbered 423: main holds 422.
+    423,
+    // v424: diver_settings gains a fresh and a brackish visibility scale
+    // (issue #5212). Nullable columns, no backfill; the floor does not move.
+    // Numbered 424: main holds 423.
+    424,
+    // v425: dives.swell_min_meters / swell_max_meters, a swell band picked
+    // instead of a height (issue #5197). Nullable, no backfill; the floor
+    // does not move. Numbered 425: main holds 424.
+    425,
+    // v426: dive_computers' sidemount stand-in setting (issue #5484).
+    // Additive columns defaulting to off, no backfill; the floor does not
+    // move. Numbered 426: main holds 422 to 425.
+    426,
+    // v427: dive_plan_tanks.diluent_also_bailout, a plan's diluent cylinder
+    // that is also the bailout (issue #5499). Additive, defaulting to off, no
+    // backfill; the floor does not move. Numbered 427: main holds 426.
+    427,
+    // v428: dive_plans.annotations_json, notes pinned to points of a plan's
+    // profile (issue #3533). Additive and nullable, no backfill; the floor
+    // does not move. Numbered 428: main holds 426.
+    428,
+    // v429: saved searches the old Refine gas chips made become the dive's
+    // gas class (issue #5510). Data only; the floor does not move. Numbered
+    // 429: open work claims 427 and 428.
+    429,
+    // v430: a cylinder name that is only its transmitter's label is cleared
+    // (issue #5353). Data only, repeated after each inbound sync apply; the
+    // floor does not move. Numbered 430: main holds 429, and open work
+    // (#5419, #5506) claims 427 and 428.
+    430,
+    // v432: dives.removed_cylinders, the cylinders the diver removed, so a
+    // resync or re-parse does not add them back (issue #5520). Nullable, no
+    // backfill; the floor does not move. Numbered 432: open work (#5419,
+    // #5536) claims 431.
+    432,
+    // v433: media_owner_links and document_owner_links; every single owner
+    // column on media and documents moves into them (issue #5272). The
+    // floor rises to 433. Numbered 433: open work claimed 430 to 432; main left 433 for it.
+    433,
+    // v434: diver_settings.suggest_regulator_from_last_dive, whether a
+    // chosen cylinder size fills in its last regulator (issue #5569).
+    // Defaulted on, no backfill; the floor does not move. Numbered 434: open
+    // work claims 431 (#5419, #5536) and 433 (#5570).
+    434,
+    // v436: the switches that only declare the gas a dive starts on, which
+    // a file import stored at the first sample, are removed (issue #5582).
+    // Data only, so the floor does not move. Numbered 436: open work claims
+    // 431 (#5419) and 435 (#5536).
+    436,
+    // v437: dives.exposure_protection (issue #5144). A nullable column an
+    // older peer omits, so the floor does not move. Numbered 437: main
+    // holds 436 and open work (#5536) claims 435.
+    437,
+    // v438: certifications.is_archived, a card kept as a record that no
+    // longer warns or counts (issue #5601). Defaulted off, no backfill; the
+    // floor does not move. Numbered 438: main holds 437 and 439
+    // and left 438 for this change.
+    438,
+    // v439: dive_derived_metrics.in_water_temp_c, the water temperature a
+    // dive was spent in, which the Warmest dive record ranks by (issue
+    // #5579), and profile_min_temp_c, which the Coldest dive record falls
+    // back to (issue #5663). A device-local cache the sweep refills, so the floor does not
+    // move. Numbered 439: open work claims 437 (#5639) and 438 (#5647).
+    439,
+    // v440: a trip's own visibility scale (issue #5543). Nullable columns an
+    // older peer omits, so the floor does not move. Numbered 440: main holds
+    // 439 and open work claims 438 (#5647).
+    440,
+    // v441: dives.weather_conditions (issue #5578). A nullable column an
+    // older peer omits, so the floor does not move. Numbered 441: main holds
+    // 440 and open work claims 438 (#5647).
+    441,
+    // v442: trips without dates (issue #5287): nullable trip dates (a
+    // rebuild) and trip_checklist_items.due_offset_days. Raises the floor.
+    // Numbered 442: main holds 441 (#5578) and open work (#5647) claims 438.
+    442,
+    // v443: a logged dive starts at its entry time where the two disagreed
+    // on the same day (issue #5702). Data only, rewritten alike by every
+    // device, so the floor does not move. Numbered 443: main holds 442
+    // (#5677).
+    443,
+    // v445: notes a Diving Log import stored as RTF become plain text
+    // (issue #5754), each published as an edit. Data only; the floor does
+    // not move. Numbered 445: open work (#5737, #5738) claims 444.
+    445,
+    // v446: dive_plans.overhead_json, the overhead (cave) settings of an
+    // open-circuit plan (issue #5534). Additive and nullable, no backfill;
+    // the floor does not move. Renumbered from 444, which main passed while
+    // this was open: a database at 445 would never run a rung below it.
+    // Numbered 446: main holds 445 (#5754).
+    446,
+    // v447: buddies.name_suffix, an optional label shown after a buddy's
+    // name to tell same-named buddies apart (issue #5795). Additive and
+    // nullable, no backfill; the floor does not move.
+    447,
+    // v451: buddy groups, their members, buddy tags, tags.applies_to_buddies
+    // and diver_settings.buddy_list_group_by (issue #5814). New tables and
+    // nullable or defaulted columns; the floor does not move. Numbered 451:
+    // main holds 447 (#5795), and open #5738, #5846 and #5850 claim 448 to
+    // 450.
+    451,
+    // v452: diver_settings.dive_role_order, each diver's own order of dive
+    // roles (issue #5581). Additive nullable column, no backfill; the floor
+    // does not move. Renumbered from 437 and then 448 as main moved past
+    // them while this was open: a database past a rung never runs it.
+    // Numbered 452: main holds 451 (#5814), and open #5738, #5846 and
+    // #5850 claim 448 to 450.
+    452,
+    // v453: service_records.service_time_minutes, a service's optional
+    // wall-clock time of day (issue #5851). Additive and nullable, no
+    // backfill; the floor does not move. Renumbered from 452 when main took
+    // it (#5581): a database past a rung never runs it.
+    453,
+    // v454: certifications.credential_card_numbers (issue #5734). A nullable
+    // column an older peer omits, so the floor does not move. Renumbered
+    // from 444, 447, 448 and 452 as main passed them; 454 was held for it
+    // while main took 456 and 457, so a database already at 456 or 457 gets
+    // the column from the beforeOpen backstop.
+    454,
+    // v456: diver_settings.marine_life_naming_level, its own sync clock and
+    // the mark of a level carried over from an old preference (issue #5844).
+    // Nullable, no backfill; the floor does not move. Numbered 456: main
+    // holds 453 (#5851), and open #5737 claims 454 and #5738 and #5850 455.
+    456,
+    // v457: connected_accounts.provider_account_id, the provider's own id
+    // for the account a row signed in to (a Dropbox account_id). Additive
+    // and nullable, so the floor does not move. Renumbered from 450, 453 and
+    // then 455 as main passed them (#5836, #5853, #5844) while this was
+    // open; numbered 457: open #5737 claims 454 and #5738 455.
+    457,
+    // v458: diver_settings.dive_detail_order_customised, whether the diver
+    // arranged the Dive Details cards (issue #5940). Not null, default
+    // false, no backfill; the floor does not move. Numbered 458: main holds
+    // 457, and open #5737 claims 454 and #5738 455.
+    458,
+    // v459: VDST's own course list (issue #5735). more_agencies_refresher
+    // loses 'vdst', which has its own vdst_refresher now, and the specialty
+    // currency rules gain VDST's rebreather, cavern and decompression
+    // courses. Built-in rules' scopes, rewritten alike by every device, so
+    // the floor does not move. Renumbered from 455 and then 458 as main
+    // passed them (#5844, #5850, #5940): a database past a rung never runs
+    // it.
+    459,
+    // v460: courses.cost and courses.cost_currency (issue #5912). Nullable
+    // columns an older peer omits, so the floor does not move.
+    460,
+    // v462: media_diver_dismissals, found divers not to be asked about
+    // (issue #5887). A new synced table; the floor does not move.
+    // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,
+    // #5735); numbered 462: open #5962 claims 460 and #5975 461.
+    462,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

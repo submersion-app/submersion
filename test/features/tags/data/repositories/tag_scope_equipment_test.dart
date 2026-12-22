@@ -150,6 +150,8 @@ void main() {
       TagScope.equipment: 2,
       TagScope.media: 0,
       TagScope.documents: 0,
+      TagScope.centers: 0,
+      TagScope.buddies: 0,
     });
 
     final stat = (await repository.getTagStatistics()).singleWhere(
@@ -185,6 +187,8 @@ void main() {
       TagScope.equipment: 2,
       TagScope.media: 0,
       TagScope.documents: 0,
+      TagScope.centers: 0,
+      TagScope.buddies: 0,
     });
   });
 

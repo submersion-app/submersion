@@ -1,16 +1,22 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/providers/visibility_input_mode_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_input.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/visibility_scale_line.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/services/trip_visibility_scale.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -88,11 +94,12 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
   }
 
   /// The measured distance in the diver's unit, or nothing when the dive
-  /// has none. No decimals, as the dive form shows it.
+  /// has none. At the precision the dive's displays use, so a stored 0.5 m
+  /// reopens as "0.5" rather than "1" (issue #5214).
   String _format(StoredVisibility value) {
     final meters = value.meters;
     if (meters == null) return '';
-    return formatFixedForInput(_units.convertDepth(meters), 0);
+    return _units.visibilityInputText(meters);
   }
 
   /// The number the row shows for a distance of [meters].
@@ -197,32 +204,81 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
       _bound?.resync();
     });
     final units = ref.watch(unitFormatterProvider);
-    final scale = ref.watch(settingsProvider.select((s) => s.visibilityScale));
+    final scales = ref.watch(
+      settingsProvider.select((s) => s.visibilityScales),
+    );
+    final presets = ref.watch(settingsProvider.select(diverVisibilityPresets));
     final session = widget.session;
     return ListenableBuilder(
       listenable: session,
-      builder: (context, _) {
-        final value = session.valueOf(diveVisibilityField);
-        final range = value.range;
-        // The chip whose range the sitting holds. A range stored under
-        // another scale matches none, and shows as the caption instead.
-        final band = range == null ? null : scale.bandMatching(range);
-        return VisibilityInput(
-          mode: _mode,
-          onModeChanged: _setMode,
-          controller: _binding.controller,
-          depthSymbol: units.depthSymbol,
-          inputValidator: numberValidator(context, allowNegative: false),
-          // The binding listens to the controller itself.
-          onPreciseChanged: (_) {},
-          band: band,
-          onBandChanged: (picked) => session.set(
-            diveVisibilityField,
-            visibilityForBand(picked, scale),
-          ),
-          caption: _caption(value, band, scale, units),
-        );
-      },
+      // A Consumer, so the trip's scale is watched in a build of its own
+      // rather than from this builder callback (issue #2367's trap).
+      builder: (context, _) => Consumer(
+        builder: (context, ref, _) {
+          // The trip the sitting holds lends its scale (issue #5543), else
+          // the water type the sitting holds, else its site's (issue #5212):
+          // the chips stand for bands on that scale.
+          final trip = session.valueOf(diveTripField);
+          // Until the stored trip and its parent are read, the picked trip's
+          // own scale stands in, so a chip tapped right after picking a trip
+          // already saves that trip's metres.
+          final read = trip == null
+              ? null
+              : ref.watch(tripScaleResolutionProvider(trip.id));
+          final fromTrip = (trip == null || read == null)
+              ? null
+              : read.hasValue
+              ? read.value
+              : _pickedTripScale(trip);
+          final waterType =
+              session.valueOf(diveWaterTypeField) ??
+              session.valueOf(diveSiteField)?.waterType;
+          final scale = effectiveVisibilityScale(
+            diverScales: scales,
+            waterType: waterType,
+            tripScale: fromTrip?.scale,
+          );
+          final value = session.valueOf(diveVisibilityField);
+          final range = value.range;
+          // The chip whose range the sitting holds. A range stored under
+          // another scale matches none, and shows as the caption instead.
+          final band = range == null ? null : scale.bandMatching(range);
+          return VisibilityInput(
+            mode: _mode,
+            onModeChanged: _setMode,
+            controller: _binding.controller,
+            depthSymbol: units.depthSymbol,
+            inputValidator: numberValidator(context, allowNegative: false),
+            // The binding listens to the controller itself.
+            onPreciseChanged: (_) {},
+            band: band,
+            onBandChanged: (picked) => session.set(
+              diveVisibilityField,
+              visibilityForBand(picked, scale),
+            ),
+            caption: _caption(value, band, scale, units),
+            scaleLine: visibilityScaleLine(
+              context.l10n,
+              fromTrip: fromTrip,
+              ownPreset: diverVisibilityPreset(presets, waterType),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// The resolution [trip] lends from its own fields, or null: stands in
+  /// while [tripScaleResolutionProvider] reads the stored trip.
+  static TripScaleResolution? _pickedTripScale(Trip trip) {
+    final scale = trip.visibilityScale;
+    final preset = trip.visibilityScalePreset;
+    if (scale == null || preset == null) return null;
+    return (
+      scale: scale,
+      preset: preset,
+      source: VisibilityScaleSource.trip,
+      tripName: trip.name,
     );
   }
 }

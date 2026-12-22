@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:submersion/core/constants/o2_cell_unit.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
+import 'package:submersion/core/constants/profile_zoom_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -107,6 +108,14 @@ class ProfileLegendState {
   final bool showAveloGasRemaining;
   final bool showComputerRmv;
 
+  /// The trim line (issue #5098), the angle the computer logged. Seeds from
+  /// its persisted default.
+  final bool showTrim;
+
+  /// The deco zone line and its entry marker (issue #5275). Seeds from its
+  /// persisted default; the planner's graph follows it too.
+  final bool showDecoZone;
+
   // Per-metric data source preferences (session overrides).
   // The ceiling line has no source toggle: every import path stores only the
   // computer's stepped stop depth in `ceiling`, so a "computer" ceiling line
@@ -136,6 +145,17 @@ class ProfileLegendState {
   /// [AppSettings.profileMetricsFollowViewport]; this is a rendering mode, not
   /// a series toggle, so it is excluded from [activeSecondaryCount].
   final bool metricsFollowViewport;
+
+  /// Whether zooming scales the time axis alone, keeping the whole depth range
+  /// (issue #5069). Seeds from [AppSettings.profileZoomTimeOnly]; with
+  /// [metricsFollowViewport] it makes up this session's [zoomMode].
+  final bool zoomTimeOnly;
+
+  /// This session's Zoom choice, read from the two flags.
+  ProfileZoomMode get zoomMode => ProfileZoomMode.fromFlags(
+    timeOnly: zoomTimeOnly,
+    followViewport: metricsFollowViewport,
+  );
 
   /// Whether the fullscreen profile's cursor tooltip follows the mouse
   /// (or playback position) versus staying docked in a fixed corner. The
@@ -183,6 +203,8 @@ class ProfileLegendState {
     this.showAveloBuoyancy = false,
     this.showAveloGasRemaining = false,
     this.showComputerRmv = false,
+    this.showTrim = false,
+    this.showDecoZone = false,
     this.counterdiffusionShowAll = false,
     this.showGtr = false,
     // Same per-metric default as AppSettings (#1859); build() seeds from
@@ -205,6 +227,7 @@ class ProfileLegendState {
       'display': false,
     },
     this.metricsFollowViewport = false,
+    this.zoomTimeOnly = false,
     this.tooltipFollowsCursor = true,
   });
 
@@ -240,6 +263,8 @@ class ProfileLegendState {
     if (showAveloBuoyancy) count++;
     if (showAveloGasRemaining) count++;
     if (showComputerRmv) count++;
+    if (showTrim) count++;
+    if (showDecoZone) count++;
     if (showGtr) count++;
     count += showTankPressure.values.where((v) => v).length;
     return count;
@@ -294,6 +319,8 @@ class ProfileLegendState {
     bool? showAveloBuoyancy,
     bool? showAveloGasRemaining,
     bool? showComputerRmv,
+    bool? showTrim,
+    bool? showDecoZone,
     bool? counterdiffusionShowAll,
     bool? showGtr,
     MetricDataSource? ndlSource,
@@ -305,6 +332,7 @@ class ProfileLegendState {
     bool? showGas,
     Map<String, bool>? sectionExpanded,
     bool? metricsFollowViewport,
+    bool? zoomTimeOnly,
     bool? tooltipFollowsCursor,
   }) {
     return ProfileLegendState(
@@ -349,6 +377,8 @@ class ProfileLegendState {
       showAveloGasRemaining:
           showAveloGasRemaining ?? this.showAveloGasRemaining,
       showComputerRmv: showComputerRmv ?? this.showComputerRmv,
+      showTrim: showTrim ?? this.showTrim,
+      showDecoZone: showDecoZone ?? this.showDecoZone,
       counterdiffusionShowAll:
           counterdiffusionShowAll ?? this.counterdiffusionShowAll,
       showGtr: showGtr ?? this.showGtr,
@@ -362,6 +392,7 @@ class ProfileLegendState {
       sectionExpanded: sectionExpanded ?? this.sectionExpanded,
       metricsFollowViewport:
           metricsFollowViewport ?? this.metricsFollowViewport,
+      zoomTimeOnly: zoomTimeOnly ?? this.zoomTimeOnly,
       tooltipFollowsCursor: tooltipFollowsCursor ?? this.tooltipFollowsCursor,
     );
   }
@@ -409,6 +440,8 @@ class ProfileLegendState {
           showAveloBuoyancy == other.showAveloBuoyancy &&
           showAveloGasRemaining == other.showAveloGasRemaining &&
           showComputerRmv == other.showComputerRmv &&
+          showTrim == other.showTrim &&
+          showDecoZone == other.showDecoZone &&
           counterdiffusionShowAll == other.counterdiffusionShowAll &&
           showGtr == other.showGtr &&
           ndlSource == other.ndlSource &&
@@ -419,6 +452,7 @@ class ProfileLegendState {
           mapEquals(showTankPressure, other.showTankPressure) &&
           showGas == other.showGas &&
           metricsFollowViewport == other.metricsFollowViewport &&
+          zoomTimeOnly == other.zoomTimeOnly &&
           tooltipFollowsCursor == other.tooltipFollowsCursor &&
           mapEquals(sectionExpanded, other.sectionExpanded);
 
@@ -463,17 +497,24 @@ class ProfileLegendState {
     showAveloBuoyancy,
     showAveloGasRemaining,
     showComputerRmv,
+    showTrim,
+    showDecoZone,
     showGtr,
     ndlSource,
     ttsSource,
     cnsSource,
     decoStopSource,
     gtrSource,
-    ...showTankPressure.entries,
+    Object.hashAllUnordered(
+      showTankPressure.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
     showGas,
     metricsFollowViewport,
+    zoomTimeOnly,
     tooltipFollowsCursor,
-    ...sectionExpanded.entries,
+    Object.hashAllUnordered(
+      sectionExpanded.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
   ]);
 }
 
@@ -518,6 +559,8 @@ class ProfileLegend extends _$ProfileLegend {
           defaultShowAveloBuoyancy: s.defaultShowAveloBuoyancy,
           defaultShowAveloGasRemaining: s.defaultShowAveloGasRemaining,
           defaultShowComputerRmv: s.defaultShowComputerRmv,
+          defaultShowTrim: s.defaultShowTrim,
+          defaultShowDecoZone: s.defaultShowDecoZone,
           showNdlOnProfile: s.showNdlOnProfile,
           defaultShowPpO2: s.defaultShowPpO2,
           defaultShowPpN2: s.defaultShowPpN2,
@@ -536,6 +579,7 @@ class ProfileLegend extends _$ProfileLegend {
           defaultCnsSource: s.defaultCnsSource,
           defaultDecoStopSource: s.defaultDecoStopSource,
           profileMetricsFollowViewport: s.profileMetricsFollowViewport,
+          profileZoomTimeOnly: s.profileZoomTimeOnly,
         ),
       ),
     );
@@ -577,6 +621,8 @@ class ProfileLegend extends _$ProfileLegend {
       showAveloBuoyancy: settings.defaultShowAveloBuoyancy,
       showAveloGasRemaining: settings.defaultShowAveloGasRemaining,
       showComputerRmv: settings.defaultShowComputerRmv,
+      showTrim: settings.defaultShowTrim,
+      showDecoZone: settings.defaultShowDecoZone,
       counterdiffusionShowAll: ref
           .read(settingsProvider)
           .counterdiffusionShowAll,
@@ -599,13 +645,25 @@ class ProfileLegend extends _$ProfileLegend {
       decoStopSource: settings.defaultDecoStopSource,
       gtrSource: settings.defaultGtrSource,
       metricsFollowViewport: settings.profileMetricsFollowViewport,
+      zoomTimeOnly: settings.profileZoomTimeOnly,
     );
   }
 
-  /// Flip the overlay scaling mode for this chart session only, leaving the
-  /// saved default untouched.
-  void toggleMetricsFollowViewport() {
-    state = state.copyWith(metricsFollowViewport: !state.metricsFollowViewport);
+  /// Choose what zooming scales for this chart session only, leaving the
+  /// saved default untouched. Time only keeps the viewport flag, so going
+  /// back to a both-axes mode restores it.
+  void setZoomMode(ProfileZoomMode mode) {
+    state = switch (mode) {
+      ProfileZoomMode.timeOnly => state.copyWith(zoomTimeOnly: true),
+      ProfileZoomMode.keepOverlaysInView => state.copyWith(
+        zoomTimeOnly: false,
+        metricsFollowViewport: true,
+      ),
+      ProfileZoomMode.magnifyOverlays => state.copyWith(
+        zoomTimeOnly: false,
+        metricsFollowViewport: false,
+      ),
+    };
   }
 
   /// Flip the fullscreen tooltip between cursor-following and a fixed,
@@ -614,21 +672,65 @@ class ProfileLegend extends _$ProfileLegend {
     state = state.copyWith(tooltipFollowsCursor: !state.tooltipFollowsCursor);
   }
 
-  /// Set the right axis metric for this session (also un-hides it)
+  /// Set the right axis metric for this session (also un-hides it), and turn
+  /// its line on: the axis only shows a metric whose line is drawn (#5012).
   void setRightAxisMetric(ProfileRightAxisMetric? metric) {
     if (metric == null) {
       state = state.copyWith(clearRightAxisMetric: true);
     } else {
-      state = state.copyWith(rightAxisMetric: metric, rightAxisHidden: false);
+      state = _withLineOn(
+        state.copyWith(rightAxisMetric: metric, rightAxisHidden: false),
+        metric,
+      );
     }
   }
+
+  /// [s] with [metric]'s line toggled on. Pressure shows every tank, since
+  /// a tank the diver hid would keep the axis off pressure. O2 cells switch
+  /// to millivolts for this session, the unit their axis is in.
+  static ProfileLegendState _withLineOn(
+    ProfileLegendState s,
+    ProfileRightAxisMetric metric,
+  ) => switch (metric) {
+    ProfileRightAxisMetric.temperature => s.copyWith(showTemperature: true),
+    ProfileRightAxisMetric.pressure => s.copyWith(
+      showPressure: true,
+      showTankPressure: const {},
+    ),
+    ProfileRightAxisMetric.heartRate => s.copyWith(showHeartRate: true),
+    ProfileRightAxisMetric.sac => s.copyWith(showSac: true),
+    ProfileRightAxisMetric.ascentRate => s.copyWith(showAscentRateLine: true),
+    ProfileRightAxisMetric.ndl => s.copyWith(showNdl: true),
+    ProfileRightAxisMetric.ppO2 => s.copyWith(showPpO2: true),
+    ProfileRightAxisMetric.ppN2 => s.copyWith(showPpN2: true),
+    ProfileRightAxisMetric.ppHe => s.copyWith(showPpHe: true),
+    ProfileRightAxisMetric.gasDensity => s.copyWith(showDensity: true),
+    ProfileRightAxisMetric.gf => s.copyWith(showGf: true),
+    ProfileRightAxisMetric.surfaceGf => s.copyWith(showSurfaceGf: true),
+    ProfileRightAxisMetric.meanDepth => s.copyWith(showMeanDepth: true),
+    ProfileRightAxisMetric.tts => s.copyWith(showTts: true),
+    ProfileRightAxisMetric.cns => s.copyWith(showCns: true),
+    ProfileRightAxisMetric.otu => s.copyWith(showOtu: true),
+    ProfileRightAxisMetric.o2CellMv => s.copyWith(
+      showO2Cells: true,
+      o2CellUnit: O2CellUnit.millivolts,
+    ),
+    ProfileRightAxisMetric.gtr => s.copyWith(showGtr: true),
+    ProfileRightAxisMetric.buoyancy => s.copyWith(showBuoyancy: true),
+    ProfileRightAxisMetric.aveloBuoyancy => s.copyWith(showAveloBuoyancy: true),
+    ProfileRightAxisMetric.aveloGasRemaining => s.copyWith(
+      showAveloGasRemaining: true,
+    ),
+    ProfileRightAxisMetric.computerRmv => s.copyWith(showComputerRmv: true),
+    ProfileRightAxisMetric.trim => s.copyWith(showTrim: true),
+  };
 
   /// Explicitly hide the right axis ("None" selection)
   void hideRightAxis() {
     state = state.copyWith(rightAxisHidden: true, clearRightAxisMetric: true);
   }
 
-  /// Get the effective right axis metric (session override or settings default).
+  /// The preferred right axis metric (session override or settings default).
   /// Returns null when the user has explicitly chosen "None".
   ProfileRightAxisMetric? getEffectiveRightAxisMetric() =>
       effectiveRightAxisMetricOf(
@@ -809,6 +911,14 @@ class ProfileLegend extends _$ProfileLegend {
     state = state.copyWith(showComputerRmv: !state.showComputerRmv);
   }
 
+  void toggleTrim() {
+    state = state.copyWith(showTrim: !state.showTrim);
+  }
+
+  void toggleDecoZone() {
+    state = state.copyWith(showDecoZone: !state.showDecoZone);
+  }
+
   void setCounterdiffusionShowAll(bool showAll) {
     state = state.copyWith(counterdiffusionShowAll: showAll);
   }
@@ -874,10 +984,10 @@ class ProfileLegend extends _$ProfileLegend {
   }
 }
 
-/// The right-axis metric [state] shows: none when the diver hid the axis,
-/// else the session's pick, else [defaultMetric] from settings. Shared by
-/// the chart and by the surfaces that decide whether a metric's data must
-/// be computed for the axis (#4593).
+/// The right-axis metric [state] prefers: none when the diver hid the axis,
+/// else the session's pick, else [defaultMetric] from settings. The chart
+/// shows it only while its line is drawn, and otherwise moves the axis to a
+/// line that is (#5012).
 ProfileRightAxisMetric? effectiveRightAxisMetricOf(
   ProfileLegendState state,
   ProfileRightAxisMetric defaultMetric,

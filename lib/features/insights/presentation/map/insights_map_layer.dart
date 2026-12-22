@@ -1,0 +1,40 @@
+import 'package:flutter/widgets.dart';
+
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+/// The sections of the Insights map's layers panel.
+enum InsightsMapLayerGroup { yourDives }
+
+/// One layer of the Insights map (issue #5871).
+///
+/// A layer owns everything about itself: how it draws, what its legend
+/// says and which options it offers. The page, the layers panel and the
+/// legend read layers from the catalogue and never name one, so adding a
+/// layer means adding one of these and nothing else.
+///
+/// The builders take no `WidgetRef`: each returns a widget that watches its
+/// own providers, so a layer that is off fetches nothing.
+abstract class InsightsMapLayer {
+  const InsightsMapLayer();
+
+  /// Stable id, used for the on/off state and for widget keys.
+  String get id;
+
+  InsightsMapLayerGroup get group;
+
+  bool get onByDefault;
+
+  /// Lower draws underneath.
+  int get drawOrder;
+
+  String title(AppLocalizations l10n);
+
+  /// A flutter_map child.
+  Widget buildMapLayer(BuildContext context);
+
+  /// Rows shown under the layer's switch while it is on.
+  Widget? buildOptions(BuildContext context) => null;
+
+  /// The layer's block in the legend.
+  Widget? buildLegend(BuildContext context) => null;
+}

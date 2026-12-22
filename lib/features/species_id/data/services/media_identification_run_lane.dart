@@ -14,6 +14,7 @@ extension RunLane on MediaIdentificationService {
     GeoPoint? location,
     required Future<IdentificationImage?> Function(MediaItem) resolveImage,
     required Future<VideoFileReader?> Function(MediaItem) resolveVideo,
+    bool fresh = false,
   }) {
     if (_disposed) return Future.value(RunItemOutcome.skipped);
     final job = _Job(
@@ -24,13 +25,36 @@ extension RunLane on MediaIdentificationService {
       true,
       resolveImage,
       resolveVideo,
+      false,
+      fresh,
     );
     // Joins only a run's own job: a viewer's scan of the same video may be
     // stopped when the diver leaves it, so the run queues its own, which
     // carries on from wherever the viewer's stopped.
+    // A fresh one (issue #4825) starts over after it instead.
     final running = _running;
-    if (running != null && running.fromRun && running.item.id == item.id) {
+    if (!fresh &&
+        running != null &&
+        running.fromRun &&
+        running.item.id == item.id) {
       return running.done.future.then((_) => running.outcome);
+    }
+    // A scan carried on in the background is taken over (issue #5334),
+    // with the run's own way to reach the video and none of the holds a
+    // background scan waits for: one running stops after its chunk and the
+    // run's job carries on from the stored stretches; one waiting gives up
+    // its place. Cancelling the run hands the scan back.
+    if (!fresh) {
+      if (running != null && running.carryOn && running.item.id == item.id) {
+        running.cancelled = true;
+        job
+          ..wasCarriedOn = true
+          ..carriedOnLocation = running.location;
+      } else if (_takeOverCarryOn(item.id) case final taken?) {
+        job
+          ..wasCarriedOn = true
+          ..carriedOnLocation = taken.location;
+      }
     }
     final replaced = _runWaiting.remove(item.id);
     if (replaced != null) {
@@ -51,7 +75,9 @@ extension RunLane on MediaIdentificationService {
     if (job != null) {
       job.outcome = RunItemOutcome.skipped;
       job.done.complete();
+      if (job.wasCarriedOn) _carryOnAgain(job);
       _changed();
+      _pump();
       return true;
     }
     final running = _running;
@@ -103,7 +129,34 @@ class _Job {
     this.fromRun = false,
     this.resolveImage,
     this.resolveVideo,
+    this.byHand = false,
+    this.fresh = false,
   ]) : done = done ?? Completer<void>();
+
+  /// A scan carried on in the background (issue #5334), reading the video
+  /// through [resolveVideo], a copy on this device. [byHand] and [wasFresh]
+  /// carry over from the scan it continues, so one the diver asked for
+  /// again from the start is still never tagged by the app (issue #4825).
+  factory _Job.carriedOn(
+    MediaItem item,
+    GeoPoint? location,
+    int generation,
+    Future<VideoFileReader?> Function(MediaItem) resolveVideo, {
+    bool byHand = false,
+    bool wasFresh = false,
+  }) =>
+      _Job(item, location, generation, null, false, null, resolveVideo, byHand)
+        ..carryOn = true
+        ..wasFresh = wasFresh;
+
+  /// The viewer's request.
+  _Job.byViewer(
+    MediaItem item,
+    GeoPoint? location,
+    int generation, {
+    required bool byHand,
+    required bool fresh,
+  }) : this(item, location, generation, null, false, null, null, byHand, fresh);
 
   final MediaItem item;
   final GeoPoint? location;
@@ -120,20 +173,91 @@ class _Job {
   final Future<IdentificationImage?> Function(MediaItem)? resolveImage;
   final Future<VideoFileReader?> Function(MediaItem)? resolveVideo;
 
+  /// Asked for by the diver from the labels menu (issue #4825): it runs
+  /// whether or not media are identified on opening. A by-hand request
+  /// that joins it running sets it (issue #4872).
+  bool byHand;
+
+  /// Still to start over from the beginning: until its fresh start is
+  /// stored ([freshStarted]), after which a job put back carries on.
+  bool fresh;
+
+  /// It started over: nothing is applied by the app when it settles.
+  var wasFresh = false;
+
+  /// The fresh start is stored.
+  void freshStarted() {
+    if (!fresh) return;
+    fresh = false;
+    wasFresh = true;
+  }
+
+  /// Carried on in the background (issue #5334): never stopped by the
+  /// viewer leaving, and served after every viewer request.
+  var carryOn = false;
+
+  /// A run's request that took the place of a scan carried on in the
+  /// background (issue #5334): cancelling it hands the scan back.
+  var wasCarriedOn = false;
+
+  /// Where the scan it took over was taken: a run's job carries on with it
+  /// when handed back, whatever place the run gave; a viewer's, when the
+  /// viewer had no place yet.
+  GeoPoint? carriedOnLocation;
+
+  /// A carried-on scan stopped for the background once already while the
+  /// app was in the foreground: a second such stop waits for the app to
+  /// come back.
+  var foregroundRetried = false;
+
+  /// Taken from the queue at least once: a video left after this carries
+  /// on in the background rather than being dropped (issue #5334).
+  var started = false;
+
   /// What became of it, for a run's summary.
   var outcome = RunItemOutcome.done;
 
   /// A video the diver left: its scan stops after the chunk in progress.
   var cancelled = false;
 
-  /// This request asked again, in the logbook of [generation].
-  _Job withLocation(GeoPoint? location, int generation) => _Job(
-    item,
-    location,
-    generation,
-    done,
-    fromRun,
-    resolveImage,
-    resolveVideo,
-  );
+  /// The scan saw [cancelled] and is stopping for it (issue #4872). The
+  /// diver coming back after that clears [cancelled] too late to keep the
+  /// scan going, so the job goes back in the queue when it ends.
+  var stopSeen = false;
+
+  /// Whether the scan should stop because the diver left, noting that it
+  /// saw it ([stopSeen]).
+  bool stopForLeaving() {
+    if (cancelled) stopSeen = true;
+    return cancelled;
+  }
+
+  /// The diver came back after the scan saw them leave: it is to carry on
+  /// in a fresh pass once this one ends.
+  bool get revived => stopSeen && !cancelled;
+
+  /// This request asked again, in the logbook of [generation], by hand or
+  /// fresh if either asking was.
+  _Job withLocation(
+    GeoPoint? location,
+    int generation, {
+    bool byHand = false,
+    bool fresh = false,
+  }) =>
+      _Job(
+          item,
+          location,
+          generation,
+          done,
+          fromRun,
+          resolveImage,
+          resolveVideo,
+          this.byHand || byHand,
+          this.fresh || fresh,
+        )
+        ..wasFresh = wasFresh
+        // Started already: left now, it carries on in the background,
+        // from the place the scan it took over had, if any.
+        ..started = started
+        ..carriedOnLocation = carriedOnLocation;
 }

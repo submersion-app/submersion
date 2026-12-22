@@ -139,7 +139,8 @@ class UniversalImportState {
 
   /// Raw file bytes for the classic single-file flow (kept for re-parsing if
   /// field mapping changes). Null for batches: batch parsing re-reads bytes
-  /// per file from [PickedImportFile.path].
+  /// per file from [PickedImportFile.path], or takes the bytes a pick with no
+  /// path (a browser's) keeps on [PickedImportFile.bytes].
   Uint8List? get fileBytes => files.length == 1 ? files.first.bytes : null;
 
   /// The single selected file's name; null when nothing is selected or a

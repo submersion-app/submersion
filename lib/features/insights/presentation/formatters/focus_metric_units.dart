@@ -1,5 +1,6 @@
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/insights/domain/focus/focus_metric.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -84,7 +85,7 @@ class FocusMetricUnits {
     FocusMetric.weight => units.formatWeight(storage),
     FocusMetric.waterTemp ||
     FocusMetric.airTemp => units.formatTemperature(storage),
-    FocusMetric.visibility => units.formatDistance(storage),
+    FocusMetric.visibility => units.formatVisibility(storage),
     FocusMetric.altitude => units.formatAltitude(storage),
     FocusMetric.cns => '${storage.round()}%',
     FocusMetric.otu => '${storage.round()}',

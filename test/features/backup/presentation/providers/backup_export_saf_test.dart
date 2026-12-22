@@ -152,6 +152,27 @@ void main() {
     );
   });
 
+  test('each export reports a result of its own', () async {
+    // The Backups page tells each result once, by identity (issue #5463),
+    // so a second export must not end in the same object as the first.
+    final container = makeContainer();
+    final notifier = container.read(backupOperationProvider.notifier);
+
+    await notifier.exportToSafTree(
+      treeUri: 'content://tree/x',
+      fileName: 'a.db',
+    );
+    final first = container.read(backupOperationProvider);
+    await notifier.exportToSafTree(
+      treeUri: 'content://tree/x',
+      fileName: 'b.db',
+    );
+    final second = container.read(backupOperationProvider);
+
+    expect(second.status, BackupOperationStatus.success);
+    expect(identical(first, second), isFalse);
+  });
+
   test('deletes the temp artifact once it has been streamed out', () async {
     final container = makeContainer();
 

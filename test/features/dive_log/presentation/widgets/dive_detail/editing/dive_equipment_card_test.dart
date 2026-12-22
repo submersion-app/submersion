@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_equipment_section.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_edit_cards.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gear_geofence.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
@@ -77,6 +80,7 @@ void main() {
     Dive d, {
     double width = 900,
     bool editor = true,
+    bool routed = false,
   }) async {
     tester.view.physicalSize = Size(width, 2000);
     tester.view.devicePixelRatio = 1;
@@ -85,6 +89,16 @@ void main() {
       ..unlock(d);
     if (editor) controller.openCard('equipment');
     addTearDown(controller.dispose);
+    final home = Scaffold(
+      body: SingleChildScrollView(
+        child: RecordEditScope<Dive>(
+          controller: controller,
+          child: editor
+              ? DiveEquipmentCardEditor(session: controller.session!)
+              : DiveEquipmentSection(dive: controller.session!.working),
+        ),
+      ),
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -110,21 +124,28 @@ void main() {
             'warm',
           ).overrideWith((ref) async => const SetBundle(setId: 'warm')),
         ],
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: RecordEditScope<Dive>(
-                controller: controller,
-                child: editor
-                    ? DiveEquipmentCardEditor(session: controller.session!)
-                    : DiveEquipmentSection(dive: controller.session!.working),
+        child: routed
+            ? MaterialApp.router(
+                locale: const Locale('en'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                routerConfig: GoRouter(
+                  routes: [
+                    GoRoute(path: '/', builder: (_, _) => home),
+                    GoRoute(
+                      path: '/equipment/:id',
+                      builder: (_, state) =>
+                          Text('item ${state.pathParameters['id']}'),
+                    ),
+                  ],
+                ),
+              )
+            : MaterialApp(
+                locale: const Locale('en'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: home,
               ),
-            ),
-          ),
-        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -269,6 +290,45 @@ void main() {
     c.lock();
     await tester.pumpAndSettle();
     expect(find.byType(GeofenceSuggestionBanner), findsNothing);
+  });
+
+  // Exposure protection is a condition of the dive, kept on the
+  // Environment card (issue #5144), so the Equipment card neither edits nor
+  // shows it.
+  testWidgets('the editor has no exposure protection picker', (tester) async {
+    await pump(tester, dive);
+    expect(find.text(l.diveLog_edit_label_exposureProtection), findsNothing);
+    expect(find.text(l.diveLog_edit_exposureProtectionCaption), findsNothing);
+  });
+
+  testWidgets('the closed card shows no recorded exposure protection', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      dive.copyWith(exposureProtection: ExposureProtection.drysuit),
+      editor: false,
+    );
+    expect(find.text(l.diveLog_detail_label_exposureProtection), findsNothing);
+    expect(find.text(l.enum_exposureProtection_drysuit), findsNothing);
+  });
+
+  testWidgets('a recorded protection does not fill an empty card', (
+    tester,
+  ) async {
+    final card = diveEditCards[DiveDetailSectionId.equipment]!;
+    final bare = dive.copyWith(gear: const []);
+    expect(
+      card.isEmpty(bare.copyWith(exposureProtection: ExposureProtection.none)),
+      isTrue,
+    );
+  });
+
+  testWidgets('a gear row on the closed card opens its item', (tester) async {
+    await pump(tester, dive, editor: false, routed: true);
+    await tester.tap(find.text('Fins').last);
+    await tester.pumpAndSettle();
+    expect(find.text('item fins'), findsOneWidget);
   });
 
   testWidgets('the header actions fit at 360 px', (tester) async {

@@ -44,6 +44,7 @@ class _FailsOnCallRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) async {
     _calls++;
     if (_calls == failCall) throw StateError('page load failed');
@@ -100,6 +101,7 @@ class _GatedRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) async {
     _calls++;
     if (_calls == gateCall) {
@@ -351,6 +353,39 @@ void main() {
         expect(reread!.name, 'Saved elsewhere');
       },
     );
+
+    // Rules that ran after a save (#4411) wrote what the sitting's copy
+    // does not hold: the rows are read back rather than swapped for it.
+    test('refreshAfterWrite with reloadRows reads the rows back', () async {
+      final diver = await setUpCurrentDiver();
+      final dives = await seedDives(diver.id, 3);
+
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final sub = container.listen(paginatedDiveListProvider, (_, _) {});
+      addTearDown(sub.close);
+      await loadPages(container, 1);
+
+      // The sitting saved one name, then a rule wrote another.
+      final saved = dives.first.copyWith(name: 'Saved by hand');
+      await diveRepo.updateDive(dives.first.copyWith(name: 'Named by a rule'));
+      await container
+          .read(paginatedDiveListProvider.notifier)
+          .refreshAfterWrite(
+            before: dives.first,
+            after: saved,
+            reloadRows: true,
+          );
+
+      final state = container.read(paginatedDiveListProvider).value!;
+      expect(
+        state.dives.firstWhere((d) => d.id == saved.id).name,
+        'Named by a rule',
+      );
+      // The dive's own page reads the rule's write too.
+      final reread = await container.read(diveProvider(saved.id).future);
+      expect(reread!.name, 'Named by a rule');
+    });
   });
 
   group('PaginatedDiveListNotifier load-more failures', () {

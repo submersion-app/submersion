@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:health/health.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_import/domain/entities/health_sample.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
+import 'package:submersion/features/dive_import/domain/services/health_source.dart';
 
 /// Answers "can this device do HealthKit at all", or null when unknowable.
 typedef HealthDataAvailabilityProbe = Future<bool?> Function();
@@ -19,13 +21,44 @@ class HealthKitService implements HealthImportService {
     Health? health,
     bool? isPlatformSupported,
     HealthDataAvailabilityProbe? healthDataAvailable,
+    HealthSourceIdResolver? ownHealthSourceId,
   }) : _health = health ?? Health(),
        _isPlatformSupported = isPlatformSupported ?? HostPlatform.isIOS,
-       _healthDataAvailableProbe = healthDataAvailable ?? _askPlatform;
+       _healthDataAvailableProbe = healthDataAvailable ?? _askPlatform,
+       _ownHealthSourceIdResolver = ownHealthSourceId ?? _runningBundleId;
 
   final Health _health;
   final bool _isPlatformSupported;
   final HealthDataAvailabilityProbe _healthDataAvailableProbe;
+  final HealthSourceIdResolver _ownHealthSourceIdResolver;
+
+  /// How long to wait for the running app's bundle identifier.
+  static const _bundleIdLookupTimeout = Duration(seconds: 2);
+
+  /// The running app's bundle identifier, which on iOS is the source
+  /// HealthKit records for what this app saves.
+  static Future<String> _runningBundleId() async =>
+      (await PackageInfo.fromPlatform()).packageName;
+
+  /// The source of the records this app saved to Health, resolved once per
+  /// service. Falls back to [releaseHealthSourceId] when the lookup fails,
+  /// times out or answers with nothing.
+  Future<String> get _ownHealthSourceId =>
+      _ownHealthSourceIdCache ??= _resolveOwnHealthSourceId();
+
+  Future<String>? _ownHealthSourceIdCache;
+
+  /// Never throws, so the memoised future can never be a poisoned one.
+  Future<String> _resolveOwnHealthSourceId() async {
+    try {
+      final id = await _ownHealthSourceIdResolver().timeout(
+        _bundleIdLookupTimeout,
+      );
+      return id.isEmpty ? releaseHealthSourceId : id;
+    } catch (_) {
+      return releaseHealthSourceId;
+    }
+  }
 
   /// The health plugin's own method channel.
   static const MethodChannel _pluginChannel = MethodChannel('flutter_health');
@@ -284,17 +317,26 @@ class HealthKitService implements HealthImportService {
   /// The plugin queries types in a loop and rethrows, so batching types means
   /// one unsupported type (the dive series below iOS 16) or one revoked type
   /// discards every other type's samples too.
+  ///
+  /// What this app saved to Health itself is left out: an exported dive's
+  /// workout would otherwise import as a new Apple Watch dive, and its depth
+  /// and heart rate would merge into a watch dive at the same time.
   Future<List<HealthDataPoint>> _fetchType(
     HealthDataType type,
     DateTime startTime,
     DateTime endTime,
   ) async {
     try {
-      return await _health.getHealthDataFromTypes(
+      final points = await _health.getHealthDataFromTypes(
         types: [type],
         startTime: startTime,
         endTime: endTime,
       );
+      final ownSource = await _ownHealthSourceId;
+      return [
+        for (final point in points)
+          if (point.sourceId != ownSource) point,
+      ];
     } catch (_) {
       return [];
     }

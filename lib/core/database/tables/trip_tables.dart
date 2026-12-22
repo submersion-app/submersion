@@ -18,8 +18,14 @@ class Trips extends Table {
   TextColumn get id => text()();
   TextColumn get diverId => text().nullable().references(Divers, #id)();
   TextColumn get name => text()();
-  IntColumn get startDate => integer()(); // Unix timestamp
-  IntColumn get endDate => integer()(); // Unix timestamp
+
+  /// The first day as local midnight epoch ms, or null for a trip not dated
+  /// yet. Null only with end_date (v442, issue #5287).
+  IntColumn get startDate => integer().nullable()();
+
+  /// The last day as local midnight epoch ms, or null for a trip not dated
+  /// yet. Null only with start_date.
+  IntColumn get endDate => integer().nullable()();
   TextColumn get location => text().nullable()();
   TextColumn get resortName => text().nullable()();
   TextColumn get liveaboardName => text().nullable()();
@@ -52,6 +58,29 @@ class Trips extends Table {
   /// Hybrid Logical Clock for cross-device conflict resolution
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
+
+  /// The photo or video the diver chose to stand for this trip (issue
+  /// #2023): a soft reference to a media row, no foreign key. A reader treats
+  /// an id that no longer names a qualifying photo or video as no cover.
+  TextColumn get coverMediaId => text().nullable()();
+
+  /// v440: the trip's own visibility scale (issue #5543), a
+  /// `VisibilityScalePreset` name; null is "Use my default", the diver's
+  /// scales. A side trip with none reads its valid parent's.
+  TextColumn get visibilityScale => text().nullable()();
+
+  /// v440: the trip's Custom Excellent threshold in metres, read only while
+  /// [visibilityScale] is `custom` and kept when it moves off, as the
+  /// diver's custom thresholds are.
+  RealColumn get visibilityExcellentM => real().nullable()();
+
+  /// v440: the trip's Custom Good threshold in metres, below the Excellent
+  /// one; read only while [visibilityScale] is `custom`.
+  RealColumn get visibilityGoodM => real().nullable()();
+
+  /// v440: the trip's Custom Moderate threshold in metres, above 0 and
+  /// below the Good one; read only while [visibilityScale] is `custom`.
+  RealColumn get visibilityModerateM => real().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -383,6 +412,13 @@ class TripChecklistItems extends Table {
   TextColumn get checklistId => text().references(TripChecklists, #id)();
   TextColumn get title => text()();
 
+  /// The equipment row a gear item plans, whose packing for the trip
+  /// (trip_equipment) is the item's tick while the trip can pack it: it
+  /// exists, is not on the wishlist, and the trip's diver may use it. A soft
+  /// reference: otherwise the item reads as a plain one, ticked by is_done,
+  /// so deleted or unusable gear never strands it.
+  TextColumn get equipmentId => text().nullable()();
+
   /// The section this item is grouped under, if any (issue #3360). Replaces
   /// the free-text `category` column; deleting the section does not delete
   /// or hide the item, it falls back to "no section".
@@ -395,6 +431,14 @@ class TripChecklistItems extends Table {
 
   /// Absolute due date, resolved from the template offset at apply time.
   IntColumn get dueDate => integer().nullable()();
+
+  /// The template's offset, days before the trip start (v442, issue
+  /// #5287). Kept so an item applied to an undated trip gets its due date
+  /// once the trip is dated; null for an item made by hand or before v442.
+  IntColumn get dueOffsetDays => integer().nullable()();
+
+  /// The tick, ignored while equipment_id names gear the trip can pack,
+  /// whose trip_equipment row says instead whether it is packed.
   BoolColumn get isDone => boolean().withDefault(const Constant(false))();
   IntColumn get completedAt => integer().nullable()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
@@ -422,6 +466,15 @@ class TripEquipment extends Table {
       text().references(Trips, #id, onDelete: KeyAction.cascade)();
   TextColumn get equipmentId =>
       text().references(Equipment, #id, onDelete: KeyAction.cascade)();
+
+  /// The inventory ID of the packed bag on this trip. A soft reference
+  /// lets the bag and its contents arrive independently during sync.
+  TextColumn get bagEquipmentId => text().nullable()();
+
+  /// The clock of the last bag assignment, apart from [hlc] so a copy from
+  /// a peer that does not know bags never outranks one. Null when the bag
+  /// was never set.
+  TextColumn get bagHlc => text().nullable()();
   IntColumn get createdAt => integer()();
 
   /// This child's own clock, stamped when it is marked pending

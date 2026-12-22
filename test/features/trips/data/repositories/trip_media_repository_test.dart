@@ -172,6 +172,27 @@ void main() {
       expect(preview.mediaCount, 1);
     });
 
+    // Issue #5272: a photo first on a dive off the trip, then on one of
+    // the trip's, is shown under the trip's dive.
+    test(
+      'a photo first on a dive off the trip is under its trip dive',
+      () async {
+        await trip('other');
+        await dive('o1', 'other');
+        await dive('d1', 'T');
+        await media('both', 'o1');
+        await db.customStatement(
+          'INSERT INTO media_owner_links (id, media_id, dive_id, created_at) '
+          "VALUES ('both:dive:d1', 'both', 'd1', 9)",
+        );
+
+        final preview = await repository.getPreview('T');
+
+        expect(preview.byDiveId.keys, ['d1']);
+        expect(preview.byDiveId['d1']!.items.map((m) => m.id), ['both']);
+      },
+    );
+
     test('a diver sees only their own dives on a shared trip', () async {
       await diver('me');
       await diver('buddy');
@@ -301,7 +322,7 @@ void main() {
     }
 
     for (final dives in const [20, 100, 300]) {
-      test('$dives dives: one statement each, previews capped', () async {
+      test('$dives dives: a fixed statement count, previews capped', () async {
         await db.close();
         final logging = AppDatabase(
           NativeDatabase.memory(
@@ -322,7 +343,9 @@ void main() {
         });
 
         expect(previewStatements, 1);
-        expect(fullStatements, 1);
+        // The rows, then the records they are on (issue #5272) in one
+        // statement however many there are.
+        expect(fullStatements, 2);
 
         final diveCount = dives - (dives + 2) ~/ 3;
         expect(preview.byDiveId, hasLength(diveCount));

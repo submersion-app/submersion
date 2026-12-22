@@ -82,6 +82,43 @@ void main() {
     expect(doc['notes'], 'seeded notes');
   });
 
+  test(
+    'update writes the weather columns, the fetch time in seconds',
+    () async {
+      await writes.update(
+        'd1',
+        kDiverA,
+        RecordUpdate(
+          values: {
+            'wind_speed_m_s': 5.0,
+            'wind_direction': 'east',
+            'cloud_cover': 'clear',
+            'precipitation': 'none',
+            'humidity_percent': 70.0,
+            'weather_code': 0,
+            'surface_pressure_bar': 1.013,
+            'weather_source': 'openMeteo',
+            'weather_fetched_at': DateTime.utc(2026, 12, 9, 8),
+          },
+        ),
+      );
+
+      final doc = await h.one('dives', 'd1');
+      expect(doc!['wind_speed_m_s'], 5.0);
+      expect(doc['wind_direction'], 'east');
+      expect(doc['weather_code'], 0);
+      expect(doc['weather_source'], 'openMeteo');
+      expect(doc['weather_fetched_at'], '2026-12-09T08:00:00.000Z');
+      final row = await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals('d1'))).getSingle();
+      expect(
+        row.weatherFetchedAt,
+        DateTime.utc(2026, 12, 9, 8).millisecondsSinceEpoch ~/ 1000,
+      );
+    },
+  );
+
   test('null clears a nullable column', () async {
     await writes.update(
       'd1',
@@ -128,6 +165,8 @@ void main() {
       'dive_operator': 'Blue Ops',
       'boat_name': 'Marlin',
       'boat_captain': 'Rui',
+      'cost': 45.0,
+      'cost_currency': 'EUR',
       'dive_master': 'Noa',
       'buddy': 'Ana',
       'current_direction': 'north',
@@ -139,6 +178,15 @@ void main() {
       'water_type': 'salt',
       'altitude_m': 300.0,
       'weather_description': 'Sunny',
+      'wind_speed_m_s': 5.0,
+      'wind_direction': 'east',
+      'cloud_cover': 'partlyCloudy',
+      'precipitation': 'drizzle',
+      'weather_conditions': ['fog', 'storm'],
+      'humidity_percent': 80.0,
+      'weather_code': 51,
+      'surface_pressure_bar': 1.01,
+      'weather_source': 'manual',
       'dive_number': 20,
       'runtime_s': 3000,
       'bottom_time_s': 2400,
@@ -146,15 +194,20 @@ void main() {
     };
     expect(
       samples.keys.toSet(),
-      // The clocks are parsed values, buddy_roles writes the buddy links,
-      // and a measured visibility clears the band this sample sets.
+      // The clocks and the weather fetch time are parsed values (the
+      // weather writes test covers the latter), buddy_roles writes the buddy links,
+      // a measured visibility clears the band this sample sets, and a swell
+      // range would clear the height it sets (issue #5197).
       writes.fields.keys.toSet().difference({
         'date_time',
         'exit_time',
+        'weather_fetched_at',
         'buddy_roles',
         'visibility_m',
         'visibility_min_m',
         'visibility_max_m',
+        'swell_min_m',
+        'swell_max_m',
       }),
     );
 
@@ -188,7 +241,7 @@ void main() {
             takenAt: const Value(seededClock + 660000),
             createdAt: t,
             updatedAt: t,
-            diveId: const Value('d1'),
+            legacyDiveId: const Value('d1'),
           ),
         );
 
@@ -349,7 +402,9 @@ void main() {
     expect(await writes.currentRelation('d1', 'tags'), {'t2'});
   });
 
-  test('site snaps the water type as bulk edit does', () async {
+  // Issue #5040: the site's water type is read through, as bulk edit reads
+  // it, not copied onto the dive.
+  test('site lends its water type as bulk edit does', () async {
     await db
         .into(db.diveSites)
         .insert(
@@ -375,7 +430,8 @@ void main() {
 
     final doc = (await h.one('dives', 'd1'))!;
     expect((doc['site'] as Map)['id'], 's1');
-    expect(doc['water_type'], 'salt');
+    expect((doc['site'] as Map)['water_type'], 'salt');
+    expect(doc['water_type'], isNull);
     expect(await writes.currentRelation('d1', 'site'), {'s1'});
   });
 
@@ -481,6 +537,42 @@ void main() {
     expect(doc['water_type'], 'fresh');
     expect(doc['dive_number'], isNotNull);
   });
+
+  test(
+    'create writes the weather columns, the fetch time in seconds',
+    () async {
+      final id = await writes.create(kDiverA, {
+        'date_time': DateTime.utc(2025, 1, 2, 8),
+        'wind_speed_m_s': 5.0,
+        'wind_direction': 'east',
+        'cloud_cover': 'clear',
+        'precipitation': 'none',
+        'humidity_percent': 70.0,
+        'weather_code': 0,
+        'surface_pressure_bar': 1.013,
+        'weather_source': 'openMeteo',
+        'weather_fetched_at': DateTime.utc(2026, 12, 9, 8),
+      });
+
+      final doc = (await h.one('dives', id))!;
+      expect(doc['wind_speed_m_s'], 5.0);
+      expect(doc['wind_direction'], 'east');
+      expect(doc['cloud_cover'], 'clear');
+      expect(doc['precipitation'], 'none');
+      expect(doc['humidity_percent'], 70.0);
+      expect(doc['weather_code'], 0);
+      expect(doc['surface_pressure_bar'], 1.013);
+      expect(doc['weather_source'], 'openMeteo');
+      expect(doc['weather_fetched_at'], '2026-12-09T08:00:00.000Z');
+      final row = await (db.select(
+        db.dives,
+      )..where((d) => d.id.equals(id))).getSingle();
+      expect(
+        row.weatherFetchedAt,
+        DateTime.utc(2026, 12, 9, 8).millisecondsSinceEpoch ~/ 1000,
+      );
+    },
+  );
 
   test('delete removes the row', () async {
     await writes.delete('d1', kDiverA);

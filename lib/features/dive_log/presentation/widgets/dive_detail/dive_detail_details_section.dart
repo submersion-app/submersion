@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_log/presentation/info/dive_details_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_mode_label.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
@@ -13,8 +17,13 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_course_ro
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_details_derived_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail_row.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/services/rebreather_mount.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_link.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
@@ -66,7 +75,8 @@ class DiveDetailsSection extends ConsumerWidget {
                 label: context.l10n.diveLog_detail_label_diveType,
                 value: diveTypeLabels(
                   context.l10n,
-                  dive.diveTypeIds,
+                  // The diver's own order (issue #5418), display only.
+                  watchDiveTypeIdOrder(ref)(dive.diveTypeIds),
                   typesById: {
                     for (final t
                         in ref.watch(diveTypesProvider).value ??
@@ -79,6 +89,12 @@ class DiveDetailsSection extends ConsumerWidget {
                 label: context.l10n.diveLog_diveMode_title,
                 value: diveModeLabel(context.l10n, dive.diveMode),
               ),
+              // How the rebreather was worn, from its item (issue #5785).
+              if (_rebreatherMountText(context, dive) case final mount?)
+                DiveDetailRow(
+                  label: context.l10n.diveLog_detail_label_rebreatherMount,
+                  value: mount,
+                ),
               if (dive.trip != null) _buildTripRow(context),
               if (dive.trip != null)
                 PartOfTripLink(
@@ -100,6 +116,15 @@ class DiveDetailsSection extends ConsumerWidget {
               ])
                 if (trimmedOrNull(value) case final text?)
                   DiveDetailRow(label: label, value: text),
+              // What the dive cost on its own (issue #5286).
+              if (dive.cost case final cost?)
+                DiveDetailRow(
+                  label: context.l10n.diveLog_detail_label_cost,
+                  value: formatMoney(
+                    cost,
+                    dive.costCurrency ?? ref.watch(defaultCurrencyProvider),
+                  ),
+                ),
               // From the dive as the page holds it, which during a sitting
               // is ahead of what is stored.
               if (dive.courseIds.isNotEmpty)
@@ -108,8 +133,24 @@ class DiveDetailsSection extends ConsumerWidget {
                     meters: dive.visibilityMeters,
                     range: dive.visibilityRange,
                     legacy: dive.visibility,
-                    scale: ref.watch(
-                      settingsProvider.select((s) => s.visibilityScale),
+                    // The trip's scale (issue #5543), else the one for the
+                    // dive's water type (issue #5212). Until the trip and
+                    // its parent are read, the dive's own trip stands in,
+                    // so the band does not flip once they are.
+                    scale: effectiveVisibilityScale(
+                      diverScales: ref.watch(
+                        settingsProvider.select((s) => s.visibilityScales),
+                      ),
+                      waterType: dive.effectiveWaterType,
+                      tripScale: switch (dive.tripId) {
+                        final id? => switch (ref.watch(
+                          tripScaleResolutionProvider(id),
+                        )) {
+                          final read when read.hasValue => read.value?.scale,
+                          _ => dive.trip?.visibilityScale,
+                        },
+                        null => null,
+                      },
                     ),
                     l10n: context.l10n,
                     units: units,
@@ -192,4 +233,27 @@ class DiveDetailsSection extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The mounts of the rebreathers [dive] carries, as the catalog labels them
+/// and joined with commas, or null when the dive is not a rebreather dive or
+/// its rebreather records none (issue #5785). A rebreather dive is the one
+/// the cylinder configuration count calls so: a rebreather mode, or a
+/// Diluent or Oxygen supply cylinder.
+String? _rebreatherMountText(BuildContext context, Dive dive) {
+  if (dive.diveMode != DiveMode.ccr &&
+      dive.diveMode != DiveMode.scr &&
+      !dive.tanks.any((t) => rebreatherRoles.contains(t.role))) {
+    return null;
+  }
+  final mounts = rebreatherMountsOf(dive.gear);
+  if (mounts.isEmpty) return null;
+  return [
+    for (final m in mounts)
+      attributeChoiceLabel(
+        context.l10n,
+        EquipmentAttrKeys.mountConfiguration,
+        m,
+      ),
+  ].join(', ');
 }

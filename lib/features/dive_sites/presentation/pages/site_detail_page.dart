@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
@@ -21,7 +22,6 @@ import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/domain/grid_sampling.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
 import 'package:submersion/features/dive_3d/application/career_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/career_terrain_page.dart';
 import 'package:submersion/features/dive_sites/presentation/info/site_altitude_info.dart';
@@ -32,25 +32,30 @@ import 'package:submersion/features/site_scape/presentation/site_feature_sheet.d
 import 'package:submersion/features/site_scape/presentation/site_features_section.dart';
 import 'package:submersion/features/site_scape/presentation/site_scape_view.dart';
 import 'package:submersion/features/site_scape/presentation/site_seascape_section.dart';
-import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
+import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_nearby_card.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_contact_card.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_pin_directions_button.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_opening_hours_card.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_delete_usage.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_tags_card.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_dives/site_dives_section.dart';
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/features/dive_sites/presentation/site_difficulty_display.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/site_hero_band.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/duplicate_site_action.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_properties_menu.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_rating_stars.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_section_list.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
@@ -97,12 +102,16 @@ import 'package:submersion/features/divers/presentation/providers/item_shares_pr
 import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
 import 'package:submersion/shared/widgets/shared_items/share_target_dialog.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_species_sitting.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_edit_save_provider.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/features/dive_sites/domain/models/new_site_seed.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_new_sitting.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
+import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
 import 'package:submersion/features/rules/presentation/run_rules_flow.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_leave_guard.dart';
@@ -121,6 +130,7 @@ import 'package:submersion/shared/widgets/record_editing/record_operation_gate.d
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_fold_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
 
 part 'site_detail_page_bars.dart';
 part 'site_detail_page_creating.dart';
@@ -377,6 +387,11 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   /// content.
   static const _cardPadding = EdgeInsets.all(12);
 
+  /// The map preview's key, so the map keeps its state (and its tiles) as
+  /// it moves between the cover band and the map card, or between the
+  /// band's two layouts (issue #5906).
+  final _mapPreviewKey = GlobalKey(debugLabel: 'site-map-preview');
+
   @override
   void dispose() {
     disposeEditing();
@@ -412,18 +427,20 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (site.hasCoordinates) ...[
-            _buildMapSection(context, ref, site),
-            const SizedBox(height: kSiteDetailCardGap),
-          ],
+          // A cover photo joins the map in one band (issue #5906).
+          _followingSitting((context) => _buildTopBand(context, site)),
           RecordCardFrame<DiveSite>(
             card: siteHeaderCard,
-            child: SiteDetailHeader(
-              site: site,
-              types: _heldList(siteTypesList),
-              // The header block's editor reviews the offer.
-              offerReviewable: false,
-              showOffer: !_catalogueReviewed(),
+            child: _followingSitting(
+              (context) => SiteDetailHeader(
+                site: site,
+                // The band above draws the cover, beside the map.
+                drawsCover: false,
+                types: _heldList(siteTypesList),
+                // The header block's editor reviews the offer.
+                offerReviewable: false,
+                showOffer: !_catalogueReviewed(),
+              ),
             ),
           ),
           ?_sharedWithLine(context, site),
@@ -524,7 +541,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
       ),
       SiteDetailSectionId.description: () =>
           (context) => _buildDescriptionSection(context, site),
-      // Photos from the dives logged here (issue #4502). Decided from a
+      // Media from the dives logged here (issue #4502). Decided from a
       // count, so a site without any leaves no gap and no folded header,
       // and the photos themselves load only once the card is laid out.
       // Selected down to the number, so a media write that reloads the
@@ -547,6 +564,18 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
       },
       SiteDetailSectionId.location: () =>
           watching((context, ref) => _buildLocationSection(context, ref, site)),
+      SiteDetailSectionId.contact: () => _shownWhileLaidOut(
+        SiteDetailSectionId.contact,
+        laidOut: laidOut,
+        site: site,
+        build: (context) => SiteContactCard(site: site),
+      ),
+      SiteDetailSectionId.openingHours: () => _shownWhileLaidOut(
+        SiteDetailSectionId.openingHours,
+        laidOut: laidOut,
+        site: site,
+        build: (context) => SiteOpeningHoursCard(site: site),
+      ),
       // The terrain needs coordinates to look up. A site whose bathymetry
       // comes back empty keeps the card and shows the pane's no-data state,
       // so the cards below never jump once the lookup finishes.
@@ -588,6 +617,10 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ? (_) =>
                 ReefSection(location: site.location!, waterType: site.waterType)
           : null,
+      // What lies near: left out when nothing is (issue #5159), and while
+      // the site is being made, which has no stored position to look from.
+      SiteDetailSectionId.nearby: () =>
+          isCreating ? null : siteNearbyCardBuilder(ref, site.id),
       SiteDetailSectionId.marineLife: () =>
           (_) => SiteMarineLifeSection(
             siteId: site.id,
@@ -613,10 +646,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               context,
               ref,
               item,
+              // The attachment opens under its own lock (issue #4527).
               editableSiteId: site.id,
-              // The page edits in place, so the attachment opens under its
-              // own lock (issue #4527, phase 2).
-              attachmentLock: true,
             ),
           ),
       // Tags (issue #1765), after media as on a dive. Shown only when the
@@ -794,9 +825,21 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     WidgetRef ref,
     DiveSite site,
   ) async {
-    final membership = await ref.read(
-      currentMembershipProvider(site.sharedLibraryId!).future,
-    );
+    // The prefix only prefills the connect form: a membership that cannot
+    // be read opens it empty rather than not at all.
+    SharedLibraryMembership? membership;
+    try {
+      membership = await ref.read(
+        currentMembershipProvider(site.sharedLibraryId!).future,
+      );
+    } catch (e, stack) {
+      _editLog.warning(
+        'Could not read the library membership for Connect',
+        error: e,
+        stackTrace: stack,
+      );
+      membership = null;
+    }
     final prefix = membership?.prefixHint ?? '';
     if (!context.mounted) return;
     context.push(
@@ -1090,123 +1133,164 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     return removed;
   }
 
+  /// The top of the page, above the header: the cover photo and the map
+  /// joined in one band when the site has a cover (issue #5906), else the
+  /// map card, else nothing. While the header block's editor is open it
+  /// shows the cover with its controls, so the band leaves it out.
+  Widget _buildTopBand(BuildContext context, DiveSite site) => Consumer(
+    // The cover is watched with the Consumer's own ref: this runs in a
+    // child's build, after the page's own build has settled what it
+    // watches, so the page's ref would drop and re-open the subscription
+    // on every rebuild.
+    builder: (context, coverRef, _) {
+      final headerOpen =
+          maybeEditController?.openCardIds.contains(siteHeaderCardId) ?? false;
+      final cover = headerOpen
+          ? null
+          : watchShownCover<DiveSite>(
+              coverRef,
+              context,
+              owner: CoverOwner.site,
+              ownerId: site.id,
+              storedId: site.coverMediaId,
+              field: siteCoverField,
+            );
+      return _topBandFor(context, site, cover);
+    },
+  );
+
+  /// [_buildTopBand]'s band for [cover], or none.
+  Widget _topBandFor(BuildContext context, DiveSite site, MediaItem? cover) {
+    final Widget top;
+    if (cover != null) {
+      top = SiteHeroBand(
+        cover: cover,
+        title: site.name,
+        map: site.hasCoordinates ? _buildMapPreview(context, ref, site) : null,
+      );
+    } else if (site.hasCoordinates) {
+      top = _buildMapSection(context, ref, site);
+    } else {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: kSiteDetailCardGap),
+      child: top,
+    );
+  }
+
   Widget _buildMapSection(BuildContext context, WidgetRef ref, DiveSite site) {
+    // Flat 2D preview: the seascape has its own card further down, and the
+    // header's terrain button and the fullscreen map open it big. A 200px
+    // strip is too short to orbit, so it carries no mode toggle.
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(height: 200, child: _buildMapPreview(context, ref, site)),
+    );
+  }
+
+  /// The locked map preview with its fullscreen button, filling whatever
+  /// size it is given: the map card's, or its share of the cover band.
+  Widget _buildMapPreview(BuildContext context, WidgetRef ref, DiveSite site) {
     final colorScheme = Theme.of(context).colorScheme;
     final siteLocation = LatLng(
       site.location!.latitude,
       site.location!.longitude,
     );
 
-    // Flat 2D preview: the seascape has its own card further down, and the
-    // header's terrain button and the fullscreen map open it big. A 200px
-    // strip is too short to orbit, so it carries no mode toggle.
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        height: 200,
-        child: Stack(
-          children: [
-            LockedMapScrollPassthrough(
-              child: FlutterMap(
-                key: ValueKey(
-                  '${site.location!.latitude}_${site.location!.longitude}',
+    return Stack(
+      key: _mapPreviewKey,
+      children: [
+        LockedMapScrollPassthrough(
+          child: LockedMapInteraction(
+            builder: (locked) => FlutterMap(
+              key: ValueKey(
+                '${site.location!.latitude}_${site.location!.longitude}',
+              ),
+              options: MapOptions(
+                initialCenter: siteLocation,
+                initialZoom: 14.0,
+                minZoom: 2.0,
+                maxZoom: 18.0,
+                // Locked: the preview sits in the scrolling detail page, and
+                // a map that takes gestures there catches the wheel or drag
+                // as soon as it scrolls under the pointer (issue #3156). The
+                // fullscreen button opens the interactive map.
+                interactionOptions: locked,
+              ),
+              children: [
+                const SubmersionMapLayers(overlays: MapOverlayScope.depthOnly),
+                SiteFeatureMarkerLayer(
+                  siteId: site.id,
+                  // The page edits features only in their open card.
+                  readOnly: true,
+                  features: _heldList(siteFeaturesList),
                 ),
-                options: MapOptions(
-                  initialCenter: siteLocation,
-                  initialZoom: 14.0,
-                  minZoom: 2.0,
-                  maxZoom: 18.0,
-                  // Locked: the preview sits in the scrolling detail page, and
-                  // a map that takes gestures there catches the wheel or drag
-                  // as soon as it scrolls under the pointer (issue #3156). The
-                  // fullscreen button opens the interactive map.
-                  interactionOptions: const InteractionOptions(
-                    flags: InteractiveFlag.none,
-                  ),
-                ),
-                children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
-                    ),
-                  ),
-                  BathymetryDepthOverlayLayer(location: site.location),
-                  SiteFeatureMarkerLayer(
-                    siteId: site.id,
-                    // The page edits features only in their open card.
-                    readOnly: true,
-                    features: _heldList(siteFeaturesList),
-                  ),
-                  MarkerLayer(
-                    markers: [
-                      Marker(
-                        point: siteLocation,
-                        width: 50,
-                        height: 50,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: colorScheme.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: colorScheme.onPrimary,
-                              width: 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: siteLocation,
+                      width: 50,
+                      height: 50,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: colorScheme.onPrimary,
+                            width: 2,
                           ),
-                          child: Center(
-                            child: Icon(
-                              Icons.scuba_diving,
-                              size: 24,
-                              color: colorScheme.onPrimary,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
                             ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.scuba_diving,
+                            size: 24,
+                            color: colorScheme.onPrimary,
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                  const MapAttribution(),
-                ],
-              ),
-            ),
-            Positioned(
-              right: 8,
-              top: 8,
-              child: Material(
-                color: colorScheme.surface.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(4),
-                child: Semantics(
-                  button: true,
-                  label:
-                      context.l10n.diveSites_detail_semantics_viewFullscreenMap,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(4),
-                    onTap: () => _showFullscreenMap(context, ref, site),
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Icon(
-                        Icons.fullscreen,
-                        size: 20,
-                        color: colorScheme.primary,
-                      ),
                     ),
+                  ],
+                ),
+                const MapAttribution(overlays: MapOverlayScope.none),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          right: 8,
+          top: 8,
+          child: Material(
+            color: colorScheme.surface.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(4),
+            child: Semantics(
+              button: true,
+              label: context.l10n.diveSites_detail_semantics_viewFullscreenMap,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(4),
+                onTap: () => _showFullscreenMap(context, ref, site),
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Icon(
+                    Icons.fullscreen,
+                    size: 20,
+                    color: colorScheme.primary,
                   ),
                 ),
               ),
             ),
-            // No map style switcher on the locked preview: the fullscreen map
-            // carries one.
-          ],
+          ),
         ),
-      ),
+        // No map style switcher on the locked preview: the fullscreen map
+        // carries one.
+      ],
     );
   }
 
@@ -1248,7 +1332,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   }
 
   /// The site's types as one Location row, in the order they were picked,
-  /// or "Not set" like the rows around it.
+  /// or "Not set" like the rows around it: those held for Save once the
+  /// diver has changed them on this card (issue #5693).
   Widget _buildSiteTypesRow(
     BuildContext context,
     WidgetRef ref,
@@ -1256,7 +1341,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
   ) {
     final l10n = context.l10n;
     final types =
-        ref.watch(siteTypesForSiteProvider(site.id)).value ?? const [];
+        _heldList(siteTypesList) ??
+        ref.watch(siteTypesForSiteProvider(site.id)).value ??
+        const [];
     return _buildDetailRow(
       context,
       Icons.category_outlined,
@@ -1265,6 +1352,31 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ? l10n.diveSites_detail_location_notSet
           : types.map((t) => t.localizedName(l10n)).join(', '),
       isEmpty: types.isEmpty,
+    );
+  }
+
+  /// The dive types the site adds to a dive, shown only when the site has
+  /// its own list (issue #2026): one that follows its types adds what the
+  /// Site Types row and the diver's mapping say.
+  Widget _buildSiteDiveTypesRow(
+    BuildContext context,
+    WidgetRef ref,
+    DiveSite site,
+  ) {
+    final l10n = context.l10n;
+    final diveTypes = ref.watch(diveTypesProvider).value;
+    // Until the dive types are read the list names nothing yet.
+    if (diveTypes == null) return const SizedBox.shrink();
+    final wanted = site.diveTypeIds?.toSet() ?? const <String>{};
+    final names = [
+      for (final type in diveTypes)
+        if (wanted.contains(type.id)) type.localizedName(l10n),
+    ];
+    return _buildDetailRow(
+      context,
+      Icons.scuba_diving_outlined,
+      l10n.diveSites_diveTypesHere,
+      names.isEmpty ? l10n.diveSites_diveTypesNoneFromSite : names.join(', '),
     );
   }
 
@@ -1342,27 +1454,43 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               // What kind of place this is (issue #1765), beside the body of
               // water it overlaps with: "Lake, Wreck".
               _buildSiteTypesRow(context, ref, site),
-              _buildDetailRow(
-                context,
-                Icons.gps_fixed,
-                context.l10n.diveSites_detail_location_gpsCoordinates,
-                site.hasCoordinates
-                    ? coordinates
-                    : context.l10n.diveSites_detail_location_notSet,
-                isEmpty: !site.hasCoordinates,
-                onTap: site.hasCoordinates
-                    ? () {
-                        Clipboard.setData(ClipboardData(text: coordinates));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              context.l10n.diveSites_detail_coordinatesCopied,
-                            ),
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      }
-                    : null,
+              if (site.diveTypeIds != null)
+                _buildSiteDiveTypesRow(context, ref, site),
+              // Directions from the pin when there is no address to take
+              // the diver there instead (issue #5073).
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildDetailRow(
+                      context,
+                      Icons.gps_fixed,
+                      context.l10n.diveSites_detail_location_gpsCoordinates,
+                      site.hasCoordinates
+                          ? coordinates
+                          : context.l10n.diveSites_detail_location_notSet,
+                      isEmpty: !site.hasCoordinates,
+                      onTap: site.hasCoordinates
+                          ? () {
+                              Clipboard.setData(
+                                ClipboardData(text: coordinates),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    context
+                                        .l10n
+                                        .diveSites_detail_coordinatesCopied,
+                                  ),
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          : null,
+                    ),
+                  ),
+                  // It decides for itself, from the section settings.
+                  if (site.hasCoordinates) SitePinDirectionsButton(site: site),
+                ],
               ),
             ],
           ),
@@ -1660,14 +1788,14 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     final units = ref.watch(unitFormatterProvider);
     final statsAsync = ref.watch(siteDiveStatisticsProvider(site.id));
 
-    // The headline count and the footer link both describe the dive list this
-    // card opens, which is not scoped by DiveStatsScope, so they come from the
-    // unscoped provider. Sourcing them from SiteDiveStatistics.diveCount would
-    // promise fewer dives than the list then shows for any diver who has
-    // excluded a dive from statistics.
+    // The headline count describes the dives listed below it and in the Dives
+    // tab it opens, which DiveStatsScope does not narrow, so it counts the
+    // logbook (issue #5365). The site list's count applies the statistics
+    // scope and would promise fewer dives than the list shows for a diver
+    // with an excluded, planned or draft dive at the site.
     // `.value` for the same reason as the depth card: it retains the last
     // known count across a reload instead of dropping to the placeholder.
-    final countAsync = ref.watch(siteDiveCountProvider(site.id));
+    final countAsync = ref.watch(siteLogbookDiveCountProvider(site.id));
     final totalDiveCount = countAsync.value;
 
     // Null while the count is still in flight. Defaulting it to 0 would make
@@ -1705,20 +1833,6 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
         style: style,
       );
     }
-
-    Widget footer() => Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: TextButton.icon(
-        key: const ValueKey('siteViewAllDivesButton'),
-        onPressed: () {
-          openDiveList(context, ref, DiveFilterState(siteId: site.id));
-        },
-        icon: const Icon(Icons.list_alt, size: 18),
-        label: Text(
-          context.l10n.diveSites_detail_stats_viewAllDives(totalDiveCount ?? 0),
-        ),
-      ),
-    );
 
     // Unlike the statistics rows, the card itself is unconditional: it carries
     // the dive count, which a site with no dives still needs to state.
@@ -1766,10 +1880,16 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               const SizedBox(height: 8),
               countLine(),
               ...statisticsRows,
-              if ((totalDiveCount ?? 0) > 0) ...[
-                const Divider(height: 16),
-                footer(),
-              ],
+              // The dives themselves, with their profiles (issue #5365). A
+              // failed count still shows them and the way through to Dives,
+              // with no Show all, since the total is unknown.
+              if ((totalDiveCount ?? 0) > 0 ||
+                  (totalDiveCount == null && countAsync.hasError))
+                SiteDivesSection(
+                  key: ValueKey('siteDives-${site.id}'),
+                  siteId: site.id,
+                  totalCount: totalDiveCount ?? 0,
+                ),
             ],
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -50,11 +51,8 @@ class _BuddyPickerSheet extends ConsumerWidget {
           for (final buddy in buddies)
             ListTile(
               leading: MissionBuddyAvatar(buddy: buddy),
-              title: Text(
-                buddy.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              // Shown with its suffix (#5795); the member keeps the bare name.
+              title: BuddyName.of(buddy),
               onTap: () => Navigator.of(
                 context,
               ).pop((name: buddy.name, buddyId: buddy.id, diverId: null)),

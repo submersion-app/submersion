@@ -37,8 +37,8 @@ void main() {
     await pumpHeader(tester, EquipmentType.tank);
 
     expect(
-      tester.getSemantics(find.text('Tank')),
-      isSemantics(label: 'Tank', isHeader: true),
+      tester.getSemantics(find.text('Cylinder')),
+      isSemantics(label: 'Cylinder', isHeader: true),
     );
 
     handle.dispose();
@@ -53,5 +53,30 @@ void main() {
     final b = EquipmentGroupHeader(type: EquipmentType.regulator);
 
     expect(a.key, isNot(b.key));
+  });
+
+  testWidgets('the gutter form drops the heading padding and wraps', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: EquipmentGroupHeader.gutter(type: EquipmentType.computer),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final text = tester.widget<Text>(find.text('Dive Computer'));
+    expect(text.maxLines, 3);
+    expect(
+      tester.getSize(find.byType(EquipmentGroupHeader)).height,
+      tester.getSize(find.text('Dive Computer')).height,
+    );
   });
 }

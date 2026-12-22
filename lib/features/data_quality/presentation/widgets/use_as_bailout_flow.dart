@@ -8,6 +8,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
 import 'package:submersion/features/data_quality/presentation/widgets/use_as_bailout_dialog.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Runs a repair and reports it with an undo; [note] adds to the message.
@@ -55,6 +56,10 @@ Future<void> runUseAsBailoutRepair(
   if (choice == null || !context.mounted) return;
 
   final l10n = context.l10n;
+  // Named as the app names a transmitter it registers on its own: the
+  // cylinder's name is the cylinder's, and a transmitter's label never
+  // stands in for it (issue #5353).
+  final serial = normalizeTransmitterSerial(tank.transmitterSerial);
   var mixesKept = 0;
   var registered = false;
   TankRole? role;
@@ -67,7 +72,7 @@ Future<void> runUseAsBailoutRepair(
         findingId: finding.id,
         registerTransmitter: choice.register,
         serial: tank.transmitterSerial,
-        label: tank.name,
+        label: serial == null ? null : l10n.transmitters_serial(serial),
         diverId: dive.diverId,
       );
       mixesKept = outcome.mixesKept;

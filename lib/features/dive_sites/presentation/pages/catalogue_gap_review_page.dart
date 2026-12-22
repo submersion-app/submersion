@@ -17,8 +17,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// with what each record would add, for the diver to review and apply.
 ///
 /// Rows the app is sure of arrive ticked; the rest are for the diver to
-/// check. Nothing is written until Apply, and a row left un-ticked simply
-/// stays for next time.
+/// check. Between them, Updated in the catalogue lists linked sites whose
+/// record changed a value they hold (issue #5218). Nothing is written until
+/// Apply, and a row left un-ticked simply stays for next time.
 class CatalogueGapReviewPage extends ConsumerWidget {
   const CatalogueGapReviewPage({super.key});
 
@@ -51,7 +52,10 @@ class CatalogueGapReviewPage extends ConsumerWidget {
       final result = await showCatalogueGapComparison(
         context,
         pair: pair,
-        initialFields: ref.read(catalogueGapReviewProvider).fieldsFor(pair),
+        initialFields: {
+          ...ref.read(catalogueGapReviewProvider).fieldsFor(pair),
+          ...ref.read(catalogueGapReviewProvider).updatesFor(pair),
+        },
       );
       try {
         switch (result) {
@@ -72,11 +76,15 @@ class CatalogueGapReviewPage extends ConsumerWidget {
 
     final same = [
       for (final pair in state.pairs)
-        if (pair.preTicked) pair,
+        if (pair.preTicked && !pair.hasUpdates) pair,
+    ];
+    final updated = [
+      for (final pair in state.pairs)
+        if (pair.hasUpdates) pair,
     ];
     final check = [
       for (final pair in state.pairs)
-        if (!pair.preTicked) pair,
+        if (!pair.preTicked && !pair.hasUpdates) pair,
     ];
     // The list top to bottom: a section's title, then its pairs. Only the
     // rows on screen are built from it.
@@ -84,6 +92,10 @@ class CatalogueGapReviewPage extends ConsumerWidget {
       if (same.isNotEmpty) ...[
         l10n.diveSites_gapReview_sectionSame(same.length),
         ...same,
+      ],
+      if (updated.isNotEmpty) ...[
+        l10n.diveSites_gapReview_sectionUpdated(updated.length),
+        ...updated,
       ],
       if (check.isNotEmpty) ...[
         l10n.diveSites_gapReview_sectionCheck(check.length),
@@ -216,13 +228,17 @@ class _PairRow extends StatelessWidget {
             runSpacing: 4,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(catalogueGapAddsLine(pair, units, l10n, fields: fields)),
+              // A row that only updates adds nothing.
+              if (pair.fields.isNotEmpty || !pair.hasUpdates)
+                Text(catalogueGapAddsLine(pair, units, l10n, fields: fields)),
+              if (pair.hasUpdates)
+                Text(catalogueGapChangedLine(pair, units, l10n)),
               if (pair.record.isResearched) const NotVerifiedLabel(),
             ],
           ),
         ],
       ),
-      isThreeLine: found != null,
+      isThreeLine: found != null || pair.hasUpdates,
       trailing: IconButton(
         icon: const Icon(Icons.chevron_right),
         tooltip: l10n.diveSites_gapReview_compare,

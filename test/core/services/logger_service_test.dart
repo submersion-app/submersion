@@ -417,6 +417,10 @@ void main() {
         LoggerService.keeps(LogLevel.info, category: LogCategory.media),
         isTrue,
       );
+      expect(
+        LoggerService.keeps(LogLevel.info, category: LogCategory.backup),
+        isTrue,
+      );
 
       LoggerService.configureFileLogging(fileService, verbose: true);
       expect(LoggerService.keeps(LogLevel.debug), isTrue);
@@ -642,6 +646,23 @@ void main() {
             .toList();
         expect(messages, contains('media debug'));
       });
+
+      test(
+        'backup info lines reach the file when verbose logging is off (#5462)',
+        () async {
+          LoggerService.configureFileLogging(fileService, verbose: false);
+          const logger = LoggerService('TestLogger');
+          logger.info('backup finished', category: LogCategory.backup);
+          logger.debug('backup chatter', category: LogCategory.backup);
+          await flushLogs();
+
+          final messages = (await fileService.readEntries())
+              .map((e) => e.message)
+              .toList();
+          expect(messages, contains('backup finished'));
+          expect(messages, isNot(contains('backup chatter')));
+        },
+      );
 
       test('infoInOrder honours the media floor too', () async {
         LoggerService.configureFileLogging(fileService, verbose: false);

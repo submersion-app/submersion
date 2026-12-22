@@ -43,6 +43,21 @@ final bulkConditionsServiceProvider = Provider<BulkConditionsService>((ref) {
   );
 });
 
+/// How many of an import's dives a conditions fetch could fill, kept live
+/// for the import summary's row (#5336). Keyed by the sorted, comma-joined
+/// dive ids (`importedDivesFindingsKey`) so equal id sets share one
+/// subscription; an empty key counts nothing.
+///
+/// Scoped by dive ids alone, not by diver: an import can save dives to
+/// several profiles, and the row offers to fill every one of them.
+final importedDivesMissingConditionsCountProvider = StreamProvider.autoDispose
+    .family<int, String>((ref, key) {
+      if (key.isEmpty) return Stream.value(0);
+      return ref
+          .watch(bulkConditionsServiceProvider)
+          .watchCandidateCount(diveIds: key.split(',').toSet());
+    });
+
 /// State for manual weather fetch operations on the edit page
 enum WeatherFetchStatus { idle, loading, success, error }
 

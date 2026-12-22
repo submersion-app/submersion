@@ -1,5 +1,6 @@
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
+import 'package:submersion/core/deco/deco_zone.dart' as deco_zone;
 import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
@@ -75,6 +76,11 @@ abstract class DecoModel {
   /// on a profile that still owes nothing.
   double surfaceCeilingMeters(TissueState state);
 
+  /// Depth in meters where the most loaded tissue is exactly at ambient
+  /// pressure (issue #5275): the start of the deco zone. Negative while that
+  /// is above the surface. Only the tissue loading moves it.
+  double decoZoneMeters(TissueState state);
+
   /// No-deco limit in seconds at [depthMeters] on [breathing];
   /// -1 when already in deco.
   int ndlSeconds(
@@ -84,10 +90,13 @@ abstract class DecoModel {
   });
 
   /// Full deco schedule from [currentDepth] ascending on [gases].
+  /// [runtimeSeconds] is the dive's runtime at [state], so a planner's
+  /// whole-minute stops end on minutes of the dive (#5160).
   DecoSchedule schedule(
     TissueState state, {
     required double currentDepth,
     required AscentGasPlan gases,
+    int runtimeSeconds = 0,
   });
 }
 
@@ -193,6 +202,12 @@ class BuhlmannGf implements DecoModel {
   }
 
   @override
+  double decoZoneMeters(TissueState state) => deco_zone.decoZoneMeters(
+    (state as BuhlmannState).compartments,
+    _algorithm.environment,
+  );
+
+  @override
   int ndlSeconds(
     TissueState state, {
     required double depthMeters,
@@ -210,18 +225,21 @@ class BuhlmannGf implements DecoModel {
     TissueState state, {
     required double currentDepth,
     required AscentGasPlan gases,
+    int runtimeSeconds = 0,
   }) {
     _restore(state);
     final stops = _algorithm.calculateDecoSchedule(
       currentDepth: currentDepth,
       ascentGas: gases,
       policy: policy,
+      clockStartSeconds: runtimeSeconds,
     );
     _restore(state);
     final tts = _algorithm.calculateTts(
       currentDepth: currentDepth,
       ascentGas: gases,
       policy: policy,
+      clockStartSeconds: runtimeSeconds,
     );
     return DecoSchedule(stops: stops, ttsSeconds: tts);
   }

@@ -51,6 +51,20 @@ extension PdfTemplateExtension on PdfTemplate {
     }
   }
 
+  /// Whether this template prints each dive's surface interval, so the
+  /// export fills in the computed gap a dive does not store (issue #5999
+  /// follow-up).
+  bool get printsSurfaceInterval {
+    switch (this) {
+      case PdfTemplate.detailed:
+      case PdfTemplate.nauiStyle:
+        return true;
+      case PdfTemplate.simple:
+      case PdfTemplate.padiStyle:
+        return false;
+    }
+  }
+
   /// Whether this template supports certification cards.
   bool get supportsCertificationCards {
     switch (this) {

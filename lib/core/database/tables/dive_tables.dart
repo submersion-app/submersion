@@ -82,11 +82,25 @@ class Dives extends Table {
   TextColumn get currentDirection => text().nullable()();
   TextColumn get currentStrength => text().nullable()();
   RealColumn get swellHeight => real().nullable()(); // meters
+
+  /// v425: low end of a swell range in meters, inclusive (issue #5197).
+  /// Written when the diver picks a band instead of a height; null with
+  /// [swellMaxMeters] set means "under that". Never set together with
+  /// [swellHeight]: the repository writes one shape or the other.
+  RealColumn get swellMinMeters => real().nullable()();
+
+  /// v425: high end of a swell range in meters, exclusive. Null with
+  /// [swellMinMeters] set means "that or more".
+  RealColumn get swellMaxMeters => real().nullable()();
   TextColumn get entryMethod => text().nullable()();
   TextColumn get exitMethod => text().nullable()();
+  // The dive's own water type; null reads dive_sites.water_type
   TextColumn get waterType => text().nullable()();
-  // Altitude for altitude diving
-  RealColumn get altitude => real().nullable()(); // meters above sea level
+  // v437: the exposure protection worn, an [ExposureProtection] name (issue
+  // #5144). Null when not recorded.
+  TextColumn get exposureProtection => text().nullable()();
+  // The dive's own altitude in meters; null reads dive_sites.altitude
+  RealColumn get altitude => real().nullable()();
   // Surface pressure for altitude/weather corrections
   RealColumn get surfacePressure => real().nullable()(); // bar (default ~1.013)
   // Surface interval before this dive as the computer or diver gave it, NULL
@@ -133,11 +147,26 @@ class Dives extends Table {
   // list alone, the way they already keep an edited profile.
   BoolColumn get gasSwitchesEdited =>
       boolean().withDefault(const Constant(false))();
+  // v382: computer-written values the diver set by hand, kept on re-parse
+  // and resync (issue #4909). A JSON list of HandSetField keys, written by
+  // the dive page's Save and by bulk edit; null when none is marked.
+  TextColumn get handSetFields => text().nullable()();
+  // v432: the cylinders the diver removed, so a resync or re-parse does not
+  // add them back (issue #5520), and the sources whose cylinders a resync or
+  // re-parse has accounted for. JSON written by RemovedCylinders; null on a
+  // dive no source has been checked against since the column arrived.
+  TextColumn get removedCylinders => text().nullable()();
   // v367: seconds added to each photo's capture time before it is placed on
   // the dive (issue #4539). Negative for a camera running ahead of the dive
   // computer, positive for one behind; 0 places media unshifted.
   IntColumn get mediaTimeOffsetSeconds =>
       integer().withDefault(const Constant(0))();
+  // v414: what the diver paid for this dive on its own (issue #5286), in
+  // costCurrency; null when not recorded. A trip's packages and fills are
+  // trip_costs and trip_cylinder_events, not this.
+  RealColumn get cost => real().nullable()();
+  // v414: ISO 4217 code of cost; null means the diver's default currency.
+  TextColumn get costCurrency => text().nullable()();
   // Dive mode for CCR/SCR (v1.5)
   TextColumn get diveMode =>
       text().withDefault(const Constant('oc'))(); // oc, ccr, scr
@@ -215,6 +244,9 @@ class Dives extends Table {
       text().nullable()(); // enum: CurrentDirection.name
   TextColumn get cloudCover => text().nullable()();
   TextColumn get precipitation => text().nullable()();
+  // v441: fog, haze, storm, thunderstorm, as a JSON array of WeatherCondition
+  // names written by weather_conditions.dart (issue #5578). Null for none.
+  TextColumn get weatherConditions => text().nullable()();
   RealColumn get humidity => real().nullable()(); // 0-100
   TextColumn get weatherDescription => text().nullable()();
   TextColumn get weatherSource =>
@@ -246,6 +278,11 @@ class Dives extends Table {
   /// When the diver dismissed the site suggestion for this dive (photo GPS or
   /// dive-computer GPS). Null = never dismissed. Synced with the row.
   IntColumn get siteSuggestionDismissedAt => integer().nullable()();
+
+  /// The photo or video the diver chose to stand for this dive (issue
+  /// #2023): a soft reference to a media row, no foreign key. A reader treats
+  /// an id that no longer names a qualifying photo or video as no cover.
+  TextColumn get coverMediaId => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -295,6 +332,12 @@ class DiveTanks extends Table {
   /// tank_pressure_series row, whose end was read off the gauge. Null when
   /// none was entered.
   IntColumn get surfaceBreathingDuration => integer().nullable()();
+
+  /// v418: the cylinder values the diver set by hand, kept on re-parse
+  /// (issue #5057, the dive-level marks of v382 for cylinders). A JSON list
+  /// of CylinderHandSetField keys, written by the dive page's Save; null
+  /// when none is marked.
+  TextColumn get handSetFields => text().nullable()();
   TextColumn get tankMaterial =>
       text().nullable()(); // aluminum, steel, carbonFiber
   TextColumn get tankName =>
@@ -399,6 +442,10 @@ class DiveWeights extends Table {
   /// The diver's own name for this weight, e.g. "Top pocket" (issue #956).
   /// Empty when unnamed; the placement stays in [weightType].
   TextColumn get label => text().withDefault(const Constant(''))();
+
+  /// v407: the side this weight is carried on, 'left' or 'right' (issue
+  /// #5028); null means both sides, split evenly.
+  TextColumn get side => text().nullable()();
   IntColumn get createdAt => integer()();
 
   @override

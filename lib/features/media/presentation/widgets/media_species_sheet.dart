@@ -12,8 +12,10 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
+import 'package:submersion/features/media/presentation/widgets/media_change_species_section.dart';
 import 'package:submersion/features/media/presentation/widgets/media_tagged_species_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_download_prompt.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -80,9 +82,13 @@ class MediaSpeciesSheet extends ConsumerWidget {
       for (final chip in speciesChipsShown(ref, item.id, sitting))
         chip.speciesId,
     };
+    // Read by the names shown (issue #656).
     final sightings = diveId == null
         ? null
-        : ref.watch(diveSightingsProvider(diveId)).value ?? const [];
+        : sightingsInDisplayOrder(
+            ref.watch(diveSightingsProvider(diveId)).value ?? const [],
+            l10n,
+          );
 
     return ListView(
       controller: scrollController,
@@ -95,6 +101,8 @@ class MediaSpeciesSheet extends ConsumerWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 16),
+        // With no model, the offer to download one (issue #4773).
+        const SpeciesDownloadPrompt(),
         SuggestedSpeciesSection(item: item, sitting: sitting),
         if (sightings == null)
           Text(l10n.media_species_noDiveHint)
@@ -147,6 +155,7 @@ class MediaSpeciesSheet extends ConsumerWidget {
           ),
         ],
         MediaTaggedSpeciesSection(item: item, sitting: sitting),
+        MediaChangeSpeciesSection(item: item, sitting: sitting),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           key: const ValueKey('media_species_other'),

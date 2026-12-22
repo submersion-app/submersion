@@ -11,7 +11,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
   Future<List<FocusFactorRow>> getFocusFactorRows({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
-    required VisibilityScale visibilityScale,
+    required VisibilityScales visibilityScales,
   }) async {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
@@ -19,7 +19,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
       // Drift binds positionally: the visibility thresholds and the Solo
       // role id sit in the SELECT list, ahead of the WHERE placeholders.
       final params = [
-        ...VisibilityBandSql.params(visibilityScale),
+        ...VisibilityBandSql.params(visibilityScales),
         DiveRole.soloId,
         ?diverId,
         ...df.params,
@@ -38,12 +38,11 @@ extension InsightsRepositoryFocus on InsightsRepository {
           ${measuredRuntimeSecondsSql('d')} / 60.0 AS duration_minutes,
           d.water_temp,
           CASE
-            ${VisibilityBandSql.whenBranches('d.')}
+            ${VisibilityBandSql.whenBranches('d.', waterType: VisibilityBandSql.waterTypeExpr('d', 's'))}
             ELSE 'legacy_' || NULLIF(d.visibility, '')
           END AS visibility_key,
           NULLIF(d.current_strength, '') AS current_strength,
-          COALESCE(NULLIF(d.water_type, ''), NULLIF(s.water_type, ''))
-            AS water_type,
+          ${VisibilityBandSql.waterTypeExpr('d', 's')} AS water_type,
           COALESCE(
             NULLIF(d.entry_method, ''),
             ${singleSiteEntryMethodSql('s.entry_method')}
@@ -52,19 +51,13 @@ extension InsightsRepositoryFocus on InsightsRepository {
           s.name AS site_name,
           (SELECT GROUP_CONCAT(ddt.dive_type_id, char(31))
             FROM dive_dive_types ddt WHERE ddt.dive_id = d.id) AS dive_types,
-          (SELECT CASE
-              WHEN COUNT(*) = 0 THEN NULL
-              WHEN MAX(t.he_percent) > 0 THEN 'trimix'
-              WHEN MAX(t.o2_percent) > 21.5 THEN 'nitrox'
-              ELSE 'air'
-            END
-            FROM dive_tanks t WHERE t.dive_id = d.id
-              AND ${breathingTankSql('t')}) AS gas_class,
+          -- The dive's gas class from its bottom gas (issue #5510).
+          ${diveGasClassSql('d')} AS gas_class,
           (SELECT t.volume FROM dive_tanks t WHERE t.dive_id = d.id
             AND ${breathingTankSql('t')}
             ORDER BY t.tank_order LIMIT 1) AS first_tank_volume,
           ${recordedWeightKgSql('d')} AS weight_amount,
-          (SELECT CASE
+          COALESCE((SELECT CASE
               WHEN e.type = 'drysuit' THEN 'drysuit'
               ELSE 'wetsuit:' || COALESCE(ea.value_num, '') || ':'
                 || COALESCE(TRIM(es.value_text), '')
@@ -74,18 +67,20 @@ extension InsightsRepositoryFocus on InsightsRepository {
               AND e.type IN ('wetsuit', 'drysuit')
             $_suitAttributeJoinsSql
             WHERE de.dive_id = d.id
-            -- One suit names the dive: a drysuit, else the thickest wetsuit,
-            -- preferring one that records its style.
-            ORDER BY e.type = 'drysuit' DESC,
-              ea.value_num IS NULL, ea.value_num DESC,
-              es.value_text IS NULL, TRIM(es.value_text)
-            LIMIT 1) AS suit_key,
-          EXISTS (SELECT 1 FROM dive_buddies db WHERE db.dive_id = d.id)
+            -- One suit names the dive: the warmest, as the Suit Type chart
+            -- counts it.
+            ${_warmestSuitOrderSql('e', 'ea', 'es')}
+            LIMIT 1),
+            -- No suit in the gear: the protection recorded on the dive.
+            $_loggedSuitKeySql) AS suit_key,
+          EXISTS (SELECT 1 FROM dive_buddies db
+            WHERE db.dive_id = d.id AND ${buddyLinkCountsSql('db')})
             AS has_linked_buddy,
           NULLIF(TRIM(d.buddy), '') AS buddy_text,
           COALESCE(d.diver_role = ?, 0) AS is_solo
         FROM dives d
         LEFT JOIN dive_sites s ON s.id = d.site_id
+        ${VisibilityBandSql.tripJoins('d')}
         WHERE 1 = 1 $diverFilter ${df.clause}
         ORDER BY d.dive_date_time
         ''', variables: params.map((p) => Variable(p)).toList()).get();

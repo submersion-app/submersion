@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -149,6 +150,8 @@ class _TankRowState extends State<TankRow> {
               diveId: widget.diveId,
               diveMode: widget.diveMode,
               diveDate: widget.diveDate,
+              // The outline above frames it (issue #4962).
+              framed: false,
             ),
             Align(
               alignment: Alignment.centerRight,
@@ -162,7 +165,7 @@ class _TankRowState extends State<TankRow> {
       );
     }
     final subtitle = [
-      widget.tank.gasMix.name,
+      widget.tank.gasMix.localizedName(l10n),
       widget.units.formatTankVolume(
         widget.tank.volume,
         widget.tank.workingPressure,
