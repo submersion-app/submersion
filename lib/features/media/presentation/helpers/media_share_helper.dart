@@ -1,9 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
+import 'package:submersion/core/services/export/shared/save_files_to_folder.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
@@ -12,6 +17,8 @@ import 'package:submersion/features/media/presentation/widgets/video_share_progr
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
+
+final _log = LoggerService.forClass(SharePreparation);
 
 /// Prepares share files for [items] and opens the platform share sheet.
 /// Photos go out with their colour correction, and a video with a
@@ -27,7 +34,9 @@ import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 /// Share leave multi-select the way every other bulk action does (#1262).
 /// Opening the sheet counts as done even if the diver then dismisses it:
 /// share_plus only reports a dismissal on mobile, so trusting the status
-/// would make the bar behave differently on desktop for no gain.
+/// would make the bar behave differently on desktop for no gain. Where the
+/// sheet takes no files (Linux), they are saved to a folder instead (issue
+/// #3606), and a cancelled folder picker does count as not done.
 Future<bool> shareMediaItems(
   BuildContext context,
   WidgetRef ref,
@@ -54,9 +63,9 @@ Future<bool> shareMediaItems(
 
 /// The dialogs around a share (issue #3521): a spinner, or the video
 /// progress dialog with Cancel when [showVideoProgress], while [prepare]
-/// works; then the share sheet, the "couldn't apply the colour correction"
-/// question when a video failed (Share original adds [originals] of the
-/// failed videos), or the message that the app going into the background
+/// works; then the share sheet (or a folder picker where it takes no files),
+/// the "couldn't apply the colour correction" question when a video failed
+/// (Share original adds [originals] of the failed videos), or the message that the app going into the background
 /// stopped it.
 Future<bool> runShareFlow(
   BuildContext context, {
@@ -153,6 +162,13 @@ Future<bool> runShareFlow(
           }
           return false;
         }
+        if (!canShareFiles) {
+          if (!context.mounted) {
+            await deleteShareCopies(correctedCopies);
+            return false;
+          }
+          return await _saveInstead(context, toShare, correctedCopies);
+        }
         await SharePlus.instance.share(
           ShareParams(files: toShare, sharePositionOrigin: sharePositionOrigin),
         );
@@ -167,6 +183,42 @@ Future<bool> runShareFlow(
   } finally {
     lifecycle.dispose();
     progress.dispose();
+  }
+}
+
+/// Saves [files] to a folder the diver picks, where the share sheet takes no
+/// files (issue #3606). Returns whether they were saved.
+Future<bool> _saveInstead(
+  BuildContext context,
+  List<XFile> files,
+  List<File> copies,
+) async {
+  final l10n = context.l10n;
+  try {
+    final saved = await saveFilesToFolder(
+      files,
+      dialogTitle: l10n.settings_backups_saveToFolder,
+    );
+    if (saved && context.mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.media_overlayExport_saved)));
+    }
+    return saved;
+  } on Object catch (e, stackTrace) {
+    _log.warning(
+      'Saving shared media failed',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    if (context.mounted) {
+      _showError(context, l10n.media_siteAttachment_saveError('$e'));
+    }
+    return false;
+  } finally {
+    // Unlike the share sheet, a save is done with the prepared copies (a
+    // long clip each) once it returns.
+    await deleteShareCopies(copies);
   }
 }
 

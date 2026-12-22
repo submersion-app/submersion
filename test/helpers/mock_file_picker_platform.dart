@@ -72,6 +72,15 @@ class MockFilePickerPlatform extends FilePickerPlatform
 
   String? directoryPathResult;
 
+  /// How many times `getDirectoryPath` was called.
+  int directoryPicks = 0;
+
+  /// The dialogTitle the last `getDirectoryPath` call was given.
+  String? lastDirectoryDialogTitle;
+
+  /// Thrown by `saveFile` when set, as an unwritable destination does.
+  Object? saveFileError;
+
   /// The bytes the last `saveFile` call was asked to write.
   Uint8List? lastSavedBytes;
 
@@ -105,6 +114,8 @@ class MockFilePickerPlatform extends FilePickerPlatform
     lastSavedFileName = fileName;
     lastSavedBytes = bytes;
     lastSavedDialogTitle = dialogTitle;
+    final error = saveFileError;
+    if (error != null) throw error;
     final target = saveFileResult;
     // Mirror the real plugin: it writes the bytes, so anything asserting on
     // the saved file sees them without the caller writing separately.
@@ -156,5 +167,9 @@ class MockFilePickerPlatform extends FilePickerPlatform
     WindowsOptions windowsOptions = const WindowsOptions(),
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
-  }) async => directoryPathResult;
+  }) async {
+    directoryPicks++;
+    lastDirectoryDialogTitle = dialogTitle;
+    return directoryPathResult;
+  }
 }

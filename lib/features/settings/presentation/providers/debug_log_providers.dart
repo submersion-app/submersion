@@ -16,6 +16,7 @@ import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/core/services/log_redactor.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
+import 'package:submersion/core/services/export/shared/save_files_to_folder.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Provider for the LogFileService singleton.
@@ -204,7 +205,11 @@ Future<void> _downloadBrowserLogs(
 /// [mediaReport] is the media health report as text; when given, it travels
 /// as a second file so a photo-sync report carries the row facts alongside
 /// the log lines.
-Future<void> shareLogFile(
+///
+/// Where the share sheet takes no files (Linux) both are saved to a folder
+/// the user picks instead (issue #3606). True only when that happened, for
+/// the caller to say so; a folder that cannot be written throws.
+Future<bool> shareLogFile(
   LogFileService service,
   AppLocalizations l10n, {
   LogEnvironment? environment,
@@ -212,10 +217,11 @@ Future<void> shareLogFile(
   String? mediaReport,
 }) async {
   if (HostPlatform.isWeb) {
-    return _downloadBrowserLogs(service, environment, mediaReport);
+    await _downloadBrowserLogs(service, environment, mediaReport);
+    return false;
   }
   final file = File(service.logFilePath);
-  if (!file.existsSync()) return;
+  if (!file.existsSync()) return false;
 
   final header = await _exportHeader(environment);
 
@@ -234,6 +240,12 @@ Future<void> shareLogFile(
     files.add(XFile(report.path, mimeType: 'text/plain'));
   }
 
+  if (!canShareFiles) {
+    return saveFilesToFolder(
+      files,
+      dialogTitle: l10n.settings_debugLog_saveDialogTitle,
+    );
+  }
   await SharePlus.instance.share(
     ShareParams(
       files: files,
@@ -241,6 +253,7 @@ Future<void> shareLogFile(
       sharePositionOrigin: sharePositionOrigin,
     ),
   );
+  return false;
 }
 
 /// Copy the filtered log entries to clipboard, behind the export header.

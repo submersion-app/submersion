@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -64,7 +65,8 @@ class DocumentOpenHelper {
 
   /// Shares [item]'s file through the platform share sheet, anchored on
   /// iPad to the button whose [buttonContext] is given; says so when the
-  /// file cannot be produced on this device, or the share fails.
+  /// file cannot be produced on this device, or the share fails. Where the
+  /// sheet takes no files (Linux) a save dialog opens instead (issue #3606).
   static Future<void> share(
     BuildContext buttonContext,
     WidgetRef ref,
@@ -86,6 +88,20 @@ class DocumentOpenHelper {
         }
         return;
       }
+      if (!canShareFiles) {
+        final saved = await saveBytesToFile(
+          resolved.bytes!,
+          item.shareFilename,
+          dialogTitle: l10n.transfer_export_optionSaveTitle,
+          mimeType: item.shareMimeType,
+        );
+        if (saved != null && buttonContext.mounted) {
+          ScaffoldMessenger.of(buttonContext).showSnackBar(
+            SnackBar(content: Text(l10n.media_overlayExport_saved)),
+          );
+        }
+        return;
+      }
       final file = await writeShareTempFile(item, resolved.bytes!);
       await SharePlus.instance.share(
         ShareParams(
@@ -96,7 +112,13 @@ class DocumentOpenHelper {
     } catch (e) {
       if (buttonContext.mounted) {
         ScaffoldMessenger.of(buttonContext).showSnackBar(
-          SnackBar(content: Text(l10n.media_photoViewer_failedToShare('$e'))),
+          SnackBar(
+            content: Text(
+              canShareFiles
+                  ? l10n.media_photoViewer_failedToShare('$e')
+                  : l10n.media_siteAttachment_saveError('$e'),
+            ),
+          ),
         );
       }
     }

@@ -1,14 +1,20 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:share_plus_platform_interface/share_plus_platform_interface.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/helpers/media_share_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
+import '../../../../helpers/mock_file_picker_platform.dart';
 
 class _FakeSharePlatform extends SharePlatform {
   final List<ShareParams> calls = [];
@@ -60,6 +66,8 @@ void main() {
     bool systemStopsEncodes = true,
     List<MediaItem>? items,
     List<MediaItem>? originalsAsked,
+    List<XFile>? originals,
+    ValueChanged<bool>? onResult,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -69,16 +77,19 @@ void main() {
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () => runShareFlow(
-                context,
-                showVideoProgress: showVideoProgress,
-                systemStopsEncodes: systemStopsEncodes,
-                prepare: prepare,
-                originals: (failed) async {
-                  originalsAsked?.addAll(failed);
-                  return [originalFile];
-                },
-              ),
+              onPressed: () async {
+                final shared = await runShareFlow(
+                  context,
+                  showVideoProgress: showVideoProgress,
+                  systemStopsEncodes: systemStopsEncodes,
+                  prepare: prepare,
+                  originals: (failed) async {
+                    originalsAsked?.addAll(failed);
+                    return originals ?? [originalFile];
+                  },
+                );
+                onResult?.call(shared);
+              },
               child: const Text('SHARE'),
             ),
           ),
@@ -304,5 +315,139 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     gate.complete();
     await tester.pumpAndSettle();
+  });
+
+  /// Issue #3606: share_plus takes no files on Linux, so they are saved to a
+  /// folder the diver picks.
+  group('where the share sheet takes no files', () {
+    late Directory dir;
+    late Directory target;
+    late MockFilePickerPlatform picker;
+    late FilePickerPlatform originalPicker;
+
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('share_flow_save');
+      target = Directory(p.join(dir.path, 'to'))..createSync();
+      originalPicker = FilePickerPlatform.instance;
+      picker = MockFilePickerPlatform()..directoryPathResult = target.path;
+      FilePickerPlatform.instance = picker;
+      debugCanShareFiles = false;
+    });
+    tearDown(() {
+      applyGlobalTestDefaults();
+      FilePickerPlatform.instance = originalPicker;
+      dir.deleteSync(recursive: true);
+    });
+
+    File temp(String name) => File(p.join(dir.path, 'from', name))
+      ..createSync(recursive: true)
+      ..writeAsStringSync(name);
+
+    List<String> saved() =>
+        target.listSync().map((e) => p.basename(e.path)).toList()..sort();
+
+    /// Copying is real IO, so each slice of real time is followed by a pump
+    /// that delivers what completed in it.
+    Future<void> settle(WidgetTester tester, bool Function() done) async {
+      for (var i = 0; i < 100 && !done(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the files are copied to the picked folder', (tester) async {
+      bool? result;
+      final photo = temp('a.jpg');
+      final copy = temp('b.mp4');
+      await pumpHost(
+        tester,
+        showVideoProgress: false,
+        onResult: (r) => result = r,
+        prepare: (_, _, _) async => ShareReady(
+          files: [XFile(photo.path), XFile(copy.path)],
+          failedVideos: [],
+          correctedCopies: [copy],
+        ),
+      );
+      await settle(tester, () => result != null);
+      expect(result, isTrue);
+      expect(saved(), ['a.jpg', 'b.mp4']);
+      expect(platform.calls, isEmpty);
+      expect(picker.lastDirectoryDialogTitle, 'Save to a folder');
+      expect(find.text('Saved'), findsOneWidget);
+      // Nothing reads the prepared copy after the save.
+      expect(copy.existsSync(), isFalse);
+    });
+
+    testWidgets('cancelling the folder picker shows no message', (
+      tester,
+    ) async {
+      bool? result;
+      final copy = temp('b.mp4');
+      picker.directoryPathResult = null;
+      await pumpHost(
+        tester,
+        showVideoProgress: false,
+        onResult: (r) => result = r,
+        prepare: (_, _, _) async => ShareReady(
+          files: [XFile(copy.path)],
+          failedVideos: [],
+          correctedCopies: [copy],
+        ),
+      );
+      await settle(tester, () => result != null);
+      expect(result, isFalse);
+      expect(picker.directoryPicks, 1);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('SHARE'), findsOneWidget);
+      expect(copy.existsSync(), isFalse);
+    });
+
+    testWidgets('a folder that cannot be written says so', (tester) async {
+      bool? result;
+      final copy = temp('b.mp4');
+      picker.directoryPathResult = p.join(dir.path, 'missing');
+      await pumpHost(
+        tester,
+        showVideoProgress: false,
+        onResult: (r) => result = r,
+        prepare: (_, _, _) async => ShareReady(
+          files: [XFile(copy.path)],
+          failedVideos: [],
+          correctedCopies: [copy],
+        ),
+      );
+      await settle(tester, () => result != null);
+      expect(result, isFalse);
+      expect(find.textContaining("Couldn't save: "), findsOneWidget);
+      expect(find.text('Saved'), findsNothing);
+      expect(find.text('SHARE'), findsOneWidget);
+      expect(copy.existsSync(), isFalse);
+    });
+
+    testWidgets('a video that could not be corrected is saved as the original '
+        'once the diver agrees', (tester) async {
+      bool? result;
+      final asked = <MediaItem>[];
+      final failed = _video('v2');
+      await pumpHost(
+        tester,
+        originalsAsked: asked,
+        originals: [XFile(temp('v2.mov').path)],
+        onResult: (r) => result = r,
+        prepare: (_, _, _) async =>
+            ShareReady(files: [], failedVideos: [failed], correctedCopies: []),
+      );
+      await tester.pumpAndSettle();
+      expect(picker.directoryPicks, 0);
+      await tester.tap(find.text('Share original'));
+      await settle(tester, () => result != null);
+      expect(asked, [failed]);
+      expect(result, isTrue);
+      expect(saved(), ['v2.mov']);
+    });
   });
 }

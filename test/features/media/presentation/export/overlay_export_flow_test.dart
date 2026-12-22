@@ -7,12 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_flow.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_prepare.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
 
 MediaItem _photo(String id) => MediaItem(
   id: id,
@@ -98,6 +101,26 @@ void main() {
     );
     expect(result.shared.single.single.path, file.path);
     expect(result.saved, isEmpty);
+  });
+
+  testWidgets('Share saves where the share sheet takes no files', (
+    tester,
+  ) async {
+    debugCanShareFiles = false;
+    addTearDown(applyGlobalTestDefaults);
+    final result = await run(
+      tester,
+      destination: OverlayExportDestination.share,
+      outcome: OverlayExportReady(
+        files: [file],
+        written: const [],
+        failed: 0,
+        skipped: 0,
+      ),
+    );
+    expect(result.shared, isEmpty);
+    expect(result.saved.single.single.path, file.path);
+    expect(find.text('Saved'), findsOneWidget);
   });
 
   testWidgets('Save saves them and says so', (tester) async {

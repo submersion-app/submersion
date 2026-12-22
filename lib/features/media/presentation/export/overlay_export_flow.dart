@@ -4,6 +4,7 @@ import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
@@ -29,11 +30,12 @@ typedef OverlayExportPrepare =
     );
 
 /// Exports [items] with the overlay [choices] asks for and sends the copies
-/// to [destination] (issue #5143): the share sheet, or where this device
-/// keeps photos. A spinner, or the video progress dialog with Cancel,
+/// to the [requested] destination (issue #5143): the share sheet, or where
+/// this device keeps photos. A spinner, or the video progress dialog with Cancel,
 /// shows while it works, as for Share; the app going into the background
 /// stops it the way it stops a shared video. Skipped and failed items are
-/// counted in the message after.
+/// counted in the message after. Where the share sheet takes no files
+/// (Linux), a share saves them instead (issue #3606).
 ///
 /// [anchor] is the iPad share popover's origin. [prepare], [share] and
 /// [save] are for tests.
@@ -44,13 +46,14 @@ Future<bool> exportWithOverlays(
   WidgetRef ref,
   List<MediaItem> items,
   OverlayExportChoices choices,
-  OverlayExportDestination destination, {
+  OverlayExportDestination requested, {
   Rect? anchor,
   OverlayExportPrepare? prepare,
   Future<void> Function(List<XFile> files, Rect? anchor)? share,
   Future<bool> Function(List<XFile> files)? save,
 }) async {
   if (!demoSealGuard(context, DemoSealedFeature.share)) return false;
+  final destination = canShareFiles ? requested : OverlayExportDestination.save;
   final l10n = context.l10n;
   final locale = Localizations.localeOf(context);
   final theme = Theme.of(context);
