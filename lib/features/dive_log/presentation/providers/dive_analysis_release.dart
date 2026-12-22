@@ -21,9 +21,17 @@ bool isDiveAnalysisLoaded(ProviderContainer container, String diveId) =>
 /// window (#4254). Invalidating an entry nothing listens to disposes it at
 /// once; one that something does listen to rebuilds for it instead. A dive
 /// with several sources also read its per-source buckets.
+///
+/// The memo of an analysis still in use is kept, so that rebuild reuses the
+/// result: a cancelled sweep can release a dive minutes later, when its page
+/// may be open, and a long dive would be analysed all over again (#6050).
 void releaseDiveAnalysis(Ref ref, String diveId) {
+  final memo = profileAnalysisMemoProvider(diveId);
+  // Asked before anything is invalidated: a rebuild lets go of the memo until
+  // it reads it again.
+  final keepMemo = ref.exists(memo) && ref.read(memo).isInUse();
   ref.invalidate(profileAnalysisProvider(diveId));
-  ref.invalidate(profileAnalysisMemoProvider(diveId));
+  if (!keepMemo) ref.invalidate(memo);
   ref.invalidate(diveAnalysisSeriesProvider(diveId));
   ref.invalidate(analysisDiveProvider(diveId));
   ref.invalidate(sourceProfilesProvider(diveId));

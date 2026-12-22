@@ -25,9 +25,16 @@ typedef ProfileAnalysisScope = ({
 /// The whole input is compared, not a revision or a timestamp, so a result is
 /// never served for data it was not computed from.
 class ProfileAnalysisMemo {
-  ProfileAnalysisMemo(this._run);
+  ProfileAnalysisMemo(this._run, {this.isInUse = _never});
 
   final ProfileAnalysisRun _run;
+
+  /// Whether anything on screen or under way still reads this dive's
+  /// analysis. Letting go of the memo then would start that analysis over.
+  final bool Function() isInUse;
+
+  static bool _never() => false;
+
   final _latest = <ProfileAnalysisScope, _Entry>{};
 
   /// The analysis of [input]: the one already finished or under way for
@@ -69,5 +76,9 @@ class _Entry {
 final profileAnalysisMemoProvider = Provider.autoDispose
     .family<ProfileAnalysisMemo, String>((ref, diveId) {
       retainDiveData(ref);
-      return ProfileAnalysisMemo(ref.watch(profileAnalysisRunProvider));
+      return ProfileAnalysisMemo(
+        ref.watch(profileAnalysisRunProvider),
+        // Paused means no active listener, directly or through the analysis.
+        isInUse: () => !ref.isPaused,
+      );
     });

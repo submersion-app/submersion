@@ -8,6 +8,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_run.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_sweep.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -149,6 +150,63 @@ void main() {
     gate.complete();
 
     expect((await sweep).swept, 2);
+    expect(runs, ['first', 'second']);
+  });
+
+  test('the end of a cancelled sweep does not start over the analysis an '
+      'open page reads', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'first',
+      gate: gate,
+      started: started,
+    );
+
+    var cancelled = false;
+    final sweep = container
+        .read(safetyReviewSweepProvider)
+        .run(diveIds: ['first'], recompute: true, isCancelled: () => cancelled);
+    await started.future;
+    cancelled = true;
+    expect((await sweep).cancelled, isTrue);
+
+    // The dive's page opens while the dive the sweep left is still analysed.
+    final page = container.listen(profileAnalysisProvider('first'), (_, _) {});
+    addTearDown(page.close);
+    gate.complete();
+    await Future<void>.delayed(settle);
+
+    expect(container.read(profileAnalysisProvider('first')).value, isNotNull);
+    expect(runs, ['first']);
+  });
+
+  test('a sweep started after a cancelled one reuses the dive it '
+      'left', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'first',
+      gate: gate,
+      started: started,
+    );
+    final sweeps = container.read(safetyReviewSweepProvider);
+
+    var cancelled = false;
+    final left = sweeps.run(
+      diveIds: ['first', 'second'],
+      recompute: true,
+      isCancelled: () => cancelled,
+    );
+    await started.future;
+    cancelled = true;
+    expect((await left).cancelled, isTrue);
+
+    final again = sweeps.run(diveIds: ['first', 'second'], recompute: true);
+    await pumpEventQueue();
+    gate.complete();
+
+    expect((await again).swept, 2);
     expect(runs, ['first', 'second']);
   });
 
