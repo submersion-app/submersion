@@ -1,0 +1,197 @@
+import 'dart:developer' as developer;
+
+import 'package:clock/clock.dart';
+import 'package:equatable/equatable.dart';
+
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/weather/data/repositories/forecast_cache_dao.dart';
+import 'package:submersion/features/weather/data/services/forecast_parser.dart';
+import 'package:submersion/features/weather/data/services/forecast_service.dart';
+import 'package:submersion/features/weather/domain/entities/forecast_series.dart';
+
+/// A forecast and the instant it was fetched.
+class ForecastReading<T> extends Equatable {
+  final ForecastSeries<T> series;
+  final DateTime fetchedAt;
+
+  const ForecastReading({required this.series, required this.fetchedAt});
+
+  @override
+  List<Object?> get props => [series, fetchedAt];
+}
+
+/// What is known of a site's forecast at one moment.
+class SiteForecastSnapshot extends Equatable {
+  final ForecastReading<WeatherHour>? weather;
+
+  /// Null when there is none, or it was not asked for.
+  final ForecastReading<SeaHour>? sea;
+
+  /// Whether a request is still on its way.
+  final bool refreshing;
+
+  /// Whether the last request for the weather failed. [weather] is then an
+  /// older forecast, or null.
+  final bool weatherFailed;
+  final bool seaFailed;
+
+  const SiteForecastSnapshot({
+    this.weather,
+    this.sea,
+    this.refreshing = false,
+    this.weatherFailed = false,
+    this.seaFailed = false,
+  });
+
+  SiteForecastSnapshot copyWith({
+    ForecastReading<WeatherHour>? weather,
+    ForecastReading<SeaHour>? sea,
+    bool? refreshing,
+    bool? weatherFailed,
+    bool? seaFailed,
+  }) => SiteForecastSnapshot(
+    weather: weather ?? this.weather,
+    sea: sea ?? this.sea,
+    refreshing: refreshing ?? this.refreshing,
+    weatherFailed: weatherFailed ?? this.weatherFailed,
+    seaFailed: seaFailed ?? this.seaFailed,
+  );
+
+  @override
+  List<Object?> get props => [
+    weather,
+    sea,
+    refreshing,
+    weatherFailed,
+    seaFailed,
+  ];
+}
+
+/// A snapshot with what one request brought.
+typedef _Update = SiteForecastSnapshot Function(SiteForecastSnapshot snapshot);
+
+/// Serves site forecasts from this device first, asking for a new one once
+/// the saved one is an hour old.
+class SiteForecastRepository {
+  SiteForecastRepository({
+    required ForecastCacheDao cache,
+    required ForecastService service,
+  }) : _cache = cache,
+       _service = service;
+
+  /// How long a forecast is used without asking again.
+  static const Duration freshFor = Duration(hours: 1);
+
+  final ForecastCacheDao _cache;
+  final ForecastService _service;
+
+  /// The forecast for [location]: what is saved, then what a request brings
+  /// when one is due. Ends once nothing more is on its way.
+  ///
+  /// The weather and the sea come from different servers, so each is given as
+  /// it lands and a slow one does not hold back the other.
+  Stream<SiteForecastSnapshot> watch(
+    GeoPoint location, {
+    required bool includeSea,
+  }) async* {
+    final (weather, sea) = await (
+      _saved(ForecastSource.weather, location, parseWeatherSeries),
+      includeSea
+          ? _saved(ForecastSource.sea, location, parseSeaSeries)
+          : Future<ForecastReading<SeaHour>?>.value(),
+    ).wait;
+
+    final weatherDue = _isDue(weather);
+    final seaDue = includeSea && _isDue(sea);
+    var snapshot = SiteForecastSnapshot(
+      weather: weather,
+      sea: sea,
+      refreshing: weatherDue || seaDue,
+    );
+    yield snapshot;
+
+    final requests = [
+      if (weatherDue) _newWeather(location),
+      if (seaDue) _newSea(location),
+    ];
+    var left = requests.length;
+    await for (final update in Stream.fromFutures(requests)) {
+      left--;
+      snapshot = update(snapshot).copyWith(refreshing: left > 0);
+      yield snapshot;
+    }
+  }
+
+  Future<_Update> _newWeather(GeoPoint location) async {
+    final reading = await _fetch(
+      ForecastSource.weather,
+      location,
+      parseWeatherSeries,
+    );
+    return (SiteForecastSnapshot snapshot) =>
+        snapshot.copyWith(weather: reading, weatherFailed: reading == null);
+  }
+
+  Future<_Update> _newSea(GeoPoint location) async {
+    final reading = await _fetch(ForecastSource.sea, location, parseSeaSeries);
+    return (SiteForecastSnapshot snapshot) =>
+        snapshot.copyWith(sea: reading, seaFailed: reading == null);
+  }
+
+  /// A saved time ahead of the clock means the clock was set back. How old
+  /// the forecast is cannot be told then, so it is due.
+  static bool _isDue(ForecastReading<Object?>? saved) {
+    if (saved == null) return true;
+    final age = clock.now().difference(saved.fetchedAt);
+    return age.isNegative || age >= freshFor;
+  }
+
+  /// The saved forecast, or null when there is none that can be read. The
+  /// cache is a convenience: one that throws is worked around, not reported.
+  Future<ForecastReading<T>?> _saved<T>(
+    ForecastSource source,
+    GeoPoint location,
+    ForecastSeries<T>? Function(String body) parse,
+  ) async {
+    try {
+      final row = await _cache.read(source, location);
+      final series = row == null ? null : parse(row.body);
+      if (row == null || series == null) return null;
+      return ForecastReading(series: series, fetchedAt: row.fetchedAt);
+    } catch (error, stack) {
+      _logCacheError('read', error, stack);
+      return null;
+    }
+  }
+
+  /// A new forecast, saved for next time, or null when the request failed. An
+  /// answer that cannot be read is a failure and is not saved, so it never
+  /// replaces a good one.
+  Future<ForecastReading<T>?> _fetch<T>(
+    ForecastSource source,
+    GeoPoint location,
+    ForecastSeries<T>? Function(String body) parse,
+  ) async {
+    final body = await _service.fetch(source, location);
+    final series = body == null ? null : parse(body);
+    if (body == null || series == null) return null;
+    final reading = ForecastReading(
+      series: series,
+      fetchedAt: clock.now().toUtc(),
+    );
+    try {
+      await _cache.write(source, location, body);
+    } catch (error, stack) {
+      _logCacheError('write', error, stack);
+    }
+    return reading;
+  }
+
+  static void _logCacheError(String action, Object error, StackTrace stack) =>
+      developer.log(
+        'Could not $action the forecast cache',
+        name: 'SiteForecastRepository',
+        error: error,
+        stackTrace: stack,
+      );
+}
