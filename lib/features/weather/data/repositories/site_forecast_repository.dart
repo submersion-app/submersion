@@ -90,6 +90,11 @@ class SiteForecastRepository {
   /// so asking again does not make an old forecast look current meanwhile.
   final Set<({ForecastSource source, String place})> _failed = {};
 
+  /// Forecasts the cache could not store, used in its place until one is, so
+  /// a forecast on show is not lost the next time it is looked at.
+  final Map<({ForecastSource source, String place}), ForecastReading<Object?>>
+  _unsaved = {};
+
   /// The forecast for [location]: what is saved, then what a request brings
   /// when one is due. Ends once nothing more is on its way.
   ///
@@ -159,13 +164,15 @@ class SiteForecastRepository {
     return age.isNegative || age >= freshFor;
   }
 
-  /// The saved forecast, or null when there is none that can be read. The
+  /// The last forecast, or null when there is none that can be read. The
   /// cache is a convenience: one that throws is worked around, not reported.
   Future<ForecastReading<T>?> _saved<T>(
     ForecastSource source,
     GeoPoint location,
     ForecastSeries<T>? Function(String body) parse,
   ) async {
+    final unsaved = _unsaved[_id(source, location)];
+    if (unsaved != null) return unsaved as ForecastReading<T>;
     try {
       final row = await _cache.read(source, location);
       final series = row == null ? null : parse(row.body);
@@ -192,13 +199,15 @@ class SiteForecastRepository {
       return null;
     }
     _failed.remove(_id(source, location));
-    final reading = ForecastReading(
+    final reading = ForecastReading<T>(
       series: series,
       fetchedAt: clock.now().toUtc(),
     );
     try {
       await _cache.write(source, location, body);
+      _unsaved.remove(_id(source, location));
     } catch (error, stack) {
+      _unsaved[_id(source, location)] = reading;
       _logCacheError('write', error, stack);
     }
     return reading;

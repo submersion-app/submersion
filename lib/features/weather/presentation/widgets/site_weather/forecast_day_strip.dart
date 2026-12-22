@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
@@ -42,26 +43,33 @@ class ForecastDayStrip extends StatelessWidget {
         final count = forecast.days.length;
         final gaps = Spacing.s4 * (count - 1);
         final share = (constraints.maxWidth - gaps) / count;
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Spacing.s4,
-              children: [
-                for (final day in forecast.days)
-                  SizedBox(
-                    width: math.max(share, minWidth),
-                    child: _DayTile(
-                      day: day,
-                      isToday: _isSameDay(day.date, forecast.siteNow),
-                      selected: day.date == selected.date,
-                      hasWaves: hasWaves,
-                      text: text,
-                      onTap: () => onSelected(day),
+        // Drag by mouse as well as touch: a horizontal scroll view takes no
+        // mouse drag by default, and the last days could not be reached.
+        return ScrollConfiguration(
+          behavior: ScrollConfiguration.of(
+            context,
+          ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Spacing.s4,
+                children: [
+                  for (final day in forecast.days)
+                    SizedBox(
+                      width: math.max(share, minWidth),
+                      child: _DayTile(
+                        day: day,
+                        isToday: _isSameDay(day.date, forecast.siteNow),
+                        selected: day.date == selected.date,
+                        hasWaves: hasWaves,
+                        text: text,
+                        onTap: () => onSelected(day),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         );

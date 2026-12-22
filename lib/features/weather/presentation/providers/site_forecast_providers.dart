@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
+import 'package:flutter/widgets.dart';
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -32,8 +35,19 @@ typedef SiteForecastRequest = ({GeoPoint location, bool includeSea});
 // table to subscribe to.
 final siteForecastProvider = StreamProvider.autoDispose
     .family<SiteForecastSnapshot, SiteForecastRequest>((ref, request) {
+      final lookedAt = clock.now();
       final recheck = Timer(kForecastRecheck, ref.invalidateSelf);
       ref.onDispose(recheck.cancel);
+      // Timers stand still while a phone sleeps, so a page opened last night
+      // would show that weather as now. The age keeps every other return to
+      // the app, such as a change of window, from asking again.
+      final lifecycle = AppLifecycleListener(
+        onResume: () {
+          final age = clock.now().difference(lookedAt);
+          if (age.isNegative || age >= kForecastRecheck) ref.invalidateSelf();
+        },
+      );
+      ref.onDispose(lifecycle.dispose);
       return ref
           .watch(siteForecastRepositoryProvider)
           .watch(request.location, includeSea: request.includeSea);

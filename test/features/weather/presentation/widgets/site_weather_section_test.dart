@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
@@ -436,6 +437,24 @@ void main() {
 
     expect(tile(21), findsNothing);
     expect(find.text('Wind 11 km/h NE'), findsNWidgets(3));
+  });
+
+  testWidgets('a mouse can drag to the last day when the strip is too wide', (
+    tester,
+  ) async {
+    await pump(tester, snapshot: _full(), textScale: 2);
+    expect(tester.getRect(tile(25)).left, greaterThan(400));
+
+    await act(
+      tester,
+      () => tester.drag(
+        tile(22),
+        const Offset(-600, 0),
+        kind: PointerDeviceKind.mouse,
+      ),
+    );
+
+    expect(tester.getRect(tile(25)).right, lessThanOrEqualTo(400));
   });
 
   for (final width in [320.0, 400.0, 1200.0]) {

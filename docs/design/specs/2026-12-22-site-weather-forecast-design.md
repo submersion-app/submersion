@@ -93,7 +93,10 @@ list layout, sends nothing.
   temperature, wind speed, gusts, direction, weather code and chance of rain.
 - **Sea:** Open-Meteo Marine API (`marine-api.open-meteo.com`), hourly wave
   height, wave period and sea surface temperature. Not requested for a
-  fresh-water site. An inland point returns no waves, which leaves the wave
+  fresh-water site, nor for one with no water type whose site type is inland
+  (lake, quarry, river, spring, cenote or pool): the service answers a cenote a
+  few kilometres from the coast with sea waves. An inland point returns no
+  waves, which leaves the wave
   and sea lines out. Near a coast it still returns the nearest sea's
   temperature, so a site with no water type shows the sea temperature only
   where there are waves. A salt or brackish site always shows it.
@@ -117,6 +120,11 @@ keyed by source and rounded position, holding the response and its fetch time.
 "Updated" shows the older of the two fetch times, with the day once it is not
 today. Requests give up after 15 seconds. Rows older than seven days are deleted
 when a new one is written.
+
+An open card is looked at again every ten minutes, and on return to the app when
+the last look is at least that old, because timers stand still while a phone
+sleeps. A forecast that could not be saved is kept in memory and used as a saved
+one would be.
 
 ## Code
 

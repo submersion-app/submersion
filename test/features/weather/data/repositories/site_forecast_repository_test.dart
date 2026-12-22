@@ -302,6 +302,35 @@ void main() {
     expect(await cache.read(ForecastSource.sea, _elsewhere), isNotNull);
   });
 
+  test('a forecast that could not be saved is kept until one is', () async {
+    final repository = SiteForecastRepository(
+      cache: _BrokenCache(),
+      service: ForecastService(client: hosts.client),
+    );
+    Future<List<SiteForecastSnapshot>> look(Duration later) => withClock(
+      Clock.fixed(_now.add(later)),
+      () => repository.watch(_place, includeSea: true).toList(),
+    );
+    await look(Duration.zero);
+    hosts.asked.clear();
+
+    // Within the hour it is used as a saved one would be.
+    final soon = await look(const Duration(minutes: 10));
+    expect(hosts.asked, isEmpty);
+    expect(temp(soon.single), 30);
+    expect(soon.single.weather?.fetchedAt, _now);
+    expect(soon.single.sea, isNotNull);
+
+    // Then, with no signal, it stays on show with the time it is from.
+    hosts.weather = _refused;
+    hosts.sea = _refused;
+    final late = await look(const Duration(hours: 2));
+    expect(temp(late.first), 30);
+    expect(temp(late.last), 30);
+    expect(late.last.weather?.fetchedAt, _now);
+    expect(late.last.weatherFailed, isTrue);
+  });
+
   test('a cache that throws still gives the fetched forecast', () async {
     final last = (await watch(from: _BrokenCache())).last;
 

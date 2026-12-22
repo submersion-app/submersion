@@ -109,6 +109,7 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_species
 import 'package:submersion/features/dive_sites/presentation/providers/site_edit_save_provider.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/features/dive_sites/domain/models/new_site_seed.dart';
+import 'package:submersion/features/dive_sites/domain/services/inland_site_types.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_new_sitting.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
@@ -609,10 +610,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
             )
           : null,
       SiteDetailSectionId.weather: () => site.hasCoordinates
-          ? (_) => SiteWeatherSection(
-              location: site.location!,
-              waterType: site.waterType,
-            )
+          ? watching((context, ref) => _buildWeatherSection(ref, site))
           : null,
       // A quarry or lake has no tides, and a nearby ocean station must not
       // leak in.
@@ -1336,6 +1334,19 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
         ),
       ),
     );
+  }
+
+  /// The forecast card. With no water type recorded the site's types say
+  /// whether it is in the sea, so nothing is asked until they are read.
+  Widget _buildWeatherSection(WidgetRef ref, DiveSite site) {
+    var waterType = site.waterType;
+    if (waterType == null) {
+      final stored = ref.watch(siteTypesForSiteProvider(site.id));
+      final types = _heldList(siteTypesList) ?? stored.value;
+      if (types == null && !stored.hasError) return const SizedBox.shrink();
+      waterType = waterTypeOrInland(null, [...?types?.map((t) => t.id)]);
+    }
+    return SiteWeatherSection(location: site.location!, waterType: waterType);
   }
 
   /// The site's types as one Location row, in the order they were picked,

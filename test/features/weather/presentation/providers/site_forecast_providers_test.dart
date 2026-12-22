@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -38,12 +39,27 @@ class _MemoryCache implements ForecastCacheDao {
   }
 }
 
+/// Leaves the app and comes back to it.
+void _leaveAndReturn() {
+  for (final state in [
+    AppLifecycleState.inactive,
+    AppLifecycleState.hidden,
+    AppLifecycleState.inactive,
+    AppLifecycleState.resumed,
+  ]) {
+    WidgetsBinding.instance.handleAppLifecycleStateChanged(state);
+  }
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   /// Runs [body] with a container whose requests take a second and count.
   void run(
     void Function(FakeAsync async, ProviderContainer container, List<Uri> sent)
-    body,
-  ) {
+    body, {
+    int status = 200,
+  }) {
     fakeAsync((async) {
       final sent = <Uri>[];
       final container = ProviderContainer(
@@ -55,7 +71,7 @@ void main() {
                 client: MockClient((request) async {
                   sent.add(request.url);
                   await Future<void>.delayed(const Duration(seconds: 1));
-                  return http.Response(_body, 200);
+                  return http.Response(_body, status);
                 }),
               ),
             ),
@@ -113,6 +129,38 @@ void main() {
     });
   });
 
+  test('looks again on return from a sleep that stopped its timer', () {
+    run((async, container, sent) {
+      container.listen(siteForecastProvider(_request), (_, _) {});
+      async.elapse(const Duration(seconds: 5));
+
+      // The wall clock moves on overnight; no timer of the app's runs.
+      final morning = clock.now().add(const Duration(hours: 10));
+      withClock(Clock.fixed(morning), () {
+        _leaveAndReturn();
+        async.elapse(const Duration(seconds: 5));
+      });
+
+      expect(sent, hasLength(2));
+      final snapshot = container.read(siteForecastProvider(_request)).value;
+      expect(snapshot?.weather?.fetchedAt, morning.toUtc());
+    });
+  });
+
+  test('a short trip out of the app asks nothing', () {
+    // With nothing saved, every look sends a request.
+    run(status: 500, (async, container, sent) {
+      container.listen(siteForecastProvider(_request), (_, _) {});
+      async.elapse(const Duration(minutes: 2));
+      expect(sent, hasLength(1));
+
+      _leaveAndReturn();
+      async.elapse(const Duration(seconds: 5));
+
+      expect(sent, hasLength(1));
+    });
+  });
+
   test('stops with the last watcher', () {
     run((async, container, sent) {
       final watcher = container.listen(
@@ -123,6 +171,8 @@ void main() {
       watcher.close();
 
       async.elapse(const Duration(hours: 5));
+      _leaveAndReturn();
+      async.elapse(const Duration(seconds: 5));
 
       expect(sent, hasLength(1));
       expect(async.pendingTimers, isEmpty);

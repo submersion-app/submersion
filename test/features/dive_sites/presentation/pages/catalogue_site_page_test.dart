@@ -221,6 +221,27 @@ void main() {
     expect(find.text('Fresh Water'), findsOneWidget);
   });
 
+  testWidgets(
+    'an inland record with no water type is not asked about the sea',
+    (tester) async {
+      const cenote = CatalogueSite(
+        id: 'cenote',
+        name: 'Cenote',
+        location: GeoPoint(20.325, -87.391),
+        typeIds: ['cenote'],
+        source: 'osm',
+      );
+      await pumpCataloguePage(tester, id: cenote.id, records: const [cenote]);
+
+      expect(
+        tester
+            .widget<SiteWeatherSection>(find.byType(SiteWeatherSection))
+            .waterType,
+        WaterType.fresh,
+      );
+    },
+  );
+
   testWidgets('a charted wreck says so, wears the anchor, and is not a '
       'dive guide', (tester) async {
     await pumpCataloguePage(tester, id: tabarka.id);
