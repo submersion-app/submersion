@@ -43,7 +43,12 @@ from datetime import datetime
 from pathlib import Path
 
 ACTIVE_SECONDS = 120
-DIFF_FETCHED = re.compile(r"(gh pr diff|git diff|git show|pulls/\d+/files|vnd\.github\.diff)")
+# A patch was read: not a summary (--stat and friends) and not one file's
+# content at a commit (`git show <sha>:<path>`).
+DIFF_FETCHED = re.compile(
+    r"(gh pr diff|pulls/\d+/files|vnd\.github\.diff|"
+    r"git (diff|show)\b(?![^|&;\n]*(--stat|--shortstat|--numstat|--name-only|--name-status|\S:\S)))"
+)
 # The tool an agent calls to hand its result back; after it, the agent is done.
 HAND_BACK = "SubagentHandback"
 RUNNING = ("working", "waiting on sub-agent")
@@ -62,7 +67,7 @@ def parse_log(path):
     Calls are kept whole; only the table shortens them, so a diff fetched at
     the end of a long command line still counts as evidence.
     """
-    calls, done, first = [], False, None
+    calls, done, handed_back, first = [], False, False, None
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
             try:
@@ -86,7 +91,7 @@ def parse_log(path):
             for block in content:
                 if isinstance(block, dict) and block.get("type") == "tool_use":
                     if block.get("name") == HAND_BACK:
-                        done = True
+                        handed_back = True
                     tool_input = block.get("input")
                     if not isinstance(tool_input, dict):
                         tool_input = {}
@@ -99,7 +104,7 @@ def parse_log(path):
                         or ""
                     )
                     calls.append("%s %s" % (block.get("name"), " ".join(str(detail).split())))
-    return calls, done, first
+    return calls, done or handed_back, first
 
 
 def fmt_duration(seconds):

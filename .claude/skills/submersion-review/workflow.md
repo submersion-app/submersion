@@ -56,7 +56,8 @@ Before anything else, for the final check:
 - Own PR when `login` equals `gh api user --jq .login`. If that call fails
   (for example in a cloud session): "own PR: unknown", treat it like someone
   else's PR; not a problem for the status.
-- Branch or no target: in `<WORK>` against `git merge-base <REMOTE>/main HEAD`.
+- Branch or no target: first `git -C <WORK> fetch <REMOTE> main`, so the base
+  is current, then in `<WORK>` against `git merge-base <REMOTE>/main HEAD`.
   `git -C <WORK> status --porcelain` not empty: only committed work is
   reviewed; say so in the report under Details.
 - Record the head commit as the full 40-character SHA (`head`); `<head7>` is
@@ -129,8 +130,8 @@ same base cost however few files it covers.
   - `subagent_type: general-purpose`, `model: <model from step 2>`, in the foreground
   - `description`: for example `code-review main <target> <head7>`
   - prompt: "Call the Skill tool exactly once with skill `code-review` and the
-    arguments `<args>`. Use no other tool, read no files and review nothing
-    yourself. Return the skill's result unchanged, then a line
+    arguments `<args>`. Use no other tool except the one that hands your
+    result back, read no files and review nothing yourself. Return the skill's result unchanged, then a line
     `MODEL: <your model ID>`. If the call fails, write
     `FAILED: <error message>` instead."
 
@@ -169,8 +170,8 @@ It returns the sub-agent you started last apart from the checklist (the
   (for example "code-review agent: gh pr diff 1234").
 - `diff_read: false` or `found: false`: retry the run once; if that fails too,
   report the problem (status `partial` or `failed`).
-- With a wrapper: if it used tools other than `Skill` (first entry in
-  `agents`, field `calls`), its result is not pure `/code-review` output:
+- With a wrapper: if it used tools other than `Skill` and the hand-back tool
+  `SubagentHandback` (first entry in `agents`, field `calls`), its result is not pure `/code-review` output:
   report it as a problem and do not take the extra insights as findings.
 
 Merge the findings of both runs; the same place with the same finding only once.
@@ -213,7 +214,8 @@ Mark findings that are already there with `already_reported: true`.
 ## 8. Result file
 
 For every finding, check whether its line is on the right-hand side of the
-diff (`in_diff`). Write `<config>/submersion-review/<slug>-<head7>.json`,
+diff (`in_diff`). Write `<config>/submersion-review/<slug>-<head7>-<HHMM>.json`
+(the time of the run, so two reviews of the same head keep their own files),
 where `<config>` is `$CLAUDE_CONFIG_DIR`, else `~/.claude` (create the folder
 when needed):
 

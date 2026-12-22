@@ -41,11 +41,20 @@ import sys
 from pathlib import Path
 
 WEIGHTS = ("Critical", "Medium", "Low")
-FORBIDDEN = re.compile(
-    r"(\bclaude\b(?!\.md)|\banthropic\b|co-authored-by|[A-Za-z]:\\Users\\|/Users/|/home/[^/\s]+/|"
-    r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|(?<![\w`])@[A-Za-z])",
-    re.IGNORECASE,
+# Tool and vendor names in any case, except the repository's own names that
+# contain them: the instruction file CLAUDE.md, the .claude/ folder and the
+# CLAUDE_CONFIG_DIR variable.
+FORBIDDEN_NAMES = re.compile(
+    r"((?<![.\w$])claude\b(?!\.md)|\banthropic\b|co-authored-by)", re.IGNORECASE
 )
+# Personal home paths and contact details, case-sensitive so API paths such as
+# /users/ and CI home folders (/home/runner/) do not count.
+FORBIDDEN_PERSONAL = re.compile(
+    r"([A-Za-z]:\\Users\\|/Users/|/home/(?!runner/)[^/\s]+/|"
+    r"\b[\w.+-]+@[\w-]+\.[a-z]{2,}\b|(?<![\w`])@[A-Za-z])"
+)
+REQUIRED = ("head", "model", "depth", "files_changed", "findings")
+FINDING_KEYS = ("path", "line", "comment", "example")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 # Model IDs carry the vendor name as a prefix; the header names the model
 # by family and version only.
@@ -127,9 +136,21 @@ def build(result, only=None, with_model=True):
 def problems(texts):
     found = []
     for text in texts:
-        for match in FORBIDDEN.finditer(text):
-            found.append("forbidden text %r in: %s" % (match.group(0), text[:60]))
+        for pattern in (FORBIDDEN_NAMES, FORBIDDEN_PERSONAL):
+            for match in pattern.finditer(text):
+                found.append("forbidden text %r in: %s" % (match.group(0), text[:60]))
     return found
+
+
+def missing_keys(result):
+    """Keys the result file lacks, so a broken file fails with a message."""
+    missing = [k for k in REQUIRED if k not in result]
+    for number, finding in enumerate(result.get("findings") or [], 1):
+        if not isinstance(finding, dict):
+            missing.append("finding %d is not an object" % number)
+            continue
+        missing.extend("finding %d: %s" % (number, k) for k in FINDING_KEYS if k not in finding)
+    return missing
 
 
 def as_text(built):
@@ -148,7 +169,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     path = Path(args.result)
-    result = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        print("PROBLEM: result file unreadable: %s" % error)
+        return 1
+    if not isinstance(result, dict) or missing_keys(result):
+        print("PROBLEM: result file incomplete: %s" % (missing_keys(result) if isinstance(result, dict) else "not an object"))
+        return 1
     only = {int(x) for x in args.only.split(",")} if args.only else None
     built = build(result, only, with_model=not args.without_model)
     if not built["selected"]:

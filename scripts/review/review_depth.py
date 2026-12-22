@@ -64,18 +64,30 @@ CHANNEL = re.compile(
     r"(\b(MethodChannel|EventChannel|BasicMessageChannel|invokeMethod|"
     r"setMethodCallHandler|DynamicLibrary)\b|dart:ffi|@(HostApi|FlutterApi)\b)"
 )
-# Drift table definitions, migration steps, the schema version, and SQL run
-# through customStatement(), which is how most migrations in this repo work.
-SCHEMA = re.compile(
+# Drift table definitions, migration steps and the schema version (Dart,
+# case-sensitive), SQL run through customStatement(), which is how most
+# migrations in this repo work (SQL, any case), and version checks such as
+# `if (from < 42)`, counted only in database code where they mean a schema
+# version rather than, say, a date range.
+SCHEMA_DART = re.compile(
     r"(extends\s+Table\b|schemaVersion|MigrationStrategy|\bMigrator\b|"
     r"\b(createTable|addColumn|alterTable|renameColumn|deleteTable|createIndex|"
-    r"createTrigger|createView|drop)\(|"
-    r"\b(ALTER|DROP)\s+(TABLE|INDEX|TRIGGER|VIEW)\b|"
-    r"\bCREATE\s+(TEMP(ORARY)?\s+|UNIQUE\s+|VIRTUAL\s+)?(TABLE|INDEX|TRIGGER|VIEW)\b|"
-    r"\bfrom\s*<\s*\d+)",
+    r"createTrigger|createView)\(|\bm\.drop\()"
+)
+SCHEMA_SQL = re.compile(
+    r"(\b(ALTER|DROP)\s+(TABLE|INDEX|TRIGGER|VIEW)\b|"
+    r"\bCREATE\s+(TEMP(ORARY)?\s+|UNIQUE\s+|VIRTUAL\s+)?(TABLE|INDEX|TRIGGER|VIEW)\b)",
     re.IGNORECASE,
 )
+SCHEMA_VERSION_CHECK = re.compile(r"\bfrom\s*<\s*\d+")
+DATABASE = re.compile(r"^lib/core/database/")
 MIGRATIONS = re.compile(r"^lib/core/database/migrations/")
+
+
+def is_schema_line(path, line):
+    if SCHEMA_DART.search(line) or SCHEMA_SQL.search(line):
+        return True
+    return bool(DATABASE.search(path) and SCHEMA_VERSION_CHECK.search(line))
 
 
 def submodule_paths(root):
@@ -142,9 +154,9 @@ def summarize(files, truncated=False):
         patch = entry.get("patch")
         if not isinstance(patch, str):
             patch = ""
-        code_lines += to_int(entry.get("additions")) + to_int(entry.get("deletions"))
         code_files.append(path)
-        if not patch:
+        changes = to_int(entry.get("additions")) + to_int(entry.get("deletions"))
+        if not patch and changes:
             no_patch.append(path)  # GitHub leaves out the patch of very large files
             if path.endswith(".dart"):
                 unknown.append(path)
@@ -154,7 +166,8 @@ def summarize(files, truncated=False):
             dart and any(CHANNEL.search(x) for x in lines)
         ):
             native.append(path)
-        if MIGRATIONS.search(path) or (dart and any(SCHEMA.search(x) for x in lines)):
+        code_lines += changes
+        if MIGRATIONS.search(path) or (dart and any(is_schema_line(path, x) for x in lines)):
             schema.append(path)
     return {
         "code_lines": code_lines,
@@ -235,6 +248,8 @@ def main(argv=None):
         else:
             sys.stdin.reconfigure(encoding="utf-8")
             files = json.load(sys.stdin)
+    except FileNotFoundError as error:
+        sys.exit("Command not found: %s" % error.filename)
     except subprocess.CalledProcessError as error:
         sys.exit("%s failed: %s" % (" ".join(error.cmd[:3]), (error.stderr or "").strip()))
     except ValueError as error:

@@ -39,7 +39,8 @@ Talk to GitHub only through REST endpoints under `repos/<REPO>/...` with
 6. **Remote `<REMOTE>`:** `git -C <MAIN> remote -v`; the first remote whose URL
    ends in `/<REPO>` or `:<REPO>`, with or without `.git` (a plain substring
    match would also take `<REPO>-something`). None: stop and tell the user.
-7. **Work folder `<WORK>`:** `<MAIN>` for a PR. For a named branch, the
+7. **Language `<LANG>`:** the language the user writes in.
+8. **Work folder `<WORK>`:** `<MAIN>` for a PR. For a named branch, the
    worktree that has it checked out (`git -C <MAIN> worktree list --porcelain`,
    the `worktree` line before `branch refs/heads/<branch>`); the session may sit
    in the main folder while the work happens in a worktree. The branch is not
@@ -60,7 +61,6 @@ Find out what the user means before anything starts, in this order:
 
 Say in one line which branch and folder will be reviewed when the review
 starts.
-8. **Language `<LANG>`:** the language the user writes in.
 
 ## 2. Start the review
 
@@ -131,8 +131,9 @@ ends as incomplete.
    problem; the user decides whether the finding is reworded or left out.
 4. Send:
    `gh api repos/<REPO>/pulls/<n>/reviews --method POST --input <result_file without .json>.payload.json`
-   Then check with `gh api "repos/<REPO>/pulls/<n>/reviews?per_page=100"` and
-   give the link to the review.
+   The answer carries the new review's `html_url`: give that link. Only if it
+   is missing, look the review up page by page
+   (`gh api "repos/<REPO>/pulls/<n>/reviews?per_page=100&page=<p>"`).
 5. **No GitHub access** (`gh` missing or not signed in, or sending fails, for
    example without the rights in a cloud session): show the error, do not try
    another way, and print the whole comment to copy:

@@ -169,7 +169,10 @@ class SummarizeTest(unittest.TestCase):
             "lib/i.dart": "+ CREATE UNIQUE INDEX idx ON t(a)",
             "lib/tr.dart": "+ CREATE TRIGGER log_insert AFTER INSERT ON dives",
             "lib/tmp.dart": "+ CREATE TEMP TABLE scratch (a)",
-            "lib/v.dart": "+    if (from < 42) {",
+            "lib/core/database/database.dart": "+    if (from < 42) {",
+            "lib/features/stats/range.dart": "+    if (from < 0) {",
+            "lib/features/list.dart": "+    items.drop(2);",
+            "lib/features/view.dart": "+  // users can drop() items from their views",
             "lib/s.dart": "+  int get schemaVersion => 43;",
             "lib/plain.dart": "+  final table = 'dives';",
             "scripts/x.py": "+# ALTER TABLE in a comment of a script",
@@ -177,7 +180,7 @@ class SummarizeTest(unittest.TestCase):
         result = depth.summarize([entry(p, patch="@@ -1 +1 @@\n" + t) for p, t in cases.items()])
         self.assertEqual(
             sorted(result["risk_fixed"]["schema"]),
-            ["lib/i.dart", "lib/m.dart", "lib/s.dart", "lib/t.dart", "lib/tmp.dart", "lib/tr.dart", "lib/v.dart"],
+            ["lib/core/database/database.dart", "lib/i.dart", "lib/m.dart", "lib/s.dart", "lib/t.dart", "lib/tmp.dart", "lib/tr.dart"],
         )
 
     def test_any_change_under_migrations_counts(self):
@@ -192,6 +195,11 @@ class SummarizeTest(unittest.TestCase):
         )
         self.assertEqual(result["no_patch"], ["lib/huge.dart", "android/big.xml"])
         self.assertEqual(result["risk_unknown"], ["lib/huge.dart"])
+
+    def test_pure_rename_is_not_an_unknown_risk(self):
+        result = depth.summarize([entry("lib/new_name.dart", 0, 0, patch=None)])
+        self.assertEqual(result["risk_unknown"], [])
+        self.assertEqual(result["no_patch"], [])
 
     def test_malformed_entries_are_skipped(self):
         result = depth.summarize(
@@ -298,6 +306,13 @@ class MainTest(unittest.TestCase):
             with self.assertRaises(SystemExit) as raised:
                 depth.main(["--pr", "7"])
         self.assertIn("HTTP 502", str(raised.exception.code))
+
+    def test_a_missing_tool_is_named(self):
+        error = FileNotFoundError(2, "not found", "gh")
+        with mock.patch.object(depth, "files_from_pr", side_effect=error):
+            with self.assertRaises(SystemExit) as raised:
+                depth.main(["--pr", "7"])
+        self.assertIn("gh", str(raised.exception.code))
 
     def test_pr_and_git_together_are_refused(self):
         with mock.patch("sys.stderr"):

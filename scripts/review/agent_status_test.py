@@ -69,6 +69,10 @@ class ParseLogTest(unittest.TestCase):
         path = self._log([assistant([("SubagentHandback", {})])])
         self.assertTrue(status.parse_log(path)[1])
 
+    def test_hand_back_stays_finished_after_its_tool_result(self):
+        path = self._log([assistant([("SubagentHandback", {})]), user()])
+        self.assertTrue(status.parse_log(path)[1])
+
     def test_long_commands_are_kept_whole(self):
         command = "cd " + "x" * 200 + " && git diff a...b"
         path = self._log([assistant([("Bash", {"command": command})])])
@@ -146,6 +150,14 @@ class TreeTest(unittest.TestCase):
 
     def test_diff_fetched_through_the_api(self):
         self.agents[4]["calls"] = ['Bash gh api -H "Accept: application/vnd.github.diff" repos/o/n/pulls/12']
+        self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
+
+    def test_summaries_and_single_files_are_not_a_diff(self):
+        for call in ("Bash git diff --stat a...b", "Bash git show abc123:lib/a.dart", "Bash git diff --name-only a b"):
+            with self.subTest(call=call):
+                self.agents[4]["calls"] = [call]
+                self.assertFalse(status.newest_child(self.agents, "PR review 12")["diff_read"])
+        self.agents[4]["calls"] = ["Bash git show abc123"]
         self.assertTrue(status.newest_child(self.agents, "PR review 12")["diff_read"])
 
     def test_newest_child_without_a_diff(self):
