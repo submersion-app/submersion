@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,6 +7,24 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'package:submersion/core/platform/data_isolation/file_shared_preferences_store.dart';
+
+/// The lock file as a scanner holds it: it can be made but not removed.
+class _StuckLock implements File {
+  _StuckLock(this._real);
+
+  final File _real;
+
+  @override
+  Future<File> create({bool recursive = false, bool exclusive = false}) =>
+      _real.create(recursive: recursive, exclusive: exclusive);
+
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) async =>
+      throw FileSystemException('Cannot delete file', _real.path);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   late Directory sandbox;
@@ -160,6 +179,73 @@ void main() {
     final store = await FileSharedPreferencesStore.open(path);
     expect(await store.setValue('Int', 'flutter.i', 1), isTrue);
     expect(lock.existsSync(), isFalse);
+  });
+
+  test('a lock dated in the future is taken over too', () async {
+    // The clock was set back after the crash that left it.
+    final lock = File('$path.lock');
+    await lock.create(recursive: true);
+    await lock.setLastModified(DateTime.now().add(const Duration(hours: 1)));
+    final store = await FileSharedPreferencesStore.open(path);
+    expect(await store.setValue('Int', 'flutter.i', 1), isTrue);
+  });
+
+  test(
+    'a lock that cannot be removed does not fail the write under it',
+    () async {
+      final store = await FileSharedPreferencesStore.open(path);
+      final saved = await IOOverrides.runZoned(
+        () => store.setValue('Int', 'flutter.i', 1),
+        createFile: (name) {
+          final real = Zone.root.run(() => File(name));
+          return name.endsWith('.lock') ? _StuckLock(real) : real;
+        },
+      );
+      expect(saved, isTrue);
+      expect(jsonDecode(File(path).readAsStringSync()), {'flutter.i': 1});
+    },
+  );
+
+  group('retryWhileBusy', () {
+    /// Fails [failures] times with [code], then answers.
+    Future<String> Function() failing(int failures, int code) {
+      var left = failures;
+      return () async => left-- > 0
+          ? throw FileSystemException('step', 'file', OSError('os', code))
+          : 'done';
+    }
+
+    test('waits out a file another program holds on Windows', () async {
+      for (final code in [5, 32, 33]) {
+        expect(
+          await retryWhileBusy(failing(3, code), windows: true),
+          'done',
+          reason: '$code',
+        );
+      }
+    });
+
+    test('gives up after its limit', () {
+      expect(
+        retryWhileBusy(
+          failing(1 << 30, 32),
+          windows: true,
+          limit: const Duration(milliseconds: 50),
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+    });
+
+    test('throws any other failure, and every one elsewhere, at once', () {
+      expect(
+        retryWhileBusy(failing(1, 3), windows: true),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(
+        retryWhileBusy(failing(1, 32), windows: false),
+        throwsA(isA<FileSystemException>()),
+      );
+    });
   });
 
   test('a folder that cannot be made stops the open', () async {

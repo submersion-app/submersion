@@ -56,17 +56,22 @@ const kIsolatedTempMaxAge = Duration(days: 3);
 
 /// Removes entries of [tempPath] unchanged for [maxAge]. The operating
 /// system never cleans an isolated run's temporary folder, which lives in
-/// its data folder, so startup does it instead. Best effort: an entry that
-/// cannot be read or removed is left for the next start.
+/// its data folder, so the main window's startup does it instead; a pop-out
+/// window's must not, because the app it belongs to is using that folder.
+/// Best effort: what cannot be read or removed is left for the next start.
 void pruneStaleTemp(
   String tempPath, {
   Duration maxAge = kIsolatedTempMaxAge,
   DateTime? now,
 }) {
-  final dir = Directory(tempPath);
-  if (!dir.existsSync()) return;
   final cutoff = (now ?? DateTime.now()).subtract(maxAge);
-  for (final entry in dir.listSync(followLinks: false)) {
+  final List<FileSystemEntity> entries;
+  try {
+    entries = Directory(tempPath).listSync(followLinks: false);
+  } on FileSystemException {
+    return;
+  }
+  for (final entry in entries) {
     try {
       if (entry.statSync().modified.isBefore(cutoff)) {
         entry.deleteSync(recursive: true);

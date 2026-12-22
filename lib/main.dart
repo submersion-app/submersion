@@ -32,7 +32,8 @@ void main() {
       dataIsolation = await installDataIsolation();
     } on DataIsolationException catch (e) {
       debugPrint('$e');
-      return runApp(ErrorWidget(e));
+      runApp(ErrorWidget(e));
+      return showFailedPopOut();
     }
     // A desktop pop-out window (issue #5078) is another engine running this
     // same entry point; it starts its own viewer instead of the app.

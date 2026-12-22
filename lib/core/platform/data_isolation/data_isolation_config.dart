@@ -19,6 +19,9 @@ const String dataDirDefine = String.fromEnvironment(kDataDirVariable);
 const String liveDataDefine = String.fromEnvironment(kLiveDataVariable);
 const String seedFromLiveDefine = String.fromEnvironment(kSeedFromLiveVariable);
 
+/// Set by macOS in a sandboxed app, to the name of its container.
+const kSandboxContainerVariable = 'APP_SANDBOX_CONTAINER_ID';
+
 /// Start of every secure-storage key of an isolated run; see
 /// [DataIsolation.secureKeyPrefix].
 const kIsolatedSecureKeyPrefix = 'submersion-dev.';
@@ -39,9 +42,16 @@ class DataIsolation {
   /// Prefix for this folder's secure-storage keys. The keychain and the
   /// Secret Service are one store per user, so the folder is part of the key:
   /// signing out in one worktree must not revoke another's credentials.
-  late final String secureKeyPrefix =
-      '$kIsolatedSecureKeyPrefix'
-      '${sha256.convert(utf8.encode(root)).toString().substring(0, 16)}.';
+  late final String secureKeyPrefix = secureKeyPrefixFor(root);
+}
+
+/// The [DataIsolation.secureKeyPrefix] of [root], the same for every
+/// spelling of one folder: Windows ignores case, so `c:\dev` and `C:\dev`
+/// must find the same keys.
+String secureKeyPrefixFor(String root, {p.Context? paths}) {
+  final folder = (paths ?? p.context).canonicalize(root);
+  final hash = sha256.convert(utf8.encode(folder)).toString();
+  return '$kIsolatedSecureKeyPrefix${hash.substring(0, 16)}.';
 }
 
 /// What `installDataIsolation` set up, and the lines to log about it once
@@ -135,12 +145,24 @@ bool isOff(String value) => _offValues.contains(value.trim().toLowerCase());
 /// it sets, but not inside a `--dart-define`, which would otherwise make a
 /// folder literally named `~`.
 String expandHome(String path, Map<String, String> environment) {
-  final home = environment['HOME'] ?? environment['USERPROFILE'];
+  final home = _homeFolder(environment);
   if (home == null || !path.startsWith('~')) return path;
   if (path == '~') return home;
   final rest = path.substring(1);
   if (!rest.startsWith('/') && !rest.startsWith(r'\')) return path;
   return p.join(home, rest.substring(1));
+}
+
+/// The user's home folder. In a sandboxed macOS app `HOME` is the app's
+/// container inside it, which is not what `~` means to whoever typed it.
+String? _homeFolder(Map<String, String> environment) {
+  final home = environment['HOME'] ?? environment['USERPROFILE'];
+  final container = environment[kSandboxContainerVariable];
+  if (home == null || container == null) return home;
+  final inHome = p.posix.join('/Library', 'Containers', container, 'Data');
+  return home.endsWith(inHome)
+      ? home.substring(0, home.length - inHome.length)
+      : home;
 }
 
 DataIsolation? _active;

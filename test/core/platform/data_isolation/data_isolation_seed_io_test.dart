@@ -298,7 +298,74 @@ void main() {
       final target = isolatedDatabasePath(isolation);
       expect(File(target).existsSync(), isFalse);
       expect(File('$target.partial').existsSync(), isFalse);
+      // No copy, so no library that needs an identity of its own.
+      expect(await isolatedPrefs.getAll(), isEmpty);
     }
+  });
+
+  test('a library a crash left half-written is recovered and copied', () async {
+    final source = p.join(releaseDocuments, 'Submersion', 'submersion.db');
+    Directory(p.dirname(source)).createSync(recursive: true);
+    // The files as they are in the middle of a change: with nobody holding
+    // the database, the journal beside it is a crash's.
+    final live = p.join(temp.path, 'live.db');
+    final db = RawSqlite.open(live)
+      ..execute('PRAGMA journal_mode = DELETE')
+      ..execute('CREATE TABLE dives (site TEXT)')
+      ..execute("INSERT INTO dives VALUES ('Blue Hole')")
+      ..execute('CREATE TABLE filler (data BLOB)')
+      ..execute('PRAGMA cache_size = 2')
+      ..execute('BEGIN')
+      ..execute("UPDATE dives SET site = 'Half done'")
+      ..execute(
+        'WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n '
+        'WHERE i < 500) INSERT INTO filler SELECT randomblob(2000) FROM n',
+      );
+    File(live).copySync(source);
+    File('$live-journal').copySync('$source-journal');
+    db
+      ..execute('ROLLBACK')
+      ..close();
+
+    await seed('1');
+    expect(_siteIn(isolatedDatabasePath(isolation)), 'Blue Hole');
+  });
+
+  test('a library that cannot be read says so and changes nothing', () async {
+    final source = p.join(temp.path, 'locked.db');
+    _writeLibrary(source);
+    Process.runSync('chmod', ['000', source]);
+    await expectLater(
+      seed(source),
+      throwsA(
+        isA<DataIsolationException>().having(
+          (e) => e.message,
+          'message',
+          contains('Could not read $source'),
+        ),
+      ),
+    );
+    expect(await isolatedPrefs.getAll(), isEmpty);
+  }, skip: Platform.isWindows ? 'needs POSIX file permissions' : null);
+
+  test('a sandboxed build says which library it cannot reach', () async {
+    const sandboxed = {kSandboxContainerVariable: 'app.submersion'};
+    await expectLater(
+      seed('1', environment: sandboxed),
+      throwsA(
+        isA<DataIsolationException>().having(
+          (e) => e.message,
+          'message',
+          contains('GitHub Releases'),
+        ),
+      ),
+    );
+    // The one it finds in its container may be an earlier dev build's.
+    _writeLibrary(p.join(releaseDocuments, 'Submersion', 'submersion.db'));
+    expect(
+      await seed('1', environment: sandboxed),
+      contains('GitHub Releases'),
+    );
   });
 
   group('releaseFolderBookmark', () {

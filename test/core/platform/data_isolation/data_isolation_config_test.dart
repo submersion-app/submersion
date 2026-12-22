@@ -178,6 +178,13 @@ void main() {
     );
   });
 
+  test('one Windows folder has one set of keys, whatever its case', () {
+    final paths = p.Context(style: p.Style.windows, current: r'C:\');
+    final prefix = secureKeyPrefixFor(r'C:\Dev\Branch', paths: paths);
+    expect(secureKeyPrefixFor(r'c:\dev\branch', paths: paths), prefix);
+    expect(secureKeyPrefixFor(r'C:\dev\other', paths: paths), isNot(prefix));
+  });
+
   test('a report starts with no notes', () {
     expect(DataIsolationReport(DataIsolation(chosen)).notes, isEmpty);
   });
@@ -234,6 +241,33 @@ void main() {
       expect(expandHome('~other/a', env), '~other/a');
       expect(expandHome('/abs/~/a', env), '/abs/~/a');
       expect(expandHome('~/a', const {}), '~/a');
+    });
+
+    test('expandHome means the real home folder in a macOS sandbox', () {
+      const container = '/Users/me/Library/Containers/app.submersion/Data';
+      const sandboxed = {
+        'HOME': container,
+        kSandboxContainerVariable: 'app.submersion',
+      };
+      expect(expandHome('~', sandboxed), '/Users/me');
+      expect(
+        expandHome(
+          '~/Library/Containers/app.submersion/Data/tmp/my-branch',
+          sandboxed,
+        ),
+        p.join(
+          '/Users/me',
+          'Library/Containers/app.submersion/Data/tmp/my-branch',
+        ),
+      );
+      // Not a container after all, so the folder is taken as it is.
+      expect(
+        expandHome('~', const {
+          'HOME': '/Users/me',
+          kSandboxContainerVariable: 'app.submersion',
+        }),
+        '/Users/me',
+      );
     });
   });
 }

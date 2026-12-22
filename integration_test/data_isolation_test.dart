@@ -59,7 +59,7 @@ void main() {
       isolation.root,
       explicit.isEmpty
           ? devDefaultDataRoot(releaseSupport!)
-          : DataIsolation(explicit).root,
+          : DataIsolation(expandHome(explicit, HostPlatform.environment)).root,
     );
     expect(p.isWithin(releaseSupport!, isolation.root), isFalse);
 

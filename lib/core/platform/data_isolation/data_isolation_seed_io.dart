@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:sqlite3/common.dart' show OpenMode, SqliteException;
+import 'package:sqlite3/common.dart' show SqliteException;
 
 import 'package:submersion/core/constants/app_directories.dart';
+import 'package:submersion/core/database/database_snapshot.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
-import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/security/database_security_sidecar.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart';
@@ -57,15 +57,17 @@ Future<String> seedLibrary({
     return 'Not copying a library: $target exists. Delete it to copy again.';
   }
 
+  final sandboxHint = _sandboxHint(environment);
   if (!isOn(seed)) {
     final source = expandHome(seed, environment);
     if (!File(source).existsSync()) {
       throw DataIsolationException(
-        '$kSeedFromLiveVariable names $source, which does not exist.',
+        '$kSeedFromLiveVariable names $source, which does not '
+        'exist.$sandboxHint',
       );
     }
-    await _requestFreshIdentity(isolatedPrefs);
-    await copyLibrary(source: source, target: target);
+    _requireReadable(source, sandboxHint);
+    await _copyWithFreshIdentity(isolatedPrefs, source, target);
     return 'Copied the library at $source to $target';
   }
 
@@ -99,18 +101,60 @@ Future<String> seedLibrary({
     if (!File(source).existsSync()) {
       throw DataIsolationException(
         "No library at $source to copy. Set $kSeedFromLiveVariable to the "
-        'database file instead.',
+        'database file instead.$sandboxHint',
       );
     }
-    await _requestFreshIdentity(isolatedPrefs);
-    await copyLibrary(source: source, target: target);
+    _requireReadable(source, sandboxHint);
+    await _copyWithFreshIdentity(isolatedPrefs, source, target);
   } finally {
     if (openedFolder != null) await closeBookmark?.call();
   }
-  return "Copied the release app's library at $source to $target";
+  return "Copied the release app's library at $source to $target.$sandboxHint";
 }
 
-/// Before the copy, so a crash in between cannot leave a copy without it.
+/// What to know about finding a library from a sandboxed macOS build, or
+/// empty: the app from GitHub Releases is not sandboxed, so its library is
+/// out of reach, and one in the container can be an earlier dev build's.
+String _sandboxHint(Map<String, String> environment) {
+  final container = environment[kSandboxContainerVariable];
+  if (container == null) return '';
+  return ' This build is sandboxed: it reads only its container, not '
+      '~/Documents/$kAppDocumentsFolder, where the Mac app from GitHub '
+      'Releases keeps its library. To use that one, quit the app, copy '
+      '$_databaseFile (and ${DatabaseSecuritySidecar.fileName}, if there) '
+      'into ~/Library/Containers/$container/Data/tmp and set '
+      '$kSeedFromLiveVariable to the copy.';
+}
+
+/// Says that [source] cannot be read before anything is changed for it; the
+/// copy would fail with a message about a database in use.
+void _requireReadable(String source, String hint) {
+  try {
+    File(source).openSync().closeSync();
+  } on FileSystemException catch (e) {
+    throw DataIsolationException(
+      'Could not read $source: ${e.osError?.message ?? e.message}.$hint',
+    );
+  }
+}
+
+/// Copies the library and has the launch give it a sync identity of its own.
+/// The note goes first, so a crash in between cannot leave a copy without
+/// it, and goes away again when there is no copy after all.
+Future<void> _copyWithFreshIdentity(
+  SharedPreferencesStorePlatform prefs,
+  String source,
+  String target,
+) async {
+  await _requestFreshIdentity(prefs);
+  try {
+    await copyLibrary(source: source, target: target);
+  } catch (_) {
+    await prefs.remove(_freshIdentityKey);
+    rethrow;
+  }
+}
+
 Future<void> _requestFreshIdentity(SharedPreferencesStorePlatform prefs) async {
   if (!await prefs.setValue('Bool', _freshIdentityKey, true)) {
     throw const DataIsolationException(
@@ -152,8 +196,9 @@ List<int>? releaseFolderBookmark(Map<String, Object> releasePrefs) {
 
 /// Copies the library at [source] to [target], which must not exist yet.
 ///
-/// A plain library is copied with `VACUUM INTO` over a read-only
-/// connection, a consistent copy even while the release app writes to it.
+/// A plain library is copied with [vacuumIntoSnapshot], as backups are: a
+/// consistent copy even while the release app writes to it, and one that
+/// first recovers a library a crash left half-written.
 /// An encrypted one cannot be read without its key, so its files are copied
 /// as they are, with the key file beside it: the copy then asks for the
 /// library's passphrase once, like a new device. No keychain entry is read.
@@ -192,7 +237,7 @@ Future<void> copyLibrary({
     }
   } else {
     try {
-      _vacuumInto(source, partial);
+      await vacuumIntoSnapshot(sourcePath: source, targetPath: partial);
     } on SqliteException catch (e) {
       _deleteIfPresent(partial);
       throw DataIsolationException(
@@ -206,17 +251,6 @@ Future<void> copyLibrary({
     await sidecar.copy(DatabaseSecuritySidecar.pathFor(target));
   }
   await File(partial).rename(target);
-}
-
-void _vacuumInto(String source, String target) {
-  final db = RawSqlite.open(source, mode: OpenMode.readOnly);
-  try {
-    // Wait out a short write by the release app.
-    db.execute('PRAGMA busy_timeout = 5000');
-    db.execute("VACUUM INTO '${target.replaceAll("'", "''")}'");
-  } finally {
-    db.close();
-  }
 }
 
 void _deleteIfPresent(String path) {

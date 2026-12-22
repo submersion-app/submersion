@@ -23,6 +23,30 @@ void main() {
     expect(install, lessThan(indexIn(body, 'bootstrapApp(')));
   });
 
+  test('a pop-out whose setup fails is shown, not left hidden', () {
+    final source = File('lib/main.dart').readAsStringSync();
+    final body = source.substring(
+      indexIn(source, 'on DataIsolationException catch'),
+    );
+    expect(
+      indexIn(body, 'showFailedPopOut()'),
+      lessThan(indexIn(body, 'bootstrapApp(')),
+    );
+  });
+
+  test('only the main window clears old temporary files', () {
+    // installDataIsolation runs in every engine, pop-out windows included,
+    // while the app they belong to uses the folder.
+    final install = File(
+      'lib/core/platform/data_isolation/data_isolation_install_io.dart',
+    ).readAsStringSync();
+    expect(install, isNot(contains('pruneStaleTemp(')));
+    final bootstrap = File(
+      'lib/core/bootstrap/app_bootstrap_io.dart',
+    ).readAsStringSync();
+    indexIn(bootstrap, 'pruneStaleTemp(');
+  });
+
   test('the background dispatcher installs isolation before its prefs', () {
     final source = File(
       'lib/core/services/background_service.dart',

@@ -16,6 +16,7 @@ import 'package:submersion/core/platform/data_isolation/isolated_agent_port.dart
 import 'package:submersion/core/platform/data_isolation/isolated_google_sign_in.dart';
 import 'package:submersion/core/platform/data_isolation/isolated_path_provider.dart';
 import 'package:submersion/core/platform/data_isolation/prefixed_secure_storage.dart';
+import 'package:submersion/core/platform/data_isolation/release_data_guard_io.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/security_scoped_bookmark_service.dart';
 
@@ -73,8 +74,19 @@ Future<DataIsolationReport?> installDataIsolation() async {
     return null;
   }
 
+  Future<Map<String, Object>> releasePrefs() =>
+      SharedPreferencesStorePlatform.instance.getAllWithParameters(
+        GetAllParameters(filter: PreferencesFilter(prefix: 'flutter.')),
+      );
+
   final List<String> notes;
   try {
+    // Before anything is written there.
+    refuseReleaseData(
+      isolation: isolation,
+      release: await _releaseLocations(paths, releasePrefs),
+      environment: environment,
+    );
     final prefs = await FileSharedPreferencesStore.open(
       isolation.sharedPreferencesPath,
     );
@@ -86,12 +98,7 @@ Future<DataIsolationReport?> installDataIsolation() async {
             isolation: isolation,
             isolatedPrefs: prefs,
             environment: environment,
-            releasePrefs: () =>
-                SharedPreferencesStorePlatform.instance.getAllWithParameters(
-                  GetAllParameters(
-                    filter: PreferencesFilter(prefix: 'flutter.'),
-                  ),
-                ),
+            releasePrefs: releasePrefs,
             releaseDocuments: paths.getApplicationDocumentsPath,
             openBookmark: SecurityScopedBookmarkService.isSupported
                 ? (bookmark) async =>
@@ -103,7 +110,6 @@ Future<DataIsolationReport?> installDataIsolation() async {
                 .stopAccessingSecurityScopedResource,
           );
     final portNote = await seedAgentPort(prefs, isolation.root);
-    pruneStaleTemp(isolation.tempPath);
     notes = ['Using isolated data at ${isolation.root}', ?seedNote, portNote];
 
     PathProviderPlatform.instance = IsolatedPathProvider(
@@ -130,6 +136,37 @@ Future<DataIsolationReport?> installDataIsolation() async {
   }
   setActiveDataIsolation(isolation);
   return DataIsolationReport(isolation, notes);
+}
+
+/// The release app's folders and library. A lookup that fails (no platform
+/// has them all) leaves its location out: a named data folder has to work
+/// where the release app's cannot be found.
+Future<ReleaseLocations> _releaseLocations(
+  PathProviderPlatform paths,
+  Future<Map<String, Object>> Function() releasePrefs,
+) async {
+  Future<T?> ask<T>(Future<T?> Function() lookup) async {
+    try {
+      return await lookup();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  final documents = await ask(paths.getApplicationDocumentsPath);
+  return ReleaseLocations(
+    support: await ask(paths.getApplicationSupportPath),
+    documents: documents,
+    temp: await ask(paths.getTemporaryPath),
+    cache: await ask(paths.getApplicationCachePath),
+    library: await ask(paths.getLibraryPath),
+    database: documents == null
+        ? null
+        : releaseDatabasePath(
+            releasePrefs: await ask(releasePrefs) ?? const {},
+            releaseDocumentsPath: documents,
+          ),
+  );
 }
 
 // coverage:ignore-end

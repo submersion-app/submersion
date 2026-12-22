@@ -27,7 +27,11 @@ flutter run -d windows
 A sandboxed macOS build can only write inside its container, so give it a
 folder there, such as
 `~/Library/Containers/app.submersion/Data/tmp/my-branch`. A leading `~` is
-expanded, also inside a `--dart-define`.
+your home folder, also inside a `--dart-define`.
+
+The folder must not hold the release app's data. `~` on Windows, or the
+container's `Data` on macOS, does: its `Documents` is the `documents` a dev
+build would use. Startup stops when the two would share a folder.
 
 A release build ignores `SUBMERSION_DATA_DIR` and says so in the console,
 so nothing outside a shipped app can move its data. To chase a bug that
@@ -57,6 +61,12 @@ and the copy clears the old library's journal and key files first.
   copy is not taken mid-write.
 - Nothing else comes across: no settings, no keychain entries, no sync
   accounts. The copy cannot reach your sync store unless you connect it.
+- A macOS debug build is sandboxed and reads only its container. The Mac app
+  from GitHub Releases keeps its library outside, in `~/Documents/Submersion`,
+  so quit that app, copy `submersion.db` (and `submersion.keys`, if there)
+  into `~/Library/Containers/app.submersion/Data/tmp`, and set the variable
+  to that file. `1` finds only a library in the container: a TestFlight
+  app's, or one left by an earlier dev build.
 - The copy gets a sync identity of its own on its first launch, so it never
   uploads as the release device.
 
@@ -78,7 +88,9 @@ Each redirect replaces the plugin's platform instance at startup, so no
 Dart caller changes and new Dart code is covered without knowing. Native
 code that finds its own folders or preferences is not (see below). The Windows app-data
 migration does not run. `SUBMERSION_DB_PATH` still overrides the database
-file.
+file, but may not name the release app's library: the dev build's own
+preferences would make the release app take it for a restored backup and
+reset its sync.
 
 ## What does not move
 

@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
+import 'package:submersion/core/platform/host_platform.dart';
+
 /// Preferences kept in one JSON file.
 ///
 /// Needed because the platform stores cannot move: Windows and Linux resolve
@@ -99,13 +101,15 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
     final lock = File('${_file.path}.lock');
     while (true) {
       try {
-        await lock.create(exclusive: true);
+        await retryWhileBusy(() => lock.create(exclusive: true));
         return lock;
       } on PathExistsException {
         final stat = await lock.stat();
+        // Either way round: a clock set back since the crash dates the lock
+        // in the future.
         if (stat.type != FileSystemEntityType.notFound &&
-            DateTime.now().difference(stat.modified) > _staleLock) {
-          await _release(lock);
+            DateTime.now().difference(stat.modified).abs() > _staleLock) {
+          await _remove(lock);
         } else {
           await Future<void>.delayed(_lockRetry);
         }
@@ -113,9 +117,19 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
     }
   }
 
+  /// Gives the lock back. The action under it is done, so a lock that cannot
+  /// be removed does not fail it: the next one takes it over as stale.
   static Future<void> _release(File lock) async {
     try {
-      await lock.delete();
+      await _remove(lock);
+    } on FileSystemException {
+      // Left for the next action.
+    }
+  }
+
+  static Future<void> _remove(File lock) async {
+    try {
+      await retryWhileBusy(lock.delete);
     } on PathNotFoundException {
       // Already taken away as stale.
     }
@@ -145,9 +159,10 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
     final all = await store.getAllWithParameters(
       GetAllParameters(filter: PreferencesFilter(prefix: '')),
     );
+    final text = jsonEncode(all);
     final temp = File('${_file.path}.tmp');
-    await temp.writeAsString(jsonEncode(all), flush: true);
-    await temp.rename(_file.path);
+    await retryWhileBusy(() => temp.writeAsString(text, flush: true));
+    await retryWhileBusy(() => temp.rename(_file.path));
     return true;
   }
 
@@ -159,4 +174,30 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
       else if (value is bool || value is num || value is String)
         key: value as Object,
   };
+}
+
+/// Windows' "access denied", "sharing violation" and "lock violation": what
+/// a file step meets while a virus scanner or indexer has the file open, or
+/// while a deleted file is not quite gone.
+const _windowsBusyErrors = {5, 32, 33};
+
+/// Runs [step], again for up to [limit] while Windows reports the file busy.
+/// Any other failure, and every failure elsewhere, is thrown at once.
+Future<T> retryWhileBusy<T>(
+  Future<T> Function() step, {
+  bool? windows,
+  Duration limit = const Duration(seconds: 1),
+}) async {
+  final waited = Stopwatch()..start();
+  while (true) {
+    try {
+      return await step();
+    } on FileSystemException catch (e) {
+      final busy =
+          (windows ?? HostPlatform.isWindows) &&
+          _windowsBusyErrors.contains(e.osError?.errorCode);
+      if (!busy || waited.elapsed >= limit) rethrow;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
 }

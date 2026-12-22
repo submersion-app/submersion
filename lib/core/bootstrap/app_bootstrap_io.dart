@@ -14,6 +14,7 @@ import 'package:submersion/core/network/proxy/proxy_settings_store.dart';
 import 'package:submersion/core/network/proxy/system/system_proxy_resolver.dart';
 import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation.dart';
+import 'package:submersion/core/platform/data_isolation/isolated_path_provider.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/global_error_handler.dart';
@@ -110,6 +111,7 @@ Future<void> bootstrapApp({DataIsolationReport? dataIsolation}) async {
   if (dataIsolation != null) {
     const log = LoggerService('DataIsolation');
     dataIsolation.notes.forEach(log.info);
+    pruneStaleTemp(dataIsolation.isolation.tempPath);
   }
 
   // Now that file logging is wired, report what the app-data migration did.

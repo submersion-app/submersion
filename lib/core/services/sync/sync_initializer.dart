@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
@@ -94,10 +97,24 @@ class SyncInitializer {
     required SharedPreferences prefs,
     AppLocalizations Function()? localizations,
     PeerDeviceNameStore? peerNames,
+    Future<bool> Function()? isDefaultLibraryOpen,
   }) : _syncRepository = syncRepository,
        _prefs = prefs,
+       _isDefaultLibraryOpen =
+           isDefaultLibraryOpen ?? (() => _defaultLibraryIsOpen(prefs)),
        _peerNames = peerNames,
        _localizations = localizations ?? _englishLocalizations;
+
+  /// Whether the open library is the one at the default path, where a copy
+  /// of another install's library is put.
+  final Future<bool> Function() _isDefaultLibraryOpen;
+
+  static Future<bool> _defaultLibraryIsOpen(SharedPreferences prefs) async {
+    final open = DatabaseService.instance.currentPath;
+    if (open == null) return false;
+    final location = DatabaseLocationService(prefs);
+    return p.equals(open, await location.getDefaultDatabasePath());
+  }
 
   /// Get the last used cloud provider type
   CloudProviderType? getLastProvider() => lastCloudProviderFromPrefs(_prefs);
@@ -142,6 +159,7 @@ class SyncInitializer {
   /// - The library was copied from another install
   ///   ([syncFreshIdentityPendingPrefsKey]): reset sync and mint an identity,
   ///   so the two never upload as one device ([DeviceIdentityStatus.copied]).
+  ///   Another library open instead keeps its own, and the copy waits.
   /// - No anchors yet: establish them ([DeviceIdentityStatus.seeded]). A restore
   ///   predating the anchors cannot be detected and needs a one-time manual
   ///   Reset Sync State to recover.
@@ -157,7 +175,8 @@ class SyncInitializer {
     // describe; comparing them would read as a restore (issue #3708).
     if (DemoModeGate.instance.isActive) return DeviceIdentityStatus.demoMode;
     try {
-      if (_prefs.getBool(syncFreshIdentityPendingPrefsKey) ?? false) {
+      if ((_prefs.getBool(syncFreshIdentityPendingPrefsKey) ?? false) &&
+          await _isDefaultLibraryOpen()) {
         // As the user-facing Reset Sync State does: tombstones are data
         // history and stay, the other install's transport position goes.
         await _syncRepository.resetSyncState(clearDeletionLog: false);
