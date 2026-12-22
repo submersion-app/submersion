@@ -62,7 +62,7 @@ jobs:
           REPORT: ${{ runner.temp }}/site-catalogue-source-watch-report.md
           OUTPUT: ${{ runner.temp }}/site-catalogue-source-watch-output.json
         run: |
-          python3 scripts/site_catalogue_source_watch.py \
+          python3 scripts/datasets/site_catalogue/site_catalogue_source_watch.py \
             --previous-body "$PREVIOUS_BODY" \
             --report "$REPORT" \
             --output "$OUTPUT"

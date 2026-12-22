@@ -9,7 +9,7 @@ site-catalogue release intake can take the approved result into the app.
 
 Run from the repository root with::
 
-    python3 scripts/site_catalogue_source_watch.py \
+    python3 scripts/datasets/site_catalogue/site_catalogue_source_watch.py \
       --previous-body /tmp/previous-issue.md \
       --report /tmp/source-watch-report.md \
       --output /tmp/source-watch.json
