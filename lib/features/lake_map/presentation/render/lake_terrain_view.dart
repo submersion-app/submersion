@@ -1,8 +1,5 @@
 import 'dart:io' show ProcessInfo;
-import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart'
-    show PointerDeviceKind, kMiddleMouseButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
@@ -18,25 +15,12 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart'
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_start_camera.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
-import 'package:submersion/features/lake_map/presentation/render/two_finger_turn.dart';
 
 const _log = LoggerService('lakeMap');
-
-/// A marker the view places over the scene: a point on the water surface.
-class LakeMarker {
-  const LakeMarker({
-    required this.id,
-    required this.label,
-    required this.longitude,
-    required this.latitude,
-  });
-
-  final String id;
-  final String label;
-  final double longitude;
-  final double latitude;
-}
 
 /// Where the view stands: still starting (until the first terrain shows),
 /// drawing, stuck because its first tiles keep failing (the archive out of
@@ -120,7 +104,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
             memoryCeilingBytes: TileBudget.deviceCeiling(),
           )
         : TileBudget(start: 1200, min: 600, max: 2500);
-    _camera = _startCamera();
+    _camera = lakeStartCamera(_frame, b);
     _applyControls();
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
@@ -131,45 +115,6 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       }
     });
     _start();
-  }
-
-  /// South of the lake, high enough to see all of it, looking north; the
-  /// camera stays over the lake's extent plus a margin, so it cannot drift
-  /// off into empty space.
-  LakeCameraController _startCamera() {
-    final b = widget.water.bbox;
-    final (westX, southZ) = _frame.toLocal(b.west, b.south);
-    final (eastX, northZ) = _frame.toLocal(b.east, b.north);
-    final halfX = (eastX - westX).abs() / 2;
-    final halfZ = (northZ - southZ).abs() / 2;
-    final reach = math.max(halfX, halfZ);
-    const startYaw = math.pi; // north (+Z)
-    const startPitch = -0.45;
-    final start = vm.Vector3(
-      0,
-      math.max(2000.0, reach * 0.6),
-      -(halfZ + reach * 0.6),
-    );
-    const margin = 1500.0;
-    return LakeCameraController(
-        position: start,
-        yaw: startYaw,
-        pitch: startPitch,
-        speed: 400,
-        boostMultiplier: 8,
-        lookSensitivity: 0.004,
-        movementSmoothing: 0.1,
-      )
-      ..home = start.clone()
-      ..homeYaw = startYaw
-      ..homePitch = startPitch
-      ..bounds = (
-        minX: -halfX - margin,
-        maxX: halfX + margin,
-        minZ: -halfZ - margin - reach * 0.6,
-        maxZ: halfZ + margin,
-        maxY: math.max(15000.0, start.y * 1.5),
-      );
   }
 
   void _applyControls() {
@@ -315,59 +260,6 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     }
   }
 
-  // Touch points on screen, for the pinch focus and the rotation.
-  final Map<int, Offset> _touches = {};
-  final TwoFingerTurn _turn = TwoFingerTurn();
-
-  void _trackPointer(PointerEvent e) {
-    _camera.grabPan = (e.buttons & kMiddleMouseButton) != 0;
-    if (e.kind == PointerDeviceKind.mouse) {
-      // The middle-button grab holds the spot under the pointer.
-      _camera.zoomFocus = e.localPosition;
-      return;
-    }
-    if (e.kind != PointerDeviceKind.touch) return;
-    final isNew = !_touches.containsKey(e.pointer);
-    _touches[e.pointer] = e.localPosition;
-    _updateZoomFocus();
-    _updateRotation(restart: isNew);
-  }
-
-  void _releasePointer(PointerEvent e) {
-    _camera.grabPan = false;
-    if (_touches.remove(e.pointer) != null) {
-      _updateZoomFocus();
-      _updateRotation(restart: true);
-    }
-  }
-
-  /// Turning two fingers around each other turns the map once past the snap
-  /// threshold; zoom and grab pause while it turns.
-  void _updateRotation({required bool restart}) {
-    if (_touches.length != 2 || restart) {
-      _turn.reset();
-      _camera
-        ..rotating = false
-        ..endRotation();
-      if (_touches.length != 2) return;
-    }
-    final pts = _touches.values.toList();
-    final v = pts[1] - pts[0];
-    final delta = _turn.update(math.atan2(v.dy, v.dx));
-    _camera.rotating = _turn.snapped;
-    if (delta != 0) _camera.rotateMap(delta);
-  }
-
-  /// A pinch zooms towards the middle of the fingers.
-  void _updateZoomFocus() {
-    if (_touches.length < 2) return; // keep the last focus for the fade-out
-    var sum = Offset.zero;
-    for (final p in _touches.values) {
-      sum += p;
-    }
-    _camera.zoomFocus = sum / _touches.length.toDouble();
-  }
-
   @override
   Widget build(BuildContext context) {
     final scene = _scene;
@@ -382,47 +274,15 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
         return Stack(
           fit: StackFit.expand,
           children: [
-            Listener(
-              // The buttons are read on every event, so pressing the left
-              // button and releasing the middle one mid-drag switches back
-              // to looking, and a lost button-up cannot leave the grab on.
-              onPointerDown: _trackPointer,
-              onPointerMove: _trackPointer,
-              onPointerHover: (e) {
-                _camera
-                  ..grabPan = false
-                  // The wheel zooms towards the mouse pointer.
-                  ..zoomFocus = e.localPosition;
-              },
-              onPointerUp: _releasePointer,
-              onPointerCancel: _releasePointer,
-              child: CameraControls(
-                controller: _camera,
-                autofocus: true,
-                child: SceneView(scene, onTick: _onTick),
-              ),
+            LakePointerInput(
+              camera: _camera,
+              child: SceneView(scene, onTick: _onTick),
             ),
             if (widget.markers.isNotEmpty)
-              ValueListenableBuilder<List<Offset?>>(
-                valueListenable: _markerPositions,
-                builder: (context, positions, _) => Stack(
-                  children: [
-                    for (var i = 0; i < positions.length; i++)
-                      if (i < widget.markers.length && positions[i] != null)
-                        Positioned(
-                          left: positions[i]!.dx,
-                          top: positions[i]!.dy,
-                          child: FractionalTranslation(
-                            // The marker's bottom centre sits on the spot.
-                            translation: const Offset(-0.5, -1),
-                            child: widget.markerBuilder(
-                              context,
-                              widget.markers[i],
-                            ),
-                          ),
-                        ),
-                  ],
-                ),
+              LakeMarkerLayer(
+                markers: widget.markers,
+                positions: _markerPositions,
+                builder: widget.markerBuilder,
               ),
           ],
         );
