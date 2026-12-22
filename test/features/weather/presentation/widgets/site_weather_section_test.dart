@@ -365,6 +365,34 @@ void main() {
     expect(asked.single.includeSea, isTrue);
   });
 
+  for (final (waterType, shown) in [
+    (WaterType.salt, findsOneWidget),
+    (WaterType.brackish, findsOneWidget),
+    (null, findsNothing),
+  ]) {
+    testWidgets('sea temperature without waves, water type $waterType', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        waterType: waterType,
+        snapshot: SiteForecastSnapshot(
+          weather: _weather(),
+          sea: ForecastReading(
+            fetchedAt: _now,
+            series: ForecastSeries(
+              utcOffset: Duration.zero,
+              hours: [SeaHour(time: _now, waterTemp: 27)],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Sea 27°C'), shown);
+      expect(find.textContaining('Waves'), findsNothing);
+    });
+  }
+
   testWidgets('another location opens on its first day', (tester) async {
     await pump(tester, snapshot: _full());
     await act(tester, () => tester.tap(tile(23)));

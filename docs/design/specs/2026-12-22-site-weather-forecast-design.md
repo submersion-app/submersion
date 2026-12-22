@@ -95,7 +95,8 @@ list layout, sends nothing.
   height, wave period and sea surface temperature. Not requested for a
   fresh-water site. An inland point returns no waves, which leaves the wave
   and sea lines out. Near a coast it still returns the nearest sea's
-  temperature, so the sea temperature is shown only where there are waves.
+  temperature, so a site with no water type shows the sea temperature only
+  where there are waves. A salt or brackish site always shows it.
 - Six days are requested, so five remain once the strip starts tomorrow.
 - The two are fetched and cached separately. If the sea request fails, the
   weather still shows, with a line saying waves are unavailable.

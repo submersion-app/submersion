@@ -44,6 +44,8 @@ class SiteWeatherSection extends ConsumerWidget {
         : summarizeForecast(
             weather: weather.series,
             sea: snapshot?.sea?.series,
+            inSea:
+                waterType == WaterType.salt || waterType == WaterType.brackish,
             now: clock.now(),
           );
 

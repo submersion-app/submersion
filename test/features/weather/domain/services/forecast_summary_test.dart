@@ -220,6 +220,18 @@ void main() {
     expect(forecast.seaNow, isNull);
   });
 
+  test('at a site known to be in the sea it is kept without waves', () {
+    // A sheltered bay the wave model counts as land.
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      sea: _series((time) => SeaHour(time: time, waterTemp: 27)),
+      inSea: true,
+      now: DateTime.utc(2026, 12, 21, 12),
+    );
+
+    expect(forecast.seaNow?.waterTemp, 27);
+  });
+
   test('one hour without waves keeps its sea temperature', () {
     final forecast = summarizeForecast(
       weather: _calm(),

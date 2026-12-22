@@ -93,6 +93,26 @@ void main() {
     });
   });
 
+  test('covered by another page it asks nothing, and catches up after', () {
+    run((async, container, sent) {
+      final watcher = container.listen(
+        siteForecastProvider(_request),
+        (_, _) {},
+      );
+      async.elapse(const Duration(seconds: 5));
+      watcher.pause();
+      async.elapse(const Duration(hours: 3));
+      expect(sent, hasLength(1));
+
+      watcher.resume();
+      async.elapse(const Duration(seconds: 5));
+      expect(sent, hasLength(2));
+
+      async.elapse(const Duration(minutes: 71));
+      expect(sent, hasLength(3));
+    });
+  });
+
   test('stops with the last watcher', () {
     run((async, container, sent) {
       final watcher = container.listen(
