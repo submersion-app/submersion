@@ -308,6 +308,28 @@ void main() {
       );
     });
 
+    test('a manifest of the size the full pack has is read', () async {
+      // The published manifest passed 1 MiB with about 1'950 waters
+      // (issue #6029), so the limit must leave room well beyond that.
+      final base = jsonDecode(_manifest()) as Map<String, Object?>;
+      final water = (base['waters']! as List).first as Map<String, Object?>;
+      base['waters'] = [
+        for (var i = 0; i < 2000; i++)
+          {
+            ...water,
+            'id': 'ch-lake-$i',
+            'name': 'Lake number $i with a long descriptive name',
+            'note': 'x' * 600,
+          },
+      ];
+      final bytes = utf8.encode(jsonEncode(base));
+      expect(bytes.length, greaterThan(1024 * 1024));
+      expect(bytes.length, lessThanOrEqualTo(kLakePackManifestMaxBytes));
+      final client = _client((req) async => http.Response.bytes(bytes, 200));
+      final manifest = await client.fetchManifest();
+      expect(manifest!.waters, hasLength(2000));
+    });
+
     test('a manifest over the limit is rejected', () async {
       final client = _client(
         (req) async => http.Response.bytes(
