@@ -268,6 +268,21 @@ void main() {
     expect(forecast.noSeaHere, isTrue);
   });
 
+  test('a quarry on the shore of a great lake leaves out its waves', () {
+    // The marine service answers it with the nearest cell of the lake.
+    final forecast = summarizeForecast(
+      weather: _calm(),
+      sea: _series((time) => SeaHour(time: time, waveHeight: 0.9)),
+      waterType: WaterType.fresh,
+      enclosed: true,
+      now: DateTime.utc(2026, 12, 21, 12),
+    );
+
+    expect(forecast.seaNow, isNull);
+    expect(forecast.days.map((d) => d.waveHeight), everyElement(isNull));
+    expect(forecast.noSeaHere, isTrue);
+  });
+
   test('only an answer can say there is no sea', () {
     bool noSea(ForecastSeries<SeaHour>? sea) => summarizeForecast(
       weather: _calm(),

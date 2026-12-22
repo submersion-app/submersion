@@ -16,6 +16,16 @@ void main() {
     expect(waterTypeOrInland(WaterType.brackish, ['lake']), WaterType.brackish);
   });
 
+  test('an inland type other than a lake is closed off from open water', () {
+    for (final type in ['quarry', 'river', 'spring', 'cenote', 'pool']) {
+      expect(isEnclosedWater(['wreck', type]), isTrue, reason: type);
+    }
+    expect(isEnclosedWater(['lake']), isFalse);
+    expect(isEnclosedWater(['lake', 'quarry']), isFalse);
+    expect(isEnclosedWater(['wreck']), isFalse);
+    expect(isEnclosedWater(const []), isFalse);
+  });
+
   test('every inland type is one the app has', () {
     expect(kBuiltInSiteTypeIds, containsAll(kInlandSiteTypeIds));
   });

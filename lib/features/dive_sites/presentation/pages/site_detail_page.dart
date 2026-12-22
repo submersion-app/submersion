@@ -1336,18 +1336,22 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     );
   }
 
-  /// The forecast card. With no water type recorded the site's types say
-  /// whether it is in the sea, so nothing is shown until they are read: a
-  /// cenote would open on the sea's waves.
+  /// The forecast card. Unless the site is recorded as in the sea, its types
+  /// say whose waves it has, so nothing is shown until they are read: a
+  /// cenote would open on the sea's, a quarry on those of a lake beside it.
   Widget _buildWeatherSection(WidgetRef ref, DiveSite site) {
-    var waterType = site.waterType;
-    if (waterType == null) {
+    var typeIds = const <String>[];
+    if (site.waterType == null || site.waterType == WaterType.fresh) {
       final stored = ref.watch(siteTypesForSiteProvider(site.id));
       final types = _heldList(siteTypesList) ?? stored.value;
       if (types == null && !stored.hasError) return const SizedBox.shrink();
-      waterType = waterTypeOrInland(null, [...?types?.map((t) => t.id)]);
+      typeIds = [...?types?.map((t) => t.id)];
     }
-    return SiteWeatherSection(location: site.location!, waterType: waterType);
+    return SiteWeatherSection(
+      location: site.location!,
+      waterType: waterTypeOrInland(site.waterType, typeIds),
+      enclosed: isEnclosedWater(typeIds),
+    );
   }
 
   /// The site's types as one Location row, in the order they were picked,

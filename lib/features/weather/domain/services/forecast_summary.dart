@@ -14,18 +14,21 @@ const _hour = Duration(hours: 1);
 /// tomorrow from 19:00.
 ///
 /// The marine service answers for the nearest water it knows, so whether [sea]
-/// is about this site goes by [waterType]; see [_isSiteWater].
+/// is about this site goes by [waterType] and, in fresh water, on whether the
+/// site is [enclosed]; see [_isSiteWater].
 SiteForecast summarizeForecast({
   required ForecastSeries<WeatherHour> weather,
   ForecastSeries<SeaHour>? sea,
   WaterType? waterType,
+  bool enclosed = false,
   required DateTime now,
 }) {
   final siteNow = now.toUtc().add(weather.utcOffset);
   // The two are saved apart, so a clock change at the site may fall between
   // them. Sea hours are read on the weather's clock.
   final seaShift = weather.utcOffset - (sea?.utcOffset ?? Duration.zero);
-  final usesSea = sea != null && _isSiteWater(sea, waterType);
+  final usesSea =
+      sea != null && _isSiteWater(sea, waterType, enclosed: enclosed);
   final seaHours = [
     if (usesSea)
       for (final hour in sea.hours) (time: hour.time.add(seaShift), hour: hour),
@@ -66,13 +69,20 @@ SiteForecast summarizeForecast({
 /// A point the wave model counts as land has no waves, but may still carry the
 /// nearest sea's temperature: right for a sheltered bay, wrong for a quarry.
 /// The wave model covers the Great Lakes too, and those waves come without a
-/// temperature. At a fresh-water site, waves with one are the sea's nearby.
-bool _isSiteWater(ForecastSeries<SeaHour> sea, WaterType? waterType) {
+/// temperature. At a fresh-water site, waves with one are the sea's nearby. An
+/// [enclosed] one on a lake's shore is given the lake's, so it has none.
+bool _isSiteWater(
+  ForecastSeries<SeaHour> sea,
+  WaterType? waterType, {
+  required bool enclosed,
+}) {
   final hasWaves = sea.hours.any((hour) => hour.waveHeight != null);
   return switch (waterType) {
     WaterType.salt || WaterType.brackish => true,
     WaterType.fresh =>
-      hasWaves && sea.hours.every((hour) => hour.waterTemp == null),
+      !enclosed &&
+          hasWaves &&
+          sea.hours.every((hour) => hour.waterTemp == null),
     null => hasWaves,
   };
 }

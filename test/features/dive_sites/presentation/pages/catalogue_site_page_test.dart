@@ -233,12 +233,11 @@ void main() {
     );
     await pumpCataloguePage(tester, id: cenote.id, records: const [cenote]);
 
-    expect(
-      tester
-          .widget<SiteWeatherSection>(find.byType(SiteWeatherSection))
-          .waterType,
-      WaterType.fresh,
+    final weather = tester.widget<SiteWeatherSection>(
+      find.byType(SiteWeatherSection),
     );
+    expect(weather.waterType, WaterType.fresh);
+    expect(weather.enclosed, isTrue);
   });
 
   testWidgets('a charted wreck says so, wears the anchor, and is not a '

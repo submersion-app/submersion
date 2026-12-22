@@ -23,12 +23,21 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Gives figures only. Whether they make a dive is the diver's call, so
 /// nothing here rates a day or colours one good or bad.
 class SiteWeatherSection extends ConsumerWidget {
-  const SiteWeatherSection({super.key, required this.location, this.waterType});
+  const SiteWeatherSection({
+    super.key,
+    required this.location,
+    this.waterType,
+    this.enclosed = false,
+  });
 
   final GeoPoint location;
 
   /// Tells the site's own water from a sea nearby; null when not known.
   final WaterType? waterType;
+
+  /// Whether a fresh-water site is cut off from a lake beside it, as a quarry
+  /// is, so the lake's waves are not its own.
+  final bool enclosed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,6 +50,7 @@ class SiteWeatherSection extends ConsumerWidget {
             weather: weather.series,
             sea: snapshot?.sea?.series,
             waterType: waterType,
+            enclosed: enclosed,
             now: clock.now(),
           );
 

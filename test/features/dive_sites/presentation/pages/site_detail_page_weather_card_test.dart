@@ -108,9 +108,8 @@ void main() {
     }
   }
 
-  WaterType? waterTypeShown(WidgetTester tester) => tester
-      .widget<SiteWeatherSection>(find.byType(SiteWeatherSection))
-      .waterType;
+  SiteWeatherSection card(WidgetTester tester) =>
+      tester.widget(find.byType(SiteWeatherSection));
 
   testWidgets('a site with a position shows it and asks for its forecast', (
     tester,
@@ -137,7 +136,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(waterTypeShown(tester), WaterType.fresh);
+    expect(card(tester).waterType, WaterType.fresh);
+    expect(card(tester).enclosed, isTrue);
   });
 
   testWidgets('a reef with no water type stays unknown', (tester) async {
@@ -147,8 +147,24 @@ void main() {
       types: [SiteTypeEntity.create(id: 'reef', name: 'Reef')],
     );
 
-    expect(waterTypeShown(tester), isNull);
+    expect(card(tester).waterType, isNull);
+    expect(card(tester).enclosed, isFalse);
   });
+
+  for (final (type, enclosed) in [('quarry', true), ('lake', false)]) {
+    testWidgets('a site recorded as fresh water, of type $type', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        waterType: WaterType.fresh,
+        types: [SiteTypeEntity.create(id: type, name: type)],
+      );
+
+      expect(card(tester).waterType, WaterType.fresh);
+      expect(card(tester).enclosed, enclosed);
+    });
+  }
 
   testWidgets('a site without a position has no card', (tester) async {
     await pump(tester, location: null);

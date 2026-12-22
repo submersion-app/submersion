@@ -88,6 +88,7 @@ void main() {
     Stream<SiteForecastSnapshot> Function()? stream,
     GeoPoint location = _place,
     WaterType? waterType,
+    bool enclosed = false,
     AppSettings settings = const AppSettings(),
     Size size = const Size(400, 900),
     double textScale = 1,
@@ -125,6 +126,7 @@ void main() {
                 child: SiteWeatherSection(
                   location: location,
                   waterType: waterType,
+                  enclosed: enclosed,
                 ),
               ),
             ),
@@ -379,6 +381,23 @@ void main() {
     expect(inTile(21, '0.5m'), findsOneWidget);
     expect(find.text('Waves are an offshore estimate.'), findsOneWidget);
     expect(find.textContaining('Sea '), findsNothing);
+  });
+
+  testWidgets('a quarry beside a great lake shows none of its waves', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      waterType: WaterType.fresh,
+      enclosed: true,
+      snapshot: SiteForecastSnapshot(
+        weather: _weather(),
+        sea: _sea(waterTemp: null),
+      ),
+    );
+
+    expect(find.textContaining('Waves'), findsNothing);
+    expect(inTile(21, '0.5m'), findsNothing);
   });
 
   testWidgets('fresh water by the coast shows none of the sea', (tester) async {

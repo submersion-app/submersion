@@ -19,3 +19,8 @@ const Set<String> kInlandSiteTypeIds = {
 WaterType? waterTypeOrInland(WaterType? recorded, Iterable<String> typeIds) =>
     recorded ??
     (typeIds.any(kInlandSiteTypeIds.contains) ? WaterType.fresh : null);
+
+/// Whether a fresh-water site of these types is cut off from any open water
+/// beside it. A lake is not: it may be a great one, with waves of its own.
+bool isEnclosedWater(Iterable<String> typeIds) =>
+    typeIds.any(kInlandSiteTypeIds.contains) && !typeIds.contains('lake');

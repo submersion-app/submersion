@@ -98,6 +98,8 @@ list layout, sends nothing.
   the sea's waves and temperature, so a fresh-water site shows waves only when
   the answer holds no temperature. A site with no water type whose site type is
   inland (lake, quarry, river, spring, cenote or pool) counts as fresh water.
+  On the shore of a Great Lake the service answers with the lake's waves, so a
+  fresh-water site of any of those types but lake never shows waves.
   Other inland points return no waves, which leaves the wave and sea lines out.
   Near a coast they still return the nearest sea's temperature, so a site with
   no water type shows the sea temperature only where there are waves. A salt or
