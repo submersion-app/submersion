@@ -12,8 +12,9 @@ library never needs the button: launch, imports and sync handle the usual cases.
 ## Today
 
 `_beforeOpen` (`lib/core/database/migrations/before_open.dart` and its parts)
-runs about 317 distinct steps on every open, in the main app, the headless
-isolate and each pop-out window. Most only assert that a table, column or index
+runs about 317 distinct steps on every open, in the main app and in the headless
+background isolate. (Pop-out windows join the main window's open connection and
+run none of it.) Most only assert that a table, column or index
 exists. They are there because two branches can claim one schema version: a
 database that took the other branch's number skips that rung for good. About 30
 steps also touch rows.
@@ -94,6 +95,10 @@ If the check itself throws, the full pass runs. If the structure still differs
 after a full pass, the app opens as it does today, logs what differs, and saves
 no stamp, so the next launch tries again. The worst case is today's cost.
 
+The headless isolate can open the file while the app is importing, so it runs the
+pass only when the structure differs. It never saves a stamp and never acts on or
+clears an owed mark; those wait for a launch of the app itself.
+
 ### 2. What "expected" means
 
 - **Tables and columns** come from drift's own definitions: name, type, NOT NULL
@@ -122,8 +127,20 @@ its own rung and backstop.
 
 ### 3. Data repairs
 
-The repairs of dive sources, computer links, serial numbers, connections and
-device gear leave the every-launch path. They run:
+The steps that repair rows leave the every-launch path. The rule for which ones
+belong here: a step whose rows can also arrive after the upgrade, by import,
+download or sync. Known today:
+
+- missing dive sources, computer links, serial numbers, imported computers,
+  connections and device gear;
+- cylinders shared between computers (`backfillTankSharedComputers`);
+- profile history rows (`_backfillProfileSeriesHistoryRows`);
+- course links, and media and documents still on a legacy owner column.
+
+The plan classifies all of the roughly 30 row-touching steps by that rule. The
+rest only fix what an old schema left, and stay in the full pass alone.
+
+They run:
 
 - in every full pass;
 - after a file import, a dive computer download, and a sync or library
@@ -132,7 +149,8 @@ device gear leave the every-launch path. They run:
 
 Some code counts on "the next open" to finish its work, the UDDF importer for
 one. To keep that promise, a run that may need repairs marks them as **owed**
-before it writes, and the mark is cleared only when the repairs succeed. If they
+before it writes, and the mark is cleared only when the repairs succeed and no
+other run that set it is still going. If they
 fail, or the app is killed part way, the next launch sees the mark and runs the
 full pass. Comments that promise the next open are corrected.
 
@@ -151,8 +169,8 @@ Settings > Data > Data tools > Repair database, on a page of its own.
 
               [ Check and repair ]
  ------------------------------------------------
- [ok] Backup saved          today, 14:52
  [ok] Database file         no damage found
+ [ok] Backup saved          today, 14:52
  [ok] Tables and indexes    2 were missing, added
  [ok] Dive details          14 dives corrected
  [ok] Dive computers        1 computer linked
@@ -160,10 +178,13 @@ Settings > Data > Data tools > Repair database, on a page of its own.
 
 In order:
 
-1. **Backup**, through `BackupService.performBackup`, with a note that names the
-   repair. If it fails, nothing else runs and nothing is changed.
-2. **Database file:** `PRAGMA quick_check`. On damage, stop, say so, and offer
-   the Backups page.
+1. **Database file:** `PRAGMA quick_check`. On damage, stop, say so, and offer
+   the Backups page. This comes before the backup because backing up a damaged
+   file falls back to a raw copy, which is then kept as a normal backup and can
+   push the oldest healthy one out of retention.
+2. **Backup**, through `BackupService.performBackup`, with a note that names the
+   repair. If it fails, nothing else runs and nothing is changed. It is an
+   ordinary backup, unpinned, like the one made before a restore.
 3. **Tables and indexes:** the structure comparison, then the full pass, then
    the comparison again. The row counts what was missing and is now there.
 4. **Dive details:** the repairs `SyncService._repairLegacyPeerRows` runs after
@@ -181,14 +202,28 @@ left.
 - `clearTransmitterLabelTankNames`, which could clear a cylinder name the diver
   chose.
 
+**Changed so it can run:** `fillDiveWaterTempsFromSources` fills every empty
+water temperature, including one the diver cleared by hand. It will skip dives
+whose `hand_set_fields` mark the water temperature, as a re-parse already does.
+Sync gets the same fix, since it has the same fault for the dives it touches.
+
+The other after-sync repairs were read for the same risk. They skip what the
+diver edited, or change only a value with one right answer.
+
 **While it runs:**
 
-- Steps 3 to 5 hold the database with drift's `exclusively`, so no other write
-  lands between them. Foreign keys are off only around the pass, because one of
+- Steps 3 to 5 hold the database with drift's `exclusively`, so nothing else in
+  the app writes between them. The headless isolate has its own connection, so
+  each repair also runs in a transaction. Foreign keys are off only around the pass, because one of
   its rebuilds needs that, and are always switched back on.
 - The page cannot be left, and shows which step is running.
-- The change log records none of the corrections, as for the same repairs after a
-  sync.
+- The change log records the corrections as one "Database repair" entry, so the
+  diver can see what changed and revert it. The dive start time repair stays
+  unlogged, as everywhere else.
+- Most corrections stay on this device, as when the same repairs run after a
+  sync. Each device makes the same ones, at its next update or from its own
+  button, and the page says so when sync is on. The few that already stamp their
+  rows for sync keep doing so.
 - Afterwards every open screen refreshes.
 
 **When it is not offered:** the button is disabled during a sync, with a line
@@ -211,11 +246,14 @@ rows it changed. The data repairs of section 3 get the same treatment.
   drop one from a stamped database, reopen, and it is back.
 - Upgraded databases: the existing migration fixtures end with no difference, so
   an old library does not run the full pass forever.
-- Owed repairs: a killed or failed run leaves the mark, and the next open clears
-  it.
-- Button: backup failure and file damage each stop it; one failing step does not
-  stop the rest; a second run finds nothing; the two excluded fixes do not run;
-  foreign keys are back on after a failure.
+- Owed repairs: a killed or failed run leaves the mark, and the next launch clears
+  it. A headless open during an import does not.
+- Late rows: for each repair in section 3, a row that arrives by import or sync
+  is repaired without a full pass.
+- Button: file damage stops it before a backup is made; a failed backup stops it;
+  one failing step does not stop the rest; a second run finds nothing; the two
+  excluded fixes do not run; a water temperature cleared by hand stays empty;
+  foreign keys are back on after a failure; the change log shows one entry.
 - The page on phone and desktop widths, light and dark, with no problems, many
   corrections and a failure.
 - The open timed again on the same copies, before and after.
