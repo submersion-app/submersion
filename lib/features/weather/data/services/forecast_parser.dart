@@ -1,0 +1,81 @@
+import 'dart:convert';
+
+import 'package:submersion/features/weather/domain/entities/forecast_series.dart';
+
+/// Reads an Open-Meteo forecast response, or null when [body] is not one
+/// that carries at least one hour of weather.
+///
+/// Null also covers a Wi-Fi sign-in page answering 200 in place of the
+/// service, so a caller can trust any series it gets.
+ForecastSeries<WeatherHour>? parseWeatherSeries(String body) {
+  final series = _parse(
+    body,
+    (time, column) => WeatherHour(
+      time: time,
+      airTemp: column('temperature_2m'),
+      windSpeed: column('wind_speed_10m'),
+      windGust: column('wind_gusts_10m'),
+      windDirection: column('wind_direction_10m'),
+      weatherCode: column('weather_code')?.round(),
+      rainChance: column('precipitation_probability'),
+    ),
+    (hour) => hour.isEmpty,
+  );
+  return series == null || series.hours.isEmpty ? null : series;
+}
+
+/// Reads an Open-Meteo marine response, or null when [body] is not one.
+///
+/// A point inland is answered with nulls throughout. That is a real answer,
+/// so it reads as a series with no hours.
+ForecastSeries<SeaHour>? parseSeaSeries(String body) => _parse(
+  body,
+  (time, column) => SeaHour(
+    time: time,
+    waveHeight: column('wave_height'),
+    wavePeriod: column('wave_period'),
+    waterTemp: column('sea_surface_temperature'),
+  ),
+  (hour) => hour.isEmpty,
+);
+
+/// The response keeps one array per value, lined up with `time` by index, so
+/// a missing value has to stay in its place rather than be skipped.
+ForecastSeries<T>? _parse<T>(
+  String body,
+  T Function(DateTime time, double? Function(String name) column) build,
+  bool Function(T hour) isEmpty,
+) {
+  final Object? root;
+  try {
+    root = jsonDecode(body);
+  } on FormatException {
+    return null;
+  }
+  if (root is! Map) return null;
+  final offset = root['utc_offset_seconds'];
+  final hourly = root['hourly'];
+  if (offset is! num || hourly is! Map) return null;
+  final times = hourly['time'];
+  if (times is! List) return null;
+
+  final hours = <T>[];
+  for (final (index, label) in times.indexed) {
+    // The label is the site's clock without a zone. The Z keeps its digits
+    // as they are; parsed as device time, an hour that a clock change skips
+    // on the device would move.
+    final time = label is String ? DateTime.tryParse('${label}Z') : null;
+    if (time == null) continue;
+    final hour = build(time, (name) {
+      final values = hourly[name];
+      if (values is! List || index >= values.length) return null;
+      final value = values[index];
+      return value is num ? value.toDouble() : null;
+    });
+    if (!isEmpty(hour)) hours.add(hour);
+  }
+  return ForecastSeries(
+    utcOffset: Duration(seconds: offset.toInt()),
+    hours: List.unmodifiable(hours),
+  );
+}
