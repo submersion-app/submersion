@@ -79,8 +79,15 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
   void initState() {
     super.initState();
     _order = HeldCylinderOrder(_session.valueOf(diveTanksField));
+    shareCylinderOrder(_session, _order);
     _loadGasSwitches();
     _loadDefaultPreset();
+  }
+
+  @override
+  void dispose() {
+    withdrawCylinderOrder(_session, _order);
+    super.dispose();
   }
 
   /// Read when the sitting started (`startDiveSitting`); asked again here

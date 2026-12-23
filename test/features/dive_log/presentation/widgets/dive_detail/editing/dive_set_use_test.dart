@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_set_use.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/held_cylinder_order.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/services/set_bundle_loader.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -291,6 +292,27 @@ void main() {
 
     // Asking leaves the stored order alone.
     expect([for (final t in s.working.tanks) t.id], ['deco', 't']);
+  });
+
+  testWidgets('with the cylinder editor open, the overwrite question numbers '
+      'cylinders as its rows do (issue #5806)', (tester) async {
+    await pumpHost(tester);
+    // The editor opened on the EAN32 cylinder alone; the air one, added
+    // since, is its last row though its gas sorts first.
+    final own = ownTank.copyWith(gasMix: const GasMix(o2: 32));
+    final s = EditSession(bare.copyWith(tanks: [own]));
+    shareCylinderOrder(s, HeldCylinderOrder([own]));
+    setTanks(s, [own, const DiveTank(id: 'added', order: 1)]);
+
+    await use(
+      tester,
+      s,
+      whileAsked: () => expect(
+        find.text(l.cylinderConfigs_overwriteTank(1, 'Back Gas')),
+        findsOneWidget,
+      ),
+      answer: l.common_action_cancel,
+    );
   });
 
   testWidgets('auto asks nothing and overwrites nothing', (tester) async {

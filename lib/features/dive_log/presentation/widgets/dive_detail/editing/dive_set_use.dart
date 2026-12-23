@@ -8,11 +8,11 @@ import 'package:submersion/features/cylinder_configs/domain/services/dive_tank_c
 import 'package:submersion/features/cylinder_configs/presentation/widgets/apply_configuration_confirm_dialog.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
-import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_weights_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/held_cylinder_order.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/set_weights_choice_dialog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
@@ -76,7 +76,8 @@ class SetUseQuestions {
     );
   }
 
-  /// Whether the cylinders the set would change may be replaced.
+  /// Whether the cylinders the set would change may be replaced. The dialog
+  /// numbers [tanks] by place.
   Future<bool> cylinders({
     required String setName,
     required List<OverwriteTank> overwrites,
@@ -87,9 +88,7 @@ class SetUseQuestions {
       _context,
       configName: setName,
       overwrites: overwrites,
-      // The dialog numbers them by place, so as the Cylinders card lists
-      // them (issue #5806).
-      tanks: tanks.inGasOrder,
+      tanks: tanks,
       units: units,
     );
   }
@@ -346,7 +345,7 @@ Future<void> _applyCylinders(
         await questions?.cylinders(
           setName: set.name,
           overwrites: result.overwrites,
-          tanks: tanks,
+          tanks: cylindersAsListed(session),
         ) ??
         false;
     if (!confirmed || session.isDisposed || session.isFrozen) return;

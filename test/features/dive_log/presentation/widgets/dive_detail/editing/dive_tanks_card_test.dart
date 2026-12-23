@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_card_editor.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/held_cylinder_order.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_selector.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/gas_switches_editor.dart';
@@ -363,6 +364,22 @@ void main() {
         gasSwitchTankLabel(l, editor.tanks, richFirst),
         startsWith(l.diveLog_edit_tankCard_title(2)),
       );
+    });
+
+    testWidgets('the rest of the sitting lists the cylinders as the rows do '
+        'while the editor is open, and by gas once it closes', (tester) async {
+      final c = await pumpEditor(tester, dive);
+      final session = c.session!;
+      List<String> listed() => [
+        for (final t in cylindersAsListed(session)) t.id,
+      ];
+
+      change(tester, leanSecond.copyWith(gasMix: const GasMix(o2: 100)));
+      await tester.pumpAndSettle();
+      expect(listed(), ['lean', 'rich']);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(listed(), ['rich', 'lean']);
     });
 
     testWidgets('the sitting keeps the stored order, so a save renumbers '
