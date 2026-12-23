@@ -3485,6 +3485,7 @@
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, =1{{count} dos {total} mergulhos selecionados está sem condições.} other{{count} dos {total} mergulhos selecionados estão sem condições.}} Apenas os campos vazios são preenchidos, por isso nada do que já introduziu será alterado.",
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, =1{{count} mergulho não tem coordenadas do local nem posição GPS e será ignorado.} other{{count} mergulhos não têm coordenadas do local nem posição GPS e serão ignorados.}}",
   "diveLog_fetchConditions_noneNeededSelected": "Nenhum dos mergulhos selecionados está sem condições.",
+  "diveLog_fetchConditions_noneLocated": "Os mergulhos sem condições não têm coordenadas do local nem posição GPS.",
   "diveLog_fetchConditions_noneLocatedSelected": "Os mergulhos selecionados sem condições não têm coordenadas do local nem posição GPS.",
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, =1{Interrompido antes do fim; {count} mergulho foi processado.} other{Interrompido antes do fim; {count} mergulhos foram processados.}}",
   "diveLog_scrubber_unrated": "Sem avaliação",

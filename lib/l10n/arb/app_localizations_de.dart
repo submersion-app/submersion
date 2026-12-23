@@ -10196,6 +10196,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bei keinem der ausgewählten Tauchgänge fehlen Bedingungen.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Die Tauchgänge ohne Bedingungen haben weder Tauchplatzkoordinaten noch eine GPS-Position.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'Die ausgewählten Tauchgänge ohne Bedingungen haben weder Tauchplatzkoordinaten noch eine GPS-Position.';
 

@@ -10185,6 +10185,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kiválasztott merülések egyikéből sem hiányoznak a körülmények.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'A körülmények nélküli merüléseknek nincs helyszínkoordinátája vagy GPS-pozíciója.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'A kiválasztott, körülmények nélküli merüléseknek nincs helyszínkoordinátája vagy GPS-pozíciója.';
 
