@@ -265,6 +265,34 @@ void main() {
     expect(s.working.tanks.first.volume, 11.1);
   });
 
+  testWidgets('the overwrite question numbers cylinders in gas order '
+      '(issue #5806)', (tester) async {
+    await pumpHost(tester);
+    // The deco cylinder is stored first and listed second.
+    const deco = DiveTank(
+      id: 'deco',
+      volume: 7,
+      gasMix: GasMix(o2: 50),
+      role: TankRole.deco,
+    );
+    final s = EditSession(
+      bare.copyWith(tanks: [deco, ownTank.copyWith(order: 1)]),
+    );
+
+    await use(
+      tester,
+      s,
+      whileAsked: () => expect(
+        find.text(l.cylinderConfigs_overwriteTank(1, 'Back Gas')),
+        findsOneWidget,
+      ),
+      answer: l.common_action_cancel,
+    );
+
+    // Asking leaves the stored order alone.
+    expect([for (final t in s.working.tanks) t.id], ['deco', 't']);
+  });
+
   testWidgets('auto asks nothing and overwrites nothing', (tester) async {
     await pumpHost(tester);
     final s = EditSession(

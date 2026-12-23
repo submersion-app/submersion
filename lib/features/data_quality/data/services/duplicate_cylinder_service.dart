@@ -288,7 +288,7 @@ class DuplicateCylinderService {
             o2: t.o2Percent,
             he: t.hePercent,
           ),
-      ],
+      ]..sort((a, b) => a.number.compareTo(b.number)),
       findingIds: findingIds,
     );
   }

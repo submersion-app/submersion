@@ -570,12 +570,14 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         (realTankId: idOfSlot(realSlot)!, leftTankId: idOfSlot(leftSlot)!),
       _ => (realTankId: pair.first.id, leftTankId: pair.first.id),
     };
+    int numberOf(DiveTank tank) => tanks.indexWhere((t) => t.id == tank.id) + 1;
     final choice = await showSidemountPairSheet(
       context,
-      pair: pair,
-      nameOf: (tank) => l10n.diveLog_edit_tankCard_title(
-        tanks.indexWhere((t) => t.id == tank.id) + 1,
-      ),
+      // Offered by number, as the rows are listed.
+      pair: numberOf(pair.first) <= numberOf(pair.second)
+          ? pair
+          : (first: pair.second, second: pair.first),
+      nameOf: (tank) => l10n.diveLog_edit_tankCard_title(numberOf(tank)),
       initial: initial,
     );
     if (choice == null || !mounted) return;

@@ -308,7 +308,9 @@ void main() {
 
     final preview = (await service.previewFor(finding))!;
 
-    expect({for (final c in preview.cylinders) c.number}, {2, 3});
+    // Listed by those numbers, though EAN32 is stored before air.
+    expect([for (final c in preview.cylinders) c.number], [2, 3]);
+    expect([for (final c in preview.cylinders) c.id], ['b2', 'a2']);
   });
 
   test('two serial groups on one dive count as one dive', () async {
