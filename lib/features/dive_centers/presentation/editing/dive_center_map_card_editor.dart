@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_autofill.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_location_card_editor.dart'
@@ -70,6 +71,8 @@ class _DiveCenterMapCardEditorState
   @override
   void dispose() {
     _session.removeListener(_showStored);
+    // Text not read as a place goes with the card.
+    rememberHalfTypedCoordinates(_session, false);
     _latitude.dispose();
     _longitude.dispose();
     super.dispose();
@@ -115,6 +118,7 @@ class _DiveCenterMapCardEditorState
     _latitude.text = value?.latitude.toStringAsFixed(6) ?? '';
     _longitude.text = value?.longitude.toStringAsFixed(6) ?? '';
     _writing = false;
+    rememberHalfTypedCoordinates(_session, false);
     return true;
   }
 
@@ -232,6 +236,10 @@ class _DiveCenterMapCardEditorState
         );
         return;
       }
+      rememberAddressCoordinates(_session, (
+        latitude: result.latitude,
+        longitude: result.longitude,
+      ));
       _setPlace(result.latitude, result.longitude);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -290,6 +298,8 @@ class _DiveCenterMapCardEditorState
             longitudeLabel: l10n.diveCenters_field_longitude,
             errorText: error,
             messages: CoordinateValidationMessages.of(context),
+            onHalfTyped: (halfTyped) =>
+                rememberHalfTypedCoordinates(_session, halfTyped),
           ),
         ),
       ],

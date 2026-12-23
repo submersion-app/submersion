@@ -7,6 +7,8 @@ import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/domain/entities/osm_place.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_autofill.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_cards.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
@@ -214,6 +216,95 @@ void main() {
     await tester.pumpAndSettle();
     expect(session.isSettled, isTrue);
     expect(session.valueOf(diveCenterCoordinatesField), isNull);
+  });
+
+  group('a match from Search for details', () {
+    const place = OsmPlace(
+      name: 'Reef Divers',
+      isDiveBusiness: true,
+      latitude: 28.5,
+      longitude: 34.5,
+    );
+    const matched = (latitude: 28.5, longitude: 34.5);
+
+    Future<EditSession<DiveCenter>> pump(
+      WidgetTester tester, {
+      LocationService? locations,
+    }) async {
+      tester.view.physicalSize = const Size(700, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final session = EditSession(centre().copyWith(city: 'Dahab'));
+      addTearDown(session.dispose);
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...overrides,
+            if (locations != null)
+              locationServiceProvider.overrideWithValue(locations),
+          ],
+          child: SingleChildScrollView(
+            child: DiveCenterMapCardEditor(session: session),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return session;
+    }
+
+    testWidgets('leaves a half-typed latitude alone', (tester) async {
+      final session = await pump(tester);
+      final latitude = find.byType(TextField).at(0);
+      await tester.enterText(latitude, '48.1');
+      await tester.pump();
+
+      fillDiveCenterFrom(session, place);
+      await tester.pump();
+
+      expect(session.valueOf(diveCenterCoordinatesField), isNull);
+      expect(tester.widget<TextField>(latitude).controller!.text, '48.1');
+    });
+
+    testWidgets('fills them once that latitude is cleared', (tester) async {
+      final session = await pump(tester);
+      final latitude = find.byType(TextField).at(0);
+      await tester.enterText(latitude, '48.1');
+      await tester.enterText(latitude, '');
+      await tester.pump();
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
+
+    testWidgets('fills them once the card with that text has closed', (
+      tester,
+    ) async {
+      final session = await pump(tester);
+      await tester.enterText(find.byType(TextField).at(0), '48.1');
+      await tester.pumpWidget(const SizedBox());
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
+
+    testWidgets('replaces what the card looked up from the address', (
+      tester,
+    ) async {
+      final locations = _SlowLocations()..answer.complete();
+      final session = await pump(tester, locations: locations);
+      await tester.tap(
+        find.text(AppLocalizationsEn().diveCenters_action_lookupFromAddress),
+      );
+      await tester.pumpAndSettle();
+      expect(session.valueOf(diveCenterCoordinatesField), isNotNull);
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
   });
 
   testWidgets('a pick clears the error left by unreadable text', (

@@ -136,6 +136,14 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 | **Fill hours** | When the station fills cylinders (**Opens** and **Closes**). The trip fill forecast uses the closing time. |
 | **Notes** | Free text. |
 
+### Filling in a center's details from its name
+
+Type the center's name and tap **Search for details** under it. The app looks the name up on OpenStreetMap, together with the city and country if you have filled them in, and lists what it finds, with dive businesses first. Tap the right one to fill in its address, coordinates, phone, email and website, where OpenStreetMap has them.
+
+Only empty fields are filled, so nothing you typed is replaced; coordinates the app looked up from the address are the exception, because the match is more exact. The message that says how many details were filled has an **Undo**, and nothing is stored until you tap **Save**.
+
+If the center is not in the list, add its town or shorten the name and search again. The search needs an internet connection and sends the text in the search box to OpenStreetMap; it does not search while you type.
+
 ### Importing dive centers from the built-in database
 
 Rather than typing everything by hand, use the import tool to pull a center from the bundled global directory.
