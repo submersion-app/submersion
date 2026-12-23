@@ -23,18 +23,42 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
     final he = ref.watch(calcHeProvider);
     final gasMix = ref.watch(calcGasMixProvider);
     final currentPreset = ref.watch(calcGasPresetProvider);
+    final mode = ref.watch(calcModeProvider);
+    final setpoint = ref.watch(calcSetpointProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        SegmentedButton<DecoCalculatorMode>(
+          segments: [
+            ButtonSegment(
+              value: DecoCalculatorMode.oc,
+              label: Text(context.l10n.enum_diveMode_oc),
+            ),
+            const ButtonSegment(
+              value: DecoCalculatorMode.ccr,
+              label: Text('CCR'),
+            ),
+          ],
+          selected: {mode},
+          onSelectionChanged: (selection) {
+            ref.read(calcModeProvider.notifier).state = selection.first;
+            if (selection.first == DecoCalculatorMode.ccr) {
+              setState(() => _showAdvanced = true);
+            }
+          },
+        ),
+        const SizedBox(height: 16),
         Row(
           children: [
             Icon(Icons.air, size: 20, color: colorScheme.primary),
             const SizedBox(width: 8),
             Text(
-              context.l10n.decoCalculator_field_gasMix,
+              mode == DecoCalculatorMode.ccr
+                  ? context.l10n.divePlanner_field_diluentGas
+                  : context.l10n.decoCalculator_field_gasMix,
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w500,
               ),
@@ -47,7 +71,9 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                gasMix.localizedName(context.l10n),
+                mode == DecoCalculatorMode.ccr
+                    ? 'CCR ${setpoint.toStringAsFixed(2)} bar'
+                    : gasMix.localizedName(context.l10n),
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: colorScheme.onPrimaryContainer,
@@ -102,6 +128,8 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
                   Text(
                     _showAdvanced
                         ? context.l10n.decoCalculator_hideCustomMix
+                        : mode == DecoCalculatorMode.ccr
+                        ? context.l10n.divePlanner_field_diluentGas
                         : context.l10n.decoCalculator_customMixTrimix,
                     style: textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
@@ -116,6 +144,21 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
         // Advanced sliders
         if (_showAdvanced) ...[
           const SizedBox(height: 8),
+
+          if (mode == DecoCalculatorMode.ccr) ...[
+            _buildGasSlider(
+              context,
+              label: context.l10n.gasCalculators_density_setpoint,
+              value: setpoint,
+              min: 0.5,
+              max: 1.6,
+              color: Colors.orange,
+              onChanged: (value) {
+                ref.read(calcSetpointProvider.notifier).state = value;
+              },
+            ),
+            const SizedBox(height: 16),
+          ],
 
           // O2 slider
           _buildGasSlider(

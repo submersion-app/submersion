@@ -4,6 +4,8 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
+import 'package:submersion/core/deco/ascent/ccr_loop_ascent_gas.dart';
+import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
@@ -38,6 +40,16 @@ final calcAltitudeProvider = StateProvider<double?>((ref) => null);
 /// Input state: water type (null = legacy standard water)
 final calcWaterTypeProvider = StateProvider<WaterType?>((ref) => null);
 
+/// Whether the calculator is modelling an open-circuit gas or a CCR loop.
+enum DecoCalculatorMode { oc, ccr }
+
+final calcModeProvider = StateProvider<DecoCalculatorMode>(
+  (ref) => DecoCalculatorMode.oc,
+);
+
+/// Fixed CCR loop ppO2 setpoint, in bar.
+final calcSetpointProvider = StateProvider<double>((ref) => 1.3);
+
 /// The dive environment (altitude + salinity) shared with the planner's
 /// engine so the calculator agrees with the planner at altitude.
 final calcEnvironmentProvider = Provider<DiveEnvironment>((ref) {
@@ -65,6 +77,16 @@ final calcGasMixProvider = Provider<GasMix>((ref) {
   return GasMix(o2: o2, he: he);
 });
 
+/// Breathing model selected in the calculator.
+final calcBreathingProvider = Provider<BreathingConfig?>((ref) {
+  if (ref.watch(calcModeProvider) == DecoCalculatorMode.oc) return null;
+  return ClosedCircuit(
+    setpoint: ref.watch(calcSetpointProvider),
+    diluentFO2: ref.watch(calcO2Provider) / 100.0,
+    diluentFHe: ref.watch(calcHeProvider) / 100.0,
+  );
+});
+
 /// Computed N2 fraction for algorithm (0.0 - 1.0)
 final calcN2FractionProvider = Provider<double>((ref) {
   final o2 = ref.watch(calcO2Provider);
@@ -81,9 +103,13 @@ final calcHeFractionProvider = Provider<double>((ref) {
 /// so the Gas Safety card and the decompression result agree (issue #4299).
 final calcPpO2Provider = Provider<double>((ref) {
   final depth = ref.watch(calcDepthProvider);
-  final o2 = ref.watch(calcO2Provider);
   final environment = ref.watch(calcEnvironmentProvider);
-  return environment.pressureAtDepth(depth) * (o2 / 100);
+  final ambientPressure = environment.pressureAtDepth(depth);
+  final breathing = ref.watch(calcBreathingProvider);
+  if (breathing != null) {
+    return breathing.inspiredAt(ambientPressure).pO2;
+  }
+  return ambientPressure * (ref.watch(calcO2Provider) / 100);
 });
 
 /// Maximum Operating Depth for current gas at ppO2 1.4, in the calculator's
@@ -123,13 +149,15 @@ final calcDecoStatusProvider = Provider<DecoStatus>((ref) {
   final fHe = ref.watch(calcHeFractionProvider);
   final gfLow = ref.watch(gfLowDecimalProvider);
   final gfHigh = ref.watch(gfHighDecimalProvider);
+  final breathing = ref.watch(calcBreathingProvider);
+  final environment = ref.watch(calcEnvironmentProvider);
 
   // Create algorithm with user's GF settings and the configured
   // altitude/salinity environment (same seam the planner engine uses).
   final algorithm = BuhlmannAlgorithm(
     gfLow: gfLow,
     gfHigh: gfHigh,
-    environment: ref.watch(calcEnvironmentProvider),
+    environment: environment,
   );
 
   // The time counts from leaving the surface, so the descent at the diver's
@@ -148,6 +176,7 @@ final calcDecoStatusProvider = Provider<DecoStatus>((ref) {
       durationSeconds: slice,
       fN2: fN2,
       fHe: fHe,
+      breathing: breathing,
     );
   }
   algorithm.calculateSegment(
@@ -155,10 +184,27 @@ final calcDecoStatusProvider = Provider<DecoStatus>((ref) {
     durationSeconds: totalSeconds - descentSeconds,
     fN2: fN2,
     fHe: fHe,
+    breathing: breathing,
   );
 
   // Return the deco status after the segment
-  return algorithm.getDecoStatus(currentDepth: depth, fN2: fN2, fHe: fHe);
+  final ascentGas = breathing is ClosedCircuit
+      ? CcrLoopAscentGas(
+          environment: environment,
+          setpointLow: breathing.setpoint,
+          setpointHigh: breathing.setpoint,
+          switchDepth: 0,
+          diluentFO2: breathing.diluentFO2,
+          diluentFHe: breathing.diluentFHe,
+        )
+      : null;
+  return algorithm.getDecoStatus(
+    currentDepth: depth,
+    fN2: fN2,
+    fHe: fHe,
+    breathing: breathing,
+    ascentGas: ascentGas,
+  );
 });
 
 /// Gas preset options for quick selection
@@ -197,6 +243,8 @@ void resetCalculator(WidgetRef ref) {
   ref.read(calcTimeProvider.notifier).state = 30;
   ref.read(calcO2Provider.notifier).state = 21.0;
   ref.read(calcHeProvider.notifier).state = 0.0;
+  ref.read(calcModeProvider.notifier).state = DecoCalculatorMode.oc;
+  ref.read(calcSetpointProvider.notifier).state = 1.3;
   ref.read(calcAltitudeProvider.notifier).state = null;
   ref.read(calcWaterTypeProvider.notifier).state = null;
 }

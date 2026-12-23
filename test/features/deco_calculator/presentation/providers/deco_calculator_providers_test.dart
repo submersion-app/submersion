@@ -40,6 +40,28 @@ ProviderContainer _container({
 }
 
 void main() {
+  test('CCR uses the fixed setpoint instead of the diluent composition', () {
+    final container = _container(depth: 30, o2: 10, he: 50);
+    addTearDown(container.dispose);
+    container.read(calcModeProvider.notifier).state = DecoCalculatorMode.ccr;
+    container.read(calcSetpointProvider.notifier).state = 1.3;
+
+    expect(container.read(calcPpO2Provider), closeTo(1.3, 1e-12));
+
+    final ccrLoading = container
+        .read(calcDecoStatusProvider)
+        .compartments
+        .first
+        .currentPN2;
+    container.read(calcModeProvider.notifier).state = DecoCalculatorMode.oc;
+    final ocLoading = container
+        .read(calcDecoStatusProvider)
+        .compartments
+        .first
+        .currentPN2;
+    expect(ocLoading, isNot(closeTo(ccrLoading, 1e-12)));
+  });
+
   // Issue #5183: the time counts from leaving the surface, as the logbook,
   // the tables and the planner's quick plan count bottom time.
   group('the calculator time includes the descent', () {

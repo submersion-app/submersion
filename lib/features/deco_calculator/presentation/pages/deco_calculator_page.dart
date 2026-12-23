@@ -9,6 +9,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/deco_info_panel.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
 import 'package:submersion/features/deco_calculator/presentation/widgets/depth_slider.dart';
@@ -129,6 +131,17 @@ class DecoCalculatorPage extends ConsumerWidget {
 
     // Get the planner notifier
     final planNotifier = ref.read(divePlanNotifierProvider.notifier);
+
+    if (ref.read(calcModeProvider) == DecoCalculatorMode.ccr) {
+      planNotifier.updateMode(PlanMode.ccr);
+      final setpoint = ref.read(calcSetpointProvider);
+      planNotifier.updateSetpoints(
+        low: setpoint,
+        high: setpoint,
+        switchOff: true,
+      );
+    }
+
     final planState = ref.read(divePlanNotifierProvider);
 
     // Update the first tank's gas mix if there is one
