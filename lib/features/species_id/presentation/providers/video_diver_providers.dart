@@ -50,10 +50,13 @@ class VideoDiversShown {
     ms: ms,
   );
 
-  /// The tags that name a track: their still box gives way to the track.
-  Set<String> get namingTagIds => {
-    for (final tags in names.values)
-      for (final tag in tags) tag.id,
+  /// The tags drawn as a diver's name pill at [ms]: only their still box
+  /// gives way to the pill. Any other tag keeps its box, so a name the
+  /// pills leave out (a second tag on one diver, a diver out of view)
+  /// still shows.
+  Set<String> pillTagIdsAt(int ms) => {
+    for (final label in labelsAt(ms))
+      if (label.tag case final tag?) tag.id,
   };
 }
 

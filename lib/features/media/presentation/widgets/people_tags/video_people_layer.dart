@@ -49,7 +49,11 @@ class VideoPeopleLayer extends StatelessWidget {
               visible: showOverlay && !value.isPlaying,
               showAt: value.position,
               hiddenTagIds: diverNamesDrawn(ref, layerBuilt: diverLayerBuilt)
-                  ? videoDiversShown(ref, item.id, people.sitting).namingTagIds
+                  ? videoDiversShown(
+                      ref,
+                      item.id,
+                      people.sitting,
+                    ).pillTagIdsAt(value.position.inMilliseconds)
                   : const {},
             ),
           );
