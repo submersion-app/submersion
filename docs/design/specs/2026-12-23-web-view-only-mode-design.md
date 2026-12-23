@@ -3,7 +3,7 @@
 Issue #4165, second of two parts. The first is SQLite imports
 (`2026-12-23-web-sqlite-imports-design.md`). Follow-up from #4121.
 
-Status: draft, awaiting approval.
+Status: approved 2026-12-23.
 
 ## Why
 

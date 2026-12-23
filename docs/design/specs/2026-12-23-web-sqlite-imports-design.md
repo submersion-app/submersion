@@ -3,7 +3,8 @@
 Issue #4165, first of two parts. The second is the view-only mode
 (`2026-12-23-web-view-only-mode-design.md`). Follow-up from #4121.
 
-Status: draft, awaiting approval.
+Status: approved 2026-12-23. Revised the same day with the maintainer's choice
+to keep raw data for MacDive dives too.
 
 ## Why
 
@@ -62,15 +63,34 @@ not have. The parsers already handle this: they import the dive without a
 profile and show "Profiles not decoded on this device".
 
 On its own that leaves a trap. The dive syncs to the diver's phone without a
-profile, and the raw log it could have been decoded from is gone. So when a
-profile is left out for this reason, the import keeps the raw log and the
-computer's vendor and product on the dive's data source, the fields a dive
-computer download fills. The diver can then use the existing Re-parse dives
-tool on a phone or computer, and the notice says so.
+profile. A Shearwater Cloud file is stored with its dives, so there each dive
+could be resynced one at a time, but a MacDive library is not stored at all.
+So when a profile is left out for this reason, the import keeps the raw log
+and the computer's vendor, product and model on the dive's data source, the
+fields a dive computer download fills. The diver can then use the existing
+Re-parse dives tool on a phone or computer, and the notice says so.
 
-To settle first in the plan: that a raw log kept this way survives sync, and
-that Re-parse dives reads it for one dive of each kind. If either fails, the
-work stops and the choice comes back to the maintainer.
+Three findings from planning shape how:
+
+- **Naming the computer.** Re-parse dives needs a vendor, product and model.
+  Native builds read them from libdivecomputer's own list, which a browser
+  cannot reach. The maintainer chose to ship a copy: a generated Dart file,
+  written from libdivecomputer's descriptor table by a tool, with a test that
+  fails when the two differ.
+- **The name must match exactly.** The native lookup compares names letter by
+  letter. The Shearwater importer spells two computers `NERD` and `NERD 2`
+  where libdivecomputer has `Nerd` and `Nerd 2`, so their profiles fail to
+  decode on every platform today. The spelling is corrected, which fixes the
+  installed apps too.
+- **Unpacking Shearwater logs.** The reader unzips a log with `dart:io`,
+  which throws in a browser and would lose the log without a word. It moves
+  to the app's own zlib wrapper, which has a browser version.
+
+A computer that is not in the list keeps today's result on an installed app:
+the dive imports without a profile and is counted as not decodable.
+
+The raw log travels in the same source columns as a downloaded dive's, which
+sync already carries.
 
 ## Limits
 
@@ -83,7 +103,10 @@ and records the result in the PR.
 - Browser tests in `test/web/` import a small database of each kind, one of
   them in WAL mode, and compare the result with the native parser's.
 - A unit test covers a Shearwater dive with no native decoder: its raw log,
-  vendor and product are kept, and the notice appears once.
+  vendor, product and model are kept, and the notice appears once. The same
+  for a MacDive dive with only a raw download.
+- One test imports such a dive of each kind and re-parses it, checking the
+  decoder is handed the kept bytes and names.
 - The existing native import tests pass unchanged.
 
 ## Left to the builder
