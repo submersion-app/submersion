@@ -16,6 +16,7 @@ import 'package:submersion/core/services/sync/changeset_log/base_chunker.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_json_stream_reader.dart';
 import 'package:submersion/core/services/sync/changeset_log/byte_progress_stream.dart';
 import 'package:submersion/core/utils/concat_bytes.dart';
+import 'package:submersion/features/media/data/services/corrected_jpeg.dart';
 
 /// Runs every [ComputeJob], in the worker or inline.
 ///
@@ -189,6 +190,18 @@ class ComputeJobHandler {
       case ComputeJob.downloadClose:
         await downloads.close(_int(args, 'handle'));
         return null;
+      case ComputeJob.correctedJpeg:
+        return correctedJpegFromArgs(
+          rgba: _bytes(args, 'rgba'),
+          width: _int(args, 'width'),
+          height: _int(args, 'height'),
+          // A browser hands whole numbers back as ints.
+          matrix: [
+            for (final value in args['matrix']! as List)
+              (value as num).toDouble(),
+          ],
+          exif: _optionalBytes(args, 'exif'),
+        );
       case ComputeJob.baseParseScalars:
         return _scalarsAndDeletions(_string(args, 'path'), onProgress);
       case ComputeJob.baseParseStart:

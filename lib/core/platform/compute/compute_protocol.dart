@@ -34,6 +34,7 @@ enum ComputeJob {
   downloadCreate,
   downloadAppend,
   downloadClose,
+  correctedJpeg,
   baseParseScalars,
   baseParseStart,
   baseParseNext,
