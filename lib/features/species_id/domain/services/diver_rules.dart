@@ -30,16 +30,18 @@ const double diverMatchOverlap = 0.5;
 const double _slack = 1e-9;
 
 /// The marks still to be asked about: those no people tag covers and no
-/// dismissal matches. A tag covers one mark at most ([_namedMarks]).
+/// dismissal matches. A tag covers one mark at most ([_namedMarks]), and a
+/// dismissal matches one at most ([_dismissedMarks]).
 List<DetectedBox> visibleDiverMarks(
   List<DetectedBox> marks, {
   required List<FaceBox> tags,
   required List<IdentificationBox> dismissals,
 }) {
   final named = _namedMarks(marks, tags);
+  final dismissed = _dismissedMarks(marks, dismissals);
   return [
     for (final (i, mark) in marks.indexed)
-      if (!named.contains(i) && !_dismissed(mark, dismissals)) mark,
+      if (!named.contains(i) && !dismissed.contains(i)) mark,
   ];
 }
 
@@ -53,9 +55,10 @@ List<DetectedBox> fishHidingDiverMarks(
   required List<IdentificationBox> dismissals,
 }) {
   final named = _namedMarks(marks, tags);
+  final dismissed = _dismissedMarks(marks, dismissals);
   return [
     for (final (i, mark) in marks.indexed)
-      if (named.contains(i) || !_dismissed(mark, dismissals)) mark,
+      if (named.contains(i) || !dismissed.contains(i)) mark,
   ];
 }
 
@@ -90,8 +93,30 @@ Map<int, int> diverMarkNames(List<DetectedBox> marks, List<FaceBox> tags) {
   return named;
 }
 
-bool _dismissed(DetectedBox mark, List<IdentificationBox> dismissals) =>
-    dismissals.any((d) => d.iou(mark.box) >= diverMatchOverlap - _slack);
+/// The indexes of the marks [dismissals] hide: each dismissal hides the
+/// one mark it overlaps most, at an IoU of [diverMatchOverlap] or more, as
+/// a tag names one. A diver beside the dismissed one, close enough to pass
+/// the threshold too, is still asked about.
+Set<int> _dismissedMarks(
+  List<DetectedBox> marks,
+  List<IdentificationBox> dismissals,
+) {
+  final hidden = <int>{};
+  for (final d in dismissals) {
+    int? best;
+    var bestOverlap = -1.0;
+    for (final (i, mark) in marks.indexed) {
+      final overlap = d.iou(mark.box);
+      if (overlap < diverMatchOverlap - _slack) continue;
+      if (overlap > bestOverlap) {
+        best = i;
+        bestOverlap = overlap;
+      }
+    }
+    if (best != null) hidden.add(best);
+  }
+  return hidden;
+}
 
 /// Whether an unnamed fish's dot at [fish] gives way to a diver mark:
 /// the animal detectors sometimes box a diver, and two dots on one diver

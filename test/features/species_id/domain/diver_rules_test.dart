@@ -174,6 +174,32 @@ void main() {
       );
     });
 
+    test('a dismissal hides only the diver it matches best', () {
+      // Two divers side by side, a quarter of a box apart: IoU 0.6, both
+      // over the threshold. Dismissing one by its own box keeps the other.
+      const beside = DetectedBox(
+        box: IdentificationBox(x: 0.25, y: 0.1, width: 0.2, height: 0.5),
+        score: 0.8,
+      );
+      final dismissal = mark.box;
+      expect(
+        visibleDiverMarks(
+          const [mark, beside],
+          tags: const [],
+          dismissals: [dismissal],
+        ),
+        [beside],
+      );
+      expect(
+        fishHidingDiverMarks(
+          const [mark, beside],
+          tags: const [],
+          dismissals: [dismissal],
+        ),
+        [beside],
+      );
+    });
+
     test('an unnamed fish dot over a shown mark is hidden at IoU 0.5', () {
       const fish = IdentificationBox(
         x: 0.2 + 0.2 / 3,
