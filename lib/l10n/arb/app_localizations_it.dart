@@ -32537,7 +32537,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Installa ffmpeg per identificare le specie anche nei tuoi video.';
+      'Installa la versione completa di ffmpeg (su Fedora, da RPM Fusion) per identificare le specie in tutti i tuoi video.';
 
   @override
   String get settings_speciesId_model => 'Modello';
@@ -50706,7 +50706,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Installa ffmpeg per abilitare la compressione video. Fino ad allora vengono caricati gli originali.';
+      'Installa la versione completa di ffmpeg (su Fedora, da RPM Fusion) per abilitare la compressione video. Fino ad allora vengono caricati gli originali.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>

@@ -32351,7 +32351,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Telepítsd az ffmpeg-et, hogy a videóidon is felismerd a fajokat.';
+      'Telepítsd a teljes ffmpeg-et (Fedorán az RPM Fusionből), hogy minden videódon felismerd a fajokat.';
 
   @override
   String get settings_speciesId_model => 'Modell';
@@ -50405,7 +50405,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Telepítse az ffmpeg-et a videótömörítés engedélyezéséhez. Addig az eredetik kerülnek feltöltésre.';
+      'Telepítse a teljes ffmpeg-et (Fedorán az RPM Fusionből) a videótömörítés engedélyezéséhez. Addig az eredetik kerülnek feltöltésre.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
