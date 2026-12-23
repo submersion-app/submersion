@@ -44,7 +44,8 @@ void main() {
     expect(await value(lastServiceDate), 2000);
 
     final again = await runPeerRowRepairs(db, SyncRepository());
-    expect((again.corrected, again.failures), (0, isEmpty));
+    expect(again.corrected, 0);
+    expect(again.failures, isEmpty);
   });
 
   test('dives not named are left alone', () async {
