@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_computer/data/repositories/dive_computer_connection_repository.dart';
 import 'package:submersion/features/dive_computer/domain/entities/dive_computer_connection.dart';
@@ -169,6 +170,9 @@ class MissingComputerAttacher {
       onComputerWritten: writtenComputerIds.add,
     );
     await _recordFileConnections(writtenComputerIds, sourceFileFormat);
+    // Which cylinders the added computers share, and the link of a dive that
+    // had none, are left to the data repairs (issue #6053).
+    if (written > 0) await RepairDebt.leaveToNextOpen(_db);
     return (missing: missing.length, written: written);
   }
 

@@ -424,7 +424,7 @@ class DiverSettings extends Table {
   /// Null reads as none.
   TextColumn get buddyListGroupBy => text().nullable()();
 
-  /// v463: the order the Select Buddies sheet lists buddies in (issue
+  /// v467: the order the Select Buddies sheet lists buddies in (issue
   /// #6026), apart from the Buddies list's own sort. Null reads as dive count.
   TextColumn get buddyPickerSort => text().nullable()();
 

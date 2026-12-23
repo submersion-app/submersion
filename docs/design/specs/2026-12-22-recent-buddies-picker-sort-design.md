@@ -77,8 +77,8 @@ Remembering the choice:
   way as `buddy_list_sort`: the arrangement columns helper, the sync fact
   group, the conflict catalogue and its label in every language. Null means
   never changed. No existing row is rewritten.
-- Schema: main is at 462, and open PRs already claim 463, 464 and 465. This
-  takes the next number on main and is renumbered on merge if needed.
+- Schema: 467. Main is at 465 and an open PR claims 466. Renumbered on merge
+  if main passes it.
 - `buddy_picker.dart` is 938 lines, over the 800-line limit, so the menu goes
   in its own widget file.
 

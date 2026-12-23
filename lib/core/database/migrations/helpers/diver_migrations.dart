@@ -521,11 +521,11 @@ extension DiverMigrations on AppDatabase {
   /// restore or sync-adopt (neither runs onUpgrade) heals in beforeOpen. The
   /// value rewrite is idempotent: it only touches the two retired spellings
   /// and anything that is not a known lane name.
-  Future<void> _assertGasConsumptionDisplayColumn() async {
+  Future<int> _assertGasConsumptionDisplayColumn() async {
     final cols = await customSelect(
       "PRAGMA table_info('diver_settings')",
     ).get();
-    if (cols.isEmpty) return;
+    if (cols.isEmpty) return 0;
     final names = cols.map((c) => c.read<String>('name')).toSet();
     if (names.contains('sac_unit') &&
         !names.contains('gas_consumption_display')) {
@@ -538,9 +538,9 @@ extension DiverMigrations on AppDatabase {
         'ALTER TABLE diver_settings ADD COLUMN gas_consumption_display '
         "TEXT NOT NULL DEFAULT 'both'",
       );
-      return;
+      return 0;
     }
-    await customStatement(
+    return customUpdate(
       'UPDATE diver_settings SET gas_consumption_display = '
       'CASE gas_consumption_display '
       "WHEN 'litersPerMin' THEN 'rmv' "

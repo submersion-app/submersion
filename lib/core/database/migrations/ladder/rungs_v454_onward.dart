@@ -75,11 +75,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
-    // v463 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 claim 463 and #6018 464.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
+    // v467 (issue #6026): diver_settings.buddy_picker_sort, the order the
     // diver left the Select Buddies sheet in. Nullable, no backfill (null
     // reads as the sheet's starting order), re-asserted in beforeOpen with
     // the other list arrangement columns. The floor does not move.
-    if (from < 463) await _assertListArrangementColumns();
-    if (from < 463) await reportProgress();
+    // Numbered 467: open #6064 claims 466.
+    if (from < 467) await _assertListArrangementColumns();
+    if (from < 467) await reportProgress();
   }
 }

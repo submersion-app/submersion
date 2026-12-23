@@ -148,7 +148,7 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
     );
   }
 
-  /// Stops the post-restore safety sweep at the next dive boundary.
+  /// Stops the post-restore safety sweep, even part way through a dive.
   ///
   /// Lossless: unswept dives still compute lazily when opened, and
   /// Settings > Safety > "Analyze all dives" remains available.
