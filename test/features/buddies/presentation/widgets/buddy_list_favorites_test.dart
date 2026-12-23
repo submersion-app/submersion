@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -154,6 +155,19 @@ void main() {
       ]);
     });
 
+    testWidgets('a list of favourites alone has only their heading', (
+      tester,
+    ) async {
+      await pumpList(tester);
+      setFavorites(tester, {'Ann', 'Bo', 'Cy', 'Dee'});
+      await tester.pumpAndSettle();
+      // Sorting starts the list afresh.
+      reverse(tester);
+      await tester.pumpAndSettle();
+
+      expect(layout(tester), ['# Favorites', 'Dee', 'Cy', 'Bo', 'Ann']);
+    });
+
     testWidgets('a list with no favourite has no headings', (tester) async {
       await pumpList(tester);
       setFavorites(tester, {});
@@ -295,6 +309,31 @@ void main() {
         'Cy',
       ]);
     });
+  });
+
+  testWidgets('Home brings back the first favourite with its heading', (
+    tester,
+  ) async {
+    await pumpList(tester);
+    containerOf(tester).read(buddiesProvider.notifier).state = [
+      buddy('Ann', favorite: true),
+      for (var i = 0; i < 80; i++) buddy('B${i.toString().padLeft(2, '0')}'),
+    ];
+    await tester.pumpAndSettle();
+    final heading = find.text(l.diveLog_filterChip_favorites).hitTestable();
+    expect(heading, findsOneWidget);
+
+    // A click gives the list the keyboard, held here so it opens no page.
+    final press = await tester.startGesture(tester.getCenter(find.text('Ann')));
+    await press.cancel();
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(heading, findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ann').hitTestable(), findsOneWidget);
+    expect(heading, findsOneWidget);
   });
 
   testWidgets('scrolls to where the open buddy is drawn, not to its place in '

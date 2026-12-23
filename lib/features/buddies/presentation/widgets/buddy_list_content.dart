@@ -42,9 +42,9 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/buddies/domain/services/buddy_favorite_placement.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_grouping_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_flat_list.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_grouped_list.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_menu_item.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_list_heading.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_sort_sheet.dart';
 import 'package:submersion/features/buddies/presentation/widgets/compact_buddy_list_tile.dart';
@@ -173,16 +173,6 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     if (mounted) setState(() => _placement = const BuddyFavoritePlacement());
   }
 
-  List<BuddyListRow> _flatRows(
-    List<BuddyWithDiveCount> favorites,
-    List<BuddyWithDiveCount> others,
-  ) => buildFlatBuddyRows(
-    favorites: favorites,
-    others: others,
-    favoritesLabel: context.l10n.diveLog_filterChip_favorites,
-    allLabel: context.l10n.buddies_picker_allBuddies,
-  );
-
   @override
   void initState() {
     super.initState();
@@ -245,18 +235,16 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     // and folds move the row.
     if (ref.read(buddyListViewModeProvider) != ListViewMode.table) {
       final (:favorites, :others) = _placed(items, ref.read(buddySortProvider));
+      final drawn = [...favorites, ...others];
       final grouped = groupedScrollTarget(
         ref,
-        [...favorites, ...others],
+        drawn,
         target,
         filtered: ref.read(buddyQueryProvider) != null,
       );
-      if (grouped != null) {
-        (index, rowCount) = (grouped.index, grouped.count);
-      } else {
-        final rows = _flatRows(favorites, others);
-        (index, rowCount) = (groupedRowIndexOf(rows, target), rows.length);
-      }
+      (index, rowCount) = grouped == null
+          ? (drawn.indexWhere((b) => b.buddy.id == target), drawn.length)
+          : (grouped.index, grouped.count);
     }
     _lastScrolledToId = target;
     scrollToEstimatedRow(
@@ -1100,27 +1088,15 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         filtered: ref.watch(buddyQueryProvider) != null,
       );
     }
-    final rows = _flatRows(favorites, others);
-    return RefreshIndicator(
+    return BuddyFlatList(
+      favorites: favorites,
+      others: others,
+      tileBuilder: (context, entry) => _buildTile(context, ref, entry, buddies),
+      currentBuddyId: currentId,
+      onMove: move,
+      onActivate: (id) => _handleRowTap(id, buddies),
       onRefresh: refresh,
-      child: KeyboardListNavigator(
-        keys: [for (final b in buddies) b.buddy.id],
-        currentKey: currentId,
-        onMove: move,
-        onActivate: (id) => _handleRowTap(id, buddies),
-        child: ListView.builder(
-          controller: _scrollController,
-          padding: const EdgeInsets.only(bottom: 80),
-          itemCount: rows.length,
-          itemBuilder: (context, index) => switch (rows[index]) {
-            BuddyListHeader(:final label) => BuddyListHeading(label),
-            BuddyListEntry(:final rowKey, :final entry) => KeyboardListItem(
-              navigationKey: rowKey,
-              child: _buildTile(context, ref, entry, buddies),
-            ),
-          },
-        ),
-      ),
+      controller: _scrollController,
     );
   }
 

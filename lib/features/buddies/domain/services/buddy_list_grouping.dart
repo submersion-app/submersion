@@ -21,8 +21,8 @@ sealed class BuddyListRow {
   const BuddyListRow();
 }
 
-/// A section header: a buddy group, a tag, or the final "no group" section,
-/// all collapsible, or a plain heading of the flat list. [count] is the section's buddies, folded or not.
+/// A collapsible section header: a buddy group, a tag, or the final "no
+/// group" section. [count] is the section's buddies, folded or not.
 class BuddyListHeader extends BuddyListRow {
   final String key;
   final String label;
@@ -154,28 +154,6 @@ List<BuddyListRow> buildGroupedBuddyRows({
     ],
   ];
 }
-
-/// The rows of the Buddies list when it is not grouped (issue #6081): the
-/// [favorites] under a heading, then the [others] under theirs. With no
-/// favourites there is nothing to tell apart, so the list has no headings.
-/// An entry's row key is its buddy id.
-List<BuddyListRow> buildFlatBuddyRows({
-  required List<BuddyWithDiveCount> favorites,
-  required List<BuddyWithDiveCount> others,
-  required String favoritesLabel,
-  required String allLabel,
-}) => [
-  if (favorites.isNotEmpty)
-    BuddyListHeader(
-      key: 'favorites',
-      label: favoritesLabel,
-      count: favorites.length,
-    ),
-  for (final e in favorites) BuddyListEntry(rowKey: e.buddy.id, entry: e),
-  if (favorites.isNotEmpty && others.isNotEmpty)
-    BuddyListHeader(key: 'all', label: allLabel, count: others.length),
-  for (final e in others) BuddyListEntry(rowKey: e.buddy.id, entry: e),
-];
 
 /// The index in [rows] of [buddyId]'s first showing row, headers counted,
 /// or -1 when it shows nowhere (absent, or only under folded headers). For
