@@ -64,8 +64,21 @@ if [[ "${1:-}" == "linux" || "$(uname -s)" == "Linux" ]]; then
   encoded=0
   flutter test tool/color_encode_it/linux_encode_test.dart || encoded=$?
   # Checked either way: the reports say what went wrong.
+  verified=0
   flutter test tool/color_encode_it/verify_test.dart \
-    tool/color_encode_it/linux_inputs_test.dart
+    tool/color_encode_it/linux_inputs_test.dart || verified=$?
+  if ((verified)); then
+    # The copies go with this machine: say how each came out.
+    for copy in "$COLOR_IT_DIR"/out/*.mp4; do
+      echo "== ${copy##*/}"
+      ffprobe -v error -select_streams v:0 -of compact -show_entries \
+        stream=codec_name,pix_fmt,avg_frame_rate,time_base,bit_rate,nb_frames \
+        "$copy" || true
+      # libx264 and libx265 write their settings into the video.
+      LC_ALL=C grep -aoE 'x26[45] [ -~]{20,}' "$copy" | head -1 || true
+    done
+    exit "$verified"
+  fi
   exit "$encoded"
 fi
 

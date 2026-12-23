@@ -355,6 +355,9 @@ Future<void> solidPng(
     ],
     '-frames:v',
     '1',
+    // The path names one file: ffmpeg 4.4 takes a "%" in it for a number.
+    '-update',
+    '1',
     target.path,
   ]);
   expect(gen.exitCode, 0, reason: 'sprite $colour: ${gen.stderr}');
@@ -397,8 +400,8 @@ Future<({int luma, int width})> lumaAt(
     'error',
     '-select_streams',
     'v',
-    '-show_entries',
-    'stream=width,height:stream_side_data=rotation',
+    // ffmpeg 4.4 has no name for a stream's side data alone.
+    '-show_streams',
     '-of',
     'json',
     file.path,
