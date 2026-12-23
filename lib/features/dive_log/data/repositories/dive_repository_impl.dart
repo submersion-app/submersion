@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
@@ -1995,6 +1996,8 @@ class DiveRepository {
             ],
             now: now,
           );
+          // As for a new dive: the data repairs give it its source.
+          if (primarySource == null) await RepairDebt.leaveToNextOpen(_db);
         }
 
         // Recalculate dive stats from edited profile
@@ -3035,6 +3038,9 @@ class DiveRepository {
             ],
             now: now,
           );
+          // Its data source is the caller's to write. One that writes none
+          // leaves it to the data repairs (issue #6053).
+          await RepairDebt.leaveToNextOpen(_db);
         }
 
         // Insert tag associations

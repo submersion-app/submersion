@@ -31,6 +31,10 @@ class RepairDebt {
   final AppDatabase database;
   bool _closed = false;
 
+  /// What [_begun] read when the repairs that settle this debt started. A
+  /// debt begun after that has rows they may not have seen.
+  int? _covered;
+
   /// Marks [db] before the first row arrives. Never throws: rows must arrive
   /// whether or not the mark could be written.
   static Future<RepairDebt> begin(AppDatabase db) async {
@@ -57,7 +61,7 @@ class RepairDebt {
   /// the one about to be written. The last debt open repairs for them all.
   Future<void> settle() async {
     while (!_closed && _open[database] == 1) {
-      final begun = _begun[database];
+      final begun = _covered = _begun[database];
       bool undisturbed() => _begun[database] == begun;
       var repaired = false;
       try {
@@ -88,6 +92,7 @@ class RepairDebt {
       ran = await database.exclusively(() async {
         // Another can have begun while this waited for the database.
         if (_open[database] != 1) return false;
+        _covered = _begun[database];
         await body();
         return true;
       });
@@ -95,14 +100,20 @@ class RepairDebt {
   }
 
   /// Closes this debt, whose holder ran the data repairs itself. The mark
-  /// goes if they all succeeded ([repaired]) and no other debt is open on
-  /// this database. Never throws.
+  /// goes if they all succeeded ([repaired]), no other debt is open on this
+  /// database and none came since they started. Never throws.
   Future<void> close({required bool repaired}) async {
     if (_closed) return;
+    final covered = _covered ?? _begun[database];
     abandon();
-    if (!repaired || _open[database] != 0) return;
+    if (!repaired) return;
     try {
-      await OpenCheckStore.setRepairsOwed(database, false);
+      // Asked inside the transaction: a write already waiting for the
+      // database goes first, and can leave a debt of its own.
+      await database.transaction(() async {
+        if (_open[database] != 0 || _begun[database] != covered) return;
+        await OpenCheckStore.setRepairsOwed(database, false);
+      });
     } catch (error, stackTrace) {
       _log.warning(
         'Could not clear the repairs owed; the next open repeats them',

@@ -149,6 +149,38 @@ void main() {
     expect(await owed(db), isTrue);
   });
 
+  test('a row left to the next open while the last debt closes keeps the '
+      'mark', () async {
+    final debt = await RepairDebt.begin(db);
+    final writing = Completer<void>();
+    final commit = Completer<void>();
+    final write = db.transaction(() async {
+      await db.customSelect('SELECT 1').get();
+      writing.complete();
+      await commit.future;
+      await RepairDebt.leaveToNextOpen(db);
+    });
+    await writing.future;
+
+    // Its clear waits for the write, which leaves a debt of its own.
+    final closing = debt.close(repaired: true);
+    commit.complete();
+    await write;
+    await closing;
+    expect(await owed(db), isTrue);
+  });
+
+  test('a job that came after the repairs of a debt keeps the mark', () async {
+    final debt = await RepairDebt.begin(db);
+    await debt.runAlone(() async {});
+    // Its holder leaves the repairs to the debt still open.
+    await RepairDebt.guard(db, () => arrive(db, 'd1'));
+
+    await debt.close(repaired: true);
+    expect(await sources(db), 0);
+    expect(await owed(db), isTrue);
+  });
+
   test('settling twice does nothing the second time', () async {
     final debt = await RepairDebt.begin(db);
     await debt.settle();
