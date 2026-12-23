@@ -164,6 +164,33 @@ void main() {
     expect(settings.state.listArrangements.buddySort, isNull);
   });
 
+  testWidgets('picking an order goes back to the top of the list', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      buddies: [
+        for (var i = 10; i < 70; i++)
+          entry(
+            'b$i',
+            'Diver $i',
+            dives: 80 - i,
+            last: DateTime.utc(2026, 1, i),
+          ),
+      ],
+    );
+    final list = find.byType(ListView).last;
+    await tester.drag(list, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    await tester.drag(list, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(names(tester), isNot(contains('Diver 10')));
+
+    await pick(tester, 'Dive Count', 'Last Dive');
+
+    expect(names(tester).first, 'Diver 69');
+  });
+
   testWidgets('a saved order is there when the sheet opens', (tester) async {
     await open(tester, saved: 'lastDive:descending');
     expect(find.text('Sort: Last Dive'), findsOneWidget);

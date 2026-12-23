@@ -557,14 +557,19 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                   // Descending for all three: text fields invert direction
                   // throughout this codebase, so it is also what renders
                   // names A to Z.
-                  onSelected: (field) => ref
-                      .read(settingsProvider.notifier)
-                      .setBuddyPickerSort(
-                        SortState(
-                          field: field,
-                          direction: SortDirection.descending,
-                        ),
-                      ),
+                  onSelected: (field) {
+                    ref
+                        .read(settingsProvider.notifier)
+                        .setBuddyPickerSort(
+                          SortState(
+                            field: field,
+                            direction: SortDirection.descending,
+                          ),
+                        );
+                    // The new order opens at its top, not at the offset the
+                    // old one was scrolled to.
+                    if (scrollController.hasClients) scrollController.jumpTo(0);
+                  },
                 ),
               ),
             ),
