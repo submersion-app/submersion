@@ -33,6 +33,9 @@ class BuddyPickerSortMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return MenuAnchor(
+      // A tap to close the menu does not also press the row under it, or
+      // close the sheet and lose the buddies picked so far.
+      consumeOutsideTap: true,
       menuChildren: [
         for (final field in _fields)
           MergeSemantics(
@@ -49,20 +52,28 @@ class BuddyPickerSortMenu extends StatelessWidget {
             ),
           ),
       ],
-      builder: (context, controller, _) => TextButton.icon(
-        onPressed: () =>
-            controller.isOpen ? controller.close() : controller.open(),
-        icon: Icon(current.icon, size: _iconSize),
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                '${l10n.buddies_action_sort}: ${current.localizedName(l10n)}',
+      // The menu is not a route, so back and Escape would close the sheet
+      // under it: hold that pop and close the menu instead.
+      builder: (context, controller, _) => PopScope(
+        canPop: !controller.isOpen,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) controller.close();
+        },
+        child: TextButton.icon(
+          onPressed: () =>
+              controller.isOpen ? controller.close() : controller.open(),
+          icon: Icon(current.icon, size: _iconSize),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  '${l10n.buddies_action_sort}: ${current.localizedName(l10n)}',
+                ),
               ),
-            ),
-            const Icon(Icons.arrow_drop_down, size: _iconSize),
-          ],
+              const Icon(Icons.arrow_drop_down, size: _iconSize),
+            ],
+          ),
         ),
       ),
     );

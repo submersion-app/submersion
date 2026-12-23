@@ -10,6 +10,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// What a Select Buddies row shows beside the name: the last dive's date in
 /// the Last Dive order (issue #6026), so it is plain why a buddy is on top,
 /// and the dive count in the others. Nothing for a buddy with no dives.
+///
+/// The date goes under the name instead where [isBelowName] says so.
 class BuddyPickerRowStat extends ConsumerWidget {
   final BuddyWithDiveCount entry;
   final BuddySortField sortField;
@@ -19,6 +21,25 @@ class BuddyPickerRowStat extends ConsumerWidget {
     required this.entry,
     required this.sortField,
   });
+
+  /// The narrowest screen, at normal text size, that fits a date beside the
+  /// name.
+  static const double _minWidthBeside = 300;
+
+  /// Whether [entry]'s row has its date under the name: on a phone with
+  /// large text, a date beside it leaves the name a letter or two per line.
+  /// A dive count is short enough to stay beside it.
+  static bool isBelowName(
+    BuildContext context, {
+    required BuddyWithDiveCount entry,
+    required BuddySortField sortField,
+  }) {
+    if (sortField != BuddySortField.lastDive || entry.lastDiveAt == null) {
+      return false;
+    }
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    return MediaQuery.sizeOf(context).width / textScale < _minWidthBeside;
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

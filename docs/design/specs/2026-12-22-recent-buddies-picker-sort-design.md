@@ -27,6 +27,8 @@ hour ago. This adds an order that puts the most recent buddies at the top.
 button shows the current sort ("Sort: Last Dive"). The menu lists Dive Count,
 Name and Last Dive with their icons, and marks the current one. Directions are
 fixed: most dives first, A to Z, newest first.
+Back, Escape or a tap outside closes only the menu, so the buddies picked so
+far are kept.
 
 **Last Dive order.** One flat list, newest first:
 
@@ -36,6 +38,7 @@ fixed: most dives first, A to Z, newest first.
 - Each row shows the date of the last dive together where it otherwise shows
   the dive count, in the diver's date format. A buddy with no dives shows
   neither.
+  Where large text on a phone would squeeze the name, the date goes under it.
 - Search results follow the same order and show the same date.
 
 "Last dive" goes by the date of the dive, not when it was logged. The query

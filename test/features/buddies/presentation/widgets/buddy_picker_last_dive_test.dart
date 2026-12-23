@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
@@ -77,6 +78,7 @@ void main() {
     List<BuddyWithDiveCount>? buddies,
     List<BuddyWithRole> selected = const [],
     Size size = const Size(640, 1400),
+    double textScale = 1,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
@@ -104,6 +106,12 @@ void main() {
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
           home: Scaffold(
             body: BuddyPicker(
               diveCenterId: 'c1',
@@ -275,6 +283,113 @@ void main() {
       findsOneWidget,
     );
     expect(inRow('Mia Karlsson', 'Dec 22, 2026'), findsOneWidget);
+  });
+
+  testWidgets('large text puts the date under the name, not beside it', (
+    tester,
+  ) async {
+    // Beside the name, a date this wide leaves it one letter per line.
+    await open(
+      tester,
+      saved: 'lastDive:descending',
+      size: const Size(390, 2400),
+      textScale: 2,
+      selected: [
+        BuddyWithRole(buddy: jo.buddy, roles: [DiveRole.builtInBuddy()]),
+      ],
+    );
+    for (final (name, date) in [
+      ('Mia Karlsson', 'Dec 22, 2026'),
+      ('Jo Barker', 'Aug 3, 2026'),
+    ]) {
+      final title = tester.getRect(
+        find.descendant(
+          of: find.widgetWithText(ListTile, name),
+          matching: find.byType(BuddyName),
+        ),
+      );
+      final stat = tester.getRect(inRow(name, date));
+      expect(stat.top, greaterThanOrEqualTo(title.bottom), reason: name);
+      expect(stat.left, title.left, reason: name);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('normal text keeps the date beside the name', (tester) async {
+    await open(
+      tester,
+      saved: 'lastDive:descending',
+      size: const Size(320, 1400),
+    );
+    final star = find.descendant(
+      of: find.widgetWithText(ListTile, 'Mia Karlsson'),
+      matching: find.byIcon(Icons.star_border),
+    );
+    final stat = tester.getRect(inRow('Mia Karlsson', 'Dec 22, 2026'));
+    final starRect = tester.getRect(star);
+    expect(stat.right, lessThanOrEqualTo(starRect.left));
+    expect(stat.center.dy, closeTo(starRect.center.dy, 4));
+  });
+
+  group('leaving the open sort menu', () {
+    final options = find.byType(MenuItemButton);
+
+    /// Opens the sheet with Jo already picked, and its sort menu.
+    Future<void> openMenu(WidgetTester tester) async {
+      await open(
+        tester,
+        selected: [
+          BuddyWithRole(buddy: jo.buddy, roles: [DiveRole.builtInBuddy()]),
+        ],
+      );
+      await tester.tap(find.text('Sort: Dive Count'));
+      await tester.pumpAndSettle();
+      expect(options, findsNWidgets(3));
+    }
+
+    /// The menu is gone, and the sheet is as it was: Jo still picked, no
+    /// role sheet on top.
+    void expectOnlyMenuClosed() {
+      expect(options, findsNothing);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(inRow('Jo Barker', 'Buddy'), findsOneWidget);
+    }
+
+    testWidgets('back closes the menu, then the sheet', (tester) async {
+      await openMenu(tester);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expectOnlyMenuClosed();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+    });
+
+    testWidgets('Escape closes only the menu', (tester) async {
+      await openMenu(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expectOnlyMenuClosed();
+    });
+
+    testWidgets('a tap on a row or above the sheet does nothing else', (
+      tester,
+    ) async {
+      await openMenu(tester);
+      // On a picked buddy, a tap that got through would remove them.
+      final row = find.widgetWithText(ListTile, 'Jo Barker');
+      await tester.tapAt(tester.getTopLeft(row) + const Offset(80, 20));
+      await tester.pumpAndSettle();
+      expectOnlyMenuClosed();
+
+      await tester.tap(find.text('Sort: Dive Count'));
+      await tester.pumpAndSettle();
+      expect(options, findsNWidgets(3));
+      await tester.tapAt(const Offset(30, 60));
+      await tester.pumpAndSettle();
+      expectOnlyMenuClosed();
+    });
   });
 
   testWidgets('a long title stays on one line beside Done', (tester) async {

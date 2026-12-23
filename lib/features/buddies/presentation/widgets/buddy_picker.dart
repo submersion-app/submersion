@@ -720,6 +720,15 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
           context.l10n,
           catalog: context.certificationCatalog,
         );
+        final stat = BuddyPickerRowStat(
+          entry: row.entry!,
+          sortField: sort.field,
+        );
+        final statBelow = BuddyPickerRowStat.isBelowName(
+          context,
+          entry: row.entry!,
+          sortField: sort.field,
+        );
 
         return ListTile(
           // Selection wins over the photo: a checked row must read as checked
@@ -750,12 +759,13 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
           // ListTile measures trailing before the title, so a text-bearing
           // chip there squeezes the name to one fragment per line on a
           // phone or in a longer translation (issue #2717).
-          subtitle: certLine == null && !isSelected
+          subtitle: certLine == null && !isSelected && !statBelow
               ? null
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (statBelow) stat,
                     if (certLine != null) Text(certLine),
                     if (isSelected)
                       Chip(
@@ -771,7 +781,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              BuddyPickerRowStat(entry: row.entry!, sortField: sort.field),
+              if (!statBelow) stat,
               BuddyFavoriteButton(
                 buddyId: buddy.id,
                 isFavorite: buddy.isFavorite,
