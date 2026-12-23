@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,8 +9,11 @@ import 'package:sqlite3/common.dart' show SqliteException;
 
 import 'package:submersion/core/constants/app_directories.dart';
 import 'package:submersion/core/database/database_snapshot.dart';
+import 'package:submersion/core/platform/data_isolation/copy_lock_io.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/services/database_location_service.dart';
+import 'package:submersion/core/services/same_folder_probe.dart'
+    show folderProbeTimeout;
 import 'package:submersion/core/services/security/database_security_sidecar.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart';
 
@@ -24,7 +28,7 @@ const _bookmarkKey = 'flutter.${DatabaseLocationService.bookmarkDataKey}';
 const _freshIdentityKey = 'flutter.$syncFreshIdentityPendingPrefsKey';
 
 /// Copies a library into [isolation] for [kSeedFromLiveVariable] set to
-/// [seed], and returns what it did, for the log.
+/// [seed], and returns what it did, for the log; null when [seed] is off.
 ///
 /// Skips when the folder already has a library (the variable stays set from
 /// run to run) or when `SUBMERSION_DB_PATH` names the database anyway. A
@@ -33,6 +37,9 @@ const _freshIdentityKey = 'flutter.$syncFreshIdentityPendingPrefsKey';
 /// release app; any other value is the database file to copy.
 /// [openBookmark] grants the access a macOS custom folder needs and returns
 /// the folder it resolves to (null when it cannot); [closeBookmark] ends it.
+/// [openBookmark] holds up the app until the folder answers, so
+/// [locateBookmark], which does not, asks first. A library whose share does
+/// not answer within [timeout] throws.
 ///
 /// The copy carries the release app's sync device id, so [isolatedPrefs]
 /// first gets a note that makes the launch replace it: two installs that
@@ -40,8 +47,10 @@ const _freshIdentityKey = 'flutter.$syncFreshIdentityPendingPrefsKey';
 /// edit of the copy, because an encrypted one cannot be edited here.
 ///
 /// Two runs started together on one folder copy one at a time: the second
-/// waits up to [copyWait] and then keeps the first one's copy.
-Future<String> seedLibrary({
+/// waits up to [copyWait] and then keeps the first one's copy. One that is
+/// not to copy waits as well, so that it opens the copy instead of making a
+/// library in its place.
+Future<String?> seedLibrary({
   required String seed,
   required DataIsolation isolation,
   required SharedPreferencesStorePlatform isolatedPrefs,
@@ -50,20 +59,29 @@ Future<String> seedLibrary({
   required Future<String?> Function() releaseDocuments,
   Future<String?> Function(List<int> bookmark)? openBookmark,
   Future<void> Function()? closeBookmark,
+  Future<String?> Function(List<int> bookmark)? locateBookmark,
   @visibleForTesting Duration copyWait = const Duration(minutes: 1),
+  @visibleForTesting Duration timeout = folderProbeTimeout,
 }) async {
+  final copying = !isOff(seed);
   // The same test as DatabaseLocationService.getDatabasePath.
   final dbPathOverride = environment['SUBMERSION_DB_PATH'];
   if (dbPathOverride != null && dbPathOverride.isNotEmpty) {
-    return 'Not copying a library: SUBMERSION_DB_PATH names the database.';
+    return copying
+        ? 'Not copying a library: SUBMERSION_DB_PATH names the database.'
+        : null;
   }
   final target = isolatedDatabasePath(isolation);
   final kept =
       'Not copying a library: $target exists. Delete it to copy again.';
-  if (File(target).existsSync()) return kept;
-  return _oneCopyAtATime(isolation, copyWait, () async {
+  if (File(target).existsSync()) return copying ? kept : null;
+  if (!copying) {
+    await waitForCopy(isolation, copyWait);
+    return null;
+  }
+  return oneCopyAtATime(isolation, copyWait, () async {
     if (File(target).existsSync()) return kept;
-    return _seedMissingLibrary(
+    final copied = await _seedMissingLibrary(
       seed: seed,
       target: target,
       isolatedPrefs: isolatedPrefs,
@@ -72,57 +90,16 @@ Future<String> seedLibrary({
       releaseDocuments: releaseDocuments,
       openBookmark: openBookmark,
       closeBookmark: closeBookmark,
+      locateBookmark: locateBookmark,
+      timeout: timeout,
     );
+    return copied ?? kept;
   });
 }
 
-/// The file [seedLibrary] locks while it copies.
-String seedLockPath(DataIsolation isolation) =>
-    p.join(isolation.root, 'seed.lock');
-
-/// Runs [copy] while no other dev run copies into [isolation]'s folder, or
-/// throws after [wait].
-///
-/// The operating system holds the lock for the process and drops it when that
-/// ends, a crash included. The file stays: removing it could take the lock
-/// from a run that is just opening it.
-Future<String> _oneCopyAtATime(
-  DataIsolation isolation,
-  Duration wait,
-  Future<String> Function() copy,
-) async {
-  final file = File(seedLockPath(isolation));
-  await file.parent.create(recursive: true);
-  final handle = await file.open(mode: FileMode.append);
-  try {
-    final waited = Stopwatch()..start();
-    while (!await _tryLock(handle)) {
-      if (waited.elapsed >= wait) {
-        throw DataIsolationException(
-          'Another dev run is copying a library into ${isolation.root}. '
-          'Start this one again when that is done.',
-        );
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    }
-    return await copy();
-  } finally {
-    await handle.close();
-  }
-}
-
-Future<bool> _tryLock(RandomAccessFile handle) async {
-  try {
-    await handle.lock();
-    return true;
-  } on FileSystemException {
-    return false;
-  }
-}
-
 /// [seedLibrary] once it is this run's turn and there is still no library at
-/// [target].
-Future<String> _seedMissingLibrary({
+/// [target]. Null when another run made one there during the copy.
+Future<String?> _seedMissingLibrary({
   required String seed,
   required String target,
   required SharedPreferencesStorePlatform isolatedPrefs,
@@ -131,19 +108,21 @@ Future<String> _seedMissingLibrary({
   required Future<String?> Function() releaseDocuments,
   required Future<String?> Function(List<int> bookmark)? openBookmark,
   required Future<void> Function()? closeBookmark,
+  required Future<String?> Function(List<int> bookmark)? locateBookmark,
+  required Duration timeout,
 }) async {
   final sandboxHint = _sandboxHint(environment);
   if (!isOn(seed)) {
     final source = expandHome(seed, environment);
-    if (!File(source).existsSync()) {
-      throw DataIsolationException(
-        '$kSeedFromLiveVariable names $source, which does not '
-        'exist.$sandboxHint',
-      );
-    }
-    _requireReadable(source, sandboxHint);
-    await _copyWithFreshIdentity(isolatedPrefs, source, target);
-    return 'Copied the library at $source to $target';
+    await _requireReadable(
+      source,
+      missing: '$kSeedFromLiveVariable names $source, which does not exist.',
+      hint: sandboxHint,
+      timeout: timeout,
+    );
+    return await _copyWithFreshIdentity(isolatedPrefs, source, target)
+        ? 'Copied the library at $source to $target'
+        : null;
   }
 
   final prefs = await releasePrefs();
@@ -155,6 +134,13 @@ Future<String> _seedMissingLibrary({
     );
   }
   final bookmark = releaseFolderBookmark(prefs);
+  if (bookmark != null) {
+    try {
+      await locateBookmark?.call(bookmark).timeout(timeout);
+    } on TimeoutException {
+      throw _didNotAnswer('${prefs[_customPathKey]}');
+    }
+  }
   final openedFolder = bookmark == null || openBookmark == null
       ? null
       : await openBookmark(bookmark);
@@ -173,14 +159,17 @@ Future<String> _seedMissingLibrary({
         )
       : p.join(openedFolder, _databaseFile);
   try {
-    if (!File(source).existsSync()) {
-      throw DataIsolationException(
-        "No library at $source to copy. Set $kSeedFromLiveVariable to the "
-        'database file instead.$sandboxHint',
-      );
+    await _requireReadable(
+      source,
+      missing:
+          'No library at $source to copy. Set $kSeedFromLiveVariable to the '
+          'database file instead.',
+      hint: sandboxHint,
+      timeout: timeout,
+    );
+    if (!await _copyWithFreshIdentity(isolatedPrefs, source, target)) {
+      return null;
     }
-    _requireReadable(source, sandboxHint);
-    await _copyWithFreshIdentity(isolatedPrefs, source, target);
   } finally {
     if (openedFolder != null) await closeBookmark?.call();
   }
@@ -208,10 +197,20 @@ String copyIntoContainerSteps(String container) =>
     'to the copy.';
 
 /// Says that [source] cannot be read before anything is changed for it; the
-/// copy would fail with a message about a database in use.
-void _requireReadable(String source, String hint) {
+/// copy would fail with a message about a database in use, or wait for a
+/// share that does not answer. [missing] is what to say when it is not there.
+Future<void> _requireReadable(
+  String source, {
+  required String missing,
+  required String hint,
+  required Duration timeout,
+}) async {
   try {
-    File(source).openSync().closeSync();
+    await File(source).open().then((file) => file.close()).timeout(timeout);
+  } on TimeoutException {
+    throw _didNotAnswer(source);
+  } on PathNotFoundException {
+    throw DataIsolationException('$missing$hint');
   } on FileSystemException catch (e) {
     throw DataIsolationException(
       'Could not read $source: ${e.osError?.message ?? e.message}.$hint',
@@ -219,20 +218,26 @@ void _requireReadable(String source, String hint) {
   }
 }
 
+DataIsolationException _didNotAnswer(String path) => DataIsolationException(
+  '$path did not answer in time, so no library was copied. Check that it can '
+  'be reached and start again, or unset $kSeedFromLiveVariable.',
+);
+
 /// Copies the library and has the launch give it a sync identity of its own.
 /// The note goes first, so a crash in between cannot leave a copy without
-/// it, and goes away again when there is no copy after all.
-Future<void> _copyWithFreshIdentity(
+/// it, and goes away again when there is no copy after all. False when
+/// [copyLibrary] left another run's library in place.
+Future<bool> _copyWithFreshIdentity(
   SharedPreferencesStorePlatform prefs,
   String source,
   String target,
 ) async {
   await _requestFreshIdentity(prefs);
+  var copied = false;
   try {
-    await copyLibrary(source: source, target: target);
-  } catch (_) {
-    await prefs.remove(_freshIdentityKey);
-    rethrow;
+    return copied = await copyLibrary(source: source, target: target);
+  } finally {
+    if (!copied) await prefs.remove(_freshIdentityKey);
   }
 }
 
@@ -278,6 +283,8 @@ List<int>? releaseFolderBookmark(Map<String, Object> releasePrefs) {
 }
 
 /// Copies the library at [source] to [target], which must not exist yet.
+/// False when a library appeared there during the copy, which then stays: the
+/// run that made it has it open, and the copy would open with its WAL.
 ///
 /// A plain library is copied with [vacuumIntoSnapshot], as backups are: a
 /// consistent copy even while the release app writes to it, and one that
@@ -291,7 +298,7 @@ List<int>? releaseFolderBookmark(Map<String, Object> releasePrefs) {
 ///
 /// Files a deleted library left behind (its journal, WAL or key file) are
 /// removed first: SQLite would replay a stale WAL onto the new copy.
-Future<void> copyLibrary({
+Future<bool> copyLibrary({
   required String source,
   required String target,
 }) async {
@@ -299,30 +306,33 @@ Future<void> copyLibrary({
     throw DataIsolationException('No library at $source to copy.');
   }
   await Directory(p.dirname(target)).create(recursive: true);
-  final partial = '$target.partial';
-  for (final leftover in [
-    partial,
-    '$target-wal',
-    '$target-shm',
-    '$target-journal',
-    DatabaseSecuritySidecar.pathFor(target),
-  ]) {
-    _deleteIfPresent(leftover);
+  final keys = DatabaseSecuritySidecar.pathFor(target);
+  // The library last: once it is there, so is all that belongs to it.
+  final parts = ['$target-wal', '$target-journal', keys, target];
+  void discard() {
+    for (final part in parts) {
+      _deleteIfPresent(_partial(part));
+    }
   }
+
+  discard();
   if (isEncryptedDatabaseFile(source) &&
       DatabaseSecuritySidecar.existsFor(source)) {
-    await File(source).copy(partial);
+    await File(source).copy(_partial(target));
     // Whichever the library's journal mode left: without its rollback
     // journal, a copy taken after a crash keeps a half-written change.
     for (final suffix in ['-wal', '-journal']) {
       final journal = File('$source$suffix');
-      if (journal.existsSync()) await journal.copy('$target$suffix');
+      if (journal.existsSync()) await journal.copy(_partial('$target$suffix'));
     }
   } else {
     try {
-      await vacuumIntoSnapshot(sourcePath: source, targetPath: partial);
+      await vacuumIntoSnapshot(
+        sourcePath: source,
+        targetPath: _partial(target),
+      );
     } on SqliteException catch (e) {
-      _deleteIfPresent(partial);
+      discard();
       throw DataIsolationException(
         'Could not copy the library at $source: ${e.message}. If the release '
         'app is using it, quit that app and start again.',
@@ -330,11 +340,28 @@ Future<void> copyLibrary({
     }
   }
   final sidecar = File(DatabaseSecuritySidecar.pathFor(source));
-  if (sidecar.existsSync()) {
-    await sidecar.copy(DatabaseSecuritySidecar.pathFor(target));
+  if (sidecar.existsSync()) await sidecar.copy(_partial(keys));
+
+  // Only now, with everything copied: from here on there is no wait in which
+  // another run could make its library.
+  if (File(target).existsSync()) {
+    discard();
+    return false;
   }
-  await File(partial).rename(target);
+  _deleteIfPresent('$target-shm');
+  for (final part in parts) {
+    final copied = File(_partial(part));
+    if (copied.existsSync()) {
+      copied.renameSync(part);
+    } else {
+      _deleteIfPresent(part);
+    }
+  }
+  return true;
 }
+
+/// Where the copy of [path] is until all of them are done.
+String _partial(String path) => '$path.partial';
 
 void _deleteIfPresent(String path) {
   final file = File(path);

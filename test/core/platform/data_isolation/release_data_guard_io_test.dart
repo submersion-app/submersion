@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -259,6 +261,7 @@ void main() {
           contains(github),
           contains('~/Library/Containers/app.submersion/Data/tmp'),
           contains('submersion.db-wal'),
+          contains(kDataDirVariable),
           isNot(contains('$kSeedFromLiveVariable=1')),
           isNot(contains(kLiveDataVariable)),
         ),
@@ -272,7 +275,13 @@ void main() {
       for (final folder in [p.dirname(database), link]) {
         expect(
           await releaseLibraryRefusal(p.join(folder, 'submersion.db')),
-          allOf(contains(database), contains(kSeedFromLiveVariable)),
+          allOf(
+            contains(database),
+            contains(kSeedFromLiveVariable),
+            // The folder of the run that says so has a library by now, and a
+            // copy is only made where there is none.
+            contains(kDataDirVariable),
+          ),
           reason: folder,
         );
       }
@@ -306,6 +315,21 @@ void main() {
         ),
       );
       expect(refusal, contains('did not answer in time'));
+    });
+
+    test('is looked up again for every check, as the release app can move '
+        'it', () async {
+      final moved = p.join(temp.path, 'Dives', 'submersion.db');
+      var now = Future.value([ReleaseLibrary(database)]);
+      setReleaseLibraries([ReleaseLibrary(database)], lookUpAgain: () => now);
+      expect(await releaseLibraryRefusal(moved), isNull);
+
+      now = Future.value([ReleaseLibrary(moved)]);
+      expect(await releaseLibraryRefusal(moved), contains(moved));
+
+      // The last one known stands in when the look-up fails.
+      now = Future.error(const FormatException('half-written'));
+      expect(await releaseLibraryRefusal(moved), contains(moved));
     });
 
     test('refuses nothing in a run that is not isolated', () async {
@@ -357,6 +381,38 @@ void main() {
         isolatedPrefs: const {},
       );
     });
+  });
+
+  test("stops a start whose own macOS bookmark leads to the release app's "
+      'library, or does not answer', () async {
+    final previous = releaseLibraries;
+    addTearDown(() => setReleaseLibraries(previous));
+    setReleaseLibraries([ReleaseLibrary(database)]);
+    Future<void> start(Future<String?> Function() folder) =>
+        refuseChosenReleaseLibrary(
+          isolation: DataIsolation(p.join(temp.path, 'dev')),
+          isolatedPrefs: {
+            'flutter.db_storage_mode': 'customFolder',
+            'flutter.db_custom_path': p.join(temp.path, 'before-the-move'),
+            'flutter.db_security_bookmark': base64Encode([1, 2, 3]),
+          },
+          locateBookmark: (bookmark) {
+            expect(bookmark, [1, 2, 3]);
+            return folder();
+          },
+          timeout: wait,
+        );
+
+    await expectLater(
+      start(() async => p.dirname(database)),
+      refuses("$database, which is the release app's own library"),
+    );
+    await expectLater(
+      start(() => Completer<String?>().future),
+      refuses('did not answer in time'),
+    );
+    await start(() async => p.join(temp.path, 'mine'));
+    await start(() async => null);
   });
 
   test('release locations nobody could name refuse nothing', () async {

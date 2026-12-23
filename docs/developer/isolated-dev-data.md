@@ -54,8 +54,10 @@ folder that has none yet, from its documents folder or the custom folder it
 chose (through its bookmark on macOS, so a moved folder is still found).
 Set it to a path instead to copy that database file; `0`, `false`, `no` or
 `off` turn it off. Later runs leave the copy alone; delete it to copy again,
-and the copy clears the old library's journal and key files first. Of two runs
-started together on one folder, the second waits for the first one's copy.
+and the copy clears the old library's journal and key files first. While one
+run copies, another one started on the same folder waits for it, with or
+without the switch; a library that appears there all the same is kept. A
+library on a share that does not answer within 10 seconds stops the start.
 
 - A plain library is copied consistently, even while the release app is open.
   If it cannot be read, startup stops rather than copying a mixed state.
@@ -96,13 +98,15 @@ a worker isolate that asks for `Directory.systemTemp` (see below). The Windows
 app-data migration does not run.
 
 `SUBMERSION_DB_PATH` still overrides the database file, and a dev build can
-still move to a folder you choose. Neither may name the release app's
-library, on any screen that opens, moves or replaces one: the dev build would
-upgrade it to its own schema, and its own preferences would make the release
-app take it for a restored backup and reset its sync. On macOS the guard also
-follows the release app's bookmark, so its folder is known after a move. A
-folder that does not answer within 10 seconds, such as one on a network share
-that is down, is refused as well, since it may be that library.
+still move to a folder you choose. Neither may name the release app's library,
+on any screen that opens, moves or replaces one: the dev build would upgrade it
+to its own schema, and its own preferences would make the release app take it
+for a restored backup and reset its sync. The guard looks the release app's
+library up again for each check, so moving it while the dev build is open is
+noticed. On macOS it also follows the bookmarks of both builds, so a folder is
+known after a move. A folder that does not answer within 10 seconds, such as
+one on a network share that is down, is refused as well, since it may be that
+library.
 
 ## What does not move
 

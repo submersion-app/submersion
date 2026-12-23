@@ -12,21 +12,45 @@ class ReleaseLibrary {
   final String path;
   final String advice;
 
+  // A new folder, because the one of the run that shows this has a library by
+  // then, and a copy is only made where there is none.
   static const _switches =
-      'Start this build with $kSeedFromLiveVariable=1 to work on a copy, or '
-      '$kLiveDataVariable=1 to use the release data itself.';
+      'To work on a copy, start this build with $kSeedFromLiveVariable=1 and '
+      '$kDataDirVariable set to a new folder. $kLiveDataVariable=1 uses the '
+      'release data itself.';
 }
 
 List<ReleaseLibrary> _releaseLibraries = const [];
+Future<List<ReleaseLibrary>> Function()? _lookUpAgain;
 
 /// The release app's libraries, which an isolated run never opens, or empty
 /// when this run is not isolated.
 List<ReleaseLibrary> get releaseLibraries => _releaseLibraries;
 
-/// Set once at startup by `installDataIsolation`; a test that calls it
-/// restores the old value.
-void setReleaseLibraries(List<ReleaseLibrary> libraries) =>
-    _releaseLibraries = List.unmodifiable(libraries);
+/// Set at startup by `installDataIsolation`; a test that calls it restores
+/// the old value.
+///
+/// [lookUpAgain] finds them anew for every check, because the release app can
+/// move its library while this run is open.
+void setReleaseLibraries(
+  List<ReleaseLibrary> libraries, {
+  Future<List<ReleaseLibrary>> Function()? lookUpAgain,
+}) {
+  _releaseLibraries = List.unmodifiable(libraries);
+  _lookUpAgain = lookUpAgain;
+}
+
+/// The release app's libraries now, or the last known ones when they cannot
+/// be looked up.
+Future<List<ReleaseLibrary>> _currentReleaseLibraries() async {
+  final lookUp = _lookUpAgain;
+  if (lookUp == null) return _releaseLibraries;
+  try {
+    return _releaseLibraries = List.unmodifiable(await lookUp());
+  } catch (_) {
+    return _releaseLibraries;
+  }
+}
 
 /// What [findReleaseLibrary] found: the release app's library a path names,
 /// or none. Not [answered] means that nobody can say: the path's file system
@@ -39,13 +63,14 @@ Future<ReleaseLibraryMatch> findReleaseLibrary(
   String path, {
   Duration timeout = folderProbeTimeout,
 }) async {
+  final libraries = await _currentReleaseLibraries();
   // A run that is not isolated has none, and looks at nothing.
-  if (_releaseLibraries.isEmpty) return (library: null, answered: true);
+  if (libraries.isEmpty) return (library: null, answered: true);
 
   final lookup = PathLookup(timeout: timeout);
   final folder = p.dirname(path);
   final found = await Future.wait([
-    for (final library in _releaseLibraries) ...[
+    for (final library in libraries) ...[
       lookup.compare(path, library.path),
       if (p.equals(p.basename(path), p.basename(library.path)))
         lookup.compare(folder, p.dirname(library.path))
@@ -55,7 +80,7 @@ Future<ReleaseLibraryMatch> findReleaseLibrary(
   ]);
   final match = found.indexOf(FolderIdentity.same);
   return (
-    library: match < 0 ? null : _releaseLibraries[match ~/ 2],
+    library: match < 0 ? null : libraries[match ~/ 2],
     answered: match >= 0 || !found.contains(FolderIdentity.unknown),
   );
 }

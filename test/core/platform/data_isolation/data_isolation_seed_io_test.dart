@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
+import 'package:submersion/core/platform/data_isolation/copy_lock_io.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_seed_io.dart';
 import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
 
 import '../../../helpers/dart_process.dart';
+import '../../../helpers/silent_files.dart';
 
 const _freshIdentity = 'flutter.sync_fresh_identity_pending';
 
@@ -55,14 +58,16 @@ void main() {
   });
   tearDown(() => temp.deleteSync(recursive: true));
 
-  Future<String> seed(
+  Future<String?> seed(
     String value, {
     Map<String, String> environment = const {},
     Map<String, Object> releasePrefs = const {},
     String? documents,
     Future<String?> Function(List<int>)? openBookmark,
     Future<void> Function()? closeBookmark,
+    Future<String?> Function(List<int>)? locateBookmark,
     Duration copyWait = const Duration(minutes: 1),
+    Duration timeout = const Duration(seconds: 10),
   }) => seedLibrary(
     seed: value,
     isolation: isolation,
@@ -72,7 +77,9 @@ void main() {
     releaseDocuments: () async => documents ?? releaseDocuments,
     openBookmark: openBookmark,
     closeBookmark: closeBookmark,
+    locateBookmark: locateBookmark,
     copyWait: copyWait,
+    timeout: timeout,
   );
 
   test('1 copies the release library from its documents folder', () async {
@@ -150,6 +157,17 @@ void main(List<String> args) {
       expect(await isolatedPrefs.getAll(), isEmpty);
     });
 
+    test('a run that is not to copy waits as well', () async {
+      var done = false;
+      final note = seed('0').whenComplete(() => done = true);
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(done, isFalse);
+
+      await other.stop();
+      expect(await note, isNull);
+      expect(File(isolatedDatabasePath(isolation)).existsSync(), isFalse);
+    });
+
     test('says so when that takes too long', () async {
       await expectLater(
         seed('1', copyWait: const Duration(milliseconds: 200)),
@@ -162,6 +180,108 @@ void main(List<String> args) {
         ),
       );
       expect(File(isolatedDatabasePath(isolation)).existsSync(), isFalse);
+    });
+  });
+
+  test('a library that another run made in the meantime is kept', () async {
+    // A run without the switch does not copy, so it can make its own at any
+    // time; a copy put in its place would open with that one's WAL.
+    final target = isolatedDatabasePath(isolation);
+    final source = p.join(releaseDocuments, 'Submersion', 'submersion.db');
+    _writeLibrary(source);
+    File('$target-wal')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('stale');
+    final note = await seedLibrary(
+      seed: '1',
+      isolation: isolation,
+      isolatedPrefs: isolatedPrefs,
+      environment: const {},
+      releasePrefs: () async {
+        _writeLibrary(target, site: 'Theirs');
+        File('$target-wal').writeAsStringSync('theirs');
+        return const {};
+      },
+      releaseDocuments: () async => releaseDocuments,
+    );
+    expect(note, contains('exists'));
+    expect(File('$target-wal').readAsStringSync(), 'theirs');
+    File('$target-wal').deleteSync();
+    expect(_siteIn(target), 'Theirs');
+    expect(File('$target.partial').existsSync(), isFalse);
+    expect(await isolatedPrefs.getAll(), isEmpty);
+  });
+
+  test('a folder whose file system has no locks still gets a copy', () async {
+    _writeLibrary(p.join(releaseDocuments, 'Submersion', 'submersion.db'));
+    await withoutFileLocks(
+      seedLockPath(isolation),
+      () => seed('1', copyWait: const Duration(milliseconds: 200)),
+    );
+    expect(_siteIn(isolatedDatabasePath(isolation)), 'Blue Hole');
+  });
+
+  test('a run that is not to copy leaves nothing behind', () async {
+    expect(await seed('0'), isNull);
+    expect(Directory(isolation.root).existsSync(), isFalse);
+  });
+
+  group('a library on a share that does not answer', () {
+    const wait = Duration(milliseconds: 200);
+    late String share;
+    late Map<String, Object> releasePrefs;
+
+    setUp(() {
+      share = p.join(temp.path, 'nas');
+      releasePrefs = {
+        'flutter.db_storage_mode': 'customFolder',
+        'flutter.db_custom_path': share,
+      };
+    });
+
+    Matcher saysSo(String path) => throwsA(
+      isA<DataIsolationException>().having(
+        (e) => e.message,
+        'message',
+        allOf(contains(path), contains('did not answer in time')),
+      ),
+    );
+
+    test('stops the start, however it is named', () async {
+      final library = p.join(share, 'submersion.db');
+      for (final value in ['1', library]) {
+        await expectLater(
+          withSilentFiles(
+            (path) => p.isWithin(share, path),
+            () => seed(value, releasePrefs: releasePrefs, timeout: wait),
+          ),
+          saysSo(library),
+          reason: value,
+        );
+      }
+      expect(await isolatedPrefs.getAll(), isEmpty);
+    });
+
+    test('is not opened through its bookmark, which would hold up the '
+        'app', () async {
+      var opened = false;
+      await expectLater(
+        seed(
+          '1',
+          releasePrefs: {
+            ...releasePrefs,
+            'flutter.db_security_bookmark': base64Encode([1, 2, 3]),
+          },
+          locateBookmark: (_) => Completer<String?>().future,
+          openBookmark: (_) async {
+            opened = true;
+            return share;
+          },
+          timeout: wait,
+        ),
+        saysSo(share),
+      );
+      expect(opened, isFalse);
     });
   });
 

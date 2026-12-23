@@ -9,7 +9,6 @@ import 'package:google_sign_in_platform_interface/google_sign_in_platform_interf
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_seed_io.dart';
@@ -20,6 +19,7 @@ import 'package:submersion/core/platform/data_isolation/isolated_path_provider.d
 import 'package:submersion/core/platform/data_isolation/prefixed_secure_storage.dart';
 import 'package:submersion/core/platform/data_isolation/release_data_guard_io.dart';
 import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
+import 'package:submersion/core/platform/data_isolation/release_preferences_io.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/same_folder_probe.dart';
@@ -79,14 +79,17 @@ Future<DataIsolationReport?> installDataIsolation() async {
     return null;
   }
 
+  final releaseStore = SharedPreferencesStorePlatform.instance;
+  final releasePrefsFile = await _releasePrefsFile(paths);
   Future<Map<String, Object>> releasePrefs() =>
-      SharedPreferencesStorePlatform.instance.getAllWithParameters(
-        GetAllParameters(filter: PreferencesFilter(prefix: 'flutter.')),
-      );
+      readReleasePreferences(store: releaseStore, file: releasePrefsFile);
 
   final List<String> notes;
   try {
-    final release = await _releaseLocations(paths, releasePrefs);
+    final release = await _releaseLocations(
+      paths,
+      await _orNull(releasePrefs) ?? const {},
+    );
     // Before anything is written there.
     await refuseReleaseData(
       isolation: isolation,
@@ -94,33 +97,42 @@ Future<DataIsolationReport?> installDataIsolation() async {
       environment: environment,
     );
     refuseForeignFolder(isolation: isolation, release: release);
-    setReleaseLibraries(releaseLibrariesOf(release, environment));
+    final libraries = releaseLibrariesOf(release, environment);
+    setReleaseLibraries(libraries);
     final prefs = await FileSharedPreferencesStore.open(
       isolation.sharedPreferencesPath,
     );
     await refuseChosenReleaseLibrary(
       isolation: isolation,
       isolatedPrefs: await prefs.getAll(),
+      locateBookmark: _locateBookmark,
+    );
+    // Only from here on: startup has just looked.
+    setReleaseLibraries(
+      libraries,
+      lookUpAgain: () async => releaseLibrariesOf(
+        await _releaseLocations(paths, await releasePrefs()),
+        environment,
+      ),
     );
     // Before the swap below: the copy reads the release app's locations.
-    final seedNote = isOff(seed)
-        ? null
-        : await seedLibrary(
-            seed: seed,
-            isolation: isolation,
-            isolatedPrefs: prefs,
-            environment: environment,
-            releasePrefs: releasePrefs,
-            releaseDocuments: paths.getApplicationDocumentsPath,
-            openBookmark: SecurityScopedBookmarkService.isSupported
-                ? (bookmark) async =>
-                      (await SecurityScopedBookmarkService.resolveBookmark(
-                        Uint8List.fromList(bookmark),
-                      ))?.path
-                : null,
-            closeBookmark: SecurityScopedBookmarkService
-                .stopAccessingSecurityScopedResource,
-          );
+    final seedNote = await seedLibrary(
+      seed: seed,
+      isolation: isolation,
+      isolatedPrefs: prefs,
+      environment: environment,
+      releasePrefs: releasePrefs,
+      releaseDocuments: paths.getApplicationDocumentsPath,
+      openBookmark: SecurityScopedBookmarkService.isSupported
+          ? (bookmark) async =>
+                (await SecurityScopedBookmarkService.resolveBookmark(
+                  Uint8List.fromList(bookmark),
+                ))?.path
+          : null,
+      closeBookmark:
+          SecurityScopedBookmarkService.stopAccessingSecurityScopedResource,
+      locateBookmark: _locateBookmark,
+    );
     final portNote = await seedAgentPort(prefs, isolation.root);
     notes = ['Using isolated data at ${isolation.root}', ?seedNote, portNote];
 
@@ -151,45 +163,56 @@ Future<DataIsolationReport?> installDataIsolation() async {
   return DataIsolationReport(isolation, notes);
 }
 
-/// The release app's folders and library. A lookup that fails (no platform
-/// has them all) leaves its location out: a named data folder has to work
-/// where the release app's cannot be found.
+Future<T?> _orNull<T>(Future<T?> Function() lookup) async {
+  try {
+    return await lookup();
+  } catch (_) {
+    return null;
+  }
+}
+
+/// The file the release app's preferences are in, where they are in one.
+Future<String?> _releasePrefsFile(PathProviderPlatform paths) async {
+  if (!HostPlatform.isWindows && !HostPlatform.isLinux) return null;
+  final support = await _orNull(paths.getApplicationSupportPath);
+  return support == null ? null : p.join(support, 'shared_preferences.json');
+}
+
+Future<String?> _locateBookmark(List<int> bookmark) =>
+    SecurityScopedBookmarkService.locateBookmark(Uint8List.fromList(bookmark));
+
+/// The release app's library where the macOS bookmark in its [prefs] leads
+/// now, if any.
+Future<String?> _movedDatabase(Map<String, Object> prefs) => _orNull(() async {
+  final bookmark = releaseFolderBookmark(prefs);
+  if (bookmark == null) return null;
+  final folder = await _locateBookmark(bookmark).timeout(folderProbeTimeout);
+  return folder == null
+      ? null
+      : p.join(folder, DatabaseLocationService.databaseFilename);
+});
+
+/// The release app's folders and, by its preferences [prefs], its library. A
+/// lookup that fails (no platform has them all) leaves its location out: a
+/// named data folder has to work where the release app's cannot be found.
 Future<ReleaseLocations> _releaseLocations(
   PathProviderPlatform paths,
-  Future<Map<String, Object>> Function() releasePrefs,
+  Map<String, Object> prefs,
 ) async {
-  Future<T?> ask<T>(Future<T?> Function() lookup) async {
-    try {
-      return await lookup();
-    } catch (_) {
-      return null;
-    }
-  }
-
-  final documents = await ask(paths.getApplicationDocumentsPath);
-  final prefs = await ask(releasePrefs) ?? const <String, Object>{};
+  final documents = await _orNull(paths.getApplicationDocumentsPath);
   return ReleaseLocations(
-    support: await ask(paths.getApplicationSupportPath),
+    support: await _orNull(paths.getApplicationSupportPath),
     documents: documents,
-    temp: await ask(paths.getTemporaryPath),
-    cache: await ask(paths.getApplicationCachePath),
-    library: await ask(paths.getLibraryPath),
+    temp: await _orNull(paths.getTemporaryPath),
+    cache: await _orNull(paths.getApplicationCachePath),
+    library: await _orNull(paths.getLibraryPath),
     database: documents == null
         ? null
         : releaseDatabasePath(
             releasePrefs: prefs,
             releaseDocumentsPath: documents,
           ),
-    movedDatabase: await ask(() async {
-      final bookmark = releaseFolderBookmark(prefs);
-      if (bookmark == null) return null;
-      final folder = await SecurityScopedBookmarkService.locateBookmark(
-        Uint8List.fromList(bookmark),
-      ).timeout(folderProbeTimeout);
-      return folder == null
-          ? null
-          : p.join(folder, DatabaseLocationService.databaseFilename);
-    }),
+    movedDatabase: await _movedDatabase(prefs),
   );
 }
 

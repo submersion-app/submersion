@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
@@ -132,7 +133,9 @@ List<ReleaseLibrary> releaseLibrariesOf(
         DatabaseLocationService.databaseFilename,
       ),
       // The switches find only a library in the container.
-      advice: copyIntoContainerSteps(container),
+      advice:
+          '${copyIntoContainerSteps(container)} Set $kDataDirVariable to a '
+          'new folder as well: one that has a library keeps it.',
     ),
 ];
 
@@ -140,9 +143,13 @@ List<ReleaseLibrary> releaseLibrariesOf(
 /// ([isolatedPrefs], as the store holds them) already open the release app's
 /// library, as when that app moved into a folder this one was using, or a
 /// folder that does not answer and so may be that one.
+///
+/// [locateBookmark] says where a macOS bookmark leads: startup follows this
+/// folder's own when the chosen folder was moved or renamed.
 Future<void> refuseChosenReleaseLibrary({
   required DataIsolation isolation,
   required Map<String, Object> isolatedPrefs,
+  Future<String?> Function(List<int> bookmark)? locateBookmark,
   Duration timeout = folderProbeTimeout,
 }) async {
   final chosen = releaseDatabasePath(
@@ -152,19 +159,36 @@ Future<void> refuseChosenReleaseLibrary({
   // The folder's own library, which [refuseReleaseData] has compared.
   if (p.equals(chosen, isolatedDatabasePath(isolation))) return;
 
-  final match = await findReleaseLibrary(chosen, timeout: timeout);
-  if (match.library == null && match.answered) return;
   // Not the library's own advice: this start stops before any copy is made,
   // and the next one would still open the chosen folder.
-  final reason = match.library == null
-      ? 'did not answer in time'
-      : "is the release app's own library";
-  throw DataIsolationException(
-    'The data folder ${isolation.root} is set to open $chosen, which '
-    '$reason. Set $kDataDirVariable to another folder, or '
-    'delete "$storageModeKey" from ${isolation.sharedPreferencesPath} to go '
-    "back to this folder's own library.",
-  );
+  DataIsolationException refusal(String library, String reason) =>
+      DataIsolationException(
+        'The data folder ${isolation.root} is set to open $library, which '
+        '$reason. Set $kDataDirVariable to another folder, or '
+        'delete "$storageModeKey" from ${isolation.sharedPreferencesPath} to '
+        "go back to this folder's own library.",
+      );
+  const silent = 'did not answer in time';
+
+  String? moved;
+  final bookmark = releaseFolderBookmark(isolatedPrefs);
+  if (bookmark != null) {
+    try {
+      moved = await locateBookmark?.call(bookmark).timeout(timeout);
+    } on TimeoutException {
+      throw refusal(chosen, silent);
+    }
+  }
+  for (final library in [
+    chosen,
+    if (moved != null) p.join(moved, p.basename(chosen)),
+  ]) {
+    final match = await findReleaseLibrary(library, timeout: timeout);
+    if (match.library != null) {
+      throw refusal(library, "is the release app's own library");
+    }
+    if (!match.answered) throw refusal(library, silent);
+  }
 }
 
 /// Throws [DataIsolationException] when [isolation]'s folder already holds a
