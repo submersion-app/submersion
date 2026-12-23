@@ -1719,6 +1719,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "Volver a comprobar tras una pausa",
+  "settings_manage_checklistRecheck_subtitle": "Para listas con orden estricto",
   "settings_manage_preDiveChecklists": "Listas previas a la inmersión",
   "settings_manage_preDiveChecklists_subtitle": "Comprobaciones en pareja, listas de montaje CCR, preparación del equipo",
   "common_action_back": "Atrás",

@@ -1719,6 +1719,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "Verificar novamente após uma pausa",
+  "settings_manage_checklistRecheck_subtitle": "Para listas de verificação com ordem estrita",
   "settings_manage_preDiveChecklists": "Listas de Verificação Pré-Mergulho",
   "settings_manage_preDiveChecklists_subtitle": "Verificações de dupla, listas de montagem de CCR, preparação de equipamento",
   "common_action_back": "Voltar",

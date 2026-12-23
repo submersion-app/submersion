@@ -1719,6 +1719,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "בדיקה חוזרת אחרי הפסקה",
+  "settings_manage_checklistRecheck_subtitle": "לרשימות בדיקה בסדר מחייב",
   "settings_manage_preDiveChecklists": "רשימות בדיקה לפני צלילה",
   "settings_manage_preDiveChecklists_subtitle": "בדיקות באדי, רשימות הרכבת CCR, אריזת ציוד",
   "common_action_back": "חזרה",

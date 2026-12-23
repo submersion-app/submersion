@@ -1719,6 +1719,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "Opnieuw controleren na een pauze",
+  "settings_manage_checklistRecheck_subtitle": "Voor checklists met een vaste volgorde",
   "settings_manage_preDiveChecklists": "Pre-dive checklists",
   "settings_manage_preDiveChecklists_subtitle": "Buddychecks, CCR-opbouwlijsten, uitrusting inpakken",
   "common_action_back": "Terug",

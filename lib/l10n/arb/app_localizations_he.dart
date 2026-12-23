@@ -6030,6 +6030,13 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_manage_checklistRecheck => 'בדיקה חוזרת אחרי הפסקה';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'לרשימות בדיקה בסדר מחייב';
+
+  @override
   String get settings_manage_preDiveChecklists => 'רשימות בדיקה לפני צלילה';
 
   @override

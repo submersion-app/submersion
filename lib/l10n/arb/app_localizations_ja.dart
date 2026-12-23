@@ -5916,6 +5916,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_manage_checklistRecheck => '中断後の再確認';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle => '順番厳守のチェックリストが対象';
+
+  @override
   String get settings_manage_preDiveChecklists => 'ダイブ前チェックリスト';
 
   @override

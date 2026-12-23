@@ -1745,6 +1745,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "Nach einer Pause erneut prüfen",
+  "settings_manage_checklistRecheck_subtitle": "Für Checklisten mit fester Reihenfolge",
   "settings_manage_preDiveChecklists": "Checklisten vor dem Tauchgang",
   "settings_manage_preDiveChecklists_subtitle": "Buddy-Checks, CCR-Aufbaulisten, Ausrüstungspacken",
   "common_action_back": "Zurück",

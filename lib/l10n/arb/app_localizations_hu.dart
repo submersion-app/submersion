@@ -6154,6 +6154,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_manage_checklistRecheck => 'Újraellenőrzés szünet után';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Kötött sorrendű ellenőrzőlistákhoz';
+
+  @override
   String get settings_manage_preDiveChecklists =>
       'Merülés előtti ellenőrzőlisták';
 

@@ -1719,6 +1719,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "Ricontrolla dopo una pausa",
+  "settings_manage_checklistRecheck_subtitle": "Per le checklist con ordine rigoroso",
   "settings_manage_preDiveChecklists": "Checklist pre-immersione",
   "settings_manage_preDiveChecklists_subtitle": "Buddy check, liste di montaggio CCR, preparazione attrezzatura",
   "common_action_back": "Indietro",

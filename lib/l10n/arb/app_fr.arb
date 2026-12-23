@@ -1719,6 +1719,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "Revérifier après une pause",
+  "settings_manage_checklistRecheck_subtitle": "Pour les checklists en ordre strict",
   "settings_manage_preDiveChecklists": "Checklists pré-plongée",
   "settings_manage_preDiveChecklists_subtitle": "Vérifications entre binômes, listes de montage CCR, préparation du matériel",
   "common_action_back": "Retour",

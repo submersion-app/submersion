@@ -6174,6 +6174,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get settings_manage_checklistRecheck => 'Ricontrolla dopo una pausa';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Per le checklist con ordine rigoroso';
+
+  @override
   String get settings_manage_preDiveChecklists => 'Checklist pre-immersione';
 
   @override

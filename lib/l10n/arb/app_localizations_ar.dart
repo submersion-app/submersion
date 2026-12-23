@@ -6288,6 +6288,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_manage_checklistRecheck => 'إعادة التحقق بعد توقف';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'لقوائم التحقق ذات الترتيب الصارم';
+
+  @override
   String get settings_manage_preDiveChecklists => 'قوائم تحقق ما قبل الغوص';
 
   @override

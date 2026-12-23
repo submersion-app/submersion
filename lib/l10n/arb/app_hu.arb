@@ -1719,6 +1719,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "Újraellenőrzés szünet után",
+  "settings_manage_checklistRecheck_subtitle": "Kötött sorrendű ellenőrzőlistákhoz",
   "settings_manage_preDiveChecklists": "Merülés előtti ellenőrzőlisták",
   "settings_manage_preDiveChecklists_subtitle": "Társellenőrzések, CCR összeszerelési listák, felszereléscsomagolás",
   "common_action_back": "Vissza",

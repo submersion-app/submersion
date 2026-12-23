@@ -5816,6 +5816,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_manage_checklistRecheck => '暂停后重新确认';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle => '适用于严格顺序的检查清单';
+
+  @override
   String get settings_manage_preDiveChecklists => '潜前检查清单';
 
   @override

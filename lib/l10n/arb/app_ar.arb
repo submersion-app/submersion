@@ -1719,6 +1719,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "إعادة التحقق بعد توقف",
+  "settings_manage_checklistRecheck_subtitle": "لقوائم التحقق ذات الترتيب الصارم",
   "settings_manage_preDiveChecklists": "قوائم تحقق ما قبل الغوص",
   "settings_manage_preDiveChecklists_subtitle": "فحوصات رفيق الغوص، قوائم تجهيز CCR، توضيب المعدات",
   "common_action_back": "رجوع",

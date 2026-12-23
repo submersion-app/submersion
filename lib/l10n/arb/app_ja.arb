@@ -1844,6 +1844,8 @@
       }
     }
   },
+  "settings_manage_checklistRecheck": "中断後の再確認",
+  "settings_manage_checklistRecheck_subtitle": "順番厳守のチェックリストが対象",
   "settings_manage_preDiveChecklists": "ダイブ前チェックリスト",
   "settings_manage_preDiveChecklists_subtitle": "バディチェック、CCR組み立てリスト、器材のパッキング",
   "common_action_back": "戻る",

@@ -9535,6 +9535,18 @@ abstract class AppLocalizations {
   /// **'Aborted {when}'**
   String preDive_sessions_abortedAt(String when);
 
+  /// No description provided for @settings_manage_checklistRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-check after a pause'**
+  String get settings_manage_checklistRecheck;
+
+  /// No description provided for @settings_manage_checklistRecheck_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For checklists run in strict order'**
+  String get settings_manage_checklistRecheck_subtitle;
+
   /// No description provided for @settings_manage_preDiveChecklists.
   ///
   /// In en, this message translates to:
