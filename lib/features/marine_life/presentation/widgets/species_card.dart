@@ -44,7 +44,8 @@ class SpeciesCard extends StatelessWidget {
   final SeenSpecies entry;
   final SpeciesPicture picture;
 
-  /// The species' rarity. Only New is drawn on a tile.
+  /// The species' rarity. Only New is drawn on a tile, and never on a
+  /// group, which says it is one instead (issue #5692).
   final SpeciesRarity? rarity;
 
   /// Whether the group it shows in is where the species was first seen.
@@ -112,7 +113,9 @@ class SpeciesCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final name = entry.species.localizedCommonName(l10n);
     final scientific = entry.species.scientificName?.trim();
-    final badgeLabel = firstSeenHere
+    final badgeLabel = entry.species.isGroup
+        ? l10n.marineLife_groupBadge
+        : firstSeenHere
         ? l10n.marineLife_speciesPage_firstSeenHere
         : rarity == SpeciesRarity.newSpecies
         ? l10n.marineLife_rarity_new

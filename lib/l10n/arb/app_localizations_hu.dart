@@ -21330,6 +21330,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_groupBadge => 'Csoport';
 
   @override
+  String get marineLife_speciesPage_groupsTitle => 'Csoportok';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Nem számítanak fajnak';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => 'Ez egy csoport, nem faj';
+
+  @override
   String marineLife_speciesAndGroups(String species, String groups) {
     return '$species, $groups';
   }

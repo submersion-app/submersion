@@ -20328,6 +20328,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_groupBadge => '类群';
 
   @override
+  String get marineLife_speciesPage_groupsTitle => '类群';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => '不计入物种数';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => '这是类群，不是物种';
+
+  @override
   String marineLife_speciesAndGroups(String species, String groups) {
     return '$species、$groups';
   }

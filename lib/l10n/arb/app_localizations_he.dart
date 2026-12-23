@@ -20939,6 +20939,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get marineLife_groupBadge => 'קבוצה';
 
   @override
+  String get marineLife_speciesPage_groupsTitle => 'קבוצות';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'לא נספרות כמינים';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => 'זו קבוצה, לא מין';
+
+  @override
   String marineLife_speciesAndGroups(String species, String groups) {
     return '$species, $groups';
   }

@@ -21767,6 +21767,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_groupBadge => 'مجموعة';
 
   @override
+  String get marineLife_speciesPage_groupsTitle => 'المجموعات';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'لا تُحسب ضمن الأنواع';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => 'هذه مجموعة وليست نوعًا';
+
+  @override
   String marineLife_speciesAndGroups(String species, String groups) {
     return '$species، $groups';
   }

@@ -21274,6 +21274,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_groupBadge => 'Groep';
 
   @override
+  String get marineLife_speciesPage_groupsTitle => 'Groepen';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Niet geteld als soorten';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel =>
+      'Dit is een groep, geen soort';
+
+  @override
   String marineLife_speciesAndGroups(String species, String groups) {
     return '$species, $groups';
   }

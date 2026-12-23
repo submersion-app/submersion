@@ -21390,6 +21390,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get marineLife_groupBadge => 'Grupo';
 
   @override
+  String get marineLife_speciesPage_groupsTitle => 'Grupos';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'No se cuentan como especies';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel =>
+      'Esto es un grupo, no una especie';
+
+  @override
   String marineLife_speciesAndGroups(String species, String groups) {
     return '$species, $groups';
   }

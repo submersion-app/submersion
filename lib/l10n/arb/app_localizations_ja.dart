@@ -20606,6 +20606,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_groupBadge => 'グループ';
 
   @override
+  String get marineLife_speciesPage_groupsTitle => 'グループ';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => '種数には含まれません';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => 'これは種ではなくグループです';
+
+  @override
   String marineLife_speciesAndGroups(String species, String groups) {
     return '$species、$groups';
   }

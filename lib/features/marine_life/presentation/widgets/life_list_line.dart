@@ -28,11 +28,15 @@ class LifeListLine extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final text = Text(
-      l10n.marineLife_speciesPage_lifeListLine(
-        summary.newThisYear,
-        l10n.marineLife_speciesPage_speciesCount(summary.total),
-        '$year',
-      ),
+      // A diver who has logged only groups (issue #5692) has no species to
+      // count yet.
+      summary.total == 0
+          ? l10n.marineLife_speciesPage_lifeListTitle
+          : l10n.marineLife_speciesPage_lifeListLine(
+              summary.newThisYear,
+              l10n.marineLife_speciesPage_speciesCount(summary.total),
+              '$year',
+            ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: theme.textTheme.titleSmall,

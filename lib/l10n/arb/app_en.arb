@@ -12983,6 +12983,18 @@
   "@marineLife_groupBadge": {
     "description": "Badge on an entry that is a group of animals, such as Turtle, not a species (issue #5692)."
   },
+  "marineLife_speciesPage_groupsTitle": "Groups",
+  "@marineLife_speciesPage_groupsTitle": {
+    "description": "Heading of the groups of animals under the species on the Species page (issue #5692)."
+  },
+  "marineLife_speciesPage_groupsNote": "Not counted as species",
+  "@marineLife_speciesPage_groupsNote": {
+    "description": "Under the Groups heading on the Species page: the groups are left out of the species count (issue #5692)."
+  },
+  "marineLife_speciesEdit_isGroupLabel": "This is a group, not a species",
+  "@marineLife_speciesEdit_isGroupLabel": {
+    "description": "Switch on a diver's own species entry: it stands for a group of animals, such as Turtle (issue #5692)."
+  },
   "marineLife_speciesAndGroups": "{species}, {groups}",
   "@marineLife_speciesAndGroups": {
     "description": "One line summing up a list of species and groups of animals, for example: 3 species, 1 group. Both parts are already worded with their number (issue #5692).",
