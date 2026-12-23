@@ -189,15 +189,13 @@ The reload button reuses `settings_cloudSync_reloadPage`.
 
 ### Task 5: The button on a failed sign-in
 
-The account sheet covers the lower part of the Sync page, where a message is
-drawn, so a failure inside the sheet needs a message area of the sheet's own.
-Without it the button cannot be reached while the sheet is open.
+The message is drawn above the open account sheet and can be tapped there
+(checked in the unchanged web build at 1280 and 390 wide), so the sheet itself
+does not change.
 
 **Files:**
 - Modify: `lib/features/settings/presentation/widgets/accounts/account_sign_in.dart` (`_signInGoogle`)
-- Modify: `lib/features/settings/presentation/widgets/accounts/account_sheet.dart` (`_showSheet`)
 - Test: `test/features/settings/presentation/widgets/accounts/account_sign_in_test.dart`
-- Test: `test/features/settings/presentation/widgets/accounts/account_sheet_test.dart`
 
 **Interfaces:**
 - Consumes: `changeGoogleClientId`, `googleClientIdReady`.
@@ -212,19 +210,13 @@ Without it the button cannot be reached while the sheet is open.
     stored id; the reload question shows and `authenticate` is never called.
   - `the button outlives the page that asked`: replace the host page while the
     message is up, tap it, no exception.
-
-  Sheet:
-  - `a failed sign-in is said inside the sheet`: the message is hit-testable
-    (`find.byType(SnackBar).hitTestable()`) while the sheet is open.
-- [ ] **Step 2: Run both files, expect FAIL**
+- [ ] **Step 2: Run the file, expect FAIL**
 - [ ] **Step 3: Implement.** Call `googleClientIdReady` after the first-entry
   dialog and before `authenticateWithBrowserWait`. The action opens the dialog
   from the root navigator's context, taken before the sign-in. With the action,
   the message stays 10 seconds (`persist: false`) and uses the theme's `error`
-  and `onError`. The sheet wraps its chooser in a `ScaffoldMessenger` and a
-  transparent `Scaffold`, inside the draggable sheet so a tap outside still
-  closes it.
-- [ ] **Step 4: Run both files and `account_chooser_web_test.dart`, expect PASS**
+  and `onError`.
+- [ ] **Step 4: Run the file and `account_chooser_web_test.dart`, expect PASS**
 - [ ] **Step 5: Commit** `feat(settings): offer to change the client id when Google sign-in fails (#4167)`
 
 ### Task 6: Guide, checks and screenshots
@@ -239,8 +231,8 @@ Without it the button cannot be reached while the sheet is open.
 - [ ] **Step 2: Run** `dart format .`, `flutter analyze`,
   `python3.14 scripts/checks/check_docs_links.py`; expect no changes and no issues.
 - [ ] **Step 3: Build the web app and check it in a browser** on localhost with a
-  made-up id: the row, both dialogs, the button in the sheet and in first-run
-  setup, a kept id after a reload with remember off, Forget this device.
+  made-up id: the row, both dialogs, the button over the open sheet and in
+  first-run setup, a kept id after a reload with remember off, Forget this device.
 - [ ] **Step 4: After screenshots** of the same screens as before, phone and
   desktop, light and dark.
 - [ ] **Step 5: Commit** `docs(web): how to change the Google client id (#4167)`
