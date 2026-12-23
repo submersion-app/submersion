@@ -57,4 +57,27 @@ void main() {
       lessThan(indexIn(body, 'SharedPreferences.getInstance()')),
     );
   });
+
+  test('the voice action entry point installs isolation before its prefs', () {
+    final source = File(
+      'lib/features/voice_actions/voice_entry_point.dart',
+    ).readAsStringSync();
+    final body = source.substring(indexIn(source, 'voiceActionMain('));
+    expect(
+      indexIn(body, 'await installDataIsolation()'),
+      lessThan(indexIn(body, 'SharedPreferences.getInstance()')),
+    );
+  });
+
+  test('the native bootstrap keeps the voice action entry point', () {
+    // Nothing in Dart calls it, so without the export a release build has no
+    // such function for Swift and Kotlin to start.
+    final bootstrap = File(
+      'lib/core/bootstrap/app_bootstrap_io.dart',
+    ).readAsStringSync();
+    indexIn(
+      bootstrap,
+      "export 'package:submersion/features/voice_actions/voice_entry_point.dart'",
+    );
+  });
 }
