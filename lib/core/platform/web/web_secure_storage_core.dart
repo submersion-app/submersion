@@ -34,15 +34,24 @@ class WebSecureStorageCore {
   bool get remember => _local[rememberKey] == 'true';
 
   /// Turns remembering on or off, moving every entry to the store that
-  /// now holds them; the [alwaysKeptKeys] stay where they are.
+  /// now holds them; the [alwaysKeptKeys] stay where they are. When the
+  /// browser refuses part of turning it on, nothing has moved and it throws.
   Future<void> setRemember(bool value) async {
     if (value == remember) return;
     if (value) {
-      for (final entry in _session.entries) {
-        _local[_stored(entry.key)] = _obscure(entry.value);
+      final copied = <String>[];
+      try {
+        for (final entry in _session.entries) {
+          _local[_stored(entry.key)] = _obscure(entry.value);
+          copied.add(_stored(entry.key));
+        }
+        _local[rememberKey] = 'true';
+      } catch (_) {
+        // The switch stays off, so no credential may stay behind.
+        copied.forEach(_local.remove);
+        rethrow;
       }
       _session.clear();
-      _local[rememberKey] = 'true';
     } else {
       for (final key in _storedKeys.toList()) {
         if (alwaysKeptKeys.contains(key)) continue;
@@ -71,8 +80,10 @@ class WebSecureStorageCore {
         _local[_stored(key)] = _obscure(value);
         _session.remove(key);
       } catch (_) {
-        // The browser refused it: kept for this tab, as the rest is.
+        // The browser refused it: kept for this tab, as the rest is. The
+        // value it replaces goes, or a reload would bring that one back.
         _session[key] = value;
+        _local.remove(_stored(key));
       }
     } else if (remember) {
       _local[_stored(key)] = _obscure(value);

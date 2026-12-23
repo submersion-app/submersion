@@ -463,6 +463,8 @@ Future<bool> _signInGoogle(
     // use the old id until a reload (issue #4167).
     if (!await googleClientIdReady(context)) return false;
     if (!context.mounted) return false;
+    // An earlier failure stays up for a while: not over this sign-in.
+    messenger?.hideCurrentSnackBar();
   }
   try {
     await authenticateWithBrowserWait(

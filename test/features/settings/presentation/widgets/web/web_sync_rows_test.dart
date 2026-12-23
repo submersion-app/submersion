@@ -40,6 +40,7 @@ void main() {
     Future<void> Function()? forget,
     String? clientId,
     String? builtInClientId,
+    InMemoryKeychain? keychain,
     Size size = const Size(500, 1200),
   }) async {
     if (status != null) WebDatabaseStatusHolder.record(status);
@@ -53,7 +54,7 @@ void main() {
           rememberCredentialsProvider.overrideWith(_RecordingRemember.new),
           googleWebClientIdStoreProvider.overrideWithValue(
             GoogleWebClientIdStore(
-              storage: InMemoryKeychain()
+              storage: (keychain ?? InMemoryKeychain())
                 ..values.addAll({GoogleWebClientIdStore.key: ?clientId}),
             ),
           ),
@@ -223,6 +224,33 @@ void main() {
       expect(find.byType(TextField), findsNothing);
       expect(find.text(other), findsOneWidget);
       expect(find.text(id), findsNothing);
+    });
+
+    testWidgets('goes with the id when Forget this device stops half way', (
+      tester,
+    ) async {
+      for (final failure in [
+        const WebForgetIncompleteException(['clear preferences']),
+        StateError('database busy'),
+      ]) {
+        final keychain = InMemoryKeychain();
+        await pump(
+          tester,
+          clientId: id,
+          keychain: keychain,
+          forget: () async {
+            keychain.values.clear();
+            throw failure;
+          },
+        );
+        expect(find.text(id), findsOneWidget);
+        await tester.tap(find.text(en.web_forgetDevice_title));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(en.web_forgetDevice_confirm));
+        await tester.pumpAndSettle();
+        expect(find.text(id), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('fits a phone with a full-length id', (tester) async {

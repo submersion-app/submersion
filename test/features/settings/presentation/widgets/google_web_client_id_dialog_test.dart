@@ -159,6 +159,14 @@ void main() {
       await tester.enterText(find.byType(TextField), elsewhere);
       await tester.pump();
       expect(warning, findsOneWidget);
+      // It appears while the user types, so a screen reader is told.
+      expect(
+        tester.getSemantics(warning),
+        matchesSemantics(
+          label: en.web_googleClientId_otherProject,
+          isLiveRegion: true,
+        ),
+      );
       await tester.enterText(find.byType(TextField), sameProject);
       await tester.pump();
       expect(warning, findsNothing);

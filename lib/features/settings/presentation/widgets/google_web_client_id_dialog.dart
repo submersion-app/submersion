@@ -127,7 +127,11 @@ class _GoogleWebClientIdDialogState
             builder: (context, value, _) => _opensAnotherLibrary(value.text)
                 ? Padding(
                     padding: const EdgeInsets.only(top: Spacing.s12),
-                    child: _Warning(l10n.web_googleClientId_otherProject),
+                    // It appears while the user types.
+                    child: Semantics(
+                      liveRegion: true,
+                      child: _Warning(l10n.web_googleClientId_otherProject),
+                    ),
                   )
                 : const SizedBox.shrink(),
           ),

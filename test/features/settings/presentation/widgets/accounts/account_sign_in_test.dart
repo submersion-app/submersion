@@ -1,6 +1,8 @@
 // Issue #3482 phase 2: Sign in again and Add account run each kind's own
 // sign-in (spec sections 7.4 and 7.6).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,9 +33,14 @@ class _CancellingProvider extends FakeCloudStorageProvider {
 }
 
 class _FailingProvider extends FakeCloudStorageProvider {
+  /// When set, the sign-in fails only once this completes.
+  Completer<void>? closed;
+
   @override
-  Future<void> authenticate() async =>
-      throw const CloudStorageException('network unreachable');
+  Future<void> authenticate() async {
+    await closed?.future;
+    throw const CloudStorageException('network unreachable');
+  }
 }
 
 /// What a browser reports when Google's popup closes, which it also does
@@ -256,6 +263,34 @@ void main() {
     testWidgets('the message goes away by itself', (tester) async {
       await fail(tester, _FailingProvider());
       await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('the message goes when the next sign-in starts', (
+      tester,
+    ) async {
+      final drive = _FailingProvider();
+      final (context, ref) = await pumpHost(
+        tester,
+        drive,
+        browser: true,
+        keychain: keychain(),
+      );
+      await tester.runAsync(
+        () => addAccountRow(context, ref, AccountKindOffer.googleDrive),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      drive.closed = Completer<void>();
+      await tester.runAsync(() async {
+        unawaited(addAccountRow(context, ref, AccountKindOffer.googleDrive));
+        await Future<void>.delayed(Duration.zero);
+      });
+      await tester.pumpAndSettle();
+      // Hiding began in real time, so it also ends there.
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await tester.pumpAndSettle();
       expect(find.byType(SnackBar), findsNothing);
     });
