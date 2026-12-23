@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/profile/event_depth_at_time.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/features/dive_log/data/services/orphaned_source_relinker.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
@@ -583,9 +584,9 @@ class DiveComputerRepository {
   /// Brings the serial copies on [computerId]'s downloaded sources and dives
   /// in line with the serial its record now holds (issue #4368): a download
   /// learns the serial only when it completes, so a computer's first
-  /// download saved its copies empty. Local-only, like the every-open heal
+  /// download saved its copies empty. Local-only, like the data repair
   /// that does the same for the whole library. Best-effort: the computer is
-  /// already saved, and the next open repeats it.
+  /// already saved, and a failure is left to the next open.
   Future<void> _healSnapshotSerials(
     String computerId, {
     bool includeDives = true,
@@ -605,6 +606,7 @@ class DiveComputerRepository {
         error: e,
         stackTrace: stackTrace,
       );
+      await RepairDebt.leaveToNextOpen(_db);
     }
   }
 
@@ -2935,7 +2937,7 @@ class DiveComputerRepository {
       // Matched in Dart, like findByHardwareIdentity: a stored serial or
       // model may itself carry whitespace from an older import, so trimming
       // only the input would miss that row. The rule itself lives in
-      // [matchImportedComputer] because the beforeOpen self-heal has to apply
+      // [matchImportedComputer] because the data repair has to apply
       // exactly the same one.
       final rows = await query.get();
       final match = matchImportedComputer(
@@ -2957,7 +2959,7 @@ class DiveComputerRepository {
         return await _toComputer(rows.firstWhere((r) => r.id == match.id));
       }
 
-      // Deterministic, so the import and the beforeOpen self-heal agree and a
+      // Deterministic, so the import and the data repair agree and a
       // synced fleet converges on one row per device.
       final id = importedDiveComputerId(
         model: model,

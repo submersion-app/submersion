@@ -760,41 +760,7 @@ extension BeforeOpenBackstops on AppDatabase {
     await assertDiveTypeUniqueness(this);
     await _assertCourseLinks(); // v288 (#2515)
 
-    // Data self-heal: backfill a primary dive_data_sources row for dives
-    // that have profile samples but no source row (legacy file imports).
-    // Without it, the 3D/spatial/compare views spin forever on those dives.
-    // Idempotent and local-only (deterministic ids, no HLC bump). Runs
-    // AFTER ensurePerformanceIndexes so its per-dive EXISTS/NOT EXISTS
-    // subqueries hit idx_dive_profile_series_dive_primary /
-    // idx_dive_data_sources_dive_id instead of full-scanning on a
-    // fresh/restored DB.
-    _repaired += DataRepairCounts(dives: await _backfillMissingDataSources());
-
-    // Data self-heal (issue #1064): adopt dives.computer_id from the
-    // data-source rows for dives downloaded before v1.6 stamped it.
-    // Idempotent and local-only (derived from already-synced rows, no HLC
-    // bump). Also AFTER ensurePerformanceIndexes, for the same reason as
-    // the backfill above.
-    _repaired += DataRepairCounts(dives: await _backfillDiveComputerIds());
-
-    // Data self-heals (#3106, #4368): downloaded Shearwater serials in hex,
-    // then the sources' links and serial copies, before the #1288 pass below
-    // matches file imports against them. Local-only, no HLC bump.
-    _repaired += await _healDownloadedComputerSerials();
-
-    // Data self-heal (issue #1288): register the computers that
-    // file-imported dives name, so they reach the filter at all. AFTER
-    // the #1064 heal above, which resolves the same column from the
-    // stronger download-derived signal.
-    _repaired += await _backfillImportedDiveComputers();
-
-    // Data self-heal (issue #3106): give computers registered before
-    // connections existed the connections their data proves. AFTER the
-    // #1288 pass, so a computer it just registered gets its file
-    // connections too. Local-only, deterministic ids, no HLC bump.
-    _repaired += DataRepairCounts(
-      computers: await _seedDiveComputerConnections(),
-    );
+    await _repairDiveSources(); // data_repairs_run.dart
     await _healDeviceGear();
 
     // Issue #3343: the v62 view_configs unique index, which a fresh install

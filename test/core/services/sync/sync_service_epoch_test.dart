@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_codec.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_initializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 import '../../../helpers/changeset_test_helpers.dart';
@@ -563,6 +565,32 @@ void main() {
         expect(await serializer.fetchRecord('dives', 'cloud-dive'), isNotNull);
       },
     );
+
+    test('an adopted dive without its data source gets one', () async {
+      await DiveRepository().createDive(
+        createTestDiveWithBottomTime(id: 'cloud-dive').copyWith(
+          profile: const [
+            DiveProfilePoint(timestamp: 0, depth: 0),
+            DiveProfilePoint(timestamp: 60, depth: 18),
+          ],
+        ),
+      );
+      await DatabaseService.instance.database.customStatement(
+        'DELETE FROM dive_data_sources',
+      );
+      await seedPeerLog(cloud, 'replacer', epochId: 'e1');
+      final service = buildService();
+      await service.writeLibraryEpochMarker(cloud, marker);
+
+      expect((await service.adoptReplacedLibrary()).isSuccess, isTrue);
+
+      final db = DatabaseService.instance.database;
+      expect(
+        (await db.select(db.diveDataSources).get()).map((s) => s.diveId),
+        ['cloud-dive'],
+      );
+      expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
+    });
 
     test(
       'adoption records peer cursors so the next sync does not re-pull the base',

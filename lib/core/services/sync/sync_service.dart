@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:drift/drift.dart' show TableUpdate, Variable;
 
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/features/trips/data/repositories/undated_trip_dive_repair.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_files.dart';
@@ -530,6 +531,44 @@ class SyncService {
   /// carries it to the rerun, which finds those rows already merged.
   ({int records, int conflicts})? _runPull;
 
+  /// The repairs owed for the rows this run applied, from its first apply
+  /// until [_settleArrivals].
+  RepairDebt? _arrivals;
+
+  /// Called before each apply: a peer's rows can lack what this build keeps
+  /// beside them, and the next launch no longer looks (issue #6053).
+  Future<void> _expectArrivals() async {
+    final db = DatabaseService.instance.databaseOrNull;
+    if (_arrivals != null || db == null) return;
+    _arrivals = await RepairDebt.begin(db);
+  }
+
+  /// Repairs what the applies of this run brought, once. Filed under the
+  /// sync in the change log, or, with [quiet], nowhere: an adoption keeps
+  /// the library it takes over out of it.
+  Future<void> _settleArrivals({bool quiet = false}) async {
+    final debt = _arrivals;
+    if (debt == null) return;
+    _arrivals = null;
+    if (quiet) {
+      await ChangeLogScope.suppressed(
+        debt.database,
+        label: ChangeLogLabels.libraryReplaced,
+        source: ChangeLogSource.sync,
+        recordSummary: false,
+        lease: kChangeLogLongLease,
+        body: debt.settle,
+      );
+      return;
+    }
+    await ChangeLogScope.run(
+      debt.database,
+      source: ChangeLogSource.sync,
+      lease: kChangeLogLongLease,
+      body: debt.settle,
+    );
+  }
+
   /// Marks this service replaced: the provider that built it has rebuilt it
   /// because a dependency changed (encryption turned on or off, a sign-out,
   /// another backend, credentials settling at launch). A run in flight here
@@ -615,13 +654,17 @@ class SyncService {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
-      final r = await _applyRemotePayload(payload, lastSync);
-      await _sweepPeerTankLabels();
-      return (
-        recordsApplied: r.recordsApplied,
-        conflictsFound: r.conflictsFound,
-        recordsFailed: r.recordsFailed,
-      );
+      try {
+        final r = await _applyRemotePayload(payload, lastSync);
+        await _sweepPeerTankLabels();
+        return (
+          recordsApplied: r.recordsApplied,
+          conflictsFound: r.conflictsFound,
+          recordsFailed: r.recordsFailed,
+        );
+      } finally {
+        await _settleArrivals();
+      }
     });
   }
 
@@ -638,19 +681,23 @@ class SyncService {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
-      final r = await _applyRemoteBaseFile(
-        filePath,
-        lastSync,
-        peerDeviceId: peerDeviceId,
-        onProgress: onProgress,
-        gzipped: true,
-      );
-      await _sweepPeerTankLabels();
-      return (
-        recordsApplied: r.recordsApplied,
-        conflictsFound: r.conflictsFound,
-        recordsFailed: r.recordsFailed,
-      );
+      try {
+        final r = await _applyRemoteBaseFile(
+          filePath,
+          lastSync,
+          peerDeviceId: peerDeviceId,
+          onProgress: onProgress,
+          gzipped: true,
+        );
+        await _sweepPeerTankLabels();
+        return (
+          recordsApplied: r.recordsApplied,
+          conflictsFound: r.conflictsFound,
+          recordsFailed: r.recordsFailed,
+        );
+      } finally {
+        await _settleArrivals();
+      }
     });
   }
 
@@ -842,6 +889,7 @@ class SyncService {
       }
       return result;
     } finally {
+      await _settleArrivals();
       await _flushAfterRun('sync');
     }
   }
@@ -1175,6 +1223,10 @@ class SyncService {
           _log.warning('Keyslot self-heal failed (non-fatal): $e');
         }
       }
+
+      // What the pull brought is repaired before the publish and the
+      // tombstone GC below, for the same reason as the gear items next.
+      await _settleArrivals();
 
       // A peer's computer or transmitter may have arrived without its
       // Equipment item, or an older peer may have deleted one as "unlink
@@ -1713,6 +1765,7 @@ class SyncService {
     SyncPayload remotePayload,
     DateTime? localLastSync,
   ) async {
+    await _expectArrivals();
     // Wrap deletions + merge in a single transaction with deferred FK checks.
     // Without this, intra-payload references (e.g. a dive whose siteId points
     // at a dive site appearing later in the apply order, or a dive whose
@@ -2874,6 +2927,7 @@ class SyncService {
       gzipped: gzipped,
     );
 
+    await _expectArrivals();
     final db = DatabaseService.instance.databaseOrNull;
     try {
       if (localLastSync == null && !await _hasOwnLibrary(db)) {
@@ -5608,6 +5662,7 @@ class SyncService {
         await _serializer.noteIncomingRows(entityType, [row]);
         await _serializer.upsertRecord(entityType, row);
         await _serializer.repairAfterRowWrite(entityType);
+        await RepairDebt.leaveToNextOpen(DatabaseService.instance.database);
       });
 
   Future<void> _markPendingForConflict(
@@ -5866,6 +5921,7 @@ class SyncService {
     try {
       return await _executeLibraryReplaceRun(marker);
     } finally {
+      await _settleArrivals();
       await _flushAfterRun('library replace');
     }
   }
@@ -6319,6 +6375,9 @@ class SyncService {
     try {
       return await _adoptReplacedLibraryRun();
     } finally {
+      // Here, once the adoption has cleared the deletion log: a tombstone of
+      // the library it replaced would steer the id of a new gear item.
+      await _settleArrivals(quiet: true);
       await _flushAfterRun('library adopt');
     }
   }
@@ -6385,6 +6444,7 @@ class SyncService {
         );
       }
 
+      await _expectArrivals();
       try {
         await ChangeLogScope.suppressed<void>(
           DatabaseService.instance.databaseOrNull,
