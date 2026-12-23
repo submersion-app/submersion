@@ -24,7 +24,7 @@ final Map<String, ConflictField> siteTripFields = {
   // The number each agency gives a dive center (issue #5661).
   'affiliationNumbers': ConflictField(
     (l) => l.settings_conflict_field_affiliationNumbers,
-    FieldKind.shortText,
+    FieldKind.affiliationNumbers,
   ),
   'analyzedHe': ConflictField(
     (l) => l.settings_conflict_field_analyzedHe,

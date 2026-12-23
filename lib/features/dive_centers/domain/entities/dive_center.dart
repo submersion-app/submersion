@@ -125,12 +125,8 @@ class DiveCenter extends Equatable {
 
   /// [affiliation] with the number its agency gives this center, such as
   /// "SSI #810100", or its name alone when it has none.
-  String affiliationLabel(String affiliation) {
-    final number = cleanAffiliationNumber(
-      affiliationNumbers[affiliation] ?? '',
-    );
-    return number.isEmpty ? affiliation : '$affiliation #$number';
-  }
+  String affiliationLabel(String affiliation) =>
+      affiliationWithNumber(affiliation, affiliationNumbers[affiliation] ?? '');
 
   /// Create a copy with updated fields
   DiveCenter copyWith({

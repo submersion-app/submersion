@@ -31,6 +31,13 @@ String? encodeAffiliationNumbers(Map<String, String> numbers) =>
 String cleanAffiliationNumber(String number) =>
     number.trim().replaceFirst(RegExp(r'^#+\s*'), '');
 
+/// [affiliation] with its [number], such as "SSI #810100", or its name
+/// alone when the number is blank.
+String affiliationWithNumber(String affiliation, String number) {
+  final clean = cleanAffiliationNumber(number);
+  return clean.isEmpty ? affiliation : '$affiliation #$clean';
+}
+
 /// [numbers] as they are saved: each cleaned, and only those that are not
 /// blank and belong to one of [affiliations].
 Map<String, String> cleanAffiliationNumbers(
