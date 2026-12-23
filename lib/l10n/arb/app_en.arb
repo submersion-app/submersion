@@ -18252,6 +18252,7 @@
   "settings_conflict_field_intervalHours": "Interval in hours",
   "settings_conflict_field_isArchived": "Archived",
   "settings_conflict_field_isBuiltIn": "Built in",
+  "settings_conflict_field_isGroup": "Is a group",
   "settings_conflict_field_isCustom": "Custom",
   "settings_conflict_field_isDefault": "Default",
   "settings_conflict_field_isDone": "Done",

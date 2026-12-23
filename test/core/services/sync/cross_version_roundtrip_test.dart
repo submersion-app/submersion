@@ -61,6 +61,11 @@
 // plan's current runtime. The direction the floor cannot reach, an older
 // peer's plan edit arriving here without the key, is covered through the
 // real merge path by sync_plan_printed_runtime_old_peer_test.dart.
+//
+// The floor moved 442 -> 470 with animal groups (#5692): v470 adds the
+// synced column species.is_group. The direction the floor cannot reach, an
+// older peer's edit of a group arriving here without the key, is the last
+// group below: the flag this device holds must survive it.
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -92,6 +97,7 @@ import 'package:submersion/features/checklists/domain/entities/checklist_templat
     as checklist_template;
 import 'package:submersion/features/checklists/domain/entities/trip_checklist_item.dart'
     as trip_checklist;
+import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/pre_dive/data/repositories/pre_dive_session_repository.dart';
 import 'package:submersion/features/pre_dive/data/repositories/pre_dive_template_repository.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart'
@@ -1354,4 +1360,60 @@ void main() {
       });
     },
   );
+
+  group('v442 peer round-trip of an animal group (#5692)', () {
+    late FakeCloudStorageProvider cloud;
+
+    setUp(() async {
+      await setUpTestDatabase();
+      cloud = FakeCloudStorageProvider();
+    });
+
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      SyncClock.instance.reset();
+    });
+
+    test('an old peer that renames a group leaves it a group', () async {
+      final group = await SpeciesRepository().createSpecies(
+        commonName: 'Lobster',
+        category: SpeciesCategory.invertebrate,
+        isGroup: true,
+      );
+      final row = await SyncDataSerializer().fetchRecord('species', group.id);
+      expect(row!['isGroup'], isTrue, reason: 'precondition');
+      await SyncRepository().resetSyncState();
+
+      final peerRow = Map<String, dynamic>.from(row)
+        ..remove('isGroup')
+        ..['commonName'] = 'Lobsters'
+        ..['hlc'] = Hlc(
+          Hlc.parse(row['hlc'] as String).physicalTime + 60000,
+          0,
+          'peer-442',
+        ).toString();
+      final data = SyncData(species: [peerRow]);
+      final payload = SyncPayload(
+        version: syncFormatVersion,
+        exportedAt: 9000,
+        deviceId: 'peer-442',
+        checksum: sha256
+            .convert(utf8.encode(jsonEncode(data.toJson())))
+            .toString(),
+        data: data,
+        deletions: const {},
+      );
+      await seedPeerBaseFromPayload(cloud, 'peer-442', payload);
+      final result = await SyncService(
+        syncRepository: SyncRepository(),
+        serializer: SyncDataSerializer(),
+        cloudProvider: cloud,
+      ).performSync();
+      expect(result.status, isNot(SyncResultStatus.error));
+
+      final after = await SyncDataSerializer().fetchRecord('species', group.id);
+      expect(after!['commonName'], 'Lobsters');
+      expect(after['isGroup'], isTrue);
+    });
+  });
 }

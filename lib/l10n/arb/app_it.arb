@@ -8326,6 +8326,7 @@
   "settings_conflict_field_intervalHours": "Intervallo in ore",
   "settings_conflict_field_isArchived": "Archiviato",
   "settings_conflict_field_isBuiltIn": "Integrato",
+  "settings_conflict_field_isGroup": "È un gruppo",
   "settings_conflict_field_isCustom": "Personalizzato",
   "settings_conflict_field_isDefault": "Predefinito",
   "settings_conflict_field_isDone": "Fatto",

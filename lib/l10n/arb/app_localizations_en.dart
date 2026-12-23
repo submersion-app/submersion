@@ -29273,6 +29273,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'Built in';
 
   @override
+  String get settings_conflict_field_isGroup => 'Is a group';
+
+  @override
   String get settings_conflict_field_isCustom => 'Custom';
 
   @override

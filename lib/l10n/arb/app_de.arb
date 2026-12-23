@@ -8771,6 +8771,7 @@
   "settings_conflict_field_intervalHours": "Intervall in Stunden",
   "settings_conflict_field_isArchived": "Archiviert",
   "settings_conflict_field_isBuiltIn": "Integriert",
+  "settings_conflict_field_isGroup": "Ist eine Gruppe",
   "settings_conflict_field_isCustom": "Benutzerdefiniert",
   "settings_conflict_field_isDefault": "Standard",
   "settings_conflict_field_isDone": "Erledigt",

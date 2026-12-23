@@ -81,5 +81,13 @@ extension RungsFromV454 on AppDatabase {
     // #6045 and #6048 claim 463 and #6018 464.
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
+
+    // v470 (issue #5692): species.is_group, whether an entry stands for a
+    // kind of animal rather than one species. Not null, default false, no
+    // backfill, re-asserted in beforeOpen. The floor moves to 470: an older
+    // reader would drop the flag and later publish it as false. Numbered
+    // 470: open PRs claim up to 469.
+    if (from < 470) await _assertSpeciesGroupColumn();
+    if (from < 470) await reportProgress();
   }
 }

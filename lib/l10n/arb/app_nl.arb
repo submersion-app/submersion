@@ -8609,6 +8609,7 @@
   "settings_conflict_field_intervalHours": "Interval in uren",
   "settings_conflict_field_isArchived": "Gearchiveerd",
   "settings_conflict_field_isBuiltIn": "Ingebouwd",
+  "settings_conflict_field_isGroup": "Is een groep",
   "settings_conflict_field_isCustom": "Aangepast",
   "settings_conflict_field_isDefault": "Standaard",
   "settings_conflict_field_isDone": "Klaar",

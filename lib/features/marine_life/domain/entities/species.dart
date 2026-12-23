@@ -14,6 +14,11 @@ class Species extends Equatable {
   final String? photoPath;
   final bool isBuiltIn;
 
+  /// Whether this entry stands for a kind of animal ("Turtle") rather than
+  /// one species (issue #5692). A group has no scientific name and is left
+  /// out of species counts.
+  final bool isGroup;
+
   const Species({
     required this.id,
     required this.commonName,
@@ -23,6 +28,7 @@ class Species extends Equatable {
     this.description,
     this.photoPath,
     this.isBuiltIn = false,
+    this.isGroup = false,
   });
 
   /// Display name with scientific name if available
@@ -42,6 +48,7 @@ class Species extends Equatable {
     String? description,
     String? photoPath,
     bool? isBuiltIn,
+    bool? isGroup,
   }) {
     return Species(
       id: id ?? this.id,
@@ -52,6 +59,7 @@ class Species extends Equatable {
       description: description ?? this.description,
       photoPath: photoPath ?? this.photoPath,
       isBuiltIn: isBuiltIn ?? this.isBuiltIn,
+      isGroup: isGroup ?? this.isGroup,
     );
   }
 
@@ -65,6 +73,7 @@ class Species extends Equatable {
     description,
     photoPath,
     isBuiltIn,
+    isGroup,
   ];
 }
 

@@ -8326,6 +8326,7 @@
   "settings_conflict_field_intervalHours": "Időköz órákban",
   "settings_conflict_field_isArchived": "Archivált",
   "settings_conflict_field_isBuiltIn": "Beépített",
+  "settings_conflict_field_isGroup": "Csoport",
   "settings_conflict_field_isCustom": "Egyéni",
   "settings_conflict_field_isDefault": "Alapértelmezett",
   "settings_conflict_field_isDone": "Kész",

@@ -28452,6 +28452,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => '組み込み';
 
   @override
+  String get settings_conflict_field_isGroup => 'グループ';
+
+  @override
   String get settings_conflict_field_isCustom => 'カスタム';
 
   @override

@@ -8609,6 +8609,7 @@
   "settings_conflict_field_intervalHours": "الفاصل بالساعات",
   "settings_conflict_field_isArchived": "مؤرشف",
   "settings_conflict_field_isBuiltIn": "مدمج",
+  "settings_conflict_field_isGroup": "مجموعة",
   "settings_conflict_field_isCustom": "مخصص",
   "settings_conflict_field_isDefault": "افتراضي",
   "settings_conflict_field_isDone": "تم",

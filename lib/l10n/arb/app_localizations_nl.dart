@@ -29556,6 +29556,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'Ingebouwd';
 
   @override
+  String get settings_conflict_field_isGroup => 'Is een groep';
+
+  @override
   String get settings_conflict_field_isCustom => 'Aangepast';
 
   @override

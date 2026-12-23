@@ -62,6 +62,7 @@ class _RecordingRepository extends Fake implements SpeciesRepository {
     required SpeciesCategory category,
     String? taxonomyClass,
     String? description,
+    bool isGroup = false,
   }) async {
     created.add({
       'commonName': commonName,

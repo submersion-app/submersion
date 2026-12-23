@@ -35,6 +35,7 @@ class _Species extends SpeciesRepository {
     required SpeciesCategory category,
     String? taxonomyClass,
     String? description,
+    bool isGroup = false,
   }) async {
     final s = Species(
       id: 'new-${created.length}',

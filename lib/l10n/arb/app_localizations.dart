@@ -46516,6 +46516,12 @@ abstract class AppLocalizations {
   /// **'Built in'**
   String get settings_conflict_field_isBuiltIn;
 
+  /// No description provided for @settings_conflict_field_isGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Is a group'**
+  String get settings_conflict_field_isGroup;
+
   /// No description provided for @settings_conflict_field_isCustom.
   ///
   /// In en, this message translates to:

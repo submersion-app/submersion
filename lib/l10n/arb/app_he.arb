@@ -8613,6 +8613,7 @@
   "settings_conflict_field_intervalHours": "מרווח בשעות",
   "settings_conflict_field_isArchived": "בארכיון",
   "settings_conflict_field_isBuiltIn": "מובנה",
+  "settings_conflict_field_isGroup": "קבוצה",
   "settings_conflict_field_isCustom": "מותאם",
   "settings_conflict_field_isDefault": "ברירת מחדל",
   "settings_conflict_field_isDone": "בוצע",

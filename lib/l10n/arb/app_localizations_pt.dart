@@ -29718,6 +29718,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'Integrado';
 
   @override
+  String get settings_conflict_field_isGroup => 'É um grupo';
+
+  @override
   String get settings_conflict_field_isCustom => 'Personalizado';
 
   @override

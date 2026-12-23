@@ -29599,6 +29599,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'Beépített';
 
   @override
+  String get settings_conflict_field_isGroup => 'Csoport';
+
+  @override
   String get settings_conflict_field_isCustom => 'Egyéni';
 
   @override

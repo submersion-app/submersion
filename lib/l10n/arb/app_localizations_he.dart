@@ -29032,6 +29032,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'מובנה';
 
   @override
+  String get settings_conflict_field_isGroup => 'קבוצה';
+
+  @override
   String get settings_conflict_field_isCustom => 'מותאם';
 
   @override

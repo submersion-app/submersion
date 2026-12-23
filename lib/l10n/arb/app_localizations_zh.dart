@@ -28026,6 +28026,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => '内置';
 
   @override
+  String get settings_conflict_field_isGroup => '是类群';
+
+  @override
   String get settings_conflict_field_isCustom => '自定义';
 
   @override

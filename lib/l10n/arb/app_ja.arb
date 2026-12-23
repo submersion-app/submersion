@@ -8675,6 +8675,7 @@
   "settings_conflict_field_intervalHours": "間隔（時間）",
   "settings_conflict_field_isArchived": "アーカイブ済み",
   "settings_conflict_field_isBuiltIn": "組み込み",
+  "settings_conflict_field_isGroup": "グループ",
   "settings_conflict_field_isCustom": "カスタム",
   "settings_conflict_field_isDefault": "デフォルト",
   "settings_conflict_field_isDone": "完了",

@@ -30162,6 +30162,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'مدمج';
 
   @override
+  String get settings_conflict_field_isGroup => 'مجموعة';
+
+  @override
   String get settings_conflict_field_isCustom => 'مخصص';
 
   @override

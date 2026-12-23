@@ -8761,6 +8761,7 @@
   "settings_conflict_field_intervalHours": "间隔（小时）",
   "settings_conflict_field_isArchived": "已归档",
   "settings_conflict_field_isBuiltIn": "内置",
+  "settings_conflict_field_isGroup": "是类群",
   "settings_conflict_field_isCustom": "自定义",
   "settings_conflict_field_isDefault": "默认",
   "settings_conflict_field_isDone": "已完成",

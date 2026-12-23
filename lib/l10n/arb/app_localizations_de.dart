@@ -29683,6 +29683,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'Integriert';
 
   @override
+  String get settings_conflict_field_isGroup => 'Ist eine Gruppe';
+
+  @override
   String get settings_conflict_field_isCustom => 'Benutzerdefiniert';
 
   @override
