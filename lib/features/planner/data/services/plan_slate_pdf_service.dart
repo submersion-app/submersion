@@ -47,6 +47,7 @@ class PlanSlateLabels {
   /// What a back gas's Min gas cell says when the cylinder has no size
   /// (#3603).
   final String noVolume;
+  final String gasLimitsNoStartPressure;
   final String base;
 
   /// The heading of the plan's notes (#3533), and its table's column for
@@ -80,6 +81,15 @@ class PlanSlateLabels {
   final String Function(String reading) usedReading;
   final String Function(String reading) endReading;
   final String Function(String reading) problemSolvingReading;
+  final String Function(String minutes, String depth) bailoutWorstCase;
+  final String Function(String minutes) bailoutTts;
+  final String Function(String liters) bailoutRequired;
+  final String Function(String usable, String total) bailoutUsableOfTotal;
+  final String bailoutInsufficient;
+  final String bailoutSchedule;
+  final String Function(String depth) decoZoneFrom;
+  final String ppO2;
+  final String end;
   final String cylinderStart;
   final String cylinderUsed;
   final String cylinderEnd;
@@ -101,6 +111,7 @@ class PlanSlateLabels {
     required this.noTurnRule,
     required this.noStartPressure,
     required this.noVolume,
+    this.gasLimitsNoStartPressure = 'Turn and min gas need a start pressure',
     required this.base,
     required this.notes,
     required this.note,
@@ -115,6 +126,15 @@ class PlanSlateLabels {
     this.usedReading = _planSlateEnglishUsedReading,
     this.endReading = _planSlateEnglishEndReading,
     this.problemSolvingReading = _planSlateEnglishProblemSolvingReading,
+    this.bailoutWorstCase = _planSlateEnglishBailoutWorstCase,
+    this.bailoutTts = _planSlateEnglishBailoutTts,
+    this.bailoutRequired = _planSlateEnglishBailoutRequired,
+    this.bailoutUsableOfTotal = _planSlateEnglishBailoutUsableOfTotal,
+    this.bailoutInsufficient = 'Bailout gas insufficient for the worst case',
+    this.bailoutSchedule = 'Schedule from the worst case',
+    this.decoZoneFrom = _planSlateEnglishDecoZoneFrom,
+    this.ppO2 = 'PO2',
+    this.end = 'END',
     this.cylinderStart = 'Start',
     this.cylinderUsed = 'Used',
     this.cylinderEnd = 'End',
@@ -151,6 +171,20 @@ String _planSlateEnglishEndReading(String reading) => 'end: $reading';
 
 String _planSlateEnglishProblemSolvingReading(String reading) =>
     'problem solving: $reading';
+
+String _planSlateEnglishBailoutWorstCase(String minutes, String depth) =>
+    'Worst case at $minutes · $depth';
+
+String _planSlateEnglishBailoutTts(String minutes) => "Bailout TTS $minutes'";
+
+String _planSlateEnglishBailoutRequired(String liters) => 'Required $liters';
+
+String _planSlateEnglishBailoutUsableOfTotal(String usable, String total) =>
+    'Usable $usable (total $total)';
+
+String _planSlateEnglishDecoZoneFrom(String depth) => 'Deco zone from $depth';
+
+String planSlatePdfSafeMinuteMarks(String value) => value.replaceAll('′', "'");
 
 /// The embedded PDF fonts do not consistently contain the Unicode subscript
 /// used by the app's localized oxygen role, so keep this one safety-critical
@@ -386,16 +420,7 @@ class PlanSlatePdfService {
               pw.SizedBox(height: 10),
               section(
                 labels.bailout,
-                pw.Text(
-                  planSlateBailoutLine(bailout, units, labels),
-                  style: pw.TextStyle(
-                    fontSize: 10,
-                    fontWeight: bailout.gasGap == null
-                        ? null
-                        : pw.FontWeight.bold,
-                    color: bailout.gasGap == null ? null : PdfColors.red900,
-                  ),
-                ),
+                _graphicBailoutSection(bailout, units, labels),
               ),
             ],
             if (deviations.isNotEmpty || lostGas.isNotEmpty) ...[
@@ -496,18 +521,10 @@ class PlanSlatePdfService {
           _runtimeTable(lost.outcome, units, labels, graphic: false),
         ),
     ];
-    final contingencyRows = <pw.Widget>[
-      for (var i = 0; i < contingencySections.length; i += 2)
-        pw.Padding(
-          padding: const pw.EdgeInsets.only(bottom: 6),
-          child: i + 1 < contingencySections.length
-              ? _printablePair(
-                  contingencySections[i],
-                  contingencySections[i + 1],
-                )
-              : contingencySections[i],
-        ),
-    ];
+    final contingencyRow = pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: 6),
+      child: _printableRow(contingencySections),
+    );
 
     return [
       _header(
@@ -573,7 +590,7 @@ class PlanSlatePdfService {
       if (contingencySections.isNotEmpty) ...[
         pw.SizedBox(height: 10),
         _sectionTitle(labels.contingencies),
-        ...contingencyRows,
+        contingencyRow,
       ],
       if (rangeTable != null && !rangeTable.isEmpty && settings.isNotEmpty) ...[
         pw.SizedBox(height: 10),
@@ -606,12 +623,16 @@ class PlanSlatePdfService {
     children: [_sectionTitle(title), body],
   );
 
-  pw.Widget _printablePair(pw.Widget left, pw.Widget right) => pw.Row(
+  pw.Widget _printablePair(pw.Widget left, pw.Widget right) =>
+      _printableRow([left, right]);
+
+  pw.Widget _printableRow(List<pw.Widget> columns) => pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
-      pw.Flexible(fit: pw.FlexFit.loose, child: left),
-      pw.SizedBox(width: 12),
-      pw.Flexible(fit: pw.FlexFit.loose, child: right),
+      for (var i = 0; i < columns.length; i++) ...[
+        if (i > 0) pw.SizedBox(width: 12),
+        pw.Flexible(fit: pw.FlexFit.loose, child: columns[i]),
+      ],
     ],
   );
 
@@ -761,12 +782,121 @@ class PlanSlatePdfService {
     UnitFormatter units,
     PlanSlateLabels labels,
   ) {
-    String tankLabel(String tankId) {
-      final tank = plan.tanks.where((t) => t.id == tankId).firstOrNull;
-      if (tank == null) return '--';
-      return tank.name ?? labels.gasName(tank.gasMix);
+    return _graphicGasRows(
+      outcome.tankUsages,
+      tankFor: (tankId) =>
+          plan.tanks.where((tank) => tank.id == tankId).firstOrNull,
+      units: units,
+      labels: labels,
+    );
+  }
+
+  pw.Widget _graphicBailoutSection(
+    BailoutOutcome bailout,
+    UnitFormatter units,
+    PlanSlateLabels labels,
+  ) {
+    if (bailout.gasGap case final gap?) {
+      return pw.Text(
+        labels.noEligibleBailoutGas(
+          units.formatDepthCeil(gap.depthMeters, decimals: 0),
+          units.formatDepthFloor(gap.deepestModMeters, decimals: 0),
+        ),
+        style: const pw.TextStyle(
+          fontSize: 10,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.red900,
+        ),
+      );
     }
 
+    final minutes = bailoutScheduleMinutes(bailout);
+    final worst = bailout.worstCase;
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          labels.bailoutWorstCase(
+            '${minutes.ascentStart}',
+            units.formatDepth(worst.depthMeters, decimals: 0),
+          ),
+          style: const pw.TextStyle(fontSize: 9),
+        ),
+        pw.SizedBox(height: 3),
+        pw.Text(
+          labels.bailoutTts('${minutes.tts}'),
+          style: const pw.TextStyle(fontSize: 9),
+        ),
+        if (bailout.decoZoneEntryMeters case final depth?) ...[
+          pw.SizedBox(height: 3),
+          pw.Text(
+            labels.decoZoneFrom(units.formatDepth(depth, decimals: 0)),
+            style: const pw.TextStyle(fontSize: 9),
+          ),
+        ],
+        pw.SizedBox(height: 5),
+        pw.Wrap(
+          spacing: 16,
+          runSpacing: 2,
+          children: [
+            pw.Text(
+              labels.bailoutRequired(units.formatVolume(worst.litersRequired)),
+              style: pw.TextStyle(
+                fontSize: 9,
+                fontWeight: pw.FontWeight.bold,
+                color: bailout.sufficient ? null : PdfColors.red900,
+              ),
+            ),
+            pw.Text(
+              labels.bailoutUsableOfTotal(
+                units.formatVolume(bailout.usableLiters),
+                units.formatVolume(bailout.availableLiters),
+              ),
+              style: const pw.TextStyle(fontSize: 9),
+            ),
+          ],
+        ),
+        if (!bailout.sufficient) ...[
+          pw.SizedBox(height: 4),
+          pw.Text(
+            labels.bailoutInsufficient,
+            style: const pw.TextStyle(
+              fontSize: 8,
+              color: PdfColors.red900,
+              fontWeight: pw.FontWeight.bold,
+            ),
+          ),
+        ],
+        if (bailout.bailoutTankUsages.isNotEmpty) ...[
+          pw.SizedBox(height: 7),
+          _graphicGasRows(
+            bailout.bailoutTankUsages,
+            tankFor: (tankId) => bailout.bailoutTanks
+                .where((tank) => tank.id == tankId)
+                .firstOrNull,
+            units: units,
+            labels: labels,
+          ),
+        ],
+        if (bailout.worstCaseRows.isNotEmpty) ...[
+          pw.SizedBox(height: 9),
+          pw.Text(
+            labels.bailoutSchedule,
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+          ),
+          pw.SizedBox(height: 3),
+          _graphicBailoutSchedule(bailout.worstCaseRows, units, labels),
+        ],
+      ],
+    );
+  }
+
+  pw.Widget _graphicGasRows(
+    Iterable<PlanTankUsage> usages, {
+    required DiveTank? Function(String tankId) tankFor,
+    required UnitFormatter units,
+    required PlanSlateLabels labels,
+  }) {
     String reading(double? liters, double? bar) {
       final volume = liters == null
           ? '--'
@@ -790,7 +920,7 @@ class PlanSlatePdfService {
         horizontalRadius: 3,
         verticalRadius: 3,
         child: pw.SizedBox(
-          height: 7,
+          height: 4,
           child: pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.stretch,
             children: [
@@ -812,27 +942,31 @@ class PlanSlatePdfService {
       );
     }
 
-    pw.Widget limitText(PlanTankUsage usage) {
-      final parts = <String>[
+    List<String> limitParts(PlanTankUsage usage) {
+      if (usage.turnPressureGap == PlanGasLimitGap.noStartPressure &&
+          usage.minGasGap == PlanGasLimitGap.noStartPressure) {
+        return [labels.gasLimitsNoStartPressure];
+      }
+      return [
         if (usage.turnPressureBar != null)
-          '${labels.turnAt}: ${units.formatPressure(usage.turnPressureBar)}',
+          '${labels.turnAt}: ${units.formatPressure(usage.turnPressureBar)}'
+        else if (usage.turnPressureGap == PlanGasLimitGap.noTurnRule)
+          labels.noTurnRule
+        else if (usage.turnPressureGap == PlanGasLimitGap.noStartPressure)
+          labels.noStartPressure,
         if (usage.minGasBar != null)
-          '${labels.minGas}: ${units.formatPressure(usage.minGasBar)}',
-        if (usage.turnPressureBar == null && usage.turnPressureGap != null)
-          planSlateGasLimitCell(null, usage.turnPressureGap, units, labels),
-        if (usage.minGasBar == null && usage.minGasGap != null)
-          planSlateGasLimitCell(null, usage.minGasGap, units, labels),
+          '${labels.minGas}: ${units.formatPressure(usage.minGasBar)}'
+        else if (usage.minGasGap == PlanGasLimitGap.noStartPressure)
+          labels.noStartPressure
+        else if (usage.minGasGap == PlanGasLimitGap.noVolume)
+          labels.noVolume,
       ];
-      return pw.Text(
-        parts.join(' · '),
-        style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey700),
-      );
     }
 
     return pw.Column(
       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
-        for (final usage in outcome.tankUsages)
+        for (final usage in usages)
           pw.Container(
             margin: const pw.EdgeInsets.only(bottom: 8),
             padding: const pw.EdgeInsets.fromLTRB(8, 7, 8, 7),
@@ -844,30 +978,17 @@ class PlanSlatePdfService {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.stretch,
               children: [
-                pw.Row(
-                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-                  children: [
-                    pw.Text(
-                      tankLabel(usage.tankId),
-                      style: const pw.TextStyle(
-                        fontSize: 10,
-                        fontWeight: pw.FontWeight.bold,
-                      ),
-                    ),
-                    pw.Text(
-                      labels.gasName(
-                        plan.tanks
-                                .where((tank) => tank.id == usage.tankId)
-                                .firstOrNull
-                                ?.gasMix ??
-                            const GasMix(o2: 21),
-                      ),
-                      style: const pw.TextStyle(
-                        fontSize: 8,
-                        color: PdfColors.grey700,
-                      ),
-                    ),
-                  ],
+                pw.Text(
+                  () {
+                    final tank = tankFor(usage.tankId);
+                    return tank == null
+                        ? '--'
+                        : (tank.name ?? labels.gasName(tank.gasMix));
+                  }(),
+                  style: const pw.TextStyle(
+                    fontSize: 10,
+                    fontWeight: pw.FontWeight.bold,
+                  ),
                 ),
                 pw.SizedBox(height: 5),
                 bar(usage),
@@ -904,8 +1025,81 @@ class PlanSlatePdfService {
                       ),
                   ],
                 ),
-                pw.SizedBox(height: 3),
-                limitText(usage),
+                if (limitParts(usage).isNotEmpty) ...[
+                  pw.SizedBox(height: 3),
+                  pw.Text(
+                    limitParts(usage).join(' · '),
+                    style: const pw.TextStyle(
+                      fontSize: 7,
+                      color: PdfColors.grey700,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  pw.Widget _graphicBailoutSchedule(
+    List<PlanScheduleRow> rows,
+    UnitFormatter units,
+    PlanSlateLabels labels,
+  ) {
+    pw.Widget cell(String text, {bool header = false, int flex = 1}) =>
+        pw.Expanded(
+          flex: flex,
+          child: pw.Text(
+            text,
+            style: pw.TextStyle(
+              fontSize: 7,
+              fontWeight: header ? pw.FontWeight.bold : null,
+              color: header ? PdfColors.grey700 : null,
+            ),
+          ),
+        );
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        pw.Row(
+          children: [
+            pw.SizedBox(width: 12),
+            cell(labels.depth, header: true),
+            cell(labels.duration, header: true),
+            cell(labels.runtime, header: true),
+            cell(labels.gas, header: true, flex: 2),
+            cell(labels.ppO2, header: true),
+            cell(labels.end, header: true),
+          ],
+        ),
+        for (final line in scheduleLines(rows))
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(vertical: 2),
+            child: pw.Row(
+              children: [
+                pw.SizedBox(
+                  width: 12,
+                  child: pw.Text(
+                    _pdfGlyph(line.row.kind),
+                    style: const pw.TextStyle(fontSize: 7),
+                  ),
+                ),
+                cell(units.formatDepth(line.row.depthMeters, decimals: 0)),
+                cell(line.durationLabel("'")),
+                cell("${line.runtimeMinutes}'"),
+                cell(
+                  labels.gasName(
+                    GasMix(
+                      o2: line.row.gasFO2 * 100,
+                      he: line.row.gasFHe * 100,
+                    ),
+                  ),
+                  flex: 2,
+                ),
+                cell(line.row.ppO2.toStringAsFixed(2)),
+                cell(units.formatDepth(line.row.endMeters, decimals: 0)),
               ],
             ),
           ),
