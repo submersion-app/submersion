@@ -35,6 +35,17 @@ final colorEncoderProvider = Provider.autoDispose<ColorEncoder?>((ref) {
   return colorEncoderForThisPlatform();
 });
 
+/// The encoder for a share that needs one now. On Linux an ffmpeg installed
+/// since the last look, which only a page watching [colorEncoderProvider]
+/// repeats, is looked for before the answer is that there is none.
+Future<ColorEncoder?> _encoderForShare(WidgetRef ref) async {
+  final known = ref.read(colorEncoderProvider);
+  if (known != null || !ref.read(isLinuxPlatformProvider)) return known;
+  await ref.read(ffmpegProbeProvider)();
+  ref.invalidate(colorEncoderProvider);
+  return ref.read(colorEncoderProvider);
+}
+
 /// Where a share is in re-encoding its corrected videos: the [index]th of
 /// [total] (1-based), [fraction] of the way through, or null while its
 /// correction is still being worked out.
@@ -132,6 +143,7 @@ Future<SharePreparation> _prepare(
   final files = <XFile>[];
   final failed = <MediaItem>[];
   var index = 0;
+  Future<ColorEncoder?>? encoderLook;
 
   Future<SharePreparation> abandon(SharePreparation outcome) async {
     await deleteShareCopies(written);
@@ -197,7 +209,7 @@ Future<SharePreparation> _prepare(
       if (original != null) files.add(original);
       continue;
     }
-    final encoder = ref.read(colorEncoderProvider);
+    final encoder = await (encoderLook ??= _encoderForShare(ref));
     if (encoder == null) {
       failed.add(item);
       continue;

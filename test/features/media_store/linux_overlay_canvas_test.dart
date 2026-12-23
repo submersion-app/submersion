@@ -83,6 +83,37 @@ void main() {
     expect(overlayAreaOf(overlay, width: 25, height: 60)!.width, 14);
   });
 
+  test('an overlay is brought from displayed to stored pixels', () {
+    final overlay = OverlayTimeline(
+      sprites: [sprite(1, white)],
+      placements: [
+        placed(
+          1,
+          {
+            0: const OverlayRect(1500, 100, 400, 200),
+            500: const OverlayRect(0, 100, 400, 200),
+          },
+          startMs: 10,
+          endMs: 900,
+        ),
+      ],
+    );
+    const shown = (width: 1920, height: 1080);
+    final fitted = overlayFittedTo(overlay, shown, (width: 1440, height: 1080));
+    expect(fitted.sprites, overlay.sprites);
+    final placement = fitted.placements.single;
+    expect((placement.startMs, placement.endMs), (10, 900));
+    expect(placement.keys.map((k) => k.rect), const [
+      OverlayRect(1125, 100, 300, 200),
+      OverlayRect(0, 100, 300, 200),
+    ]);
+    // A pixel left out to make a side even is not a stretch.
+    expect(
+      overlayFittedTo(overlay, shown, (width: 1918, height: 1080)),
+      same(overlay),
+    );
+  });
+
   test('an overlay outside the frame, or of nothing, has no area', () {
     for (final placements in [
       <OverlayPlacement>[],

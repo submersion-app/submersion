@@ -36,6 +36,26 @@ int linuxCopyBitrate(LinuxSourceInfo info, ({int width, int height}) size) {
   return math.min(rate, math.max(rate * to ~/ from, floor));
 }
 
+/// The track matrix (nine 16.16 values) that shows a stored frame of [size]
+/// turned [degrees] counterclockwise, moved back to where it starts at the
+/// corner; null for no turn.
+List<int>? linuxTurnMatrix(int degrees, ({int width, int height}) size) {
+  final (width: w, height: h) = size;
+  final turn = switch (degrees) {
+    90 => (a: 0, b: -1, c: 1, d: 0, x: 0, y: w),
+    -90 => (a: 0, b: 1, c: -1, d: 0, x: h, y: 0),
+    180 => (a: -1, b: 0, c: 0, d: -1, x: w, y: h),
+    _ => null,
+  };
+  if (turn == null) return null;
+  const one = 0x10000;
+  return [
+    ...[turn.a * one, turn.b * one, 0],
+    ...[turn.c * one, turn.d * one, 0],
+    ...[turn.x * one, turn.y * one, 0x40000000],
+  ];
+}
+
 /// The options that write every frame at its own time, for the ffmpeg whose
 /// `-h long` is [longHelp]. Left out, ffmpeg before 7 resamples an MP4 to a
 /// constant rate, doubling and dropping frames. 5.1 renamed the option, and
@@ -77,6 +97,11 @@ List<String> linuxColorArguments({
     '-y',
     '-copyts',
     '-noautorotate',
+    // -copyts would keep a late clock in the copy, as an empty start.
+    if (info.clockStartUs != 0) ...[
+      '-itsoffset',
+      (-info.clockStartUs / 1000000).toStringAsFixed(6),
+    ],
     ...['-i', source],
     ..._rawInput(
       LinuxColorTables.haldFile,
@@ -106,7 +131,7 @@ List<String> linuxColorArguments({
     ...['-maxrate', '${bitrate * 3 ~/ 2}'],
     ...['-bufsize', '${bitrate * 2}'],
     ...['-color_primaries', info.primaries],
-    ...['-color_trc', info.trc],
+    ...['-color_trc', _curveOption(info.trc)],
     ...['-colorspace', info.matrix],
     ...['-color_range', 'tv'],
     ...['-enc_time_base', '1:${info.timescale}'],
@@ -128,6 +153,15 @@ List<String> linuxColorArguments({
     output,
   ];
 }
+
+/// The name `-color_trc` has for the curve ffprobe calls [trc]. Ubuntu's
+/// ffmpeg (4.4, 6.1) knows these two by their gamma only, unlike its own
+/// `setparams` filter; later ones take both names.
+String _curveOption(String trc) => switch (trc) {
+  'bt470m' => 'gamma22',
+  'bt470bg' => 'gamma28',
+  _ => trc,
+};
 
 List<String> _rawInput(
   String name, {

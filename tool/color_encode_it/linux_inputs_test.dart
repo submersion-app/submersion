@@ -125,6 +125,8 @@ void main() {
   test('a cover picture is not taken for the video', () async {
     final cover = await make('cover.png', [
       ...['-f', 'lavfi', '-i', 'color=red:s=64x64', '-frames:v', '1'],
+      // One file, whatever the "%" in the folder's name.
+      ...['-update', '1'],
     ]);
     final source = await make('cover.mp4', [
       ...['-i', cover.path],
@@ -135,6 +137,94 @@ void main() {
     ]);
     final copy = await streams(await encode(source));
     expect(copy.map((s) => (s['codec_name'], s['width'])), [('h264', 320)]);
+  });
+
+  test('a clip with the old PAL curve keeps its tags', () async {
+    final source = await make('pal.mp4', [
+      ...picture,
+      ...['-vf', 'setparams=color_trc=bt470bg:color_primaries=bt470bg'],
+      ...h264,
+      ...['-color_trc', 'gamma28', '-color_primaries', 'bt470bg'],
+    ]);
+    expect((await streams(source)).first['color_transfer'], 'bt470bg');
+    final copy = (await streams(await encode(source))).first;
+    expect(copy['color_transfer'], 'bt470bg');
+    expect(copy['color_primaries'], 'bt470bg');
+  });
+
+  test('a Matroska clip cut from a longer one starts at zero', () async {
+    final source = await make('cut.mkv', [
+      ...picture,
+      ...tone,
+      ...h264,
+      ...['-c:a', 'aac', '-output_ts_offset', '5'],
+    ]);
+    final want = await times(source, 'v:0');
+    expect(want.first, greaterThan(4.9));
+    final got = await times(await encode(source), 'v:0');
+    expect(got, hasLength(want.length));
+    expect(got.first, lessThan(0.1));
+    expect(got.last - got.first, closeTo(want.last - want.first, 0.002));
+  });
+
+  test('a turned Matroska clip stays turned', () async {
+    final plain = await make('plain.mp4', [...picture, ...h264]);
+    for (final degrees in [90, -90, 180]) {
+      final turn = await turnArguments(ffmpeg, degrees);
+      final source = await make('turned$degrees.mkv', [
+        ...turn.input,
+        ...['-i', plain.path, '-c', 'copy'],
+        ...turn.output,
+      ]);
+      Future<int> rotation(File file) async => parseLinuxSourceInfo(
+        jsonEncode({'streams': await streams(file)}),
+      )!.rotation;
+      if (await rotation(source) == 0) {
+        markTestSkipped('this ffmpeg writes no rotation to Matroska');
+        return;
+      }
+      expect(await rotation(await encode(source)), degrees);
+    }
+  });
+
+  test('an overlay sits right on a clip with oblong pixels', () async {
+    // Shown 1920 wide, stored 1440: a camcorder's 16:9.
+    final source = await make('oblong.mp4', [
+      ...['-f', 'lavfi', '-i', 'color=c=0x808080:s=1440x1080:d=1:r=10'],
+      ...['-vf', 'setsar=4/3'],
+      ...h264,
+    ]);
+    final shown = (await readMp4DisplaySize(source))!;
+    expect((shown.width, shown.height), (1920, 1080));
+    final sprite = File(p.join(dir.path, whiteSprite));
+    await solidPng(ffmpeg, sprite, 'white');
+    final copy = await encode(
+      source,
+      overlay: OverlayTimeline(
+        sprites: [
+          OverlaySprite(
+            id: 1,
+            path: sprite.path,
+            width: spriteSize,
+            height: spriteSize,
+          ),
+        ],
+        placements: [
+          OverlayPlacement(
+            spriteId: 1,
+            startMs: 0,
+            endMs: 1000,
+            keys: const [OverlayKeyframe(0, OverlayRect(1600, 0, 320, 200))],
+          ),
+        ],
+      ),
+    );
+    Future<int> luma(int x) async =>
+        (await lumaAt(ffmpeg, ffprobe, copy, 0.5, x, 100, tenBit: false)).luma;
+    // In stored pixels it runs from 1200 to 1440.
+    expect(await luma(1220), closeTo(235, 4));
+    expect(await luma(1420), closeTo(235, 4));
+    expect(await luma(1180), inInclusiveRange(100, 200));
   });
 
   test('the copy is about the size of its source', () async {

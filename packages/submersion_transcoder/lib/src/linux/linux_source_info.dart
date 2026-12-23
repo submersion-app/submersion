@@ -33,10 +33,12 @@ class LinuxSourceInfo {
     required this.matrix,
     required this.videoBitrate,
     required this.startMs,
+    this.clockStartUs = 0,
     required this.durationMs,
     required this.timescale,
     required this.audio,
     required this.lostAllAudio,
+    this.rotation = 0,
   });
 
   /// ffmpeg's stream index of the video.
@@ -64,12 +66,21 @@ class LinuxSourceInfo {
   final int startMs;
   final int durationMs;
 
+  /// What the file's clock says when the clip starts, in microseconds. Zero
+  /// for MP4, whose clock is the clip's own; a Matroska file cut from a
+  /// longer one may go on counting from there, and players show it from zero.
+  final int clockStartUs;
+
   /// Ticks a second for the copy's frame times.
   final int timescale;
   final List<LinuxAudioTrack> audio;
 
   /// The clip has sound, and ffmpeg can read none of it.
   final bool lostAllAudio;
+
+  /// The quarter turns the video is shown with, in degrees counterclockwise:
+  /// 0, 90, 180 or -90.
+  final int rotation;
 
   /// H.264 stays H.264; ten-bit H.264, which few players show, and every
   /// other codec become HEVC, as on the other platforms.
@@ -137,6 +148,10 @@ LinuxSourceInfo? parseLinuxSourceInfo(String json) {
           channels: s['channels'] is int ? s['channels'] as int : 2,
         ),
   ];
+  // MP4 and QuickTime name themselves "mov,mp4,m4a,3gp,3g2,mj2".
+  final clockStartUs = '${container['format_name']}'.contains('mp4')
+      ? 0
+      : _microseconds(container['start_time']) ?? 0;
   return LinuxSourceInfo(
     videoIndex: index,
     width: width,
@@ -154,7 +169,11 @@ LinuxSourceInfo? parseLinuxSourceInfo(String json) {
     matrix: _known(space, _matrices, hdr ? 'bt2020nc' : 'bt709'),
     videoBitrate:
         _positive(video['bit_rate']) ?? _positive(container['bit_rate']) ?? 0,
-    startMs: _milliseconds(video['start_time']) ?? 0,
+    startMs:
+        (((_microseconds(video['start_time']) ?? clockStartUs) - clockStartUs) /
+                1000)
+            .round(),
+    clockStartUs: clockStartUs,
     durationMs:
         _milliseconds(video['duration']) ??
         _milliseconds(container['duration']) ??
@@ -162,6 +181,7 @@ LinuxSourceInfo? parseLinuxSourceInfo(String json) {
     timescale: _timescale(video['time_base']),
     audio: audio,
     lostAllAudio: sound.isNotEmpty && audio.isEmpty,
+    rotation: _rotation(video),
   );
 }
 
@@ -239,9 +259,25 @@ int? _positive(Object? value) {
   return n == null || n <= 0 ? null : n;
 }
 
-int? _milliseconds(Object? seconds) {
+int? _microseconds(Object? seconds) {
   final s = double.tryParse('$seconds');
-  return s == null || !s.isFinite ? null : (s * 1000).round();
+  return s == null || !s.isFinite ? null : (s * 1000000).round();
+}
+
+int? _milliseconds(Object? seconds) => switch (_microseconds(seconds)) {
+  final us? => (us / 1000).round(),
+  null => null,
+};
+
+int _rotation(Map<String, dynamic> video) {
+  final degrees = _maps(video['side_data_list'])
+      .map((side) => double.tryParse('${side['rotation']}'))
+      .whereType<double>()
+      .where((d) => d.isFinite)
+      .firstOrNull;
+  if (degrees == null || degrees % 90 != 0) return 0;
+  final turned = degrees.round() % 360;
+  return turned == 270 ? -90 : turned;
 }
 
 /// The source's own ticks where they are fine enough to hold any frame time

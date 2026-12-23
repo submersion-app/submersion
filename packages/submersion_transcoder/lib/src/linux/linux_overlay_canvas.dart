@@ -40,6 +40,41 @@ OverlayArea? overlayAreaOf(
   return w <= 0 || h <= 0 ? null : (left: x, top: y, width: w, height: h);
 }
 
+/// [overlay], laid out on a frame shown at [from], for one of [to]: a clip
+/// whose pixels are not square is stored narrower or wider than it is shown.
+/// Left as it is when the two differ only by what makes a side even.
+OverlayTimeline overlayFittedTo(
+  OverlayTimeline overlay,
+  ({int width, int height}) from,
+  ({int width, int height}) to,
+) {
+  if ((from.width - to.width).abs() <= 2 &&
+      (from.height - to.height).abs() <= 2) {
+    return overlay;
+  }
+  final across = to.width / from.width, down = to.height / from.height;
+  OverlayRect fit(OverlayRect r) => OverlayRect(
+    r.left * across,
+    r.top * down,
+    r.width * across,
+    r.height * down,
+  );
+  return OverlayTimeline(
+    sprites: overlay.sprites,
+    placements: [
+      for (final p in overlay.placements)
+        OverlayPlacement(
+          spriteId: p.spriteId,
+          startMs: p.startMs,
+          endMs: p.endMs,
+          keys: [
+            for (final k in p.keys) OverlayKeyframe(k.timeMs, fit(k.rect)),
+          ],
+        ),
+    ],
+  );
+}
+
 /// Whether anything in [overlay] moves or changes size while it is shown.
 bool overlayMoves(OverlayTimeline overlay) => overlay.placements.any(
   (p) => p.keys.any((key) => key.rect != p.keys.first.rect),

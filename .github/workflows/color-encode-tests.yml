@@ -121,6 +121,7 @@ jobs:
       # The distribution's own, which is what the encoder has to work with.
       - name: Install ffmpeg
         run: |
+          sudo python3 scripts/ci/apt_mirror.py
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version | head -1

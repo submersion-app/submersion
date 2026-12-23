@@ -61,7 +61,7 @@ class LinuxFfmpegColorEncoder implements ColorEncoder {
     final tmp = File('${output.path}.tmp');
     Directory? work;
     try {
-      final recording = await readMp4RecordingInfo(source);
+      final kept = await readMp4RecordingInfo(source);
       final info = await _or(cancel, _probe(source));
       final hdr10 = info.transfer == SignalTransfer.pq
           ? await _or(cancel, _hdr10(source, info))
@@ -74,8 +74,31 @@ class LinuxFfmpegColorEncoder implements ColorEncoder {
 
       work = await Directory.systemTemp.createTemp('colour_encode');
       final size = linuxStoredSize(info, shortSide: outputShortSide);
+      // Only MP4 has the matrix itself; of any other file ffprobe tells it.
+      final recording = Mp4RecordingInfo(
+        created: kept.created,
+        location: kept.location,
+        videoMatrix: kept.videoMatrix ?? linuxTurnMatrix(info.rotation, size),
+      );
       final turn = _turnOf(recording.videoMatrix);
-      final area = overlay == null ? null : _areaOf(overlay, size, turn);
+      final frame = _shownSize(size, turn);
+      final laidOutOn = overlay == null
+          ? null
+          : await readMp4DisplaySize(source);
+      final drawn = overlay == null || laidOutOn == null
+          ? overlay
+          : overlayFittedTo(
+              overlay,
+              scaledOutputSize(
+                width: laidOutOn.width,
+                height: laidOutOn.height,
+                shortSide: outputShortSide,
+              ),
+              frame,
+            );
+      final area = drawn == null
+          ? null
+          : overlayAreaOf(drawn, width: frame.width, height: frame.height);
       // Not raced with a cancel: it writes into the folder deleted below.
       final tables = await writeLinuxColorTables(
         work,
@@ -99,7 +122,7 @@ class LinuxFfmpegColorEncoder implements ColorEncoder {
           location: recording.location,
           overlay: area == null
               ? null
-              : (area: area, rate: linuxOverlayRate(overlay!)),
+              : (area: area, rate: linuxOverlayRate(drawn!)),
           turn: turn,
         ),
         folder: work,
@@ -108,7 +131,7 @@ class LinuxFfmpegColorEncoder implements ColorEncoder {
         onProgress: onProgress,
         pictures: area == null
             ? null
-            : linuxOverlayFrames(overlay!, area, endMs: clipEndMs ?? 0),
+            : linuxOverlayFrames(drawn!, area, endMs: clipEndMs ?? 0),
       );
       _checkCancel(cancel);
       if (!await tmp.exists() || await tmp.length() == 0) {
@@ -275,18 +298,13 @@ class LinuxFfmpegColorEncoder implements ColorEncoder {
     }
   }
 
-  static OverlayArea? _areaOf(
-    OverlayTimeline overlay,
+  /// A stored frame of [size] as [turn] shows it, in its own pixels.
+  static ({int width, int height}) _shownSize(
     ({int width, int height}) size,
     List<double> turn,
-  ) {
-    final sideways = turn[1].abs() > turn[0].abs();
-    return overlayAreaOf(
-      overlay,
-      width: sideways ? size.height : size.width,
-      height: sideways ? size.width : size.height,
-    );
-  }
+  ) => turn[1].abs() > turn[0].abs()
+      ? (width: size.height, height: size.width)
+      : size;
 
   /// The rotation part (a, b, c, d) of a track [matrix].
   static List<double> _turnOf(List<int>? matrix) => matrix == null

@@ -188,6 +188,41 @@ void main() {
     expect(info.videoBitrate, 8000000);
   });
 
+  test('only MP4 keeps a clock that starts late', () {
+    LinuxSourceInfo late(String format) => _parse(
+      [
+        _video({'start_time': '5.200000'}),
+      ],
+      format: {
+        'format_name': format,
+        'start_time': '5.000000',
+        'duration': '10',
+      },
+    )!;
+    final mp4 = late('mov,mp4,m4a,3gp,3g2,mj2');
+    expect((mp4.clockStartUs, mp4.startMs), (0, 5200));
+    // Players show these from zero, whatever their clock says.
+    final mkv = late('matroska,webm');
+    expect((mkv.clockStartUs, mkv.startMs), (5000000, 200));
+  });
+
+  test('a quarter turn is read from the display matrix', () {
+    int turned(Object? rotation) => _parse([
+      _video({
+        'side_data_list': [
+          {'side_data_type': 'Display Matrix', 'rotation': rotation},
+        ],
+      }),
+    ])!.rotation;
+    expect([90, -90, 180, 0].map(turned), [90, -90, 180, 0]);
+    expect(turned(-180), 180);
+    expect(turned(270), -90);
+    // Not one a stored frame can be turned back by.
+    expect(turned(30), 0);
+    expect(turned('nan'), 0);
+    expect(_parse([_video()])!.rotation, 0);
+  });
+
   test('an odd time base falls back to one every encoder takes', () {
     for (final base in ['1/10000000', '1001/30000', '1/30', null]) {
       expect(

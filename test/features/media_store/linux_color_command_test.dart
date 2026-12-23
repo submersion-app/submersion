@@ -12,6 +12,8 @@ LinuxSourceInfo _info({
   bool fullRange = false,
   int videoBitrate = 50000000,
   int videoIndex = 0,
+  int clockStartUs = 0,
+  String trc = 'bt709',
   List<LinuxAudioTrack> audio = const [],
 }) => LinuxSourceInfo(
   videoIndex: videoIndex,
@@ -22,10 +24,11 @@ LinuxSourceInfo _info({
   transfer: transfer,
   fullRange: fullRange,
   primaries: 'bt709',
-  trc: 'bt709',
+  trc: trc,
   matrix: 'bt709',
   videoBitrate: videoBitrate,
   startMs: 0,
+  clockStartUs: clockStartUs,
   durationMs: 1000,
   timescale: 30000,
   audio: audio,
@@ -101,6 +104,47 @@ void main() {
     expect(value(args, '-video_track_timescale'), '30000');
     expect(value(args, '-fps_mode'), 'passthrough');
     expect(args, isNot(contains('-r')));
+  });
+
+  test('a clock that starts late is set back, for the source alone', () {
+    final args = arguments(info: _info(clockStartUs: 5000250));
+    final at = args.indexOf('-itsoffset');
+    expect(args.sublist(at, at + 3), ['-itsoffset', '-5.000250', '-i']);
+    expect('-itsoffset'.allMatches(args.join(' ')), hasLength(1));
+    expect(arguments(), isNot(contains('-itsoffset')));
+  });
+
+  test('a curve is named as every ffmpeg takes it', () {
+    // Before 7, -color_trc does not know the names ffprobe prints for these.
+    for (final (trc, option) in [
+      ('bt470m', 'gamma22'),
+      ('bt470bg', 'gamma28'),
+      ('smpte170m', 'smpte170m'),
+    ]) {
+      final args = arguments(info: _info(trc: trc));
+      expect(value(args, '-color_trc'), option);
+      expect(value(args, '-filter_complex'), contains('color_trc=$trc'));
+    }
+  });
+
+  test('a rotation is a matrix that keeps the picture in the frame', () {
+    const size = (width: 320, height: 240);
+    expect(linuxTurnMatrix(0, size), isNull);
+    for (final (degrees, corner) in [
+      // Where the stored top left corner is displayed.
+      (90, (0, 320)),
+      (-90, (240, 0)),
+      (180, (320, 240)),
+    ]) {
+      final m = linuxTurnMatrix(degrees, size)!;
+      expect(m, hasLength(9));
+      expect((m[6] / 65536, m[7] / 65536), corner, reason: '$degrees');
+      // The opposite one lands inside too.
+      final x = (m[0] * 320 + m[3] * 240 + m[6]) / 65536;
+      final y = (m[1] * 320 + m[4] * 240 + m[7]) / 65536;
+      expect(x, inInclusiveRange(0, 320), reason: '$degrees');
+      expect(y, inInclusiveRange(0, 320), reason: '$degrees');
+    }
   });
 
   test('the option for that goes by the name the ffmpeg there has', () {
