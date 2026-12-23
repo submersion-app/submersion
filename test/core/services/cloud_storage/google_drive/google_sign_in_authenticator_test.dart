@@ -172,7 +172,10 @@ void main() {
     auth = GoogleSignInAuthenticator();
   });
 
-  tearDown(() => GoogleSignInPlatform.instance = originalPlatform);
+  tearDown(() {
+    GoogleSignInPlatform.instance = originalPlatform;
+    GoogleSignInAuthenticator.resetPageClientId();
+  });
 
   group('attemptSilentAuth', () {
     test('succeeds in a fresh process with no authenticate() call', () async {
@@ -671,6 +674,27 @@ void main() {
       expect(await web.userEmail, 'a@b.c');
       expect(platform.initCalls.single.clientId, clientId);
       expect(platform.initCalls.single.serverClientId, isNull);
+    });
+
+    test('records the id the page started with (#4167)', () async {
+      platform.webPlugin = true;
+      expect(GoogleSignInAuthenticator.pageClientId, isNull);
+      await webAuth('a@b.c').attemptSilentAuth();
+      expect(GoogleSignInAuthenticator.pageClientId, clientId);
+    });
+
+    // The web plugin refuses a second init even when its first one failed
+    // to load Google's script, so only a reload can change the id.
+    test('records it when the SDK fails to start (#4167)', () async {
+      GoogleSignInPlatform.instance = _ThrowingInitPlatform();
+      expect(await webAuth('a@b.c').attemptSilentAuth(), isFalse);
+      expect(GoogleSignInAuthenticator.pageClientId, clientId);
+    });
+
+    test('an installed app records none (#4167)', () async {
+      platform.lightweightResult = _FakePlatform.resultsFor('a@b.c');
+      expect(await auth.attemptSilentAuth(), isTrue);
+      expect(GoogleSignInAuthenticator.pageClientId, isNull);
     });
 
     test(
