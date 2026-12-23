@@ -17,7 +17,7 @@ You need:
 
 ## 1. Start the day
 
-1. Open **Dives**, tap **Add Dive**, then **Dive day**. It is also on **Tracks**, as **Open dive day**.
+1. Open **Dives**, tap **Log Dive**, then **Dive day** in the sheet that opens. It is also on **Tracks**, as **Open dive day**.
 2. Tap **Start dive day**.
 3. The first time, your phone asks to use your location. Allow it while using the app.
 

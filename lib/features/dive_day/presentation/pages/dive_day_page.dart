@@ -231,17 +231,30 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
   /// and the dive is marked either way. A mark that fails says so, as it
   /// does between dives: the page may by then show Between dives, or a
   /// notice that dives are marked with their times only.
+  ///
+  /// A start that throws says so too, as [_start] does. The dive is marked
+  /// by then and the page shows In the water: without a word the diver
+  /// would go in believing the day's track was being recorded.
   Future<void> _enterWaterFromReady(String diverId) async {
-    final failed = context.l10n.diveDay_saveFailed;
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    _noteStart(
-      await enterWaterStartingRecording(
-        ref,
-        context.l10n,
-        diverId,
-        onMarkFailed: () => _say(messenger, failed),
-      ),
-    );
+    try {
+      _noteStart(
+        await enterWaterStartingRecording(
+          ref,
+          l10n,
+          diverId,
+          onMarkFailed: () => _say(messenger, l10n.diveDay_saveFailed),
+        ),
+      );
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to start the recording',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      _say(messenger, l10n.common_error_tryAgain);
+    }
   }
 
   Future<void> _enterWater(String diverId) async {

@@ -18,11 +18,21 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// buttons keep their size rather than being squeezed.
 const double _roomyHeight = 640;
 
+/// The least height the day's list keeps under controls that stay put: a
+/// row and the top of the next, so it can be tapped and shows that it
+/// scrolls. [_roomyHeight] is only a guess at what the controls need: a
+/// lasting notice over the day's summary takes more, and would otherwise
+/// leave the list a strip too thin to hit, or push the controls past the
+/// bottom of the page.
+const double _listMinHeight = 96;
+
 /// A step of the Dive day page: the status line and [controls], then
 /// [list] when the day has dives.
 ///
 /// With room to spare the controls stay in view and the list scrolls
-/// beneath them. Without it the step scrolls as a whole.
+/// beneath them. Without it the step scrolls as a whole. Controls that
+/// would leave the list less than [_listMinHeight] scroll on their own
+/// above it.
 class DiveDayStepLayout extends StatelessWidget {
   const DiveDayStepLayout({super.key, required this.controls, this.list});
 
@@ -63,7 +73,15 @@ class DiveDayStepLayout extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            top,
+            // As tall as the controls where they fit, which is the usual
+            // case, and nothing scrolls. Where they do not, the list keeps
+            // its share and the controls scroll in what is left.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: constraints.maxHeight - _listMinHeight,
+              ),
+              child: SingleChildScrollView(primary: false, child: top),
+            ),
             Expanded(child: list(scrollable: true)),
           ],
         );

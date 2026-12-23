@@ -238,6 +238,13 @@ void main() {
         return fixes.stream;
       },
     );
+    // A failed expectation must not leave a start waiting on the gate, or
+    // the recorder's timers running into later tests.
+    addTearDown(() async {
+      if (!gated.gate.isCompleted) gated.gate.complete();
+      await r.stop();
+      await fixes.close();
+    });
 
     // Start dive day and Entered water tapped a moment apart: the second
     // arrives before the first has its track.
@@ -260,10 +267,10 @@ void main() {
     // Nothing is left listening: a fix after the stop is recorded nowhere.
     expect(fixes.hasListener, isFalse);
     expect((await gated.getTrack(trackId))?.endTime, isNotNull);
-    await fixes.close();
   });
 
-  test('a start that fails does not block the next one', () async {
+  test('a start that fails leaves nothing recording, and does not block '
+      'the next one', () async {
     var fail = true;
     final r = GpsTrackRecorder(
       repository: repo,
@@ -272,13 +279,22 @@ void main() {
         return controller.stream;
       },
     );
+    // A failed expectation must not leave the recorder's timers running
+    // into later tests.
+    addTearDown(r.stop);
 
     await expectLater(
       r.start(notificationTitle: 't', notificationText: 'x'),
       throwsStateError,
     );
+    // No recording that takes no fixes, and no empty track left behind:
+    // the page that asked would show a day under way, and the next start
+    // would be taken for a repeat of this one.
+    expect(r.isRecording, isFalse);
+    expect(r.state.trackId, isNull);
+    expect(await db.select(db.gpsTracks).get(), isEmpty);
+
     fail = false;
-    await r.stop();
     await r.start(notificationTitle: 't', notificationText: 'x');
 
     expect(r.isRecording, isTrue);
@@ -361,16 +377,19 @@ void main() {
         positionStreamFactory: (_) => controller.stream,
         keepaliveInterval: const Duration(milliseconds: 40),
       );
+      // A failed expectation must not leave the keepalive timer running
+      // into later tests.
+      addTearDown(r.stop);
       await r.start(notificationTitle: 't', notificationText: 'x');
       controller.add(fix(lat: 10, lon: 20));
       await pumpEventQueue();
       final real = r.lastRealFix!;
       final firstFixAt = r.state.lastFixAt!;
 
-      await Future<void>.delayed(const Duration(milliseconds: 55));
+      // Waited for, not slept through: a loaded runner delays the timer.
+      await _waitUntil(() => r.state.pointCount >= 2);
       // The fabricated point refreshed the state's fix time, not the real
       // fix.
-      expect(r.state.pointCount, greaterThanOrEqualTo(2));
       expect(r.state.lastFixAt!.isAfter(firstFixAt), isTrue);
       expect(r.lastRealFix!.at, real.at);
       expect(r.lastRealFix!.position, real.position);

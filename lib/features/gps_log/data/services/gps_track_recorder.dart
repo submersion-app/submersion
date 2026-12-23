@@ -148,6 +148,39 @@ class GpsTrackRecorder {
       startTimeMs: toWallClockEpochSeconds(now.toUtc()) * 1000,
       tzOffsetMinutes: now.timeZoneOffset.inMinutes,
     );
+    // The stream is opened before the recording state is set. A recorder
+    // that said it was recording with nothing listening would take no fix,
+    // and the next start would be taken for a repeat of this one.
+    final StreamSubscription<Position> subscription;
+    try {
+      subscription =
+          _positionStreamFactory(
+            buildSettings(notificationTitle, notificationText),
+          ).listen(
+            _onPosition,
+            onError: (Object e, StackTrace stackTrace) {
+              // Keep the session alive (fixes may resume), but leave a
+              // trail: a silent stream failure looks like a recorder that
+              // just stopped getting fixes. The UI surfaces the growing
+              // last-fix age.
+              _log.error(
+                'Position stream error',
+                error: e,
+                stackTrace: stackTrace,
+              );
+            },
+          );
+    } catch (_) {
+      try {
+        // It has no points, so finalizing removes it.
+        await _repository.finalizeTrack(trackId);
+      } catch (_) {
+        // Logged by the repository. The start's own failure is the one to
+        // report, and orphan recovery removes the empty track later.
+      }
+      rethrow;
+    }
+    _subscription = subscription;
     _setState(
       GpsRecorderState(
         status: GpsRecorderStatus.recording,
@@ -155,22 +188,6 @@ class GpsTrackRecorder {
         startedAt: now.toUtc(),
       ),
     );
-    _subscription =
-        _positionStreamFactory(
-          buildSettings(notificationTitle, notificationText),
-        ).listen(
-          _onPosition,
-          onError: (Object e, StackTrace stackTrace) {
-            // Keep the session alive (fixes may resume), but leave a trail: a
-            // silent stream failure looks like a recorder that just stopped
-            // getting fixes. The UI surfaces the growing last-fix age.
-            _log.error(
-              'Position stream error',
-              error: e,
-              stackTrace: stackTrace,
-            );
-          },
-        );
     _keepaliveTimer = Timer.periodic(_keepaliveInterval, (_) {
       final last = _lastPosition;
       final lastRealAt = _lastRealFixAt;
