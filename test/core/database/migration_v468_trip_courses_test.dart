@@ -5,7 +5,7 @@ import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v464: trip_courses, the courses a diver takes on a trip and the
+/// Schema v468: trip_courses, the courses a diver takes on a trip and the
 /// days they run (issue #5913). A new synced table, so the sync floor holds.
 void main() {
   Future<Set<String>> columns(AppDatabase db) async => {
@@ -14,10 +14,10 @@ void main() {
       c.read<String>('name'),
   };
 
-  test('v464 is in the migration ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(464));
-    expect(AppDatabase.migrationVersions, contains(464));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(464));
+  test('v468 is in the migration ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(468));
+    expect(AppDatabase.migrationVersions, contains(468));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(468));
   });
 
   test('a fresh database has the table and its columns', () async {

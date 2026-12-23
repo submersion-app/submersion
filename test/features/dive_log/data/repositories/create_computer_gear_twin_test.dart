@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart' hide DiveComputer;
 import 'package:submersion/core/database/dive_computer_gear_identity.dart';
+import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_computer_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_computer.dart';
 
@@ -76,6 +77,29 @@ void main() {
       expect(await pendingCountForComputer('c1'), 1);
     },
   );
+
+  // Issue #6053: a healthy launch no longer mints the item a computer lacks,
+  // so a creation that saved none has to ask for the repairs.
+  test('a computer saved without its gear twin owes repairs', () async {
+    await db.customStatement(
+      'CREATE TRIGGER no_twin BEFORE INSERT ON equipment BEGIN '
+      "SELECT RAISE(ABORT, 'no twin'); END",
+    );
+    await OpenCheckStore.setRepairsOwed(db, false);
+
+    final created = await repo.createComputer(computer());
+
+    expect(created.equipmentId, isNull);
+    expect((await OpenCheckStore.read(db)).repairsOwed, isTrue);
+  });
+
+  test('a computer saved with its gear twin owes nothing', () async {
+    await OpenCheckStore.setRepairsOwed(db, false);
+
+    await repo.createComputer(computer());
+
+    expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
+  });
 
   // Issue #2439: the import wizard retries a computer save that failed. A
   // creation that stopped after its insert would leave a row the retry cannot

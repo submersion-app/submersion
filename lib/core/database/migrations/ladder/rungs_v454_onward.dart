@@ -75,11 +75,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
-    // v464 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 claim 463 and #6018 464.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
+    // v468 (issue #5913): trip_courses, the courses a diver takes on a trip
     // and the days they run. A new synced table, re-asserted in beforeOpen.
-    // The floor does not move. Numbered 464: main holds 462, and open #6014,
-    // #6043, #6045 and #6048 claim 463.
-    if (from < 464) await _assertTripCoursesTable();
-    if (from < 464) await reportProgress();
+    // The floor does not move. Numbered 468: open #6064 claims 466 and
+    // #6070 467.
+    if (from < 468) await _assertTripCoursesTable();
+    if (from < 468) await reportProgress();
   }
 }
