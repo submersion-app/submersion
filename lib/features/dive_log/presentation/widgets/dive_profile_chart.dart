@@ -1116,9 +1116,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     return null;
   }
 
-  /// Sort tank IDs by tank order
+  /// Sort tank IDs in the order the cylinders are listed
   List<String> _sortedTankIds(Iterable<String> tankIds) =>
-      sortTankIdsByOrder(tankIds, widget.tanks);
+      sortTankIdsByGas(tankIds, widget.tanks);
 
   /// Whether per-computer data attributed to [computerId] should be drawn.
   ///

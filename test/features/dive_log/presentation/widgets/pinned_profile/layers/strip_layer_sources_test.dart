@@ -311,6 +311,27 @@ void main() {
     expect(lines[0].valueAt(270), 130);
   });
 
+  test('tank pressure lines run in gas order (issue #5806)', () {
+    const points = [
+      TankPressurePoint(tankId: 'x', timestamp: 0, pressure: 200),
+      TankPressurePoint(tankId: 'x', timestamp: 540, pressure: 100),
+    ];
+    final data = _build(
+      diveTanks: const [
+        DiveTank(id: 't1', name: 'Deco', gasMix: GasMix(o2: 50)),
+        DiveTank(id: 't2', name: 'Back gas', order: 1),
+      ],
+      tanks: const EstimatedTankPressures({'t1': points, 't2': points}, {}),
+    );
+    expect(
+      [
+        for (final l in data.lines)
+          if (l.layer == StripLayer.tankPressure) l.label,
+      ],
+      ['Back gas', 'Deco'],
+    );
+  });
+
   test('a line of no cylinder the dive holds is counted among its kind '
       'alone, so its name numbers on from the dive\'s own', () {
     const points = [

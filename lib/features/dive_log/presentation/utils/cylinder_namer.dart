@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -26,7 +27,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// 3. its size, the preset's name ("AL80") or its volume ("11.1 L"), when
 ///    no other cylinder on the dive goes by it: two unnamed AL80s on a
 ///    sidemount dive would read the same on every screen;
-/// 4. its number, its place in the dive's list of cylinders, "Cylinder 2",
+/// 4. its number, its place in the dive's cylinders in gas order whatever
+///    order they are given in (issue #5806), "Cylinder 2",
 ///    with its role, "Back Gas 2", when another cylinder goes by "Cylinder
 ///    2", and with its gas too when that is taken as well.
 ///
@@ -39,8 +41,7 @@ class CylinderNamer {
     required this.l10n,
     required this.units,
     required List<DiveTank> tanks,
-  }) : _tanks = tanks,
-       _numbers = _numbersOf(tanks),
+  }) : _tanks = tanks.inGasOrder,
        _byId = {for (final tank in tanks) tank.id: tank};
 
   /// The namer for [tanks] in a widget, in the diver's units.
@@ -69,7 +70,6 @@ class CylinderNamer {
   final AppLocalizations l10n;
   final UnitFormatter units;
   final List<DiveTank> _tanks;
-  final Map<String, int> _numbers;
   final Map<String, DiveTank> _byId;
 
   /// The diver's own name for [tank], or null when it has none.
@@ -249,8 +249,8 @@ class CylinderNamer {
   late final Map<String, _RoleTitle> _roleTitles = () {
     final byRole = <TankRole, List<DiveTank>>{};
     final names = <String>{};
-    // In the dive's list order, as the Cylinders card shows them, so "Stage
-    // 1" is the first stage there.
+    // In gas order, as the Cylinders card shows them, so "Stage 1" is the
+    // first stage there.
     for (final tank in _tanks) {
       final own = name(tank);
       if (own != null) {
@@ -335,11 +335,11 @@ class CylinderNamer {
     );
   }
 
-  /// Each cylinder's number, from 1: its place in the dive's list, as the
-  /// Cylinders card and the gas switch editor number it (issue #5500), not
-  /// its sort order, which two cylinders can share.
-  static Map<String, int> _numbersOf(List<DiveTank> tanks) => {
-    for (final (index, tank) in tanks.indexed) tank.id: index + 1,
+  /// Each cylinder's number, from 1: its place in gas order, as the
+  /// Cylinders card lists it, not its sort order, which two cylinders can
+  /// share (issue #5500).
+  late final Map<String, int> _numbers = {
+    for (final (index, tank) in _tanks.indexed) tank.id: index + 1,
   };
 }
 
