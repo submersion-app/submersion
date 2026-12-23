@@ -307,10 +307,13 @@ void main() {
       expect(result.swept, 0, reason: 'd1 never finished');
       expect(result.failed, 0);
 
-      // The dive left behind finishes on its own, and its review is kept.
+      // The dive left behind settles without anyone waiting for it. A review
+      // that was only being filled in is still saved; one of "Analyze all
+      // dives" is dropped with the sweep that asked for it.
+      await pumpEventQueue();
       gate.complete();
       await pumpEventQueue();
-      expect(repo.saved, ['d1']);
+      expect(repo.saved, recompute ? isEmpty : ['d1']);
     });
   }
 

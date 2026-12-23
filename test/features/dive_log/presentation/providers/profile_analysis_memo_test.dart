@@ -127,7 +127,7 @@ void main() {
       final run = Completer<ProfileAnalysis>();
       runs.add(run);
       return run.future;
-    }, isInUse: () => false);
+    });
     return (memo, runs);
   }
 

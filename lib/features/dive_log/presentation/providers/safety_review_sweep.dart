@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -77,9 +78,9 @@ class SafetyReviewSweep {
   /// each dive. [isCancelled] is polled before each dive and every
   /// [cancelPollInterval] during one, since a long decompression dive can take
   /// minutes to analyse (#6050); returning true stops the sweep and yields a
-  /// result with `cancelled: true`. A dive cut short is left to finish on its
-  /// own and is not counted. Cancelling is lossless: unswept dives still
-  /// compute lazily on first view.
+  /// result with `cancelled: true`. A dive cut short is not counted; the
+  /// calculation it had started is kept for the next read of that dive.
+  /// Cancelling is lossless: unswept dives still compute lazily on first view.
   ///
   /// [recompute] grades every dive again, even one whose stored review is
   /// current for this engine and these settings. The manual "Analyze all
@@ -153,13 +154,19 @@ class SafetyReviewSweep {
           // Nothing else need be listening to either provider, so a bare read
           // would never complete if the review were invalidated mid-load
           // (#3807).
+          //
+          // The analysis is refreshed too: held from an earlier visit or a
+          // cancelled sweep, it can predate a change made since, and the
+          // review would be saved from it as current.
+          refreshDiveAnalysis(_ref, diveId);
           _ref.invalidate(safetyReviewProvider(diveId));
-          final review = _ref.container.awaitFuture(
+          final finished = await _finishedBeforeCancel(
             recompute
                 ? safetyReviewRecomputeProvider(diveId).future
                 : safetyReviewProvider(diveId).future,
+            isCancelled,
           );
-          if (!await _finishedBeforeCancel(review, isCancelled)) {
+          if (!finished) {
             cutShort = true;
             return SafetyReviewSweepResult(
               swept: swept,
@@ -188,32 +195,42 @@ class SafetyReviewSweep {
       );
     } finally {
       // Finished, or cancelled between dives: nothing reads the trail any
-      // more. Cancelled during one, the dive cut short is still being analysed
-      // and reads the ones before it, as may a page opened by the time it is
-      // done. Letting go of them would analyse them again, so these few free
-      // themselves (diveDataRetention).
+      // more. Cancelled during one, the calculation under way still reads the
+      // dives before it, as may a page opened by the time it is done. Letting
+      // go of them would analyse them again, so these few free themselves
+      // (diveDataRetention).
       if (!cutShort) trail.forEach(_release);
     }
   }
 
   /// Waits for [review], or for [isCancelled] to turn true first. Returns
   /// whether the review finished; one that failed throws its error here.
+  ///
+  /// Listens to the review for as long as it waits, as `awaitFuture` does,
+  /// but lets go on a cancel instead of when the review settles. Held on to,
+  /// a dive nobody waits for would be analysed again on every change, and
+  /// never start the idle window that frees it.
   Future<bool> _finishedBeforeCancel(
-    Future<void> review,
+    ProviderListenable<Future<void>> review,
     bool Function()? isCancelled,
   ) async {
-    if (isCancelled == null) {
-      await review;
-      return true;
-    }
     final cancelled = Completer<bool>();
-    final poll = Timer.periodic(cancelPollInterval, (_) {
-      if (!cancelled.isCompleted && isCancelled()) cancelled.complete(false);
-    });
+    final subscription = _ref.container.listen(review, (_, _) {});
+    final poll = isCancelled == null
+        ? null
+        : Timer.periodic(cancelPollInterval, (_) {
+            if (!cancelled.isCompleted && isCancelled()) {
+              cancelled.complete(false);
+            }
+          });
     try {
-      return await Future.any([review.then((_) => true), cancelled.future]);
+      return await Future.any([
+        subscription.read().then((_) => true),
+        cancelled.future,
+      ]);
     } finally {
-      poll.cancel();
+      poll?.cancel();
+      subscription.close();
     }
   }
 

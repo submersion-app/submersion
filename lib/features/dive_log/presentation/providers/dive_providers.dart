@@ -35,6 +35,7 @@ import 'package:submersion/features/dive_log/domain/entities/source_profile.dart
 import 'package:submersion/features/dive_log/domain/entities/profile_series_revision.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_readers.dart';
 import 'package:submersion/features/dive_log/query/dive_filter_query.dart';
 import 'package:submersion/features/dive_log/query/dive_query_entity.dart';
 import 'package:submersion/features/dive_log/presentation/providers/filter_aware_tick.dart';
@@ -353,6 +354,7 @@ final diveProfileProvider = FutureProvider.autoDispose
 final sourceProfilesProvider = FutureProvider.autoDispose
     .family<Map<String, domain.SourceProfile>, String>((ref, diveId) async {
       retainDiveData(ref);
+      trackDiveReads(ref, diveId);
       final repository = ref.watch(diveRepositoryProvider);
       // Analysis-input tick: this hydration feeds sourceProfileAnalysisProvider
       // and reads only profile/source tables, so the broad detail tick (which
@@ -1756,6 +1758,7 @@ final tankPressuresProvider = FutureProvider.autoDispose
 /// Returns empty list for single-source dives.
 final diveDataSourcesProvider =
     FutureProvider.family<List<DiveDataSource>, String>((ref, diveId) async {
+      trackDiveReads(ref, diveId);
       final repository = ref.watch(diveRepositoryProvider);
       // Analysis-input tick: reads dive_data_sources/dive_computers only, and
       // sourceProfileAnalysisProvider watches this, so the broad detail tick

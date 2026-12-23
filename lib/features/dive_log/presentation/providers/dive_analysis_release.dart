@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_readers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_memo.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 
@@ -13,11 +14,10 @@ bool isDiveAnalysisLoaded(ProviderContainer container, String diveId) =>
     container.exists(analysisDiveProvider(diveId)) ||
     container.exists(sourceProfilesProvider(diveId));
 
-/// Whether something on screen or under way still reads [diveId]'s analysis.
-bool isDiveAnalysisInUse(Ref ref, String diveId) {
-  final memo = profileAnalysisMemoProvider(diveId);
-  return ref.exists(memo) && ref.read(memo).isInUse();
-}
+/// Whether something on screen or under way still reads [diveId]'s analysis,
+/// or any of the inputs [releaseDiveAnalysis] drops with it.
+bool isDiveAnalysisInUse(Ref ref, String diveId) =>
+    ref.read(diveReadersProvider).isRead(diveId);
 
 /// Drops [diveId]'s analysis and the decoded inputs it read, unless something
 /// still reads it.
@@ -33,8 +33,23 @@ bool isDiveAnalysisInUse(Ref ref, String diveId) {
 /// over again (#6050). It is left to free itself once its reader is gone.
 void releaseDiveAnalysis(Ref ref, String diveId) {
   if (isDiveAnalysisInUse(ref, diveId)) return;
-  ref.invalidate(profileAnalysisProvider(diveId));
   ref.invalidate(profileAnalysisMemoProvider(diveId));
+  _invalidateAnalysis(ref, diveId);
+}
+
+/// Has the next read of [diveId]'s analysis load its inputs again.
+///
+/// A dive held without a reader only notes a change and catches up just after
+/// it is next read, so a one-off read would get the analysis from before the
+/// change. One that is read follows changes as they come and is left alone.
+/// The memo stays, so unchanged inputs are loaded but not analysed again.
+void refreshDiveAnalysis(Ref ref, String diveId) {
+  if (isDiveAnalysisInUse(ref, diveId)) return;
+  _invalidateAnalysis(ref, diveId);
+}
+
+void _invalidateAnalysis(Ref ref, String diveId) {
+  ref.invalidate(profileAnalysisProvider(diveId));
   ref.invalidate(diveAnalysisSeriesProvider(diveId));
   ref.invalidate(analysisDiveProvider(diveId));
   ref.invalidate(sourceProfilesProvider(diveId));

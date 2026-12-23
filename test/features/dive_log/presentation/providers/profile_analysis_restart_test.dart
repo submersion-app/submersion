@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
@@ -9,8 +10,10 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_analysis_release.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_run.dart';
+import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_sweep.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -362,6 +365,84 @@ void main() {
     expect(container.read(profileAnalysisProvider('second')).value, isNotNull);
     expect(runs, ['first', 'second', 'first']);
   });
+
+  test('a cancelled sweep stops following the dive it left', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'first',
+      gate: gate,
+      started: started,
+    );
+    final ref = container.read(Provider<Ref>((ref) => ref));
+
+    var cancelled = false;
+    final sweep = container
+        .read(safetyReviewSweepProvider)
+        .run(diveIds: ['first'], recompute: true, isCancelled: () => cancelled);
+    await started.future;
+    cancelled = true;
+    expect((await sweep).cancelled, isTrue);
+    expect(isDiveAnalysisInUse(ref, 'first'), isFalse);
+
+    // Nobody waits for this dive any more, so its new input is not analysed
+    // until the next sweep, which must not grade the old one.
+    await (db.update(db.dives)..where((t) => t.id.equals('first'))).write(
+      const DivesCompanion(
+        gradientFactorLow: Value(20),
+        gradientFactorHigh: Value(60),
+      ),
+    );
+    await Future<void>.delayed(settle);
+    gate.complete();
+    await Future<void>.delayed(settle);
+    expect(runs, ['first']);
+
+    var graded = 0;
+    await container
+        .read(safetyReviewSweepProvider)
+        .run(
+          diveIds: ['first'],
+          recompute: true,
+          onProgress: (done, _) {
+            if (done == 1) graded = runs.length;
+          },
+        );
+    expect(graded, 2, reason: 'the sweep moved on with the old analysis');
+  });
+
+  // A page reads some of these on their own, before or without the analysis.
+  final inputs = <String, ProviderListenable<AsyncValue<Object?>>>{
+    'analysisDiveProvider': analysisDiveProvider('first'),
+    'diveAnalysisSeriesProvider': diveAnalysisSeriesProvider('first'),
+    'sourceProfilesProvider': sourceProfilesProvider('first'),
+    'diveDataSourcesProvider': diveDataSourcesProvider('first'),
+    'safetyReviewProvider': safetyReviewProvider('first'),
+  };
+  for (final MapEntry(key: name, value: provider) in inputs.entries) {
+    test('a release does not reload $name under its reader', () async {
+      final (container, _) = makeContainer(
+        holdAt: 'none',
+        gate: Completer<void>(),
+        started: Completer<void>(),
+      );
+      final ref = container.read(Provider<Ref>((ref) => ref));
+      var changes = 0;
+      final page = container.listen(provider, (_, _) => changes++);
+      addTearDown(page.close);
+      await Future<void>.delayed(settle);
+      expect(page.read().hasValue, isTrue);
+      changes = 0;
+
+      expect(isDiveAnalysisInUse(ref, 'first'), isTrue);
+      releaseDiveAnalysis(ref, 'first');
+      await Future<void>.delayed(settle);
+      expect(changes, 0);
+
+      page.close();
+      expect(isDiveAnalysisInUse(ref, 'first'), isFalse);
+    });
+  }
 
   test('a change to the dive itself is analysed', () async {
     final gate = Completer<void>();
