@@ -72,6 +72,29 @@ TileMeshData build(Uint8List rgba, int size, {int pad = 0}) =>
     buildTileMesh(job(rgba, size, pad: pad));
 
 void main() {
+  group('a tile with too little data for a triangle', () {
+    // A coarse tile samples 64 cells across 256 pixels: a narrow strip of
+    // survey pixels gives no complete cell, and so no triangle. It must
+    // still say it holds data, so the finer tiles that can draw the strip
+    // are loaded (PR review).
+    test('says it has data when a strip of pixels has some', () {
+      final rgba = flat(256, double.nan);
+      final strip = flat(1, 400);
+      for (var y = 0; y < 256; y++) {
+        rgba.setRange((y * 256 + 100) * 4, (y * 256 + 101) * 4, strip);
+      }
+      final mesh = build(rgba, 256);
+      expect(mesh.isEmpty, isTrue);
+      expect(mesh.hasData, isTrue);
+    });
+
+    test('says it has none when no pixel has any', () {
+      final mesh = build(flat(256, double.nan), 256);
+      expect(mesh.isEmpty, isTrue);
+      expect(mesh.hasData, isFalse);
+    });
+  });
+
   test('padded cut-out meets its neighbour without a height step', () {
     // Parent columns 63..128: the second quarter (64..127) plus one border
     // pixel each side, as the streamer cuts a tile two levels down.
@@ -341,6 +364,17 @@ void main() {
     final pool = await TileMeshPool.start(1);
     pool.close();
     await expectLater(pool.run(job(ramp(8), 8)), throwsStateError);
+  });
+
+  test('a pool with no live worker left hands its jobs to an isolate of '
+      'their own', () async {
+    // The pool lives as long as the app: once its workers are gone, every
+    // tile would otherwise fail until a restart.
+    final pool = await TileMeshPool.start(1);
+    pool.close();
+    expect(pool.alive, isFalse);
+    final tile = await runTileMeshJob(job(ramp(16), 16, resolution: 4), pool);
+    expect(tile.isEmpty, isFalse);
   });
 
   test('without a pool the job still runs off the UI isolate', () async {

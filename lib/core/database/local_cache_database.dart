@@ -6,6 +6,7 @@ import 'package:submersion/core/database/local_cache_identification_table.dart';
 import 'package:submersion/core/database/local_cache_kept_failures_table.dart';
 import 'package:submersion/core/database/local_cache_media_aspect_table.dart';
 import 'package:submersion/core/database/local_cache_site_catalogue_tables.dart';
+import 'package:submersion/core/database/local_cache_site_forecast_table.dart';
 import 'package:submersion/core/database/local_cache_vertical_distance_table.dart';
 
 export 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart'
@@ -20,6 +21,8 @@ export 'package:submersion/core/database/local_cache_media_aspect_table.dart'
     show MediaAspectCache;
 export 'package:submersion/core/database/local_cache_site_catalogue_tables.dart'
     show SiteCatalogueEntries, SiteCatalogueMeta;
+export 'package:submersion/core/database/local_cache_site_forecast_table.dart'
+    show SiteForecastCache;
 export 'package:submersion/core/database/local_cache_vertical_distance_table.dart'
     show DiveVerticalDistanceCache;
 
@@ -370,13 +373,14 @@ class RecentQueries extends Table {
     KeptCopyFailures,
     DiverChecks,
     DiverMarks,
+    SiteForecastCache,
   ],
 )
 class LocalCacheDatabase extends _$LocalCacheDatabase {
   LocalCacheDatabase(super.e);
 
   @override
-  int get schemaVersion => 29;
+  int get schemaVersion => 30;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -591,6 +595,8 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
         await m.createTable(diverChecks);
         await m.createTable(diverMarks);
       }
+      // v30: the last forecast fetched for each place (#6022).
+      if (from < 30) await m.createTable(siteForecastCache);
     },
     beforeOpen: (details) async {
       // Ladder-collision self-heal: a parallel branch that also claimed v7
@@ -765,6 +771,8 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       await customStatement(kCreateDiverChecksSql);
       await customStatement(kCreateDiverMarksSql);
       await customStatement(kCreateDiverMarksIndexSql);
+      // v30 mirror, for a colliding branch that stamped it first.
+      await customStatement(kCreateSiteForecastCacheSql);
       // v24 mirror, for a database a colliding branch stamped at v24 first.
       await addSiteCataloguePositionFrom(this);
     },

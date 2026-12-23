@@ -303,7 +303,7 @@ Future<void> collapseDuplicateTags(DatabaseConnectionUser db) async {
 /// onUpgrade, and `createAll()` does not build raw-SQL indexes) and from
 /// `beforeOpen` as a backstop. When both indexes are already present this
 /// costs one `sqlite_master` lookup and does no table scans, so the dedupe is
-/// paid once rather than on every open.
+/// paid once rather than on each full pass.
 ///
 /// Self-guarding on the tables existing so partial migration-test fixture
 /// databases pass through unharmed.
