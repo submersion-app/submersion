@@ -12,8 +12,10 @@ import 'package:http/testing.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/google_drive/google_drive_errors.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_sign_in_authenticator.dart';
 import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
+import 'package:submersion_google_sign_in_web/deferred_google_sign_in.dart';
 
 /// Drives [GoogleSignInAuthenticator] through a fake [GoogleSignInPlatform]
 /// rather than the real plugin, so the mobile/macOS auth path is exercisable
@@ -45,8 +47,20 @@ class _FakePlatform extends GoogleSignInPlatform
         ),
       );
 
+  /// When set, init does not finish until this completes, as in a browser
+  /// still loading Google's script.
+  Completer<void>? initGate;
+
+  /// When set, init throws this after counting the call.
+  Object? initError;
+
   @override
-  Future<void> init(InitParameters params) async => initCalls.add(params);
+  Future<void> init(InitParameters params) async {
+    initCalls.add(params);
+    await initGate?.future;
+    final error = initError;
+    if (error != null) throw error;
+  }
 
   /// How many times lightweight authentication ran. On Android it goes
   /// through Credential Manager, which needs a foreground activity, so a
@@ -128,6 +142,8 @@ class _FakePlatform extends GoogleSignInPlatform
   ) async {
     if (params.request.promptIfUnauthorized) {
       promptedAuthorizations++;
+      final error = promptError;
+      if (error != null) throw error;
       return authorizationToken;
     }
     authorizationCalls++;
@@ -135,6 +151,10 @@ class _FakePlatform extends GoogleSignInPlatform
     if (error != null) throw error;
     return scopeGranted ? authorizationToken : null;
   }
+
+  /// When set, an authorization with a prompt throws, as it does when the
+  /// browser blocks Google's popup.
+  Object? promptError;
 
   /// When set, a scope authorization throws, as it does with no network.
   Object? authorizationError;
@@ -704,6 +724,73 @@ void main() {
       expect(platform.lightweightCalls, 0);
       expect(web.authClient, isA<TimeoutHttpClient>());
       expect(await web.userEmail, 'diver@example.com');
+    });
+
+    test('a tap during the silent sign-in shares its initialization', () async {
+      platform.webPlugin = true;
+      final gate = platform.initGate = Completer<void>();
+      final web = webAuth('diver@example.com');
+      final silent = web.attemptSilentAuth();
+      final tapped = web.authenticate();
+      await pumpEventQueue();
+      gate.complete();
+      expect(await silent, isTrue);
+      await tapped;
+      expect(platform.initCalls, hasLength(1));
+      expect(web.authClient, isNotNull);
+    });
+
+    test('a failed initialization is tried again', () async {
+      platform.webPlugin = true;
+      platform.initError = const GoogleScriptNotLoaded();
+      final web = webAuth('diver@example.com');
+      await expectLater(
+        web.authenticate(),
+        throwsA(isA<CloudStorageException>()),
+      );
+      platform.initError = null;
+      await web.authenticate();
+      expect(platform.initCalls, hasLength(2));
+      expect(await web.userEmail, 'diver@example.com');
+    });
+
+    Matcher shows(Object message) => throwsA(
+      isA<CloudStorageException>().having(
+        (e) => e.displayMessage,
+        'displayMessage',
+        message,
+      ),
+    );
+
+    test('a script that does not load says so', () async {
+      platform.webPlugin = true;
+      platform.initError = const GoogleScriptNotLoaded();
+      await expectLater(
+        webAuth('diver@example.com').authenticate(),
+        shows(googleScriptNotLoaded),
+      );
+    });
+
+    const popupBlocked = GoogleSignInException(
+      code: GoogleSignInExceptionCode.uiUnavailable,
+      description: 'popup_failed_to_open',
+    );
+
+    test('a blocked popup says so', () async {
+      platform.webPlugin = true;
+      platform.promptError = popupBlocked;
+      await expectLater(
+        webAuth('diver@example.com').authenticate(),
+        shows(googlePopupBlocked),
+      );
+    });
+
+    test('outside a browser the same code keeps its wording', () async {
+      platform.authenticateError = popupBlocked;
+      await expectLater(
+        auth.authenticate(),
+        shows(startsWith('Google Sign-In failed')),
+      );
     });
 
     test('another account is refused in a browser too', () async {
