@@ -18198,7 +18198,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Sie hat keine Wartungsintervalle, keinen Standort und keine Kaufdaten.';
+      'Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Ohne Wartungsintervalle, Standort und Kaufdaten.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';

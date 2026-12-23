@@ -5638,7 +5638,7 @@
   "equipment_edit_snackbar_showAction": "Anzeigen",
   "equipment_edit_snackbar_updated": "Ausrüstung aktualisiert",
   "equipment_edit_statusLabel": "Status",
-  "equipment_edit_statusRentalHelper": "Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Sie hat keine Wartungsintervalle, keinen Standort und keine Kaufdaten.",
+  "equipment_edit_statusRentalHelper": "Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Ohne Wartungsintervalle, Standort und Kaufdaten.",
   "equipment_edit_tagsLabel": "Tags",
   "equipment_edit_parentLabel": "Eingebaut in",
   "equipment_edit_parentNone": "Nirgends eingebaut",
