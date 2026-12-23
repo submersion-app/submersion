@@ -129,5 +129,20 @@ jobs:
       - name: Run code generation
         run: dart run build_runner build --delete-conflicting-outputs
 
+      # Temporary: where the 10-bit colour error on 22.04 comes from.
+      - name: Probe the 10-bit encode
+        continue-on-error: true
+        run: |
+          probe="$(mktemp -d)"
+          export COLOR_IT_DIR="$probe/it" PROBE_TMP="$probe/tmp" PROBE_LOG="$probe/log.txt"
+          REAL_FFMPEG="$(command -v ffmpeg)"
+          export REAL_FFMPEG
+          mkdir -p "$probe/bin" "$COLOR_IT_DIR" "$PROBE_TMP"
+          install -m 755 tool/color_encode_it/ffmpeg_probe.py "$probe/bin/ffmpeg"
+          flutter test tool/color_encode_it/prepare_test.dart
+          PATH="$probe/bin:$PATH" flutter test \
+            tool/color_encode_it/linux_encode_test.dart --plain-name 'hevc sdr 10-bit' || true
+          cat "$PROBE_LOG"
+
       - name: Synthesize, encode, verify
         run: scripts/testing/run_color_encode_it.sh
