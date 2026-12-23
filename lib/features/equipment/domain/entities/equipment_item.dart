@@ -171,6 +171,15 @@ class EquipmentItem extends Equatable {
   /// On the diver's wishlist rather than in the kit (#2025).
   bool get isWanted => status == EquipmentStatus.wanted;
 
+  /// Dived but not owned: rented or borrowed gear (#5838). In the kit, so
+  /// [isFitted] holds, but never [isMaintained].
+  bool get isRental => status == EquipmentStatus.rental;
+
+  /// Gear the diver looks after: in the kit and their own (#5838). What
+  /// service clocks, reminders, location, the ownership reports and
+  /// condition findings cover. A rental is fitted without being maintained.
+  bool get isMaintained => isFitted && !isRental;
+
   /// Owned once, out of the active list now: retired, sold, or lost and
   /// marked inactive (`departedStatusOf` names which). Still worth offering
   /// on a past dive's pickers, since it was really used there (#3210).

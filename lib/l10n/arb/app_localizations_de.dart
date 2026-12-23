@@ -15561,6 +15561,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Ersatz';
 
   @override
+  String get enum_equipmentStatus_rental => 'Leihausrüstung';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Gewünscht';
 
   @override
@@ -18192,6 +18195,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Sie hat keine Wartungsintervalle, keinen Standort und keine Kaufdaten.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -64416,6 +64423,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transmitters_noCylinder => 'Keine Flasche eingerichtet';
 
   @override
+  String get transmitters_onRentalCylinders => 'Auf Leihflaschen';
+
+  @override
   String get transmitters_section_noKey =>
       'Noch keine Seriennummer und kein Kanal. Füge den Wert hinzu, den dein Tauchcomputer für diesen Sender meldet.';
 
@@ -64535,6 +64545,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'Die Flasche, deren Druck dieser Sender meldet';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Auf Leihflaschen verwendet';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Für einen Sender, den du zwischen Leihflaschen wechselst. Er gilt als eingerichtet.';
 
   @override
   String get transmitters_field_material => 'Material';
