@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/forms/blank_row_placeholder.dart';
 import 'package:submersion/shared/widgets/forms/enum_multi_picker_row.dart';
 
 enum Flavor { mild, medium, spicy }
@@ -111,5 +113,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(reports, [<Flavor>[]]);
+  });
+
+  testWidgets('a field bulk edit leaves alone shows no Not set', (
+    tester,
+  ) async {
+    Widget row({required bool shown}) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: BlankRowCue(
+          shown: shown,
+          child: EnumMultiPickerRow<Flavor>(
+            label: 'Flavor',
+            value: const [],
+            values: Flavor.values,
+            displayName: flavorName,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(row(shown: false));
+    expect(find.text('Not set'), findsNothing);
+    await tester.pumpWidget(row(shown: true));
+    expect(find.text('Not set'), findsOneWidget);
   });
 }

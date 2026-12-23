@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/blank_row_placeholder.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 
 /// The multi-select twin of `EnumPickerRow`: a [FormRow.picker] showing the
@@ -75,7 +75,7 @@ class EnumMultiPickerRow<T> extends StatelessWidget {
     return FormRow.picker(
       label: label,
       value: value.isEmpty ? null : value.map(displayName).join(', '),
-      placeholder: placeholder ?? context.l10n.common_placeholder_notSet,
+      placeholder: blankRowPlaceholder(context, placeholder),
       onTap: () => _openSheet(context),
     );
   }

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/widgets/forms/form_row.dart';
+import 'package:submersion/shared/widgets/forms/enum_multi_picker_row.dart';
 
-/// A form row of four toggle chips for a dive's weather conditions (issue
-/// #5578): fog, haze, storm, thunderstorm, any combination or none. Laid out
-/// like the swell band chips, wrapping under the label on a narrow screen.
-/// Each toggle reports the whole new set at once.
+/// The picker row of a dive's weather conditions (issue #5578): fog, haze,
+/// storm, thunderstorm, any combination or none. It rests and opens like the
+/// rows around it (issue #6069). Each toggle in its sheet reports the whole
+/// new set at once.
 class WeatherConditionsRow extends StatelessWidget {
   const WeatherConditionsRow({
     super.key,
@@ -25,25 +24,13 @@ class WeatherConditionsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return FormRow.custom(
+    return EnumMultiPickerRow<WeatherCondition>(
       label: label,
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        spacing: Spacing.s6,
-        runSpacing: Spacing.s6,
-        children: [
-          for (final condition in WeatherCondition.values)
-            FilterChip(
-              label: Text(condition.localizedName(l10n)),
-              selected: value.contains(condition),
-              onSelected: (selected) => onChanged(
-                selected
-                    ? {...value, condition}
-                    : ({...value}..remove(condition)),
-              ),
-            ),
-        ],
-      ),
+      // In the enum's order, whichever order they were ticked in.
+      value: WeatherCondition.values.where(value.contains).toList(),
+      values: WeatherCondition.values,
+      displayName: (condition) => condition.localizedName(l10n),
+      onChanged: (conditions) => onChanged(conditions.toSet()),
     );
   }
 }

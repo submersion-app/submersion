@@ -17,6 +17,8 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import '../../../../../../helpers/picker_row_tester.dart';
 
 /// The visibility row reads on the dive's trip scale (issue #5543) and
 /// says which scale is in use and where it comes from.
@@ -124,8 +126,11 @@ void main() {
 
     await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
     await tester.pump();
-    await tester.tap(find.text(l.enum_visibilityBand_good));
-    await tester.pump();
+    await pickFromRow(
+      tester,
+      find.byType(EnumPickerRow<VisibilityBand>),
+      l.enum_visibilityBand_good,
+    );
 
     expect(
       controller.session!.valueOf(diveVisibilityField).range,
@@ -150,8 +155,11 @@ void main() {
     expect(find.text(l.diveLog_visibility_scaleOwn(cold())), findsOne);
     await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
     await tester.pump();
-    await tester.tap(find.text(l.enum_visibilityBand_good));
-    await tester.pump();
+    await pickFromRow(
+      tester,
+      find.byType(EnumPickerRow<VisibilityBand>),
+      l.enum_visibilityBand_good,
+    );
     expect(
       controller.session!.valueOf(diveVisibilityField).range,
       VisibilityScale.coldWater.rangeFor(VisibilityBand.good),
@@ -168,7 +176,7 @@ void main() {
     );
   });
 
-  testWidgets('a range stored on the trip scale selects its chip', (
+  testWidgets('a range stored on the trip scale shows its band', (
     tester,
   ) async {
     final good = VisibilityScale.tropical.rangeFor(VisibilityBand.good);
@@ -179,10 +187,10 @@ void main() {
         visibilityMaxMeters: good.maxM,
       ),
     );
-    final chip = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, l.enum_visibilityBand_good),
+    final row = tester.widget<EnumPickerRow<VisibilityBand>>(
+      find.byType(EnumPickerRow<VisibilityBand>),
     );
-    expect(chip.selected, isTrue);
+    expect(row.value, VisibilityBand.good);
     expect(good, isA<VisibilityRange>());
   });
 
@@ -196,8 +204,11 @@ void main() {
     expect(find.text(l.diveLog_visibility_scaleFromTrip(tropical())), findsOne);
     await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
     await tester.pump();
-    await tester.tap(find.text(l.enum_visibilityBand_good));
-    await tester.pump();
+    await pickFromRow(
+      tester,
+      find.byType(EnumPickerRow<VisibilityBand>),
+      l.enum_visibilityBand_good,
+    );
     expect(
       controller.session!.valueOf(diveVisibilityField).range,
       VisibilityScale.tropical.rangeFor(VisibilityBand.good),

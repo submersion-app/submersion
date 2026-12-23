@@ -153,8 +153,8 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
   }
 
   /// What the sitting holds that the input on show cannot say: the band a
-  /// distance falls in, the range a chip stands for, the range or bucket
-  /// the dive keeps, or, in Range, a measured distance. No chip can show
+  /// distance falls in, the range a band stands for, the range or bucket
+  /// the dive keeps, or, in Range, a measured distance. No band can show
   /// that last one, and it is what Save will write.
   String? _caption(
     StoredVisibility value,
@@ -217,10 +217,10 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
         builder: (context, ref, _) {
           // The trip the sitting holds lends its scale (issue #5543), else
           // the water type the sitting holds, else its site's (issue #5212):
-          // the chips stand for bands on that scale.
+          // the bands are read on that scale.
           final trip = session.valueOf(diveTripField);
           // Until the stored trip and its parent are read, the picked trip's
-          // own scale stands in, so a chip tapped right after picking a trip
+          // own scale stands in, so a band picked right after picking a trip
           // already saves that trip's metres.
           final read = trip == null
               ? null
@@ -240,8 +240,8 @@ class _DiveVisibilityRowState extends ConsumerState<DiveVisibilityRow>
           );
           final value = session.valueOf(diveVisibilityField);
           final range = value.range;
-          // The chip whose range the sitting holds. A range stored under
-          // another scale matches none, and shows as the caption instead.
+          // The band whose range the sitting holds. A range stored under
+          // another scale matches none, and the row shows it as it is.
           final band = range == null ? null : scale.bandMatching(range);
           return VisibilityInput(
             mode: _mode,

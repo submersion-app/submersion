@@ -30,6 +30,9 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../rules/rules_fixture.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import '../../../../helpers/picker_row_tester.dart';
 
 /// A bulk dive edit runs the diver's after-edit rules (#4411): one snackbar
 /// says what the edit and the rules did, and its Undo reverses both, the
@@ -161,7 +164,11 @@ void main() {
         find.descendant(of: visibilityGate, matching: find.text('Range')),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
+      await pickFromRow(
+        tester,
+        find.byType(EnumPickerRow<VisibilityBand>),
+        'Good',
+      );
       await tester.pumpAndSettle();
     }
     await tester.ensureVisible(find.text('Save'));
