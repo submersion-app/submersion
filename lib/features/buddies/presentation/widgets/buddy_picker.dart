@@ -473,9 +473,13 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    context.l10n.buddies_picker_selectBuddies,
-                    style: Theme.of(context).textTheme.titleLarge,
+                  // Wraps rather than pushing Done off a narrow phone: the
+                  // title is long in several languages.
+                  Expanded(
+                    child: Text(
+                      context.l10n.buddies_picker_selectBuddies,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
                   TextButton(
                     onPressed: () =>

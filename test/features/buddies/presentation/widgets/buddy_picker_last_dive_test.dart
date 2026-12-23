@@ -249,4 +249,22 @@ void main() {
     );
     expect(inRow('Mia Karlsson', 'Dec 22, 2026'), findsOneWidget);
   });
+
+  testWidgets('a long name beside a date fits a 320 px phone', (tester) async {
+    await open(
+      tester,
+      saved: 'lastDive:descending',
+      size: const Size(320, 700),
+      buddies: [
+        entry(
+          'long',
+          'Maximiliane Oberhauser-Lindqvist',
+          dives: 1204,
+          last: DateTime.utc(2026, 12, 22),
+        ),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Dec 22, 2026'), findsOneWidget);
+  });
 }
