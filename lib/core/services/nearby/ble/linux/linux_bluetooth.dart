@@ -5,5 +5,6 @@ import 'package:universal_ble/universal_ble.dart';
 typedef LinuxBluetooth = ({
   Future<AvailabilityState> Function() readAvailability,
   Stream<AvailabilityState> Function() availabilityUpdates,
+  Future<void> Function(ScanFilter filter) startScan,
   Future<void> Function() stopScan,
 });

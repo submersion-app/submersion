@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +21,23 @@ class _Central extends FakeAppleCentral {
   /// The device does not host the Submersion service.
   bool hostsNothing = false;
 
+  /// Holds disconnects back until completed: BlueZ takes two seconds over
+  /// one, and calls the device connected until it is through.
+  Completer<void>? holdDisconnects;
+  final _connected = <String>{};
+
+  @override
+  Future<BleConnectionState> getConnectionState(String deviceId) async =>
+      _connected.contains(deviceId)
+      ? BleConnectionState.connected
+      : BleConnectionState.disconnected;
+
+  @override
+  Future<int> requestMtu(String deviceId, int expectedMtu) async =>
+      _connected.contains(deviceId)
+      ? await super.requestMtu(deviceId, expectedMtu)
+      : throw StateError('$deviceId is not connected');
+
   @override
   Future<List<BleService>> discoverServices(
     String deviceId,
@@ -37,13 +55,16 @@ class _Central extends FakeAppleCentral {
     ConnectionPlatformConfig? platformConfig,
   }) {
     log.add('connect $deviceId');
+    _connected.add(deviceId);
     return super.connect(deviceId);
   }
 
   @override
-  Future<void> disconnect(String deviceId) {
+  Future<void> disconnect(String deviceId) async {
     log.add('disconnect $deviceId');
-    return super.disconnect(deviceId);
+    await holdDisconnects?.future;
+    _connected.remove(deviceId);
+    await super.disconnect(deviceId);
   }
 
   @override
@@ -220,6 +241,33 @@ void main() {
       expect(of('disconnect'), ['disconnect $peer']);
     });
 
+    test('still under way is waited for by a dial to the same device, and '
+        'by no other', () async {
+      final first = await carrier.connect(peer);
+      final linked = await linkedInBy(peer);
+      await first.close();
+      // The last link closes: nobody waits for the disconnect this starts.
+      final held = central.holdDisconnects = Completer<void>();
+      addTearDown(() => held.isCompleted ? null : held.complete());
+      await linked.close();
+      await pumpEventQueue();
+      expect(of('disconnect'), ['disconnect $peer']);
+      log.clear();
+
+      final again = carrier.connect(peer.toUpperCase());
+      unawaited(again.then((_) {}, onError: (Object _) {}));
+      await carrier.connect(other);
+      expect(of('connect'), ['connect $other']);
+
+      held.complete();
+      final second = await again;
+      expect(of('connect'), [
+        'connect $other',
+        'connect ${peer.toUpperCase()}',
+      ]);
+      await expectLater(second.send(Uint8List(1)), completes);
+    });
+
     test('is not made when the connection dropped by itself', () async {
       final dialled = await carrier.connect(peer);
       await linkedInBy(peer);
@@ -310,6 +358,34 @@ void main() {
       await dialled.close();
       await pumpEventQueue();
       expect(carrier.isFindable, isFalse);
+    });
+
+    test('refused while the device was still connected returns once that '
+        'device disconnects', () async {
+      final linked = await linkedInBy(peer);
+      peripheral.failStart = const NearbyNotFindable('refused');
+      await linked.close();
+      await pumpEventQueue();
+      expect(carrier.isFindable, isFalse);
+
+      peripheral
+        ..failStart = null
+        ..updateConnectionState(
+          BlePeripheralConnectionStateChanged(peer, false),
+        );
+      await pumpEventQueue();
+      expect(peripheral.advertising, isTrue);
+      expect(carrier.isFindable, isTrue);
+    });
+
+    test('does not return with a disconnect while another device is '
+        'linked', () async {
+      await linkedInBy(peer);
+      peripheral.updateConnectionState(
+        BlePeripheralConnectionStateChanged(other, false),
+      );
+      await pumpEventQueue();
+      expect(peripheral.advertising, isFalse);
     });
 
     test('is asked for again on every refresh: the system may have dropped '

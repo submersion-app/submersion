@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/nearby/ble/ble_link_ledger.dart';
 
@@ -52,5 +54,58 @@ void main() {
       ..releaseHold(a)
       ..closed(a);
     expect(ledger.takeHeldDisconnect(a), isFalse);
+  });
+
+  group('a disconnect under way', () {
+    const patience = Duration(seconds: 5);
+
+    test('is waited for by its device alone', () async {
+      final disconnect = Completer<void>();
+      unawaited(ledger.disconnecting(a, disconnect.future));
+      await ledger.disconnected(b, within: patience);
+
+      var through = false;
+      final wait = ledger
+          .disconnected(a.toUpperCase(), within: patience)
+          .then((_) => through = true);
+      await pumpEventQueue();
+      expect(through, isFalse);
+
+      disconnect.complete();
+      await wait;
+      await ledger.disconnected(a, within: Duration.zero);
+    });
+
+    test('that fails is through as well', () async {
+      final disconnect = Completer<void>();
+      final reported = ledger.disconnecting(a, disconnect.future);
+      final wait = ledger.disconnected(a, within: patience);
+      disconnect.completeError(StateError('already gone'));
+      await expectLater(reported, throwsStateError);
+      await wait;
+    });
+
+    test('is not waited for without end', () async {
+      unawaited(ledger.disconnecting(a, Completer<void>().future));
+      await ledger.disconnected(a, within: const Duration(milliseconds: 1));
+    });
+
+    test('does not count as through while a later one runs', () async {
+      final first = Completer<void>();
+      final second = Completer<void>();
+      unawaited(ledger.disconnecting(a, first.future));
+      unawaited(ledger.disconnecting(a, second.future));
+      first.complete();
+      await pumpEventQueue();
+
+      var through = false;
+      final wait = ledger
+          .disconnected(a, within: patience)
+          .then((_) => through = true);
+      await pumpEventQueue();
+      expect(through, isFalse);
+      second.complete();
+      await wait;
+    });
   });
 }

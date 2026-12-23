@@ -1,3 +1,5 @@
+import 'dart:async';
+
 /// Which devices have a link open with this one, in either direction, for a
 /// platform where all links to a device share one Bluetooth connection
 /// (issue #3732). Hanging up there ends every link to the device, so a
@@ -5,6 +7,7 @@
 class BleLinkLedger {
   final _links = <String, int>{};
   final _held = <String>{};
+  final _disconnecting = <String, Future<void>>{};
 
   void opened(String id) =>
       _links.update(id.toLowerCase(), (n) => n + 1, ifAbsent: () => 1);
@@ -35,4 +38,29 @@ class BleLinkLedger {
   /// to [id] is open.
   bool takeHeldDisconnect(String id) =>
       !hasLink(id) && _held.remove(id.toLowerCase());
+
+  /// Keeps [disconnect], which ends the connection to [id], until it is
+  /// through, and completes as it does.
+  Future<void> disconnecting(String id, Future<void> disconnect) async {
+    final key = id.toLowerCase();
+    _disconnecting[key] = disconnect;
+    try {
+      await disconnect;
+    } finally {
+      if (identical(_disconnecting[key], disconnect)) {
+        unawaited(_disconnecting.remove(key));
+      }
+    }
+  }
+
+  /// Waits for a disconnect from [id] that is still under way, for at most
+  /// [within]: until it is through the system takes the old connection for a
+  /// usable one.
+  Future<void> disconnected(String id, {required Duration within}) async {
+    try {
+      await _disconnecting[id.toLowerCase()]?.timeout(within);
+    } on Object {
+      // Whoever asked for it hears why. Here only its end counts.
+    }
+  }
 }

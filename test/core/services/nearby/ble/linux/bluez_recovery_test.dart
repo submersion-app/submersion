@@ -60,6 +60,7 @@ void main() {
   /// An open app on the pairing page, once it is being advertised.
   Future<NearbyLinkManager> openApp({
     Duration timeout = const Duration(seconds: 8),
+    FakeAppleCentral? central,
   }) async {
     final platform = BluezPeripheralPlatform(
       daemon: BluezDaemon(openBus: fake.openBus, timeout: timeout),
@@ -70,7 +71,7 @@ void main() {
         UniversalBlePeripheralUnsupported(),
       ),
     );
-    useFakeBleRadio(central: _StaleCentral(fake));
+    useFakeBleRadio(central: central ?? _StaleCentral(fake));
 
     final bluetooth = linuxBluetooth(platform);
     final carrier = BleNearbyCarrier(
@@ -79,6 +80,7 @@ void main() {
       sharedConnection: true,
       readAvailability: bluetooth.readAvailability,
       availabilityUpdates: bluetooth.availabilityUpdates,
+      startScan: bluetooth.startScan,
       stopScan: bluetooth.stopScan,
     );
     addTearDown(carrier.dispose);
@@ -201,5 +203,15 @@ void main() {
     fake.silent = false;
     await fake.startDaemon();
     await isFoundAgain();
+  });
+
+  test('after the adapter was replaced, on a computer where the plugin could '
+      'not start its scanner', () async {
+    final scanner = FailedLinuxScanner(serviceUuid: nearbyServiceUuid);
+    await openApp(central: scanner);
+    await fake.unplugAdapter();
+    await fake.plugAdapter();
+    await isFoundAgain();
+    expect(scanner.calls, 1, reason: 'it answers nobody after that');
   });
 }

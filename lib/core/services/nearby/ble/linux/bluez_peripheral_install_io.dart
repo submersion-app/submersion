@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/nearby/ble/linux/bluez_peripheral_platform.dart';
+import 'package:submersion/core/services/nearby/ble/linux/bluez_scanner.dart';
 import 'package:submersion/core/services/nearby/ble/linux/linux_bluetooth.dart';
 import 'package:universal_ble/universal_ble.dart';
 
-BluezPeripheralPlatform? _installed;
+LinuxBluetooth? _installed;
 
 /// Has this app host the nearby service itself on Linux, and returns what
 /// else a carrier leaves to it there; null elsewhere, where the plugin does
@@ -13,12 +14,10 @@ BluezPeripheralPlatform? _installed;
 /// connection.
 LinuxBluetooth? installBluezPeripheral() {
   if (!HostPlatform.isLinux) return null;
-  var platform = _installed;
-  if (platform == null) {
-    platform = _installed = BluezPeripheralPlatform();
-    UniversalBlePeripheral.setInstance(platform);
-  }
-  return linuxBluetooth(platform);
+  if (_installed case final installed?) return installed;
+  final platform = BluezPeripheralPlatform();
+  UniversalBlePeripheral.setInstance(platform);
+  return _installed = linuxBluetooth(platform);
 }
 
 /// Whether Bluetooth is on is asked of the daemon rather than the plugin,
@@ -26,27 +25,24 @@ LinuxBluetooth? installBluezPeripheral() {
 /// adapter is replaced it says nothing more, and the link would never
 /// advertise again.
 @visibleForTesting
-LinuxBluetooth linuxBluetooth(BluezPeripheralPlatform platform) => (
-  readAvailability: () async {
-    final state = await platform.availability();
-    if (state == AvailabilityState.poweredOn) {
-      try {
-        // Its scanner connects on first use, and can fail in a way only the
-        // caller of this is ready for.
-        await UniversalBle.getBluetoothAvailabilityState();
-      } on Object {
-        // It cannot scan; other devices can still find this one.
-      }
-    }
-    return state;
-  },
-  availabilityUpdates: () => platform.availabilityChanges,
-  // No scan outlives the daemon, but the plugin may not have heard, and its
-  // call would start the daemon again.
-  stopScan: () async {
-    if (!platform.isDaemonStopped) await UniversalBle.stopScan();
-  },
-);
+LinuxBluetooth linuxBluetooth(BluezPeripheralPlatform platform) {
+  final scanner = BluezScanner();
+  return (
+    readAvailability: () async {
+      final state = await platform.availability();
+      // Where it does not start, other devices can still find this one.
+      if (state == AvailabilityState.poweredOn) await scanner.start();
+      return state;
+    },
+    availabilityUpdates: () => platform.availabilityChanges,
+    startScan: scanner.startScan,
+    // No scan outlives the daemon, but the plugin may not have heard, and its
+    // call would start the daemon again.
+    stopScan: () async {
+      if (!platform.isDaemonStopped) await scanner.stopScan();
+    },
+  );
+}
 
 /// Has the next [installBluezPeripheral] install again, for a test that
 /// replaces the plugin's instance.

@@ -36,6 +36,7 @@ class BleNearbyCarrier implements NearbyCarrier {
     bool? needsPermission,
     Future<AvailabilityState> Function()? readAvailability,
     Stream<AvailabilityState> Function()? availabilityUpdates,
+    Future<void> Function(ScanFilter filter)? startScan,
     Future<void> Function()? stopScan,
   }) : _canAdvertise = canAdvertise ?? BleCapabilities.supportsPeripheralApi,
        _needsPermission =
@@ -44,12 +45,16 @@ class BleNearbyCarrier implements NearbyCarrier {
            readAvailability ?? UniversalBle.getBluetoothAvailabilityState,
        _availabilityUpdates =
            availabilityUpdates ?? (() => UniversalBle.availabilityStream),
+       _startScan =
+           startScan ??
+           ((filter) => UniversalBle.startScan(scanFilter: filter)),
        _stopScan = stopScan ?? UniversalBle.stopScan;
 
   final bool _canAdvertise;
   final bool _needsPermission;
   final Future<AvailabilityState> Function() _readAvailability;
   final Stream<AvailabilityState> Function() _availabilityUpdates;
+  final Future<void> Function(ScanFilter filter) _startScan;
   final Future<void> Function() _stopScan;
 
   /// How often, and how long, hosting asks whether the peripheral manager
@@ -70,6 +75,10 @@ class BleNearbyCarrier implements NearbyCarrier {
   /// closing the spare link could drop the connection in use.
   final bool sharedConnection;
   final _ledger = BleLinkLedger();
+
+  /// How long a dial waits for the last connection to the same device to
+  /// end. BlueZ takes about two seconds.
+  static const hangUpPatience = Duration(seconds: 5);
 
   static final _log = LoggerService.forClass(BleNearbyCarrier);
 
@@ -206,9 +215,7 @@ class BleNearbyCarrier implements NearbyCarrier {
         ),
       );
     });
-    await UniversalBle.startScan(
-      scanFilter: ScanFilter(withServices: [nearbyServiceUuid]),
-    );
+    await _startScan(ScanFilter(withServices: [nearbyServiceUuid]));
   }
 
   @override
@@ -228,7 +235,10 @@ class BleNearbyCarrier implements NearbyCarrier {
     // the other device could see this one and dial back.
     _linkOpened(transportId);
     _ledger.releaseHold(transportId);
-    if (sharedConnection) await _matchAdvertisingQuietly();
+    if (sharedConnection) {
+      await _matchAdvertisingQuietly();
+      await _ledger.disconnected(transportId, within: hangUpPatience);
+    }
     var open = true;
     void gone() {
       if (!open) return;
@@ -292,7 +302,10 @@ class BleNearbyCarrier implements NearbyCarrier {
           nearbyDoorbellUuid,
         );
       } else {
-        await UniversalBle.disconnect(transportId);
+        await _ledger.disconnecting(
+          transportId,
+          UniversalBle.disconnect(transportId),
+        );
       }
     } on Object {
       // Already gone.
@@ -419,6 +432,9 @@ class BleNearbyCarrier implements NearbyCarrier {
           _peripheralEnds.remove(e.deviceId)?.drop();
           _forgetEnded(e.deviceId);
           _mtuByCentral.remove(e.deviceId);
+          // Some adapters cannot advertise while a device is connected, and
+          // it often still is when its link closes.
+          if (sharedConnection) unawaited(_matchAdvertisingQuietly());
         }),
         UniversalBlePeripheral.mtuChangedStream.listen((e) {
           _mtuByCentral[e.deviceId] = e.mtu;

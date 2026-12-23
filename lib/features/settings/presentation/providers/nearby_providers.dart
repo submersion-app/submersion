@@ -39,6 +39,7 @@ final nearbyCarrierProvider = Provider<NearbyCarrier>((ref) {
     sharedConnection: bluez != null,
     readAvailability: bluez?.readAvailability,
     availabilityUpdates: bluez?.availabilityUpdates,
+    startScan: bluez?.startScan,
     stopScan: bluez?.stopScan,
   );
   ref.onDispose(carrier.dispose);

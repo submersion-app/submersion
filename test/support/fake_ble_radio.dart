@@ -288,3 +288,37 @@ class FakeAppleCentral extends UniversalBlePlatform {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
+
+/// The plugin's scanner on Linux when its one start fails (3.1.0): it fails a
+/// completer nobody listens to, and every later call waits on that one, which
+/// from another guarded zone never answers.
+class FailedLinuxScanner extends FakeAppleCentral {
+  FailedLinuxScanner({required super.serviceUuid});
+
+  Completer<void>? _start;
+  int calls = 0;
+
+  Future<void> _ensureStarted() async {
+    calls++;
+    if (_start case final start?) return start.future;
+    final error = StateError('Bluetooth adapter unavailable');
+    (_start = Completer<void>()).completeError(error);
+    await pumpEventQueue(times: 1);
+    throw error;
+  }
+
+  @override
+  Future<AvailabilityState> getBluetoothAvailabilityState() async {
+    await _ensureStarted();
+    return AvailabilityState.poweredOn;
+  }
+
+  @override
+  Future<void> startScan({
+    ScanFilter? scanFilter,
+    PlatformConfig? platformConfig,
+  }) => _ensureStarted();
+
+  @override
+  Future<void> stopScan() => _ensureStarted();
+}

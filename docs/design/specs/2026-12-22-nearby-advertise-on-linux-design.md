@@ -133,6 +133,10 @@ is then true on Linux.
 - **A daemon that was stopped** stays stopped. Only the first ask since the app
   started may start it. After that, neither the backend's own calls nor the
   plugin's request to end a scan reach a daemon that is not running.
+- **A scanner that did not start.** The plugin starts its scanner once and, after
+  a failure, never answers again. `BluezScanner` makes that start in a guarded
+  zone of its own and keeps the outcome. A computer whose scanner failed can
+  still be found by other devices, and scans again after the app restarts.
 
 ### 2. One connection, two links
 
@@ -149,9 +153,13 @@ endpoint in either direction:
    unsubscribes from the doorbell instead, so a later dial over the same
    connection counts as a new session on the other device.
 2. After holding a disconnect back, the carrier disconnects once the last link
-   to that device closes.
+   to that device closes. A dial to that device waits for a disconnect still
+   under way, for up to five seconds: BlueZ takes about two, and reports the
+   ending connection as connected until then.
 3. While any link is open, the advertisement is withdrawn. It returns when the
-   last link closes, if the manager still wants it. The hosted service stays
+   last link closes, if the manager still wants it, and is asked for again when
+   a device disconnects: some adapters cannot advertise while one is connected,
+   and it often still is when its link closes. The hosted service stays
    registered throughout, and withdrawing is not a failure for section 3.
 
 Rule 3 is for phones, which do not follow rules 1 and 2. A device learns who is
@@ -172,7 +180,8 @@ lost link.
 and still decides whether the manager tries. `NearbyCarrier` gains the current
 answer to "can other devices find this one", as a value and a stream of
 changes. It is true until a start fails for a reason that belongs to this
-computer, and true again when a start succeeds. Each refresh tries again.
+computer, and true again when a start succeeds. Each refresh tries again, and so
+does each device that disconnects.
 
 | Outcome of a start | Note |
 | --- | --- |
