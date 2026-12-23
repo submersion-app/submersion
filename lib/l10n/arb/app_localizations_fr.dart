@@ -44945,6 +44945,121 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de relier les sources de données. Rien n\'a été modifié.';
 
   @override
+  String get settings_repairDatabase_title => 'Réparer la base de données';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Corrige les problèmes dus à d\'anciennes versions, aux importations ou à la synchronisation';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Vérifie votre carnet de plongée et corrige les problèmes laissés par d\'anciennes versions, des importations ou la synchronisation. Vos plongées, notes et photos ne sont pas supprimées.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Une sauvegarde est d\'abord effectuée.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Une sauvegarde est d\'abord téléchargée.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'La plupart des corrections restent sur cet appareil. Vos autres appareils font les mêmes lors de leur mise à jour, ou lorsque vous lancez cette réparation dessus.';
+
+  @override
+  String get settings_repairDatabase_action => 'Vérifier et réparer';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Disponible une fois la synchronisation en cours terminée.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponible une fois l\'importation en cours terminée.';
+
+  @override
+  String get settings_repairDatabase_stepFile =>
+      'Fichier de la base de données';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Sauvegarde';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tables et index';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Détails des plongées';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Ordinateurs de plongée';
+
+  @override
+  String get settings_repairDatabase_waiting => 'En attente';
+
+  @override
+  String get settings_repairDatabase_working => 'En cours';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Non exécuté';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Aucun dommage détecté';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Enregistrée';
+
+  @override
+  String get settings_repairDatabase_failed => 'Non terminé';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Non terminé. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problèmes corrigés',
+      one: '$countString problème corrigé',
+      zero: 'Rien à corriger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'Aucun problème détecté.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Votre base de données a été réparée.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Certaines réparations n\'ont pas pu être terminées. Vous pouvez réessayer.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'Le fichier de la base de données n\'a pas passé la vérification, rien n\'a donc été modifié. Si cela se reproduit, restaurez une sauvegarde.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'La sauvegarde n\'a pas pu être enregistrée, rien n\'a donc été modifié.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Ouvrir les sauvegardes';
+
+  @override
+  String get settings_repairDatabase_backupNote =>
+      'Avant la réparation de la base de données';
+
+  @override
   String get settings_reparseDives_intro =>
       'À utiliser lorsqu\'une mise à jour de l\'app améliore la lecture des données des ordinateurs de plongée. Vos notes, sites, équipiers et autres modifications sont préservés.';
 
@@ -69840,6 +69955,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get changeLog_label_removeGearPhotos =>
       'Photos d\'équipement retirées';
+
+  @override
+  String get changeLog_label_databaseRepair =>
+      'Réparation de la base de données';
 
   @override
   String get changeLog_label_visibilityReRate =>

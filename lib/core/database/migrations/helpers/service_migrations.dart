@@ -119,7 +119,7 @@ extension ServiceMigrations on AppDatabase {
 
   /// v122 one-time data copy: items with a legacy single-clock interval get
   /// one "General service" schedule. Invoked from the v122 onUpgrade block
-  /// only, NEVER the beforeOpen backstop -- re-running on every open would
+  /// only, NEVER the beforeOpen backstop -- re-running on a full pass would
   /// resurrect a schedule the user deleted (mirrors the v109 buddy-cert
   /// rule). The deterministic id ('legacy-svc-' || equipment id) plus
   /// INSERT OR IGNORE makes independent per-device migrations converge to

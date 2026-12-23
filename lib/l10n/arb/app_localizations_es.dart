@@ -44861,6 +44861,121 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudieron vincular las fuentes de datos. No se cambió nada.';
 
   @override
+  String get settings_repairDatabase_title => 'Reparar la base de datos';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Corrige problemas de versiones anteriores, importaciones o sincronización';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Revisa tu registro de buceo y corrige problemas que dejaron versiones anteriores, importaciones o la sincronización. Tus inmersiones, notas y fotos no se eliminan.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Primero se hace una copia de seguridad.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Primero se descarga una copia de seguridad.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'La mayoría de las correcciones se quedan en este dispositivo. Tus otros dispositivos hacen las mismas al actualizarse, o cuando ejecutas esto en ellos.';
+
+  @override
+  String get settings_repairDatabase_action => 'Revisar y reparar';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Disponible cuando termine la sincronización en curso.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponible cuando termine la importación en curso.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'Archivo de la base de datos';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Copia de seguridad';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tablas e índices';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Detalles de las inmersiones';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Ordenadores de buceo';
+
+  @override
+  String get settings_repairDatabase_waiting => 'En espera';
+
+  @override
+  String get settings_repairDatabase_working => 'En curso';
+
+  @override
+  String get settings_repairDatabase_notRun => 'No ejecutado';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'No se encontraron daños';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Guardada';
+
+  @override
+  String get settings_repairDatabase_failed => 'Sin terminar';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Sin terminar. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problemas corregidos',
+      one: '1 problema corregido',
+      zero: 'Nada que corregir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean =>
+      'No se encontraron problemas.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Tu base de datos se ha reparado.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Algunas reparaciones no se pudieron terminar. Puedes intentarlo de nuevo.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'El archivo de la base de datos no superó la revisión, así que no se cambió nada. Si vuelve a ocurrir, restaura una copia de seguridad.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'No se pudo guardar la copia de seguridad, así que no se cambió nada.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Abrir copias de seguridad';
+
+  @override
+  String get settings_repairDatabase_backupNote =>
+      'Antes de reparar la base de datos';
+
+  @override
   String get settings_reparseDives_intro =>
       'Úsalo cuando una actualización de la app mejore la lectura de los datos del ordenador de buceo. Se conservan tus notas, sitios, compañeros y otras ediciones.';
 
@@ -69746,6 +69861,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'Fotos del equipo quitadas';
+
+  @override
+  String get changeLog_label_databaseRepair => 'Reparación de la base de datos';
 
   @override
   String get changeLog_label_visibilityReRate =>

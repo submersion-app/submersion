@@ -4,7 +4,6 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:intl/intl.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/common.dart' as sqlite3;
@@ -38,6 +37,7 @@ import 'package:submersion/core/services/database_service.dart'
     show DatabaseService, DatabaseServiceBrowserRestore;
 import 'package:submersion/features/backup/domain/exceptions/backup_encrypted_exception.dart';
 import 'package:submersion/features/backup/data/services/backup_attribution.dart';
+import 'package:submersion/features/backup/data/services/backup_name_claims.dart';
 import 'package:submersion/features/backup/data/services/backup_pin_markers.dart';
 import 'package:submersion/features/backup/data/services/cross_device_retention.dart';
 import 'package:submersion/features/backup/data/services/extra_copy_destination.dart';
@@ -1903,8 +1903,7 @@ class BackupService {
   /// read. An unattributed backup is never offered for deletion, so degrading
   /// this way costs reclaimable space, never someone's only copy.
   Future<String> _generateFilename() async {
-    final dateFormat = DateFormat('yyyy-MM-dd_HHmmss');
-    final timestamp = dateFormat.format(DateTime.now());
+    final timestamp = await claimBackupStamp(DateTime.now());
     final unattributed = 'submersion_backup_$timestamp.db';
     try {
       final deviceId = await _syncRepository.getDeviceId();

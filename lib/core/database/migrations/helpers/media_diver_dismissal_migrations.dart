@@ -14,7 +14,7 @@ extension MediaDiverDismissalMigrations on AppDatabase {
     );
   }
 
-  /// v463: a dismissed diver's moment in a video. Idempotent.
+  /// v468: a dismissed diver's moment in a video. Idempotent.
   Future<void> _assertMediaDiverDismissalVideoPosition() async {
     await _assertMediaDiverDismissalSchema();
     await _addColumnIfMissing(

@@ -1,6 +1,6 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:submersion/core/utils/utf8_or_latin1.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
 /// What a Seacraft ENC `.T` file says about a recording: its settings under
@@ -107,7 +107,8 @@ final _waypoint = RegExp(
 /// Reads a `.T` file. Never throws: the settings only describe a recording
 /// that stands on its own.
 SeacraftEncSettings readSeacraftEncSettings(Uint8List bytes) {
-  final text = latin1.decode(bytes);
+  // The console writes names as UTF-8 (#6035).
+  final text = decodeUtf8OrLatin1(bytes);
   final values = <String, String>{};
   DateTime? loadedAt;
   String? planName;

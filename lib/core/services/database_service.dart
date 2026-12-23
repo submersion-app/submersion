@@ -431,7 +431,12 @@ class DatabaseService {
     }
 
     return retryWhileDatabaseBusy(
-      () => _openOnBackgroundExecutor(dbPath, keyHex, onMigrationProgress),
+      () => _openOnBackgroundExecutor(
+        dbPath,
+        keyHex,
+        onMigrationProgress,
+        headless: !allowSchemaUpgrade,
+      ),
     );
   }
 
@@ -466,7 +471,12 @@ class DatabaseService {
       );
     }
     lastOpenMode = DatabaseOpenMode.background;
-    return _openOnBackgroundExecutor(dbPath, null, onMigrationProgress);
+    return _openOnBackgroundExecutor(
+      dbPath,
+      null,
+      onMigrationProgress,
+      headless: !allowSchemaUpgrade,
+    );
   }
 
   /// Test seam for the rewrite [_compactAsRequested] runs.
@@ -656,8 +666,9 @@ class DatabaseService {
   Future<AppDatabase> _openOnBackgroundExecutor(
     String dbPath,
     String? keyHex,
-    void Function(int currentStep, int totalSteps)? onMigrationProgress,
-  ) async {
+    void Function(int currentStep, int totalSteps)? onMigrationProgress, {
+    required bool headless,
+  }) async {
     final background = await BackgroundDatabaseConnection.open(
       dbPath,
       keyHex: keyHex,
@@ -665,6 +676,7 @@ class DatabaseService {
     final database = AppDatabase(
       background.connection,
       onMigrationProgress: onMigrationProgress,
+      headless: headless,
     );
     try {
       await database.customSelect('SELECT 1').get();
