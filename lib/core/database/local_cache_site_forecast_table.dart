@@ -11,7 +11,7 @@ class SiteForecastCache extends Table {
   @override
   String get tableName => 'site_forecast_cache';
 
-  /// `weather` or `sea`.
+  /// The name of a `ForecastSource`.
   TextColumn get source => text()();
 
   /// The rounded position, as `ReefCoordinateKey.format` writes it.

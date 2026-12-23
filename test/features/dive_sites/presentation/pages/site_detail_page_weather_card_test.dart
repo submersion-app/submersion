@@ -88,8 +88,8 @@ void main() {
           ).overrideWith((_) async => const SiteDiveStatistics(diveCount: 0)),
           siteTypesForSiteProvider(site.id).overrideWith((_) => types),
           tagsForSiteProvider(site.id).overrideWith((_) async => const <Tag>[]),
-          siteForecastProvider.overrideWith((ref, location) {
-            asked.add(location);
+          siteForecastProvider.overrideWith((ref, place) {
+            asked.add(place.location);
             return Stream.value(
               const SiteForecastSnapshot(weatherFailed: true),
             );

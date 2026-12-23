@@ -99,9 +99,18 @@ class SiteForecastRepository {
   ///
   /// The weather and the sea come from different servers, so each is given as
   /// it lands and a slow one does not hold back the other.
-  Stream<SiteForecastSnapshot> watch(GeoPoint location) async* {
+  ///
+  /// [atSea] asks for the weather over the water. It is saved apart from that
+  /// on land, so a site whose water type changes never shows the other's.
+  Stream<SiteForecastSnapshot> watch(
+    GeoPoint location, {
+    bool atSea = false,
+  }) async* {
+    final weatherSource = atSea
+        ? ForecastSource.weatherAtSea
+        : ForecastSource.weather;
     final (weather, sea) = await (
-      _saved(ForecastSource.weather, location, parseWeatherSeries),
+      _saved(weatherSource, location, parseWeatherSeries),
       _saved(ForecastSource.sea, location, parseSeaSeries),
     ).wait;
 
@@ -112,13 +121,13 @@ class SiteForecastRepository {
       sea: sea,
       refreshing: weatherDue || seaDue,
       weatherFailed:
-          weatherDue && _failed.contains(_id(ForecastSource.weather, location)),
+          weatherDue && _failed.contains(_id(weatherSource, location)),
       seaFailed: seaDue && _failed.contains(_id(ForecastSource.sea, location)),
     );
     yield snapshot;
 
     final requests = [
-      if (weatherDue) _newWeather(location),
+      if (weatherDue) _newWeather(weatherSource, location),
       if (seaDue) _newSea(location),
     ];
     var left = requests.length;
@@ -129,12 +138,8 @@ class SiteForecastRepository {
     }
   }
 
-  Future<_Update> _newWeather(GeoPoint location) async {
-    final reading = await _fetch(
-      ForecastSource.weather,
-      location,
-      parseWeatherSeries,
-    );
+  Future<_Update> _newWeather(ForecastSource source, GeoPoint location) async {
+    final reading = await _fetch(source, location, parseWeatherSeries);
     return (SiteForecastSnapshot snapshot) =>
         snapshot.copyWith(weather: reading, weatherFailed: reading == null);
   }

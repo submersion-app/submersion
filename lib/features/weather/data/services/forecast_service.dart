@@ -9,13 +9,28 @@ import 'package:submersion/features/reef/domain/services/reef_coordinate_key.dar
 /// to the whole exchange, so it also covers a body that stalls.
 const Duration forecastRequestTimeout = Duration(seconds: 15);
 
-/// The two Open-Meteo services a site forecast is made from.
+const _weatherHours =
+    'temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,'
+    'weather_code,precipitation_probability';
+
+/// What a site forecast is made from: one of the two kinds of weather, and
+/// the sea, each from Open-Meteo. The name is stored with a saved forecast.
 enum ForecastSource {
+  /// The weather on land, which the service gives unless asked otherwise.
   weather('api.open-meteo.com', '/v1/forecast', {
-    'hourly':
-        'temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,'
-        'weather_code,precipitation_probability',
+    'hourly': _weatherHours,
     'wind_speed_unit': 'ms',
+  }),
+
+  /// The weather over the water. By the coast its wind is often stronger than
+  /// on land, by 10 km/h or more at some sites.
+  weatherAtSea('api.open-meteo.com', '/v1/forecast', {
+    'hourly': _weatherHours,
+    'wind_speed_unit': 'ms',
+    'cell_selection': 'sea',
+    // No correction of the temperature for height: over water the service
+    // gets it wrong, by over 10 degrees at a mountain lake.
+    'elevation': 'nan',
   }),
   sea('marine-api.open-meteo.com', '/v1/marine', {
     'hourly': 'wave_height,wave_period,sea_surface_temperature',

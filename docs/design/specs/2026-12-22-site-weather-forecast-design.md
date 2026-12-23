@@ -91,6 +91,12 @@ list layout, sends nothing.
 
 - **Weather:** Open-Meteo forecast API (`api.open-meteo.com`), hourly air
   temperature, wind speed, gusts, direction, weather code and chance of rain.
+  By default the service answers for a point on land, where the wind is often
+  weaker than on the water: of 270 daytime forecasts at 90 built-in sites, 42
+  differed by more than 5 km/h that way. A site that is neither fresh water nor
+  a lake, quarry, cenote or pool is therefore asked for over the water, without
+  the service's correction for height, which is wrong there. The two are saved
+  apart.
 - **Sea:** Open-Meteo Marine API (`marine-api.open-meteo.com`), hourly wave
   height, wave period and sea surface temperature. Requested for every site,
   because the service also forecasts waves on the Great Lakes. It answers those

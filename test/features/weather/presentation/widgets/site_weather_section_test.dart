@@ -78,7 +78,7 @@ SiteForecastSnapshot _full() =>
     SiteForecastSnapshot(weather: _weather(), sea: _sea());
 
 void main() {
-  late List<GeoPoint> asked;
+  late List<SiteForecastPlace> asked;
 
   setUp(() => asked = []);
 
@@ -106,8 +106,8 @@ void main() {
         ProviderScope(
           overrides: [
             ...overrides,
-            siteForecastProvider.overrideWith((ref, location) {
-              asked.add(location);
+            siteForecastProvider.overrideWith((ref, place) {
+              asked.add(place);
               return stream?.call() ?? Stream.value(snapshot!);
             }),
           ],
@@ -452,6 +452,27 @@ void main() {
 
       expect(find.text('Sea 27°C'), shown);
       expect(find.textContaining('Waves'), findsNothing);
+    });
+  }
+
+  for (final (waterType, enclosed, atSea) in [
+    (WaterType.salt, false, true),
+    (WaterType.brackish, false, true),
+    // Most built-in sites carry no water type.
+    (null, false, true),
+    (WaterType.fresh, false, false),
+    (WaterType.brackish, true, false),
+  ]) {
+    testWidgets('asks for the wind over the water: $waterType water, '
+        'enclosed $enclosed', (tester) async {
+      await pump(
+        tester,
+        waterType: waterType,
+        enclosed: enclosed,
+        snapshot: _full(),
+      );
+
+      expect(asked, [(location: _place, atSea: atSea)]);
     });
   }
 

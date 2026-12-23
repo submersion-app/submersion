@@ -237,6 +237,38 @@ void main() {
     );
   });
 
+  test('weather at sea and on land are saved apart', () async {
+    final repository = SiteForecastRepository(
+      cache: cache,
+      service: ForecastService(client: hosts.client),
+    );
+    Future<SiteForecastSnapshot> look({required bool atSea}) => withClock(
+      Clock.fixed(_now),
+      () => repository.watch(_place, atSea: atSea).last,
+    );
+    expect(temp(await look(atSea: true)), 30);
+
+    // Its water type changed to fresh: the other forecast is another place's.
+    hosts.weather = () async => http.Response(_weather(24), 200);
+    expect(temp(await look(atSea: false)), 24);
+    expect(temp(await look(atSea: true)), 30);
+  });
+
+  test('at sea a failure to update is remembered', () async {
+    hosts.weather = _refused;
+    final repository = SiteForecastRepository(
+      cache: cache,
+      service: ForecastService(client: hosts.client),
+    );
+    Future<SiteForecastSnapshot> first() => withClock(
+      Clock.fixed(_now),
+      () async => (await repository.watch(_place, atSea: true).toList()).first,
+    );
+
+    expect((await first()).weatherFailed, isFalse);
+    expect((await first()).weatherFailed, isTrue);
+  });
+
   test('an unreadable saved row is fetched again', () async {
     await save(ForecastSource.weather, 'garbage', age: Duration.zero);
 

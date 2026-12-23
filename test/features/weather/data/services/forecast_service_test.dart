@@ -40,6 +40,18 @@ void main() {
     });
   });
 
+  test('asks for the weather over the water at a site in the sea', () async {
+    final land = await uriFor(ForecastSource.weather);
+    final sea = await uriFor(ForecastSource.weatherAtSea);
+
+    expect((sea.host, sea.path), (land.host, land.path));
+    expect(sea.queryParameters, {
+      ...land.queryParameters,
+      'cell_selection': 'sea',
+      'elevation': 'nan',
+    });
+  });
+
   test('asks the marine service for the sea', () async {
     final uri = await uriFor(ForecastSource.sea);
 

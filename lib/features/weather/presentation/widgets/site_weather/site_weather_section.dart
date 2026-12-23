@@ -41,7 +41,13 @@ class SiteWeatherSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(siteForecastProvider(location));
+    // A site not known to be in fresh water counts as in the sea: most have no
+    // water type, and inland the two forecasts are nearly the same.
+    final place = (
+      location: location,
+      atSea: waterType != WaterType.fresh && !enclosed,
+    );
+    final state = ref.watch(siteForecastProvider(place));
     final snapshot = state.value;
     final weather = snapshot?.weather;
     final forecast = weather == null
@@ -80,7 +86,7 @@ class SiteWeatherSection extends ConsumerWidget {
             children: [
               Text(context.l10n.siteWeather_unavailable),
               TextButton(
-                onPressed: () => ref.invalidate(siteForecastProvider(location)),
+                onPressed: () => ref.invalidate(siteForecastProvider(place)),
                 child: Text(context.l10n.common_action_retry),
               ),
             ],
