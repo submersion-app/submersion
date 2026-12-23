@@ -2453,7 +2453,7 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Solo las inmersiones con exactamente $count botellas reciben estas funciones, en el orden de las botellas.',
+          'Solo las inmersiones con exactamente $count botellas reciben estas funciones, en el orden en que se registraron.',
       one:
           'Solo las inmersiones con exactamente $count botella reciben esta función.',
     );

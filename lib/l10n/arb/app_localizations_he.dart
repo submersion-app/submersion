@@ -2419,7 +2419,7 @@ class AppLocalizationsHe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'רק צלילות עם בדיוק $count בלונים יקבלו את התפקידים האלה, לפי סדר הבלונים.',
+          'רק צלילות עם בדיוק $count בלונים יקבלו את התפקידים האלה, לפי הסדר שבו נרשמו.',
       one: 'רק צלילות עם בלון אחד בדיוק יקבלו את התפקיד הזה.',
     );
     return '$_temp0';

@@ -2381,7 +2381,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'タンクがちょうど$count本のダイブにのみ、タンクの順にこれらの役割が設定されます。',
+      other: 'タンクがちょうど$count本のダイブにのみ、記録された順にこれらの役割が設定されます。',
       one: 'タンクがちょうど$count本のダイブにのみ、この役割が設定されます。',
     );
     return '$_temp0';

@@ -553,7 +553,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "Rôle selon la position du bloc",
   "diveLog_bulkEdit_tankRoleAddPosition": "Ajouter une position",
   "diveLog_bulkEdit_tankRoleRemovePosition": "Supprimer la position",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Seules les plongées avec exactement {count} bloc reçoivent ce rôle.} other{Seules les plongées avec exactement {count} blocs reçoivent ces rôles, dans l'ordre des blocs.}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Seules les plongées avec exactement {count} bloc reçoivent ce rôle.} other{Seules les plongées avec exactement {count} blocs reçoivent ces rôles, dans l'ordre où ils ont été enregistrés.}}",
   "diveLog_bulkEdit_tankRolesSkipped": "{count, plural, one{{count} plongée ne correspond pas aux positions des blocs, ses rôles de bloc restent inchangés.} other{{count} plongées ne correspondent pas aux positions des blocs, leurs rôles de bloc restent inchangés.}}",
   "diveLog_bulkEdit_tankOnlyIfEmpty": "Seulement les plongées sans bloc existant",
   "diveLog_bulkEdit_confirmTitle": "Appliquer les modifications ?",

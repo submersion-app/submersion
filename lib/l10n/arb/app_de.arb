@@ -579,7 +579,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "Rolle nach Flaschenposition",
   "diveLog_bulkEdit_tankRoleAddPosition": "Position hinzufügen",
   "diveLog_bulkEdit_tankRoleRemovePosition": "Position entfernen",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Nur Tauchgänge mit genau {count} Flasche erhalten diese Rolle.} other{Nur Tauchgänge mit genau {count} Flaschen erhalten diese Rollen, in Flaschenreihenfolge.}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Nur Tauchgänge mit genau {count} Flasche erhalten diese Rolle.} other{Nur Tauchgänge mit genau {count} Flaschen erhalten diese Rollen, in der Reihenfolge, in der sie eingetragen wurden.}}",
   "diveLog_bulkEdit_tankRolesSkipped": "{count, plural, one{{count} Tauchgang passt nicht zu den Flaschenpositionen, daher bleiben seine Flaschenrollen unverändert.} other{{count} Tauchgänge passen nicht zu den Flaschenpositionen, daher bleiben ihre Flaschenrollen unverändert.}}",
   "diveLog_bulkEdit_tankOnlyIfEmpty": "Nur Tauchgänge ohne vorhandene Flasche",
   "diveLog_bulkEdit_confirmTitle": "Änderungen anwenden?",

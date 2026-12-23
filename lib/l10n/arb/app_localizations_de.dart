@@ -2450,7 +2450,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nur Tauchgänge mit genau $count Flaschen erhalten diese Rollen, in Flaschenreihenfolge.',
+          'Nur Tauchgänge mit genau $count Flaschen erhalten diese Rollen, in der Reihenfolge, in der sie eingetragen wurden.',
       one: 'Nur Tauchgänge mit genau $count Flasche erhalten diese Rolle.',
     );
     return '$_temp0';
