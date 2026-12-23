@@ -37,6 +37,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_s
 import 'package:submersion/features/insights/presentation/providers/dive_deco_status_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/safety/presentation/services/no_fly_link_dispatcher.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
@@ -571,6 +572,94 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('That is not a Submersion tag'), findsOneWidget);
+  });
+
+  /// The app's router in small: tabs in a shell, a page over them, and the
+  /// two places the no-fly page opens at.
+  GoRouter noFlyRouter() {
+    Widget page(String name) => Scaffold(body: Text(name));
+    return GoRouter(
+      navigatorKey: rootNavigatorKey,
+      routes: [
+        ShellRoute(
+          builder: (context, state, child) => child,
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => page('tab'),
+              routes: [
+                GoRoute(
+                  path: 'no-fly-tool',
+                  name: 'noFly',
+                  builder: (context, state) => page('no-fly'),
+                ),
+                GoRoute(
+                  path: 'editing',
+                  parentNavigatorKey: rootNavigatorKey,
+                  builder: (context, state) => page('editing'),
+                ),
+              ],
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/no-fly',
+          name: 'noFlyLink',
+          builder: (context, state) => page('no-fly'),
+        ),
+      ],
+    );
+  }
+
+  Future<_PushableLinks> pumpNoFlyApp(
+    WidgetTester tester,
+    GoRouter router,
+  ) async {
+    final links = _PushableLinks();
+    addTearDown(links.controller.close);
+    await pumpApp(
+      tester,
+      _DrivableSyncNotifier(const SyncState()),
+      links: links,
+      router: router,
+      extraOverrides: [
+        diverCountProvider.overrideWith((ref) async => 1),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+      ],
+    );
+    return links;
+  }
+
+  testWidgets('a tap on the widget opens the no-fly page once, over a page '
+      'that covers the tabs (#5255)', (tester) async {
+    final router = noFlyRouter();
+    final links = await pumpNoFlyApp(tester, router);
+    unawaited(router.push('/editing'));
+    await tester.pumpAndSettle();
+
+    links.controller.add(kNoFlyLink);
+    await tester.pumpAndSettle();
+    expect(find.text('no-fly'), findsOneWidget);
+
+    links.controller.add(kNoFlyLink);
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('editing'), findsOneWidget);
+  });
+
+  testWidgets('a tap on the widget stays on the no-fly page already open from '
+      'Planning (#5255)', (tester) async {
+    final router = noFlyRouter();
+    final links = await pumpNoFlyApp(tester, router);
+    unawaited(router.pushNamed('noFly'));
+    await tester.pumpAndSettle();
+
+    links.controller.add(kNoFlyLink);
+    await tester.pumpAndSettle();
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('tab'), findsOneWidget);
   });
 
   testWidgets('a tag link during setup waits until setup is left', (
