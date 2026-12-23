@@ -1,6 +1,6 @@
 # Automatic cover photo for trips
 
-Release: v1.8.9. Follows
+Issue: #6062. Release: v1.8.9. Follows
 [cover photos](2026-12-06-cover-photos-design.md) (#2023) and the
 [trip overview card](2026-12-18-trip-overview-cover-card-design.md) (#5909).
 
