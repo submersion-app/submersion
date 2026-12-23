@@ -48,6 +48,28 @@ abstract interface class RangeReadStore {
   });
 }
 
+/// A store whose server may ignore `Range` and answer with the whole object
+/// every time, as some WebDAV servers do. Reading a large object there one
+/// range at a time would send it once per range, so a reader that wants all
+/// of it asks with [readHonouredRange] and turns to [readWhole].
+abstract interface class WholeReadStore implements RangeReadStore {
+  /// [readRange], but throws [RangeIgnored] as soon as the server starts to
+  /// send the whole object.
+  Future<Uint8List> readHonouredRange(
+    String key, {
+    required int start,
+    required int endInclusive,
+  });
+
+  /// All of [key], as it arrives.
+  Stream<List<int>> readWhole(String key);
+}
+
+/// A server answered a ranged GET with the whole object.
+class RangeIgnored implements Exception {
+  const RangeIgnored();
+}
+
 /// The bytes [start] to [endInclusive] of a ranged GET's answer. A `206`
 /// body starts at [start] but may run past the end a server was asked for,
 /// and a `200` body (a server that ignores `Range`) is the whole object;

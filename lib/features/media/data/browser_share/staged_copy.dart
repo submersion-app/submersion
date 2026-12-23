@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -16,8 +17,9 @@ const _attempts = 3;
 /// there; false when [cancel] stopped it, which it does at once, a read
 /// under way included.
 ///
-/// Whatever keeps it from finishing drops [stage]. A lost connection is
-/// tried again from the same place; anything else is thrown.
+/// Whatever keeps it from finishing drops [stage]. A read that fails is
+/// tried again from the same place before its error is thrown. A server that
+/// ignores ranges is read once from the start instead.
 Future<bool> copyToStage(
   RangeReadStore store,
   ShareVersion version,
@@ -28,6 +30,7 @@ Future<bool> copyToStage(
   Duration retryDelay = const Duration(seconds: 1),
 }) async {
   var finished = false;
+  _WholeReader? reader;
   try {
     final size = version.sizeBytes;
     if (size == null) {
@@ -37,18 +40,30 @@ Future<bool> copyToStage(
       );
     }
     var at = 0;
+    _WholeReader? whole;
     while (at < size) {
-      final piece = await _orCancelled(
-        cancel,
-        _readPiece(
-          store,
-          version.key,
-          start: at,
-          endInclusive: min(at + pieceBytes, size) - 1,
-          cancel: cancel,
-          retryDelay: retryDelay,
-        ),
-      );
+      final wanted = min(pieceBytes, size - at);
+      final Uint8List? piece;
+      try {
+        piece = await _orCancelled(
+          cancel,
+          whole?.next(wanted) ??
+              _readPiece(
+                store,
+                version.key,
+                start: at,
+                endInclusive: at + wanted - 1,
+                cancel: cancel,
+                retryDelay: retryDelay,
+              ),
+        );
+      } on RangeIgnored {
+        whole = reader = _WholeReader(
+          (store as WholeReadStore).readWhole(version.key),
+          skip: at,
+        );
+        continue;
+      }
       if (piece == null || cancel.isCancelled) return false;
       if (piece.isEmpty) {
         throw const MediaStoreException(
@@ -62,8 +77,42 @@ Future<bool> copyToStage(
     }
     return finished = !cancel.isCancelled;
   } finally {
+    reader?.stop();
     if (!finished) await stage.discard();
   }
+}
+
+/// Reads one streamed answer in pieces, from byte [skip] on.
+class _WholeReader {
+  _WholeReader(Stream<List<int>> body, {required int skip})
+    : _chunks = StreamIterator(body),
+      _skip = skip;
+
+  final StreamIterator<List<int>> _chunks;
+  int _skip;
+
+  /// What arrived past the end of the last piece.
+  Uint8List _rest = Uint8List(0);
+
+  /// The next [bytes] bytes; fewer, or none, when the answer ends first.
+  Future<Uint8List> next(int bytes) async {
+    final read = BytesBuilder(copy: false)..add(_rest);
+    _rest = Uint8List(0);
+    while (read.length < bytes && await _chunks.moveNext()) {
+      final chunk = _chunks.current;
+      final skipped = min(_skip, chunk.length);
+      _skip -= skipped;
+      read.add(skipped == 0 ? chunk : chunk.sublist(skipped));
+    }
+    final all = read.takeBytes();
+    if (all.length <= bytes) return all;
+    _rest = Uint8List.sublistView(all, bytes);
+    return Uint8List.sublistView(all, 0, bytes);
+  }
+
+  /// Stops the rest coming. Not waited for: a stalled connection may never
+  /// answer.
+  void stop() => _chunks.cancel().ignore();
 }
 
 /// [work]'s result, or null as soon as [cancel] is called. A failure that
@@ -83,18 +132,30 @@ Future<Uint8List> _readPiece(
 }) async {
   for (var attempt = 1; ; attempt++) {
     try {
-      return await store.readRange(
-        key,
-        start: start,
-        endInclusive: endInclusive,
-      );
-    } on MediaStoreException catch (e) {
-      if (e.kind != MediaStoreErrorKind.transient ||
-          attempt == _attempts ||
-          cancel.isCancelled) {
-        rethrow;
-      }
+      return store is WholeReadStore
+          ? await store.readHonouredRange(
+              key,
+              start: start,
+              endInclusive: endInclusive,
+            )
+          : await store.readRange(
+              key,
+              start: start,
+              endInclusive: endInclusive,
+            );
+    } on RangeIgnored {
+      rethrow;
+    } on Exception catch (e) {
+      if (attempt == _attempts || cancel.isCancelled || _isFinal(e)) rethrow;
       await Future<void>.delayed(retryDelay);
     }
   }
 }
+
+/// Whether asking again cannot help: the file is gone, or the store refused
+/// the sign-in. Any other error may pass, whatever its kind says (Dropbox
+/// calls a brief 503 fatal).
+bool _isFinal(Exception error) =>
+    error is MediaStoreException &&
+    (error.kind == MediaStoreErrorKind.notFound ||
+        error.kind == MediaStoreErrorKind.auth);

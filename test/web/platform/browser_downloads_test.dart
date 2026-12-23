@@ -2,6 +2,7 @@
 library;
 
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -91,6 +92,16 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('a browser that cannot say how much is free still stages', () async {
+    // Safari before 17 has private storage and no estimate().
+    final storage = web.window.navigator.storage;
+    storage.setProperty('estimate'.toJS, null);
+    addTearDown(() => storage.delete('estimate'.toJS));
+    final staged = await WebBrowserDownloads().stage(sizeBytes: 1);
+    await staged.add(bytes(1, 1));
+    await staged.discard();
   });
 
   test('sweep keeps a file from today and removes a day-old one', () async {

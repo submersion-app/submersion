@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart' show Digest;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/core/platform/browser_downloads.dart';
+import 'package:submersion/core/platform/compute/compute_jobs.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
 import 'package:submersion/core/services/media_store/media_streaming.dart';
@@ -69,6 +73,9 @@ Future<bool> shareMediaItemsInBrowser(
     builder: (_) => _BrowserShareDialog(progress, onCancel: cancel.cancel),
   );
   navigator.push(dialog);
+  // The browser's Back swaps the router's pages without asking PopScope, and
+  // takes the dialog with them: nothing would be left to stop the download.
+  dialog.popped.then((_) => cancel.cancel()).ignore();
 
   Object? problem;
   var done = 0;
@@ -100,10 +107,11 @@ Future<bool> shareMediaItemsInBrowser(
   } on Object catch (e, stackTrace) {
     _log.warning('Sharing media failed', error: e, stackTrace: stackTrace);
     problem ??= e;
-  } finally {
-    if (dialog.isActive) navigator.removeRoute(dialog);
   }
-  if (cancel.isCancelled) return false;
+  // Read first: taking the dialog down cancels too.
+  final cancelled = cancel.isCancelled || !dialog.isActive;
+  if (dialog.isActive) navigator.removeRoute(dialog);
+  if (cancelled) return false;
   if (messenger.mounted) {
     if (done == 0) {
       messenger.showSnackBar(
@@ -187,14 +195,39 @@ class _BrowserShare {
         mime: isJpegBytes(bytes) ? 'image/jpeg' : null,
       );
       if (copy == null) continue;
-      await downloads.saveBytes(
-        copy.bytes,
-        fileName: copy.filename,
-        mimeType: 'image/jpeg',
-      );
-      return true;
+      return _save(copy.bytes, fileName: copy.filename, mimeType: 'image/jpeg');
     }
     return false;
+  }
+
+  /// Saves [bytes], unless the share was cancelled while they were on their
+  /// way.
+  Future<bool> _save(
+    Uint8List bytes, {
+    required String fileName,
+    required String mimeType,
+  }) async {
+    if (cancel.isCancelled) return false;
+    await downloads.saveBytes(bytes, fileName: fileName, mimeType: mimeType);
+    return true;
+  }
+
+  /// The bytes of [version], checked like the viewer checks an original
+  /// before it shows it: an upload cut short must not go out as the file.
+  Future<Uint8List> _storedBytes(
+    MediaObjectStore store,
+    ShareVersion version,
+  ) async {
+    final bytes = await store.getBytes(version.key);
+    final expected = version.sha256;
+    if (expected != null &&
+        '${Digest(await ComputeJobs.sha256(bytes))}' != expected) {
+      throw const MediaStoreException(
+        'the stored file is damaged',
+        kind: MediaStoreErrorKind.fatal,
+      );
+    }
+    return bytes;
   }
 
   /// A photo or document as it is: from the store, or what the page can
@@ -204,12 +237,11 @@ class _BrowserShare {
     if (store != null && item.sourceType != MediaSourceType.serviceConnector) {
       final version = await findShareVersion(item, store);
       if (version != null) {
-        await downloads.saveBytes(
-          await store.getBytes(version.key),
+        return _save(
+          await _storedBytes(store, version),
           fileName: version.fileName,
           mimeType: version.mimeType,
         );
-        return true;
       }
     }
     final source = item.sourceType == MediaSourceType.serviceConnector
@@ -218,12 +250,11 @@ class _BrowserShare {
     final bytes = (await ref.read(source.future)).bytes;
     if (bytes == null) return false;
     final named = namedForShareBytes(item, bytes);
-    await downloads.saveBytes(
+    return _save(
       bytes,
       fileName: named.shareFilename,
       mimeType: named.shareMimeType,
     );
-    return true;
   }
 
   Future<bool> _video(MediaItem item) async {
@@ -235,9 +266,12 @@ class _BrowserShare {
     final version = await findShareVersion(item, store);
     if (version == null) return false;
     if (store case final NamedLinkStore links) {
-      await downloads.followLink(
-        await links.namedLink(version.key, fileName: version.fileName),
+      final link = await links.namedLink(
+        version.key,
+        fileName: version.fileName,
       );
+      if (cancel.isCancelled) return false;
+      await downloads.followLink(link);
       return true;
     }
     if (store case final RangeReadStore ranges) {

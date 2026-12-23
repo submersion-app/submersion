@@ -106,8 +106,7 @@ class WebBrowserDownloads implements BrowserDownloads {
   @override
   Future<StagedDownload> stage({required int sizeBytes}) async {
     try {
-      final estimate = await web.window.navigator.storage.estimate().toDart;
-      if (estimate.quota - estimate.usage < sizeBytes) {
+      if (await _lacksRoom(sizeBytes)) {
         throw const BrowserDownloadException(BrowserDownloadProblem.noRoom);
       }
       final name = const Uuid().v4();
@@ -120,6 +119,19 @@ class WebBrowserDownloads implements BrowserDownloads {
       rethrow;
     } catch (e) {
       throw BrowserDownloadException(BrowserDownloadProblem.noStorage, e);
+    }
+  }
+
+  /// Whether the browser says it has less than [bytes] free. One that cannot
+  /// say (Safari before 17) has not said no: a full disk shows as the file is
+  /// written.
+  Future<bool> _lacksRoom(int bytes) async {
+    try {
+      final estimate = await web.window.navigator.storage.estimate().toDart;
+      return estimate.quota - estimate.usage < bytes;
+    } catch (e) {
+      _log.info('Free browser storage is unknown: $e');
+      return false;
     }
   }
 

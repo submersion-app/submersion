@@ -23,12 +23,21 @@ MediaItem _item(
 );
 
 class _Store implements MediaObjectStore {
-  _Store(this.sizes);
+  _Store(this.sizes, {this.refusesMissing = false});
 
   final Map<String, int> sizes;
 
+  /// Like S3 for a key that may not list the folder: 403, not 404.
+  final bool refusesMissing;
+
+  static const refused = MediaStoreException(
+    'Access denied',
+    kind: MediaStoreErrorKind.auth,
+  );
+
   @override
   Future<StoreObjectInfo?> head(String key) async => switch (sizes[key]) {
+    null when refusesMissing => throw refused,
     null => null,
     final size => StoreObjectInfo(
       key: key,
@@ -87,6 +96,39 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  test('a store that will not say still gives the smaller copy', () async {
+    final version = await findShareVersion(
+      _item('GOPR0012.MOV', type: MediaType.video),
+      _Store({_rendition('mp4'): 4}, refusesMissing: true),
+    );
+    expect(version!.key, _rendition('mp4'));
+  });
+
+  test('what the store refused is told when there is no copy at all', () {
+    for (final type in [MediaType.photo, MediaType.document]) {
+      expect(
+        findShareVersion(
+          _item('a.jpg', type: type),
+          _Store({}, refusesMissing: true),
+        ),
+        throwsA(same(_Store.refused)),
+      );
+    }
+  });
+
+  test('only an original says what its bytes must hash to', () async {
+    final original = await findShareVersion(
+      _item('a.jpg'),
+      _Store({_original('jpg'): 1}),
+    );
+    expect(original!.sha256, _hash);
+    final smaller = await findShareVersion(
+      _item('a.jpg'),
+      _Store({_rendition('jpg'): 1}),
+    );
+    expect(smaller!.sha256, isNull);
   });
 
   test('nothing when the store holds neither, or there is no hash', () async {

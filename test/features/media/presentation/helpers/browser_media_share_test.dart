@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as img;
 
 import 'package:submersion/core/platform/browser_downloads.dart';
@@ -27,7 +29,11 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/global_test_defaults.dart';
 
-String _hash(String id) => id.padLeft(64, '0');
+/// What the store holds for the item [id].
+Uint8List _bytesOf(String id) =>
+    Uint8List.fromList([4, 1, 6, 9, ...id.codeUnits]);
+
+String _hash(String id) => sha256.convert(_bytesOf(id)).toString();
 
 MediaItem _item(
   String id,
@@ -65,27 +71,27 @@ String _keyOf(MediaItem item) => StoreKeys.objectKey(
 );
 
 class _Store implements MediaObjectStore {
-  _Store(List<MediaItem> held) : keys = {for (final i in held) _keyOf(i)};
+  _Store(List<MediaItem> held)
+    : objects = {for (final i in held) _keyOf(i): _bytesOf(i.id)};
 
-  final Set<String> keys;
+  final Map<String, Uint8List> objects;
   final List<String> asked = [];
-
-  static final bytes = Uint8List.fromList([4, 1, 6, 9]);
 
   @override
   Future<StoreObjectInfo?> head(String key) async {
     asked.add(key);
-    return keys.contains(key)
-        ? StoreObjectInfo(
-            key: key,
-            sizeBytes: bytes.length,
-            lastModified: DateTime.utc(2026),
-          )
-        : null;
+    return switch (objects[key]) {
+      null => null,
+      final bytes => StoreObjectInfo(
+        key: key,
+        sizeBytes: bytes.length,
+        lastModified: DateTime.utc(2026),
+      ),
+    };
   }
 
   @override
-  Future<Uint8List> getBytes(String key) async => bytes;
+  Future<Uint8List> getBytes(String key) async => objects[key]!;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -114,7 +120,7 @@ class _RangeStore extends _Store implements RangeReadStore {
     required int endInclusive,
   }) async {
     await reading?.future;
-    return Uint8List.sublistView(_Store.bytes, start, endInclusive + 1);
+    return Uint8List.sublistView(objects[key]!, start, endInclusive + 1);
   }
 }
 
@@ -191,6 +197,7 @@ final _reef = Uint8List.fromList(
 void main() {
   late _Downloads downloads;
   late List<bool> results;
+  late GoRouter router;
   setUp(() {
     downloads = _Downloads();
     results = [];
@@ -203,6 +210,27 @@ void main() {
     Map<String, Uint8List> shown = const {},
     bool browser = true,
   }) async {
+    router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () async =>
+                    results.add(await shareMediaItems(context, ref, items)),
+                child: const Text('SHARE'),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/before',
+          builder: (_, _) => const Scaffold(body: Text('BEFORE')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -234,19 +262,12 @@ void main() {
                 const ResolvedAssetResult(status: ResolutionStatus.unavailable),
           ),
         ],
-        child: MaterialApp(
+        // The app's own router: a browser's Back swaps its pages.
+        child: MaterialApp.router(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: Consumer(
-              builder: (context, ref, _) => TextButton(
-                onPressed: () async =>
-                    results.add(await shareMediaItems(context, ref, items)),
-                child: const Text('SHARE'),
-              ),
-            ),
-          ),
+          routerConfig: router,
         ),
       ),
     );
@@ -260,7 +281,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(downloads.saved.single.name, 'IMG_1.HEIC');
     expect(downloads.saved.single.mime, 'image/heic');
-    expect(downloads.saved.single.bytes, _Store.bytes);
+    expect(downloads.saved.single.bytes, _bytesOf('p1'));
     expect(results, [true]);
     expect(find.byType(SnackBar), findsNothing);
     // The dialog is gone, and the page it was opened from is not.
@@ -304,7 +325,7 @@ void main() {
       await tester.pump();
     }
     expect(downloads.saved.single.name, 'reef.jpg');
-    expect(downloads.saved.single.bytes, _Store.bytes);
+    expect(downloads.saved.single.bytes, _bytesOf('p1'));
   });
 
   testWidgets('a document saves its original', (tester) async {
@@ -356,7 +377,7 @@ void main() {
     expect(find.text('Preparing video'), findsNothing);
     expect(downloads.saved.single.name, 'GOPR0012.MP4');
     expect(downloads.saved.single.mime, 'video/mp4');
-    expect(downloads.saved.single.bytes, _Store.bytes);
+    expect(downloads.saved.single.bytes, _bytesOf('GOPR0012'));
     expect(results, [true]);
   });
 
@@ -375,6 +396,34 @@ void main() {
     expect(results, [false]);
     expect(find.byType(SnackBar), findsNothing);
     expect(find.text('SHARE'), findsOneWidget);
+  });
+
+  testWidgets("the browser's Back stops the download", (tester) async {
+    final video = _video('GOPR0012');
+    final reading = Completer<void>();
+    await share(tester, [video], store: _RangeStore([video], reading: reading));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    router.go('/before');
+    await tester.pumpAndSettle();
+    expect(find.text('BEFORE'), findsOneWidget);
+    expect(find.text('Preparing video'), findsNothing);
+    reading.complete();
+    await tester.pumpAndSettle();
+    expect(downloads.saved, isEmpty);
+    expect(downloads.discards, 1);
+    expect(results, [false]);
+  });
+
+  testWidgets('a damaged original is not handed over', (tester) async {
+    final photo = _item('p1', 'a.jpg');
+    final store = _Store([photo]);
+    store.objects[_keyOf(photo)] = Uint8List.sublistView(_bytesOf('p1'), 0, 3);
+    await share(tester, [photo], store: store);
+    await tester.pumpAndSettle();
+    expect(downloads.saved, isEmpty);
+    expect(find.textContaining('Failed to share'), findsOneWidget);
+    expect(results, [false]);
   });
 
   testWidgets('a video that cannot be saved leaves no staged file', (

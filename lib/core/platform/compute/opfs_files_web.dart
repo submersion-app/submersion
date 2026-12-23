@@ -79,8 +79,13 @@ class WebOpfsFiles implements OpfsFiles {
   Future<String> close(int handle) async {
     final open = _openFile(handle);
     _open.remove(handle);
-    open.access.flush();
-    open.access.close();
+    try {
+      open.access.flush();
+    } finally {
+      // A full disk can refuse the flush. The file stays locked, and cannot
+      // be deleted, until its handle is closed.
+      open.access.close();
+    }
     return OpfsFiles.pathOf(open.name);
   }
 
