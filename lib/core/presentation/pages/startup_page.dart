@@ -61,6 +61,7 @@ import 'package:submersion/core/services/restore_journal.dart';
 import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'package:submersion/core/theme/brand_typography.dart';
 import 'package:submersion/core/utils/app_version.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/data/services/backup_schema_probe.dart';
@@ -1171,6 +1172,9 @@ class _StartupWrapperState extends State<StartupWrapper>
     );
     await timeStartupStep('accountMigration', () async {
       final prefs = await SharedPreferences.getInstance();
+      // Repairs of the account list are for a device that can publish them
+      // (issue #4165).
+      if (ViewOnlyMode.instance.isActive) return;
       await AccountStartupMigration(prefs: prefs).run();
       // After the migration, so rows it seeds are already at their
       // deterministic ids and the pass finds nothing to do on a fresh
@@ -1221,6 +1225,10 @@ class _StartupWrapperState extends State<StartupWrapper>
         ),
       );
     });
+
+    // The repairs below change the logbook, which a view-only browser leaves
+    // to the diver's other devices (issue #4165).
+    if (ViewOnlyMode.instance.isActive) return;
 
     // Unlinked-media sweep, every launch. Fire-and-forget: it must not delay
     // first frame and runs against the now-open databases. Empty on a
