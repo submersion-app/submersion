@@ -39,7 +39,8 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
   /// The full image is on screen, or never will be: no stand-in from here.
   bool _settled = false;
 
-  /// The thumbnail that was in memory when the page was built.
+  /// The thumbnail in memory when the page was last built. Looked up each
+  /// time: a row re-linked meanwhile must not keep its old picture.
   ImageProvider? _remembered;
 
   /// Memory had none, so one is being asked for.
@@ -103,7 +104,7 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
 
   Widget _standIn() {
     if (!_asked) {
-      final remembered = _remembered ??= ref
+      final remembered = _remembered = ref
           .watch(mediaTileImageMemoProvider)
           .cachedThumbnail(widget.item);
       if (remembered == null) return const SizedBox.shrink();

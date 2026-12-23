@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -286,6 +287,72 @@ void main() {
 
     expect(drawnRect(photo), thumbnail);
     expect(thumbnail.height, 600);
+  });
+
+  testWidgets('a web photo does not fade in over the black page', (
+    tester,
+  ) async {
+    // Made here, not in setUp, so pumping alone delivers the answer and no
+    // real time passes for the image to be fetched in.
+    resolver.full = Completer()
+      ..complete(
+        NetworkData(url: Uri.parse('https://example.invalid/photo.jpg')),
+      );
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump();
+    }
+
+    // The stand-in goes once the image has decoded, so a fade that starts
+    // then would begin from nothing.
+    final image = tester.widget<CachedNetworkImage>(
+      within(
+        find.byKey(const ValueKey('viewer_full_image')),
+        CachedNetworkImage,
+      ),
+    );
+    expect(image.fadeInDuration, Duration.zero);
+  });
+
+  testWidgets('a page that is gone holds on to no pixels', (tester) async {
+    resolver.full.complete(_bytes(120, 90));
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    await settle(tester);
+    final mine = drawnIn(tester, photo).single.image!.clone();
+    addTearDown(mine.dispose);
+
+    await show(tester, const SizedBox.shrink());
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    await settle(tester);
+
+    // This test's handle and the one Flutter's image stream keeps, which a
+    // bare Image leaves too.
+    expect(mine.debugGetOpenHandleStackTraces()!.length, lessThanOrEqualTo(2));
+  });
+
+  testWidgets('a row re-linked mid-load drops the old picture', (tester) async {
+    final item = testMediaItem();
+    resolver.thumbnail.complete(FileData(file: pngFile('old.png', 40, 30)));
+    await show(
+      tester,
+      MediaItemView(
+        item: item,
+        thumbnail: true,
+        targetSize: const Size(200, 200),
+      ),
+    );
+    await settle(tester);
+    await show(tester, MediaViewerPhoto(item: item));
+    expect(drawnIn(tester, standIn), hasLength(1));
+
+    await show(
+      tester,
+      MediaViewerPhoto(item: item.copyWith(localPath: p.join(dir.path, 'new'))),
+    );
+
+    expect(drawnIn(tester, photo), isEmpty);
   });
 
   testWidgets('another photo on the same page starts afresh', (tester) async {

@@ -247,12 +247,15 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     final itemId = widget.item.id;
     final listener = ImageStreamListener(
       (info, _) {
-        if (!mounted || _sizeReportedFor == itemId) return;
-        _sizeReportedFor = itemId;
         final size = Size(
           info.image.width.toDouble(),
           info.image.height.toDouble(),
         );
+        // A listener is handed its own handle on the pixels, which stay in
+        // memory until it is let go.
+        info.dispose();
+        if (!mounted || _sizeReportedFor == itemId) return;
+        _sizeReportedFor = itemId;
         // A cached image answers synchronously, inside this build; the caller
         // may setState with the size, so it hears after the frame.
         // By then the view may have been rebuilt for another item: what was
@@ -699,6 +702,12 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
               resolved: true,
             ),
             placeholder: (_, _) => _loading(),
+            // The package fades in from nothing. A full-screen photo may have
+            // its thumbnail under it, gone once this has decoded (issue
+            // #3338), so a fade would flash the black page between the two.
+            fadeInDuration: _fullScreen
+                ? Duration.zero
+                : const Duration(milliseconds: 500),
             errorWidget: (_, _, _) {
               _reportFailed(widget.item.id);
               return const UnavailableMediaPlaceholder(
