@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
@@ -31,15 +32,38 @@ class EnumMultiPickerRow<T> extends StatefulWidget {
 }
 
 class _EnumMultiPickerRowState<T> extends State<EnumMultiPickerRow<T>> {
-  Future<void> _openSheet(BuildContext context) {
-    var selected = widget.value.toSet();
-    return showModalBottomSheet<void>(
+  /// What the open sheet shows ticked, or null while none is open. The
+  /// sheet's toggles build on it, so two that land before the owner has
+  /// rebuilt the row both count. It belongs to the sheet, which can outlive
+  /// this row (a resized window replaces the row under it).
+  ValueNotifier<Set<T>>? _sheetSelection;
+
+  @override
+  void didUpdateWidget(EnumMultiPickerRow<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_sheetSelection == null) return;
+    // The value may have changed under the open sheet, by a weather fetch
+    // say. The sheet is another route, so it cannot be marked for a rebuild
+    // while this one builds.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final selection = _sheetSelection;
+      if (!mounted || selection == null) return;
+      final now = widget.value.toSet();
+      if (!setEquals(selection.value, now)) selection.value = now;
+    });
+  }
+
+  Future<void> _openSheet(BuildContext context) async {
+    final selection = ValueNotifier(widget.value.toSet());
+    _sheetSelection = selection;
+    await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (sheetContext) {
         final theme = Theme.of(sheetContext);
-        return StatefulBuilder(
-          builder: (sheetContext, setSheetState) => SafeArea(
+        return ValueListenableBuilder<Set<T>>(
+          valueListenable: selection,
+          builder: (sheetContext, selected, _) => SafeArea(
             child: ListView(
               shrinkWrap: true,
               children: [
@@ -58,15 +82,9 @@ class _EnumMultiPickerRowState<T> extends State<EnumMultiPickerRow<T>> {
                     value: selected.contains(v),
                     title: Text(widget.displayName(v)),
                     onChanged: (checked) {
-                      // On the row's value as it is now, not as the sheet
-                      // opened on it: a weather fetch may have added to it
-                      // meanwhile, and that must survive this toggle. A row
-                      // replaced under the sheet (a resized window) no
-                      // longer hears of changes, so the sheet's own
-                      // selection stands in for it.
-                      final next = {...mounted ? widget.value : selected};
+                      final next = {...selection.value};
                       checked == true ? next.add(v) : next.remove(v);
-                      setSheetState(() => selected = next);
+                      selection.value = next;
                       widget.onChanged([
                         for (final w in widget.values)
                           if (next.contains(w)) w,
@@ -79,6 +97,7 @@ class _EnumMultiPickerRowState<T> extends State<EnumMultiPickerRow<T>> {
         );
       },
     );
+    if (identical(_sheetSelection, selection)) _sheetSelection = null;
   }
 
   @override

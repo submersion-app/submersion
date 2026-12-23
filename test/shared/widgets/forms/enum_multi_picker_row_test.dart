@@ -219,4 +219,55 @@ void main() {
 
     expect(value, [Flavor.mild, Flavor.spicy]);
   });
+
+  testWidgets('the open sheet follows a selection changed elsewhere', (
+    tester,
+  ) async {
+    final value = ValueNotifier(<Flavor>[Flavor.mild]);
+    addTearDown(value.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ValueListenableBuilder<List<Flavor>>(
+            valueListenable: value,
+            builder: (context, current, _) => EnumMultiPickerRow<Flavor>(
+              label: 'Flavor',
+              value: current,
+              values: Flavor.values,
+              displayName: flavorName,
+              placeholder: 'Not specified',
+              onChanged: (v) => value.value = v,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Flavor'));
+    await tester.pumpAndSettle();
+    bool ticked(String name) => tester
+        .widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, name))
+        .value!;
+    expect(ticked('Mild'), isTrue);
+
+    value.value = [Flavor.medium];
+    await tester.pumpAndSettle();
+
+    expect(ticked('Mild'), isFalse);
+    expect(ticked('Medium'), isTrue);
+    expect(value.value, [Flavor.medium]);
+  });
+
+  // A slow frame can hold back two taps and deliver both before the owner
+  // has rebuilt the row with the first.
+  testWidgets('two toggles before a rebuild both count', (tester) async {
+    final reports = await _pump(tester);
+    await tester.tap(find.text('Flavor'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Mild'));
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Spicy'));
+    await tester.pumpAndSettle();
+
+    expect(reports.last, [Flavor.mild, Flavor.spicy]);
+  });
 }
