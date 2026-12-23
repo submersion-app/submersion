@@ -1785,6 +1785,18 @@ class SyncNotifier extends StateNotifier<SyncState> {
   Future<SyncResult?> _syncRerunningSuperseded({
     required String? coveredBackend,
   }) async {
+    // A service nobody listens to is only replaced, and so retired, once
+    // something reads it again. Held for the run, it is retired as soon as
+    // the settings under it change.
+    final held = _ref.container.listen(syncServiceProvider, (_, _) {});
+    try {
+      return await _syncRerunning(coveredBackend: coveredBackend);
+    } finally {
+      held.close();
+    }
+  }
+
+  Future<SyncResult?> _syncRerunning({required String? coveredBackend}) async {
     _setupProgressCallback();
     var result = await _syncService.performSync();
     var earlierRecords = 0;
