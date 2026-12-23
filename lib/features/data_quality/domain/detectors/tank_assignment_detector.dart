@@ -175,7 +175,7 @@ class TankAssignmentDetector extends QualityDetector {
           if (d <= 0) continue;
           total += d;
           final t = series[i].t;
-          if (!own.any((timeline) => timeline.activeAt(t) == tank.id)) {
+          if (!_GasTimelines.inUse(tank.id, t, own)) {
             inactive += d;
           }
         }
@@ -547,6 +547,17 @@ class _GasTimelines {
     return moving.isEmpty ? all : moving;
   }
 
+  /// Whether any of [timelines] is on the cylinder [tankId] at [t] seconds.
+  /// Only computers recording then are asked: one that started late or
+  /// stopped early does not know. Where none was, the nearest gas each
+  /// logged is all there is.
+  static bool inUse(String tankId, int t, List<_GasTimeline> timelines) {
+    final recording = timelines.where((timeline) => timeline.covers(t));
+    return (recording.isEmpty ? timelines : recording).any(
+      (timeline) => timeline.activeAt(t) == tankId,
+    );
+  }
+
   /// Whether the switches that name no computer are a recording of their own,
   /// not ones the diver added to a computer's: a source of the dive names no
   /// computer, or no switch names one. Read alone, added switches lack the
@@ -609,6 +620,7 @@ class _GasTimelines {
     ],
     diveTanks: _ctx.tanks,
     diveStart: _startOf(computer),
+    recorded: _recordedBy(computer),
   );
 
   /// When [computer] began recording, on the dive's clock. One that woke
@@ -623,17 +635,40 @@ class _GasTimelines {
     ];
     return starts.minOrNull ?? primary;
   }
+
+  /// The spans [computer] recorded, on the dive's clock, one per source.
+  /// Empty when the samples of any of its sources are not known.
+  List<({int from, int to})> _recordedBy(String? computer) {
+    final spans = <({int from, int to})>[];
+    for (final source in _ctx.sources) {
+      if (source.computerId != computer) continue;
+      final samples = source.isPrimary
+          ? _ctx.primarySamples
+          : _ctx.sourceSamples[source.id] ?? const [];
+      if (samples.isEmpty) return const [];
+      spans.add((from: samples.first.t, to: samples.last.t));
+    }
+    return spans;
+  }
 }
 
 /// The cylinder one computer was on at each moment.
 class _GasTimeline {
-  const _GasTimeline._(this._computer, this._startId, this._switches);
+  const _GasTimeline._(
+    this._computer,
+    this._startId,
+    this._switches,
+    this._recorded,
+  );
 
   /// The computer whose timeline this is, or null for the switches that name
   /// none.
   final String? _computer;
   final String _startId;
   final List<GasSwitch> _switches;
+
+  /// The spans the computer recorded, empty when they are not known.
+  final List<({int from, int to})> _recorded;
 
   /// The timeline [switches] describe over [tanks]. Null when there are none:
   /// nothing then says when a cylinder was breathed. The back gas by role
@@ -649,6 +684,7 @@ class _GasTimeline {
     required List<GasSwitch> switches,
     required List<DiveTank> diveTanks,
     required int diveStart,
+    required List<({int from, int to})> recorded,
   }) {
     final breathed = breathingRawGasSwitches(switches, tanks);
     if (breathed.isEmpty) return null;
@@ -668,6 +704,7 @@ class _GasTimeline {
       computer,
       start.id,
       breathed.sortedBy<num>((sw) => sw.timestamp),
+      recorded,
     );
   }
 
@@ -676,6 +713,11 @@ class _GasTimeline {
   bool get leavesStart => _switches.any(
     (sw) => sw.computerId == _computer && sw.tankId != _startId,
   );
+
+  /// Whether the computer was recording at [t] seconds, or may have been.
+  bool covers(int t) =>
+      _recorded.isEmpty ||
+      _recorded.any((span) => span.from <= t && t <= span.to);
 
   /// The cylinder breathed at [t] seconds.
   String activeAt(int t) {

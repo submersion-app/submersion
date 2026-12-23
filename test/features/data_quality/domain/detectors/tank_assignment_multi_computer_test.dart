@@ -688,4 +688,103 @@ void main() {
     );
     expect(det.detect(ctx), isEmpty);
   });
+
+  group('a computer says which gas was in use only while it recorded', () {
+    // The Teric is the primary. Both computers share both cylinders.
+    List<Object?> flagged({
+      required (int, int) tericRecorded,
+      required (int, int) ratioRecorded,
+      required Map<String, List<QualityPressureSample>> pressures,
+      required List<GasSwitch> gasSwitches,
+    }) {
+      List<QualitySample> span((int, int) recorded) => [
+        QualitySample(t: recorded.$1, depth: 10),
+        QualitySample(t: recorded.$2, depth: 10),
+      ];
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            _tank(
+              id: 'bg',
+              order: 0,
+              computerId: teric,
+              sharedComputerIds: const [ratio],
+            ),
+            _tank(
+              id: 'st',
+              order: 1,
+              role: TankRole.stage,
+              o2: 50,
+              computerId: teric,
+              sharedComputerIds: const [ratio],
+            ),
+          ],
+        ),
+        sources: [
+          _source(id: 'sT', computerId: teric, isPrimary: true),
+          _source(id: 'sR', computerId: ratio),
+        ],
+        samples: span(tericRecorded),
+        sourceSamples: {'sR': span(ratioRecorded)},
+        pressures: pressures,
+        gasSwitches: gasSwitches,
+      );
+      return [for (final f in det.detect(ctx)) f.params['tankId']];
+    }
+
+    test('one that started late does not vouch for the time before', () {
+      expect(
+        flagged(
+          tericRecorded: (0, 3000),
+          ratioRecorded: (500, 3000),
+          pressures: {
+            'bg': [..._ramp(0, 200, 200, 200), ..._ramp(210, 490, 200, 150)],
+          },
+          gasSwitches: [
+            _sw(id: 'gT', t: 100, tankId: 'st', computerId: teric),
+            _sw(id: 'gR1', t: 500, tankId: 'bg', computerId: ratio),
+            _sw(id: 'gR2', t: 800, tankId: 'st', computerId: ratio),
+          ],
+        ),
+        ['bg'],
+      );
+    });
+
+    test('one that stopped early does not vouch for the time after', () {
+      expect(
+        flagged(
+          tericRecorded: (0, 3000),
+          ratioRecorded: (0, 1000),
+          pressures: {
+            'bg': [..._ramp(0, 1300, 200, 200), ..._ramp(1310, 1800, 200, 150)],
+          },
+          gasSwitches: [
+            _sw(id: 'gT1', t: 300, tankId: 'st', computerId: teric),
+            _sw(id: 'gR1', t: 305, tankId: 'st', computerId: ratio),
+            _sw(id: 'gT2', t: 600, tankId: 'bg', computerId: teric),
+            _sw(id: 'gR2', t: 605, tankId: 'bg', computerId: ratio),
+            _sw(id: 'gT3', t: 1200, tankId: 'st', computerId: teric),
+          ],
+        ),
+        ['bg'],
+      );
+    });
+
+    test('where none was recording, the last gas each logged still counts', () {
+      expect(
+        flagged(
+          tericRecorded: (0, 1000),
+          ratioRecorded: (0, 990),
+          pressures: {
+            'st': [..._ramp(0, 1000, 200, 200), ..._ramp(1010, 1100, 200, 150)],
+          },
+          gasSwitches: [
+            _sw(id: 'gT', t: 500, tankId: 'st', computerId: teric),
+            _sw(id: 'gR', t: 505, tankId: 'st', computerId: ratio),
+          ],
+        ),
+        isEmpty,
+      );
+    });
+  });
 }
