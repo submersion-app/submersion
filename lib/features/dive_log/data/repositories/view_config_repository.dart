@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/dive_log/domain/entities/view_field_config.dart'
     as domain;
 
@@ -195,44 +196,45 @@ class ViewConfigRepository {
   ///
   /// [createdAt] carries over from the stored row so a refresh preserves the
   /// original creation time, which is also the preset list's sort key.
-  Future<void> ensureBuiltInPresets(String diverId) async {
-    final builtIns = domain.FieldPreset.builtInTablePresets();
-    if (builtIns.isEmpty) return;
+  Future<void> ensureBuiltInPresets(String diverId) =>
+      trustedWrites(TrustedWriter.computedResult, () async {
+        final builtIns = domain.FieldPreset.builtInTablePresets();
+        if (builtIns.isEmpty) return;
 
-    final ids = builtIns.map((p) => p.id).toList();
-    final rows = await (_db.select(
-      _db.fieldPresets,
-    )..where((r) => r.id.isIn(ids))).get();
-    final existing = {for (final row in rows) row.id: row};
+        final ids = builtIns.map((p) => p.id).toList();
+        final rows = await (_db.select(
+          _db.fieldPresets,
+        )..where((r) => r.id.isIn(ids))).get();
+        final existing = {for (final row in rows) row.id: row};
 
-    final now = DateTime.now().millisecondsSinceEpoch;
-    for (final preset in builtIns) {
-      final row = existing[preset.id];
-      final configJson = jsonEncode(preset.configJson);
-      final unchanged =
-          row != null &&
-          row.diverId == diverId &&
-          row.viewMode == preset.viewMode.name &&
-          row.name == preset.name &&
-          row.configJson == configJson &&
-          row.isBuiltIn;
-      if (unchanged) continue;
+        final now = DateTime.now().millisecondsSinceEpoch;
+        for (final preset in builtIns) {
+          final row = existing[preset.id];
+          final configJson = jsonEncode(preset.configJson);
+          final unchanged =
+              row != null &&
+              row.diverId == diverId &&
+              row.viewMode == preset.viewMode.name &&
+              row.name == preset.name &&
+              row.configJson == configJson &&
+              row.isBuiltIn;
+          if (unchanged) continue;
 
-      await _db
-          .into(_db.fieldPresets)
-          .insertOnConflictUpdate(
-            FieldPresetsCompanion.insert(
-              id: preset.id,
-              diverId: diverId,
-              viewMode: preset.viewMode.name,
-              name: preset.name,
-              configJson: configJson,
-              isBuiltIn: const Value(true),
-              createdAt: row?.createdAt ?? now,
-            ),
-          );
-    }
-  }
+          await _db
+              .into(_db.fieldPresets)
+              .insertOnConflictUpdate(
+                FieldPresetsCompanion.insert(
+                  id: preset.id,
+                  diverId: diverId,
+                  viewMode: preset.viewMode.name,
+                  name: preset.name,
+                  configJson: configJson,
+                  isBuiltIn: const Value(true),
+                  createdAt: row?.createdAt ?? now,
+                ),
+              );
+        }
+      });
 
   // ---------------------------------------------------------------------------
   // Private helpers
