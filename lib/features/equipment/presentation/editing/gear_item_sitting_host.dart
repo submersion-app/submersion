@@ -157,6 +157,8 @@ mixin GearItemSittingHost<W extends ConsumerStatefulWidget>
     if (changedCards.any(_serviceCards.contains)) {
       await rereadServiceClockSnapshot(container, session.stored.id);
     }
+    // The same for the first stages it changed (issue #5807).
+    await rereadFirstStages(session, container);
   }
 
   /// Offers to write the stored fill [fillId] (and its twin partner's) to

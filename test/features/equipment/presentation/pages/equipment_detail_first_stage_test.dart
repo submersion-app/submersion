@@ -57,6 +57,7 @@ void main() {
     List<EquipmentItem> parts, {
     Size size = const Size(600, 2400),
     bool openUnlocked = false,
+    Map<String, EquipmentItem> storedNow = const {},
   }) async {
     await tester.runAsync(() => storeAssembly(item, parts));
     return pumpGearPage(
@@ -68,9 +69,10 @@ void main() {
       components: partsOf('g1', parts),
       extraOverrides: [
         for (final part in parts)
-          equipmentItemProvider(
-            part.id,
-          ).overrideWith((ref) async => ref.watch(live(part.id)) ?? part),
+          equipmentItemProvider(part.id).overrideWith(
+            (ref) async =>
+                ref.watch(live(part.id)) ?? storedNow[part.id] ?? part,
+          ),
       ],
     );
   }
@@ -320,6 +322,31 @@ void main() {
       final call = harness.save.calls.single;
       expect(call.cards, {GearItemCardId.details.name});
       expect(curatedValues(call.after), isEmpty);
+    });
+
+    testWidgets('leaves the moved values on the page once saved', (
+      tester,
+    ) async {
+      // What the stage's provider reads from now on. Nothing tells it to
+      // read again: the save has to, before the sitting's own copy goes.
+      final storedNow = <String, EquipmentItem>{};
+      final harness = await pump(tester, set({'lp_ports': 5}), [
+        empty,
+      ], storedNow: storedNow);
+      harness.save.runHeld = false;
+      await tester.tap(move);
+      await tester.pumpAndSettle();
+      storedNow['empty'] = gearWith(
+        'empty',
+        EquipmentType.firstStage,
+        name: 'Old DS4',
+        attrs: {'lp_ports': 5},
+      );
+      await tester.tap(find.text(l.forms_save));
+      await tester.pumpAndSettle();
+
+      expect(unlocked(tester), isFalse);
+      expect(inBlock('empty', '5'), findsOneWidget);
     });
 
     testWidgets('cancelled, brings the notice back', (tester) async {

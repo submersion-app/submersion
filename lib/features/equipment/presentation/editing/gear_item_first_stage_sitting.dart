@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -153,6 +154,36 @@ Future<void> _writeFirstStages(EditSession<EquipmentItem> session) async {
     await repository.updateEquipment(
       _withChanges(stored, changes),
       notify: false,
+    );
+  }
+}
+
+/// Reads each first stage [session] changed again, and waits for the reads
+/// for at most [timeout]: for a Save that wrote them, so the page showing
+/// what the sitting held goes on to the values stored, not to a read from
+/// before the write.
+///
+/// Best effort: a read that fails or takes longer is logged, and the page
+/// then follows the stored values when they land.
+Future<void> rereadFirstStages(
+  EditSession<EquipmentItem> session,
+  ProviderContainer container, {
+  Duration timeout = const Duration(seconds: 2),
+}) async {
+  final providers = [
+    for (final id in _changes(session).keys) equipmentItemProvider(id),
+  ];
+  if (providers.isEmpty) return;
+  providers.forEach(container.invalidate);
+  try {
+    await Future.wait([
+      for (final provider in providers) container.read(provider.future),
+    ]).timeout(timeout);
+  } catch (e, st) {
+    const LoggerService('rereadFirstStages').warning(
+      'Reading the first stages again after a save failed',
+      error: e,
+      stackTrace: st,
     );
   }
 }
