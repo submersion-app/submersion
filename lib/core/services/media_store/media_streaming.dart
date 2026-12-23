@@ -28,6 +28,14 @@ abstract interface class DirectLinkStore {
   Future<DirectLink> directLink(String key, {bool fresh = false});
 }
 
+/// A store that can give a browser a link which saves an object under a name
+/// of the caller's choosing (issue #4169). Objects are stored by content
+/// hash, and a page cannot name a file that comes from another site.
+abstract interface class NamedLinkStore {
+  /// A new link to [key] that downloads as [fileName].
+  Future<Uri> namedLink(String key, {required String fileName});
+}
+
 /// A store that can read one byte range of an object. The object's total
 /// size comes from the store's `head`.
 abstract interface class RangeReadStore {
