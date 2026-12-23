@@ -431,8 +431,8 @@ class WebDavClient {
     });
   }
 
-  /// A PUT into a missing collection answers 409; create the parents and
-  /// try once more.
+  /// A PUT into a missing collection answers 409 (405 on some servers,
+  /// issue #6078); create the parents and try once more.
   Future<void> _putWithParentRetry(
     String path,
     Future<void> Function() put,
@@ -440,7 +440,7 @@ class WebDavClient {
     try {
       await put();
     } on WebDavException catch (e) {
-      if (e.code != WebDavErrorCode.conflict) rethrow;
+      if (e.code != WebDavErrorCode.conflict && e.statusCode != 405) rethrow;
       final parent = parentOf(path);
       _knownCollections.removeWhere(
         (c) =>
@@ -459,15 +459,33 @@ class WebDavClient {
   }
 
   /// Creates every missing level of [path]. Results are cached for the
-  /// client's life; 405 (already exists) counts as success.
+  /// client's life, so a level is cached only once it is known to be there.
   Future<void> ensureCollection(String path) async {
     final normalized = _segments(path).join('/');
     if (normalized.isEmpty || _knownCollections.contains(normalized)) return;
+    if (!await _makeCollection(normalized)) {
+      await ensureCollection(parentOf(normalized));
+      if (!await _makeCollection(normalized)) {
+        throw WebDavException(
+          'Could not create the folder "$normalized" on the WebDAV server.',
+          code: WebDavErrorCode.conflict,
+          cause:
+              'MKCOL ${uriFor(normalized, collection: true).path} made no '
+              'collection',
+        );
+      }
+    }
+    _knownCollections.add(normalized);
+  }
+
+  /// One MKCOL of [path]: true once the collection is there, false when it
+  /// is not (its parent is most likely missing).
+  Future<bool> _makeCollection(String path) async {
     final http.StreamedResponse response;
     try {
       response = await _send(
         'MKCOL',
-        uriFor(normalized, collection: true),
+        uriFor(path, collection: true),
         accept: const {405, 409},
       );
     } on WebDavException catch (e) {
@@ -475,22 +493,20 @@ class WebDavClient {
       // there (a shared site library shared for reading, issue #2567): one that
       // exists is all a reader needs.
       if (e.code != WebDavErrorCode.forbidden) rethrow;
-      final entry = await stat(normalized);
+      final entry = await stat(path);
       if (entry == null || !entry.isCollection) rethrow;
-      _knownCollections.add(normalized);
-      return;
+      return true;
     }
     await response.stream.drain<void>();
-    if (response.statusCode == 409) {
-      await ensureCollection(parentOf(normalized));
-      final retry = await _send(
-        'MKCOL',
-        uriFor(normalized, collection: true),
-        accept: const {405},
-      );
-      await retry.stream.drain<void>();
-    }
-    _knownCollections.add(normalized);
+    return switch (response.statusCode) {
+      409 => false,
+      // RFC 4918 keeps 405 for a collection that already exists, but some
+      // servers (a UGREEN NAS, issue #6078) answer it for a missing parent
+      // too. Taken on trust, the level was cached as made and every upload
+      // into it failed, so a 405 counts only once the collection is seen.
+      405 => (await stat(path))?.isCollection ?? false,
+      _ => true,
+    };
   }
 
   void close() => _http.close();

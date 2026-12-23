@@ -160,6 +160,51 @@ void main() {
     expect(server.count('MKCOL'), before);
   });
 
+  group('a server that answers 405 for a missing parent (#6078)', () {
+    setUp(() => server.missingParentStatus = 405);
+
+    test('ensureCollection still creates every level', () async {
+      await client.ensureCollection('a/b/c');
+      expect(
+        server.collections,
+        containsAll(['/dav/a', '/dav/a/b', '/dav/a/b/c']),
+      );
+    });
+
+    test('a 405 for a collection that is there costs no extra MKCOL', () async {
+      server.seedCollection('/dav/a/b');
+      await client.ensureCollection('a/b');
+      expect(server.count('MKCOL'), 1);
+    });
+
+    test('a collection the server will not make is an error, not '
+        'cached as made', () async {
+      server.methodStatuses['MKCOL'] = 405;
+      for (var i = 0; i < 2; i++) {
+        await expectLater(
+          client.ensureCollection('Submersion Media'),
+          throwsA(
+            isA<WebDavException>()
+                .having((e) => e.code, 'code', WebDavErrorCode.conflict)
+                .having(
+                  (e) => e.message,
+                  'message',
+                  contains('Submersion Media'),
+                ),
+          ),
+        );
+      }
+    });
+
+    test('a PUT into a collection removed behind the cache recreates it and '
+        'retries', () async {
+      await client.ensureCollection('a/b');
+      server.collections.removeWhere((c) => c.startsWith('/dav/a'));
+      await client.putBytes('a/b/x.json', Uint8List.fromList([7]));
+      expect(server.files['/dav/a/b/x.json'], [7]);
+    });
+  });
+
   test('putFile streams with Content-Length and reports progress', () async {
     // MockClient re-buffers every request, so record the ORIGINAL request
     // to see that it was streamed with an explicit length.

@@ -68,6 +68,30 @@ void main() {
     },
   );
 
+  test('putFile reaches a fresh shard on a server that answers 405 for a '
+      'missing parent (#6078)', () async {
+    // A UGREEN NAS: the media folder exists, nothing under it does, and a
+    // MKCOL or PUT whose parent is missing answers 405, not 409.
+    server
+      ..seedCollection('/dav/Submersion Media')
+      ..missingParentStatus = 405;
+    await store.putFile(
+      'smv1/objects/ba/bacd.jpg',
+      await fileWith([4, 5]),
+      contentType: 'image/jpeg',
+    );
+    expect(server.files['/dav/Submersion Media/smv1/objects/ba/bacd.jpg'], [
+      4,
+      5,
+    ]);
+    final put = server.captured.lastWhere((r) => r.method == 'PUT');
+    expect(
+      put.url.path,
+      '/dav/Submersion%20Media/smv1/objects/ba/bacd.jpg',
+      reason: 'the folder name is percent-encoded once',
+    );
+  });
+
   test('getBytes hands an object back in memory, and a missing one is '
       'notFound', () async {
     await store.putFile(

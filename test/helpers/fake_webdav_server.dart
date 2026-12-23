@@ -76,6 +76,11 @@ class FakeWebDavServer {
   /// Every request with this method answers this status (persistently).
   final Map<String, int> methodStatuses = {};
 
+  /// What MKCOL and PUT answer when the parent collection is missing.
+  /// RFC 4918 says 409; some servers answer 405 instead, the status it
+  /// reserves for a collection that already exists (a UGREEN NAS, #6078).
+  int missingParentStatus = 409;
+
   MockClient get client => MockClient(_handle);
 
   int count(String method) => captured.where((r) => r.method == method).length;
@@ -217,7 +222,9 @@ class FakeWebDavServer {
 
   http.Response _put(String path, Uint8List bytes) {
     if (collections.contains(path)) return http.Response('', 405);
-    if (!collections.contains(_parent(path))) return http.Response('', 409);
+    if (!collections.contains(_parent(path))) {
+      return http.Response('', missingParentStatus);
+    }
     final limit = maxPutBytes;
     if (limit != null && bytes.length > limit) return http.Response('', 413);
     final existed = files.containsKey(path);
@@ -245,7 +252,9 @@ class FakeWebDavServer {
     if (collections.contains(path) || files.containsKey(path)) {
       return http.Response('', 405);
     }
-    if (!collections.contains(_parent(path))) return http.Response('', 409);
+    if (!collections.contains(_parent(path))) {
+      return http.Response('', missingParentStatus);
+    }
     collections.add(path);
     modified[path] = now();
     return http.Response('', 201);
