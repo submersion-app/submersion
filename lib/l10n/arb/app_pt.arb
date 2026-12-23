@@ -13163,6 +13163,7 @@
   "media_unavailablePlaceholder_volumeOffline": "Volume não montado",
   "media_unavailablePlaceholder_stillFetching": "Ainda a carregar. Toque para tentar novamente.",
   "media_unavailablePlaceholder_accessDenied": "Sem acesso à biblioteca de fotos",
+  "media_unavailablePlaceholder_fileAccessDenied": "Sem acesso a este arquivo",
   "media_unavailablePlaceholder_limitedAccess": "Fora das fotos permitidas",
   "media_limitedAccess_allowFullAccess": "Permitir acesso total",
   "media_limitedAccess_choosePhotoAgain": "Escolher a foto novamente",

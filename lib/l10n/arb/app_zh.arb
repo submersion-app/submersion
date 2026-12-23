@@ -13163,6 +13163,7 @@
   "media_unavailablePlaceholder_volumeOffline": "卷未挂载",
   "media_unavailablePlaceholder_stillFetching": "仍在加载。点按重试。",
   "media_unavailablePlaceholder_accessDenied": "无照片库访问权限",
+  "media_unavailablePlaceholder_fileAccessDenied": "无此文件的访问权限",
   "media_unavailablePlaceholder_limitedAccess": "不在已允许的照片中",
   "media_limitedAccess_allowFullAccess": "允许完全访问",
   "media_limitedAccess_choosePhotoAgain": "重新选择照片",

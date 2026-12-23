@@ -46738,6 +46738,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kein Zugriff auf die Fotomediathek';
 
   @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Kein Zugriff auf diese Datei';
+
+  @override
   String get media_unavailablePlaceholder_limitedAccess =>
       'Nicht unter den freigegebenen Fotos';
 

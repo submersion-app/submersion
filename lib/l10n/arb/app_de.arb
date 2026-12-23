@@ -13339,6 +13339,7 @@
   "media_unavailablePlaceholder_volumeOffline": "Volume nicht eingebunden",
   "media_unavailablePlaceholder_stillFetching": "Wird noch geladen. Zum Wiederholen tippen.",
   "media_unavailablePlaceholder_accessDenied": "Kein Zugriff auf die Fotomediathek",
+  "media_unavailablePlaceholder_fileAccessDenied": "Kein Zugriff auf diese Datei",
   "media_unavailablePlaceholder_limitedAccess": "Nicht unter den freigegebenen Fotos",
   "media_limitedAccess_allowFullAccess": "Vollzugriff erlauben",
   "media_limitedAccess_choosePhotoAgain": "Foto erneut auswählen",

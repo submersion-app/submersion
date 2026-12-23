@@ -13677,6 +13677,7 @@
   "media_unavailablePlaceholder_volumeOffline": "ボリュームがマウントされていません",
   "media_unavailablePlaceholder_stillFetching": "読み込み中です。タップして再試行してください。",
   "media_unavailablePlaceholder_accessDenied": "写真ライブラリへのアクセス権がありません",
+  "media_unavailablePlaceholder_fileAccessDenied": "このファイルへのアクセス権がありません",
   "media_unavailablePlaceholder_limitedAccess": "許可された写真に含まれていません",
   "media_limitedAccess_allowFullAccess": "フルアクセスを許可",
   "media_limitedAccess_choosePhotoAgain": "写真を選び直す",

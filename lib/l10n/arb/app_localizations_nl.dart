@@ -46533,6 +46533,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen toegang tot fotobibliotheek';
 
   @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Geen toegang tot dit bestand';
+
+  @override
   String get media_unavailablePlaceholder_limitedAccess =>
       'Niet bij de toegestane foto\'s';
 

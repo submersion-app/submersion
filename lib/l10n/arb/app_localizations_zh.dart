@@ -43967,6 +43967,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_unavailablePlaceholder_accessDenied => '无照片库访问权限';
 
   @override
+  String get media_unavailablePlaceholder_fileAccessDenied => '无此文件的访问权限';
+
+  @override
   String get media_unavailablePlaceholder_limitedAccess => '不在已允许的照片中';
 
   @override

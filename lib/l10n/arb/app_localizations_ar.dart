@@ -47554,6 +47554,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يوجد وصول إلى مكتبة الصور';
 
   @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'لا يوجد وصول إلى هذا الملف';
+
+  @override
   String get media_unavailablePlaceholder_limitedAccess =>
       'ليست ضمن الصور المسموح بها';
 

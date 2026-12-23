@@ -45703,6 +45703,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'אין גישה לספריית התמונות';
 
   @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'אין גישה לקובץ הזה';
+
+  @override
   String get media_unavailablePlaceholder_limitedAccess =>
       'לא בין התמונות המורשות';
 
