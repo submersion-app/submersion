@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_match.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 
 /// What part of an item a catalogue offer row would set.
 enum CatalogueOfferFieldKind { brand, model, attribute }
@@ -146,11 +148,14 @@ Object? _valueOf(EquipmentAttribute attr) =>
 /// catalogue browser, issue #5301): its brand and model rows are offered
 /// even when declined before, and start ticked even over a name the diver
 /// holds, which the review still lets them keep.
+///
+/// The attributes in [leaveOut] are not offered.
 CatalogueOffer offerFor(
   EquipmentItem working,
   EquipmentCatalogueRecord record, {
   DateTime? catalogueDate,
   bool namesTicked = false,
+  Set<String> leaveOut = const {},
 }) {
   final declined =
       working.catalogueAnswers.declined[record.id] ?? const <String>{};
@@ -199,7 +204,7 @@ CatalogueOffer offerFor(
           namesTicked || mine == null,
           namesTicked ? null : was(name, mine, theirs),
         ),
-    for (final key in record.attributes.keys)
+    for (final key in record.attributes.keys.whereNot(leaveOut.contains))
       if (record.attributeFor(key) case final attr?)
         if ((_attributeValue(working, key), _valueOf(attr))
             case (final mine, final theirs?)
@@ -222,6 +227,43 @@ CatalogueOffer offerFor(
       (key) => _attributeValue(working, key),
     ),
     catalogueDate: catalogueDate,
+  );
+}
+
+/// The first stage a review of [record] reads and writes, for an item
+/// assembled from [firstStages]: the only one, and only for a regulator's
+/// record (issue #5807).
+EquipmentItem? firstStageFor(
+  EquipmentCatalogueRecord record,
+  List<EquipmentItem> firstStages,
+) => record.type == EquipmentType.regulator && firstStages.length == 1
+    ? firstStages.single
+    : null;
+
+/// [offerFor] for an item assembled from [firstStages] (issue #5807).
+///
+/// With one, its connection, ports and ratings are what the record is
+/// compared with, in place of any the set stores itself. With several they
+/// are not offered: the record does not say which first stage it describes.
+/// Without one, and for a record that is no regulator, it is the item's own
+/// offer.
+CatalogueOffer offerForGear(
+  EquipmentItem working,
+  EquipmentCatalogueRecord record, {
+  List<EquipmentItem> firstStages = const [],
+  DateTime? catalogueDate,
+  bool namesTicked = false,
+}) {
+  final stage = firstStageFor(record, firstStages);
+  return offerFor(
+    stage == null ? working : withFirstStageSpecsOf(working, stage),
+    record,
+    catalogueDate: catalogueDate,
+    namesTicked: namesTicked,
+    leaveOut: {
+      if (record.type == EquipmentType.regulator && firstStages.length > 1)
+        ...kFirstStageSpecKeys,
+    },
   );
 }
 

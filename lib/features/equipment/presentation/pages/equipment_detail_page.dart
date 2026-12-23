@@ -7,12 +7,16 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/divers/presentation/providers/new_record_diver.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_value_estimate_line.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/data/services/gear_item_edit_save_service.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_start.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_new_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_clone_providers.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
@@ -49,6 +53,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_ownership.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/figure/presentation/figure_position_label.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_cards.dart';
@@ -93,11 +98,6 @@ import 'package:submersion/features/equipment/presentation/widgets/observations_
 import 'package:submersion/features/equipment/presentation/widgets/service_clocks_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_history_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
-import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
-import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
-import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';
-import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
-import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/gear_passports/presentation/widgets/gear_passport_entry_card.dart';
 import 'package:submersion/features/media/presentation/helpers/document_open_helper.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';

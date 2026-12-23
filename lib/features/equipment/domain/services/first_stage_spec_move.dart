@@ -25,20 +25,31 @@ EquipmentItem stageAfterMove(
   EquipmentItem stage, {
   Set<String> takeFromSet = const {},
 }) {
-  final moved = {
+  return withFirstStageValues(stage, [
     for (final own in firstStageSpecsOf(set))
       if (takeFromSet.contains(own.key) ||
           !(stage.attr(own.key)?.hasValue ?? false))
-        own.key: own.copyWith(
-          id: EquipmentAttribute.curatedId(stage.id, own.key),
-          equipmentId: stage.id,
-        ),
-  };
+        own,
+  ]);
+}
+
+/// [stage] with [values] in place of its own for the same fields, as its own
+/// rows. One the result has no use for, such as a DIN thread beside a yoke
+/// connection, is left out.
+EquipmentItem withFirstStageValues(
+  EquipmentItem stage,
+  List<EquipmentAttribute> values,
+) {
+  final keys = {for (final value in values) value.key};
   return stage.copyWith(
     attributes: dropUnmetDependents([
       for (final a in stage.attributes)
-        if (a.isCustom || !moved.containsKey(a.key)) a,
-      ...moved.values,
+        if (a.isCustom || !keys.contains(a.key)) a,
+      for (final value in values)
+        value.copyWith(
+          id: EquipmentAttribute.curatedId(stage.id, value.key),
+          equipmentId: stage.id,
+        ),
     ]),
   );
 }

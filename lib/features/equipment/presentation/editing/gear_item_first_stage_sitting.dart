@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -5,6 +6,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/services/first_stage_spec_move.dart';
 import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_components_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/helpers/gear_expansion.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -68,6 +70,32 @@ EquipmentItem firstStageInSitting(
   EditSession<EquipmentItem> session,
   EquipmentItem stage,
 ) => _withChanges(stage, _changes(session)[stage.id] ?? const {});
+
+/// The first stages the sitting's item is assembled from now, as stored
+/// now and with what the sitting holds for them. [as] is the type the item
+/// is about to take. None when its parts cannot be read.
+Future<List<EquipmentItem>> firstStagesInSitting(
+  EditSession<EquipmentItem> session,
+  ProviderRead read, {
+  required EquipmentType as,
+}) async {
+  if (as != EquipmentType.regulator) return const [];
+  final parts = await gearItemComponentsList.currentOrRead(session);
+  if (parts == null || session.isDisposed) return const [];
+  final repository = read(equipmentRepositoryProvider);
+  final stages = firstStagesOf(session.working.copyWith(type: as), parts);
+  final stored = {
+    for (final item in await repository.getEquipmentByIds([
+      for (final stage in stages) stage.id,
+    ]))
+      item.id: item,
+  };
+  if (session.isDisposed) return const [];
+  return [
+    for (final stage in stages)
+      firstStageInSitting(session, stored[stage.id] ?? stage),
+  ];
+}
 
 EquipmentItem _withChanges(
   EquipmentItem stage,
