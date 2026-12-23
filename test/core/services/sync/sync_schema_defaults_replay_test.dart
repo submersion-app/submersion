@@ -148,6 +148,44 @@ void main() {
     },
   );
 
+  test('a transmitter from a pre-v475 peer arrives off rental cylinders, and '
+      'leaves a switch this device set alone (#5838)', () async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.transmitters)
+        .insert(
+          TransmittersCompanion.insert(
+            id: 'tx-2',
+            label: 'Back gas',
+            tankRole: 'backGas',
+            transmitterSerial: const Value('7C0B19'),
+            onRentalCylinders: const Value(true),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final full = await serializer.fetchRecord('transmitters', 'tx-2');
+    expect(full!['onRentalCylinders'], isTrue);
+    final legacy = await legacyRecord('transmitters', 'tx-2', [
+      'onRentalCylinders',
+    ]);
+
+    // An update from the older peer: the stored switch stays on.
+    await serializer.upsertRecord('transmitters', legacy);
+    var row = await (db.select(
+      db.transmitters,
+    )..where((t) => t.id.equals('tx-2'))).getSingle();
+    expect(row.onRentalCylinders, isTrue);
+
+    // A row this device never had: off, the column's default.
+    await (db.delete(db.transmitters)..where((t) => t.id.equals('tx-2'))).go();
+    await serializer.upsertRecords('transmitters', [legacy]);
+    row = await (db.select(
+      db.transmitters,
+    )..where((t) => t.id.equals('tx-2'))).getSingle();
+    expect(row.onRentalCylinders, isFalse);
+  });
+
   test('replay hydrates a default-true bool with true, not false', () async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db
