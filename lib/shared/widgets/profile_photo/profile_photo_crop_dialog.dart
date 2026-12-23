@@ -44,6 +44,10 @@ const _thumbnailEdge = 128;
 /// [mask] is the outline the viewport is drawn in: the shape the image is
 /// shown in afterwards, so the diver sees while cropping what will show.
 ///
+/// The photo always covers the viewport when [spec] stores a square. For any
+/// other [spec] the diver can also zoom out until the whole photo shows, and
+/// what is stored is the part of the photo in view, in its own shape.
+///
 /// A full-screen dialog rather than a bottom sheet: a crop wants maximum area,
 /// and `showModalBottomSheet(isScrollControlled: true)` removes the height
 /// ceiling entirely, which puts a drag handle inside Android's notification
@@ -342,7 +346,8 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     _keepFramingAcrossResize(side);
     // Lay the child out at cover scale so the square viewport is always fully
     // covered. minScale 1.0 then makes a gap unrepresentable rather than
-    // something to validate against.
+    // something to validate against. An image that is not stored square may
+    // leave one: see [_wholePhotoMargin].
     final coverScale = decoded.width < decoded.height
         ? side / decoded.width
         : side / decoded.height;
@@ -352,6 +357,9 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
     );
     _layout = (viewport: viewport, childSize: childSize);
     _centerOnce(viewport, childSize);
+    final margin = widget.spec.square
+        ? EdgeInsets.zero
+        : _wholePhotoMargin(childSize);
 
     return Center(
       child: SizedBox.fromSize(
@@ -362,7 +370,8 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
           child: _withBacking(
             InteractiveViewer(
               transformationController: _controller,
-              minScale: 1,
+              boundaryMargin: margin,
+              minScale: widget.spec.square ? 1 : side / childSize.longestSide,
               maxScale: 5,
               constrained: false,
               // Renders the ui.Image already decoded for its dimensions.
@@ -379,6 +388,15 @@ class _ProfilePhotoCropDialogState extends State<_ProfilePhotoCropDialog> {
       ),
     );
   }
+
+  /// The room around a photo laid out at [childSize] that makes it a square,
+  /// so the viewer can zoom out until the whole photo shows in the square
+  /// viewport. The viewer never shows anything outside its boundary, and
+  /// without the margin that stops the zoom at the photo's shorter side.
+  static EdgeInsets _wholePhotoMargin(Size childSize) => EdgeInsets.symmetric(
+    horizontal: (childSize.longestSide - childSize.width) / 2,
+    vertical: (childSize.longestSide - childSize.height) / 2,
+  );
 
   /// Puts [viewer] on the stored backing, so a transparent logo previews
   /// exactly as it will be saved rather than over the dialog's own

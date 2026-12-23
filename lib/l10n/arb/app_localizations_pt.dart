@@ -7640,7 +7640,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'Nenhum carimbo encontrado nesta foto. Tente com mais luz ou mova Tinta para Mais forte.';
+      'Nenhum carimbo encontrado nesta foto. Tente com mais luz ou recorte mais perto do carimbo.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7661,7 +7661,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografe o carimbo que este centro de mergulho coloca no seu logbook. Ele é impresso no seu logbook em PDF.';
+      'Fotografe o carimbo que este centro de mergulho coloca no seu logbook. Ele é impresso no logbook em PDF ao exportar com o modelo Detalhado e ativar Incluir áreas de verificação.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

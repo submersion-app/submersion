@@ -168,7 +168,7 @@ void main() {
   });
 
   group('stampSource', () {
-    test('a large photo becomes a 1600x1600 square', () {
+    test('a large photo is scaled to 1600 px and keeps its shape', () {
       final result = runImageEncodeRequest(
         ImageEncodeRequest.fromBytes(
           bytes: _jpeg(2400, 1800),
@@ -179,8 +179,48 @@ void main() {
       expect(result.outcome, ImageEncodeOutcome.encoded);
       final out = _decode(result.bytes!);
       expect(out.width, 1600);
-      expect(out.height, 1600);
+      expect(out.height, 1200);
     });
+
+    for (final palette in [false, true]) {
+      test('thin strokes are averaged when scaled down'
+          '${palette ? ', in a palette image too' : ''}', () {
+        // Black and white columns one pixel wide: picking single pixels
+        // gives one or the other, averaging gives the grey between them.
+        final source = img.Image(
+          width: 3200,
+          height: 64,
+          numChannels: palette ? 1 : 3,
+          withPalette: palette,
+        );
+        if (palette) {
+          source.palette!
+            ..setRgb(0, 0, 0, 0)
+            ..setRgb(1, 255, 255, 255);
+        }
+        for (final pixel in source) {
+          if (palette) {
+            pixel.index = pixel.x.isEven ? 0 : 1;
+          } else {
+            final level = pixel.x.isEven ? 0 : 255;
+            pixel.setRgb(level, level, level);
+          }
+        }
+
+        final result = runImageEncodeRequest(
+          ImageEncodeRequest.fromBytes(
+            bytes: Uint8List.fromList(img.encodePng(source)),
+            spec: ImageEncodeSpec.stampSource,
+          ),
+        );
+
+        final out = _decode(result.bytes!);
+        expect(out.width, 1600);
+        for (var x = 100; x < 1500; x += 97) {
+          expect(out.getPixel(x, 16).r, inInclusiveRange(100, 155));
+        }
+      });
+    }
 
     test('a white stamp on transparency still lands on white paper', () {
       final source = img.Image(width: 64, height: 64, numChannels: 4);

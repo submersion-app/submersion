@@ -20,6 +20,7 @@ class ImageEncodeSpec {
     required this.jpegQuality,
     required this.square,
     this.contrastBacking = false,
+    this.interpolation = img.Interpolation.nearest,
   });
 
   /// Longest edge of the output, in pixels. A source already within this is
@@ -37,6 +38,9 @@ class ImageEncodeSpec {
   /// a white logo on a transparent background keeps its contrast (#5153).
   final bool contrastBacking;
 
+  /// How a source larger than [maxDimension] is scaled down.
+  final img.Interpolation interpolation;
+
   /// Profile photo for a diver or buddy: 512x512, roughly 50-80 KB. The
   /// largest avatar in the app draws at radius 50, so 300 physical pixels at
   /// 3x. 512 is deliberate headroom for a future enlarged view, since the
@@ -49,14 +53,17 @@ class ImageEncodeSpec {
   );
 
   /// A dive center's stamp, before it is traced into an SVG (issue #6013):
-  /// square like the logo, but larger and finer, so the stamp's small text
-  /// keeps its strokes. No contrast backing: a stamp is ink on paper, so any
-  /// transparency is paper and stays white. Never stored; the vectorizer
-  /// keeps only the SVG.
+  /// larger and finer than the logo, so the stamp's small text keeps its
+  /// strokes, and scaled down by averaging, since picking single pixels
+  /// makes thin strokes ragged and carries the photo's grain into the trace.
+  /// Not forced square: a wide stamp is kept whole. No contrast backing: a
+  /// stamp is ink on paper, so any transparency is paper and stays white.
+  /// Never stored; the vectorizer keeps only the SVG.
   static const stampSource = ImageEncodeSpec(
     maxDimension: 1600,
     jpegQuality: 92,
-    square: true,
+    square: false,
+    interpolation: img.Interpolation.average,
   );
 
   /// Certification card face. Card text must stay readable, so the ceiling is
@@ -319,9 +326,14 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
   final longest = cropped.width > cropped.height
       ? cropped.width
       : cropped.height;
+  // package:image never averages a palette image, so such a source is given
+  // full colour first.
+  final interpolation = request.spec.interpolation;
+  final needsColour =
+      cropped.hasPalette && interpolation != img.Interpolation.nearest;
   final resized = longest > request.spec.maxDimension
       ? img.copyResize(
-          cropped,
+          needsColour ? cropped.convert(numChannels: 4) : cropped,
           // Width or height only: passing both resizes to exact bounds and
           // distorts the aspect ratio.
           width: cropped.width >= cropped.height
@@ -330,6 +342,7 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
           height: cropped.height > cropped.width
               ? request.spec.maxDimension
               : null,
+          interpolation: interpolation,
         )
       : cropped;
 

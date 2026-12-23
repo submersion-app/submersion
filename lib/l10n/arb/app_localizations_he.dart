@@ -7471,7 +7471,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'לא נמצאה חותמת בתמונה זו. נסו עם יותר אור, או הזיזו את הדיו לכיוון כהה יותר.';
+      'לא נמצאה חותמת בתמונה זו. נסו עם יותר אור, או חתכו קרוב יותר לחותמת.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7492,7 +7492,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'צלמו את החותמת שמרכז הצלילה הזה מטביע ביומן שלכם. היא מודפסת ביומן ה-PDF שלכם.';
+      'צלמו את החותמת שמרכז הצלילה הזה מטביע ביומן שלכם. היא מודפסת ביומן ה-PDF כשמייצאים בתבנית "מפורט" ומפעילים את "כלול אזורי אימות".';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

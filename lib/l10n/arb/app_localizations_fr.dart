@@ -7651,7 +7651,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'Aucun tampon trouvé sur cette photo. Essayez avec plus de lumière, ou déplacez Encre vers Plus marqué.';
+      'Aucun tampon trouvé sur cette photo. Essayez avec plus de lumière, ou recadrez plus près du tampon.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7672,7 +7672,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Photographiez le tampon que ce centre de plongée appose dans votre carnet. Il est imprimé dans votre carnet PDF.';
+      'Photographiez le tampon que ce centre de plongée appose dans votre carnet. Il est imprimé dans le carnet PDF si vous exportez avec le modèle Détaillé et activez Inclure les zones de vérification.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

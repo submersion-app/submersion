@@ -7638,7 +7638,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'No se encontró ningún sello en esta foto. Prueba con más luz o mueve Tinta hacia Más intenso.';
+      'No se encontró ningún sello en esta foto. Prueba con más luz o recorta más cerca del sello.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7659,7 +7659,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografía el sello que este centro de buceo pone en tu bitácora. Se imprime en tu bitácora en PDF.';
+      'Fotografía el sello que este centro de buceo pone en tu bitácora. Se imprime en la bitácora en PDF al exportar con la plantilla Detallado y activar Incluir áreas de verificación.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

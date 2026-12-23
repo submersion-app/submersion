@@ -7524,7 +7524,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'No stamp found in this photo. Try more light, or move Ink toward Bolder.';
+      'No stamp found in this photo. Try more light, or crop closer to the stamp.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7545,7 +7545,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Photograph the stamp this dive center puts in your logbook. It is printed in your PDF logbook.';
+      'Photograph the stamp this dive center puts in your logbook. The PDF logbook prints it when you export with the Detailed template and turn on Include Verification Areas.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

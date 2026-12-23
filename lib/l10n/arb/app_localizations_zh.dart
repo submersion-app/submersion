@@ -7224,8 +7224,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_stamp_tracing => '正在描摹印章';
 
   @override
-  String get diveCenters_stamp_error_noInk =>
-      '此照片中未找到印章。请在更亮的光线下拍摄，或将墨水滑块移向“更深”。';
+  String get diveCenters_stamp_error_noInk => '此照片中未找到印章。请在更亮的光线下拍摄，或裁剪得更贴近印章。';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7244,7 +7243,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_stamp_remove => '移除印章';
 
   @override
-  String get diveCenters_stamp_emptyHint => '拍下此潜水中心盖在你日志上的印章。它会打印在你的 PDF 日志中。';
+  String get diveCenters_stamp_emptyHint =>
+      '拍下此潜水中心盖在你日志上的印章。使用“详细”模板并开启“包含验证区域”导出时，它会打印在 PDF 日志中。';
 
   @override
   String get diveCenters_map_addCoordinatesHint => '为您的潜水中心添加坐标以在地图上显示';

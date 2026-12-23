@@ -7618,7 +7618,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'Nem található pecsét ezen a fotón. Próbáld több fénnyel, vagy húzd a Tinta csúszkát az Erősebb felé.';
+      'Nem található pecsét ezen a fotón. Próbáld több fénnyel, vagy vágd szorosabban a pecsét köré.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7639,7 +7639,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fényképezd le a pecsétet, amelyet ez a merülőközpont a merülési naplódba tesz. A PDF-naplódba is bekerül.';
+      'Fényképezd le a pecsétet, amelyet ez a merülőközpont a merülési naplódba tesz. A PDF-naplóba akkor kerül be, ha a Részletes sablonnal exportálsz, és bekapcsolod a Hitelesítési mezők hozzáadása beállítást.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

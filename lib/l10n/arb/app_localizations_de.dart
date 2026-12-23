@@ -7635,7 +7635,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'Auf diesem Foto wurde kein Stempel gefunden. Versuche mehr Licht oder schiebe Tinte in Richtung Kräftiger.';
+      'Auf diesem Foto wurde kein Stempel gefunden. Versuche mehr Licht oder schneide enger um den Stempel zu.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7656,7 +7656,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografiere den Stempel, den dieses Tauchcenter in dein Logbuch setzt. Er wird in deinem PDF-Logbuch gedruckt.';
+      'Fotografiere den Stempel, den dieses Tauchcenter in dein Logbuch setzt. Er wird im PDF-Logbuch gedruckt, wenn du mit der Vorlage „Detailliert“ exportierst und „Bestätigungsfelder einfügen“ einschaltest.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

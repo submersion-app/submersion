@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:jovial_svg/jovial_svg.dart';
 
@@ -50,6 +50,7 @@ class StampEditorDialog extends StatefulWidget {
     super.key,
     required this.photo,
     required this.vectorize,
+    this.traceBlocksUi = kIsWeb,
   });
 
   @visibleForTesting
@@ -67,8 +68,16 @@ class StampEditorDialog extends StatefulWidget {
   /// drag traces once rather than at every step.
   static const traceDelay = Duration(milliseconds: 350);
 
+  /// How long a trace that blocks the UI waits after the frame showing it is
+  /// busy, so that frame reaches the screen.
+  static const paintPause = Duration(milliseconds: 50);
+
   final Uint8List photo;
   final StampTracer vectorize;
+
+  /// Whether [vectorize] runs on the UI thread, as it does in a browser,
+  /// which has no isolates.
+  final bool traceBlocksUi;
 
   @override
   State<StampEditorDialog> createState() => _StampEditorDialogState();
@@ -87,6 +96,9 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
 
   double _inkAdjust = 0;
   bool _removePaperLines = true;
+
+  /// Whether any trace of this photo found paper lines.
+  bool _hasPaperLines = false;
   StampInkChoice _ink = StampInkChoice.photo;
   StampVectorOutcome? _outcome;
   ScalableImage? _drawing;
@@ -110,6 +122,13 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
     final generation = ++_generation;
     // Busy from the start, so the first trace needs no setState in initState.
     if (!_busy) setState(() => _busy = true);
+    if (widget.traceBlocksUi) {
+      // The page stands still for the length of the trace, so show that it is
+      // busy first. A newer change makes this trace moot before it starts.
+      await WidgetsBinding.instance.endOfFrame;
+      await Future<void>.delayed(StampEditorDialog.paintPause);
+      if (!mounted || generation != _generation) return;
+    }
     StampVectorOutcome outcome;
     try {
       outcome = await widget.vectorize(
@@ -123,14 +142,22 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
     if (!mounted || generation != _generation) return;
     setState(() {
       _outcome = outcome;
+      _hasPaperLines = _hasPaperLines || outcome.paperLines > 0;
       _busy = false;
       _redraw();
     });
   }
 
   void _onInkAdjust(double value) {
-    setState(() => _inkAdjust = value);
     _debounce?.cancel();
+    // Busy from the first move, not only once the trace starts: Save would
+    // otherwise return the stamp as it was before. A trace still running
+    // belongs to the old setting, so it may not end the wait.
+    _generation++;
+    setState(() {
+      _inkAdjust = value;
+      _busy = true;
+    });
     _debounce = Timer(StampEditorDialog.traceDelay, _trace);
   }
 
@@ -341,11 +368,11 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
   }
 
   /// The paper lines switch, shown only for a photo with lines on its paper.
-  /// The count comes from every trace, removed or not, so the switch stays
-  /// while the lines are kept.
+  /// Once shown it stays, whatever a later trace comes to: turning it off can
+  /// leave more detail than fits, and the diver must be able to turn it back
+  /// on.
   List<Widget> _paperLinesSwitch(BuildContext context) {
-    final outcome = _outcome;
-    if (outcome is! StampVectorized || outcome.paperLines == 0) return const [];
+    if (!_hasPaperLines) return const [];
     final l10n = context.l10n;
     return [
       const SizedBox(height: Spacing.s8),

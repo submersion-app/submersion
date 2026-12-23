@@ -7785,7 +7785,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'لم يُعثر على ختم في هذه الصورة. جرّب إضاءة أكثر، أو حرّك الحبر نحو أغمق.';
+      'لم يُعثر على ختم في هذه الصورة. جرّب إضاءة أكثر، أو اقتصّ الصورة أقرب إلى الختم.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7806,7 +7806,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'صوّر الختم الذي يضعه مركز الغوص هذا في سجلك. يُطبع في سجلك بصيغة PDF.';
+      'صوّر الختم الذي يضعه مركز الغوص هذا في سجلك. يُطبع في سجل PDF عند التصدير بقالب «مفصل» مع تفعيل «تضمين مناطق التحقق».';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

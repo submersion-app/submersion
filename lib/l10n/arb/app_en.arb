@@ -4605,13 +4605,13 @@
   "diveCenters_stamp_color_red": "Red",
   "diveCenters_stamp_color_purple": "Purple",
   "diveCenters_stamp_tracing": "Tracing the stamp",
-  "diveCenters_stamp_error_noInk": "No stamp found in this photo. Try more light, or move Ink toward Bolder.",
+  "diveCenters_stamp_error_noInk": "No stamp found in this photo. Try more light, or crop closer to the stamp.",
   "diveCenters_stamp_error_tooComplex": "This stamp has too much detail to store. Crop closer to the stamp, or move Ink toward Lighter.",
   "diveCenters_stamp_error_unreadable": "This photo could not be read. Try another photo.",
   "diveCenters_stamp_add": "Add stamp",
   "diveCenters_stamp_replace": "Replace stamp",
   "diveCenters_stamp_remove": "Remove stamp",
-  "diveCenters_stamp_emptyHint": "Photograph the stamp this dive center puts in your logbook. It is printed in your PDF logbook.",
+  "diveCenters_stamp_emptyHint": "Photograph the stamp this dive center puts in your logbook. The PDF logbook prints it when you export with the Detailed template and turn on Include Verification Areas.",
   "@diveCenters_field_logo": {
     "description": "Label for a dive center's logo: the edit page avatar's accessible name and the logo picker sheet title"
   },

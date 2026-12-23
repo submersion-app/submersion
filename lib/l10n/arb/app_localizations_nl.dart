@@ -7593,7 +7593,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'Geen stempel gevonden op deze foto. Probeer meer licht, of schuif Inkt richting Vetter.';
+      'Geen stempel gevonden op deze foto. Probeer meer licht, of snijd dichter rond de stempel bij.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7614,7 +7614,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografeer de stempel die dit duikcentrum in je logboek zet. Hij wordt afgedrukt in je PDF-logboek.';
+      'Fotografeer de stempel die dit duikcentrum in je logboek zet. Hij wordt in het PDF-logboek afgedrukt als je exporteert met de sjabloon Gedetailleerd en Verificatievelden toevoegen aanzet.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

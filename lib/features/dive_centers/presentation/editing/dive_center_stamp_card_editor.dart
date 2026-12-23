@@ -37,7 +37,8 @@ class DiveCenterStampCardEditor extends StatelessWidget {
   final StampPhotoEditor editStamp;
 
   /// The crop outline: a square with barely rounded corners, since a stamp
-  /// may be round or rectangular and the tracer trims to the ink anyway.
+  /// may be round or rectangular and the tracer trims to the ink anyway. A
+  /// wide stamp fits by zooming out, as [ImageEncodeSpec.stampSource] allows.
   static const _cropMask = ProfilePhotoCropMask.roundedSquare(
     cornerFraction: 0.04,
   );

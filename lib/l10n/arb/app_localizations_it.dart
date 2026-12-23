@@ -7639,7 +7639,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'Nessun timbro trovato in questa foto. Prova con più luce o sposta Inchiostro verso Più marcato.';
+      'Nessun timbro trovato in questa foto. Prova con più luce o ritaglia più vicino al timbro.';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7660,7 +7660,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografa il timbro che questo diving mette sul tuo logbook. Viene stampato nel tuo logbook PDF.';
+      'Fotografa il timbro che questo diving mette sul tuo logbook. Viene stampato nel logbook PDF se esporti con il modello Dettagliato e attivi Includi aree di verifica.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>

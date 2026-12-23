@@ -11850,7 +11850,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveCenters_stamp_error_noInk.
   ///
   /// In en, this message translates to:
-  /// **'No stamp found in this photo. Try more light, or move Ink toward Bolder.'**
+  /// **'No stamp found in this photo. Try more light, or crop closer to the stamp.'**
   String get diveCenters_stamp_error_noInk;
 
   /// No description provided for @diveCenters_stamp_error_tooComplex.
@@ -11886,7 +11886,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveCenters_stamp_emptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Photograph the stamp this dive center puts in your logbook. It is printed in your PDF logbook.'**
+  /// **'Photograph the stamp this dive center puts in your logbook. The PDF logbook prints it when you export with the Detailed template and turn on Include Verification Areas.'**
   String get diveCenters_stamp_emptyHint;
 
   /// No description provided for @diveCenters_map_addCoordinatesHint.

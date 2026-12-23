@@ -7336,7 +7336,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_error_noInk =>
-      'この写真にスタンプが見つかりません。明るい場所で撮るか、インクを「濃く」側に動かしてください。';
+      'この写真にスタンプが見つかりません。明るい場所で撮るか、スタンプの近くで切り抜いてください。';
 
   @override
   String get diveCenters_stamp_error_tooComplex =>
@@ -7357,7 +7357,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'このダイブセンターがログブックに押すスタンプを撮影してください。PDF ログブックに印刷されます。';
+      'このダイブセンターがログブックに押すスタンプを撮影してください。「詳細」テンプレートで「確認欄を含める」をオンにして書き出すと、PDF ログブックに印刷されます。';
 
   @override
   String get diveCenters_map_addCoordinatesHint => 'ダイブセンターに座標を追加するとマップに表示されます';

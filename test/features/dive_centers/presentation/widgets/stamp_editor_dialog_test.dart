@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -23,6 +24,9 @@ class _FakeTracer {
   final adjusts = <double>[];
   final removes = <bool>[];
 
+  /// Keeps a trace running until completed.
+  Completer<void>? hold;
+
   /// Paper lines the traced photo is said to hold.
   int paperLines = 0;
 
@@ -34,6 +38,7 @@ class _FakeTracer {
   }) async {
     adjusts.add(inkAdjust);
     removes.add(removePaperLines);
+    await hold?.future;
     return outcome ??
         StampVectorized(
           stamp: StampSvg.parse(_svg)!,
@@ -118,6 +123,60 @@ void main() {
     expect(tracer.adjusts.last, 0.75);
   });
 
+  testWidgets('Save waits from the first move of the ink slider, also while '
+      'an older trace ends', (tester) async {
+    await open(tester);
+    final slider = find.byKey(StampEditorDialog.inkSliderKey);
+    bool canSave() =>
+        tester
+            .widget<FilledButton>(find.byKey(StampEditorDialog.saveKey))
+            .onPressed !=
+        null;
+    expect(canSave(), isTrue);
+
+    tester.widget<Slider>(slider).onChanged!(0.5);
+    await tester.pump();
+    expect(canSave(), isFalse, reason: 'the stamp shown is the old one');
+
+    final older = tracer.hold = Completer<void>();
+    await tester.pump(StampEditorDialog.traceDelay);
+    expect(tracer.adjusts, [0, 0.5]);
+    tester.widget<Slider>(slider).onChanged!(1);
+    tracer.hold = null;
+    older.complete();
+    await tester.pump();
+    expect(canSave(), isFalse, reason: 'the older trace is not for 1');
+
+    await tester.pump(StampEditorDialog.traceDelay);
+    await tester.pumpAndSettle();
+    expect(tracer.adjusts, [0, 0.5, 1]);
+    expect(canSave(), isTrue);
+  });
+
+  testWidgets('a trace that blocks the page starts after the busy sign is '
+      'drawn', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: StampEditorDialog(
+          photo: _photo,
+          vectorize: tracer.call,
+          traceBlocksUi: true,
+        ),
+      ),
+    );
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(tracer.adjusts, isEmpty);
+
+    await tester.pump(StampEditorDialog.paintPause);
+    await tester.pumpAndSettle();
+
+    expect(tracer.adjusts, [0]);
+    expect(find.byKey(StampEditorDialog.tracedKey), findsOneWidget);
+  });
+
   testWidgets('a photo without paper lines has no paper lines switch', (
     tester,
   ) async {
@@ -148,6 +207,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tracer.removes, [true, false, true]);
+  });
+
+  for (final failed in const [StampTooComplex(), StampNoInk()]) {
+    testWidgets('${failed.runtimeType} with the lines kept: the switch stays '
+        'and takes them out again', (tester) async {
+      tracer.paperLines = 6;
+      await open(tester);
+      final toggle = find.byKey(StampEditorDialog.paperLinesKey);
+
+      tracer.outcome = failed;
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.error_outline), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+
+      tracer.outcome = null;
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(tracer.removes, [true, false, true]);
+      expect(find.byKey(StampEditorDialog.tracedKey), findsOneWidget);
+    });
+  }
+
+  testWidgets('a photo whose first trace leaves nothing but paper lines '
+      'offers the switch', (tester) async {
+    tracer.outcome = const StampNoInk(paperLines: 3);
+    await open(tester);
+
+    final toggle = find.byKey(StampEditorDialog.paperLinesKey);
+    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
   });
 
   testWidgets('the ink slider keeps the paper lines choice', (tester) async {
@@ -223,6 +314,18 @@ void main() {
       expect(save.onPressed, isNull);
     });
   }
+
+  testWidgets('no stamp found: the advice is not to move the ink slider', (
+    tester,
+  ) async {
+    // Whether a photo holds a stamp at all is settled before the slider's
+    // setting is used, so moving it cannot help.
+    tracer.outcome = const StampNoInk();
+    await open(tester);
+
+    expect(find.textContaining('crop closer to the stamp'), findsOneWidget);
+    expect(find.textContaining('move Ink'), findsNothing);
+  });
 
   testWidgets('wide: photo and stamp side by side', (tester) async {
     await open(tester, size: const Size(1200, 900));
