@@ -906,4 +906,46 @@ void main() {
     );
     expect(files.single.name, 'v1.mov');
   });
+
+  // A long clip is copied on disk, never read into memory (issue #3606).
+  testWidgets('a linked video is copied from its file', (tester) async {
+    final v1 = _item('v1', source: MediaSourceType.localFile);
+    final clip = File(p.join(temp.path, 'clip.mov'))
+      ..writeAsBytesSync([4, 5, 6]);
+    final result = await withRef(
+      tester,
+      (ref) => prepareShareFiles(
+        ref,
+        [v1],
+        onProgress: (_) {},
+        cancel: ColorEncodeCancel(),
+      ),
+      noEncoder: true,
+      pathFor: (_) => clip.path,
+    );
+    final shared = (result as ShareReady).files.single;
+    expect(shared.path, p.join(temp.path, 'share', 'v1', 'v1.mov'));
+    expect(File(shared.path).readAsBytesSync(), [4, 5, 6]);
+    expect(clip.existsSync(), isTrue);
+    // Deleted with the copies when the share goes no further.
+    expect(result.correctedCopies.map((f) => f.path), [shared.path]);
+  });
+
+  testWidgets('Share original copies a linked video from its file', (
+    tester,
+  ) async {
+    final v1 = _item(
+      'v1',
+      adjustment: _warm,
+      source: MediaSourceType.localFile,
+    );
+    final clip = File(p.join(temp.path, 'clip.mov'))
+      ..writeAsBytesSync([4, 5, 6]);
+    final files = await withRef(
+      tester,
+      (ref) => originalShareFiles(ref, [v1]),
+      pathFor: (_) => clip.path,
+    );
+    expect(File(files.single.path).readAsBytesSync(), [4, 5, 6]);
+  });
 }

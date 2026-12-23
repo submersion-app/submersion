@@ -35,7 +35,7 @@ Future<bool> saveFilesToFolder(
   for (final file in files) {
     final name = file.name.isNotEmpty ? file.name : p.basename(file.path);
     try {
-      await File(file.path).copy(_freeName(folder, name));
+      await _copyInto(folder, name, File(file.path));
     } on Object catch (e, stackTrace) {
       firstError ??= e;
       firstTrace ??= stackTrace;
@@ -47,13 +47,38 @@ Future<bool> saveFilesToFolder(
   return true;
 }
 
-/// [name] in [folder], or `name (2)`, `name (3)`... when it is taken.
-String _freeName(String folder, String name) {
+/// Copies [source] to a name in [folder] nothing else has. A copy that fails
+/// leaves nothing behind.
+Future<void> _copyInto(String folder, String name, File source) async {
+  final target = await _reserveName(folder, name);
+  try {
+    await source.copy(target.path);
+  } on Object {
+    try {
+      await target.delete();
+    } on FileSystemException {
+      // The copy's own failure is the one to report.
+    }
+    rethrow;
+  }
+}
+
+/// An empty file made as [name] in [folder], or as `name (2)`, `name (3)`...
+/// when a file or folder has the name. Making it takes the name, so two saves
+/// at once never write to the same one.
+Future<File> _reserveName(String folder, String name) async {
   final stem = p.basenameWithoutExtension(name);
   final ext = p.extension(name);
   var candidate = p.join(folder, name);
-  for (var n = 2; File(candidate).existsSync(); n++) {
+  for (var n = 2; ; n++) {
+    if (await FileSystemEntity.type(candidate) ==
+        FileSystemEntityType.notFound) {
+      try {
+        return await File(candidate).create(exclusive: true);
+      } on PathExistsException {
+        // Taken since it was looked for.
+      }
+    }
     candidate = p.join(folder, '$stem ($n)$ext');
   }
-  return candidate;
 }

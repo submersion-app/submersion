@@ -92,4 +92,31 @@ void main() {
       expect(target.listSync(), hasLength(1));
     });
   });
+
+  test('a folder of the same name counts as taken', () async {
+    Directory(p.join(target.path, 'reef.jpg')).createSync();
+    expect(await saveFilesToFolder([file('a', 'reef.jpg')]), isTrue);
+    expect(File(p.join(target.path, 'reef (2).jpg')).readAsStringSync(), 'a');
+  });
+
+  test('saves that overlap never write to one name', () async {
+    const saves = 8;
+    await Future.wait([
+      for (var i = 0; i < saves; i++)
+        saveFilesToFolder([file('from$i', 'reef.jpg')]),
+    ]);
+    expect(
+      target.listSync().map((e) => File(e.path).readAsStringSync()).toSet(),
+      {for (var i = 0; i < saves; i++) 'from$i'},
+    );
+  });
+
+  test('a copy that fails leaves no empty file', () async {
+    final gone = XFile(p.join(dir.path, 'gone.jpg'));
+    await expectLater(
+      saveFilesToFolder([gone]),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(target.listSync(), isEmpty);
+  });
 }
