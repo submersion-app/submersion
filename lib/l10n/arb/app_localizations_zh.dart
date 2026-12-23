@@ -54522,6 +54522,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_action_remove => '移除';
 
   @override
+  String common_action_removeNamed(String name) {
+    return '移除$name';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => '已链接的文件';
 
   @override

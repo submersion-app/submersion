@@ -76,31 +76,50 @@ void main() {
     expect(chipOf(tester, 'rescue', 4).tooltip, l.trips_courses_loggedDay);
   });
 
-  testWidgets('a course from dives or on a side trip is not changed here', (
-    tester,
-  ) async {
+  testWidgets('a course on a side trip is not changed here', (tester) async {
     await pumpTripCourses(
       tester,
-      courses: [rescue, nitrox, fakeCourse('wreck', 'Wreck Diver')],
+      courses: [rescue, fakeCourse('wreck', 'Wreck Diver')],
       sideTrips: [redSea.copyWith(id: 'side', name: 'Dahab')],
       stored: FakeTripCourses(
         links: [
           fakeLink('rescue'),
           fakeLink('wreck', tripId: 'side'),
         ],
-        dives: [(courseId: 'nitrox', tripId: 't1', day: redSeaDay(3))],
       ),
     );
     await unlockTrip(tester);
     await openCourses(tester);
 
     expect(remove('rescue'), findsOneWidget);
-    for (final id in ['nitrox', 'wreck']) {
-      expect(remove(id), findsNothing, reason: id);
-      expect(chip(id, 1), findsNothing, reason: id);
-    }
-    expect(find.text('Nitrox'), findsOneWidget);
+    expect(find.byTooltip('Remove Rescue Diver'), findsOneWidget);
     expect(find.text('Wreck Diver'), findsOneWidget);
+    expect(remove('wreck'), findsNothing);
+    expect(chip('wreck', 1), findsNothing);
+  });
+
+  testWidgets('choosing a further day puts a course from the dives on the '
+      'trip', (tester) async {
+    final stored = FakeTripCourses(
+      dives: [(courseId: 'nitrox', tripId: 't1', day: redSeaDay(3))],
+    );
+    await pumpTripCourses(tester, courses: [nitrox], stored: stored);
+    await unlockTrip(tester);
+    await openCourses(tester);
+    expect(remove('nitrox'), findsNothing);
+    expect(chipOf(tester, 'nitrox', 3).selected, isTrue);
+    expect(chipOf(tester, 'nitrox', 3).onSelected, isNull);
+    expect(chipOf(tester, 'nitrox', 4).selected, isFalse);
+
+    await tester.tap(chip('nitrox', 4));
+    await tester.pumpAndSettle();
+    expect(chipOf(tester, 'nitrox', 4).selected, isTrue);
+    expect(remove('nitrox'), findsOneWidget);
+
+    await saveTrip(tester);
+    final link = stored.saves.single.current.single;
+    expect((link.tripId, link.courseId), ('t1', 'nitrox'));
+    expect(link.days, [redSeaDay(4)]);
   });
 
   testWidgets('Remove takes the course off the trip at Save', (tester) async {

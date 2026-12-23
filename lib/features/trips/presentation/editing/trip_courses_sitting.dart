@@ -47,18 +47,24 @@ List<TripCourseLink> withCoursesSet(
 }
 
 /// [links] with the calendar day [day] of course [courseId] on or off. Its
-/// other days stay, those outside the trip's dates among them.
+/// other days stay, those outside the trip's dates among them. A course not
+/// on the trip yet, there through its dives, joins it with that day.
 List<TripCourseLink> withCourseDay(
   List<TripCourseLink> links,
   String courseId,
   DateTime day, {
   required bool on,
+  required String tripId,
+  required String Function() newId,
+  required DateTime now,
 }) => [
   for (final l in links)
     if (l.courseId == courseId)
       l.copyWith(days: _withDay(l.days, day, on: on))
     else
       l,
+  if (on && !links.any((l) => l.courseId == courseId))
+    _newLink(newId(), tripId, courseId, [tripDay(day)], now),
 ];
 
 /// [links] with exactly the courses [courseIds] on the calendar day [day]. A

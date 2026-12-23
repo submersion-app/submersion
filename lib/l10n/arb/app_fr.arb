@@ -16912,6 +16912,7 @@
   "common_action_add": "Ajouter",
   "common_action_pin": "Épingler",
   "common_action_remove": "Retirer",
+  "common_action_removeNamed": "Retirer {name}",
   "equipment_documents_linkedTitle": "Fichiers liés",
   "equipment_documents_linkedSubtitle": "Trop volumineux, ou dans un format que Documents ne peut pas conserver",
   "equipment_documents_loadError": "Impossible de charger les documents : {error}",

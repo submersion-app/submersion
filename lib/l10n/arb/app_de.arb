@@ -17095,6 +17095,7 @@
   "common_action_add": "Hinzufügen",
   "common_action_pin": "Anheften",
   "common_action_remove": "Entfernen",
+  "common_action_removeNamed": "{name} entfernen",
   "equipment_documents_linkedTitle": "Verknüpfte Dateien",
   "equipment_documents_linkedSubtitle": "Zu groß oder ein Format, das Dokumente nicht aufnehmen kann",
   "equipment_documents_loadError": "Dokumente konnten nicht geladen werden: {error}",

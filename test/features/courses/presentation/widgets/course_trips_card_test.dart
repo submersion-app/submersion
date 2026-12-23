@@ -193,6 +193,7 @@ void main() {
     expect(find.text('Malta'), findsOneWidget);
     expect(remove('malta'), findsNothing);
 
+    expect(find.byTooltip('Remove Red Sea'), findsOneWidget);
     await tester.tap(remove('sea'));
     await tester.pumpAndSettle();
     await save(tester);

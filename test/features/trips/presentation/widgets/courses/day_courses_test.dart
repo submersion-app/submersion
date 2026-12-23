@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_builder.dart';
 import 'package:submersion/features/trips/presentation/widgets/itinerary/itinerary_day_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_day_picker.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_day_page.dart';
@@ -257,6 +259,53 @@ void main() {
     await toggle(tester, 'Rescue Diver');
     await saveSheet(tester);
     expect(chip('rescue'), findsNothing);
+  });
+
+  testWidgets('unlocking the trip keeps the day page where it is', (
+    tester,
+  ) async {
+    await pumpTripCourses(
+      tester,
+      width: 400,
+      courses: const [],
+      stored: FakeTripCourses(),
+      dives: [
+        for (var i = 0; i < 8; i++) Dive(id: 'x$i', dateTime: redSeaDay(2)),
+      ],
+    );
+    tester.view.physicalSize = const Size(400, 600);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(TripDayPicker.dayTileKey(2)));
+    await tester.pumpAndSettle();
+    final page = find.byType(TripStoryDayPage);
+    double offset() => tester
+        .state<ScrollableState>(
+          find.descendant(of: page, matching: find.byType(Scrollable)).first,
+        )
+        .position
+        .pixels;
+    await tester.drag(page, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    final before = offset();
+    expect(before, greaterThan(0));
+
+    await unlockTrip(tester);
+    expect(offset(), before);
+  });
+
+  testWidgets('the itinerary works its courses out once, not per day', (
+    tester,
+  ) async {
+    await pumpTripCourses(
+      tester,
+      days: rows,
+      courses: [rescue],
+      stored: FakeTripCourses(links: [fakeLink('rescue')]),
+    );
+    await showItinerary(tester);
+
+    expect(find.byType(ItineraryDayCard), findsNWidgets(4));
+    expect(find.byType(TripCoursesBuilder), findsOneWidget);
   });
 
   testWidgets('many courses with long names fit a phone, in the card and in '

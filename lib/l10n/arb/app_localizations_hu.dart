@@ -57763,6 +57763,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_action_remove => 'Eltávolítás';
 
   @override
+  String common_action_removeNamed(String name) {
+    return '$name eltávolítása';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'Csatolt fájlok';
 
   @override

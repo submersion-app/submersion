@@ -16912,6 +16912,7 @@
   "common_action_add": "Toevoegen",
   "common_action_pin": "Vastmaken",
   "common_action_remove": "Verwijderen",
+  "common_action_removeNamed": "{name} verwijderen",
   "equipment_documents_linkedTitle": "Gekoppelde bestanden",
   "equipment_documents_linkedSubtitle": "Te groot, of een formaat dat Documenten niet kan bewaren",
   "equipment_documents_loadError": "Kan documenten niet laden: {error}",

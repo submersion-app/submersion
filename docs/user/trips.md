@@ -129,7 +129,7 @@ The course then shows on the **Overview**, on its days in the **Itinerary** and 
 
 A course joins the trip by itself once you log one of its training dives there. It is marked **From your dives**, and leaves again if you take the dive off the course or the trip.
 
-Days are calendar dates. If you move the trip, the course keeps its dates, and the card tells you when some of them fall outside the trip.
+Days are calendar dates. If you move the trip, the course keeps its dates, and the card tells you when all of them fall outside the trip.
 
 You can add a trip from the course's page too: see [Trips a course is taken on](certifications-and-courses.md#trips-a-course-is-taken-on).
 

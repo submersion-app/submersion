@@ -16912,6 +16912,7 @@
   "common_action_add": "Agregar",
   "common_action_pin": "Anclar",
   "common_action_remove": "Quitar",
+  "common_action_removeNamed": "Quitar {name}",
   "equipment_documents_linkedTitle": "Archivos vinculados",
   "equipment_documents_linkedSubtitle": "Demasiado grandes o en un formato que Documentos no puede guardar",
   "equipment_documents_loadError": "No se pudieron cargar los documentos: {error}",

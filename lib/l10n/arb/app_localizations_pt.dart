@@ -58067,6 +58067,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get common_action_remove => 'Remover';
 
   @override
+  String common_action_removeNamed(String name) {
+    return 'Remover $name';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'Ficheiros ligados';
 
   @override

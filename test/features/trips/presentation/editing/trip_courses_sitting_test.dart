@@ -46,16 +46,31 @@ void main() {
   });
 
   group('withCourseDay', () {
+    List<TripCourseLink> set(
+      List<TripCourseLink> links,
+      String courseId,
+      DateTime day, {
+      required bool on,
+    }) => withCourseDay(
+      links,
+      courseId,
+      day,
+      on: on,
+      tripId: 'trip',
+      newId: newId,
+      now: _now,
+    );
+
     test('adds a day in order, and takes one off', () {
       final links = [
         _link('rescue', [_mar(14)]),
         _link('nitrox', [_mar(14)]),
       ];
-      final on = withCourseDay(links, 'rescue', _mar(13), on: true);
+      final on = set(links, 'rescue', _mar(13), on: true);
       expect(on[0].days, [_mar(13), _mar(14)]);
       expect(on[1], links[1]);
 
-      final off = withCourseDay(on, 'rescue', _mar(14), on: false);
+      final off = set(on, 'rescue', _mar(14), on: false);
       expect(off[0].days, [_mar(13)]);
     });
 
@@ -63,8 +78,15 @@ void main() {
       final before = [
         _link('rescue', [DateTime(2026, 5, 1), _mar(13)]),
       ];
-      final next = withCourseDay(before, 'rescue', _mar(13), on: false);
+      final next = set(before, 'rescue', _mar(13), on: false);
       expect(next.single.days, [DateTime(2026, 5, 1)]);
+    });
+
+    test('puts a course not on the trip yet on it, with that day', () {
+      final next = set([_link('rescue')], 'deep', _mar(13), on: true);
+      expect(next.map((l) => l.courseId), ['rescue', 'deep']);
+      expect(next.last.days, [_mar(13)]);
+      expect(next.last.tripId, 'trip');
     });
   });
 

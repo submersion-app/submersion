@@ -58970,6 +58970,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_action_remove => 'إزالة';
 
   @override
+  String common_action_removeNamed(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'ملفات مرتبطة';
 
   @override

@@ -16912,6 +16912,7 @@
   "common_action_add": "Aggiungi",
   "common_action_pin": "Fissa",
   "common_action_remove": "Rimuovi",
+  "common_action_removeNamed": "Rimuovi {name}",
   "equipment_documents_linkedTitle": "File collegati",
   "equipment_documents_linkedSubtitle": "Troppo grandi, o in un formato che Documenti non può conservare",
   "equipment_documents_loadError": "Impossibile caricare i documenti: {error}",

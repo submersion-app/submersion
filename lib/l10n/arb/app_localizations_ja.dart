@@ -55698,6 +55698,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_action_remove => '削除';
 
   @override
+  String common_action_removeNamed(String name) {
+    return '$nameを削除';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'リンクされたファイル';
 
   @override

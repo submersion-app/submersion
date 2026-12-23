@@ -83,16 +83,25 @@ List<TripCourse> tripCoursesWith(
 );
 
 /// The days a trip's own pages show, which its courses' days are numbered
-/// from. Null for a trip with no dates and no dives.
+/// from. Null for a trip with no dates and no dives. Reads only when its
+/// dives were: a course's page asks this of every trip it lists.
 final tripDaySpanProvider = FutureProvider.family<DaySpan?, String>((
   ref,
   tripId,
 ) async {
+  final repository = ref.watch(tripCourseRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchDiveCourseChanges());
   final trip = await ref.watch(tripByIdProvider(tripId).future);
   if (trip == null) return null;
-  return tripStoryDaySpan(
+  final dives = await repository.diveSpanForTrip(
+    tripId,
+    diverId: await ref.watch(validatedCurrentDiverIdProvider.future),
+  );
+  return tripDaySpanCovering(
     trip: trip,
-    dives: await ref.watch(divesForTripProvider(tripId).future),
+    diveTimes: [
+      if (dives != null) ...[dives.start, dives.end],
+    ],
     itineraryDays: await ref.watch(itineraryDaysProvider(tripId).future),
   );
 });

@@ -4,6 +4,7 @@ import 'package:submersion/features/courses/presentation/providers/course_provid
 import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
+import 'package:submersion/features/trips/domain/services/trip_course_days.dart';
 
 /// The courses of trips without a database (issue #5913): [links] and
 /// [dives] as stored, and each save recorded.
@@ -54,6 +55,10 @@ class FakeTripCourses implements TripCourseRepository {
   @override
   Future<List<CourseDiveDay>> diveDaysForCourse(String courseId) async =>
       _read(dives.where((d) => d.courseId == courseId));
+
+  @override
+  Future<DaySpan?> diveSpanForTrip(String tripId, {String? diverId}) async =>
+      null;
 
   @override
   Future<bool> applyChanges(

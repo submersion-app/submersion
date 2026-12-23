@@ -8,6 +8,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_course_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -225,6 +226,11 @@ void main() {
       start: mar(12),
       end: mar(22),
     ));
+    expect(
+      container.exists(divesForTripProvider('red')),
+      isFalse,
+      reason: 'days are numbered without loading the dives',
+    );
     await trip('someday');
     expect(await container.read(tripDaySpanProvider('someday').future), isNull);
   });

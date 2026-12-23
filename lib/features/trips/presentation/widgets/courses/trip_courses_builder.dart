@@ -65,37 +65,44 @@ class TripCoursesBuilder extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = TripCardSlotsScope.maybeOf(context)?.session;
-    if (session == null) {
-      return builder(
-        context,
-        ref.watch(tripCoursesProvider(tripId)).value ?? const [],
-        ref.watch(tripDaySpanProvider(tripId)).value,
-      );
-    }
-    // A new trip has no courses until it exists.
-    if (session.isNew) return builder(context, const [], null);
-    final itinerary = tripItineraryDays(
-      ref.read(itineraryDayRepositoryProvider),
-    );
+    // The same widgets locked and unlocked, so what is built here keeps its
+    // state, its scroll position among it, when the lock changes.
     return ListenableBuilder(
       listenable: Listenable.merge([
-        session,
-        tripCoursesList(ref.read).changes(session),
-        itinerary.changes(session),
+        if (session != null && !session.isNew) ...[
+          session,
+          tripCoursesList(ref.read).changes(session),
+          tripItineraryDays(
+            ref.read(itineraryDayRepositoryProvider),
+          ).changes(session),
+        ],
       ]),
       builder: (context, _) => Consumer(
-        builder: (context, ref, _) => builder(
-          context,
-          tripCoursesInSitting(ref.watch, session) ?? const [],
-          tripStoryDaySpan(
-            trip: session.working,
-            dives: ref.watch(divesForTripProvider(tripId)).value ?? const [],
-            itineraryDays:
-                itinerary.current(session) ??
-                ref.watch(itineraryDaysProvider(tripId)).value ??
-                const [],
-          ),
-        ),
+        builder: (context, ref, _) {
+          if (session == null) {
+            return builder(
+              context,
+              ref.watch(tripCoursesProvider(tripId)).value ?? const [],
+              ref.watch(tripDaySpanProvider(tripId)).value,
+            );
+          }
+          // A new trip has no courses until it exists.
+          if (session.isNew) return builder(context, const [], null);
+          return builder(
+            context,
+            tripCoursesInSitting(ref.watch, session) ?? const [],
+            tripStoryDaySpan(
+              trip: session.working,
+              dives: ref.watch(divesForTripProvider(tripId)).value ?? const [],
+              itineraryDays:
+                  tripItineraryDays(
+                    ref.read(itineraryDayRepositoryProvider),
+                  ).current(session) ??
+                  ref.watch(itineraryDaysProvider(tripId)).value ??
+                  const [],
+            ),
+          );
+        },
       ),
     );
   }

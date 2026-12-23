@@ -16912,6 +16912,7 @@
   "common_action_add": "إضافة",
   "common_action_pin": "تثبيت",
   "common_action_remove": "إزالة",
+  "common_action_removeNamed": "إزالة {name}",
   "equipment_documents_linkedTitle": "ملفات مرتبطة",
   "equipment_documents_linkedSubtitle": "كبيرة جدًا، أو بتنسيق لا يمكن للمستندات حفظه",
   "equipment_documents_loadError": "تعذر تحميل المستندات: {error}",

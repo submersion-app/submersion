@@ -25,10 +25,10 @@ List<TripCourse> mergeTripCourses({
         if (d.courseId == course.id) d,
     ];
     if (linked.isEmpty && dived.isEmpty) continue;
-    final homes = [
-      for (final l in linked) l.tripId,
-      for (final d in dived) d.tripId,
-    ];
+    // Where it was put says more than where it was dived.
+    final homes = linked.isEmpty
+        ? [for (final d in dived) d.tripId]
+        : [for (final l in linked) l.tripId];
     merged.add(
       TripCourse(
         course: course,

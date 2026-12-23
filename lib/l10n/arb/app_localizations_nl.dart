@@ -57718,6 +57718,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get common_action_remove => 'Verwijderen';
 
   @override
+  String common_action_removeNamed(String name) {
+    return '$name verwijderen';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'Gekoppelde bestanden';
 
   @override

@@ -129,6 +129,16 @@ void main() {
     expect(only.days, {mar(13), mar(16)});
   });
 
+  test("a side trip's course dived on the trip still names the side trip", () {
+    final only = merge(
+      links: [link('a', tripId: 'side')],
+      dives: [dive('a', 13)],
+    ).single;
+
+    expect(only.sideTripId, 'side');
+    expect(only.fromDivesOnly, isFalse);
+  });
+
   test("a link to a course not listed is left out", () {
     expect(merge(links: [link('gone')]), isEmpty);
   });

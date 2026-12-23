@@ -231,92 +231,95 @@ class TripItineraryTab extends ConsumerWidget {
             ),
           );
 
-    Widget card(int index, {double bottomGap = 8}) {
-      final day = days[index];
-      final dayDives = sortedDivesByDate[_dateKey(day.date)] ?? [];
-      final storyDay = storyDays[tripDay(day.date)];
-      // The sheet offers the courses once the sitting has read them.
-      final session = TripCardSlotsScope.maybeOf(context)?.session;
-      return TripCoursesBuilder(
-        tripId: tripId,
-        builder: (_, courses, _) => ItineraryDayCard(
-          day: day,
-          dives: dayDives,
-          isLiveaboard: trip?.isLiveaboard ?? false,
-          kind: tripDayKind(day.date, now),
-          photoCount: storyDay?.photoCount ?? 0,
-          sightings: storyDay?.sightings ?? const [],
-          storedWeather: storedWeather[tripDayMillis(day.date)]
-              ?.toStoryWeather(),
-          bottomGap: bottomGap,
-          hold: onEditDay,
-          courses: coursesOnDay(courses, day.date),
-          holdCourses:
-              onEditCourses == null ||
-                  session == null ||
-                  tripCoursesList(ref.read).current(session) == null
-              ? null
-              : (ids) => onEditCourses(day.date, ids),
-        ),
-      );
-    }
+    // Worked out once for the whole list.
+    return TripCoursesBuilder(
+      tripId: tripId,
+      builder: (context, courses, _) {
+        Widget card(int index, {double bottomGap = 8}) {
+          final day = days[index];
+          final dayDives = sortedDivesByDate[_dateKey(day.date)] ?? [];
+          final storyDay = storyDays[tripDay(day.date)];
+          // The sheet offers the courses once the sitting has read them.
+          final session = TripCardSlotsScope.maybeOf(context)?.session;
+          return ItineraryDayCard(
+            day: day,
+            dives: dayDives,
+            isLiveaboard: trip?.isLiveaboard ?? false,
+            kind: tripDayKind(day.date, now),
+            photoCount: storyDay?.photoCount ?? 0,
+            sightings: storyDay?.sightings ?? const [],
+            storedWeather: storedWeather[tripDayMillis(day.date)]
+                ?.toStoryWeather(),
+            bottomGap: bottomGap,
+            hold: onEditDay,
+            courses: coursesOnDay(courses, day.date),
+            holdCourses:
+                onEditCourses == null ||
+                    session == null ||
+                    tripCoursesList(ref.read).current(session) == null
+                ? null
+                : (ids) => onEditCourses(day.date, ids),
+          );
+        }
 
-    Widget padded(Widget sliver) => SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      sliver: sliver,
-    );
+        Widget padded(Widget sliver) => SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: sliver,
+        );
 
-    final headerSliver = header == null
-        ? null
-        : padded(SliverToBoxAdapter(child: header));
-    const gap = SliverToBoxAdapter(child: SizedBox(height: 16));
-    final anchor = trip != null && trip.isInProgress
-        ? itineraryAnchorIndex(days, now)
-        : null;
+        final headerSliver = header == null
+            ? null
+            : padded(SliverToBoxAdapter(child: header));
+        const gap = SliverToBoxAdapter(child: SizedBox(height: 16));
+        final anchor = trip != null && trip.isInProgress
+            ? itineraryAnchorIndex(days, now)
+            : null;
 
-    if (anchor == null) {
-      return TodayAnchoredScrollView(
-        slivers: [
-          gap,
-          ?headerSliver,
-          padded(
-            SliverList.builder(
-              itemCount: days.length,
-              itemBuilder: (context, i) => card(i),
+        if (anchor == null) {
+          return TodayAnchoredScrollView(
+            slivers: [
+              gap,
+              ?headerSliver,
+              padded(
+                SliverList.builder(
+                  itemCount: days.length,
+                  itemBuilder: (context, i) => card(i),
+                ),
+              ),
+              gap,
+            ],
+          );
+        }
+        // Opening at today: the anchor row starts the center sliver, so scroll
+        // offset 0 is its top. The list stays in reading order; slivers before
+        // the center are laid out upward from it, so the earlier rows' list
+        // builds its index 0 nearest the center (the row just before today).
+        return TodayAnchoredScrollView(
+          center: _anchorKey,
+          slivers: [
+            gap,
+            ?headerSliver,
+            padded(
+              SliverList.builder(
+                itemCount: anchor,
+                // The row just above today takes no gap of its own: the anchored
+                // sliver's top padding is the gap, as between any two rows.
+                itemBuilder: (context, i) =>
+                    card(anchor - 1 - i, bottomGap: i == 0 ? 0 : 8),
+              ),
             ),
-          ),
-          gap,
-        ],
-      );
-    }
-    // Opening at today: the anchor row starts the center sliver, so scroll
-    // offset 0 is its top. The list stays in reading order; slivers before
-    // the center are laid out upward from it, so the earlier rows' list
-    // builds its index 0 nearest the center (the row just before today).
-    return TodayAnchoredScrollView(
-      center: _anchorKey,
-      slivers: [
-        gap,
-        ?headerSliver,
-        padded(
-          SliverList.builder(
-            itemCount: anchor,
-            // The row just above today takes no gap of its own: the anchored
-            // sliver's top padding is the gap, as between any two rows.
-            itemBuilder: (context, i) =>
-                card(anchor - 1 - i, bottomGap: i == 0 ? 0 : 8),
-          ),
-        ),
-        SliverPadding(
-          key: _anchorKey,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          sliver: SliverList.builder(
-            itemCount: days.length - anchor,
-            itemBuilder: (context, i) => card(anchor + i),
-          ),
-        ),
-        gap,
-      ],
+            SliverPadding(
+              key: _anchorKey,
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              sliver: SliverList.builder(
+                itemCount: days.length - anchor,
+                itemBuilder: (context, i) => card(anchor + i),
+              ),
+            ),
+            gap,
+          ],
+        );
+      },
     );
   }
 

@@ -133,7 +133,7 @@ class _CourseTripsEditorState extends ConsumerState<CourseTripsEditor> {
                   : IconButton(
                       key: Key('course-trip-remove-${entry.trip.id}'),
                       icon: const Icon(Icons.close),
-                      tooltip: l10n.common_action_remove,
+                      tooltip: l10n.common_action_removeNamed(entry.trip.name),
                       onPressed: () => _remove(entry.trip.id),
                     ),
             ),

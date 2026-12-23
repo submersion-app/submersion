@@ -17234,6 +17234,7 @@
   "common_action_add": "追加",
   "common_action_pin": "ピン留め",
   "common_action_remove": "削除",
+  "common_action_removeNamed": "{name}を削除",
   "equipment_documents_linkedTitle": "リンクされたファイル",
   "equipment_documents_linkedSubtitle": "サイズが大きすぎるか、ドキュメントに保存できない形式です",
   "equipment_documents_loadError": "ドキュメントを読み込めませんでした：{error}",

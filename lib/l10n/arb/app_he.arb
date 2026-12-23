@@ -16912,6 +16912,7 @@
   "common_action_add": "הוסף",
   "common_action_pin": "הצמד",
   "common_action_remove": "הסר",
+  "common_action_removeNamed": "הסרת {name}",
   "equipment_documents_linkedTitle": "קבצים מקושרים",
   "equipment_documents_linkedSubtitle": "גדולים מדי, או בפורמט שמסמכים לא יכולים לשמור",
   "equipment_documents_loadError": "לא ניתן לטעון את המסמכים: {error}",

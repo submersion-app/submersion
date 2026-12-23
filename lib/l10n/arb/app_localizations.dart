@@ -91024,6 +91024,12 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get common_action_remove;
 
+  /// No description provided for @common_action_removeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String common_action_removeNamed(String name);
+
   /// No description provided for @equipment_documents_linkedTitle.
   ///
   /// In en, this message translates to:

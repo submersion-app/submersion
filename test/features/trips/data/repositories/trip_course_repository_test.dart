@@ -229,6 +229,59 @@ void main() {
       );
     });
 
+    group('when sync settled the pair on another id', () {
+      late List<TripCourseLink> loaded;
+      setUp(() async {
+        await repository.applyChanges(const [], [
+          link('mine', 'rescue', days: [mar(14)]),
+        ]);
+        loaded = await stored();
+        await (db.update(db.tripCourses)..where((t) => t.id.equals('mine')))
+            .write(const TripCoursesCompanion(id: Value('lower')));
+      });
+
+      test('days chosen here reach the row that stayed', () async {
+        final wrote = await repository.applyChanges(loaded, [
+          loaded.single.copyWith(days: [mar(14), mar(15)]),
+        ]);
+
+        expect(wrote, isTrue);
+        final only = (await stored()).single;
+        expect(only.id, 'lower');
+        expect(only.days, [mar(14), mar(15)]);
+      });
+
+      test('a removal takes that row off', () async {
+        expect(await repository.applyChanges(loaded, const []), isTrue);
+        expect(await stored(), isEmpty);
+        expect(await tombstones(), ['lower']);
+      });
+    });
+
+    test('a day another device added or removed stands', () async {
+      await repository.applyChanges(const [], [
+        link('a', 'rescue', days: [mar(13), mar(14)]),
+      ]);
+      final loaded = await stored();
+      await repository.applyChanges(loaded, [
+        loaded.single.copyWith(days: [mar(14), mar(16)]),
+      ]);
+
+      await repository.applyChanges(loaded, [
+        loaded.single.copyWith(days: [mar(13), mar(15)]),
+      ]);
+
+      expect((await stored()).single.days, [mar(15), mar(16)]);
+    });
+
+    test('removing a link already gone writes nothing', () async {
+      await repository.applyChanges(const [], [link('a', 'rescue')]);
+      final loaded = await stored();
+      await repository.applyChanges(loaded, const []);
+
+      expect(await repository.applyChanges(loaded, const []), isFalse);
+    });
+
     test('a course removed and added again in one save is kept', () async {
       await repository.applyChanges(const [], [link('a', 'rescue')]);
 
@@ -333,6 +386,18 @@ void main() {
         (courseId: 'deep', tripId: 'side', day: mar(20)),
       });
     });
+  });
+
+  test('many dive writes in a row are one tick', () async {
+    var ticks = 0;
+    final watch = repository.watchDiveCourseChanges().listen((_) => ticks++);
+    addTearDown(watch.cancel);
+    for (var day = 1; day < 6; day++) {
+      await insertDive('d$day', day, courses: ['rescue']);
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    expect(ticks, 1);
   });
 
   test("deleting the trip tombstones every diver's links", () async {

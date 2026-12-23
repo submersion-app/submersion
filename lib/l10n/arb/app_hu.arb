@@ -16912,6 +16912,7 @@
   "common_action_add": "Hozzáadás",
   "common_action_pin": "Rögzítés",
   "common_action_remove": "Eltávolítás",
+  "common_action_removeNamed": "{name} eltávolítása",
   "equipment_documents_linkedTitle": "Csatolt fájlok",
   "equipment_documents_linkedSubtitle": "Túl nagy, vagy olyan formátumú, amelyet a Dokumentumok nem tud tárolni",
   "equipment_documents_loadError": "A dokumentumok nem tölthetők be: {error}",

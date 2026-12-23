@@ -21,7 +21,8 @@ class TripCourse extends Equatable {
   /// The days with a dive logged for the course.
   final Set<DateTime> diveDays;
 
-  /// The side trip the course is on, when this trip itself does not have it.
+  /// The side trip the course was put on when this trip itself was not, or,
+  /// put on neither, the one it was dived on when this trip was not.
   final String? sideTripId;
 
   /// Whether only the logged dives put the course here.

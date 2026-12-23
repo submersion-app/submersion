@@ -5,6 +5,8 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/utils/stream_debounce.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course.dart';
@@ -31,13 +33,16 @@ class TripCourseRepository {
 
   /// Emits whenever the dive days of a course on a trip may have changed: a
   /// dive, its courses, or which trips are side trips.
-  Stream<void> watchDiveCourseChanges() => _db.tableUpdates(
-    TableUpdateQuery.allOf([
-      TableUpdateQuery.onTable(_db.dives),
-      TableUpdateQuery.onTable(_db.diveCourses),
-      TableUpdateQuery.onTable(_db.trips),
-    ]),
-  );
+  /// Debounced like the dive ticks, so an import or a sync reads them once.
+  Stream<void> watchDiveCourseChanges() => _db
+      .tableUpdates(
+        TableUpdateQuery.allOf([
+          TableUpdateQuery.onTable(_db.dives),
+          TableUpdateQuery.onTable(_db.diveCourses),
+          TableUpdateQuery.onTable(_db.trips),
+        ]),
+      )
+      .debounce(DiveRepository.changeTickDebounce);
 
   /// Link [id], or null when there is none.
   Future<TripCourseLink?> getById(String id) async {
@@ -86,14 +91,49 @@ class TripCourseRepository {
   Future<List<CourseDiveDay>> diveDaysForCourse(String courseId) =>
       _diveDays('c.id = ?1 AND d.trip_id IS NOT NULL', [courseId]);
 
+  /// The first and last day [diverId] has a dive on [tripId] or its side
+  /// trips, plans included, as the trip's pages count its days. Null without
+  /// any.
+  Future<DaySpan?> diveSpanForTrip(String tripId, {String? diverId}) async {
+    try {
+      final start = diveStartMillisSql('d');
+      final row = await _db
+          .customSelect(
+            // stats-scope-exempt: the days the trip shows, not a statistic
+            'SELECT MIN($start) AS first, MAX($start) AS last FROM dives d '
+            "WHERE ${tripDivesScopeSql('d', '?1')}"
+            "${diverId == null ? '' : ' AND d.diver_id = ?2'}",
+            variables: [
+              Variable.withString(tripId),
+              if (diverId != null) Variable.withString(diverId),
+            ],
+            readsFrom: {_db.dives, _db.trips},
+          )
+          .getSingle();
+      final first = row.readNullable<int>('first');
+      final last = row.readNullable<int>('last');
+      if (first == null || last == null) return null;
+      return (start: _wallClockDay(first), end: _wallClockDay(last));
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to read the dive span of trip: $tripId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   /// Writes [current] over [loaded], as a trip's or a course's sitting saves
   /// its links: those missing from [current] are deleted, those with other
   /// days updated and new ones added, keeping their ids. Answers whether any
   /// row changed.
   ///
   /// What another device did meanwhile stands: a course already put on the
-  /// trip there takes the new link's days rather than a second row, and a
-  /// link, course or trip deleted there stays deleted.
+  /// trip there takes the new link's days rather than a second row, days added
+  /// or taken off there stay so, and a link, course or trip deleted there
+  /// stays deleted. A link found under another id, as a sync leaves it when
+  /// two devices made the same one, is still the link meant here.
   Future<bool> applyChanges(
     List<TripCourseLink> loaded,
     List<TripCourseLink> current,
@@ -118,10 +158,12 @@ class TripCourseRepository {
   ) async {
     final before = {for (final l in loaded) l.id: l};
     final after = {for (final l in current) l.id};
-    final removed = [
-      for (final l in loaded)
-        if (!after.contains(l.id)) l.id,
-    ];
+    final removed = <String>[];
+    for (final l in loaded) {
+      if (after.contains(l.id)) continue;
+      final stored = await _stored(l);
+      if (stored != null) removed.add(stored.id);
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     var wrote = removed.isNotEmpty;
     // Removals first: a course taken off and put back in one save frees its
@@ -129,28 +171,52 @@ class TripCourseRepository {
     if (removed.isNotEmpty) await _delete((t) => t.id.isIn(removed));
     for (final link in current) {
       final was = before[link.id];
-      if (was == null) {
-        wrote = await _add(link, now) || wrote;
-      } else if (encodeCourseDays(was.days) != encodeCourseDays(link.days)) {
-        wrote = await _setDays(link.id, link.days, now) || wrote;
-      }
+      wrote =
+          await (was == null
+              ? _add(link, now)
+              : _changeDays(was.days, link, now)) ||
+          wrote;
     }
     return wrote;
   }
 
+  /// The row of [link]: by its id, else by its trip and course.
+  Future<TripCourseRow?> _stored(TripCourseLink link) async =>
+      await (_db.select(
+        _db.tripCourses,
+      )..where((t) => t.id.equals(link.id))).getSingleOrNull() ??
+      await (_db.select(_db.tripCourses)..where(
+            (t) =>
+                t.tripId.equals(link.tripId) & t.courseId.equals(link.courseId),
+          ))
+          .getSingleOrNull();
+
+  /// Takes the days off that [link] no longer has of [was], and adds its new
+  /// ones; the row's others stay.
+  Future<bool> _changeDays(
+    List<DateTime> was,
+    TripCourseLink link,
+    int now,
+  ) async {
+    final removed = was.toSet().difference(link.days.toSet());
+    final added = link.days.toSet().difference(was.toSet());
+    if (removed.isEmpty && added.isEmpty) return false;
+    final stored = await _stored(link);
+    if (stored == null) return false;
+    return _setDays(stored, [
+      for (final day in decodeCourseDays(stored.days))
+        if (!removed.contains(day)) day,
+      ...added,
+    ], now);
+  }
+
   Future<bool> _add(TripCourseLink link, int now) async {
-    final stored =
-        await (_db.select(_db.tripCourses)..where(
-              (t) =>
-                  t.tripId.equals(link.tripId) &
-                  t.courseId.equals(link.courseId),
-            ))
-            .getSingleOrNull();
+    final stored = await _stored(link);
     if (stored != null) {
-      final days = decodeCourseDays(stored.days);
-      final joined = normalizedCourseDays([...days, ...link.days]);
-      if (joined.length == days.length) return false;
-      return _setDays(stored.id, joined, now);
+      return _setDays(stored, [
+        ...decodeCourseDays(stored.days),
+        ...link.days,
+      ], now);
     }
     final trip = await (_db.select(
       _db.trips,
@@ -175,18 +241,13 @@ class TripCourseRepository {
     return true;
   }
 
-  Future<bool> _setDays(String id, List<DateTime> days, int now) async {
-    final changed =
-        await (_db.update(
-          _db.tripCourses,
-        )..where((t) => t.id.equals(id))).write(
-          TripCoursesCompanion(
-            days: Value(encodeCourseDays(days)),
-            updatedAt: Value(now),
-          ),
-        );
-    if (changed == 0) return false;
-    await _markPending(id, now);
+  /// Writes [days] to [row], unless it has them already.
+  Future<bool> _setDays(TripCourseRow row, List<DateTime> days, int now) async {
+    final value = encodeCourseDays(normalizedCourseDays(days));
+    if (value == encodeCourseDays(decodeCourseDays(row.days))) return false;
+    await (_db.update(_db.tripCourses)..where((t) => t.id.equals(row.id)))
+        .write(TripCoursesCompanion(days: Value(value), updatedAt: Value(now)));
+    await _markPending(row.id, now);
     return true;
   }
 
@@ -273,13 +334,7 @@ class TripCourseRepository {
           (
             courseId: r.read<String>('course_id'),
             tripId: r.read<String>('trip_id'),
-            // A dive's times are its wall clock, stored as UTC.
-            day: tripDay(
-              DateTime.fromMillisecondsSinceEpoch(
-                r.read<int>('started'),
-                isUtc: true,
-              ),
-            ),
+            day: _wallClockDay(r.read<int>('started')),
           ),
       }.toList();
     } catch (e, stackTrace) {
@@ -291,6 +346,10 @@ class TripCourseRepository {
       rethrow;
     }
   }
+
+  /// The calendar day of a dive's time, which is its wall clock stored as UTC.
+  DateTime _wallClockDay(int millis) =>
+      tripDay(DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true));
 
   TripCourseLink _fromRow(TripCourseRow row) => TripCourseLink(
     id: row.id,

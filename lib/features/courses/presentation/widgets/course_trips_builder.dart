@@ -45,20 +45,21 @@ class CourseTripsBuilder extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = this.session;
-    if (session == null) {
-      return builder(
-        context,
-        ref.watch(courseTripsProvider(courseId)).value ?? const [],
-      );
-    }
+    // The same widgets locked and unlocked, as on the trip page.
     return ListenableBuilder(
-      listenable: courseTripLinks(
-        ref.read(tripCourseRepositoryProvider),
-      ).changes(session),
+      listenable: Listenable.merge([
+        if (session != null)
+          courseTripLinks(
+            ref.read(tripCourseRepositoryProvider),
+          ).changes(session),
+      ]),
       builder: (context, _) => Consumer(
         builder: (context, ref, _) => builder(
           context,
-          courseTripsInSitting(ref.watch, session) ?? const [],
+          (session == null
+                  ? ref.watch(courseTripsProvider(courseId)).value
+                  : courseTripsInSitting(ref.watch, session)) ??
+              const [],
         ),
       ),
     );

@@ -58117,6 +58117,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get common_action_remove => 'Quitar';
 
   @override
+  String common_action_removeNamed(String name) {
+    return 'Quitar $name';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'Archivos vinculados';
 
   @override

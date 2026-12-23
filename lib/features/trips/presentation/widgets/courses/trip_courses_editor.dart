@@ -22,7 +22,8 @@ const _uuid = Uuid();
 /// The Courses card open (issue #5913): each course with a chip per day of
 /// the trip, and Add course, which opens the course checklist. A day with a
 /// dive logged for the course is on and stays on. A course there only
-/// through its dives, or on a side trip, is listed and not changed here.
+/// through its dives has the chips too, and a day chosen for it puts it on
+/// the trip. One on a side trip is listed and not changed here.
 class TripCoursesEditor extends ConsumerStatefulWidget {
   const TripCoursesEditor({super.key, required this.session});
 
@@ -144,7 +145,7 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
                 IconButton(
                   key: Key('trip-course-remove-$id'),
                   icon: const Icon(Icons.close),
-                  tooltip: l10n.common_action_remove,
+                  tooltip: l10n.common_action_removeNamed(course.course.name),
                   onPressed: () => _set(
                     (links) => [
                       for (final l in links)
@@ -154,17 +155,19 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
                 ),
             ],
           ),
-          if (link != null && dated && span != null)
+          if ((link != null || course.sideTripId == null) &&
+              dated &&
+              span != null)
             Padding(
               padding: const EdgeInsets.only(top: Spacing.s4),
-              child: _days(course, link, span),
+              child: _days(course, span),
             ),
         ],
       ),
     );
   }
 
-  Widget _days(TripCourse course, TripCourseLink link, DaySpan span) {
+  Widget _days(TripCourse course, DaySpan span) {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     return Wrap(
@@ -172,7 +175,7 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
       runSpacing: Spacing.s4,
       children: [
         for (final (index, day) in calendarDaysIn(span).indexed)
-          _day(l10n, units.formatMonthDay(day), course, link, index + 1, day),
+          _day(l10n, units.formatMonthDay(day), course, index + 1, day),
       ],
     );
   }
@@ -181,7 +184,6 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
     AppLocalizations l10n,
     String date,
     TripCourse course,
-    TripCourseLink link,
     int number,
     DateTime day,
   ) {
@@ -194,10 +196,20 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
         semanticsLabel: '${l10n.trips_story_dayLabel(number)}, $date',
       ),
       tooltip: dived ? l10n.trips_courses_loggedDay : null,
-      selected: dived || link.days.contains(day),
+      selected: dived || (course.link?.days.contains(day) ?? false),
       onSelected: dived
           ? null
-          : (on) => _set((links) => withCourseDay(links, id, day, on: on)),
+          : (on) => _set(
+              (links) => withCourseDay(
+                links,
+                id,
+                day,
+                on: on,
+                tripId: _session.stored.id,
+                newId: _uuid.v4,
+                now: clock.now(),
+              ),
+            ),
     );
   }
 }

@@ -58200,6 +58200,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_action_remove => 'Retirer';
 
   @override
+  String common_action_removeNamed(String name) {
+    return 'Retirer $name';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'Fichiers liés';
 
   @override

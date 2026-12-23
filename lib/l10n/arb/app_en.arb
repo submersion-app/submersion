@@ -34439,6 +34439,8 @@
   "common_action_add": "Add",
   "common_action_pin": "Pin",
   "common_action_remove": "Remove",
+  "common_action_removeNamed": "Remove {name}",
+  "@common_action_removeNamed": {"placeholders": {"name": {"type": "String"}}},
   "equipment_documents_linkedTitle": "Linked files",
   "equipment_documents_linkedSubtitle": "Too large, or a format Documents cannot hold",
   "equipment_documents_loadError": "Could not load documents: {error}",
