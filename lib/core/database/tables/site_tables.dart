@@ -182,7 +182,7 @@ class DiveCenters extends Table {
   /// (issue #5286); null when never set.
   IntColumn get pricesAsOf => integer().nullable()();
 
-  /// v474: the number each agency gives the center (issue #5661), a JSON
+  /// v475: the number each agency gives the center (issue #5661), a JSON
   /// object from a name in [affiliations] to its number; null when none.
   TextColumn get affiliationNumbers => text().nullable()();
   IntColumn get createdAt => integer()();

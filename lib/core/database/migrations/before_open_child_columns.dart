@@ -43,7 +43,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // read selects the whole row, for the same reason as the tank columns.
     await _assertDiveCenterClosedColumn();
 
-    // v474: dive_centers.affiliation_numbers (issue #5661). Every center
+    // v475: dive_centers.affiliation_numbers (issue #5661). Every center
     // read selects the whole row.
     await _assertAffiliationNumbersColumn();
 
