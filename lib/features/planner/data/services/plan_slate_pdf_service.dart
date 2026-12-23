@@ -1052,10 +1052,7 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      columnWidths: graphic
-          ? const {0: pw.FlexColumnWidth(2), 1: pw.FlexColumnWidth(3)}
-          : null,
-      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
+      tableWidth: pw.TableWidth.min,
       children: [
         for (final setting in settings)
           pw.TableRow(children: [cell(setting.label), cell(setting.value)]),
@@ -1092,18 +1089,7 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      columnWidths: graphic
-          ? const {
-              0: pw.FlexColumnWidth(1.4),
-              1: pw.FlexColumnWidth(1.2),
-              2: pw.FlexColumnWidth(1.0),
-              3: pw.FlexColumnWidth(1.0),
-              4: pw.FlexColumnWidth(0.9),
-              5: pw.FlexColumnWidth(0.9),
-              6: pw.FlexColumnWidth(0.9),
-            }
-          : null,
-      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
+      tableWidth: pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
@@ -1370,15 +1356,7 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      columnWidths: graphic
-          ? const {
-              0: pw.FlexColumnWidth(1.0),
-              1: pw.FlexColumnWidth(0.75),
-              2: pw.FlexColumnWidth(0.75),
-              3: pw.FlexColumnWidth(1.25),
-            }
-          : null,
-      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
+      tableWidth: pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
@@ -1427,14 +1405,7 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      columnWidths: graphic
-          ? const {
-              0: pw.FlexColumnWidth(0.7),
-              1: pw.FlexColumnWidth(0.7),
-              2: pw.FlexColumnWidth(4.0),
-            }
-          : null,
-      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
+      tableWidth: pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
@@ -1494,7 +1465,7 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
+      tableWidth: pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
@@ -1537,16 +1508,6 @@ class PlanSlatePdfService {
             ],
           ),
       ],
-      columnWidths: graphic
-          ? const {
-              0: pw.FlexColumnWidth(1.3),
-              1: pw.FlexColumnWidth(0.55),
-              2: pw.FlexColumnWidth(0.45),
-              3: pw.FlexColumnWidth(1.35),
-              4: pw.FlexColumnWidth(0.85),
-              5: pw.FlexColumnWidth(0.85),
-            }
-          : null,
     );
   }
 
@@ -1583,7 +1544,7 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
+      tableWidth: pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
