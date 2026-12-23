@@ -554,4 +554,12 @@ final exempt = <String, String>{
     method:
         'a deletion cascade step of deleteTrip and the profile delete, '
         'not a write of its own',
+  // Issue #6075.
+  for (final method in const [
+    'lib/features/pre_dive/data/repositories/pre_dive_session_repository.dart:reconfirmItem',
+    'lib/features/pre_dive/data/repositories/pre_dive_session_repository.dart:failRecheck',
+  ])
+    method:
+        'a checklist re-check answer is the diver\'s own act at the unit; an '
+        'agent never answers for them',
 };

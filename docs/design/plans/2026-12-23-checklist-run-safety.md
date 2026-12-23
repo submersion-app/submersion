@@ -351,10 +351,11 @@ test('equal tick times pick the later item in the list', () {
   | `overdueServices` | null | untouched | as passed |
   | `reconfirmedAt` | null | untouched | null |
   | `recheckFailedAt` | untouched | untouched | untouched |
+  | `sourceValueNumber` | null | untouched | as passed, kept when null |
 
-  Every other column behaves as today. The `overdueServices` row matters for
-  agent access, whose note-only write passes no snapshot and today erases
-  the frozen one.
+  Every other column behaves as today. The `sourceValueNumber` row matters
+  for agent access, whose note-only write passes the source step's current
+  reading and today overwrites the frozen one.
 
 - [ ] **Step 1: Write the failing tests**, in a new group `'re-check (#6075)'`, using the file's existing setup:
 

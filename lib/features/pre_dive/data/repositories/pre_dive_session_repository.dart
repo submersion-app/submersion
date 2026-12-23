@@ -435,6 +435,11 @@ class PreDiveSessionRepository {
   /// parameters are only written when provided so partial updates preserve
   /// stored values.
   ///
+  /// A call that changes neither the state nor a reading of a resolved item
+  /// is a note edit. It leaves the audit record alone: the tick time, the
+  /// frozen service list, the frozen air reading and the re-confirmation all
+  /// keep what they said when the diver made the call (issue #6075).
+  ///
   /// [overdueServices] freezes the item's overdue-service list at the moment
   /// it leaves pending; omit it on a call that only edits the note or value
   /// without changing [state] (the caller passes the item's current,
@@ -457,12 +462,19 @@ class PreDiveSessionRepository {
       await _assertMutable(sessionId);
       final now = DateTime.now().millisecondsSinceEpoch;
       final isPending = state == domain.PreDiveItemState.pending;
+      final isNoteEdit =
+          !isPending &&
+          valueNumber == null &&
+          valueText == null &&
+          await _storedItemState(itemId) == state.name;
       await (_db.update(_db.preDiveSessionItems)
             ..where((t) => t.id.equals(itemId) & t.sessionId.equals(sessionId)))
           .write(
             PreDiveSessionItemsCompanion(
               state: Value(state.name),
-              completedAt: Value(isPending ? null : now),
+              completedAt: isNoteEdit
+                  ? const Value.absent()
+                  : Value(isPending ? null : now),
               valueNumber: valueNumber == null
                   ? const Value.absent()
                   : Value(valueNumber),
@@ -470,18 +482,27 @@ class PreDiveSessionRepository {
                   ? const Value.absent()
                   : Value(valueText),
               note: note == null ? const Value.absent() : Value(note),
-              overdueServices: Value(
-                isPending ? null : _encodeOverdueServices(overdueServices),
-              ),
+              overdueServices: isNoteEdit
+                  ? const Value.absent()
+                  : Value(
+                      isPending
+                          ? null
+                          : _encodeOverdueServices(overdueServices),
+                    ),
               // Frozen alongside overdueServices and cleared by the same
               // rule: a reset returns the item to pending, where a stale
               // frozen reading would be a lie. A call that passes nothing
               // (a note edit, say) leaves the existing figure untouched.
               sourceValueNumber: isPending
                   ? const Value(null)
-                  : (sourceValueNumber == null
+                  : (isNoteEdit || sourceValueNumber == null
                         ? const Value.absent()
                         : Value(sourceValueNumber)),
+              // A re-confirmation is about one tick; a new tick or a reset
+              // ends it. recheckFailedAt is history and is never touched.
+              reconfirmedAt: isNoteEdit
+                  ? const Value.absent()
+                  : const Value(null),
               updatedAt: Value(now),
             ),
           );
@@ -494,6 +515,76 @@ class PreDiveSessionRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to update pre-dive session item',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// "Yes, it's done" at a pause re-check (issue #6075): stores now as the
+  /// item's re-confirmed time and leaves its tick time alone. Does nothing to
+  /// an item that is not done, which has no completion to confirm.
+  Future<void> reconfirmItem({
+    required String sessionId,
+    required String itemId,
+  }) => _writeRecheckAnswer(
+    sessionId,
+    itemId,
+    where: (t) => t.state.equals(domain.PreDiveItemState.done.name),
+    changes: (now) => PreDiveSessionItemsCompanion(
+      reconfirmedAt: Value(now),
+      updatedAt: Value(now),
+    ),
+  );
+
+  /// "No, take me back" at a pause re-check: stores now as the item's
+  /// found-not-done time and returns it to pending, clearing what a reset
+  /// clears. The found-not-done time is history and is never cleared.
+  Future<void> failRecheck({
+    required String sessionId,
+    required String itemId,
+  }) => _writeRecheckAnswer(
+    sessionId,
+    itemId,
+    changes: (now) => PreDiveSessionItemsCompanion(
+      state: Value(domain.PreDiveItemState.pending.name),
+      completedAt: const Value(null),
+      overdueServices: const Value(null),
+      sourceValueNumber: const Value(null),
+      reconfirmedAt: const Value(null),
+      recheckFailedAt: Value(now),
+      updatedAt: Value(now),
+    ),
+  );
+
+  Future<void> _writeRecheckAnswer(
+    String sessionId,
+    String itemId, {
+    Expression<bool> Function($PreDiveSessionItemsTable t)? where,
+    required PreDiveSessionItemsCompanion Function(int now) changes,
+  }) async {
+    try {
+      await _assertMutable(sessionId);
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final written =
+          await (_db.update(_db.preDiveSessionItems)..where(
+                (t) =>
+                    t.id.equals(itemId) &
+                    t.sessionId.equals(sessionId) &
+                    (where?.call(t) ?? const Constant(true)),
+              ))
+              .write(changes(now));
+      if (written == 0) return;
+      await _syncRepository.markRecordPending(
+        entityType: _itemEntity,
+        recordId: itemId,
+        localUpdatedAt: now,
+      );
+      SyncEventBus.notifyLocalChange();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to record a pre-dive re-check answer',
         error: e,
         stackTrace: stackTrace,
       );
@@ -611,6 +702,17 @@ class PreDiveSessionRepository {
     }
   }
 
+  /// The item's stored state text, or null when there is no such item.
+  Future<String?> _storedItemState(String itemId) async {
+    final state = _db.preDiveSessionItems.state;
+    final row =
+        await (_db.selectOnly(_db.preDiveSessionItems)
+              ..addColumns([state])
+              ..where(_db.preDiveSessionItems.id.equals(itemId)))
+            .getSingleOrNull();
+    return row?.read(state);
+  }
+
   /// Audit-record integrity: no mutation once a session leaves inProgress.
   Future<void> _assertMutable(String sessionId) async {
     final session = await getSessionById(sessionId);
@@ -678,6 +780,12 @@ class PreDiveSessionRepository {
         overdueServices: _decodeOverdueServices(row.overdueServices),
         sourceItemId: row.sourceItemId,
         sourceValueNumber: row.sourceValueNumber,
+        reconfirmedAt: row.reconfirmedAt == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(row.reconfirmedAt!),
+        recheckFailedAt: row.recheckFailedAt == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(row.recheckFailedAt!),
         createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
       );
