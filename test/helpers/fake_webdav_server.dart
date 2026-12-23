@@ -81,6 +81,10 @@ class FakeWebDavServer {
   /// reserves for a collection that already exists (a UGREEN NAS, #6078).
   int missingParentStatus = 409;
 
+  /// Answer a PROPFIND of a collection without its trailing slash with a
+  /// redirect to the slashed address, as Apache's `DirectorySlash` does.
+  bool redirectsSlashlessCollections = false;
+
   MockClient get client => MockClient(_handle);
 
   int count(String method) => captured.where((r) => r.method == method).length;
@@ -168,6 +172,11 @@ class FakeWebDavServer {
   http.Response _propfind(http.Request request, String path) {
     if (!collections.contains(path) && !files.containsKey(path)) {
       return http.Response('', 404);
+    }
+    if (redirectsSlashlessCollections &&
+        collections.contains(path) &&
+        !request.url.path.endsWith('/')) {
+      return http.Response('', 301, headers: {'location': '${request.url}/'});
     }
     final depth = request.headers['depth'];
     final entries = [

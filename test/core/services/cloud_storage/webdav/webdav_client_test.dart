@@ -205,6 +205,22 @@ void main() {
     });
   });
 
+  test('ensureCollection accepts an existing collection on a server that '
+      'redirects an address without its trailing slash', () async {
+    server
+      ..seedCollection('/dav/Submersion')
+      ..redirectsSlashlessCollections = true;
+    await client.ensureCollection('Submersion');
+
+    final readOnly = WebDavClient(
+      _config(),
+      httpClient: _RefuseMkcol(server.client),
+      backoff: (_) => Duration.zero,
+    );
+    addTearDown(readOnly.close);
+    await readOnly.ensureCollection('Submersion');
+  });
+
   test('putFile streams with Content-Length and reports progress', () async {
     // MockClient re-buffers every request, so record the ORIGINAL request
     // to see that it was streamed with an explicit length.

@@ -493,8 +493,7 @@ class WebDavClient {
       // there (a shared site library shared for reading, issue #2567): one that
       // exists is all a reader needs.
       if (e.code != WebDavErrorCode.forbidden) rethrow;
-      final entry = await stat(path);
-      if (entry == null || !entry.isCollection) rethrow;
+      if (!await _hasCollection(path)) rethrow;
       return true;
     }
     await response.stream.drain<void>();
@@ -504,9 +503,23 @@ class WebDavClient {
       // servers (a UGREEN NAS, issue #6078) answer it for a missing parent
       // too. Taken on trust, the level was cached as made and every upload
       // into it failed, so a 405 counts only once the collection is seen.
-      405 => (await stat(path))?.isCollection ?? false,
+      405 => await _hasCollection(path),
       _ => true,
     };
+  }
+
+  /// Whether a collection is at [path]. Asks for the address with its
+  /// trailing slash, unlike [stat]: Apache redirects a collection's address
+  /// without one, and this client follows no redirect.
+  Future<bool> _hasCollection(String path) async {
+    try {
+      final resources = await propfindRaw(uriFor(path, collection: true), 0);
+      return resources.map(_toEntry).nonNulls.firstOrNull?.isCollection ??
+          false;
+    } on WebDavException catch (e) {
+      if (e.code == WebDavErrorCode.notFound) return false;
+      rethrow;
+    }
   }
 
   void close() => _http.close();
