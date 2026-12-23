@@ -109,14 +109,18 @@ extension _ScanTracks on VideoIdentificationScan {
   /// Only across scanned video:
   /// a track is never linked over a stretch not scanned yet. One kept
   /// without a name is taken up however long before [startMs] it ended, so
-  /// that it is named. False when another logbook opened.
-  Future<bool> _startRun(int startMs) async {
+  /// that it is named. With no [fish] looked for in the run, none is. False
+  /// when another logbook opened.
+  Future<bool> _startRun(int startMs, {bool fish = true}) async {
     await finish();
     _findingDivers?.startRun(startMs);
     _tracker = VideoTracker();
     _runEndMs = null;
     _continuing.clear();
     if (_broken) return false;
+    // A run that looks for no fish (issue #5887) takes up no fish track: a
+    // divers-only scan never touches the fish run.
+    if (!fish) return true;
     final rows = await _identifications.forMedia(_item.id);
     if (_databaseGeneration() != _generation) return false;
     final carried = {for (final c in _carry) c.id};

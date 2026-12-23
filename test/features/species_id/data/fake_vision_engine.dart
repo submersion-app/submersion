@@ -126,6 +126,10 @@ class FakeEngine implements VisionEngine {
   /// When set, a call asking for people gets no people and this failure.
   String? videoPeopleFailure;
 
+  /// When true, a call asking for people gets frames with no people result
+  /// and no failure: an engine that did not run the people detector.
+  bool videoPeopleMissing = false;
+
   /// Each embedMoments call's moments, in order.
   final embedCalls = <List<VisionMoment>>[];
 
@@ -162,7 +166,7 @@ class FakeEngine implements VisionEngine {
         FrameDetections(
           ms: ms,
           boxes: animals ? videoFrames[ms] ?? const [] : const [],
-          people: people && videoPeopleFailure == null
+          people: people && videoPeopleFailure == null && !videoPeopleMissing
               ? videoPeople[ms] ?? const []
               : null,
         ),

@@ -243,6 +243,12 @@ class VideoIdentificationScan {
   /// The video scanned for every kind this scan looks for.
   ScannedRanges get _done {
     final divers = _findingDivers;
+    // A divers-only scan whose people detector failed has nothing left to
+    // look for: the video counts as done, whatever the fish run covers.
+    if (divers == null && !_fishWanted) {
+      final duration = _durationMs;
+      return duration == null ? _scanned : ScannedRanges.prefix(duration);
+    }
     if (divers == null) return _scanned;
     if (!_fishWanted) return divers.scanned;
     return _scanned.intersection(divers.scanned);
@@ -329,8 +335,10 @@ class VideoIdentificationScan {
           divers != null &&
           !divers.scanned.coversRange(chunk.startMs, chunk.endMs),
     );
+    // Nothing to look for: never decode a chunk with both detectors off.
+    if (!kinds.animals && !kinds.people) return false;
     if ((chunk.startMs != _runEndMs || kinds != _kinds) &&
-        !await _startRun(chunk.startMs)) {
+        !await _startRun(chunk.startMs, fish: kinds.animals)) {
       return false;
     }
     _kinds = kinds;
@@ -453,7 +461,10 @@ class VideoIdentificationScan {
   ) async {
     final divers = _divers;
     if (divers == null) return true;
-    if (detections.peopleFailure != null) {
+    // A failure, or frames the people detector did not look at: nothing
+    // is stored as checked, and divers are no longer looked for here.
+    if (detections.peopleFailure != null ||
+        detections.frames.any((f) => f.people == null)) {
       _peopleOff = true;
       return true;
     }

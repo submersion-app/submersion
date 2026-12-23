@@ -265,4 +265,79 @@ void main() {
     expect(await divers.checkFor('v1'), isNull);
     expect(await identifications.forMedia('v1'), hasLength(1));
   });
+
+  /// Runs [s] to the end, failing the test after [cap] chunks: a scan that
+  /// never finishes would hang it.
+  Future<void> runCapped(VideoIdentificationScan s, {int cap = 20}) async {
+    var chunks = 0;
+    while (await s.runChunk()) {
+      if (++chunks > cap) fail('the scan never finishes');
+    }
+  }
+
+  /// A fish run covering the first 10 s of the 25 s video only, with a
+  /// fish in view when it stopped: kept unnamed, to be named later.
+  Future<MediaIdentificationRun> fishPartial() async {
+    // In view for under [earlyNamingMs] when the scan stops: kept unnamed.
+    engine.videoFrames = _seen(9500, 14000);
+    final first = await scan(withDivers: false);
+    await first.runChunk();
+    await first.finish(naming: false);
+    engine.videoCalls.clear();
+    engine.detectCalls.clear();
+    final run = (await identifications.runFor('v1'))!;
+    expect(run.scanComplete, isFalse);
+    expect(
+      (await identifications.forMedia('v1')).any((i) => i.isPending),
+      isTrue,
+    );
+    return run;
+  }
+
+  test('a divers-only scan whose diver model fails still finishes', () async {
+    final run = await fishPartial();
+    engine.videoPeopleFailure = 'the people model will not load';
+
+    await runCapped(await scan(resumeFrom: run, fishWanted: false));
+
+    expect(
+      engine.videoCalls.every((c) => c.animals || c.people),
+      isTrue,
+      reason: 'no chunk decodes the video with both detectors off',
+    );
+    expect(await divers.checkFor('v1'), isNull);
+  });
+
+  test(
+    'a divers-only scan never writes the fish run, pending rows and all',
+    () async {
+      final run = await fishPartial();
+      final rows = await identifications.forMedia('v1');
+      engine.videoPeople = _seen(10000, 14000);
+      // Watched from 10 s: the run starts where the fish run's pending row
+      // ends, which a fish scan would take up and name.
+      report = const PlayheadReport(ms: 10000, seek: true, sequence: 1);
+
+      final s = await scan(resumeFrom: run, fishWanted: false);
+      await runCapped(s);
+      await s.finish();
+
+      expect(await identifications.runFor('v1'), run);
+      expect(await identifications.forMedia('v1'), rows);
+      expect(engine.embedCalls, isEmpty);
+    },
+  );
+
+  test(
+    'a chunk whose frames carry no people result stores no divers',
+    () async {
+      engine.videoPeopleMissing = true;
+      engine.videoFrames = _seen(1000, 4000);
+
+      await runCapped(await scan());
+
+      expect((await identifications.runFor('v1'))!.scanComplete, isTrue);
+      expect(await divers.checkFor('v1'), isNull);
+    },
+  );
 }
