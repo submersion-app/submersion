@@ -69660,6 +69660,168 @@ abstract class AppLocalizations {
   /// **'Could not relink data sources. Nothing was changed.'**
   String get settings_relinkSources_failed;
 
+  /// Row and page title (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Repair database'**
+  String get settings_repairDatabase_title;
+
+  /// Data tools row subtitle (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Fix problems left by older versions, imports or sync'**
+  String get settings_repairDatabase_subtitle;
+
+  /// Repair database page: what the button does (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Checks your dive log and fixes problems left by older versions, imports or sync. Your dives, notes and photos are not deleted.'**
+  String get settings_repairDatabase_intro;
+
+  /// Repair database page (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is made first.'**
+  String get settings_repairDatabase_backupFirst;
+
+  /// Repair database page, shown when sync is on (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Most fixes stay on this device. Your other devices make the same ones when they are updated, or when you run this there.'**
+  String get settings_repairDatabase_otherDevices;
+
+  /// Button that starts the repair (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Check and repair'**
+  String get settings_repairDatabase_action;
+
+  /// Why the button is disabled during a sync (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Available when the current sync has finished.'**
+  String get settings_repairDatabase_waitForSync;
+
+  /// Repair step: checking the database file for damage (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Database file'**
+  String get settings_repairDatabase_stepFile;
+
+  /// Repair step: saving a backup (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settings_repairDatabase_stepBackup;
+
+  /// Repair step: tables and indexes of the database (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Tables and indexes'**
+  String get settings_repairDatabase_stepStructure;
+
+  /// Repair step: values on dives (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive details'**
+  String get settings_repairDatabase_stepDives;
+
+  /// Repair step: dive computer records (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive computers'**
+  String get settings_repairDatabase_stepComputers;
+
+  /// State of a repair step that has not started (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get settings_repairDatabase_waiting;
+
+  /// State of the repair step that is running (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get settings_repairDatabase_working;
+
+  /// State of a repair step that was not run because an earlier one failed (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Not run'**
+  String get settings_repairDatabase_notRun;
+
+  /// Result of the file check (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'No damage found'**
+  String get settings_repairDatabase_noDamage;
+
+  /// Result of the backup step (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get settings_repairDatabase_backupSaved;
+
+  /// Result of a repair step that failed (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished'**
+  String get settings_repairDatabase_failed;
+
+  /// Result of a repair step that failed after fixing some things; {fixed} is the settings_repairDatabase_fixed text (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished. {fixed}'**
+  String settings_repairDatabase_failedPartly(String fixed);
+
+  /// Result of a repair step (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to fix} =1{1 problem fixed} other{{count} problems fixed}}'**
+  String settings_repairDatabase_fixed(int count);
+
+  /// Outcome of the whole repair (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'No problems found.'**
+  String get settings_repairDatabase_resultClean;
+
+  /// Outcome of the whole repair (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Your database has been repaired.'**
+  String get settings_repairDatabase_resultRepaired;
+
+  /// Outcome of the whole repair (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Some repairs could not be finished. You can try again.'**
+  String get settings_repairDatabase_resultPartly;
+
+  /// Outcome when the file check failed (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'The database file did not pass the check, so nothing was changed. If this happens again, restore a backup.'**
+  String get settings_repairDatabase_resultDamaged;
+
+  /// Outcome when the backup failed (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be saved, so nothing was changed.'**
+  String get settings_repairDatabase_resultNoBackup;
+
+  /// Button to the Backups page after a failed file check (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Open backups'**
+  String get settings_repairDatabase_openBackups;
+
+  /// Note on the backup a repair makes, shown in the backup list (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Before Repair database'**
+  String get settings_repairDatabase_backupNote;
+
   /// Bulk re-parse (issue #224)
   ///
   /// In en, this message translates to:

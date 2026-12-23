@@ -44100,6 +44100,110 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not relink data sources. Nothing was changed.';
 
   @override
+  String get settings_repairDatabase_title => 'Repair database';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Fix problems left by older versions, imports or sync';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Checks your dive log and fixes problems left by older versions, imports or sync. Your dives, notes and photos are not deleted.';
+
+  @override
+  String get settings_repairDatabase_backupFirst => 'A backup is made first.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'Most fixes stay on this device. Your other devices make the same ones when they are updated, or when you run this there.';
+
+  @override
+  String get settings_repairDatabase_action => 'Check and repair';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Available when the current sync has finished.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'Database file';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Backup';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tables and indexes';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Dive details';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Dive computers';
+
+  @override
+  String get settings_repairDatabase_waiting => 'Waiting';
+
+  @override
+  String get settings_repairDatabase_working => 'Working';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Not run';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'No damage found';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Saved';
+
+  @override
+  String get settings_repairDatabase_failed => 'Not finished';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Not finished. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problems fixed',
+      one: '1 problem fixed',
+      zero: 'Nothing to fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'No problems found.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Your database has been repaired.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Some repairs could not be finished. You can try again.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'The database file did not pass the check, so nothing was changed. If this happens again, restore a backup.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'The backup could not be saved, so nothing was changed.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Open backups';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'Before Repair database';
+
+  @override
   String get settings_reparseDives_intro =>
       'Use this after an app update improves how dive computer data is read. Your notes, sites, buddies, and other edits are preserved.';
 
