@@ -5,6 +5,8 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/web/remember_credentials_provider.dart';
 import 'package:submersion/core/platform/web/web_forget_device_service.dart';
 import 'package:submersion/core/platform/web_database_status.dart';
+import 'package:submersion/core/providers/google_web_client_id_provider.dart';
+import 'package:submersion/core/services/cloud_storage/google_drive/google_web_client_id_store.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/settings/presentation/providers/web_forget_device_provider.dart';
 import 'package:submersion/features/settings/presentation/widgets/web/web_sync_rows.dart';
@@ -12,6 +14,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/test_app.dart';
+import '../../../../../support/fake_keychain_storage.dart';
 
 class _RecordingRemember extends RememberCredentialsNotifier {
   @override
@@ -21,9 +24,9 @@ class _RecordingRemember extends RememberCredentialsNotifier {
   Future<void> set(bool value) async => state = value;
 }
 
-/// The three rows a browser adds to the Sync page (issue #4121): which
-/// storage the database landed in, the remember switch, and Forget this
-/// device behind a confirmation.
+/// The rows a browser adds to the Sync page (issue #4121): which storage the
+/// database landed in, the remember switch, a self-hosted site's Google
+/// client id (issue #4167), and Forget this device behind a confirmation.
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));
   late int forgets;
@@ -35,9 +38,12 @@ void main() {
     WidgetTester tester, {
     WebDatabaseStatus? status,
     Future<void> Function()? forget,
+    String? clientId,
+    String? builtInClientId,
+    Size size = const Size(500, 1200),
   }) async {
     if (status != null) WebDatabaseStatusHolder.record(status);
-    await tester.binding.setSurfaceSize(const Size(500, 1200));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       testApp(
@@ -45,6 +51,14 @@ void main() {
         overrides: [
           deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
           rememberCredentialsProvider.overrideWith(_RecordingRemember.new),
+          googleWebClientIdStoreProvider.overrideWithValue(
+            GoogleWebClientIdStore(
+              storage: InMemoryKeychain()
+                ..values.addAll({GoogleWebClientIdStore.key: ?clientId}),
+            ),
+          ),
+          googleBuiltInWebClientIdProvider.overrideWithValue(builtInClientId),
+          googlePageClientIdProvider.overrideWithValue(() => null),
           webForgetDeviceProvider.overrideWithValue(
             forget ?? () async => forgets++,
           ),
@@ -173,5 +187,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(en.web_forgetDevice_incomplete), findsOneWidget);
     expect(find.text(en.web_forgetDevice_failed), findsNothing);
+  });
+
+  group('the Google client id row (#4167)', () {
+    const id = '433819313354-abc123def.apps.googleusercontent.com';
+    const other = '433819313354-other.apps.googleusercontent.com';
+
+    testWidgets('shows the stored id between the switch and Forget this '
+        'device', (tester) async {
+      await pump(tester, clientId: id);
+      expect(find.text(id), findsOneWidget);
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      final row = top(en.web_googleClientId_title);
+      expect(row, greaterThan(top(en.web_rememberOnThisDevice_title)));
+      expect(row, lessThan(top(en.web_forgetDevice_title)));
+    });
+
+    testWidgets('is absent until an id is stored', (tester) async {
+      await pump(tester);
+      expect(find.text(en.web_googleClientId_title), findsNothing);
+    });
+
+    testWidgets('is absent on a site with an id of its own', (tester) async {
+      await pump(tester, clientId: id, builtInClientId: other);
+      expect(find.text(en.web_googleClientId_title), findsNothing);
+    });
+
+    testWidgets('changing the id updates the row', (tester) async {
+      await pump(tester, clientId: id);
+      await tester.tap(find.text(en.web_googleClientId_title));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), other);
+      await tester.tap(find.text(en.common_action_save));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text(other), findsOneWidget);
+      expect(find.text(id), findsNothing);
+    });
+
+    testWidgets('fits a phone with a full-length id', (tester) async {
+      final long = '999999999999-${'a' * 32}.apps.googleusercontent.com';
+      await pump(tester, clientId: long, size: const Size(360, 1200));
+      expect(tester.takeException(), isNull);
+      expect(find.text(long), findsOneWidget);
+    });
   });
 }

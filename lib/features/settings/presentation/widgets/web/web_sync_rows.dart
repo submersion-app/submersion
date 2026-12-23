@@ -3,13 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/platform/web/remember_credentials_provider.dart';
 import 'package:submersion/core/platform/web_database_status.dart';
+import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/web/google_client_id_change.dart';
 import 'package:submersion/features/settings/presentation/widgets/web/web_forget_device_action.dart';
 import 'package:submersion/features/settings/presentation/widgets/web/web_storage_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The rows a browser adds to the Sync page (issue #4121): which storage
-/// the database landed in, the remember switch, and Forget this device.
+/// the database landed in, the remember switch, the Google client id entered
+/// on a self-hosted site (issue #4167), and Forget this device.
 class WebSyncRows extends ConsumerWidget {
   const WebSyncRows({super.key});
 
@@ -22,6 +25,10 @@ class WebSyncRows extends ConsumerWidget {
     // behind the sample among them, so demo mode leaves it unavailable as
     // Settings > Data does (#4187).
     final demoActive = ref.watch(demoModeActiveProvider);
+    // A site with a built-in id never uses an entered one.
+    final googleClientId = ref.watch(googleBuiltInWebClientIdProvider) == null
+        ? ref.watch(storedGoogleWebClientIdProvider).value
+        : null;
     return Column(
       children: [
         ListTile(
@@ -42,6 +49,14 @@ class WebSyncRows extends ConsumerWidget {
           onChanged: (value) =>
               ref.read(rememberCredentialsProvider.notifier).set(value),
         ),
+        if (googleClientId != null)
+          ListTile(
+            leading: const Icon(Icons.badge_outlined),
+            title: Text(l10n.web_googleClientId_title),
+            subtitle: Text(googleClientId),
+            trailing: const Icon(Icons.edit),
+            onTap: () => changeGoogleClientId(context),
+          ),
         ListTile(
           enabled: !demoActive,
           leading: Icon(

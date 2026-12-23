@@ -22,6 +22,8 @@ final googleBuiltInWebClientIdProvider = Provider<String?>(
 /// page's row shows (issue #4167). Whatever writes one invalidates it.
 final storedGoogleWebClientIdProvider = FutureProvider<String?>(
   (ref) => ref.watch(googleWebClientIdStoreProvider).read(),
+  // Storage that refuses to be read once will again; the row stays away.
+  retry: (_, _) => null,
 );
 
 /// Reads the client id Google sign-in started with on this page
