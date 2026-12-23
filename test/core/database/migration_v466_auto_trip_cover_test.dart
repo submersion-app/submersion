@@ -5,8 +5,8 @@ import 'package:submersion/core/database/database.dart';
 
 /// Schema v466: diver_settings gains auto_trip_cover, whether a trip with no
 /// chosen cover shows one of its own photos (issue #6062). Not null, default
-/// true, so an existing diver gets it too. Numbered 466: main holds 462, and
-/// open PRs claim 463, 464 and 465.
+/// true, so an existing diver gets it too. Numbered 466: main holds 465, and
+/// open PRs claim 463 and 464.
 void main() {
   NativeDatabase dbAt(int version, {int? stored}) => NativeDatabase.memory(
     setup: (rawDb) {

@@ -704,11 +704,12 @@ mixin _SiteDetailPageEditing
 }
 
 /// The site cards worked out from other data (the dives logged here, the
-/// tide and terrain at the position, the reef's state, what lies near):
-/// nothing to edit, so they fade while the page is unlocked.
+/// weather, tide and terrain at the position, the reef's state, what lies
+/// near): nothing to edit, so they fade while the page is unlocked.
 const kSiteCalculatedSections = {
   SiteDetailSectionId.diveStatistics,
   SiteDetailSectionId.divePhotos,
+  SiteDetailSectionId.weather,
   SiteDetailSectionId.tide,
   SiteDetailSectionId.seascape,
   SiteDetailSectionId.reefHealth,

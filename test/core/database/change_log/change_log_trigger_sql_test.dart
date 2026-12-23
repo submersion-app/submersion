@@ -96,7 +96,8 @@ void main() {
     expect(statements, hasLength(3));
     expect(statements.where((s) => s.contains('AFTER DELETE')), hasLength(1));
     const optIn =
-        "o.label IN ('merge', 'remove_duplicate_cylinders', 'remove_source', "
+        "o.label IN ('database_repair', 'merge', "
+        "'remove_duplicate_cylinders', 'remove_source', "
         "'reparse', 'resync', 'split_dive', 'undo_merge', "
         "'update_planned_dives')";
     final update = statements.singleWhere((s) => s.contains('AFTER UPDATE'));

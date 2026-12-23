@@ -75,11 +75,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 claim 463 and #6018 464.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
     // v466 (issue #6062): diver_settings.auto_trip_cover, whether a trip
     // with no chosen cover shows one of its own photos. Not null, default
     // true, re-asserted in beforeOpen; the floor does not move. Numbered
-    // 466: main holds 462, and open PRs claim 463 (#6014, #6043, #6045,
-    // #6048), 464 (#6018) and 465 (#6059).
+    // 466: main holds 465, and open PRs claim 463 (#6014, #6043, #6045,
+    // #6048, #6065) and 464 (#6018).
     if (from < 466) await _assertAutoTripCoverColumn();
     if (from < 466) await reportProgress();
   }

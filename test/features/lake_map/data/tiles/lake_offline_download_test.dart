@@ -423,6 +423,46 @@ void main() {
     },
   );
 
+  test('a lake of a loopback test pack is listed in a debug build', () async {
+    // What a debug build downloads from the pipeline's local test server.
+    final base = _water();
+    final water = base.copyWith(
+      asset: base.asset.copyWith(
+        url: Uri.parse('http://127.0.0.1:8765/v0/ch-tiny-r1.pmtiles'),
+      ),
+    );
+    await root.create(recursive: true);
+    final archive = _archiveOf(root, water);
+    await archive.writeAsBytes(_archive);
+    await File(
+      '${archive.path.substring(0, archive.path.length - 8)}.json',
+    ).writeAsString(encodeLakeOfflineMetadata(_manifestFor(water), water));
+    final offline = await LakeOfflineStore(root).offlineManifest();
+    expect(offline?.waters.single.asset.url, water.asset.url);
+  });
+
+  test('the copy of one lake is found without reading the others', () async {
+    final other = _water().copyWith(id: 'ch-tiny-ober');
+    await root.create(recursive: true);
+    for (final water in [_water(), other]) {
+      final archive = _archiveOf(root, water);
+      await archive.writeAsBytes(_archive);
+      await File(
+        '${archive.path.substring(0, archive.path.length - 8)}.json',
+      ).writeAsString(encodeLakeOfflineMetadata(_manifestFor(water), water));
+    }
+    // Damaged, which only a check of the whole archive finds: it is deleted
+    // then, so a file still there was not read.
+    final damaged = _archiveOf(root, other);
+    await damaged.writeAsBytes(Uint8List(_archive.length));
+
+    final store = LakeOfflineStore(root);
+    expect(await store.copyOf('ch-tiny'), _water());
+    expect(await damaged.exists(), isTrue);
+    expect(await store.copyOf('ch-tiny-ober'), isNull);
+    expect(await damaged.exists(), isFalse);
+  });
+
   test('a file that vanishes while it is read counts as absent', () async {
     final water = _water();
     await root.create(recursive: true);

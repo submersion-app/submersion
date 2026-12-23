@@ -1,13 +1,17 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
@@ -53,6 +57,27 @@ void main() {
     });
   });
 
+  group('lakeImageryClientProvider', () {
+    test('follows the map style, and leaves the nautical chart out', () async {
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith((ref) => _MapStyleSettings()),
+        ],
+      );
+      addTearDown(container.dispose);
+      final sub = container.listen(lakeImageryClientProvider, (_, _) {});
+      addTearDown(sub.close);
+      expect(sub.read()?.style, const AppSettings().mapStyle);
+
+      final settings = container.read(settingsProvider.notifier);
+      await settings.setMapStyle(MapStyle.esriSatellite);
+      expect(sub.read()?.style, MapStyle.esriSatellite);
+
+      await settings.setMapStyle(MapStyle.nautical);
+      expect(sub.read(), isNull, reason: 'the ocean chart has no data inland');
+    });
+  });
+
   group('lakeExaggerationOf', () {
     test('true to scale without an override, the override as set', () {
       expect(lakeExaggerationOf(null), 1.0);
@@ -86,6 +111,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
           lakePackClientProvider.overrideWithValue(
             LakePackClient(
               client: MockClient((_) async {
@@ -117,6 +143,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
           lakePackClientProvider.overrideWithValue(
             LakePackClient(
               client: MockClient((_) async => http.Response('', 403)),
@@ -140,6 +167,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
           lakePackClientProvider.overrideWithValue(
             LakePackClient(
               client: MockClient(
@@ -161,6 +189,38 @@ void main() {
         isA<LakePackException>(),
       );
     });
+
+    test(
+      'an offline store that cannot be opened leaves that failure',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+            lakeOfflineStoreProvider.overrideWith(
+              (ref) async => throw const FileSystemException('denied'),
+            ),
+            lakePackClientProvider.overrideWithValue(
+              LakePackClient(
+                client: MockClient(
+                  (_) async => throw http.ClientException('offline'),
+                ),
+                url: Uri.parse('https://example.org/manifest.json'),
+              ),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final error = Completer<Object>();
+        final sub = container.listen(lakeWaterProvider('ch-alpha'), (_, next) {
+          if (next.hasError && !error.isCompleted) error.complete(next.error!);
+        }, fireImmediately: true);
+        addTearDown(sub.close);
+        expect(
+          await error.future.timeout(const Duration(seconds: 5)),
+          isA<LakePackException>(),
+        );
+      },
+    );
 
     test('finds a water by id, null for an unknown one or no pack', () async {
       final container = ProviderContainer(
@@ -252,5 +312,62 @@ void main() {
         isTrue,
       );
     });
+
+    test('quick changes leave the newest choices stored, even when an '
+        'earlier write lands late', () async {
+      final prefs = _LateFirstWritePrefs();
+      final container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
+      addTearDown(container.dispose);
+      final notifier = container.read(lakeMapControlsNotifierProvider.notifier);
+      final first = notifier.update(
+        const LakeMapControls(invertX: false, invertY: false),
+      );
+      final second = notifier.update(
+        const LakeMapControls(invertX: true, invertY: true, invertGrab: true),
+      );
+      await pumpEventQueue();
+      prefs.firstWriteLands.complete();
+      await Future.wait([first, second]);
+      expect(prefs.stored, {
+        'lake_map_invert_x': true,
+        'lake_map_invert_y': true,
+        'lake_map_invert_grab': true,
+      });
+    });
   });
+}
+
+/// Preferences whose first write lands after the ones made after it, as a
+/// slow platform write can.
+class _LateFirstWritePrefs implements SharedPreferences {
+  final Map<String, bool> stored = {};
+  final Completer<void> firstWriteLands = Completer<void>();
+  var _writes = 0;
+
+  @override
+  bool? getBool(String key) => stored[key];
+
+  @override
+  Future<bool> setBool(String key, bool value) async {
+    if (_writes++ == 0) await firstWriteLands.future;
+    stored[key] = value;
+    return true;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _MapStyleSettings extends StateNotifier<AppSettings>
+    implements SettingsNotifier {
+  _MapStyleSettings() : super(const AppSettings());
+
+  @override
+  Future<void> setMapStyle(MapStyle style) async =>
+      state = state.copyWith(mapStyle: style);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

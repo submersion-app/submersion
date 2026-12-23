@@ -19,6 +19,7 @@ class LakeTerrainLook extends Equatable {
     this.wallAngleDeg = 0,
     this.rampMaxMeters = 0,
     this.rampBands = 0,
+    this.surface = SeascapeSurfaceMode.depth,
   });
 
   /// The look of [appearance] with the overlays switched on or off.
@@ -57,6 +58,7 @@ class LakeTerrainLook extends Equatable {
       rampMaxMeters:
           appearance.rampMaxDepthMeters ?? (banded ? lakeDepthRamp.last.$1 : 0),
       rampBands: banded ? bandCount : 0,
+      surface: appearance.surfaceMode,
     );
   }
 
@@ -84,6 +86,13 @@ class LakeTerrainLook extends Equatable {
   /// Bands of the ramp; 0 = a smooth ramp.
   final int rampBands;
 
+  /// What covers the ground: depth colours, the map's imagery, or imagery on
+  /// the shore and depth colours under water ([SeascapeSurfaceMode.blend]).
+  final SeascapeSurfaceMode surface;
+
+  /// Whether the tiles need the map imagery.
+  bool get wantsImagery => surface != SeascapeSurfaceMode.depth;
+
   /// Depth of the deepest colour the terrain shows, for the legend.
   double get legendDeepestMeters =>
       rampMaxMeters > 0 ? rampMaxMeters : lakeDepthRamp.last.$1;
@@ -97,5 +106,6 @@ class LakeTerrainLook extends Equatable {
     wallAngleDeg,
     rampMaxMeters,
     rampBands,
+    surface,
   ];
 }

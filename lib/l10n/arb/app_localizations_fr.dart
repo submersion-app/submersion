@@ -26638,6 +26638,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Éléments marqués sur la carte du site';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Météo actuelle et prévisions à cinq jours';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Graphique du cycle de marée et horaires';
 
@@ -44953,6 +44957,121 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_relinkSources_failed =>
       'Impossible de relier les sources de données. Rien n\'a été modifié.';
+
+  @override
+  String get settings_repairDatabase_title => 'Réparer la base de données';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Corrige les problèmes dus à d\'anciennes versions, aux importations ou à la synchronisation';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Vérifie votre carnet de plongée et corrige les problèmes laissés par d\'anciennes versions, des importations ou la synchronisation. Vos plongées, notes et photos ne sont pas supprimées.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Une sauvegarde est d\'abord effectuée.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Une sauvegarde est d\'abord téléchargée.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'La plupart des corrections restent sur cet appareil. Vos autres appareils font les mêmes lors de leur mise à jour, ou lorsque vous lancez cette réparation dessus.';
+
+  @override
+  String get settings_repairDatabase_action => 'Vérifier et réparer';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Disponible une fois la synchronisation en cours terminée.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponible une fois l\'importation en cours terminée.';
+
+  @override
+  String get settings_repairDatabase_stepFile =>
+      'Fichier de la base de données';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Sauvegarde';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tables et index';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Détails des plongées';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Ordinateurs de plongée';
+
+  @override
+  String get settings_repairDatabase_waiting => 'En attente';
+
+  @override
+  String get settings_repairDatabase_working => 'En cours';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Non exécuté';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Aucun dommage détecté';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Enregistrée';
+
+  @override
+  String get settings_repairDatabase_failed => 'Non terminé';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Non terminé. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problèmes corrigés',
+      one: '$countString problème corrigé',
+      zero: 'Rien à corriger',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'Aucun problème détecté.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Votre base de données a été réparée.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Certaines réparations n\'ont pas pu être terminées. Vous pouvez réessayer.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'Le fichier de la base de données n\'a pas passé la vérification, rien n\'a donc été modifié. Si cela se reproduit, restaurez une sauvegarde.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'La sauvegarde n\'a pas pu être enregistrée, rien n\'a donc été modifié.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Ouvrir les sauvegardes';
+
+  @override
+  String get settings_repairDatabase_backupNote =>
+      'Avant la réparation de la base de données';
 
   @override
   String get settings_reparseDives_intro =>
@@ -69841,6 +69960,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Photos d\'équipement retirées';
 
   @override
+  String get changeLog_label_databaseRepair =>
+      'Réparation de la base de données';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Visibilité réévaluée sur l\'échelle du voyage';
 
@@ -74224,6 +74347,111 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_conflict_field_siteDiveTypeIds => 'Types de plongée ici';
 
   @override
+  String get siteWeather_title => 'Météo';
+
+  @override
+  String get siteWeather_now => 'Maintenant';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Vent $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Vent $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Rafales $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Vagues $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Vagues $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Mer $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'Maximale $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Minimale $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Pluie $percent %';
+  }
+
+  @override
+  String get siteWeather_morning => 'Matin';
+
+  @override
+  String get siteWeather_midday => 'Midi';
+
+  @override
+  String get siteWeather_afternoon => 'Après-midi';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Mis à jour $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Mise à jour impossible';
+
+  @override
+  String get siteWeather_unavailable => 'Prévisions indisponibles';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Vagues indisponibles';
+
+  @override
+  String get siteWeather_offshoreEstimate =>
+      'Les vagues sont une estimation au large.';
+
+  @override
+  String get siteWeather_credit => 'Données météo : Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SO';
+
+  @override
+  String get siteWeather_dir_w => 'O';
+
+  @override
+  String get siteWeather_dir_nw => 'NO';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return 'Ajoute $names';
   }
@@ -75216,6 +75444,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String lakeMap_overlay_open(String lake) {
     return '$lake en 3D';
   }
+
+  @override
+  String get lakeMap_action_sites => 'Aller à un site de plongée';
 
   @override
   String get buddies_list_groupBy_none => 'Aucun';

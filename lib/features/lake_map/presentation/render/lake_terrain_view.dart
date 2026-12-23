@@ -3,6 +3,7 @@ import 'dart:io' show ProcessInfo;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart';
+import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -26,6 +27,19 @@ import 'package:submersion/features/lake_map/presentation/render/terrain_streame
 
 const _log = LoggerService('lakeMap');
 
+/// Asks a [LakeTerrainView] to fly its camera to a point of the lake.
+class LakeFlyRequests extends ChangeNotifier {
+  LakeOverlayPoint? _target;
+
+  /// The point of the last request.
+  LakeOverlayPoint? get target => _target;
+
+  void flyTo(LakeOverlayPoint point) {
+    _target = point;
+    notifyListeners();
+  }
+}
+
 /// Where the view stands: still starting (until the first terrain shows),
 /// drawing, stuck because its first tiles keep failing (the archive out of
 /// reach; the view keeps retrying and moves on to [ready] if they arrive),
@@ -40,8 +54,9 @@ enum LakeViewStatus { starting, ready, failed, unsupported }
 /// screen position.
 ///
 /// [exaggeration] is built into every tile mesh: a change needs a new view
-/// (give it a key that includes the value). [look], [showWater],
-/// [showPaths], [paths] and [markers] change in place.
+/// (give it a key that includes the value). [look] (the surface mode too),
+/// [imagery], [showWater], [showPaths], [paths] and [markers] change in
+/// place.
 class LakeTerrainView extends StatefulWidget {
   /// Prepares the renderer; throws where there is no Flutter GPU. Tests
   /// replace it, and put it back, rather than rely on the real failure:
@@ -63,11 +78,13 @@ class LakeTerrainView extends StatefulWidget {
     this.onFeatureTap,
     this.onStatus,
     this.homeRequests,
+    this.flyRequests,
     this.paths = const [],
     this.showPaths = true,
     this.showWater = true,
     this.look = const LakeTerrainLook(),
     this.exaggeration = 1.0,
+    this.imagery,
     this.focus,
     this.insideScrollingPage = false,
   });
@@ -92,11 +109,19 @@ class LakeTerrainView extends StatefulWidget {
   /// Each notification puts the camera back on its start pose.
   final Listenable? homeRequests;
 
+  /// Each request flies the camera to look at its point.
+  final LakeFlyRequests? flyRequests;
+
   final List<LakeOverlayPath> paths;
   final bool showPaths;
   final bool showWater;
   final LakeTerrainLook look;
   final double exaggeration;
+
+  /// Map tiles the terrain drapes when [look] asks for imagery; null keeps
+  /// depth colours. Changes in place: the terrain stays, the imagery is
+  /// fetched again.
+  final LakeImagerySource? imagery;
 
   /// Where the camera starts, looking at it from the south; null starts over
   /// the whole lake.
@@ -162,6 +187,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     if (HostPlatform.isIOS) _available.start();
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
+    widget.flyRequests?.addListener(_fly);
     WidgetsBinding.instance.addObserver(this);
     // A new view starts over, whatever the page saw from an earlier one.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -187,7 +213,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     );
   }
 
-  void _goHome() => _camera?.goHome();
+  void _goHome() => _camera?.flyHome();
+
+  void _fly() {
+    final target = widget.flyRequests?.target;
+    if (target == null) return;
+    final (x, z) = _frame.toLocal(target.longitude, target.latitude);
+    _camera?.flyTo(vm.Vector3(x, -target.depthMeters * widget.exaggeration, z));
+  }
 
   Future<void> _start() async {
     final Scene scene;
@@ -203,8 +236,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       return;
     }
     scene.fog.enabled = false; // only tinted the distance in the spike
-    // Asked for before the tiles' budget is read below, which a memory
-    // warning may lower meanwhile.
+    // Awaited before the tiles' budget is read below, which a memory warning
+    // may lower meanwhile, and before the streamer takes the widget's look
+    // and imagery: didUpdateWidget cannot hand a change to a streamer not
+    // built yet.
     final pool = await widget.pool;
     if (!mounted) {
       scene.dispose();
@@ -247,6 +282,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       waterLevel: water.waterLevelM,
       exaggeration: widget.exaggeration,
       look: widget.look,
+      imagery: widget.imagery,
       pool: pool,
       maxDropped: HostPlatform.isMobile ? 60 : 120,
     );
@@ -317,13 +353,18 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     if (!identical(old.markers, widget.markers)) _placeMarkers();
     _terrain
       ?..look = widget.look
-      ..showWater = widget.showWater;
+      ..showWater = widget.showWater
+      ..imagery = widget.imagery;
     _paths
       ?..visible = widget.showPaths
       ..set(widget.paths);
     if (old.homeRequests != widget.homeRequests) {
       old.homeRequests?.removeListener(_goHome);
       widget.homeRequests?.addListener(_goHome);
+    }
+    if (old.flyRequests != widget.flyRequests) {
+      old.flyRequests?.removeListener(_fly);
+      widget.flyRequests?.addListener(_fly);
     }
   }
 
@@ -332,6 +373,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     WidgetsBinding.instance.removeObserver(this);
     _available.stop();
     widget.homeRequests?.removeListener(_goHome);
+    widget.flyRequests?.removeListener(_fly);
     _paths?.dispose();
     _terrain?.dispose();
     // The scene view below is gone by now, so nothing renders it any more.
@@ -347,7 +389,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     _refitStart(camera);
     // The camera first, so the tiles, the markers and the drawn frame all
     // use the same pose.
-    camera.update(dt);
+    camera
+      ..advanceFlight(dt)
+      ..update(dt);
     t.update(
       eye: camera.position,
       viewportHeight: _viewport.height,

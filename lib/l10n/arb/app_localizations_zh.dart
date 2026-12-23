@@ -25194,6 +25194,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteDetailSection_features_description => '在潜水点地图上标记的特征';
 
   @override
+  String get siteDetailSection_weather_description => '当前天气和五天预报';
+
+  @override
   String get siteDetailSection_tide_description => '潮汐周期图和时间';
 
   @override
@@ -42117,6 +42120,110 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_relinkSources_failed => '无法重新关联数据源。未做任何更改。';
+
+  @override
+  String get settings_repairDatabase_title => '修复数据库';
+
+  @override
+  String get settings_repairDatabase_subtitle => '修复旧版本、导入或同步遗留的问题';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      '检查您的潜水日志，并修复旧版本、导入或同步遗留的问题。不会删除您的潜水记录、备注和照片。';
+
+  @override
+  String get settings_repairDatabase_backupFirst => '会先创建备份。';
+
+  @override
+  String get settings_repairDatabase_downloadFirst => '会先下载备份。';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      '大多数修复只保留在此设备上。您的其他设备会在更新时，或在该设备上运行此功能时进行相同的修复。';
+
+  @override
+  String get settings_repairDatabase_action => '检查并修复';
+
+  @override
+  String get settings_repairDatabase_waitForSync => '当前同步完成后可用。';
+
+  @override
+  String get settings_repairDatabase_waitForImport => '当前导入完成后可用。';
+
+  @override
+  String get settings_repairDatabase_stepFile => '数据库文件';
+
+  @override
+  String get settings_repairDatabase_stepBackup => '备份';
+
+  @override
+  String get settings_repairDatabase_stepStructure => '表和索引';
+
+  @override
+  String get settings_repairDatabase_stepDives => '潜水详情';
+
+  @override
+  String get settings_repairDatabase_stepComputers => '潜水电脑';
+
+  @override
+  String get settings_repairDatabase_waiting => '等待中';
+
+  @override
+  String get settings_repairDatabase_working => '进行中';
+
+  @override
+  String get settings_repairDatabase_notRun => '未运行';
+
+  @override
+  String get settings_repairDatabase_noDamage => '未发现损坏';
+
+  @override
+  String get settings_repairDatabase_backupSaved => '已保存';
+
+  @override
+  String get settings_repairDatabase_failed => '未完成';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return '未完成。$fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已修复 $countString 个问题',
+      zero: '无需修复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => '未发现问题。';
+
+  @override
+  String get settings_repairDatabase_resultRepaired => '您的数据库已修复。';
+
+  @override
+  String get settings_repairDatabase_resultPartly => '部分修复未能完成。您可以重试。';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      '数据库文件未通过检查，因此未做任何更改。如果再次发生，请恢复备份。';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup => '无法保存备份，因此未做任何更改。';
+
+  @override
+  String get settings_repairDatabase_openBackups => '打开备份';
+
+  @override
+  String get settings_repairDatabase_backupNote => '修复数据库之前';
 
   @override
   String get settings_reparseDives_intro =>
@@ -65418,6 +65525,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => '已移除装备照片';
 
   @override
+  String get changeLog_label_databaseRepair => '数据库修复';
+
+  @override
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
 
   @override
@@ -69428,6 +69538,110 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_siteDiveTypeIds => '此处的潜水类型';
 
   @override
+  String get siteWeather_title => '天气';
+
+  @override
+  String get siteWeather_now => '现在';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return '风速 $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return '风速 $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return '阵风 $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return '浪高 $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return '浪高 $height，$seconds 秒';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return '海温 $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return '最高 $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return '最低 $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return '降雨 $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => '上午';
+
+  @override
+  String get siteWeather_midday => '中午';
+
+  @override
+  String get siteWeather_afternoon => '下午';
+
+  @override
+  String siteWeather_updated(String time) {
+    return '更新于 $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => '无法更新';
+
+  @override
+  String get siteWeather_unavailable => '暂无预报';
+
+  @override
+  String get siteWeather_wavesUnavailable => '暂无海浪数据';
+
+  @override
+  String get siteWeather_offshoreEstimate => '海浪为外海估计值。';
+
+  @override
+  String get siteWeather_credit => '天气数据来自 Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => '北';
+
+  @override
+  String get siteWeather_dir_ne => '东北';
+
+  @override
+  String get siteWeather_dir_e => '东';
+
+  @override
+  String get siteWeather_dir_se => '东南';
+
+  @override
+  String get siteWeather_dir_s => '南';
+
+  @override
+  String get siteWeather_dir_sw => '西南';
+
+  @override
+  String get siteWeather_dir_w => '西';
+
+  @override
+  String get siteWeather_dir_nw => '西北';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return '添加 $names';
   }
@@ -70355,6 +70569,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String lakeMap_overlay_open(String lake) {
     return '$lake 3D 视图';
   }
+
+  @override
+  String get lakeMap_action_sites => '前往潜水点';
 
   @override
   String get buddies_list_groupBy_none => '无';
