@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_draft_repository.dart';
@@ -61,6 +62,9 @@ class FakeDayMarks implements DiveMarkService {
   /// Holds a mark open until completed, to tap again while it runs.
   Completer<void>? gate;
 
+  /// The dive the last Surfaced closed.
+  Dive? lastSurfacedDive;
+
   @override
   Future<Dive> enteredWater({required String diverId, DateTime? at}) async {
     calls.add('entered:$diverId');
@@ -79,7 +83,31 @@ class FakeDayMarks implements DiveMarkService {
     final dive = open.value;
     if (dive == null) return null;
     open.value = null;
-    return dive.copyWith(exitTime: at ?? now());
+    return lastSurfacedDive = dive.copyWith(exitTime: at ?? now());
+  }
+}
+
+/// Serves the debrief the dives the test knows of, and keeps what it saves.
+class FakeDayDebriefStore implements DebriefStore {
+  FakeDayDebriefStore(this._lookup);
+
+  final Dive? Function(String diveId) _lookup;
+  final saved = <String, Dive>{};
+
+  @override
+  Future<Dive?> read(String diveId) async => saved[diveId] ?? _lookup(diveId);
+
+  @override
+  Future<bool> save(
+    String diveId,
+    Dive Function(Dive stored) apply,
+    String cardId,
+  ) async {
+    final before = (await read(diveId))!;
+    final after = apply(before);
+    if (identical(after, before)) return false;
+    saved[diveId] = after;
+    return true;
   }
 }
 
@@ -189,6 +217,7 @@ class DiveDayHarness {
     required this.clock,
     required this.container,
     required this.router,
+    required this.debriefStore,
   });
 
   final ValueNotifier<Dive?> open;
@@ -200,6 +229,7 @@ class DiveDayHarness {
   final StreamController<DateTime> clock;
   final ProviderContainer container;
   final GoRouter router;
+  final FakeDayDebriefStore debriefStore;
 
   void refreshDives() => container.invalidate(diveDayDivesProvider);
 }
@@ -236,6 +266,11 @@ Future<DiveDayHarness> pumpDiveDay(
   final clock = StreamController<DateTime>.broadcast();
   final marks = FakeDayMarks(openDraft, now: () => time);
   final recorder = SpyDayRecorder(recording: recording);
+  final debriefStore = FakeDayDebriefStore((id) {
+    final surfaced = marks.lastSurfacedDive;
+    if (surfaced?.id == id) return surfaced;
+    return dayDives.value.where((d) => d.id == id).firstOrNull;
+  });
   addTearDown(() async {
     await clock.close();
     await recorder.close();
@@ -275,6 +310,10 @@ Future<DiveDayHarness> pumpDiveDay(
           yield time;
           yield* clock.stream;
         }),
+        debriefStoreProvider.overrideWithValue(debriefStore),
+        debriefRulesCaptureProvider.overrideWithValue(
+          (context, ref, diveId) async => () async {},
+        ),
         ...extraOverrides,
       ].cast(),
       child: MaterialApp.router(
@@ -302,5 +341,6 @@ Future<DiveDayHarness> pumpDiveDay(
     clock: clock,
     container: container,
     router: router,
+    debriefStore: debriefStore,
   );
 }

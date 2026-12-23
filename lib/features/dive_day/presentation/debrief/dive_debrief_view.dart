@@ -1,0 +1,339 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/domain/swell/swell_band.dart';
+import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/debrief_question_pages.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
+import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The least height of the debrief's Back and Skip buttons: smaller than an
+/// answer, still easy to hit (issue #6052).
+const double _navMinHeight = 56;
+
+/// The few questions about a dive just made (issue #6052): visibility,
+/// current, swell and a rating, each one tap, then an optional note.
+///
+/// Each answer is saved as it is tapped, so nothing is lost if the phone is
+/// locked part-way. The diver's "after editing" rules run once, when the
+/// debrief closes, for all the answers together.
+class DiveDebriefView extends ConsumerStatefulWidget {
+  const DiveDebriefView({
+    super.key,
+    required this.diveId,
+    required this.onClose,
+  });
+
+  final String diveId;
+
+  /// Called once, however the debrief ends.
+  final VoidCallback onClose;
+
+  @override
+  ConsumerState<DiveDebriefView> createState() => _DiveDebriefViewState();
+}
+
+class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
+  final _log = LoggerService.forClass(DiveDebriefView);
+
+  Dive? _dive;
+  int _index = 0;
+
+  /// Whether a save is in flight: a second tap waits its turn.
+  bool _saving = false;
+  bool _wroteAnything = false;
+  bool _closed = false;
+
+  /// Runs the after-edit rules; taken when the debrief opens.
+  Future<Future<void> Function()>? _rules;
+
+  DebriefQuestion get _question => DebriefQuestion.values[_index];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _open();
+    });
+  }
+
+  Future<void> _open() async {
+    // Before the first write, as the rules compare against the dive as it
+    // stands now.
+    _rules = ref.read(debriefRulesCaptureProvider)(context, ref, widget.diveId);
+    final gone = context.l10n.diveDay_debrief_gone;
+    final messenger = ScaffoldMessenger.of(context);
+    Dive? dive;
+    try {
+      dive = await ref.read(debriefStoreProvider).read(widget.diveId);
+    } catch (e, stackTrace) {
+      _log.error('Failed to read a dive', error: e, stackTrace: stackTrace);
+    }
+    if (!mounted) return;
+    if (dive == null) {
+      messenger.showSnackBar(SnackBar(content: Text(gone)));
+      await _close();
+      return;
+    }
+    setState(() => _dive = dive);
+  }
+
+  Future<void> _close() async {
+    if (_closed) return;
+    // Nothing more to show or tap, whatever the page does with onClose.
+    setState(() => _closed = true);
+    final rules = _rules;
+    if (_wroteAnything && rules != null) {
+      try {
+        await (await rules)();
+      } catch (e, stackTrace) {
+        // The answers are saved: a rule that fails must not undo that or
+        // keep the debrief open.
+        _log.error(
+          'Failed to run rules after a debrief',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
+    }
+    widget.onClose();
+  }
+
+  void _next() {
+    if (_index + 1 >= DebriefQuestion.values.length) {
+      _close();
+    } else {
+      setState(() => _index++);
+    }
+  }
+
+  void _back() {
+    if (_index == 0) {
+      _close();
+    } else {
+      setState(() => _index--);
+    }
+  }
+
+  /// Saves one answer and moves on; a failure says so and ends the debrief.
+  Future<void> _answer(Dive Function(Dive stored) apply) async {
+    if (_saving || _closed) return;
+    final failed = context.l10n.diveDay_saveFailed;
+    final messenger = ScaffoldMessenger.of(context);
+    final store = ref.read(debriefStoreProvider);
+    setState(() => _saving = true);
+    try {
+      final changed = await store.save(
+        widget.diveId,
+        apply,
+        debriefCardId(_question),
+      );
+      if (changed) _wroteAnything = true;
+      final fresh = await store.read(widget.diveId);
+      if (!mounted) return;
+      setState(() {
+        _dive = fresh ?? _dive;
+        _saving = false;
+      });
+      _next();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to save a debrief answer',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      if (mounted) setState(() => _saving = false);
+      await _close();
+    }
+  }
+
+  String _title(AppLocalizations l10n) => switch (_question) {
+    DebriefQuestion.visibility => l10n.diveDay_debrief_visibility,
+    DebriefQuestion.current => l10n.diveDay_debrief_current,
+    DebriefQuestion.swell => l10n.diveDay_debrief_swell,
+    DebriefQuestion.rating => l10n.diveDay_debrief_rating,
+    DebriefQuestion.note => l10n.diveDay_debrief_note,
+  };
+
+  /// The scale [dive]'s visibility reads on, or null while its trip's scale
+  /// is still being read: a tile must not save the wrong scale's metres.
+  VisibilityScale? _visibilityScale(Dive dive) {
+    final scales = ref.watch(
+      settingsProvider.select((s) => s.visibilityScales),
+    );
+    final tripId = dive.tripId ?? dive.trip?.id;
+    VisibilityScale? tripScale;
+    if (tripId != null) {
+      final read = ref.watch(tripScaleResolutionProvider(tripId));
+      if (read.isLoading && !read.hasValue) return null;
+      tripScale = read.value?.scale;
+    }
+    return effectiveVisibilityScale(
+      diverScales: scales,
+      waterType: dive.waterType ?? dive.site?.waterType,
+      tripScale: tripScale,
+    );
+  }
+
+  Widget _questionBody(Dive dive, AppLocalizations l10n, UnitFormatter units) {
+    switch (_question) {
+      case DebriefQuestion.visibility:
+        final scale = _visibilityScale(dive);
+        if (scale == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final shown = shownVisibilityBand(dive, scale);
+        return DebriefChoiceGrid(
+          choices: [
+            for (final band in VisibilityBand.values)
+              (
+                label: visibilityBandName(band, l10n),
+                caption: formatVisibilityRange(
+                  scale.rangeFor(band),
+                  l10n,
+                  units,
+                ),
+                selected: band == shown,
+                onTap: () => _answer((d) => withVisibilityBand(d, scale, band)),
+              ),
+          ],
+        );
+      case DebriefQuestion.current:
+        return DebriefChoiceGrid(
+          choices: [
+            for (final strength in CurrentStrength.values)
+              (
+                label: strength.localizedName(l10n),
+                caption: null,
+                selected: dive.currentStrength == strength,
+                onTap: () => _answer((d) => withCurrent(d, strength)),
+              ),
+          ],
+        );
+      case DebriefQuestion.swell:
+        final unit = units.settings.depthUnit;
+        final shown = shownSwellBand(dive, unit);
+        return DebriefChoiceGrid(
+          choices: [
+            for (final band in SwellBand.values)
+              (
+                label: swellBandName(band, l10n),
+                caption: formatSwellRange(band.range, l10n, units),
+                selected: band == shown,
+                onTap: () => _answer((d) => withSwellBand(d, band, unit)),
+              ),
+          ],
+        );
+      case DebriefQuestion.rating:
+        return DebriefRating(
+          rating: dive.rating == 0 ? null : dive.rating,
+          onRate: (stars) => _answer((d) => withRating(d, stars)),
+        );
+      case DebriefQuestion.note:
+        return DebriefNote(
+          addsToExisting: dive.notes.trim().isNotEmpty,
+          onDone: (text) => _answer((d) => withNoteAdded(d, text)),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final units = ref.watch(unitFormatterProvider);
+    final dive = _dive;
+    final navStyle = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, _navMinHeight),
+    );
+    return PopScope(
+      // The back gesture leaves the debrief, not the page under it.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: _closed
+          ? const SizedBox.shrink()
+          : dive == null
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: Spacing.s12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.diveDay_debrief_progress(
+                                _index + 1,
+                                DebriefQuestion.values.length,
+                              ),
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: Spacing.s4),
+                            Text(
+                              _title(l10n),
+                              style: theme.textTheme.headlineSmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.diveDay_debrief_close,
+                        icon: const Icon(Icons.close),
+                        onPressed: _close,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Spacing.s16),
+                  AbsorbPointer(
+                    absorbing: _saving,
+                    child: _questionBody(dive, l10n, units),
+                  ),
+                  const SizedBox(height: Spacing.s24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          style: navStyle,
+                          onPressed: _saving ? null : _back,
+                          child: Text(l10n.diveDay_debrief_back),
+                        ),
+                      ),
+                      const SizedBox(width: Spacing.s12),
+                      Expanded(
+                        child: OutlinedButton(
+                          style: navStyle,
+                          onPressed: _saving ? null : _next,
+                          child: Text(l10n.diveDay_debrief_skip),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+    );
+  }
+}

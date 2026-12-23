@@ -75512,4 +75512,57 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveDay_noFix =>
       'No position yet. Check that location is on, with a clear view of the sky.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'How was the visibility?';
+
+  @override
+  String get diveDay_debrief_current => 'How strong was the current?';
+
+  @override
+  String get diveDay_debrief_swell => 'How big was the swell?';
+
+  @override
+  String get diveDay_debrief_rating => 'How was the dive?';
+
+  @override
+  String get diveDay_debrief_note => 'Anything to remember?';
+
+  @override
+  String get diveDay_debrief_noteHint => 'A few words about the dive';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'Added to the notes this dive already has.';
+
+  @override
+  String get diveDay_debrief_back => 'Back';
+
+  @override
+  String get diveDay_debrief_skip => 'Skip';
+
+  @override
+  String get diveDay_debrief_close => 'Close debrief';
+
+  @override
+  String get diveDay_debrief_done => 'Done';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '$count star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => 'This dive is no longer in your log.';
 }

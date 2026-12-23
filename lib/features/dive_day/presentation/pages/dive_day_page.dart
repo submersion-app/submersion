@@ -8,6 +8,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_step.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/dive_debrief_view.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_dives_list.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_step_views.dart';
@@ -167,7 +168,13 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
         entry: ref.watch(markingDraftProvider).value!.effectiveEntryTime,
         onSurfaced: _surfaced,
       ),
-      DiveDayStep.debrief => const SizedBox.shrink(),
+      DiveDayStep.debrief => DiveDebriefView(
+        // A key per dive, so the next dive's debrief starts at its first
+        // question rather than where the last one was left.
+        key: ValueKey(ref.watch(openDebriefProvider)),
+        diveId: ref.watch(openDebriefProvider)!,
+        onClose: () => ref.read(openDebriefProvider.notifier).close(),
+      ),
       DiveDayStep.betweenDives => DiveDayStepLayout(
         controls: DiveDayBetweenDivesControls.build(
           context,

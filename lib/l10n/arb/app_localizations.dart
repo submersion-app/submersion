@@ -116974,6 +116974,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No position yet. Check that location is on, with a clear view of the sky.'**
   String get diveDay_noFix;
+
+  /// Progress through the after-dive debrief questions, e.g. 2 of 5
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String diveDay_debrief_progress(int current, int total);
+
+  /// Debrief question after a dive, answered with one of four big tiles
+  ///
+  /// In en, this message translates to:
+  /// **'How was the visibility?'**
+  String get diveDay_debrief_visibility;
+
+  /// Debrief question after a dive, answered with one of four big tiles
+  ///
+  /// In en, this message translates to:
+  /// **'How strong was the current?'**
+  String get diveDay_debrief_current;
+
+  /// Debrief question after a dive, answered with one of four big tiles
+  ///
+  /// In en, this message translates to:
+  /// **'How big was the swell?'**
+  String get diveDay_debrief_swell;
+
+  /// Debrief question after a dive, answered with one to five stars
+  ///
+  /// In en, this message translates to:
+  /// **'How was the dive?'**
+  String get diveDay_debrief_rating;
+
+  /// Last debrief question after a dive: an optional free-text note
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to remember?'**
+  String get diveDay_debrief_note;
+
+  /// Hint in the debrief's note field
+  ///
+  /// In en, this message translates to:
+  /// **'A few words about the dive'**
+  String get diveDay_debrief_noteHint;
+
+  /// Under the debrief's note field when the dive already has notes: the new text is appended, not replacing them
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the notes this dive already has.'**
+  String get diveDay_debrief_noteAdded;
+
+  /// Debrief button: return to the previous question
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get diveDay_debrief_back;
+
+  /// Debrief button: move on without answering this question
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get diveDay_debrief_skip;
+
+  /// Tooltip of the debrief's close button
+  ///
+  /// In en, this message translates to:
+  /// **'Close debrief'**
+  String get diveDay_debrief_close;
+
+  /// Big button under the debrief's note field: saves the note and finishes the debrief
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get diveDay_debrief_done;
+
+  /// Screen reader label of a rating star in the debrief
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} star} other{{count} stars}}'**
+  String diveDay_debrief_stars(int count);
+
+  /// Message when a debrief is opened for a dive that was deleted meanwhile
+  ///
+  /// In en, this message translates to:
+  /// **'This dive is no longer in your log.'**
+  String get diveDay_debrief_gone;
 }
 
 class _AppLocalizationsDelegate

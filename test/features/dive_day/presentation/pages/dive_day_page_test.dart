@@ -393,6 +393,75 @@ void main() {
     });
   });
 
+  group('Debrief', () {
+    testWidgets('Surfaced shows the first question, an answer is saved, and '
+        'Close returns to Between dives', (tester) async {
+      final day = await pumpDiveDay(
+        tester,
+        recording: true,
+        open: dayDive('open', entry: wall(14)),
+      );
+
+      await tester.tap(_button('Surfaced'));
+      await tester.pumpAndSettle();
+      expect(find.text('How was the visibility?'), findsOneWidget);
+      expect(find.text('Entered water'), findsNothing);
+
+      await tester.tap(find.text('Good'));
+      await tester.pumpAndSettle();
+      expect(day.debriefStore.saved['open']!.visibilityMinMeters, 15);
+      expect(find.text('How strong was the current?'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Close debrief'));
+      await tester.pumpAndSettle();
+      expect(day.container.read(openDebriefProvider), isNull);
+      expect(_button('Entered water'), findsOneWidget);
+    });
+
+    testWidgets('the back button leaves the debrief, not the page', (
+      tester,
+    ) async {
+      final day = await pumpDiveDay(
+        tester,
+        recording: true,
+        dives: [dayDive('owed', entry: wall(9), exit: wall(10))],
+      );
+      expect(find.text('How was the visibility?'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(day.container.read(openDebriefProvider), isNull);
+      expect(find.text('Dive day'), findsOneWidget);
+      expect(_button('Entered water'), findsOneWidget);
+    });
+
+    testWidgets('each dive gets its own debrief, from the first question', (
+      tester,
+    ) async {
+      await pumpDiveDay(
+        tester,
+        recording: true,
+        dives: [
+          dayDive('a', entry: wall(9), exit: wall(10), rating: 3),
+          dayDive('b', entry: wall(11), exit: wall(12), rating: 4),
+        ],
+      );
+
+      await tester.tap(find.text('Dive 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 5'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close debrief'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Dive 2'));
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 5'), findsOneWidget);
+    });
+  });
+
   group('layout', () {
     for (final (name, size, scale) in [
       ('a small phone', const Size(320, 568), 1.0),

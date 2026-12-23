@@ -1,0 +1,393 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/dive_debrief_view.dart';
+import 'package:submersion/features/dive_day/presentation/widgets/dive_day_choice_tile.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/domain/services/trip_visibility_scale.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../dive_day_test_support.dart';
+
+/// Keeps one dive in memory and applies saves to it, as the real store
+/// applies them to the database.
+class _Store implements DebriefStore {
+  _Store(this.dive);
+
+  Dive? dive;
+  final savedCards = <String>[];
+  bool fail = false;
+
+  @override
+  Future<Dive?> read(String diveId) async => dive;
+
+  @override
+  Future<bool> save(
+    String diveId,
+    Dive Function(Dive stored) apply,
+    String cardId,
+  ) async {
+    if (fail) throw StateError('write failed');
+    final before = dive!;
+    final after = apply(before);
+    if (identical(after, before)) return false;
+    dive = after;
+    savedCards.add(cardId);
+    return true;
+  }
+}
+
+class _Debrief {
+  _Debrief(this.store);
+
+  final _Store store;
+  int closed = 0;
+  int rulesCaptured = 0;
+  int rulesRun = 0;
+}
+
+Future<_Debrief> _pump(
+  WidgetTester tester, {
+  Dive? dive,
+  bool gone = false,
+  Size size = const Size(390, 844),
+  double textScale = 1,
+  AppSettings? settings,
+  List<dynamic> overrides = const [],
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  final debrief = _Debrief(
+    _Store(gone ? null : dive ?? dayDive('d', entry: wall(9), exit: wall(10))),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...await getBaseOverrides(
+          settingsNotifier: settings == null
+              ? null
+              : MockSettingsNotifier(settings),
+        ),
+        debriefStoreProvider.overrideWithValue(debrief.store),
+        debriefRulesCaptureProvider.overrideWithValue((
+          context,
+          ref,
+          diveId,
+        ) async {
+          debrief.rulesCaptured++;
+          return () async => debrief.rulesRun++;
+        }),
+        ...overrides,
+      ].cast(),
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: DiveDebriefView(diveId: 'd', onClose: () => debrief.closed++),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return debrief;
+}
+
+Finder _tile(String label) => find.widgetWithText(DiveDayChoiceTile, label);
+
+bool _selected(WidgetTester tester, String label) =>
+    tester.widget<DiveDayChoiceTile>(_tile(label)).selected;
+
+/// The after-dive debrief (#6052).
+void main() {
+  testWidgets('tapping Good saves the tropical range and shows the next '
+      'question', (tester) async {
+    final debrief = await _pump(tester);
+
+    expect(find.text('How was the visibility?'), findsOneWidget);
+    expect(find.text('1 of 5'), findsOneWidget);
+    for (final band in ['Poor', 'Moderate', 'Good', 'Excellent']) {
+      expect(_tile(band), findsOneWidget);
+    }
+
+    await tester.tap(_tile('Good'));
+    await tester.pumpAndSettle();
+
+    expect(debrief.store.dive!.visibilityMinMeters, 15);
+    expect(debrief.store.dive!.visibilityMaxMeters, 30);
+    expect(debrief.store.savedCards, [diveVisibilityField.cardId]);
+    expect(find.text('How strong was the current?'), findsOneWidget);
+    expect(find.text('2 of 5'), findsOneWidget);
+  });
+
+  testWidgets('a dive on a trip with the cold water scale saves 6 to 12 m '
+      'for Good', (tester) async {
+    final debrief = await _pump(
+      tester,
+      dive: dayDive('d', entry: wall(9), exit: wall(10), tripId: 'trip1'),
+      overrides: [
+        tripScaleResolutionProvider('trip1').overrideWith(
+          (ref) async => (
+            scale: VisibilityScale.coldWater,
+            preset: VisibilityScalePreset.coldWater,
+            source: VisibilityScaleSource.trip,
+            tripName: 'Puget Sound',
+          ),
+        ),
+      ],
+    );
+
+    await tester.tap(_tile('Good'));
+    await tester.pumpAndSettle();
+
+    expect(debrief.store.dive!.visibilityMinMeters, 6);
+    expect(debrief.store.dive!.visibilityMaxMeters, 12);
+  });
+
+  testWidgets('captions are in metres for a metric diver', (tester) async {
+    await _pump(tester);
+
+    expect(
+      find.descendant(of: _tile('Poor'), matching: find.textContaining('5 m')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('ft'), findsNothing);
+  });
+
+  testWidgets('captions are in feet for an imperial diver', (tester) async {
+    await _pump(tester, settings: const AppSettings(depthUnit: DepthUnit.feet));
+
+    expect(
+      find.descendant(of: _tile('Poor'), matching: find.textContaining('ft')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a stored answer shows selected, and tapping it moves on '
+      'without a save', (tester) async {
+    final stored = dayDive(
+      'd',
+      entry: wall(9),
+      exit: wall(10),
+    ).copyWith(visibilityMeters: 18);
+    final debrief = await _pump(tester, dive: stored);
+
+    expect(_selected(tester, 'Good'), isTrue);
+    expect(_selected(tester, 'Moderate'), isFalse);
+
+    await tester.tap(_tile('Good'));
+    await tester.pumpAndSettle();
+
+    expect(debrief.store.savedCards, isEmpty);
+    expect(debrief.store.dive!.visibilityMeters, 18);
+    expect(find.text('How strong was the current?'), findsOneWidget);
+  });
+
+  testWidgets('Skip moves on without a save, Back returns, and Back on the '
+      'first question closes', (tester) async {
+    final debrief = await _pump(tester);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    expect(find.text('How strong was the current?'), findsOneWidget);
+    expect(debrief.store.savedCards, isEmpty);
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('How was the visibility?'), findsOneWidget);
+    expect(debrief.closed, 0);
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(debrief.closed, 1);
+  });
+
+  testWidgets('the questions come in order: current, swell, then rating', (
+    tester,
+  ) async {
+    final debrief = await _pump(tester);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await tester.tap(_tile('Light'));
+    await tester.pumpAndSettle();
+    expect(debrief.store.dive!.currentStrength, CurrentStrength.light);
+
+    expect(find.text('How big was the swell?'), findsOneWidget);
+    await tester.tap(_tile('Small'));
+    await tester.pumpAndSettle();
+    expect(debrief.store.dive!.swellMinMeters, 0.1);
+    expect(debrief.store.dive!.swellMaxMeters, 0.5);
+
+    expect(find.text('How was the dive?'), findsOneWidget);
+    expect(find.text('4 of 5'), findsOneWidget);
+  });
+
+  testWidgets('four stars saves a rating of 4', (tester) async {
+    final debrief = await _pump(tester);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.bySemanticsLabel('4 stars'));
+    await tester.pumpAndSettle();
+
+    expect(debrief.store.dive!.rating, 4);
+    expect(debrief.store.savedCards, [diveRatingField.cardId]);
+    expect(find.text('Anything to remember?'), findsOneWidget);
+  });
+
+  testWidgets('Done adds the note to the notes already there, and closes', (
+    tester,
+  ) async {
+    final debrief = await _pump(
+      tester,
+      dive: dayDive(
+        'd',
+        entry: wall(9),
+        exit: wall(10),
+        notes: 'Plan: wall dive',
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+    }
+    expect(
+      find.text('Added to the notes this dive already has.'),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
+    );
+
+    await tester.enterText(find.byType(TextField), 'Saw a turtle');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(debrief.store.dive!.notes, 'Plan: wall dive\n\nSaw a turtle');
+    expect(debrief.closed, 1);
+  });
+
+  testWidgets('Skip on the last question closes without a save', (
+    tester,
+  ) async {
+    final debrief = await _pump(tester);
+    for (var i = 0; i < 5; i++) {
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(debrief.closed, 1);
+    expect(debrief.store.savedCards, isEmpty);
+  });
+
+  testWidgets('Close closes it', (tester) async {
+    final debrief = await _pump(tester);
+
+    await tester.tap(find.byTooltip('Close debrief'));
+    await tester.pumpAndSettle();
+
+    expect(debrief.closed, 1);
+  });
+
+  testWidgets('the system back gesture closes it and goes no further', (
+    tester,
+  ) async {
+    final debrief = await _pump(tester);
+
+    final handled = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(handled, isTrue);
+    expect(debrief.closed, 1);
+  });
+
+  testWidgets('the rules run once on close after a save', (tester) async {
+    final debrief = await _pump(tester);
+    expect(debrief.rulesCaptured, 1);
+
+    await tester.tap(_tile('Good'));
+    await tester.pumpAndSettle();
+    await tester.tap(_tile('Light'));
+    await tester.pumpAndSettle();
+    expect(debrief.rulesRun, 0);
+
+    await tester.tap(find.byTooltip('Close debrief'));
+    await tester.pumpAndSettle();
+    expect(debrief.rulesRun, 1);
+    expect(debrief.closed, 1);
+  });
+
+  testWidgets('the rules do not run when nothing was saved', (tester) async {
+    final debrief = await _pump(tester);
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close debrief'));
+    await tester.pumpAndSettle();
+
+    expect(debrief.rulesRun, 0);
+    expect(debrief.closed, 1);
+  });
+
+  testWidgets('a save that throws shows a message and closes', (tester) async {
+    final debrief = await _pump(tester);
+    debrief.store.fail = true;
+
+    await tester.tap(_tile('Good'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('That could not be saved. Try again.'), findsOneWidget);
+    expect(debrief.closed, 1);
+  });
+
+  testWidgets('a dive deleted meanwhile says so and closes', (tester) async {
+    final debrief = await _pump(tester, gone: true);
+
+    expect(find.text('This dive is no longer in your log.'), findsOneWidget);
+    expect(debrief.closed, 1);
+  });
+
+  for (final (name, size, scale) in [
+    ('a small phone', const Size(320, 568), 1.0),
+    ('a small phone at text scale 2', const Size(320, 568), 2.0),
+    ('a phone on its side', const Size(844, 390), 1.0),
+  ]) {
+    testWidgets('every question fits $name', (tester) async {
+      await _pump(
+        tester,
+        size: size,
+        textScale: scale,
+        dive: dayDive(
+          'd',
+          entry: wall(9),
+          exit: wall(10),
+          notes: 'Plan: wall dive',
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        expect(tester.takeException(), isNull, reason: 'question ${i + 1}');
+        await tester.ensureVisible(find.text('Skip'));
+        await tester.tap(find.text('Skip'));
+        await tester.pumpAndSettle();
+      }
+      expect(tester.takeException(), isNull, reason: 'the note');
+    });
+  }
+}
