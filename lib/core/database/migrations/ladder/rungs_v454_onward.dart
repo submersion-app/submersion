@@ -74,5 +74,12 @@ extension RungsFromV454 on AppDatabase {
     // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
+
+    // v464 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // and the days they run. A new synced table, re-asserted in beforeOpen.
+    // The floor does not move. Numbered 464: main holds 462, and open #6014,
+    // #6043, #6045 and #6048 claim 463.
+    if (from < 464) await _assertTripCoursesTable();
+    if (from < 464) await reportProgress();
   }
 }
