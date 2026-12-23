@@ -131,7 +131,7 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 | **Phone** | Optional. |
 | **Email** | Optional. |
 | **Website** | Optional. |
-| **Affiliations** | Choose from PADI, SSI, NAUI, SDI/TDI, GUE, RAID, BSAC, CMAS, FFESSM, IANTD and PSAI; shown as chips on the detail page. |
+| **Affiliations** | Tap the agencies the center works with; **More agencies** lists every agency the app knows and your custom ones. Each chosen agency has an optional field for the number it gives the center. The detail page shows them as chips, such as **SSI #810100**. |
 | **Rating** | One to five stars. Map markers are color-coded by rating (dark green from 4.5, green from 4.0, blue from 3.0, orange from 2.0, red below). |
 | **Fill hours** | When the station fills cylinders (**Opens** and **Closes**). The trip fill forecast uses the closing time. |
 | **Notes** | Free text. |

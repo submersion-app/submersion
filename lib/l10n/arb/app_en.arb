@@ -4510,6 +4510,8 @@
   "diveCenters_accessibility_viewFullscreenMap": "View fullscreen map",
   "diveCenters_accessibility_viewSavedCenter": "View saved dive center {name}",
   "diveCenters_action_addCenter": "Add Center",
+  "diveCenters_action_moreAgencies": "More agencies",
+  "@diveCenters_action_moreAgencies": {"description": "Chip after the affiliation chips of a dive center: opens the list of every agency"},
   "diveCenters_action_clearRating": "Clear",
   "diveCenters_action_import": "Import",
   "diveCenters_action_importToMyCenters": "Import to My Centers",
@@ -4546,6 +4548,13 @@
   "diveCenters_field_country": "Country",
   "diveCenters_field_latitude": "Latitude",
   "diveCenters_field_longitude": "Longitude",
+  "diveCenters_field_affiliationNumber": "{agency} center number",
+  "@diveCenters_field_affiliationNumber": {
+    "description": "Label of an optional text field: the number a training agency gives this dive center, such as SSI center number",
+    "placeholders": {
+      "agency": {"type": "String"}
+    }
+  },
   "diveCenters_field_nameRequired": "Name *",
   "diveCenters_field_postalCode": "Postal Code",
   "diveCenters_field_rating": "Rating",

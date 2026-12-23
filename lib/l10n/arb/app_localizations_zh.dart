@@ -6892,6 +6892,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_action_addCenter => '添加潜水中心';
 
   @override
+  String get diveCenters_action_moreAgencies => '更多机构';
+
+  @override
   String get diveCenters_action_clearRating => '清除';
 
   @override
@@ -7028,6 +7031,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => '经度';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return '$agency 中心编号';
+  }
 
   @override
   String get diveCenters_field_nameRequired => '名称 *';

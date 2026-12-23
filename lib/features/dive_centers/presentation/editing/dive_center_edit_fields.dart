@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -158,6 +159,26 @@ final diveCenterAffiliationsField = EditField<DiveCenter, List<String>>(
   read: (c) => c.affiliations,
   write: (c, v) => _with(c, affiliations: List.unmodifiable(v)),
   equals: (a, b) => setEquals(a.toSet(), b.toSet()),
+);
+
+/// The number [affiliation]'s agency gives the centre (issue #5661), blank
+/// for none. A field of its own for each agency, so one whose chip is
+/// deselected keeps what was typed until the sitting ends.
+EditField<DiveCenter, String> diveCenterAffiliationNumberField(
+  String affiliation,
+) => EditField<DiveCenter, String>(
+  id: 'affiliationNumber:$affiliation',
+  cardId: _header,
+  read: (c) => c.affiliationNumbers[affiliation] ?? '',
+  write: (c, v) => _with(
+    c,
+    affiliationNumbers: Map.unmodifiable({
+      for (final entry in c.affiliationNumbers.entries)
+        if (entry.key != affiliation) entry.key: entry.value,
+      if (v.trim().isNotEmpty) affiliation: v,
+    }),
+  ),
+  equals: (a, b) => cleanAffiliationNumber(a) == cleanAffiliationNumber(b),
 );
 
 final diveCenterClosedField = EditField<DiveCenter, bool>(

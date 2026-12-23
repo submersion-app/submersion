@@ -7126,6 +7126,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_action_addCenter => 'הוסף מרכז';
 
   @override
+  String get diveCenters_action_moreAgencies => 'ארגונים נוספים';
+
+  @override
   String get diveCenters_action_clearRating => 'נקה';
 
   @override
@@ -7268,6 +7271,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'קו אורך';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'מספר מרכז ב-$agency';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'שם *';

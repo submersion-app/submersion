@@ -7246,6 +7246,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Centrum toevoegen';
 
   @override
+  String get diveCenters_action_moreAgencies => 'Meer organisaties';
+
+  @override
   String get diveCenters_action_clearRating => 'Wissen';
 
   @override
@@ -7390,6 +7393,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'Lengtegraad';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Centrumnummer bij $agency';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'Naam *';

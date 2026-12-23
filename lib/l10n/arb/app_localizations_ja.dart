@@ -7000,6 +7000,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_action_addCenter => 'センターを追加';
 
   @override
+  String get diveCenters_action_moreAgencies => 'その他の団体';
+
+  @override
   String get diveCenters_action_clearRating => 'クリア';
 
   @override
@@ -7139,6 +7142,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => '経度';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return '$agencyのセンター番号';
+  }
 
   @override
   String get diveCenters_field_nameRequired => '名前 *';
