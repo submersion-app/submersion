@@ -2,7 +2,7 @@
 
 When you finish this guide, your logbook will sync between your phone and your computer through your Google Drive, back itself up automatically with a copy in Google Drive, and show your dive photos on both devices.
 
-Submersion has no server of its own. Everything is stored in an account you already have, and this guide uses Google Drive. If you would rather use iCloud, Dropbox, your own server or a Git repository, the steps are almost the same; see [Using a different account](#using-a-different-account) at the end.
+Submersion does not store your logbook on a server of its own. Everything is kept in an account you already have, and this guide uses Google Drive. If you would rather use iCloud, Dropbox, your own server or a Git repository, the steps are almost the same; see [Using a different account](#using-a-different-account) at the end.
 
 ## Before you start
 
