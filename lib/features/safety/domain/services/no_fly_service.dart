@@ -23,9 +23,21 @@ class NoFlyDiveInput {
   final DateTime endTime;
   final bool hadDecoObligation;
 
+  /// Where the dive took place, which says what zone its stored times are in.
+  /// Both null when unknown.
+  final double? latitude;
+  final double? longitude;
+
+  /// The entry time, as stored, of a draft whose diver has not surfaced yet
+  /// (issue #637). Null for a dive that is over.
+  final DateTime? inWaterSince;
+
   const NoFlyDiveInput({
     required this.endTime,
     required this.hadDecoObligation,
+    this.latitude,
+    this.longitude,
+    this.inWaterSince,
   });
 }
 

@@ -7,17 +7,18 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/safety/domain/services/no_fly_instants.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Active flying-after-diving restriction for the current diver, or null.
 /// Its [NoFlyStatus.until] is a true UTC instant.
 ///
-/// Self-invalidates on dive-table writes (import, sync, edit). The countdown
+/// Self-invalidates on dive and dive site writes (import, sync, edit). The countdown
 /// display refreshes in the UI layer; this provider anchors the deadline.
 final noFlyStatusProvider = FutureProvider<NoFlyStatus?>((ref) async {
   final repository = ref.watch(diveRepositoryProvider);
-  ref.invalidateSelfWhen(repository.watchDivesChanges());
+  ref.invalidateSelfWhen(repository.watchNoFlyInputChanges());
 
   final diverId = ref.watch(currentDiverIdProvider);
   final preset = ref.watch(settingsProvider.select((s) => s.noFlyPreset));
@@ -60,28 +61,47 @@ Future<NoFlyStatus?> activeNoFlyStatus(
   required NoFlyPreset preset,
   required DateTime now,
 }) async {
-  // Dive end times are stored wall-clock-as-UTC. Read them in the device's
-  // zone to get real instants before adding a guideline interval: compared
-  // against the true UTC instant as stored, a dive that just surfaced east of
-  // UTC looked like a future dive and was ignored (issue #2587), and interval
-  // arithmetic on clock digits is an hour off across a DST change.
-  //
-  // The query compares stored digits, so its bound is padded by a day to
-  // cover any UTC offset; evaluate() applies the exact lookback.
+  final dives = await recentNoFlyDives(repository, diverId: diverId, now: now);
+  return const NoFlyService().evaluate(dives: dives, preset: preset, now: now);
+}
+
+/// How far two zones' clocks can be apart (UTC-12 and UTC+14), rounded up:
+/// the most a stored time can differ from the phone's digits for one moment.
+const _zoneSpread = Duration(days: 2);
+
+/// The dives of [diverId] that may still count for no-fly at [now], a true
+/// UTC instant. Their end times are true UTC instants too.
+///
+/// Dive end times are stored wall-clock-as-UTC. They become real instants
+/// before a guideline interval is added: compared against the true UTC
+/// instant as stored, a dive that just surfaced east of UTC looked like a
+/// future dive and was ignored (issue #2587), and interval arithmetic on
+/// clock digits is an hour off across a DST change. Each is read in the zone
+/// it took place in, not the phone's, or a flight would move the deadline
+/// (issue #5255).
+///
+/// The query compares stored digits, so its bound is padded to cover any two
+/// zones; [NoFlyService.evaluate] applies the exact lookback.
+Future<List<NoFlyDiveInput>> recentNoFlyDives(
+  DiveRepository repository, {
+  required String diverId,
+  required DateTime now,
+}) async {
+  final phoneDigits = asWallClockUtc(now.toLocal());
   final stored = await repository.getNoFlyDiveInputs(
-    since: asWallClockUtc(
-      now.toLocal(),
-    ).subtract(NoFlyService.lookback + const Duration(days: 1)),
+    since: phoneDigits.subtract(NoFlyService.lookback + _zoneSpread),
     diverId: diverId,
     // A draft still in the water ends now (issue #637).
-    now: asWallClockUtc(now.toLocal()),
+    now: phoneDigits,
   );
-  final dives = [
+  return [
     for (final dive in stored)
       NoFlyDiveInput(
-        endTime: fromWallClockUtc(dive.endTime).toUtc(),
+        endTime: noFlyEndInstant(dive, now: now),
         hadDecoObligation: dive.hadDecoObligation,
+        latitude: dive.latitude,
+        longitude: dive.longitude,
+        inWaterSince: noFlyInWaterInstant(dive),
       ),
   ];
-  return const NoFlyService().evaluate(dives: dives, preset: preset, now: now);
 }

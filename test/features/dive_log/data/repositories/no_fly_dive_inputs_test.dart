@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -28,7 +28,11 @@ void main() {
     int? runtimeSeconds,
     String? diverId,
     bool isPlanned = false,
+    bool isDraft = false,
     String? outingId,
+    String? siteId,
+    double? entryLatitude,
+    double? entryLongitude,
   }) async {
     final created = now.millisecondsSinceEpoch;
     await db
@@ -44,7 +48,11 @@ void main() {
             exitTime: Value(exitTime?.millisecondsSinceEpoch),
             runtime: Value(runtimeSeconds),
             isPlanned: Value(isPlanned),
+            isDraft: Value(isDraft),
             outingId: Value(outingId),
+            siteId: Value(siteId),
+            entryLatitude: Value(entryLatitude),
+            entryLongitude: Value(entryLongitude),
             createdAt: Value(created),
             updatedAt: Value(created),
           ),
@@ -372,6 +380,124 @@ void main() {
       );
 
       expect(await repository.getNoFlyDiveInputs(since: since), isEmpty);
+    });
+  });
+
+  group('where the dive took place', () {
+    final since = now.subtract(const Duration(hours: 48));
+    final exit = now.subtract(const Duration(hours: 1));
+
+    Future<void> insertSite(String id, {double? lat, double? lng}) => db
+        .into(db.diveSites)
+        .insert(
+          DiveSitesCompanion.insert(
+            id: id,
+            name: id,
+            latitude: Value(lat),
+            longitude: Value(lng),
+            createdAt: now.millisecondsSinceEpoch,
+            updatedAt: now.millisecondsSinceEpoch,
+          ),
+        );
+
+    test('is its entry position, ahead of its site', () async {
+      await insertSite('site', lat: 10, lng: 20);
+      await insertDive(
+        'dive',
+        exitTime: exit,
+        siteId: 'site',
+        entryLatitude: 21.16,
+        entryLongitude: -86.85,
+      );
+
+      final input = (await repository.getNoFlyDiveInputs(since: since)).single;
+
+      expect((input.latitude, input.longitude), (21.16, -86.85));
+    });
+
+    test('is its site when it has no entry position', () async {
+      await insertSite('site', lat: 10, lng: 20);
+      await insertDive('dive', exitTime: exit, siteId: 'site');
+
+      final input = (await repository.getNoFlyDiveInputs(since: since)).single;
+
+      expect((input.latitude, input.longitude), (10, 20));
+    });
+
+    test('never mixes half a position with the site', () async {
+      await insertSite('site', lat: 10, lng: 20);
+      await insertDive(
+        'dive',
+        exitTime: exit,
+        siteId: 'site',
+        entryLatitude: 21.16,
+      );
+
+      final input = (await repository.getNoFlyDiveInputs(since: since)).single;
+
+      expect((input.latitude, input.longitude), (10, 20));
+    });
+
+    test('is unknown with neither', () async {
+      await insertDive('dive', exitTime: exit);
+
+      final input = (await repository.getNoFlyDiveInputs(since: since)).single;
+
+      expect((input.latitude, input.longitude), (null, null));
+    });
+  });
+
+  group('a draft', () {
+    final since = now.subtract(const Duration(hours: 48));
+    final entry = now.subtract(const Duration(hours: 1));
+
+    test('in the water says since when', () async {
+      await insertDive('open', entryTime: entry, isDraft: true);
+
+      final inputs = await repository.getNoFlyDiveInputs(
+        since: since,
+        now: now,
+      );
+
+      expect(inputs.single.inWaterSince, entry);
+    });
+
+    test('surfaced is out of the water', () async {
+      await insertDive(
+        'closed',
+        entryTime: entry,
+        exitTime: now,
+        isDraft: true,
+      );
+
+      final inputs = await repository.getNoFlyDiveInputs(
+        since: since,
+        now: now,
+      );
+
+      expect(inputs.single.inWaterSince, isNull);
+    });
+  });
+
+  group('the change tick', () {
+    test('fires when a dive site gains its position', () async {
+      await db
+          .into(db.diveSites)
+          .insert(
+            DiveSitesCompanion.insert(
+              id: 'site',
+              name: 'site',
+              createdAt: now.millisecondsSinceEpoch,
+              updatedAt: now.millisecondsSinceEpoch,
+            ),
+          );
+      final tick = repository.watchNoFlyInputChanges().first;
+
+      await (db.update(db.diveSites)..where((s) => s.id.equals('site'))).write(
+        const DiveSitesCompanion(latitude: Value(10), longitude: Value(20)),
+      );
+
+      await tick.timeout(const Duration(seconds: 5));
     });
   });
 
