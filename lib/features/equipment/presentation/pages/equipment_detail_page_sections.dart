@@ -268,45 +268,49 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                     ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
                 if (attr.hasValue)
                   _buildDetailRow(context, attr.key, attr.valueText ?? ''),
-              if (equipment.purchaseDate != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_purchaseDateLabel,
-                  units.formatDate(equipment.purchaseDate),
-                ),
-              if (equipment.purchasePrice != null)
-                _buildDetailRow(
-                  context,
-                  // Wishlist gear (#2025) has a price to pay, not one paid.
-                  equipment.isWanted
-                      ? context.l10n.equipment_edit_expectedPriceLabel
-                      : context.l10n.equipment_detail_purchasePriceLabel,
-                  formatMoney(
-                    equipment.purchasePrice!,
-                    equipment.purchaseCurrency,
+              // A rental (issue #5838) was never bought: what a row stored
+              // before it became one says stays stored and is not shown.
+              if (!equipment.isRental) ...[
+                if (equipment.purchaseDate != null)
+                  _buildDetailRow(
+                    context,
+                    context.l10n.equipment_detail_purchaseDateLabel,
+                    units.formatDate(equipment.purchaseDate),
                   ),
-                ),
-              // Purchase record (issue #1517): the receipt trail, shown with
-              // the date and price rather than among the physical specs.
-              for (final def in EquipmentAttributeCatalog.purchase)
-                // Who sold it: a buddy or centre to open, or a typed name
-                // (issue #5140).
-                if (def.key == EquipmentAttrKeys.retailer)
-                  ?_buildSellerRow(context, ref, equipment)
-                else if (equipment.attributes.firstWhereOrNull(
-                      (a) => !a.isCustom && a.key == def.key,
-                    )
-                    case final attr? when attr.hasValue)
-                  _buildPurchaseAttributeRow(context, ref, def, attr, units),
-              if (equipment.ownershipDuration != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.equipment_detail_ownedForLabel,
-                  equipmentOwnedForText(
-                    context.l10n,
-                    equipment.ownershipDuration!,
+                if (equipment.purchasePrice != null)
+                  _buildDetailRow(
+                    context,
+                    // Wishlist gear (#2025) has a price to pay, not one paid.
+                    equipment.isWanted
+                        ? context.l10n.equipment_edit_expectedPriceLabel
+                        : context.l10n.equipment_detail_purchasePriceLabel,
+                    formatMoney(
+                      equipment.purchasePrice!,
+                      equipment.purchaseCurrency,
+                    ),
                   ),
-                ),
+                // Purchase record (issue #1517): the receipt trail, shown with
+                // the date and price rather than among the physical specs.
+                for (final def in EquipmentAttributeCatalog.purchase)
+                  // Who sold it: a buddy or centre to open, or a typed name
+                  // (issue #5140).
+                  if (def.key == EquipmentAttrKeys.retailer)
+                    ?_buildSellerRow(context, ref, equipment)
+                  else if (equipment.attributes.firstWhereOrNull(
+                        (a) => !a.isCustom && a.key == def.key,
+                      )
+                      case final attr? when attr.hasValue)
+                    _buildPurchaseAttributeRow(context, ref, def, attr, units),
+                if (equipment.ownershipDuration != null)
+                  _buildDetailRow(
+                    context,
+                    context.l10n.equipment_detail_ownedForLabel,
+                    equipmentOwnedForText(
+                      context.l10n,
+                      equipment.ownershipDuration!,
+                    ),
+                  ),
+              ],
             ],
           ),
         ),
