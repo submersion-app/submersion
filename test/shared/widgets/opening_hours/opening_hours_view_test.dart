@@ -70,4 +70,24 @@ void main() {
 
     expect(find.text('Closed for the season, opens Apr 1'), findsOneWidget);
   });
+
+  testWidgets('a week with every day closed names no next opening', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      OpeningHours(
+        schedules: [
+          OpeningSchedule(
+            days: {for (var d = 1; d <= 7; d++) d: const DayHours.closed()},
+          ),
+        ],
+      ),
+    );
+
+    final status = tester.widget<Text>(
+      find.byKey(const ValueKey('opening_hours_status')),
+    );
+    expect(status.data, 'Closed');
+  });
 }
