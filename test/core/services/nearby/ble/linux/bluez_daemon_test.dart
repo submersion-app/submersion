@@ -92,6 +92,49 @@ void main() {
     expect(await daemonOn(fake).adapter(), isNull);
   });
 
+  test('the adapter in use stays in use while the daemon lists it, also when '
+      'a newer one is listed first', () async {
+    final fake = await FakeBluez.start();
+    // Long enough for a loaded machine to answer the calls that are.
+    final daemon = daemonOn(fake, timeout: const Duration(seconds: 1));
+    Future<String?> inUse() async =>
+        (await daemon.adapter())?.path.value.split('/').last;
+    expect(await inUse(), 'hci0');
+
+    await fake.plugSecondAdapter();
+    expect(await inUse(), 'hci0');
+
+    fake.silent = true;
+    await expectLater(
+      daemon.registerApplication((await daemon.adapter())!, _application()),
+      throwsA(isA<TimeoutException>()),
+    );
+    fake.silent = false;
+    expect(await inUse(), 'hci0', reason: 'the daemon did not go away');
+
+    await fake.unplugAdapter();
+    expect(await inUse(), 'hci1');
+  });
+
+  test('a stopped daemon is started by the first ask, and left stopped once '
+      'it was seen running', () async {
+    final fake = await FakeBluez.start();
+    final daemon = daemonOn(fake);
+    await fake.stopDaemon();
+    fake.activatable = true;
+    expect(await daemon.adapter(), isNotNull);
+
+    await fake.stopDaemon();
+    await expectLater(
+      daemon.adapter(),
+      throwsA(isA<DBusServiceUnknownException>()),
+    );
+    expect(fake.isRunning, isFalse);
+
+    await fake.startDaemon();
+    expect(await daemon.adapter(), isNotNull);
+  });
+
   test('registering hands the daemon the whole tree, and unregistering '
       'withdraws it', () async {
     final fake = await FakeBluez.start();

@@ -37,8 +37,9 @@ final nearbyCarrierProvider = Provider<NearbyCarrier>((ref) {
     // The plugin's own answer elsewhere: on Linux it says no.
     canAdvertise: bluez == null ? null : true,
     sharedConnection: bluez != null,
-    readAvailability: bluez?.read,
-    availabilityUpdates: bluez?.updates,
+    readAvailability: bluez?.readAvailability,
+    availabilityUpdates: bluez?.availabilityUpdates,
+    stopScan: bluez?.stopScan,
   );
   ref.onDispose(carrier.dispose);
   return carrier;

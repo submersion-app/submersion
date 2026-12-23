@@ -25,7 +25,10 @@ import '../../../../../support/nearby_link_harness.dart';
 /// adapter it found first, so it neither changes its answer nor reports
 /// anything again.
 class _StaleCentral extends FakeAppleCentral {
-  _StaleCentral() : super(serviceUuid: nearbyServiceUuid);
+  _StaleCentral(this._fake) : super(serviceUuid: nearbyServiceUuid);
+
+  final FakeBluez _fake;
+  bool _scanning = false;
 
   @override
   Future<AvailabilityState> getBluetoothAvailabilityState() async =>
@@ -35,10 +38,14 @@ class _StaleCentral extends FakeAppleCentral {
   Future<void> startScan({
     ScanFilter? scanFilter,
     PlatformConfig? platformConfig,
-  }) async {}
+  }) async => _scanning = true;
 
+  /// An ordinary call to the daemon, made for as long as the plugin has not
+  /// heard that the scan ended, and it hears nothing from a daemon that died.
   @override
-  Future<void> stopScan() async {}
+  Future<void> stopScan() async {
+    if (_scanning) await _fake.activate();
+  }
 }
 
 /// Bluetooth going away and coming back while the app stays open, through
@@ -51,7 +58,9 @@ void main() {
   setUp(() async => fake = await FakeBluez.start());
 
   /// An open app on the pairing page, once it is being advertised.
-  Future<void> openApp({Duration timeout = const Duration(seconds: 8)}) async {
+  Future<NearbyLinkManager> openApp({
+    Duration timeout = const Duration(seconds: 8),
+  }) async {
     final platform = BluezPeripheralPlatform(
       daemon: BluezDaemon(openBus: fake.openBus, timeout: timeout),
     );
@@ -61,15 +70,16 @@ void main() {
         UniversalBlePeripheralUnsupported(),
       ),
     );
-    useFakeBleRadio(central: _StaleCentral());
+    useFakeBleRadio(central: _StaleCentral(fake));
 
-    final bluetooth = bluezAvailability(platform);
+    final bluetooth = linuxBluetooth(platform);
     final carrier = BleNearbyCarrier(
       canAdvertise: true,
       needsPermission: false,
       sharedConnection: true,
-      readAvailability: bluetooth.read,
-      availabilityUpdates: bluetooth.updates,
+      readAvailability: bluetooth.readAvailability,
+      availabilityUpdates: bluetooth.availabilityUpdates,
+      stopScan: bluetooth.stopScan,
     );
     addTearDown(carrier.dispose);
 
@@ -96,6 +106,20 @@ void main() {
     await manager.setForeground(true);
     await manager.enterPairingMode();
     expect(fake.advertisement, isNotNull);
+    return manager;
+  }
+
+  /// Runs [change] and returns once the app has dealt with it, which takes it
+  /// at least [calls] to the daemon.
+  Future<void> settled(
+    NearbyLinkManager manager,
+    Future<void> Function() change, {
+    required int calls,
+  }) async {
+    final before = fake.asked;
+    await change();
+    await waitUntil(() async => fake.asked >= before + calls);
+    await manager.refresh();
   }
 
   Future<void> isFoundAgain() async {
@@ -136,6 +160,33 @@ void main() {
     await pumpEventQueue();
     expect(fake.advertisement, isNull);
     await fake.setPowered(true);
+    await isFoundAgain();
+  });
+
+  test('after Bluetooth was switched off and on with a second adapter '
+      'plugged in, which changes nothing by itself', () async {
+    final manager = await openApp();
+    await settled(
+      manager,
+      () => fake.plugSecondAdapter(powered: false),
+      calls: 2,
+    );
+    expect(fake.advertisement, isNotNull);
+
+    await settled(manager, () => fake.setPowered(false), calls: 1);
+    expect(fake.advertisement, isNull);
+    await fake.setPowered(true);
+    await isFoundAgain();
+  });
+
+  test('after the daemon was stopped and started by someone else: this app '
+      'leaves it stopped', () async {
+    final manager = await openApp();
+    fake.activatable = true;
+    await settled(manager, fake.stopDaemon, calls: 1);
+    expect(fake.isRunning, isFalse);
+
+    await fake.startDaemon();
     await isFoundAgain();
   });
 

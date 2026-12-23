@@ -104,6 +104,12 @@ class BluezDaemon {
     'org.freedesktop.DBus.Error.UnknownObject',
   };
 
+  /// Of those, the bus saying that the daemon does not run.
+  static const _notRunning = {
+    'org.freedesktop.DBus.Error.ServiceUnknown',
+    'org.freedesktop.DBus.Error.NameHasNoOwner',
+  };
+
   final DBusClient Function() _openBus;
 
   /// How long one call may take. The plugin gives a whole command 10 s.
@@ -113,26 +119,48 @@ class BluezDaemon {
   /// that found out returns its error.
   final _events = StreamController<BluezEvent>.broadcast(sync: true);
   _Bus? _bus;
+
+  /// The adapter in use.
   DBusObjectPath? _adapterPath;
+
+  /// The daemon ran at some time since the app started.
+  bool _wasRunning = false;
+  bool _isStopped = false;
 
   Stream<BluezEvent> get events => _events.stream;
 
-  /// The first adapter the daemon lists, the one the plugin scans with, or
-  /// null without one.
+  /// The daemon was not running when last heard of. The bus starts it for
+  /// any ordinary call, so whoever stopped it wants none.
+  bool get isStopped => _isStopped;
+
+  /// The adapter in use for as long as the daemon lists it, else the first
+  /// one listed, or null without one. The plugin keeps to its first too,
+  /// and the daemon lists an adapter plugged in later before the others.
+  ///
+  /// Starts a daemon that is not running, but only until it was seen to run.
   Future<BluezAdapter?> adapter() => _onBus((bus) async {
-    final objects = await bus.objects.getManagedObjects();
-    for (final MapEntry(key: path, value: interfaces) in objects.entries) {
-      final properties = interfaces[_adapterInterface];
-      if (properties == null) continue;
-      _adapterPath = path;
-      return BluezAdapter(
-        path: path,
-        powered: _isTrue(properties['Powered']),
-        canHost: interfaces.containsKey(_gattManagerInterface),
-        canAdvertise: interfaces.containsKey(_advertisingManagerInterface),
-      );
+    final Map<DBusObjectPath, Map<String, Map<String, DBusValue>>> objects;
+    try {
+      objects = await bus.managedObjects(mayStart: !_wasRunning);
+    } on DBusMethodResponseException catch (e) {
+      if (_notRunning.contains(e.errorName)) _isStopped = true;
+      rethrow;
     }
-    return null;
+    _wasRunning = true;
+    _isStopped = false;
+    final adapters = {
+      for (final MapEntry(key: path, value: interfaces) in objects.entries)
+        if (interfaces[_adapterInterface] case final properties?)
+          path: BluezAdapter(
+            path: path,
+            powered: _isTrue(properties['Powered']),
+            canHost: interfaces.containsKey(_gattManagerInterface),
+            canAdvertise: interfaces.containsKey(_advertisingManagerInterface),
+          ),
+    };
+    final adapter = adapters[_adapterPath] ?? adapters.values.firstOrNull;
+    _adapterPath = adapter?.path;
+    return adapter;
   });
 
   /// Exports [app] and has the daemon host it. An application is registered
@@ -204,6 +232,7 @@ class BluezDaemon {
           name: method,
           values: [objects.first.path, DBusDict.stringVariant(const {})],
           replySignature: DBusSignature.empty,
+          noAutoStart: true,
         );
       });
     } on DBusMethodResponseException catch (e) {
@@ -232,6 +261,7 @@ class BluezDaemon {
           name: method,
           values: [objects.first.path],
           replySignature: DBusSignature.empty,
+          noAutoStart: true,
         ),
       );
     } catch (_) {}
@@ -269,13 +299,16 @@ class BluezDaemon {
     _openBus(),
     onSignal: _onSignal,
     onDaemon: ({required lost, required returned}) {
+      _isStopped = !returned;
+      if (returned) _wasRunning = true;
       if (lost) _onLost();
       if (returned) _emit(const BluezReturned());
     },
   );
 
   void _onLost({bool byFailedCall = false}) {
-    _adapterPath = null;
+    // After a failed call the adapter is still there, as far as is known.
+    if (!byFailedCall) _adapterPath = null;
     _emit(BluezLost(byFailedCall: byFailedCall));
   }
 
@@ -378,6 +411,28 @@ class _Bus {
     path: DBusObjectPath('/'),
   );
   late final Future<void> ready;
+
+  /// Everything the daemon has. The bus package's own way to ask cannot
+  /// leave a stopped daemon stopped.
+  Future<Map<DBusObjectPath, Map<String, Map<String, DBusValue>>>>
+  managedObjects({required bool mayStart}) async {
+    final answer = await objects.callMethod(
+      'org.freedesktop.DBus.ObjectManager',
+      'GetManagedObjects',
+      const [],
+      replySignature: DBusSignature('a{oa{sa{sv}}}'),
+      noAutoStart: !mayStart,
+    );
+    return {
+      for (final MapEntry(key: path, value: interfaces)
+          in answer.returnValues.single.asDict().entries)
+        path.asObjectPath(): {
+          for (final MapEntry(key: name, value: properties)
+              in interfaces.asDict().entries)
+            name.asString(): properties.asStringVariantDict(),
+        },
+    };
+  }
 
   /// The bus itself answered, whatever the daemon does.
   bool isListening = false;

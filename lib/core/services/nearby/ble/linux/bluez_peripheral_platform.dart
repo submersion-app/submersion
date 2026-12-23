@@ -77,6 +77,9 @@ class BluezPeripheralPlatform extends UniversalBlePeripheralPlatform
         _ => AvailabilityState.unsupported,
       };
 
+  /// The daemon was stopped, and any ordinary call would start it again.
+  bool get isDaemonStopped => _daemon.isStopped;
+
   void _reportAvailability(AvailabilityState state) {
     if (!_availability.isClosed) _availability.add(state);
   }

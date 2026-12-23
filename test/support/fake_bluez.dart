@@ -26,6 +26,7 @@ class FakeBluez {
   }) : _powered = powered;
 
   static const _adapterPath = '/org/bluez/hci0';
+  static const _secondPath = '/org/bluez/hci1';
 
   static Future<FakeBluez> start({
     bool powered = true,
@@ -43,6 +44,7 @@ class FakeBluez {
       advertisingManager: advertisingManager,
     );
     addTearDown(() async {
+      fake.activatable = false;
       await fake.stopDaemon();
       await server.close();
     });
@@ -61,11 +63,18 @@ class FakeBluez {
   /// The daemon takes calls and never answers.
   bool silent = false;
 
+  /// The bus starts a stopped daemon for a call that does not say otherwise,
+  /// as systemd has it do on a real computer.
+  bool activatable = false;
+
   /// Bluetooth is switched off while the next advertisement is asked for.
   bool powerOffAtNextAdvertisement = false;
 
   /// How often the app opened the bus.
   int opened = 0;
+
+  /// How often the app called the daemon, running or not.
+  int asked = 0;
   int applicationRegistrations = 0;
   int advertisementRegistrations = 0;
 
@@ -75,6 +84,7 @@ class FakeBluez {
   bool _powered;
   DBusClient? _daemon;
   _AdapterObject? _adapter;
+  _AdapterObject? _secondAdapter;
   final _devices = <String, _DeviceObject>{};
   StreamSubscription<void>? _names;
   final _values = <StreamSubscription<void>>[];
@@ -102,7 +112,7 @@ class FakeBluez {
   /// id on macOS, and its server does not check the one it is given.
   DBusClient openBus() {
     opened++;
-    return _client();
+    return _AppBus(this);
   }
 
   DBusClient _client() => DBusClient(
@@ -111,11 +121,22 @@ class FakeBluez {
     authClient: DBusAuthClient(uid: '0'),
   );
 
+  bool get isRunning => _daemon != null;
+
+  /// What the bus does for an ordinary call to the daemon, by this app or by
+  /// the plugin.
+  Future<void> activate() async {
+    if (activatable && !isRunning) await startDaemon();
+  }
+
   Future<void> startDaemon() async {
     final daemon = _daemon = _client();
     await daemon.registerObject(
       DBusObject(DBusObjectPath('/'), isObjectManager: true),
     );
+    // The bus package lists objects in the order their paths were first
+    // used, and the real daemon lists the newest adapter first.
+    await daemon.registerObject(DBusObject(DBusObjectPath('$_secondPath/_')));
     await plugAdapter();
     await daemon.requestName('org.bluez');
     // A client that goes away takes what it registered with it.
@@ -137,7 +158,11 @@ class FakeBluez {
   }
 
   Future<void> plugAdapter() async {
-    final adapter = _adapter = _AdapterObject(this);
+    final adapter = _adapter = _AdapterObject(
+      this,
+      path: _adapterPath,
+      powered: _powered,
+    );
     await _daemon!.registerObject(adapter);
   }
 
@@ -150,16 +175,26 @@ class FakeBluez {
     await _daemon!.unregisterObject(_adapter!);
   }
 
+  /// Another adapter, which the daemon lists before the first.
+  Future<void> plugSecondAdapter({bool powered = true}) async {
+    final adapter = _secondAdapter = _AdapterObject(
+      this,
+      path: _secondPath,
+      powered: powered,
+    );
+    await _daemon!.registerObject(adapter);
+  }
+
+  Future<void> setSecondPowered(bool powered) =>
+      _secondAdapter!.setPowered(powered);
+
   /// Powering off takes the advertisement off the air but, like the real
   /// daemon, keeps its registration: asking again is `AlreadyExists` until
   /// the app withdraws it.
   Future<void> setPowered(bool powered) async {
     _powered = powered;
     if (!powered) _onAir = null;
-    await _adapter!.emitPropertiesChanged(
-      'org.bluez.Adapter1',
-      changedProperties: {'Powered': DBusBoolean(powered)},
-    );
+    await _adapter!.setPowered(powered);
   }
 
   Future<void> connect(String id) async {
@@ -317,14 +352,66 @@ class FakeBluez {
       DBusMethodErrorResponse('org.bluez.Error.DoesNotExist');
 }
 
-class _AdapterObject extends DBusObject {
-  _AdapterObject(this._fake) : super(DBusObjectPath(FakeBluez._adapterPath));
+/// The app's side of the bus.
+class _AppBus extends DBusClient {
+  _AppBus(this._fake)
+    : super(
+        _fake._address,
+        introspectable: false,
+        authClient: DBusAuthClient(uid: '0'),
+      );
 
   final FakeBluez _fake;
 
   @override
+  Future<DBusMethodSuccessResponse> callMethod({
+    String? destination,
+    required DBusObjectPath path,
+    String? interface,
+    required String name,
+    Iterable<DBusValue> values = const [],
+    DBusSignature? replySignature,
+    bool noReplyExpected = false,
+    bool noAutoStart = false,
+    bool allowInteractiveAuthorization = false,
+  }) async {
+    if (destination == 'org.bluez') {
+      _fake.asked++;
+      if (!noAutoStart) await _fake.activate();
+    }
+    return super.callMethod(
+      destination: destination,
+      path: path,
+      interface: interface,
+      name: name,
+      values: values,
+      replySignature: replySignature,
+      noReplyExpected: noReplyExpected,
+      noAutoStart: noAutoStart,
+      allowInteractiveAuthorization: allowInteractiveAuthorization,
+    );
+  }
+}
+
+class _AdapterObject extends DBusObject {
+  _AdapterObject(this._fake, {required String path, required bool powered})
+    : _powered = powered,
+      super(DBusObjectPath(path));
+
+  final FakeBluez _fake;
+  bool _powered;
+
+  Future<void> setPowered(bool powered) {
+    _powered = powered;
+    return emitPropertiesChanged(
+      'org.bluez.Adapter1',
+      changedProperties: {'Powered': DBusBoolean(powered)},
+    );
+  }
+
+  @override
   Map<String, Map<String, DBusValue>> get interfacesAndProperties => {
-    'org.bluez.Adapter1': {'Powered': DBusBoolean(_fake._powered)},
+    'org.bluez.Adapter1': {'Powered': DBusBoolean(_powered)},
     if (_fake.gattManager) _gattManager: const {},
     if (_fake.advertisingManager) _advertisingManager: const {},
   };

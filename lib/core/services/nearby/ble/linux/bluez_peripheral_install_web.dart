@@ -1,4 +1,4 @@
-import 'package:submersion/core/services/nearby/ble/linux/bluez_availability.dart';
+import 'package:submersion/core/services/nearby/ble/linux/linux_bluetooth.dart';
 
 /// A browser cannot advertise.
-BleAvailabilitySource? installBluezPeripheral() => null;
+LinuxBluetooth? installBluezPeripheral() => null;

@@ -36,18 +36,21 @@ class BleNearbyCarrier implements NearbyCarrier {
     bool? needsPermission,
     Future<AvailabilityState> Function()? readAvailability,
     Stream<AvailabilityState> Function()? availabilityUpdates,
+    Future<void> Function()? stopScan,
   }) : _canAdvertise = canAdvertise ?? BleCapabilities.supportsPeripheralApi,
        _needsPermission =
            needsPermission ?? BleCapabilities.requiresRuntimePermission,
        _readAvailability =
            readAvailability ?? UniversalBle.getBluetoothAvailabilityState,
        _availabilityUpdates =
-           availabilityUpdates ?? (() => UniversalBle.availabilityStream);
+           availabilityUpdates ?? (() => UniversalBle.availabilityStream),
+       _stopScan = stopScan ?? UniversalBle.stopScan;
 
   final bool _canAdvertise;
   final bool _needsPermission;
   final Future<AvailabilityState> Function() _readAvailability;
   final Stream<AvailabilityState> Function() _availabilityUpdates;
+  final Future<void> Function() _stopScan;
 
   /// How often, and how long, hosting asks whether the peripheral manager
   /// has reached its first state.
@@ -213,7 +216,7 @@ class BleNearbyCarrier implements NearbyCarrier {
     await _scanSub?.cancel();
     _scanSub = null;
     try {
-      await UniversalBle.stopScan();
+      await _stopScan();
     } on Object catch (e) {
       _log.info('Stopping the nearby scan failed: $e');
     }

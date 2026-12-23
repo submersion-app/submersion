@@ -77,6 +77,8 @@ Facts the design depends on, checked against BlueZ's source and docs:
 | `StartNotify` and `StopNotify` name no device | A link opens on the first write, never on a subscription |
 | A `Value` change goes to every subscriber | The doorbell may ring for a device with nothing waiting; it reads an empty outbox and stops |
 | `Device1.Disconnect` ends the whole connection, both directions | The shared-connection rule below |
+| The adapter plugged in last is listed first | The adapter in use is kept, not taken afresh from the list |
+| The bus starts a stopped daemon for any call not marked otherwise | Our calls are marked, or stopping Bluetooth would be undone |
 
 ## Design
 
@@ -93,7 +95,8 @@ it. It opens its bus connection on first use. `BleNearbyCarrier.canAdvertise`
 is then true on Linux.
 
 - **Adapter.** The first adapter the daemon lists, which is the one the
-  plugin scans with.
+  plugin scans with, and from then on that one for as long as it is listed.
+  Another adapter plugged in later changes nothing.
 - **`getAvailabilityState`.** `ready` when that adapter is powered,
   `bluetoothOff` when it is not, `unsupported` when there is none. Never
   `unknown`, which the carrier would wait out.
@@ -127,6 +130,9 @@ is then true on Linux.
   backend reports the daemon or an adapter returning as a change, and the link's
   usual refresh then hosts and advertises again. A call that fails is not
   reported as a change, or that refresh would run for ever.
+- **A daemon that was stopped** stays stopped. Only the first ask since the app
+  started may start it. After that, neither the backend's own calls nor the
+  plugin's request to end a scan reach a daemon that is not running.
 
 ### 2. One connection, two links
 
