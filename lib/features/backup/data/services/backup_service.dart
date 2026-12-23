@@ -1904,7 +1904,7 @@ class BackupService {
   /// this way costs reclaimable space, never someone's only copy.
   Future<String> _generateFilename() async {
     final dateFormat = DateFormat('yyyy-MM-dd_HHmmss');
-    final timestamp = dateFormat.format(DateTime.now());
+    final timestamp = dateFormat.format(nextBackupNameTime(DateTime.now()));
     final unattributed = 'submersion_backup_$timestamp.db';
     try {
       final deviceId = await _syncRepository.getDeviceId();
