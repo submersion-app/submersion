@@ -81,10 +81,19 @@ class ProblemReportStore {
     } on Object catch (e) {
       // Damaged text must not keep the diver from reporting a problem.
       _logger.warning('Problem report file is unreadable', error: e);
-      await _storage.setAside();
+      try {
+        await _storage.setAside();
+      } on Object catch (e) {
+        _logger.warning('It could not be set aside either', error: e);
+      }
     }
     final fresh = ProblemReportData(installationId: const Uuid().v4());
-    await save(fresh);
+    try {
+      await save(fresh);
+    } on Object catch (e) {
+      // A full disk is one of the problems worth reporting.
+      _logger.warning('Problem report file could not be written', error: e);
+    }
     return fresh;
   }
 

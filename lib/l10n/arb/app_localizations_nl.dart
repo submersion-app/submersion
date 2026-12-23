@@ -74882,4 +74882,228 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'VS';
+
+  @override
+  String get problemReport_title => 'Een probleem melden';
+
+  @override
+  String get problemReport_kindBug => 'Fout';
+
+  @override
+  String get problemReport_kindChange => 'Wijzigingsverzoek';
+
+  @override
+  String get problemReport_fieldTitle => 'Titel van de melding';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Voorbeeld: de dieptegrafiek is leeg na een import';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'Wat is er gebeurd';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'Wat zou je willen';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Schrijf in je eigen taal. Je tekst wordt gepubliceerd zoals je hem schrijft.';
+
+  @override
+  String get problemReport_stepsTitle => 'Stappen om het na te doen';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Stap $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Stap toevoegen';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Stap $number verwijderen';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'Wat had je verwacht';
+
+  @override
+  String get problemReport_fieldGithub => 'GitHub-gebruikersnaam (optioneel)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Staat in de melding, zodat GitHub je over reacties informeert.';
+
+  @override
+  String get problemReport_errorRequired => 'Vul dit veld in';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Te lang. De limiet is $limit tekens.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'GitHub-gebruikersnamen bestaan alleen uit letters, cijfers en koppeltekens';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'GitHub kent geen gebruiker met deze naam. Ga terug om hem te verbeteren of laat hem leeg.';
+
+  @override
+  String get problemReport_draftSaved => 'Concept opgeslagen op dit apparaat';
+
+  @override
+  String get problemReport_draftExists => 'Concept opgeslagen';
+
+  @override
+  String get problemReport_useGithub => 'In plaats daarvan GitHub openen';
+
+  @override
+  String get problemReport_discard => 'Concept weggooien';
+
+  @override
+  String get problemReport_discardTitle => 'Dit concept weggooien?';
+
+  @override
+  String get problemReport_discardBody =>
+      'Wat je hebt geschreven, wordt verwijderd.';
+
+  @override
+  String get problemReport_preview => 'Voorbeeld';
+
+  @override
+  String get problemReport_publicTitle => 'Openbaar op GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Iedereen kan dit lezen. Het wordt een nieuwe melding, of een reactie als je een bestaande kiest.';
+
+  @override
+  String get problemReport_privateTitle => 'Niet openbaar';
+
+  @override
+  String get problemReport_privateNote =>
+      'Een willekeurige ID van deze installatie en een onherkenbare vorm van je IP-adres, om misbruik te beperken. Het IP-adres wordt binnen 24 uur verwijderd.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Privacybeleid';
+
+  @override
+  String get problemReport_ageNote =>
+      'In sommige landen heb je toestemming van een ouder nodig als je jonger bent dan 13 tot 16 jaar.';
+
+  @override
+  String get problemReport_consent =>
+      'Ik ga akkoord met publicatie van deze melding';
+
+  @override
+  String get problemReport_consentNeeded =>
+      'Vink dit vakje aan voordat je verzendt';
+
+  @override
+  String get problemReport_send => 'Melding verzenden';
+
+  @override
+  String get problemReport_sending => 'Melding wordt verzonden';
+
+  @override
+  String get problemReport_similarTitle => 'Al gemeld?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Er is nog niets gepubliceerd. Is een hiervan jouw probleem, dan wordt je melding daar als reactie toegevoegd.';
+
+  @override
+  String get problemReport_similarOpen => 'Openen';
+
+  @override
+  String get problemReport_similarMine => 'Dit is mijn probleem';
+
+  @override
+  String get problemReport_sendAsNew => 'Als nieuwe melding verzenden';
+
+  @override
+  String get problemReport_failInvalid =>
+      'De melding is niet geaccepteerd. Ga terug en controleer je tekst.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Te veel meldingen voor vandaag. Je concept blijft bewaard, je kunt het morgen verzenden.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Meldingen van deze installatie worden niet meer geaccepteerd.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'Deze versie van de app kan geen meldingen meer verzenden. Werk de app bij en probeer het opnieuw. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'Die melding is intussen gesloten. Kies een andere of verzend een nieuwe melding.';
+
+  @override
+  String get problemReport_failGithub =>
+      'GitHub is nu niet bereikbaar. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_failOffline =>
+      'De melding kon niet worden verzonden. Controleer je verbinding. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Er ging iets mis bij het verzenden. Je concept blijft bewaard.';
+
+  @override
+  String get problemReport_sentTitle => 'Melding verzonden';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'Hij staat openbaar op GitHub als nummer $number. Je vindt hem terug onder Mijn meldingen.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'Hij is op GitHub toegevoegd aan nummer $number. Je vindt hem terug onder Mijn meldingen.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Openen op GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'Link gekopieerd';
+
+  @override
+  String get problemReport_done => 'Klaar';
+
+  @override
+  String get problemReport_myReports => 'Mijn meldingen';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'Je hebt vanaf dit apparaat nog geen melding verzonden.';
+
+  @override
+  String get problemReport_stateOpen => 'Lopend';
+
+  @override
+  String get problemReport_stateClosed => 'Gesloten';
+
+  @override
+  String get problemReport_statusStale =>
+      'De huidige status kon niet worden geladen. Dit is de laatst bekende.';
+
+  @override
+  String get problemReport_removeTitle => 'Deze melding verwijderen?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'Hij verdwijnt uit je lijst en je kunt de status hier niet meer bekijken. De openbare tekst blijft op GitHub; schrijf naar $email om die te laten verwijderen. Om misbruik tegen te gaan, blijft de koppeling tussen de melding en deze installatie nog maximaal 30 dagen bewaard.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'De melding kon niet worden verwijderd. Probeer het opnieuw als je online bent.';
 }

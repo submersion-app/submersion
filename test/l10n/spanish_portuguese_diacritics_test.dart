@@ -92,6 +92,9 @@ void main() {
           'startup_migrating_progress',
           'backup_operation_upgrading',
           'connections_reach_steps',
+          'problemReport_stepLabel',
+          'problemReport_stepAdd',
+          'problemReport_stepRemove',
         },
       ),
       'reemplazo': _Homograph(

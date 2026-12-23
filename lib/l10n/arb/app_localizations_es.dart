@@ -75369,4 +75369,228 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'EE. UU.';
+
+  @override
+  String get problemReport_title => 'Informar de un problema';
+
+  @override
+  String get problemReport_kindBug => 'Error';
+
+  @override
+  String get problemReport_kindChange => 'Petición de cambio';
+
+  @override
+  String get problemReport_fieldTitle => 'Título';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Ejemplo: El gráfico de profundidad está vacío tras importar';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'Qué ha ocurrido';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'Qué te gustaría';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Escribe en tu idioma. Tu texto se publica tal como lo escribes.';
+
+  @override
+  String get problemReport_stepsTitle => 'Pasos para reproducirlo';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Paso $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Añadir paso';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Quitar el paso $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'Qué esperabas';
+
+  @override
+  String get problemReport_fieldGithub => 'Usuario de GitHub (opcional)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Aparece en el informe para que GitHub te avise de las respuestas.';
+
+  @override
+  String get problemReport_errorRequired => 'Rellena este campo';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Demasiado largo. El límite es de $limit caracteres.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'Los usuarios de GitHub solo tienen letras, números y guiones';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'GitHub no tiene ningún usuario con este nombre. Vuelve atrás para corregirlo o déjalo vacío.';
+
+  @override
+  String get problemReport_draftSaved =>
+      'Borrador guardado en este dispositivo';
+
+  @override
+  String get problemReport_draftExists => 'Borrador guardado';
+
+  @override
+  String get problemReport_useGithub => 'Abrir GitHub en su lugar';
+
+  @override
+  String get problemReport_discard => 'Descartar borrador';
+
+  @override
+  String get problemReport_discardTitle => '¿Descartar este borrador?';
+
+  @override
+  String get problemReport_discardBody => 'Se eliminará lo que has escrito.';
+
+  @override
+  String get problemReport_preview => 'Vista previa';
+
+  @override
+  String get problemReport_publicTitle => 'Público en GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Cualquiera puede leerlo. Será una incidencia nueva, o un comentario si eliges una existente.';
+
+  @override
+  String get problemReport_privateTitle => 'No público';
+
+  @override
+  String get problemReport_privateNote =>
+      'Un ID aleatorio de esta instalación y una forma cifrada de tu dirección IP, para limitar los abusos. La dirección IP se elimina en un plazo de 24 horas.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Política de privacidad';
+
+  @override
+  String get problemReport_ageNote =>
+      'En algunos países necesitas el consentimiento de tus padres para enviarlo si tienes menos de 13 a 16 años.';
+
+  @override
+  String get problemReport_consent =>
+      'Doy mi consentimiento para publicar este informe';
+
+  @override
+  String get problemReport_consentNeeded =>
+      'Marca esta casilla antes de enviar';
+
+  @override
+  String get problemReport_send => 'Enviar informe';
+
+  @override
+  String get problemReport_sending => 'Enviando informe';
+
+  @override
+  String get problemReport_similarTitle => '¿Ya se ha informado?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Aún no se ha publicado nada. Si alguno de estos es tu problema, tu informe se añade como comentario.';
+
+  @override
+  String get problemReport_similarOpen => 'Abrir';
+
+  @override
+  String get problemReport_similarMine => 'Este es mi problema';
+
+  @override
+  String get problemReport_sendAsNew => 'Enviar como informe nuevo';
+
+  @override
+  String get problemReport_failInvalid =>
+      'No se ha aceptado el informe. Vuelve atrás y revisa el texto.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Demasiados informes por hoy. Tu borrador se conserva y puedes enviarlo mañana.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Ya no se aceptan informes de esta instalación.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'Esta versión de la app ya no puede enviar informes. Actualiza la app e inténtalo de nuevo. Tu borrador se conserva.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'Esa incidencia se ha cerrado mientras tanto. Elige otra o envía un informe nuevo.';
+
+  @override
+  String get problemReport_failGithub =>
+      'No se puede acceder a GitHub en este momento. Tu borrador se conserva.';
+
+  @override
+  String get problemReport_failOffline =>
+      'No se ha podido enviar el informe. Comprueba tu conexión. Tu borrador se conserva.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Algo ha fallado al enviar. Tu borrador se conserva.';
+
+  @override
+  String get problemReport_sentTitle => 'Informe enviado';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'Es público en GitHub con el número $number. Puedes encontrarlo en Mis informes.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'Se ha añadido a la incidencia número $number en GitHub. Puedes encontrarlo en Mis informes.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Abrir en GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'Enlace copiado';
+
+  @override
+  String get problemReport_done => 'Listo';
+
+  @override
+  String get problemReport_myReports => 'Mis informes';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'Aún no has enviado ningún informe desde este dispositivo.';
+
+  @override
+  String get problemReport_stateOpen => 'Abierto';
+
+  @override
+  String get problemReport_stateClosed => 'Cerrado';
+
+  @override
+  String get problemReport_statusStale =>
+      'No se ha podido cargar el estado actual. Este es el último conocido.';
+
+  @override
+  String get problemReport_removeTitle => '¿Quitar este informe?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'Desaparece de tu lista y ya no podrás ver su estado aquí. El texto público permanece en GitHub; para que se elimine, escribe a $email. Para evitar abusos, la relación entre la incidencia y esta instalación se conserva hasta 30 días más.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'No se ha podido quitar el informe. Inténtalo de nuevo cuando tengas conexión.';
 }

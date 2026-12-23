@@ -73792,4 +73792,222 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'ארה״ב';
+
+  @override
+  String get problemReport_title => 'דיווח על בעיה';
+
+  @override
+  String get problemReport_kindBug => 'באג';
+
+  @override
+  String get problemReport_kindChange => 'בקשת שינוי';
+
+  @override
+  String get problemReport_fieldTitle => 'כותרת';
+
+  @override
+  String get problemReport_hintTitle => 'דוגמה: גרף העומק ריק אחרי ייבוא';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'מה קרה';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'מה היית רוצה';
+
+  @override
+  String get problemReport_hintDescription =>
+      'אפשר לכתוב בשפה שלך. הטקסט מתפרסם כפי שנכתב.';
+
+  @override
+  String get problemReport_stepsTitle => 'שלבים לשחזור';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'שלב $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'הוספת שלב';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'הסרת שלב $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'למה ציפית';
+
+  @override
+  String get problemReport_fieldGithub => 'שם משתמש ב-GitHub (לא חובה)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'מופיע בדיווח, כדי ש-GitHub יודיע לך על תגובות.';
+
+  @override
+  String get problemReport_errorRequired => 'יש למלא את השדה';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'ארוך מדי. המגבלה היא $limit תווים.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'שמות משתמש ב-GitHub כוללים רק אותיות, ספרות ומקפים';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'אין ב-GitHub משתמש בשם הזה. אפשר לחזור ולתקן או להשאיר ריק.';
+
+  @override
+  String get problemReport_draftSaved => 'הטיוטה נשמרה במכשיר הזה';
+
+  @override
+  String get problemReport_draftExists => 'יש טיוטה שמורה';
+
+  @override
+  String get problemReport_useGithub => 'פתיחת GitHub במקום';
+
+  @override
+  String get problemReport_discard => 'מחיקת הטיוטה';
+
+  @override
+  String get problemReport_discardTitle => 'למחוק את הטיוטה?';
+
+  @override
+  String get problemReport_discardBody => 'מה שכתבת יימחק.';
+
+  @override
+  String get problemReport_preview => 'תצוגה מקדימה';
+
+  @override
+  String get problemReport_publicTitle => 'גלוי לכולם ב-GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'כל אחד יכול לקרוא את זה. זה יהפוך לפנייה חדשה, או לתגובה אם תיבחר פנייה קיימת.';
+
+  @override
+  String get problemReport_privateTitle => 'לא גלוי לציבור';
+
+  @override
+  String get problemReport_privateNote =>
+      'מזהה אקראי של ההתקנה הזו וצורה מעורבלת של כתובת ה-IP שלך, כדי להגביל שימוש לרעה. כתובת ה-IP נמחקת תוך 24 שעות.';
+
+  @override
+  String get problemReport_privacyPolicy => 'מדיניות הפרטיות';
+
+  @override
+  String get problemReport_ageNote =>
+      'במדינות מסוימות נדרשת הסכמת הורה לשליחה מתחת לגיל 13 עד 16.';
+
+  @override
+  String get problemReport_consent => 'אני מסכים לפרסום הדיווח הזה';
+
+  @override
+  String get problemReport_consentNeeded => 'יש לסמן את התיבה לפני השליחה';
+
+  @override
+  String get problemReport_send => 'שליחת הדיווח';
+
+  @override
+  String get problemReport_sending => 'הדיווח נשלח';
+
+  @override
+  String get problemReport_similarTitle => 'כבר דווח?';
+
+  @override
+  String get problemReport_similarNote =>
+      'עדיין לא פורסם דבר. אם אחת מאלה היא הבעיה שלך, הדיווח יתווסף אליה כתגובה.';
+
+  @override
+  String get problemReport_similarOpen => 'פתיחה';
+
+  @override
+  String get problemReport_similarMine => 'זו הבעיה שלי';
+
+  @override
+  String get problemReport_sendAsNew => 'שליחה כדיווח חדש';
+
+  @override
+  String get problemReport_failInvalid =>
+      'הדיווח לא התקבל. יש לחזור ולבדוק את הטקסט.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'יותר מדי דיווחים להיום. הטיוטה נשמרה ואפשר לשלוח אותה מחר.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'דיווחים מההתקנה הזו אינם מתקבלים יותר.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'גרסה זו של האפליקציה כבר לא יכולה לשלוח דיווחים. יש לעדכן את האפליקציה ולנסות שוב. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'הפנייה הזו נסגרה בינתיים. אפשר לבחור אחרת או לשלוח דיווח חדש.';
+
+  @override
+  String get problemReport_failGithub =>
+      'אין כרגע גישה ל-GitHub. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_failOffline =>
+      'לא ניתן היה לשלוח את הדיווח. יש לבדוק את החיבור. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_failUnexpected => 'משהו השתבש בשליחה. הטיוטה נשמרה.';
+
+  @override
+  String get problemReport_sentTitle => 'הדיווח נשלח בהצלחה';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'הוא גלוי לכולם ב-GitHub כפנייה מספר $number. אפשר למצוא אותו שוב תחת הדיווחים שלי.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'הוא נוסף לפנייה מספר $number ב-GitHub. אפשר למצוא אותו שוב תחת הדיווחים שלי.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'פתיחה ב-GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'הקישור הועתק';
+
+  @override
+  String get problemReport_done => 'סיום';
+
+  @override
+  String get problemReport_myReports => 'הדיווחים שלי';
+
+  @override
+  String get problemReport_myReportsEmpty => 'עדיין לא נשלח דיווח מהמכשיר הזה.';
+
+  @override
+  String get problemReport_stateOpen => 'פתוח';
+
+  @override
+  String get problemReport_stateClosed => 'סגור';
+
+  @override
+  String get problemReport_statusStale =>
+      'לא ניתן היה לטעון את המצב הנוכחי. זהו המצב האחרון הידוע.';
+
+  @override
+  String get problemReport_removeTitle => 'להסיר את הדיווח?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'הוא ייעלם מהרשימה ולא יהיה אפשר לבדוק כאן את מצבו. הטקסט הציבורי נשאר ב-GitHub; כדי להסיר אותו יש לכתוב אל $email. למניעת שימוש לרעה, הקשר בין הפנייה להתקנה הזו נשמר עד 30 ימים נוספים.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'לא ניתן היה להסיר את הדיווח. יש לנסות שוב כשיש חיבור לאינטרנט.';
 }

@@ -75345,4 +75345,228 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'Stati Uniti';
+
+  @override
+  String get problemReport_title => 'Segnala un problema';
+
+  @override
+  String get problemReport_kindBug => 'Errore';
+
+  @override
+  String get problemReport_kindChange => 'Richiesta di modifica';
+
+  @override
+  String get problemReport_fieldTitle => 'Titolo';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Esempio: il grafico della profondità è vuoto dopo un\'importazione';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'Che cosa è successo';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'Che cosa vorresti';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Scrivi nella tua lingua. Il testo viene pubblicato così come lo scrivi.';
+
+  @override
+  String get problemReport_stepsTitle => 'Passaggi per riprodurlo';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Passaggio $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Aggiungi passaggio';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Rimuovi il passaggio $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'Che cosa ti aspettavi';
+
+  @override
+  String get problemReport_fieldGithub => 'Nome utente GitHub (facoltativo)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Compare nella segnalazione, così GitHub ti avvisa delle risposte.';
+
+  @override
+  String get problemReport_errorRequired => 'Compila questo campo';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Troppo lungo. Il limite è di $limit caratteri.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'I nomi utente GitHub contengono solo lettere, cifre e trattini';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'Su GitHub non esiste un utente con questo nome. Torna indietro per correggerlo o lascialo vuoto.';
+
+  @override
+  String get problemReport_draftSaved => 'Bozza salvata su questo dispositivo';
+
+  @override
+  String get problemReport_draftExists => 'Bozza salvata';
+
+  @override
+  String get problemReport_useGithub => 'Apri invece GitHub';
+
+  @override
+  String get problemReport_discard => 'Elimina bozza';
+
+  @override
+  String get problemReport_discardTitle => 'Eliminare questa bozza?';
+
+  @override
+  String get problemReport_discardBody =>
+      'Quello che hai scritto verrà eliminato.';
+
+  @override
+  String get problemReport_preview => 'Anteprima';
+
+  @override
+  String get problemReport_publicTitle => 'Pubblico su GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Chiunque può leggerlo. Diventa una nuova segnalazione, o un commento se ne scegli una esistente.';
+
+  @override
+  String get problemReport_privateTitle => 'Non pubblico';
+
+  @override
+  String get problemReport_privateNote =>
+      'Un ID casuale di questa installazione e una forma offuscata del tuo indirizzo IP, per limitare gli abusi. L\'indirizzo IP viene eliminato entro 24 ore.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Informativa sulla privacy';
+
+  @override
+  String get problemReport_ageNote =>
+      'In alcuni paesi serve il consenso di un genitore per l\'invio se hai meno di 13-16 anni.';
+
+  @override
+  String get problemReport_consent =>
+      'Accetto la pubblicazione di questa segnalazione';
+
+  @override
+  String get problemReport_consentNeeded =>
+      'Spunta questa casella prima di inviare';
+
+  @override
+  String get problemReport_send => 'Invia segnalazione';
+
+  @override
+  String get problemReport_sending => 'Invio della segnalazione in corso';
+
+  @override
+  String get problemReport_similarTitle => 'Già segnalato?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Non è ancora stato pubblicato nulla. Se uno di questi è il tuo problema, la segnalazione viene aggiunta come commento.';
+
+  @override
+  String get problemReport_similarOpen => 'Apri';
+
+  @override
+  String get problemReport_similarMine => 'È il mio problema';
+
+  @override
+  String get problemReport_sendAsNew => 'Invia come nuova segnalazione';
+
+  @override
+  String get problemReport_failInvalid =>
+      'La segnalazione non è stata accettata. Torna indietro e controlla il testo.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Troppe segnalazioni per oggi. La bozza resta salvata e puoi inviarla domani.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Le segnalazioni da questa installazione non sono più accettate.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'Questa versione dell\'app non può più inviare segnalazioni. Aggiorna l\'app e riprova. La bozza resta salvata.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'Quella segnalazione è stata chiusa nel frattempo. Scegline un\'altra o inviane una nuova.';
+
+  @override
+  String get problemReport_failGithub =>
+      'GitHub non è raggiungibile al momento. La bozza resta salvata.';
+
+  @override
+  String get problemReport_failOffline =>
+      'Impossibile inviare la segnalazione. Controlla la connessione. La bozza resta salvata.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Qualcosa è andato storto durante l\'invio. La bozza resta salvata.';
+
+  @override
+  String get problemReport_sentTitle => 'Segnalazione inviata';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'È pubblica su GitHub con il numero $number. La ritrovi in Le mie segnalazioni.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'È stata aggiunta alla segnalazione numero $number su GitHub. La ritrovi in Le mie segnalazioni.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Apri su GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'Link copiato';
+
+  @override
+  String get problemReport_done => 'Fine';
+
+  @override
+  String get problemReport_myReports => 'Le mie segnalazioni';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'Non hai ancora inviato segnalazioni da questo dispositivo.';
+
+  @override
+  String get problemReport_stateOpen => 'Aperta';
+
+  @override
+  String get problemReport_stateClosed => 'Chiusa';
+
+  @override
+  String get problemReport_statusStale =>
+      'Impossibile caricare lo stato attuale. Questo è l\'ultimo noto.';
+
+  @override
+  String get problemReport_removeTitle => 'Rimuovere questa segnalazione?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'Scompare dal tuo elenco e non potrai più vederne lo stato qui. Il testo pubblico resta su GitHub; per farlo rimuovere, scrivi a $email. Per evitare abusi, il legame tra la segnalazione e questa installazione viene conservato fino ad altri 30 giorni.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'Impossibile rimuovere la segnalazione. Riprova quando sei online.';
 }

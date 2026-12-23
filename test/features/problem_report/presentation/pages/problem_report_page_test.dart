@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
+import 'package:submersion/features/problem_report/presentation/pages/problem_report_preview_page.dart';
+import 'package:submersion/features/settings/presentation/about_links.dart';
+
+import '../../support/problem_report_harness.dart';
+
+void main() {
+  Finder field(String label) => find.widgetWithText(TextField, label);
+
+  final draft = ProblemReportDraft.create().copyWith(
+    title: 'Chart is empty',
+    description: 'It stays blank.',
+    steps: ['Import', 'Open the dive'],
+    expected: 'A chart',
+    githubUsername: 'octo-cat',
+  );
+
+  testWidgets('fills in a stored draft', (tester) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    ).pump(tester);
+
+    for (final text in [
+      'Chart is empty',
+      'It stays blank.',
+      'Import',
+      'Open the dive',
+      'A chart',
+      'octo-cat',
+      'Draft saved on this device',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+  });
+
+  testWidgets('says what is missing and stays on the form', (tester) async {
+    await ProblemReportHarness().pump(tester);
+
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fill in this field'), findsNWidgets(2));
+    expect(find.byType(ProblemReportPreviewPage), findsNothing);
+
+    await tester.enterText(field('Title'), 'Chart is empty');
+    await tester.pumpAndSettle();
+    expect(find.text('Fill in this field'), findsOneWidget);
+  });
+
+  testWidgets('opens the preview once the form is complete', (tester) async {
+    final harness = ProblemReportHarness();
+    await harness.pump(tester);
+
+    await tester.enterText(field('Title'), 'Chart is empty');
+    await tester.enterText(field('What happened'), 'It stays blank.');
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProblemReportPreviewPage), findsOneWidget);
+    expect(harness.store.data.draft?.title, 'Chart is empty');
+    expect(harness.relay.sends, isEmpty);
+  });
+
+  testWidgets('a change request hides the bug fields but keeps their text', (
+    tester,
+  ) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    ).pump(tester);
+
+    await tester.tap(find.text('Change request'));
+    await tester.pumpAndSettle();
+    expect(find.text('What would you like'), findsOneWidget);
+    expect(find.text('Steps to reproduce'), findsNothing);
+    expect(find.text('A chart'), findsNothing);
+
+    await tester.tap(find.text('Bug'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open the dive'), findsOneWidget);
+    expect(find.text('A chart'), findsOneWidget);
+  });
+
+  testWidgets('steps can be added and removed', (tester) async {
+    final harness = ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    );
+    await harness.pump(tester);
+
+    await tester.tap(find.text('Add step'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Step 3'), 'Look');
+    await tester.tap(find.byTooltip('Remove step 1'));
+    await tester.pumpAndSettle();
+
+    expect(harness.state(tester).data.draft?.steps, ['Open the dive', 'Look']);
+    expect(field('Step 3'), findsNothing);
+  });
+
+  testWidgets('offers no more than 20 steps', (tester) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(
+        draft: draft.copyWith(steps: [for (var i = 0; i < 20; i++) 'Do $i']),
+      ),
+    ).pump(tester, size: const Size(400, 3000));
+
+    expect(field('Step 20'), findsOneWidget);
+    expect(find.text('Add step'), findsNothing);
+  });
+
+  testWidgets('discards only after asking', (tester) async {
+    final harness = ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    );
+    await harness.pump(tester);
+
+    Future<void> choose(String answer) async {
+      await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Discard draft'));
+      await tester.pumpAndSettle();
+      expect(find.text('Discard this draft?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, answer));
+      await tester.pumpAndSettle();
+    }
+
+    await choose('Cancel');
+    expect(harness.store.data.draft, isNotNull);
+    expect(find.text('Chart is empty'), findsOneWidget);
+
+    await choose('Discard draft');
+    expect(harness.store.data.draft, isNull);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('leaving the page saves at once', (tester) async {
+    final harness = ProblemReportHarness();
+    await harness.pump(tester);
+    await tester.enterText(field('Title'), 'Half a title');
+
+    await tester.tap(find.byType(BackButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(harness.store.data.draft?.title, 'Half a title');
+  });
+
+  testWidgets('going to the background saves at once', (tester) async {
+    final harness = ProblemReportHarness();
+    await harness.pump(tester);
+    await tester.enterText(field('Title'), 'Half a title');
+    expect(harness.store.data.draft, isNull);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+
+    expect(harness.store.data.draft?.title, 'Half a title');
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('offers GitHub instead', (tester) async {
+    final harness = ProblemReportHarness();
+    await harness.pump(tester);
+
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open GitHub instead'));
+    await tester.pumpAndSettle();
+
+    expect(harness.opened.single.toString(), reportIssueUrl);
+  });
+
+  testWidgets('fits a narrow phone with large text and many steps', (
+    tester,
+  ) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(
+        draft: draft.copyWith(
+          title: 'x' * 300,
+          steps: [for (var i = 0; i < 20; i++) 'Do this ' * 20],
+        ),
+      ),
+    ).pump(
+      tester,
+      size: const Size(320, 9000),
+      textScale: 2,
+      locale: const Locale('de'),
+    );
+
+    await tester.tap(find.text('Vorschau'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Zu lang. Erlaubt sind 120 Zeichen.'), findsOneWidget);
+  });
+}

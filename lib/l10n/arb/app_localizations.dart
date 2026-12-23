@@ -116926,6 +116926,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// No description provided for @problemReport_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get problemReport_title;
+
+  /// No description provided for @problemReport_kindBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get problemReport_kindBug;
+
+  /// No description provided for @problemReport_kindChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change request'**
+  String get problemReport_kindChange;
+
+  /// No description provided for @problemReport_fieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get problemReport_fieldTitle;
+
+  /// No description provided for @problemReport_hintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: The depth chart is empty after an import'**
+  String get problemReport_hintTitle;
+
+  /// No description provided for @problemReport_fieldWhatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened'**
+  String get problemReport_fieldWhatHappened;
+
+  /// No description provided for @problemReport_fieldWhatWanted.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like'**
+  String get problemReport_fieldWhatWanted;
+
+  /// No description provided for @problemReport_hintDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Write in your own language. Your text is published as you write it.'**
+  String get problemReport_hintDescription;
+
+  /// No description provided for @problemReport_stepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps to reproduce'**
+  String get problemReport_stepsTitle;
+
+  /// No description provided for @problemReport_stepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String problemReport_stepLabel(int number);
+
+  /// No description provided for @problemReport_stepAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add step'**
+  String get problemReport_stepAdd;
+
+  /// No description provided for @problemReport_stepRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove step {number}'**
+  String problemReport_stepRemove(int number);
+
+  /// No description provided for @problemReport_fieldExpected.
+  ///
+  /// In en, this message translates to:
+  /// **'What did you expect'**
+  String get problemReport_fieldExpected;
+
+  /// No description provided for @problemReport_fieldGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub username (optional)'**
+  String get problemReport_fieldGithub;
+
+  /// No description provided for @problemReport_helpGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in the report, so GitHub tells you about replies.'**
+  String get problemReport_helpGithub;
+
+  /// No description provided for @problemReport_errorRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in this field'**
+  String get problemReport_errorRequired;
+
+  /// No description provided for @problemReport_errorTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long. The limit is {limit} characters.'**
+  String problemReport_errorTooLong(int limit);
+
+  /// No description provided for @problemReport_errorUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub usernames have only letters, digits and hyphens'**
+  String get problemReport_errorUsername;
+
+  /// No description provided for @problemReport_errorUsernameUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub has no user with this name. Go back to correct it or leave it empty.'**
+  String get problemReport_errorUsernameUnknown;
+
+  /// No description provided for @problemReport_draftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved on this device'**
+  String get problemReport_draftSaved;
+
+  /// No description provided for @problemReport_draftExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved'**
+  String get problemReport_draftExists;
+
+  /// No description provided for @problemReport_useGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GitHub instead'**
+  String get problemReport_useGithub;
+
+  /// No description provided for @problemReport_discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard draft'**
+  String get problemReport_discard;
+
+  /// No description provided for @problemReport_discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this draft?'**
+  String get problemReport_discardTitle;
+
+  /// No description provided for @problemReport_discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have written will be deleted.'**
+  String get problemReport_discardBody;
+
+  /// No description provided for @problemReport_preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get problemReport_preview;
+
+  /// No description provided for @problemReport_publicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Public on GitHub'**
+  String get problemReport_publicTitle;
+
+  /// No description provided for @problemReport_publicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone can read this. It becomes a new issue, or a comment if you choose an existing one.'**
+  String get problemReport_publicNote;
+
+  /// No description provided for @problemReport_privateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not public'**
+  String get problemReport_privateTitle;
+
+  /// No description provided for @problemReport_privateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A random ID for this installation and a scrambled form of your IP address, to limit abuse. The IP address is deleted within 24 hours.'**
+  String get problemReport_privateNote;
+
+  /// No description provided for @problemReport_privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get problemReport_privacyPolicy;
+
+  /// No description provided for @problemReport_ageNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In some countries you need a parent\'s consent to send this if you are under 13 to 16.'**
+  String get problemReport_ageNote;
+
+  /// No description provided for @problemReport_consent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to publish this report'**
+  String get problemReport_consent;
+
+  /// No description provided for @problemReport_consentNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick this box before you send'**
+  String get problemReport_consentNeeded;
+
+  /// No description provided for @problemReport_send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get problemReport_send;
+
+  /// No description provided for @problemReport_sending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending report'**
+  String get problemReport_sending;
+
+  /// No description provided for @problemReport_similarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already reported?'**
+  String get problemReport_similarTitle;
+
+  /// No description provided for @problemReport_similarNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is published yet. If one of these is your problem, your report is added to it as a comment.'**
+  String get problemReport_similarNote;
+
+  /// No description provided for @problemReport_similarOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get problemReport_similarOpen;
+
+  /// No description provided for @problemReport_similarMine.
+  ///
+  /// In en, this message translates to:
+  /// **'This is my problem'**
+  String get problemReport_similarMine;
+
+  /// No description provided for @problemReport_sendAsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Send as a new report'**
+  String get problemReport_sendAsNew;
+
+  /// No description provided for @problemReport_failInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was not accepted. Go back and check your text.'**
+  String get problemReport_failInvalid;
+
+  /// No description provided for @problemReport_failRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many reports for today. Your draft is kept, so you can send it tomorrow.'**
+  String get problemReport_failRateLimited;
+
+  /// No description provided for @problemReport_failBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports from this installation are no longer accepted.'**
+  String get problemReport_failBlocked;
+
+  /// No description provided for @problemReport_failTextMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This version of the app can no longer send reports. Update the app and try again. Your draft is kept.'**
+  String get problemReport_failTextMismatch;
+
+  /// No description provided for @problemReport_failTargetClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'That issue has been closed in the meantime. Choose another one or send a new report.'**
+  String get problemReport_failTargetClosed;
+
+  /// No description provided for @problemReport_failGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub cannot be reached right now. Your draft is kept.'**
+  String get problemReport_failGithub;
+
+  /// No description provided for @problemReport_failOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be sent. Check your connection. Your draft is kept.'**
+  String get problemReport_failOffline;
+
+  /// No description provided for @problemReport_failUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong while sending. Your draft is kept.'**
+  String get problemReport_failUnexpected;
+
+  /// No description provided for @problemReport_sentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get problemReport_sentTitle;
+
+  /// No description provided for @problemReport_sentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'It is public on GitHub as issue #{number}. You can find it again under My reports.'**
+  String problemReport_sentNew(int number);
+
+  /// No description provided for @problemReport_sentComment.
+  ///
+  /// In en, this message translates to:
+  /// **'It was added to issue #{number} on GitHub. You can find it again under My reports.'**
+  String problemReport_sentComment(int number);
+
+  /// No description provided for @problemReport_openOnGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Open on GitHub'**
+  String get problemReport_openOnGithub;
+
+  /// No description provided for @problemReport_linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get problemReport_linkCopied;
+
+  /// No description provided for @problemReport_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get problemReport_done;
+
+  /// No description provided for @problemReport_myReports.
+  ///
+  /// In en, this message translates to:
+  /// **'My reports'**
+  String get problemReport_myReports;
+
+  /// No description provided for @problemReport_myReportsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not sent a report from this device yet.'**
+  String get problemReport_myReportsEmpty;
+
+  /// No description provided for @problemReport_stateOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get problemReport_stateOpen;
+
+  /// No description provided for @problemReport_stateClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get problemReport_stateClosed;
+
+  /// No description provided for @problemReport_statusStale.
+  ///
+  /// In en, this message translates to:
+  /// **'The current status could not be loaded. This is the last known one.'**
+  String get problemReport_statusStale;
+
+  /// No description provided for @problemReport_removeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this report?'**
+  String get problemReport_removeTitle;
+
+  /// No description provided for @problemReport_removeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from your list and you can no longer check its status here. The public text stays on GitHub; to have it removed, write to {email}. To stop abuse, the link between the issue and this installation is kept for up to 30 more days.'**
+  String problemReport_removeBody(String email);
+
+  /// No description provided for @problemReport_removeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The report could not be removed. Try again when you are online.'**
+  String get problemReport_removeFailed;
 }
 
 class _AppLocalizationsDelegate

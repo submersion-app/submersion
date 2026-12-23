@@ -76573,4 +76573,225 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
+
+  @override
+  String get problemReport_title => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get problemReport_kindBug => 'خطأ';
+
+  @override
+  String get problemReport_kindChange => 'طلب تغيير';
+
+  @override
+  String get problemReport_fieldTitle => 'العنوان';
+
+  @override
+  String get problemReport_hintTitle => 'مثال: مخطط العمق فارغ بعد الاستيراد';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'ما الذي حدث';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'ما الذي تريده';
+
+  @override
+  String get problemReport_hintDescription =>
+      'اكتب بلغتك. يُنشر نصك كما كتبته.';
+
+  @override
+  String get problemReport_stepsTitle => 'خطوات إعادة إظهار المشكلة';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'الخطوة $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'إضافة خطوة';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'إزالة الخطوة $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'ما الذي كنت تتوقعه';
+
+  @override
+  String get problemReport_fieldGithub => 'اسم المستخدم على GitHub (اختياري)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'يظهر في البلاغ ليُعلمك GitHub بالردود.';
+
+  @override
+  String get problemReport_errorRequired => 'املأ هذا الحقل';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'النص طويل جدًا. الحد الأقصى هو $limit حرف.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'أسماء مستخدمي GitHub تتكون من حروف وأرقام وشرطات فقط';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'لا يوجد مستخدم بهذا الاسم على GitHub. ارجع لتصحيحه أو اتركه فارغًا.';
+
+  @override
+  String get problemReport_draftSaved => 'تم حفظ المسودة على هذا الجهاز';
+
+  @override
+  String get problemReport_draftExists => 'توجد مسودة محفوظة';
+
+  @override
+  String get problemReport_useGithub => 'فتح GitHub بدلًا من ذلك';
+
+  @override
+  String get problemReport_discard => 'تجاهل المسودة';
+
+  @override
+  String get problemReport_discardTitle => 'هل تريد تجاهل هذه المسودة؟';
+
+  @override
+  String get problemReport_discardBody => 'سيُحذف ما كتبته.';
+
+  @override
+  String get problemReport_preview => 'معاينة';
+
+  @override
+  String get problemReport_publicTitle => 'علني على GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'يمكن لأي شخص قراءة هذا. سيصبح بلاغًا جديدًا، أو تعليقًا إذا اخترت بلاغًا موجودًا.';
+
+  @override
+  String get problemReport_privateTitle => 'غير علني';
+
+  @override
+  String get problemReport_privateNote =>
+      'معرّف عشوائي لهذا التثبيت وصيغة مموّهة من عنوان IP للحد من إساءة الاستخدام. يُحذف عنوان IP خلال 24 ساعة.';
+
+  @override
+  String get problemReport_privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get problemReport_ageNote =>
+      'في بعض البلدان تحتاج إلى موافقة أحد الوالدين لإرسال هذا إذا كان عمرك أقل من 13 إلى 16 عامًا.';
+
+  @override
+  String get problemReport_consent => 'أوافق على نشر هذا البلاغ';
+
+  @override
+  String get problemReport_consentNeeded =>
+      'ضع علامة في هذا المربع قبل الإرسال';
+
+  @override
+  String get problemReport_send => 'إرسال البلاغ';
+
+  @override
+  String get problemReport_sending => 'جارٍ إرسال البلاغ';
+
+  @override
+  String get problemReport_similarTitle => 'هل أُبلغ عنه من قبل؟';
+
+  @override
+  String get problemReport_similarNote =>
+      'لم يُنشر شيء بعد. إذا كانت إحدى هذه مشكلتك، يُضاف بلاغك إليها كتعليق.';
+
+  @override
+  String get problemReport_similarOpen => 'فتح';
+
+  @override
+  String get problemReport_similarMine => 'هذه مشكلتي';
+
+  @override
+  String get problemReport_sendAsNew => 'إرسال كبلاغ جديد';
+
+  @override
+  String get problemReport_failInvalid =>
+      'لم يُقبل البلاغ. ارجع وتحقق من النص.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'بلاغات كثيرة جدًا اليوم. مسودتك محفوظة ويمكنك إرسالها غدًا.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'لم تعد البلاغات من هذا التثبيت مقبولة.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'لم يعد بإمكان هذا الإصدار إرسال البلاغات. حدّث التطبيق وحاول مجددًا. مسودتك محفوظة.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'أُغلق ذلك البلاغ في هذه الأثناء. اختر غيره أو أرسل بلاغًا جديدًا.';
+
+  @override
+  String get problemReport_failGithub =>
+      'يتعذر الوصول إلى GitHub الآن. مسودتك محفوظة.';
+
+  @override
+  String get problemReport_failOffline =>
+      'تعذر إرسال البلاغ. تحقق من اتصالك. مسودتك محفوظة.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'حدث خطأ أثناء الإرسال. مسودتك محفوظة.';
+
+  @override
+  String get problemReport_sentTitle => 'تم إرسال البلاغ';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'وهو علني على GitHub بالرقم #$number. يمكنك العثور عليه لاحقًا في بلاغاتي.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'أُضيف إلى البلاغ رقم #$number على GitHub. يمكنك العثور عليه لاحقًا في بلاغاتي.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'فتح على GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'تم نسخ الرابط';
+
+  @override
+  String get problemReport_done => 'تم';
+
+  @override
+  String get problemReport_myReports => 'بلاغاتي';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'لم ترسل أي بلاغ من هذا الجهاز بعد.';
+
+  @override
+  String get problemReport_stateOpen => 'مفتوح';
+
+  @override
+  String get problemReport_stateClosed => 'مغلق';
+
+  @override
+  String get problemReport_statusStale =>
+      'تعذر تحميل الحالة الحالية. هذه آخر حالة معروفة.';
+
+  @override
+  String get problemReport_removeTitle => 'هل تريد إزالة هذا البلاغ؟';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'سيختفي من قائمتك ولن تتمكن من متابعة حالته هنا. يبقى النص العلني على GitHub؛ لإزالته راسل $email. للحد من إساءة الاستخدام، يُحتفظ بالصلة بين البلاغ وهذا التثبيت لمدة تصل إلى 30 يومًا إضافيًا.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'تعذرت إزالة البلاغ. حاول مجددًا عند الاتصال بالإنترنت.';
 }

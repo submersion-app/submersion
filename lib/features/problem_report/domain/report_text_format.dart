@@ -27,13 +27,26 @@ class ReportEnvironment {
 
 /// Exactly what becomes public.
 class PublicReport {
-  const PublicReport({required this.title, required this.body});
+  const PublicReport({
+    required this.title,
+    required this.sections,
+    required this.footer,
+  });
 
   final String title;
 
+  /// Each heading with its text as readers see it.
+  final List<({String heading, String text})> sections;
+
+  /// The reference and, if given, the GitHub username.
+  final String footer;
+
   /// GitHub Markdown. Everything the diver wrote sits in `<pre>`, where GitHub
   /// neither formats it nor links or notifies anyone.
-  final String body;
+  String get body => [
+    for (final (:heading, :text) in sections) '### $heading\n${_block(text)}',
+    footer,
+  ].join('\n\n');
 
   /// Ties a send to the text the diver agreed to.
   String get hash => sha256.convert(utf8.encode('$title\n$body')).toString();
@@ -54,9 +67,6 @@ PublicReport formatReport(ProblemReportDraft draft, ReportEnvironment env) {
   final expected = _clean(draft.expected);
   final username = normalizeGithubUsername(draft.githubUsername);
 
-  String section(String heading, String text) =>
-      '### $heading\n${_block(text)}';
-
   final footer = StringBuffer(
     'Sent from the app without a GitHub account. '
     'Reference ${reportReference(draft.reportId)}',
@@ -65,28 +75,29 @@ PublicReport formatReport(ProblemReportDraft draft, ReportEnvironment env) {
 
   return PublicReport(
     title: _oneLine(draft.title),
-    body: [
-      section(
-        isBug ? 'What happened' : 'What I would like',
-        _clean(draft.description),
+    sections: [
+      (
+        heading: isBug ? 'What happened' : 'What I would like',
+        text: _clean(draft.description),
       ),
       if (isBug && steps.isNotEmpty)
-        section(
-          'Steps to reproduce',
-          [
+        (
+          heading: 'Steps to reproduce',
+          text: [
             for (final (index, step) in steps.indexed) '${index + 1}. $step',
           ].join('\n'),
         ),
-      if (isBug && expected.isNotEmpty) section('Expected behavior', expected),
-      section(
-        'Environment',
-        [
+      if (isBug && expected.isNotEmpty)
+        (heading: 'Expected behavior', text: expected),
+      (
+        heading: 'Environment',
+        text: [
           _oneLine('Submersion ${env.appVersion}'),
           _oneLine('${env.platform} ${env.osVersion}'),
         ].join('\n'),
       ),
-      footer.toString(),
-    ].join('\n\n'),
+    ],
+    footer: footer.toString(),
   );
 }
 

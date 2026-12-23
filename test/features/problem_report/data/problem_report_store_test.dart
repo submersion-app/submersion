@@ -76,6 +76,15 @@ void main() {
     expect((await open().load()).installationId, data.installationId);
   });
 
+  test('a folder that cannot be written still gives an empty form', () async {
+    File(p.join(root.path, 'problem_report')).writeAsStringSync('in the way');
+
+    final data = await open().load();
+
+    expect(data.installationId, isNotEmpty);
+    expect(data.draft, isNull);
+  });
+
   test('of two overlapping saves the later one wins', () async {
     final store = open();
     final data = await store.load();

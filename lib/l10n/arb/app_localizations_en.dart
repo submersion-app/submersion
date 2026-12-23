@@ -74202,4 +74202,226 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'US';
+
+  @override
+  String get problemReport_title => 'Report a problem';
+
+  @override
+  String get problemReport_kindBug => 'Bug';
+
+  @override
+  String get problemReport_kindChange => 'Change request';
+
+  @override
+  String get problemReport_fieldTitle => 'Title';
+
+  @override
+  String get problemReport_hintTitle =>
+      'Example: The depth chart is empty after an import';
+
+  @override
+  String get problemReport_fieldWhatHappened => 'What happened';
+
+  @override
+  String get problemReport_fieldWhatWanted => 'What would you like';
+
+  @override
+  String get problemReport_hintDescription =>
+      'Write in your own language. Your text is published as you write it.';
+
+  @override
+  String get problemReport_stepsTitle => 'Steps to reproduce';
+
+  @override
+  String problemReport_stepLabel(int number) {
+    return 'Step $number';
+  }
+
+  @override
+  String get problemReport_stepAdd => 'Add step';
+
+  @override
+  String problemReport_stepRemove(int number) {
+    return 'Remove step $number';
+  }
+
+  @override
+  String get problemReport_fieldExpected => 'What did you expect';
+
+  @override
+  String get problemReport_fieldGithub => 'GitHub username (optional)';
+
+  @override
+  String get problemReport_helpGithub =>
+      'Shown in the report, so GitHub tells you about replies.';
+
+  @override
+  String get problemReport_errorRequired => 'Fill in this field';
+
+  @override
+  String problemReport_errorTooLong(int limit) {
+    return 'Too long. The limit is $limit characters.';
+  }
+
+  @override
+  String get problemReport_errorUsername =>
+      'GitHub usernames have only letters, digits and hyphens';
+
+  @override
+  String get problemReport_errorUsernameUnknown =>
+      'GitHub has no user with this name. Go back to correct it or leave it empty.';
+
+  @override
+  String get problemReport_draftSaved => 'Draft saved on this device';
+
+  @override
+  String get problemReport_draftExists => 'Draft saved';
+
+  @override
+  String get problemReport_useGithub => 'Open GitHub instead';
+
+  @override
+  String get problemReport_discard => 'Discard draft';
+
+  @override
+  String get problemReport_discardTitle => 'Discard this draft?';
+
+  @override
+  String get problemReport_discardBody =>
+      'What you have written will be deleted.';
+
+  @override
+  String get problemReport_preview => 'Preview';
+
+  @override
+  String get problemReport_publicTitle => 'Public on GitHub';
+
+  @override
+  String get problemReport_publicNote =>
+      'Anyone can read this. It becomes a new issue, or a comment if you choose an existing one.';
+
+  @override
+  String get problemReport_privateTitle => 'Not public';
+
+  @override
+  String get problemReport_privateNote =>
+      'A random ID for this installation and a scrambled form of your IP address, to limit abuse. The IP address is deleted within 24 hours.';
+
+  @override
+  String get problemReport_privacyPolicy => 'Privacy policy';
+
+  @override
+  String get problemReport_ageNote =>
+      'In some countries you need a parent\'s consent to send this if you are under 13 to 16.';
+
+  @override
+  String get problemReport_consent => 'I agree to publish this report';
+
+  @override
+  String get problemReport_consentNeeded => 'Tick this box before you send';
+
+  @override
+  String get problemReport_send => 'Send report';
+
+  @override
+  String get problemReport_sending => 'Sending report';
+
+  @override
+  String get problemReport_similarTitle => 'Already reported?';
+
+  @override
+  String get problemReport_similarNote =>
+      'Nothing is published yet. If one of these is your problem, your report is added to it as a comment.';
+
+  @override
+  String get problemReport_similarOpen => 'Open';
+
+  @override
+  String get problemReport_similarMine => 'This is my problem';
+
+  @override
+  String get problemReport_sendAsNew => 'Send as a new report';
+
+  @override
+  String get problemReport_failInvalid =>
+      'The report was not accepted. Go back and check your text.';
+
+  @override
+  String get problemReport_failRateLimited =>
+      'Too many reports for today. Your draft is kept, so you can send it tomorrow.';
+
+  @override
+  String get problemReport_failBlocked =>
+      'Reports from this installation are no longer accepted.';
+
+  @override
+  String get problemReport_failTextMismatch =>
+      'This version of the app can no longer send reports. Update the app and try again. Your draft is kept.';
+
+  @override
+  String get problemReport_failTargetClosed =>
+      'That issue has been closed in the meantime. Choose another one or send a new report.';
+
+  @override
+  String get problemReport_failGithub =>
+      'GitHub cannot be reached right now. Your draft is kept.';
+
+  @override
+  String get problemReport_failOffline =>
+      'The report could not be sent. Check your connection. Your draft is kept.';
+
+  @override
+  String get problemReport_failUnexpected =>
+      'Something went wrong while sending. Your draft is kept.';
+
+  @override
+  String get problemReport_sentTitle => 'Report sent';
+
+  @override
+  String problemReport_sentNew(int number) {
+    return 'It is public on GitHub as issue #$number. You can find it again under My reports.';
+  }
+
+  @override
+  String problemReport_sentComment(int number) {
+    return 'It was added to issue #$number on GitHub. You can find it again under My reports.';
+  }
+
+  @override
+  String get problemReport_openOnGithub => 'Open on GitHub';
+
+  @override
+  String get problemReport_linkCopied => 'Link copied';
+
+  @override
+  String get problemReport_done => 'Done';
+
+  @override
+  String get problemReport_myReports => 'My reports';
+
+  @override
+  String get problemReport_myReportsEmpty =>
+      'You have not sent a report from this device yet.';
+
+  @override
+  String get problemReport_stateOpen => 'Open';
+
+  @override
+  String get problemReport_stateClosed => 'Closed';
+
+  @override
+  String get problemReport_statusStale =>
+      'The current status could not be loaded. This is the last known one.';
+
+  @override
+  String get problemReport_removeTitle => 'Remove this report?';
+
+  @override
+  String problemReport_removeBody(String email) {
+    return 'It disappears from your list and you can no longer check its status here. The public text stays on GitHub; to have it removed, write to $email. To stop abuse, the link between the issue and this installation is kept for up to 30 more days.';
+  }
+
+  @override
+  String get problemReport_removeFailed =>
+      'The report could not be removed. Try again when you are online.';
 }

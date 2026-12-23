@@ -78,6 +78,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   Future<void> flush() async {
     _pendingSave?.cancel();
     _pendingSave = null;
+    if (!ref.mounted) return;
     final data = state.value?.data;
     if (data == null) return;
     try {
