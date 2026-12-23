@@ -442,6 +442,9 @@ class WebDavClient {
     } on WebDavException catch (e) {
       if (e.code != WebDavErrorCode.conflict && e.statusCode != 405) rethrow;
       final parent = parentOf(path);
+      // 405 is also how a server refuses the PUT itself. With the parent
+      // there, a second try would only send the whole body again.
+      if (e.statusCode == 405 && await _hasCollection(parent)) rethrow;
       _knownCollections.removeWhere(
         (c) =>
             c == parent || parent.startsWith('$c/') || c.startsWith('$parent/'),

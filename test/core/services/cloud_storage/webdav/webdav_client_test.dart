@@ -205,6 +205,25 @@ void main() {
     });
   });
 
+  test('a PUT refused with 405 while its folder is there is sent only '
+      'once', () async {
+    // 405 is also how a server refuses the PUT itself (a read-only share):
+    // sending the body again would upload a whole video twice for nothing.
+    server
+      ..seedCollection('/dav/a')
+      ..methodStatuses['PUT'] = 405;
+    for (final path in ['a/x.json', 'x.json']) {
+      server.captured.clear();
+      await expectLater(
+        client.putBytes(path, Uint8List.fromList([7])),
+        throwsA(
+          isA<WebDavException>().having((e) => e.statusCode, 'status', 405),
+        ),
+      );
+      expect(server.count('PUT'), 1, reason: path);
+    }
+  });
+
   test('ensureCollection accepts an existing collection on a server that '
       'redirects an address without its trailing slash', () async {
     server
