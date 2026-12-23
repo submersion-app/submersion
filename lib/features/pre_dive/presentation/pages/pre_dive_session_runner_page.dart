@@ -5,8 +5,10 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
+import 'package:submersion/features/pre_dive/presentation/helpers/lapsing_screen_hold.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_hide_done_provider.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/out_of_range_dialog.dart';
@@ -61,6 +63,10 @@ class _PreDiveSessionRunnerPageState
   String? _scrollToStep;
   final _stepKeys = <String, GlobalKey>{};
 
+  /// A strict-order run in progress keeps the screen on, within a bound.
+  final _screenHold = LapsingScreenHold();
+  bool _holdsScreen = false;
+
   String get sessionId => widget.sessionId;
 
   @override
@@ -72,11 +78,30 @@ class _PreDiveSessionRunnerPageState
   @override
   void dispose() {
     _lifecycle.dispose();
+    _screenHold.release();
     super.dispose();
   }
 
   void _onResume() {
     if (ModalRoute.of(context)?.isCurrent ?? true) _recheck();
+  }
+
+  /// Restarts the screen hold after something the diver did. Its bound is the
+  /// pause that makes a re-check due, or the default when that is off, so the
+  /// screen sleeps at about the moment the run would have to ask.
+  void _touchScreenHold() {
+    if (!mounted || !_holdsScreen) return;
+    _screenHold.touch(
+      ref.read(checklistRecheckPauseProvider).duration ??
+          ChecklistRecheckPause.defaultValue.duration!,
+    );
+  }
+
+  void _syncScreenHold(PreDiveSession session) {
+    final wanted = session.strictOrder && !session.isLocked;
+    if (wanted == _holdsScreen) return;
+    _holdsScreen = wanted;
+    wanted ? _touchScreenHold() : _screenHold.release();
   }
 
   Future<T?> _whileDialogOpen<T>(Future<T?> Function() open) async {
@@ -85,6 +110,7 @@ class _PreDiveSessionRunnerPageState
       return await open();
     } finally {
       _dialogOpen = false;
+      _touchScreenHold();
     }
   }
 
@@ -143,6 +169,7 @@ class _PreDiveSessionRunnerPageState
   /// Runs [action] unless a re-check is due. When one is, the diver answers it
   /// and then acts again.
   Future<void> _act(Future<void> Function() action) async {
+    _touchScreenHold();
     if (await _recheck() == _Recheck.notDue && mounted) await action();
   }
 
@@ -493,6 +520,7 @@ class _PreDiveSessionRunnerPageState
       });
     }
     _scrollToResetStep(items);
+    _syncScreenHold(session);
 
     return Scaffold(
       appBar: AppBar(
