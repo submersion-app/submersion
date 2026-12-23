@@ -51,7 +51,7 @@ The question was how the other three stores deliver a video.
 
 ## Behaviour
 
-Everything in this section is a proposal until the design is approved.
+Approved by the maintainer on 2026-12-23.
 
 | Item | What downloads |
 | --- | --- |
@@ -79,8 +79,10 @@ Everything in this section is a proposal until the design is approved.
    reach `colorEncoderProvider`, because `Platform.isIOS` throws in a browser.
 2. **Named S3 links.** `SigV4Signer.presign` and `S3ApiClient.presignGet` take
    the response file name as a signed query parameter. It is encoded for names
-   with spaces, quotes and non-ASCII letters. The page asks the store for the
-   object first, so a missing file gives a message rather than a dead link.
+   with spaces, quotes and non-ASCII letters. The page reads one byte of
+   the link first, so a refused link gives a message instead of replacing the
+   app's page, and links are followed about two seconds apart: a probe showed
+   Firefox and WebKit dropping all but the last of several followed at once.
 3. **Ranged reads.** Drive and WebDAV already implement `RangeReadStore`.
    Dropbox gains it over its existing `downloadRange`. Dropbox playback keeps
    using temporary links.
