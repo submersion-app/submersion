@@ -178,4 +178,45 @@ void main() {
     );
     expect(mild.value, isTrue);
   });
+
+  // A window resized past the two-column breakpoint gives the form a new
+  // row under the open sheet, which still answers to the old one.
+  testWidgets('toggles add up after the row under the sheet is replaced', (
+    tester,
+  ) async {
+    var value = <Flavor>[];
+    var rowKey = const ValueKey('narrow');
+    late StateSetter setHost;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              setHost = setState;
+              return EnumMultiPickerRow<Flavor>(
+                key: rowKey,
+                label: 'Flavor',
+                value: value,
+                values: Flavor.values,
+                displayName: flavorName,
+                placeholder: 'Not specified',
+                onChanged: (v) => setState(() => value = v),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Flavor'));
+    await tester.pumpAndSettle();
+    setHost(() => rowKey = const ValueKey('wide'));
+    await tester.pump();
+
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Mild'));
+    await tester.pump();
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Spicy'));
+    await tester.pump();
+
+    expect(value, [Flavor.mild, Flavor.spicy]);
+  });
 }

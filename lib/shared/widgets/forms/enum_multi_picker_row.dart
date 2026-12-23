@@ -60,8 +60,11 @@ class _EnumMultiPickerRowState<T> extends State<EnumMultiPickerRow<T>> {
                     onChanged: (checked) {
                       // On the row's value as it is now, not as the sheet
                       // opened on it: a weather fetch may have added to it
-                      // meanwhile, and that must survive this toggle.
-                      final next = widget.value.toSet();
+                      // meanwhile, and that must survive this toggle. A row
+                      // replaced under the sheet (a resized window) no
+                      // longer hears of changes, so the sheet's own
+                      // selection stands in for it.
+                      final next = {...mounted ? widget.value : selected};
                       checked == true ? next.add(v) : next.remove(v);
                       setSheetState(() => selected = next);
                       widget.onChanged([
