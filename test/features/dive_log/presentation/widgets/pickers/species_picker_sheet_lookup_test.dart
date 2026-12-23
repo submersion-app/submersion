@@ -131,6 +131,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required _RecordingRepository repository,
   List<Species> catalog = const [],
+  Locale? locale,
 }) async {
   tester.view.physicalSize = const Size(900, 1800);
   tester.view.devicePixelRatio = 1.0;
@@ -156,6 +157,7 @@ Future<void> _pump(
         speciesLookupLocaleProvider.overrideWithValue('en'),
       ],
       child: MaterialApp(
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
@@ -345,6 +347,38 @@ void main() {
     expect(repository.groups.single.category, SpeciesCategory.other);
     expect(repository.created, isEmpty);
     expect(repository.nameOnlyCreations, 0);
+    expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  // The repository knows the stored English names alone, so it would make a
+  // second group beside the one the diver reads.
+  testWidgets('Create as a group takes the group of that name on screen', (
+    tester,
+  ) async {
+    final repository = _RecordingRepository();
+    await _pump(
+      tester,
+      repository: repository,
+      locale: const Locale('de'),
+      catalog: const [
+        Species(
+          id: 'sp_group_turtle',
+          commonName: 'Turtle',
+          category: SpeciesCategory.turtle,
+          isBuiltIn: true,
+          isGroup: true,
+        ),
+      ],
+    );
+
+    await tester.enterText(find.byType(TextField).first, 'meeresschildkröte ');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(_lookupFooter));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lookup_create_group')));
+    await tester.pumpAndSettle();
+
+    expect(repository.groups, isEmpty);
     expect(find.byType(AlertDialog), findsOneWidget);
   });
 

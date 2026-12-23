@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/sighting_abundance_picker.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
@@ -295,12 +296,29 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
         commonName: fallbackName,
         category: SpeciesCategory.other,
       ),
-      SpeciesLookupCreateGroup() => await repository.getOrCreateGroup(
-        commonName: fallbackName,
-        category: SpeciesCategory.other,
-      ),
+      SpeciesLookupCreateGroup() =>
+        _groupOnScreen(fallbackName) ??
+            await repository.getOrCreateGroup(
+              commonName: fallbackName,
+              category: SpeciesCategory.other,
+            ),
     };
     if (mounted) _showSightingDetails(species);
+  }
+
+  /// The group the diver reads as [name], or null. The repository compares
+  /// the stored English names, so alone it would make a second "Schildkröte"
+  /// beside the built-in one (issue #5692).
+  Species? _groupOnScreen(String name) {
+    final wanted = foldForSearch(name.trim());
+    final l10n = context.l10n;
+    for (final species in ref.read(allSpeciesProvider).value ?? <Species>[]) {
+      if (species.isGroup &&
+          foldForSearch(species.localizedCommonName(l10n)) == wanted) {
+        return species;
+      }
+    }
+    return null;
   }
 
   Widget _buildCategoryChip(SpeciesCategory? category, String label) {

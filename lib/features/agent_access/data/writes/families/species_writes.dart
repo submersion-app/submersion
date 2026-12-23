@@ -61,6 +61,9 @@ class SpeciesWrites extends WritableEntry {
     return null;
   }
 
+  /// What a group has none of (issue #5692).
+  static const _speciesOnlyFields = ['scientific_name', 'taxonomy_class'];
+
   /// A block for making a built-in entry a group or a species, which the
   /// editor does not offer, and for naming a group's scientific name or
   /// class, which the repository would drop and the plan would promise.
@@ -77,7 +80,7 @@ class SpeciesWrites extends WritableEntry {
       );
     }
     if (!(wanted ?? current)) return null;
-    for (final field in const ['scientific_name', 'taxonomy_class']) {
+    for (final field in _speciesOnlyFields) {
       if (trimmedOrNull(check.values[field] as String?) != null) {
         return PlanBlock(
           BlockReason.invalidValue,
@@ -125,6 +128,24 @@ class SpeciesWrites extends WritableEntry {
         description: values['description'] as String?,
         isGroup: values['is_group'] as bool? ?? false,
       )).id;
+
+  /// The scientific name and class an entry loses when it becomes a group,
+  /// so the preview shows them going.
+  @override
+  Future<SideEffects> sideEffects(
+    String id,
+    String? ownerId,
+    RecordUpdate update,
+    Map<String, Object?> document,
+  ) async {
+    if (update.values['is_group'] != true) return const SideEffects();
+    return SideEffects(
+      fields: {
+        for (final field in _speciesOnlyFields)
+          if (document[field] != null) field: null,
+      },
+    );
+  }
 
   @override
   Future<void> update(String id, String? ownerId, RecordUpdate update) async {

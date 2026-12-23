@@ -176,6 +176,40 @@ void main() {
       expect(doc['taxonomy_class'], isNull);
     });
 
+    // The diver approves what the preview shows, so what the group loses is
+    // in it.
+    test('the preview of a new group lists what it loses', () async {
+      final id = (await h.run([
+        createOp('species', {
+          'common_name': 'Spanish Lobster',
+          'scientific_name': 'Scyllarides aequinoctialis',
+          'category': 'invertebrate',
+          'taxonomy_class': 'Malacostraca',
+        }),
+      ])).created.single.id;
+
+      final plan = await h.preview([
+        updateOp('species', id, {'is_group': true}),
+      ]);
+
+      final fields = plan.items.single.fields;
+      expect(fields.keys, {'is_group', 'scientific_name', 'taxonomy_class'});
+      expect(fields['scientific_name']!.oldValue, 'Scyllarides aequinoctialis');
+      expect(fields['scientific_name']!.newValue, isNull);
+      expect(fields['taxonomy_class']!.oldValue, 'Malacostraca');
+      expect(fields['taxonomy_class']!.newValue, isNull);
+    });
+
+    test('the preview names no loss where there is none', () async {
+      await species('own', 'Lobster');
+
+      final plan = await h.preview([
+        updateOp('species', 'own', {'is_group': true}),
+      ]);
+
+      expect(plan.items.single.fields.keys, {'is_group'});
+    });
+
     test('a group is created as one, and an edit keeps it one', () async {
       final id = (await h.run([
         createOp('species', {
