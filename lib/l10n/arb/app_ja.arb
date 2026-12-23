@@ -8549,6 +8549,8 @@
   "settings_conflict_field_diveComputerFirmware": "ダイブコンピューターのファームウェア",
   "settings_conflict_field_diveComputerSerial": "ダイブコンピューターのシリアル番号",
   "settings_conflict_field_diveCount": "ダイブ本数",
+  "settings_conflict_field_divesEach": "1つあたりのダイブ本数",
+  "settings_conflict_field_tripCostId": "費用の項目",
   "settings_conflict_field_diveDetailLayout": "ダイブ詳細のレイアウト",
   "settings_conflict_field_diveDetailOrderCustomised": "ダイブ詳細のカード順をカスタマイズ済み",
   "settings_conflict_field_diveDetailSections": "ダイブ詳細のセクション",

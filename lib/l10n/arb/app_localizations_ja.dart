@@ -28071,6 +28071,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'ダイブ本数';
 
   @override
+  String get settings_conflict_field_divesEach => '1つあたりのダイブ本数';
+
+  @override
+  String get settings_conflict_field_tripCostId => '費用の項目';
+
+  @override
   String get settings_conflict_field_diveDetailLayout => 'ダイブ詳細のレイアウト';
 
   @override

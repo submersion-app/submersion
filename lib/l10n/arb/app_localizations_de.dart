@@ -29251,6 +29251,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Anzahl Tauchgänge';
 
   @override
+  String get settings_conflict_field_divesEach => 'Tauchgänge pro Einheit';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Kostenposten';
+
+  @override
   String get settings_conflict_field_diveDetailLayout =>
       'Layout der Tauchgangsdetails';
 

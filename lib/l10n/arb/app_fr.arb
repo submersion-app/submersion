@@ -8204,6 +8204,8 @@
   "settings_conflict_field_diveComputerFirmware": "Micrologiciel de l'ordinateur de plongée",
   "settings_conflict_field_diveComputerSerial": "Numéro de série de l'ordinateur de plongée",
   "settings_conflict_field_diveCount": "Nombre de plongées",
+  "settings_conflict_field_divesEach": "Plongées par unité",
+  "settings_conflict_field_tripCostId": "Ligne de coût",
   "settings_conflict_field_diveDetailLayout": "Disposition du détail de plongée",
   "settings_conflict_field_diveDetailOrderCustomised": "Ordre personnalisé des cartes du détail de plongée",
   "settings_conflict_field_diveDetailSections": "Sections du détail de plongée",

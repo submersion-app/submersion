@@ -74,5 +74,12 @@ extension RungsFromV454 on AppDatabase {
     // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
+
+    // v466 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Numbered 466: open PRs claim 461 and 463 to 465.
+    if (from < 466) await _assertTripCostDivesSchema();
+    if (from < 466) await reportProgress();
   }
 }

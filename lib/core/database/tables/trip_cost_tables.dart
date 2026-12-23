@@ -5,6 +5,8 @@
 
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/database/tables/buddy_tables.dart';
+import 'package:submersion/core/database/tables/dive_tables.dart';
 import 'package:submersion/core/database/tables/diver_tables.dart';
 import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
@@ -61,6 +63,39 @@ class TripCosts extends Table {
   IntColumn get updatedAt => integer()();
 
   /// Hybrid Logical Clock for cross-device conflict resolution.
+  TextColumn get hlc => text().nullable()();
+
+  /// v466 (issue #5959): how many dives one of [quantity] covers, for a dive
+  /// package. Null means the diver has not said, so the line covers none.
+  IntColumn get divesEach => integer().nullable()();
+
+  /// v466 (issue #5959): the course this line pays for, for a course line.
+  TextColumn get courseId =>
+      text().nullable().references(Courses, #id, onDelete: KeyAction.setNull)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+  // coverage:ignore-end
+}
+
+/// A dive that used one of a trip cost line's dives (v466, issue #5959).
+///
+/// A dive is on one line at most, so the id is derived from the dive alone
+/// (`tripCostDiveId`): moving it to another line updates its row, and two
+/// devices that put it on different lines settle on the newer. A clocked
+/// child of the line: changing it never re-stamps the line or the dive.
+@DataClassName('TripCostDiveRow')
+class TripCostDives extends Table {
+  // coverage:ignore-start
+  TextColumn get id => text()();
+  TextColumn get tripCostId =>
+      text().references(TripCosts, #id, onDelete: KeyAction.cascade)();
+  TextColumn get diveId =>
+      text().references(Dives, #id, onDelete: KeyAction.cascade)();
+  IntColumn get createdAt => integer()();
+
+  /// This child's own clock, stamped when it is marked pending
+  /// (SyncDataSerializer.parentGatedChildEntities).
   TextColumn get hlc => text().nullable()();
 
   @override

@@ -29314,6 +29314,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Numero di immersioni';
 
   @override
+  String get settings_conflict_field_divesEach => 'Immersioni per unità';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Voce di costo';
+
+  @override
   String get settings_conflict_field_diveDetailLayout =>
       'Layout del dettaglio immersione';
 

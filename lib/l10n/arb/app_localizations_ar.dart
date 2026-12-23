@@ -29751,6 +29751,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'عدد الغوصات';
 
   @override
+  String get settings_conflict_field_divesEach => 'عدد الغوصات في كل وحدة';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'بند التكلفة';
+
+  @override
   String get settings_conflict_field_diveDetailLayout => 'تخطيط تفاصيل الغوصة';
 
   @override

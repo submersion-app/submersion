@@ -8491,6 +8491,8 @@
   "settings_conflict_field_diveComputerFirmware": "קושחת מחשב הצלילה",
   "settings_conflict_field_diveComputerSerial": "מספר סידורי של מחשב הצלילה",
   "settings_conflict_field_diveCount": "מספר צלילות",
+  "settings_conflict_field_divesEach": "צלילות בכל יחידה",
+  "settings_conflict_field_tripCostId": "שורת עלות",
   "settings_conflict_field_diveDetailLayout": "פריסת פרטי הצלילה",
   "settings_conflict_field_diveDetailOrderCustomised": "סדר כרטיסי פרטי הצלילה מותאם אישית",
   "settings_conflict_field_diveDetailSections": "מקטעי פרטי הצלילה",

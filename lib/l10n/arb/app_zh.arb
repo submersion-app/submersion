@@ -8639,6 +8639,8 @@
   "settings_conflict_field_diveComputerFirmware": "潜水电脑固件",
   "settings_conflict_field_diveComputerSerial": "潜水电脑序列号",
   "settings_conflict_field_diveCount": "潜水次数",
+  "settings_conflict_field_divesEach": "每份潜水次数",
+  "settings_conflict_field_tripCostId": "费用项目",
   "settings_conflict_field_diveDetailLayout": "潜水详情布局",
   "settings_conflict_field_diveDetailOrderCustomised": "潜水详情卡片顺序已自定义",
   "settings_conflict_field_diveDetailSections": "潜水详情分区",

@@ -8204,6 +8204,8 @@
   "settings_conflict_field_diveComputerFirmware": "Firmware del computer subacqueo",
   "settings_conflict_field_diveComputerSerial": "Numero di serie del computer subacqueo",
   "settings_conflict_field_diveCount": "Numero di immersioni",
+  "settings_conflict_field_divesEach": "Immersioni per unità",
+  "settings_conflict_field_tripCostId": "Voce di costo",
   "settings_conflict_field_diveDetailLayout": "Layout del dettaglio immersione",
   "settings_conflict_field_diveDetailOrderCustomised": "Ordine personalizzato delle schede del dettaglio immersione",
   "settings_conflict_field_diveDetailSections": "Sezioni del dettaglio immersione",

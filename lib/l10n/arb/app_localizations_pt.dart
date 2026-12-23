@@ -29291,6 +29291,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Número de mergulhos';
 
   @override
+  String get settings_conflict_field_divesEach => 'Mergulhos por unidade';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Linha de custo';
+
+  @override
   String get settings_conflict_field_diveDetailLayout =>
       'Layout dos detalhes do mergulho';
 

@@ -28860,6 +28860,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Dive count';
 
   @override
+  String get settings_conflict_field_divesEach => 'Dives in each';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Cost line';
+
+  @override
   String get settings_conflict_field_diveDetailLayout => 'Dive detail layout';
 
   @override

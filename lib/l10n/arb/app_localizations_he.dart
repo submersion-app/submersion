@@ -28629,6 +28629,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'מספר צלילות';
 
   @override
+  String get settings_conflict_field_divesEach => 'צלילות בכל יחידה';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'שורת עלות';
+
+  @override
   String get settings_conflict_field_diveDetailLayout => 'פריסת פרטי הצלילה';
 
   @override

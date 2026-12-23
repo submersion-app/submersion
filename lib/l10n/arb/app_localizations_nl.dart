@@ -29126,6 +29126,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Aantal duiken';
 
   @override
+  String get settings_conflict_field_divesEach => 'Duiken per eenheid';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Kostenregel';
+
+  @override
   String get settings_conflict_field_diveDetailLayout =>
       'Indeling van duikdetails';
 

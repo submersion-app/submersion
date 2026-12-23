@@ -8487,6 +8487,8 @@
   "settings_conflict_field_diveComputerFirmware": "البرنامج الثابت لحاسوب الغوص",
   "settings_conflict_field_diveComputerSerial": "الرقم التسلسلي لحاسوب الغوص",
   "settings_conflict_field_diveCount": "عدد الغوصات",
+  "settings_conflict_field_divesEach": "عدد الغوصات في كل وحدة",
+  "settings_conflict_field_tripCostId": "بند التكلفة",
   "settings_conflict_field_diveDetailLayout": "تخطيط تفاصيل الغوصة",
   "settings_conflict_field_diveDetailOrderCustomised": "ترتيب بطاقات تفاصيل الغوصة مخصص",
   "settings_conflict_field_diveDetailSections": "أقسام تفاصيل الغوصة",

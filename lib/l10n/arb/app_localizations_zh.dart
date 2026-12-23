@@ -27646,6 +27646,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_diveCount => '潜水次数';
 
   @override
+  String get settings_conflict_field_divesEach => '每份潜水次数';
+
+  @override
+  String get settings_conflict_field_tripCostId => '费用项目';
+
+  @override
   String get settings_conflict_field_diveDetailLayout => '潜水详情布局';
 
   @override

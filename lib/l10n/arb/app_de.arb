@@ -8649,6 +8649,8 @@
   "settings_conflict_field_diveComputerFirmware": "Tauchcomputer-Firmware",
   "settings_conflict_field_diveComputerSerial": "Seriennummer des Tauchcomputers",
   "settings_conflict_field_diveCount": "Anzahl Tauchgänge",
+  "settings_conflict_field_divesEach": "Tauchgänge pro Einheit",
+  "settings_conflict_field_tripCostId": "Kostenposten",
   "settings_conflict_field_diveDetailLayout": "Layout der Tauchgangsdetails",
   "settings_conflict_field_diveDetailOrderCustomised": "Reihenfolge der Tauchgangsdetail-Karten angepasst",
   "settings_conflict_field_diveDetailSections": "Abschnitte der Tauchgangsdetails",

@@ -8204,6 +8204,8 @@
   "settings_conflict_field_diveComputerFirmware": "Búvárkomputer firmware-e",
   "settings_conflict_field_diveComputerSerial": "Búvárkomputer sorozatszáma",
   "settings_conflict_field_diveCount": "Merülések száma",
+  "settings_conflict_field_divesEach": "Merülés egységenként",
+  "settings_conflict_field_tripCostId": "Költségtétel",
   "settings_conflict_field_diveDetailLayout": "Merülésrészletek elrendezése",
   "settings_conflict_field_diveDetailOrderCustomised": "Merülésrészletek kártyáinak egyéni sorrendje",
   "settings_conflict_field_diveDetailSections": "Merülésrészletek szakaszai",
