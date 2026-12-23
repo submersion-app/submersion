@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/vertical_exaggeration.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
@@ -77,6 +78,31 @@ List<LakeSource> lakeSourcesOf(LakePackManifest manifest, LakeWater water) {
       if (ids.contains(source.id)) source,
   ];
 }
+
+/// The credit for what a view of [water] draws: the sources of the
+/// [published] release, or of the offline [copy] drawn instead when that is
+/// another revision, whose survey and licence may differ. A copy of the
+/// current revision stands in while the release is unknown.
+List<LakeSource> lakeCreditOf(
+  LakeWater water, {
+  required LakePackManifest? published,
+  required LakePackManifest? copy,
+}) {
+  if (copy != null) {
+    final read = copy.waters.single;
+    if (published == null || read.asset.sha256 != water.asset.sha256) {
+      return lakeSourcesOf(copy, read);
+    }
+  }
+  return published == null ? const [] : lakeSourcesOf(published, water);
+}
+
+/// The exaggeration a lake view builds its terrain with: the site's stored
+/// override, constrained as the seascape constrains it (a corrupted or
+/// synced row can hold NaN or any factor, review on #5739), else true to
+/// scale.
+double lakeExaggerationOf(double? override) =>
+    override == null ? 1.0 : clampManualVerticalExaggeration(override);
 
 /// How the lake map's drag gestures turn and move the view. Stored per
 /// device, since the habit belongs to the hand on that screen.

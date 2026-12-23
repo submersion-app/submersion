@@ -12,6 +12,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dar
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
@@ -20,15 +21,21 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_map_messa
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 import 'lake_map_fixtures.dart';
 
 void main() {
+  // No Flutter GPU, at once and in every run, bundled ones included.
+  setUp(withoutFlutterGpu);
+
   const english = Locale('en');
 
   Future<List<Object>> overrides({
     bool pack = true,
     LakePackManifest? manifest,
+    Future<LakeTileRepository> Function()? repository,
+    Future<LakePackManifest?> Function()? copy,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -39,10 +46,18 @@ void main() {
       ),
       lakeCoverage(null),
       lakeTileRepositoryProvider.overrideWith(
-        (ref) async =>
-            LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
+        (ref) =>
+            repository?.call() ??
+            Future.value(
+              LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
+            ),
       ),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
+      settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+      // The real offline store would reach the device's cache folder.
+      offlineLakeCopyProvider.overrideWith(
+        (ref, id) async => await copy?.call(),
+      ),
     ];
   }
 
@@ -76,9 +91,136 @@ void main() {
     );
   });
 
-  /// Lets providers and routes finish. Not pumpAndSettle: the renderer
-  /// starts once per process, in the zone of the first test to ask, so in a
-  /// later one the page may keep its spinner turning.
+  /// With the renderer still loading the page keeps its terrain view, and
+  /// each test plays the view's part by calling what the page gave it.
+  group('around the terrain view', () {
+    setUp(withRendererLoading);
+
+    const sites = [
+      DiveSite(id: 'here', name: 'Steilwand', location: GeoPoint(47.05, 9.05)),
+      DiveSite(id: 'nowhere', name: 'No position'),
+    ];
+
+    Future<void> settle(WidgetTester tester) async {
+      // The spinner never settles, so pump the providers through instead.
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+      }
+    }
+
+    Future<void> pumpPage(
+      WidgetTester tester, {
+      String? focusSiteId,
+      String overlayWaterId = 'ch-test',
+      Future<LakeTileRepository> Function()? repository,
+      Future<LakePackManifest?> Function()? copy,
+    }) async {
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) =>
+                LakeMapPage(waterId: 'ch-test', focusSiteId: focusSiteId),
+          ),
+          GoRoute(
+            path: '/sites/:id',
+            builder: (_, state) =>
+                Scaffold(body: Text('site ${state.pathParameters['id']}')),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        testAppRouter(
+          router: router,
+          locale: english,
+          overrides: [
+            ...await overrides(repository: repository, copy: copy),
+            lakeSitesProvider.overrideWith((ref, id) async => sites),
+            lakeSiteOverlayProvider.overrideWith(
+              (ref, request) async => LakeSiteOverlay(
+                water: lakeWater(id: overlayWaterId),
+                center: const GeoPoint(47.05, 9.05),
+                paths: const [],
+                sites: sites,
+                features: const [],
+              ),
+            ),
+          ],
+        ),
+      );
+      await settle(tester);
+    }
+
+    LakeTerrainView view(WidgetTester tester) =>
+        tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+
+    testWidgets('an outdated offline copy is drawn with its own data', (
+      tester,
+    ) async {
+      final copy = lakeWater().copyWith(
+        maxZoom: 16,
+        waterLevelM: 399,
+        asset: LakePackAsset(
+          url: Uri.parse('https://example.org/ch-test-old.pmtiles'),
+          size: 1,
+          sha256: 'b' * 64,
+        ),
+      );
+      final answer = Completer<LakePackManifest?>();
+      await pumpPage(tester, copy: () => answer.future);
+      expect(
+        find.byType(LakeTerrainView),
+        findsNothing,
+        reason: 'which archive to read is not known yet',
+      );
+      answer.complete(lakeCopy(copy, attribution: 'Old survey'));
+      await settle(tester);
+      expect(view(tester).water, copy);
+      expect('${view(tester).key}', contains('b' * 64));
+      // Its licence asks for its own credit, not the published release's.
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      expect(find.textContaining('Old survey'), findsOneWidget);
+      expect(find.textContaining('Survey A'), findsNothing);
+    });
+
+    testWidgets('a copy that cannot be looked up leaves the published lake', (
+      tester,
+    ) async {
+      await pumpPage(tester, copy: () async => throw StateError('disk'));
+      expect(view(tester).water.asset.sha256, 'a' * 64);
+    });
+
+    testWidgets('opened from a site it starts there', (tester) async {
+      await pumpPage(tester, focusSiteId: 'here');
+      expect(view(tester).focus?.latitude, 47.05);
+      expect(view(tester).markers.single.highlighted, isTrue);
+    });
+
+    testWidgets('a site in another lake opens the whole lake', (tester) async {
+      await pumpPage(tester, focusSiteId: 'here', overlayWaterId: 'ch-alpha');
+      expect(view(tester).focus, isNull);
+    });
+
+    testWidgets('a failed tile store can be retried', (tester) async {
+      var fail = true;
+      await pumpPage(
+        tester,
+        repository: () async => fail
+            ? throw Exception('disk')
+            : LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
+      );
+      expect(find.byType(LakeTerrainView), findsNothing);
+      fail = false;
+      await tester.tap(find.text('Retry'));
+      await settle(tester);
+      expect(find.byType(LakeTerrainView), findsOneWidget);
+    });
+  });
+
+  /// Lets providers and routes finish. Not pumpAndSettle: while the renderer
+  /// loads, the page keeps its spinner turning.
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -86,6 +228,8 @@ void main() {
   }
 
   group('with the terrain view reporting', () {
+    setUp(withRendererLoading);
+
     const site = DiveSite(
       id: 'in',
       name: 'Steilwand',
@@ -248,6 +392,7 @@ void main() {
       final markers = view(tester).markers;
       expect(markers.single.label, 'Steilwand');
       expect(markers.single.latitude, 47.05);
+      expect(view(tester).focus, isNull, reason: 'opened for the whole lake');
       final context = tester.element(find.byType(LakeTerrainView));
       final marker =
           view(tester).markerBuilder(context, markers.single) as LakeSiteMarker;
@@ -282,6 +427,8 @@ void main() {
         locale: english,
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          offlineLakeCopyProvider.overrideWith((ref, id) async => null),
           lakeCoverage(null),
           lakeMeshPoolProvider.overrideWith((ref) async => null),
           lakeScreenManifestProvider.overrideWith((ref) async {

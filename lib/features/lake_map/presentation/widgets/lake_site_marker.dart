@@ -3,12 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/theme/spacing.dart';
 
 /// A dive site on the lake map: a pin with the site's name above it, its
-/// bottom on the spot. Tapping opens the site.
+/// bottom on the spot. Tapping opens the site. A [highlighted] marker is the
+/// site the view is about, set apart from the others.
 class LakeSiteMarker extends StatelessWidget {
-  const LakeSiteMarker({super.key, required this.label, this.onTap});
+  const LakeSiteMarker({
+    super.key,
+    required this.label,
+    this.onTap,
+    this.highlighted = false,
+  });
 
   final String label;
   final VoidCallback? onTap;
+  final bool highlighted;
 
   /// Long names are cut so a lake with many sites stays readable.
   static const double _maxLabelWidth = 160;
@@ -17,6 +24,13 @@ class LakeSiteMarker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final background = highlighted
+        ? scheme.tertiaryContainer
+        : scheme.primaryContainer;
+    final foreground = highlighted
+        ? scheme.onTertiaryContainer
+        : scheme.onPrimaryContainer;
+    final pin = highlighted ? scheme.tertiary : scheme.primary;
     return Semantics(
       container: true,
       button: onTap != null,
@@ -36,19 +50,17 @@ class LakeSiteMarker extends StatelessWidget {
                 vertical: Spacing.s2,
               ),
               decoration: BoxDecoration(
-                color: scheme.primaryContainer,
+                color: background,
                 borderRadius: BorderRadius.circular(Radii.r4),
               ),
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.onPrimaryContainer,
-                ),
+                style: theme.textTheme.labelSmall?.copyWith(color: foreground),
               ),
             ),
-            Icon(Icons.place, color: scheme.primary),
+            Icon(Icons.place, color: pin),
           ],
         ),
       ),

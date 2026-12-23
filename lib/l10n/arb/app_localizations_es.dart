@@ -75006,6 +75006,87 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este dispositivo no puede mostrar el mapa 3D del lago.';
 
   @override
+  String get lakeMap_offline_section => 'Mapa 3D de lagos';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Teselas de lagos vistas';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size en este dispositivo';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear =>
+      'Eliminar las teselas de lagos vistas';
+
+  @override
+  String get lakeMap_offline_cache_cleared =>
+      'Teselas de lagos vistas eliminadas';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Descarga un lago para verlo en 3D sin conexión.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Sin conexión · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received de $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Descargar para usar sin conexión';
+
+  @override
+  String get lakeMap_offline_cancel => 'Detener la descarga';
+
+  @override
+  String get lakeMap_offline_remove => 'Eliminar la copia sin conexión';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '¿Eliminar $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'Se elimina la copia sin conexión. El lago vuelve a cargarse desde la red.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'No se pudo descargar $lake. Comprueba la conexión y el espacio libre e inténtalo de nuevo.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Abrir en el mapa 3D de lagos';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Copia sin conexión antigua · actualización: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Actualizar la copia sin conexión';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Algunas teselas de lagos están en uso y no se eliminaron. Cierra el mapa de lagos e inténtalo de nuevo.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake está en uso y no se pudo eliminar por completo. Cierra el mapa de lagos e inténtalo de nuevo.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake en 3D';
+  }
+
+  @override
   String get buddies_list_groupBy_none => 'Ninguno';
 
   @override

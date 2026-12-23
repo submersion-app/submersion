@@ -206,6 +206,95 @@ void main() {
     );
   });
 
+  group('a fly key', () {
+    KeyDownEvent down(LogicalKeyboardKey key) => KeyDownEvent(
+      physicalKey: PhysicalKeyboardKey.keyW,
+      logicalKey: key,
+      timeStamp: Duration.zero,
+    );
+    const up = KeyUpEvent(
+      physicalKey: PhysicalKeyboardKey.keyW,
+      logicalKey: LogicalKeyboardKey.keyW,
+      timeStamp: Duration.zero,
+    );
+
+    double flown(LakeCameraController c) {
+      final from = c.position.clone();
+      for (var i = 0; i < 60; i++) {
+        c.update(1 / 60);
+      }
+      return (c.position - from).length;
+    }
+
+    testWidgets('flies on its own', (tester) async {
+      final c = camera(at: vm.Vector3(0, 100, 0));
+      expect(c.handleKeyEvent(down(LogicalKeyboardKey.keyW)), isTrue);
+      expect(flown(c), greaterThan(0));
+    });
+
+    for (final modifier in [
+      LogicalKeyboardKey.metaLeft,
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.altLeft,
+    ]) {
+      testWidgets('with ${modifier.keyLabel} held is a shortcut, left to the '
+          'app', (tester) async {
+        final c = camera(at: vm.Vector3(0, 100, 0));
+        await tester.sendKeyDownEvent(modifier);
+        expect(c.handleKeyEvent(down(LogicalKeyboardKey.keyW)), isFalse);
+        await tester.sendKeyUpEvent(modifier);
+        expect(flown(c), 0);
+      });
+    }
+
+    testWidgets('held before Cmd goes down stops: macOS reports no release '
+        'of it', (tester) async {
+      final c = camera(at: vm.Vector3(0, 100, 0))
+        ..handleKeyEvent(down(LogicalKeyboardKey.keyW));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      expect(c.handleKeyEvent(down(LogicalKeyboardKey.metaLeft)), isFalse);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      expect(flown(c), 0);
+    });
+
+    testWidgets('released with Ctrl held still ends its movement', (
+      tester,
+    ) async {
+      final c = camera(at: vm.Vector3(0, 100, 0))
+        ..handleKeyEvent(down(LogicalKeyboardKey.keyW));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      expect(c.handleKeyEvent(up), isTrue);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      expect(flown(c), 0);
+    });
+
+    testWidgets('repeating under Cmd neither flies nor becomes a shortcut', (
+      tester,
+    ) async {
+      final c = camera(at: vm.Vector3(0, 100, 0))
+        ..handleKeyEvent(down(LogicalKeyboardKey.keyW));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      c.handleKeyEvent(down(LogicalKeyboardKey.metaLeft));
+      const repeat = KeyRepeatEvent(
+        physicalKey: PhysicalKeyboardKey.keyW,
+        logicalKey: LogicalKeyboardKey.keyW,
+        timeStamp: Duration.zero,
+      );
+      expect(c.handleKeyEvent(repeat), isTrue);
+      expect(flown(c), 0);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    });
+  });
+
+  test('inside a scrolling page the wheel alone does not zoom', () {
+    final c = camera()..scrollZooms = false;
+    c.handleScroll(-100);
+    expect(c.position, vm.Vector3(0, 100, 0));
+    c.scrollZooms = true;
+    c.handleScroll(-100);
+    expect(c.position.z, greaterThan(0), reason: 'zooms ahead, northwards');
+  });
+
   group('project', () {
     test('a point straight ahead lands in the middle of the view', () {
       final c = camera()..update(1 / 60);

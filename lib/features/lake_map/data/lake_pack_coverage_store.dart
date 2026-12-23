@@ -1,12 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/lake_map/data/lake_outlines_reader.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 const _log = LoggerService('lakePackCoverageStore');
@@ -41,13 +40,11 @@ class LakePackCoverageStore {
       final bytes = await _outlines.readAsBytes();
       // The manifest is written last, so outlines that do not match it are
       // a save that never finished.
-      if (bytes.length != asset.size ||
-          sha256.convert(bytes).toString() != asset.sha256) {
-        return null;
-      }
+      final outlines = await readLakeOutlines(bytes, asset);
+      if (outlines == null) return null;
       return LakePackRelease(
         manifest: manifest,
-        outlines: LakeOutline.parseCollection(utf8.decode(bytes)),
+        outlines: outlines,
         manifestSource: source,
         outlinesSource: bytes,
       );

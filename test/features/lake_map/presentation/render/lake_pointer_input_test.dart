@@ -269,4 +269,78 @@ void main() {
       expect(await fly(tester, camera), greaterThan(0));
     });
   });
+
+  group('inside a scrolling page', () {
+    Future<(LakeCameraController, ScrollController)> showCard(
+      WidgetTester tester,
+    ) async {
+      final camera = LakeCameraController(position: vm.Vector3(0, 100, 0));
+      Node(name: 'camera').addComponent(camera);
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ListView(
+            controller: scroll,
+            children: [
+              SizedBox(
+                height: 400,
+                child: LakePointerInput(
+                  camera: camera,
+                  insideScrollingPage: true,
+                  child: const ColoredBox(color: Colors.black),
+                ),
+              ),
+              const SizedBox(height: 2000),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+      return (camera, scroll);
+    }
+
+    Future<void> wheel(WidgetTester tester) async {
+      final mouse = TestPointer(9, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(mouse.hover(const Offset(400, 200)));
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 100)));
+      await tester.pump();
+    }
+
+    testWidgets('the wheel scrolls the page, not the map', (tester) async {
+      final (camera, scroll) = await showCard(tester);
+      final before = camera.position;
+      await wheel(tester);
+      expect(scroll.offset, 100);
+      expect((camera.position - before).length, 0);
+    });
+
+    testWidgets('with Ctrl held it zooms and the page stays', (tester) async {
+      final (camera, scroll) = await showCard(tester);
+      final before = camera.position;
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await wheel(tester);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      expect(scroll.offset, 0);
+      expect((camera.position - before).length, greaterThan(0.1));
+    });
+
+    testWidgets('the keys stay with the page until the map is clicked', (
+      tester,
+    ) async {
+      final (camera, _) = await showCard(tester);
+      Future<double> fly() async {
+        final before = camera.position;
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+        camera.update(0.1);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+        return (camera.position - before).length;
+      }
+
+      expect(await fly(), 0);
+      await tester.tapAt(const Offset(400, 200));
+      await tester.pump();
+      expect(await fly(), greaterThan(0));
+    });
+  });
 }

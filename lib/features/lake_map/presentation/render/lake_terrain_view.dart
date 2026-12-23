@@ -3,12 +3,14 @@ import 'dart:io' show ProcessInfo;
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart';
-import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/lake_map/data/available_memory.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
+import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_budget.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
@@ -17,6 +19,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_map_pro
 import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_start_camera.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
@@ -32,9 +35,22 @@ enum LakeViewStatus { starting, ready, failed, unsupported }
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
 /// Streams the lake's terrain into a flutter_scene [Scene], drives the
-/// camera from touch, mouse and keyboard, and draws [markers] as widgets
-/// over the scene, built by [markerBuilder] at their screen position.
+/// camera from touch, mouse and keyboard, draws [paths] as lines in the
+/// scene and [markers] as widgets over it, built by [markerBuilder] at their
+/// screen position.
+///
+/// [exaggeration] is built into every tile mesh: a change needs a new view
+/// (give it a key that includes the value). [look], [showWater],
+/// [showPaths], [paths] and [markers] change in place.
 class LakeTerrainView extends StatefulWidget {
+  /// Prepares the renderer; throws where there is no Flutter GPU. Tests
+  /// replace it, and put it back, rather than rely on the real failure:
+  /// flutter_scene keeps that load in a static future, which a test that
+  /// ended first can leave pending for every later test in the isolate.
+  @visibleForTesting
+  static Future<void> Function() initializeRenderer =
+      Scene.initializeStaticResources;
+
   const LakeTerrainView({
     super.key,
     required this.water,
@@ -44,8 +60,16 @@ class LakeTerrainView extends StatefulWidget {
     required this.controls,
     this.markers = const [],
     required this.markerBuilder,
+    this.onFeatureTap,
     this.onStatus,
     this.homeRequests,
+    this.paths = const [],
+    this.showPaths = true,
+    this.showWater = true,
+    this.look = const LakeTerrainLook(),
+    this.exaggeration = 1.0,
+    this.focus,
+    this.insideScrollingPage = false,
   });
 
   final LakeWater water;
@@ -59,11 +83,27 @@ class LakeTerrainView extends StatefulWidget {
   final Future<TileMeshPool?> pool;
   final LakeMapControls controls;
   final List<LakeMarker> markers;
-  final Widget Function(BuildContext context, LakeMarker marker) markerBuilder;
+  final LakeMarkerBuilder markerBuilder;
+
+  /// See [LakeMarkerLayer.onFeatureTap].
+  final ValueChanged<LakeMarker>? onFeatureTap;
   final ValueChanged<LakeViewStatus>? onStatus;
 
   /// Each notification puts the camera back on its start pose.
   final Listenable? homeRequests;
+
+  final List<LakeOverlayPath> paths;
+  final bool showPaths;
+  final bool showWater;
+  final LakeTerrainLook look;
+  final double exaggeration;
+
+  /// Where the camera starts, looking at it from the south; null starts over
+  /// the whole lake.
+  final LakeOverlayPoint? focus;
+
+  /// See [LakePointerInput.insideScrollingPage].
+  final bool insideScrollingPage;
 
   @override
   State<LakeTerrainView> createState() => _LakeTerrainViewState();
@@ -84,7 +124,13 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   /// Set once the view has a size, which the start pose depends on.
   LakeCameraController? _camera;
   late final TileBudget _budget;
+
+  /// Memory iOS still allows the app, for [_budget]; read only on iOS.
+  final AvailableMemory _available = AvailableMemory();
+
   TerrainStreamer? _terrain;
+  LakePathLayer? _paths;
+  CameraComponent? _cameraComponent;
   LakeViewStatus _status = LakeViewStatus.starting;
   Size _viewport = Size.zero;
 
@@ -95,8 +141,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   /// rebuild of the scene.
   final ValueNotifier<List<Offset?>> _markerPositions = ValueNotifier(const []);
 
-  /// Local positions of the markers on the water surface.
-  List<vm.Vector3> _markerPoints = const [];
+  /// Where the markers are in the lake's local frame.
+  late LakeMarkerPlacement _markerPlacement;
 
   @override
   void initState() {
@@ -111,6 +157,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
             memoryCeilingBytes: TileBudget.deviceCeiling(),
           )
         : TileBudget(start: 1200, min: 600, max: 2500);
+    // iOS gives no memory ceiling to read and keeps frames fast until it
+    // ends the app: what it still allows is the budget's brake there.
+    if (HostPlatform.isIOS) _available.start();
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
     WidgetsBinding.instance.addObserver(this);
@@ -131,13 +180,11 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   }
 
   void _placeMarkers() {
-    _markerPoints = [
-      for (final m in widget.markers)
-        () {
-          final (x, z) = _frame.toLocal(m.longitude, m.latitude);
-          return vm.Vector3(x, 0, z);
-        }(),
-    ];
+    _markerPlacement = LakeMarkerPlacement(
+      widget.markers,
+      frame: _frame,
+      exaggeration: widget.exaggeration,
+    );
   }
 
   void _goHome() => _camera?.goHome();
@@ -145,7 +192,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   Future<void> _start() async {
     final Scene scene;
     try {
-      await Scene.initializeStaticResources();
+      await LakeTerrainView.initializeRenderer();
       if (!mounted) return;
       scene = Scene();
     } on Object catch (e) {
@@ -168,16 +215,20 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       _frame,
       widget.water.bbox,
       aspect: _startAspect,
+      focus: widget.focus,
+      exaggeration: widget.exaggeration,
     );
     _camera = camera;
     _applyControls();
     // Driven by _onTick, not by the scene, which would move it only after
     // the tiles and the markers of the frame were placed.
     camera.enabled = false;
+    final cameraComponent = CameraComponent(
+      projection: _projection,
+      activateOnMount: true,
+    );
     final node = Node(name: 'camera')
-      ..addComponent(
-        CameraComponent(projection: _projection, activateOnMount: true),
-      )
+      ..addComponent(cameraComponent)
       ..addComponent(camera);
     scene.add(node);
     final water = widget.water;
@@ -194,9 +245,20 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       readTile: widget.readTile,
       rejectTile: widget.rejectTile,
       waterLevel: water.waterLevelM,
+      exaggeration: widget.exaggeration,
+      look: widget.look,
       pool: pool,
       maxDropped: HostPlatform.isMobile ? 60 : 120,
     );
+    terrain.showWater = widget.showWater;
+    final paths =
+        LakePathLayer(
+            scene: scene,
+            frame: _frame,
+            exaggeration: widget.exaggeration,
+          )
+          ..visible = widget.showPaths
+          ..set(widget.paths);
     camera.groundAt = terrain.groundAt;
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
@@ -206,6 +268,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     setState(() {
       _scene = scene;
       _terrain = terrain;
+      _paths = paths;
+      _cameraComponent = cameraComponent;
     });
   }
 
@@ -223,7 +287,13 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   void _refitStart(LakeCameraController camera) {
     if (_viewport.isEmpty || _viewport.aspectRatio == _startAspect) return;
     _startAspect = _viewport.aspectRatio;
-    refitLakeStart(camera, _frame, widget.water.bbox, aspect: _startAspect);
+    refitLakeStart(
+      camera,
+      _frame,
+      widget.water.bbox,
+      aspect: _startAspect,
+      atFocus: widget.focus != null,
+    );
   }
 
   @override
@@ -245,6 +315,12 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     super.didUpdateWidget(old);
     _applyControls();
     if (!identical(old.markers, widget.markers)) _placeMarkers();
+    _terrain
+      ?..look = widget.look
+      ..showWater = widget.showWater;
+    _paths
+      ?..visible = widget.showPaths
+      ..set(widget.paths);
     if (old.homeRequests != widget.homeRequests) {
       old.homeRequests?.removeListener(_goHome);
       widget.homeRequests?.addListener(_goHome);
@@ -254,7 +330,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _available.stop();
     widget.homeRequests?.removeListener(_goHome);
+    _paths?.dispose();
     _terrain?.dispose();
     // The scene view below is gone by now, so nothing renders it any more.
     _scene?.dispose();
@@ -278,6 +356,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
     t.applyReady();
     // The update may have changed which tiles are drawn.
     camera.constrain();
+    final cameraComponent = _cameraComponent;
+    if (cameraComponent != null) {
+      _paths?.update(cameraComponent.toCamera(), _viewport);
+    }
     if (_status != LakeViewStatus.ready) {
       switch (t.firstView) {
         case FirstViewState.drawn:
@@ -292,12 +374,13 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       dt * 1000,
       rssBytes: ProcessInfo.currentRss,
       limiting: t.limiting,
+      availableBytes: _available.bytes,
     )) {
       t.selector.maxLive = _budget.value;
     }
-    if (_markerPoints.isNotEmpty) {
+    if (!_markerPlacement.isEmpty) {
       final positions = LakeMarkerLayer.onScreen(
-        _markerPoints.map(camera.project),
+        _markerPlacement.project(camera.project, groundAt: t.groundAt),
         _viewport,
       );
       // A new list alone would rebuild every marker while nothing moves.
@@ -324,6 +407,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
         // starts on one still moves the camera, and a tap opens the site.
         return LakePointerInput(
           camera: camera,
+          insideScrollingPage: widget.insideScrollingPage,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -333,6 +417,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
                   markers: widget.markers,
                   positions: _markerPositions,
                   builder: widget.markerBuilder,
+                  onFeatureTap: widget.onFeatureTap,
                 ),
             ],
           ),

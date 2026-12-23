@@ -36,16 +36,8 @@ class LakeTileCache {
   /// leaves the tile hidden.
   final Map<String, Object> _hidden = {};
 
-  File _file(LakeWater water, int z, int x, int y) => File(
-    p.join(
-      root.path,
-      water.id,
-      water.asset.sha256.substring(0, 12),
-      '$z',
-      '$x',
-      '$y',
-    ),
-  );
+  File _file(LakeWater water, int z, int x, int y) =>
+      File(p.join(root.path, water.id, water.asset.revision, '$z', '$x', '$y'));
 
   /// The cached tile, or null.
   Future<Uint8List?> get(LakeWater water, int z, int x, int y) async {
@@ -130,8 +122,9 @@ class LakeTileCache {
     if (identical(_hidden[path], removal)) _hidden.remove(path);
   }
 
-  /// Removes every cached tile. A failure reaches the caller; the cache
-  /// stays usable.
+  /// Removes every cached tile. Throws [FileSystemException] when a tile
+  /// cannot be removed (in use on Windows); the cache keeps working, with
+  /// what is left counted again on the next size query.
   Future<void> clear() => _serial(() async {
     try {
       if (await root.exists()) await root.delete(recursive: true);

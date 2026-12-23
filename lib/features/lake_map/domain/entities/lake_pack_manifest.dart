@@ -82,6 +82,10 @@ class LakePackAsset extends Equatable {
   /// Lower-case hex; changes whenever the file changes.
   final String sha256;
 
+  /// The start of [sha256]: names this revision of the file in cache
+  /// paths, offline copies and bathymetry grid ids.
+  String get revision => sha256.substring(0, 12);
+
   LakePackAsset copyWith({Uri? url, int? size, String? sha256}) =>
       LakePackAsset(
         url: url ?? this.url,

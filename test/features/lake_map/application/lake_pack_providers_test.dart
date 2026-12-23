@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_coverage_store.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 
 final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
@@ -444,5 +445,105 @@ void main() {
     expect(LakePackCoverage.locator, isNotNull);
     c.dispose();
     expect(LakePackCoverage.locator, isNull);
+  });
+
+  group('the manifest the lake map shows', () {
+    String? shown(LakePackManifest? m) => m?.waters.single.id;
+
+    test('is the known coverage, and asks for the release when due', () async {
+      await keep('ch-kept');
+      final c = container(_publishing('ch-new'));
+      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-kept');
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-new');
+    });
+
+    test('with nothing known, waits for the check', () async {
+      final c = container(_publishing('ch-a'));
+      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      // The release is shown before it is kept: let the save finish before
+      // the folder goes (Windows does not delete a file still open).
+      await c.read(lakeLocatorProvider.notifier).refresh();
+    });
+
+    test('with nothing known, a failed check is an error a retry clears at '
+        'once', () async {
+      var calls = 0;
+      final publishing = _publishing('ch-a');
+      final c = container((req) async {
+        if (calls++ == 0) throw http.ClientException('offline');
+        return publishing(req);
+      });
+      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      await expectLater(
+        c.read(lakePackManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      // Within the retry interval: rebuilding alone asks nobody.
+      c.invalidate(lakeLocatorProvider);
+      c.invalidate(lakePackManifestProvider);
+      await expectLater(
+        c.read(lakePackManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      expect(calls, 1);
+      // What the retry button does.
+      final retried = c
+          .read(lakeLocatorProvider.notifier)
+          .refresh(retryNow: true);
+      c.invalidate(lakePackManifestProvider);
+      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      // The release is shown before it is kept: let the save finish before
+      // the folder goes (Windows does not delete a file still open).
+      await retried;
+    });
+
+    test('with nothing known, a refused check is an error a retry asks '
+        'again at once', () async {
+      var calls = 0;
+      final publishing = _publishing('ch-a');
+      final c = container((req) async {
+        if (calls++ == 0) return http.Response('', 403);
+        return publishing(req);
+      });
+      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      await expectLater(
+        c.read(lakePackManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isTrue);
+      // A refusal waits for the daily recheck, so only the diver's own retry
+      // asks again today.
+      final retried = c
+          .read(lakeLocatorProvider.notifier)
+          .refresh(retryNow: true);
+      c.invalidate(lakePackManifestProvider);
+      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      await retried;
+      expect(calls, greaterThan(1));
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isFalse);
+    });
+
+    test('a release found missing is an error first, since it may be '
+        'uploading, and then nothing published', () async {
+      final c = container(
+        (req) async => http.Response('', 404),
+        retryInterval: Duration.zero,
+      );
+      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      await expectLater(
+        c.read(lakePackManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      c.invalidate(lakePackManifestProvider);
+      expect(await c.read(lakePackManifestProvider.future), isNull);
+    });
   });
 }
