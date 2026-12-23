@@ -9,6 +9,7 @@ import 'package:submersion/features/data_quality/data/repositories/quality_findi
 import 'package:submersion/features/data_quality/data/services/quality_scan_service.dart';
 import 'package:submersion/features/data_quality/domain/entities/quality_finding.dart';
 import 'package:submersion/features/data_quality/domain/repairs/duplicate_cylinder_rules.dart';
+import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 import 'package:submersion/features/dive_log/data/repositories/duplicate_cylinder_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
@@ -264,9 +265,8 @@ class DuplicateCylinderService {
       for (final t in tanks)
         if (ids.contains(t.id)) t,
     ];
-    // [tanks] holds the whole dive in card order, so a row's position is its
-    // number there.
-    final numberOf = {for (final (i, t) in tanks.indexed) t.id: i + 1};
+    // [tanks] holds the whole dive, so each row gets its number on the card.
+    final numberOf = cylinderNumbersOf(tanks);
     final survivorId = pickSurvivor(
       rows,
       primarySourceId: primary?.id,
