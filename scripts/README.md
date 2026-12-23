@@ -292,6 +292,8 @@ The demo-mode sample logbook (the Dart side is `tool/demo_data/`).
 Building, serving and testing the browser app.
 
 - `scripts/web/build_web.sh`: builds the browser app into `build/web`.
+- `scripts/web/build_web_image.sh`: builds and checks the web app's container
+  image, and publishes it for a release.
 - `scripts/web/fetch_sqlite3_wasm.sh`: fetches the pinned `sqlite3.wasm`.
 - `scripts/web/check_sqlite3_wasm_lock.py`: checks the `sqlite3.wasm` pin.
 - `scripts/web/compile_workers.sh`: compiles the browser workers with
