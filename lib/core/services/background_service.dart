@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -172,6 +173,7 @@ void callbackDispatcher() {
       // First, so everything below reaches the debug log (issue #4572).
       await attachHeadlessFileLogging(prefs);
       log.info('Background task started: $task');
+      await scheduleNextBackupCheck(task, isIOS: HostPlatform.isIOS, log: log);
 
       // Demo mode (issue #3708): the open database may be the sample logbook,
       // and nothing in it may be backed up or raise a reminder. Checked before
@@ -440,12 +442,31 @@ Future<void> initializeBackgroundService() async {
   }
 
   await Workmanager().initialize(callbackDispatcher);
+  await registerBackgroundTasks(isIOS: HostPlatform.isIOS);
+}
 
+/// The Android unique names. WorkManager stores periodic work under them, so
+/// renaming one would leave the old task running beside the new one.
+const _androidNotificationRefreshName = 'notification-refresh';
+const _androidBackupName = 'backup-task';
+
+/// Schedules the background tasks with the system.
+///
+/// On iOS a task is scheduled under its task name, for two reasons: the plugin
+/// hands [callbackDispatcher] the unique name instead of the task name, and
+/// iOS refuses a name that is not in `BGTaskSchedulerPermittedIdentifiers`
+/// (Info.plist) without the refusal ever reaching Dart. Every iOS name also
+/// needs a launch handler in AppDelegate.swift: submitting a permitted name
+/// that has none crashes the app. `background_task_registration_test.dart`
+/// holds the three together (issue #6088).
+@visibleForTesting
+Future<void> registerBackgroundTasks({required bool isIOS}) async {
   // Register periodic task for notification refresh
   await Workmanager().registerPeriodicTask(
-    'notification-refresh',
+    isIOS ? kNotificationRefreshTask : _androidNotificationRefreshName,
     kNotificationRefreshTask,
-    frequency: const Duration(hours: 6), // Refresh every 6 hours
+    // Refresh every 6 hours. iOS takes its interval from AppDelegate.swift.
+    frequency: const Duration(hours: 6),
     constraints: Constraints(
       networkType: NetworkType.notRequired,
       requiresBatteryNotLow: false,
@@ -455,10 +476,18 @@ Future<void> initializeBackgroundService() async {
     ),
   );
 
+  if (isIOS) {
+    // No delay: each launch replaces the pending request, so a delay would
+    // keep pushing the check back. BackupSettings.isBackupDue decides whether
+    // the run backs anything up.
+    await _submitIosBackupCheck();
+    return;
+  }
+
   // Register periodic task for automatic backups
   // Checks every 12 hours; actual frequency managed by BackupSettings.isBackupDue
   await Workmanager().registerPeriodicTask(
-    'backup-task',
+    _androidBackupName,
     kBackupTask,
     frequency: const Duration(hours: 12),
     constraints: Constraints(
@@ -469,4 +498,47 @@ Future<void> initializeBackgroundService() async {
       requiresStorageNotLow: true,
     ),
   );
+}
+
+/// How long after one iOS backup check the next may start. Short enough for a
+/// second chance in the same night: a daily backup is not yet due when tonight's
+/// run comes a few minutes earlier than last night's.
+const _iosBackupCheckInterval = Duration(hours: 4);
+
+/// Asks iOS for one backup check, no earlier than [initialDelay] from now.
+///
+/// A processing task, not the periodic (refresh) task Android uses: iOS keeps
+/// one refresh request per app, which the notification refresh takes, and
+/// gives a refresh about 30 seconds, too short to copy and upload a large
+/// logbook.
+Future<void> _submitIosBackupCheck({Duration initialDelay = Duration.zero}) =>
+    Workmanager().registerProcessingTask(
+      kBackupTask,
+      kBackupTask,
+      initialDelay: initialDelay,
+      constraints: Constraints(networkType: NetworkType.notRequired),
+    );
+
+/// Asks iOS for the backup check after the one now running as [task].
+///
+/// An iOS processing task runs once. Android repeats its own, and the plugin
+/// repeats the notification refresh. Called before the task does any work, so
+/// a run that skips, fails or is stopped by iOS still has a successor.
+@visibleForTesting
+Future<void> scheduleNextBackupCheck(
+  String task, {
+  required bool isIOS,
+  required LoggerService log,
+}) async {
+  if (!isIOS || task != kBackupTask) return;
+  try {
+    await _submitIosBackupCheck(initialDelay: _iosBackupCheckInterval);
+  } catch (e, stack) {
+    // The next launch asks again; this backup must still run.
+    log.error(
+      'Could not schedule the next backup check',
+      error: e,
+      stackTrace: stack,
+    );
+  }
 }

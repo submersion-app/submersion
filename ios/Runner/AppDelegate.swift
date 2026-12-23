@@ -32,7 +32,17 @@ import workmanager_apple
     }
     // BGTaskScheduler only delivers a task to a relaunched app whose launch
     // handler was registered before launch finished. With scenes the plugin
-    // registers too late to do this itself.
+    // registers too late to do this itself. Submitting a permitted name that
+    // has no handler throws, so every name background_service.dart schedules
+    // is registered here, a first launch included, and listed under
+    // BGTaskSchedulerPermittedIdentifiers in Info.plist.
+    WorkmanagerPlugin.registerBGProcessingTask(withIdentifier: "com.submersion.backup")
+    WorkmanagerPlugin.registerPeriodicTask(
+      withIdentifier: "com.submersion.notificationRefresh",
+      earliestBeginInSeconds: NSNumber(value: 6 * 60 * 60)
+    )
+    // After the lines above, which set the refresh interval: a name that
+    // already has a handler is left alone.
     WorkmanagerPlugin.registerLaunchHandlers()
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
