@@ -17,7 +17,7 @@
 - Never store or log report text, tokens, IP addresses or installation IDs in clear.
 - Free plan: 10 ms CPU and 50 subrequests per request.
 - 5 published reports a day per installation, 10 per IP address, 100 requests a day per IP address; all three are Wrangler variables.
-- IP hashes live at most 24 hours. Records go 30 days after closing, or 30 days after Remove, whichever is first.
+- IP hashes live at most 24 hours. Records go 30 days after closing, or 30 days after Remove, whichever is first. A report that never reached GitHub goes 30 days after it was sent. No record is without an end date.
 - Request bodies over 128 KB are refused.
 - No output names an AI tool.
 
@@ -26,6 +26,8 @@
 - The Worker dies after GitHub creates the issue: the retry finds it by reference and does not post again (Task 4).
 - The same report arrives twice at once: one issue (Task 4).
 - A webhook is lost: the daily job catches up on closing, reopening and labels (Task 6).
+- GitHub never takes a report and the diver gives up: its record still goes (Task 6).
+- An issue is deleted or moved to another repository, for example because its author asked for the text to be removed: it counts as closed (Tasks 3, 5 and 6).
 - Someone sends abuse, then taps Remove: the label still blocks them (Tasks 5 and 6).
 - GitHub's search is over its limit: the report is published without suggestions (Task 4).
 
@@ -76,11 +78,11 @@
 
 **Files:** `src/github.ts`, `test/github.test.ts` (GitHub mocked at `fetch`)
 
-**Produces:** `class GitHub(env)`: `createIssue(title, body, type)`, `createComment(issue, body)`, `searchOpenIssues(title): Promise<SimilarIssue[]>` (up to 5), `getIssue(n)`, `userExists(login)`, `findByReference(ref, since)`
+**Produces:** `class GitHub(env)`: `createIssue(title, body, type)`, `createComment(issue, body)`, `searchOpenIssues(title): Promise<SimilarIssue[]>` (up to 5), `getIssue(n): Promise<Issue | 'gone'>`, `userExists(login)`, `findByReference(ref, since)`
 
-App JWT signed with WebCrypto RS256; the installation token is reused in memory until 5 minutes before expiry. New issues carry the label `reported-in-app`. A comment has no title of its own, so it starts with the report's title in an escaped `<pre>` block, followed by the body; the text hash stays that of title and body. The search query is the title with search operators and quotes removed, cut to 200 characters, plus `repo:`, `is:issue`, `is:open`. `findByReference` lists recent issues and comments by the App since the time given and does not use search, whose index lags.
+App JWT signed with WebCrypto RS256; the installation token is reused in memory until 5 minutes before expiry. New issues carry the label `reported-in-app`. A comment has no title of its own, so it starts with the report's title in an escaped `<pre>` block, followed by the body; the text hash stays that of title and body. The search query is the title with search operators and quotes removed, cut to 200 characters, plus `repo:`, `is:issue`, `is:open`. `getIssue` does not follow redirects and answers `gone` for a 410 (deleted) and for a redirect (transferred). A 404 also means that the App has lost its access, so it is `gone` only when the repository itself still answers; otherwise it is `github_unavailable`. `findByReference` lists recent issues and comments by the App since the time given and does not use search, whose index lags.
 
-- [ ] **Step 1: Failing tests:** token reuse and renewal; `type` is `Bug` or `Feature`; a title of `repo:x is:closed "` cannot change the search scope; 403, 429 and 5xx become `github_unavailable`; `findByReference` finds an issue and a comment; a comment starts with the title, and a title holding `</pre>` stays literal.
+- [ ] **Step 1: Failing tests:** token reuse and renewal; `type` is `Bug` or `Feature`; a title of `repo:x is:closed "` cannot change the search scope; 403, 429 and 5xx become `github_unavailable`; 410 and 301 are `gone`, a 404 is `gone` with the repository in reach and `github_unavailable` without; `findByReference` finds an issue and a comment; a comment starts with the title, and a title holding `</pre>` stays literal.
 - [ ] **Step 2:** Fail. **Step 3:** Implement. **Step 4:** Pass. **Step 5:** Commit.
 
 ### Task 4: Sending
@@ -98,14 +100,14 @@ Order: validate, compare hash, request cap, block, existing report ID, publish l
 
 **Files:** `src/status.ts`, `src/webhook.ts`, `test/status.test.ts`, `test/webhook.test.ts`
 
-- [ ] **Step 1: Failing tests:** status returns only the asked tokens, 101 tokens is `invalid`; delete clears `token_hash`, sets `removed_at` and keeps the installation hash; a wrong webhook signature is 401; closing sets `closed_at`, reopening clears it; `reporter-blocked` added blocks the opener's installation, removed lifts it, also when the report record is gone; the label on an issue not opened by the relay does nothing.
+- [ ] **Step 1: Failing tests:** status returns only the asked tokens, 101 tokens is `invalid`; delete clears `token_hash`, sets `removed_at` and keeps the installation hash; a wrong webhook signature is 401; closing sets `closed_at`, and so do the actions `deleted` and `transferred`; reopening clears it; `reporter-blocked` added blocks the opener's installation, removed lifts it, also when the report record is gone; the label on an issue not opened by the relay does nothing.
 - [ ] **Step 2:** Fail. **Step 3:** Implement, comparing signatures in constant time. **Step 4:** Pass. **Step 5:** Commit.
 
 ### Task 6: Daily job and maintainer script
 
 **Files:** `src/daily.ts`, `scripts/block-comment.ts`, `test/daily.test.ts`
 
-- [ ] **Step 1: Failing tests:** expired counters go; records go 30 days after closing or Remove and not at 29; state and label changes missed by the webhook are applied; at most 40 GitHub calls a run, oldest-checked first; `block-comment <comment id>` adds a block and `--remove` lifts it.
+- [ ] **Step 1: Failing tests:** expired counters go; records go 30 days after closing or Remove and not at 29; state and label changes missed by the webhook are applied, and an issue that is `gone` counts as closed; a `pending` record older than a day is looked for with `findByReference` and becomes `published` when found, otherwise it goes 30 days after `created_at`; at most 40 GitHub calls a run, oldest-checked first; `block-comment <comment id>` adds a block and `--remove` lifts it.
 - [ ] **Step 2:** Fail. **Step 3:** Implement; run counters' cleanup hourly so no IP hash outlives 24 hours. **Step 4:** Pass. **Step 5:** Commit.
 
 ### Task 7: Deployment and end-to-end check

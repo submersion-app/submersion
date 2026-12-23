@@ -268,6 +268,20 @@ void main() {
       });
     }
 
+    // Otherwise the diver opens GitHub and reports the same thing again.
+    for (final error in canRetry) {
+      testWidgets('may have sent the report after ${error.name}', (
+        tester,
+      ) async {
+        harness.relay.onSend = (_) =>
+            throw RelayException(error, resultUnknown: true);
+        await open(tester);
+        await agreeAndSend(tester);
+
+        expect(find.textContaining('may or may not have been'), findsOneWidget);
+      });
+    }
+
     testWidgets('names an unknown GitHub user', (tester) async {
       harness.relay.onSend = (_) => throw const RelayException(
         RelayError.invalid,

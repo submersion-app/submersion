@@ -74443,7 +74443,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'GitHub cannot be reached right now. Your draft is kept.';
+      'GitHub cannot be reached right now, so the report may or may not have been sent. Retry in a few minutes. Your draft is kept.';
 
   @override
   String get problemReport_failOffline =>
@@ -74451,7 +74451,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'Something went wrong while sending. Your draft is kept.';
+      'Something went wrong while sending. The report may or may not have been sent. Retry in a few minutes. Your draft is kept.';
 
   @override
   String get problemReport_sentTitle => 'Report sent';

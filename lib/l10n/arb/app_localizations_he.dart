@@ -74031,14 +74031,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'אין כרגע גישה ל-GitHub. הטיוטה נשמרה.';
+      'אין כרגע גישה ל-GitHub, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לנסות שוב בעוד כמה דקות. הטיוטה נשמרה.';
 
   @override
   String get problemReport_failOffline =>
       'לא התקבלה תשובה, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לבדוק את החיבור ולנסות שוב. הטיוטה נשמרה.';
 
   @override
-  String get problemReport_failUnexpected => 'משהו השתבש בשליחה. הטיוטה נשמרה.';
+  String get problemReport_failUnexpected =>
+      'משהו השתבש בשליחה, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לנסות שוב בעוד כמה דקות. הטיוטה נשמרה.';
 
   @override
   String get problemReport_sentTitle => 'הדיווח נשלח בהצלחה';

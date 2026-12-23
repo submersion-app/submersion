@@ -75590,7 +75590,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'GitHub non è raggiungibile al momento. La bozza resta salvata.';
+      'GitHub non è raggiungibile al momento, quindi la segnalazione potrebbe essere stata inviata oppure no. Riprova tra qualche minuto. La bozza resta salvata.';
 
   @override
   String get problemReport_failOffline =>
@@ -75598,7 +75598,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'Qualcosa è andato storto durante l\'invio. La bozza resta salvata.';
+      'Qualcosa è andato storto durante l\'invio, quindi la segnalazione potrebbe essere stata inviata oppure no. Riprova tra qualche minuto. La bozza resta salvata.';
 
   @override
   String get problemReport_sentTitle => 'Segnalazione inviata';

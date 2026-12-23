@@ -35,7 +35,9 @@ class ProblemReportStorage {
   }
 
   /// Replaces the stored text. The rename keeps a crash from leaving half.
-  Future<void> write(String text) async {
+  /// [keepStored] moves the old text aside instead, but only once the new one
+  /// is on disk: a full disk must not cost both.
+  Future<void> write(String text, {bool keepStored = false}) async {
     final file = await _file();
     await file.parent.create(recursive: true);
     // The folder keeps the mark, so once is enough.
@@ -44,12 +46,9 @@ class ProblemReportStorage {
     await keepOutOfBackup?.call(file.parent.path);
     final partial = File('${file.path}.tmp');
     await partial.writeAsString(text, flush: true);
+    if (keepStored && await file.exists()) {
+      await file.rename('${file.path}.damaged');
+    }
     await partial.rename(file.path);
-  }
-
-  /// Moves unreadable text out of the way without deleting it.
-  Future<void> setAside() async {
-    final file = await _file();
-    if (await file.exists()) await file.rename('${file.path}.damaged');
   }
 }

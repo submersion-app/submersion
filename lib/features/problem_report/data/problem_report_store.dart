@@ -96,7 +96,11 @@ class ProblemReportStore {
       try {
         return part();
       } on Object catch (e) {
-        _logger.warning('Part of the problem report file is damaged', error: e);
+        // The error quotes the stored text, and people attach the log to
+        // public bug reports.
+        _logger.warning(
+          'Part of the problem report file is damaged (${e.runtimeType})',
+        );
         isComplete = false;
         return null;
       }
@@ -137,10 +141,7 @@ class ProblemReportStore {
   }
 
   Future<void> _write(String text) async {
-    if (_keepStored) {
-      await _storage.setAside();
-      _keepStored = false;
-    }
-    await _storage.write(text);
+    await _storage.write(text, keepStored: _keepStored);
+    _keepStored = false;
   }
 }

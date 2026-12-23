@@ -72412,14 +72412,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'その Issue はすでにクローズされました。別のものを選ぶか、新しい報告として送信してください。';
 
   @override
-  String get problemReport_failGithub => '現在 GitHub に接続できません。下書きは残ります。';
+  String get problemReport_failGithub =>
+      '現在 GitHub に接続できないため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。';
 
   @override
   String get problemReport_failOffline =>
       '応答がなかったため、報告が送信されたかどうかわかりません。接続を確認して、もう一度お試しください。下書きは残ります。';
 
   @override
-  String get problemReport_failUnexpected => '送信中に問題が発生しました。下書きは残ります。';
+  String get problemReport_failUnexpected =>
+      '送信中に問題が発生したため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。';
 
   @override
   String get problemReport_sentTitle => '報告を送信しました';

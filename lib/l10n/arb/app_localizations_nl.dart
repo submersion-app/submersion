@@ -75125,7 +75125,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'GitHub is nu niet bereikbaar. Je concept blijft bewaard.';
+      'GitHub is nu niet bereikbaar. Misschien is de melding verzonden, misschien niet. Probeer het over een paar minuten opnieuw. Je concept blijft bewaard.';
 
   @override
   String get problemReport_failOffline =>
@@ -75133,7 +75133,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'Er ging iets mis bij het verzenden. Je concept blijft bewaard.';
+      'Er ging iets mis bij het verzenden. Misschien is de melding verzonden, misschien niet. Probeer het over een paar minuten opnieuw. Je concept blijft bewaard.';
 
   @override
   String get problemReport_sentTitle => 'Melding verzonden';

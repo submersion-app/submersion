@@ -76813,7 +76813,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'يتعذر الوصول إلى GitHub الآن. مسودتك محفوظة.';
+      'يتعذر الوصول إلى GitHub الآن، لذا ربما أُرسل البلاغ وربما لم يُرسل. أعد المحاولة بعد بضع دقائق. مسودتك محفوظة.';
 
   @override
   String get problemReport_failOffline =>
@@ -76821,7 +76821,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'حدث خطأ أثناء الإرسال. مسودتك محفوظة.';
+      'حدث خطأ أثناء الإرسال، لذا ربما أُرسل البلاغ وربما لم يُرسل. أعد المحاولة بعد بضع دقائق. مسودتك محفوظة.';
 
   @override
   String get problemReport_sentTitle => 'تم إرسال البلاغ';

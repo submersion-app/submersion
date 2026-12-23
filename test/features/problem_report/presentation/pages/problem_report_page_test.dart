@@ -251,10 +251,11 @@ void main() {
     final answer = Completer<SendResult>();
     harness.relay.onSend = (_) => answer.future;
     unawaited(notifierOf(tester).send(const TargetUndecided()));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(find.text('Open GitHub instead'), findsOneWidget);
     expect(find.text('Discard draft'), findsNothing);
 
@@ -285,7 +286,10 @@ void main() {
 
   // Back in a browser uncovers the form while the report is on its way.
   group('after a browser went back during a send the form shows', () {
-    Future<void> send(WidgetTester tester, Future<SendResult> answer) async {
+    Future<ProblemReportHarness> send(
+      WidgetTester tester,
+      Future<SendResult> answer,
+    ) async {
       final harness = ProblemReportHarness(
         store: MemoryReportStore(draft: draft),
       );
@@ -302,9 +306,62 @@ void main() {
       await tester.tap(find.text('Send report'));
       await tester.pump();
       router.restore(form);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(find.byType(ProblemReportPreviewPage), findsNothing);
+      return harness;
     }
+
+    testWidgets('that it is on its way, and stays', (tester) async {
+      final answer = Completer<SendResult>();
+      await send(tester, answer.future);
+      expect(find.text('Sending report').hitTestable(), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ProblemReportPage), findsOneWidget);
+
+      answer.completeError(const RelayException(RelayError.rateLimited));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Too many reports'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Sending report'), findsNothing);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Home'), findsOneWidget);
+    });
+
+    testWidgets('a Retry that keeps to the chosen issue', (tester) async {
+      final similar = Completer<SendResult>();
+      final harness = await send(tester, similar.future);
+      final router = GoRouter.of(
+        tester.element(find.byType(ProblemReportPage)),
+      );
+      final form = router.routerDelegate.currentConfiguration;
+      similar.complete(SendNeedsChoice([fakeSimilar(12)]));
+      await tester.pumpAndSettle();
+      final answer = Completer<SendResult>();
+      harness.relay.onSend = (_) => answer.future;
+      await tester.tap(find.text('This is my problem'));
+      await tester.pump();
+      router.restore(form);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      answer.completeError(
+        const RelayException(RelayError.offline, resultUnknown: true),
+      );
+      await tester.pumpAndSettle();
+      harness.relay.onSend = null;
+
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect((harness.relay.targets.last as TargetComment).issueNumber, 12);
+      expect(find.text('Report sent'), findsOneWidget);
+    });
 
     testWidgets('that it was published', (tester) async {
       final answer = Completer<SendResult>();

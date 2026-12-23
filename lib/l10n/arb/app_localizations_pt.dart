@@ -75549,7 +75549,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'O GitHub não está acessível no momento. Seu rascunho foi mantido.';
+      'O GitHub não está acessível no momento, então o relatório pode ou não ter sido enviado. Tente novamente em alguns minutos. Seu rascunho foi mantido.';
 
   @override
   String get problemReport_failOffline =>
@@ -75557,7 +75557,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'Algo deu errado no envio. Seu rascunho foi mantido.';
+      'Algo deu errado no envio, então o relatório pode ou não ter sido enviado. Tente novamente em alguns minutos. Seu rascunho foi mantido.';
 
   @override
   String get problemReport_sentTitle => 'Relatório enviado';

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
@@ -88,6 +90,51 @@ void main() {
     expect(data.installationId, isNot('abc'));
     expect(File('${file.path}.damaged').existsSync(), isTrue);
     expect((await open().load()).installationId, data.installationId);
+  });
+
+  // People attach the log to public bug reports.
+  test('a damaged file leaves none of its text in the log', () async {
+    final store = open();
+    final draft = ProblemReportDraft.create().copyWith(title: 'Private words');
+    await store.save((await store.load()).withDraft(draft));
+    final text = file.readAsStringSync();
+    final lines = <LogEntry>[];
+    final subscription = LoggerService.logStream.listen(lines.add);
+    addTearDown(subscription.cancel);
+
+    for (final secret in [draft.token, draft.title]) {
+      file.writeAsStringSync(
+        text.substring(0, text.indexOf(secret) + secret.length),
+      );
+      await open().load();
+    }
+    await Future<void>.delayed(Duration.zero);
+
+    final log = lines.map((line) => line.message).join('\n');
+    expect(log, contains('damaged'));
+    expect(log, isNot(contains(draft.token.substring(32))));
+    expect(log, isNot(contains('words')));
+  });
+
+  test('a write that fails leaves the damaged file where it was', () async {
+    final store = open();
+    final first = await store.load();
+    await store.save(
+      first.withDraft(ProblemReportDraft.create()).copyWith(sent: [sent]),
+    );
+    file.writeAsStringSync(
+      file.readAsStringSync().replaceFirst('"kind":"bug"', '"kind":"other"'),
+    );
+    // Stands in for a full disk: the new text cannot be written.
+    final obstacle = Directory('${file.path}.tmp')..createSync();
+    expect((await open().load()).sent, hasLength(1));
+    obstacle.deleteSync();
+
+    final back = await open().load();
+
+    expect(back.sent, hasLength(1));
+    expect(back.installationId, first.installationId);
+    expect(File('${file.path}.damaged').existsSync(), isTrue);
   });
 
   test('a damaged part does not cost the others', () async {

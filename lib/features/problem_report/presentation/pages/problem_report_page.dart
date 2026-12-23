@@ -11,6 +11,7 @@ import 'package:submersion/features/problem_report/presentation/problem_report_p
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_page_body.dart';
+import 'package:submersion/features/problem_report/presentation/widgets/report_sending_bar.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/report_steps_field.dart';
 import 'package:submersion/features/settings/presentation/about_links.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -240,6 +241,8 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
         ? validateDraft(_draft)
         : const <ReportField, FieldProblem>{};
     return PopScope(
+      // Away from the form nothing would tell the diver that a send failed.
+      canPop: !isSending,
       onPopInvokedWithResult: (_, _) => unawaited(_notifier.flush()),
       child: Scaffold(
         appBar: AppBar(
@@ -262,96 +265,109 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
             ),
           ],
         ),
-        body: ExcludeFocus(
-          excluding: isSending,
-          child: IgnorePointer(
-            ignoring: isSending,
-            child: ReportPageBody(
-              children: [
-                SegmentedButton<ReportKind>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: ReportKind.bug,
-                      label: Text(l10n.problemReport_kindBug),
-                    ),
-                    ButtonSegment(
-                      value: ReportKind.change,
-                      label: Text(l10n.problemReport_kindChange),
-                    ),
-                  ],
-                  selected: {_draft.kind},
-                  onSelectionChanged: (kinds) =>
-                      _edit((draft) => draft.copyWith(kind: kinds.single)),
-                ),
-                const SizedBox(height: Spacing.s16),
-                _Field(
-                  controller: _title,
-                  focusNode: _focus[ReportField.title]!,
-                  label: l10n.problemReport_fieldTitle,
-                  hint: l10n.problemReport_hintTitle,
-                  error: _message(l10n, errors, ReportField.title),
-                  onChanged: (text) =>
-                      _edit((draft) => draft.copyWith(title: text)),
-                ),
-                _Field(
-                  controller: _description,
-                  focusNode: _focus[ReportField.description]!,
-                  label: isBug
-                      ? l10n.problemReport_fieldWhatHappened
-                      : l10n.problemReport_fieldWhatWanted,
-                  helper: l10n.problemReport_hintDescription,
-                  error: _message(l10n, errors, ReportField.description),
-                  lines: 4,
-                  onChanged: (text) =>
-                      _edit((draft) => draft.copyWith(description: text)),
-                ),
-                if (isBug) ...[
-                  ReportStepsField(
-                    key: _steps,
-                    initialSteps: _draft.steps,
-                    showErrors: _showErrors,
-                    onChanged: (steps) =>
-                        _edit((draft) => draft.copyWith(steps: steps)),
+        body: Column(
+          children: [
+            if (isSending) const ReportSendingBar(),
+            Expanded(
+              child: ExcludeFocus(
+                excluding: isSending,
+                child: IgnorePointer(
+                  ignoring: isSending,
+                  child: ReportPageBody(
+                    children: [
+                      SegmentedButton<ReportKind>(
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: ReportKind.bug,
+                            label: Text(l10n.problemReport_kindBug),
+                          ),
+                          ButtonSegment(
+                            value: ReportKind.change,
+                            label: Text(l10n.problemReport_kindChange),
+                          ),
+                        ],
+                        selected: {_draft.kind},
+                        onSelectionChanged: (kinds) => _edit(
+                          (draft) => draft.copyWith(kind: kinds.single),
+                        ),
+                      ),
+                      const SizedBox(height: Spacing.s16),
+                      _Field(
+                        controller: _title,
+                        focusNode: _focus[ReportField.title]!,
+                        label: l10n.problemReport_fieldTitle,
+                        hint: l10n.problemReport_hintTitle,
+                        error: _message(l10n, errors, ReportField.title),
+                        onChanged: (text) =>
+                            _edit((draft) => draft.copyWith(title: text)),
+                      ),
+                      _Field(
+                        controller: _description,
+                        focusNode: _focus[ReportField.description]!,
+                        label: isBug
+                            ? l10n.problemReport_fieldWhatHappened
+                            : l10n.problemReport_fieldWhatWanted,
+                        helper: l10n.problemReport_hintDescription,
+                        error: _message(l10n, errors, ReportField.description),
+                        lines: 4,
+                        onChanged: (text) =>
+                            _edit((draft) => draft.copyWith(description: text)),
+                      ),
+                      if (isBug) ...[
+                        ReportStepsField(
+                          key: _steps,
+                          initialSteps: _draft.steps,
+                          showErrors: _showErrors,
+                          onChanged: (steps) =>
+                              _edit((draft) => draft.copyWith(steps: steps)),
+                        ),
+                        const SizedBox(height: Spacing.s16),
+                        _Field(
+                          controller: _expected,
+                          focusNode: _focus[ReportField.expected]!,
+                          label: l10n.problemReport_fieldExpected,
+                          error: _message(l10n, errors, ReportField.expected),
+                          lines: 2,
+                          onChanged: (text) =>
+                              _edit((draft) => draft.copyWith(expected: text)),
+                        ),
+                      ],
+                      _Field(
+                        controller: _github,
+                        focusNode: _focus[ReportField.githubUsername]!,
+                        label: l10n.problemReport_fieldGithub,
+                        helper: l10n.problemReport_helpGithub,
+                        error: _message(
+                          l10n,
+                          errors,
+                          ReportField.githubUsername,
+                        ),
+                        isName: true,
+                        onChanged: (text) => _edit(
+                          (draft) => draft.copyWith(githubUsername: text),
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: _preview,
+                        child: Text(l10n.problemReport_preview),
+                      ),
+                      if (!_draft.isEmpty && !saveFailed) ...[
+                        const SizedBox(height: Spacing.s8),
+                        Text(
+                          l10n.problemReport_draftSaved,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: Spacing.s16),
-                  _Field(
-                    controller: _expected,
-                    focusNode: _focus[ReportField.expected]!,
-                    label: l10n.problemReport_fieldExpected,
-                    error: _message(l10n, errors, ReportField.expected),
-                    lines: 2,
-                    onChanged: (text) =>
-                        _edit((draft) => draft.copyWith(expected: text)),
-                  ),
-                ],
-                _Field(
-                  controller: _github,
-                  focusNode: _focus[ReportField.githubUsername]!,
-                  label: l10n.problemReport_fieldGithub,
-                  helper: l10n.problemReport_helpGithub,
-                  error: _message(l10n, errors, ReportField.githubUsername),
-                  isName: true,
-                  onChanged: (text) =>
-                      _edit((draft) => draft.copyWith(githubUsername: text)),
                 ),
-                FilledButton(
-                  onPressed: _preview,
-                  child: Text(l10n.problemReport_preview),
-                ),
-                if (!_draft.isEmpty && !saveFailed) ...[
-                  const SizedBox(height: Spacing.s8),
-                  Text(
-                    l10n.problemReport_draftSaved,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

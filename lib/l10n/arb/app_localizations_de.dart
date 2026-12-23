@@ -75430,7 +75430,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'GitHub ist gerade nicht erreichbar. Dein Entwurf bleibt erhalten.';
+      'GitHub ist gerade nicht erreichbar. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Versuche es in ein paar Minuten erneut. Dein Entwurf bleibt erhalten.';
 
   @override
   String get problemReport_failOffline =>
@@ -75438,7 +75438,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'Beim Senden ist etwas schiefgegangen. Dein Entwurf bleibt erhalten.';
+      'Beim Senden ist etwas schiefgegangen. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Versuche es in ein paar Minuten erneut. Dein Entwurf bleibt erhalten.';
 
   @override
   String get problemReport_sentTitle => 'Bericht gesendet';

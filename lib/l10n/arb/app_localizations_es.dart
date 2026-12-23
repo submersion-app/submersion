@@ -75614,7 +75614,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'No se puede acceder a GitHub en este momento. Tu borrador se conserva.';
+      'No se puede acceder a GitHub en este momento, así que el informe puede haberse enviado o no. Inténtalo de nuevo en unos minutos. Tu borrador se conserva.';
 
   @override
   String get problemReport_failOffline =>
@@ -75622,7 +75622,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'Algo ha fallado al enviar. Tu borrador se conserva.';
+      'Algo ha fallado al enviar, así que el informe puede haberse enviado o no. Inténtalo de nuevo en unos minutos. Tu borrador se conserva.';
 
   @override
   String get problemReport_sentTitle => 'Informe enviado';

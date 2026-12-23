@@ -70831,14 +70831,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get problemReport_failTargetClosed => '该问题已在此期间关闭。请选择其他问题或发送新报告。';
 
   @override
-  String get problemReport_failGithub => '目前无法连接 GitHub。草稿已保留。';
+  String get problemReport_failGithub =>
+      '目前无法连接 GitHub，因此无法确定报告是否已发送。请几分钟后重试。草稿已保留。';
 
   @override
   String get problemReport_failOffline =>
       '没有收到回复，因此无法确定报告是否已发送。请检查网络连接后重试。草稿已保留。';
 
   @override
-  String get problemReport_failUnexpected => '发送时出错。草稿已保留。';
+  String get problemReport_failUnexpected =>
+      '发送时出错，因此无法确定报告是否已发送。请几分钟后重试。草稿已保留。';
 
   @override
   String get problemReport_sentTitle => '报告已发送';

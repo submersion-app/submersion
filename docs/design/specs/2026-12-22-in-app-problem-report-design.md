@@ -185,7 +185,9 @@ Per report: report ID, token hash, installation ID hash, a hash of the published
 text (so the app can tell which version is public), issue or comment number, time
 and state. Never the text. Records are deleted 30 days after the issue
 closes; reopening within that time cancels it. The app then shows the report as
-Closed. "Remove" deletes the token hash at once and the rest after 30
+Closed. An issue that was deleted or moved to another repository counts as
+closed. A report that never reached GitHub is deleted 30 days after it was sent.
+"Remove" deletes the token hash at once and the rest after 30
 days at most, so sending abuse and tapping Remove does not avoid a block. (Call)
 
 A block keeps the installation hash and the issue or comment number that caused

@@ -117326,7 +117326,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemReport_failGithub.
   ///
   /// In en, this message translates to:
-  /// **'GitHub cannot be reached right now. Your draft is kept.'**
+  /// **'GitHub cannot be reached right now, so the report may or may not have been sent. Retry in a few minutes. Your draft is kept.'**
   String get problemReport_failGithub;
 
   /// No description provided for @problemReport_failOffline.
@@ -117338,7 +117338,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemReport_failUnexpected.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong while sending. Your draft is kept.'**
+  /// **'Something went wrong while sending. The report may or may not have been sent. Retry in a few minutes. Your draft is kept.'**
   String get problemReport_failUnexpected;
 
   /// No description provided for @problemReport_sentTitle.

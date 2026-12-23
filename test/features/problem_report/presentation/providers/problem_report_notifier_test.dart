@@ -10,6 +10,7 @@ import 'package:submersion/features/problem_report/presentation/providers/proble
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 
 import '../../support/fake_report_relay.dart';
+import '../../support/problem_report_harness.dart';
 
 void main() {
   late Directory root;
@@ -60,6 +61,49 @@ void main() {
     notifier().edit(draft.copyWith(title: 'Later'));
     await Future<void>.delayed(const Duration(milliseconds: 700));
     expect((await stored()).draft?.title, 'Later');
+  });
+
+  // A file that was only locked for a moment is moved aside by the first
+  // save, so there must be none without a reason.
+  test('saves nothing while nothing has changed', () async {
+    final quiet = MemoryReportStore(draft: draft);
+    final container = ProviderContainer(
+      overrides: [problemReportStoreProvider.overrideWithValue(quiet)],
+    );
+    addTearDown(container.dispose);
+    await container.read(problemReportNotifierProvider.future);
+    final notifier = container.read(problemReportNotifierProvider.notifier);
+
+    await notifier.flush();
+    notifier.startPreview();
+    await notifier.flush();
+    expect(quiet.saves, 0);
+
+    notifier.edit(draft.copyWith(title: 'Changed'));
+    await notifier.flush();
+    await notifier.flush();
+    expect(quiet.saves, 1);
+  });
+
+  test('tries again after a save that failed', () async {
+    final full = MemoryReportStore()..isDiskFull = true;
+    final container = ProviderContainer(
+      overrides: [problemReportStoreProvider.overrideWithValue(full)],
+    );
+    addTearDown(container.dispose);
+    await container.read(problemReportNotifierProvider.future);
+    final notifier = container.read(problemReportNotifierProvider.notifier)
+      ..edit(draft);
+    await notifier.flush();
+
+    full.isDiskFull = false;
+    await notifier.flush();
+
+    expect(full.data.draft?.title, draft.title);
+    expect(
+      container.read(problemReportNotifierProvider).requireValue.saveFailed,
+      isFalse,
+    );
   });
 
   test('discard forgets the draft for good', () async {

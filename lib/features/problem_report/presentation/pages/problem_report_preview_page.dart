@@ -41,7 +41,6 @@ class _ProblemReportPreviewPageState
   /// Belongs to this visit: going back to edit asks again.
   bool _agreed = false;
   bool _askToAgree = false;
-  SendTarget _target = const TargetUndecided();
 
   @override
   void initState() {
@@ -61,10 +60,8 @@ class _ProblemReportPreviewPageState
     }
   }
 
-  void _send(SendTarget target) {
-    _target = target;
-    unawaited(ref.read(problemReportNotifierProvider.notifier).send(target));
-  }
+  void _send(SendTarget target) =>
+      unawaited(ref.read(problemReportNotifierProvider.notifier).send(target));
 
   void _agreeAndSend() {
     if (_agreed) return _send(const TargetUndecided());
@@ -107,7 +104,7 @@ class _ProblemReportPreviewPageState
           ProblemReportState(phase: SendPhase.sending) => const _Sending(),
           ProblemReportState(phase: SendPhase.choosing) => ReportPageBody(
             children: [
-              ..._error(state, onRetry: () => _send(_target)),
+              ..._error(state, onRetry: () => _send(state.target)),
               SimilarIssuesView(
                 issues: state.similar,
                 isUnpublished: state.data.draft?.unconfirmed.isEmpty ?? true,

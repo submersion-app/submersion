@@ -28,6 +28,7 @@ class ProblemReportState {
     this.error,
     this.published,
     this.saveFailed = false,
+    this.target = const TargetUndecided(),
   });
 
   final ProblemReportData data;
@@ -45,6 +46,10 @@ class ProblemReportState {
   /// Whether the last save failed, so that [data] is only in memory.
   final bool saveFailed;
 
+  /// What the last send was to do with the report, for a retry. Kept here
+  /// because a browser's Back button ends the page that knew it.
+  final SendTarget target;
+
   /// The same phase with other [data] or another outcome of saving it.
   ProblemReportState copyWith({ProblemReportData? data, bool? saveFailed}) =>
       ProblemReportState(
@@ -54,6 +59,7 @@ class ProblemReportState {
         similar: similar,
         error: error,
         published: published,
+        target: target,
       );
 }
 
@@ -63,14 +69,17 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
 
   Timer? _pendingSave;
 
+  /// The data as last loaded or saved.
+  ProblemReportData? _stored;
+
   ProblemReportStore get _store => ref.read(problemReportStoreProvider);
 
   @override
   Future<ProblemReportState> build() async {
     ref.onDispose(() => _pendingSave?.cancel());
-    return ProblemReportState(
-      data: await ref.watch(problemReportStoreProvider).load(),
-    );
+    final data = await ref.watch(problemReportStoreProvider).load();
+    _stored = data;
+    return ProblemReportState(data: data);
   }
 
   /// Takes a change to the draft and saves it after a short pause. Similar
@@ -89,15 +98,18 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   }
 
   /// Saves now, for when the page closes or the app goes to the background.
+  /// Without a change nothing is written: a file that was locked when it was
+  /// read must not make way for the empty form shown in its place.
   Future<void> flush() async {
     _pendingSave?.cancel();
     _pendingSave = null;
     if (!ref.mounted) return;
     final data = state.value?.data;
-    if (data == null) return;
+    if (data == null || identical(data, _stored)) return;
     var failed = false;
     try {
       await _store.save(data);
+      _stored = data;
     } on Object catch (e) {
       failed = true;
       _logger.warning('Problem report could not be saved', error: e);
@@ -141,6 +153,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         saveFailed: before.saveFailed,
         phase: SendPhase.sending,
         similar: before.similar,
+        target: target,
       ),
     );
 
@@ -213,6 +226,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
                 issue,
           ],
           error: error,
+          target: target,
         ),
       );
     }

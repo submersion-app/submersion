@@ -75732,7 +75732,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'GitHub est injoignable pour le moment. Votre brouillon est conservé.';
+      'GitHub est injoignable pour le moment. Le rapport a peut-être été envoyé, peut-être pas. Réessayez dans quelques minutes. Votre brouillon est conservé.';
 
   @override
   String get problemReport_failOffline =>
@@ -75740,7 +75740,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'Un problème est survenu pendant l\'envoi. Votre brouillon est conservé.';
+      'Un problème est survenu pendant l\'envoi. Le rapport a peut-être été envoyé, peut-être pas. Réessayez dans quelques minutes. Votre brouillon est conservé.';
 
   @override
   String get problemReport_sentTitle => 'Rapport envoyé';

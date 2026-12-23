@@ -13,19 +13,13 @@ class ProblemReportStorage {
   Future<String?> read() async =>
       (await SharedPreferences.getInstance()).getString(problemReportPrefKey);
 
-  /// Replaces the stored text.
-  Future<void> write(String text) async {
-    await (await SharedPreferences.getInstance()).setString(
-      problemReportPrefKey,
-      text,
-    );
-  }
-
-  /// Moves unreadable text out of the way without deleting it.
-  Future<void> setAside() async {
+  /// Replaces the stored text. [keepStored] copies the old text aside first.
+  Future<void> write(String text, {bool keepStored = false}) async {
     final prefs = await SharedPreferences.getInstance();
-    final text = prefs.getString(problemReportPrefKey);
-    if (text != null) await prefs.setString(problemReportDamagedPrefKey, text);
-    await prefs.remove(problemReportPrefKey);
+    final stored = keepStored ? prefs.getString(problemReportPrefKey) : null;
+    if (stored != null) {
+      await prefs.setString(problemReportDamagedPrefKey, stored);
+    }
+    await prefs.setString(problemReportPrefKey, text);
   }
 }

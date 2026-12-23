@@ -241,7 +241,9 @@ What the service keeps, for as long as it keeps it:
 
 - For each report: its ID, hashes of the key, of the installation ID and of the
   published text, the issue or comment number, the time and whether the issue is open. It never
-  stores your text. This record is deleted 30 days after the issue is closed.
+  stores your text. This record is deleted 30 days after the issue is closed or
+  deleted. If a report never reached GitHub, its record is deleted 30 days after
+  you sent it.
 - If an installation is blocked for abuse: the hash of its installation ID and
   the number of the issue or comment that led to the block, until the block is
   lifted.

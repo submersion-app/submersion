@@ -75122,7 +75122,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get problemReport_failGithub =>
-      'A GitHub most nem érhető el. A piszkozata megmarad.';
+      'A GitHub most nem érhető el, ezért nem tudni, hogy a bejelentés elment-e. Próbálja újra néhány perc múlva. A piszkozata megmarad.';
 
   @override
   String get problemReport_failOffline =>
@@ -75130,7 +75130,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get problemReport_failUnexpected =>
-      'Hiba történt küldés közben. A piszkozata megmarad.';
+      'Hiba történt küldés közben, ezért nem tudni, hogy a bejelentés elment-e. Próbálja újra néhány perc múlva. A piszkozata megmarad.';
 
   @override
   String get problemReport_sentTitle => 'Bejelentés elküldve';
