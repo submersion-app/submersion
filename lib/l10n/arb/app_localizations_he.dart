@@ -5841,6 +5841,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get preDive_runner_allResolved => 'כל השלבים טופלו.';
 
   @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'צפוי: בין $min ל-$max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'צפוי: לפחות $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'צפוי: לכל היותר $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'רשימת הבדיקה הזו נעולה';
 
   @override

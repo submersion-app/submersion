@@ -254,6 +254,7 @@ cannot take the reading uses the existing Flag action, which satisfies
 - When every step is hidden, the list shows a single line saying all steps
   are resolved, above the Complete button (call).
 - A locked run shows no toggle and hides nothing.
+- A reading still to be taken shows the range it is expected in.
 - Hiding is a display filter only. Strict order and the re-check read the
   data, not the visible rows.
 

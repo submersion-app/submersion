@@ -15,6 +15,7 @@ import 'package:submersion/features/equipment/presentation/widgets/service_trigg
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
+import 'package:submersion/features/pre_dive/presentation/helpers/reading_range_text.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -211,6 +212,11 @@ class SessionItemTile extends ConsumerWidget {
     // applies to.
     final primaryOutOfRange = item.valueOutOfRange && !item.isCellLinearity;
 
+    // What to aim for, while the reading is still to be taken.
+    final expectedRange = isValueLike && !item.isResolved
+        ? expectedRangeLine(l10n, item)
+        : null;
+
     final subtitleChildren = <Widget>[
       if (valueLine != null && valueLine.isNotEmpty)
         Text(
@@ -220,6 +226,13 @@ class SessionItemTile extends ConsumerWidget {
                 ? Colors.amber.shade700
                 : theme.colorScheme.onSurfaceVariant,
             fontWeight: primaryOutOfRange ? FontWeight.bold : null,
+          ),
+        ),
+      if (expectedRange != null)
+        Text(
+          expectedRange,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       if (linearityLine != null)

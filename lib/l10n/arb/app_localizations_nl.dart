@@ -5945,6 +5945,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get preDive_runner_allResolved => 'Alle stappen zijn afgehandeld.';
 
   @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Verwacht: $min tot $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Verwacht: minstens $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Verwacht: hoogstens $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'Deze checklist is vergrendeld';
 
   @override

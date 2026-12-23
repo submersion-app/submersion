@@ -5732,6 +5732,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get preDive_runner_allResolved => 'すべての手順が処理済みです。';
 
   @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return '想定範囲：$minから$max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return '想定：$min以上';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return '想定：$max以下';
+  }
+
+  @override
   String get preDive_runner_locked => 'このチェックリストはロックされています';
 
   @override

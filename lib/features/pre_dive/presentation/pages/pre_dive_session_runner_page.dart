@@ -83,7 +83,21 @@ class _PreDiveSessionRunnerPageState
   }
 
   void _onResume() {
-    if (ModalRoute.of(context)?.isCurrent ?? true) _recheck();
+    if (_isOnTop) _recheck();
+  }
+
+  /// Whether nothing covers this page. The app shows it in a shell, so a
+  /// dialog opens on the navigator above and leaves this page's own route
+  /// current; each navigator up to the root is asked in turn.
+  bool get _isOnTop {
+    BuildContext? level = context;
+    while (level != null) {
+      final route = ModalRoute.of(level);
+      if (route == null) return true;
+      if (!route.isCurrent) return false;
+      level = route.navigator?.context;
+    }
+    return true;
   }
 
   /// Restarts the screen hold after something the diver did. Its bound is the
@@ -104,7 +118,10 @@ class _PreDiveSessionRunnerPageState
     wanted ? _touchScreenHold() : _screenHold.release();
   }
 
+  /// Opens a dialog, or returns null as if cancelled when one is open already:
+  /// taps can queue while the settings load, and two must not stack.
   Future<T?> _whileDialogOpen<T>(Future<T?> Function() open) async {
+    if (_dialogOpen) return null;
     _dialogOpen = true;
     try {
       return await open();
@@ -115,68 +132,92 @@ class _PreDiveSessionRunnerPageState
   }
 
   /// Asks about the last ticked step when a pause makes that due, and records
-  /// the answer.
-  Future<_Recheck> _recheck() async {
+  /// the answer. With [acting], also holds the diver back from a step that is
+  /// no longer theirs to take.
+  ///
+  /// Judged from the store, not from what the page has drawn: a run can change
+  /// on another device, and an answer takes a moment to reach the list. Read
+  /// from the page, that would ask about the wrong step, or ask twice.
+  Future<_Recheck> _recheck({PreDiveSessionItem? acting}) async {
     if (_dialogOpen) return _Recheck.held;
+    final drawn = ref.read(preDiveSessionProvider(sessionId)).value;
+    if (drawn == null) return _Recheck.held;
+    if (drawn.isLocked || !drawn.strictOrder) return _Recheck.notDue;
     // Before the settings load the pause reads as the default, which would
     // ask a diver who chose Off. A failed load leaves the default standing.
     try {
       await ref.read(settingsProvider.notifier).settingsLoaded;
     } catch (_) {}
-    if (!mounted || _dialogOpen) return _Recheck.held;
-    final session = ref.read(preDiveSessionProvider(sessionId)).value;
-    final items = ref.read(preDiveSessionItemsProvider(sessionId)).value;
-    final sections = ref.read(preDiveSessionSectionsProvider(sessionId)).value;
-    if (session == null || items == null || sections == null) {
-      return _Recheck.held;
-    }
-    final ordered = [
-      for (final bucket in _groupBySection(items, sections).values) ...bucket,
-    ];
-    final now = clock.now();
+    if (!mounted) return _Recheck.held;
+    final repository = ref.read(preDiveSessionRepositoryProvider);
+    final (session, items, sections) = await (
+      repository.getSessionById(sessionId),
+      repository.getItemsForSession(sessionId),
+      repository.getSectionsForSession(sessionId),
+    ).wait;
+    if (!mounted || _dialogOpen || session == null) return _Recheck.held;
+    final ordered = _displayOrder(items, sections);
     final due = ChecklistSessionEngine.isRecheckDue(
       session: session,
       items: ordered,
       pause: ref.read(checklistRecheckPauseProvider).duration,
-      now: now,
+      now: clock.now(),
     );
-    if (!due) return _Recheck.notDue;
-    final step = ChecklistSessionEngine.recheckCandidate(ordered)!;
-    final done = await _whileDialogOpen(
-      () => showRecheckDialog(
-        context,
-        step: step,
-        elapsed: now.difference(step.completedAt!),
-      ),
-    );
-    if (!mounted || done == null) return _Recheck.held;
+    if (due) {
+      final step = ChecklistSessionEngine.recheckCandidate(ordered)!;
+      final done = await _whileDialogOpen(() => _askAndRecord(step));
+      if (!mounted || done != true) return _Recheck.held;
+    }
+    if (acting != null) {
+      final current = ordered.where((i) => i.id == acting.id).firstOrNull;
+      if (current == null ||
+          !ChecklistSessionEngine.isItemActionable(session, ordered, current)) {
+        return _Recheck.held;
+      }
+    }
+    return due ? _Recheck.confirmed : _Recheck.notDue;
+  }
+
+  /// The diver's answer about [step], once it is stored; null when there was
+  /// none, or nowhere to store it.
+  Future<bool?> _askAndRecord(PreDiveSessionItem step) async {
+    final done = await showRecheckDialog(context, step: step);
+    if (!mounted || done == null) return null;
     final repository = ref.read(preDiveSessionRepositoryProvider);
     try {
       if (done) {
         await repository.reconfirmItem(sessionId: sessionId, itemId: step.id);
-        return _Recheck.confirmed;
+      } else {
+        _scrollToStep = step.id;
+        await repository.failRecheck(sessionId: sessionId, itemId: step.id);
       }
-      _scrollToStep = step.id;
-      await repository.failRecheck(sessionId: sessionId, itemId: step.id);
+      return done;
     } on StateError {
+      _scrollToStep = null;
       // The run was completed or aborted on another device while the dialog
       // was open. Its record is closed and the page is about to show that.
-      _scrollToStep = null;
+      final session = await repository.getSessionById(sessionId);
+      if (session != null && !session.isLocked) rethrow;
+      return null;
     }
-    return _Recheck.held;
   }
 
   /// Runs [action] unless a re-check is due. When one is, the diver answers it
   /// and then acts again.
-  Future<void> _act(Future<void> Function() action) async {
+  Future<void> _act(
+    Future<void> Function() action, {
+    PreDiveSessionItem? on,
+  }) async {
     _touchScreenHold();
-    if (await _recheck() == _Recheck.notDue && mounted) await action();
+    if (await _recheck(acting: on) == _Recheck.notDue && mounted) {
+      await action();
+    }
   }
 
   /// Whether a write may follow a dialog the diver may have walked away from.
   /// Here a "Yes" is enough to go on, so what they typed is not lost.
-  Future<bool> _mayWrite() async =>
-      await _recheck() != _Recheck.held && mounted;
+  Future<bool> _mayWrite({PreDiveSessionItem? on}) async =>
+      await _recheck(acting: on) != _Recheck.held && mounted;
 
   /// Brings the step a "No" sent the diver back to into view, once the list
   /// shows it as pending.
@@ -196,6 +237,14 @@ class _PreDiveSessionRunnerPageState
       );
     });
   }
+
+  /// Every step in the order the page draws them.
+  static List<PreDiveSessionItem> _displayOrder(
+    List<PreDiveSessionItem> items,
+    List<PreDiveSessionSection> sections,
+  ) => [
+    for (final bucket in _groupBySection(items, sections).values) ...bucket,
+  ];
 
   /// The steps under their sections, in the sections' own sort order (a frozen
   /// snapshot of the template's order at session start), unsectioned steps
@@ -336,7 +385,7 @@ class _PreDiveSessionRunnerPageState
         if (keep != true) continue;
         state = PreDiveItemState.flagged;
       }
-      if (!await _mayWrite()) return;
+      if (!await _mayWrite(on: item)) return;
       await _resolve(
         item,
         state,
@@ -386,7 +435,7 @@ class _PreDiveSessionRunnerPageState
         builder: (context) => _NoteDialog(item: item),
       ),
     );
-    if (note == null) return;
+    if (note == null || !mounted) return;
     // Preserve the current state; only the note changes. _setState keeps
     // item.overdueServices untouched since no fresh snapshot is passed.
     await _setState(item, item.state, note: note);
@@ -400,7 +449,7 @@ class _PreDiveSessionRunnerPageState
       ),
     );
     // Flagging without a note is allowed; dialog cancel aborts.
-    if (note == null || !await _mayWrite()) return;
+    if (note == null || !await _mayWrite(on: item)) return;
     await _resolve(item, PreDiveItemState.flagged, note: note);
   }
 
@@ -425,7 +474,7 @@ class _PreDiveSessionRunnerPageState
       action: l10n.preDive_runner_abort,
       actionColor: Theme.of(context).colorScheme.error,
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
     await ref.read(preDiveSessionRepositoryProvider).abortSession(sessionId);
     if (mounted) Navigator.of(context).maybePop();
   }
@@ -599,14 +648,17 @@ class _PreDiveSessionRunnerPageState
                           session: session,
                           sortedItems: displayOrdered,
                           item: item,
-                          onDone: () =>
-                              _act(() => _resolve(item, PreDiveItemState.done)),
+                          onDone: () => _act(
+                            () => _resolve(item, PreDiveItemState.done),
+                            on: item,
+                          ),
                           onSkip: () => _act(
                             () => _resolve(item, PreDiveItemState.skipped),
+                            on: item,
                           ),
-                          onFlag: () => _act(() => _flag(item)),
+                          onFlag: () => _act(() => _flag(item), on: item),
                           onEditValue: () =>
-                              _act(() => _editValue(items, item)),
+                              _act(() => _editValue(items, item), on: item),
                           staleSourceValue: _staleSourceValue(items, item),
                           onAddNote: () => _addNote(item),
                           onReset: () =>

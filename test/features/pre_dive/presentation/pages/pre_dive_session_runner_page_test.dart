@@ -34,6 +34,20 @@ class _FakeSessionRepo implements PreDiveSessionRepository {
   final completed = <String>[];
   final aborted = <String>[];
 
+  PreDiveSession? session;
+  List<PreDiveSessionItem> items = const [];
+  List<PreDiveSessionSection> sections = const [];
+
+  @override
+  Future<PreDiveSession?> getSessionById(String id) async => session;
+
+  @override
+  Future<List<PreDiveSessionItem>> getItemsForSession(String id) async => items;
+
+  @override
+  Future<List<PreDiveSessionSection>> getSectionsForSession(String id) async =>
+      sections;
+
   @override
   Future<void> updateItemState({
     required String sessionId,
@@ -131,7 +145,10 @@ void main() {
     List<dynamic> extraOverrides = const [],
     Locale locale = const Locale('en'),
   }) async {
-    final repo = _FakeSessionRepo();
+    final repo = _FakeSessionRepo()
+      ..session = s
+      ..items = items
+      ..sections = sections;
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(

@@ -5955,6 +5955,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get preDive_runner_allResolved => 'Minden lépés rendezve.';
 
   @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Várt: $min és $max között';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Várt: legalább $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Várt: legfeljebb $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'Ez az ellenőrzőlista zárolva van';
 
   @override

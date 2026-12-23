@@ -6097,6 +6097,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get preDive_runner_allResolved => 'تمت معالجة جميع الخطوات.';
 
   @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'المتوقع من $min إلى $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'المتوقع $min على الأقل';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'المتوقع $max على الأكثر';
+  }
+
+  @override
   String get preDive_runner_locked => 'قائمة التحقق هذه مقفلة';
 
   @override

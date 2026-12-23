@@ -1152,6 +1152,35 @@ void main() {
     });
   });
 
+  testWidgets('a pending reading shows its range, a taken one does not', (
+    tester,
+  ) async {
+    await pumpTile(
+      tester,
+      s: session(),
+      it: item(
+        type: PreDiveItemType.value,
+        valueUnit: 'mV',
+        valueMin: 8.5,
+        valueMax: 13,
+      ),
+    );
+    expect(find.text('Expected 8.5 to 13 mV'), findsOneWidget);
+    await pumpTile(
+      tester,
+      s: session(),
+      it: item(
+        type: PreDiveItemType.value,
+        valueUnit: 'mV',
+        valueMin: 8.5,
+        valueMax: 13,
+        valueNumber: 10,
+        state: PreDiveItemState.done,
+      ),
+    );
+    expect(find.textContaining('Expected'), findsNothing);
+  });
+
   group('re-check lines (#6075)', () {
     final ticked = DateTime(2026, 12, 13, 7, 35);
 

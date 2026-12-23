@@ -314,9 +314,19 @@ class PreDiveSessionItem extends Equatable {
   bool get valueOutOfRange {
     final v = isCellLinearity ? linearityPercent : valueNumber;
     if (v == null) return false;
-    final belowMin = valueMin != null && v < valueMin!;
-    final aboveMax = valueMax != null && v > valueMax!;
-    return belowMin || aboveMax;
+    final (:min, :max) = valueLimits;
+    return (min != null && v < min) || (max != null && v > max);
+  }
+
+  /// [valueMin] and [valueMax], the right way round. The template editor lets
+  /// a minimum above its maximum through; read as written, every reading would
+  /// break one of them and none could be taken without a flag.
+  ({double? min, double? max}) get valueLimits {
+    final min = valueMin;
+    final max = valueMax;
+    return min != null && max != null && min > max
+        ? (min: max, max: min)
+        : (min: min, max: max);
   }
 
   PreDiveSessionItem copyWith({

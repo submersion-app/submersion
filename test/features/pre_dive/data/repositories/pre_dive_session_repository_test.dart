@@ -681,6 +681,15 @@ void main() {
       },
     );
 
+    test('failRecheck does nothing to an item that is not done', () async {
+      await repository.failRecheck(sessionId: session.id, itemId: itemId);
+      expect((await read()).recheckFailedAt, isNull);
+      await resolve(state: domain.PreDiveItemState.flagged);
+      await repository.failRecheck(sessionId: session.id, itemId: itemId);
+      expect((await read()).state, domain.PreDiveItemState.flagged);
+      expect((await read()).recheckFailedAt, isNull);
+    });
+
     test('a locked session rejects both answers', () async {
       await resolve();
       await repository.completeSession(session.id);

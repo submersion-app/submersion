@@ -528,7 +528,6 @@ class PreDiveSessionRepository {
   }) => _writeRecheckAnswer(
     sessionId,
     itemId,
-    where: (t) => t.state.equals(domain.PreDiveItemState.done.name),
     changes: (now) => PreDiveSessionItemsCompanion(
       reconfirmedAt: Value(now),
       updatedAt: Value(now),
@@ -537,7 +536,8 @@ class PreDiveSessionRepository {
 
   /// "No, take me back" at a pause re-check: stores now as the item's
   /// found-not-done time and returns it to pending, clearing what a reset
-  /// clears. The found-not-done time is history and is never cleared.
+  /// clears. The found-not-done time is history and is never cleared. Does
+  /// nothing to an item that is not done: it was not found undone, it said so.
   Future<void> failRecheck({
     required String sessionId,
     required String itemId,
@@ -558,7 +558,6 @@ class PreDiveSessionRepository {
   Future<void> _writeRecheckAnswer(
     String sessionId,
     String itemId, {
-    Expression<bool> Function($PreDiveSessionItemsTable t)? where,
     required PreDiveSessionItemsCompanion Function(int now) changes,
   }) async {
     try {
@@ -569,7 +568,7 @@ class PreDiveSessionRepository {
                 (t) =>
                     t.id.equals(itemId) &
                     t.sessionId.equals(sessionId) &
-                    (where?.call(t) ?? const Constant(true)),
+                    t.state.equals(domain.PreDiveItemState.done.name),
               ))
               .write(changes(now));
       if (written == 0) return;

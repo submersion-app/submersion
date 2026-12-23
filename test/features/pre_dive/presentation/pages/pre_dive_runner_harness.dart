@@ -42,7 +42,15 @@ class FakeRunStore implements PreDiveSessionRepository {
   /// The run was completed on another device: every write is refused.
   bool lockedElsewhere = false;
 
+  /// Off, the store changes without telling the page, as when a sync or a
+  /// write has landed and the page's providers have not caught up yet.
+  bool announceChanges = true;
+
   final _changes = StreamController<void>.broadcast();
+
+  void _announce() {
+    if (announceChanges) _changes.add(null);
+  }
 
   void _refuseIfLocked() {
     if (lockedElsewhere) throw StateError('locked');
@@ -53,14 +61,16 @@ class FakeRunStore implements PreDiveSessionRepository {
     PreDiveSessionItem Function(PreDiveSessionItem i) change,
   ) {
     items = [for (final i in items) i.id == id ? change(i) : i];
-    _changes.add(null);
+    _announce();
   }
 
   @override
   Stream<void> watchSessionsChanges() => _changes.stream;
 
   @override
-  Future<PreDiveSession?> getSessionById(String id) async => session;
+  Future<PreDiveSession?> getSessionById(String id) async => lockedElsewhere
+      ? session.copyWith(status: PreDiveSessionStatus.completed)
+      : session;
 
   @override
   Future<List<PreDiveSessionItem>> getItemsForSession(String id) async => items;
@@ -136,7 +146,7 @@ class FakeRunStore implements PreDiveSessionRepository {
       status: PreDiveSessionStatus.completed,
       completedAt: clock.now(),
     );
-    _changes.add(null);
+    _announce();
   }
 
   @override
@@ -220,6 +230,7 @@ Future<FakeRunStore> pumpRun(
   Size size = const Size(400, 800),
   double textScale = 1,
   bool hideDone = false,
+  bool nested = false,
   List<dynamic> overrides = const [],
 }) async {
   await tester.binding.setSurfaceSize(size);
@@ -249,7 +260,16 @@ Future<FakeRunStore> pumpRun(
           ).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
-        home: const PreDiveSessionRunnerPage(sessionId: 's1'),
+        // The app shows this page in a shell, whose navigator is not the one
+        // dialogs open on.
+        home: nested
+            ? Navigator(
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (_) =>
+                      const PreDiveSessionRunnerPage(sessionId: 's1'),
+                ),
+              )
+            : const PreDiveSessionRunnerPage(sessionId: 's1'),
       ),
     ),
   );

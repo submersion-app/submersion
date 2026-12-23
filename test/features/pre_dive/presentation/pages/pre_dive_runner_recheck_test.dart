@@ -336,4 +336,115 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(_no), findsOneWidget);
   });
+
+  group('the page has not caught up with the store', () {
+    testWidgets('a step ticked elsewhere since is not asked about', (
+      tester,
+    ) async {
+      final store = await pumpRun(
+        tester,
+        items: [step(0, minutesAgo: 2), step(1), step(2)],
+      );
+      await tester.pump(const Duration(minutes: 20));
+      store.announceChanges = false;
+      store.items = [store.items.first, step(1, minutesAgo: 1), step(2)];
+      resume(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(_title), findsNothing);
+      expect(store.failed, isEmpty);
+    });
+
+    testWidgets('an answer is not asked for twice', (tester) async {
+      final store = await pumpRun(
+        tester,
+        items: [step(0, minutesAgo: 14), step(1)],
+      );
+      store.announceChanges = false;
+      await tester.tap(find.text(_yes));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Step 1'));
+      await tester.pumpAndSettle();
+      expect(find.text(_title), findsNothing);
+      expect(store.reconfirmed, ['i0']);
+      expect(store.writes.single.itemId, 'i1');
+    });
+
+    testWidgets('a step is not ticked out of order after a No', (tester) async {
+      final store = await pumpRun(
+        tester,
+        items: [step(0, minutesAgo: 14), step(1)],
+      );
+      store.announceChanges = false;
+      await tester.tap(find.text(_no));
+      await tester.pumpAndSettle();
+      // Still drawn as the next step, though step 0 is pending again.
+      await tester.tap(find.text('Step 1'));
+      await tester.pumpAndSettle();
+      expect(store.writes, isEmpty);
+    });
+  });
+
+  testWidgets('the wait grows while the question stands', (tester) async {
+    await pumpRun(tester, items: [step(0, minutesAgo: 14), step(1)]);
+    expect(find.text('Your last tick was 14 min ago, on:'), findsOneWidget);
+    await tester.pump(const Duration(hours: 2));
+    await tester.pump();
+    expect(find.text('Your last tick was 2h 14m ago, on:'), findsOneWidget);
+  });
+
+  testWidgets('a free-order run does not wait for the settings', (
+    tester,
+  ) async {
+    final store = await pumpRun(
+      tester,
+      session: run(strict: false),
+      settings: _LoadingSettings(Completer<void>(), const AppSettings()),
+      items: [step(0)],
+    );
+    await tester.tap(find.text('Step 0'));
+    await tester.pumpAndSettle();
+    expect(store.writes.single.itemId, 'i0');
+  });
+
+  testWidgets('taps queued behind the settings open one dialog', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    await pumpRun(
+      tester,
+      settings: _LoadingSettings(gate, const AppSettings()),
+      items: [step(0, type: PreDiveItemType.value)],
+    );
+    await tester.tap(find.text('Step 0'));
+    await tester.tap(find.text('Step 0'));
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('resuming under another dialog does not stack the question', (
+    tester,
+  ) async {
+    await pumpRun(
+      tester,
+      nested: true,
+      items: [step(0, minutesAgo: 2), step(1)],
+    );
+    final context = tester.element(find.text('Step 1'));
+    unawaited(
+      showDialog<void>(
+        context: context,
+        builder: (_) => const AlertDialog(content: Text('Sync conflict')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(minutes: 20));
+    resume(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Sync conflict'), findsOneWidget);
+    expect(find.text(_title), findsNothing);
+  });
 }
