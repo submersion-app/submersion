@@ -172,8 +172,9 @@ class TripCostRepository {
   /// touch the line, so an edit to the line made elsewhere still lands. A
   /// line that covers no dives lets go of all of them.
   ///
-  /// [loaded] is the line as an edit read it when it opened: dives put on or
-  /// taken off the line since then keep their place.
+  /// [loaded] is the line as an edit read it when it opened: only what
+  /// differs between the two is written, so a field changed since then keeps
+  /// its value, and a dive put on or taken off since then its place.
   Future<void> update(TripCost cost, {TripCost? loaded}) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -182,13 +183,29 @@ class TripCostRepository {
           _db.tripCosts,
         )..where((t) => t.id.equals(cost.id))).getSingleOrNull();
         if (before == null) return;
-        final columns = _companion(cost);
-        if (_companion(fromRow(before)) != columns) {
-          await (_db.update(_db.tripCosts)..where((t) => t.id.equals(cost.id)))
-              .write(columns.copyWith(updatedAt: Value(now)));
+        final from = _companion(loaded ?? fromRow(before)).toColumns(false);
+        final changed = {
+          for (final MapEntry(key: column, :value) in _companion(
+            cost,
+          ).toColumns(false).entries)
+            if (value != from[column]) column: value,
+        };
+        if (changed.isNotEmpty) {
+          await (_db.update(
+            _db.tripCosts,
+          )..where((t) => t.id.equals(cost.id))).write(
+            RawValuesInsertable({
+              ...changed,
+              _db.tripCosts.updatedAt.name: Variable<int>(now),
+            }),
+          );
           await _markPending(cost.id, now);
         }
-        if (cost.divesCovered > 0) {
+        // Read again: what the line covers may have changed elsewhere.
+        final saved = await (_db.select(
+          _db.tripCosts,
+        )..where((t) => t.id.equals(cost.id))).getSingle();
+        if (fromRow(saved).divesCovered > 0) {
           await _links.setDives(
             cost.id,
             cost.diveIds,

@@ -158,6 +158,51 @@ void main() {
     expect(await links(), {'target': 'A', 'second': 'B'});
   });
 
+  group('a link kept from a trip the dive has left', () {
+    setUp(() async {
+      await db.customStatement(
+        "INSERT INTO trips (id, name, start_date, end_date, created_at, "
+        "updated_at) VALUES ('old', 'Malta', 0, 0, 0, 0)",
+      );
+      await db.customStatement(
+        "UPDATE trip_costs SET trip_id = 'old' WHERE id = 'A'",
+      );
+      await dive('one', 9);
+      await dive('two', 10);
+      await db.customStatement("UPDATE dives SET trip_id = 't'");
+      await put('one', 'A');
+      await put('two', 'B');
+    });
+
+    test('does not go to a combined dive before one that counts', () async {
+      final service = DiveMergeService(diveRepo);
+      final outcome = await service.apply(['one', 'two']);
+      expect(await links(), {outcome.mergedDive.id: 'B'});
+
+      await service.undo(outcome.snapshot);
+      expect(await links(), {'one': 'A', 'two': 'B'});
+    });
+
+    test('gives way to one that counts in a consolidation, and Undo puts it '
+        'back', () async {
+      // At the same time as the first: only those consolidate.
+      await dive('same', 9);
+      await db.customStatement(
+        "UPDATE dives SET trip_id = 't' WHERE id = 'same'",
+      );
+      await put('same', 'B');
+      final service = DiveConsolidationService(diveRepo);
+      final outcome = await service.apply(
+        targetDiveId: 'one',
+        secondaryDiveIds: ['same'],
+      );
+      expect(await links(), {'one': 'B', 'two': 'B'});
+
+      await service.undo(outcome.snapshot);
+      expect(await links(), {'one': 'A', 'two': 'B', 'same': 'B'});
+    });
+  });
+
   test('Undo skips a package deleted since', () async {
     await dive('a', 9);
     await dive('b', 10);

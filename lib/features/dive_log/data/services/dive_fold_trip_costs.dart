@@ -4,6 +4,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/trip_cost_dive_identity.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/trips/data/trip_cost_dive_sql.dart';
 
 /// Keeps the trip cost line a folded dive used with the dive a combine or a
 /// consolidation leaves standing, and puts it back on undo (issue #5959).
@@ -25,59 +26,78 @@ class DiveFoldTripCosts {
       )..where((t) => t.diveId.isIn(chunk))).get(),
   ];
 
-  /// The link [links] give a dive with none of its own: the first, in the
-  /// order of [foldOrder].
-  static TripCostDiveRow? _firstOf(
+  /// The first of [links] whose line counts [diveId], or the first of all
+  /// when none does. A dive that changed trip keeps a link that no longer
+  /// counts, which must not stand in the way of one that does.
+  Future<TripCostDiveRow> _pick(
     List<TripCostDiveRow> links,
-    List<String> foldOrder,
-  ) {
-    for (final diveId in foldOrder) {
-      for (final link in links) {
-        if (link.diveId == diveId) return link;
-      }
+    String diveId,
+  ) async {
+    final counting = <String>{};
+    for (final chunk in seriesIdChunks(
+      {for (final link in links) link.tripCostId}.toList(),
+    )) {
+      final marks = List.filled(chunk.length, '?').join(', ');
+      final rows = await _db
+          .customSelect(
+            'SELECT tc.id FROM trip_costs tc JOIN dives d ON d.id = ? '
+            'WHERE tc.id IN ($marks) '
+            "AND ${countedTripCostDiveSql(cost: 'tc', dive: 'd')}",
+            variables: [
+              Variable.withString(diveId),
+              for (final id in chunk) Variable.withString(id),
+            ],
+          )
+          .get();
+      counting.addAll([for (final row in rows) row.read<String>('id')]);
     }
-    return null;
+    return links.firstWhere(
+      (link) => counting.contains(link.tripCostId),
+      orElse: () => links.first,
+    );
   }
 
-  /// Gives [toDiveId] the line of the first of [fromDiveIds] on one, unless
-  /// it is on one already, and takes those dives off theirs. Call this
-  /// before they are deleted.
+  /// Leaves [toDiveId] on one line and takes [fromDiveIds] off theirs: its
+  /// own line, or that of the first of [fromDiveIds] on one, a line that
+  /// counts it going first ([_pick]). Call this before they are deleted.
   Future<void> move({
     required List<String> fromDiveIds,
     required String toDiveId,
     required int now,
   }) async {
-    final from = [
+    final linkOf = {
+      for (final link in await readLinks([toDiveId, ...fromDiveIds]))
+        link.diveId: link,
+    };
+    final own = linkOf[toDiveId];
+    final folded = [
       for (final id in fromDiveIds)
-        if (id != toDiveId) id,
+        if (id != toDiveId) ?linkOf[id],
     ];
-    final links = await readLinks(from);
-    if (links.isEmpty) return;
-    if ((await readLinks([toDiveId])).isEmpty) {
+    if (folded.isEmpty) return;
+    final picked = await _pick([?own, ...folded], toDiveId);
+    if (picked != own) {
       await _write(
-        _firstOf(
-          links,
-          from,
-        )!.copyWith(id: tripCostDiveId(toDiveId), diveId: toDiveId),
+        picked.copyWith(id: tripCostDiveId(toDiveId), diveId: toDiveId),
         now,
       );
     }
-    for (final link in links) {
+    for (final link in folded) {
       await _remove(link.id);
     }
   }
 
-  /// Puts [links], read before a fold onto [keptDiveId] in [foldOrder], back
-  /// on their own dives, which must exist again.
+  /// Puts [links], read before a fold onto [keptDiveId], back on their own
+  /// dives, which must exist again.
   ///
   /// [keptLinksBefore] is the kept dive's link as it was before the undo
   /// touched it. When the kept dive survives ([keptDiveSurvives], a
   /// consolidation's target, whose REPLACE cascades its link away) that link
-  /// comes back too, unless it is the one the fold gave it.
+  /// comes back too. If it is the one the fold gave it, the kept dive's own
+  /// from before the fold comes back in its place, if it had one.
   Future<void> restore({
     required List<TripCostDiveRow> links,
     required String keptDiveId,
-    required List<String> foldOrder,
     required List<TripCostDiveRow> keptLinksBefore,
     required bool keptDiveSurvives,
     required int now,
@@ -86,15 +106,23 @@ class DiveFoldTripCosts {
       for (final l in links)
         if (l.diveId != keptDiveId) l,
     ];
-    final hadOwn = folded.length < links.length;
-    final given = hadOwn ? null : _firstOf(folded, foldOrder);
+    final own = links.where((l) => l.diveId == keptDiveId).firstOrNull;
     final kept = keptLinksBefore.firstOrNull;
-    final keptIsTheirs =
+    // The fold copies a link whole, its creation time too; one the diver
+    // makes has its own.
+    final given =
         kept != null &&
-        keptDiveSurvives &&
-        kept.tripCostId != given?.tripCostId;
-    if (kept != null && !keptIsTheirs) await _remove(kept.id);
-    for (final link in [...folded, if (keptIsTheirs) kept]) {
+        folded.any(
+          (l) =>
+              l.tripCostId == kept.tripCostId && l.createdAt == kept.createdAt,
+        );
+    final back = kept == null || !keptDiveSurvives
+        ? null
+        : given
+        ? own
+        : kept;
+    if (kept != null && back == null) await _remove(kept.id);
+    for (final link in [...folded, ?back]) {
       if (await _exists(_db.dives, link.diveId) &&
           await _exists(_db.tripCosts, link.tripCostId)) {
         await _write(link, now);

@@ -217,8 +217,9 @@ same transaction and History entry; Cancel discards them.
 - Deleting a line, a trip or a diver removes their links with deletion
   records, as the lines themselves are. Deleting a dive removes its link.
 - Combining or consolidating dives: the surviving dive keeps its own link,
-  else takes the first one among the dives folded into it. Undo puts the
-  links back, as it does course credits.
+  else takes the first one among the dives folded into it. A link that counts
+  for the surviving dive goes before one kept from a trip it has left. Undo
+  puts the links back, as it does course credits.
 - Splitting a dive leaves the link on the original; new dives have none.
 
 ## Agent access and demo data

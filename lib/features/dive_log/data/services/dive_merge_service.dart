@@ -813,7 +813,8 @@ class DiveMergeService {
         toDiveId: mergedId,
         now: now,
       );
-      // The trip cost line of the earliest segment on one (issue #5959).
+      // The trip cost line of the earliest segment on one, a line that counts
+      // the merged dive going first (issue #5959).
       await DiveFoldTripCosts(_db, _sync).move(
         fromDiveIds: [for (final d in result.sortedSources) d.id],
         toDiveId: mergedId,
@@ -1155,7 +1156,6 @@ class DiveMergeService {
       await DiveFoldTripCosts(_db, _sync).restore(
         links: snapshot.tripCostLinks,
         keptDiveId: mergedId,
-        foldOrder: [...snapshot.foldedDives.keys],
         keptLinksBefore: costLinksNow,
         keptDiveSurvives: false,
         now: now,

@@ -1087,8 +1087,8 @@ class DiveConsolidationService {
         _db,
         _sync,
       ).move(fromDiveIds: secondaryDiveIds, toDiveId: targetDiveId, now: now);
-      // The trip cost line of the first secondary on one, unless the target
-      // is on one itself (issue #5959).
+      // The target's own trip cost line, else that of the first secondary on
+      // one, a line that counts the target going first (issue #5959).
       await DiveFoldTripCosts(
         _db,
         _sync,
@@ -1784,7 +1784,6 @@ class DiveConsolidationService {
       await DiveFoldTripCosts(_db, _sync).restore(
         links: snapshot.tripCostLinks,
         keptDiveId: mergedId,
-        foldOrder: [...snapshot.foldedDives.keys],
         keptLinksBefore: costLinksNow,
         keptDiveSurvives: true,
         now: now,

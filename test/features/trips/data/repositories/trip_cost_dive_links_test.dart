@@ -221,6 +221,53 @@ void main() {
     });
   });
 
+  group('a trip edit opened before the line changed elsewhere', () {
+    late TripCost opened;
+
+    setUp(() async {
+      opened = await repository.create(line(dives: ['early']));
+      await repository.update(
+        opened.copyWith(unitAmount: 99, quantity: 5, diveIds: ['early']),
+      );
+    });
+
+    test('keeps the newer line when only its dives were chosen', () async {
+      await run("UPDATE trip_costs SET hlc = 'theirs'");
+      await repository.update(
+        opened.copyWith(diveIds: ['early', 'late']),
+        loaded: opened,
+      );
+      final saved = (await repository.getById('a'))!;
+      expect((saved.unitAmount, saved.quantity), (99, 5));
+      expect(saved.diveIds, ['early', 'late']);
+      expect(
+        await count("SELECT COUNT(*) AS n FROM trip_costs WHERE hlc='theirs'"),
+        1,
+      );
+    });
+
+    test('writes only the fields it changed', () async {
+      await repository.update(
+        opened.copyWith(notes: 'half price', sortOrder: 3),
+        loaded: opened,
+      );
+      final saved = (await repository.getById('a'))!;
+      expect((saved.unitAmount, saved.quantity), (99, 5));
+      expect((saved.notes, saved.sortOrder), ('half price', 3));
+    });
+
+    test('keeps the dives of a line that has come to cover some', () async {
+      final fee = await repository.create(
+        line(id: 'fee', kind: PriceKind.boatFee),
+      );
+      await repository.update(
+        fee.copyWith(kind: PriceKind.divePackage, diveIds: ['late']),
+      );
+      await repository.update(fee.copyWith(sortOrder: 2), loaded: fee);
+      expect(await divesOf('fee'), ['late']);
+    });
+  });
+
   test('a line that stops covering dives releases them all', () async {
     final a = await repository.create(line(dives: ['early', 'late']));
     // Not counted now, and must not come back if the line covers dives again.
