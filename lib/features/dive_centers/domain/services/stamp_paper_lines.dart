@@ -59,25 +59,36 @@ PaperLines findPaperLines(
     for (var k = 0; k < axes.length; k++) _detect(axes[k], runs[k], maxThick),
   ];
 
-  final colours = _ColourReader(photo, paper);
-  final ink = colours.median(
-    _sample(mask, norm, skip: thin) ?? _sample(mask, norm) ?? const [],
-  );
   final bands = StampMask.blank(mask.width, mask.height);
+  for (final line in found.expand((lines) => lines)) {
+    line.markBand(bands);
+  }
+  final colours = _ColourReader(photo, paper);
+  // The stamp's ink is what is neither a thin stroke, as every rule is, nor
+  // on a line found. Either alone would let the paper's ink in: the spots
+  // where its lines cross are no thin strokes, and on a page that is far from
+  // flat pieces of its lines are not found. A stamp of thin strokes leaves next
+  // to nothing of that, and one that is all lines nothing at all.
+  final ink = colours.median(
+    _sample(mask, norm, skip: [thin, bands], least: _minSample) ??
+        _sample(mask, norm, skip: [bands], least: _minSample) ??
+        _sample(mask, norm, skip: [thin]) ??
+        _sample(mask, norm) ??
+        const [],
+  );
   final paperLines = <_Line>[];
   for (final (k, lines) in found.indexed) {
     for (final line in lines) {
       line.colour = colours.median(line.pixels);
       line.differs = _isOtherInk(line.colour, ink);
-      line.markBand(bands);
     }
-    final ruled = _placesRuled([
+    final isRuled = _isRuledPage([
       for (final line in lines)
         if (line.looksRuled && !line.differs) line,
     ], math.max(maxThick, _edge(axes[k].length) + 1));
     final ofPaper = [
       for (final line in lines)
-        if (line.differs || (line.looksRuled && ruled >= _minRuled)) line,
+        if (line.differs || (line.looksRuled && isRuled)) line,
     ];
     final corners = _cornerPieces(axes[k], runs[k], ofPaper);
     for (final line in corners) {
@@ -107,8 +118,25 @@ const double _maxTintApart = 0.06;
 /// both sides, which washes it out and so changes its tint.
 const double _maxFromThinnedInk = 25;
 
+/// Fewer pixels than this say little about the colour of the stamp's ink.
+const int _minSample = 100;
+
 /// Lines in the ink's colour count as ruled paper from this many.
 const int _minRuled = 3;
+
+/// Whether [lines], all along one axis and in the stamp's ink, are the rules
+/// of a page: at least [_minRuled] places apart ([_placesRuled]), with most of
+/// their ends at the photo's very edge.
+///
+/// The top and bottom of a box round the stamp and a divider in it are three
+/// lines as well, and in a photo cropped close they end as near the edges as
+/// a rule may ([_edgeShare]). None of them gets there, though, while a rule
+/// that stops a little short, where the photo is soft or pale, is the
+/// exception on its page.
+bool _isRuledPage(List<_Line> lines, int apart) {
+  final atEdge = lines.fold(0, (n, line) => n + line.endsAtEdge);
+  return atEdge > lines.length && _placesRuled(lines, apart) >= _minRuled;
+}
 
 /// How many places on the page [lines], all along one axis, run through,
 /// taking those less than [apart] pixels apart as one.
@@ -131,8 +159,7 @@ int _placesRuled(List<_Line> lines, int apart) {
 }
 
 /// How near the photo's edges, as a share of its length, a ruled line must
-/// come. Real rules run off the photo; a stamp's frame, however close the
-/// crop, stops short of it.
+/// come. Real rules run off the photo, but one may fade out just before it.
 const double _edgeShare = 0.01;
 
 /// [_edgeShare] of an axis [length] pixels long, in pixels.
@@ -391,6 +418,14 @@ double _lineReach(double thickness) => thickness / 2 + 2;
         v >= axis.across - 1 - _borderReach;
   }
 
+  // Whether it gets to the photo's very last pixel there.
+  bool isAtEdge(int u) {
+    if (u == 0 || u == length - 1) return true;
+    final run = matched[u];
+    return run != null &&
+        (run.start == 0 || run.start + run.length == axis.across);
+  }
+
   // The line's colour is read where it lies on bare paper; a streak under
   // the stamp is mixed with the ink.
   List<int> pixelsOf({required bool inInk}) => [
@@ -411,6 +446,7 @@ double _lineReach(double thickness) => thickness / 2 + 2;
           leavesAt(bestFrom) &&
           leavesAt(bestTo) &&
           bestFound >= _minUnbroken * (bestFound + gaps),
+      endsAtEdge: [bestFrom, bestTo].where(isAtEdge).length,
       pixels: bare.isNotEmpty ? bare : pixelsOf(inInk: true),
     ),
     near: near,
@@ -426,6 +462,7 @@ class _Line {
     required this.centres,
     required this.thickness,
     required this.looksRuled,
+    required this.endsAtEdge,
     required this.pixels,
   });
 
@@ -440,6 +477,9 @@ class _Line {
   /// Whether the line runs off the photo at both ends and is unbroken where it
   /// lies on bare paper, as a line ruled on the page does.
   final bool looksRuled;
+
+  /// How many of the line's two ends lie at the photo's very edge.
+  final int endsAtEdge;
 
   /// Pixels of the line where it lies on bare paper, or, when it never
   /// does, where it runs under the stamp.
@@ -602,20 +642,25 @@ double _fromThinnedInk(List<int> colour, List<int> ink) {
   return math.sqrt(sum);
 }
 
-/// Up to about 20,000 of the ink pixels of [mask] outside [skip], from the
-/// stronger half of the ink, or null when there are none.
-List<int>? _sample(StampMask mask, Float32List norm, {StampMask? skip}) {
+/// Up to about 20,000 of the ink pixels of [mask] in none of [skip], from the
+/// stronger half of the ink, or null when there are fewer than [least].
+List<int>? _sample(
+  StampMask mask,
+  Float32List norm, {
+  List<StampMask> skip = const [],
+  int least = 1,
+}) {
   final w = mask.width;
   bool counts(int i) {
     final x = i % w, y = i ~/ w;
-    return mask.at(x, y) && !(skip?.at(x, y) ?? false);
+    return mask.at(x, y) && !skip.any((other) => other.at(x, y));
   }
 
   var total = 0;
   for (var i = 0; i < norm.length; i++) {
     if (counts(i)) total++;
   }
-  if (total == 0) return null;
+  if (total < least) return null;
   final stride = math.max(1, total ~/ 20000);
   final pixels = <int>[];
   var seen = 0;

@@ -146,6 +146,27 @@ double inkLost(img.Image photo) {
   return 1 - readInk(photo)!.mask.inkCount / kept;
 }
 
+/// The share of a stamp's ink that is lost when it sits on lined paper: what
+/// the photo of [stamp] alone shows and that of the stamp on [page] does not.
+double stampLost({
+  required void Function(img.Image image) stamp,
+  required void Function(img.Image image) page,
+}) {
+  final alone = paper(1600), lined = paper(1600);
+  stamp(alone);
+  stamp(lined);
+  page(lined);
+  final whole = readInk(photographed(alone), removePaperLines: false)!.mask;
+  final kept = readInk(photographed(lined))!.mask;
+  var lost = 0;
+  for (var y = 0; y < whole.height; y++) {
+    for (var x = 0; x < whole.width; x++) {
+      if (whole.at(x, y) && !kept.at(x, y)) lost++;
+    }
+  }
+  return lost / whole.inkCount;
+}
+
 int channel(int colour, int shift) => (colour >> shift) & 0xFF;
 
 /// Ink further than [radius] from the centre: what is left of the lines when
@@ -467,6 +488,87 @@ void main() {
     expect(ink.mask.at(200, 51), isTrue);
   });
 
+  group('a stamp of nothing but thin strokes keeps them on grey lines', () {
+    // Hardly any of its ink lies outside a thin stroke, apart from where it
+    // crosses the lines, and that is not the stamp's colour. No line of the
+    // page runs along one of the stamp's: the two would be one line then.
+    void write(img.Image image, String text, int y) => img.drawString(
+      image,
+      text,
+      font: img.arial48,
+      x: 480,
+      y: y,
+      color: _blueInk,
+    );
+
+    // On the page that is far from flat, pieces of the rules are not found and
+    // so stay in the photo, but they are not the stamp's ink either.
+    for (final (bow, spacing, page) in [
+      (15.0, 80, 'not quite flat'),
+      (70.0, 90, 'far from flat'),
+    ]) {
+      test('a framed address, on ruled paper that is $page', () {
+        final lost = stampLost(
+          stamp: (image) {
+            write(image, 'BLUE REEF DIVERS', 560);
+            write(image, 'marina road 7 dahab', 670);
+            write(image, 'tel 069 364 0000', 780);
+            write(image, 'www.bluereef.example', 890);
+            for (var k = 0; k < 5; k++) {
+              img.drawRect(
+                image,
+                x1: 420 + k,
+                y1: 460 + k,
+                x2: 1180 - k,
+                y2: 1024 - k,
+                color: _blueInk,
+              );
+            }
+          },
+          page: (image) => ruledOnBowedPaper(
+            image,
+            colour: _printGrey,
+            spacing: spacing,
+            bow: bow,
+          ),
+        );
+
+        expect(lost, lessThan(0.1));
+      });
+    }
+
+    test('lines to write on, on squared paper', () {
+      final lost = stampLost(
+        stamp: (image) {
+          write(image, 'DATE   SIGNATURE   DEPTH', 500);
+          for (var y = 440; y < 1200; y += 150) {
+            img.fillRect(
+              image,
+              x1: 300,
+              y1: y,
+              x2: 1300,
+              y2: y + 4,
+              color: _blueInk,
+            );
+          }
+        },
+        page: (image) {
+          for (final down in [false, true]) {
+            ruled(
+              image,
+              colour: _printGrey,
+              spacing: 50,
+              thickness: 4,
+              vertical: down,
+            );
+          }
+        },
+      );
+
+      expect(lost, lessThan(0.05));
+    });
+  });
+
   group('a photographed stamp on blank paper keeps all its ink', () {
     test('a thin frame, washed out by the paper beside it', () {
       final image = paper(1000);
@@ -491,6 +593,29 @@ void main() {
       expect(readInk(photo)!.paperLines, 0);
       expect(inkLost(photo), 0);
     });
+
+    for (final inset in [2, 6, 14]) {
+      test('a box with a divider, cropped $inset px away', () {
+        // The box's top, its bottom and the divider all end near both sides
+        // of the photo, as three rules do, but none gets to its very edge.
+        final image = paper(1600);
+        frame(image, inset: inset, colour: _blueInk, thickness: 4);
+        img.fillRect(
+          image,
+          x1: inset,
+          y1: 1100,
+          x2: 1599 - inset,
+          y2: 1103,
+          color: _blueInk,
+        );
+        ring(image, r: 260);
+
+        final photo = photographed(image);
+
+        expect(readInk(photo)!.paperLines, 0);
+        expect(inkLost(photo), 0);
+      });
+    }
 
     for (final (borders, what) in [(2, 'double'), (3, 'triple')]) {
       test('a $what border, cropped close', () {

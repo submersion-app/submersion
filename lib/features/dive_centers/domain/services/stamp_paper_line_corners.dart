@@ -114,6 +114,7 @@ _Line? _cornerPiece(
     centres: Float64List.fromList([for (var u = from; u <= to; u++) centre(u)]),
     thickness: _medianLength(matched.values),
     looksRuled: true,
+    endsAtEdge: 2,
     pixels: [
       for (final MapEntry(key: u, value: run) in matched.entries)
         for (var t = run.start; t < run.start + run.length; t++)

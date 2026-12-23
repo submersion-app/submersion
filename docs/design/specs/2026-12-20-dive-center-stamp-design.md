@@ -166,11 +166,21 @@ printed box. Traced as ink, they would cross the stamp.
   side by side, each unbroken over bare paper. Lines no further apart than
   their ends may stop short of the edges count as one of the three, since the
   two or three borders of a stamp cropped close do too. In a tilted photo an
-  end may be the top or the bottom as well as a side. A lighter or darker shade
+  end may be the top or the bottom as well as a side. An end counts as run off
+  within 1 % of the photo's edge, but more than half of all of them must be at
+  its very last pixel: the top, the bottom and a divider of a box cropped close
+  end near the edges as well, and never there. A lighter or darker shade
   of the ink is the same tint, and so is the ink mixed with white: a thin
   stroke is blurred into the paper beside it, which changes its tint. A single
   line, a frame however close the crop, or a row of small letters in the ink's
   tint is taken for the stamp's own.
+- **The stamp's ink**, which each line's is compared with, is read from the ink
+  that is neither a thin stroke nor on a line found. Either alone lets the
+  paper's ink in. The spots where its lines cross are no thin strokes, and in a
+  stamp of small letters in a thin frame there is little else that is not. On a
+  strongly bowed page, pieces of the rules are not found. With under 100 such
+  pixels it is read from what lies on no line found, then from what is no thin
+  stroke.
 - **Corners:** the outermost rules of a tilted page only cut a corner of the
   photo and are too short for the vote. Once three rules are known
   (`stamp_paper_line_corners.dart`), a piece in a corner is one too when it
@@ -187,9 +197,11 @@ any trace of the photo found lines. The count comes back from failed traces
 too and the switch then stays, so a diver who keeps the lines and gets too much
 detail can take them out again. Known limits: a printed box in the same tint as
 the stamp (black on black) is kept; a stamp's own frame in another ink than its
-core would be removed, and a rule running along the feet of small letters takes
-part of them with it. The switch undoes both. On a page bowed by more than
-about 1 % of the photo, parts of the rules in the stamp's own ink stay.
+core would be removed, and a rule running along the feet of small letters, or
+right along a line of the stamp, takes part of them with it. The switch undoes
+both. On a page bowed by more than about 1 % of the photo, parts of the rules in
+the stamp's own ink stay, and so do rules in that ink that all stop just short of
+the photo's edge.
 
 ### Validation
 
@@ -255,7 +267,9 @@ and so prints at one size on every dive.
   steeply towards an edge, a solid stamp with white letters cropped close,
   photos a pixel or two wide or high).
 - Paper lines: on blank paper, photographed thin and close-cropped frames,
-  double and triple ones too, and rows of small letters lose nothing. Ruled
+  double and triple ones and ones with a divider too, and rows of small letters
+  lose nothing. A framed address and lines to write on keep their strokes on
+  bowed ruled paper and on squared paper in another ink. Ruled
   lines straight, tilted and bowed, in another colour and in the ink's, up to
   the edges and down to the pieces in the corners, a grid, a margin line, a
   printed frame, a stamp's own frame and a single line in the ink's colour
