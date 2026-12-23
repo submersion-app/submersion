@@ -122,31 +122,48 @@ class VideoDiverTracking {
 
   /// Every open track closed at [seamMs], where a stretch scanned earlier
   /// starts; each that continues a stored track starting there becomes one
-  /// track under the stored id, unless another track or stored track
-  /// could as well (within [diverUnsureMargin]): then they stay apart, so
-  /// no name crosses to another diver.
+  /// track under the stored id, by the rules the tracker follows within a
+  /// run: a live link across a short gap, else a lost link across one up
+  /// to [VideoTracker.maxLostSamples] (a diver out of sight for a moment),
+  /// handed over only where neither end has another candidate. Where
+  /// another track or stored track could as well (within
+  /// [diverUnsureMargin]) they stay apart, so no name crosses to another
+  /// diver.
   List<TrackedAnimal> _joinSeam(int seamMs) {
     final open = _tracker.closeAll();
+    final lostGapMs = (_tracker.maxLostSamples + 1) * sampleIntervalMs;
     final later = [
       for (final t in _stored.values)
         if (t.startMs >= seamMs &&
             t.path.isNotEmpty &&
-            t.startMs - seamMs <= _liveGapMs)
+            t.startMs - seamMs <= lostGapMs)
           t,
     ];
-    double? score(int o, int l) =>
-        open[o].points.last.ms + _liveGapMs < later[l].startMs
+    int gap(int o, int l) => later[l].startMs - open[o].points.last.ms;
+    double? live(int o, int l) => gap(o, l) > _liveGapMs
         ? null
         : _tracker.link.score(
             open[o].points.last.detection.box,
             later[l].path.first.box,
           );
-    final pairs = matchLinks(open.length, later.length, score);
+    double? lost(int o, int l) =>
+        gap(o, l) <= _liveGapMs || gap(o, l) > lostGapMs
+        ? null
+        : _tracker.lostLink.score(
+            open[o].points.last.detection.box,
+            later[l].path.first.box,
+          );
+    final pairs = matchLinksLiveFirst(
+      open.length,
+      later.length,
+      live: live,
+      lost: lost,
+    );
     final unsure = unsureLinks(
       pairs,
       open.length,
       later.length,
-      score,
+      live,
       diverUnsureMargin,
     );
     final joined = [...open];

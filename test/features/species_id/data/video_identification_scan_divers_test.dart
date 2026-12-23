@@ -232,6 +232,20 @@ void main() {
     expect(tracks.single.endMs, 14750);
   });
 
+  test('a diver out of sight for 2 s at a seam keeps one track', () async {
+    // Seen until 9 s and again from 11 s; 10 s to 20 s is watched first.
+    // Scanned in order, the 2 s gap is bridged within the 3 s lost reach:
+    // the seam joins it as well.
+    engine.videoPeople = {..._seen(5000, 9000), ..._seen(11000, 15000)};
+    report = const PlayheadReport(ms: 10000, seek: true, sequence: 1);
+    await runAll(await scan());
+
+    final tracks = await divers.tracksFor('v1');
+    expect(tracks, hasLength(1));
+    expect(tracks.single.startMs, 5000);
+    expect(tracks.single.endMs, 14750);
+  });
+
   test('two divers meeting one at a seam join neither', () async {
     // Two divers side by side until 10 s; one diver between them from 10 s,
     // watched first. Either could be that one, so neither track takes it.
