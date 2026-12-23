@@ -385,7 +385,7 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_notedAt,
     FieldKind.dateTime,
   ),
-  // A dive site's opening hours as stored JSON, chosen as a whole.
+  // A site's or dive center's opening hours as stored JSON, chosen whole.
   'openingHours': ConflictField(
     (l) => l.settings_conflict_field_openingHours,
     FieldKind.openingHours,
