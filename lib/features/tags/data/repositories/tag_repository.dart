@@ -662,6 +662,36 @@ class TagRepository {
     }
   }
 
+  /// The profile that owns each of [diveIds], keyed by dive id.
+  ///
+  /// Tags belong to one profile, so an import tagging dives it did not create
+  /// (one it merged a download into, issue #5731) reads their owners here to
+  /// pick each profile's own tag. A dive that does not exist, or has no
+  /// owner, is left out of the map.
+  Future<Map<String, String>> getDiveOwners(Iterable<String> diveIds) async {
+    final ids = diveIds.toSet();
+    if (ids.isEmpty) return const {};
+    try {
+      final rows =
+          await (_db.selectOnly(_db.dives)
+                ..addColumns([_db.dives.id, _db.dives.diverId])
+                ..where(_db.dives.id.isIn(ids)))
+              .get();
+      return {
+        for (final row in rows)
+          if (row.read(_db.dives.diverId) case final diverId?)
+            row.read(_db.dives.id)!: diverId,
+      };
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to read the owners of ${ids.length} dives',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   /// Add a tag to a dive.
   ///
   /// A no-op when the dive already carries the tag. Re-running an import used

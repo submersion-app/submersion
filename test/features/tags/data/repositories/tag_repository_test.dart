@@ -460,4 +460,27 @@ void main() {
       expect(tagsForDive.first.id, 'tag2');
     });
   });
+
+  group('getDiveOwners', () {
+    test('maps each dive to its diver', () async {
+      await insertTestDive(id: 'd1', diverId: 'diver-1');
+      await insertTestDive(id: 'd2', diverId: 'diver-2');
+
+      final owners = await repository.getDiveOwners(['d1', 'd2']);
+
+      expect(owners, {'d1': 'diver-1', 'd2': 'diver-2'});
+    });
+
+    test('leaves out dives that do not exist', () async {
+      await insertTestDive(id: 'd1', diverId: 'diver-1');
+
+      final owners = await repository.getDiveOwners(['d1', 'gone']);
+
+      expect(owners, {'d1': 'diver-1'});
+    });
+
+    test('returns an empty map for no ids', () async {
+      expect(await repository.getDiveOwners(const []), isEmpty);
+    });
+  });
 }
