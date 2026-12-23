@@ -1159,6 +1159,20 @@ class UddfExportBuilders {
                         if (center.notes.isNotEmpty) {
                           builder.element('notes', nest: center.notes);
                         }
+                        // The daily fill hours, minutes after midnight, for
+                        // the trip fill forecast; set together or not at all.
+                        if ((center.fillOpensAt, center.fillClosesAt) case (
+                          final int opens,
+                          final int closes,
+                        )) {
+                          builder.element('fillopensat', nest: '$opens');
+                          builder.element('fillclosesat', nest: '$closes');
+                        }
+                        // Out of business: without it a restored center
+                        // with hours would read "Open now" (#4667).
+                        if (center.isPermanentlyClosed) {
+                          builder.element('permanentlyclosed', nest: 'true');
+                        }
                         // Opening hours (issue #4667), as a site's are.
                         final openingHours = encodeOpeningHours(
                           center.openingHours,

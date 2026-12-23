@@ -61,7 +61,9 @@ and see at a glance whether it is open.
   History names it. Sync conflicts already know the `openingHours` field from
   sites and show it as a summary, chosen as a whole.
 - **UDDF.** An `openinghours` element inside Submersion's own `center`
-  element, holding the stored JSON, as for sites.
+  element, holding the stored JSON, as for sites. The permanently closed
+  mark goes with it, so a restored center that has shut never reads "Open
+  now", and so do the fill hours, which UDDF did not carry before.
 - **Agent access.** Center documents include `opening_hours`; center writes
   accept it with the validation site writes use, moved to a shared place.
 - **Table editor.** Hours are not a column, and editing another column keeps

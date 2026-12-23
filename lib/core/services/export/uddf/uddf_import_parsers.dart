@@ -1338,6 +1338,24 @@ class UddfImportParsers {
 
     center['notes'] = getElementText(centerElement, 'notes') ?? '';
     center['openingHours'] = getElementText(centerElement, 'openinghours');
+    // A pair the Contact card would refuse to save is left out whole.
+    final opens = int.tryParse(
+      getElementText(centerElement, 'fillopensat') ?? '',
+    );
+    final closes = int.tryParse(
+      getElementText(centerElement, 'fillclosesat') ?? '',
+    );
+    if (opens != null &&
+        closes != null &&
+        opens >= 0 &&
+        opens < closes &&
+        closes < Duration.minutesPerDay) {
+      center['fillOpensAt'] = opens;
+      center['fillClosesAt'] = closes;
+    }
+    center['isPermanentlyClosed'] =
+        getElementText(centerElement, 'permanentlyclosed')?.toLowerCase() ==
+        'true';
 
     return center;
   }
