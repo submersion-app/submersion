@@ -18,13 +18,14 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// (renamed or dropped in a newer release) or no pack is published.
 final lakeWaterProvider = FutureProvider.autoDispose.family<LakeWater?, String>(
   (ref, id) async {
-    final manifest = await ref.watch(lakePackManifestProvider.future);
+    final manifest = await ref.watch(lakeScreenManifestProvider.future);
     if (manifest == null) return null;
     for (final water in manifest.waters) {
       if (water.id == id) return water;
     }
     return null;
   },
+  retry: (_, _) => null,
 );
 
 /// The diver's own dive sites in a water: inside its outline or within the

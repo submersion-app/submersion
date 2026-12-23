@@ -22,6 +22,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
@@ -149,7 +150,7 @@ void main() {
                     provenance: PathProvenance.deadReckoned,
                   ),
           ),
-          lakePackManifestProvider.overrideWith(
+          lakeScreenManifestProvider.overrideWith(
             (ref) async => manifest ?? lakeManifest(),
           ),
           lakeTileRepositoryProvider.overrideWith(

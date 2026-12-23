@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
@@ -88,11 +88,10 @@ class FixedLakeCoverage extends LakeCoverageNotifier {
   Future<LakeLocator?> build() async => locator;
 
   @override
-  void refreshIfDue() {}
+  void refreshIfDue({bool retryNow = false}) {}
 
-  /// A diver's retry fetches without the intervals, so it is stubbed too.
   @override
-  Future<void> retry() => Future<void>.value();
+  Future<void> refresh({bool retryNow = false}) async {}
 
   @override
   bool isFetched(LakePackManifest manifest) => fetched;
@@ -100,3 +99,9 @@ class FixedLakeCoverage extends LakeCoverageNotifier {
   /// What a check of the published release would make the coverage.
   void publish(LakeLocator? locator) => state = AsyncData(locator);
 }
+
+/// Coverage of [manifest] known on the device, or none for null.
+Override lakeCoverage(LakePackManifest? manifest) =>
+    lakeLocatorProvider.overrideWith(
+      () => FixedLakeCoverage(manifest == null ? null : lakeLocator(manifest)),
+    );

@@ -19,6 +19,7 @@ import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.da
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_retry.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
@@ -185,7 +186,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         ? null
         : ref.watch(lakeActivePathProvider(activeRequest)).value?.path;
     final paths = [...overlay.paths, ?active];
-    final manifest = ref.watch(lakePackManifestProvider).value;
+    final manifest = ref.watch(lakeScreenManifestProvider).value;
     final water = widget.water;
     final read = copy.value ?? water;
     final staticMarkers = _markers(overlay, paths);
@@ -205,6 +206,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               ),
               water: read,
               readTile: (z, x, y) => repository.tile(read, z, x, y),
+              rejectTile: (z, x, y) => repository.forget(read, z, x, y),
               pool: ref.read(lakeMeshPoolProvider.future),
               controls: ref.watch(lakeMapControlsNotifierProvider),
               focus: LakeOverlayPoint(

@@ -54,7 +54,7 @@ void main() {
                 features: const [],
               ),
       ),
-      lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+      lakeScreenManifestProvider.overrideWith((ref) async => lakeManifest()),
       lakeTileRepositoryProvider.overrideWith((ref) async {
         onRepository?.call();
         return LakeTileRepository(cache: LakeTileCache(Directory.systemTemp));

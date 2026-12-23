@@ -66,7 +66,11 @@ class _LakeCameraInputState extends State<LakeCameraInput> {
   @override
   Widget build(BuildContext context) {
     if (!widget.insideScrollingPage) {
-      return CameraControls(controller: _camera, child: widget.child);
+      return CameraControls(
+        controller: _camera,
+        autofocus: true,
+        child: widget.child,
+      );
     }
     return Focus(
       // The keys belong to the page until the diver moves the focus here.

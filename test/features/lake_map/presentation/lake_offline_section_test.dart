@@ -59,7 +59,7 @@ void main() {
     Map<String, LakeOfflineState> offline = const {},
     Map<String, int> partial = const {},
   }) => [
-    lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+    lakeScreenManifestProvider.overrideWith((ref) async => lakeManifest()),
     lakeOfflineLakesProvider.overrideWith((ref) async => offline),
     lakePartialDownloadsProvider.overrideWith((ref) async => partial),
     lakeStorageUsageProvider.overrideWith(
@@ -113,7 +113,7 @@ void main() {
   testWidgets('without a pack the section says so', (tester) async {
     await tester.pumpWidget(
       page([
-        lakePackManifestProvider.overrideWith((ref) async => null),
+        lakeScreenManifestProvider.overrideWith((ref) async => null),
         lakeOfflineLakesProvider.overrideWith(
           (ref) async => const <String, LakeOfflineState>{},
         ),
@@ -277,7 +277,7 @@ void main() {
     await tester.pumpWidget(
       page([
         ...overrides().skip(1),
-        lakePackManifestProvider.overrideWith((ref) => manifest.future),
+        lakeScreenManifestProvider.overrideWith((ref) => manifest.future),
       ]),
     );
     await tester.pump();

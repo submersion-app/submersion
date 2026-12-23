@@ -204,6 +204,23 @@ void main() {
     expect(requests, 1);
   });
 
+  test('a retry the diver asked for skips the interval', () async {
+    var calls = 0;
+    final publishing = _publishing('ch-a');
+    final c = container((req) async {
+      if (calls++ == 0) throw http.ClientException('offline');
+      return publishing(req);
+    });
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    expect(notifier.lastFetchFailed, isFalse);
+    await notifier.refresh();
+    expect(notifier.lastFetchFailed, isTrue);
+    await notifier.refresh(retryNow: true);
+    expect(knownWater(c), 'ch-a');
+    expect(notifier.lastFetchFailed, isFalse);
+  });
+
   test('an answered release is not asked for again within a day', () async {
     var manifests = 0;
     final publishing = _publishing('ch-a');
@@ -275,6 +292,23 @@ void main() {
       );
     },
   );
+
+  test('a retry the diver asked for tries again after a refusal', () async {
+    // The proxy that refused may be gone: another network, or signed in.
+    var calls = 0;
+    final publishing = _publishing('ch-a');
+    final c = container((req) async {
+      if (calls++ == 0) return http.Response('', 403);
+      return publishing(req);
+    });
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh(retryNow: true);
+    expect(notifier.lastFetchFailed, isTrue);
+    await notifier.refresh(retryNow: true);
+    expect(knownWater(c), 'ch-a');
+    expect(notifier.lastFetchFailed, isFalse);
+  });
 
   test('nothing published twice forgets the kept coverage', () async {
     await keep('ch-kept');
@@ -354,6 +388,26 @@ void main() {
       expect(knownWater(c), 'ch-new');
     });
 
+    test('quick retries of the diver do not end the wait', () async {
+      // Two misses seconds apart say no more than one: the release is found
+      // missing for as long as the upload takes.
+      final publishing = _publishing('ch-new');
+      var uploading = true;
+      final c = container(
+        (req) async => uploading ? http.Response('', 404) : publishing(req),
+      );
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      for (var i = 0; i < 3; i++) {
+        await notifier.refresh(retryNow: true);
+        expect(notifier.lastFetchFailed, isTrue, reason: 'retry $i');
+      }
+      uploading = false;
+      await notifier.refresh(retryNow: true);
+      expect(knownWater(c), 'ch-new');
+      expect(notifier.lastFetchFailed, isFalse);
+    });
+
     test('a release in between starts the count again', () async {
       await keep('ch-kept');
       Future<http.Response> absent(http.Request req) async =>
@@ -399,18 +453,18 @@ void main() {
     test('is the known coverage, and asks for the release when due', () async {
       await keep('ch-kept');
       final c = container(_publishing('ch-new'));
-      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      final screen = c.listen(lakeScreenManifestProvider, (_, _) {});
       addTearDown(screen.close);
-      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-kept');
+      expect(shown(await c.read(lakeScreenManifestProvider.future)), 'ch-kept');
       await c.read(lakeLocatorProvider.notifier).refresh();
-      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-new');
+      expect(shown(await c.read(lakeScreenManifestProvider.future)), 'ch-new');
     });
 
     test('with nothing known, waits for the check', () async {
       final c = container(_publishing('ch-a'));
-      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      final screen = c.listen(lakeScreenManifestProvider, (_, _) {});
       addTearDown(screen.close);
-      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      expect(shown(await c.read(lakeScreenManifestProvider.future)), 'ch-a');
       // The release is shown before it is kept: let the save finish before
       // the folder goes (Windows does not delete a file still open).
       await c.read(lakeLocatorProvider.notifier).refresh();
@@ -424,27 +478,19 @@ void main() {
         if (calls++ == 0) throw http.ClientException('offline');
         return publishing(req);
       });
-      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      final screen = c.listen(lakeScreenManifestProvider, (_, _) {});
       addTearDown(screen.close);
       await expectLater(
-        c.read(lakePackManifestProvider.future),
+        c.read(lakeScreenManifestProvider.future),
         throwsA(isA<LakePackException>()),
       );
-      // Within the retry interval: rebuilding alone asks nobody.
-      c.invalidate(lakeLocatorProvider);
-      c.invalidate(lakePackManifestProvider);
-      await expectLater(
-        c.read(lakePackManifestProvider.future),
-        throwsA(isA<LakePackException>()),
-      );
-      expect(calls, 1);
       // What the retry button does.
-      final retried = c.read(lakeLocatorProvider.notifier).retry();
-      c.invalidate(lakePackManifestProvider);
-      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      c.invalidate(lakeScreenManifestProvider);
+      expect(shown(await c.read(lakeScreenManifestProvider.future)), 'ch-a');
+      expect(calls, greaterThan(1));
       // The release is shown before it is kept: let the save finish before
       // the folder goes (Windows does not delete a file still open).
-      await retried;
+      await c.read(lakeLocatorProvider.notifier).refresh();
     });
 
     test('with nothing known, a refused check is an error a retry asks '
@@ -455,29 +501,37 @@ void main() {
         if (calls++ == 0) return http.Response('', 403);
         return publishing(req);
       });
-      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      final screen = c.listen(lakeScreenManifestProvider, (_, _) {});
       addTearDown(screen.close);
       await expectLater(
-        c.read(lakePackManifestProvider.future),
+        c.read(lakeScreenManifestProvider.future),
         throwsA(isA<LakePackException>()),
       );
-      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isTrue);
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isTrue);
       // A refusal counts as an answer for the daily recheck, so only the
       // diver's own retry asks again today.
-      final retried = c.read(lakeLocatorProvider.notifier).retry();
-      c.invalidate(lakePackManifestProvider);
-      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
-      await retried;
+      c.invalidate(lakeScreenManifestProvider);
+      expect(shown(await c.read(lakeScreenManifestProvider.future)), 'ch-a');
+      await c.read(lakeLocatorProvider.notifier).refresh();
       expect(calls, greaterThan(1));
-      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isFalse);
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isFalse);
     });
 
-    test('nothing published is no error', () async {
-      final c = container((req) async => http.Response('', 404));
-      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+    test('a release missing twice is no error: nothing is published', () async {
+      final c = container(
+        (req) async => http.Response('', 404),
+        retryInterval: Duration.zero,
+      );
+      final screen = c.listen(lakeScreenManifestProvider, (_, _) {});
       addTearDown(screen.close);
-      expect(await c.read(lakePackManifestProvider.future), isNull);
-      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isFalse);
+      // The first miss may be a release being replaced.
+      await expectLater(
+        c.read(lakeScreenManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      c.invalidate(lakeScreenManifestProvider);
+      expect(await c.read(lakeScreenManifestProvider.future), isNull);
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isFalse);
     });
   });
 

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter_scene/gpu.dart' as gpu;
 import 'package:flutter_scene/scene.dart';
@@ -8,20 +7,18 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
+import 'package:submersion/features/lake_map/domain/terrain/ground_height.dart';
 import 'package:submersion/features/lake_map/domain/terrain/imagery_tile.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
-import 'package:submersion/features/lake_map/domain/terrain/terrain_unavailable.dart';
-import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
+import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 
 const _log = LoggerService('lakeTerrain');
-
-/// Reads the bytes of an archive tile, null where the archive has none.
-typedef TileBytesReader = Future<Uint8List?> Function(int z, int x, int y);
 
 /// The map imagery the terrain can drape: a reader for map tile bytes (null
 /// where there is none to have) and the finest zoom it serves.
@@ -55,27 +52,29 @@ class _Live {
     this.size = 0,
     this.water,
     this.material,
-    this.range,
-  ]) : sparse = false;
+    this.minY = 0,
+    this.maxY = 0,
+  ]) : terminal = true;
 
-  /// A tile without a mesh: no data there, or none that a mesh at its level
-  /// catches.
-  _Live.empty({this.sparse = false})
+  /// A tile without a mesh; see [terminal].
+  _Live.blank({required this.terminal})
     : node = null,
+      water = null,
+      material = null,
       vertices = 0,
       triangles = 0,
       heights = null,
       size = 0,
-      water = null,
-      material = null,
-      range = null;
+      minY = 0,
+      maxY = 0;
 
-  /// Null for a tile without a mesh.
+  /// For a tile without a [node]: true when it has no data at all, so
+  /// nothing below it is loaded either; false when its data is too thin to
+  /// draw at this level, so finer tiles are (PR review).
+  final bool terminal;
+
+  /// Null for a tile without data.
   final Node? node;
-
-  /// True when the tile has data but too little for a mesh at its level, so
-  /// its finer tiles are still worth asking for.
-  final bool sparse;
 
   /// The map imagery is set on [material]; until then the tile draws its
   /// depth colours whatever the surface mode.
@@ -93,8 +92,9 @@ class _Live {
   final Float32List? heights;
   final int size;
 
-  /// The lowest and highest point of the mesh, null without one.
-  final TileHeights? range;
+  /// Terrain height range (local y) of a tile with data.
+  final double minY;
+  final double maxY;
 }
 
 class _Ready {
@@ -128,7 +128,8 @@ class TerrainStreamer {
   TerrainStreamer({
     required this.scene,
     required this.selector,
-    required this.readTile,
+    required TileBytesReader readTile,
+    required TileBytesRejected rejectTile,
     required this.waterLevel,
     this.exaggeration = 1.0,
     LakeTerrainLook look = const LakeTerrainLook(),
@@ -136,13 +137,28 @@ class TerrainStreamer {
     this.pool,
     this.maxInFlight = 6,
     this.applyBudget = 4,
-    this.maxDropped = 120,
+    int maxDropped = 120,
   }) : _look = look,
-       _imagery = imagery;
+       _imagery = imagery,
+       _maxDropped = maxDropped,
+       _tiles = ArchiveTileDecoder(
+         readTile: readTile,
+         rejectTile: rejectTile,
+         maxZoom: selector.maxZoom,
+       );
+
+  /// Terrain height range of a tile with a mesh, for the selector's
+  /// distance. Without it the selector would measure down to the water, and
+  /// the shore high above it would stay coarse under a camera close to it.
+  TileHeights? _heightsOf(TileId id) {
+    final live = _live[id];
+    if (live == null || live.node == null) return null;
+    return (min: live.minY, max: live.maxY);
+  }
 
   final Scene scene;
   final TerrainLodSelector selector;
-  final TileBytesReader readTile;
+  final ArchiveTileDecoder _tiles;
 
   /// The lake's reference water level, metres above sea level (y = 0).
   final double waterLevel;
@@ -173,7 +189,9 @@ class TerrainStreamer {
   final TileMeshPool? pool;
   final int maxInFlight;
   final int applyBudget;
-  final int maxDropped;
+
+  /// How many dropped tiles are kept for re-use; see [releaseKept].
+  int _maxDropped;
 
   final stats = TerrainStats();
   final Map<TileId, _Live> _live = {};
@@ -190,6 +208,9 @@ class TerrainStreamer {
   final Map<TileId, ({DateTime retryAt, int failures})> _failed = {};
   final List<_Ready> _ready = [];
   Set<TileId> _render = {};
+
+  /// Every tile the camera wants, drawn or not (see [update]).
+  Set<TileId> _wanted = const {};
   bool _limiting = false;
   bool _disposed = false;
 
@@ -248,15 +269,14 @@ class TerrainStreamer {
   /// True until the first tile has been drawn.
   bool get loading => _render.isEmpty;
 
-  /// Nothing has been drawn and nothing is on its way: every root tile has
-  /// no data or failed at its last try (the archive cannot be read, the
-  /// material did not load). The tiles are still retried; this lets the
-  /// view say so instead of showing an empty scene.
-  bool get unavailable => terrainUnavailable(
+  /// Whether the first view is still loading, on screen, or stuck because
+  /// its tiles keep failing (the archive out of reach).
+  FirstViewState get firstView => firstViewState(
+    anyDrawn: _render.isNotEmpty,
     roots: selector.roots,
-    stateOf: _stateOf,
-    failed: _failed.containsKey,
-    drawn: _render.isNotEmpty,
+    wanted: _wanted,
+    answered: _live.containsKey,
+    failures: (id) => _failed[id]?.failures ?? 0,
   );
 
   /// Updates the wanted tile set for the camera at [eye] and starts the
@@ -276,6 +296,7 @@ class TerrainStreamer {
       heightsOf: _heightsOf,
     );
     _limiting = selection.limiting;
+    _wanted = selection.load;
     _render = selection.render.toSet();
 
     for (final id in _live.keys.toList()) {
@@ -290,13 +311,12 @@ class TerrainStreamer {
 
     if (_live.length >= selector.maxLive) return;
     final now = DateTime.now();
-    final missing = selector.missing(
+    for (final id in selector.missing(
       selection,
       at,
       _stateOf,
       heightsOf: _heightsOf,
-    );
-    for (final id in missing) {
+    )) {
       if (_inFlight.contains(id) || _waiting.contains(id)) continue;
       final failed = _failed[id];
       if (failed != null && now.isBefore(failed.retryAt)) continue;
@@ -305,7 +325,8 @@ class TerrainStreamer {
         _attach(id, cached);
         continue;
       }
-      if (_inFlight.length >= maxInFlight) break;
+      // Only the fetch waits: a kept tile further on needs none.
+      if (_inFlight.length >= maxInFlight) continue;
       unawaited(_fetch(id));
     }
   }
@@ -314,13 +335,8 @@ class TerrainStreamer {
     final live = _live[id];
     if (live == null) return TileState.absent;
     if (live.node != null) return TileState.loaded;
-    return live.sparse ? TileState.sparse : TileState.empty;
+    return live.terminal ? TileState.empty : TileState.thin;
   }
-
-  /// The heights a live tile's mesh spans. Without them the selector would
-  /// measure down to the water, and the shore high above it would stay
-  /// coarse under a camera close to it.
-  TileHeights? _heightsOf(TileId id) => _live[id]?.range;
 
   /// A live tile at the water zoom carries the surface unless a coarser
   /// stand-in above it already does; coarser tiles only when drawn.
@@ -329,46 +345,6 @@ class TerrainStreamer {
       (id.z == selector.waterZoom
           ? !selector.ancestorShown(id, _render)
           : _render.contains(id));
-
-  /// Decoded archive tiles at the finest zoom, kept so the virtual levels
-  /// below it are cut without fetching and decoding again. Insertion-ordered
-  /// LRU.
-  final Map<TileId, Future<DecodedTile?>> _decoded = {};
-  static const _maxDecoded = 32;
-
-  Future<DecodedTile?> _decode(TileId id) {
-    final cached = _decoded.remove(id);
-    if (cached != null) {
-      _decoded[id] = cached; // most recently used
-      return cached;
-    }
-    final future = _decodeUncached(id);
-    if (id.z == selector.maxZoom) {
-      _decoded[id] = future;
-      // A failed read must not stay cached: the tile is tried again later.
-      future.then<void>(
-        (_) {},
-        onError: (Object _) {
-          if (identical(_decoded[id], future)) _decoded.remove(id);
-        },
-      );
-      while (_decoded.length > _maxDecoded) {
-        _decoded.remove(_decoded.keys.first);
-      }
-    }
-    return future;
-  }
-
-  /// Null only where the archive has no tile. Bytes that do not decode
-  /// throw, so the tile is retried with the fetch backoff instead of being
-  /// taken for a tile without data (and leaving a hole for good).
-  Future<DecodedTile?> _decodeUncached(TileId id) async {
-    final bytes = await readTile(id.z, id.x, id.y);
-    if (bytes == null) return null;
-    final decoded = await decodeWithPlatformCodec(bytes);
-    if (decoded == null) throw StateError('lake tile $id does not decode');
-    return decoded;
-  }
 
   /// Drawn tiles still without their imagery (the surface mode changed, or
   /// the map tile failed earlier) ask for it, a few at a time.
@@ -510,11 +486,11 @@ class TerrainStreamer {
     _inFlight.add(id);
     try {
       final source = selector.sourceOf(id);
-      final decoded = await _decode(source.archiveTile);
+      final decoded = await _tiles.decode(source.archiveTile);
       if (_disposed) return;
       if (decoded == null) {
         _failed.remove(id);
-        _live[id] = _Live.empty();
+        _live[id] = _Live.blank(terminal: true);
         return;
       }
       var rgba = decoded.rgba;
@@ -540,41 +516,44 @@ class TerrainStreamer {
       if (_disposed) return;
       stats.fetched++;
       if (mesh.isEmpty) {
-        // A tile with data whose mesh caught none of it, a pond a few
-        // pixels wide in a coarse tile, is sparse: its finer tiles may draw
-        // it. A tile without any data is empty and not looked into.
         _failed.remove(id);
-        _live[id] = _Live.empty(sparse: terrariumHasData(rgba, size, pad: pad));
+        _live[id] = _Live.blank(terminal: !mesh.hasData);
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
       final imagery = _wantsImagery ? await _imageryAtOnce(id) : null;
       if (_disposed) return;
-      _failed.remove(id);
       _waiting.add(id);
       _ready.add(_Ready(id, mesh, material, imagery));
     } on Object catch (e) {
       // A tile that fails stays absent and is asked for again later; the
       // coarser stand-in keeps the view covered meanwhile.
-      stats.failed++;
-      final failures = (_failed[id]?.failures ?? 0) + 1;
-      final wait = Duration(seconds: 1 << (failures - 1).clamp(0, 6));
-      _failed[id] = (
-        retryAt: DateTime.now().add(
-          wait > const Duration(seconds: 60)
-              ? const Duration(seconds: 60)
-              : wait,
-        ),
-        failures: failures,
-      );
-      // One line per tile, not one per retry.
-      if (failures == 1) _log.warning('Lake tile $id failed', error: e);
+      _noteFailure(id, e);
     } finally {
       _inFlight.remove(id);
     }
   }
 
+  /// Puts tile [id] off until its next try, later after every failure.
+  void _noteFailure(TileId id, Object error) {
+    stats.failed++;
+    final failures = (_failed[id]?.failures ?? 0) + 1;
+    final wait = Duration(seconds: 1 << (failures - 1).clamp(0, 6));
+    _failed[id] = (
+      retryAt: DateTime.now().add(
+        wait > const Duration(seconds: 60) ? const Duration(seconds: 60) : wait,
+      ),
+      failures: failures,
+    );
+    // One line per tile, not one per retry.
+    if (failures == 1) _log.warning('Lake tile $id failed', error: error);
+  }
+
   /// Uploads up to [applyBudget] meshes to the GPU. Call once per frame.
+  ///
+  /// An upload that fails (no graphics memory left) counts as a failed tile.
+  /// Thrown on, it would leave the scene view's ticker, which then never
+  /// ticks again: the map stood still for good.
   void applyReady() {
     var applied = 0;
     while (!_disposed && _ready.isNotEmpty && applied < applyBudget) {
@@ -582,7 +561,12 @@ class TerrainStreamer {
       _waiting.remove(r.id);
       if (_live.containsKey(r.id)) continue;
       applied++;
-      _upload(r);
+      try {
+        _upload(r);
+        _failed.remove(r.id);
+      } on Object catch (e) {
+        _noteFailure(r.id, e);
+      }
     }
   }
 
@@ -638,7 +622,8 @@ class TerrainStreamer {
       r.mesh.gridSize,
       waterNode,
       material,
-      (min: r.mesh.minY, max: r.mesh.maxY),
+      r.mesh.minY,
+      r.mesh.maxY,
     );
     // Imagery queued with the tile before a source swap is not drawn.
     final imagery = r.imagery?.generation == _generation ? r.imagery : null;
@@ -650,26 +635,21 @@ class TerrainStreamer {
     _live[r.id] = live;
   }
 
-  /// Terrain height (local y) under local point (x, z) from the finest live
-  /// tile there, or null when nothing is loaded or the point has no data.
-  double? groundAt(double x, double z) {
-    for (
-      var zoom = selector.detailZoom;
-      zoom >= selector.roots.first.z;
-      zoom--
-    ) {
-      final (id, u, v) = frame.tileAt(x, z, zoom);
+  /// Terrain height (local y) under local point (x, z) on the terrain drawn
+  /// there, or null when none is.
+  double? groundAt(double x, double z) => drawnGroundAt(
+    frame: frame,
+    x: x,
+    z: z,
+    minZoom: selector.roots.first.z,
+    maxZoom: selector.detailZoom,
+    drawnGrid: (id) {
+      if (!_render.contains(id)) return null;
       final live = _live[id];
-      final h = live?.heights;
-      if (h == null) continue;
-      final n = live!.size;
-      final ix = (u * (n - 1)).round().clamp(0, n - 1);
-      final iz = (v * (n - 1)).round().clamp(0, n - 1);
-      final y = h[iz * n + ix];
-      return y.isNaN ? null : y;
-    }
-    return null;
-  }
+      final heights = live?.heights;
+      return heights == null ? null : (heights: heights, size: live!.size);
+    },
+  );
 
   void _remove(TileId id) {
     _imageryRetryAt.remove(id);
@@ -682,14 +662,27 @@ class TerrainStreamer {
       stats.triangles -= live.triangles;
     }
     _dropped[id] = live;
-    while (_dropped.length > maxDropped) {
+    while (_dropped.length > _maxDropped) {
       _dropped.remove(_dropped.keys.first);
     }
   }
 
+  /// Lets go of every tile kept for re-use and keeps none from now on: the
+  /// system is short of memory.
+  void releaseKept() {
+    _maxDropped = 0;
+    _dropped.clear();
+    _tiles.clear();
+    _imageryTextures.clear();
+  }
+
   void _attach(TileId id, _Live live) {
     _live[id] = live;
-    if (live.water != null) scene.add(live.water!);
+    if (live.water != null) {
+      // The stand-in that hid it may be gone (PR review).
+      live.water!.visible = _waterVisible(id);
+      scene.add(live.water!);
+    }
     if (live.node != null) {
       live.node!.visible = _render.contains(id);
       scene.add(live.node!);
@@ -710,7 +703,7 @@ class TerrainStreamer {
     _ready.clear();
     _waiting.clear();
     _failed.clear();
-    _decoded.clear();
+    _tiles.clear();
     _imageryTextures.clear();
     _imageryRetryAt.clear();
   }
@@ -723,36 +716,6 @@ double imageryModeOf(SeascapeSurfaceMode mode) => switch (mode) {
   SeascapeSurfaceMode.imagery => 1,
   SeascapeSurfaceMode.blend => 2,
 };
-
-/// Decodes tile bytes with the platform codec (WebP in 4 to 10 ms on a
-/// phone in the spike, far faster than pure Dart). Returns null for bytes
-/// that are no image or not square.
-Future<DecodedTile?> decodeWithPlatformCodec(Uint8List bytes) async {
-  final ui.Codec codec;
-  try {
-    codec = await ui.instantiateImageCodec(bytes);
-  } on Object {
-    return null;
-  }
-  try {
-    final frame = await codec.getNextFrame();
-    final image = frame.image;
-    try {
-      if (image.width != image.height || image.width < 1) return null;
-      final data = await image.toByteData(
-        format: ui.ImageByteFormat.rawStraightRgba,
-      );
-      if (data == null) return null;
-      return DecodedTile(data.buffer.asUint8List(), image.width);
-    } finally {
-      image.dispose();
-    }
-  } on Object {
-    return null;
-  } finally {
-    codec.dispose();
-  }
-}
 
 /// Sets the material parameters of [look] (see `lake_terrain.fmat`).
 void applyLakeTerrainLook(MaterialParameters params, LakeTerrainLook look) {

@@ -75,7 +75,7 @@ Future<void> _openInLake(
         siteActivePathOverlayProvider.overrideWith(
           (ref, request) async => null,
         ),
-        lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+        lakeScreenManifestProvider.overrideWith((ref) async => lakeManifest()),
         lakeTileRepositoryProvider.overrideWith(
           (ref) async =>
               LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),

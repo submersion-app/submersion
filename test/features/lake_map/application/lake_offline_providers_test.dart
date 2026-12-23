@@ -75,7 +75,7 @@ void main() {
     final water = _water();
     container = ProviderContainer(
       overrides: [
-        lakePackManifestProvider.overrideWith(
+        lakeScreenManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [water]),
         ),
         lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
@@ -222,7 +222,7 @@ void main() {
     final stopped = await partialOf('ch-dropped');
     final kept = ProviderContainer(
       overrides: [
-        lakePackManifestProvider.overrideWith(
+        lakeScreenManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [_water()]),
         ),
         lakeLocatorProvider.overrideWith(() => FixedLakeCoverage(null, false)),
@@ -248,7 +248,7 @@ void main() {
     );
     final failing = ProviderContainer(
       overrides: [
-        lakePackManifestProvider.overrideWith(
+        lakeScreenManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [water]),
         ),
         lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
@@ -283,7 +283,7 @@ void main() {
       await store.download(older, manifest: lakeManifest(waters: [older]));
       final published = ProviderContainer(
         overrides: [
-          lakePackManifestProvider.overrideWith(
+          lakeScreenManifestProvider.overrideWith(
             (ref) async => lakeManifest(waters: [current]),
           ),
           lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
@@ -333,7 +333,7 @@ void main() {
       // Riverpod would try again for a while before it gives the error out.
       retry: (_, _) => null,
       overrides: [
-        lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+        lakeScreenManifestProvider.overrideWith((ref) async => lakeManifest()),
         lakeOfflineStoreProvider.overrideWith(
           (ref) async => throw const FileSystemException('no cache folder'),
         ),

@@ -32,8 +32,12 @@ class LakeSiteMarker extends StatelessWidget {
         : scheme.onPrimaryContainer;
     final pin = highlighted ? scheme.tertiary : scheme.primary;
     return Semantics(
+      container: true,
       button: onTap != null,
       label: label,
+      onTap: onTap,
+      // The label below would be read a second time.
+      excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
         child: Column(

@@ -14,6 +14,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
@@ -83,7 +84,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     final l10n = context.l10n;
     final water = ref.watch(lakeWaterProvider(widget.waterId));
     final repository = ref.watch(lakeTileRepositoryProvider);
-    final manifest = ref.watch(lakePackManifestProvider).value;
+    final manifest = ref.watch(lakeScreenManifestProvider).value;
     final title = water.value?.name ?? l10n.lakeMap_title;
     final sites =
         ref.watch(lakeSitesProvider(widget.waterId)).value ?? const [];
@@ -138,14 +139,16 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
         manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
       );
     }
-    if (water.hasError || repository.hasError) {
+    // A retry keeps the old error while it runs: that is the spinner's turn.
+    bool failed(AsyncValue<Object?> v) => v.hasError && !v.isLoading;
+    if (failed(water) || failed(repository)) {
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
         onRetry: () {
           // Reload what failed, down to its source: the repository waits on
           // the cache and the offline store, and an error there would come
           // back unchanged otherwise.
-          if (water.hasError) retryLakePackManifest(ref);
+          if (water.hasError) ref.invalidate(lakeScreenManifestProvider);
           if (repository.hasError) {
             ref
               ..invalidate(lakeTileCacheProvider)
@@ -231,6 +234,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           ),
           water: read,
           readTile: (z, x, y) => repository.tile(read, z, x, y),
+          rejectTile: (z, x, y) => repository.forget(read, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
           controls: controls,
           markers: markers,
@@ -267,28 +271,38 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             onRetry: _retry,
             opaque: true,
           ),
+        // Both let touches and the wheel through to the terrain: there is
+        // nothing to tap on them, and a drag may well start there.
         if (_status == LakeViewStatus.ready) ...[
           Positioned(
             right: Spacing.s8,
             top: Spacing.s8,
-            child: LakeMapLegend(
-              deepestMeters: look.legendDeepestMeters,
-              bands: look.rampBands,
+            child: IgnorePointer(
+              child: SafeArea(
+                child: LakeMapLegend(
+                  deepestMeters: look.legendDeepestMeters,
+                  bands: look.rampBands,
+                ),
+              ),
             ),
           ),
+          // Bound on both sides, so a long credit wraps instead of running
+          // off the screen.
           Positioned(
-            // Bounded on both sides, so a long credit wraps on a phone.
             left: Spacing.s8,
             right: Spacing.s8,
             bottom: Spacing.s8,
-            child: SafeArea(
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: LakeMapAttribution(
-                  sources: sources,
-                  imageryCredit: look.wantsImagery
-                      ? imagery?.attribution
-                      : null,
+            child: IgnorePointer(
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  heightFactor: 1,
+                  child: LakeMapAttribution(
+                    sources: sources,
+                    imageryCredit: look.wantsImagery
+                        ? imagery?.attribution
+                        : null,
+                  ),
                 ),
               ),
             ),

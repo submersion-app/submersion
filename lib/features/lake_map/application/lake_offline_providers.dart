@@ -43,7 +43,7 @@ final lakeOfflineLakesProvider =
       final coverage = ref.read(lakeLocatorProvider.notifier);
       final repositoryLater = ref.read(lakeTileRepositoryProvider.future)
         ..ignore();
-      final manifest = await ref.watch(lakePackManifestProvider.future);
+      final manifest = await ref.watch(lakeScreenManifestProvider.future);
       if (manifest == null) return const {};
       final store = await ref.watch(lakeOfflineStoreProvider.future);
       if (store == null) return const {};
@@ -186,7 +186,7 @@ class LakeDownloadsNotifier
       }
       final LakePackManifest? manifest;
       try {
-        manifest = await ref.read(lakePackManifestProvider.future);
+        manifest = await ref.read(lakeScreenManifestProvider.future);
       } on Object {
         return LakeDownloadFailure.network;
       }

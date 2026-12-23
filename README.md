@@ -118,9 +118,10 @@ label tracking each creature in video.
   with its own label.
 - **Media sources:** Media can be linked from the device gallery, local
   folders, network URLs, or iCloud, Google Drive, Dropbox and S3 storage.
-- **Platforms:** Photo identification runs on iPhone, iPad, Mac, Android,
-  Windows and Linux, and video identification on all except Linux. It needs a
-  one-time model download, and 8 GB of memory on Android.
+- **Platforms:** Photo and video identification run on iPhone, iPad, Mac,
+  Android, Windows and Linux; on Linux, video identification needs `ffmpeg`
+  installed. Both need a one-time model download, and 8 GB of memory on
+  Android, Windows and Linux.
 
 ### Profile analysis
 

@@ -17,6 +17,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_map_pro
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -37,10 +38,10 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
-      lakePackManifestProvider.overrideWith(
+      lakeScreenManifestProvider.overrideWith(
         (ref) async => pack ? manifest ?? lakeManifest() : null,
       ),
-      lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
+      lakeCoverage(null),
       lakeTileRepositoryProvider.overrideWith(
         (ref) async =>
             repository?.call() ??
@@ -342,4 +343,134 @@ void main() {
       );
     });
   }
+
+  testWidgets('the legend and the credit let touches through', (tester) async {
+    await open(tester);
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    for (final key in ['lakeMapLegend', 'lakeMapAttribution']) {
+      final overlay = find.byKey(ValueKey(key));
+      final hits = tester
+          .hitTestOnBinding(tester.getCenter(overlay))
+          .path
+          .map((entry) => entry.target);
+      expect(hits, isNot(contains(tester.renderObject(overlay))), reason: key);
+    }
+    expect(find.text('Depth data: Survey A, Survey B'), findsOneWidget);
+  });
+
+  testWidgets('a short credit is no wider than its text', (tester) async {
+    await open(tester);
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    final credit = tester.getSize(
+      find.byKey(const ValueKey('lakeMapAttribution')),
+    );
+    expect(credit.width, lessThan(400));
+  });
+
+  testWidgets('the legend keeps clear of a cutout on the right', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(800, 390)
+      ..devicePixelRatio = 1
+      ..padding = const FakeViewPadding(right: 59)
+      ..viewPadding = const FakeViewPadding(right: 59);
+    addTearDown(tester.view.reset);
+    await open(tester);
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    final legend = tester.getRect(find.byKey(const ValueKey('lakeMapLegend')));
+    expect(legend.right, lessThanOrEqualTo(800 - 59));
+  });
+
+  testWidgets('the controls button opens the sheet', (tester) async {
+    await open(tester);
+    await tester.tap(find.byIcon(Icons.tune));
+    await tester.pumpAndSettle();
+    expect(find.byType(LakeMapControlsSheet), findsOneWidget);
+    for (final key in ['lakeMapInvertX', 'lakeMapInvertY']) {
+      final tile = find.byKey(ValueKey(key));
+      final before = tester.widget<SwitchListTile>(tile).value;
+      await tester.ensureVisible(tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(tile).value, !before);
+    }
+  });
+
+  /// Lets providers and routes finish. Not pumpAndSettle: the renderer
+  /// starts once per process, in the zone of the first test to ask, so in a
+  /// later one the page may keep its spinner turning.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('retry reloads whichever part failed to load', (tester) async {
+    var manifests = 0;
+    var repositories = 0;
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          lakeCoverage(null),
+          offlineLakeCopyProvider.overrideWith((ref, id) async => null),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+          lakeScreenManifestProvider.overrideWith((ref) async {
+            if (manifests++ == 0) throw Exception('offline');
+            return lakeManifest();
+          }),
+          lakeTileRepositoryProvider.overrideWith((ref) {
+            if (repositories++ == 0) throw Exception('no cache folder');
+            return LakeTileRepository(
+              cache: LakeTileCache(Directory.systemTemp),
+            );
+          }),
+        ],
+        child: const LakeMapPage(waterId: 'ch-test'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Retry'), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    await settle(tester);
+    expect(manifests, greaterThan(1));
+    expect(repositories, greaterThan(1));
+    expect(find.byType(LakeTerrainView), findsOneWidget);
+  });
+
+  testWidgets('retry shows that it is trying', (tester) async {
+    var manifests = 0;
+    final second = Completer<LakePackManifest?>();
+    // Without the manifest the shared overrides set.
+    final base = [...await overrides()]..removeAt(1);
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [
+          ...base,
+          lakeScreenManifestProvider.overrideWith((ref) {
+            if (manifests++ == 0) throw Exception('offline');
+            return second.future;
+          }),
+        ],
+        child: const LakeMapPage(waterId: 'ch-test'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Retry'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    second.completeError(Exception('still offline'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Retry'), findsOneWidget);
+  });
 }

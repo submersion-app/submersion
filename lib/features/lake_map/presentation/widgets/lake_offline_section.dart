@@ -21,7 +21,7 @@ class LakeOfflineSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final manifest = ref.watch(lakePackManifestProvider);
+    final manifest = ref.watch(lakeScreenManifestProvider);
     final usage = ref.watch(lakeStorageUsageProvider).value;
     final waters = [...?manifest.value?.waters]
       ..sort((a, b) => compareTextForSort(a.name, b.name));
@@ -72,7 +72,7 @@ class LakeOfflineSection extends ConsumerWidget {
             title: Text(l10n.lakeMap_error_load),
             subtitle: TileSubtitleAction(
               label: l10n.common_action_retry,
-              onPressed: () => retryLakePackManifest(ref),
+              onPressed: () => ref.invalidate(lakeScreenManifestProvider),
             ),
           )
         else if (waters.isEmpty)
