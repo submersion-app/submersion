@@ -25,6 +25,19 @@ void main() {
     expect(gearIsActive(EquipmentStatus.rental), isTrue);
   });
 
+  test('a rental was never owned, so it has no ownership time', () {
+    final bought = DateTime(2020, 1, 1);
+    final rental = item(
+      status: EquipmentStatus.rental,
+    ).copyWith(purchaseDate: bought);
+    final owned = item(
+      status: EquipmentStatus.active,
+    ).copyWith(purchaseDate: bought);
+
+    expect(rental.ownershipDuration, isNull);
+    expect(owned.ownershipDuration, isNotNull);
+  });
+
   test('active and spare gear is maintained', () {
     expect(item(status: EquipmentStatus.active).isMaintained, isTrue);
     expect(item(status: EquipmentStatus.spare).isMaintained, isTrue);

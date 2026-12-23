@@ -126,6 +126,7 @@ void main() {
         purchasePrice: 180,
       );
       final session = await pumpEditor(tester, bought);
+      expect(find.text('Owned For'), findsOneWidget);
 
       await tester.tap(statusField);
       await tester.pumpAndSettle();
@@ -135,6 +136,7 @@ void main() {
       expect(find.text('Purchase Information'), findsNothing);
       expect(purchaseDate, findsNothing);
       expect(price, findsNothing);
+      expect(find.text('Owned For'), findsNothing);
       expect(session.working.purchaseDate, DateTime(2024, 5, 1));
       expect(session.working.purchasePrice, 180);
     });

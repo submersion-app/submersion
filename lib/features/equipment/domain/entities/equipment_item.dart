@@ -317,10 +317,12 @@ class EquipmentItem extends Equatable {
   /// How long the diver has owned the item: from the purchase to today,
   /// or, once it is gone, to [ownershipEndDate]. Null without a purchase
   /// date, and for gone gear with no usable end date, since counting to
-  /// today would claim decades for gear sold long ago (issue #5588).
+  /// today would claim decades for gear sold long ago (issue #5588). Null for
+  /// a rental too (issue #5838), which was never the diver's, whatever
+  /// purchase date its row still holds from before.
   Duration? get ownershipDuration {
     final bought = purchaseDate;
-    if (bought == null) return null;
+    if (bought == null || isRental) return null;
     if (!hasEndedOwnership) return DateTime.now().difference(bought);
     final end = ownershipEndDate;
     if (end == null || end.isBefore(bought)) return null;

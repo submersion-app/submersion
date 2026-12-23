@@ -35,6 +35,7 @@ void main() {
     expect(find.text('Purchase Date'), findsOneWidget);
     expect(find.text('Purchase Price'), findsOneWidget);
     expect(find.text('Owned For'), findsOneWidget);
+    expect(find.text('No service recorded'), findsOneWidget);
     expect(find.widgetWithText(Chip, 'Rental'), findsNothing);
   });
 
@@ -52,6 +53,9 @@ void main() {
 
     expect(find.byType(ServiceClocksCard), findsNothing);
     expect(find.byType(EquipmentLocationCard), findsNothing);
+    // The passport entry stays, without a word on service.
+    expect(find.text('Gear passport'), findsOneWidget);
+    expect(find.text('No service recorded'), findsNothing);
   });
 
   testWidgets('a rental shows no purchase details, though they stay stored', (
