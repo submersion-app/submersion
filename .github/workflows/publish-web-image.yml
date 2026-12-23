@@ -1,0 +1,97 @@
+name: Publish Web Image
+
+# Publishes a stable release's web app as a container image anyone can run:
+# ghcr.io/submersion-app/submersion-web (issue #4164,
+# docs/design/specs/2026-12-23-web-container-image-design.md).
+#
+# promote.yml calls it for every promoted release and release.yml for a
+# stable tag pushed by hand. Run it by hand to publish a release again, for
+# example to pick up a newer nginx: `latest` and the short version tag move
+# only for the release GitHub marks Latest.
+#
+# The image is built from the release's own Submersion-<tag>-Web.zip, whose
+# Dockerfile only copies files, never from a rebuild of the app. It signs in
+# with this run's own token, so there is no secret to set. The package itself
+# must be made public once: docs/developer/web-site-setup.md.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Stable release tag to publish (e.g. v1.8.9.10100)'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Stable release tag to publish (e.g. v1.8.9.10100)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One at a time, so two runs never race to move `latest`.
+concurrency:
+  group: publish-web-image
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/submersion-app/submersion-web
+
+jobs:
+  publish:
+    name: Publish the web app image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # From this workflow's own commit, so a release from before these
+      # scripts existed can still be published.
+      - name: Checkout the image scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts/web/build_web_image.sh
+            scripts/web/web_image_tags.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Choose the tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          python3 scripts/web/web_image_tags.py "$TAG" "$latest" > "$RUNNER_TEMP/tags"
+          cat "$RUNNER_TEMP/tags"
+
+      - name: Download the release's web bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "Submersion-${TAG}-Web.zip" --dir "$RUNNER_TEMP/dl"; then
+            echo "::error::There is no Submersion-${TAG}-Web.zip on a release ${TAG}; check the tag (releases before the web app, PR #4142, have none)."
+            exit 1
+          fi
+          unzip -q "$RUNNER_TEMP/dl/Submersion-${TAG}-Web.zip" -d "$RUNNER_TEMP/bundle"
+
+      - name: Sign in to the registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build, check and publish
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mapfile -t tags < "$RUNNER_TEMP/tags"
+          scripts/web/build_web_image.sh "$RUNNER_TEMP/bundle" \
+            --push "$IMAGE" --version "${TAG#v}" "${tags[@]}"
+          echo "Published ${IMAGE}: ${tags[*]}" >> "$GITHUB_STEP_SUMMARY"
