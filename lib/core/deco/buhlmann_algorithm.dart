@@ -1162,10 +1162,25 @@ class BuhlmannAlgorithm {
     required List<int> timestamps,
     required List<ProfileGasSegment> gasSegments,
     AscentGasPlan? ascentGasPlan,
-  }) {
-    if (depths.length != timestamps.length || depths.isEmpty) {
-      return [];
-    }
+  }) => replayProfile(
+    depths: depths,
+    timestamps: timestamps,
+    gasSegments: gasSegments,
+    ascentGasPlan: ascentGasPlan,
+  ).toList();
+
+  /// [processProfileWithGasSegments], one status at a time.
+  ///
+  /// Each status is worked out only when it is asked for, so a caller with no
+  /// isolate to run on can do other work between them (#6050). It moves this
+  /// algorithm's tissues along as it goes: iterate it once, and to the end.
+  Iterable<DecoStatus> replayProfile({
+    required List<double> depths,
+    required List<int> timestamps,
+    required List<ProfileGasSegment> gasSegments,
+    AscentGasPlan? ascentGasPlan,
+  }) sync* {
+    if (depths.length != timestamps.length || depths.isEmpty) return;
     if (gasSegments.isEmpty) {
       throw ArgumentError('gasSegments must not be empty');
     }
@@ -1180,8 +1195,6 @@ class BuhlmannAlgorithm {
         throw ArgumentError('gasSegments must be sorted by startTimestamp');
       }
     }
-
-    final results = <DecoStatus>[];
 
     // Track time spent in the safety-stop zone (3-6m / 10-20ft) so the
     // recommended safety stop reported on DecoStatus counts down as the diver
@@ -1263,23 +1276,19 @@ class BuhlmannAlgorithm {
       }
 
       final sampleGas = _activeGasAtTimestamp(timestamps[i], gasSegments);
-      results.add(
-        getDecoStatus(
-          currentDepth: depths[i],
-          fN2: sampleGas.fN2,
-          fHe: sampleGas.fHe,
-          safetyStopTimeAccumulated: safetyStopTimeAccumulated,
-          // A loop sample ascends on the loop; a bailout (open-circuit)
-          // sample on the supplied plan (issue #577).
-          ascentGas: sampleGas.setpoint != null
-              ? _loopAscentPlanFor(sampleGas, depths[i])
-              : ascentGasPlan,
-          breathing: _breathingFor(sampleGas),
-        ),
+      yield getDecoStatus(
+        currentDepth: depths[i],
+        fN2: sampleGas.fN2,
+        fHe: sampleGas.fHe,
+        safetyStopTimeAccumulated: safetyStopTimeAccumulated,
+        // A loop sample ascends on the loop; a bailout (open-circuit)
+        // sample on the supplied plan (issue #577).
+        ascentGas: sampleGas.setpoint != null
+            ? _loopAscentPlanFor(sampleGas, depths[i])
+            : ascentGasPlan,
+        breathing: _breathingFor(sampleGas),
       );
     }
-
-    return results;
   }
 
   double _interpolateDepth({
