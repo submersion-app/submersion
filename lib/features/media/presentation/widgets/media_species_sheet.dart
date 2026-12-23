@@ -12,6 +12,7 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
+import 'package:submersion/features/media/presentation/widgets/media_change_species_section.dart';
 import 'package:submersion/features/media/presentation/widgets/media_tagged_species_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_download_prompt.dart';
@@ -154,6 +155,7 @@ class MediaSpeciesSheet extends ConsumerWidget {
           ),
         ],
         MediaTaggedSpeciesSection(item: item, sitting: sitting),
+        MediaChangeSpeciesSection(item: item, sitting: sitting),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           key: const ValueKey('media_species_other'),

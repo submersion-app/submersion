@@ -92,6 +92,17 @@ void main() {
     expect(await h.one('transmitters', id), isNull);
   });
 
+  test('the transmitter write codec rejects surfaceSupply (#5753)', () async {
+    // A surface supply hose has no transmitter.
+    final plan = await h.preview([
+      createOp(
+        'transmitters',
+        key({'transmitter_serial': '123456', 'role': 'surfaceSupply'}),
+      ),
+    ]);
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
   test('a key needs a serial or a computer channel', () async {
     final plan = await h.preview([
       createOp('transmitters', key({'role': 'backGas'})),

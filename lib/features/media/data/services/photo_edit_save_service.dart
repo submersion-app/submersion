@@ -7,16 +7,19 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_diver_dismissal_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_owner_link_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
 import 'package:submersion/features/media/data/repositories/site_attachment_repository.dart';
 import 'package:submersion/features/media/data/services/photo_record_reader.dart';
+import 'package:submersion/features/media/data/services/species_tag_removal.dart';
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/attachment_details_edit.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 
 /// Thrown by [PhotoEditSaveService.save] when the photo has been moved to
@@ -54,8 +57,12 @@ class PhotoEditSaveService {
     required DiveRepository dives,
     required TagLinkRepository tags,
     MediaGearRepository? gear,
+    MediaIdentificationRepository? identifications,
+    MediaDiverDismissalRepository? dismissals,
   }) : _tags = tags,
+       _identifications = identifications ?? MediaIdentificationRepository(),
        _gear = gear ?? MediaGearRepository(),
+       _dismissals = dismissals ?? MediaDiverDismissalRepository(),
        _reader = reader,
        _tagging = tagging,
        _people = people,
@@ -73,6 +80,8 @@ class PhotoEditSaveService {
   final DiveRepository _dives;
   final TagLinkRepository _tags;
   final MediaGearRepository _gear;
+  final MediaIdentificationRepository _identifications;
+  final MediaDiverDismissalRepository _dismissals;
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -162,6 +171,7 @@ class PhotoEditSaveService {
     final id = after.item.id;
     await _writeSpecies(id, before, after);
     await _writePeople(id, before, after);
+    await _writeDiverDismissals(id, before, after);
     final pin = after.item.manualElapsedSeconds;
     if (pin != before.item.manualElapsedSeconds) {
       await _media.setManualElapsedSeconds(id, pin);
@@ -220,27 +230,99 @@ class PhotoEditSaveService {
     }
   }
 
+  /// The tag edits as one transaction: a failure part way leaves the
+  /// photo's tags and sightings as they were. A species the app created
+  /// that a removal or change frees goes only once every step is written:
+  /// a later change may give it to another tag (issue #5884).
   Future<void> _writeSpecies(
+    String id,
+    PhotoRecord before,
+    PhotoRecord after,
+  ) => _tagging.inTransaction(
+    () => SpeciesTagRemoval.deferringSpeciesRemovals(
+      () => _writeSpeciesSteps(id, before, after),
+    ),
+  );
+
+  Future<void> _writeSpeciesSteps(
     String id,
     PhotoRecord before,
     PhotoRecord after,
   ) async {
     final had = {for (final chip in before.species) chip.speciesId: chip};
-    final has = {for (final chip in after.species) chip.speciesId: chip};
+    // A tag the sitting changed to another species is rewritten in place
+    // (issue #5884): one edit on the same row, not a removal and a new tag.
+    // Two stored tags changed to one species share the chip; Save then
+    // merges them, as it merges a change onto a species the photo keeps.
+    final renamed = {
+      for (final chip in after.species)
+        for (final from in chip.changedFromAll)
+          if (had.containsKey(from)) from: chip,
+    };
+    final has = {
+      for (final chip in after.species)
+        if (!renamed.containsValue(chip)) chip.speciesId: chip,
+    };
+    // A tag the change merges into is kept; any other tag the sitting no
+    // longer has is removed first, even when another tag is changed to its
+    // species, so that change renames in place.
+    final merged = {
+      for (final chip in renamed.values)
+        if (chip.mergesStored) chip.speciesId,
+    };
     for (final speciesId in had.keys.toSet().difference(has.keys.toSet())) {
+      if (renamed.containsKey(speciesId) || merged.contains(speciesId)) {
+        continue;
+      }
       // A removed tag takes what was created for it: the sighting it logged
       // (issue #5845), and a species the app created for an unconfirmed
       // tag (issue #4727).
       await _tagging.untagPhoto(mediaId: id, speciesId: speciesId);
     }
+    await _tagging.changeTagSpeciesAll(
+      mediaId: id,
+      renames: {for (final e in renamed.entries) e.key: e.value.speciesId},
+    );
+    // The animals accepted as the old species are the new one's, so the
+    // label on the photo names it (issue #5884).
+    await _identifications.renameDecided(id, {
+      for (final e in renamed.entries) e.key: e.value.speciesId,
+    });
+    for (final MapEntry(key: from, value: chip) in renamed.entries) {
+      if (!chip.unconfirmed && (had[from]?.unconfirmed ?? false)) {
+        await _tagging.confirmTag(mediaId: id, speciesId: chip.speciesId);
+      }
+    }
     for (final MapEntry(key: speciesId, value: chip) in has.entries) {
+      // A species whose stored tag was renamed away is a new tag here.
+      if (renamed.containsKey(speciesId)) continue;
       if (!chip.unconfirmed && (had[speciesId]?.unconfirmed ?? false)) {
         await _tagging.confirmTag(mediaId: id, speciesId: speciesId);
       }
     }
-    // A tag on a dive photo adds the dive's sighting when none exists.
-    for (final speciesId in has.keys.toSet().difference(had.keys.toSet())) {
+    // A tag on a dive photo adds the dive's sighting when none exists. A
+    // species the photo had counts as new when its tag changed away, as
+    // when another tag the sitting added was changed to it.
+    final tagged = {for (final chip in renamed.values) chip.speciesId};
+    for (final speciesId in has.keys) {
+      if (had.containsKey(speciesId) && !renamed.containsKey(speciesId)) {
+        continue;
+      }
+      if (tagged.contains(speciesId)) continue;
       await _tagging.tagPhoto(mediaId: id, speciesId: speciesId);
+    }
+  }
+
+  /// The dismissals the sitting held (issue #5887), under the ids it gave
+  /// them; one the store holds already is not written again.
+  Future<void> _writeDiverDismissals(
+    String id,
+    PhotoRecord before,
+    PhotoRecord after,
+  ) async {
+    final had = {for (final d in before.diverDismissals) d.id};
+    for (final d in after.diverDismissals) {
+      if (!had.contains(d.id)) await _dismissals.add(id, d.box, id: d.id);
     }
   }
 

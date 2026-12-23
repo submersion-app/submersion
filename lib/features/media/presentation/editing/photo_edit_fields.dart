@@ -47,6 +47,16 @@ final photoPeopleField = EditField<PhotoRecord, PersonTagEdits>(
       record.copyWith(people: edits.applyTo(record.people)),
 );
 
+/// The found divers asked not to be asked about (issue #5887), as edits;
+/// on the people card, beside the tags they stand in for.
+final photoDiverDismissalsField = EditField<PhotoRecord, DiverDismissalEdits>(
+  id: 'photoDiverDismissals',
+  cardId: photoPeopleCardId,
+  read: (_) => DiverDismissalEdits.none,
+  write: (record, edits) =>
+      record.copyWith(diverDismissals: edits.applyTo(record.diverDismissals)),
+);
+
 /// The photo's own tags (#1970), as edits.
 final photoTagsField = EditField<PhotoRecord, MediaTagEdits>(
   id: 'photoTags',

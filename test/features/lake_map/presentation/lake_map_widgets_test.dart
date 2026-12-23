@@ -1,0 +1,300 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../helpers/test_app.dart';
+import 'lake_map_fixtures.dart';
+
+/// Stands for the coverage a background check publishes.
+class _Release extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void publish() => state++;
+}
+
+void main() {
+  const english = Locale('en');
+
+  testWidgets('the legend labels depths in the diver\'s unit', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [
+          unitFormatterProvider.overrideWithValue(
+            const UnitFormatter(AppSettings(depthUnit: DepthUnit.feet)),
+          ),
+        ],
+        child: const LakeMapLegend(),
+      ),
+    );
+    expect(find.text('0ft'), findsOneWidget);
+    expect(find.textContaining('820ft+'), findsOneWidget); // 250 m
+  });
+
+  testWidgets('the legend grows with very large text', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [
+          unitFormatterProvider.overrideWithValue(
+            const UnitFormatter(AppSettings()),
+          ),
+        ],
+        child: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(3.12)),
+            child: const Center(child: LakeMapLegend()),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final card = tester.getRect(find.byKey(const ValueKey('lakeMapLegend')));
+    final deepest = tester.getRect(find.textContaining('250m+'));
+    expect(deepest.bottom, lessThanOrEqualTo(card.bottom));
+  });
+
+  testWidgets('the credit names each licence holder once', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        child: LakeMapAttribution(
+          sources: [
+            lakeSource('a', 'Survey A'),
+            lakeSource('b', 'Survey A'),
+            lakeSource('c', 'Survey B'),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('Depth data: Survey A, Survey B'), findsOneWidget);
+  });
+
+  testWidgets('no credit without sources', (tester) async {
+    await tester.pumpWidget(
+      testApp(child: const LakeMapAttribution(sources: [])),
+    );
+    expect(find.byKey(const ValueKey('lakeMapAttribution')), findsNothing);
+  });
+
+  testWidgets('the controls sheet stores a reversed direction', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: const LakeMapControlsSheet(),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('lakeMapInvertGrab')));
+    await tester.pumpAndSettle();
+    expect(prefs.getBool('lake_map_invert_grab'), isTrue);
+    final tile = tester.widget<SwitchListTile>(
+      find.byKey(const ValueKey('lakeMapInvertGrab')),
+    );
+    expect(tile.value, isTrue);
+  });
+
+  testWidgets('a site marker shows its name and reports a tap', (tester) async {
+    var tapped = 0;
+    await tester.pumpWidget(
+      testApp(
+        child: Center(
+          child: LakeSiteMarker(label: 'Steilwand', onTap: () => tapped++),
+        ),
+      ),
+    );
+    expect(find.text('Steilwand'), findsOneWidget);
+    await tester.tap(find.text('Steilwand'));
+    expect(tapped, 1);
+  });
+
+  testWidgets('a site marker is read once, as a button', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var tapped = 0;
+    await tester.pumpWidget(
+      testApp(
+        child: Center(
+          child: LakeSiteMarker(label: 'Steilwand', onTap: () => tapped++),
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.byType(LakeSiteMarker)),
+      isSemantics(label: 'Steilwand', isButton: true, hasTapAction: true),
+    );
+    tester.semantics.tap(find.semantics.byLabel('Steilwand'));
+    expect(tapped, 1);
+    semantics.dispose();
+  });
+
+  testWidgets('the button stays hidden without the LAKE_MAP flag', (
+    tester,
+  ) async {
+    await tester.pumpWidget(testApp(child: const LakeMapButton()));
+    expect(find.byKey(const ValueKey('lakeMapButton')), findsNothing);
+  });
+
+  group('LakeListPage', () {
+    testWidgets('lists the lakes by name', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            lakeScreenManifestProvider.overrideWith(
+              (ref) async => lakeManifest(),
+            ),
+          ],
+          child: const LakeListPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final names = tester
+          .widgetList<ListTile>(find.byType(ListTile))
+          .map((t) => (t.title! as Text).data)
+          .toList();
+      expect(names, ['Alphasee', 'Testsee']);
+    });
+
+    testWidgets('says so when no pack is published', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            lakeScreenManifestProvider.overrideWith((ref) async => null),
+          ],
+          child: const LakeListPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('No lake data is available.'), findsOneWidget);
+    });
+
+    testWidgets('shows a network failure at once', (tester) async {
+      // Not retried in the background: a retried failure is loading with
+      // its error, and when() showed a spinner while the diver was offline.
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            lakeScreenManifestProvider.overrideWith(
+              (ref) async =>
+                  throw const LakePackException(LakePackFailure.network),
+            ),
+          ],
+          child: const LakeListPage(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Retry'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('offers a retry when the manifest fails', (tester) async {
+      var calls = 0;
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            lakeScreenManifestProvider.overrideWith((ref) async {
+              calls++;
+              throw Exception('offline');
+            }),
+          ],
+          child: const LakeListPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Retry'), findsOneWidget);
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(calls, greaterThan(1));
+    });
+
+    testWidgets('a retry shows that it is trying', (tester) async {
+      var calls = 0;
+      final second = Completer<LakePackManifest?>();
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            lakeScreenManifestProvider.overrideWith((ref) {
+              if (calls++ == 0) throw Exception('offline');
+              return second.future;
+            }),
+          ],
+          child: const LakeListPage(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      expect(find.text('Retry'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      second.complete(lakeManifest());
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Testsee'), findsOneWidget);
+    });
+
+    testWidgets('new coverage does not reset the list', (tester) async {
+      // What the background check does: it publishes the release again, and
+      // the manifest is read anew from it.
+      final coverage = NotifierProvider<_Release, int>(_Release.new);
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            lakeScreenManifestProvider.overrideWith((ref) async {
+              ref.watch(coverage);
+              await Future<void>.delayed(const Duration(milliseconds: 20));
+              return lakeManifest(
+                waters: [
+                  for (var i = 10; i < 60; i++)
+                    lakeWater(id: 'ch-$i', name: 'See $i'),
+                ],
+              );
+            }),
+          ],
+          child: const LakeListPage(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.drag(find.byType(ListView), const Offset(0, -900));
+      await tester.pump();
+      expect(find.text('See 10'), findsNothing);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(LakeListPage)),
+      );
+      container.read(coverage.notifier).publish();
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('See 10'), findsNothing, reason: 'back at the top');
+    });
+  });
+
+  test('the lake controls default to the spike\'s choice', () {
+    const c = LakeMapControls();
+    expect(c.copyWith(invertY: false).invertY, isFalse);
+    expect(c.copyWith(invertY: false).invertX, isTrue);
+  });
+}

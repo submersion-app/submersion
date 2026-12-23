@@ -25,6 +25,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/database_engine_preflight.dart';
 import 'package:submersion/core/database/database_version_exception.dart';
 import 'package:submersion/core/domain/entities/migration_progress.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/presentation/pages/lock_escape_dialogs.dart';
 import 'package:submersion/core/presentation/pages/lock_screen_view.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
@@ -431,6 +432,10 @@ class _StartupWrapperState extends State<StartupWrapper>
 
       // Determine if migration is needed before opening the database
       final dbPath = await widget.locationService.getDatabasePath();
+      // Before anything reads it. An isolated dev run checked the folder it
+      // had stored, but a macOS bookmark may have led on from there to one
+      // the release app uses by now.
+      await refuseReleaseLibrary(dbPath);
       final journal = _restoreJournal(dbPath);
 
       // A dive log that is not on this device has to stop startup here,

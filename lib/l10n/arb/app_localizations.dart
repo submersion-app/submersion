@@ -10213,6 +10213,24 @@ abstract class AppLocalizations {
   /// **'Link the certifications earned from this course'**
   String get courses_field_linkCertificationsHint;
 
+  /// No description provided for @courses_field_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get courses_field_cost;
+
+  /// No description provided for @courses_field_costCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get courses_field_costCurrency;
+
+  /// The course cost's currency field when none is chosen: the diver's default currency code, marked as the default
+  ///
+  /// In en, this message translates to:
+  /// **'{currency} (default)'**
+  String courses_field_costCurrencyDefault(String currency);
+
   /// No description provided for @courses_field_location.
   ///
   /// In en, this message translates to:
@@ -10260,6 +10278,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instructor #'**
   String get courses_label_instructorNumber;
+
+  /// No description provided for @courses_label_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get courses_label_cost;
 
   /// No description provided for @courses_label_location.
   ///
@@ -13551,6 +13575,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Changes'**
   String get diveLog_editSighting_save;
+
+  /// No description provided for @diveLog_editSighting_changeSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species'**
+  String get diveLog_editSighting_changeSpecies;
+
+  /// No description provided for @diveLog_editSighting_changeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species?'**
+  String get diveLog_editSighting_changeTitle;
+
+  /// No description provided for @diveLog_editSighting_changeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {from} to {to}?'**
+  String diveLog_editSighting_changeBody(String from, String to);
+
+  /// No description provided for @diveLog_editSighting_changeMergeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive already has {to}. When you save, the two sightings are merged: counts are added, notes are joined and the earlier time is kept.'**
+  String diveLog_editSighting_changeMergeNote(String to);
+
+  /// No description provided for @diveLog_editSighting_changePhotosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} photo tag is} other{{count} photo tags are}} changed to {to} as well.'**
+  String diveLog_editSighting_changePhotosNote(int count, String to);
+
+  /// No description provided for @diveLog_editSighting_changeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get diveLog_editSighting_changeAction;
 
   /// No description provided for @diveLog_edit_add.
   ///
@@ -18559,6 +18619,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hydrotank pressure does not measure gas used'**
   String get diveLog_cylinders_hydrotankNote;
+
+  /// No description provided for @diveLog_cylinders_surfaceSupplyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fed from the surface, so it has no gas used figure.'**
+  String get diveLog_cylinders_surfaceSupplyNote;
 
   /// Cylinders card heading of the Avelo summary under the Hydrotank (issue #4664): what the dive computer recorded in Shearwater's Avelo mode. Avelo is the product name of the Avelo Dive System and stays untranslated.
   ///
@@ -25461,6 +25527,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suit Inflation'**
   String get enum_tankRole_suitInflation;
+
+  /// No description provided for @enum_tankRole_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface Supply'**
+  String get enum_tankRole_surfaceSupply;
 
   /// No description provided for @enum_tankRole_twinSet.
   ///
@@ -39373,6 +39445,12 @@ abstract class AppLocalizations {
   /// **'Saved plans'**
   String get planning_summary_savedPlans;
 
+  /// No description provided for @planning_summary_deleteChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'These plans changed in the meantime, so nothing was deleted. Check them and try again.'**
+  String get planning_summary_deleteChanged;
+
   /// No description provided for @planning_summary_noPlans.
   ///
   /// In en, this message translates to:
@@ -39936,6 +40014,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A gas switch broke the rule of fifths'**
   String get safetyReview_isobaricCounterdiffusion_switch_title;
+
+  /// No description provided for @safetySettings_rule_gasSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas sharing'**
+  String get safetySettings_rule_gasSharing;
+
+  /// No description provided for @safetyReview_gasSharing_donor_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gave gas to a buddy for {duration}'**
+  String safetyReview_gasSharing_donor_title(String duration);
+
+  /// No description provided for @safetyReview_gasSharing_receiver_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathed a buddy\'s gas for {duration}'**
+  String safetyReview_gasSharing_receiver_title(String duration);
+
+  /// No description provided for @diveLog_tooltip_gasSharing_donor.
+  ///
+  /// In en, this message translates to:
+  /// **'{ratio}x usual gas use'**
+  String diveLog_tooltip_gasSharing_donor(String ratio);
+
+  /// No description provided for @diveLog_tooltip_gasSharing_receiver.
+  ///
+  /// In en, this message translates to:
+  /// **'cylinder not used'**
+  String get diveLog_tooltip_gasSharing_receiver;
+
+  /// No description provided for @info_term_gasSharing_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team\'s gas. The review finds it when two diver profiles logged the same dive with cylinder pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth.'**
+  String get info_term_gasSharing_body;
 
   /// No description provided for @safetySettings_rule_highSurfaceGf.
   ///
@@ -51184,6 +51298,18 @@ abstract class AppLocalizations {
   /// **'Model'**
   String get settings_speciesId_model;
 
+  /// Title of the Marine life page row offering the diver model that a republished pack adds (issue #5887).
+  ///
+  /// In en, this message translates to:
+  /// **'Find divers in photos'**
+  String get settings_speciesId_diverModel;
+
+  /// What that download does, under its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks the divers on your photos, so you can say who each one is.'**
+  String get settings_speciesId_diverModelOffer;
+
   /// No description provided for @settings_speciesId_modelNotDownloaded.
   ///
   /// In en, this message translates to:
@@ -56876,6 +57002,12 @@ abstract class AppLocalizations {
   /// **'Rebreather'**
   String get insights_gas_tankConfig_rebreather;
 
+  /// No description provided for @insights_gas_tankConfig_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface supply'**
+  String get insights_gas_tankConfig_surfaceSupply;
+
   /// No description provided for @insights_gas_tankConfig_sidemount.
   ///
   /// In en, this message translates to:
@@ -61412,8 +61544,14 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_import_aboutContent.
   ///
   /// In en, this message translates to:
-  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.'**
+  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get transfer_import_aboutContent;
+
+  /// About File Import text on the Transfer page in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.'**
+  String get transfer_import_aboutContentWeb;
 
   /// No description provided for @transfer_import_aboutTitle.
   ///
@@ -61430,8 +61568,14 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_import_fileImportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'CSV, UDDF, Subsurface XML, Garmin FIT, Shearwater Cloud'**
+  /// **'CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud'**
   String get transfer_import_fileImportSubtitle;
+
+  /// Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'CSV, UDDF, Subsurface XML, Garmin FIT'**
+  String get transfer_import_fileImportSubtitleWeb;
 
   /// No description provided for @transfer_import_fileImportTitle.
   ///
@@ -61586,8 +61730,14 @@ abstract class AppLocalizations {
   /// No description provided for @transfer_section_importSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'CSV, UDDF files'**
+  /// **'CSV, UDDF, and logbooks from other apps'**
   String get transfer_section_importSubtitle;
+
+  /// Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'CSV, UDDF files'**
+  String get transfer_section_importSubtitleWeb;
 
   /// No description provided for @transfer_section_importTitle.
   ///
@@ -64434,8 +64584,14 @@ abstract class AppLocalizations {
   /// Description text on the file selection step listing supported formats
   ///
   /// In en, this message translates to:
-  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML, Garmin FIT, and Shearwater Cloud databases.'**
+  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get universalImport_description_supportedFormats;
+
+  /// Supported formats on the file selection step in the web app, which reads no logbook databases
+  ///
+  /// In en, this message translates to:
+  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.'**
+  String get universalImport_description_supportedFormatsWeb;
 
   /// Error message shown when the detected file format is not supported
   ///
@@ -64958,6 +65114,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review'**
   String get universalImport_step_review;
+
+  /// No description provided for @universalImport_step_selectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select File'**
+  String get universalImport_step_selectFile;
+
+  /// No description provided for @universalImport_step_confirmSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Source'**
+  String get universalImport_step_confirmSource;
+
+  /// No description provided for @universalImport_step_mapFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Map Fields'**
+  String get universalImport_step_mapFields;
+
+  /// No description provided for @universalImport_step_divers.
+  ///
+  /// In en, this message translates to:
+  /// **'Divers'**
+  String get universalImport_step_divers;
+
+  /// No description provided for @universalImport_step_photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get universalImport_step_photos;
+
+  /// No description provided for @importWizard_step_scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get importWizard_step_scan;
+
+  /// No description provided for @importWizard_step_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get importWizard_step_confirm;
+
+  /// No description provided for @importWizard_step_download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get importWizard_step_download;
+
+  /// No description provided for @importWizard_step_signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get importWizard_step_signIn;
+
+  /// No description provided for @importWizard_step_fetch.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch'**
+  String get importWizard_step_fetch;
+
+  /// No description provided for @importWizard_step_permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get importWizard_step_permissions;
+
+  /// No description provided for @importWizard_step_dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get importWizard_step_dateRange;
+
+  /// No description provided for @importWizard_step_files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get importWizard_step_files;
+
+  /// Source confirmation step: the detected file format, when no source app is known.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {format} file'**
+  String universalImport_detected_format(String format);
+
+  /// Source confirmation step: the file's format was not recognized.
+  ///
+  /// In en, this message translates to:
+  /// **'File format not recognized'**
+  String get universalImport_detected_unknown;
+
+  /// Source confirmation step: a SQLite database that is not a logbook this device can read.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected SQLite database'**
+  String get universalImport_detected_sqlite;
+
+  /// Source confirmation step: the detected source app and file format.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected {app} {format} file'**
+  String universalImport_detected_appFormat(String app, String format);
 
   /// Title for the universal import wizard page and file selection heading
   ///
@@ -81378,6 +81636,12 @@ abstract class AppLocalizations {
   /// **'Instructor Number'**
   String get enum_courseField_instructorNumber;
 
+  /// No description provided for @enum_courseField_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get enum_courseField_cost;
+
   /// No description provided for @enum_courseField_location.
   ///
   /// In en, this message translates to:
@@ -81437,6 +81701,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instr. #'**
   String get enum_courseField_instructorNumber_short;
+
+  /// No description provided for @enum_courseField_cost_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get enum_courseField_cost_short;
 
   /// No description provided for @enum_courseField_location_short.
   ///
@@ -95378,6 +95648,18 @@ abstract class AppLocalizations {
   /// **'Other species...'**
   String get media_species_otherSpecies;
 
+  /// No description provided for @media_species_changeSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species'**
+  String get media_species_changeSpecies;
+
+  /// No description provided for @media_species_changeSpeciesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species of {name}'**
+  String media_species_changeSpeciesOf(String name);
+
   /// No description provided for @media_species_noDiveHint.
   ///
   /// In en, this message translates to:
@@ -95455,6 +95737,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unnamed fish'**
   String get media_species_unnamedFishLocked;
+
+  /// Screen reader label of the dot on a diver the app found in a photo and nobody has named yet (issue #5887); tapping it asks who it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed diver, tap to name'**
+  String get media_species_unnamedDiver;
+
+  /// Screen reader label of that dot on a locked photo, where it cannot be tapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed diver'**
+  String get media_species_unnamedDiverLocked;
 
   /// Screen reader label of the chip that counts the species left off the viewer's one line (issue #4825); the chip itself reads +N.
   ///
@@ -95708,30 +96002,6 @@ abstract class AppLocalizations {
   /// **'Species to review'**
   String get speciesReview_title;
 
-  /// No description provided for @speciesReview_tagged.
-  ///
-  /// In en, this message translates to:
-  /// **'The app tagged these'**
-  String get speciesReview_tagged;
-
-  /// No description provided for @speciesReview_suggested.
-  ///
-  /// In en, this message translates to:
-  /// **'The app thinks these might be'**
-  String get speciesReview_suggested;
-
-  /// No description provided for @speciesReview_taggedInDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
-  String speciesReview_taggedInDives(int species, int dives);
-
-  /// No description provided for @speciesReview_suggestedInDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{species, plural, =1{1 suggested species} other{{species} suggested species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
-  String speciesReview_suggestedInDives(int species, int dives);
-
   /// No description provided for @speciesReview_onPhotos.
   ///
   /// In en, this message translates to:
@@ -95947,29 +96217,59 @@ abstract class AppLocalizations {
   /// **'Another species on {count} of {total}'**
   String speciesReview_resultAnother(int count, int total);
 
-  /// No description provided for @speciesReview_yesToAll.
+  /// The question above a species card's Yes, No and Another species on Species to review, for a species the app tagged or suggested alike.
   ///
   /// In en, this message translates to:
-  /// **'Yes to all'**
-  String get speciesReview_yesToAll;
+  /// **'Is this the right species?'**
+  String get speciesReview_rightSpecies;
 
-  /// No description provided for @speciesReview_yesToAllDives.
+  /// Under the Species to review title: how many species are answered so far, of all listed.
   ///
   /// In en, this message translates to:
-  /// **'Yes to all dives'**
-  String get speciesReview_yesToAllDives;
+  /// **'Answered {done} of {total}'**
+  String speciesReview_progress(int done, int total);
 
-  /// The Suggested section's button that dismisses every suggestion not yet answered, held until Save.
+  /// Tooltip of the menu that answers every species of a dive, or of every dive, at once.
   ///
   /// In en, this message translates to:
-  /// **'No to all'**
-  String get speciesReview_noToAll;
+  /// **'Answer all'**
+  String get speciesReview_answerAll;
 
-  /// The button on top of the whole-log review that dismisses every suggestion not yet answered, on every dive, held until Save.
+  /// Menu item: confirm every species the app tagged on this dive and not yet answered, held until Save.
   ///
   /// In en, this message translates to:
-  /// **'No to all dives'**
-  String get speciesReview_noToAllDives;
+  /// **'Yes to all the app\'s tags'**
+  String get speciesReview_yesToTags;
+
+  /// Menu item: add every species the app suggests on this dive and not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to all suggestions'**
+  String get speciesReview_yesToSuggestions;
+
+  /// Menu item: dismiss every species the app suggests on this dive and not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all suggestions'**
+  String get speciesReview_noToSuggestions;
+
+  /// Menu item on the whole-log review: confirm every species the app tagged, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to the app\'s tags on every dive'**
+  String get speciesReview_yesToTagsAllDives;
+
+  /// Menu item on the whole-log review: add every suggested species, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to suggestions on every dive'**
+  String get speciesReview_yesToSuggestionsAllDives;
+
+  /// Menu item on the whole-log review: dismiss every suggested species, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'No to suggestions on every dive'**
+  String get speciesReview_noToSuggestionsAllDives;
 
   /// The tile at the end of a crop strip; its label reads the full count.
   ///
@@ -96318,6 +96618,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who is this?'**
   String get media_people_pickerTitle;
+
+  /// Action in the Who is this? picker opened from a diver the app found on a photo (issue #5887): stop asking about this person, on every device.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t ask about this one'**
+  String get media_people_dismissMark;
 
   /// No description provided for @media_people_searchHint.
   ///
@@ -101127,6 +101433,130 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Battery: {start} V → {end} V ({change} V)'**
   String navTrack_detail_battery(String start, String end, String change);
+
+  /// Heading of the route page's card with the Seacraft ENC console's settings and dive plan, read from the console's .T file.
+  ///
+  /// In en, this message translates to:
+  /// **'Console settings'**
+  String get navTrack_console_title;
+
+  /// Row label: when the dive plan was loaded onto the console.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan loaded'**
+  String get navTrack_console_planLoaded;
+
+  /// Row label: the console's operating mode, shown as the console wrote it.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get navTrack_console_mode;
+
+  /// Row label: the console's compass calibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass calibration'**
+  String get navTrack_console_calibration;
+
+  /// The compass calibration: its age as the console wrote it (e.g. 12d), its quality in percent and the magnetic field strength in microtesla.
+  ///
+  /// In en, this message translates to:
+  /// **'Age {age} · quality {quality} % · {field} µT'**
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  );
+
+  /// Row label: the magnetic declination set on the console, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Declination'**
+  String get navTrack_console_declination;
+
+  /// Row label: the compass deviation set on the console, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Deviation'**
+  String get navTrack_console_deviation;
+
+  /// Row label: how the console measures distance travelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance measurement'**
+  String get navTrack_console_distanceLog;
+
+  /// Distance measured by an external sensor wheel, with its number of pulses per 100 metres.
+  ///
+  /// In en, this message translates to:
+  /// **'External sensor, {pulses} pulses per 100 m'**
+  String navTrack_console_logExternal(String pulses);
+
+  /// Distance computed from a constant speed set on the console; the speed with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Constant speed, {speed}'**
+  String navTrack_console_logConstantSpeed(String speed);
+
+  /// Row label: the angle the console is mounted at on the scooter, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Mounting angle'**
+  String get navTrack_console_mountingAngle;
+
+  /// Row label: the plan waypoint selected as the console's target.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected target'**
+  String get navTrack_console_selectedTarget;
+
+  /// Sub-heading of the dive plan in the console card.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navTrack_console_plan;
+
+  /// Shown instead of the plan's name when the plan has none.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed plan'**
+  String get navTrack_console_planUnnamed;
+
+  /// A plan waypoint without a name, by its 1-based number.
+  ///
+  /// In en, this message translates to:
+  /// **'Waypoint {number}'**
+  String navTrack_console_waypoint(String number);
+
+  /// A waypoint's position from the plan's start point: the distance with its unit, and the bearing in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} at {bearing}°'**
+  String navTrack_console_waypointOffset(String distance, String bearing);
+
+  /// Note under a plan whose start point is missing or invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has no start point, so it is not drawn on the map.'**
+  String get navTrack_console_planNoOrigin;
+
+  /// Map label of the plan's start point.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get navTrack_console_planStart;
+
+  /// Tooltip of the route map's button that shows the planned course.
+  ///
+  /// In en, this message translates to:
+  /// **'Show planned course'**
+  String get navTrack_map_showPlan;
+
+  /// Tooltip of the route map's button that hides the planned course.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide planned course'**
+  String get navTrack_map_hidePlan;
 
   /// No description provided for @navTrack_detail_noDiveLinked.
   ///
@@ -114481,6 +114911,18 @@ abstract class AppLocalizations {
   /// **'Offline copies'**
   String get settings_storageUsage_category_offlineCopies;
 
+  /// Storage usage category: lake depth tiles fetched for the lake map and the lake seascapes, kept as a cache
+  ///
+  /// In en, this message translates to:
+  /// **'Lake depth tiles'**
+  String get settings_storageUsage_category_lakeTiles;
+
+  /// Storage usage category: whole lakes downloaded to use their depth data with no connection
+  ///
+  /// In en, this message translates to:
+  /// **'Offline lakes'**
+  String get settings_storageUsage_category_offlineLakes;
+
   /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
   ///
   /// In en, this message translates to:
@@ -115818,6 +116260,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
+
+  /// 3D lake map page: title while the lake's name is not known yet
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_title;
+
+  /// Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_action_open;
+
+  /// Title of the list of lake pack lakes that open in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'Lakes in 3D'**
+  String get lakeMap_lakes_title;
+
+  /// 3D lake map: tooltip of the button returning the camera to its start pose
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the start view'**
+  String get lakeMap_action_home;
+
+  /// 3D lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get lakeMap_controls_title;
+
+  /// 3D lake map controls sheet: how touch, mouse and keyboard move the view
+  ///
+  /// In en, this message translates to:
+  /// **'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.'**
+  String get lakeMap_controls_help;
+
+  /// 3D lake map controls sheet: switch reversing the horizontal drag direction when looking around
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse left and right when looking'**
+  String get lakeMap_controls_invertX;
+
+  /// 3D lake map controls sheet: switch reversing the vertical drag direction when looking around
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse up and down when looking'**
+  String get lakeMap_controls_invertY;
+
+  /// 3D lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse dragging the map'**
+  String get lakeMap_controls_invertGrab;
+
+  /// 3D lake map legend: label of the deepest colour, the given depth and deeper
+  ///
+  /// In en, this message translates to:
+  /// **'{depth}+'**
+  String lakeMap_legend_deeper(String depth);
+
+  /// 3D lake map: credit line naming the depth data's licence holders, a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Depth data: {sources}'**
+  String lakeMap_attribution(String sources);
+
+  /// 3D lake map: the lake or the lake list could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The lake could not be loaded. Check the connection and try again.'**
+  String get lakeMap_error_load;
+
+  /// 3D lake map: no lake data is published or the lake is not in it
+  ///
+  /// In en, this message translates to:
+  /// **'No lake data is available.'**
+  String get lakeMap_error_noPack;
+
+  /// 3D lake map: the device lacks the graphics support the 3D map needs
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot draw the 3D lake map.'**
+  String get lakeMap_error_unsupported;
 
   /// Buddies list grouping option: no grouping
   ///

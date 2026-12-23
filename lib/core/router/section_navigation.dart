@@ -67,7 +67,13 @@ extension SectionNavigation on BuildContext {
   /// `go`, for a tab's destination: a tab's own entry keeps its route, so
   /// no `GoRoute.onExit` sees it, yet it drops the record its list pane
   /// shows. Held work is asked about first (issue #4527).
-  Future<void> goGuarded(String location) => _guarded(() => go(location));
+  ///
+  /// [beforeGo] runs only once the diver may leave, just before the change.
+  Future<void> goGuarded(String location, {VoidCallback? beforeGo}) =>
+      _guarded(() {
+        beforeGo?.call();
+        go(location);
+      });
 
   Future<void> _guarded(void Function() navigate) async {
     final guard = ProviderScope.containerOf(

@@ -144,6 +144,28 @@ void main() {
     expect(detected.addable.last.t, closeTo(600, 30));
   });
 
+  test('no switch to a hose row (#5753)', () async {
+    // The left cylinder made a surface supply hose keeps its series, but a
+    // hose has no pressure to infer a switch from.
+    final dive = _dive().copyWith(
+      tanks: [
+        _left.copyWith(role: TankRole.surfaceSupply),
+        _right,
+      ],
+    );
+    final container = _container(dive);
+    addTearDown(container.dispose);
+
+    final detected = await _read(
+      container,
+      detectedGasSwitchesProvider('dive-1'),
+    );
+
+    expect([
+      for (final s in detected?.addable ?? const []) s.tankId,
+    ], isNot(contains('left')));
+  });
+
   group('a dive merged with a computer switched on first', () {
     // Issue #5500: the detector reads the primary computer's samples, as the
     // Data Quality scan does, not the merged profile that interleaves both

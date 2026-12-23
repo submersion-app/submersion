@@ -54,7 +54,7 @@ Map<String, dynamic> deglitchDiveTankPressures(Map<String, dynamic> dive) {
     final scanned = scanPressureGlitches(readings);
     // An Avelo Hydrotank's early pump-in or a purge is no lead-in or misread
     // (issue #4657): only a reading no cylinder holds is a glitch on it.
-    final glitches = _roleOf(tank['role']).isUnmeasuredBreathingGas
+    final glitches = _roleOf(tank['role']) == TankRole.hydrotank
         ? impossibleReadingGlitchesOnly(readings, scanned)
         : scanned;
     final deglitchedStart = replaceGlitchedEndpoint(

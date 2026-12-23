@@ -147,6 +147,11 @@ abstract final class QualityThresholds {
   // A recording lies inside another's window when it starts and ends within
   // this of it: logbook times are rounded to the minute (#5610).
   static const int sourceWindowSlackSeconds = 120;
+  // A logbook runtime that spans the primary counts the pauses between the
+  // segments of one dive (a pre-dip, then the main dive). A pause longer
+  // than this is a surface interval, so the logbook has taken in a second
+  // dive and its length is still judged (#5925).
+  static const int sourceSegmentMaxPauseSeconds = 1800;
   // A source whose duration is below this fraction of the primary's is the
   // implausible one, such as an old UDDF export's bottom time (#4574): the
   // card does not lead with making it primary.

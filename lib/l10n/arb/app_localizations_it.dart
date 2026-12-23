@@ -6578,6 +6578,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Collega le certificazioni ottenute da questo corso';
 
   @override
+  String get courses_field_cost => 'Costo';
+
+  @override
+  String get courses_field_costCurrency => 'Valuta';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (predefinita)';
+  }
+
+  @override
   String get courses_field_location => 'Località';
 
   @override
@@ -6600,6 +6611,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'N. Istruttore';
+
+  @override
+  String get courses_label_cost => 'Costo';
 
   @override
   String get courses_label_location => 'Località';
@@ -8743,6 +8757,36 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_editSighting_save => 'Salva modifiche';
+
+  @override
+  String get diveLog_editSighting_changeSpecies => 'Cambia specie';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Cambiare la specie?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'Cambiare $from in $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'Questa immersione ha già $to. Al salvataggio i due avvistamenti vengono uniti: i conteggi si sommano, le note si uniscono e viene mantenuta l\'ora più antica.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tag foto passano',
+      one: '$count tag foto passa',
+    );
+    return '$_temp0 anch\'essi a $to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Cambia';
 
   @override
   String get diveLog_edit_add => 'Aggiungi';
@@ -11830,6 +11874,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveLog_cylinders_hydrotankNote =>
       'La pressione dell\'Hydrotank non misura il gas consumato';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Alimentato dalla superficie, quindi senza valore di gas consumato.';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -16094,6 +16142,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Gonfiaggio muta';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Alimentazione dalla superficie';
 
   @override
   String get enum_tankRole_twinSet => 'Bibombola';
@@ -25201,6 +25252,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get planning_summary_savedPlans => 'Piani salvati';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'Questi piani sono cambiati nel frattempo, quindi non è stato eliminato nulla. Controllali e riprova.';
+
+  @override
   String get planning_summary_noPlans => 'Nessun piano salvato';
 
   @override
@@ -25574,6 +25629,31 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get safetyReview_isobaricCounterdiffusion_switch_title =>
       'Un cambio gas ha violato la regola dei quinti';
+
+  @override
+  String get safetySettings_rule_gasSharing => 'Condivisione del gas';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Ha dato gas a un compagno per $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Ha respirato il gas di un compagno per $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x consumo normale';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'bombola non usata';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Due subacquei respirano da una sola bombola, per esempio in un esercizio di esaurimento gas o per pareggiare il gas della squadra. L\'analisi lo rileva quando due profili subacqueo hanno registrato la stessa immersione con la pressione della bombola: una bombola smette di scendere mentre l\'altra scende molto più in fretta del solito, e i due subacquei sono alla stessa profondità.';
 
   @override
   String get safetySettings_rule_highSurfaceGf =>
@@ -32463,6 +32543,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_speciesId_model => 'Modello';
 
   @override
+  String get settings_speciesId_diverModel => 'Trova i subacquei nelle foto';
+
+  @override
+  String get settings_speciesId_diverModelOffer =>
+      'Segna i subacquei nelle tue foto, così puoi dire chi è ciascuno.';
+
+  @override
   String get settings_speciesId_modelNotDownloaded => 'Non scaricato';
 
   @override
@@ -36098,6 +36185,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
 
   @override
+  String get insights_gas_tankConfig_surfaceSupply =>
+      'Alimentazione dalla superficie';
+
+  @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
 
   @override
@@ -39241,7 +39332,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get transfer_import_aboutContent =>
-      'Usa \"Importa dati\" per la migliore esperienza -- rileva automaticamente il formato del file e l\'app di origine. Le opzioni per i singoli formati qui sotto sono disponibili anche per l\'accesso diretto.';
+      '\"Importa dati\" rileva automaticamente il formato del file e l\'app di origine. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT, oltre ai database dei logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud.';
+
+  @override
+  String get transfer_import_aboutContentWeb =>
+      '\"Importa dati\" rileva automaticamente il formato del file e l\'app di origine. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT.';
 
   @override
   String get transfer_import_aboutTitle => 'Informazioni sull\'importazione';
@@ -39252,7 +39347,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get transfer_import_fileImportSubtitle =>
-      'Rileva automaticamente CSV, UDDF, FIT e altro';
+      'CSV, UDDF, Subsurface XML, Garmin FIT e logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud';
+
+  @override
+  String get transfer_import_fileImportSubtitleWeb =>
+      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Importa dati';
@@ -39340,7 +39439,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get transfer_section_exportTitle => 'Esporta file';
 
   @override
-  String get transfer_section_importSubtitle => 'File CSV, UDDF';
+  String get transfer_section_importSubtitle =>
+      'CSV, UDDF e logbook di altre app';
+
+  @override
+  String get transfer_section_importSubtitleWeb => 'File CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'Importa file';
@@ -41485,6 +41588,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get universalImport_description_supportedFormats =>
+      'Seleziona un file di registro immersioni da importare. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT, oltre ai database dei logbook di MacDive, Diving Log, DiveMate e Shearwater Cloud.';
+
+  @override
+  String get universalImport_description_supportedFormatsWeb =>
       'Seleziona un file di registro immersioni da importare. I formati supportati includono CSV, UDDF, Subsurface XML e Garmin FIT.';
 
   @override
@@ -41857,6 +41964,62 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get universalImport_step_review => 'Rivedi';
+
+  @override
+  String get universalImport_step_selectFile => 'Seleziona file';
+
+  @override
+  String get universalImport_step_confirmSource => 'Conferma origine';
+
+  @override
+  String get universalImport_step_mapFields => 'Mappa campi';
+
+  @override
+  String get universalImport_step_divers => 'Subacquei';
+
+  @override
+  String get universalImport_step_photos => 'Foto';
+
+  @override
+  String get importWizard_step_scan => 'Cerca';
+
+  @override
+  String get importWizard_step_confirm => 'Conferma';
+
+  @override
+  String get importWizard_step_download => 'Scarica';
+
+  @override
+  String get importWizard_step_signIn => 'Accedi';
+
+  @override
+  String get importWizard_step_fetch => 'Recupera';
+
+  @override
+  String get importWizard_step_permissions => 'Autorizzazioni';
+
+  @override
+  String get importWizard_step_dateRange => 'Intervallo di date';
+
+  @override
+  String get importWizard_step_files => 'File';
+
+  @override
+  String universalImport_detected_format(String format) {
+    return 'Rilevato file $format';
+  }
+
+  @override
+  String get universalImport_detected_unknown =>
+      'Formato file non riconosciuto';
+
+  @override
+  String get universalImport_detected_sqlite => 'Rilevato database SQLite';
+
+  @override
+  String universalImport_detected_appFormat(String app, String format) {
+    return 'Rilevato file $format di $app';
+  }
 
   @override
   String get universalImport_title => 'Importa Dati';
@@ -52245,6 +52408,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Numero istruttore';
 
   @override
+  String get enum_courseField_cost => 'Costo';
+
+  @override
   String get enum_courseField_location => 'Località';
 
   @override
@@ -52273,6 +52439,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'N. istr.';
+
+  @override
+  String get enum_courseField_cost_short => 'Costo';
 
   @override
   String get enum_courseField_location_short => 'Località';
@@ -61206,6 +61375,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_species_otherSpecies => 'Altre specie...';
 
   @override
+  String get media_species_changeSpecies => 'Cambia specie';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Cambia la specie di $name';
+  }
+
+  @override
   String get media_species_noDiveHint =>
       'Questa foto non è collegata a un\'immersione. Cerca una specie per taggarla.';
 
@@ -61251,6 +61428,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_species_unnamedFishLocked => 'Pesce senza nome';
+
+  @override
+  String get media_species_unnamedDiver =>
+      'Subacqueo senza nome, tocca per dargli un nome';
+
+  @override
+  String get media_species_unnamedDiverLocked => 'Subacqueo senza nome';
 
   @override
   String media_species_moreChips(int count) {
@@ -61458,47 +61642,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesReview_title => 'Specie da verificare';
 
   @override
-  String get speciesReview_tagged => 'L\'app ha taggato queste';
-
-  @override
-  String get speciesReview_suggested =>
-      'L\'app pensa che potrebbero essere queste';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species specie etichettate',
-      one: '1 specie etichettata',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives immersioni',
-      one: '1 immersione',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species specie suggerite',
-      one: '1 specie suggerita',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives immersioni',
-      one: '1 immersione',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61686,16 +61829,36 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Sì a tutte';
+  String get speciesReview_rightSpecies => 'È la specie giusta?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Sì per tutte le immersioni';
+  String speciesReview_progress(int done, int total) {
+    return 'Risposte: $done di $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'No a tutte';
+  String get speciesReview_answerAll => 'Rispondi a tutte';
 
   @override
-  String get speciesReview_noToAllDives => 'No per tutte le immersioni';
+  String get speciesReview_yesToTags => 'Sì a tutti i tag dell\'app';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Sì a tutti i suggerimenti';
+
+  @override
+  String get speciesReview_noToSuggestions => 'No a tutti i suggerimenti';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Sì ai tag dell\'app in tutte le immersioni';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Sì ai suggerimenti in tutte le immersioni';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'No ai suggerimenti in tutte le immersioni';
 
   @override
   String speciesReview_more(int count) {
@@ -61970,6 +62133,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_people_pickerTitle => 'Chi è?';
+
+  @override
+  String get media_people_dismissMark => 'Non chiedere di questa persona';
 
   @override
   String get media_people_searchHint => 'Cerca compagni';
@@ -65070,6 +65236,81 @@ class AppLocalizationsIt extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'Batteria: $start V → $end V ($change V)';
   }
+
+  @override
+  String get navTrack_console_title => 'Impostazioni della console';
+
+  @override
+  String get navTrack_console_planLoaded => 'Piano caricato';
+
+  @override
+  String get navTrack_console_mode => 'Modalità';
+
+  @override
+  String get navTrack_console_calibration => 'Calibrazione della bussola';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Età $age · qualità $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declinazione';
+
+  @override
+  String get navTrack_console_deviation => 'Deviazione';
+
+  @override
+  String get navTrack_console_distanceLog => 'Misura della distanza';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Sensore esterno, $pulses impulsi ogni 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Velocità costante, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Angolo di montaggio';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Obiettivo selezionato';
+
+  @override
+  String get navTrack_console_plan => 'Piano';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Piano senza nome';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Waypoint $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance a $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Questo piano non ha un punto di partenza, quindi non viene disegnato sulla mappa.';
+
+  @override
+  String get navTrack_console_planStart => 'Partenza';
+
+  @override
+  String get navTrack_map_showPlan => 'Mostra la rotta pianificata';
+
+  @override
+  String get navTrack_map_hidePlan => 'Nascondi la rotta pianificata';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Nessuna immersione collegata';
@@ -73801,6 +74042,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'Copie offline';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'Tasselli di profondità dei laghi';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Laghi offline';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Meteo del nuovo sito?';
 
   @override
@@ -74681,6 +74929,56 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveIncidents_lessonsLearned =>
       'Cosa aiuterebbe la prossima volta';
+
+  @override
+  String get lakeMap_title => 'Mappa 3D del lago';
+
+  @override
+  String get lakeMap_action_open => 'Mappa 3D del lago';
+
+  @override
+  String get lakeMap_lakes_title => 'Laghi in 3D';
+
+  @override
+  String get lakeMap_action_home => 'Torna alla vista iniziale';
+
+  @override
+  String get lakeMap_controls_title => 'Comandi';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Un dito guarda intorno, il pizzico fa zoom verso le dita, due dita trascinano la mappa e ruotare due dita la ruota. Con il mouse, il tasto sinistro guarda intorno, la rotella fa zoom e il tasto centrale trascina la mappa; W, A, S, D, Q ed E fanno volare.';
+
+  @override
+  String get lakeMap_controls_invertX => 'Inverti sinistra e destra guardando';
+
+  @override
+  String get lakeMap_controls_invertY => 'Inverti alto e basso guardando';
+
+  @override
+  String get lakeMap_controls_invertGrab =>
+      'Inverti il trascinamento della mappa';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Dati di profondità: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'Impossibile caricare il lago. Controlla la connessione e riprova.';
+
+  @override
+  String get lakeMap_error_noPack => 'Nessun dato del lago disponibile.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Questo dispositivo non può mostrare la mappa 3D del lago.';
 
   @override
   String get buddies_list_groupBy_none => 'Nessuno';

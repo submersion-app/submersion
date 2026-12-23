@@ -112,13 +112,25 @@ class NavTrackFileActions {
     }
     if (!context.mounted) return false;
     final parsed = read.parsed;
+    // Keys rather than names (D15 of the plan and source names spec): a
+    // bundle may be kept under a name without its route number, on either
+    // side, and is then matched by the route it holds.
+    final routeKey = await navTrackStoredSourceKey(
+      ref.read(navTrackRepositoryProvider),
+      route,
+    );
+    if (!context.mounted) return false;
 
     final warning = _updateWarning(
       l10n,
       ref,
       route,
-      read.sourceRef,
       parsed,
+      routeKey: routeKey,
+      fileKey: navTrackFileKey(
+        sourceFile: read.sourceFile,
+        sourceRef: read.sourceRef,
+      ),
       pickedName: picked.name,
     );
     if (warning != null) {
@@ -172,18 +184,20 @@ class NavTrackFileActions {
     return true;
   }
 
-  /// Why updating [route] from [parsed] (kept as [fileName]) needs the
-  /// diver's confirmation, or null when it is plainly the same recording.
-  /// Another recording outranks another name: it is the stronger sign of a
-  /// different dive. The keys compare [fileName]; the message names
-  /// [pickedName], the file the diver chose, which a bundle kept under its
-  /// route (`logs.zip` as `014.zip`) does not match.
+  /// Why updating [route] from [parsed] needs the diver's confirmation, or
+  /// null when it is plainly the same recording. Another recording outranks
+  /// another name: it is the stronger sign of a different dive. The names
+  /// compare by key, [routeKey] (`navTrackStoredSourceKey`) against
+  /// [fileKey] (`navTrackFileKey`); the message names [pickedName], the
+  /// file the diver chose, which a bundle kept under its route (`014.zip`
+  /// holding route 024, as `024.zip`) does not match.
   ({String title, String message})? _updateWarning(
     AppLocalizations l10n,
     WidgetRef ref,
     NavTrack route,
-    String fileName,
     ParsedNavTrack parsed, {
+    required String? routeKey,
+    required String fileKey,
     required String pickedName,
   }) {
     if (!NavTrackImportService.isSameRecording(route, parsed)) {
@@ -201,9 +215,9 @@ class NavTrackFileActions {
     }
     final expected = route.sourceRef;
     // The same console recording under another of its names (`013.DAT`
-    // downloaded, `... 013.DAT.csv` exported) is no mismatch.
-    if (expected != null &&
-        navTrackSourceKey(expected) != navTrackSourceKey(fileName)) {
+    // downloaded, `... 013.DAT.csv` exported, `reef-trip.zip` holding it)
+    // is no mismatch.
+    if (expected != null && routeKey != fileKey) {
       return (
         title: l10n.navTrack_detail_updateNameMismatchTitle,
         message: l10n.navTrack_detail_updateNameMismatchMessage(

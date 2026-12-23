@@ -36,7 +36,7 @@ class _FakeImportService implements NavTrackImportService {
   });
 
   /// The name `readFile` keeps the file under, when it is not the picked
-  /// name (a bundle saved under a name without its route number).
+  /// name (a bundle saved under a name that names another route).
   final String? storedAs;
 
   /// Thrown by `readFile` when it is a [NavTrackParseException], else by
@@ -100,6 +100,10 @@ NavTrack _route({String? sourceRef = '023.DAT.csv'}) => NavTrack(
   createdAt: DateTime(2026, 11, 1),
   updatedAt: DateTime(2026, 11, 1),
 );
+
+/// The console's files of route [number], as a bundle.
+Uint8List _bundle(String number) =>
+    SeacraftEncBundle(routeNumber: number, dat: Uint8List(72)).encode();
 
 /// A page with one button that runs [action] the way the detail page's menu
 /// does.
@@ -334,16 +338,17 @@ void main() {
 
     testWidgets('names the file the diver picked when a bundle is kept under '
         'its route', (tester) async {
+      // `014.zip` holding route 024 is kept as `024.zip`.
       final service = _FakeImportService(storedAs: '024.zip');
       await _pump(
         tester,
         service: service,
         action: (context, ref) => NavTrackFileActions(
-          pickFile: () async => (bytes: _file, name: 'logs.zip'),
+          pickFile: () async => (bytes: _file, name: '014.zip'),
         ).updateFromFile(context, ref, _route()),
       );
 
-      expect(find.textContaining('"logs.zip"'), findsOneWidget);
+      expect(find.textContaining('"014.zip"'), findsOneWidget);
       expect(find.textContaining('024.zip'), findsNothing);
       await tester.tap(
         find.byKey(const ValueKey('nav-track-update-mismatch-confirm')),
@@ -351,6 +356,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(service.updates.single.fileName, '024.zip');
+    });
+
+    testWidgets('asks nothing about the name of a bundle picked under a name '
+        'without its route number', (tester) async {
+      final service = _FakeImportService();
+      await _pump(
+        tester,
+        service: service,
+        action: (context, ref) => NavTrackFileActions(
+          pickFile: () async => (bytes: _bundle('023'), name: 'reef-trip.zip'),
+        ).updateFromFile(context, ref, _route()),
+      );
+
+      // The file holds route 023, the route's own number (`023.DAT.csv`).
+      expect(find.text('Different file name'), findsNothing);
+      expect(service.updates.single.fileName, 'reef-trip.zip');
+    });
+
+    testWidgets('asks nothing about the name of a route kept under a name '
+        'without its route number', (tester) async {
+      final service = _FakeImportService();
+      await _pump(
+        tester,
+        service: service,
+        // The route's stored bundle holds route 023.
+        repository: _FakeRepository(_bundle('023')),
+        action: (context, ref) => NavTrackFileActions(
+          pickFile: () async => (bytes: _bundle('023'), name: '023.zip'),
+        ).updateFromFile(context, ref, _route(sourceRef: 'reef-trip.zip')),
+      );
+
+      expect(find.text('Different file name'), findsNothing);
+      expect(service.updates.single.fileName, '023.zip');
     });
 
     testWidgets('says the track is gone when it was deleted meanwhile', (

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -157,6 +158,67 @@ void main() {
     expect(find.byType(PlanTankList), findsOneWidget);
     expect(find.byType(SegmentList), findsNothing);
     expect(find.byType(DraggableScrollableSheet), findsNothing);
+  });
+
+  testWidgets('the phone layout keeps its scroll offset across the wide one', (
+    tester,
+  ) async {
+    // The full-screen chart hides the shell's rail (#5966), which can widen
+    // a landscape phone past the breakpoint while the canvas waits beneath
+    // it; coming back must not drop the diver at the top of the deck.
+    await setSize(tester, const Size(700, 600));
+    await tester.pumpWidget(harness());
+    seed(tester);
+    await tester.pumpAndSettle();
+    ScrollPosition deck() => tester
+        .state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(CustomScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+    deck().jumpTo(200);
+    await tester.pump();
+
+    await setSize(tester, const Size(900, 600));
+    await tester.pumpAndSettle();
+    expect(
+      find.byType(CustomScrollView),
+      findsNothing,
+      reason: 'the wide layout took over',
+    );
+    await setSize(tester, const Size(700, 600));
+    await tester.pumpAndSettle();
+
+    expect(deck().pixels, 200);
+  });
+
+  testWidgets('Page Down from the planner scrolls the phone deck', (
+    tester,
+  ) async {
+    // The deck keeps its offset with the page's own controller (#5966). That
+    // controller must still be the primary one: keyboard scrolling from the
+    // planner's page-level focus reaches the deck through it.
+    await setSize(tester, const Size(700, 600));
+    await tester.pumpWidget(harness());
+    seed(tester);
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+
+    final deck = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(deck.position.pixels, greaterThan(0));
   });
 
   testWidgets('phone tabs switch between tanks, plan, setup, results', (

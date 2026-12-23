@@ -53,6 +53,11 @@ TankBaseConfiguration _base(TankConfigurationDive dive) {
         ? TankBaseConfiguration.sidemountRebreather
         : TankBaseConfiguration.rebreather;
   }
+  // A surface supply hose is the dive's gas, whatever cylinders ride along
+  // as bailout or pony (issue #5753).
+  if (tanks.any((t) => t.role == TankRole.surfaceSupply)) {
+    return TankBaseConfiguration.surfaceSupply;
+  }
   if (tanks.isEmpty) return TankBaseConfiguration.noTanks;
   if (tanks.any((t) => sidemountRoles.contains(t.role))) {
     return TankBaseConfiguration.sidemount;
@@ -139,7 +144,8 @@ List<DiveTank> _breathed(TankConfigurationDive dive) {
   final startingId =
       first != null && first.timestamp <= startingSwitchGraceSeconds
       ? first.tankId
-      : sacReferenceTankOf(tanks)!.id;
+      // A surface supply hose is the start wherever it is listed (#5753).
+      : (surfaceSupplyTankOf(tanks) ?? sacReferenceTankOf(tanks)!).id;
   final switched = {for (final s in switches) s.tankId};
   bool addedByHand(DiveTank t) {
     if (_emergencyRoles.contains(t.role) || _stamped(t)) return false;

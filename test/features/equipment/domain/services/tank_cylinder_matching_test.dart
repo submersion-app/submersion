@@ -128,6 +128,14 @@ void main() {
       expect(cylinderMatchesTank(_cylinder('x'), _tank('t')), isFalse);
     });
 
+    test('a hose row matches no cylinder (#5753)', () {
+      // Even with a stale size, a surface supply hose is no cylinder.
+      expect(
+        cylinderMatchesTank(al80, _tank('h', role: TankRole.surfaceSupply)),
+        isFalse,
+      );
+    });
+
     test('suit inflation matches only suit inflation', () {
       final argon = _cylinder('argon', volume: 0.85, suit: true);
       final small = _cylinder('small', volume: 0.85);
@@ -184,6 +192,20 @@ void main() {
           TankRef(diveId: 'd2', tank: _tank('owned')),
         ],
         owned: [al80],
+        ownedPairs: const [],
+      );
+      expect(proposals, isEmpty);
+    });
+
+    test('a hose row suggests no gear cylinder (#5753)', () {
+      final proposals = proposeCylinders(
+        [
+          TankRef(
+            diveId: 'd1',
+            tank: _tank('h', role: TankRole.surfaceSupply),
+          ),
+        ],
+        owned: const [],
         ownedPairs: const [],
       );
       expect(proposals, isEmpty);

@@ -300,6 +300,7 @@ class MediaWrites extends WritableEntry {
       },
       parts: await countOwned(const {
         'media_people': 'media_id',
+        'media_diver_dismissals': 'media_id',
         'media_species': 'media_id',
         'media_tags': 'media_id',
         'media_equipment': 'media_id',
