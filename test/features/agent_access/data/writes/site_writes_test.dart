@@ -110,7 +110,9 @@ void main() {
       'dive_type_ids': ['wreck'],
       'is_shared': true,
     };
-    expect(samples.keys.toSet(), writes.fields.keys.toSet());
+    // The cover needs a photo that may stand for the site
+    // (cover_writes_test.dart).
+    expect({...samples.keys, 'cover_media_id'}, writes.fields.keys.toSet());
 
     await writes.update('s1', kDiverA, const RecordUpdate(values: samples));
 

@@ -49,6 +49,8 @@ import 'package:submersion/features/equipment/data/repositories/service_record_r
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/gps_log/data/repositories/gps_track_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_smart_album_repository.dart';
 import 'package:submersion/features/nav_track/data/repositories/nav_track_repository.dart';
@@ -138,6 +140,8 @@ class RecordRepositories {
   late final siteWishes = TripSiteWishRepository();
   late final tripCosts = TripCostRepository();
   late final liveaboard = LiveaboardDetailsRepository();
+  late final covers = CoverPhotoRepository();
+  late final gearPhotos = GearPhotoRepository();
   late final media = MediaRepository();
   late final navTracks = NavTrackRepository();
   late final preDiveSessions = PreDiveSessionRepository();

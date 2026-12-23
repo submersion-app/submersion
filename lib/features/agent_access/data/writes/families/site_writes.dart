@@ -12,6 +12,7 @@ import 'package:submersion/core/data/visibility/shared_item_policy.dart'
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/cover_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/item_share_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/merge_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
@@ -24,8 +25,9 @@ import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.d
 import 'package:submersion/features/documents/domain/entities/document.dart'
     show DocumentOwner, DocumentOwnerKind;
 
-/// What a library reader may change: never in the library, kept per profile.
-const _privateKeys = {'notes', 'rating'};
+/// What a library reader may change: never in the library, kept per profile,
+/// or on this device for the cover.
+const _privateKeys = {'notes', 'rating', coverKey};
 
 class SiteWrites extends WritableEntry {
   SiteWrites(this._r, {LibraryEditStamper? stamper})
@@ -95,6 +97,7 @@ class SiteWrites extends WritableEntry {
       'dive_types',
       nullable: true,
     ),
+    coverKey: coverCodec,
     'is_shared': const FieldCodec.flag(),
   };
 
@@ -110,7 +113,11 @@ class SiteWrites extends WritableEntry {
   };
 
   @override
-  String get note => shareNote;
+  String get note =>
+      '$shareNote exit_methods [] means the same as the entry. '
+      'dive_type_ids are the dive types a dive here gets: null follows the '
+      'site\'s types, [] adds none. $coverKey takes '
+      '${AgentCover.site.rule}, in an update';
 
   /// A country written as it stands still re-reads a code the row lacks: an
   /// import may have stored the text alone, and the plan must not drop the
@@ -210,8 +217,11 @@ class SiteWrites extends WritableEntry {
 
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
-    final point = _pointBlock(check) ?? await _siteTagBlock(check);
-    if (point != null) return point;
+    final problem =
+        _pointBlock(check) ??
+        await _siteTagBlock(check) ??
+        await coverProblem(_r, AgentCover.site, check);
+    if (problem != null) return problem;
     if (check.kind == ChangeKind.create) return null;
     final library = check.document?['shared_library_id'] != null;
     if (check.kind == ChangeKind.update) {
@@ -264,8 +274,8 @@ class SiteWrites extends WritableEntry {
     }
     return const PlanBlock(
       BlockReason.notPermitted,
-      'This profile may only change its own notes and rating on this '
-      'shared library site.',
+      'This profile may only change its own notes, rating and cover photo '
+      'on this shared library site.',
     );
   }
 
@@ -329,7 +339,8 @@ class SiteWrites extends WritableEntry {
 
   @override
   Future<void> update(String id, String? ownerId, RecordUpdate update) async {
-    if (update.values.isNotEmpty) {
+    final values = withoutCover(update.values);
+    if (values.isNotEmpty) {
       final site = await _r.sites.getSiteById(id);
       if (site == null) {
         throw AgentToolException(
@@ -338,10 +349,7 @@ class SiteWrites extends WritableEntry {
           details: {'id': id},
         );
       }
-      await _r.sites.updateSite(
-        _applied(site, update.values),
-        actingDiverId: ownerId,
-      );
+      await _r.sites.updateSite(_applied(site, values), actingDiverId: ownerId);
     }
     // Tags as the site editor saves them, the whole list at once.
     if (update.relations['tags'] case final tags? when !tags.isEmpty) {
@@ -383,6 +391,7 @@ class SiteWrites extends WritableEntry {
         );
       }
     }
+    await writeCover(_r, AgentCover.site, id, update.values);
   }
 
   @override
