@@ -11,7 +11,8 @@ import '../../../../support/fake_keychain_storage.dart';
 
 /// The dialog a browser shows before its first Google sign-in (issue
 /// #4121): the client id of the user's own Google Cloud project, checked
-/// for shape, kept with the other sign-in details.
+/// for shape and kept in the browser. Opened again it changes the stored one
+/// (issue #4167).
 void main() {
   final en = lookupAppLocalizations(const Locale('en'));
   const valid = '433819313354-abc123def.apps.googleusercontent.com';
@@ -23,8 +24,11 @@ void main() {
       List<Uri> opened,
     })
   >
-  pumpDialog(WidgetTester tester) async {
+  pumpDialog(WidgetTester tester, {String? currentId}) async {
     final keychain = InMemoryKeychain();
+    if (currentId != null) {
+      keychain.values[GoogleWebClientIdStore.key] = currentId;
+    }
     final opened = <Uri>[];
     Future<bool?>? result;
     await tester.pumpWidget(
@@ -45,6 +49,7 @@ void main() {
                   result = showDialog<bool>(
                     context: context,
                     builder: (_) => GoogleWebClientIdDialog(
+                      currentId: currentId,
                       openUri: (uri) async {
                         opened.add(uri);
                         return true;
@@ -101,6 +106,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(await dialog.result(), isNot(isTrue));
     expect(dialog.keychain.values, isEmpty);
+  });
+
+  group('changing a stored id (#4167)', () {
+    const sameProject = '433819313354-other.apps.googleusercontent.com';
+    const elsewhere = '999999999999-abc123def.apps.googleusercontent.com';
+    final warning = find.text(en.web_googleClientId_otherProject);
+
+    testWidgets('opens filled in', (tester) async {
+      await pumpDialog(tester, currentId: valid);
+      expect(find.widgetWithText(TextField, valid), findsOneWidget);
+      expect(warning, findsNothing);
+    });
+
+    testWidgets('saving the same id just closes', (tester) async {
+      final dialog = await pumpDialog(tester, currentId: valid);
+      dialog.keychain.values.clear();
+      await tester.tap(find.text(en.common_action_save));
+      await tester.pumpAndSettle();
+      expect(await dialog.result(), isFalse);
+      expect(dialog.keychain.values, isEmpty);
+    });
+
+    testWidgets('an id from another project warns before it is saved', (
+      tester,
+    ) async {
+      final dialog = await pumpDialog(tester, currentId: valid);
+      await tester.enterText(find.byType(TextField), elsewhere);
+      await tester.pump();
+      expect(warning, findsOneWidget);
+      await tester.enterText(find.byType(TextField), sameProject);
+      await tester.pump();
+      expect(warning, findsNothing);
+      await tester.enterText(find.byType(TextField), elsewhere);
+      await tester.tap(find.text(en.common_action_save));
+      await tester.pumpAndSettle();
+      expect(await dialog.result(), isTrue);
+      expect(dialog.keychain.values[GoogleWebClientIdStore.key], elsewhere);
+    });
+
+    testWidgets('a first id has no other project to warn about', (
+      tester,
+    ) async {
+      await pumpDialog(tester);
+      await tester.enterText(find.byType(TextField), elsewhere);
+      await tester.pump();
+      expect(warning, findsNothing);
+    });
+
+    testWidgets('fits a small phone with a long id and the warning', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(360, 560));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpDialog(tester, currentId: valid);
+      await tester.enterText(
+        find.byType(TextField),
+        '999999999999-${'a' * 32}.apps.googleusercontent.com',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(warning, findsOneWidget);
+      expect(find.text(en.common_action_save).hitTestable(), findsOneWidget);
+    });
   });
 
   testWidgets('the help link opens the web guide\'s Google Drive section', (

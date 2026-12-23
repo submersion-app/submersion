@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_web_client_id_store.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/browser_launch.dart';
 
@@ -15,12 +16,17 @@ final Uri kGoogleWebClientIdGuide = Uri.parse(
 /// project before the first Google sign-in, on a site that does not carry
 /// Submersion's own (issue #4121). Says first that such a client cannot see
 /// the Drive library the installed apps sync, checks the id's shape, stores
-/// it with the other sign-in details and pops `true`.
+/// it in the browser and pops `true`.
+///
+/// With [currentId] it changes that stored id instead (issue #4167): filled
+/// in, warning when the new one is from another Google Cloud project, and
+/// popping `false` when nothing changed.
 ///
 /// [openUri] is injectable for widget tests; production uses [openInBrowser].
 class GoogleWebClientIdDialog extends ConsumerStatefulWidget {
-  const GoogleWebClientIdDialog({super.key, this.openUri});
+  const GoogleWebClientIdDialog({super.key, this.currentId, this.openUri});
 
+  final String? currentId;
   final Future<bool> Function(Uri uri)? openUri;
 
   @override
@@ -30,7 +36,7 @@ class GoogleWebClientIdDialog extends ConsumerStatefulWidget {
 
 class _GoogleWebClientIdDialogState
     extends ConsumerState<GoogleWebClientIdDialog> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.currentId);
   String? _errorText;
   bool _saving = false;
 
@@ -40,6 +46,16 @@ class _GoogleWebClientIdDialogState
     super.dispose();
   }
 
+  /// Whether the id typed so far would open another Drive library than the
+  /// stored one does.
+  bool _opensAnotherLibrary(String text) {
+    final current = widget.currentId;
+    final typed = GoogleWebClientIdStore.normalize(text);
+    return current != null &&
+        typed != null &&
+        !GoogleWebClientIdStore.sameProject(current, typed);
+  }
+
   Future<void> _save() async {
     final l10n = context.l10n;
     final clientId = GoogleWebClientIdStore.normalize(_controller.text);
@@ -47,12 +63,20 @@ class _GoogleWebClientIdDialogState
       setState(() => _errorText = l10n.web_googleClientId_invalid);
       return;
     }
+    if (clientId == widget.currentId) {
+      Navigator.of(context).pop(false);
+      return;
+    }
+    // The page may close the dialog while the write runs; what shows the
+    // stored id must still hear of it.
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() {
       _saving = true;
       _errorText = null;
     });
     try {
       await ref.read(googleWebClientIdStoreProvider).write(clientId);
+      container.invalidate(storedGoogleWebClientIdProvider);
     } catch (e) {
       // Browser storage can refuse a write; the dialog stays usable.
       if (mounted) {
@@ -72,24 +96,14 @@ class _GoogleWebClientIdDialogState
     final l10n = context.l10n;
     return AlertDialog(
       title: Text(l10n.web_googleClientId_title),
+      scrollable: true,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.web_googleClientId_body),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.warning_amber_rounded,
-                size: 20,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              const SizedBox(width: 8),
-              Expanded(child: Text(l10n.web_googleClientId_ownProjectNote)),
-            ],
-          ),
+          _Warning(l10n.web_googleClientId_ownProjectNote),
           const SizedBox(height: 16),
           TextField(
             controller: _controller,
@@ -103,6 +117,15 @@ class _GoogleWebClientIdDialogState
               errorMaxLines: 3,
             ),
             onSubmitted: (_) => _save(),
+          ),
+          ValueListenableBuilder(
+            valueListenable: _controller,
+            builder: (context, value, _) => _opensAnotherLibrary(value.text)
+                ? Padding(
+                    padding: const EdgeInsets.only(top: Spacing.s12),
+                    child: _Warning(l10n.web_googleClientId_otherProject),
+                  )
+                : const SizedBox.shrink(),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -127,4 +150,25 @@ class _GoogleWebClientIdDialogState
       ],
     );
   }
+}
+
+/// A sentence behind a warning sign.
+class _Warning extends StatelessWidget {
+  const _Warning(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Icon(
+        Icons.warning_amber_rounded,
+        size: 20,
+        color: Theme.of(context).colorScheme.error,
+      ),
+      const SizedBox(width: Spacing.s8),
+      Expanded(child: Text(text)),
+    ],
+  );
 }

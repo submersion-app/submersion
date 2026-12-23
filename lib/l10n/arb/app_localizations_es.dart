@@ -69486,7 +69486,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Una página web inicia sesión en Google con un ID de cliente de tu propio proyecto de Google Cloud: de tipo Aplicación web, con la dirección de este sitio como origen de JavaScript autorizado. Pégalo aquí. Se guarda con tus otros datos de acceso.';
+      'Una página web inicia sesión en Google con un ID de cliente de tu propio proyecto de Google Cloud: de tipo Aplicación web, con la dirección de este sitio como origen de JavaScript autorizado. Pégalo aquí. Se conserva en este navegador hasta que olvides este dispositivo.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69502,6 +69502,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'Cómo crear uno';
+
+  @override
+  String get web_googleClientId_change => 'Cambiar el ID de cliente';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Este ID es de otro proyecto de Google Cloud, así que abre otra biblioteca de Google Drive. Todo lo sincronizado con el ID actual se queda en el proyecto anterior.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      '¿Volver a cargar para usar el nuevo ID de cliente?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'El inicio de sesión de Google ya ha empezado en esta página con el ID anterior.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Al volver a cargar también se olvidan tus otros datos de acceso y la frase de contraseña.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Este navegador no puede conservar inmersiones, así que se pierden las de esta página.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Más tarde';
 
   @override
   String get web_cors_title_blockedByCors =>

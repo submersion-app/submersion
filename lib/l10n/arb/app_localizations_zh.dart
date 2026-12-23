@@ -65166,7 +65166,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      '网页使用您自己的 Google Cloud 项目中的客户端 ID 登录 Google：类型为 Web 应用，并将本站地址设为已获授权的 JavaScript 来源。请粘贴到此处。它会与您的其他登录信息一起保存。';
+      '网页使用您自己的 Google Cloud 项目中的客户端 ID 登录 Google：类型为 Web 应用，并将本站地址设为已获授权的 JavaScript 来源。请粘贴到此处。它会保存在此浏览器中，直到您忘记此设备。';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -65182,6 +65182,29 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => '如何创建';
+
+  @override
+  String get web_googleClientId_change => '更改客户端 ID';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      '此 ID 来自另一个 Google Cloud 项目，因此会打开另一个 Google Drive 资料库。使用当前 ID 同步的所有内容都会留在旧项目中。';
+
+  @override
+  String get web_googleClientId_reloadTitle => '要重新加载以使用新的客户端 ID 吗？';
+
+  @override
+  String get web_googleClientId_reloadBody => '此页面已使用旧 ID 开始 Google 登录。';
+
+  @override
+  String get web_googleClientId_reloadForgets => '重新加载还会忘记您的其他登录信息和密码短语。';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      '此浏览器无法保存潜水记录，因此此页面上的潜水记录将会丢失。';
+
+  @override
+  String get web_googleClientId_reloadLater => '以后再说';
 
   @override
   String get web_cors_title_blockedByCors => '存储服务阻止了浏览器请求';

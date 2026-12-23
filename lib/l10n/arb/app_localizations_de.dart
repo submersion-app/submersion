@@ -69291,7 +69291,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Eine Webseite meldet sich bei Google mit einer Client-ID aus deinem eigenen Google-Cloud-Projekt an: Typ Webanwendung, mit der Adresse dieser Seite als autorisiertem JavaScript-Ursprung. Füge sie hier ein. Sie wird mit deinen anderen Anmeldedaten aufbewahrt.';
+      'Eine Webseite meldet sich bei Google mit einer Client-ID aus deinem eigenen Google-Cloud-Projekt an: Typ Webanwendung, mit der Adresse dieser Seite als autorisiertem JavaScript-Ursprung. Füge sie hier ein. Sie bleibt in diesem Browser, bis du dieses Gerät vergisst.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69307,6 +69307,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'So erstellst du eine';
+
+  @override
+  String get web_googleClientId_change => 'Client-ID ändern';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Diese ID stammt aus einem anderen Google-Cloud-Projekt und öffnet daher eine andere Google-Drive-Bibliothek. Alles, was mit der aktuellen ID synchronisiert wurde, bleibt im alten Projekt.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Neu laden, um die neue Client-ID zu verwenden?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'Die Google-Anmeldung wurde auf dieser Seite bereits mit der alten ID gestartet.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Beim Neuladen werden auch deine anderen Anmeldedaten und die Passphrase vergessen.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Dieser Browser kann keine Tauchgänge behalten, daher gehen die auf dieser Seite verloren.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Später';
 
   @override
   String get web_cors_title_blockedByCors =>
