@@ -18,6 +18,7 @@ import 'package:submersion/features/media/presentation/providers/media_bytes_pro
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
@@ -276,11 +277,14 @@ void main() {
       const UnavailableData(kind: UnavailableKind.stillFetching),
     )..thumbnailData = BytesData(bytes: onePixelPng());
     await pumpViewer(tester, items: [first], resolver: resolver);
-    // The thumbnail decodes in real time.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pumpAndSettle();
+    // The thumbnail decodes in real time, and the label waits for it.
+    final pill = find.byType(MediaViewerStillLoading);
+    for (var i = 0; i < 400 && pill.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pumpAndSettle();
+    }
     final label = find.text('Still loading. Tap to retry.');
     expect(find.byType(UnavailableMediaPlaceholder), findsNothing);
 

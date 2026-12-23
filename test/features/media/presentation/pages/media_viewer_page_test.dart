@@ -13,6 +13,8 @@ import 'package:submersion/features/media/domain/value_objects/verify_result.dar
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
+import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -208,9 +210,17 @@ void main() {
 
   // Issue #3338: the layer that shows and hides the controls lies over the
   // photo and took this tap.
-  for (final (name, thumbnail) in [
-    ('over a thumbnail', BytesData(bytes: onePixelPng())),
-    ('on the grey tile', const UnavailableData(kind: UnavailableKind.notFound)),
+  for (final (name, thumbnail, shown) in [
+    (
+      'over a thumbnail',
+      BytesData(bytes: onePixelPng()),
+      MediaViewerStillLoading,
+    ),
+    (
+      'on the grey tile',
+      const UnavailableData(kind: UnavailableKind.notFound),
+      UnavailableMediaPlaceholder,
+    ),
   ]) {
     testWidgets('a slow photo is asked for again $name', (tester) async {
       final resolver = FakeLocalFileResolver(
@@ -222,7 +232,20 @@ void main() {
         initialMediaId: 'a',
         resolver: resolver,
       );
-      final label = find.text('Still loading. Tap to retry.');
+      // The thumbnail decodes in real time, and its label waits for it.
+      final label = find.descendant(
+        of: find.descendant(
+          of: find.byKey(const ValueKey('viewer_full_image')),
+          matching: find.byType(shown),
+        ),
+        matching: find.text('Still loading. Tap to retry.'),
+      );
+      for (var i = 0; i < 400 && label.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+      }
       expect(label, findsOneWidget);
       final toolbar = find.text('1 / 1');
       expect(resolver.resolvedFullSize, ['a']);

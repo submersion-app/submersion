@@ -18,6 +18,7 @@ import 'package:submersion/features/media/presentation/providers/media_resolver_
 import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_photo.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -100,9 +101,15 @@ void main() {
     );
   }
 
-  /// Lets answers land and images decode, which is real I/O.
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 8; i++) {
+  /// Lets answers land and images decode, which is real I/O. How long that
+  /// takes depends on the machine, so a test that needs a result on screen
+  /// says which with [until].
+  Future<void> settle(
+    WidgetTester tester, {
+    bool Function(WidgetTester tester)? until,
+  }) async {
+    for (var i = 0; i < 400; i++) {
+      if (i >= 8 && (until == null || until(tester))) return;
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 25)),
       );
@@ -126,6 +133,23 @@ void main() {
 
   final photo = find.byType(MediaViewerPhoto);
 
+  bool tileDrawn(WidgetTester tester) =>
+      drawnIn(tester, find.byType(MaterialApp)).isNotEmpty;
+
+  bool thumbnailShown(WidgetTester tester) =>
+      drawnIn(tester, standIn).isNotEmpty &&
+      (within(standIn, Opacity).evaluate().isEmpty ||
+          standInOpacity(tester) == 1);
+
+  bool photoShown(WidgetTester tester) =>
+      standIn.evaluate().isEmpty && drawnIn(tester, photo).isNotEmpty;
+
+  bool messageShown(WidgetTester tester) =>
+      within(photo, UnavailableMediaPlaceholder).evaluate().isNotEmpty;
+
+  bool labelShown(WidgetTester tester) =>
+      within(photo, MediaViewerStillLoading).evaluate().isNotEmpty;
+
   testWidgets('a thumbnail in memory shows on the first frame', (tester) async {
     final item = testMediaItem();
     resolver.thumbnail.complete(FileData(file: pngFile('t.png', 40, 30)));
@@ -142,7 +166,7 @@ void main() {
         ),
       ),
     );
-    await settle(tester);
+    await settle(tester, until: tileDrawn);
     expect(resolver.thumbnailCalls, 1);
     await show(tester, const SizedBox.shrink());
 
@@ -163,7 +187,7 @@ void main() {
     expect(standInOpacity(tester), 0);
 
     resolver.thumbnail.complete(_bytes(40, 30));
-    await settle(tester);
+    await settle(tester, until: thumbnailShown);
 
     expect(drawnIn(tester, standIn), hasLength(1));
     expect(standInOpacity(tester), 1);
@@ -172,11 +196,11 @@ void main() {
   testWidgets('the full image replaces the stand-in', (tester) async {
     resolver.thumbnail.complete(_bytes(40, 30));
     await show(tester, MediaViewerPhoto(item: testMediaItem()));
-    await settle(tester);
+    await settle(tester, until: thumbnailShown);
     expect(standIn, findsOneWidget);
 
     resolver.full.complete(_bytes(120, 90));
-    await settle(tester);
+    await settle(tester, until: photoShown);
 
     expect(standIn, findsNothing);
     expect(drawnIn(tester, photo).single.image!.width, 120);
@@ -188,14 +212,14 @@ void main() {
     final item = testMediaItem();
     resolver.full.complete(FileData(file: pngFile('f.png', 120, 90)));
     await show(tester, MediaViewerPhoto(item: item));
-    await settle(tester);
+    await settle(tester, until: photoShown);
     expect(drawnIn(tester, photo), hasLength(1));
     final before = resolver.thumbnailCalls;
     await show(tester, const SizedBox.shrink());
     resolver.full = Completer();
 
     await show(tester, MediaViewerPhoto(item: item));
-    await settle(tester);
+    await settle(tester, until: photoShown);
 
     expect(drawnIn(tester, photo), hasLength(1));
     expect(resolver.thumbnailCalls, before);
@@ -218,12 +242,15 @@ void main() {
   ) async {
     resolver.thumbnail.complete(_bytes(40, 30));
     await show(tester, MediaViewerPhoto(item: testMediaItem()));
-    await settle(tester);
+    await settle(tester, until: thumbnailShown);
 
     resolver.full.complete(
       const UnavailableData(kind: UnavailableKind.notFound),
     );
-    await settle(tester);
+    await settle(
+      tester,
+      until: (t) => messageShown(t) && standIn.evaluate().isEmpty,
+    );
 
     expect(standIn, findsNothing);
     expect(find.byType(UnavailableMediaPlaceholder), findsOneWidget);
@@ -255,7 +282,7 @@ void main() {
         ..thumbnail.complete(_bytes(160, 30))
         ..full.complete(slow);
       await show(tester, MediaViewerPhoto(item: testMediaItem()));
-      await settle(tester);
+      await settle(tester, until: labelShown);
 
       expect(drawnIn(tester, standIn), hasLength(1));
       expect(standInOpacity(tester), 1);
@@ -285,11 +312,11 @@ void main() {
           targetSize: const Size(200, 200),
         ),
       );
-      await settle(tester);
+      await settle(tester, until: tileDrawn);
       resolver.full.complete(slow);
 
       await show(tester, MediaViewerPhoto(item: item));
-      await settle(tester);
+      await settle(tester, until: labelShown);
 
       expect(drawnIn(tester, standIn), hasLength(1));
       expect(greyTile, findsNothing);
@@ -303,7 +330,7 @@ void main() {
         ..thumbnail.complete(_bytes(30, 90))
         ..full.complete(slow);
       await show(tester, MediaViewerPhoto(item: testMediaItem()));
-      await settle(tester);
+      await settle(tester, until: labelShown);
 
       expect(greyTile, findsNothing);
       // Clear of the date and tags the viewers show along the bottom.
@@ -321,7 +348,7 @@ void main() {
         ..thumbnail.complete(_bytes(80, 30))
         ..full.complete(slow);
       await show(tester, MediaViewerPhoto(item: testMediaItem()));
-      await settle(tester);
+      await settle(tester, until: labelShown);
 
       expect(tester.takeException(), isNull);
       expect(greyTile, findsNothing);
@@ -332,7 +359,7 @@ void main() {
     testWidgets('with no thumbnail the grey tile shows', (tester) async {
       resolver.full.complete(slow);
       await show(tester, MediaViewerPhoto(item: testMediaItem()));
-      await settle(tester);
+      await settle(tester, until: messageShown);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('viewer_full_image')),
@@ -343,7 +370,7 @@ void main() {
 
       // One that comes late takes the tile's place.
       resolver.thumbnail.complete(_bytes(40, 30));
-      await settle(tester);
+      await settle(tester, until: labelShown);
 
       expect(greyTile, findsNothing);
       expect(label, findsOneWidget);
@@ -355,7 +382,7 @@ void main() {
         ..thumbnail.complete(_bytes(40, 30))
         ..full.complete(slow);
       await show(tester, MediaViewerPhoto(item: testMediaItem()));
-      await settle(tester);
+      await settle(tester, until: labelShown);
       resolver.full = Completer();
 
       await tester.tap(label);
@@ -367,7 +394,7 @@ void main() {
       expect(standInOpacity(tester), 1);
 
       resolver.full.complete(_bytes(120, 90));
-      await settle(tester);
+      await settle(tester, until: photoShown);
       expect(standIn, findsNothing);
       expect(drawnIn(tester, photo).single.image!.width, 120);
     });
@@ -380,12 +407,12 @@ void main() {
       tester,
       MediaViewerPhoto(item: testMediaItem(), onImageSize: sizes.add),
     );
-    await settle(tester);
+    await settle(tester, until: thumbnailShown);
     expect(drawnIn(tester, standIn), hasLength(1));
     expect(sizes, isEmpty);
 
     resolver.full.complete(_bytes(120, 90));
-    await settle(tester);
+    await settle(tester, until: (_) => sizes.isNotEmpty);
 
     expect(sizes, [const Size(120, 90)]);
   });
@@ -413,11 +440,11 @@ void main() {
 
     resolver.thumbnail.complete(_bytes(30, 90));
     await show(tester, MediaViewerPhoto(item: testMediaItem()));
-    await settle(tester);
+    await settle(tester, until: thumbnailShown);
     final thumbnail = drawnRect(standIn);
 
     resolver.full.complete(_bytes(300, 900));
-    await settle(tester);
+    await settle(tester, until: photoShown);
 
     expect(drawnRect(photo), thumbnail);
     expect(thumbnail.height, 600);
@@ -452,7 +479,7 @@ void main() {
   testWidgets('a page that is gone holds on to no pixels', (tester) async {
     resolver.full.complete(_bytes(120, 90));
     await show(tester, MediaViewerPhoto(item: testMediaItem()));
-    await settle(tester);
+    await settle(tester, until: photoShown);
     final mine = drawnIn(tester, photo).single.image!.clone();
     addTearDown(mine.dispose);
 
@@ -478,7 +505,7 @@ void main() {
         targetSize: const Size(200, 200),
       ),
     );
-    await settle(tester);
+    await settle(tester, until: tileDrawn);
     await show(tester, MediaViewerPhoto(item: item));
     expect(drawnIn(tester, standIn), hasLength(1));
 
@@ -499,7 +526,7 @@ void main() {
     final item = testMediaItem();
     resolver.thumbnail.complete(_bytes(40, 30));
     await show(tester, MediaViewerPhoto(item: item));
-    await settle(tester);
+    await settle(tester, until: thumbnailShown);
     expect(standInOpacity(tester), 1);
 
     resolver.thumbnail = Completer();
@@ -520,7 +547,7 @@ void main() {
   testWidgets('another photo on the same page starts afresh', (tester) async {
     resolver.thumbnail.complete(_bytes(40, 30));
     await show(tester, MediaViewerPhoto(item: testMediaItem(id: 'a')));
-    await settle(tester);
+    await settle(tester, until: thumbnailShown);
     expect(drawnIn(tester, photo), hasLength(1));
 
     resolver.thumbnail = Completer();
@@ -556,7 +583,7 @@ void main() {
       const UnavailableData(kind: UnavailableKind.stillFetching),
     );
     await show(tester, MediaViewerPhoto(item: testMediaItem()));
-    await settle(tester);
+    await settle(tester, until: messageShown);
     // The tile under there would fetch again on a tap.
     expect(within(standIn, UnavailableMediaPlaceholder), findsOneWidget);
 
@@ -580,7 +607,7 @@ void main() {
     final item = testMediaItem();
     resolver.thumbnail.complete(_bytes(40, 30));
     await show(tester, MediaViewerPhoto(item: item));
-    await settle(tester);
+    await settle(tester, until: thumbnailShown);
 
     final corrected = tester.widget<ColorCorrected>(
       within(standIn, ColorCorrected),
