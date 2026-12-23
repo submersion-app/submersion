@@ -58,6 +58,7 @@ const int _windowsAccessDenied = 5;
 const int _cocoaNoSuchFile = 4;
 const int _cocoaReadNoPermission = 257;
 const int _cocoaReadNoSuchFile = 260;
+const int _cocoaWriteNoPermission = 513;
 
 /// Classifies [error] by its code, never by its type: on Windows Dart raises
 /// `PathNotFoundException` for an unreachable network path as well.
@@ -130,7 +131,8 @@ LocalFailure _fromApple(Map<Object?, Object?> details) {
     'NSPOSIXErrorDomain' => _fromPosix(code),
     'NSCocoaErrorDomain' => switch (code) {
       _cocoaNoSuchFile || _cocoaReadNoSuchFile => LocalFailure.noSuchFile,
-      _cocoaReadNoPermission => LocalFailure.denied,
+      // macOS answers with the write code for a refused open, too.
+      _cocoaReadNoPermission || _cocoaWriteNoPermission => LocalFailure.denied,
       _ => LocalFailure.other,
     },
     _ => LocalFailure.other,

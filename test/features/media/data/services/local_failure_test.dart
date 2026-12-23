@@ -67,6 +67,7 @@ void main() {
       (4, LocalFailure.noSuchFile),
       (260, LocalFailure.noSuchFile),
       (257, LocalFailure.denied),
+      (513, LocalFailure.denied),
       (256, LocalFailure.other),
     ]) {
       test('Cocoa $code is $expected', () {

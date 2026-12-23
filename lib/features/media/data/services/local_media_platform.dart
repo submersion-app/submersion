@@ -224,6 +224,20 @@ class LocalMediaPlatform {
     // coverage:ignore-end
   }
 
+  /// iOS / macOS only. Completes when the bookmarked file is there and may be
+  /// read, and throws as [readBookmarkBytes] does when not. Opens and closes
+  /// the file without reading it, and never mounts its volume.
+  Future<void> checkBookmark(Uint8List bookmarkBlob) async {
+    if (!HostPlatform.isIOS && !HostPlatform.isMacOS) {
+      throw UnsupportedError('checkBookmark is only supported on iOS / macOS');
+    }
+    // coverage:ignore-start
+    await _channel.invokeMethod<void>('checkBookmark', {
+      'bookmarkBlob': bookmarkBlob,
+    });
+    // coverage:ignore-end
+  }
+
   /// Android only. Reads the bytes of a persisted content URI via
   /// `ContentResolver.openInputStream`.
   ///
@@ -239,6 +253,19 @@ class LocalMediaPlatform {
     });
     if (result == null) throw StateError('readUriBytes returned null');
     return result;
+    // coverage:ignore-end
+  }
+
+  /// Android only. Completes when the content URI is there and may be read,
+  /// and throws as [readUriBytes] does when not. Opens and closes it without
+  /// reading, and only on the device's own storage: opening a cloud
+  /// provider's document would download it.
+  Future<void> checkUri(String uri) async {
+    if (!HostPlatform.isAndroid) {
+      throw UnsupportedError('checkUri is only supported on Android');
+    }
+    // coverage:ignore-start
+    await _channel.invokeMethod<void>('checkUri', {'uri': uri});
     // coverage:ignore-end
   }
 

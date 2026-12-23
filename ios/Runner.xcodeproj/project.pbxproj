@@ -26,6 +26,7 @@
 		C7F8A2D42F0B2345001D3E4F /* MetadataWriteHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F8A2D32F0B2345001D3E4F /* MetadataWriteHandler.swift */; };
 		C7F8A2D62F0B2345001D3E4F /* PhotoMetadataHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F8A2D52F0B2345001D3E4F /* PhotoMetadataHandler.swift */; };
 		D8E9F0A22F0C3456001E4F50 /* LocalMediaHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9F0A12F0C3456001E4F50 /* LocalMediaHandler.swift */; };
+		C0DE558900000000000000B2 /* BookmarkFacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE558900000000000000B1 /* BookmarkFacts.swift */; };
 		D8E9F0B22F0C3456001E4F60 /* DeviceNameHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9F0B12F0C3456001E4F60 /* DeviceNameHandler.swift */; };
 		2931E0A22F0C3456001E4F60 /* HealthExportHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2931E0A12F0C3456001E4F60 /* HealthExportHandler.swift */; };
 		2931E0A52F0C3456001E4F60 /* SMExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */; };
@@ -87,6 +88,7 @@
 		C7F8A2D52F0B2345001D3E4F /* PhotoMetadataHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PhotoMetadataHandler.swift; sourceTree = "<group>"; };
 		D48C3D26F3310C3983763F37 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		D8E9F0A12F0C3456001E4F50 /* LocalMediaHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocalMediaHandler.swift; sourceTree = "<group>"; };
+		C0DE558900000000000000B1 /* BookmarkFacts.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BookmarkFacts.swift; sourceTree = "<group>"; };
 		D8E9F0B12F0C3456001E4F60 /* DeviceNameHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceNameHandler.swift; sourceTree = "<group>"; };
 		2931E0A12F0C3456001E4F60 /* HealthExportHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthExportHandler.swift; sourceTree = "<group>"; };
 		2931E0A32F0C3456001E4F60 /* SMExceptionCatcher.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SMExceptionCatcher.h; sourceTree = "<group>"; };
@@ -172,6 +174,7 @@
 				C7F8A2D32F0B2345001D3E4F /* MetadataWriteHandler.swift */,
 				C7F8A2D52F0B2345001D3E4F /* PhotoMetadataHandler.swift */,
 				D8E9F0A12F0C3456001E4F50 /* LocalMediaHandler.swift */,
+				C0DE558900000000000000B1 /* BookmarkFacts.swift */,
 				D8E9F0B12F0C3456001E4F60 /* DeviceNameHandler.swift */,
 				2931E0A12F0C3456001E4F60 /* HealthExportHandler.swift */,
 				2931E0A32F0C3456001E4F60 /* SMExceptionCatcher.h */,
@@ -444,6 +447,7 @@
 				C7F8A2D42F0B2345001D3E4F /* MetadataWriteHandler.swift in Sources */,
 				C7F8A2D62F0B2345001D3E4F /* PhotoMetadataHandler.swift in Sources */,
 				D8E9F0A22F0C3456001E4F50 /* LocalMediaHandler.swift in Sources */,
+				C0DE558900000000000000B2 /* BookmarkFacts.swift in Sources */,
 				D8E9F0B22F0C3456001E4F60 /* DeviceNameHandler.swift in Sources */,
 				2931E0A22F0C3456001E4F60 /* HealthExportHandler.swift in Sources */,
 				2931E0A52F0C3456001E4F60 /* SMExceptionCatcher.m in Sources */,
