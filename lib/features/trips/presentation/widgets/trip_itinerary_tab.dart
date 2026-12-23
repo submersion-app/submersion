@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/itinerary_day_numbers.dart';
@@ -25,6 +26,7 @@ import 'package:submersion/features/trips/presentation/widgets/itinerary/itinera
 import 'package:submersion/features/trips/presentation/widgets/itinerary/trip_itinerary_generate_button.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 
 const _uuid = Uuid();
 
@@ -85,6 +87,9 @@ class TripItineraryTab extends ConsumerWidget {
     EditSession<Trip> session,
   ) {
     final list = tripItineraryDays(ref.read(itineraryDayRepositoryProvider));
+    // Made now, not at the sheet's Save: a window made narrower takes the tab
+    // away with the sheet still open, and a ref cannot be read after that.
+    final courseList = tripCoursesList(ref.read);
     final divesAsync = ref.watch(divesForTripProvider(tripId));
     return ListenableBuilder(
       listenable: list.changes(session),
@@ -115,20 +120,19 @@ class TripItineraryTab extends ConsumerWidget {
               list.set(session, withDaysAdded(held, missing)),
           onEditDay: (day) => list.set(session, withDayEdited(held, day)),
           onEditCourses: (day, courseIds) =>
-              _holdDayCourses(ref, session, day, courseIds),
+              _holdDayCourses(courseList, session, day, courseIds),
         );
       },
     );
   }
 
-  /// Puts exactly [courseIds] on [day] in the sitting's list of courses.
+  /// Puts exactly [courseIds] on [day] in [list], the sitting's courses.
   void _holdDayCourses(
-    WidgetRef ref,
+    SittingList<Trip, TripCourseLink> list,
     EditSession<Trip> session,
     DateTime day,
     List<String> courseIds,
   ) {
-    final list = tripCoursesList(ref.read);
     final links = list.current(session);
     if (links == null) return;
     list.set(

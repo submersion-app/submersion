@@ -77,6 +77,15 @@ Widget Function(Widget page) withCourseRoutes() {
   };
 }
 
+/// Wraps a page as a list's pane is: gone once the window is narrower than
+/// [width], as when a tablet is turned upright.
+Widget Function(Widget page) goneBelow(double width) =>
+    (page) => Builder(
+      builder: (context) => MediaQuery.sizeOf(context).width < width
+          ? const SizedBox.shrink()
+          : page,
+    );
+
 Future<void> unlockTrip(WidgetTester tester) async {
   await tester.tap(find.byIcon(Icons.lock_outline));
   await tester.pumpAndSettle();

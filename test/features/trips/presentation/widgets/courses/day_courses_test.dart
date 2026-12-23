@@ -203,6 +203,29 @@ void main() {
     expect(stored.saves, isEmpty);
   });
 
+  testWidgets('a sheet still open when its page has gone closes on Save', (
+    tester,
+  ) async {
+    await pumpTripCourses(
+      tester,
+      days: rows,
+      courses: [rescue],
+      stored: FakeTripCourses(),
+      wrap: goneBelow(500),
+    );
+    await unlockTrip(tester);
+    await showItinerary(tester);
+    await openSheet(tester, 'row-3');
+    await toggle(tester, 'Rescue Diver');
+    tester.view.physicalSize = const Size(400, 2400);
+    await tester.pumpAndSettle();
+    expect(find.byType(ItineraryDayCard), findsNothing);
+
+    await saveSheet(tester);
+    expect(tester.takeException(), isNull);
+    expect(sheet, findsNothing);
+  });
+
   testWidgets("a course on the day only through its dives, or a side trip's, "
       'is not ticked', (tester) async {
     await pumpTripCourses(
