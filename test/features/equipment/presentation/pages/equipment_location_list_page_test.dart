@@ -74,6 +74,7 @@ void main() {
         'fins': shop,
         'old': shop,
         'wish': shop,
+        'rent': shop,
       },
       items: [
         for (final id in ['reg', 'bcd', 'fins'])
@@ -90,6 +91,13 @@ void main() {
           name: 'wish',
           type: EquipmentType.regulator,
           status: EquipmentStatus.wanted,
+        ),
+        // Rented (#3326): not the diver's to keep track of.
+        const EquipmentItem(
+          id: 'rent',
+          name: 'rent',
+          type: EquipmentType.regulator,
+          status: EquipmentStatus.notOwned,
         ),
       ],
     );

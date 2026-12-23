@@ -26,13 +26,17 @@ final gearCatalogueApplyServiceProvider = Provider<GearCatalogueApplyService>(
 /// The diver's gear items the equipment catalogue can add to, each with
 /// its record. The notice on the gear list and the review list both read
 /// this one list; it is found again whenever the gear or the catalogue
-/// changes.
+/// changes. Gear the diver does not own (#3326) is left out: its specs are
+/// not theirs to keep up to date.
 final gearCataloguePairsProvider = FutureProvider<List<GearCataloguePair>>((
   ref,
 ) async {
   final items = await ref.watch(allEquipmentProvider.future);
   final catalogue = await ref.watch(equipmentCatalogueProvider.future);
-  return findGearCataloguePairs(items, catalogue);
+  return findGearCataloguePairs([
+    for (final item in items)
+      if (!item.isNotOwned) item,
+  ], catalogue);
 });
 
 /// The one-time catch-up of what the diver saw of their gear's records

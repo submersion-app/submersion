@@ -33,4 +33,27 @@ void main() {
       containsAll([EquipmentType.regulator, EquipmentType.bcd]),
     );
   });
+
+  test('dive gear types keep a type held only by gear not owned', () async {
+    // Unlike wishlist gear it is on dives, so it can be searched by (#3326).
+    final container = ProviderContainer(
+      overrides: [
+        allEquipmentProvider.overrideWith(
+          (ref) async => const [
+            EquipmentItem(
+              id: 'r',
+              name: 'Rental BCD',
+              type: EquipmentType.bcd,
+              status: EquipmentStatus.notOwned,
+              isActive: false,
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(allEquipmentProvider.future);
+
+    expect(container.read(diveGearTypesProvider), [EquipmentType.bcd]);
+  });
 }

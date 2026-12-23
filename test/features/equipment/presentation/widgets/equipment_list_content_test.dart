@@ -44,6 +44,7 @@ import 'package:submersion/features/equipment/presentation/widgets/assembly_row_
 import 'package:submersion/features/equipment/presentation/widgets/dense_equipment_list_tile.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_fold_header.dart';
 import 'package:submersion/features/settings/domain/list_arrangements.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_default_view_empty_state.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -926,6 +927,42 @@ void main() {
       );
     });
 
+    testWidgets('gear not owned is neither retired nor reactivated (#3326)', (
+      tester,
+    ) async {
+      // isActive both ways: an import can leave it true.
+      for (final isActive in [false, true]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpWidget(
+          await host([
+            _makeEquipment(
+              id: 'n1',
+              name: 'Rental BCD',
+              status: EquipmentStatus.notOwned,
+              isActive: isActive,
+            ),
+          ]),
+        );
+        await tester.pumpAndSettle();
+
+        await enterSelectionViaMenu(tester);
+        await tester.tap(find.byKey(const ValueKey('selection_select_all')));
+        await tester.pumpAndSettle();
+
+        for (final action in ['retire', 'reactivate']) {
+          expect(
+            tester
+                .widget<IconButton>(
+                  find.byKey(ValueKey('selection_action_$action')),
+                )
+                .onPressed,
+            isNull,
+            reason: '$action, isActive $isActive',
+          );
+        }
+      }
+    });
+
     testWidgets('cancelling deletes nothing and keeps the selection', (
       tester,
     ) async {
@@ -1079,20 +1116,26 @@ void main() {
       expect(entry.enabled, isTrue);
     });
 
-    testWidgets('print labels is refused when a wanted item is checked', (
-      tester,
-    ) async {
-      final entry = await printEntry(tester, const [
-        EquipmentItem(id: 't1', name: 'Faber 12', type: EquipmentType.tank),
-        EquipmentItem(
-          id: 'r1',
-          name: 'Apeks',
-          type: EquipmentType.regulator,
-          status: EquipmentStatus.wanted,
-        ),
-      ]);
-      expect(entry.enabled, isFalse);
-    });
+    for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+      testWidgets('print labels is refused when an item is ${status.name}', (
+        tester,
+      ) async {
+        final entry = await printEntry(tester, [
+          const EquipmentItem(
+            id: 't1',
+            name: 'Faber 12',
+            type: EquipmentType.tank,
+          ),
+          EquipmentItem(
+            id: 'r1',
+            name: 'Apeks',
+            type: EquipmentType.regulator,
+            status: status,
+          ),
+        ]);
+        expect(entry.enabled, isFalse);
+      });
+    }
 
     for (final showAppBar in [true, false]) {
       testWidgets('scan a cylinder tag is in the menu (appBar: $showAppBar)', (
@@ -3499,6 +3542,33 @@ void main() {
     ) async {
       await pumpEmpty(tester, isFormOpen: false);
 
+      expect(find.text('Add Your First Equipment'), findsOneWidget);
+    });
+
+    testWidgets('a diver with only gear not owned gets the add prompt', (
+      tester,
+    ) async {
+      // They own nothing the default view could be hiding (#3326).
+      await tester.pumpWidget(
+        testApp(
+          overrides: await _buildPhoneOverrides(
+            items: const [],
+            all: [
+              _makeEquipment(
+                id: 'n1',
+                name: 'Rental BCD',
+                status: EquipmentStatus.notOwned,
+                isActive: false,
+              ),
+            ],
+          ),
+          locale: const Locale('en'),
+          child: const EquipmentListContent(showAppBar: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EquipmentDefaultViewEmptyState), findsNothing);
       expect(find.text('Add Your First Equipment'), findsOneWidget);
     });
 

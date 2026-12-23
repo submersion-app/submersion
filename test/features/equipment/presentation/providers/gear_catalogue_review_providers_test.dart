@@ -161,6 +161,21 @@ void main() {
     expect(state.ticked, {'a'});
   });
 
+  test('gear not owned is left out of the review (#3326)', () async {
+    final (:container, service: _) = setUpContainer(
+      items: [
+        _item('a', 'MTX-R'),
+        _item(
+          'rent',
+          'MTX-R',
+        ).copyWith(status: EquipmentStatus.notOwned, isActive: false),
+      ],
+      catalogue: _catalogue([mtx]),
+    );
+    final state = await loaded(container);
+    expect([for (final p in state.pairs) p.item.id], ['a']);
+  });
+
   test('applyTicked writes ticked rows and refreshes', () async {
     final (:container, :service) = setUpContainer(
       items: [_item('a', 'MTX-R'), _item('b', 'MTX-R 2nd stage')],

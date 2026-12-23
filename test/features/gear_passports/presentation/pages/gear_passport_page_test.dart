@@ -173,14 +173,19 @@ void main() {
     expect(find.text(l10n.passport_tag_stale), findsNothing);
   });
 
-  testWidgets('a wanted item has no tag card', (tester) async {
-    final l10n = await pump(
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+    testWidgets('a ${status.name} item has no tag or clocks card', (
       tester,
-      regulator.copyWith(status: EquipmentStatus.wanted),
-      records: const [],
-    );
-    expect(find.text(l10n.passport_tag_title), findsNothing);
-  });
+    ) async {
+      final l10n = await pump(
+        tester,
+        regulator.copyWith(status: status),
+        records: const [],
+      );
+      expect(find.text(l10n.passport_tag_title), findsNothing);
+      expect(find.byType(ServiceClocksCard), findsNothing);
+    });
+  }
 
   testWidgets('a tank id shows the cylinder passport', (tester) async {
     await pump(tester, tank, records: const []);

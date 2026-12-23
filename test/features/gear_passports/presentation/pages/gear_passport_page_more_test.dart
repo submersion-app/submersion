@@ -125,18 +125,17 @@ void main() {
     );
   });
 
-  testWidgets('a wanted item is never minted', (tester) async {
-    await seed(tester, status: 'wanted');
-    await pumpPage(
-      tester,
-      item: () => _regulator.copyWith(status: EquipmentStatus.wanted),
-    );
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
-    await tester.pumpAndSettle();
-    expect(await passportIdOf(tester), isNull);
-  });
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+    testWidgets('a ${status.name} item is never minted', (tester) async {
+      await seed(tester, status: status.name);
+      await pumpPage(tester, item: () => _regulator.copyWith(status: status));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pumpAndSettle();
+      expect(await passportIdOf(tester), isNull);
+    });
+  }
 
   testWidgets('a missing item shows an empty page', (tester) async {
     final l10n = await pumpPage(tester, item: () => null);

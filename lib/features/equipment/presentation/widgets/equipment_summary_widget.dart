@@ -121,10 +121,11 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     final serviceSwatch = anyOverdue ? status.alert : status.warn;
 
     // Wishlist gear (#2025) is not owned: it gets its own count and value
-    // cards and stays out of the kit's totals and recent list.
+    // cards and stays out of the kit's totals and recent list. Gear the
+    // diver does not own (#3326) is in none of them.
     final owned = [
       for (final e in equipment)
-        if (!e.isWanted) e,
+        if (!e.isOutsideKit) e,
     ];
     final wanted = [
       for (final e in equipment)

@@ -124,7 +124,7 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
       if (!mounted ||
           item == null ||
           item.type == EquipmentType.tank ||
-          item.isWanted) {
+          item.isOutsideKit) {
         return;
       }
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
@@ -214,7 +214,7 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
         children: [
           GearPassportHeader(equipment: equipment),
           const SizedBox(height: 16),
-          if (!equipment.isWanted) ...[
+          if (!equipment.isOutsideKit) ...[
             _framed(
               _clocksCard,
               ServiceClocksCard(equipmentId: equipment.id, shown: session),
@@ -242,7 +242,7 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
               isBag: equipment.type == EquipmentType.bag,
             ),
           ),
-          if (!equipment.isWanted) ...[
+          if (!equipment.isOutsideKit) ...[
             const SizedBox(height: 16),
             _framed(
               _tagCard,

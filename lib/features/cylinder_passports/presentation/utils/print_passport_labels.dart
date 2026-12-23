@@ -76,7 +76,7 @@ Future<void> printPassportLabels(
   };
   final items = [
     for (final id in equipmentIds)
-      if (byId[id] case final item? when !item.isWanted) item,
+      if (byId[id] case final item? when !item.isOutsideKit) item,
   ];
   if (items.isEmpty || !context.mounted) return;
   final recordsById = await ref

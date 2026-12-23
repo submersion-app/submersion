@@ -4,8 +4,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 
 /// When a gear item on a trip checklist follows its gear's packing: while
-/// [equipment] is off the wishlist (#2025) and usable by the trip's diver
-/// [tripDiverId], by the rule a gear set applies (owned, shared with that
+/// [equipment] is the diver's gear, not wanted (#2025) or not owned (#3326),
+/// and usable by the trip's diver [tripDiverId], by the rule a gear set applies (owned, shared with that
 /// diver, ownerless, or a trip with no diver; see isSetMemberUsableBy).
 /// Otherwise the item reads and ticks as a plain one by its own is_done, as
 /// it does once the equipment is deleted, so it is never stranded unticked
@@ -22,7 +22,10 @@ Expression<bool> gearFollowsPacking(
   String? viewerId,
 }) {
   final follows =
-      equipment.status.equals(EquipmentStatus.wanted.name).not() &
+      equipment.status.isNotIn([
+        EquipmentStatus.wanted.name,
+        EquipmentStatus.notOwned.name,
+      ]) &
       _usableBy(db, equipment, tripDiverId);
   return viewerId == null
       ? follows
@@ -52,7 +55,8 @@ Expression<bool> _usableBy(
 /// [gearFollowsPacking] as SQL over `equipment e` and `trips t`, for the
 /// hand-written progress query.
 const gearFollowsPackingSql =
-    "e.status <> 'wanted' AND (t.diver_id IS NULL OR e.diver_id IS NULL "
+    "e.status NOT IN ('wanted', 'notOwned') "
+    'AND (t.diver_id IS NULL OR e.diver_id IS NULL '
     'OR e.diver_id = t.diver_id OR EXISTS (SELECT 1 FROM equipment_shares s '
     'WHERE s.equipment_id = e.id AND s.diver_id = t.diver_id))';
 

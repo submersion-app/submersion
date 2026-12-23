@@ -129,7 +129,7 @@ QueryNode _c(String key, QueryOp op, QueryValue? v) =>
     ConditionNode(FieldPath([key]), op, v);
 
 /// getEquipmentByStatus(retired): legacy rows that only flipped
-/// is_active, but not sold or wanted gear (stored inactive too).
+/// is_active, but not sold, wanted or not owned gear (stored inactive too).
 List<QueryNode> _retiredView() => [
   OrNode([
     _c('status', QueryOp.eq, EnumValue(EquipmentStatus.retired.name)),
@@ -137,16 +137,22 @@ List<QueryNode> _retiredView() => [
   ]),
   _c('status', QueryOp.neq, EnumValue(EquipmentStatus.sold.name)),
   _c('status', QueryOp.neq, EnumValue(EquipmentStatus.wanted.name)),
+  _c('status', QueryOp.neq, EnumValue(EquipmentStatus.notOwned.name)),
 ];
 
 /// Statuses whose rows are stored inactive by design, so their view reads
 /// the status alone.
-const _inactiveByDesign = {EquipmentStatus.sold, EquipmentStatus.wanted};
+const _inactiveByDesign = {
+  EquipmentStatus.sold,
+  EquipmentStatus.wanted,
+  EquipmentStatus.notOwned,
+};
 
 /// The default view for [statuses] (#2628). The factory set (and an empty
 /// one, which the setting never stores) keeps getActiveEquipment's exact
 /// conditions: legacy rows can be retired with is_active still set, sold
-/// gear has left the kit, and wanted gear has not joined it. A custom set
+/// gear has left the kit, and wanted or not owned gear never joined it. A
+/// custom set
 /// ORs each status's own view, so the legacy retired rule still holds.
 List<QueryNode> _defaultViewParts(Set<EquipmentStatus> statuses) {
   if (statuses.isEmpty || isFactoryDefaultEquipmentStatuses(statuses)) {
@@ -155,6 +161,7 @@ List<QueryNode> _defaultViewParts(Set<EquipmentStatus> statuses) {
       _c('status', QueryOp.neq, EnumValue(EquipmentStatus.retired.name)),
       _c('status', QueryOp.neq, EnumValue(EquipmentStatus.sold.name)),
       _c('status', QueryOp.neq, EnumValue(EquipmentStatus.wanted.name)),
+      _c('status', QueryOp.neq, EnumValue(EquipmentStatus.notOwned.name)),
     ];
   }
   final owned = [

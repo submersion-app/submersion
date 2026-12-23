@@ -151,6 +151,9 @@ void main() {
     await reg('retired', status: 'retired', active: false);
     await reg('sold', status: 'sold', active: false);
     await reg('legacy', active: false);
+    // Rented for one trip (#3326); isActive left true, as an import may.
+    await reg('rented', status: 'notOwned');
+    await dive('e', 5000, 'rented');
     await dive('a', 1000, 'kept');
     await dive('b', 2000, 'retired');
     await dive('c', 3000, 'sold');

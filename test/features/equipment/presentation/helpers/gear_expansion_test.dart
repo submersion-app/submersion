@@ -228,6 +228,16 @@ void main() {
     expect(isGearActive(wish), isFalse);
   });
 
+  test('isGearActive refuses gear not owned even if flagged active', () {
+    const rental = EquipmentItem(
+      id: 'r',
+      name: 'r',
+      type: EquipmentType.hose,
+      status: EquipmentStatus.notOwned,
+    );
+    expect(isGearActive(rental), isFalse);
+  });
+
   test('isGearActive refuses a sold row left flagged active', () {
     // Older rows can be sold with isActive still true (EquipmentItem.isFitted).
     const sold = EquipmentItem(

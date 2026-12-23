@@ -61,6 +61,15 @@ void main() {
               status: EquipmentStatus.wanted,
             ),
             item('mask', EquipmentType.mask),
+            // Rented (#3326): listed only once a registration stands behind
+            // it, by the rule Wanted follows.
+            for (final (id, type) in [
+              ('rent', EquipmentType.computer),
+              ('rent-kept', EquipmentType.computer),
+              ('rent-tx', EquipmentType.transmitter),
+              ('rent-tx-kept', EquipmentType.transmitter),
+            ])
+              item(id, type, status: EquipmentStatus.notOwned),
           ],
         ),
         allDiveComputersProvider.overrideWith(
@@ -70,6 +79,7 @@ void main() {
             computer('stray', null),
             // A device whose item the diver set to Wanted is still a device.
             computer('kept', 'parked'),
+            computer('borrowed', 'rent-kept'),
           ],
         ),
         transmittersProvider.overrideWith(
@@ -77,6 +87,7 @@ void main() {
             key('4A21F', 'tx'),
             key('7C0B19', 'tx'),
             key('9Z9', 'parked-tx'),
+            key('B0B', 'rent-tx-kept'),
           ],
         ),
       ],
@@ -86,10 +97,15 @@ void main() {
   }
 
   test('the Dive Computers list shows every computer item, hand-added ones '
-      'too, and no wanted one without a device (review)', () async {
+      'too, and none wanted or rented without a device (review)', () async {
     final rows = await container().read(computerItemsProvider.future);
 
-    expect(rows.map((r) => r.item.id), ['teric', 'backup', 'parked']);
+    expect(rows.map((r) => r.item.id), [
+      'teric',
+      'backup',
+      'parked',
+      'rent-kept',
+    ]);
     expect(rows.first.computers.map((c) => c.id), ['new', 'old']);
     expect(rows[1].computers, isEmpty);
   });
@@ -99,7 +115,7 @@ void main() {
     () async {
       final rows = await container().read(transmitterItemsProvider.future);
 
-      expect(rows.map((r) => r.item.id), ['tx', 'parked-tx']);
+      expect(rows.map((r) => r.item.id), ['tx', 'parked-tx', 'rent-tx-kept']);
       expect(rows.first.keys.map((k) => k.id), ['4A21F', '7C0B19']);
     },
   );

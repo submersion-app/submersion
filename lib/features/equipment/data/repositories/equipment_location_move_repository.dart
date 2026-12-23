@@ -231,7 +231,8 @@ class EquipmentLocationMoveRepository {
           final status = _statusOf(r.read<String>('status'));
           if (status == EquipmentStatus.retired ||
               status == EquipmentStatus.sold ||
-              status == EquipmentStatus.wanted) {
+              status == EquipmentStatus.wanted ||
+              status == EquipmentStatus.notOwned) {
             continue;
           }
           parts[id] = status;

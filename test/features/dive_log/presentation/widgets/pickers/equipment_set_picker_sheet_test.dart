@@ -161,6 +161,29 @@ void main() {
     expect(called, isFalse);
   });
 
+  testWidgets('a set tile counts and applies no member that is not owned '
+      '(#3326)', (tester) async {
+    const rental = EquipmentItem(
+      id: 'e4',
+      name: 'Rental BCD',
+      type: EquipmentType.bcd,
+      status: EquipmentStatus.notOwned,
+      isActive: false,
+    );
+    List<EquipmentItem>? pickedItems;
+    await _pump(
+      tester,
+      sets: [
+        _set('s1', 'Tropical', [_regulator, rental, _mask]),
+      ],
+      onSetSelected: (set, items) => pickedItems = items,
+    );
+
+    expect(find.text('2 items: Apeks XTX50, Low Volume Mask'), findsOneWidget);
+    await tester.tap(find.text('Tropical'));
+    expect(pickedItems?.map((i) => i.id), ['e1', 'e2']);
+  });
+
   testWidgets('an empty set is rendered disabled', (tester) async {
     var called = false;
     await _pump(

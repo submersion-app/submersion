@@ -107,4 +107,21 @@ void main() {
     expect(find.text('Wanted'), findsNothing);
     expect(find.textContaining('Wanted Value'), findsNothing);
   });
+
+  testWidgets('gear not owned is in no total, value or Wanted card (#3326)', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpSummary(tester, [
+      _item('a', 300),
+      _item('r', 900, status: EquipmentStatus.notOwned),
+    ]);
+
+    expect(find.bySemanticsLabel('Total Items: 1'), findsWidgets);
+    expect(find.bySemanticsLabel('Active: 1'), findsWidgets);
+    expect(find.bySemanticsLabel('Total Value (USD): \$300'), findsWidgets);
+    expect(find.text('Item r'), findsNothing);
+    expect(find.text('Wanted'), findsNothing);
+    handle.dispose();
+  });
 }

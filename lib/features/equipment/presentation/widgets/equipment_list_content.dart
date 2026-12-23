@@ -22,7 +22,6 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_bul
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_transfer.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/cylinder_passports/presentation/utils/print_passport_labels.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attr_condition_text.dart';
@@ -673,19 +672,21 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         id: 'retire',
         icon: Icons.archive,
         label: context.l10n.equipment_menu_retireEquipment,
-        // Wishlist gear (#2025) is not owned, so it cannot be retired, even
-        // on an imported row whose isActive was left true.
-        isEnabled: (ids) => everyChecked(ids, (e) => e.isActive && !e.isWanted),
+        // Gear that is not the diver's (#2025, #3326) cannot be retired,
+        // even on an imported row whose isActive was left true.
+        isEnabled: (ids) =>
+            everyChecked(ids, (e) => e.isActive && !e.isOutsideKit),
         onInvoke: () => _applyRetirement(retire: true),
       ),
       BulkAction(
         id: 'reactivate',
         icon: Icons.unarchive,
         label: context.l10n.equipment_menu_reactivate,
-        // Wanted gear is inactive too, but buying it is not reactivating it
-        // (#2025): the detail page's Mark as purchased does that.
+        // Wanted and not owned gear is inactive too, but getting it is not
+        // reactivating it (#2025, #3326): the detail page's Mark as
+        // purchased and Add to my gear do that.
         isEnabled: (ids) =>
-            everyChecked(ids, (e) => !e.isActive && !e.isWanted),
+            everyChecked(ids, (e) => !e.isActive && !e.isOutsideKit),
         onInvoke: () => _applyRetirement(retire: false),
       ),
       BulkAction(
@@ -732,7 +733,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         icon: Icons.qr_code_2,
         label: context.l10n.passport_tag_printLabels,
         // Any gear the diver owns takes a label (issue #2652).
-        isEnabled: (ids) => everyChecked(ids, (e) => !e.isWanted),
+        isEnabled: (ids) => everyChecked(ids, (e) => !e.isOutsideKit),
         onInvoke: () async {
           final ids = _selectedIds.toList();
           final messenger = ScaffoldMessenger.of(context);
@@ -1619,10 +1620,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     final filter = ref.watch(effectiveEquipmentFilterProvider);
 
     // The default view is the diver's choice (#2628) and can hide all they
-    // own; with no other filter set, that is the only cause left. Wishlist
-    // gear is not owned yet, and gear another diver shares is not theirs
-    // (ownerless gear is, as under the Mine filter), so a diver with only
-    // those still gets the add prompt.
+    // own; with no other filter set, that is the only cause left. Wanted
+    // gear and gear they only used is not owned, and gear another diver
+    // shares is not theirs (ownerless gear is, as under the Mine filter), so
+    // a diver with only those still gets the add prompt.
     final diverId = ref.watch(validatedCurrentDiverIdProvider).value;
     final ownsHiddenGear =
         ref
@@ -1630,7 +1631,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             .value
             ?.any(
               (e) =>
-                  e.status != EquipmentStatus.wanted &&
+                  !e.isOutsideKit &&
                   (e.diverId == null ||
                       diverId == null ||
                       e.diverId == diverId),

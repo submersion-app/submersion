@@ -519,6 +519,62 @@ void main() {
       });
     });
 
+    group('gear not owned (#3326)', () {
+      Future<EquipmentItem> rental(String name, {bool isActive = false}) =>
+          repository.createEquipment(
+            createTestEquipment(
+              name: name,
+              status: EquipmentStatus.notOwned,
+              isActive: isActive,
+            ),
+          );
+      Future<List<String>> names(Future<List<EquipmentItem>> items) async => [
+        for (final e in await items) e.name,
+      ];
+
+      test('is neither active nor retired, whatever isActive says', () async {
+        await repository.createEquipment(createTestEquipment(name: 'Owned'));
+        await repository.createEquipment(
+          createTestEquipment(name: 'Retired Reg', isActive: false),
+        );
+        await rental('Rental BCD');
+        await rental('Odd Row', isActive: true);
+
+        expect(await names(repository.getActiveEquipment()), ['Owned']);
+        expect(await names(repository.getRetiredEquipment()), ['Retired Reg']);
+        expect(
+          await names(repository.getEquipmentByStatus(EquipmentStatus.retired)),
+          ['Retired Reg'],
+        );
+        expect(
+          await names(repository.getEquipmentByStatus(EquipmentStatus.active)),
+          isNot(contains('Rental BCD')),
+        );
+      });
+
+      test('is listed under its own status alone', () async {
+        await repository.createEquipment(createTestEquipment(name: 'Owned'));
+        await rental('Rental BCD');
+
+        expect(
+          await names(
+            repository.getEquipmentByStatus(EquipmentStatus.notOwned),
+          ),
+          ['Rental BCD'],
+        );
+      });
+
+      test('reactivate leaves the row alone', () async {
+        final item = await rental('Rental BCD');
+
+        await repository.reactivateEquipment(item.id);
+
+        final stored = await repository.getEquipmentById(item.id);
+        expect(stored!.status, EquipmentStatus.notOwned);
+        expect(stored.isActive, isFalse);
+      });
+    });
+
     group('getRetiredEquipment', () {
       test('should return only retired equipment', () async {
         await repository.createEquipment(

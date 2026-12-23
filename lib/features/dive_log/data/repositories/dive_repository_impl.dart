@@ -9267,8 +9267,8 @@ class DiveRepository {
     ]);
   }
 
-  /// Which of [ids] are active gear (not retired, sold, lost or wanted, still
-  /// flagged active): the expander skips the rest, as `isGearActive` does.
+  /// Which of [ids] are active gear (not retired, sold, lost, wanted or not
+  /// owned, still flagged active): the expander skips the rest, as `isGearActive` does.
   Future<Set<String>> _activeIdsAmong(Set<String> ids) async {
     if (ids.isEmpty) return const {};
     final rows =
@@ -9281,6 +9281,7 @@ class DiveRepository {
                     EquipmentStatus.sold.name,
                     EquipmentStatus.lost.name,
                     EquipmentStatus.wanted.name,
+                    EquipmentStatus.notOwned.name,
                   ]),
             ))
             .get();

@@ -16,7 +16,8 @@ List<EquipmentItem> usableSetItems(
 /// The set members [diverId] gets when a set is applied, from items already
 /// in hand: every member except one another profile owns that is not in
 /// [visibleIds] (issue #2046). Ownerless items apply as they always have.
-/// A member on the wishlist (#2025) is never applied either. The same rule
+/// A member that is not the diver's gear, wanted (#2025) or not owned
+/// (#3326), is never applied either. The same rule
 /// as `EquipmentRepository.usableSetMemberIds`, for callers that already
 /// hold the visible list.
 List<EquipmentItem> setItemsUsableBy(
@@ -25,7 +26,7 @@ List<EquipmentItem> setItemsUsableBy(
   required Set<String> visibleIds,
 }) => [
   for (final item in items)
-    if (!item.isWanted &&
+    if (!item.isOutsideKit &&
         isSetMemberUsableBy(
           ownerId: item.diverId,
           diverId: diverId,

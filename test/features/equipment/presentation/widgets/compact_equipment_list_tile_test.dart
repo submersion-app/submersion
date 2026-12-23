@@ -4,7 +4,9 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/providers/condition_badge_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/compact_equipment_list_tile.dart';
@@ -39,6 +41,7 @@ void main() {
     bool isSelected = false,
     List<Diver>? divers,
     String? activeDiverId,
+    ConditionBadge? finding,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 600);
@@ -51,6 +54,10 @@ void main() {
             (ref) async => ComponentsIndex.empty,
           ),
           activeEquipmentProvider.overrideWith((ref) async => [item]),
+          if (finding != null)
+            conditionBadgeProvider.overrideWith(
+              (ref) async => {item.id: finding},
+            ),
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           if (divers != null)
             allDiversProvider.overrideWith((ref) async => divers),
@@ -115,6 +122,22 @@ void main() {
     final badge = tester.getRect(find.text('Retired'));
     expect(badge.left, greaterThan(detail.right));
     expect(badge.center.dy, inInclusiveRange(detail.top, detail.bottom));
+  });
+
+  testWidgets('gear not owned says so, over any finding left on it', (
+    tester,
+  ) async {
+    // Global search shows its gear on this card (#3326). A finding from
+    // when the item was thought owned must not take the badge.
+    await pump(
+      tester,
+      retired.copyWith(status: EquipmentStatus.notOwned, isActive: false),
+      finding: (
+        severity: ConditionSeverity.significant,
+        rule: ConditionRuleId.values.first,
+      ),
+    );
+    expect(find.text('Not owned'), findsOneWidget);
   });
 
   testWidgets('reads as one node with every line in it', (tester) async {

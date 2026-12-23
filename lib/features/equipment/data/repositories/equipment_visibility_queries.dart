@@ -17,8 +17,8 @@ class EquipmentVisibilityQueries {
   static const int _chunk = 450;
 
   /// The members of a set, in [ids] order, that applying it gives
-  /// [diverId]'s dive ([isSetMemberUsableBy]), less any member on the
-  /// wishlist (#2025). Missing rows apply as they always have.
+  /// [diverId]'s dive ([isSetMemberUsableBy]), less any member that
+  /// is not the diver's gear (#2025, #3326). Missing rows apply as they always have.
   Future<List<String>> usableSetMemberIds(
     List<String> ids,
     String diverId,
@@ -43,14 +43,18 @@ class EquipmentVisibilityQueries {
       for (final r in rows) {
         // Gear on the wishlist is not owned yet (#2025), so applying a set
         // never puts it on a dive, even if a member was later set to Wanted.
-        final wanted =
-            r.read(_db.equipment.status) == EquipmentStatus.wanted.name;
+        // A set is the diver's own kit, so gear they do not own (#3326) is
+        // skipped too.
+        final status = r.read(_db.equipment.status);
+        final outsideKit =
+            status == EquipmentStatus.wanted.name ||
+            status == EquipmentStatus.notOwned.name;
         final usable = isSetMemberUsableBy(
           ownerId: r.read(_db.equipment.diverId),
           diverId: diverId,
           sharedWithDiver: r.read(shared) ?? false,
         );
-        if (wanted || !usable) hidden.add(r.read(_db.equipment.id)!);
+        if (outsideKit || !usable) hidden.add(r.read(_db.equipment.id)!);
       }
     }
     return [

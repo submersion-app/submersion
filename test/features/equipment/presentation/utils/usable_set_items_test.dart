@@ -41,20 +41,22 @@ void main() {
     expect(kept.map((i) => i.id), ['mine', 'legacy', 'shared']);
   });
 
-  test('setItemsUsableBy drops a member on the wishlist (#2025)', () {
-    const wish = EquipmentItem(
-      id: 'wish',
-      diverId: 'me',
-      name: 'wish',
-      type: EquipmentType.bcd,
-      status: EquipmentStatus.wanted,
-      isActive: false,
-    );
-    final kept = setItemsUsableBy(
-      [item('a'), wish],
-      diverId: 'me',
-      visibleIds: {'a', 'wish'},
-    );
-    expect(kept.map((i) => i.id), ['a']);
-  });
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+    test('setItemsUsableBy drops a ${status.name} member (#2025, #3326)', () {
+      final outside = EquipmentItem(
+        id: 'outside',
+        diverId: 'me',
+        name: 'outside',
+        type: EquipmentType.bcd,
+        status: status,
+        isActive: false,
+      );
+      final kept = setItemsUsableBy(
+        [item('a'), outside],
+        diverId: 'me',
+        visibleIds: {'a', 'outside'},
+      );
+      expect(kept.map((i) => i.id), ['a']);
+    });
+  }
 }

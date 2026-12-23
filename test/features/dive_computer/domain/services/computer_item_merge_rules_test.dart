@@ -212,6 +212,19 @@ void main() {
       );
     });
 
+    test('an item not owned needs a registration behind it (#3326)', () {
+      for (final registered in [false, true]) {
+        expect(
+          computerItemQualifies(
+            item: computer.copyWith(status: EquipmentStatus.notOwned),
+            hasRegistration: registered,
+            activeDiverId: 'me',
+          ),
+          registered,
+        );
+      }
+    });
+
     test('a Wanted item added by hand does not', () {
       expect(
         computerItemQualifies(

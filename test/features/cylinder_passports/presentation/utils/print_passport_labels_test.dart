@@ -214,12 +214,14 @@ void main() {
     expect(labels!.single.specLine, '${rated.round()} cuft, 3002 psi');
   });
 
-  testWidgets('a selection of only wanted gear exports nothing', (
-    tester,
-  ) async {
-    await tester.runAsync(() => seed('wish', 'regulator', status: 'wanted'));
-    expect(await printVia(tester, ['wish']), isNull);
-  });
+  for (final status in ['wanted', 'notOwned']) {
+    testWidgets('a selection of only $status gear exports nothing', (
+      tester,
+    ) async {
+      await tester.runAsync(() => seed('wish', 'regulator', status: status));
+      expect(await printVia(tester, ['wish']), isNull);
+    });
+  }
 
   testWidgets('labels follow the selection order', (tester) async {
     await tester.runAsync(() => seed('spare', 'tank', serial: 'S9'));

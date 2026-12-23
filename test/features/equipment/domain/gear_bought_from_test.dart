@@ -36,6 +36,7 @@ void main() {
       status: EquipmentStatus.sold,
     ),
     item('wish', buddy: 'b1', status: EquipmentStatus.wanted),
+    item('rent', buddy: 'b1', status: EquipmentStatus.notOwned),
   ];
 
   test('newest purchase first, undated last by name', () {
@@ -48,11 +49,10 @@ void main() {
     ]);
   });
 
-  test('a wishlist item is not bought yet', () {
-    expect(
-      gearBoughtFrom(items, buddyId: 'b1').map((i) => i.id),
-      isNot(contains('wish')),
-    );
+  test('gear wanted or only used was not bought', () {
+    final ids = gearBoughtFrom(items, buddyId: 'b1').map((i) => i.id);
+    expect(ids, isNot(contains('wish')));
+    expect(ids, isNot(contains('rent')));
   });
 
   test('a dive centre lists what was bought there', () {

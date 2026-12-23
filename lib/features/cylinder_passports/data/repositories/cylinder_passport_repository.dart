@@ -163,13 +163,14 @@ class CylinderPassportRepository {
   static EquipmentType _typeOf(String name) =>
       EquipmentType.values.asNameMap()[name] ?? EquipmentType.other;
 
-  /// In service: active and neither retired, sold nor wanted (#2025), as
-  /// EquipmentItem.isFitted defines it.
+  /// In service: active and neither retired, sold, wanted (#2025) nor not
+  /// owned (#3326), as EquipmentItem.isFitted defines it.
   static bool _isFitted(EquipmentData row) =>
       row.isActive &&
       row.status != EquipmentStatus.retired.name &&
       row.status != EquipmentStatus.sold.name &&
-      row.status != EquipmentStatus.wanted.name;
+      row.status != EquipmentStatus.wanted.name &&
+      row.status != EquipmentStatus.notOwned.name;
 
   /// The item still in service, other than [exceptEquipmentId], that holds
   /// [passportId] for [diverId]: what [assignPassportId] refuses on, read

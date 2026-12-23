@@ -160,26 +160,28 @@ void main() {
     );
   });
 
-  test('a gear item whose equipment is on the wishlist reads and ticks as a '
-      'plain item, packing nothing', () async {
-    final drysuit = await gear(
-      'Drysuit',
-      type: EquipmentType.drysuit,
-      status: EquipmentStatus.wanted,
-    );
-    final planned = await repository.createItem(
-      item(drysuit.name, equipmentId: drysuit.id),
-    );
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+    test('a gear item whose equipment is ${status.name} reads and ticks as a '
+        'plain item, packing nothing', () async {
+      final drysuit = await gear(
+        'Drysuit',
+        type: EquipmentType.drysuit,
+        status: status,
+      );
+      final planned = await repository.createItem(
+        item(drysuit.name, equipmentId: drysuit.id),
+      );
 
-    await repository.toggleDone(planned.id, isDone: true);
-    expect(await packs.equipmentIdsForTrip(testTrip.id), isEmpty);
-    final read = (await repository.getByChecklistId(testChecklist.id)).single;
-    expect(read.equipmentId, isNull);
-    expect(read.isDone, isTrue);
-    expect(await repository.getProgressForTrips([testTrip.id]), {
-      testTrip.id: (done: 1, total: 1),
+      await repository.toggleDone(planned.id, isDone: true);
+      expect(await packs.equipmentIdsForTrip(testTrip.id), isEmpty);
+      final read = (await repository.getByChecklistId(testChecklist.id)).single;
+      expect(read.equipmentId, isNull);
+      expect(read.isDone, isTrue);
+      expect(await repository.getProgressForTrips([testTrip.id]), {
+        testTrip.id: (done: 1, total: 1),
+      });
     });
-  });
+  }
 
   test('gear the trip diver cannot use reads as a plain item until it is '
       'shared with them', () async {
