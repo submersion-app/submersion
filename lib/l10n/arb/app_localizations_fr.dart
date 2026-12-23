@@ -45019,7 +45019,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString problèmes corrigés',
-      one: '1 problème corrigé',
+      one: '$countString problème corrigé',
       zero: 'Rien à corriger',
     );
     return '$_temp0';

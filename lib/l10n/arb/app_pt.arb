@@ -12393,7 +12393,7 @@
   "settings_repairDatabase_backupSaved": "Salvo",
   "settings_repairDatabase_failed": "Não concluído",
   "settings_repairDatabase_failedPartly": "Não concluído. {fixed}",
-  "settings_repairDatabase_fixed": "{count, plural, =0{Nada a corrigir} =1{1 problema corrigido} other{{count} problemas corrigidos}}",
+  "settings_repairDatabase_fixed": "{count, plural, =0{Nada a corrigir} =1{{count} problema corrigido} other{{count} problemas corrigidos}}",
   "settings_repairDatabase_resultClean": "Nenhum problema encontrado.",
   "settings_repairDatabase_resultRepaired": "Seu banco de dados foi reparado.",
   "settings_repairDatabase_resultPartly": "Alguns reparos não puderam ser concluídos. Você pode tentar novamente.",

@@ -44884,7 +44884,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countString problemas corrigidos',
-      one: '1 problema corrigido',
+      one: '$countString problema corrigido',
       zero: 'Nada a corrigir',
     );
     return '$_temp0';
