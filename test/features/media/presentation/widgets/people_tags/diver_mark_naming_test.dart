@@ -10,7 +10,9 @@ import 'package:submersion/features/media/presentation/pages/media_viewer_page.d
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
+import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
@@ -58,7 +60,10 @@ void main() {
   final dot = find.byKey(const ValueKey('photo_diver_dot_0'));
 
   /// Opens the viewer on `p1` with one found diver, unlocked.
-  Future<void> openUnlocked(WidgetTester tester) async {
+  Future<void> openUnlocked(
+    WidgetTester tester, {
+    LabelMode mode = LabelMode.names,
+  }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(1200, 900);
     addTearDown(tester.view.reset);
@@ -69,6 +74,9 @@ void main() {
           MediaViewerPage(mediaList: [shown], initialMediaId: shown.id),
           overrides: [
             diverMarksProvider('p1').overrideWith((ref) async => const [_mark]),
+            labelModeNotifierProvider.overrideWith(
+              (ref) => LabelModeNotifier.unstored(mode),
+            ),
           ],
         ),
       );
@@ -178,5 +186,22 @@ void main() {
     final people = controller(tester).session!.working.people;
     expect(people, hasLength(1));
     expect(people.single.tag.box!.x, closeTo(0.4, 1e-9));
+  });
+
+  testWidgets('with animal labels off a named diver keeps its box', (
+    tester,
+  ) async {
+    // Named on the diver's own box: with labels on it would be a pill.
+    await tester.runAsync(
+      () => MediaPeopleRepository().addTag(
+        mediaId: 'p1',
+        buddyId: 'alex',
+        box: const FaceBox(x: 0.4, y: 0.25, width: 0.2, height: 0.5),
+      ),
+    );
+    await openUnlocked(tester, mode: LabelMode.off);
+
+    expect(find.byType(TrackPill), findsNothing);
+    expect(find.byType(FaceBoxFrame), findsOneWidget);
   });
 }

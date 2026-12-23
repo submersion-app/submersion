@@ -378,7 +378,14 @@ class _PhotoItemState extends ConsumerState<_PhotoItem> {
             visible: widget.showBoxes,
             // A tag naming a diver the app found is drawn as that diver's
             // name pill instead (issue #5887).
-            hiddenTagIds: diverDetectionEnabled && !widget.hideIdentifications
+            hiddenTagIds:
+                diverNamesDrawn(
+                  ref,
+                  layerBuilt:
+                      widget.isCurrent &&
+                      !widget.hideIdentifications &&
+                      imageSize != null,
+                )
                 ? {
                     for (final n in namedDiverMarksShown(
                       ref,

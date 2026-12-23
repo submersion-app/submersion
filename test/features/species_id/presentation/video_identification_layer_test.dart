@@ -34,6 +34,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
 import 'package:submersion/features/species_id/domain/entities/diver_track.dart';
 
+import '../data/media_identification_service_fixtures.dart';
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
@@ -148,6 +149,9 @@ void main() {
           videoDiverTracksProvider(
             'v1',
           ).overrideWith((ref) async => diverTracks),
+          installedSpeciesPackProvider.overrideWith(
+            (ref) async => pack(people: true).pack,
+          ),
           mediaTagChipsProvider('v1').overrideWith(
             (ref) =>
                 tagsLoading ? Completer<List<SpeciesTagChip>>().future : chips,

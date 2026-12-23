@@ -14,12 +14,16 @@ import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/track_sample.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_diver_layer.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/face_box_layer.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
+import '../data/media_identification_service_fixtures.dart';
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
@@ -84,6 +88,7 @@ void main() {
     List<MediaPersonChip> chips = const [],
     List<DiverDismissal> dismissals = const [],
     int ms = 1000,
+    bool diverModel = true,
   }) async {
     playback = ValueNotifier(_at(ms));
     addTearDown(playback.dispose);
@@ -102,6 +107,9 @@ void main() {
           mediaPeopleChipsProvider('v1').overrideWith((ref) async => chips),
           labelModeNotifierProvider.overrideWith(
             (ref) => LabelModeNotifier.unstored(LabelMode.names),
+          ),
+          installedSpeciesPackProvider.overrideWith(
+            (ref) async => pack(people: true, peopleModel: diverModel).pack,
           ),
         ],
         child: Align(
@@ -124,8 +132,10 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
-    await tester.pump();
+    // The tracks, dismissals, tags and installed pack load in turn.
+    for (var i = 0; i < 4; i++) {
+      await tester.pump();
+    }
   }
 
   MediaPersonChip chip(String name, {required double x, required int atMs}) =>
@@ -240,4 +250,52 @@ void main() {
       });
     }
   }
+
+  testWidgets('with no diver model installed no dots show', (tester) async {
+    await pump(tester, diverModel: false);
+
+    expect(dot('a'), findsNothing);
+  });
+
+  group('diverNamesDrawn', () {
+    Future<bool> drawn(
+      WidgetTester tester, {
+      LabelMode mode = LabelMode.names,
+      bool layerBuilt = true,
+    }) async {
+      late bool result;
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...overrides,
+            labelModeNotifierProvider.overrideWith(
+              (ref) => LabelModeNotifier.unstored(mode),
+            ),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) {
+              result = diverNamesDrawn(ref, layerBuilt: layerBuilt);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      return result;
+    }
+
+    testWidgets('names are drawn with labels on and the layer built', (
+      tester,
+    ) async {
+      expect(await drawn(tester), isTrue);
+    });
+
+    testWidgets('not with animal labels off', (tester) async {
+      expect(await drawn(tester, mode: LabelMode.off), isFalse);
+    });
+
+    testWidgets('not where the diver layer is not built', (tester) async {
+      expect(await drawn(tester, layerBuilt: false), isFalse);
+    });
+  });
 }

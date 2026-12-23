@@ -7,6 +7,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/face_box_layer.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/people_tag_editor.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/people_tag_viewer_mixin.dart';
+import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
 
 /// People tags over a playing or paused video (issue #1745). Outside tag
@@ -18,12 +19,18 @@ class VideoPeopleLayer extends StatelessWidget {
   final PeopleTagSession people;
   final bool showOverlay;
 
+  /// Whether the diver layer is built over this video (the page on screen,
+  /// labels not hidden): a tag naming a diver gives way to its pill only
+  /// then (issue #5887).
+  final bool diverLayerBuilt;
+
   const VideoPeopleLayer({
     super.key,
     required this.controller,
     required this.item,
     required this.people,
     required this.showOverlay,
+    this.diverLayerBuilt = false,
   });
 
   @override
@@ -41,11 +48,9 @@ class VideoPeopleLayer extends StatelessWidget {
               imageSize: value.size,
               visible: showOverlay && !value.isPlaying,
               showAt: value.position,
-              hiddenTagIds: videoDiversShown(
-                ref,
-                item.id,
-                people.sitting,
-              ).namingTagIds,
+              hiddenTagIds: diverNamesDrawn(ref, layerBuilt: diverLayerBuilt)
+                  ? videoDiversShown(ref, item.id, people.sitting).namingTagIds
+                  : const {},
             ),
           );
         }

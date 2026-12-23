@@ -65,6 +65,10 @@ VideoDiversShown videoDiversShown(
   EditSession<PhotoRecord>? sitting,
 ) {
   if (!diverDetectionEnabled) return const VideoDiversShown();
+  // With no diver model installed (the pack removed or replaced), stored
+  // tracks are not shown either.
+  final installed = ref.watch(installedSpeciesPackProvider).value;
+  if (installed?.peopleDetectorPath == null) return const VideoDiversShown();
   final tracks = ref.watch(videoDiverTracksProvider(mediaId)).value ?? const [];
   if (tracks.isEmpty) return const VideoDiversShown();
   final chips = peopleChipsShown(ref, mediaId, sitting);

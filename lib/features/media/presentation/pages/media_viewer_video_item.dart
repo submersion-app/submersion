@@ -474,6 +474,10 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
             item: widget.item,
             people: widget.people,
             showOverlay: widget.showOverlay,
+            diverLayerBuilt:
+                marineLifeLabelsShown &&
+                widget.isCurrent &&
+                !widget.hideIdentifications,
           ),
 
           // Name pills and dots on the fish (issue #4675). Out of tag mode

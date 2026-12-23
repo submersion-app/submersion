@@ -1,3 +1,6 @@
+import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
@@ -97,3 +100,14 @@ List<({DetectedBox mark, MediaPersonChip chip})> namedDiverMarksShown(
       (mark: marks[m], chip: chips[t]),
   ];
 }
+
+/// Whether the viewer draws named divers as name pills here (issue #5887):
+/// the diver layer is built ([layerBuilt]: the page on screen, not hidden),
+/// animal labels are shown and not turned off, and diver finding is on. A
+/// people tag's box gives way to a pill only then; otherwise the box stays,
+/// so a name never goes out of sight.
+bool diverNamesDrawn(WidgetRef ref, {required bool layerBuilt}) =>
+    layerBuilt &&
+    marineLifeLabelsShown &&
+    diverDetectionEnabled &&
+    ref.watch(labelModeNotifierProvider) != LabelMode.off;
