@@ -1,5 +1,7 @@
 import AppIntents
 import Flutter
+import flutter_secure_storage_darwin
+import shared_preferences_foundation
 
 /// A question the Dart side answers. The raw values are
 /// `VoiceQuestion.wireName` in Dart.
@@ -42,8 +44,9 @@ final class VoiceActionRunner {
   private let timeout: TimeInterval
   private var previous: Task<String, Error>?
 
-  /// Dart gives up after 10 seconds and says so, so this waits a little longer.
-  init(timeout: TimeInterval = 12, start: @escaping Start) {
+  /// Dart gives up after 10 seconds and says so, but counts only from when it
+  /// runs. The rest is for starting the engine, which is slow on a busy phone.
+  init(timeout: TimeInterval = 20, start: @escaping Start) {
     self.timeout = timeout
     self.start = start
   }
@@ -76,6 +79,10 @@ final class VoiceActionRunner {
 
 /// Runs `voiceActionMain` in an engine of its own. The app may be closed, and
 /// when it is open its engine is left alone.
+///
+/// Only the plugins that reading the logbook needs are registered. Several of
+/// the others keep static state, which would be taken from the open app and
+/// left pointing at this engine after it is gone.
 @MainActor
 private func startVoiceActionEngine(
   _ question: VoiceQuestion, onAnswer: @escaping (Any?) -> Void
@@ -86,7 +93,12 @@ private func startVoiceActionEngine(
     libraryURI: "package:submersion/features/voice_actions/voice_entry_point.dart",
     initialRoute: nil,
     entrypointArgs: [question.rawValue])
-  GeneratedPluginRegistrant.register(with: engine)
+  if let registrar = engine.registrar(forPlugin: "SharedPreferencesPlugin") {
+    SharedPreferencesPlugin.register(with: registrar)
+  }
+  if let registrar = engine.registrar(forPlugin: "FlutterSecureStorageDarwinPlugin") {
+    FlutterSecureStorageDarwinPlugin.register(with: registrar)
+  }
   FlutterMethodChannel(
     name: "app.submersion/voice_actions", binaryMessenger: engine.binaryMessenger
   ).setMethodCallHandler { call, result in

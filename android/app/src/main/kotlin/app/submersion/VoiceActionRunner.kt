@@ -3,10 +3,14 @@ package app.submersion
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import com.github.dart_lang.jni.JniPlugin
+import com.github.dart_lang.jni_flutter.JniFlutterPlugin
+import com.it_nomads.fluttersecurestorage.FlutterSecureStoragePlugin
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.dart.DartExecutor
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugins.sharedpreferences.SharedPreferencesPlugin
 
 /** The sentence in what Dart sent, or null when there is none. */
 internal fun voiceAnswerText(arguments: Any?): String? =
@@ -73,8 +77,12 @@ internal class VoiceActionRunner(
     }
 
     companion object {
-        /** Dart gives up after 10 seconds and says so, so wait a bit longer. */
-        private const val TIMEOUT_MS = 12_000L
+        /**
+         * Dart gives up after 10 seconds and says so, but counts only from
+         * when it runs. The rest is for starting the engine, which is slow on
+         * a busy phone.
+         */
+        private const val TIMEOUT_MS = 20_000L
 
         private var shared: VoiceActionRunner? = null
 
@@ -92,12 +100,21 @@ internal class VoiceActionRunner(
 /**
  * Runs `voiceActionMain` in an engine of its own. The app may be closed, and
  * when it is open its engine is left alone.
+ *
+ * Only the plugins that reading the logbook needs are registered. Several of
+ * the others keep static state, which would be taken from the open app and
+ * left pointing at this engine after it is gone.
  */
 private fun startEngine(context: Context, argument: String, onAnswer: (Any?) -> Unit): () -> Unit {
     val loader = FlutterInjector.instance().flutterLoader()
     loader.startInitialization(context)
     loader.ensureInitializationComplete(context, null)
-    val engine = FlutterEngine(context)
+    val engine = FlutterEngine(context, null, false)
+    engine.plugins.add(SharedPreferencesPlugin())
+    engine.plugins.add(FlutterSecureStoragePlugin())
+    // These two are how path_provider finds the app's folders.
+    engine.plugins.add(JniPlugin())
+    engine.plugins.add(JniFlutterPlugin())
     MethodChannel(engine.dartExecutor.binaryMessenger, "app.submersion/voice_actions")
         .setMethodCallHandler { call, result ->
             result.success(null)

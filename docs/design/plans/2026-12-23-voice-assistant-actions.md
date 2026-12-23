@@ -328,7 +328,7 @@ func voiceAnswerText(from arguments: Any?) -> String?
   `authenticationPolicy = .requiresAuthentication`. The runner makes a
   `FlutterEngine` with `allowHeadlessExecution`, passes the wire name as the
   entry point argument, registers plugins, and destroys the engine after the
-  answer or after 12 seconds. A second question waits for the first.
+  answer or after 20 seconds. A second question waits for the first.
   `VoiceActionError` has a localized message: "Submersion didn't answer. Open
   the app and try again."
 - [ ] **Step 4:** Phrases, English: "Show my last dive in", "Open my last dive
@@ -361,7 +361,7 @@ func voiceAnswerText(from arguments: Any?) -> String?
 - [ ] **Step 2:** Implement. The service refuses with the `locked` sentence while
   `KeyguardManager.isDeviceLocked`, by asking Dart with the argument
   `device_locked`, which answers `locked` before any check. An unknown function
-  returns `ERROR_FUNCTION_NOT_FOUND`; no answer in 12 seconds returns
+  returns `ERROR_FUNCTION_NOT_FOUND`; no answer in 20 seconds returns
   `ERROR_APP_UNKNOWN_ERROR`; a cancelled request destroys the engine. One
   question at a time. `showLastDive` returns an immutable `PendingIntent` for
   `MainActivity` with the link, in the response extras under

@@ -28,6 +28,17 @@ void main() {
     expect(source, contains('"$lastDiveLink"'));
   }
 
+  // Dart's own 10 seconds and one for closing start only once the engine runs.
+  test('both phones leave time for the engine to start', () {
+    final swift = read(['ios', 'Runner', 'VoiceActionRunner.swift']);
+    final kotlin = read([
+      ...['android', 'app', 'src', 'main', 'kotlin', 'app', 'submersion'],
+      'VoiceActionRunner.kt',
+    ]);
+    expect(swift, contains('timeout: TimeInterval = 20,'));
+    expect(kotlin, contains('TIMEOUT_MS = 20_000L'));
+  });
+
   group('iOS', () {
     String swift(String name) => read(['ios', 'Runner', '$name.swift']);
     Map<String, Map<String, dynamic>> catalog(String name) {
@@ -67,6 +78,15 @@ void main() {
           ))
         match[1]!: match[2]!,
     };
+
+    // A plugin's static state is shared with the open app's engine, and would
+    // be left pointing at an engine that is gone.
+    test('starts with the plugins that reading needs, not all of them', () {
+      final runner = swift('VoiceActionRunner');
+      expect(runner, isNot(contains('GeneratedPluginRegistrant')));
+      expect(runner, contains('SharedPreferencesPlugin.register('));
+      expect(runner, contains('FlutterSecureStorageDarwinPlugin.register('));
+    });
 
     test('every phrase is translated and names the app', () {
       final phrases = RegExp(r'"([^"\n]* \\\(\.applicationName\))"')
@@ -146,6 +166,20 @@ void main() {
     test('uses the Dart names', () {
       expectSharedNames(service + kotlin('VoiceActionRunner'));
       expect(service, contains('"$deviceLockedArgument"'));
+    });
+
+    test('starts with the plugins that reading needs, not all of them', () {
+      final runner = kotlin('VoiceActionRunner');
+      // The last argument is automaticallyRegisterPlugins.
+      expect(runner, contains('FlutterEngine(context, null, false)'));
+      for (final plugin in [
+        'SharedPreferencesPlugin()',
+        'FlutterSecureStoragePlugin()',
+        'JniPlugin()',
+        'JniFlutterPlugin()',
+      ]) {
+        expect(runner, contains('.add($plugin)'));
+      }
     });
 
     test('describes each function the service handles', () {

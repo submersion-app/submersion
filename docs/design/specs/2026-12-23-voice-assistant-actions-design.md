@@ -190,8 +190,9 @@ could open it too. It is not added to Android's manifest as a public link.
 - Three App Intents and one `AppShortcutsProvider`, in the Runner target,
   available from iOS 16. The app still installs on iOS 15, without them.
 - The two questions run without opening the app: a `FlutterEngine` with no
-  screen, plugins registered, the background entry point, then the engine is
-  destroyed. One question at a time; a second waits for the first.
+  screen, the storage plugins registered, the background entry point, then the
+  engine is destroyed. One question at a time; a second waits for the first.
+  The other plugins stay out: some keep static state that the open app needs.
 - "Show" opens the app.
 - Phrases contain the app's name, as Apple requires, with two or three wordings
   each. Titles and phrases are translated for the languages Siri supports among
