@@ -1367,15 +1367,22 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
       for (final id in result.mergedOrReplacedDiveIds)
         if (!created.contains(id)) id,
     };
-    final owners = merged.isEmpty
-        ? const <String, String>{}
-        : await _tagRepository!.getDiveOwners(merged);
+    final owners = await _ownersOfMergedDives(merged);
+    // A dive with no owner goes under the active profile; one that no longer
+    // exists has no entry and is left out, as no tag can link to it.
     String? ownerOf(String diveId) => owners[diveId] ?? _diverId;
+    final existingMerged = [
+      for (final id in merged)
+        if (owners.containsKey(id)) id,
+    ];
     final divesByDiver = <String?, List<String>>{
-      for (final diverId in {...createdByDiver.keys, ...merged.map(ownerOf)})
+      for (final diverId in {
+        ...createdByDiver.keys,
+        ...existingMerged.map(ownerOf),
+      })
         diverId: [
           ...?createdByDiver[diverId],
-          for (final id in merged)
+          for (final id in existingMerged)
             if (ownerOf(id) == diverId) id,
         ],
     };
@@ -1413,6 +1420,24 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         done++;
         if (mounted) state = state.copyWith(importCurrent: done);
       }
+    }
+  }
+
+  /// The owner of each merged dive that still exists, or none when the lookup
+  /// fails: the created dives are still tagged then, as they were before
+  /// merged dives took tags (issue #5731), and only the merged ones miss out.
+  Future<Map<String, String?>> _ownersOfMergedDives(Set<String> merged) async {
+    if (merged.isEmpty) return const {};
+    try {
+      return await _tagRepository!.getDiveOwners(merged);
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not read the owners of ${merged.length} merged dives; '
+        'tagging only the dives this import created',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return const {};
     }
   }
 

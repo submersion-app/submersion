@@ -1817,7 +1817,7 @@ void main() {
           when(mockTagRepo.addTagToDive(any, any)).thenAnswer((_) async {});
         }
 
-        void stubOwners(Map<String, String> owners) {
+        void stubOwners(Map<String, String?> owners) {
           when(mockTagRepo.getDiveOwners(any)).thenAnswer((_) async => owners);
         }
 
@@ -1910,13 +1910,56 @@ void main() {
               mergedOrReplacedDiveIds: ['merged-1'],
             ),
           );
-          stubOwners(const {});
+          stubOwners({'merged-1': null});
 
           await notifier.performImport();
 
           verify(
             mockTagRepo.addTagToDive('merged-1', 'tag-existing'),
           ).called(1);
+        });
+
+        test('skips a merged dive that no longer exists', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 1},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              importedDiveIds: ['dive-1'],
+              mergedOrReplacedDiveIds: ['gone'],
+            ),
+          );
+          stubOwners(const {});
+          stubVacation('diver-1', 'tag-new');
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('dive-1', 'tag-new')).called(1);
+          verifyNever(mockTagRepo.addTagToDive('gone', any));
+        });
+
+        test('still tags the created dives when the owner lookup '
+            'fails', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 1},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              importedDiveIds: ['dive-1'],
+              mergedOrReplacedDiveIds: ['merged-1'],
+            ),
+          );
+          when(
+            mockTagRepo.getDiveOwners(any),
+          ).thenThrow(StateError('database is locked'));
+          stubVacation('diver-1', 'tag-new');
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('dive-1', 'tag-new')).called(1);
+          verifyNever(mockTagRepo.addTagToDive('merged-1', any));
         });
 
         test('tags a dive in both lists once', () async {

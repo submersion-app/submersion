@@ -482,5 +482,23 @@ void main() {
     test('returns an empty map for no ids', () async {
       expect(await repository.getDiveOwners(const []), isEmpty);
     });
+
+    test('keeps a dive that has no owner, with a null owner', () async {
+      await insertTestDive(id: 'd1');
+
+      final owners = await repository.getDiveOwners(['d1']);
+
+      expect(owners, {'d1': null});
+    });
+
+    test('reads more ids than one statement can bind', () async {
+      await insertTestDive(id: 'd1', diverId: 'diver-1');
+      // Past SQLite's 32,766 bound-variable ceiling, so one IN (...) fails.
+      final ids = ['d1', for (var i = 0; i < 33000; i++) 'missing-$i'];
+
+      final owners = await repository.getDiveOwners(ids);
+
+      expect(owners, {'d1': 'diver-1'});
+    });
   });
 }

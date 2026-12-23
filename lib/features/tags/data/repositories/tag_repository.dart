@@ -662,24 +662,33 @@ class TagRepository {
     }
   }
 
+  /// Bound variables per owner lookup, well under SQLite's 32,766 ceiling,
+  /// as in existing_row_ids.dart.
+  static const _ownerLookupChunk = 900;
+
   /// The profile that owns each of [diveIds], keyed by dive id.
   ///
   /// Tags belong to one profile, so an import tagging dives it did not create
   /// (one it merged a download into, issue #5731) reads their owners here to
-  /// pick each profile's own tag. A dive that does not exist, or has no
-  /// owner, is left out of the map.
-  Future<Map<String, String>> getDiveOwners(Iterable<String> diveIds) async {
-    final ids = diveIds.toSet();
+  /// pick each profile's own tag. Every dive that exists has an entry, with a
+  /// null owner when it has none; a dive that does not exist has no entry.
+  /// The ids are read in chunks, since one import can merge thousands.
+  Future<Map<String, String?>> getDiveOwners(Iterable<String> diveIds) async {
+    final ids = diveIds.toSet().toList();
     if (ids.isEmpty) return const {};
     try {
-      final rows =
-          await (_db.selectOnly(_db.dives)
+      final rows = [
+        for (var start = 0; start < ids.length; start += _ownerLookupChunk)
+          ...await (_db.selectOnly(_db.dives)
                 ..addColumns([_db.dives.id, _db.dives.diverId])
-                ..where(_db.dives.id.isIn(ids)))
-              .get();
+                ..where(
+                  _db.dives.id.isIn(ids.skip(start).take(_ownerLookupChunk)),
+                ))
+              .get(),
+      ];
       return {
         for (final row in rows)
-          row.read(_db.dives.id)!: ?row.read(_db.dives.diverId),
+          row.read(_db.dives.id)!: row.read(_db.dives.diverId),
       };
     } catch (e, stackTrace) {
       _log.error(
