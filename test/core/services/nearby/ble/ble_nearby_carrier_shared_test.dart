@@ -17,6 +17,18 @@ class _Central extends FakeAppleCentral {
   /// The next subscription fails, as a dial that gets halfway does.
   bool failSubscribe = false;
 
+  /// The device does not host the Submersion service.
+  bool hostsNothing = false;
+
+  @override
+  Future<List<BleService>> discoverServices(
+    String deviceId,
+    bool withDescriptors, {
+    DiscoverServicesPlatformConfig? platformConfig,
+  }) async => hostsNothing
+      ? const []
+      : await super.discoverServices(deviceId, withDescriptors);
+
   @override
   Future<void> connect(
     String deviceId, {
@@ -154,6 +166,18 @@ void main() {
       await dialled.close();
       expect(of('disconnect'), ['disconnect $peer']);
       expect(of('unsubscribe'), isEmpty);
+    });
+
+    test('is made once when the device turns out not to have the '
+        'service', () async {
+      central.hostsNothing = true;
+      await expectLater(
+        carrier.connect(peer),
+        throwsA(isA<NearbyConnectFailed>()),
+      );
+      expect(of('disconnect'), ['disconnect $peer']);
+      await pumpEventQueue();
+      expect(peripheral.advertising, isTrue);
     });
 
     test('is not held back by a link to another device', () async {

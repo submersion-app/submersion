@@ -196,6 +196,24 @@ void main() {
     expect(fake.characteristicCount, 3);
   });
 
+  test('removing a service withdraws that one and no other', () async {
+    final fake = await FakeBluez.start();
+    final platform = await hosting(fake);
+    await platform.removeService(nearbyInboxUuid);
+    expect(fake.serviceCount, 1);
+
+    await platform.removeService(nearbyServiceUuid);
+    expect(fake.application, isNull);
+    expect(await platform.getServices(), isEmpty);
+    await expectLater(
+      platform.updateCharacteristicValue(
+        characteristicId: nearbyDoorbellUuid,
+        value: Uint8List(1),
+      ),
+      throwsStateError,
+    );
+  });
+
   test('requests reach the carrier\'s handlers, and a new MTU is reported '
       'once', () async {
     final fake = await FakeBluez.start();

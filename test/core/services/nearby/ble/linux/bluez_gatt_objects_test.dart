@@ -248,6 +248,43 @@ void main() {
     );
   });
 
+  test('every object gives its properties one interface at a time, and '
+      'nothing for an interface it does not have', () async {
+    final ad = BluezAdvertisementObject(serviceUuids: [nearbyServiceUuid]);
+    for (final object in [...app.objects.skip(1), ad]) {
+      final MapEntry(key: interface, value: properties) =
+          object.interfacesAndProperties.entries.single;
+      Future<Map<String, DBusValue>> ask(String interface) async =>
+          (await object.getAllProperties(
+            interface,
+          )).returnValues.single.asStringVariantDict();
+      expect(await ask(interface), properties);
+      expect(await ask('org.bluez.Other1'), isEmpty);
+    }
+
+    for (final (interface, name) in const [
+      ('org.bluez.LEAdvertisement1', 'Timeout'),
+      ('org.bluez.Other1', 'Type'),
+    ]) {
+      expect(
+        await ad.getProperty(interface, name),
+        isA<DBusMethodErrorResponse>(),
+      );
+    }
+    for (final object in [app.objects.last, ad]) {
+      expect(
+        await object.handleMethodCall(
+          const DBusMethodCall(
+            sender: ':1.1',
+            interface: 'org.bluez.Other1',
+            name: 'Release',
+          ),
+        ),
+        isA<DBusMethodErrorResponse>(),
+      );
+    }
+  });
+
   test('the advertisement can be found by a scanning BlueZ, and names '
       'nobody', () async {
     final ad = BluezAdvertisementObject(serviceUuids: [nearbyServiceUuid]);
