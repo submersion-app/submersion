@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/providers/await_future.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
@@ -531,6 +532,132 @@ void main() {
       expect(inputs.last, fresh.last);
     });
   }
+
+  /// Gives 'first' a second computer, whose samples run a metre deeper.
+  Future<void> addSecondComputer() async {
+    final now = DateTime.utc(2026, 6);
+    await db
+        .into(db.diveComputers)
+        .insert(
+          DiveComputersCompanion.insert(
+            id: 'computer-b',
+            name: 'Computer B',
+            createdAt: now.millisecondsSinceEpoch,
+            updatedAt: now.millisecondsSinceEpoch,
+          ),
+        );
+    for (final (id, computerId) in [
+      ('source-a', null),
+      ('source-b', 'computer-b'),
+    ]) {
+      await db
+          .into(db.diveDataSources)
+          .insert(
+            DiveDataSourcesCompanion.insert(
+              id: id,
+              diveId: 'first',
+              computerId: Value(computerId),
+              isPrimary: Value(computerId == null),
+              importedAt: now,
+              createdAt: now,
+            ),
+          );
+    }
+    await ProfileSeriesRepository().insertSeries(
+      diveId: 'first',
+      computerId: 'computer-b',
+      sourceId: 'source-b',
+      isPrimary: false,
+      samples: [
+        for (final (s, depth) in [
+          0.0,
+          11.0,
+          21.0,
+          31.0,
+          31.0,
+          11.0,
+          0.0,
+        ].indexed)
+          ProfileSample(timestamp: s * 60, depth: depth),
+      ],
+    );
+  }
+
+  test('a sweep does not analyse the second computer an open page shows '
+      'again', () async {
+    await addSecondComputer();
+    final inputs = <ProfileAnalysisInput>[];
+    final (container, _) = makeContainer(
+      holdAt: 'none',
+      gate: Completer<void>(),
+      started: Completer<void>(),
+      inputs: inputs,
+    );
+    int secondRuns() => inputs.where((i) => i.depths.contains(31)).length;
+
+    final page = container.listen(
+      sourceProfileAnalysisProvider((diveId: 'first', sourceId: 'source-b')),
+      (_, _) {},
+    );
+    addTearDown(page.close);
+    await Future<void>.delayed(settle);
+    expect(page.read().value, isNotNull);
+    expect(secondRuns(), 1);
+
+    await container
+        .read(safetyReviewSweepProvider)
+        .run(diveIds: ['first'], recompute: true);
+    await Future<void>.delayed(settle);
+    expect(page.read().value, isNotNull);
+    expect(secondRuns(), 1);
+  });
+
+  test('a sweep grades new data for a dive whose page shows its second '
+      'computer', () async {
+    await addSecondComputer();
+    final inputs = <ProfileAnalysisInput>[];
+    final (container, _) = makeContainer(
+      holdAt: 'none',
+      gate: Completer<void>(),
+      started: Completer<void>(),
+      inputs: inputs,
+    );
+    // The dive's own analysis, held without a reader.
+    await container.awaitFuture(profileAnalysisProvider('first').future);
+    List<double> gradedGfLow() => [
+      for (final input in inputs)
+        if (!input.depths.contains(31)) input.gfLow,
+    ];
+    expect(gradedGfLow(), hasLength(1));
+
+    final page = container.listen(
+      sourceProfileAnalysisProvider((diveId: 'first', sourceId: 'source-b')),
+      (_, _) {},
+    );
+    addTearDown(page.close);
+    await Future<void>.delayed(settle);
+    await (db.update(db.dives)..where((t) => t.id.equals('first'))).write(
+      const DivesCompanion(
+        gradientFactorLow: Value(20),
+        gradientFactorHigh: Value(60),
+      ),
+    );
+    await Future<void>.delayed(settle);
+    expect(gradedGfLow(), hasLength(1));
+
+    var graded = <double>[];
+    await container
+        .read(safetyReviewSweepProvider)
+        .run(
+          diveIds: ['first'],
+          recompute: true,
+          onProgress: (done, _) {
+            if (done == 1) graded = gradedGfLow();
+          },
+        );
+    expect(graded, hasLength(2), reason: 'graded on the old analysis');
+    expect(graded.last, 0.2);
+  });
 
   // A page reads some of these on their own, before or without the analysis.
   final inputs = <String, ProviderListenable<AsyncValue<Object?>>>{

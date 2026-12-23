@@ -1756,8 +1756,9 @@ final tankPressuresProvider = FutureProvider.autoDispose
 
 /// Provider to load data sources for a dive.
 /// Returns empty list for single-source dives.
-final diveDataSourcesProvider =
-    FutureProvider.family<List<DiveDataSource>, String>((ref, diveId) async {
+final diveDataSourcesProvider = FutureProvider.autoDispose
+    .family<List<DiveDataSource>, String>((ref, diveId) async {
+      retainDiveData(ref);
       trackDiveReads(ref, diveId);
       final repository = ref.watch(diveRepositoryProvider);
       // Analysis-input tick: reads dive_data_sources/dive_computers only, and

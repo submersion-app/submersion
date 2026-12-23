@@ -58,6 +58,9 @@ void main() {
     'diveProfileProvider': diveProfileProvider,
     'sourceProfilesProvider': sourceProfilesProvider,
     'tankPressuresProvider': tankPressuresProvider,
+    // Holds no samples, but registers with DiveReaders, which would otherwise
+    // keep an entry for every dive read in the session.
+    'diveDataSourcesProvider': diveDataSourcesProvider,
     // The analysis pipeline.
     'analysisDiveProvider': analysisDiveProvider,
     'diveAnalysisSeriesProvider': diveAnalysisSeriesProvider,
