@@ -73,13 +73,24 @@ class ServiceScheduleWrites extends WritableEntry {
 
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
-    if (check.kind != ChangeKind.create &&
-        await _wanted(check, check.document!['equipment_id']! as String)) {
-      return const PlanBlock(
-        BlockReason.invalidValue,
-        'equipment_id: gear not bought yet shows no service clocks to '
-        'change.',
+    if (check.kind != ChangeKind.create) {
+      final status = await _statusOf(
+        check,
+        check.document!['equipment_id']! as String,
       );
+      if (status == EquipmentStatus.wanted.name) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'equipment_id: gear not bought yet shows no service clocks to '
+          'change.',
+        );
+      }
+      if (status == EquipmentStatus.rental.name) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'equipment_id: rented gear shows no service clocks to change.',
+        );
+      }
     }
     if (check.kind == ChangeKind.delete) return null;
     final dayBlock =
@@ -132,10 +143,18 @@ class ServiceScheduleWrites extends WritableEntry {
         'set of its own.',
       );
     }
-    if (await _wanted(check, itemId)) {
+    final status = await _statusOf(check, itemId);
+    if (status == EquipmentStatus.wanted.name) {
       return const PlanBlock(
         BlockReason.invalidValue,
         'equipment_id: gear not bought yet has no service clocks.',
+      );
+    }
+    // A rental is not the diver's to service (issue #5838).
+    if (status == EquipmentStatus.rental.name) {
+      return const PlanBlock(
+        BlockReason.invalidValue,
+        'equipment_id: rented gear has no service clocks.',
       );
     }
     if (!kind.appliesTo(type)) {
@@ -167,12 +186,12 @@ class ServiceScheduleWrites extends WritableEntry {
   }
 
   /// Whether item [itemId] is wanted as the set's earlier changes leave it.
-  Future<bool> _wanted(WriteCheck check, String itemId) async {
+  /// The item's status as [check] leaves it: one this change set wrote
+  /// earlier, else the stored one.
+  Future<String?> _statusOf(WriteCheck check, String itemId) async {
     final earlier = check.soFar.values[('equipment', itemId)]?['status'];
-    final status =
-        earlier as String? ??
+    return earlier as String? ??
         (await _r.equipment.getEquipmentById(itemId))?.status.name;
-    return status == EquipmentStatus.wanted.name;
   }
 
   /// A block for a clock of type [kindId] that would count nothing down, as

@@ -111,6 +111,13 @@ class NotificationScheduler {
       settings: settings,
     );
     for (final item in items) {
+      // Gear that became a rental (issue #5838) has no clocks, so nothing
+      // below would touch what was armed while it was the diver's. The
+      // change can arrive by sync, so the pass clears it.
+      if (item.isRental) {
+        await _cancelPending(item.id, settings.serviceReminderDays);
+        continue;
+      }
       final statuses = evaluated[item.id] ?? const <ServiceClockStatus>[];
       await _reconcileUsageReminders(item: item, statuses: statuses);
       for (final status in statuses) {
@@ -407,6 +414,16 @@ class NotificationScheduler {
       daysBefore,
     );
     await _scheduledNotificationRepository.deleteForEquipment(equipmentId);
+  }
+
+  /// [_cancelForEquipment] when the ledger holds a reminder for the item,
+  /// and nothing otherwise: called for every rental on every pass.
+  Future<void> _cancelPending(String equipmentId, List<int> daysBefore) async {
+    final recorded = await _scheduledNotificationRepository.getForEquipment(
+      equipmentId,
+    );
+    if (recorded.isEmpty) return;
+    await _cancelForEquipment(equipmentId, daysBefore);
   }
 
   /// Reschedule all notifications (e.g., after settings change)
