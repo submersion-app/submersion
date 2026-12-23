@@ -178,7 +178,7 @@ class DiveCenters extends Table {
   /// Stored on the row so it syncs with the center, as a buddy's photo does.
   BlobColumn get logo => blob().nullable()();
 
-  /// v463: the center's stamp, a one-colour SVG document written by the
+  /// v470: the center's stamp, a one-colour SVG document written by the
   /// stamp vectorizer, at most 64 KB (issue #6013). Stored on the row so it
   /// syncs with the center, as the logo does.
   TextColumn get stampSvg => text().nullable()();

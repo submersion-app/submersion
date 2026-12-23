@@ -75,12 +75,13 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
-    // v463 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // v470 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
     // one-colour SVG. Nullable, no backfill, so the floor does not move.
-    // Re-asserted in beforeOpen. Renumbered from 460 as main passed 460 and
-    // 462 (#5962, #5963): a database past a rung never runs it. Numbered
-    // 463: open #5975 claims 461.
-    if (from < 463) await _assertDiveCenterStampColumn();
-    if (from < 463) await reportProgress();
+    // Re-asserted in beforeOpen. Renumbered from 460 and then 463 as main
+    // passed 462 and 465 (#5963, #6059): a database past a rung never runs
+    // it. Numbered 470: open #6064 claims 466, #6065 and #6070 467, #6066 468
+    // and #6076 469.
+    if (from < 470) await _assertDiveCenterStampColumn();
+    if (from < 470) await reportProgress();
   }
 }

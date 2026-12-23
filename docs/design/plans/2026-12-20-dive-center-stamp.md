@@ -2,7 +2,7 @@
 
 **Goal:** A dive center holds one stamp, taken from a photo and stored as a one-colour SVG, shown on the center's detail page and printed in the detailed PDF logbook's Official Stamp box (#6013).
 
-**Architecture:** A nullable `dive_centers.stamp_svg` TEXT column (v463) carries the SVG through the entity, repositories, sync and conflicts. A pure Dart `StampVectorizer` turns a cropped photo into the SVG off the UI isolate, measuring ink against the paper's colour and leaving out lines printed on the paper; `StampSvg.parse` validates every document before it is saved or drawn. The photo comes through the shared `pickProfilePhoto` flow with a larger encode spec.
+**Architecture:** A nullable `dive_centers.stamp_svg` TEXT column (v470) carries the SVG through the entity, repositories, sync and conflicts. A pure Dart `StampVectorizer` turns a cropped photo into the SVG off the UI isolate, measuring ink against the paper's colour and leaving out lines printed on the paper; `StampSvg.parse` validates every document before it is saved or drawn. The photo comes through the shared `pickProfilePhoto` flow with a larger encode spec.
 
 **Tech Stack:** Flutter, Riverpod, Drift (SQLite), `image`, `jovial_svg`, `pdf`.
 
@@ -42,7 +42,7 @@ Three PRs, each linked to the issue (`Refs #6013`, the last one `Closes #6013`):
 **Files:**
 - Modify: `lib/core/database/tables/site_tables.dart` (`TextColumn get stampSvg`, with a column comment)
 - Create: `lib/core/database/migrations/helpers/dive_center_stamp_migrations.dart`
-- Modify: `lib/core/database/migrations/app_database_migrations.dart` (part directive), `ladder/rungs_v454_onward.dart` (rung 463), `before_open_child_columns.dart`, `lib/core/database/database.dart` (`currentSchemaVersion`, `migrationVersions`)
+- Modify: `lib/core/database/migrations/app_database_migrations.dart` (part directive), `ladder/rungs_v454_onward.dart` (rung 470), `before_open_child_columns.dart`, `lib/core/database/database.dart` (`currentSchemaVersion`, `migrationVersions`)
 - Modify: `lib/features/dive_centers/domain/entities/dive_center.dart`, `data/repositories/dive_center_repository.dart`, `lib/features/dive_log/data/repositories/dive_repository_impl.dart`, `lib/features/table_editor/entities/center_table_editor_entity.dart`, `presentation/editing/dive_center_edit_fields.dart`
 - Modify: `lib/features/agent_access/data/writes/families/center_writes.dart` (keep the stamp); regenerate `sql_column_notes.generated.dart`
 - Modify: `lib/features/settings/presentation/conflicts/catalogue/site_trip_fields.dart` (`stamp_svg`, opaque) and the ARB label `settings_conflict_field_stampSvg`
