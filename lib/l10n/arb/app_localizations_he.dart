@@ -7492,7 +7492,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'צלמו את החותמת שמרכז הצלילה הזה מטביע ביומן שלכם. היא מודפסת ביומן ה-PDF כשמייצאים בתבנית "מפורט" ומפעילים את "כלול אזורי אימות".';
+      'צלמו את החותמת שמרכז הצלילה הזה מטביע ביומן שלכם. היא מודפסת ביומן ה-PDF כשמייצאים בתבנית \"מפורט\" ומפעילים את \"כלול אזורי אימות\".';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
