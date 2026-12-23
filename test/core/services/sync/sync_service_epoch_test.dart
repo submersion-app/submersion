@@ -585,10 +585,9 @@ void main() {
       expect((await service.adoptReplacedLibrary()).isSuccess, isTrue);
 
       final db = DatabaseService.instance.database;
-      expect(
-        (await db.select(db.diveDataSources).get()).map((s) => s.diveId),
-        ['cloud-dive'],
-      );
+      expect((await db.select(db.diveDataSources).get()).map((s) => s.diveId), [
+        'cloud-dive',
+      ]);
       expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
     });
 
