@@ -63,11 +63,12 @@ Future<DatabaseStructure> readStructure(DatabaseConnectionUser db) async {
     (tables[row.read<String>('table_name')] ??= {})[row.read<String>(
       'name',
     )] = (
-      type: row.read<String>('type').toUpperCase(),
+      type: _storedType(row.read<String>('type')),
       notNull: row.read<int>('not_null') != 0,
       primaryKey: row.read<int>('pk'),
     );
   }
+  tables.updateAll((_, columns) => _withRowIdNotNull(columns));
 
   final others = await db
       .customSelect(
@@ -91,6 +92,30 @@ Future<DatabaseStructure> readStructure(DatabaseConnectionUser db) async {
     indexes: indexes,
     triggers: triggers,
   );
+}
+
+/// The declared type as Drift spells it. One rung added its flag as BOOLEAN,
+/// which stores the same 0 and 1.
+String _storedType(String declared) => switch (declared.toUpperCase()) {
+  'BOOLEAN' => 'INTEGER',
+  final type => type,
+};
+
+/// [columns] with a row id marked as never null. An `INTEGER PRIMARY KEY` is
+/// one whether or not its CREATE says NOT NULL: drift says it, and some
+/// hand-written rungs did not.
+Map<String, ColumnShape> _withRowIdNotNull(Map<String, ColumnShape> columns) {
+  final keys = [
+    for (final MapEntry(:key, :value) in columns.entries)
+      if (value.primaryKey > 0) (key, value),
+  ];
+  if (keys case [(final name, final shape)] when shape.type == 'INTEGER') {
+    return {
+      ...columns,
+      name: (type: shape.type, notNull: true, primaryKey: shape.primaryKey),
+    };
+  }
+  return columns;
 }
 
 /// What [live] lacks, holds differently or should no longer hold. Anything

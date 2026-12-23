@@ -380,7 +380,14 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
 class AppDatabase extends _$AppDatabase {
   final void Function(int currentStep, int totalSteps)? onMigrationProgress;
 
-  AppDatabase(super.e, {this.onMigrationProgress});
+  /// Whether this connection serves a background task. Its open repairs a
+  /// structure it cannot read, and leaves everything else to the app.
+  final bool headless;
+
+  /// Whether this connection's open ran the full pass (issue #6053).
+  bool ranFullPass = false;
+
+  AppDatabase(super.e, {this.onMigrationProgress, this.headless = false});
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.

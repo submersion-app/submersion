@@ -78,6 +78,32 @@ void main() {
     });
   }
 
+  test('a row id reads the same with and without NOT NULL', () async {
+    // Drift writes the NOT NULL, a hand-written rung may not have. SQLite
+    // never stores a null in an INTEGER PRIMARY KEY either way.
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    await db.customStatement('CREATE TABLE a (id INTEGER PRIMARY KEY)');
+    await db.customStatement(
+      'CREATE TABLE b (id INTEGER NOT NULL PRIMARY KEY)',
+    );
+    // A text key does take a null, so there the difference is real.
+    await db.customStatement('CREATE TABLE c (id TEXT PRIMARY KEY)');
+    final live = await readStructure(db);
+    expect(live.tables['a'], live.tables['b']);
+    expect(live.tables['c']!['id']!.notNull, isFalse);
+  });
+
+  test('BOOLEAN reads as the INTEGER drift declares', () async {
+    // dive_plans.o2_narcotic was added by hand as BOOLEAN. Both store 0 and
+    // 1, and drift reads both.
+    final db = createTestDatabase();
+    addTearDown(db.close);
+    await db.customStatement('CREATE TABLE a (id TEXT, flag BOOLEAN)');
+    final live = await readStructure(db);
+    expect(live.tables['a']!['flag']!.type, 'INTEGER');
+  });
+
   test('a missing index', () {
     expectOnly(
       _structure(indexes: const {}),

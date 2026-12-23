@@ -6,7 +6,7 @@ part of 'app_database_migrations.dart';
 /// runs the upgrade ladder, so each rung that must hold for every file is
 /// asserted again here.
 extension BeforeOpenBackstops on AppDatabase {
-  Future<void> _beforeOpen(OpeningDetails details) async {
+  Future<void> _runFullPass() async {
     // v261 backstop: drop diver_settings.default_ceiling_source from a
     // database that reached 261 without the rung.
     await _dropDefaultCeilingSourceColumn();
