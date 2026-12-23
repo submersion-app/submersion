@@ -42,10 +42,13 @@ final nearbyCarrierProvider = Provider<NearbyCarrier>((ref) {
   return carrier;
 });
 
-/// False where this device can only scan (Linux).
-final nearbyCanAdvertiseProvider = Provider<bool>(
-  (ref) => ref.watch(nearbyCarrierProvider).canAdvertise,
-);
+/// Whether other devices can find this one, as far as the link has tried.
+final nearbyFindableProvider = Provider<bool>((ref) {
+  final carrier = ref.watch(nearbyCarrierProvider);
+  final sub = carrier.findableChanges.listen((_) => ref.invalidateSelf());
+  ref.onDispose(sub.cancel);
+  return carrier.isFindable;
+});
 
 // no-tick: an adapter over the sync engine; nothing renders from it.
 final nearbySyncEngineProvider = Provider<NearbySyncEngine>((ref) {

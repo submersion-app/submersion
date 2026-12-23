@@ -43697,8 +43697,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_nearby_auto_subtitle => '当附近已配对的设备打开时，通过蓝牙同步';
 
   @override
-  String get settings_nearby_linuxNote =>
-      '其他设备无法发现这台电脑，因此它可以与除另一台 Linux 电脑以外的任何附近设备同步';
+  String get settings_nearby_notFindableNote =>
+      '其他设备无法发现这台电脑的蓝牙，因此它可以与除另一台同类电脑以外的任何附近设备同步';
 
   @override
   String get settings_nearby_pair => '配对设备';

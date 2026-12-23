@@ -47256,8 +47256,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'عندما يكون جهاز مقترن مفتوحًا بالقرب، عبر البلوتوث';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'لا يمكن للأجهزة الأخرى العثور على هذا الكمبيوتر، لذا يتزامن مع أي جهاز قريب باستثناء كمبيوتر لينكس آخر';
+  String get settings_nearby_notFindableNote =>
+      'لا يمكن للأجهزة الأخرى العثور على بلوتوث هذا الكمبيوتر، لذا يتزامن مع أي جهاز قريب باستثناء كمبيوتر آخر مثله';
 
   @override
   String get settings_nearby_pair => 'إقران جهاز';

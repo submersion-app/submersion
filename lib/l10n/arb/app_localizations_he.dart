@@ -45415,8 +45415,8 @@ class AppLocalizationsHe extends AppLocalizations {
       'כאשר מכשיר מותאם פתוח בקרבת מקום, דרך Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'מכשירים אחרים לא יכולים למצוא את המחשב הזה, ולכן הוא מסתנכרן עם כל מכשיר קרוב מלבד מחשב Linux אחר';
+  String get settings_nearby_notFindableNote =>
+      'מכשירים אחרים לא יכולים למצוא את ה-Bluetooth של המחשב הזה, ולכן הוא מסתנכרן עם כל מכשיר קרוב מלבד מחשב אחר כמוהו';
 
   @override
   String get settings_nearby_pair => 'התאמת מכשיר';

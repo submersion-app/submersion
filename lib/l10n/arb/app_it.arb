@@ -13085,7 +13085,7 @@
   "settings_nearby_title": "Dispositivi vicini",
   "settings_nearby_auto_title": "Sincronizza automaticamente con i dispositivi vicini",
   "settings_nearby_auto_subtitle": "Quando un dispositivo associato è aperto nelle vicinanze, tramite Bluetooth",
-  "settings_nearby_linuxNote": "Gli altri dispositivi non possono trovare questo computer, quindi si sincronizza con qualsiasi dispositivo vicino tranne un altro computer Linux",
+  "settings_nearby_notFindableNote": "Gli altri dispositivi non possono trovare il Bluetooth di questo computer, quindi si sincronizza con qualsiasi dispositivo vicino tranne un altro computer come questo",
   "settings_nearby_pair": "Associa un dispositivo",
   "settings_nearby_status_synced": "Sincronizzato {when}",
   "settings_nearby_status_syncing": "Sincronizzazione: {done} di {total}",
