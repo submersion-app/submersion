@@ -75,11 +75,19 @@ void main() {
   Future<EquipmentItem> stored(String id) async =>
       (await repo.getEquipmentById(id))!;
 
-  /// The pairs the review list finds, through its own provider.
-  Future<List<GearCataloguePair>> listed() async {
+  /// The pairs the review list finds, through its own provider. [notMine]
+  /// are left out of the diver's gear.
+  Future<List<GearCataloguePair>> listed({
+    Set<String> notMine = const {},
+  }) async {
     final container = ProviderContainer(
       overrides: [
-        allEquipmentProvider.overrideWith((ref) => repo.getAllEquipment()),
+        allEquipmentProvider.overrideWith(
+          (ref) async => [
+            for (final item in await repo.getAllEquipment())
+              if (!notMine.contains(item.id)) item,
+          ],
+        ),
         equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
       ],
     );
@@ -195,6 +203,29 @@ void main() {
     );
     expect(curatedValues(await stored('set')), {'lp_ports': 5.0});
   });
+
+  test(
+    'a stage that is not the diver\'s own still counts as the set\'s',
+    () async {
+      await storeAssembly(set, [
+        dst.copyWith(
+          attributes: gearWith(
+            'dst',
+            EquipmentType.firstStage,
+            attrs: {'lp_ports': 4},
+          ).attributes,
+        ),
+      ]);
+
+      final pair = (await listed(notMine: {'dst'})).single;
+
+      expect(pair.firstStages.map((s) => s.id), ['dst']);
+      // The stage has the record's port count, so only the seal is offered.
+      expect(pair.offer.rows.map((r) => r.fieldName), {
+        'environmentally_sealed',
+      });
+    },
+  );
 
   test('No thanks turns down what the stage has empty', () async {
     await storeAssembly(set, [dst]);

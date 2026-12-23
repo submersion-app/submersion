@@ -286,6 +286,23 @@ void main() {
       expect(inBlock('mk25', '3'), findsNothing);
     });
 
+    testWidgets('moves to a stage unticked and then ticked again', (
+      tester,
+    ) async {
+      await pump(tester, set({'hp_ports': 3}), [empty, mk25]);
+      await tester.tap(move);
+      await tester.pumpAndSettle();
+      for (var tap = 0; tap < 2; tap++) {
+        await tester.tap(find.byKey(const ValueKey('first-stage-tick-mk25')));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+
+      expect(inBlock('empty', '3'), findsOneWidget);
+      expect(inBlock('mk25', '3'), findsOneWidget);
+    });
+
     testWidgets('needs at least one stage ticked', (tester) async {
       await pump(tester, set({'hp_ports': 3}), [empty, mk25]);
       await tester.tap(move);

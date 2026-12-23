@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_operation_undo.dart';
@@ -279,6 +282,49 @@ void main() {
 
     expect(stages.map((s) => s.id), ['dst']);
     expect(curatedValues(stages.single), {'lp_ports': 3});
+  });
+
+  test('a sitting that held no repository still writes its stages', () async {
+    session = EditSession(await stored('set'));
+    addTearDown(session.dispose);
+    await moveTo(['dst']);
+    await save();
+
+    expect((await stored('dst')).attrText('connection'), 'din');
+  });
+
+  group('reading the stages again after a Save', () {
+    /// Reads again with a stage that answers with [answer].
+    Future<int> rereadWith(Future<EquipmentItem?> Function() answer) async {
+      await moveTo(['dst']);
+      var reads = 0;
+      final container = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          equipmentItemProvider('dst').overrideWith((ref) {
+            reads++;
+            return answer();
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+      await rereadFirstStages(
+        session,
+        container,
+        timeout: const Duration(milliseconds: 10),
+      );
+      return reads;
+    }
+
+    // The values are written by then, so the Save must not fail for either.
+    test('goes on when the read fails', () async {
+      expect(await rereadWith(() async => throw StateError('unreadable')), 1);
+    });
+
+    test('goes on when the read never answers', () async {
+      final never = Completer<EquipmentItem?>();
+      expect(await rereadWith(() => never.future), 1);
+    });
   });
 
   test('a change that changes nothing holds nothing', () async {
