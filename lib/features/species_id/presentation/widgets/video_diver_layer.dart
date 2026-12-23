@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -140,41 +138,13 @@ class VideoDiverLayer extends ConsumerWidget {
     Rect picture,
     double floor,
     String name,
-  ) {
-    final at = TrackLabelGeometry.of(onScreen, picture, floor: floor);
-    final pillEdge =
-        at.pillCentre.dy +
-        (at.pillBelow ? -1 : 1) * TrackLabelGeometry.pillHeight / 2;
-    return [
-      Positioned(
-        left: at.dot.dx - 0.75,
-        top: math.min(at.dot.dy, pillEdge),
-        height: (at.dot.dy - pillEdge).abs(),
-        child: const IgnorePointer(child: TrackLine()),
-      ),
-      Positioned.fromRect(
-        key: ValueKey('video_diver_marker_${label.trackId}'),
-        rect: Rect.fromCenter(
-          center: at.dot,
-          width: TrackDot.iconSize,
-          height: TrackDot.iconSize,
-        ),
-        child: const IgnorePointer(child: TrackDot(icon: Icons.person)),
-      ),
-      Positioned.fill(
-        key: ValueKey('video_diver_name_${label.trackId}'),
-        child: CustomSingleChildLayout(
-          delegate: TrackPillLayout(centre: at.pillCentre, picture: picture),
-          child: IgnorePointer(
-            child: Semantics(
-              label: name,
-              child: TrackPill(name: name, kind: TrackLabelKind.accepted),
-            ),
-          ),
-        ),
-      ),
-    ];
-  }
+  ) => namedDiverLabelParts(
+    onScreen: onScreen,
+    picture: picture,
+    floor: floor,
+    name: name,
+    markerKey: ValueKey('video_diver_marker_${label.trackId}'),
+  );
 
   /// Pauses a playing video, then asks who [track] is at the paused frame.
   Future<void> _tapped(DiverTrack track) async {

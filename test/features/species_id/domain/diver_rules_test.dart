@@ -221,4 +221,38 @@ void main() {
       );
     });
   });
+
+  group('diverMarkNames (issue #5887)', () {
+    const left = DetectedBox(
+      box: IdentificationBox(x: 0.1, y: 0.2, width: 0.2, height: 0.5),
+      score: 0.9,
+    );
+    const right = DetectedBox(
+      box: IdentificationBox(x: 0.6, y: 0.2, width: 0.2, height: 0.5),
+      score: 0.7,
+    );
+
+    test('each tag names the found diver it covers, by index', () {
+      expect(
+        diverMarkNames(
+          const [left, right],
+          const [
+            FaceBox(x: 0.6, y: 0.2, width: 0.2, height: 0.5),
+            FaceBox(x: 0.12, y: 0.22, width: 0.1, height: 0.1),
+          ],
+        ),
+        {0: 1, 1: 0},
+      );
+    });
+
+    test('a tag on nobody found names nothing', () {
+      expect(
+        diverMarkNames(
+          const [left, right],
+          const [FaceBox(x: 0.4, y: 0.8, width: 0.1, height: 0.1)],
+        ),
+        isEmpty,
+      );
+    });
+  });
 }

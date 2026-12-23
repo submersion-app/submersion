@@ -1,5 +1,6 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
+import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
 import 'package:submersion/features/media/presentation/providers/media_diver_dismissal_providers.dart';
@@ -73,5 +74,26 @@ List<DiverDismissal> diverDismissalsShown(
     ...stored,
     for (final d in held)
       if (!stored.any((s) => s.id == d.id)) d,
+  ];
+}
+
+/// The photo's found divers a people tag names (issue #5887), each with
+/// the chip of the tag naming it: drawn with the person's name in a pill,
+/// as a named animal is, in place of the tag's box.
+List<({DetectedBox mark, MediaPersonChip chip})> namedDiverMarksShown(
+  WidgetRef ref,
+  String mediaId,
+  EditSession<PhotoRecord>? sitting,
+) {
+  final marks = ref.watch(diverMarksProvider(mediaId)).value ?? const [];
+  if (marks.isEmpty) return const [];
+  final chips = [
+    for (final chip in peopleChipsShown(ref, mediaId, sitting))
+      if (chip.tag.box != null) chip,
+  ];
+  final names = diverMarkNames(marks, [for (final c in chips) c.tag.box!]);
+  return [
+    for (final MapEntry(key: t, value: m) in names.entries)
+      (mark: marks[m], chip: chips[t]),
   ];
 }

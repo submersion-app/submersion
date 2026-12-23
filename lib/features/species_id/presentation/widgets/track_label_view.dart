@@ -171,3 +171,48 @@ class TrackPillLayout extends SingleChildLayoutDelegate {
   bool shouldRelayout(TrackPillLayout oldDelegate) =>
       centre != oldDelegate.centre || picture != oldDelegate.picture;
 }
+
+/// A named diver's label (issue #5887), drawn as a named animal's is: a
+/// person marker on the diver at [onScreen], the [name] in a pill above it
+/// (below, with no room above), joined by a thin line, all inside
+/// [picture] and above [floor]. Takes no taps.
+List<Widget> namedDiverLabelParts({
+  required Rect onScreen,
+  required Rect picture,
+  double? floor,
+  required String name,
+  required Key markerKey,
+}) {
+  final at = TrackLabelGeometry.of(onScreen, picture, floor: floor);
+  final pillEdge =
+      at.pillCentre.dy +
+      (at.pillBelow ? -1 : 1) * TrackLabelGeometry.pillHeight / 2;
+  return [
+    Positioned(
+      left: at.dot.dx - 0.75,
+      top: math.min(at.dot.dy, pillEdge),
+      height: (at.dot.dy - pillEdge).abs(),
+      child: const IgnorePointer(child: TrackLine()),
+    ),
+    Positioned.fromRect(
+      key: markerKey,
+      rect: Rect.fromCenter(
+        center: at.dot,
+        width: TrackDot.iconSize,
+        height: TrackDot.iconSize,
+      ),
+      child: const IgnorePointer(child: TrackDot(icon: Icons.person)),
+    ),
+    Positioned.fill(
+      child: CustomSingleChildLayout(
+        delegate: TrackPillLayout(centre: at.pillCentre, picture: picture),
+        child: IgnorePointer(
+          child: Semantics(
+            label: name,
+            child: TrackPill(name: name, kind: TrackLabelKind.accepted),
+          ),
+        ),
+      ),
+    ),
+  ];
+}

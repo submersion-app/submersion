@@ -64,9 +64,16 @@ List<DetectedBox> fishHidingDiverMarks(
 /// face tag inside a diver's box counts) that it overlaps most by IoU: a
 /// tag on a near diver's whole box leaves a far diver inside it to be
 /// asked about, and a face inside both goes to the box that fits it.
-Set<int> _namedMarks(List<DetectedBox> marks, List<FaceBox> tags) {
-  final named = <int>{};
-  for (final tag in tags) {
+Set<int> _namedMarks(List<DetectedBox> marks, List<FaceBox> tags) =>
+    diverMarkNames(marks, tags).values.toSet();
+
+/// Which found diver each of [tags] names, by index: tag index to mark
+/// index (issue #5887). A tag names the one mark it covers that it overlaps
+/// most by IoU, as [visibleDiverMarks] reads it; a tag on nobody found is
+/// left out.
+Map<int, int> diverMarkNames(List<DetectedBox> marks, List<FaceBox> tags) {
+  final named = <int, int>{};
+  for (final (t, tag) in tags.indexed) {
     final box = _boxOf(tag);
     int? best;
     var bestOverlap = -1.0;
@@ -78,7 +85,7 @@ Set<int> _namedMarks(List<DetectedBox> marks, List<FaceBox> tags) {
         bestOverlap = overlap;
       }
     }
-    if (best != null) named.add(best);
+    if (best != null) named[t] = best;
   }
   return named;
 }

@@ -13,6 +13,8 @@ import 'package:submersion/features/species_id/domain/entities/video_detections.
 import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
+import 'package:submersion/features/media/presentation/widgets/people_tags/face_box_layer.dart';
 import '../../../../../helpers/test_database.dart';
 import 'people_tag_test_host.dart';
 
@@ -109,6 +111,13 @@ void main() {
     expect(box.width, closeTo(0.2, 1e-9));
     // The tag now covers the mark.
     expect(dot, findsNothing);
+    // The named diver shows a name pill, as a named animal does, and no
+    // people tag box (issue #5887).
+    expect(
+      find.descendant(of: find.byType(TrackPill), matching: find.text('Alex')),
+      findsOneWidget,
+    );
+    expect(find.byType(FaceBoxFrame), findsNothing);
   });
 
   testWidgets('"Don\'t ask" holds a dismissal; Save writes it', (tester) async {
