@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
 
@@ -25,6 +27,24 @@ class DiverMarkRepository {
     )..where((r) => r.mediaId.equals(mediaId))).getSingleOrNull();
     if (check == null) return null;
     return _read(check, await _marks(mediaId).get());
+  }
+
+  /// The `peopleDetector` id each of [mediaIds] was checked with, for
+  /// those checked: one query per few hundred ids, so a library of
+  /// thousands is read in a few.
+  Future<Map<String, String>> detectorIdsFor(Iterable<String> mediaIds) async {
+    final ids = mediaIds.toSet().toList();
+    final found = <String, String>{};
+    for (var i = 0; i < ids.length; i += diverQueryBatch) {
+      final batch = ids.sublist(i, math.min(i + diverQueryBatch, ids.length));
+      final rows = await (_db.select(
+        _db.diverChecks,
+      )..where((r) => r.mediaId.isIn(batch))).get();
+      for (final row in rows) {
+        found[row.mediaId] = row.peopleDetectorId;
+      }
+    }
+    return found;
   }
 
   /// Ticks whenever a check or its marks change, from any writer: a
@@ -127,3 +147,7 @@ class DiverMarkRepository {
 
   static const _slice = 500;
 }
+
+/// How many ids one query of the diver tables takes: well under SQLite's
+/// limit on query variables.
+const int diverQueryBatch = 500;

@@ -30,6 +30,7 @@ import 'package:submersion/features/species_id/domain/entities/naming_level.dart
 import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
+import 'package:submersion/features/species_id/domain/entities/video_diver_check.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';

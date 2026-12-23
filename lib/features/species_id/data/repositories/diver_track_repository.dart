@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
 import 'package:submersion/features/species_id/domain/entities/diver_track.dart';
 import 'package:submersion/features/species_id/domain/entities/video_diver_check.dart';
 import 'package:submersion/features/species_id/domain/services/scanned_ranges_codec.dart';
@@ -23,7 +26,29 @@ class DiverTrackRepository {
     final row = await (_db.select(
       _db.diverVideoChecks,
     )..where((r) => r.mediaId.equals(mediaId))).getSingleOrNull();
-    if (row == null) return null;
+    return row == null ? null : _readCheck(row);
+  }
+
+  /// The checks of those of [mediaIds] with one, by media id: one query per
+  /// [diverQueryBatch] ids, so a library of thousands is read in a few.
+  Future<Map<String, VideoDiverCheck>> checksFor(
+    Iterable<String> mediaIds,
+  ) async {
+    final ids = mediaIds.toSet().toList();
+    final found = <String, VideoDiverCheck>{};
+    for (var i = 0; i < ids.length; i += diverQueryBatch) {
+      final batch = ids.sublist(i, math.min(i + diverQueryBatch, ids.length));
+      final rows = await (_db.select(
+        _db.diverVideoChecks,
+      )..where((r) => r.mediaId.isIn(batch))).get();
+      for (final row in rows) {
+        found[row.mediaId] = _readCheck(row);
+      }
+    }
+    return found;
+  }
+
+  VideoDiverCheck _readCheck(DiverVideoCheckRow row) {
     return VideoDiverCheck(
       mediaId: row.mediaId,
       peopleDetectorId: row.peopleDetectorId,

@@ -135,5 +135,24 @@ void main() {
       );
       await expectLater(ticks, completes);
     });
+    test('checksFor reads many videos\' checks at once', () async {
+      await repository.storeChunk(
+        _check('v1'),
+        upsert: const [],
+        deleteIds: const [],
+      );
+      await repository.storeChunk(
+        _check('v2', scannedTo: 5000),
+        upsert: const [],
+        deleteIds: const [],
+      );
+
+      expect(await repository.checksFor(['v1', 'v2', 'v3']), {
+        'v1': _check('v1'),
+        'v2': _check('v2', scannedTo: 5000),
+      });
+      final many = [for (var i = 0; i < 2100; i++) 'x$i', 'v1'];
+      expect((await repository.checksFor(many)).keys, ['v1']);
+    });
   });
 }

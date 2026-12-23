@@ -169,12 +169,15 @@ extension _VideoScanning on MediaIdentificationService {
   }) async {
     final divers = await _videoDivers(job, pack);
     // One worker holds the candidate table for the whole scan; without it
-    // each chunk's naming copies the table into a new isolate.
+    // each chunk's naming copies the table into a new isolate. A scan for
+    // divers only names no fish, so it starts none.
     CropNamingWorker? worker;
-    try {
-      worker = await CropNamingWorker.start(pack, cell);
-    } on Object catch (e) {
-      _log.debug('Naming without a worker isolate', error: e);
+    if (fishWanted) {
+      try {
+        worker = await CropNamingWorker.start(pack, cell);
+      } on Object catch (e) {
+        _log.debug('Naming without a worker isolate', error: e);
+      }
     }
     late final VideoIdentificationScan scan;
     scan = VideoIdentificationScan(

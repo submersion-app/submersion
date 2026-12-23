@@ -99,24 +99,31 @@ extension Readiness on MediaIdentificationService {
     final marks = _divers;
     final tracks = _diverTracks;
     if (id == null || marks == null) return const {};
-    final needed = <String>{};
-    for (final item in items) {
-      final needs = switch (item.mediaType) {
-        MediaType.photo => needsDiverCheck(
-          check: await marks.checkFor(item.id),
-          peopleDetectorId: id,
-        ),
-        MediaType.video =>
-          tracks != null &&
-              needsVideoDiverScan(
-                check: await tracks.checkFor(item.id),
-                peopleDetectorId: id,
-              ),
-        _ => false,
-      };
-      if (needs) needed.add(item.id);
-    }
-    return needed;
+    // Read in batches: a library of thousands takes a few queries.
+    final photoChecks = await marks.detectorIdsFor([
+      for (final item in items)
+        if (item.mediaType == MediaType.photo) item.id,
+    ]);
+    final videoChecks = tracks == null
+        ? const <String, VideoDiverCheck>{}
+        : await tracks.checksFor([
+            for (final item in items)
+              if (item.mediaType == MediaType.video) item.id,
+          ]);
+    return {
+      for (final item in items)
+        if (switch (item.mediaType) {
+          MediaType.photo => photoChecks[item.id] != id,
+          MediaType.video =>
+            tracks != null &&
+                needsVideoDiverScan(
+                  check: videoChecks[item.id],
+                  peopleDetectorId: id,
+                ),
+          _ => false,
+        })
+          item.id,
+    };
   }
 }
 
