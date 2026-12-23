@@ -62422,6 +62422,12 @@ abstract class AppLocalizations {
   /// **'Clear all'**
   String get trips_list_filters_clearAll;
 
+  /// No description provided for @trips_list_inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get trips_list_inProgress;
+
   /// Trip list section header over trips that have started and not yet ended; count is how many such trips (a larger trip with its side trips counts once)
   ///
   /// In en, this message translates to:

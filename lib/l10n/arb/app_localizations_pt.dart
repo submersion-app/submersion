@@ -39909,6 +39909,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Limpar tudo';
 
   @override
+  String get trips_list_inProgress => 'Em andamento';
+
+  @override
   String trips_list_currentSection(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -39836,6 +39836,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Alle löschen';
 
   @override
+  String get trips_list_inProgress => 'Läuft gerade';
+
+  @override
   String trips_list_currentSection(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -187,6 +187,27 @@ void main() {
     });
   }
 
+  testWidgets('a running side trip outside the current section says so', (
+    tester,
+  ) async {
+    // Its larger trip has no dates, so the group sits under Not Dated Yet,
+    // not under the Current Trip header: the banner keeps its label.
+    await setSize(tester, const Size(800, 900));
+    final side = dated('side', 'Dahab', -1, 1).copyWith(parentTripId: 'egypt');
+    await tester.pumpWidget(
+      _buildTestWidget(
+        overrides: overrides([
+          TripWithStats(trip: undated('egypt', 'Egypt')),
+          TripWithStats(trip: side),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.trips_list_currentSection(1)), findsNothing);
+    expect(find.text(l10n.trips_list_inProgress), findsOneWidget);
+  });
+
   testWidgets('two running trips are Current Trips', (tester) async {
     await setSize(tester, const Size(400, 900));
     await tester.pumpWidget(

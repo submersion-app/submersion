@@ -882,6 +882,11 @@ class _TripListContentState extends ConsumerState<TripListContent> {
     // A trip with no dates is neither upcoming nor past: no stripe, banner
     // or countdown.
     bool isUpcoming(Trip trip) => trip.hasDates && !trip.endsBefore(today);
+    // Rows under the Current Trip header, whose banners need not repeat it.
+    final underCurrentHeader = {
+      for (final group in inProgress)
+        for (final row in group) row.item.trip.id,
+    };
     // Flatten into one item list: header sentinels + trips, so the
     // existing ListView.builder/itemBuilder structure is preserved. Trips
     // not dated yet come first, under their own header (issue #5287), then
@@ -1058,6 +1063,8 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                                   child: UpcomingTripBanner(
                                     trip: tripWithStats.trip,
                                     today: today,
+                                    labelInProgress: !underCurrentHeader
+                                        .contains(tripWithStats.trip.id),
                                   ),
                                 )
                               : null,

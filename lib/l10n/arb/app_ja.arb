@@ -11371,6 +11371,7 @@
   "trips_list_error_loading": "トリップを読み込めませんでした。",
   "trips_list_fab_addTrip": "トリップを追加",
   "trips_list_filters_clearAll": "すべてクリア",
+  "trips_list_inProgress": "進行中",
   "trips_list_currentSection": "{count, plural, other{現在のトリップ}}",
   "trips_list_pastSection": "過去のトリップ",
   "trips_list_undatedSection": "日程未定",
