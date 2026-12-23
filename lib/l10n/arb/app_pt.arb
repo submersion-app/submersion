@@ -21533,5 +21533,10 @@
   "training_flags_beachChequered_where": "Reino Unido e outros países",
   "training_flags_beachPurple_name": "Roxa",
   "training_flags_beachPurple_means": "Animais marinhos perigosos, como alforrecas ou raias; não se destina a assinalar tubarões",
-  "training_flags_beachPurple_where": "EUA"
+  "training_flags_beachPurple_where": "EUA",
+  "plannerCanvas_slate_formatTitle": "Escolher formato da lousa",
+  "plannerCanvas_slate_formatPrintable": "Imprimível",
+  "plannerCanvas_slate_formatPrintableSubtitle": "Layout compacto de alto contraste para impressão",
+  "plannerCanvas_slate_formatGraphic": "Gráfico",
+  "plannerCanvas_slate_formatGraphicSubtitle": "Layout visual no estilo do planejador"
 }

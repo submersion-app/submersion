@@ -25044,21 +25044,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'Slate exportieren (PDF)';
 
   @override
-  String get plannerCanvas_slate_formatTitle => 'Choose slate format';
+  String get plannerCanvas_slate_formatTitle => 'Format auswählen';
 
   @override
-  String get plannerCanvas_slate_formatPrintable => 'Printable';
+  String get plannerCanvas_slate_formatPrintable => 'Druckversion';
 
   @override
   String get plannerCanvas_slate_formatPrintableSubtitle =>
-      'High-contrast compact layout for printing';
+      'Kompaktes kontrastreiches Layout zum Drucken';
 
   @override
-  String get plannerCanvas_slate_formatGraphic => 'Graphic';
+  String get plannerCanvas_slate_formatGraphic => 'Grafisch';
 
   @override
   String get plannerCanvas_slate_formatGraphicSubtitle =>
-      'Visual layout styled like the planner';
+      'Visuelles Layout im Stil des Planers';
 
   @override
   String get plannerCanvas_slate_minGas => 'Min-Gas';

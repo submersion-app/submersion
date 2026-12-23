@@ -24105,21 +24105,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'スレートをエクスポート（PDF）';
 
   @override
-  String get plannerCanvas_slate_formatTitle => 'Choose slate format';
+  String get plannerCanvas_slate_formatTitle => 'スレート形式を選択';
 
   @override
-  String get plannerCanvas_slate_formatPrintable => 'Printable';
+  String get plannerCanvas_slate_formatPrintable => '印刷用';
 
   @override
   String get plannerCanvas_slate_formatPrintableSubtitle =>
-      'High-contrast compact layout for printing';
+      '印刷向けの高コントラストなコンパクトレイアウト';
 
   @override
-  String get plannerCanvas_slate_formatGraphic => 'Graphic';
+  String get plannerCanvas_slate_formatGraphic => 'グラフィック';
 
   @override
-  String get plannerCanvas_slate_formatGraphicSubtitle =>
-      'Visual layout styled like the planner';
+  String get plannerCanvas_slate_formatGraphicSubtitle => 'プランナー風のビジュアルレイアウト';
 
   @override
   String get plannerCanvas_slate_minGas => 'ミニマムガス';

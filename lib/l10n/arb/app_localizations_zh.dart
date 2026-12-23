@@ -23769,21 +23769,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_slate_menu => '导出潜水板（PDF）';
 
   @override
-  String get plannerCanvas_slate_formatTitle => 'Choose slate format';
+  String get plannerCanvas_slate_formatTitle => '选择潜水板格式';
 
   @override
-  String get plannerCanvas_slate_formatPrintable => 'Printable';
+  String get plannerCanvas_slate_formatPrintable => '可打印';
 
   @override
-  String get plannerCanvas_slate_formatPrintableSubtitle =>
-      'High-contrast compact layout for printing';
+  String get plannerCanvas_slate_formatPrintableSubtitle => '适合打印的高对比度紧凑布局';
 
   @override
-  String get plannerCanvas_slate_formatGraphic => 'Graphic';
+  String get plannerCanvas_slate_formatGraphic => '图形';
 
   @override
-  String get plannerCanvas_slate_formatGraphicSubtitle =>
-      'Visual layout styled like the planner';
+  String get plannerCanvas_slate_formatGraphicSubtitle => '采用规划器风格的可视化布局';
 
   @override
   String get plannerCanvas_slate_minGas => '最低气量';

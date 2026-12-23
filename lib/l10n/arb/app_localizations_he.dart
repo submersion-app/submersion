@@ -24529,21 +24529,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'ייצוא לוח (PDF)';
 
   @override
-  String get plannerCanvas_slate_formatTitle => 'Choose slate format';
+  String get plannerCanvas_slate_formatTitle => 'בחירת פורמט לוח';
 
   @override
-  String get plannerCanvas_slate_formatPrintable => 'Printable';
+  String get plannerCanvas_slate_formatPrintable => 'להדפסה';
 
   @override
   String get plannerCanvas_slate_formatPrintableSubtitle =>
-      'High-contrast compact layout for printing';
+      'פריסה קומפקטית עם ניגודיות גבוהה להדפסה';
 
   @override
-  String get plannerCanvas_slate_formatGraphic => 'Graphic';
+  String get plannerCanvas_slate_formatGraphic => 'גרפי';
 
   @override
   String get plannerCanvas_slate_formatGraphicSubtitle =>
-      'Visual layout styled like the planner';
+      'פריסה חזותית בסגנון המתכנן';
 
   @override
   String get plannerCanvas_slate_minGas => 'גז מינימלי';

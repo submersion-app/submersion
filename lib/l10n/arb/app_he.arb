@@ -21533,5 +21533,10 @@
   "training_flags_beachChequered_where": "בריטניה ומדינות נוספות",
   "training_flags_beachPurple_name": "סגול",
   "training_flags_beachPurple_means": "בעלי חיים ימיים מסוכנים כמו מדוזות או טריגונים; לא נועד להתריע על כרישים",
-  "training_flags_beachPurple_where": "ארה״ב"
+  "training_flags_beachPurple_where": "ארה״ב",
+  "plannerCanvas_slate_formatTitle": "בחירת פורמט לוח",
+  "plannerCanvas_slate_formatPrintable": "להדפסה",
+  "plannerCanvas_slate_formatPrintableSubtitle": "פריסה קומפקטית עם ניגודיות גבוהה להדפסה",
+  "plannerCanvas_slate_formatGraphic": "גרפי",
+  "plannerCanvas_slate_formatGraphicSubtitle": "פריסה חזותית בסגנון המתכנן"
 }

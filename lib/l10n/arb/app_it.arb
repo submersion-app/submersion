@@ -21533,5 +21533,10 @@
   "training_flags_beachChequered_where": "Regno Unito e altri paesi",
   "training_flags_beachPurple_name": "Viola",
   "training_flags_beachPurple_means": "Fauna marina pericolosa come meduse o razze; non pensata per segnalare squali",
-  "training_flags_beachPurple_where": "Stati Uniti"
+  "training_flags_beachPurple_where": "Stati Uniti",
+  "plannerCanvas_slate_formatTitle": "Scegli il formato della lavagnetta",
+  "plannerCanvas_slate_formatPrintable": "Stampabile",
+  "plannerCanvas_slate_formatPrintableSubtitle": "Layout compatto ad alto contrasto per la stampa",
+  "plannerCanvas_slate_formatGraphic": "Grafico",
+  "plannerCanvas_slate_formatGraphicSubtitle": "Layout visivo nello stile del planner"
 }

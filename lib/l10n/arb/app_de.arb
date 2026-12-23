@@ -21658,5 +21658,10 @@
   "training_flags_beachChequered_where": "Großbritannien und andere",
   "training_flags_beachPurple_name": "Violett",
   "training_flags_beachPurple_means": "Gefährliche Meerestiere wie Quallen oder Stachelrochen; nicht als Haiwarnung gedacht",
-  "training_flags_beachPurple_where": "USA"
+  "training_flags_beachPurple_where": "USA",
+  "plannerCanvas_slate_formatTitle": "Format auswählen",
+  "plannerCanvas_slate_formatPrintable": "Druckversion",
+  "plannerCanvas_slate_formatPrintableSubtitle": "Kompaktes kontrastreiches Layout zum Drucken",
+  "plannerCanvas_slate_formatGraphic": "Grafisch",
+  "plannerCanvas_slate_formatGraphicSubtitle": "Visuelles Layout im Stil des Planers"
 }

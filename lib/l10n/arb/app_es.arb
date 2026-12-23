@@ -21533,5 +21533,10 @@
   "training_flags_beachChequered_where": "Reino Unido y otros países",
   "training_flags_beachPurple_name": "Morada",
   "training_flags_beachPurple_means": "Fauna marina peligrosa, como medusas o rayas; no está pensada para avisar de tiburones",
-  "training_flags_beachPurple_where": "EE. UU."
+  "training_flags_beachPurple_where": "EE. UU.",
+  "plannerCanvas_slate_formatTitle": "Elegir formato de pizarra",
+  "plannerCanvas_slate_formatPrintable": "Imprimible",
+  "plannerCanvas_slate_formatPrintableSubtitle": "Diseño compacto de alto contraste para imprimir",
+  "plannerCanvas_slate_formatGraphic": "Gráfico",
+  "plannerCanvas_slate_formatGraphicSubtitle": "Diseño visual con el estilo del planificador"
 }

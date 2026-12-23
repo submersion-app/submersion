@@ -25083,21 +25083,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'Esporta lavagnetta (PDF)';
 
   @override
-  String get plannerCanvas_slate_formatTitle => 'Choose slate format';
+  String get plannerCanvas_slate_formatTitle =>
+      'Scegli il formato della lavagnetta';
 
   @override
-  String get plannerCanvas_slate_formatPrintable => 'Printable';
+  String get plannerCanvas_slate_formatPrintable => 'Stampabile';
 
   @override
   String get plannerCanvas_slate_formatPrintableSubtitle =>
-      'High-contrast compact layout for printing';
+      'Layout compatto ad alto contrasto per la stampa';
 
   @override
-  String get plannerCanvas_slate_formatGraphic => 'Graphic';
+  String get plannerCanvas_slate_formatGraphic => 'Grafico';
 
   @override
   String get plannerCanvas_slate_formatGraphicSubtitle =>
-      'Visual layout styled like the planner';
+      'Layout visivo nello stile del planner';
 
   @override
   String get plannerCanvas_slate_minGas => 'Gas minimo';

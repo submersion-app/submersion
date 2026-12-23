@@ -21533,5 +21533,10 @@
   "training_flags_beachChequered_where": "VK en andere landen",
   "training_flags_beachPurple_name": "Paars",
   "training_flags_beachPurple_means": "Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen; niet bedoeld als haaienwaarschuwing",
-  "training_flags_beachPurple_where": "VS"
+  "training_flags_beachPurple_where": "VS",
+  "plannerCanvas_slate_formatTitle": "Kies slate-indeling",
+  "plannerCanvas_slate_formatPrintable": "Afdrukbaar",
+  "plannerCanvas_slate_formatPrintableSubtitle": "Compacte indeling met hoog contrast voor afdrukken",
+  "plannerCanvas_slate_formatGraphic": "Grafisch",
+  "plannerCanvas_slate_formatGraphicSubtitle": "Visuele indeling in de stijl van de planner"
 }

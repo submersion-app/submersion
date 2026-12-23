@@ -21533,5 +21533,10 @@
   "training_flags_beachChequered_where": "英国及其他国家",
   "training_flags_beachPurple_name": "紫旗",
   "training_flags_beachPurple_means": "有水母或魟鱼等危险海洋生物（并非用于警示鲨鱼）",
-  "training_flags_beachPurple_where": "美国"
+  "training_flags_beachPurple_where": "美国",
+  "plannerCanvas_slate_formatTitle": "选择潜水板格式",
+  "plannerCanvas_slate_formatPrintable": "可打印",
+  "plannerCanvas_slate_formatPrintableSubtitle": "适合打印的高对比度紧凑布局",
+  "plannerCanvas_slate_formatGraphic": "图形",
+  "plannerCanvas_slate_formatGraphicSubtitle": "采用规划器风格的可视化布局"
 }

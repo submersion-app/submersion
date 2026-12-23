@@ -21532,5 +21532,10 @@
   "training_flags_beachChequered_where": "イギリスなど",
   "training_flags_beachPurple_name": "紫",
   "training_flags_beachPurple_means": "クラゲやエイなど危険な海洋生物（サメの警告用ではない）",
-  "training_flags_beachPurple_where": "アメリカ"
+  "training_flags_beachPurple_where": "アメリカ",
+  "plannerCanvas_slate_formatTitle": "スレート形式を選択",
+  "plannerCanvas_slate_formatPrintable": "印刷用",
+  "plannerCanvas_slate_formatPrintableSubtitle": "印刷向けの高コントラストなコンパクトレイアウト",
+  "plannerCanvas_slate_formatGraphic": "グラフィック",
+  "plannerCanvas_slate_formatGraphicSubtitle": "プランナー風のビジュアルレイアウト"
 }

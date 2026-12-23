@@ -24968,21 +24968,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerCanvas_slate_menu => 'Tábla exportálása (PDF)';
 
   @override
-  String get plannerCanvas_slate_formatTitle => 'Choose slate format';
+  String get plannerCanvas_slate_formatTitle => 'Palaformátum kiválasztása';
 
   @override
-  String get plannerCanvas_slate_formatPrintable => 'Printable';
+  String get plannerCanvas_slate_formatPrintable => 'Nyomtatható';
 
   @override
   String get plannerCanvas_slate_formatPrintableSubtitle =>
-      'High-contrast compact layout for printing';
+      'Kontrasztos, kompakt elrendezés nyomtatáshoz';
 
   @override
-  String get plannerCanvas_slate_formatGraphic => 'Graphic';
+  String get plannerCanvas_slate_formatGraphic => 'Grafikus';
 
   @override
   String get plannerCanvas_slate_formatGraphicSubtitle =>
-      'Visual layout styled like the planner';
+      'A tervező felületéhez illő vizuális elrendezés';
 
   @override
   String get plannerCanvas_slate_minGas => 'Minimális gáz';
