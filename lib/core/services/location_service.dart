@@ -3,7 +3,7 @@ import 'dart:io' show HttpClient, SocketException;
 import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
