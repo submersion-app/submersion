@@ -13,8 +13,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// One postcard on Home's Recent outings panel: a cover, then the outing's
-/// name, dates and numbers. The cover is the outing's chosen photo or video;
-/// without one, or when it cannot be drawn, a map of the sites dived, or the
+/// name, dates and numbers. The cover is the outing's photo or video, or the
+/// next of them when one cannot be drawn; without one that can, a map of the sites dived, or the
 /// depth skyline when no site has a position.
 class OutingCard extends ConsumerStatefulWidget {
   final HomeOuting outing;
@@ -36,19 +36,23 @@ class OutingCard extends ConsumerStatefulWidget {
 }
 
 class _OutingCardState extends ConsumerState<OutingCard> {
-  bool _coverFailed = false;
+  /// How many of the outing's covers could not be drawn: the next one is
+  /// shown, and none once they run out.
+  int _failedCovers = 0;
   bool _coverReady = false;
 
   @override
   void didUpdateWidget(OutingCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.outing.cover?.id != widget.outing.cover?.id) {
-      _coverFailed = false;
+      _failedCovers = 0;
       _coverReady = false;
-    } else if (!identical(oldWidget.outing, widget.outing)) {
+    } else if (_failedCovers > 0 &&
+        !identical(oldWidget.outing, widget.outing)) {
       // Fresh data after a media or dive change: try a failed cover again
       // (a file back on its drive, a photo a sync delivered).
-      _coverFailed = false;
+      _failedCovers = 0;
+      _coverReady = false;
     }
   }
 
@@ -62,7 +66,10 @@ class _OutingCardState extends ConsumerState<OutingCard> {
     final fill = backdropColorOf(context);
     final units = ref.watch(unitFormatterProvider);
     final outing = widget.outing.outing;
-    final cover = widget.outing.cover;
+    final cover = [
+      ?widget.outing.cover,
+      ...widget.outing.nextCovers,
+    ].elementAtOrNull(_failedCovers);
     final name = outing.name ?? l10n.dashboard_outings_unnamed;
     final dates = outingDates(units, l10n, outing.firstDay, outing.lastDay);
     final stats = [
@@ -111,7 +118,7 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                       // skyline when no site has a position. Gone once
                       // the photo has drawn, so a photo card holds no map
                       // or tiles it never shows.
-                      if (cover == null || _coverFailed || !_coverReady)
+                      if (cover == null || !_coverReady)
                         if (outing.sites.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(
@@ -135,11 +142,12 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               scaleMeters: widget.skylineScaleMeters,
                             ),
                           ),
-                      if (cover != null && !_coverFailed)
+                      if (cover != null)
                         IgnorePointer(
                           child: Opacity(
                             opacity: _coverReady ? 1 : 0,
                             child: MediaItemView(
+                              key: ValueKey(cover.id),
                               item: cover,
                               thumbnail: true,
                               fit: BoxFit.cover,
@@ -154,7 +162,10 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               },
                               onImageFailed: () {
                                 if (mounted) {
-                                  setState(() => _coverFailed = true);
+                                  setState(() {
+                                    _failedCovers++;
+                                    _coverReady = false;
+                                  });
                                 }
                               },
                             ),

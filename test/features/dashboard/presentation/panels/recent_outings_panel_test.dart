@@ -62,6 +62,19 @@ class _Toggle implements MediaSourceResolver {
   Future<VerifyResult> verify(MediaItem item) async => VerifyResult.available;
 }
 
+/// Serves a picture for every photo but those in [broken].
+class _SomeBroken extends _Toggle {
+  _SomeBroken(this.broken);
+
+  final Set<String> broken;
+
+  @override
+  Future<MediaSourceData> resolve(MediaItem item) async =>
+      broken.contains(item.id)
+      ? const UnavailableData(kind: UnavailableKind.notFound)
+      : BytesData(bytes: _png);
+}
+
 /// A small valid PNG.
 final _png = img.encodePng(img.Image(width: 4, height: 4));
 
@@ -265,6 +278,60 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(find.byType(OutingSkyline), findsOneWidget);
+  });
+
+  // A trip's automatic photo may be on another device (issue #6062).
+  group('a cover that cannot be drawn', () {
+    MediaItem photo(String id) => MediaItem(
+      id: id,
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.platformGallery,
+      takenAt: DateTime(2026, 5, 3),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    Future<void> pumpCard(WidgetTester tester, Set<String> broken) async {
+      await _pump(
+        tester,
+        outings: () async => [
+          HomeOuting(
+            outing: _outing('o', tripId: 't'),
+            cover: photo('a'),
+            nextCovers: [photo('b')],
+          ),
+        ],
+        extra: [
+          mediaSourceResolverRegistryProvider.overrideWithValue(
+            MediaSourceResolverRegistry({
+              MediaSourceType.platformGallery: _SomeBroken(broken),
+            }),
+          ),
+        ],
+      );
+      // Decoding runs outside the fake clock.
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    testWidgets('gives way to the next', (tester) async {
+      await pumpCard(tester, {'a'});
+      expect(
+        tester.widget<MediaItemView>(find.byType(MediaItemView)).item.id,
+        'b',
+      );
+      expect(find.byType(OutingSkyline), findsNothing);
+    });
+
+    testWidgets('leaves the skyline once every one failed', (tester) async {
+      await pumpCard(tester, {'a', 'b'});
+      expect(find.byType(MediaItemView), findsNothing);
+      expect(find.byType(OutingSkyline), findsOneWidget);
+    });
   });
 
   testWidgets('a trip card opens the trip', (tester) async {
