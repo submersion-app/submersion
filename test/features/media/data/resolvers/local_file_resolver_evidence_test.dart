@@ -203,6 +203,15 @@ void main() {
       expect(await kindOf(row(bookmark: 'b')), UnavailableKind.networkError);
     });
 
+    test('and names no volume is judged by the one in its path', () async {
+      platform.error = PlatformException(
+        code: 'READ_FAILED',
+        details: {'domain': 'NSCocoaErrorDomain', 'code': 4, 'path': _onShare},
+      );
+      expect(await kindOf(row(bookmark: 'b')), UnavailableKind.notFound);
+      expect(folderLookups, 1);
+    });
+
     // The macOS sandbox cannot list the top folder of a drive.
     test('from the top folder of a drive the system says is mounted is '
         'missing', () async {

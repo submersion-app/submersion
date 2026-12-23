@@ -1,5 +1,6 @@
 package app.submersion
 
+import java.io.FileNotFoundException
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,5 +33,27 @@ class DeviceStorageTest {
     fun anyOtherProviderIsNot() {
         assertFalse(isDeviceStorage("com.google.android.apps.docs.storage", "doc=1"))
         assertFalse(isDeviceStorage(null, null))
+    }
+
+    // The media provider runs in another process: only the message of its
+    // exception arrives here, never the error code it wrapped.
+    @Test
+    fun anErrorNamedInTheMessageIsNotAMissingFile() {
+        assertFalse(isNoSuchFile(FileNotFoundException("open failed: EACCES (Permission denied)")))
+        assertFalse(isNoSuchFile(FileNotFoundException("/a.jpg: open failed: EIO (I/O error)")))
+    }
+
+    @Test
+    fun aMissingFileIs() {
+        assertTrue(
+            isNoSuchFile(FileNotFoundException("open failed: ENOENT (No such file or directory)")),
+        )
+        assertTrue(isNoSuchFile(FileNotFoundException("No item at content://media/external/7")))
+        assertTrue(isNoSuchFile(FileNotFoundException()))
+    }
+
+    @Test
+    fun anyOtherExceptionIsNotAMissingFile() {
+        assertFalse(isNoSuchFile(IllegalStateException("ENOENT")))
     }
 }

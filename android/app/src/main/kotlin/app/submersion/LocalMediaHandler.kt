@@ -4,8 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
-import android.system.ErrnoException
-import android.system.OsConstants
 import androidx.documentfile.provider.DocumentFile
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -150,7 +148,7 @@ class LocalMediaHandler(
         when {
             e is SecurityException ->
                 result.error("PERMISSION_DENIED", e.localizedMessage, null)
-            e is FileNotFoundException && !hasOtherErrno(e) ->
+            isNoSuchFile(e) ->
                 result.error(
                     "NOT_FOUND",
                     e.localizedMessage,
@@ -159,12 +157,6 @@ class LocalMediaHandler(
             else -> result.error("READ_FAILED", e.localizedMessage, null)
         }
     }
-
-    /** FileNotFoundException also wraps a refused or failed open. */
-    private fun hasOtherErrno(e: Exception): Boolean =
-        generateSequence<Throwable>(e) { it.cause }
-            .filterIsInstance<ErrnoException>()
-            .any { it.errno != OsConstants.ENOENT }
 
     private fun isOnDevice(uri: Uri): Boolean {
         val documentId = if (DocumentsContract.isDocumentUri(context, uri)) {
@@ -195,3 +187,17 @@ internal fun isDeviceStorage(authority: String?, documentId: String?): Boolean =
             documentId?.startsWith("primary:") == true
         else -> false
     }
+
+/**
+ * Whether opening a content URI failed because there is no such file.
+ *
+ * A refused or failed open is a FileNotFoundException too, and only its
+ * message tells them apart ("open failed: EACCES (Permission denied)"): the
+ * provider runs in another process, and the error code it wrapped does not
+ * cross over.
+ */
+internal fun isNoSuchFile(error: Exception): Boolean {
+    if (error !is FileNotFoundException) return false
+    val code = Regex("""failed: (E[A-Z0-9]+)""").find(error.message ?: "")
+    return code == null || code.groupValues[1] == "ENOENT"
+}

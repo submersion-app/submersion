@@ -118,7 +118,9 @@ extension _FileEvidence on LocalFileResolver {
       return UnavailableKind.notFound;
     }
     final path = place?.path;
-    final root = place?.volumePath;
+    final root =
+        place?.volumePath ??
+        (path == null ? null : _volumes.volumeRootOf(path));
     // It does not say where the file was, so nothing can be asked.
     if (path == null || root == null) return UnavailableKind.networkError;
     return _missingCheck.confirm(
