@@ -7,6 +7,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/media/data/repositories/media_dive_relink.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/unlinked_dives.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/courses/data/dive_course_links.dart';
@@ -1123,6 +1124,7 @@ class DiveConsolidationService {
       // fix for mergeDives' raw delete, which never logged deletions and
       // let sync resurrect the folded dive).
       await _diveRepo.bulkDeleteDives(secondaryDiveIds.toList());
+      await leaveUnlinkedDivesToNextOpen(_db, [targetDiveId]);
     });
 
     // A serial the fold just gave a cylinder may be one the diver has set

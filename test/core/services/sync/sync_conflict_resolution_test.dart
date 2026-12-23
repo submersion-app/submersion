@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart' show DivesCompanion;
+import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
@@ -129,6 +130,25 @@ void main() {
         expect(await removedOrders('d-rc-remote'), unorderedEquals([1, 2]));
       });
     });
+
+    test(
+      'a peer row the diver keeps is left to the next open to repair',
+      () async {
+        final base = await seedDive('d-owed', 10);
+        await raiseConflict('dives', 'd-owed', {...base, 'maxDepth': 99.0});
+
+        await buildService().resolveConflict(
+          'dives',
+          'd-owed',
+          ConflictResolution.keepRemote,
+        );
+
+        final check = await OpenCheckStore.read(
+          DatabaseService.instance.database,
+        );
+        expect(check.repairsOwed, isTrue);
+      },
+    );
 
     test('getConflicts surfaces a raised conflict', () async {
       final base = await seedDive('d-getc', 10);

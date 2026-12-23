@@ -75,10 +75,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 claim 463 and #6018 464.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
     // v467 (issue #5959): trip_costs.dives_each and course_id, and
     // trip_cost_dives, the dives that used a cost line. Nullable columns and
     // a new synced table, no backfill, re-asserted in beforeOpen. The floor
-    // does not move. Numbered 467: open PRs claim 461 and 463 to 466.
+    // does not move. Numbered 467: open PRs claim 461, 463, 464, 466.
     if (from < 467) await _assertTripCostDivesSchema();
     if (from < 467) await reportProgress();
   }

@@ -44869,6 +44869,120 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile ricollegare le fonti dati. Non è stato modificato nulla.';
 
   @override
+  String get settings_repairDatabase_title => 'Ripara il database';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Corregge i problemi lasciati da versioni precedenti, importazioni o sincronizzazione';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Controlla il tuo registro immersioni e corregge i problemi lasciati da versioni precedenti, importazioni o sincronizzazione. Immersioni, note e foto non vengono eliminate.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Prima viene creato un backup.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Prima viene scaricato un backup.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'La maggior parte delle correzioni resta su questo dispositivo. Gli altri tuoi dispositivi fanno le stesse quando vengono aggiornati, o quando esegui la riparazione lì.';
+
+  @override
+  String get settings_repairDatabase_action => 'Controlla e ripara';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Disponibile al termine della sincronizzazione in corso.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponibile al termine dell\'importazione in corso.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'File del database';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Backup';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tabelle e indici';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Dettagli delle immersioni';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Computer subacquei';
+
+  @override
+  String get settings_repairDatabase_waiting => 'In attesa';
+
+  @override
+  String get settings_repairDatabase_working => 'In corso';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Non eseguito';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Nessun danno trovato';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Salvato';
+
+  @override
+  String get settings_repairDatabase_failed => 'Non completato';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Non completato. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problemi corretti',
+      one: '1 problema corretto',
+      zero: 'Niente da correggere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'Nessun problema trovato.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Il database è stato riparato.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Alcune riparazioni non sono state completate. Puoi riprovare.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'Il file del database non ha superato il controllo, quindi non è stato modificato nulla. Se succede di nuovo, ripristina un backup.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'Non è stato possibile salvare il backup, quindi non è stato modificato nulla.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Apri i backup';
+
+  @override
+  String get settings_repairDatabase_backupNote =>
+      'Prima della riparazione del database';
+
+  @override
   String get settings_reparseDives_intro =>
       'Usalo quando un aggiornamento dell\'app migliora la lettura dei dati del computer subacqueo. Note, siti, compagni e altre modifiche vengono conservati.';
 
@@ -69721,6 +69835,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get changeLog_label_removeGearPhotos =>
       'Foto dell\'attrezzatura rimosse';
+
+  @override
+  String get changeLog_label_databaseRepair => 'Riparazione del database';
 
   @override
   String get changeLog_label_visibilityReRate =>
