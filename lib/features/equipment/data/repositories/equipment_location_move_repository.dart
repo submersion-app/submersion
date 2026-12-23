@@ -221,9 +221,9 @@ class EquipmentLocationMoveRepository {
   }
 
   /// Every part of [equipmentIds], transitively: assembly components and
-  /// installed children, to each part's status. Retired, sold and wanted
-  /// parts are left out (they are not with the item), though the walk goes
-  /// on through them to any live part inside; so is anything in
+  /// installed children, to each part's status. Retired, sold, wanted and
+  /// rental parts are left out (they do not move with the item), though the
+  /// walk goes on through them to any live part inside; so is anything in
   /// [equipmentIds] itself.
   Future<Map<String, EquipmentStatus>> partsOf(
     Iterable<String> equipmentIds,
@@ -251,9 +251,11 @@ class EquipmentLocationMoveRepository {
           if (!seen.add(id)) continue;
           next.add(id);
           final status = _statusOf(r.read<String>('status'));
+          // A rental part (issue #5838) is not tracked by place either.
           if (status == EquipmentStatus.retired ||
               status == EquipmentStatus.sold ||
-              status == EquipmentStatus.wanted) {
+              status == EquipmentStatus.wanted ||
+              status == EquipmentStatus.rental) {
             continue;
           }
           parts[id] = status;

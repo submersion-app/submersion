@@ -268,8 +268,8 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                     ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)))
                 if (attr.hasValue)
                   _buildDetailRow(context, attr.key, attr.valueText ?? ''),
-              // A rental (issue #5838) was never bought: what a row stored
-              // before it became one says stays stored and is not shown.
+              // A rental (issue #5838) was never bought: purchase values
+              // stored before it became one are kept and not shown.
               if (!equipment.isRental) ...[
                 if (equipment.purchaseDate != null)
                   _buildDetailRow(

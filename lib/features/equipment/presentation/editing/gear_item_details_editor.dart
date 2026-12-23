@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -392,7 +393,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               attributeSection(AttributeGroup.purchase),
               const SizedBox(height: 16),
             ] else
-              const SizedBox(height: 16),
+              const SizedBox(height: Spacing.s16),
             EquipmentCustomFieldsSection(
               fields: _session.valueOf(gearCustomFieldsField),
               onChanged: (fields) =>

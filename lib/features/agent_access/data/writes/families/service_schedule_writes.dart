@@ -185,7 +185,6 @@ class ServiceScheduleWrites extends WritableEntry {
     return null;
   }
 
-  /// Whether item [itemId] is wanted as the set's earlier changes leave it.
   /// The item's status as [check] leaves it: one this change set wrote
   /// earlier, else the stored one.
   Future<String?> _statusOf(WriteCheck check, String itemId) async {

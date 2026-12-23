@@ -80,6 +80,10 @@ Future<bool> _ask(
         ) ??
         false);
 
+/// Whether [item] can be moved to a place. A rental (issue #5838) cannot:
+/// gear that is not the diver's is not tracked by place.
+bool canMoveToLocation(EquipmentItem item) => !item.isRental;
+
 /// Moves [items]: the sheet, then the parts and status prompts, then a
 /// SnackBar. Returns how many items moved, or null when cancelled or when
 /// the move failed (a SnackBar says so).
@@ -88,17 +92,14 @@ Future<int?> showMoveEquipmentFlow(
   WidgetRef ref, {
   required List<EquipmentItem> items,
 }) async {
-  // A rental is not tracked by place (issue #5838): a selection that holds
-  // some moves the rest, and the count says how many moved.
-  items = [
-    for (final item in items)
-      if (!item.isRental) item,
-  ];
-  if (items.isEmpty) return null;
+  // A selection that holds rentals moves the rest, and the count says how
+  // many moved. The gear list offers the action only when all can move.
+  final movable = items.where(canMoveToLocation).toList();
+  if (movable.isEmpty) return null;
   final draft = await showMoveEquipmentSheet(
     context,
     ref,
-    itemCount: items.length,
+    itemCount: movable.length,
   );
   if (draft == null || !context.mounted) return null;
   final l10n = context.l10n;
@@ -116,7 +117,7 @@ Future<int?> showMoveEquipmentFlow(
   final int moved;
   try {
     moved = await flow.run(
-      items: items,
+      items: movable,
       target: switch (draft.pick) {
         PlacePick(:final location) => location,
         NoLocationPick() => null,

@@ -216,6 +216,46 @@ void main() {
     expect(plan.items.single.block!.reason, BlockReason.invalidValue);
   });
 
+  // Issue #5838: rental gear is not tracked by place, and the repository
+  // writes no move for it.
+  test(
+    'a move of a rental is blocked, in a set that makes it one too',
+    () async {
+      final home = await place({'name': 'Home', 'kind': 'storage'});
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: 'hire',
+              name: 'Rental BCD',
+              type: 'bcd',
+              createdAt: t,
+              updatedAt: t,
+              diverId: const Value(kDiverA),
+              status: const Value('rental'),
+            ),
+          );
+
+      final stored = await h.preview([
+        createOp('equipment_location_moves', {
+          ...move(home, '2026-03-01T10:00:00Z'),
+          'equipment_id': 'hire',
+        }),
+      ]);
+      final inSet = await h.preview([
+        updateOp('equipment', 'reg', {'status': 'rental'}),
+        createOp(
+          'equipment_location_moves',
+          move(home, '2026-03-01T10:00:00Z'),
+        ),
+      ]);
+
+      expect(stored.items.single.block!.reason, BlockReason.invalidValue);
+      expect(stored.items.single.block!.detail, contains('rented gear'));
+      expect(inSet.items.last.block!.reason, BlockReason.invalidValue);
+    },
+  );
+
   test(
     'a move is recorded, edited and deleted, and the place follows',
     () async {
