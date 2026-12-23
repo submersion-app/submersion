@@ -90,6 +90,7 @@ Map<String, Object?> diveDocument(Dive dive) {
     'exit_method': dive.exitMethod?.name,
     'water_type': dive.waterType?.name,
     'altitude_m': dive.altitude,
+    'cover_media_id': dive.coverMediaId,
     'surface_pressure_bar': dive.surfacePressure,
     'gf_low': dive.gradientFactorLow,
     'gf_high': dive.gradientFactorHigh,

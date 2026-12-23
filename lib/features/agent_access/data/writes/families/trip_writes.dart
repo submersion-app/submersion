@@ -10,6 +10,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
 import 'package:submersion/features/agent_access/data/records/families/trip_bag_contents.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/cover_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/item_share_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/service_ledger_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/trip_bag_rules.dart';
@@ -75,6 +76,7 @@ class TripWrites extends WritableEntry {
     ])
       key: const FieldCodec.number(min: 0, max: 200, nullable: true),
     'bag_contents': const FieldCodec.idLists(maxItems: 500, dropEmpty: true),
+    coverKey: coverCodec,
   };
 
   @override
@@ -92,7 +94,8 @@ class TripWrites extends WritableEntry {
       '$shareNote bag_contents names each packed bag with the packed gear '
       'riding in it and replaces the list: packed gear it leaves out is '
       'loose. A bag does not go in another bag. Set it in an update; '
-      'equipment_ids in the same change counts.';
+      'equipment_ids in the same change counts. $coverKey takes '
+      '${AgentCover.trip.rule}, in an update';
 
   @override
   Future<Set<String>> currentRelation(String id, String relation) async {
@@ -137,7 +140,9 @@ class TripWrites extends WritableEntry {
   Future<PlanBlock?> refuse(WriteCheck check) async {
     if (check.kind == ChangeKind.delete) return null;
     final problem =
-        await tripProblem(check) ?? await bagContentsProblem(_r, check);
+        await tripProblem(check) ??
+        await bagContentsProblem(_r, check) ??
+        await coverProblem(_r, AgentCover.trip, check);
     if (problem != null || check.kind != ChangeKind.update) return problem;
     return shareProblem(
       _r,
@@ -329,7 +334,7 @@ class TripWrites extends WritableEntry {
           'Trip $id no longer exists.',
           details: {'id': id},
         ));
-    if (update.values.keys.any((k) => k != 'bag_contents')) {
+    if (update.values.keys.any((k) => k != 'bag_contents' && k != coverKey)) {
       final next = _applied(current, update.values);
       final days = await _daysOnceDated(current, next);
       await _r.trips.updateTrip(next, actingDiverId: ownerId);
@@ -359,6 +364,7 @@ class TripWrites extends WritableEntry {
     if (update.values.containsKey('bag_contents')) {
       await setBagContents(_r, id, ownerId, update.values['bag_contents']);
     }
+    await writeCover(_r, AgentCover.trip, id, update.values);
   }
 
   @override

@@ -196,8 +196,9 @@ void main() {
       samples.keys.toSet(),
       // The clocks and the weather fetch time are parsed values (the
       // weather writes test covers the latter), buddy_roles writes the buddy links,
-      // a measured visibility clears the band this sample sets, and a swell
-      // range would clear the height it sets (issue #5197).
+      // a measured visibility clears the band this sample sets, a swell
+      // range would clear the height it sets (issue #5197), and the cover
+      // needs a photo on the dive (cover_writes_test.dart).
       writes.fields.keys.toSet().difference({
         'date_time',
         'exit_time',
@@ -208,6 +209,7 @@ void main() {
         'visibility_max_m',
         'swell_min_m',
         'swell_max_m',
+        'cover_media_id',
       }),
     );
 

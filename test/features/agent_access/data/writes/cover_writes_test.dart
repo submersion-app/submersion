@@ -6,6 +6,8 @@ import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/data/writes/write_catalog.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_observation_repository.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
@@ -36,6 +38,9 @@ void main() {
   Future<String> photo({
     String? dive,
     String? site,
+    String? trip,
+    String? gear,
+    String? checkIn,
     String? caption,
     MediaType type = MediaType.photo,
   }) async {
@@ -46,6 +51,9 @@ void main() {
         id: '',
         diveId: dive,
         siteId: site,
+        tripId: trip,
+        equipmentId: gear,
+        observationId: checkIn,
         caption: caption,
         filePath: '/photos/cover-$counter.jpg',
         originalFilename: 'IMG_$counter.jpg',
@@ -250,6 +258,209 @@ void main() {
         updateOp('sites', site, {'cover_media_id': null, 'altitude_m': 10}),
       ]);
       expect(refused.items.single.block?.reason, BlockReason.notPermitted);
+    });
+  });
+
+  group('a dive', () {
+    test('takes a photo of its own, and null clears it', () async {
+      final own = await photo(dive: 'd1');
+
+      await choose('dives', 'd1', own);
+      expect(await cover('dives', 'd1'), own);
+
+      await choose('dives', 'd1', null);
+      expect(await cover('dives', 'd1'), isNull);
+    });
+
+    test('is refused another dive\'s photo', () async {
+      await h.dive('d3');
+      final block = await blockOf('dives', 'd1', await photo(dive: 'd3'));
+      expect(block?.reason, BlockReason.invalidValue);
+    });
+
+    test('has no cover to choose while it is being created', () async {
+      final loose = await photo();
+      final plan = await h.preview([
+        createOp('dives', {
+          'date_time': '2024-03-15T09:00:00Z',
+          'cover_media_id': loose,
+        }),
+      ]);
+      expect(plan.items.single.block?.reason, BlockReason.notPermitted);
+    });
+
+    test('a cover alone leaves the rest of the dive as it was', () async {
+      final own = await photo(dive: 'd1');
+      final before = await rest('dives', 'd1');
+
+      await choose('dives', 'd1', own);
+
+      expect(await rest('dives', 'd1'), before);
+    });
+
+    test('a cover and notes save together and revert together', () async {
+      final first = await photo(dive: 'd1');
+      final second = await photo(dive: 'd1');
+      await h.run([
+        updateOp('dives', 'd1', {'cover_media_id': first, 'notes': 'Old'}),
+      ]);
+
+      final change = await h.run([
+        updateOp('dives', 'd1', {'cover_media_id': second, 'notes': 'New'}),
+      ]);
+      expect(await cover('dives', 'd1'), second);
+      expect((await h.one('dives', 'd1'))!['notes'], 'New');
+
+      await h.revert(change);
+      expect(await cover('dives', 'd1'), first);
+      expect((await h.one('dives', 'd1'))!['notes'], 'Old');
+    });
+  });
+
+  group('a trip', () {
+    late String trip;
+
+    Future<String> tripNamed(String name, {String? parent}) => make('trips', {
+      'name': name,
+      'start_date': '2024-03-10',
+      'end_date': '2024-03-20',
+      'parent_trip_id': ?parent,
+    });
+
+    Future<void> putOn(String dive, String trip) => h.run([
+      {
+        ...updateOp('dives', dive, const {}),
+        'relations': {
+          'trip': {
+            'set': [trip],
+          },
+        },
+      },
+    ]);
+
+    setUp(() async => trip = await tripNamed('Bonaire'));
+
+    test('takes a photo of its own, and null clears it', () async {
+      final own = await photo(trip: trip);
+
+      await choose('trips', trip, own);
+      expect(await cover('trips', trip), own);
+
+      await choose('trips', trip, null);
+      expect(await cover('trips', trip), isNull);
+    });
+
+    test('takes a photo of a dive on it or on its side trip', () async {
+      final side = await tripNamed('Klein Bonaire', parent: trip);
+      await h.dive('d3');
+      await putOn('d1', trip);
+      await putOn('d3', side);
+
+      for (final dive in ['d1', 'd3']) {
+        final there = await photo(dive: dive);
+        await choose('trips', trip, there);
+        expect(await cover('trips', trip), there, reason: dive);
+      }
+    });
+
+    test('is refused a photo of a dive that is not on it', () async {
+      final block = await blockOf('trips', trip, await photo(dive: 'd1'));
+      expect(block?.reason, BlockReason.invalidValue);
+    });
+
+    test('has no cover to choose while it is being created', () async {
+      final loose = await photo();
+      final plan = await h.preview([
+        createOp('trips', {'name': 'New', 'cover_media_id': loose}),
+      ]);
+      expect(plan.items.single.block?.reason, BlockReason.notPermitted);
+    });
+
+    test('a cover alone leaves the rest of the trip as it was', () async {
+      final own = await photo(trip: trip);
+      final before = await rest('trips', trip);
+
+      await choose('trips', trip, own);
+
+      expect(await rest('trips', trip), before);
+    });
+
+    test('a cover and a new name save together', () async {
+      final own = await photo(trip: trip);
+      await h.run([
+        updateOp('trips', trip, {'cover_media_id': own, 'name': 'Curacao'}),
+      ]);
+      expect(await cover('trips', trip), own);
+      expect((await h.one('trips', trip))!['name'], 'Curacao');
+    });
+  });
+
+  group('a gear item', () {
+    late String item;
+
+    setUp(
+      () async =>
+          item = await make('equipment', {'name': 'Reg', 'type': 'regulator'}),
+    );
+
+    test('takes a photo that identifies it, and null clears it', () async {
+      final own = await photo(gear: item);
+
+      await choose('equipment', item, own);
+      expect(await cover('equipment', item), own);
+
+      await choose('equipment', item, null);
+      expect(await cover('equipment', item), isNull);
+    });
+
+    test('is refused a video, a check-in photo or another item\'s', () async {
+      final other = await make('equipment', {
+        'name': 'Spare',
+        'type': 'regulator',
+      });
+      final checkIn = (await EquipmentObservationRepository().create(
+        equipmentId: item,
+        observedAt: DateTime.utc(2024, 3, 14),
+        status: ObservationStatus.ok,
+      )).id;
+      for (final (why, media) in [
+        ('video', await photo(gear: item, type: MediaType.video)),
+        ('check-in', await photo(gear: item, checkIn: checkIn)),
+        ('other item', await photo(gear: other)),
+      ]) {
+        final block = await blockOf('equipment', item, media);
+        expect(block?.reason, BlockReason.invalidValue, reason: why);
+      }
+    });
+
+    test('has no cover to choose while it is being created', () async {
+      final loose = await photo();
+      final plan = await h.preview([
+        createOp('equipment', {
+          'name': 'New',
+          'type': 'regulator',
+          'cover_media_id': loose,
+        }),
+      ]);
+      expect(plan.items.single.block?.reason, BlockReason.notPermitted);
+    });
+
+    test('a cover alone leaves the rest of the item as it was', () async {
+      final own = await photo(gear: item);
+      final before = await rest('equipment', item);
+
+      await choose('equipment', item, own);
+
+      expect(await rest('equipment', item), before);
+    });
+
+    test('a cover and a new name save together', () async {
+      final own = await photo(gear: item);
+      await h.run([
+        updateOp('equipment', item, {'cover_media_id': own, 'name': 'Reg 2'}),
+      ]);
+      expect(await cover('equipment', item), own);
+      expect((await h.one('equipment', item))!['name'], 'Reg 2');
     });
   });
 }

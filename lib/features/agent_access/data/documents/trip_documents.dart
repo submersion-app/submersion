@@ -36,6 +36,7 @@ Map<String, Object?> tripDocument(Trip t) => {
   'visibility_excellent_m': t.visibilityExcellentM,
   'visibility_good_m': t.visibilityGoodM,
   'visibility_moderate_m': t.visibilityModerateM,
+  'cover_media_id': t.coverMediaId,
 };
 
 Map<String, Object?> itineraryDayDocument(ItineraryDay d) => {
