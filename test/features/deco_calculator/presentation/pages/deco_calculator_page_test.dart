@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/deco_calculator/presentation/pages/deco_calculator_page.dart';
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -216,6 +217,25 @@ void main() {
     expect(plan.setpointLow, 1.4);
     expect(plan.setpointHigh, 1.4);
     expect(plan.setpointSwitchOff, isTrue);
+  });
+
+  testWidgets('Add to Planner updates an existing tank gas mix', (
+    tester,
+  ) async {
+    final container = await pumpCalculator(tester);
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .addTank(const DiveTank(id: 'back', gasMix: GasMix(o2: 21, he: 35)));
+    container.read(calcO2Provider.notifier).state = 32;
+    container.read(calcHeProvider.notifier).state = 0;
+    await tester.pump();
+
+    await tapAddToPlanner(tester);
+
+    expect(
+      container.read(divePlanNotifierProvider).tanks.first.gasMix,
+      const GasMix(o2: 32),
+    );
   });
 
   testWidgets(
