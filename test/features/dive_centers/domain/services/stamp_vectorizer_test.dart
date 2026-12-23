@@ -90,6 +90,26 @@ void main() {
     expect(vectorizeStampSync(png(paper(300))), isA<StampNoInk>());
   });
 
+  for (final (width, height) in [
+    (1, 1),
+    (2, 2),
+    (3, 2),
+    (400, 2),
+    (2, 400),
+    (5000, 1),
+  ]) {
+    test('a $width x $height photo holds no stamp', () {
+      // Ink and paper in turn, so there is contrast to look for ink in.
+      final image = img.Image(width: width, height: height);
+      for (final pixel in image) {
+        final level = (pixel.x ~/ 3 + pixel.y).isEven ? 20 : 245;
+        pixel.setRgb(level, level, level);
+      }
+
+      expect(vectorizeStampSync(png(image)), isA<StampNoInk>());
+    });
+  }
+
   test('ruled paper with no stamp is no stamp, and its lines are counted', () {
     final image = paper(400);
     for (var y = 25; y < 400; y += 50) {

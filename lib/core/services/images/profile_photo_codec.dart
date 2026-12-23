@@ -321,19 +321,14 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
   // select the wrong region.
   final upright = img.bakeOrientation(decoded);
 
-  final cropped = _crop(upright, request);
+  final cropped = _fullColour(_crop(upright, request));
 
   final longest = cropped.width > cropped.height
       ? cropped.width
       : cropped.height;
-  // package:image never averages a palette image, so such a source is given
-  // full colour first.
-  final interpolation = request.spec.interpolation;
-  final needsColour =
-      cropped.hasPalette && interpolation != img.Interpolation.nearest;
   final resized = longest > request.spec.maxDimension
       ? img.copyResize(
-          needsColour ? cropped.convert(numChannels: 4) : cropped,
+          cropped,
           // Width or height only: passing both resizes to exact bounds and
           // distorts the aspect ratio.
           width: cropped.width >= cropped.height
@@ -342,7 +337,7 @@ ImageEncodeResult runImageEncodeRequest(ImageEncodeRequest request) {
           height: cropped.height > cropped.width
               ? request.spec.maxDimension
               : null,
-          interpolation: interpolation,
+          interpolation: request.spec.interpolation,
         )
       : cropped;
 
@@ -393,6 +388,24 @@ img.Image? decodeImageBySignature(Uint8List bytes, {img.ImageFormat? skip}) {
     }
   }
   return null;
+}
+
+/// [source] with red, green and blue in each pixel, 8 bits apiece.
+///
+/// package:image reads the missing green and blue of a greyscale image as 0,
+/// so its JPEG encoder turned a greyscale scan's paper red. It also never
+/// averages a palette image when scaling it down, and rounds the average of a
+/// black and white one back to black or white.
+img.Image _fullColour(img.Image source) {
+  final isPlain =
+      !source.hasPalette &&
+      source.numChannels >= 3 &&
+      source.format == img.Format.uint8;
+  if (isPlain) return source;
+  return source.convert(
+    format: img.Format.uint8,
+    numChannels: source.hasAlpha ? 4 : 3,
+  );
 }
 
 /// [source] blended over an opaque [backing], as a new RGB image.

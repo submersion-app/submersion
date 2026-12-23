@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:submersion/features/dive_centers/domain/services/stamp_mask.dart';
 import 'package:submersion/features/dive_centers/domain/services/stamp_paper.dart';
 
+part 'stamp_paper_line_corners.dart';
+
 /// The paper lines found under a stamp (issue #6013).
 class PaperLines {
   const PaperLines({required this.count, required this.bands});
@@ -25,10 +27,11 @@ class PaperLines {
 /// to 10 degrees and gently bowed as paper is. It is the paper's when it is
 /// printed in another ink (a black rule under a blue stamp, a red margin, a
 /// grey printed frame round a coloured stamp), or, in the ink's own tint,
-/// when at least three run unbroken off both edges of the photo side by
-/// side, as on ruled or squared paper. A single line or a frame in the ink's
-/// tint, even a lighter or darker shade of it, is taken for the stamp's own,
-/// and so is a frame cropped close or a row of small letters.
+/// when at least three run unbroken off two edges of the photo side by side,
+/// as on ruled or squared paper. On such paper the pieces that cut a corner
+/// of a tilted photo are lines too, however short. A single line or a frame
+/// in the ink's tint, even a lighter or darker shade of it, is taken for the
+/// stamp's own, and so is a frame cropped close or a row of small letters.
 ///
 /// Where the stamp's ink lies on both sides of a line, the stamp crosses it
 /// there and the line's pixels stay, so a line never cuts a stroke in two.
@@ -60,18 +63,24 @@ PaperLines findPaperLines(
   );
   final bands = StampMask.blank(mask.width, mask.height);
   final paperLines = <_Line>[];
-  for (final lines in found) {
+  for (final (k, lines) in found.indexed) {
     for (final line in lines) {
       line.colour = colours.median(line.pixels);
       line.differs = _isOtherInk(line.colour, ink);
       line.markBand(bands);
     }
     final ruled = lines.where((l) => l.looksRuled && !l.differs).length;
-    for (final line in lines) {
-      if (line.differs || (line.looksRuled && ruled >= _minRuled)) {
-        paperLines.add(line);
-      }
+    final ofPaper = [
+      for (final line in lines)
+        if (line.differs || (line.looksRuled && ruled >= _minRuled)) line,
+    ];
+    final corners = _cornerPieces(axes[k], runs[k], ofPaper, maxThick);
+    for (final line in corners) {
+      line.markBand(bands);
     }
+    paperLines
+      ..addAll(ofPaper)
+      ..addAll(corners);
   }
 
   if (remove && paperLines.isNotEmpty) {
@@ -233,7 +242,7 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
     }
   }
 
-  final minVotes = (0.2 * length).round();
+  final minVotes = math.max(1, (0.2 * length).round());
   final lines = <_Line>[];
   final used = List<Set<_Run>>.generate(length, (_) => {});
   while (lines.length < 60) {
@@ -254,6 +263,9 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
     final slope = -_maxSlope + bestK * step;
     final offset = (bestB - margin).toDouble();
     final traced = _trace(axis, runs, used, slope, offset, mid, maxThick);
+    // Nothing left to take the votes from: the next pass would find the same
+    // line again.
+    if (traced.near.isEmpty) break;
     // Whatever was near the line votes no more, line or not, so the search
     // moves on to the next one.
     for (final (u, run) in traced.near) {
@@ -377,6 +389,16 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
     if (matched[u] == null && !axis.at(u, expected(u).round())) gaps++;
   }
   final edge = math.max(2, (_edgeShare * length).round());
+  // Whether the line runs off the photo at [u], one of its ends: through the
+  // side, or, in a tilted photo, through the top or the bottom.
+  bool leavesAt(int u) {
+    final v = expected(u);
+    return u <= edge ||
+        u >= length - 1 - edge ||
+        v <= _borderReach ||
+        v >= axis.across - 1 - _borderReach;
+  }
+
   final thicknesses = [
     for (var u = bestFrom; u <= bestTo; u++)
       if (matched[u] != null) matched[u]!.length,
@@ -400,8 +422,8 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
       ]),
       thickness: thicknesses[thicknesses.length ~/ 2].toDouble(),
       looksRuled:
-          bestFrom <= edge &&
-          bestTo >= length - 1 - edge &&
+          leavesAt(bestFrom) &&
+          leavesAt(bestTo) &&
           bestFound >= _minUnbroken * (bestFound + gaps),
       pixels: bare.isNotEmpty ? bare : pixelsOf(inInk: true),
     ),
@@ -429,8 +451,8 @@ class _Line {
   final Float64List centres;
   final double thickness;
 
-  /// Whether the line runs off both edges of the photo and is unbroken where
-  /// it lies on bare paper, as a line ruled on the page does.
+  /// Whether the line runs off the photo at both ends and is unbroken where it
+  /// lies on bare paper, as a line ruled on the page does.
   final bool looksRuled;
 
   /// Pixels of the line where it lies on bare paper, or, when it never
@@ -441,6 +463,18 @@ class _Line {
 
   /// Whether the line is printed in another ink than the stamp's.
   bool differs = false;
+
+  /// How far the line moves across the axis for each pixel along it.
+  double get slope =>
+      from == to ? 0 : (centres.last - centres.first) / (to - from);
+
+  /// Whether this line passes within [reach] pixels of the middle of [other].
+  bool passes(_Line other, int reach) {
+    final u = (other.from + other.to) ~/ 2;
+    return u >= from &&
+        u <= to &&
+        (centres[u - from] - other.centres[u - other.from]).abs() <= reach;
+  }
 
   ({int lo, int hi}) _band(int u) {
     final c = centres[u - from], half = thickness / 2 + 1.5;

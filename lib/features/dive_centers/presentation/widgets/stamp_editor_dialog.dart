@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:jovial_svg/jovial_svg.dart';
 
 import 'package:submersion/core/theme/app_colors.dart';
@@ -337,32 +338,57 @@ class _StampEditorDialogState extends State<StampEditorDialog> {
 
   Widget _inkSlider(BuildContext context) {
     final l10n = context.l10n;
+    final percent = NumberFormat.percentPattern(
+      Localizations.localeOf(context).toString(),
+    );
     final textTheme = Theme.of(context).textTheme;
+    final slider = Slider(
+      key: StampEditorDialog.inkSliderKey,
+      value: _inkAdjust,
+      min: -1,
+      max: 1,
+      divisions: 8,
+      semanticFormatterCallback: (value) {
+        if (value == 0) return l10n.diveCenters_stamp_ink;
+        final amount = percent.format(value.abs());
+        return value < 0
+            ? '${l10n.diveCenters_stamp_inkLighter} $amount'
+            : '${l10n.diveCenters_stamp_inkBolder} $amount';
+      },
+      onChanged: _onInkAdjust,
+    );
+    final lighter = Text(
+      l10n.diveCenters_stamp_inkLighter,
+      style: textTheme.bodySmall,
+    );
+    final bolder = Text(
+      l10n.diveCenters_stamp_inkBolder,
+      style: textTheme.bodySmall,
+      textAlign: TextAlign.end,
+    );
+    // Beside the slider, labels this large would leave it no room.
+    final isLargeText = MediaQuery.textScalerOf(context).scale(1) > 1.5;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.diveCenters_stamp_ink, style: textTheme.titleSmall),
-        Row(
-          children: [
-            Text(l10n.diveCenters_stamp_inkLighter, style: textTheme.bodySmall),
-            Expanded(
-              child: Slider(
-                key: StampEditorDialog.inkSliderKey,
-                value: _inkAdjust,
-                min: -1,
-                max: 1,
-                divisions: 8,
-                semanticFormatterCallback: (_) => _inkAdjust == 0
-                    ? l10n.diveCenters_stamp_ink
-                    : _inkAdjust < 0
-                    ? l10n.diveCenters_stamp_inkLighter
-                    : l10n.diveCenters_stamp_inkBolder,
-                onChanged: _onInkAdjust,
-              ),
-            ),
-            Text(l10n.diveCenters_stamp_inkBolder, style: textTheme.bodySmall),
-          ],
-        ),
+        if (isLargeText) ...[
+          SizedBox(width: double.infinity, child: slider),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: lighter),
+              Expanded(child: bolder),
+            ],
+          ),
+        ] else
+          Row(
+            children: [
+              lighter,
+              Expanded(child: slider),
+              bolder,
+            ],
+          ),
       ],
     );
   }
@@ -464,7 +490,8 @@ class _Failure extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.r12),
       ),
       child: Center(
-        child: Padding(
+        // Scrolls when large text makes the reason longer than its panel.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(Spacing.s24),
           child: Column(
             mainAxisSize: MainAxisSize.min,

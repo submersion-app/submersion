@@ -107,6 +107,47 @@ void main() {
     expect(background.b, lessThanOrEqualTo(40));
   });
 
+  for (final (format, what) in [
+    (img.Format.uint8, 'greyscale'),
+    (img.Format.uint1, 'black and white'),
+    (img.Format.uint16, '16-bit greyscale'),
+  ]) {
+    for (final (spec, use) in [
+      (ImageEncodeSpec.avatar, 'an avatar'),
+      (ImageEncodeSpec.stampSource, 'a stamp photo'),
+    ]) {
+      test('a $what PNG stays grey as $use', () {
+        // One channel per pixel, as a scanner stores it. The JPEG encoder
+        // reads the missing green and blue as 0, which turned the paper red.
+        final source = img.Image(
+          width: 64,
+          height: 64,
+          numChannels: 1,
+          format: format,
+        );
+        for (final pixel in source) {
+          pixel.r = pixel.y < 32 ? 0 : pixel.maxChannelValue;
+        }
+
+        final result = runImageEncodeRequest(
+          ImageEncodeRequest.fromBytes(
+            bytes: Uint8List.fromList(img.encodePng(source)),
+            spec: spec,
+            declaredName: 'scan.png',
+          ),
+        );
+
+        final out = _decode(result.bytes!);
+        for (final (y, level) in [(8, 0), (56, 255)]) {
+          final pixel = out.getPixel(32, y);
+          expect(pixel.r, closeTo(level, 6), reason: 'red at y $y');
+          expect(pixel.g, closeTo(level, 6), reason: 'green at y $y');
+          expect(pixel.b, closeTo(level, 6), reason: 'blue at y $y');
+        }
+      });
+    }
+  }
+
   test('a dark logo on transparency still lands on white', () {
     final result = runImageEncodeRequest(
       ImageEncodeRequest.fromBytes(
@@ -182,15 +223,20 @@ void main() {
       expect(out.height, 1200);
     });
 
-    for (final palette in [false, true]) {
-      test('thin strokes are averaged when scaled down'
-          '${palette ? ', in a palette image too' : ''}', () {
+    for (final (palette, format, where) in [
+      (false, img.Format.uint8, ''),
+      (true, img.Format.uint8, ', in a palette image too'),
+      (true, img.Format.uint1, ', in a two-colour palette image too'),
+      (false, img.Format.uint1, ', in a black and white image too'),
+    ]) {
+      test('thin strokes are averaged when scaled down$where', () {
         // Black and white columns one pixel wide: picking single pixels
         // gives one or the other, averaging gives the grey between them.
         final source = img.Image(
           width: 3200,
           height: 64,
-          numChannels: palette ? 1 : 3,
+          format: format,
+          numChannels: palette || format == img.Format.uint1 ? 1 : 3,
           withPalette: palette,
         );
         if (palette) {
@@ -202,7 +248,7 @@ void main() {
           if (palette) {
             pixel.index = pixel.x.isEven ? 0 : 1;
           } else {
-            final level = pixel.x.isEven ? 0 : 255;
+            final level = pixel.x.isEven ? 0 : pixel.maxChannelValue;
             pixel.setRgb(level, level, level);
           }
         }

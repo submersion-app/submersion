@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
+import 'package:submersion/features/dive_centers/domain/services/stamp_mask.dart';
 import 'package:submersion/features/dive_centers/domain/services/stamp_threshold.dart';
 
 final _paperColour = img.ColorRgb8(245, 245, 245);
@@ -24,7 +25,8 @@ void ring(img.Image image, {img.Color? ink, int r = 100}) {
   img.fillCircle(image, x: c, y: c, radius: r - 20, color: _paperColour);
 }
 
-/// Lines [spacing] apart across the whole photo, tilted by [degrees].
+/// Lines [spacing] apart across the whole photo, tilted by [degrees],
+/// including those that enter through its top or bottom edge.
 void ruled(
   img.Image image, {
   required img.Color colour,
@@ -34,9 +36,11 @@ void ruled(
   bool vertical = false,
 }) {
   final size = image.width;
-  final slope = math.tan(degrees * math.pi / 180);
-  for (var at = spacing ~/ 2; at < size; at += spacing) {
-    final drift = (slope * size).round();
+  final drift = (math.tan(degrees * math.pi / 180) * size).round();
+  final before = drift > 0 ? (drift / spacing).ceil() : 0;
+  final after = drift < 0 ? (-drift / spacing).ceil() : 0;
+  final first = spacing ~/ 2 - before * spacing;
+  for (var at = first; at < size + after * spacing; at += spacing) {
     if (vertical) {
       img.drawLine(
         image,
@@ -124,6 +128,20 @@ double inkLost(img.Image photo) {
 
 int channel(int colour, int shift) => (colour >> shift) & 0xFF;
 
+/// Ink further than [radius] from the centre: what is left of the lines when
+/// the stamp is a ring that size.
+int inkOutside(StampMask mask, int radius) {
+  final c = mask.width ~/ 2;
+  var n = 0;
+  for (var y = 0; y < mask.height; y++) {
+    for (var x = 0; x < mask.width; x++) {
+      final far = (x - c) * (x - c) + (y - c) * (y - c) > radius * radius;
+      if (far && mask.at(x, y)) n++;
+    }
+  }
+  return n;
+}
+
 void main() {
   group('ruled paper', () {
     test('the lines go, the stamp stays whole where they cross it', () {
@@ -179,6 +197,94 @@ void main() {
       final colour = readInk(image)!.colour;
 
       expect(channel(colour, 0), greaterThan(channel(colour, 16) + 60));
+    });
+  });
+
+  group('a tilted photo of paper ruled in the ink colour', () {
+    for (final (degrees, spacing) in [
+      (2.0, 30),
+      (4.0, 50),
+      (7.0, 50),
+      (-4.0, 50),
+    ]) {
+      test('keeps no line, nor a corner of one, at $degrees degrees', () {
+        final image = paper(600);
+        ring(image, r: 150);
+        ruled(image, colour: _blueInk, spacing: spacing, degrees: degrees);
+
+        final ink = readInk(photographed(image))!;
+
+        expect(inkOutside(ink.mask, 156), 0);
+        expect(ink.mask.at(300 - 140, 300), isTrue, reason: 'the ring');
+      });
+    }
+
+    for (final (degrees, spacing) in [
+      (2.0, 36),
+      (4.0, 74),
+      (7.0, 45),
+      (-4.0, 75),
+    ]) {
+      test('keeps no short stub of one in the very corner, at $degrees '
+          'degrees', () {
+        // The rules are set so that one meets the side a few pixels from the
+        // corner, and so is far shorter than a line is looked for at.
+        final image = paper(600);
+        ring(image, r: 150);
+        ruled(image, colour: _blueInk, spacing: spacing, degrees: degrees);
+
+        final ink = readInk(photographed(image))!;
+
+        expect(inkOutside(ink.mask, 156), 0);
+      });
+    }
+
+    test('counts a rule that leaves through the bottom as one of the three '
+        'that make ruled paper', () {
+      final image = paper(600);
+      ring(image, r: 150);
+      ruled(image, colour: _blueInk, spacing: 204, degrees: 9);
+
+      final ink = readInk(photographed(image))!;
+
+      expect(ink.paperLines, 3);
+      expect(inkOutside(ink.mask, 156), 0);
+    });
+
+    test('loses the down lines of squared paper too', () {
+      final image = paper(600);
+      ring(image, r: 150);
+      ruled(image, colour: _blueInk, degrees: 4);
+      ruled(image, colour: _blueInk, degrees: -4, vertical: true);
+
+      final ink = readInk(photographed(image))!;
+
+      expect(inkOutside(ink.mask, 156), 0);
+      expect(ink.mask.at(300 - 140, 300), isTrue, reason: 'the ring');
+    });
+
+    test("keeps the stamp's own line, which stops short of the edges", () {
+      final image = paper(600);
+      ring(image, r: 150);
+      ruled(image, colour: _blueInk, spacing: 100, degrees: 4);
+      // Halfway between two rules and along them, as when the diver lined the
+      // stamp up with the page.
+      final slope = math.tan(4 * math.pi / 180);
+      int y(int x) => (500 + slope * x).round();
+      img.drawLine(
+        image,
+        x1: 100,
+        y1: y(100),
+        x2: 500,
+        y2: y(500),
+        color: _blueInk,
+        thickness: 3,
+      );
+
+      final ink = readInk(photographed(image))!;
+
+      expect(ink.mask.at(150, y(150)), isTrue);
+      expect(ink.mask.at(450, y(450)), isTrue);
     });
   });
 
@@ -320,6 +426,26 @@ void main() {
 
     expect(ink.paperLines, 0);
     expect(ink.mask.at(20, 330), isTrue);
+  });
+
+  test('a slanted line off two edges in the ink colour stays on blank '
+      'paper', () {
+    final image = paper(600);
+    ring(image, r: 150);
+    img.drawLine(
+      image,
+      x1: 200,
+      y1: 0,
+      x2: 599,
+      y2: 28,
+      color: _blueInk,
+      thickness: 3,
+    );
+
+    final ink = readInk(photographed(image))!;
+
+    expect(ink.paperLines, 0);
+    expect(ink.mask.at(400, 14), isTrue);
   });
 
   test('thick bars are part of the stamp, not paper lines', () {

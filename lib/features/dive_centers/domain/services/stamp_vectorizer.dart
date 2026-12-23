@@ -103,8 +103,9 @@ StampVectorOutcome vectorizeStampSync(
     final scale = stampMaxDimension / longest;
     image = img.copyResize(
       image,
-      width: (image.width * scale).round(),
-      height: (image.height * scale).round(),
+      // A photo only a pixel or so thin would round to none.
+      width: math.max(1, (image.width * scale).round()),
+      height: math.max(1, (image.height * scale).round()),
       interpolation: img.Interpolation.average,
     );
   }

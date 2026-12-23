@@ -84,24 +84,34 @@ demo seal and the camera permission message are already there), with:
   crop can zoom out until the whole photo shows, so a wide stamp that fills its
   photo is kept whole. The vectorizer trims the result to the ink.
 
+The encoder first gives every image red, green and blue at 8 bits each.
+package:image reads the missing channels of a greyscale scan as 0, so its paper
+came out red and no stamp was found on it. Avatars and logos go through the same
+encoder and gain from it too.
+
 ### Vectorizing
 
 `lib/features/dive_centers/domain/services/stamp_vectorizer.dart`, pure Dart
 on the `image` package, run through `compute`:
 
-1. Decode; scale down to at most 1600 px.
+1. Decode; scale down to at most 1600 px. A photo with a side under 16 px holds
+   no stamp.
 2. Estimate the paper's colour per block (`stamp_paper.dart`): the mean of
    each block's pixels between the 85th and 97th brightness percentile. A
    block much darker than the brighter quarter of its neighbours, or leaning
    another way in tint, is covered by ink and takes its neighbours' paper,
-   which spreads inward across solid areas wider than a block. A block only
-   a little darker keeps its own, so paper falling off towards an edge is
-   followed; past the outermost block centres the colour is extrapolated.
+   which spreads inward across solid areas wider than a block. This is done
+   in rounds, each made anew from the last, because a first estimate can rest
+   on a neighbour that is ink itself. A block only a little darker keeps its
+   own, so paper falling off towards an edge is followed; past the outermost
+   block centres the colour is extrapolated.
 3. Measure each pixel against that paper per channel: how much darker it
    is, and how far its tint leans from the paper's. A light ink washed out by
    glare to nearly the paper's brightness still leans its own way; glare,
    lighter and grey, does not count.
-4. Threshold with Otsu's method; the diver's adjustment shifts it.
+4. Threshold with Otsu's method; the diver's adjustment shifts it. A photo
+   that is more than 95 % ink has too little paper to measure against and
+   counts as no stamp; a solid stamp cropped close comes to about 90 %.
 5. Find and remove paper lines (see below).
 6. Remove specks smaller than a set area (connected components). A smaller
    mark stays when it is as dark as the ink and next to larger ink: the full
@@ -138,12 +148,18 @@ printed box. Traced as ink, they would cross the stamp.
   ink hiding the line, at the ends too, does not.
 - **Whose line:** the paper's when it is printed in another ink (a black rule
   under a blue stamp, a red margin, a grey box round a coloured stamp), or,
-  in the ink's own tint, when at least three run off both edges of the photo
-  side by side, each unbroken over bare paper. A lighter or darker shade of the
+  in the ink's own tint, when at least three run off the photo at both ends
+  side by side, each unbroken over bare paper. In a tilted photo an end may be
+  the top or the bottom as well as a side. A lighter or darker shade of the
   ink is the same tint, and so is the ink mixed with white: a thin stroke is
   blurred into the paper beside it, which changes its tint. A single line, a
   frame however close the crop, or a row of small letters in the ink's tint is
   taken for the stamp's own.
+- **Corners:** the outermost rules of a tilted page only cut a corner of the
+  photo and are too short for the vote. Once three rules are known
+  (`stamp_paper_line_corners.dart`), a piece in a corner is one too when it
+  follows their tilt within a degree, leaves the photo at both ends and is
+  unbroken in between.
 - **Removal:** per column the ink is followed out of the line's band. Ink
   running on 2 px or more on both sides is a stroke crossing the line and
   stays; on one side, the band's paper half goes and the half against the
@@ -210,13 +226,14 @@ XObject, and each page refers to it. No stamp keeps the empty box.
 - Vectorizer: synthetic images (a ring, letters with holes, a stamp on a
   gradient, speckle noise, blank paper, a nearly black photo, a huge detailed
   pattern hitting the size cap, a faint tinted ink, glare, paper darkening
-  steeply towards an edge).
+  steeply towards an edge, a solid stamp with white letters cropped close,
+  photos a pixel or two wide or high).
 - Paper lines: on blank paper, photographed thin and close-cropped frames and
   rows of small letters lose nothing. Ruled lines straight and tilted, in
-  another colour and in the ink's, a grid, a margin line, a printed frame, a
-  stamp's own frame and a single line in the ink's colour (both kept), thick
-  bars (kept), the switch off, and a crop of a real light blue stamp on a ruled
-  logbook page
+  another colour and in the ink's, down to the pieces in the corners, a grid,
+  a margin line, a printed frame, a stamp's own frame and a single line in the
+  ink's colour (both kept), thick bars (kept), the switch off, and a crop of a
+  real light blue stamp on a ruled logbook page
   (`test/fixtures/stamps/ruled_paper_wing.jpg`).
 - `StampSvg.parse`: accepts vectorizer output, rejects scripts, `href`,
   foreign elements, malformed numbers, oversize documents.

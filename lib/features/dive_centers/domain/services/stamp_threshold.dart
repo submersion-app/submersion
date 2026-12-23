@@ -16,10 +16,15 @@ const double _adjustSpan = 0.15;
 /// brightness, for a photo to hold a stamp at all.
 const double _minContrast = 0.12;
 
-/// Ink covering less than this share of the photo is noise, more than
-/// [_maxInkShare] is a photo of something other than a stamp on paper.
+/// Ink covering less than this share of the photo is noise. More than
+/// [_maxInkShare] leaves no paper to measure it against; a solid block with
+/// white letters, cropped close, comes to about nine tenths.
 const double _minInkShare = 0.0005;
-const double _maxInkShare = 0.6;
+const double _maxInkShare = 0.95;
+
+/// A photo with a side shorter than this, in pixels, is too small to show a
+/// stamp.
+const int _minSide = 16;
 
 /// How far from the split between ink and paper toward the ink's own darkness
 /// a mark must go to be a printed dot rather than a speck on the paper. A
@@ -65,6 +70,7 @@ StampInk? readInk(
   bool removePaperLines = true,
 }) {
   final w = image.width, h = image.height;
+  if (math.min(w, h) < _minSide) return null;
   final photo = StampChannels.of(image);
   final paper = paperColour(photo);
   final norm = paperLikeness(photo, paper);

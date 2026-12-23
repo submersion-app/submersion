@@ -142,7 +142,7 @@ Many dive centers stamp your paper logbook to confirm a dive. You can keep that 
 
 1. Open the dive center and tap the lock.
 2. Tap **Stamp** in the **Add** strip (or the pencil on the **Stamp** card if the center already has one).
-3. Tap **Add stamp**, then take a photo of the stamp (on a phone) or choose a photo or file. Crop it close around the stamp. If a wide stamp does not fit the square, zoom out until all of it shows.
+3. Tap **Add stamp**, then take a photo of the stamp (on a phone) or choose a photo or file. Crop it close around the stamp, with a little paper left on every side. If a wide stamp does not fit the square, zoom out until all of it shows.
 4. On **Adjust Stamp**, compare the **Traced stamp** with the **Photo**. Move **Ink** toward **Lighter** if specks of paper show up as ink, or toward **Bolder** if thin lines or small letters break up. Under **Ink color**, keep **As photographed** or pick **Black**, **Blue**, **Red** or **Purple**. If the stamp sits on a lined or squared page, or inside a printed box, the app leaves those lines out and shows **Remove paper lines**: turn it off if it took away part of the stamp itself.
 5. Tap **Save** on **Adjust Stamp**, then **Save** on the center.
 
@@ -151,7 +151,7 @@ A center has one stamp. **Replace stamp** swaps it for a new one and **Remove st
 The stamp is also printed in your PDF logbook. When you export with the **Detailed** template and turn on **Include Verification Areas**, the **Official Stamp** box of each dive at this center holds its stamp. A dive at a center without a stamp, or with no dive center, keeps an empty box to stamp by hand.
 
 > [!TIP]
-> Photograph the stamp flat, in even daylight, and fill most of the frame with it. If the app says it found no stamp, try more light or crop closer; if it says the stamp has too much detail, crop closer.
+> Photograph the stamp flat, in even daylight, and fill most of the frame with it. Leave a little paper around it: the app tells ink from paper by comparing the two. If the app says it found no stamp, try more light or crop closer; if it says the stamp has too much detail, crop closer.
 
 ### Importing dive centers from the built-in database
 

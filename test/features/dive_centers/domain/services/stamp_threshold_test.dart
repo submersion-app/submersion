@@ -108,6 +108,96 @@ void main() {
     expect(readInk(paper(200, level: 12)), isNull);
   });
 
+  test('a solid stamp that fills its crop is ink, its letters are paper', () {
+    final image = paper(400);
+    final ink = img.ColorRgb8(30, 60, 160);
+    // A block with a 5 % margin and two white bars for the lettering: about
+    // four fifths of the photo is ink.
+    img.fillRect(image, x1: 20, y1: 20, x2: 380, y2: 380, color: ink);
+    final letters = image.getPixel(0, 0);
+    img.fillRect(image, x1: 100, y1: 150, x2: 300, y2: 175, color: letters);
+    img.fillRect(image, x1: 100, y1: 220, x2: 300, y2: 245, color: letters);
+
+    final found = readInk(image);
+
+    expect(found, isNotNull);
+    expect(found!.mask.at(200, 60), isTrue, reason: 'the block');
+    expect(found.mask.at(200, 162), isFalse, reason: 'the letters');
+    expect(found.mask.at(5, 200), isFalse, reason: 'the paper');
+    expectColour(found.colour, 30, 60, 160);
+  });
+
+  test('a solid stamp cropped close has no holes beside its letters', () {
+    final image = paper(600);
+    final ink = img.ColorRgb8(35, 60, 150);
+    img.fillRect(image, x1: 9, y1: 9, x2: 591, y2: 591, color: ink);
+    for (final (y, line) in [(200, 'Blue Reef'), (330, 'Dahab')]) {
+      img.drawString(
+        image,
+        line,
+        font: img.arial48,
+        x: 150,
+        y: y,
+        color: img.ColorRgb8(245, 245, 245),
+      );
+    }
+
+    final mask = readInk(image)!.mask;
+
+    // The letters' soft edges may fall either way, so ink is looked at from
+    // two pixels off them, and most of their own pixels must be paper.
+    bool isSolidInk(int x, int y) {
+      for (var dy = -2; dy <= 2; dy++) {
+        for (var dx = -2; dx <= 2; dx++) {
+          if (image.getPixel(x + dx, y + dy).r != 35) return false;
+        }
+      }
+      return true;
+    }
+
+    var holes = 0, letters = 0, lettersKept = 0;
+    for (var y = 12; y < 588; y++) {
+      for (var x = 12; x < 588; x++) {
+        if (isSolidInk(x, y) && !mask.at(x, y)) holes++;
+        if (image.getPixel(x, y).r != 245) continue;
+        letters++;
+        if (!mask.at(x, y)) lettersKept++;
+      }
+    }
+    expect(holes, 0);
+    expect(lettersKept, greaterThan(0.9 * letters));
+  });
+
+  test('a bold white letter deep in a solid stamp keeps its shape', () {
+    // It fills enough of its surroundings to be seen as paper, among nothing
+    // but ink.
+    final image = paper(600);
+    img.fillRect(
+      image,
+      x1: 9,
+      y1: 9,
+      x2: 591,
+      y2: 591,
+      color: img.ColorRgb8(35, 60, 150),
+    );
+    img.fillRect(
+      image,
+      x1: 155,
+      y1: 205,
+      x2: 175,
+      y2: 245,
+      color: img.ColorRgb8(245, 245, 245),
+    );
+
+    final mask = readInk(image)!.mask;
+
+    expect(mask.at(165, 225), isFalse, reason: 'the letter');
+    for (final (x, y) in [(150, 225), (180, 225), (165, 200), (165, 250)]) {
+      expect(mask.at(x, y), isTrue, reason: 'ink beside it at $x, $y');
+    }
+    expectColour(readInk(image)!.colour, 35, 60, 150);
+  });
+
   test(
     'specks smaller than the area limit are dropped, small holes filled',
     () {

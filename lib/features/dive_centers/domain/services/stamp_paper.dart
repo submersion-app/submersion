@@ -137,6 +137,11 @@ Float32List paperLikeness(StampChannels photo, PaperColour paper) {
 /// the mean of its neighbours that have paper, and is then the paper that
 /// the blocks around it are judged against, so a solid area of ink wider
 /// than a block is taken in from its edge inwards.
+///
+/// A block's first estimate can rest on a neighbour that turns out to be ink
+/// too, such as one with a sliver of a white letter in it. The estimates are
+/// therefore made anew each round, until paper seen at the edge of a solid
+/// stamp has settled over the whole of it.
 List<_BlockPaper> _withoutInkBlocks(List<_BlockPaper> own, int cols, int rows) {
   final n = cols * rows;
   final flagged = List<bool>.filled(n, false);
@@ -153,29 +158,37 @@ List<_BlockPaper> _withoutInkBlocks(List<_BlockPaper> own, int cols, int rows) {
               bx + dx < cols &&
               by + dy < rows)
             ?estimate[(by + dy) * cols + bx + dx],
-    ];
+    ]..sort((a, b) => a.luminance.compareTo(b.luminance));
   }
 
-  var changed = true;
-  while (changed) {
-    changed = false;
+  final rounds = 2 * (cols + rows);
+  for (var round = 0; round < rounds; round++) {
     for (var k = 0; k < n; k++) {
       if (flagged[k]) continue;
-      final near = around(k)
-        ..sort((a, b) => a.luminance.compareTo(b.luminance));
+      final near = around(k);
       if (near.isEmpty) continue;
       if (own[k].isInkAgainst(near[(near.length * 3) ~/ 4])) {
         flagged[k] = true;
         estimate[k] = null;
-        changed = true;
       }
     }
     for (var k = 0; k < n; k++) {
-      if (!flagged[k] || estimate[k] != null) continue;
+      if (!flagged[k]) continue;
       final near = around(k);
       if (near.isEmpty) continue;
-      estimate[k] = _BlockPaper.mean(near);
-      changed = true;
+      final paper = near[(near.length * 3) ~/ 4];
+      if (!own[k].isInkAgainst(paper)) {
+        // It was judged against ink, before paper had come near: a white
+        // letter leans away from the ink around it too. The next round judges
+        // it again.
+        flagged[k] = false;
+        estimate[k] = own[k];
+        continue;
+      }
+      estimate[k] = _BlockPaper.mean([
+        for (final block in near)
+          if (!block.isInkAgainst(paper)) block,
+      ]);
     }
   }
   return [for (var k = 0; k < n; k++) estimate[k] ?? own[k]];

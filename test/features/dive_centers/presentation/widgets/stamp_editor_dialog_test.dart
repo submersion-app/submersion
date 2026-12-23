@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:submersion/core/theme/app_colors.dart';
@@ -63,6 +64,7 @@ void main() {
     WidgetTester tester, {
     Size size = const Size(1200, 900),
     ThemeData? theme,
+    double textScale = 1,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -73,6 +75,12 @@ void main() {
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async {
@@ -325,6 +333,81 @@ void main() {
 
     expect(find.textContaining('crop closer to the stamp'), findsOneWidget);
     expect(find.textContaining('move Ink'), findsNothing);
+  });
+
+  testWidgets('large text: the whole reason can be read in its panel', (
+    tester,
+  ) async {
+    tracer.outcome = const StampTooComplex();
+    await open(tester, size: const Size(360, 740), textScale: 2);
+
+    expect(tester.takeException(), isNull);
+    final message = find.textContaining('too much detail');
+    final panel = tester.getRect(
+      find.ancestor(of: message, matching: find.byType(DecoratedBox)).first,
+    );
+    expect(
+      tester.getRect(message).bottom,
+      greaterThan(panel.bottom),
+      reason: 'the message is longer than its panel',
+    );
+
+    await tester.drag(message, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getRect(message).bottom,
+      lessThanOrEqualTo(
+        tester
+            .getRect(
+              find
+                  .ancestor(of: message, matching: find.byType(DecoratedBox))
+                  .first,
+            )
+            .bottom,
+      ),
+    );
+  });
+
+  testWidgets('large text: the ink slider keeps room to be moved', (
+    tester,
+  ) async {
+    await open(tester, size: const Size(375, 812), textScale: 3);
+
+    expect(tester.takeException(), isNull);
+    final slider = tester.getRect(find.byKey(StampEditorDialog.inkSliderKey));
+    expect(slider.width, greaterThan(200));
+    // Each label stays at its own end.
+    final lighter = tester.getRect(find.text('Lighter'));
+    final bolder = tester.getRect(find.text('Bolder'));
+    expect(lighter.left, lessThan(bolder.left));
+    expect(lighter.top, greaterThanOrEqualTo(slider.bottom));
+  });
+
+  testWidgets('a screen reader hears how far the ink slider is turned', (
+    tester,
+  ) async {
+    await open(tester);
+    SemanticsData slider() => find.semantics
+        .byPredicate((node) => node.getSemanticsData().flagsCollection.isSlider)
+        .evaluate()
+        .single
+        .getSemanticsData();
+
+    var semantics = slider();
+    expect(semantics.value, 'Ink');
+    expect(semantics.increasedValue, 'Bolder 25%');
+    expect(semantics.decreasedValue, 'Lighter 25%');
+
+    tester
+        .widget<Slider>(find.byKey(StampEditorDialog.inkSliderKey))
+        .onChanged!(-0.5);
+    await tester.pumpAndSettle();
+
+    semantics = slider();
+    expect(semantics.value, 'Lighter 50%');
+    expect(semantics.increasedValue, 'Lighter 25%');
+    expect(semantics.decreasedValue, 'Lighter 75%');
   });
 
   testWidgets('wide: photo and stamp side by side', (tester) async {
