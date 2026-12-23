@@ -10,7 +10,6 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/sort_options.dart';
-import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +28,9 @@ import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_picker_sections.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_rows.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_row_stat.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_section_header.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_sort_menu.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
@@ -541,36 +542,25 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
             ),
             const SizedBox(height: 4),
 
-            // Sort toggle (issue #638): alternates between dive-count-desc
-            // (the default -- who do I dive with most) and alphabetical.
-            // Favorites are pinned to the top regardless of this choice.
+            // The order (issues #638, #6026): dive count (the default: who do
+            // I dive with most), name, or last dive.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Align(
                 alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () {
-                    final next = sort.field == BuddySortField.diveCount
-                        // Text fields invert direction throughout this
-                        // codebase: descending is what renders A->Z. Ascending
-                        // here would flip the alphabetical toggle to Z->A.
-                        ? const SortState(
-                            field: BuddySortField.name,
-                            direction: SortDirection.descending,
-                          )
-                        : const SortState(
-                            field: BuddySortField.diveCount,
-                            direction: SortDirection.descending,
-                          );
-                    ref
-                        .read(settingsProvider.notifier)
-                        .setBuddyPickerSort(next);
-                  },
-                  icon: Icon(sort.field.icon, size: 18),
-                  label: Text(
-                    '${context.l10n.buddies_action_sort}: '
-                    '${sort.field.localizedName(context.l10n)}',
-                  ),
+                child: BuddyPickerSortMenu(
+                  current: sort.field,
+                  // Descending for all three: text fields invert direction
+                  // throughout this codebase, so it is also what renders
+                  // names A to Z.
+                  onSelected: (field) => ref
+                      .read(settingsProvider.notifier)
+                      .setBuddyPickerSort(
+                        SortState(
+                          field: field,
+                          direction: SortDirection.descending,
+                        ),
+                      ),
                 ),
               ),
             ),
@@ -652,20 +642,18 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
     Map<String, List<Certification>> certsByBuddy,
     SortState<BuddySortField> sort,
   ) {
-    // Favorites are pinned to the top regardless of the chosen sort field
-    // (issue #638); each partition is sorted independently so the toggle
-    // still reorders within both groups.
-    final (:favorites, :others) = pinFavoriteBuddiesToTop(buddies, sort);
-    // The dive centre's people first (issue #5814).
+    // The dive centre's people first (issue #5814), then the favorites
+    // (issue #638), except by last dive: one list, newest first (#6026).
     final linked = _linkedGroups;
     final rows = buddyPickerRows(
       buildBuddyPickerSections(
-        ordered: [...favorites, ...others],
+        ordered: orderBuddiesForPicker(buddies, sort),
         linkedGroups: linked,
         foldedGroupIds: _foldedGroupIds,
         // The query the rows shown were filtered by, so the layout changes
         // when the results do.
         searching: _debouncedQuery.isNotEmpty,
+        flat: sort.field == BuddySortField.lastDive,
       ),
       favoritesLabel: context.l10n.diveLog_filterChip_favorites,
       allLabel: context.l10n.buddies_picker_allBuddies,
@@ -706,7 +694,6 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
         }
 
         final buddy = row.entry!.buddy;
-        final diveCount = row.entry!.diveCount;
         final isSelected = _localSelectedBuddies.any(
           (b) => b.buddy.id == buddy.id,
         );
@@ -770,16 +757,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (diveCount > 0)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Text(
-                    context.l10n.buddies_label_diveCount(diveCount),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
+              BuddyPickerRowStat(entry: row.entry!, sortField: sort.field),
               BuddyFavoriteButton(
                 buddyId: buddy.id,
                 isFavorite: buddy.isFavorite,
