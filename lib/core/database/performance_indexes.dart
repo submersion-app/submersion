@@ -6,7 +6,7 @@
 /// lookup degraded to a full table scan (issue: large-DB performance,
 /// docs/design/specs/2026-07-10-large-db-performance-design.md).
 ///
-/// This list is asserted idempotently on every open from
+/// This list is asserted idempotently on a full pass from
 /// AppDatabase.beforeOpen. Keep it in sync: any migration that adds a
 /// performance index must also add it here (the fresh-DB test in
 /// test/core/database/performance_indexes_test.dart fails if the DDL

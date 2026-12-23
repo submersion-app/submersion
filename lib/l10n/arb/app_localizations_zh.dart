@@ -9666,6 +9666,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_fetchConditions_noneNeededSelected => '所选潜水均不缺少环境条件。';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      '缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       '所选缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
 
@@ -42140,6 +42144,110 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_relinkSources_failed => '无法重新关联数据源。未做任何更改。';
 
   @override
+  String get settings_repairDatabase_title => '修复数据库';
+
+  @override
+  String get settings_repairDatabase_subtitle => '修复旧版本、导入或同步遗留的问题';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      '检查您的潜水日志，并修复旧版本、导入或同步遗留的问题。不会删除您的潜水记录、备注和照片。';
+
+  @override
+  String get settings_repairDatabase_backupFirst => '会先创建备份。';
+
+  @override
+  String get settings_repairDatabase_downloadFirst => '会先下载备份。';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      '大多数修复只保留在此设备上。您的其他设备会在更新时，或在该设备上运行此功能时进行相同的修复。';
+
+  @override
+  String get settings_repairDatabase_action => '检查并修复';
+
+  @override
+  String get settings_repairDatabase_waitForSync => '当前同步完成后可用。';
+
+  @override
+  String get settings_repairDatabase_waitForImport => '当前导入完成后可用。';
+
+  @override
+  String get settings_repairDatabase_stepFile => '数据库文件';
+
+  @override
+  String get settings_repairDatabase_stepBackup => '备份';
+
+  @override
+  String get settings_repairDatabase_stepStructure => '表和索引';
+
+  @override
+  String get settings_repairDatabase_stepDives => '潜水详情';
+
+  @override
+  String get settings_repairDatabase_stepComputers => '潜水电脑';
+
+  @override
+  String get settings_repairDatabase_waiting => '等待中';
+
+  @override
+  String get settings_repairDatabase_working => '进行中';
+
+  @override
+  String get settings_repairDatabase_notRun => '未运行';
+
+  @override
+  String get settings_repairDatabase_noDamage => '未发现损坏';
+
+  @override
+  String get settings_repairDatabase_backupSaved => '已保存';
+
+  @override
+  String get settings_repairDatabase_failed => '未完成';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return '未完成。$fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已修复 $countString 个问题',
+      zero: '无需修复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => '未发现问题。';
+
+  @override
+  String get settings_repairDatabase_resultRepaired => '您的数据库已修复。';
+
+  @override
+  String get settings_repairDatabase_resultPartly => '部分修复未能完成。您可以重试。';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      '数据库文件未通过检查，因此未做任何更改。如果再次发生，请恢复备份。';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup => '无法保存备份，因此未做任何更改。';
+
+  @override
+  String get settings_repairDatabase_openBackups => '打开备份';
+
+  @override
+  String get settings_repairDatabase_backupNote => '修复数据库之前';
+
+  @override
   String get settings_reparseDives_intro =>
       '在应用更新改进了潜水电脑数据的读取方式后使用。您的笔记、地点、潜伴和其他编辑内容将被保留。';
 
@@ -65443,6 +65551,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => '已移除装备照片';
+
+  @override
+  String get changeLog_label_databaseRepair => '数据库修复';
 
   @override
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';

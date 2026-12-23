@@ -10196,6 +10196,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bei keinem der ausgewählten Tauchgänge fehlen Bedingungen.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Die Tauchgänge ohne Bedingungen haben weder Tauchplatzkoordinaten noch eine GPS-Position.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'Die ausgewählten Tauchgänge ohne Bedingungen haben weder Tauchplatzkoordinaten noch eine GPS-Position.';
 
@@ -44766,6 +44770,119 @@ class AppLocalizationsDe extends AppLocalizations {
       'Datenquellen konnten nicht verknüpft werden. Es wurde nichts geändert.';
 
   @override
+  String get settings_repairDatabase_title => 'Datenbank reparieren';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Probleme durch ältere Versionen, Importe oder Synchronisierung beheben';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Prüft dein Logbuch und behebt Probleme, die ältere Versionen, Importe oder die Synchronisierung hinterlassen haben. Deine Tauchgänge, Notizen und Fotos werden nicht gelöscht.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Zuerst wird ein Backup erstellt.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Zuerst wird ein Backup heruntergeladen.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'Die meisten Korrekturen bleiben auf diesem Gerät. Deine anderen Geräte nehmen dieselben vor, wenn sie aktualisiert werden oder wenn du die Reparatur dort ausführst.';
+
+  @override
+  String get settings_repairDatabase_action => 'Prüfen und reparieren';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Verfügbar, sobald die laufende Synchronisierung abgeschlossen ist.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Verfügbar, sobald der laufende Import abgeschlossen ist.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'Datenbankdatei';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Backup';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tabellen und Indizes';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Tauchgangsdetails';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Tauchcomputer';
+
+  @override
+  String get settings_repairDatabase_waiting => 'Wartet';
+
+  @override
+  String get settings_repairDatabase_working => 'In Arbeit';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Nicht ausgeführt';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Keine Schäden gefunden';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Gespeichert';
+
+  @override
+  String get settings_repairDatabase_failed => 'Nicht abgeschlossen';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Nicht abgeschlossen. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Probleme behoben',
+      one: '1 Problem behoben',
+      zero: 'Nichts zu beheben',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'Keine Probleme gefunden.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Deine Datenbank wurde repariert.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Einige Reparaturen konnten nicht abgeschlossen werden. Du kannst es erneut versuchen.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'Die Datenbankdatei hat die Prüfung nicht bestanden, daher wurde nichts geändert. Falls das erneut passiert, stelle ein Backup wieder her.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'Das Backup konnte nicht gespeichert werden, daher wurde nichts geändert.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Backups öffnen';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'Vor der Datenbankreparatur';
+
+  @override
   String get settings_reparseDives_intro =>
       'Nutze dies, wenn ein App-Update das Einlesen von Tauchcomputerdaten verbessert. Notizen, Tauchplätze, Tauchpartner und andere Bearbeitungen bleiben erhalten.';
 
@@ -69586,6 +69703,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'Ausrüstungsfotos entfernt';
+
+  @override
+  String get changeLog_label_databaseRepair => 'Datenbankreparatur';
 
   @override
   String get changeLog_label_visibilityReRate =>

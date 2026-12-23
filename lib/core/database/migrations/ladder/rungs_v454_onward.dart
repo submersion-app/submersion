@@ -75,10 +75,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 claim 463 and #6018 464.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
     // v470 (issue #5686): dive_sites.shore_bearing_deg, the compass
     // bearing from the water back to shore. Nullable, no backfill,
     // re-asserted in beforeOpen. The floor does not move. Numbered 470:
-    // main holds 462 and open pull requests claim 463 to 469.
+    // main holds 465 and open pull requests claim 466 to 469.
     if (from < 470) await _assertSiteShoreBearingColumn();
     if (from < 470) await reportProgress();
   }

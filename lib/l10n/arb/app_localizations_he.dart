@@ -9978,6 +9978,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא חסרים תנאים באף אחת מהצלילות שנבחרו.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'לצלילות שחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'לצלילות שנבחרו וחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.';
 
@@ -43791,6 +43795,117 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן לקשר מחדש את מקורות הנתונים. לא בוצע שום שינוי.';
 
   @override
+  String get settings_repairDatabase_title => 'תיקון מסד הנתונים';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'תיקון בעיות שנותרו מגרסאות ישנות, מייבוא או מסנכרון';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'בודק את יומן הצלילות ומתקן בעיות שנותרו מגרסאות ישנות, מייבוא או מסנכרון. הצלילות, ההערות והתמונות שלך אינן נמחקות.';
+
+  @override
+  String get settings_repairDatabase_backupFirst => 'תחילה נוצר גיבוי.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst => 'תחילה יורד גיבוי.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'רוב התיקונים נשארים במכשיר זה. המכשירים האחרים שלך מבצעים את אותם תיקונים כשהם מתעדכנים, או כשמפעילים את התיקון בהם.';
+
+  @override
+  String get settings_repairDatabase_action => 'בדיקה ותיקון';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'זמין לאחר סיום הסנכרון הנוכחי.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'זמין לאחר סיום הייבוא הנוכחי.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'קובץ מסד הנתונים';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'גיבוי';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'טבלאות ואינדקסים';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'פרטי צלילות';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'מחשבי צלילה';
+
+  @override
+  String get settings_repairDatabase_waiting => 'בהמתנה';
+
+  @override
+  String get settings_repairDatabase_working => 'בתהליך';
+
+  @override
+  String get settings_repairDatabase_notRun => 'לא הופעל';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'לא נמצא נזק';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'נשמר';
+
+  @override
+  String get settings_repairDatabase_failed => 'לא הושלם';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'לא הושלם. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'תוקנו $countString בעיות',
+      two: 'תוקנו 2 בעיות',
+      one: 'תוקנה בעיה אחת',
+      zero: 'אין מה לתקן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'לא נמצאו בעיות.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired => 'מסד הנתונים שלך תוקן.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'חלק מהתיקונים לא הושלמו. אפשר לנסות שוב.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'קובץ מסד הנתונים לא עבר את הבדיקה, ולכן דבר לא השתנה. אם זה יקרה שוב, יש לשחזר גיבוי.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'לא ניתן היה לשמור את הגיבוי, ולכן דבר לא השתנה.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'פתיחת הגיבויים';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'לפני תיקון מסד הנתונים';
+
+  @override
   String get settings_reparseDives_intro =>
       'השתמש בזה אחרי שעדכון של האפליקציה משפר את קריאת נתוני מחשב הצלילה. ההערות, האתרים, השותפים ושאר העריכות נשמרים.';
 
@@ -68287,6 +68402,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'תמונות ציוד הוסרו';
+
+  @override
+  String get changeLog_label_databaseRepair => 'תיקון מסד הנתונים';
 
   @override
   String get changeLog_label_visibilityReRate =>
