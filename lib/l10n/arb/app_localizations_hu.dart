@@ -44584,6 +44584,120 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az adatforrások újracsatolása nem sikerült. Semmi sem változott.';
 
   @override
+  String get settings_repairDatabase_title => 'Adatbázis javítása';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Régebbi verziók, importálások vagy szinkronizálás okozta hibák javítása';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Ellenőrzi a merülési naplódat, és kijavítja a régebbi verziók, importálások vagy a szinkronizálás által hagyott hibákat. A merüléseid, jegyzeteid és fotóid nem törlődnek.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Először biztonsági mentés készül.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Először letöltődik egy biztonsági mentés.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'A legtöbb javítás ezen az eszközön marad. A többi eszközöd ugyanezeket elvégzi, amikor frissül, vagy amikor ott is futtatod.';
+
+  @override
+  String get settings_repairDatabase_action => 'Ellenőrzés és javítás';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'A folyamatban lévő szinkronizálás befejezése után érhető el.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'A folyamatban lévő importálás befejezése után érhető el.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'Adatbázisfájl';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Biztonsági mentés';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Táblák és indexek';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Merülési adatok';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Merülésszámítógépek';
+
+  @override
+  String get settings_repairDatabase_waiting => 'Várakozik';
+
+  @override
+  String get settings_repairDatabase_working => 'Folyamatban';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Nem futott le';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Nem található sérülés';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Elmentve';
+
+  @override
+  String get settings_repairDatabase_failed => 'Nem fejeződött be';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Nem fejeződött be. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString hiba kijavítva',
+      one: '1 hiba kijavítva',
+      zero: 'Nincs mit javítani',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'Nem található hiba.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Az adatbázisod ki van javítva.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Néhány javítás nem fejeződött be. Megpróbálhatod újra.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'Az adatbázisfájl nem ment át az ellenőrzésen, ezért semmi sem változott. Ha ez újra előfordul, állíts vissza egy biztonsági mentést.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'A biztonsági mentést nem sikerült elmenteni, ezért semmi sem változott.';
+
+  @override
+  String get settings_repairDatabase_openBackups =>
+      'Biztonsági mentések megnyitása';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'Adatbázis-javítás előtt';
+
+  @override
   String get settings_reparseDives_intro =>
       'Akkor használd, ha egy alkalmazásfrissítés javítja a búvárkomputer-adatok beolvasását. A jegyzetek, helyszínek, búvártársak és egyéb szerkesztések megmaradnak.';
 
@@ -69291,6 +69405,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get changeLog_label_removeGearPhotos => 'Felszerelésfotók eltávolítva';
+
+  @override
+  String get changeLog_label_databaseRepair => 'Adatbázis javítása';
 
   @override
   String get changeLog_label_visibilityReRate =>
