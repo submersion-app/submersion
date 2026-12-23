@@ -39,8 +39,7 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
   /// The full image is on screen, or never will be: no stand-in from here.
   bool _settled = false;
 
-  /// The thumbnail in memory when the page was last built. Looked up each
-  /// time: a row re-linked meanwhile must not keep its old picture.
+  /// The thumbnail in memory when the page was last built.
   ImageProvider? _remembered;
 
   /// Memory had none, so one is being asked for.
@@ -55,7 +54,30 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
     _askUnlessShown();
   }
 
-  /// Asks for a thumbnail once the first frame has shown it is needed.
+  /// A row re-linked while its photo loads starts afresh: the thumbnail
+  /// shown, or on its way, is of the file it pointed at before.
+  @override
+  void didUpdateWidget(MediaViewerPhoto oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_sourceOf(oldWidget.item) == _sourceOf(widget.item)) return;
+    _remembered = null;
+    _asked = false;
+    _arrived = false;
+    _askUnlessShown();
+  }
+
+  /// Where [item]'s picture comes from.
+  static Object _sourceOf(MediaItem item) => (
+    item.sourceType,
+    item.platformAssetId,
+    item.localPath,
+    item.filePath,
+    item.bookmarkRef,
+    item.url,
+    item.remoteAssetId,
+  );
+
+  /// Asks for a thumbnail once a frame has shown it is needed.
   ///
   /// [WidgetsBinding.endOfFrame] resumes after that frame's callbacks, where
   /// a full image already in memory reports itself ready, so such a page
@@ -95,6 +117,7 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
         item: widget.item,
         fit: BoxFit.contain,
         showAccessActions: true,
+        fades: false,
         onImageSize: widget.onImageSize,
         onImageReady: (_, _) => _settle(),
         onImageFailed: _settle,
@@ -123,6 +146,7 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
         fit: BoxFit.contain,
         thumbnail: true,
         targetSize: kViewerStandInTarget,
+        fades: false,
         onImageReady: (_, _) {
           if (mounted) setState(() => _arrived = true);
         },

@@ -289,30 +289,31 @@ void main() {
     expect(thumbnail.height, 600);
   });
 
-  testWidgets('a web photo does not fade in over the black page', (
-    tester,
-  ) async {
-    // Made here, not in setUp, so pumping alone delivers the answer and no
-    // real time passes for the image to be fetched in.
-    resolver.full = Completer()
-      ..complete(
-        NetworkData(url: Uri.parse('https://example.invalid/photo.jpg')),
+  for (final key in ['viewer_full_image', 'viewer_stand_in']) {
+    testWidgets('a web image in $key does not fade', (tester) async {
+      // Made here, not in setUp, so pumping alone delivers the answer and no
+      // real time passes for the image to be fetched in.
+      final web = NetworkData(
+        url: Uri.parse('https://example.invalid/photo.jpg'),
       );
-    await show(tester, MediaViewerPhoto(item: testMediaItem()));
-    for (var i = 0; i < 6; i++) {
-      await tester.pump();
-    }
+      resolver
+        ..full = (Completer()..complete(web))
+        ..thumbnail = (Completer()..complete(web));
+      await show(tester, MediaViewerPhoto(item: testMediaItem()));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump();
+      }
 
-    // The stand-in goes once the image has decoded, so a fade that starts
-    // then would begin from nothing.
-    final image = tester.widget<CachedNetworkImage>(
-      within(
-        find.byKey(const ValueKey('viewer_full_image')),
-        CachedNetworkImage,
-      ),
-    );
-    expect(image.fadeInDuration, Duration.zero);
-  });
+      // Either is shown, or uncovered, once it has decoded. The photo fading
+      // in then would start from the black page, and a tile's placeholder
+      // fading out would cover it.
+      final image = tester.widget<CachedNetworkImage>(
+        within(find.byKey(ValueKey(key)), CachedNetworkImage),
+      );
+      expect(image.fadeInDuration, Duration.zero);
+      expect(image.fadeOutDuration, Duration.zero);
+    });
+  }
 
   testWidgets('a page that is gone holds on to no pixels', (tester) async {
     resolver.full.complete(_bytes(120, 90));
@@ -347,12 +348,39 @@ void main() {
     await show(tester, MediaViewerPhoto(item: item));
     expect(drawnIn(tester, standIn), hasLength(1));
 
+    resolver.thumbnail = Completer();
     await show(
       tester,
       MediaViewerPhoto(item: item.copyWith(localPath: p.join(dir.path, 'new'))),
     );
-
     expect(drawnIn(tester, photo), isEmpty);
+
+    await settle(tester);
+    expect(resolver.thumbnailCalls, 2, reason: 'the new file has its own');
+  });
+
+  testWidgets('a thumbnail asked for goes when the row is re-linked', (
+    tester,
+  ) async {
+    final item = testMediaItem();
+    resolver.thumbnail.complete(_bytes(40, 30));
+    await show(tester, MediaViewerPhoto(item: item));
+    await settle(tester);
+    expect(standInOpacity(tester), 1);
+
+    resolver.thumbnail = Completer();
+    await show(
+      tester,
+      MediaViewerPhoto(item: item.copyWith(localPath: p.join(dir.path, 'new'))),
+    );
+    expect(drawnIn(tester, photo), isEmpty);
+
+    // Its own cannot be had: the page stays black, with no tile saying so.
+    resolver.thumbnail.complete(
+      const UnavailableData(kind: UnavailableKind.notFound),
+    );
+    await settle(tester);
+    expect(standInOpacity(tester), 0);
   });
 
   testWidgets('another photo on the same page starts afresh', (tester) async {

@@ -109,6 +109,12 @@ class MediaItemView extends ConsumerStatefulWidget {
   /// placeholder (a dive card falls back to another photo, then the map).
   final VoidCallback? onImageFailed;
 
+  /// Whether an image from the web fades in as its placeholder fades out.
+  /// The full-size viewers turn it off: they swap a thumbnail for the photo
+  /// once it has decoded, when either fade would still be under way (issue
+  /// #3338).
+  final bool fades;
+
   /// Where the image sits in its box when [fit] crops it.
   final Alignment alignment;
 
@@ -122,6 +128,7 @@ class MediaItemView extends ConsumerStatefulWidget {
     this.onImageSize,
     this.onImageReady,
     this.onImageFailed,
+    this.fades = true,
     this.alignment = Alignment.center,
   });
 
@@ -702,12 +709,9 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
               resolved: true,
             ),
             placeholder: (_, _) => _loading(),
-            // The package fades in from nothing. A full-screen photo may have
-            // its thumbnail under it, gone once this has decoded (issue
-            // #3338), so a fade would flash the black page between the two.
-            fadeInDuration: _fullScreen
-                ? Duration.zero
-                : const Duration(milliseconds: 500),
+            // The package's own durations, or none (see [fades]).
+            fadeInDuration: Duration(milliseconds: widget.fades ? 500 : 0),
+            fadeOutDuration: Duration(milliseconds: widget.fades ? 1000 : 0),
             errorWidget: (_, _, _) {
               _reportFailed(widget.item.id);
               return const UnavailableMediaPlaceholder(
