@@ -174,8 +174,9 @@ class _ValueEntryDialogState extends State<ValueEntryDialog> {
               text: _valueController.text,
               value: switch (readNumber(_valueController.text)) {
                 NumberValue(:final value) => value,
-                NumberBlank() => null, // no value recorded, as before
-                NumberInvalid() => null, // unreachable: validated above
+                // Blank records no value. Unreadable text never gets here:
+                // it was refused above.
+                NumberBlank() || NumberInvalid() => null,
               },
               note: _noteController.text.trim(),
             ));

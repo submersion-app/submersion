@@ -137,6 +137,24 @@ void main() {
     expect(store.items.first.sourceValueNumber, 10);
   });
 
+  testWidgets('a step that was reset starts from its last reading', (
+    tester,
+  ) async {
+    final store = await pumpRun(
+      tester,
+      items: [
+        step(0, type: PreDiveItemType.value, unit: 'mV', value: 55.5),
+        step(1),
+      ],
+    );
+    await tester.tap(find.text('Step 0'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, '55.5'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(store.writes.single.valueNumber, 55.5);
+  });
+
   testWidgets('a required reading cannot be saved blank', (tester) async {
     final store = await pumpRun(tester, items: [cell(), step(1)]);
     await enter(tester, '');
