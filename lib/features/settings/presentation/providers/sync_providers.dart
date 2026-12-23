@@ -55,6 +55,7 @@ import 'package:submersion/core/services/sync/sync_initializer.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart';
 import 'package:submersion/core/services/sync/sync_cleanup_outcome.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/core/view_only/view_only_providers.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
@@ -803,10 +804,15 @@ class SyncState {
   /// old backend, whose orphaned data the user can now choose to delete.
   final String? cleanupOldBackendProviderId;
 
+  /// Why the last update of a view-only browser (issue #4165) left something
+  /// out, or null when it brought everything.
+  final ViewOnlyBehind? behind;
+
   static const Object _messageSentinel = Object();
   static const Object _markerSentinel = Object();
   static const Object _movedSentinel = Object();
   static const Object _cleanupSentinel = Object();
+  static const Object _behindSentinel = Object();
 
   const SyncState({
     this.status = SyncStatus.idle,
@@ -828,6 +834,7 @@ class SyncState {
     this.replaceMarker,
     this.movedMarker,
     this.cleanupOldBackendProviderId,
+    this.behind,
   });
 
   SyncState copyWith({
@@ -853,6 +860,7 @@ class SyncState {
     Object? replaceMarker = _markerSentinel,
     Object? movedMarker = _movedSentinel,
     Object? cleanupOldBackendProviderId = _cleanupSentinel,
+    Object? behind = _behindSentinel,
   }) {
     return SyncState(
       status: status ?? this.status,
@@ -887,6 +895,9 @@ class SyncState {
           identical(cleanupOldBackendProviderId, _cleanupSentinel)
           ? this.cleanupOldBackendProviderId
           : cleanupOldBackendProviderId as String?,
+      behind: identical(behind, _behindSentinel)
+          ? this.behind
+          : behind as ViewOnlyBehind?,
     );
   }
 }
@@ -1098,6 +1109,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
   void _listenForChanges() {
     _changeSubscription = SyncEventBus.changes.listen((_) {
+      // What a view-only browser saves is a result it worked out itself.
+      if (ViewOnlyMode.instance.isActive) return;
       // Refresh the displayed count REGARDLESS of the auto-sync setting.
       // _scheduleAutoSync returns immediately when auto-sync is off, which is
       // how the "Synced" chip used to survive a whole session of edits (#990):
@@ -1279,7 +1292,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// where a sync irreversibly combines two libraries (and duplicates any
   /// dives that were imported separately on each device). The UI must
   /// confirm before running that sync; auto-sync defers it entirely.
+  ///
+  /// Always null in a view-only browser (issue #4165): it has no dives of
+  /// its own to combine.
   Future<FirstSyncMergeInfo?> firstSyncMergeInfo() async {
+    if (ViewOnlyMode.instance.isActive) return null;
     try {
       final provider = _ref.read(cloudStorageProviderProvider);
       if (provider == null) return null;
@@ -1320,7 +1337,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// Non-null when the cloud library was replaced under an epoch this device
   /// has not accepted -- the next sync would halt for adoption. Mirrors the
   /// [firstSyncMergeInfo] pre-check pattern for the Sync Now button.
+  ///
+  /// Always null in a view-only browser, which follows the replacement by
+  /// itself.
   Future<LibraryEpochMarker?> libraryReplaceInfo() async {
+    if (ViewOnlyMode.instance.isActive) return null;
     try {
       // Load any stored encryption key BEFORE resolving the provider, for the
       // same reason performSync does: the provider wrap watches the SESSION, so
@@ -1947,9 +1968,13 @@ class SyncNotifier extends StateNotifier<SyncState> {
             .read(syncFailureProvider.notifier)
             .clearFor(_ref.read(cloudStorageProviderProvider)?.providerId);
         if (!mounted) return false;
-        final defaultMessage = result.conflictsFound > 0
-            ? _l10n.settings_cloudSync_message_completedWithConflicts
-            : _l10n.settings_cloudSync_message_completedSuccessfully;
+        final defaultMessage = switch (result.behind) {
+          ViewOnlyBehind.incomplete => _l10n.viewOnly_behind_incomplete,
+          ViewOnlyBehind.newerVersion => _l10n.viewOnly_behind_newer,
+          null when result.conflictsFound > 0 =>
+            _l10n.settings_cloudSync_message_completedWithConflicts,
+          null => _l10n.settings_cloudSync_message_completedSuccessfully,
+        };
         state = state.copyWith(
           status: result.conflictsFound > 0
               ? SyncStatus.hasConflicts
@@ -1970,6 +1995,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
             result.readFailedPeerDeviceIds,
             result.readFailedPeerNames,
           ),
+          behind: result.behind,
           progress: 1.0,
         );
         // Mark this provider established and consume any post-restore intent:
@@ -1983,7 +2009,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
               .add(syncedProvider.providerId);
         }
         await _ref.read(postRestoreSyncStoreProvider).clear();
-        await _surfaceOldBackendCleanupOffer();
+        // The jobs below either write what other devices should have, or offer
+        // to change a store, so a view-only browser (issue #4165) runs only
+        // the two sweeps.
+        final viewOnly = ViewOnlyMode.instance.isActive;
+        if (!viewOnly) await _surfaceOldBackendCleanupOffer();
         // Dropbox rows with no account id on record get it here, after the
         // pull: a roster write before it would stamp a fresh clock on a stale
         // row and undo a peer's edit to it. Every completed sync, so a lookup
@@ -1992,7 +2022,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
         // with nothing to record costs one read. Swallows its own errors, and
         // each lookup has a deadline, so a Dropbox that never answers cannot
         // hold the sync lock.
-        await _ref.read(dropboxAccountIdBackfillProvider).run();
+        if (!viewOnly) await _ref.read(dropboxAccountIdBackfillProvider).run();
         if (!mounted) return false;
         // Sensor summaries and derived metrics are device-local: dives this
         // sync pulled in have none until the stale sweep builds them, and a
@@ -2004,50 +2034,10 @@ class SyncNotifier extends StateNotifier<SyncState> {
         // runs.
         SensorSummaryScheduler.instance.scheduleStaleSweep();
         DerivedMetricsScheduler.instance.scheduleStaleSweep();
-        // A straggler syncing into a backend another device moved away from
-        // learns of the move here -- the moment it is actively writing into
-        // the now-orphaned copy.
-        await checkLibraryMoved();
-        // A GPS track that just synced in may cover dives imported earlier
-        // on this device (phone-records/desktop-imports race): sweep
-        // GPS-less dives against the freshly merged tracks. Best-effort.
-        try {
-          await _ref.read(gpsTrackMatchServiceProvider).sweep();
-        } catch (e, stackTrace) {
-          // Matching is an enhancement; the sync itself succeeded. Log so
-          // "why didn't my dives get positioned?" is diagnosable.
-          _log.error(
-            'Post-sync GPS match sweep failed',
-            error: e,
-            stackTrace: stackTrace,
-          );
+        if (!viewOnly) {
+          await _writingPostSyncJobs();
+          if (!mounted) return false;
         }
-        // No underwater-route sweep here: a sweep no longer links
-        // anything by itself (#2394: confirming a dive is always the
-        // diver's own choice), and the routes list's pending-choice hint
-        // already refreshes when synced routes land.
-        // Gallery rows linked before links recorded an origin learn it
-        // here (media sync program spec 6.1). After a sync, never at
-        // launch: a stamp bumps the row clock, so this device's copies
-        // should be as fresh as a pull makes them. Awaited, so it stays
-        // inside this sync's single flight: a stamp republishes the row,
-        // and a second sync merging or publishing mid-stamp would reopen
-        // the stale-copy window it waits here to avoid. Once per device
-        // (a flag read after that), and it contains its own failures.
-        await _ref.read(galleryOriginBackfillProvider)();
-        // The notifier can be disposed while the backfill runs, and the
-        // settle below reads state.
-        if (!mounted) return false;
-        // Then the iCloud identifiers of this device's own gallery rows
-        // (spec 6.2), for the same reasons, once the origins it relies on
-        // are stamped. At most once a day, and contains its own failures.
-        await _ref.read(galleryCloudIdBackfillProvider)();
-        if (!mounted) return false;
-        // Gear files a peer linked, or that only became readable here once
-        // this sync fetched their store copy, move into Documents (#3333).
-        // Outside the flight: it may download and copy files, and nothing
-        // in this sync waits on it. Contains its own failures.
-        unawaited(_ref.read(equipmentFileConversionProvider)());
       } else {
         final message =
             result.message ?? _l10n.settings_cloudSync_message_syncFailed;
@@ -2102,6 +2092,55 @@ class SyncNotifier extends StateNotifier<SyncState> {
     }
     if (!succeeded && autoSyncWasArmed && mounted) _scheduleAutoSync();
     return succeeded;
+  }
+
+  /// The jobs after a successful sync that write to the logbook, so its
+  /// other devices get the results at the next one.
+  Future<void> _writingPostSyncJobs() async {
+    // A straggler syncing into a backend another device moved away from
+    // learns of the move here -- the moment it is actively writing into
+    // the now-orphaned copy.
+    await checkLibraryMoved();
+    // A GPS track that just synced in may cover dives imported earlier
+    // on this device (phone-records/desktop-imports race): sweep
+    // GPS-less dives against the freshly merged tracks. Best-effort.
+    try {
+      await _ref.read(gpsTrackMatchServiceProvider).sweep();
+    } catch (e, stackTrace) {
+      // Matching is an enhancement; the sync itself succeeded. Log so
+      // "why didn't my dives get positioned?" is diagnosable.
+      _log.error(
+        'Post-sync GPS match sweep failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+    // No underwater-route sweep here: a sweep no longer links
+    // anything by itself (#2394: confirming a dive is always the
+    // diver's own choice), and the routes list's pending-choice hint
+    // already refreshes when synced routes land.
+    // Gallery rows linked before links recorded an origin learn it
+    // here (media sync program spec 6.1). After a sync, never at
+    // launch: a stamp bumps the row clock, so this device's copies
+    // should be as fresh as a pull makes them. Awaited, so it stays
+    // inside this sync's single flight: a stamp republishes the row,
+    // and a second sync merging or publishing mid-stamp would reopen
+    // the stale-copy window it waits here to avoid. Once per device
+    // (a flag read after that), and it contains its own failures.
+    await _ref.read(galleryOriginBackfillProvider)();
+    // The notifier can be disposed while the backfill runs, and the
+    // settle below reads state.
+    if (!mounted) return;
+    // Then the iCloud identifiers of this device's own gallery rows
+    // (spec 6.2), for the same reasons, once the origins it relies on
+    // are stamped. At most once a day, and contains its own failures.
+    await _ref.read(galleryCloudIdBackfillProvider)();
+    if (!mounted) return;
+    // Gear files a peer linked, or that only became readable here once
+    // this sync fetched their store copy, move into Documents (#3333).
+    // Outside the flight: it may download and copy files, and nothing
+    // in this sync waits on it. Contains its own failures.
+    unawaited(_ref.read(equipmentFileConversionProvider)());
   }
 
   /// Resolve a conflict

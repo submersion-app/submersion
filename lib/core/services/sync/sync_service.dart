@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show min;
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -14,7 +15,7 @@ import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart
 import 'package:submersion/core/database/engine_failure.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
-    show AppDatabase, SyncRecord, DeletionLogData;
+    show AppDatabase, ConnectedAccount, DeletionLogData, SyncRecord;
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
@@ -78,9 +79,13 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
+import 'package:submersion/core/services/cloud_storage/read_only_cloud_storage_provider.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:uuid/uuid.dart';
 
 part 'sync_service_replace_join.dart';
+part 'sync_service_view_only.dart';
 
 /// Sync operation result
 enum SyncResultStatus {
@@ -92,6 +97,15 @@ enum SyncResultStatus {
   awaitingAdoption,
   awaitingPassphrase,
   error,
+}
+
+/// Why a view-only update left something out.
+enum ViewOnlyBehind {
+  /// A device's copy is still uploading, damaged or could not be read.
+  incomplete,
+
+  /// A device published from a newer version of the app.
+  newerVersion,
 }
 
 /// Result of a sync operation
@@ -154,6 +168,10 @@ class SyncResult {
   /// on the current service.
   final bool superseded;
 
+  /// Why a view-only update (issue #4165) could not bring everything, or null
+  /// when it did.
+  final ViewOnlyBehind? behind;
+
   const SyncResult({
     required this.status,
     this.message,
@@ -172,6 +190,7 @@ class SyncResult {
     this.replaceMarker,
     this.accessRefused = false,
     this.superseded = false,
+    this.behind,
   });
 
   bool get isSuccess =>
@@ -210,6 +229,7 @@ class SyncResult {
       replaceMarker: replaceMarker,
       accessRefused: accessRefused,
       superseded: superseded,
+      behind: behind,
     );
   }
 
@@ -866,8 +886,12 @@ class SyncService {
   /// superseded, not as its failure: it failed against the old provider, so
   /// an expired sign-in or old credentials say nothing about the current
   /// one, and the caller runs it again there.
+  ///
+  /// A view-only browser reads instead (see [SyncServiceViewOnly]): this run
+  /// can publish, retire a device and rewrite or refill the store.
   Future<SyncResult> performSync() async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    if (ViewOnlyMode.instance.isActive) return viewOnlyUpdate();
     try {
       final result = await _performSyncRun();
       if (_retired && !result.isSuccess && !result.superseded) {
@@ -1336,45 +1360,53 @@ class SyncService {
         readFailedPeerDeviceIds: pullResult.readFailedPeerDeviceIds,
         readFailedPeerNames: pullResult.readFailedPeerNames,
       );
-    } on TimeoutException {
-      _log.warning('Sync timed out');
-      return SyncResult(
-        status: SyncResultStatus.networkError,
-        message: _l10n.settings_cloudSync_result_timedOut,
-      );
-    } on _RunSuperseded {
-      return _superseded('during the publish');
-    } on SyncEncryptionRequired catch (e) {
-      _log.info('Sync halted: encrypted library requires a passphrase');
-      return SyncResult(
-        status: SyncResultStatus.awaitingPassphrase,
-        message: e.message,
-      );
-    } on CloudStorageException catch (e) {
-      // toString carries the underlying cause the message omits, which is
-      // what a user's diagnostics need to tell an outage from a sign-in.
-      _log.warning('Sync failed: $e');
-      if (e.accessRefused) {
-        return SyncResult(
-          status: SyncResultStatus.authError,
-          message: e.message,
-          accessRefused: true,
-        );
-      }
-      return SyncResult(
-        status: SyncResultStatus.networkError,
-        message: _causedByTimeout(e)
-            ? _l10n.settings_cloudSync_result_timedOut
-            : e.message,
-      );
     } catch (e, stackTrace) {
-      _log.error('Changeset sync failed', error: e, stackTrace: stackTrace);
-      return SyncResult(
-        status: SyncResultStatus.error,
-        message: isWasmEngineTrap(e)
-            ? _l10n.settings_cloudSync_result_databaseStopped
-            : _formatSyncError(e, stackTrace),
-      );
+      return _runFailure(e, stackTrace);
+    }
+  }
+
+  /// What a run that stopped on [e] reports.
+  SyncResult _runFailure(Object e, StackTrace stackTrace) {
+    switch (e) {
+      case TimeoutException():
+        _log.warning('Sync timed out');
+        return SyncResult(
+          status: SyncResultStatus.networkError,
+          message: _l10n.settings_cloudSync_result_timedOut,
+        );
+      case _RunSuperseded():
+        return _superseded('during the publish');
+      case SyncEncryptionRequired():
+        _log.info('Sync halted: encrypted library requires a passphrase');
+        return SyncResult(
+          status: SyncResultStatus.awaitingPassphrase,
+          message: e.message,
+        );
+      case CloudStorageException():
+        // toString carries the underlying cause the message omits, which is
+        // what a user's diagnostics need to tell an outage from a sign-in.
+        _log.warning('Sync failed: $e');
+        if (e.accessRefused) {
+          return SyncResult(
+            status: SyncResultStatus.authError,
+            message: e.message,
+            accessRefused: true,
+          );
+        }
+        return SyncResult(
+          status: SyncResultStatus.networkError,
+          message: _causedByTimeout(e)
+              ? _l10n.settings_cloudSync_result_timedOut
+              : e.message,
+        );
+      default:
+        _log.error('Changeset sync failed', error: e, stackTrace: stackTrace);
+        return SyncResult(
+          status: SyncResultStatus.error,
+          message: isWasmEngineTrap(e)
+              ? _l10n.settings_cloudSync_result_databaseStopped
+              : _formatSyncError(e, stackTrace),
+        );
     }
   }
 
@@ -1766,46 +1798,49 @@ class SyncService {
         source: ChangeLogSource.sync,
         deviceId: remotePayload.deviceId,
         lease: kChangeLogLongLease,
-        body: () => _serializer.applyInDeferredFkTransaction(() async {
-          // The names the payload's cylinders held here, so the label clear
-          // reads only a name this apply changed (issue #5353).
-          final tankNamesBefore = await _tankNamesSnapshot(
-            () => tankNamesOf(DatabaseService.instance.database, {
-              for (final tank in remotePayload.data.diveTanks)
-                ?tank['id'] as String?,
-            }),
-          );
-          final result = await _applyRemotePayloadInner(
-            remotePayload,
-            localLastSync,
-          );
-          await _repairLegacyPeerRows(
-            touchedDiveIds: {
-              for (final dive in remotePayload.data.dives)
-                ?dive['id'] as String?,
-              for (final source in remotePayload.data.diveDataSources)
-                ?source['diveId'] as String?,
-              // A series row can arrive alone, and the duplicate-series
-              // repair reads only the dives named here (issue #4847).
-              for (final series in remotePayload.data.diveProfileSeries)
-                ?series['diveId'] as String?,
-            },
-            // The starting-switch removal also reads the dives whose
-            // switches or cylinders arrived alone (issue #5582).
-            switchDiveIds: {
-              for (final sw in remotePayload.data.gasSwitches)
-                ?sw['diveId'] as String?,
-              for (final tank in remotePayload.data.diveTanks)
-                ?tank['diveId'] as String?,
-            },
-            tankNamesBefore: tankNamesBefore,
-          );
-          return result;
-        }),
+        body: () => _serializer.applyInDeferredFkTransaction(
+          () => _applyPayloadRows(remotePayload, localLastSync),
+        ),
       );
     } finally {
       await _handOnDeletedIdentifications();
     }
+  }
+
+  /// One payload merged and repaired, inside the caller's transaction.
+  Future<_MergeResult> _applyPayloadRows(
+    SyncPayload remotePayload,
+    DateTime? localLastSync,
+  ) async {
+    // The names the payload's cylinders held here, so the label clear
+    // reads only a name this apply changed (issue #5353).
+    final tankNamesBefore = await _tankNamesSnapshot(
+      () => tankNamesOf(DatabaseService.instance.database, {
+        for (final tank in remotePayload.data.diveTanks) ?tank['id'] as String?,
+      }),
+    );
+    final result = await _applyRemotePayloadInner(remotePayload, localLastSync);
+    await _repairLegacyPeerRows(
+      touchedDiveIds: {
+        for (final dive in remotePayload.data.dives) ?dive['id'] as String?,
+        for (final source in remotePayload.data.diveDataSources)
+          ?source['diveId'] as String?,
+        // A series row can arrive alone, and the duplicate-series
+        // repair reads only the dives named here (issue #4847).
+        for (final series in remotePayload.data.diveProfileSeries)
+          ?series['diveId'] as String?,
+      },
+      // The starting-switch removal also reads the dives whose
+      // switches or cylinders arrived alone (issue #5582).
+      switchDiveIds: {
+        for (final sw in remotePayload.data.gasSwitches)
+          ?sw['diveId'] as String?,
+        for (final tank in remotePayload.data.diveTanks)
+          ?tank['diveId'] as String?,
+      },
+      tankNamesBefore: tankNamesBefore,
+    );
+    return result;
   }
 
   /// What [_tankNamesSnapshot] returns when it could not read the names:
@@ -3599,6 +3634,9 @@ class SyncService {
               !tagCopy &&
               (clockOrdered || editedSinceLastSync || newerThanTombstone);
 
+          // Nobody can settle a conflict in a view-only browser (issue
+          // #4165): the later copy stays until the store says otherwise.
+          if (hasConflict && ViewOnlyMode.instance.isActive) continue;
           if (hasConflict) {
             conflicts += 1;
             await _syncRepository.markRecordConflict(
@@ -6626,6 +6664,24 @@ class SyncService {
     }
   }
 
+  /// Empties every synced table for a library that replaces it, inside the
+  /// caller's transaction.
+  Future<void> _clearForRefill() async {
+    // This device's tombstones go first: the library replaces them along
+    // with the rows. Cleared after the apply, they still blocked whatever
+    // reads them as rows land, such as the v433 owner-column fold, which
+    // then skipped a filing removed here that the library has (#5727).
+    // Inside the caller's transaction, so a failed adopt keeps them.
+    await _syncRepository.clearAllDeletions();
+    for (final entity in _baseApplyEntityFlags.keys) {
+      if (inboundOnlyLegacyEntities.containsKey(entity)) continue;
+      await _serializer.deleteAllRecords(entity);
+    }
+    // The holds describe the copy being replaced (issue #4954). None is left
+    // for the rows written here to settle, so this adopt notes none of them.
+    await _serializer.discardHeldReferences();
+  }
+
   Future<void> _adoptApplyStreamingRows({
     required List<String> baseFilePaths,
     required List<int> baseExportedAt,
@@ -6642,19 +6698,7 @@ class SyncService {
     // staging table instead), so the clear loop skips them; the series tables,
     // which [entityHasUpdatedAt] already lists, get no special treatment.
     //
-    // This device's tombstones go first: the library replaces them along
-    // with the rows. Cleared after the apply, they still blocked whatever
-    // reads them as rows land, such as the v433 owner-column fold, which
-    // then skipped a filing removed here that the library has (#5727).
-    // Inside the caller's transaction, so a failed adopt keeps them.
-    await _syncRepository.clearAllDeletions();
-    for (final entity in _baseApplyEntityFlags.keys) {
-      if (inboundOnlyLegacyEntities.containsKey(entity)) continue;
-      await _serializer.deleteAllRecords(entity);
-    }
-    // The holds describe the copy being replaced (issue #4954). None is left
-    // for the rows written here to settle, so this adopt notes none of them.
-    await _serializer.discardHeldReferences();
+    await _clearForRefill();
 
     // Batched upsert of a table's rows (skipping null-id rows, matching the
     // in-memory path). Batching is the throughput lever: a large adopt is
@@ -6841,12 +6885,15 @@ class SyncService {
   /// base. A held peer therefore voids the whole collection: no bases are
   /// returned (any already assembled are deleted here), and the caller must
   /// abort rather than read the empty set as "no library".
+  ///
+  /// [withoutFullCopy] also collects the changesets of a device that has
+  /// published no base, for a caller that merges what it gets.
   Future<
     ({
       List<String> baseFilePaths,
       List<int> baseExportedAt,
       List<SyncPayload> changesets,
-      List<({String deviceId, int baseSeq, int appliedThrough})> cursors,
+      List<({String deviceId, int? baseSeq, int appliedThrough})> cursors,
       Set<String> newerSchemaPeerDeviceIds,
       Map<String, String> newerSchemaPeerNames,
     })
@@ -6856,6 +6903,7 @@ class SyncService {
     String folderId,
     String? epochId, {
     Set<String> excludeDeviceIds = const {},
+    bool withoutFullCopy = false,
   }) async {
     final files = await provider.listFiles(
       folderId: folderId,
@@ -6870,7 +6918,7 @@ class SyncService {
     final baseFilePaths = <String>[];
     final baseExportedAt = <int>[];
     final changesets = <SyncPayload>[];
-    final cursors = <({String deviceId, int baseSeq, int appliedThrough})>[];
+    final cursors = <({String deviceId, int? baseSeq, int appliedThrough})>[];
     final newerSchemaPeerDeviceIds = <String>{};
     final newerSchemaPeerNames = <String, String>{};
     final selfDeviceId = await _syncRepository.getDeviceId();
@@ -6905,7 +6953,7 @@ class SyncService {
         }
         if (manifest.epochId != epochId) continue;
         final baseSeq = manifest.baseSeq;
-        if (baseSeq == null) continue;
+        if (baseSeq == null && !withoutFullCopy) continue;
         // Compatibility-floor filter, the adopt-side twin of the one in
         // ChangesetReader.pull: a manifest's schemaVersion is its writer's
         // AppDatabase.minimumCompatibleSchemaVersion. Checked after the base
@@ -6924,30 +6972,32 @@ class SyncService {
         // Once any peer is held the collection is void: keep scanning manifests
         // only to name every held peer, and fetch no more bases.
         if (newerSchemaPeerDeviceIds.isNotEmpty) continue;
-        final partCount = manifest.basePartCount ?? 0;
-        if (partCount <= 0) continue;
-        final path = await _baseSink.assemble(
-          name: 'ssv1_adopt_${deviceId}_$baseSeq',
-          partCount: partCount,
-          wholeChecksum: manifest.baseChecksum,
-          partChecksums: manifest.basePartChecksums,
-          downloadPart: (i) async {
-            final pf =
-                byName[ChangesetLogLayout.basePartName(deviceId, baseSeq, i)];
-            if (pf == null) return null;
-            return provider.downloadFile(pf.id);
-          },
-        );
-        // Base incomplete/corrupt: skip this device.
-        if (path == null) continue;
-        baseFilePaths.add(path);
-        baseExportedAt.add(await _readBaseExportedAt(path));
+        if (baseSeq != null) {
+          final partCount = manifest.basePartCount ?? 0;
+          if (partCount <= 0) continue;
+          final path = await _baseSink.assemble(
+            name: 'ssv1_adopt_${deviceId}_$baseSeq',
+            partCount: partCount,
+            wholeChecksum: manifest.baseChecksum,
+            partChecksums: manifest.basePartChecksums,
+            downloadPart: (i) async {
+              final pf =
+                  byName[ChangesetLogLayout.basePartName(deviceId, baseSeq, i)];
+              if (pf == null) return null;
+              return provider.downloadFile(pf.id);
+            },
+          );
+          // Base incomplete/corrupt: skip this device.
+          if (path == null) continue;
+          baseFilePaths.add(path);
+          baseExportedAt.add(await _readBaseExportedAt(path));
+        }
         // Track the last CONTIGUOUS seq we apply (base, then changesets up to the
         // first gap or damaged one) so adopt can record it as this peer's
         // cursor. Otherwise the next sync cold-starts and re-downloads the whole
         // base we just applied.
-        var appliedThrough = baseSeq;
-        for (var seq = baseSeq + 1; seq <= manifest.headSeq; seq++) {
+        var appliedThrough = baseSeq ?? 0;
+        for (var seq = appliedThrough + 1; seq <= manifest.headSeq; seq++) {
           final cf = byName[ChangesetLogLayout.changesetName(deviceId, seq)];
           if (cf == null) break;
           // Damage has the standing of a gap, as in ChangesetReader.pull: the
@@ -6991,7 +7041,8 @@ class SyncService {
         baseFilePaths: const <String>[],
         baseExportedAt: const <int>[],
         changesets: const <SyncPayload>[],
-        cursors: const <({String deviceId, int baseSeq, int appliedThrough})>[],
+        cursors:
+            const <({String deviceId, int? baseSeq, int appliedThrough})>[],
         newerSchemaPeerDeviceIds: newerSchemaPeerDeviceIds,
         newerSchemaPeerNames: newerSchemaPeerNames,
       );
