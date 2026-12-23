@@ -38953,7 +38953,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_list_filters_clearAll => 'נקה הכל';
 
   @override
-  String get trips_list_inProgress => 'בעיצומו';
+  String get trips_list_inProgressSection => 'בעיצומם';
 
   @override
   String get trips_list_pastSection => 'טיולים קודמים';

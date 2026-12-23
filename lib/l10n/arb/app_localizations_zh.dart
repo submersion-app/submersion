@@ -37505,7 +37505,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_list_filters_clearAll => '清除全部';
 
   @override
-  String get trips_list_inProgress => '进行中';
+  String get trips_list_inProgressSection => '进行中';
 
   @override
   String get trips_list_pastSection => '过往旅行';

@@ -189,7 +189,7 @@ void main() {
       });
     }
 
-    testWidgets('partitions trips into Upcoming and Past sections', (
+    testWidgets('partitions trips into In Progress, Upcoming and Past', (
       tester,
     ) async {
       await setMobileSize(tester);
@@ -205,18 +205,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.text('In Progress'), findsOneWidget);
       expect(find.text('Upcoming'), findsOneWidget);
       expect(find.text('Past Trips'), findsOneWidget);
 
-      // Upcoming sorted soonest-first: in-progress trip before the +24d trip.
+      // A running trip has its own section above Upcoming (#5710).
+      final inProgressHeaderY = tester.getTopLeft(find.text('In Progress')).dy;
       final upcomingHeaderY = tester.getTopLeft(find.text('Upcoming')).dy;
       final pastHeaderY = tester.getTopLeft(find.text('Past Trips')).dy;
       final inProgressNameY = tester.getTopLeft(find.text('Bonaire')).dy;
       final upcomingNameY = tester.getTopLeft(find.text('Cozumel')).dy;
       final pastNameY = tester.getTopLeft(find.text('Truk Lagoon')).dy;
 
-      expect(upcomingHeaderY, lessThan(inProgressNameY));
-      expect(inProgressNameY, lessThan(upcomingNameY));
+      expect(inProgressHeaderY, lessThan(inProgressNameY));
+      expect(inProgressNameY, lessThan(upcomingHeaderY));
+      expect(upcomingHeaderY, lessThan(upcomingNameY));
       expect(upcomingNameY, lessThan(pastHeaderY));
       expect(pastHeaderY, lessThan(pastNameY));
     });
@@ -241,8 +244,28 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('In 24 days'), findsOneWidget);
-      expect(find.text('In progress'), findsOneWidget);
+      // The section header says it; the banner does not repeat it (#5710).
+      expect(find.text('In Progress'), findsOneWidget);
+      expect(find.text('In progress'), findsNothing);
       expect(find.text('3 of 12 to-dos done'), findsOneWidget);
+    });
+
+    testWidgets('a running trip\'s banner keeps its checklist progress', (
+      tester,
+    ) async {
+      await setMobileSize(tester);
+      await tester.pumpWidget(
+        _buildTestWidget(
+          overrides: baseOverrides(
+            [TripWithStats(trip: inProgressTrip)],
+            checklistProgress: {inProgressTrip.id: (done: 5, total: 6)},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('5 of 6 to-dos done'), findsOneWidget);
+      expect(find.text('In progress'), findsNothing);
     });
 
     testWidgets('an upcoming trip\'s banner is part of its row', (
@@ -434,7 +457,7 @@ void main() {
     ) async {
       // The list splits its sections once per build, but ListView.builder
       // builds rows lazily. A row scrolled into view after midnight must
-      // still be marked as the Upcoming section it sits in (#5384).
+      // still be marked as the In Progress section it sits in (#5384).
       await setMobileSize(tester);
       final day = DateTime(2026, 3, 10);
       final created = DateTime(2026, 1, 1);
@@ -494,17 +517,18 @@ void main() {
         ),
         findsOneWidget,
       );
-      // The banner counts from the same date as the section, so it reads
-      // "In progress" rather than a zero-day countdown.
+      // The banner counts from the same date as the section, so the trip
+      // still reads as in progress, with no countdown, rather than a
+      // zero-day one (#5710: the section header says it is in progress).
       expect(
         find.descendant(
           of: find.ancestor(
             of: find.text('Ends Today'),
             matching: find.byType(KeyboardListItem),
           ),
-          matching: find.text('In progress'),
+          matching: find.byIcon(Icons.schedule),
         ),
-        findsOneWidget,
+        findsNothing,
       );
     });
   });

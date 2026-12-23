@@ -39276,7 +39276,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Clear all';
 
   @override
-  String get trips_list_inProgress => 'In progress';
+  String get trips_list_inProgressSection => 'In Progress';
 
   @override
   String get trips_list_pastSection => 'Past Trips';

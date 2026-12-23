@@ -11397,7 +11397,7 @@
   "trips_list_error_loading": "Impossibile caricare i tuoi viaggi.",
   "trips_list_fab_addTrip": "Aggiungi viaggio",
   "trips_list_filters_clearAll": "Cancella tutti",
-  "trips_list_inProgress": "In corso",
+  "trips_list_inProgressSection": "In corso",
   "trips_list_pastSection": "Viaggi passati",
   "trips_list_undatedSection": "Ancora senza date",
   "trips_list_datesNotSet": "Date non impostate",

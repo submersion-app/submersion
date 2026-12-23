@@ -39707,7 +39707,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Összes törlés';
 
   @override
-  String get trips_list_inProgress => 'Folyamatban';
+  String get trips_list_inProgressSection => 'Folyamatban';
 
   @override
   String get trips_list_pastSection => 'Korábbi utak';

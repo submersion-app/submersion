@@ -39950,7 +39950,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Borrar todos';
 
   @override
-  String get trips_list_inProgress => 'En curso';
+  String get trips_list_inProgressSection => 'En curso';
 
   @override
   String get trips_list_pastSection => 'Viajes pasados';

@@ -40033,7 +40033,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Tout effacer';
 
   @override
-  String get trips_list_inProgress => 'En cours';
+  String get trips_list_inProgressSection => 'En cours';
 
   @override
   String get trips_list_pastSection => 'Voyages passés';

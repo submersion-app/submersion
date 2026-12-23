@@ -40482,7 +40482,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_list_filters_clearAll => 'مسح الكل';
 
   @override
-  String get trips_list_inProgress => 'جارية';
+  String get trips_list_inProgressSection => 'الجارية';
 
   @override
   String get trips_list_pastSection => 'الرحلات السابقة';

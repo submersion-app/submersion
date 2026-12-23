@@ -11847,7 +11847,7 @@
   "trips_list_error_loading": "Deine Reisen konnten nicht geladen werden.",
   "trips_list_fab_addTrip": "Reise hinzufügen",
   "trips_list_filters_clearAll": "Alle löschen",
-  "trips_list_inProgress": "Läuft gerade",
+  "trips_list_inProgressSection": "Laufend",
   "trips_list_pastSection": "Vergangene Reisen",
   "trips_list_undatedSection": "Noch ohne Datum",
   "trips_list_datesNotSet": "Kein Datum festgelegt",

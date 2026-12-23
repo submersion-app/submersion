@@ -38096,7 +38096,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_list_filters_clearAll => 'すべてクリア';
 
   @override
-  String get trips_list_inProgress => '進行中';
+  String get trips_list_inProgressSection => '進行中';
 
   @override
   String get trips_list_pastSection => '過去のトリップ';

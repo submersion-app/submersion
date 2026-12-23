@@ -39909,7 +39909,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Limpar tudo';
 
   @override
-  String get trips_list_inProgress => 'Em andamento';
+  String get trips_list_inProgressSection => 'Em andamento';
 
   @override
   String get trips_list_pastSection => 'Viagens Passadas';

@@ -875,21 +875,28 @@ class _TripListContentState extends ConsumerState<TripListContent> {
     // One clock read decides the sections, the banners and the stripes, so a
     // row built lazily after midnight still matches the section it sits in.
     final today = clock.now();
-    final (:undated, :upcoming, :past) = sectionTripGroups(groups, today);
+    final (:undated, :inProgress, :upcoming, :past) = sectionTripGroups(
+      groups,
+      today,
+    );
     // A trip with no dates is neither upcoming nor past: no stripe, banner
     // or countdown.
     bool isUpcoming(Trip trip) => trip.hasDates && !trip.endsBefore(today);
     // Flatten into one item list: header sentinels + trips, so the
     // existing ListView.builder/itemBuilder structure is preserved. Trips
-    // not dated yet come first, under their own header (issue #5287); a
-    // list of past trips alone keeps no header, as before.
+    // not dated yet come first, under their own header (issue #5287), then
+    // the trips under way (issue #5710); a list of past trips alone keeps no
+    // header, as before.
     final viewMode = ref.watch(tripListViewModeProvider);
     final rows = <Object>[
       if (undated.isNotEmpty) _SectionHeader.undated,
       ...undated.expand((g) => g),
+      if (inProgress.isNotEmpty) _SectionHeader.inProgress,
+      ...inProgress.expand((g) => g),
       if (upcoming.isNotEmpty) _SectionHeader.upcoming,
       ...upcoming.expand((g) => g),
-      if (past.isNotEmpty && (upcoming.isNotEmpty || undated.isNotEmpty))
+      if (past.isNotEmpty &&
+          (inProgress.isNotEmpty || upcoming.isNotEmpty || undated.isNotEmpty))
         _SectionHeader.past,
       ...past.expand((g) => g),
     ];
@@ -953,6 +960,8 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                               switch (row) {
                                 _SectionHeader.undated =>
                                   context.l10n.trips_list_undatedSection,
+                                _SectionHeader.inProgress =>
+                                  context.l10n.trips_list_inProgressSection,
                                 _SectionHeader.upcoming =>
                                   context.l10n.trips_list_upcomingSection,
                                 _SectionHeader.past =>
@@ -1421,4 +1430,4 @@ class TripListTile extends ConsumerWidget {
       : DiveCardPhotoBackground(photo: cover, child: child);
 }
 
-enum _SectionHeader { undated, upcoming, past }
+enum _SectionHeader { undated, inProgress, upcoming, past }

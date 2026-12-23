@@ -13,6 +13,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Countdown + checklist progress line shown on upcoming trip tiles, plus a
 /// service-alert line when gear falls due before the trip ends.
+///
+/// A trip in progress has no countdown: the trip list's In Progress header
+/// already says so (#5710), so its first line is the checklist progress
+/// alone, and absent when there is none.
 class UpcomingTripBanner extends ConsumerWidget {
   final Trip trip;
 
@@ -52,41 +56,47 @@ class UpcomingTripBanner extends ConsumerWidget {
     final now = today ?? clock.now();
     final inProgress = !trip.startsAfter(now) && !trip.endsBefore(now);
     final daysUntilStart = calendarDaysBetween(now, startDate);
-    final countdown = inProgress
-        ? context.l10n.trips_list_inProgress
-        : context.l10n.trips_list_countdown(
-            daysUntilStart < 0 ? 0 : daysUntilStart,
-          );
+    final countdown = context.l10n.trips_list_countdown(
+      daysUntilStart < 0 ? 0 : daysUntilStart,
+    );
+    final hasProgress = progress != null && progress.total > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Icon(Icons.schedule, size: 14, color: theme.colorScheme.primary),
-            const SizedBox(width: 4),
-            Text(
-              countdown,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            if (progress != null && progress.total > 0) ...[
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  context.l10n.checklists_progress(
-                    progress.done,
-                    progress.total,
-                  ),
-                  style: theme.textTheme.labelMedium,
-                  overflow: TextOverflow.ellipsis,
+        if (!inProgress || hasProgress)
+          Row(
+            children: [
+              if (!inProgress) ...[
+                Icon(
+                  Icons.schedule,
+                  size: 14,
+                  color: theme.colorScheme.primary,
                 ),
-              ),
+                const SizedBox(width: 4),
+                Text(
+                  countdown,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+              if (progress != null && progress.total > 0) ...[
+                if (!inProgress) const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    context.l10n.checklists_progress(
+                      progress.done,
+                      progress.total,
+                    ),
+                    style: theme.textTheme.labelMedium,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ],
-          ],
-        ),
+          ),
         if (serviceAlerts.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 2),

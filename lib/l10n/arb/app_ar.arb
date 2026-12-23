@@ -11684,7 +11684,7 @@
   "trips_list_error_loading": "تعذّر تحميل رحلاتك.",
   "trips_list_fab_addTrip": "إضافة رحلة",
   "trips_list_filters_clearAll": "مسح الكل",
-  "trips_list_inProgress": "جارية",
+  "trips_list_inProgressSection": "الجارية",
   "trips_list_pastSection": "الرحلات السابقة",
   "trips_list_undatedSection": "بلا تواريخ بعد",
   "trips_list_datesNotSet": "لم تُحدَّد التواريخ",

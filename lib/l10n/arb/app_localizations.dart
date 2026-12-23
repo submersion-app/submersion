@@ -62422,11 +62422,11 @@ abstract class AppLocalizations {
   /// **'Clear all'**
   String get trips_list_filters_clearAll;
 
-  /// No description provided for @trips_list_inProgress.
+  /// Trip list section header over trips that have started and not yet ended
   ///
   /// In en, this message translates to:
-  /// **'In progress'**
-  String get trips_list_inProgress;
+  /// **'In Progress'**
+  String get trips_list_inProgressSection;
 
   /// No description provided for @trips_list_pastSection.
   ///

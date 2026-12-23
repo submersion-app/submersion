@@ -156,6 +156,54 @@ void main() {
     expect(find.text(l10n.trips_list_datesNotSet), findsOneWidget);
   });
 
+  // A running trip sits under its own header above Upcoming (#5710).
+  for (final mode in [
+    ListViewMode.detailed,
+    ListViewMode.compact,
+    ListViewMode.dense,
+  ]) {
+    testWidgets('the ${mode.name} list puts a running trip in progress', (
+      tester,
+    ) async {
+      // Wide enough for the test font's box glyphs to fit a compact tile's
+      // full date range on one line.
+      await setSize(tester, const Size(800, 900));
+      final trips = [
+        TripWithStats(trip: dated('past', 'Cozumel', -90, -83)),
+        TripWithStats(trip: dated('up', 'Bonaire', 40, 47)),
+        TripWithStats(trip: dated('now', 'Red Sea', -2, 5)),
+      ];
+      await tester.pumpWidget(
+        _buildTestWidget(overrides: overrides(trips, mode: mode)),
+      );
+      await tester.pumpAndSettle();
+
+      double y(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(y(l10n.trips_list_inProgressSection), lessThan(y('Red Sea')));
+      expect(y('Red Sea'), lessThan(y(l10n.trips_list_upcomingSection)));
+      expect(y(l10n.trips_list_upcomingSection), lessThan(y('Bonaire')));
+      expect(y('Bonaire'), lessThan(y(l10n.trips_list_pastSection)));
+      expect(y(l10n.trips_list_pastSection), lessThan(y('Cozumel')));
+    });
+  }
+
+  testWidgets('a running trip alone has no Upcoming header', (tester) async {
+    await setSize(tester, const Size(400, 900));
+    await tester.pumpWidget(
+      _buildTestWidget(
+        overrides: overrides([
+          TripWithStats(trip: dated('now', 'Red Sea', 0, 0)),
+          TripWithStats(trip: dated('past', 'Cozumel', -90, -83)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.trips_list_inProgressSection), findsOneWidget);
+    expect(find.text(l10n.trips_list_upcomingSection), findsNothing);
+    expect(find.text(l10n.trips_list_pastSection), findsOneWidget);
+  });
+
   testWidgets('a list of undated trips alone has just their header', (
     tester,
   ) async {
@@ -168,6 +216,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.trips_list_undatedSection), findsOneWidget);
+    expect(find.text(l10n.trips_list_inProgressSection), findsNothing);
     expect(find.text(l10n.trips_list_upcomingSection), findsNothing);
     expect(find.text(l10n.trips_list_pastSection), findsNothing);
   });

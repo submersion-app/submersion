@@ -11684,7 +11684,7 @@
   "trips_list_error_loading": "Kan je reizen niet laden.",
   "trips_list_fab_addTrip": "Reis toevoegen",
   "trips_list_filters_clearAll": "Alles wissen",
-  "trips_list_inProgress": "Bezig",
+  "trips_list_inProgressSection": "Bezig",
   "trips_list_pastSection": "Afgelopen reizen",
   "trips_list_undatedSection": "Nog zonder datum",
   "trips_list_datesNotSet": "Geen datums ingesteld",

@@ -39662,7 +39662,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Alles wissen';
 
   @override
-  String get trips_list_inProgress => 'Bezig';
+  String get trips_list_inProgressSection => 'Bezig';
 
   @override
   String get trips_list_pastSection => 'Afgelopen reizen';
