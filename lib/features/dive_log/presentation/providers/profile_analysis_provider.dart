@@ -1170,7 +1170,7 @@ final profileAnalysisProvider = FutureProvider.autoDispose.family<ProfileAnalysi
   diveId,
 ) async {
   retainDiveData(ref);
-  trackDiveReads(ref, diveId);
+  trackDiveReads(ref, diveId, isAnalysis: true);
   try {
     // Await the dive itself (not just its current AsyncValue snapshot). Reading
     // `analysisDiveProvider(id).future` suspends this provider until the dive

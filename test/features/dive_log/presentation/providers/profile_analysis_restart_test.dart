@@ -411,6 +411,52 @@ void main() {
     expect(graded, 2, reason: 'the sweep moved on with the old analysis');
   });
 
+  test('a sweep grades new data for a dive whose page reads only its '
+      'profiles', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'first',
+      gate: gate,
+      started: started,
+    );
+
+    var cancelled = false;
+    final sweep = container
+        .read(safetyReviewSweepProvider)
+        .run(diveIds: ['first'], recompute: true, isCancelled: () => cancelled);
+    await started.future;
+    cancelled = true;
+    expect((await sweep).cancelled, isTrue);
+
+    // The profile editor reads the profiles and not the analysis, so nothing
+    // has the analysis the sweep left follow this change.
+    final page = container.listen(sourceProfilesProvider('first'), (_, _) {});
+    addTearDown(page.close);
+    await (db.update(db.dives)..where((t) => t.id.equals('first'))).write(
+      const DivesCompanion(
+        gradientFactorLow: Value(20),
+        gradientFactorHigh: Value(60),
+      ),
+    );
+    await Future<void>.delayed(settle);
+    gate.complete();
+    await Future<void>.delayed(settle);
+    expect(runs, ['first']);
+
+    var graded = 0;
+    await container
+        .read(safetyReviewSweepProvider)
+        .run(
+          diveIds: ['first'],
+          recompute: true,
+          onProgress: (done, _) {
+            if (done == 1) graded = runs.length;
+          },
+        );
+    expect(graded, 2, reason: 'the sweep moved on with the old analysis');
+  });
+
   // A page reads some of these on their own, before or without the analysis.
   final inputs = <String, ProviderListenable<AsyncValue<Object?>>>{
     'analysisDiveProvider': analysisDiveProvider('first'),

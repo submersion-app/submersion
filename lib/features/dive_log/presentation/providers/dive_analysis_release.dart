@@ -41,10 +41,12 @@ void releaseDiveAnalysis(Ref ref, String diveId) {
 ///
 /// A dive held without a reader only notes a change and catches up just after
 /// it is next read, so a one-off read would get the analysis from before the
-/// change. One that is read follows changes as they come and is left alone.
+/// change. One whose analysis is read follows changes as they come and is left
+/// alone. A reader of only an input, such as the profile editor, does not have
+/// the analysis or its other inputs follow them, so that dive is reloaded too.
 /// The memo stays, so unchanged inputs are loaded but not analysed again.
 void refreshDiveAnalysis(Ref ref, String diveId) {
-  if (isDiveAnalysisInUse(ref, diveId)) return;
+  if (ref.read(diveReadersProvider).isAnalysisRead(diveId)) return;
   _invalidateAnalysis(ref, diveId);
 }
 
