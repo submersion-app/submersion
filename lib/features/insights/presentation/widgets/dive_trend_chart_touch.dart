@@ -9,7 +9,6 @@ extension _DiveTrendChartTouch on _DiveTrendChartState {
     List<LineChartBarData> bars,
     List<String> seriesLabels,
   ) {
-    final colorScheme = Theme.of(context).colorScheme;
     final dataBar = bars.first;
     final secondaryBars = _secondaryBarStart < 0
         ? const <LineChartBarData>[]
@@ -63,7 +62,7 @@ extension _DiveTrendChartTouch on _DiveTrendChartState {
         // without wrapping. Narrower readouts still size to their content;
         // this is only a cap, matching the dive profile chart.
         maxContentWidth: 320,
-        getTooltipColor: (_) => colorScheme.inverseSurface,
+        getTooltipColor: (_) => ChartTooltipColors.background,
         // Above the plot rather than over it: the bubble used to land on the
         // very point it was describing.
         showOnTopOfTheChartBoxArea: true,
@@ -74,11 +73,11 @@ extension _DiveTrendChartTouch on _DiveTrendChartState {
           if (touchedSpots.isEmpty) return const <LineTooltipItem?>[];
           // Matches the dive profile chart's readout: monospace with tabular
           // figures so the value column lines up between rows.
-          final style = TextStyle(
+          const style = TextStyle(
             fontFamily: 'RobotoMono',
             fontSize: 14,
-            color: colorScheme.onInverseSurface,
-            fontFeatures: const [FontFeature.tabularFigures()],
+            color: ChartTooltipColors.text,
+            fontFeatures: [FontFeature.tabularFigures()],
           );
           final format = DateFormat(widget.dateFormat.pattern);
           final gap = _pointerInBreak;

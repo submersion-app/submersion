@@ -5,6 +5,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/theme/backdrop_color.dart';
 import 'package:submersion/core/providers/provider.dart';
 
@@ -5455,7 +5456,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 getTooltipColor:
                     widget.tooltipPresentation ==
                         TooltipPresentation.nativeBubble
-                    ? (_) => Theme.of(context).colorScheme.inverseSurface
+                    ? (_) => ChartTooltipColors.background
                     : (_) => Colors.transparent,
                 getTooltipItems: (touchedSpots) {
                   if (widget.tooltipPresentation !=
@@ -5496,12 +5497,12 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                     units: UnitFormatter(ref.read(settingsProvider)),
                     colorScheme: colorScheme,
                   );
-                  final onSurface = colorScheme.onInverseSurface;
-                  final rowStyle = TextStyle(
+                  const onSurface = ChartTooltipColors.text;
+                  const rowStyle = TextStyle(
                     fontFamily: 'RobotoMono',
                     fontSize: 14,
                     color: onSurface,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                    fontFeatures: [FontFeature.tabularFigures()],
                   );
                   // fl_chart tooltips are a single TextSpan tree, so columns
                   // are aligned with monospace padding rather than layout
@@ -5555,7 +5556,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                     if (!identical(touched, depthSpot)) return null;
                     return LineTooltipItem(
                       '', // Empty base text, using children instead.
-                      TextStyle(color: onSurface),
+                      const TextStyle(color: onSurface),
                       children: lines,
                       textAlign: TextAlign.start,
                     );

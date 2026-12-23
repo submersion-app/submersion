@@ -23,6 +23,7 @@ the role the colour plays:
 | Tracks and routes drawn on a map, and their edges | `MapTrackColors`, drawn through `MapTrackStyle` (`line`, `underlay`). Fixed, with no light and dark value: the map tiles under them do not follow the theme. An underwater route takes its line colours from the depth ramp it shares with the 3D view, `BathymetryTerrainBuilder.depthColor` | `lib/core/theme/map_track_colors.dart`, `lib/features/maps/presentation/widgets/map_track_style.dart` |
 | Marks drawn over a photo or video: the dots on found animals and divers, the line from a name pill to its dot | `MediaOverlayColors` (`dotFill`, `dotEdge`, `shadow`, `dotGlyph`). Fixed, with no light and dark value: the picture under them does not follow the theme | `lib/core/theme/media_overlay_colors.dart` |
 | Data drawn on a map: bubbles colored by a measure or a category | `MapDataColors`. Fixed, with no light and dark value, for the same reason as tracks; every fill stands out from the white bubble outline | `lib/core/theme/map_data_colors.dart` |
+| The readout bubble a chart shows under the pointer (dive profile, tissue, SAC, trend and tide charts) | `ChartTooltipColors` (`background`, `text`). Fixed and dark in both themes, never `inverseSurface`, which turns near-white in a dark theme | `lib/core/theme/chart_tooltip_colors.dart` |
 
 A new colour role goes in a `ThemeExtension` with a light and a dark value, as
 `StatusColors` and `RecordPencilColors` do, and is registered on every preset.

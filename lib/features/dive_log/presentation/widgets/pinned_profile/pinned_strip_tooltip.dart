@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show TooltipRow;
-import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
 
 /// Gap between the cursor and the near edge of the tooltip.
 const double kPinnedTooltipCursorGap = 10;
@@ -58,17 +58,17 @@ class PinnedStripTooltip extends StatelessWidget {
     const base = TextStyle(
       fontSize: _fontSize,
       height: 1.25,
-      color: tooltipTextColor,
+      color: ChartTooltipColors.text,
       fontFeatures: [FontFeature.tabularFigures()],
     );
     final labelStyle = base.copyWith(
-      color: tooltipTextColor.withValues(alpha: 0.7),
+      color: ChartTooltipColors.text.withValues(alpha: 0.7),
     );
     final valueStyle = base.copyWith(fontWeight: FontWeight.w600);
     return DecoratedBox(
       key: const ValueKey('pinnedTooltipBox'),
       decoration: BoxDecoration(
-        color: tooltipBackgroundColor,
+        color: ChartTooltipColors.background,
         borderRadius: BorderRadius.circular(_radius),
       ),
       child: Padding(
