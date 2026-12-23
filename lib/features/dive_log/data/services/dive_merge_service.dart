@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_source_links
 import 'package:submersion/features/dive_log/data/services/data_source_strand.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_trip_costs.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
@@ -812,6 +813,12 @@ class DiveMergeService {
         toDiveId: mergedId,
         now: now,
       );
+      // The trip cost line of the earliest segment on one (issue #5959).
+      await DiveFoldTripCosts(_db, _sync).move(
+        fromDiveIds: [for (final d in result.sortedSources) d.id],
+        toDiveId: mergedId,
+        now: now,
+      );
       // 12d. Dive Lab scenarios, which the delete below would cascade away,
       // along the merged timeline as the sightings are.
       await _scenarios.move(
@@ -855,6 +862,10 @@ class DiveMergeService {
         _db,
         _sync,
       ).readCredits([mergedId]);
+      final costLinksNow = await DiveFoldTripCosts(
+        _db,
+        _sync,
+      ).readLinks([mergedId]);
       final tagsNow = await readSightingTagsBeforeUndo(
         _db,
         snapshot.speciesTagRows,
@@ -1138,6 +1149,14 @@ class DiveMergeService {
         keptDiveId: mergedId,
         foldOrder: [...snapshot.foldedDives.keys],
         keptCreditsBefore: creditsNow,
+        keptDiveSurvives: false,
+        now: now,
+      );
+      await DiveFoldTripCosts(_db, _sync).restore(
+        links: snapshot.tripCostLinks,
+        keptDiveId: mergedId,
+        foldOrder: [...snapshot.foldedDives.keys],
+        keptLinksBefore: costLinksNow,
         keptDiveSurvives: false,
         now: now,
       );
