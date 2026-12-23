@@ -76,6 +76,8 @@ Running tests and reporting on them, locally and in CI.
 - `scripts/testing/test_concurrency.sh`: the number of parallel test
   isolates, shared by the runner and the pre-push hook.
 - `scripts/testing/pre_push_hook_test.sh`: tests for `hooks/pre-push`.
+- `scripts/testing/git_host_api_check.py`: checks that a Git host's API does
+  what Git sync in a browser needs, against an empty throwaway repository.
 - `scripts/testing/test_slots.sh`: the queue that lets only a few pre-push
   hooks on one machine run their tests at once.
 - `scripts/testing/test_slots_test.sh`: tests for that queue.

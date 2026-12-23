@@ -1,0 +1,76 @@
+name: Git host check
+
+# Runs scripts/testing/git_host_api_check.py against real Gitea and Forgejo
+# servers, to prove their APIs do what Git sync in a browser needs (issue
+# #4163). Only when the check itself changes; GitHub and GitLab are checked by
+# hand, since that takes somebody's token.
+on:
+  push:
+    paths:
+      - 'scripts/testing/git_host_api_check.py'
+      - 'scripts/testing/git_host_api_check_test.py'
+      - '.github/workflows/git-host-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  self-hosted:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Gitea
+            image: gitea/gitea:28.5.0@sha256:619803f3608fee9d3689e7747343f09ca341230a0c32122740802609b097fa3d
+          - name: Forgejo
+            image: codeberg.org/forgejo/forgejo:17.0.5@sha256:cc87192575a363d76959d00d45a59d6412e965b48f06d43dca326fbbfaa0a8c5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test the script
+        run: python3 scripts/testing/git_host_api_check_test.py
+
+      # The [cors] values are the rule the web app tells the diver to add.
+      - name: Start the server
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: |
+          docker run -d --name githost -p 3000:3000 \
+            -e GITEA__security__INSTALL_LOCK=true \
+            -e GITEA__cors__ENABLED=true \
+            -e GITEA__cors__ALLOW_DOMAIN=https://web.submersion.app \
+            -e GITEA__cors__HEADERS=Content-Type,User-Agent,Authorization \
+            "$IMAGE"
+          for _ in $(seq 1 60); do
+            if curl -sf http://localhost:3000/api/v1/version; then exit 0; fi
+            sleep 2
+          done
+          echo "::error::The server did not come up"
+          docker logs githost
+          exit 1
+
+      - name: Create a user, a token and an empty repository
+        run: |
+          docker exec -u git githost gitea admin user create \
+            --username check --email check@example.invalid \
+            --random-password --must-change-password=false > /dev/null
+          token=$(docker exec -u git githost gitea admin user \
+            generate-access-token --username check --token-name check \
+            --scopes write:repository,write:user --raw | tail -n 1)
+          echo "::add-mask::$token"
+          echo "GIT_CHECK_TOKEN=$token" >> "$GITHUB_ENV"
+          curl -sf -o /dev/null -X POST http://localhost:3000/api/v1/user/repos \
+            -H "Authorization: token $token" -H 'Content-Type: application/json' \
+            -d '{"name": "logs", "private": true}'
+
+      - name: Check the API
+        run: |
+          python3 scripts/testing/git_host_api_check.py \
+            --host gitea --repo http://localhost:3000/check/logs
+
+      - name: Server log
+        if: failure()
+        run: docker logs githost 2>&1 | tail -n 80
