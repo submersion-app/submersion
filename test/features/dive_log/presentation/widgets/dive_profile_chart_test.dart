@@ -2733,6 +2733,12 @@ void main() {
           .whereType<Color>()
           .toSet();
       expect(rowColors, contains(ChartTooltipColors.text));
+      // The Time row's bullet is a quiet tint of the bubble's text, not a
+      // theme colour that turns dark on the dark bubble in a dark theme.
+      expect(
+        item.children!.first.style?.color,
+        ChartTooltipColors.text.withValues(alpha: 0.5),
+      );
     });
   });
 

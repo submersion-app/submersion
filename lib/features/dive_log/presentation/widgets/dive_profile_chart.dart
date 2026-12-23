@@ -2254,14 +2254,14 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         : widget.profile[spot.spotIndex];
     final l10n = context.l10n;
     final rows = <TooltipRow>[];
-    final onSurface = colorScheme.onInverseSurface;
 
-    // Time
+    // Time: a quiet tint of the readout's own text, since every readout
+    // sits on the fixed dark bubble whatever the theme (#6068).
     rows.add(
       TooltipRow(
         label: l10n.diveLog_tooltip_time,
         value: formatMinutesSeconds(point.timestamp),
-        bulletColor: onSurface.withValues(alpha: 0.5),
+        bulletColor: ChartTooltipColors.text.withValues(alpha: 0.5),
       ),
     );
 
