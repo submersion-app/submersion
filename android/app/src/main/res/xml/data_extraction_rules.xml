@@ -10,11 +10,13 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="species_id/pack/" />
+        <exclude domain="file" path="problem_report/" />
         <exclude domain="file" path="Submersion/media_kept/" />
         <exclude domain="file" path="Submersion/lake_offline/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="species_id/pack/" />
+        <exclude domain="file" path="problem_report/" />
         <exclude domain="file" path="Submersion/media_kept/" />
         <exclude domain="file" path="Submersion/lake_offline/" />
     </device-transfer>

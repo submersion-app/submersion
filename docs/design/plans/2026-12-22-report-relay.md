@@ -18,7 +18,7 @@
 - Free plan: 10 ms CPU and 50 subrequests per request.
 - 5 published reports a day per installation, 10 per IP address, 100 requests a day per IP address; all three are Wrangler variables.
 - IP hashes live at most 24 hours. Records go 30 days after closing, or 30 days after Remove, whichever is first.
-- Request bodies over 64 KB are refused.
+- Request bodies over 128 KB are refused.
 - No output names an AI tool.
 
 ## Review Focus
@@ -59,7 +59,7 @@
 - `blocks(installation_hash, issue_number NULL, comment_id NULL, created_at)`
 - `rate_counts(bucket, key_hash, count, expires_at, PRIMARY KEY(bucket, key_hash))`
 
-- [ ] **Step 1: Failing tests:** unknown path 404; wrong method 405; CORS preflight allows any origin without credentials; body over 64 KB is `invalid`; an unexpected exception returns 503 and logs no request data.
+- [ ] **Step 1: Failing tests:** unknown path 404; wrong method 405; CORS preflight allows any origin without credentials; body over 128 KB is `invalid`; an unexpected exception returns 503 and logs no request data.
 - [ ] **Step 2:** `npx vitest run`, fail. **Step 3:** Implement. **Step 4:** Pass. **Step 5:** Commit.
 
 ### Task 2: Validation and format
