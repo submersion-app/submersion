@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/settings/presentation/about_links.dart';
+import 'package:submersion/features/problem_report/presentation/open_problem_report.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -96,9 +96,12 @@ class _PlanningDisclaimerGateState
           title: Text(context.l10n.planning_disclaimer_dialog_title),
           content: Text(context.l10n.planning_disclaimer_dialog_body),
           actions: [
-            TextButton(
-              onPressed: () => launchReportIssue(context),
-              child: Text(context.l10n.settings_about_reportIssue),
+            // Its own ref, because this dialog can outlive the gate.
+            Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () => openProblemReport(context, ref),
+                child: Text(watchReportProblemLabel(context, ref)),
+              ),
             ),
             FilledButton(
               onPressed: () {
