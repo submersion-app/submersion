@@ -9,6 +9,7 @@ import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/profile_gas_segment.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
+import 'package:submersion/core/platform/event_loop_turn.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -159,8 +160,7 @@ Future<ProfileAnalysis> runProfileAnalysisInSlices(
   for (final status in replay) {
     statuses.add(status);
     if (worked.elapsed < _slice) continue;
-    // A timer, not a microtask: only that lets events and other timers run.
-    await Future<void>.delayed(Duration.zero);
+    await eventLoopTurn();
     worked.reset();
   }
   return _analyze(service, input, replayed: statuses);
