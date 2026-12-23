@@ -40,6 +40,7 @@ import 'package:submersion/features/backup/presentation/providers/backup_provide
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
+import 'package:submersion/features/voice_actions/presentation/services/last_dive_link_dispatcher.dart';
 
 import 'helpers/fake_nfc.dart';
 import 'helpers/mock_providers.dart';
@@ -571,6 +572,41 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('That is not a Submersion tag'), findsOneWidget);
+  });
+
+  testWidgets('a last dive link opens the dive list when there is no dive, '
+      'and is not taken for a tag', (tester) async {
+    final links = _PushableLinks();
+    addTearDown(links.controller.close);
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: SizedBox.shrink()),
+        ),
+        GoRoute(
+          path: '/dives',
+          builder: (context, state) => const Scaffold(body: Text('dive list')),
+        ),
+      ],
+    );
+    await pumpApp(
+      tester,
+      _DrivableSyncNotifier(const SyncState()),
+      links: links,
+      router: router,
+      extraOverrides: [
+        diverCountProvider.overrideWith((ref) async => 1),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+      ],
+    );
+
+    links.controller.add(lastDiveLink);
+    await tester.pumpAndSettle();
+
+    expect(find.text('dive list'), findsOneWidget);
+    expect(find.text('That is not a Submersion tag'), findsNothing);
   });
 
   testWidgets('a tag link during setup waits until setup is left', (
