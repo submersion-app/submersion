@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 /// The 3D lake map is built behind a compile-time flag while it is new
 /// (issue #5327): `flutter run --dart-define=LAKE_MAP=true`.
@@ -20,9 +23,39 @@ final lakeMapOfferedProvider = Provider<bool>((ref) => lakeMapOffered);
 /// own, for the rest of the session.
 final lakeRendererUnsupportedProvider = StateProvider<bool>((ref) => false);
 
+/// The device's network, now and as it changes, for
+/// [lakeTerrainUnavailableProvider].
+final lakeNetworkProvider = StreamProvider.autoDispose<NetworkKind>((
+  ref,
+) async* {
+  final network = NetworkStatusService();
+  yield await network.current();
+  yield* network.changes;
+}, retry: (_, _) => null);
+
 /// Set when a lake view could load no terrain of the water with this id
 /// (its tiles out of reach): a view with terrain of its own, the site's
-/// seascape, shows that instead. Kept only while a view watches it, so the
-/// lake is tried again the next time one opens.
+/// seascape, shows that instead.
+///
+/// Cleared, so an open view tries the lake again, when the network changes
+/// to one that can be used or a copy of the lake is downloaded. Kept only
+/// while a view watches it, so the lake is also tried again the next time
+/// one opens.
 final lakeTerrainUnavailableProvider = StateProvider.autoDispose
-    .family<bool, String>((ref, waterId) => false);
+    .family<bool, String>((ref, waterId) {
+      // Only a change counts: the first report says what was already so when
+      // the lake failed.
+      ref.listen(lakeNetworkProvider, (previous, next) {
+        final before = previous?.value;
+        final now = next.value;
+        if (before == null || now == null || now == before) return;
+        if (now != NetworkKind.offline) ref.invalidateSelf();
+      });
+      String? revision(AsyncValue<LakePackManifest?>? copy) =>
+          copy?.value?.waters.single.asset.sha256;
+      ref.listen(offlineLakeCopyProvider(waterId), (previous, next) {
+        final now = revision(next);
+        if (now != null && now != revision(previous)) ref.invalidateSelf();
+      });
+      return false;
+    });
