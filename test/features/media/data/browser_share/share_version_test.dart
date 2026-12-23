@@ -23,12 +23,15 @@ MediaItem _item(
 );
 
 class _Store implements MediaObjectStore {
-  _Store(this.sizes, {this.refusesMissing = false});
+  _Store(this.sizes, {this.refusesMissing = false, this.originalFault});
 
   final Map<String, int> sizes;
 
   /// Like S3 for a key that may not list the folder: 403, not 404.
   final bool refusesMissing;
+
+  /// What asking for the original fails with.
+  final MediaStoreException? originalFault;
 
   static const refused = MediaStoreException(
     'Access denied',
@@ -36,7 +39,13 @@ class _Store implements MediaObjectStore {
   );
 
   @override
-  Future<StoreObjectInfo?> head(String key) async => switch (sizes[key]) {
+  Future<StoreObjectInfo?> head(String key) async {
+    final fault = originalFault;
+    if (fault != null && key.contains('/objects/')) throw fault;
+    return _held(key);
+  }
+
+  StoreObjectInfo? _held(String key) => switch (sizes[key]) {
     null when refusesMissing => throw refused,
     null => null,
     final size => StoreObjectInfo(
@@ -105,6 +114,23 @@ void main() {
     );
     expect(version!.key, _rendition('mp4'));
   });
+
+  // S3 and Dropbox call a brief 503 fatal; the original may well be there.
+  for (final kind in [
+    MediaStoreErrorKind.fatal,
+    MediaStoreErrorKind.transient,
+  ]) {
+    test('a ${kind.name} fault never passes the smaller copy off', () {
+      final fault = MediaStoreException('503', kind: kind);
+      expect(
+        findShareVersion(
+          _item('GOPR0012.MOV', type: MediaType.video),
+          _Store({_rendition('mp4'): 4}, originalFault: fault),
+        ),
+        throwsA(same(fault)),
+      );
+    });
+  }
 
   test('what the store refused is told when there is no copy at all', () {
     for (final type in [MediaType.photo, MediaType.document]) {

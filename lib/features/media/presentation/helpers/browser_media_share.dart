@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show Digest;
@@ -67,24 +68,41 @@ Future<bool> shareMediaItemsInBrowser(
   final errorColor = Theme.of(context).colorScheme.error;
   final cancel = ColorEncodeCancel();
   final progress = ValueNotifier<VideoShareProgress?>(null);
+  final ready = Completer<WidgetRef?>();
   final dialog = DialogRoute<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _BrowserShareDialog(progress, onCancel: cancel.cancel),
+    builder: (_) => _BrowserShareDialog(
+      progress,
+      onReady: (dialogRef) {
+        if (!ready.isCompleted) ready.complete(dialogRef);
+      },
+      onCancel: cancel.cancel,
+    ),
   );
   navigator.push(dialog);
   // The browser's Back swaps the router's pages without asking PopScope, and
   // takes the dialog with them: nothing would be left to stop the download.
-  dialog.popped.then((_) => cancel.cancel()).ignore();
+  dialog.popped.then((_) {
+    cancel.cancel();
+    if (!ready.isCompleted) ready.complete(null);
+  }).ignore();
 
   Object? problem;
   var done = 0;
   try {
-    final store = (await ref.read(mediaStoreRuntimeProvider.future))?.store;
+    // Not [ref]: a resize or a turned phone can build the page that asked
+    // afresh, and a widget's ref throws once the widget is gone. The dialog
+    // lasts as long as the share does.
+    final dialogRef = await ready.future;
+    if (dialogRef == null) return false;
+    final store = (await dialogRef.read(
+      mediaStoreRuntimeProvider.future,
+    ))?.store;
     final share = _BrowserShare(
-      ref,
+      dialogRef,
       store: store,
-      downloads: ref.read(browserDownloadsProvider),
+      downloads: dialogRef.read(browserDownloadsProvider),
       cancel: cancel,
       progress: progress,
       stagedVideos: _stagesVideos(store)
@@ -314,17 +332,25 @@ class _BrowserShare {
 
 /// A spinner until [progress] has a video to tell of, then the "Preparing
 /// video" dialog with its Cancel.
-class _BrowserShareDialog extends StatefulWidget {
-  const _BrowserShareDialog(this.progress, {required this.onCancel});
+class _BrowserShareDialog extends ConsumerStatefulWidget {
+  const _BrowserShareDialog(
+    this.progress, {
+    required this.onReady,
+    required this.onCancel,
+  });
 
   final ValueNotifier<VideoShareProgress?> progress;
+
+  /// Given the dialog's own ref, good for as long as it is up.
+  final ValueChanged<WidgetRef> onReady;
   final VoidCallback onCancel;
 
   @override
-  State<_BrowserShareDialog> createState() => _BrowserShareDialogState();
+  ConsumerState<_BrowserShareDialog> createState() =>
+      _BrowserShareDialogState();
 }
 
-class _BrowserShareDialogState extends State<_BrowserShareDialog> {
+class _BrowserShareDialogState extends ConsumerState<_BrowserShareDialog> {
   /// [_BrowserShareDialog.progress] once it has a value.
   ValueNotifier<VideoShareProgress>? _video;
 
@@ -334,6 +360,7 @@ class _BrowserShareDialogState extends State<_BrowserShareDialog> {
     // Already set when the store was at hand before the dialog's first frame.
     if (widget.progress.value case final value?) _video = ValueNotifier(value);
     widget.progress.addListener(_onProgress);
+    widget.onReady(ref);
   }
 
   void _onProgress() {

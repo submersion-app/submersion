@@ -198,7 +198,13 @@ void main() {
   late _Downloads downloads;
   late List<bool> results;
   late GoRouter router;
+
+  /// A new value builds the button that shares afresh, as crossing a width
+  /// breakpoint does to the media library.
+  late ValueNotifier<int> layout;
   setUp(() {
+    layout = ValueNotifier(0);
+    addTearDown(layout.dispose);
     downloads = _Downloads();
     results = [];
   });
@@ -215,11 +221,15 @@ void main() {
         GoRoute(
           path: '/',
           builder: (_, _) => Scaffold(
-            body: Consumer(
-              builder: (context, ref, _) => TextButton(
-                onPressed: () async =>
-                    results.add(await shareMediaItems(context, ref, items)),
-                child: const Text('SHARE'),
+            body: ValueListenableBuilder(
+              valueListenable: layout,
+              builder: (_, value, _) => Consumer(
+                key: ValueKey(value),
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () async =>
+                      results.add(await shareMediaItems(context, ref, items)),
+                  child: const Text('SHARE'),
+                ),
               ),
             ),
           ),
@@ -413,6 +423,27 @@ void main() {
     expect(downloads.saved, isEmpty);
     expect(downloads.discards, 1);
     expect(results, [false]);
+  });
+
+  testWidgets('a resize that rebuilds the page leaves nothing out', (
+    tester,
+  ) async {
+    final video = _video('GOPR0012');
+    final photo = _item('p1', 'a.jpg');
+    final reading = Completer<void>();
+    await share(tester, [
+      video,
+      photo,
+    ], store: _RangeStore([video, photo], reading: reading));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    layout.value++;
+    await tester.pump();
+    reading.complete();
+    await tester.pumpAndSettle();
+    expect(downloads.saved.map((s) => s.name), ['GOPR0012.MP4', 'a.jpg']);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(results, [true]);
   });
 
   testWidgets('a damaged original is not handed over', (tester) async {

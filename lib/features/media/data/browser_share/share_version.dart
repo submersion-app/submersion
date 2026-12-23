@@ -60,9 +60,9 @@ Future<ShareVersion?> findShareVersion(
       );
     }
   } on MediaStoreException catch (e) {
-    // A lost connection says nothing about the original: better to fail than
-    // to hand over the smaller copy unasked.
-    if (e.kind == MediaStoreErrorKind.transient) rethrow;
+    // Any other fault says nothing about the original (S3 and Dropbox call a
+    // brief 503 fatal): better to fail than to pass off the smaller copy.
+    if (e.kind != MediaStoreErrorKind.auth) rethrow;
     refusal = e;
   }
   final smaller = item.mediaType == MediaType.document
