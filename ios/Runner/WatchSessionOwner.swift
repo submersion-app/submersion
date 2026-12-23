@@ -1,6 +1,12 @@
 import Foundation
 import WatchConnectivity
 
+enum WatchLinkError: LocalizedError {
+  case sessionNotActive
+
+  var errorDescription: String? { "The watch session is not active." }
+}
+
 /// The phone's end of the session with the watch app (issue #637).
 ///
 /// A WatchConnectivity session is one per process with one delegate, and
@@ -19,7 +25,7 @@ final class WatchSessionOwner: NSObject, WCSessionDelegate {
   /// Called on the main queue when a mark or a request arrives.
   var onInbox: (() -> Void)?
 
-  /// A state pushed before the session finished activating.
+  /// A state pushed before the session finished activating. Main queue only.
   private var waitingState: String?
 
   init(inbox: WatchInboxStore = .standard()) {
@@ -66,12 +72,15 @@ final class WatchSessionOwner: NSObject, WCSessionDelegate {
   }
 
   /// Queues the site list for the watch as a file, replacing any list still
-  /// on its way.
+  /// on its way. Throws when the session cannot take it, so the caller does
+  /// not count the list as sent.
   func sendSites(json: String, hash: String) throws {
-    guard let active else { return }
+    guard let active else { throw WatchLinkError.sessionNotActive }
     for transfer in active.outstandingFileTransfers
     where transfer.file.metadata?["kind"] as? String == "sites" {
       transfer.cancel()
+      // A cancelled transfer is not sure to reach didFinish.
+      try? FileManager.default.removeItem(at: transfer.file.fileURL)
     }
     let url = FileManager.default.temporaryDirectory
       .appendingPathComponent("watch-sites-\(UUID().uuidString).json")
@@ -85,11 +94,15 @@ final class WatchSessionOwner: NSObject, WCSessionDelegate {
     _ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,
     error: Error?
   ) {
-    if activationState == .activated, let json = waitingState {
-      waitingState = nil
-      try? session.updateApplicationContext(["state": json])
+    // On the main queue, where pushState sets the waiting state.
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      if activationState == .activated, let json = self.waitingState {
+        self.waitingState = nil
+        try? session.updateApplicationContext(["state": json])
+      }
+      self.onStatus?()
     }
-    notify { $0.onStatus }
   }
 
   // A second watch taking over: the session must be started again for it.

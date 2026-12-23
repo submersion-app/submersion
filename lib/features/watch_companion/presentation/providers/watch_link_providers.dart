@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
@@ -39,6 +40,7 @@ class WatchLinkSettingsNotifier extends StateNotifier<String?> {
   final Future<bool> Function(String diverId) _diverExists;
 
   static const prefsKey = 'watch_link_diver';
+  static final _log = LoggerService.forClass(WatchLinkSettingsNotifier);
 
   /// The last write queued: each waits for the one before, so what is saved
   /// follows the order the changes were made in.
@@ -52,10 +54,22 @@ class WatchLinkSettingsNotifier extends StateNotifier<String?> {
   /// into another profile), so nothing of anyone else's reaches the watch.
   /// The lookup awaits the database, so the state is read again after it: a
   /// change made meanwhile is kept.
+  ///
+  /// Never throws: it is started without being awaited, and a lookup that
+  /// fails leaves the link as it is for the next check.
   Future<void> verifyBoundDiver() async {
     final before = state;
-    if (before == null || await _diverExists(before)) return;
-    if (state == before) await _set(null);
+    if (before == null) return;
+    try {
+      if (await _diverExists(before)) return;
+      if (state == before) await _set(null);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to check the diver the watch belongs to',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   Future<void> _set(String? diverId) {
@@ -201,6 +215,11 @@ void Function() startWatchLink(WidgetRef ref) {
   }
 
   final arrivals = link.inboxChanges.listen((_) => unawaited(inbox()));
+  // Marks that waited while the link was off belong to the diver it is
+  // turned on for; the sync's own push follows the new drafts.
+  ref.listenManual<String?>(watchLinkSettingsProvider, (_, diverId) {
+    if (diverId != null) unawaited(coordinator.drainMarks());
+  });
   // A restored or moved database is another logbook.
   final reopened = DatabaseService.instance.generationChanges.listen(
     (_) => ref.invalidate(watchLinkSyncProvider),

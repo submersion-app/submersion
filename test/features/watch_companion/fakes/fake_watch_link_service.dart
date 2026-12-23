@@ -22,6 +22,9 @@ class FakeWatchLinkService implements WatchLinkService {
   /// Thrown by the next [pushState], once.
   Object? pushFailure;
 
+  /// Thrown by the next [sendSites], once.
+  Object? sitesFailure;
+
   final _status = StreamController<WatchLinkStatus>.broadcast();
   final _inbox = StreamController<void>.broadcast();
 
@@ -56,8 +59,14 @@ class FakeWatchLinkService implements WatchLinkService {
   }
 
   @override
-  Future<void> sendSites(WatchSiteCatalog catalog) async =>
-      siteLists.add(catalog);
+  Future<void> sendSites(WatchSiteCatalog catalog) async {
+    final failure = sitesFailure;
+    if (failure != null) {
+      sitesFailure = null;
+      throw failure;
+    }
+    siteLists.add(catalog);
+  }
 
   @override
   Future<List<WatchMark>> pendingMarks() async => [...inbox];

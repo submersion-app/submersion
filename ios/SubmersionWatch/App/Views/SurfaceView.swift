@@ -25,7 +25,8 @@ struct SurfaceView: View {
                     }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(!model.isLinked)
+                // A dive already open can always be closed, link or not.
+                .disabled(!model.isLinked && model.openDive == nil)
             }
         }
         .padding(.horizontal, 4)

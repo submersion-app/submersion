@@ -116,7 +116,10 @@ The first screen.
   draft, and the phone counts every draft as a decompression dive: 24 hours on
   the standard preset, 48 on strict. The watch applies that one rule itself
   from the preset the phone last sent, so the countdown starts at surfacing.
-  The phone's value replaces it as soon as it arrives.
+  The phone's value replaces it as soon as it arrives: as soon as the phone
+  reports a surfacing at or after that dive's entry mark. The surfacing is
+  not matched by the tap's own time, since a downloaded dive ends when the
+  computer surfaced, which can be minutes before the tap.
 - Nothing shown when there is no dive in the last 48 hours and none open:
   the screen offers the button and the compass.
 
@@ -127,7 +130,9 @@ The first screen.
 - **Surfaced** records the tap time, then waits up to 60 seconds for a GPS fix
   (a receiver needs time after being underwater) before sending. The mark's
   time is the tap; the fix carries its own time and accuracy. With no fix in
-  time the mark goes without a position.
+  time the mark goes without a position. The tap's time is saved before the
+  wait, so if the system ends the app during it, the next launch makes the
+  mark from that time, without a position.
 - Marks are sent to the phone in order and are never lost: they are queued on
   the watch until the phone confirms each one. Each mark has an id, so a mark
   delivered twice makes one draft.
@@ -136,11 +141,15 @@ The first screen.
   another device. So a watch mark is placed by its own time, not by when it
   arrives, and it acts only on the bound diver's dives (my call). The time and
   position come from the watch, never from the arrival time or the phone's
-  recorded track.
+  recorded track. A mark carries the watch's UTC offset at the tap
+  (`utcOffsetS`), and the dive's clock time is read in that zone, not in the
+  zone the phone is in when it applies the mark.
 - **Entered water**, in this order:
   1. A logged dive of the bound diver (not a draft, not a plan) already
-     covers the mark's time, within the tolerance the fill matcher uses
-     (`fill_target_matcher.dart`): no draft is made. The mark's position
+     covers the mark's time: from the tolerance the fill matcher uses
+     (`fill_target_matcher.dart`) before the dive's start, to its end. A
+     tap after a dive has ended is the next dive's, however short the
+     surface interval. No draft is made. The mark's position
      fills that dive's entry position if it is empty. This follows #4370,
      where a Health workout merges into a dive already downloaded.
   2. The bound diver has a draft that was open at the mark's time (tapped on
@@ -166,7 +175,10 @@ The first screen.
   on the phone does not put the watch "In the water".
 - If the diver never taps Surfaced, the watch ends its session after six
   hours (2e) and the phone's existing six-hour question settles the exit time.
-  The watch never invents an exit time.
+  The watch never invents an exit time. Once the phone's state shows that
+  dive closed (no dive open there, and a surfacing after the watch's entry),
+  the watch closes its own copy at the phone's time, so its button offers
+  Entered water again; the mark this makes changes nothing on the phone.
 
 #### 2c. Compass
 

@@ -121,6 +121,35 @@ void main() {
     expect(fromWallClockUtc(draft.entryTime!).toUtc(), at);
   });
 
+  test('a mark that carries its zone is logged in that clock time', () async {
+    // 02:00 UTC tapped eight hours east is 10:00 there, wherever the phone
+    // is when it reads the mark.
+    final tapped = DateTime.utc(2026, 7, 17, 2);
+    await applier.apply(
+      WatchMark(
+        id: 'e1',
+        action: WatchMarkAction.entered,
+        at: tapped,
+        utcOffset: const Duration(hours: 8),
+      ),
+      diverId: 'a',
+    );
+    await applier.apply(
+      WatchMark(
+        id: 's1',
+        action: WatchMarkAction.surfaced,
+        at: tapped.add(const Duration(minutes: 45)),
+        enteredId: 'e1',
+        utcOffset: const Duration(hours: 8),
+      ),
+      diverId: 'a',
+    );
+
+    final draft = (await draftsOf('a')).single;
+    expect(draft.entryTime, wall(10));
+    expect(draft.exitTime, wall(10, 45));
+  });
+
   test(
     'surfaced closes its own draft with the watch time and position',
     () async {
@@ -345,6 +374,38 @@ void main() {
       WatchMarkOutcome.filledLoggedDive,
     );
     expect(await draftsOf('a'), isEmpty);
+  });
+
+  test('an entry after a logged dive ended is the next dive', () async {
+    // Downloaded in a short surface interval: the tap for the second dive
+    // comes minutes after the first one's end, and no entry can.
+    final first = await dives.createDive(
+      Dive(
+        id: '',
+        diverId: 'a',
+        dateTime: wall(10),
+        entryTime: wall(10),
+        exitTime: wall(10, 50),
+      ),
+    );
+
+    expect(
+      await applier.apply(entered('e2', instant(10, 55)), diverId: 'a'),
+      WatchMarkOutcome.createdDraft,
+    );
+    expect(
+      await applier.apply(
+        surfaced('s2', instant(11, 30), enteredId: 'e2'),
+        diverId: 'a',
+      ),
+      WatchMarkOutcome.closedDraft,
+    );
+
+    final draft = (await draftsOf('a')).single;
+    expect(draft.entryTime, wall(10, 55));
+    final stored = (await dives.getDiveById(first.id))!;
+    expect(stored.entryLocation, isNull);
+    expect(stored.exitLocation, isNull);
   });
 
   test('a mark well clear of a logged dive makes its own draft', () async {

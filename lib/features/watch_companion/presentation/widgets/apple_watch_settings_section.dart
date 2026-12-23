@@ -29,6 +29,8 @@ class AppleWatchSettingsSection extends ConsumerWidget {
     final divers = ref.watch(allDiversProvider).value ?? const [];
     final boundName = divers.where((d) => d.id == boundId).firstOrNull?.name;
     final lastPushed = ref.watch(watchLinkLastPushedProvider);
+    // Watched here, in build: the builder below runs on its own.
+    final formatter = ref.watch(unitFormatterProvider);
     final caption = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -82,9 +84,7 @@ class AppleWatchSettingsSection extends ConsumerWidget {
                           ? const SizedBox.shrink()
                           : Text(
                               l10n.settings_appleWatch_lastUpdated(
-                                ref
-                                    .watch(unitFormatterProvider)
-                                    .formatDateTime(at, l10n: l10n),
+                                formatter.formatDateTime(at, l10n: l10n),
                               ),
                               style: caption,
                             ),

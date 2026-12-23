@@ -35,16 +35,27 @@ public struct Mark: Codable, Equatable, Sendable, Identifiable {
     public let enteredId: String?
     public let fix: Fix?
 
-    public init(id: String, action: Action, at: Date, enteredId: String?, fix: Fix?) {
+    /// How far the watch's clock was ahead of UTC at the tap, in seconds.
+    /// A dive is logged in the clock time of where it happened, and the
+    /// phone may only read the mark later, somewhere else. Nil on a mark
+    /// stored before this was kept.
+    public let utcOffsetSeconds: Int?
+
+    public init(
+        id: String, action: Action, at: Date, enteredId: String?, fix: Fix?,
+        utcOffsetSeconds: Int? = nil
+    ) {
         self.id = id
         self.action = action
         self.at = at
         self.enteredId = enteredId
         self.fix = fix
+        self.utcOffsetSeconds = utcOffsetSeconds
     }
 
     /// The mark as the phone reads it (wire format 1): instants as whole
-    /// milliseconds since 1970, and a position only when there is a fix.
+    /// milliseconds since 1970, a position only when there is a fix, and
+    /// the zone of the tap when it is known.
     public func wireJSON() -> String {
         var map: [String: Any] = [
             "v": 1,
@@ -53,6 +64,7 @@ public struct Mark: Codable, Equatable, Sendable, Identifiable {
             "at": Self.milliseconds(at),
         ]
         if let enteredId { map["enteredId"] = enteredId }
+        if let utcOffsetSeconds { map["utcOffsetS"] = utcOffsetSeconds }
         if let fix {
             map["lat"] = fix.point.lat
             map["lon"] = fix.point.lon

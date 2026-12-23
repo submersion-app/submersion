@@ -71,13 +71,23 @@ class WatchMarkApplier {
   Future<WatchMarkOutcome> apply(WatchMark mark, {required String diverId}) =>
       _marks.inTurn(() async {
         if (_ledger.has(mark.id)) return WatchMarkOutcome.duplicate;
-        // Dive times are the device's clock digits flagged UTC.
-        final when = asWallClockUtc(mark.at.toLocal());
+        final when = _wallClock(mark);
         return switch (mark.action) {
           WatchMarkAction.entered => _entered(mark, diverId, when),
           WatchMarkAction.surfaced => _surfaced(mark, diverId, when),
         };
       });
+
+  /// The mark's time as a dive stores one: clock digits flagged UTC. The
+  /// digits are those of the zone the tap was made in when the watch sent
+  /// it, since the phone may read the mark days later somewhere else; from
+  /// a watch that did not, the phone's own zone now.
+  static DateTime _wallClock(WatchMark mark) {
+    final offset = mark.utcOffset;
+    return offset == null
+        ? asWallClockUtc(mark.at.toLocal())
+        : mark.at.toUtc().add(offset);
+  }
 
   Future<WatchMarkOutcome> _entered(
     WatchMark mark,
@@ -163,8 +173,10 @@ class WatchMarkApplier {
   }
 
   /// The id of a dive of [diverId] that really happened and is not a draft,
-  /// whose entry-to-exit window, widened by [tolerance], holds [when]. The
-  /// nearest entry wins.
+  /// and that an entry tapped at [when] belongs to: from [tolerance] before
+  /// its start, for a computer's clock, to its end. Not past its end: a tap
+  /// after a dive is over is the next dive's, however short the surface
+  /// interval. The nearest entry wins.
   Future<String?> _loggedDiveCovering(
     String diverId,
     DateTime when,
@@ -183,7 +195,7 @@ class WatchMarkApplier {
       final entry = dive.effectiveEntryTime;
       final exit = dive.effectiveExitTime;
       if (when.isBefore(entry.subtract(tolerance))) continue;
-      if (when.isAfter(exit.add(tolerance))) continue;
+      if (when.isAfter(exit)) continue;
       final gap = when.difference(entry).abs();
       if (bestGap == null || gap < bestGap) {
         best = dive.id;

@@ -16,6 +16,9 @@ public final class MarkQueue {
     private struct Stored: Codable {
         var unsent: [Mark]
         var history: [Mark]
+
+        /// The time of a Surfaced tap whose mark is not written yet.
+        var pendingSurfaceAt: Date?
     }
 
     private let storage: MarkStorage
@@ -48,21 +51,37 @@ public final class MarkQueue {
 
     /// Marks the diver in the water. While a dive is open the tap keeps it:
     /// a second tap is a late or repeated one, as on the phone.
-    public func enter(at: Date, fix: Fix?) -> Mark {
+    public func enter(at: Date, fix: Fix?, zone: TimeZone = .current) -> Mark {
         if let open = openEntered { return open }
         let mark = Mark(
-            id: UUID().uuidString, action: .entered, at: at, enteredId: nil, fix: fix)
+            id: UUID().uuidString, action: .entered, at: at, enteredId: nil, fix: fix,
+            utcOffsetSeconds: zone.secondsFromGMT(for: at))
         stored.unsent.append(mark)
         save()
         return mark
     }
 
+    /// The time of a Surfaced tap that [beginSurface] kept and no
+    /// [surface] has finished: the app ended while it waited for a position.
+    public var pendingSurfaceAt: Date? { stored.pendingSurfaceAt }
+
+    /// Keeps the time of a Surfaced tap before the wait for a position, so
+    /// the tap is not lost if the app ends during it. Does nothing when no
+    /// dive is open.
+    public func beginSurface(at: Date) {
+        guard openEntered != nil else { return }
+        stored.pendingSurfaceAt = at
+        save()
+    }
+
     /// Closes the open dive. Nil when none is open.
-    public func surface(at: Date, fix: Fix?) -> Mark? {
+    public func surface(at: Date, fix: Fix?, zone: TimeZone = .current) -> Mark? {
         guard let open = openEntered else { return nil }
         let mark = Mark(
-            id: UUID().uuidString, action: .surfaced, at: at, enteredId: open.id, fix: fix)
+            id: UUID().uuidString, action: .surfaced, at: at, enteredId: open.id, fix: fix,
+            utcOffsetSeconds: zone.secondsFromGMT(for: at))
         stored.unsent.append(mark)
+        stored.pendingSurfaceAt = nil
         save()
         return mark
     }

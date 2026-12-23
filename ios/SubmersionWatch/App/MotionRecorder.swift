@@ -76,7 +76,12 @@ final class MotionRecorder {
         self.writer = writer
 
         motion.deviceMotionUpdateInterval = 1.0 / Double(Self.sampleHz)
-        motion.startDeviceMotionUpdates(using: .xMagneticNorthZVertical, to: queue) {
+        // A watch with no compass has no magnetic frame, and asking for it
+        // delivers nothing. Its samples carry a heading of -1.
+        let frame: CMAttitudeReferenceFrame =
+            CMMotionManager.availableAttitudeReferenceFrames().contains(.xMagneticNorthZVertical)
+            ? .xMagneticNorthZVertical : .xArbitraryZVertical
+        motion.startDeviceMotionUpdates(using: frame, to: queue) {
             [weak self] sample, _ in
             guard let self, let sample else { return }
             let field = sample.magneticField

@@ -52,6 +52,20 @@ void main() {
       'at': 1798000000000,
     };
 
+    test('reads the zone the tap was made in', () {
+      final mark = WatchMark.fromJson({...base(), 'utcOffsetS': 28800})!;
+      expect(mark.utcOffset, const Duration(hours: 8));
+      expect(WatchMark.fromJson(base())!.utcOffset, isNull);
+    });
+
+    test('a zone no clock keeps is left out, and the mark still read', () {
+      for (final bad in [86400, -86400, 'eight', 1e12]) {
+        final mark = WatchMark.fromJson({...base(), 'utcOffsetS': bad});
+        expect(mark, isNotNull, reason: '$bad');
+        expect(mark!.utcOffset, isNull, reason: '$bad');
+      }
+    });
+
     test('is refused when it lacks what every mark has', () {
       expect(WatchMark.fromJson({...base()}..remove('id')), isNull);
       expect(WatchMark.fromJson({...base(), 'id': ''}), isNull);
@@ -181,7 +195,7 @@ void main() {
     );
     const arch = WatchSiteFeature(
       id: 'f1',
-      name: 'Arch 🐙',
+      name: 'Arch été',
       type: 'swimThrough',
       position: GeoPoint(28.572, 34.542),
     );
@@ -250,7 +264,7 @@ void main() {
       expect(sites[1]['shoreBearingDeg'], 275);
       expect((sites[1]['features']! as List).first, {
         'id': 'f1',
-        'name': 'Arch 🐙',
+        'name': 'Arch été',
         'type': 'swimThrough',
         'lat': 28.572,
         'lon': 34.542,

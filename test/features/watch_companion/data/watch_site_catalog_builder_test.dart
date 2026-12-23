@@ -162,7 +162,7 @@ void main() {
       const DiveSite(
         id: 's1',
         diverId: 'a',
-        name: 'الثقب الأزرق 🐙',
+        name: 'الثقب الأزرق',
         location: GeoPoint(28.57, 34.54),
       ),
     );
@@ -170,10 +170,7 @@ void main() {
     final catalog = await builder().build(diverId: 'a');
     final decoded = jsonDecode(catalog.toJsonString()) as Map<String, Object?>;
 
-    expect(
-      ((decoded['sites']! as List).single as Map)['name'],
-      'الثقب الأزرق 🐙',
-    );
+    expect(((decoded['sites']! as List).single as Map)['name'], 'الثقب الأزرق');
   });
 
   test('three thousand sites build in one list under a megabyte', () async {

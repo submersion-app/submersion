@@ -136,6 +136,54 @@ final class MarkQueueTests: XCTestCase {
         XCTAssertEqual(json["fixAt"] as? Int, 1_797_999_990_000)
     }
 
+    func testAMarkCarriesTheZoneItWasTappedIn() throws {
+        let queue = MarkQueue(storage: MemoryStorage())
+        let zone = try XCTUnwrap(TimeZone(secondsFromGMT: 8 * 3600))
+        let entered = queue.enter(at: t0, fix: nil, zone: zone)
+        let surfaced = try XCTUnwrap(
+            queue.surface(at: t0.addingTimeInterval(60), fix: nil, zone: zone))
+        XCTAssertEqual(entered.utcOffsetSeconds, 28_800)
+        XCTAssertEqual(surfaced.utcOffsetSeconds, 28_800)
+
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: Data(entered.wireJSON().utf8)) as? [String: Any])
+        XCTAssertEqual(json["utcOffsetS"] as? Int, 28_800)
+    }
+
+    func testAMarkStoredBeforeZonesWereKeptStillLoads() throws {
+        let storage = MemoryStorage()
+        storage.data = Data(
+            #"{"unsent":[{"id":"old","action":"entered","at":0}],"history":[]}"#.utf8)
+        let queue = MarkQueue(storage: storage)
+        XCTAssertEqual(queue.openEntered?.id, "old")
+        XCTAssertNil(queue.openEntered?.utcOffsetSeconds)
+        XCTAssertNil(queue.pendingSurfaceAt)
+    }
+
+    func testASurfacingBegunSurvivesARelaunchUntilItIsFinished() throws {
+        let storage = MemoryStorage()
+        let queue = MarkQueue(storage: storage)
+        _ = queue.enter(at: t0, fix: nil)
+        let tapped = t0.addingTimeInterval(2400)
+        queue.beginSurface(at: tapped)
+
+        // The app ended while it waited for a position.
+        let relaunched = MarkQueue(storage: storage)
+        XCTAssertEqual(relaunched.pendingSurfaceAt, tapped)
+        XCTAssertNotNil(relaunched.openEntered)
+
+        let surfaced = try XCTUnwrap(relaunched.surface(at: tapped, fix: nil))
+        XCTAssertEqual(surfaced.at, tapped)
+        XCTAssertNil(relaunched.pendingSurfaceAt)
+        XCTAssertNil(MarkQueue(storage: storage).pendingSurfaceAt)
+    }
+
+    func testBeginningASurfacingWithNoDiveOpenDoesNothing() {
+        let queue = MarkQueue(storage: MemoryStorage())
+        queue.beginSurface(at: t0)
+        XCTAssertNil(queue.pendingSurfaceAt)
+    }
+
     func testAMarkWithoutAFixSendsNoPosition() throws {
         let mark = Mark(id: "m1", action: .entered, at: t0, enteredId: nil, fix: nil)
         let json = try XCTUnwrap(

@@ -72,7 +72,11 @@ final class AppModel: ObservableObject {
         set {
             objectWillChange.send()
             defaults.set(newValue, forKey: Self.underwaterModeKey)
-            if newValue { Task { await session.requestAuthorization() } }
+            guard newValue else { return }
+            // Said here, not at the first Entered water: by then Water Lock
+            // is on and the notice would cover the dive's one screen.
+            warnIfNotRatedForDiving()
+            Task { await session.requestAuthorization() }
         }
     }
 
@@ -90,6 +94,11 @@ final class AppModel: ObservableObject {
             storage: FileMarkStorage(url: Self.supportFolder.appendingPathComponent("marks.json")))
         phoneState = defaults.string(forKey: Self.stateKey).flatMap(PhoneState.decode)
         catalog = (try? Data(contentsOf: Self.sitesURL)).flatMap(SiteCatalog.decode)
+        // A Surfaced tap whose wait for a position the app did not
+        // survive: its time was kept, so the mark is made from it now.
+        if let tapped = marks.pendingSurfaceAt {
+            _ = marks.surface(at: tapped, fix: nil)
+        }
         openDive = marks.openEntered
         recorder.headingAccuracy = { [weak self] in
             // Read off the main actor: a stale value is harmless here.
@@ -126,7 +135,12 @@ final class AppModel: ObservableObject {
         guard let state = PhoneState.decode(stateJSON) else { return }
         defaults.set(stateJSON, forKey: Self.stateKey)
         phoneState = state
-        if state.enabled, state.sitesHash != (catalog?.hash ?? "") {
+        if !state.enabled {
+            // The link is off: the sites were that diver's, and the next
+            // diver's list is sent when the link comes back.
+            catalog = nil
+            try? FileManager.default.removeItem(at: Self.sitesURL)
+        } else if state.sitesHash != (catalog?.hash ?? "") {
             link.requestSites(hash: state.sitesHash)
         }
         refresh()
@@ -134,7 +148,10 @@ final class AppModel: ObservableObject {
     }
 
     private func received(sites data: Data) {
-        guard let decoded = SiteCatalog.decode(data) else { return }
+        // A list still on its way when the link was switched off.
+        guard phoneState?.enabled != false, let decoded = SiteCatalog.decode(data) else {
+            return
+        }
         try? data.write(to: Self.sitesURL, options: .atomic)
         catalog = decoded
     }
@@ -150,8 +167,10 @@ final class AppModel: ObservableObject {
         openDive = marks.openEntered
         refresh()
         sendMarks()
-        warnIfNotRatedForDiving()
-        guard underwaterMode, session.start() else { return }
+        guard underwaterMode, session.start() else {
+            warnIfNotRatedForDiving()
+            return
+        }
         sessionRunning = true
         recorder.start(enteredMarkId: mark.id, at: now)
         timeLimit = Task { [weak self] in
@@ -164,6 +183,9 @@ final class AppModel: ObservableObject {
     func surface() {
         guard openDive != nil, !waitingForFix else { return }
         let tapped = Date()
+        // Kept before anything else: the session ends here, so the app can
+        // be suspended and ended during the wait below.
+        marks.beginSurface(at: tapped)
         lastSummary = endSession(.surfaced)
         waitingForFix = true
         Task {
@@ -215,9 +237,25 @@ final class AppModel: ObservableObject {
     // MARK: Derived
 
     func refresh() {
+        closeDiveThePhoneClosed()
         status = SurfaceStatus.resolve(
             state: phoneState, lastEntered: marks.lastEntered, lastSurfaced: marks.lastSurfaced,
             now: Date())
+    }
+
+    /// A dive whose Surfaced was never tapped here stays open on the watch
+    /// after the phone has closed it, from its own button or the computer's
+    /// download. It is closed here too, at the phone's time, so the button
+    /// offers Entered water for the next dive. The mark this makes reaches
+    /// the phone as any other and changes nothing there: that dive already
+    /// has its end.
+    private func closeDiveThePhoneClosed() {
+        guard !sessionRunning, !waitingForFix, let open = marks.openEntered,
+            let closedAt = SurfaceStatus.closedOnPhoneAt(state: phoneState, open: open)
+        else { return }
+        _ = marks.surface(at: closedAt, fix: nil)
+        openDive = nil
+        sendMarks()
     }
 
     /// Where the watch's open or last dive began, as a target.

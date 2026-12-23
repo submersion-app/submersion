@@ -172,6 +172,22 @@ void main() {
       expect(link.sitesRequested, isFalse);
     });
 
+    test('a site list the watch asked for and did not get is sent '
+        'again', () async {
+      final c = coordinator();
+      await c.push();
+      expect(link.siteLists, hasLength(1));
+
+      // The request is taken, and then the send fails.
+      link.sitesRequested = true;
+      link.sitesFailure = StateError('session not active');
+      await c.push();
+      expect(link.siteLists, hasLength(1));
+
+      await c.push();
+      expect(link.siteLists, hasLength(2));
+    });
+
     test('the site list is remembered across a relaunch', () async {
       await coordinator().push();
       await coordinator().push();

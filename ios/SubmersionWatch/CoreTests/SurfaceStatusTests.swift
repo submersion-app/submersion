@@ -123,6 +123,53 @@ final class SurfaceStatusTests: XCTestCase {
             status, .surface(since: at(-5), noFly: NoFlyLine(until: at(715), estimated: false)))
     }
 
+    func testALoggedDiveThatEndedBeforeTheTapStillReplacesTheEstimate() {
+        // The computer surfaced seven minutes before the diver tapped, and
+        // its download is what the phone now reports.
+        let status = resolve(
+            state(computed: 60, surfaced: -12, noFlyUntil: 715), entered: entered(-50),
+            surfaced: surfaced(-5), now: 61)
+        XCTAssertEqual(
+            status, .surface(since: at(-12), noFly: NoFlyLine(until: at(715), estimated: false)))
+    }
+
+    func testASurfacedTapLongAfterThePhoneClosedTheDiveKeepsThePhonesAnswer() {
+        // Surfaced was forgotten; the phone closed the dive the day before.
+        let status = resolve(
+            state(computed: -600, surfaced: -1400, noFlyUntil: 40), entered: entered(-1440),
+            surfaced: surfaced(-1), now: 0)
+        XCTAssertEqual(
+            status, .surface(since: at(-1400), noFly: NoFlyLine(until: at(40), estimated: false)))
+    }
+
+    func testWithNoEntryKeptTheSurfacingIsMatchedByItsOwnTime() {
+        let has = resolve(
+            state(computed: 1, surfaced: -6, noFlyUntil: 715), surfaced: surfaced(-5), now: 2)
+        XCTAssertEqual(
+            has, .surface(since: at(-6), noFly: NoFlyLine(until: at(715), estimated: false)))
+        let hasNot = resolve(
+            state(computed: 1, surfaced: -12, noFlyUntil: 715), surfaced: surfaced(-5), now: 2)
+        XCTAssertEqual(
+            hasNot,
+            .surface(since: at(-5), noFly: NoFlyLine(until: at(-5 + 24 * 60), estimated: true)))
+    }
+
+    func testTheWatchsOpenDiveIsClosedOnThePhoneFromItsSurfacing() {
+        let open = entered(-40)
+        XCTAssertEqual(
+            SurfaceStatus.closedOnPhoneAt(state: state(computed: 0, surfaced: -1), open: open),
+            at(-1))
+        // Still open there, an older surfacing, the link off, or no state.
+        XCTAssertNil(
+            SurfaceStatus.closedOnPhoneAt(state: state(computed: 0, inWater: -39), open: open))
+        XCTAssertNil(
+            SurfaceStatus.closedOnPhoneAt(state: state(computed: 0, surfaced: -300), open: open))
+        XCTAssertNil(
+            SurfaceStatus.closedOnPhoneAt(
+                state: state(enabled: false, computed: 0, surfaced: -1), open: open))
+        XCTAssertNil(SurfaceStatus.closedOnPhoneAt(state: nil, open: open))
+    }
+
     func testAPhoneStateThatHasNotSeenTheSurfacingKeepsTheEstimate() {
         let status = resolve(
             state(computed: 1, surfaced: -300, noFlyUntil: 400), entered: entered(-50),

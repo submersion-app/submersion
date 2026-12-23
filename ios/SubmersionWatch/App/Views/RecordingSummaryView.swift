@@ -12,7 +12,8 @@ struct RecordingSummaryView: View {
                 Text(L.diveRecorded)
                     .font(.headline)
                 row(L.recorded, duration)
-                row(L.longestGap, L.seconds(String(format: "%.1f", summary.longestGapSeconds)))
+                row(L.longestGap, L.seconds(
+                        String(format: "%.1f", locale: .current, summary.longestGapSeconds)))
                 row(
                     L.headingTrusted,
                     L.percent(Int((summary.trustedHeadingShare * 100).rounded())))

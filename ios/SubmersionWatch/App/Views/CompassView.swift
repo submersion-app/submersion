@@ -40,6 +40,11 @@ struct CompassView: View {
             model.setBearing = Bearings.normalize(value.rounded())
         }
         .onAppear { sync(model.setBearing ?? reading?.magnetic.rounded() ?? 0) }
+        // A bearing set elsewhere (a target's) moves the crown to it, so
+        // the next click turns from there.
+        .onChange(of: model.setBearing) { _, bearing in
+            if let bearing { sync(bearing) }
+        }
     }
 
     /// Moves the crown's value without that counting as a turn.

@@ -21,6 +21,7 @@ class WatchMark extends Equatable {
     this.position,
     this.accuracyMeters,
     this.fixAt,
+    this.utcOffset,
   });
 
   /// Made on the watch, so a mark delivered twice is applied once.
@@ -39,6 +40,15 @@ class WatchMark extends Equatable {
 
   /// When the fix was taken, which can differ from the tap by a minute.
   final DateTime? fixAt;
+
+  /// How far the watch's clock was ahead of UTC at the tap. A dive is
+  /// logged in the clock time of where it happened, and the phone may read
+  /// the mark later, in another zone. Null from a watch that does not send
+  /// it.
+  final Duration? utcOffset;
+
+  /// The furthest any zone's clock is from UTC, with room to spare.
+  static const _widestOffsetSeconds = 18 * 3600;
 
   /// The format this build reads.
   static const wireVersion = 1;
@@ -80,6 +90,13 @@ class WatchMark extends Equatable {
     }
     final accuracy = json['accuracyM'];
     final enteredId = json['enteredId'];
+    // Left out when it is no zone's offset: the mark is still good, and is
+    // then read in the phone's own zone.
+    final offset = json['utcOffsetS'];
+    final hasOffset =
+        offset is num &&
+        offset.isFinite &&
+        offset.abs() <= _widestOffsetSeconds;
     return WatchMark(
       id: id,
       action: action,
@@ -90,6 +107,7 @@ class WatchMark extends Equatable {
           ? accuracy.toDouble()
           : null,
       fixAt: position == null ? null : _instant(json['fixAt']),
+      utcOffset: hasOffset ? Duration(seconds: offset.round()) : null,
     );
   }
 
@@ -108,5 +126,6 @@ class WatchMark extends Equatable {
     position,
     accuracyMeters,
     fixAt,
+    utcOffset,
   ];
 }

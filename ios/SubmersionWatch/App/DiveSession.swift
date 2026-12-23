@@ -14,7 +14,7 @@ import WatchKit
 /// The watch runs one workout at a time. If another app starts one, this
 /// session ends; it is never started again on its own.
 @MainActor
-final class DiveSession: NSObject, @preconcurrency HKWorkoutSessionDelegate {
+final class DiveSession: NSObject, HKWorkoutSessionDelegate {
     private let store = HKHealthStore()
     private var session: HKWorkoutSession?
 
@@ -58,29 +58,42 @@ final class DiveSession: NSObject, @preconcurrency HKWorkoutSessionDelegate {
         session.end()
     }
 
-    func workoutSession(
+    // HealthKit calls its delegate on a queue of its own, so both methods
+    // only pass what happened to the main actor, where the session's state
+    // and the screens live. The session is named by its identity: the
+    // object itself is not passed between threads.
+    nonisolated func workoutSession(
         _ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
         from fromState: HKWorkoutSessionState, date: Date
     ) {
-        switch toState {
+        let changed = ObjectIdentifier(workoutSession)
+        Task { @MainActor in self.changed(changed, to: toState) }
+    }
+
+    nonisolated func workoutSession(
+        _ workoutSession: HKWorkoutSession, didFailWithError error: Error
+    ) {
+        let failed = ObjectIdentifier(workoutSession)
+        Task { @MainActor in self.interrupted(failed) }
+    }
+
+    private func changed(_ changed: ObjectIdentifier, to state: HKWorkoutSessionState) {
+        switch state {
         case .running:
+            guard let session, ObjectIdentifier(session) == changed else { return }
             // Allowed only in the foreground during a session; ignored
             // where the watch does not offer it.
             WKInterfaceDevice.current().enableWaterLock()
         case .ended, .stopped:
-            interrupted(workoutSession)
+            interrupted(changed)
         default:
             break
         }
     }
 
-    func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
-        interrupted(workoutSession)
-    }
-
     /// The session ended without [end] being called.
-    private func interrupted(_ ended: HKWorkoutSession) {
-        guard let session, session === ended else { return }
+    private func interrupted(_ ended: ObjectIdentifier) {
+        guard let session, ObjectIdentifier(session) == ended else { return }
         self.session = nil
         session.delegate = nil
         onInterrupted?()

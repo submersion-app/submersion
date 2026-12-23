@@ -26,11 +26,13 @@ enum L {
     static let onCourse = String(localized: "On course")
     static let compassUnreliable = String(localized: "Compass unreliable")
     static let noHeading = String(localized: "No heading")
+    // `%lld` reads 64 bits, and `Int` is 32 on most watches (arm64_32), so
+    // a whole number is always handed over as an `Int64`.
     static func degreesRight(_ degrees: Int) -> String {
-        String(format: String(localized: "%lld° right"), degrees)
+        String(format: String(localized: "%lld° right"), Int64(degrees))
     }
     static func degreesLeft(_ degrees: Int) -> String {
-        String(format: String(localized: "%lld° left"), degrees)
+        String(format: String(localized: "%lld° left"), Int64(degrees))
     }
     static func returnHeading(_ degrees: String) -> String {
         String(format: String(localized: "Return %@"), degrees)
@@ -80,7 +82,7 @@ enum L {
         String(format: String(localized: "%@ s"), value)
     }
     static func percent(_ value: Int) -> String {
-        String(format: String(localized: "%lld%%"), value)
+        String(format: String(localized: "%lld%%"), Int64(value))
     }
 
     // Settings and notices

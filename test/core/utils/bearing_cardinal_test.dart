@@ -30,6 +30,14 @@ void main() {
     expect(formatMagneticBearing(359.6, AppLocalizationsEn()), '000° North');
   });
 
+  test('the digits alone wrap after rounding, as the full form does', () {
+    expect(formatBearingDigits(5), '005°');
+    expect(formatBearingDigits(275.4), '275°');
+    expect(formatBearingDigits(359.6), '000°');
+    expect(formatBearingDigits(725), '005°');
+    expect(wholeBearingDegrees(-0.4), 0);
+  });
+
   test('the compass point is in the reader language', () {
     final de = AppLocalizationsDe();
     expect(

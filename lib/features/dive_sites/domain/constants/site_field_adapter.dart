@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/text/markdown/notes_plain_text.dart';
+import 'package:submersion/core/utils/bearing_cardinal.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_sites/domain/constants/site_field.dart';
@@ -170,7 +171,7 @@ class SiteFieldAdapter extends EntityFieldAdapter<SiteWithCount, SiteField> {
         return units.formatAltitude(value as double);
       case SiteField.shoreBearing:
         // Three digits, as a bearing is spoken and written.
-        return '${(value as double).round().toString().padLeft(3, '0')}°';
+        return formatBearingDigits(value as double);
       case SiteField.difficulty:
         return (value as SiteDifficulty).displayName;
       case SiteField.rating:

@@ -59,7 +59,11 @@ Downloading your dive computer later fills the draft in.
   made: the marks give that dive its entry and exit positions if it has
   none.
 - If you forget to tap **Surfaced**, your iPhone asks when you surfaced, as
-  it does for a dive marked there.
+  it does for a dive marked there. Once your iPhone has the end of that
+  dive, from your answer or from your dive computer, the watch's button goes
+  back to **Entered water**.
+- A mark keeps the time zone it was made in, so a dive marked on a trip is
+  logged at its local time even if you open Submersion after flying home.
 
 ## The compass
 

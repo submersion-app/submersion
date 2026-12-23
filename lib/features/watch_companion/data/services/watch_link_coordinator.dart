@@ -92,7 +92,14 @@ class WatchLinkCoordinator {
       final catalog = await _catalogs.build(diverId: diverId);
       final asked = await _link.takeSitesRequest();
       if (asked || _prefs.getString(sitesHashKey) != catalog.hash) {
-        await _link.sendSites(catalog);
+        try {
+          await _link.sendSites(catalog);
+        } catch (_) {
+          // The watch's request is already taken, so the list must not
+          // count as sent: with no hash kept, the next push sends it.
+          await _prefs.remove(sitesHashKey);
+          rethrow;
+        }
         await _prefs.setString(sitesHashKey, catalog.hash);
       }
       final now = _now();

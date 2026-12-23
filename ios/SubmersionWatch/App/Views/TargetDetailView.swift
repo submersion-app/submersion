@@ -25,7 +25,7 @@ struct TargetDetailView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Button(L.holdThisBearing) {
-                    model.setBearing = bearing.rounded()
+                    model.setBearing = Bearings.normalize(bearing.rounded())
                     dismiss()
                 }
                 .buttonStyle(.borderedProminent)
