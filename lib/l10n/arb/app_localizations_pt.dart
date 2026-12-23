@@ -10206,6 +10206,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum dos mergulhos selecionados está sem condições.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Os mergulhos sem condições não têm coordenadas do local nem posição GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'Os mergulhos selecionados sem condições não têm coordenadas do local nem posição GPS.';
 

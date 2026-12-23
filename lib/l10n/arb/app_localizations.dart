@@ -15890,6 +15890,12 @@ abstract class AppLocalizations {
   /// **'None of the selected dives are missing conditions.'**
   String get diveLog_fetchConditions_noneNeededSelected;
 
+  /// Snackbar when the dives missing conditions across the logbook, or among imported dives, all lack a location
+  ///
+  /// In en, this message translates to:
+  /// **'The dives that are missing conditions have no site location or GPS fix.'**
+  String get diveLog_fetchConditions_noneLocated;
+
   /// Snackbar when the checked dives missing conditions all lack a location (issue #4329)
   ///
   /// In en, this message translates to:

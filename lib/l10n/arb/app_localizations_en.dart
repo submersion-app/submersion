@@ -10049,6 +10049,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'None of the selected dives are missing conditions.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'The dives that are missing conditions have no site location or GPS fix.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'The selected dives that are missing conditions have no site location or GPS fix.';
 
