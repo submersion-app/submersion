@@ -12544,6 +12544,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_detail_access_mooring => 'Mooring';
 
   @override
+  String get diveSites_detail_access_shoreBearing => 'Bearing to shore';
+
+  @override
   String get diveSites_detail_access_parking => 'Parking';
 
   @override
@@ -12929,6 +12932,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => 'Mooring Number';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label => 'Bearing to shore';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper =>
+      'Magnetic, as read on your compass';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      'Enter a bearing from 0 to 360';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
@@ -51014,6 +51028,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_siteField_website => 'Website';
 
   @override
+  String get enum_siteField_shoreBearing => 'Bearing to Shore';
+
+  @override
   String get enum_siteField_hazards => 'Hazards';
 
   @override
@@ -51099,6 +51116,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'Web';
+
+  @override
+  String get enum_siteField_shoreBearing_short => 'To Shore';
 
   @override
   String get enum_siteField_hazards_short => 'Hazards';

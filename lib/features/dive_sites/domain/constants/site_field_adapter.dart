@@ -94,6 +94,8 @@ class SiteFieldAdapter extends EntityFieldAdapter<SiteWithCount, SiteField> {
         return site.email;
       case SiteField.website:
         return site.website;
+      case SiteField.shoreBearing:
+        return site.shoreBearingDeg;
       case SiteField.mooringNumber:
         return site.mooringNumber;
       case SiteField.hazards:
@@ -166,6 +168,9 @@ class SiteFieldAdapter extends EntityFieldAdapter<SiteWithCount, SiteField> {
         return units.formatDepth(value as double, decimals: 0);
       case SiteField.altitude:
         return units.formatAltitude(value as double);
+      case SiteField.shoreBearing:
+        // Three digits, as a bearing is spoken and written.
+        return '${(value as double).round().toString().padLeft(3, '0')}°';
       case SiteField.difficulty:
         return (value as SiteDifficulty).displayName;
       case SiteField.rating:

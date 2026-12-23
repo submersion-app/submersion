@@ -20,16 +20,41 @@ void main() {
     const values = SiteField.values;
     expect(SiteField.tags.index, SiteField.siteTypes.index + 1);
     expect(SiteField.siteTypes.index, SiteField.averageDuration.index + 1);
-    expect(values.sublist(values.length - 4), const [
+    // The bearing to shore (issue #5686) follows those.
+    expect(values.sublist(values.length - 5), const [
       SiteField.address,
       SiteField.phone,
       SiteField.email,
       SiteField.website,
+      SiteField.shoreBearing,
     ]);
     expect(SiteField.siteTypes.categoryName, 'details');
     expect(SiteField.tags.categoryName, 'details');
     expect(SiteField.siteTypes.sortable, isFalse);
     expect(SiteField.tags.sortable, isFalse);
+  });
+
+  test('the bearing to shore is a sortable number in the details', () {
+    const entry = SiteWithDiveCount(
+      site: DiveSite(id: 's', name: 's', shoreBearingDeg: 5),
+      diveCount: 0,
+    );
+    final value = adapter.extractValue(SiteField.shoreBearing, entry);
+    expect(value, 5);
+    expect(adapter.formatValue(SiteField.shoreBearing, value, units), '005°');
+    expect(
+      adapter.extractValue(
+        SiteField.shoreBearing,
+        const SiteWithDiveCount(
+          site: DiveSite(id: 's', name: 's'),
+          diveCount: 0,
+        ),
+      ),
+      isNull,
+    );
+    expect(SiteField.shoreBearing.categoryName, 'details');
+    expect(SiteField.shoreBearing.sortable, isTrue);
+    expect(SiteField.shoreBearing.isRightAligned, isTrue);
   });
 
   test('cells render comma lists', () {

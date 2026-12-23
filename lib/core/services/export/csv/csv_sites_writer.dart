@@ -75,6 +75,8 @@ class CsvSitesWriter {
         'Email',
         'Website',
         'Opening Hours',
+        // Issue #5686; appended for the same reason.
+        'Shore Bearing (deg magnetic)',
       ],
     ];
 
@@ -121,6 +123,7 @@ class CsvSitesWriter {
         sanitizeCsvField(site.email),
         sanitizeCsvField(site.website),
         sanitizeCsvField(encodeOpeningHours(site.openingHours)),
+        site.shoreBearingDeg?.toString() ?? '',
       ]);
     }
 

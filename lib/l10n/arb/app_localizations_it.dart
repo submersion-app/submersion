@@ -12735,6 +12735,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveSites_detail_access_mooring => 'Ormeggio';
 
   @override
+  String get diveSites_detail_access_shoreBearing => 'Rilevamento verso riva';
+
+  @override
   String get diveSites_detail_access_parking => 'Parcheggio';
 
   @override
@@ -13124,6 +13127,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => 'Numero ormeggio';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label =>
+      'Rilevamento verso riva';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper =>
+      'Magnetico, come lo leggi sulla bussola';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      'Inserisci un rilevamento da 0 a 360';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
@@ -51844,6 +51859,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_siteField_website => 'Sito web';
 
   @override
+  String get enum_siteField_shoreBearing => 'Rilevamento verso riva';
+
+  @override
   String get enum_siteField_hazards => 'Pericoli';
 
   @override
@@ -51929,6 +51947,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'Sito';
+
+  @override
+  String get enum_siteField_shoreBearing_short => 'Verso riva';
 
   @override
   String get enum_siteField_hazards_short => 'Pericoli';

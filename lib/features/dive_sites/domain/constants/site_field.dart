@@ -89,7 +89,10 @@ enum SiteField implements EntityField {
   address,
   phone,
   email,
-  website;
+  website,
+
+  // Bearing to shore (issue #5686). Appended, never reordered or renamed.
+  shoreBearing;
 
   @override
   String get name => toString().split('.').last;
@@ -141,6 +144,8 @@ enum SiteField implements EntityField {
         return 'Email';
       case SiteField.website:
         return 'Website';
+      case SiteField.shoreBearing:
+        return 'Bearing to Shore';
       case SiteField.mooringNumber:
         return 'Mooring Number';
       case SiteField.hazards:
@@ -221,6 +226,8 @@ enum SiteField implements EntityField {
         return 'Email';
       case SiteField.website:
         return 'Web';
+      case SiteField.shoreBearing:
+        return 'To Shore';
       case SiteField.mooringNumber:
         return 'Mooring';
       case SiteField.hazards:
@@ -278,6 +285,7 @@ enum SiteField implements EntityField {
     SiteField.phone => l10n.enum_siteField_phone,
     SiteField.email => l10n.enum_siteField_email,
     SiteField.website => l10n.enum_siteField_website,
+    SiteField.shoreBearing => l10n.enum_siteField_shoreBearing,
     SiteField.mooringNumber => l10n.enum_siteField_mooringNumber,
     SiteField.hazards => l10n.enum_siteField_hazards,
     SiteField.rating => l10n.enum_siteField_rating,
@@ -319,6 +327,7 @@ enum SiteField implements EntityField {
     SiteField.phone => l10n.enum_siteField_phone_short,
     SiteField.email => l10n.enum_siteField_email_short,
     SiteField.website => l10n.enum_siteField_website_short,
+    SiteField.shoreBearing => l10n.enum_siteField_shoreBearing_short,
     SiteField.mooringNumber => l10n.enum_siteField_mooringNumber_short,
     SiteField.hazards => l10n.enum_siteField_hazards_short,
     SiteField.rating => l10n.enum_siteField_rating_short,
@@ -384,6 +393,8 @@ enum SiteField implements EntityField {
         return Icons.email_outlined;
       case SiteField.website:
         return Icons.language_outlined;
+      case SiteField.shoreBearing:
+        return Icons.explore_outlined;
       case SiteField.mooringNumber:
         return Icons.anchor;
       case SiteField.hazards:
@@ -462,6 +473,8 @@ enum SiteField implements EntityField {
       case SiteField.email:
       case SiteField.website:
         return 160;
+      case SiteField.shoreBearing:
+        return 90;
       case SiteField.mooringNumber:
         return 100;
       case SiteField.hazards:
@@ -537,6 +550,7 @@ enum SiteField implements EntityField {
       case SiteField.phone:
       case SiteField.email:
       case SiteField.website:
+      case SiteField.shoreBearing:
       case SiteField.mooringNumber:
         return 60;
       case SiteField.hazards:
@@ -582,6 +596,7 @@ enum SiteField implements EntityField {
       case SiteField.maxDepth:
       case SiteField.minDepth:
       case SiteField.altitude:
+      case SiteField.shoreBearing:
       case SiteField.difficulty:
       case SiteField.rating:
       case SiteField.latitude:
@@ -642,6 +657,7 @@ enum SiteField implements EntityField {
       case SiteField.phone:
       case SiteField.email:
       case SiteField.website:
+      case SiteField.shoreBearing:
       case SiteField.mooringNumber:
       case SiteField.hazards:
       case SiteField.rating:
@@ -667,6 +683,7 @@ enum SiteField implements EntityField {
   @override
   bool get isRightAligned {
     switch (this) {
+      case SiteField.shoreBearing:
       case SiteField.diveCount:
       case SiteField.maxDepth:
       case SiteField.minDepth:

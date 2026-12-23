@@ -12259,6 +12259,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_detail_access_mooring => '係留ブイ';
 
   @override
+  String get diveSites_detail_access_shoreBearing => '岸への方位';
+
+  @override
   String get diveSites_detail_access_parking => '駐車場';
 
   @override
@@ -12635,6 +12638,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => '係留ブイ番号';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label => '岸への方位';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper => 'コンパスで読んだままの磁方位';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      '0〜360の方位を入力してください';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint => '駐車場の有無、料金、ヒント';
@@ -49596,6 +49609,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_siteField_website => 'ウェブサイト';
 
   @override
+  String get enum_siteField_shoreBearing => '岸への方位';
+
+  @override
   String get enum_siteField_hazards => '危険要素';
 
   @override
@@ -49681,6 +49697,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'ウェブ';
+
+  @override
+  String get enum_siteField_shoreBearing_short => '岸へ';
 
   @override
   String get enum_siteField_hazards_short => '危険要素';

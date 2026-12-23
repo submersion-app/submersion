@@ -12730,6 +12730,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveSites_detail_access_mooring => 'Amarre';
 
   @override
+  String get diveSites_detail_access_shoreBearing => 'Rumbo a la orilla';
+
+  @override
   String get diveSites_detail_access_parking => 'Estacionamiento';
 
   @override
@@ -13117,6 +13120,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => 'Número de amarre';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label => 'Rumbo a la orilla';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper =>
+      'Magnético, tal como lo lees en tu brújula';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      'Introduce un rumbo de 0 a 360';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
@@ -51862,6 +51876,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_siteField_website => 'Sitio web';
 
   @override
+  String get enum_siteField_shoreBearing => 'Rumbo a la orilla';
+
+  @override
   String get enum_siteField_hazards => 'Peligros';
 
   @override
@@ -51947,6 +51964,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'Web';
+
+  @override
+  String get enum_siteField_shoreBearing_short => 'A la orilla';
 
   @override
   String get enum_siteField_hazards_short => 'Peligros';

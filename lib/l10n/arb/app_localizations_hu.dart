@@ -12708,6 +12708,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_detail_access_mooring => 'Kikötős';
 
   @override
+  String get diveSites_detail_access_shoreBearing => 'Irány a part felé';
+
+  @override
   String get diveSites_detail_access_parking => 'Parkolás';
 
   @override
@@ -13098,6 +13101,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => 'Kikötő szám';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label => 'Irány a part felé';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper =>
+      'Mágneses, ahogy az iránytűdről leolvasod';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      'Adj meg egy 0 és 360 közötti irányt';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
@@ -51541,6 +51555,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_siteField_website => 'Weboldal';
 
   @override
+  String get enum_siteField_shoreBearing => 'Irány a part felé';
+
+  @override
   String get enum_siteField_hazards => 'Veszélyek';
 
   @override
@@ -51626,6 +51643,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'Weboldal';
+
+  @override
+  String get enum_siteField_shoreBearing_short => 'Part felé';
 
   @override
   String get enum_siteField_hazards_short => 'Veszély';

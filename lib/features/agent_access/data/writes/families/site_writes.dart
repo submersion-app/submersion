@@ -14,6 +14,7 @@ import 'package:submersion/features/agent_access/data/records/record_repositorie
 import 'package:submersion/features/agent_access/data/writes/families/item_share_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/merge_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
+import 'package:submersion/features/agent_access/data/writes/bearing_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
@@ -58,6 +59,8 @@ class SiteWrites extends WritableEntry {
     'hazards': const FieldCodec.text(nullable: true),
     'access_notes': const FieldCodec.text(nullable: true),
     'mooring_number': const FieldCodec.text(maxLength: 200, nullable: true),
+    // Magnetic, as read on a compass (issue #5686).
+    'shore_bearing_deg': const BearingCodec(),
     'parking_info': const FieldCodec.text(nullable: true),
     // Contact details and opening hours (issue #5073).
     'street_address': const FieldCodec.text(
@@ -496,6 +499,10 @@ class SiteWrites extends WritableEntry {
       clearAccessNotes: clears('access_notes'),
       mooringNumber: value<String>('mooring_number'),
       clearMooringNumber: clears('mooring_number'),
+      // As a number, since a caller may hand a whole one (as the feature
+      // writes read their bearing).
+      shoreBearingDeg: (v['shore_bearing_deg'] as num?)?.toDouble(),
+      clearShoreBearingDeg: clears('shore_bearing_deg'),
       parkingInfo: value<String>('parking_info'),
       clearParkingInfo: clears('parking_info'),
       address: value<String>('street_address'),

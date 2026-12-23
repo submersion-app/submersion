@@ -243,6 +243,7 @@ class SiteTableEditorEntity
       hazards: pick<String?>(SiteField.hazards, s.hazards),
       accessNotes: s.accessNotes,
       mooringNumber: pick<String?>(SiteField.mooringNumber, s.mooringNumber),
+      shoreBearingDeg: pick<double?>(SiteField.shoreBearing, s.shoreBearingDeg),
       parkingInfo: s.parkingInfo,
       address: pick<String?>(SiteField.address, s.address),
       phone: pick<String?>(SiteField.phone, s.phone),
@@ -362,6 +363,15 @@ List<SiteEditorColumn> _columns(Map<String, bool> editableLibrarySites) {
       readOnlyReason: reason,
     ),
     text(SiteField.mooringNumber, (s) => s.mooringNumber),
+    plainNumberColumn(
+      SiteField.shoreBearing,
+      (e) => e.site.shoreBearingDeg,
+      symbol: '°',
+      min: 0,
+      max: 359,
+      isEditable: mayEdit,
+      readOnlyReason: reason,
+    ),
     text(SiteField.address, (s) => s.address),
     text(SiteField.phone, (s) => s.phone),
     // As the Contact card refuses them (issue #5073).

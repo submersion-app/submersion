@@ -2,32 +2,11 @@ import 'package:drift/drift.dart' show Variable;
 
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/bearing_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
-
-/// A compass bearing held to 0 up to 360, as the feature sheet keeps one:
-/// 370 is 10 and -90 is 270.
-class _BearingCodec extends FieldCodec {
-  const _BearingCodec() : super(nullable: true);
-
-  @override
-  String get describe => 'a bearing in degrees, kept from 0 up to 360';
-
-  @override
-  Object parseValue(Object raw) {
-    if (raw is! num || !raw.isFinite) {
-      throw const FieldRefusal('This field takes a number.');
-    }
-    final turned = raw.toDouble() % 360;
-    return turned < 0 ? turned + 360 : turned;
-  }
-
-  @override
-  Object? canonical(Object? documentValue) =>
-      documentValue is num ? documentValue.toDouble() : documentValue;
-}
 
 /// The features a diver places on a site, through the repository the site
 /// map's feature sheet uses. A feature stays where it was placed; a site a
@@ -61,7 +40,7 @@ class SiteFeatureWrites extends WritableEntry {
     'name': const FieldCodec.text(maxLength: 100, allowBlank: true, trim: true),
     'latitude': const FieldCodec.number(min: -90, max: 90),
     'longitude': const FieldCodec.number(min: -180, max: 180),
-    'bearing_deg': const _BearingCodec(),
+    'bearing_deg': const BearingCodec(),
     'depth_m': const FieldCodec.number(min: 0, max: 350, nullable: true),
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
   };

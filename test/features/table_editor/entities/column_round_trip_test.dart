@@ -171,6 +171,7 @@ void main() {
       entryMethods: [EntryMethod.shore],
       exitMethods: [EntryMethod.shore],
       mooringNumber: '12',
+      shoreBearingDeg: 275,
       hazards: 'Boats',
       rating: 4,
       notes: 'Nice',
@@ -187,6 +188,7 @@ void main() {
         SiteField.phone,
         SiteField.email,
         SiteField.website,
+        SiteField.shoreBearing,
       ]),
     );
     expect(entity.keyField, SiteField.siteName);

@@ -355,6 +355,42 @@ void main() {
     });
   });
 
+  group('bearing to shore (issue #5686)', () {
+    test('a site reads it into its document', () {
+      const site = DiveSite(id: 's1', name: 'Octopus', shoreBearingDeg: 275);
+      expect(SiteDocumentBridge.fieldValue(site, 'shoreBearingDeg'), 275);
+      expect(
+        SiteDocumentBridge.fieldValue(
+          const DiveSite(id: 's2', name: 'Reef'),
+          'shoreBearingDeg',
+        ),
+        isNull,
+      );
+    });
+
+    test('a document writes it into the library row', () async {
+      final doc = SiteDocument(
+        id: 's9',
+        fields: {'name': 'Octopus Hole', 'shoreBearingDeg': 275},
+        clocks: allClocks(),
+      );
+      await bridge.apply(doc, libraryId: 'L', vocabularyDiverId: 'd1');
+
+      expect((await SiteRepository().getSiteById('s9'))!.shoreBearingDeg, 275);
+    });
+
+    test('a value off the compass from another member is wrapped', () async {
+      final doc = SiteDocument(
+        id: 's9',
+        fields: {'name': 'Octopus Hole', 'shoreBearingDeg': 725},
+        clocks: allClocks(),
+      );
+      await bridge.apply(doc, libraryId: 'L', vocabularyDiverId: 'd1');
+
+      expect((await SiteRepository().getSiteById('s9'))!.shoreBearingDeg, 5);
+    });
+  });
+
   group('contact details and opening hours (issue #5073)', () {
     final hours = OpeningHours(alwaysOpen: true, note: 'Gate code 1234');
 
