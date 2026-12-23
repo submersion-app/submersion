@@ -1364,6 +1364,19 @@ jobs:
           # MinIO is up here, so nothing may skip.
           python3 scripts/web/check_junit_ran.py stream "$RUNNER_TEMP/stream.xml"
 
+      - name: Save media downloads in three browsers
+        env:
+          MINIO_ENDPOINT: http://localhost:9000
+          MINIO_ACCESS_KEY: ${{ env.MINIO_ROOT_USER }}
+          MINIO_SECRET_KEY: ${{ env.MINIO_ROOT_PASSWORD }}
+        # Issue #4169: sharing media from a browser follows signed links or
+        # saves a file staged in private storage.
+        run: |
+          xvfb-run -a python3 -m pytest scripts/web/media_download_test.py -v -rP \
+            --junitxml="$RUNNER_TEMP/download.xml"
+          # MinIO is up here, so nothing may skip.
+          python3 scripts/web/check_junit_ran.py download "$RUNNER_TEMP/download.xml"
+
       - name: Keep the server log
         if: failure()
         uses: actions/upload-artifact@v7
