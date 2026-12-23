@@ -74,5 +74,13 @@ extension RungsFromV454 on AppDatabase {
     // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
+
+    // v466 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // with no chosen cover shows one of its own photos. Not null, default
+    // true, re-asserted in beforeOpen; the floor does not move. Numbered
+    // 466: main holds 462, and open PRs claim 463 (#6014, #6043, #6045,
+    // #6048), 464 (#6018) and 465 (#6059).
+    if (from < 466) await _assertAutoTripCoverColumn();
+    if (from < 466) await reportProgress();
   }
 }

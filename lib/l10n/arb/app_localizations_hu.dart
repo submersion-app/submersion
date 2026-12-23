@@ -26550,6 +26550,16 @@ class AppLocalizationsHu extends AppLocalizations {
       'Felszerelés részletei';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Utazás részletei';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatikus utazási fotó';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Az utazás egyik fotójának megjelenítése az oldala tetején, amíg borítófotót nem választasz';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Felszerelés-részletek szakaszai';
 
@@ -30530,6 +30540,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Országzászlók (utazások)';
+
+  @override
+  String get settings_conflict_field_autoTripCover =>
+      'Automatikus utazási fotó';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -69952,6 +69966,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Borítófotó kiválasztása';
+
+  @override
+  String get media_cover_automatic => 'Automatikusan kiválasztva';
 
   @override
   String get media_cover_remove => 'Borítófotó eltávolítása';

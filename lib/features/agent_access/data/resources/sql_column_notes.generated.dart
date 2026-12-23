@@ -354,6 +354,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'accent_nav_icons': 'Color accents (optional per-surface icon tinting',
     'auto_color_correction': 'the automatic underwater colour correction',
     'auto_tag_imports': 'Pre-populate every import with a "{source} Import {date}" tag',
+    'auto_trip_cover': 'Whether a trip with no chosen cover shows one of its own photos at the top of its page',
     'buddy_list_group_by': 'the Buddies list\'s grouping (none, group, tag',
     'card_color_attribute': 'Card coloring settings',
     'card_photo_overlay_dark': 'Opacity (0..1) of the black overlay over a dive card\'s photo on the dark theme',

@@ -14427,6 +14427,7 @@ class SyncDataSerializer {
       'showBuddyCountryFlags': true,
       'showTripCountryFlags': true,
       'showDiveCenterCountryFlags': true,
+      'autoTripCover': true,
       // Dive profile markers
       'showMaxDepthMarker': true,
       'showPressureThresholdMarkers': false,

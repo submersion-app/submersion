@@ -546,6 +546,7 @@ class DiverSettingsRepository {
                 showBuddyCountryFlags: Value(s.showBuddyCountryFlags),
                 showTripCountryFlags: Value(s.showTripCountryFlags),
                 showDiveCenterCountryFlags: Value(s.showDiveCenterCountryFlags),
+                autoTripCover: Value(s.autoTripCover),
                 showMaxDepthMarker: Value(s.showMaxDepthMarker),
                 pinProfileOnScroll: Value(s.pinProfileOnScroll),
                 showPressureThresholdMarkers: Value(
@@ -1075,6 +1076,7 @@ class DiverSettingsRepository {
       showBuddyCountryFlags: Value(settings.showBuddyCountryFlags),
       showTripCountryFlags: Value(settings.showTripCountryFlags),
       showDiveCenterCountryFlags: Value(settings.showDiveCenterCountryFlags),
+      autoTripCover: Value(settings.autoTripCover),
       showMaxDepthMarker: Value(settings.showMaxDepthMarker),
       pinProfileOnScroll: Value(settings.pinProfileOnScroll),
       showPressureThresholdMarkers: Value(
@@ -1425,6 +1427,7 @@ class DiverSettingsRepository {
       showBuddyCountryFlags: row.showBuddyCountryFlags,
       showTripCountryFlags: row.showTripCountryFlags,
       showDiveCenterCountryFlags: row.showDiveCenterCountryFlags,
+      autoTripCover: row.autoTripCover,
       showMaxDepthMarker: row.showMaxDepthMarker,
       pinProfileOnScroll: row.pinProfileOnScroll,
       showPressureThresholdMarkers: row.showPressureThresholdMarkers,

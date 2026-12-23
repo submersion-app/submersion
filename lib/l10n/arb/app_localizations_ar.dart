@@ -27128,6 +27128,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => 'تفاصيل المعدات';
 
   @override
+  String get settings_appearance_header_tripDetails => 'تفاصيل الرحلة';
+
+  @override
+  String get settings_appearance_autoTripCover => 'صورة الرحلة التلقائية';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'عرض إحدى صور الرحلة في أعلى صفحتها حتى تختار صورة الغلاف';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'أقسام تفاصيل المعدات';
 
@@ -31078,6 +31088,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'أعلام الدول (الرحلات)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'صورة الرحلة التلقائية';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -71550,6 +71563,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'اختيار صورة الغلاف';
+
+  @override
+  String get media_cover_automatic => 'اختيرت تلقائيًا';
 
   @override
   String get media_cover_remove => 'إزالة صورة الغلاف';
