@@ -477,72 +477,10 @@ class PlanSlatePdfService {
     required int gfHigh,
     required List<PlanSlateProfilePoint> profile,
     required List<PlanSlateSetting> settings,
-  }) => [
-    _header(
-      plan,
-      outcome,
-      units,
-      labels,
-      gfLow: gfLow,
-      gfHigh: gfHigh,
-      graphic: false,
-    ),
-    pw.SizedBox(height: 10),
-    if (profile.length > 1) ...[
-      _sectionTitle(labels.profile),
-      _profileChart(profile, units),
-      pw.SizedBox(height: 10),
-    ],
-    if (bailout != null) ...[
-      _printablePair(
+  }) {
+    final contingencySections = <pw.Widget>[
+      for (final deviation in deviations)
         _printableSection(
-          labels.cylinders,
-          _cylinderTable(plan, outcome, units, labels, graphic: false),
-        ),
-        _printableSection(
-          labels.bailout,
-          pw.Text(
-            planSlateBailoutLine(bailout, units, labels),
-            style: const pw.TextStyle(fontSize: 8),
-          ),
-        ),
-      ),
-    ] else ...[
-      _sectionTitle(labels.cylinders),
-      _cylinderTable(plan, outcome, units, labels, graphic: false),
-    ],
-    pw.SizedBox(height: 10),
-    _printablePair(
-      _printableSection(
-        labels.runtimeTable,
-        _runtimeTable(outcome, units, labels, graphic: false),
-      ),
-      _printableSection(
-        labels.gasPlan,
-        _gasTable(plan, outcome, units, labels, graphic: false),
-      ),
-    ),
-    if (plan.annotations.isNotEmpty) ...[
-      pw.SizedBox(height: 10),
-      _sectionTitle(labels.notes),
-      _annotationTable(plan.annotations, units, labels, graphic: false),
-    ],
-    if (outcome.overhead case final overhead?)
-      if (labels.overhead case final overheadLabels?) ...[
-        pw.SizedBox(height: 10),
-        _sectionTitle(overheadLabels.team),
-        ...planSlateOverheadSection(
-          overhead,
-          units,
-          overheadLabels,
-          issues: outcome.issues,
-        ),
-      ],
-    if (deviations.isNotEmpty || lostGas.isNotEmpty) ...[
-      pw.SizedBox(height: 10),
-      _sectionTitle(labels.contingencies),
-      for (final deviation in deviations) ...[
-        _subTitle(
           _deviationLabel(
             deviation,
             deviationDepthDelta,
@@ -550,27 +488,118 @@ class PlanSlatePdfService {
             units,
             labels,
           ),
+          _runtimeTable(deviation.outcome, units, labels, graphic: false),
         ),
-        _runtimeTable(deviation.outcome, units, labels, graphic: false),
-        pw.SizedBox(height: 6),
-      ],
-      for (final lost in lostGas) ...[
-        _subTitle(labels.lostGasLabel(labels.gasName(lost.tank.gasMix))),
-        _runtimeTable(lost.outcome, units, labels, graphic: false),
-        pw.SizedBox(height: 6),
-      ],
-    ],
-    if (rangeTable != null && !rangeTable.isEmpty) ...[
+      for (final lost in lostGas)
+        _printableSection(
+          labels.lostGasLabel(labels.gasName(lost.tank.gasMix)),
+          _runtimeTable(lost.outcome, units, labels, graphic: false),
+        ),
+    ];
+    final contingencyRows = <pw.Widget>[
+      for (var i = 0; i < contingencySections.length; i += 2)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(bottom: 6),
+          child: i + 1 < contingencySections.length
+              ? _printablePair(
+                  contingencySections[i],
+                  contingencySections[i + 1],
+                )
+              : contingencySections[i],
+        ),
+    ];
+
+    return [
+      _header(
+        plan,
+        outcome,
+        units,
+        labels,
+        gfLow: gfLow,
+        gfHigh: gfHigh,
+        graphic: false,
+      ),
       pw.SizedBox(height: 10),
-      _sectionTitle(labels.rangeTable),
-      _rangeGrid(rangeTable, units, labels, graphic: false),
-    ],
-    if (settings.isNotEmpty) ...[
+      if (profile.length > 1) ...[
+        _sectionTitle(labels.profile),
+        _profileChart(profile, units),
+        pw.SizedBox(height: 10),
+      ],
+      if (bailout != null) ...[
+        _printablePair(
+          _printableSection(
+            labels.cylinders,
+            _cylinderTable(plan, outcome, units, labels, graphic: false),
+          ),
+          _printableSection(
+            labels.bailout,
+            pw.Text(
+              planSlateBailoutLine(bailout, units, labels),
+              style: const pw.TextStyle(fontSize: 8),
+            ),
+          ),
+        ),
+      ] else ...[
+        _sectionTitle(labels.cylinders),
+        _cylinderTable(plan, outcome, units, labels, graphic: false),
+      ],
       pw.SizedBox(height: 10),
-      _sectionTitle(labels.plannerSettings),
-      _settingsTable(settings, graphic: false),
-    ],
-  ];
+      _printablePair(
+        _printableSection(
+          labels.runtimeTable,
+          _runtimeTable(outcome, units, labels, graphic: false),
+        ),
+        _printableSection(
+          labels.gasPlan,
+          _gasTable(plan, outcome, units, labels, graphic: false),
+        ),
+      ),
+      if (plan.annotations.isNotEmpty) ...[
+        pw.SizedBox(height: 10),
+        _sectionTitle(labels.notes),
+        _annotationTable(plan.annotations, units, labels, graphic: false),
+      ],
+      if (outcome.overhead case final overhead?)
+        if (labels.overhead case final overheadLabels?) ...[
+          pw.SizedBox(height: 10),
+          _sectionTitle(overheadLabels.team),
+          ...planSlateOverheadSection(
+            overhead,
+            units,
+            overheadLabels,
+            issues: outcome.issues,
+          ),
+        ],
+      if (contingencySections.isNotEmpty) ...[
+        pw.SizedBox(height: 10),
+        _sectionTitle(labels.contingencies),
+        ...contingencyRows,
+      ],
+      if (rangeTable != null && !rangeTable.isEmpty && settings.isNotEmpty) ...[
+        pw.SizedBox(height: 10),
+        _printablePair(
+          _printableSection(
+            labels.rangeTable,
+            _rangeGrid(rangeTable, units, labels, graphic: false),
+          ),
+          _printableSection(
+            labels.plannerSettings,
+            _settingsTable(settings, graphic: false),
+          ),
+        ),
+      ] else if (rangeTable != null && !rangeTable.isEmpty) ...[
+        pw.SizedBox(height: 10),
+        _sectionTitle(labels.rangeTable),
+        _rangeGrid(rangeTable, units, labels, graphic: false),
+      ],
+      if (settings.isNotEmpty &&
+          (rangeTable == null || rangeTable.isEmpty)) ...[
+        pw.SizedBox(height: 10),
+        _sectionTitle(labels.plannerSettings),
+        _settingsTable(settings, graphic: false),
+      ],
+    ];
+  }
 
   pw.Widget _printableSection(String title, pw.Widget body) => pw.Column(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
