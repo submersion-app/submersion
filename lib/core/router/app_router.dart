@@ -356,17 +356,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const SetupWizardPage(mode: SetupWizardMode.firstRun),
       ),
-      // Dive day (issue #6052): one full screen for the day at the site.
-      // Outside the shell, so neither the navigation bar nor the recording
-      // strip (with its own small mark button) shows on it. A direct child
-      // of the shell could not ask for the root navigator.
-      GoRoute(
-        path: kDiveDayLocation,
-        name: 'diveDay',
-        redirect: (context, state) =>
-            diveDayRedirect(ref.read(deviceCapabilitiesProvider)),
-        builder: (context, state) => const DiveDayPage(),
-      ),
       ShellRoute(
         builder: (context, state, child) => CallbackShortcuts(
           bindings: AppShortcuts.globalBindings(context),
@@ -1523,6 +1512,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ),
               ),
             ),
+          ),
+          // Dive day (issue #6052): the day at the site on one big-button
+          // page. A page of the shell, like the dive, the dive computers
+          // and the new-site page it opens: pushed from a page outside the
+          // shell, each of those would need a second copy of the shell,
+          // which the Navigator refuses.
+          GoRoute(
+            path: kDiveDayLocation,
+            name: 'diveDay',
+            redirect: (context, state) =>
+                diveDayRedirect(ref.read(deviceCapabilitiesProvider)),
+            builder: (context, state) => const DiveDayPage(),
           ),
           GoRoute(
             path: kTracksMapLocation,

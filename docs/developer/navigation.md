@@ -330,9 +330,10 @@ GoRoute(
 
 ### Dive Day
 
-Outside the shell, like onboarding: a full screen with no navigation bar.
-Offered in the installed iOS and Android apps; on a desktop app the route
-redirects to `/tracks`, and in a browser to the unavailable page.
+A page of the shell, so the dive, the dive computers and the new-site page
+it opens stack on it and Back returns. Offered in the installed iOS and
+Android apps; on a desktop app the route redirects to `/tracks`, and in a
+browser to the unavailable page.
 
 | Path | Name | Screen |
 |------|------|--------|

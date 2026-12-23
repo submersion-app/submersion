@@ -283,6 +283,27 @@ void main() {
     expect(debrief.closed, 1);
   });
 
+  testWidgets('the note keeps its text as the keyboard comes and goes', (
+    tester,
+  ) async {
+    await _pump(tester);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+    }
+    await tester.enterText(find.byType(TextField), 'Saw a turtle');
+
+    // The keyboard takes the lower part of the page, then gives it back.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+    expect(find.text('Saw a turtle'), findsOneWidget);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Saw a turtle'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Skip on the last question closes without a save', (
     tester,
   ) async {

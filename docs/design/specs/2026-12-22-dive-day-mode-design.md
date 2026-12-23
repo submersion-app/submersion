@@ -113,10 +113,16 @@ The maintainer picked A.
 
 ### The page and its steps
 
-One full-screen page at its own top-level route, outside the app shell, so
-neither the navigation bar nor the red recording strip (with its own small
-mark button) shows on it. It has an app bar titled "Dive day" and a back
-button that returns to wherever it was opened from. Under the app bar, a
+One page at its own route, inside the app shell like any other page, with
+an app bar titled "Dive day" and a back button that returns to wherever it
+was opened from. The navigation bar and the red recording strip show under
+it.
+
+(The first design put the page outside the shell, to hide both. Built that
+way it could not open a dive, the dive computers or the new-site page: each
+lives in the shell, and go_router cannot push a shell page from a page
+outside the shell. The maintainer chose the shell page over hiding the
+shell's bar and strip on this route, which remains possible later.) Under the app bar, a
 status line shows the recording state as an icon and words (recording with
 its point count, waiting for a fix, or not recording).
 
