@@ -34,7 +34,6 @@ const _pseudoRegions = <String>{
 /// A region string with the country-restating pseudo-regions above removed,
 /// and a region that merely repeats [country] dropped too. Returns null when
 /// nothing meaningful is left, so callers can `?? next candidate`.
-@visibleForTesting
 String? normalizeGeocodedRegion(String? region, {String? country}) {
   final trimmed = region?.trim();
   if (trimmed == null || trimmed.isEmpty) return null;
