@@ -15,6 +15,64 @@ Set<int> _removedIndexes(
       tank.index,
 };
 
+/// Which of the dive's [stored] cylinders takes each of [parsedTanks], for
+/// the re-parse and its review alike. `omitted` names the ones a file's
+/// dive does not take, and `fileCylinders` tells that [stored] are such a
+/// file's, met for the first time (see [areUnreadFileCylinders]).
+({Map<int, DiveTank> rows, Set<int> omitted, bool fileCylinders})
+_pairCylinders({
+  required DiveDataSourcesData source,
+  required List<DiveTank> stored,
+  required List<TankData> parsedTanks,
+  required pigeon.ParsedDive parsed,
+  required RemovedCylinders record,
+  required Map<String, double?> seriesStarts,
+}) {
+  final sampled = _sampledTankIndices(parsed);
+  bool measured(TankData tank) =>
+      tank.startPressure != null ||
+      tank.transmitterSerial != null ||
+      sampled.contains(tank.index);
+
+  if (areUnreadFileCylinders(stored, source: source, record: record)) {
+    final (:rows, :omitted) = pairFileCylinders(
+      diveId: source.diveId,
+      stored: stored,
+      removed: record.removed,
+      parsed: parsedTanks,
+      used: {
+        ...breathedTankIndexes(parsed),
+        for (final tank in parsedTanks)
+          if (measured(tank)) tank.index,
+      },
+    );
+    return (rows: rows, omitted: omitted, fileCylinders: true);
+  }
+  final computerId = source.computerId;
+  final rows = pairReparsedTanks(
+    stored: stored,
+    parsed: [
+      for (final tank in parsedTanks)
+        (
+          index: tank.index,
+          startPressure: tank.startPressure,
+          o2Percent: tank.o2Percent,
+          hePercent: tank.hePercent,
+          transmitter: measured(tank),
+        ),
+    ],
+    computerId: computerId,
+    seriesStarts: seriesStarts,
+    removedIndexes: _removedIndexes(
+      record,
+      parsedTanks,
+      computerId: computerId,
+    ),
+    sourceAccounted: record.isReconciled(source.id),
+  );
+  return (rows: rows, omitted: const {}, fileCylinders: false);
+}
+
 /// The cylinder side of a re-parse that the diver's hand-set marks shape
 /// (issue #5057): the review's preview, the dive page's cylinder numbers
 /// and the pressures the samples fill. Kept beside the service so its main
@@ -63,34 +121,18 @@ extension _ReparseCylinders on ReparseService {
       mode: diveMode,
       sampled: sampled,
     );
-    final matches = pairReparsedTanks(
+    final matches = _pairCylinders(
+      source: sourceRow,
       stored: stored,
-      parsed: [
-        for (final tank in parsedTanks)
-          (
-            index: tank.index,
-            startPressure: tank.startPressure,
-            o2Percent: tank.o2Percent,
-            hePercent: tank.hePercent,
-            transmitter:
-                tank.startPressure != null ||
-                tank.transmitterSerial != null ||
-                sampled.contains(tank.index),
-          ),
-      ],
-      computerId: computerId,
+      parsedTanks: parsedTanks,
+      parsed: parsed,
+      record: removedRecord,
       seriesStarts: await _seriesStartsOf(
         diveId,
         sourceId: sourceRow.id,
         computerId: computerId,
       ),
-      removedIndexes: _removedIndexes(
-        removedRecord,
-        parsedTanks,
-        computerId: computerId,
-      ),
-      sourceAccounted: removedRecord.isReconciled(sourceRow.id),
-    );
+    ).rows;
     final backfill = _backfilledEndpoints(parsed);
     return [
       for (final tank in parsedTanks)

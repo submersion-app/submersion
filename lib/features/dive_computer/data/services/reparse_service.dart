@@ -32,6 +32,7 @@ import 'package:submersion/features/dive_computer/data/services/libdc_dive_mode.
 import 'package:submersion/features/dive_computer/data/services/parsed_dive_start_time.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_empty_parse.dart';
+import 'package:submersion/features/dive_computer/data/services/reparse_file_cylinders.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_tank_pairing.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
@@ -596,8 +597,7 @@ class ReparseService {
         final storedSeriesTanks = await _seriesTanksOf(diveId);
         final carried = await _carryOverTanks(
           diveId: diveId,
-          computerId: computerId,
-          sourceId: sourceRow.id,
+          source: sourceRow,
           resolvedTanks: resolvedTanks,
           parsed: parsed,
           switches: switches,
@@ -1742,8 +1742,7 @@ class ReparseService {
   >
   _carryOverTanks({
     required String diveId,
-    required String? computerId,
-    required String sourceId,
+    required DiveDataSourcesData source,
     required List<DownloadedTank> resolvedTanks,
     required pigeon.ParsedDive parsed,
     required List<GasSwitchEvent> switches,
@@ -1752,6 +1751,7 @@ class ReparseService {
     required Iterable<CylinderHandSetChange> replaceCylinders,
     required DateTime now,
   }) async {
+    final DiveDataSourcesData(:computerId, id: sourceId) = source;
     final tankIdsByIndex = <int, String>{};
     final kept = <CylinderHandSetChange>[];
     final written = <String>{};
@@ -1785,34 +1785,19 @@ class ReparseService {
     // Which existing row takes each parsed tank index (see
     // [pairReparsedTanks]): a row's source index wins, with the pre-v200
     // fallback to its order, corrected by the series this source wrote and
-    // then by start pressure where the order is ambiguous (issue #5151).
-    final sampled = _sampledTankIndices(parsed);
+    // then by start pressure where the order is ambiguous (issue #5151). The
+    // first decoding of a log kept from a file pairs with the file's
+    // cylinders instead (see [pairFileCylinders]).
     // The cylinders the diver removed stay removed (issue #5520), and the
     // one the diver added at a removed one's order stays theirs.
     final removedRecord = await RemovedCylinders.read(db, diveId);
-    final matches = pairReparsedTanks(
+    final (rows: matches, :omitted, :fileCylinders) = _pairCylinders(
+      source: source,
       stored: existingTanks,
-      parsed: [
-        for (final tank in parsedTanks)
-          (
-            index: tank.index,
-            startPressure: tank.startPressure,
-            o2Percent: tank.o2Percent,
-            hePercent: tank.hePercent,
-            transmitter:
-                tank.startPressure != null ||
-                tank.transmitterSerial != null ||
-                sampled.contains(tank.index),
-          ),
-      ],
-      computerId: computerId,
+      parsedTanks: parsedTanks,
+      parsed: parsed,
+      record: removedRecord,
       seriesStarts: seriesStarts,
-      removedIndexes: _removedIndexes(
-        removedRecord,
-        parsedTanks,
-        computerId: computerId,
-      ),
-      sourceAccounted: removedRecord.isReconciled(sourceId),
     );
     final matchedIds = {for (final row in matches.values) row.id};
 
@@ -2068,16 +2053,23 @@ class ReparseService {
             hlc: Value(await _sync.issueRowClock()),
           ),
         );
-      } else if (removedRecord.removed.any(
-        (c) => c.isParsedTank(computerId: computerId, index: tank.index),
-      )) {
+      } else if (!fileCylinders &&
+          removedRecord.removed.any(
+            (c) => c.isParsedTank(computerId: computerId, index: tank.index),
+          )) {
         // The diver removed this cylinder: it is not added back.
         continue;
-      } else if (!accounted && existingTanks.isNotEmpty && allStoredMatched) {
+      } else if (omitted.contains(tank.index) ||
+          (!fileCylinders &&
+              !accounted &&
+              existingTanks.isNotEmpty &&
+              allStoredMatched)) {
         // Nothing records what the diver removed before the record arrived,
         // so the gap is the only sign: take it for a removal, and keep it.
         // A stored cylinder the parse did not match may be this one read at
-        // a new index, so then it is added, as before.
+        // a new index, so then it is added, as before. One left out of a
+        // file's cylinders is recorded too, so a later re-parse, which
+        // pairs by index, does not add it.
         newlyRemoved.add(
           RemovedCylinder(
             tankOrder: tank.index,
@@ -2196,7 +2188,7 @@ class ReparseService {
 
     // A stored cylinder the parse did not match leaves the dive unsettled:
     // it may be one the parse reads at a new index.
-    if (!accounted && allStoredMatched) {
+    if ((!accounted && allStoredMatched) || newlyRemoved.isNotEmpty) {
       await removedRecord
           .reconciledFor(sourceId)
           .withRemoved(newlyRemoved)
