@@ -1,0 +1,310 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSHealthShareUsageDescription" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشغّل Submersion جلسة غوص على ساعتك لإبقاء البوصلة على الشاشة أثناء الغوص. لا يقرأ شيئًا من «صحتي» ولا يحفظ فيها شيئًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion startet auf deiner Uhr eine Tauchsitzung, damit der Kompass während des Tauchgangs sichtbar bleibt. In Health wird nichts gelesen oder gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion runs a dive session on your watch to keep its compass on screen during a dive. It reads and saves nothing in Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion inicia una sesión de buceo en tu reloj para mantener la brújula en pantalla durante la inmersión. No lee ni guarda nada en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion lance une session de plongée sur votre montre pour garder le compas à l'écran pendant la plongée. Rien n'est lu ni enregistré dans Santé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion מפעיל בשעון סשן צלילה כדי להשאיר את המצפן על המסך במהלך הצלילה. דבר אינו נקרא מ״בריאות״ או נשמר בה."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Submersion merülési munkamenetet indít az órádon, hogy az iránytű merülés közben a képernyőn maradjon. Az Egészség alkalmazásból semmit nem olvas ki, és semmit nem ment oda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion avvia una sessione d'immersione sull'orologio per tenere la bussola sullo schermo durante l'immersione. Non legge né salva nulla in Salute."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersionはダイブ中にコンパスを画面に表示し続けるため、ウォッチでダイブセッションを実行します。ヘルスケアのデータは読み取らず、保存もしません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion start een duiksessie op je horloge om het kompas tijdens een duik in beeld te houden. Er wordt niets uit Gezondheid gelezen of daarin bewaard."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Submersion inicia uma sessão de mergulho no relógio para manter a bússola na tela durante o mergulho. Nada é lido nem salvo no app Saúde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion 会在手表上运行潜水会话，以便潜水时保持指北针显示。不会读取或存储任何“健康”数据。"
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشغّل Submersion جلسة غوص على ساعتك لإبقاء البوصلة على الشاشة أثناء الغوص. لا يقرأ شيئًا من «صحتي» ولا يحفظ فيها شيئًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion startet auf deiner Uhr eine Tauchsitzung, damit der Kompass während des Tauchgangs sichtbar bleibt. In Health wird nichts gelesen oder gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion runs a dive session on your watch to keep its compass on screen during a dive. It reads and saves nothing in Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion inicia una sesión de buceo en tu reloj para mantener la brújula en pantalla durante la inmersión. No lee ni guarda nada en Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion lance une session de plongée sur votre montre pour garder le compas à l'écran pendant la plongée. Rien n'est lu ni enregistré dans Santé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion מפעיל בשעון סשן צלילה כדי להשאיר את המצפן על המסך במהלך הצלילה. דבר אינו נקרא מ״בריאות״ או נשמר בה."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Submersion merülési munkamenetet indít az órádon, hogy az iránytű merülés közben a képernyőn maradjon. Az Egészség alkalmazásból semmit nem olvas ki, és semmit nem ment oda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion avvia una sessione d'immersione sull'orologio per tenere la bussola sullo schermo durante l'immersione. Non legge né salva nulla in Salute."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersionはダイブ中にコンパスを画面に表示し続けるため、ウォッチでダイブセッションを実行します。ヘルスケアのデータは読み取らず、保存もしません。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion start een duiksessie op je horloge om het kompas tijdens een duik in beeld te houden. Er wordt niets uit Gezondheid gelezen of daarin bewaard."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Submersion inicia uma sessão de mergulho no relógio para manter a bússola na tela durante o mergulho. Nada é lido nem salvo no app Saúde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion 会在手表上运行潜水会话，以便潜水时保持指北针显示。不会读取或存储任何“健康”数据。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Submersion موقع ساعتك لتحديد مكان دخولك الماء وخروجك منه، ولعرض الاتجاه والمسافة إلى مواقع الغوص."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion nutzt den Standort deiner Uhr, um zu markieren, wo du ins Wasser gehst und wieder herauskommst, und um Peilung und Entfernung zu Tauchplätzen anzuzeigen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion uses your watch's location to mark where you enter and leave the water, and to show the bearing and distance to dive sites."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion usa la ubicación de tu reloj para marcar dónde entras y sales del agua, y para mostrar el rumbo y la distancia a los puntos de buceo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion utilise la position de votre montre pour marquer l'endroit où vous entrez dans l'eau et en sortez, et pour afficher le cap et la distance jusqu'aux sites de plongée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion משתמש במיקום השעון כדי לסמן היכן נכנסת למים ויצאת מהם, ולהציג כיוון ומרחק לאתרי צלילה."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Submersion az órád helyzetét használja annak megjelölésére, hol szállsz vízbe és hol jössz ki, valamint a merülőhelyek irányának és távolságának megjelenítésére."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion usa la posizione dell'orologio per segnare dove entri ed esci dall'acqua e per mostrare rilevamento e distanza dei siti d'immersione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersionはウォッチの位置情報を使用して、エントリーとエキジットの場所を記録し、ダイブサイトまでの方位と距離を表示します。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion gebruikt de locatie van je horloge om te markeren waar je te water gaat en eruit komt, en om de peiling en afstand naar duikstekken te tonen."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Submersion usa a localização do relógio para marcar onde você entra e sai da água e para mostrar o rumo e a distância até os pontos de mergulho."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion 使用手表的位置来标记入水和出水地点，并显示到潜水点的方位和距离。"
+          }
+        }
+      }
+    },
+    "NSMotionUsageDescription" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يسجّل Submersion حركة ساعتك وبوصلتها أثناء الغوص لتقدير المسار الذي سبحته."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion zeichnet während des Tauchgangs Bewegung und Kompass deiner Uhr auf, um den geschwommenen Weg abzuschätzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion records your watch's motion and compass during a dive, to estimate the path you swam."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion graba el movimiento y la brújula de tu reloj durante la inmersión para estimar el recorrido que nadaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion enregistre les mouvements et le compas de votre montre pendant la plongée afin d'estimer le trajet parcouru."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion מקליט את תנועת השעון והמצפן במהלך הצלילה כדי להעריך את המסלול ששחית."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Submersion merülés közben rögzíti az órád mozgását és iránytűjét, hogy megbecsülje a megtett útvonalat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion registra il movimento e la bussola dell'orologio durante l'immersione per stimare il percorso che hai nuotato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersionはダイブ中のウォッチの動きとコンパスを記録し、泳いだ経路を推定します。"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion neemt tijdens een duik de beweging en het kompas van je horloge op om de gezwommen route te schatten."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Submersion grava o movimento e a bússola do relógio durante o mergulho para estimar o caminho que você nadou."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submersion 会在潜水期间记录手表的运动和指北针数据，用于估算游过的路径。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -20,10 +20,22 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Submersion runs a dive session on your watch to keep its compass on screen during a dive. It reads and saves nothing in Health.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Submersion runs a dive session on your watch to keep its compass on screen during a dive. It reads and saves nothing in Health.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Submersion uses your watch&apos;s location to mark where you enter and leave the water, and to show the bearing and distance to dive sites.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Submersion records your watch&apos;s motion and compass during a dive, to estimate the path you swam.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
+	<key>WKBackgroundModes</key>
+	<array>
+		<string>workout-processing</string>
 	</array>
 	<key>WKApplication</key>
 	<true/>
