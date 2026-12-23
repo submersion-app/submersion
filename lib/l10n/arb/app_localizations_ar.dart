@@ -76526,139 +76526,143 @@ class AppLocalizationsAr extends AppLocalizations {
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
 
   @override
-  String get diveDay_title => 'Dive day';
+  String get diveDay_title => 'يوم الغوص';
 
   @override
-  String get diveDay_start => 'Start dive day';
+  String get diveDay_start => 'بدء يوم الغوص';
 
   @override
-  String get diveDay_end => 'End dive day';
+  String get diveDay_end => 'إنهاء يوم الغوص';
 
   @override
-  String get diveDay_status_notRecording => 'Not recording';
+  String get diveDay_status_notRecording => 'لا يوجد تسجيل';
 
   @override
   String diveDay_inSince(String time) {
-    return 'In since $time';
+    return 'في الماء منذ $time';
   }
 
   @override
   String diveDay_surfaceInterval(String duration) {
-    return 'Up for $duration';
+    return 'على السطح منذ $duration';
   }
 
   @override
-  String get diveDay_chooseDiver => 'Choose a diver to mark dives.';
+  String get diveDay_chooseDiver => 'اختر غواصًا لتسجيل الغوصات.';
 
   @override
   String get diveDay_locationOff =>
-      'Location is off, so dives are marked with their times only, without positions.';
+      'خدمة الموقع متوقفة، لذلك تُسجَّل الغوصات بوقتها فقط دون موقع.';
 
   @override
   String get diveDay_locationDenied =>
-      'Submersion may not use your location, so dives are marked with their times only, without positions. Allow it in system settings.';
+      'لا يمكن لـ Submersion استخدام موقعك، لذلك تُسجَّل الغوصات بوقتها فقط دون موقع. اسمح بذلك من إعدادات النظام.';
 
   @override
-  String get diveDay_saveFailed => 'That could not be saved. Try again.';
+  String get diveDay_saveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
 
   @override
   String diveDay_diveNumber(int number) {
-    return 'Dive $number';
+    return 'الغوصة $number';
   }
 
   @override
-  String get diveDay_dive_inWater => 'In the water';
+  String get diveDay_dive_inWater => 'في الماء';
 
   @override
-  String get diveDay_dive_position => 'Position saved';
+  String get diveDay_dive_position => 'تم حفظ الموقع';
 
   @override
-  String get diveDay_dive_noPosition => 'No position';
+  String get diveDay_dive_noPosition => 'بلا موقع';
 
   @override
   String diveDay_dive_debriefProgress(int answered, int total) {
-    return 'Debrief $answered of $total';
+    return 'الملخص $answered من $total';
   }
 
   @override
-  String get diveDay_dive_open => 'Open dive';
+  String get diveDay_dive_open => 'فتح الغوصة';
 
   @override
-  String get diveDay_summary_dives => 'Dives';
+  String get diveDay_summary_dives => 'الغوصات';
 
   @override
-  String get diveDay_summary_withPosition => 'With position';
+  String get diveDay_summary_withPosition => 'مع موقع';
 
   @override
-  String get diveDay_summary_awaitingDownload => 'Awaiting download';
+  String get diveDay_summary_awaitingDownload => 'بانتظار التنزيل';
 
   @override
-  String get diveDay_downloadFromComputer => 'Download from dive computer';
+  String get diveDay_downloadFromComputer => 'تنزيل من حاسوب الغوص';
 
   @override
-  String get diveDay_saveSpot => 'Save this spot as a site';
+  String get diveDay_saveSpot => 'حفظ هذا المكان كموقع غوص';
 
   @override
   String get diveDay_noFix =>
-      'No position yet. Check that location is on, with a clear view of the sky.';
+      'لا يوجد موقع بعد. تأكد من تشغيل خدمة الموقع ومن أن السماء مكشوفة.';
 
   @override
   String diveDay_debrief_progress(int current, int total) {
-    return '$current of $total';
+    return '$current من $total';
   }
 
   @override
-  String get diveDay_debrief_visibility => 'How was the visibility?';
+  String get diveDay_debrief_visibility => 'كيف كانت الرؤية؟';
 
   @override
-  String get diveDay_debrief_current => 'How strong was the current?';
+  String get diveDay_debrief_current => 'ما قوة التيار؟';
 
   @override
-  String get diveDay_debrief_swell => 'How big was the swell?';
+  String get diveDay_debrief_swell => 'ما ارتفاع الموج؟';
 
   @override
-  String get diveDay_debrief_rating => 'How was the dive?';
+  String get diveDay_debrief_rating => 'كيف كانت الغوصة؟';
 
   @override
-  String get diveDay_debrief_note => 'Anything to remember?';
+  String get diveDay_debrief_note => 'هل من شيء تود تذكّره؟';
 
   @override
-  String get diveDay_debrief_noteHint => 'A few words about the dive';
+  String get diveDay_debrief_noteHint => 'بضع كلمات عن الغوصة';
 
   @override
   String get diveDay_debrief_noteAdded =>
-      'Added to the notes this dive already has.';
+      'تُضاف إلى ملاحظات هذه الغوصة الموجودة.';
 
   @override
-  String get diveDay_debrief_back => 'Back';
+  String get diveDay_debrief_back => 'رجوع';
 
   @override
-  String get diveDay_debrief_skip => 'Skip';
+  String get diveDay_debrief_skip => 'تخطٍّ';
 
   @override
-  String get diveDay_debrief_close => 'Close debrief';
+  String get diveDay_debrief_close => 'إغلاق الملخص';
 
   @override
-  String get diveDay_debrief_done => 'Done';
+  String get diveDay_debrief_done => 'تم';
 
   @override
   String diveDay_debrief_stars(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count stars',
-      one: '$count star',
+      other: '$count نجمة',
+      many: '$count نجمة',
+      few: '$count نجوم',
+      two: 'نجمتان',
+      one: 'نجمة واحدة',
+      zero: 'بلا نجوم',
     );
     return '$_temp0';
   }
 
   @override
-  String get diveDay_debrief_gone => 'This dive is no longer in your log.';
+  String get diveDay_debrief_gone => 'هذه الغوصة لم تعد في سجلك.';
 
   @override
-  String get diveDay_open => 'Open dive day';
+  String get diveDay_open => 'فتح يوم الغوص';
 
   @override
   String get diveDay_addSheet_subtitle =>
-      'Big buttons for marking dives and logging conditions at the site';
+      'أزرار كبيرة لتسجيل الغوصات وتدوين الظروف في موقع الغوص';
 }

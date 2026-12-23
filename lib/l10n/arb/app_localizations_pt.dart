@@ -75258,139 +75258,141 @@ class AppLocalizationsPt extends AppLocalizations {
   String get training_flags_beachPurple_where => 'EUA';
 
   @override
-  String get diveDay_title => 'Dive day';
+  String get diveDay_title => 'Dia de mergulho';
 
   @override
-  String get diveDay_start => 'Start dive day';
+  String get diveDay_start => 'Iniciar o dia de mergulho';
 
   @override
-  String get diveDay_end => 'End dive day';
+  String get diveDay_end => 'Encerrar o dia de mergulho';
 
   @override
-  String get diveDay_status_notRecording => 'Not recording';
+  String get diveDay_status_notRecording => 'Sem registro';
 
   @override
   String diveDay_inSince(String time) {
-    return 'In since $time';
+    return 'Na água desde $time';
   }
 
   @override
   String diveDay_surfaceInterval(String duration) {
-    return 'Up for $duration';
+    return '$duration na superfície';
   }
 
   @override
-  String get diveDay_chooseDiver => 'Choose a diver to mark dives.';
+  String get diveDay_chooseDiver =>
+      'Escolha um mergulhador para marcar mergulhos.';
 
   @override
   String get diveDay_locationOff =>
-      'Location is off, so dives are marked with their times only, without positions.';
+      'A localização está desativada, então os mergulhos são marcados só com a hora, sem posição.';
 
   @override
   String get diveDay_locationDenied =>
-      'Submersion may not use your location, so dives are marked with their times only, without positions. Allow it in system settings.';
+      'O Submersion não pode usar sua localização, então os mergulhos são marcados só com a hora, sem posição. Permita nos ajustes do sistema.';
 
   @override
-  String get diveDay_saveFailed => 'That could not be saved. Try again.';
+  String get diveDay_saveFailed => 'Não foi possível salvar. Tente de novo.';
 
   @override
   String diveDay_diveNumber(int number) {
-    return 'Dive $number';
+    return 'Mergulho $number';
   }
 
   @override
-  String get diveDay_dive_inWater => 'In the water';
+  String get diveDay_dive_inWater => 'Na água';
 
   @override
-  String get diveDay_dive_position => 'Position saved';
+  String get diveDay_dive_position => 'Posição salva';
 
   @override
-  String get diveDay_dive_noPosition => 'No position';
+  String get diveDay_dive_noPosition => 'Sem posição';
 
   @override
   String diveDay_dive_debriefProgress(int answered, int total) {
-    return 'Debrief $answered of $total';
+    return 'Resumo $answered de $total';
   }
 
   @override
-  String get diveDay_dive_open => 'Open dive';
+  String get diveDay_dive_open => 'Abrir mergulho';
 
   @override
-  String get diveDay_summary_dives => 'Dives';
+  String get diveDay_summary_dives => 'Mergulhos';
 
   @override
-  String get diveDay_summary_withPosition => 'With position';
+  String get diveDay_summary_withPosition => 'Com posição';
 
   @override
-  String get diveDay_summary_awaitingDownload => 'Awaiting download';
+  String get diveDay_summary_awaitingDownload => 'Aguardando download';
 
   @override
-  String get diveDay_downloadFromComputer => 'Download from dive computer';
+  String get diveDay_downloadFromComputer => 'Baixar do computador de mergulho';
 
   @override
-  String get diveDay_saveSpot => 'Save this spot as a site';
+  String get diveDay_saveSpot => 'Salvar este lugar como ponto de mergulho';
 
   @override
   String get diveDay_noFix =>
-      'No position yet. Check that location is on, with a clear view of the sky.';
+      'Ainda sem posição. Verifique se a localização está ativada e se o céu está visível.';
 
   @override
   String diveDay_debrief_progress(int current, int total) {
-    return '$current of $total';
+    return '$current de $total';
   }
 
   @override
-  String get diveDay_debrief_visibility => 'How was the visibility?';
+  String get diveDay_debrief_visibility => 'Como estava a visibilidade?';
 
   @override
-  String get diveDay_debrief_current => 'How strong was the current?';
+  String get diveDay_debrief_current => 'Qual era a força da corrente?';
 
   @override
-  String get diveDay_debrief_swell => 'How big was the swell?';
+  String get diveDay_debrief_swell => 'Como estava a ondulação?';
 
   @override
-  String get diveDay_debrief_rating => 'How was the dive?';
+  String get diveDay_debrief_rating => 'Como foi o mergulho?';
 
   @override
-  String get diveDay_debrief_note => 'Anything to remember?';
+  String get diveDay_debrief_note => 'Algo para lembrar?';
 
   @override
-  String get diveDay_debrief_noteHint => 'A few words about the dive';
+  String get diveDay_debrief_noteHint => 'Algumas palavras sobre o mergulho';
 
   @override
   String get diveDay_debrief_noteAdded =>
-      'Added to the notes this dive already has.';
+      'Adicionado às notas que este mergulho já tem.';
 
   @override
-  String get diveDay_debrief_back => 'Back';
+  String get diveDay_debrief_back => 'Voltar';
 
   @override
-  String get diveDay_debrief_skip => 'Skip';
+  String get diveDay_debrief_skip => 'Pular';
 
   @override
-  String get diveDay_debrief_close => 'Close debrief';
+  String get diveDay_debrief_close => 'Fechar o resumo';
 
   @override
-  String get diveDay_debrief_done => 'Done';
+  String get diveDay_debrief_done => 'Concluir';
 
   @override
   String diveDay_debrief_stars(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count stars',
-      one: '$count star',
+      other: '$count estrelas',
+      one: '$count estrela',
     );
     return '$_temp0';
   }
 
   @override
-  String get diveDay_debrief_gone => 'This dive is no longer in your log.';
+  String get diveDay_debrief_gone =>
+      'Este mergulho não está mais no seu registro.';
 
   @override
-  String get diveDay_open => 'Open dive day';
+  String get diveDay_open => 'Abrir o dia de mergulho';
 
   @override
   String get diveDay_addSheet_subtitle =>
-      'Big buttons for marking dives and logging conditions at the site';
+      'Botões grandes para marcar mergulhos e anotar as condições no ponto de mergulho';
 }

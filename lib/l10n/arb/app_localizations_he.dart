@@ -73745,139 +73745,139 @@ class AppLocalizationsHe extends AppLocalizations {
   String get training_flags_beachPurple_where => 'ארה״ב';
 
   @override
-  String get diveDay_title => 'Dive day';
+  String get diveDay_title => 'יום צלילה';
 
   @override
-  String get diveDay_start => 'Start dive day';
+  String get diveDay_start => 'התחל יום צלילה';
 
   @override
-  String get diveDay_end => 'End dive day';
+  String get diveDay_end => 'סיים יום צלילה';
 
   @override
-  String get diveDay_status_notRecording => 'Not recording';
+  String get diveDay_status_notRecording => 'אין הקלטה';
 
   @override
   String diveDay_inSince(String time) {
-    return 'In since $time';
+    return 'במים מאז $time';
   }
 
   @override
   String diveDay_surfaceInterval(String duration) {
-    return 'Up for $duration';
+    return '$duration על פני המים';
   }
 
   @override
-  String get diveDay_chooseDiver => 'Choose a diver to mark dives.';
+  String get diveDay_chooseDiver => 'בחר צולל כדי לסמן צלילות.';
 
   @override
   String get diveDay_locationOff =>
-      'Location is off, so dives are marked with their times only, without positions.';
+      'שירותי המיקום כבויים, ולכן הצלילות מסומנות עם השעה בלבד, ללא מיקום.';
 
   @override
   String get diveDay_locationDenied =>
-      'Submersion may not use your location, so dives are marked with their times only, without positions. Allow it in system settings.';
+      'ל-Submersion אין הרשאה להשתמש במיקום שלך, ולכן הצלילות מסומנות עם השעה בלבד, ללא מיקום. אפשר זאת בהגדרות המערכת.';
 
   @override
-  String get diveDay_saveFailed => 'That could not be saved. Try again.';
+  String get diveDay_saveFailed => 'לא ניתן היה לשמור. נסה שוב.';
 
   @override
   String diveDay_diveNumber(int number) {
-    return 'Dive $number';
+    return 'צלילה $number';
   }
 
   @override
-  String get diveDay_dive_inWater => 'In the water';
+  String get diveDay_dive_inWater => 'במים';
 
   @override
-  String get diveDay_dive_position => 'Position saved';
+  String get diveDay_dive_position => 'המיקום נשמר';
 
   @override
-  String get diveDay_dive_noPosition => 'No position';
+  String get diveDay_dive_noPosition => 'ללא מיקום';
 
   @override
   String diveDay_dive_debriefProgress(int answered, int total) {
-    return 'Debrief $answered of $total';
+    return 'תחקיר $answered מתוך $total';
   }
 
   @override
-  String get diveDay_dive_open => 'Open dive';
+  String get diveDay_dive_open => 'פתח צלילה';
 
   @override
-  String get diveDay_summary_dives => 'Dives';
+  String get diveDay_summary_dives => 'צלילות';
 
   @override
-  String get diveDay_summary_withPosition => 'With position';
+  String get diveDay_summary_withPosition => 'עם מיקום';
 
   @override
-  String get diveDay_summary_awaitingDownload => 'Awaiting download';
+  String get diveDay_summary_awaitingDownload => 'ממתינות להורדה';
 
   @override
-  String get diveDay_downloadFromComputer => 'Download from dive computer';
+  String get diveDay_downloadFromComputer => 'הורדה ממחשב צלילה';
 
   @override
-  String get diveDay_saveSpot => 'Save this spot as a site';
+  String get diveDay_saveSpot => 'שמור את המקום הזה כאתר';
 
   @override
   String get diveDay_noFix =>
-      'No position yet. Check that location is on, with a clear view of the sky.';
+      'אין עדיין מיקום. ודא ששירותי המיקום פועלים ושהשמיים גלויים.';
 
   @override
   String diveDay_debrief_progress(int current, int total) {
-    return '$current of $total';
+    return '$current מתוך $total';
   }
 
   @override
-  String get diveDay_debrief_visibility => 'How was the visibility?';
+  String get diveDay_debrief_visibility => 'איך הייתה הראות?';
 
   @override
-  String get diveDay_debrief_current => 'How strong was the current?';
+  String get diveDay_debrief_current => 'כמה חזק היה הזרם?';
 
   @override
-  String get diveDay_debrief_swell => 'How big was the swell?';
+  String get diveDay_debrief_swell => 'כמה גבוהים היו הגלים?';
 
   @override
-  String get diveDay_debrief_rating => 'How was the dive?';
+  String get diveDay_debrief_rating => 'איך הייתה הצלילה?';
 
   @override
-  String get diveDay_debrief_note => 'Anything to remember?';
+  String get diveDay_debrief_note => 'משהו שכדאי לזכור?';
 
   @override
-  String get diveDay_debrief_noteHint => 'A few words about the dive';
+  String get diveDay_debrief_noteHint => 'כמה מילים על הצלילה';
 
   @override
-  String get diveDay_debrief_noteAdded =>
-      'Added to the notes this dive already has.';
+  String get diveDay_debrief_noteAdded => 'מתווסף להערות שכבר יש לצלילה הזאת.';
 
   @override
-  String get diveDay_debrief_back => 'Back';
+  String get diveDay_debrief_back => 'חזרה';
 
   @override
-  String get diveDay_debrief_skip => 'Skip';
+  String get diveDay_debrief_skip => 'דלג';
 
   @override
-  String get diveDay_debrief_close => 'Close debrief';
+  String get diveDay_debrief_close => 'סגור תחקיר';
 
   @override
-  String get diveDay_debrief_done => 'Done';
+  String get diveDay_debrief_done => 'סיום';
 
   @override
   String diveDay_debrief_stars(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count stars',
-      one: '$count star',
+      other: '$count כוכבים',
+      two: 'שני כוכבים',
+      one: 'כוכב אחד',
     );
     return '$_temp0';
   }
 
   @override
-  String get diveDay_debrief_gone => 'This dive is no longer in your log.';
+  String get diveDay_debrief_gone => 'הצלילה הזאת כבר לא ביומן שלך.';
 
   @override
-  String get diveDay_open => 'Open dive day';
+  String get diveDay_open => 'פתח יום צלילה';
 
   @override
   String get diveDay_addSheet_subtitle =>
-      'Big buttons for marking dives and logging conditions at the site';
+      'כפתורים גדולים לסימון צלילות ולתיעוד התנאים באתר';
 }

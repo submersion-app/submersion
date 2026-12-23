@@ -75437,139 +75437,141 @@ class AppLocalizationsFr extends AppLocalizations {
   String get training_flags_beachPurple_where => 'États-Unis';
 
   @override
-  String get diveDay_title => 'Dive day';
+  String get diveDay_title => 'Journée de plongée';
 
   @override
-  String get diveDay_start => 'Start dive day';
+  String get diveDay_start => 'Commencer la journée';
 
   @override
-  String get diveDay_end => 'End dive day';
+  String get diveDay_end => 'Terminer la journée';
 
   @override
-  String get diveDay_status_notRecording => 'Not recording';
+  String get diveDay_status_notRecording => 'Pas d\'enregistrement';
 
   @override
   String diveDay_inSince(String time) {
-    return 'In since $time';
+    return 'Dans l\'eau depuis $time';
   }
 
   @override
   String diveDay_surfaceInterval(String duration) {
-    return 'Up for $duration';
+    return 'En surface depuis $duration';
   }
 
   @override
-  String get diveDay_chooseDiver => 'Choose a diver to mark dives.';
+  String get diveDay_chooseDiver =>
+      'Choisissez un plongeur pour marquer des plongées.';
 
   @override
   String get diveDay_locationOff =>
-      'Location is off, so dives are marked with their times only, without positions.';
+      'La localisation est désactivée : les plongées sont marquées avec leur heure seulement, sans position.';
 
   @override
   String get diveDay_locationDenied =>
-      'Submersion may not use your location, so dives are marked with their times only, without positions. Allow it in system settings.';
+      'Submersion ne peut pas utiliser votre position : les plongées sont marquées avec leur heure seulement, sans position. Autorisez-la dans les réglages du système.';
 
   @override
-  String get diveDay_saveFailed => 'That could not be saved. Try again.';
+  String get diveDay_saveFailed => 'L\'enregistrement a échoué. Réessayez.';
 
   @override
   String diveDay_diveNumber(int number) {
-    return 'Dive $number';
+    return 'Plongée $number';
   }
 
   @override
-  String get diveDay_dive_inWater => 'In the water';
+  String get diveDay_dive_inWater => 'Dans l\'eau';
 
   @override
-  String get diveDay_dive_position => 'Position saved';
+  String get diveDay_dive_position => 'Position enregistrée';
 
   @override
-  String get diveDay_dive_noPosition => 'No position';
+  String get diveDay_dive_noPosition => 'Pas de position';
 
   @override
   String diveDay_dive_debriefProgress(int answered, int total) {
-    return 'Debrief $answered of $total';
+    return 'Débriefing $answered sur $total';
   }
 
   @override
-  String get diveDay_dive_open => 'Open dive';
+  String get diveDay_dive_open => 'Ouvrir la plongée';
 
   @override
-  String get diveDay_summary_dives => 'Dives';
+  String get diveDay_summary_dives => 'Plongées';
 
   @override
-  String get diveDay_summary_withPosition => 'With position';
+  String get diveDay_summary_withPosition => 'Avec position';
 
   @override
-  String get diveDay_summary_awaitingDownload => 'Awaiting download';
+  String get diveDay_summary_awaitingDownload => 'En attente de téléchargement';
 
   @override
-  String get diveDay_downloadFromComputer => 'Download from dive computer';
+  String get diveDay_downloadFromComputer => 'Télécharger depuis l\'ordinateur';
 
   @override
-  String get diveDay_saveSpot => 'Save this spot as a site';
+  String get diveDay_saveSpot => 'Enregistrer cet endroit comme site';
 
   @override
   String get diveDay_noFix =>
-      'No position yet. Check that location is on, with a clear view of the sky.';
+      'Pas encore de position. Vérifiez que la localisation est activée et que le ciel est dégagé.';
 
   @override
   String diveDay_debrief_progress(int current, int total) {
-    return '$current of $total';
+    return '$current sur $total';
   }
 
   @override
-  String get diveDay_debrief_visibility => 'How was the visibility?';
+  String get diveDay_debrief_visibility => 'Comment était la visibilité ?';
 
   @override
-  String get diveDay_debrief_current => 'How strong was the current?';
+  String get diveDay_debrief_current => 'Quelle était la force du courant ?';
 
   @override
-  String get diveDay_debrief_swell => 'How big was the swell?';
+  String get diveDay_debrief_swell => 'Quelle était la houle ?';
 
   @override
-  String get diveDay_debrief_rating => 'How was the dive?';
+  String get diveDay_debrief_rating => 'Comment était la plongée ?';
 
   @override
-  String get diveDay_debrief_note => 'Anything to remember?';
+  String get diveDay_debrief_note => 'Quelque chose à retenir ?';
 
   @override
-  String get diveDay_debrief_noteHint => 'A few words about the dive';
+  String get diveDay_debrief_noteHint => 'Quelques mots sur la plongée';
 
   @override
   String get diveDay_debrief_noteAdded =>
-      'Added to the notes this dive already has.';
+      'Ajouté aux notes que cette plongée a déjà.';
 
   @override
-  String get diveDay_debrief_back => 'Back';
+  String get diveDay_debrief_back => 'Retour';
 
   @override
-  String get diveDay_debrief_skip => 'Skip';
+  String get diveDay_debrief_skip => 'Passer';
 
   @override
-  String get diveDay_debrief_close => 'Close debrief';
+  String get diveDay_debrief_close => 'Fermer le débriefing';
 
   @override
-  String get diveDay_debrief_done => 'Done';
+  String get diveDay_debrief_done => 'Terminé';
 
   @override
   String diveDay_debrief_stars(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count stars',
-      one: '$count star',
+      other: '$count étoiles',
+      one: '$count étoile',
     );
     return '$_temp0';
   }
 
   @override
-  String get diveDay_debrief_gone => 'This dive is no longer in your log.';
+  String get diveDay_debrief_gone =>
+      'Cette plongée n\'est plus dans votre carnet.';
 
   @override
-  String get diveDay_open => 'Open dive day';
+  String get diveDay_open => 'Ouvrir la journée de plongée';
 
   @override
   String get diveDay_addSheet_subtitle =>
-      'Big buttons for marking dives and logging conditions at the site';
+      'De gros boutons pour marquer les plongées et noter les conditions sur le site';
 }

@@ -75297,139 +75297,141 @@ class AppLocalizationsIt extends AppLocalizations {
   String get training_flags_beachPurple_where => 'Stati Uniti';
 
   @override
-  String get diveDay_title => 'Dive day';
+  String get diveDay_title => 'Giornata di immersioni';
 
   @override
-  String get diveDay_start => 'Start dive day';
+  String get diveDay_start => 'Inizia la giornata';
 
   @override
-  String get diveDay_end => 'End dive day';
+  String get diveDay_end => 'Termina la giornata';
 
   @override
-  String get diveDay_status_notRecording => 'Not recording';
+  String get diveDay_status_notRecording => 'Nessuna registrazione';
 
   @override
   String diveDay_inSince(String time) {
-    return 'In since $time';
+    return 'In acqua dalle $time';
   }
 
   @override
   String diveDay_surfaceInterval(String duration) {
-    return 'Up for $duration';
+    return 'In superficie da $duration';
   }
 
   @override
-  String get diveDay_chooseDiver => 'Choose a diver to mark dives.';
+  String get diveDay_chooseDiver =>
+      'Scegli un subacqueo per segnare le immersioni.';
 
   @override
   String get diveDay_locationOff =>
-      'Location is off, so dives are marked with their times only, without positions.';
+      'La posizione è disattivata, quindi le immersioni vengono segnate solo con l\'ora, senza posizione.';
 
   @override
   String get diveDay_locationDenied =>
-      'Submersion may not use your location, so dives are marked with their times only, without positions. Allow it in system settings.';
+      'Submersion non può usare la tua posizione, quindi le immersioni vengono segnate solo con l\'ora, senza posizione. Consentila nelle impostazioni di sistema.';
 
   @override
-  String get diveDay_saveFailed => 'That could not be saved. Try again.';
+  String get diveDay_saveFailed => 'Non è stato possibile salvare. Riprova.';
 
   @override
   String diveDay_diveNumber(int number) {
-    return 'Dive $number';
+    return 'Immersione $number';
   }
 
   @override
-  String get diveDay_dive_inWater => 'In the water';
+  String get diveDay_dive_inWater => 'In acqua';
 
   @override
-  String get diveDay_dive_position => 'Position saved';
+  String get diveDay_dive_position => 'Posizione salvata';
 
   @override
-  String get diveDay_dive_noPosition => 'No position';
+  String get diveDay_dive_noPosition => 'Nessuna posizione';
 
   @override
   String diveDay_dive_debriefProgress(int answered, int total) {
-    return 'Debrief $answered of $total';
+    return 'Debriefing $answered di $total';
   }
 
   @override
-  String get diveDay_dive_open => 'Open dive';
+  String get diveDay_dive_open => 'Apri immersione';
 
   @override
-  String get diveDay_summary_dives => 'Dives';
+  String get diveDay_summary_dives => 'Immersioni';
 
   @override
-  String get diveDay_summary_withPosition => 'With position';
+  String get diveDay_summary_withPosition => 'Con posizione';
 
   @override
-  String get diveDay_summary_awaitingDownload => 'Awaiting download';
+  String get diveDay_summary_awaitingDownload => 'In attesa di download';
 
   @override
-  String get diveDay_downloadFromComputer => 'Download from dive computer';
+  String get diveDay_downloadFromComputer => 'Scarica dal computer subacqueo';
 
   @override
-  String get diveDay_saveSpot => 'Save this spot as a site';
+  String get diveDay_saveSpot => 'Salva questo punto come sito';
 
   @override
   String get diveDay_noFix =>
-      'No position yet. Check that location is on, with a clear view of the sky.';
+      'Ancora nessuna posizione. Controlla che la posizione sia attiva e che il cielo sia visibile.';
 
   @override
   String diveDay_debrief_progress(int current, int total) {
-    return '$current of $total';
+    return '$current di $total';
   }
 
   @override
-  String get diveDay_debrief_visibility => 'How was the visibility?';
+  String get diveDay_debrief_visibility => 'Com\'era la visibilità?';
 
   @override
-  String get diveDay_debrief_current => 'How strong was the current?';
+  String get diveDay_debrief_current => 'Quanto era forte la corrente?';
 
   @override
-  String get diveDay_debrief_swell => 'How big was the swell?';
+  String get diveDay_debrief_swell => 'Quanto erano alte le onde?';
 
   @override
-  String get diveDay_debrief_rating => 'How was the dive?';
+  String get diveDay_debrief_rating => 'Com\'è andata l\'immersione?';
 
   @override
-  String get diveDay_debrief_note => 'Anything to remember?';
+  String get diveDay_debrief_note => 'Qualcosa da ricordare?';
 
   @override
-  String get diveDay_debrief_noteHint => 'A few words about the dive';
+  String get diveDay_debrief_noteHint => 'Due parole sull\'immersione';
 
   @override
   String get diveDay_debrief_noteAdded =>
-      'Added to the notes this dive already has.';
+      'Aggiunto alle note che questa immersione ha già.';
 
   @override
-  String get diveDay_debrief_back => 'Back';
+  String get diveDay_debrief_back => 'Indietro';
 
   @override
-  String get diveDay_debrief_skip => 'Skip';
+  String get diveDay_debrief_skip => 'Salta';
 
   @override
-  String get diveDay_debrief_close => 'Close debrief';
+  String get diveDay_debrief_close => 'Chiudi debriefing';
 
   @override
-  String get diveDay_debrief_done => 'Done';
+  String get diveDay_debrief_done => 'Fatto';
 
   @override
   String diveDay_debrief_stars(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count stars',
-      one: '$count star',
+      other: '$count stelle',
+      one: '$count stella',
     );
     return '$_temp0';
   }
 
   @override
-  String get diveDay_debrief_gone => 'This dive is no longer in your log.';
+  String get diveDay_debrief_gone =>
+      'Questa immersione non è più nel tuo registro.';
 
   @override
-  String get diveDay_open => 'Open dive day';
+  String get diveDay_open => 'Apri la giornata di immersioni';
 
   @override
   String get diveDay_addSheet_subtitle =>
-      'Big buttons for marking dives and logging conditions at the site';
+      'Pulsanti grandi per segnare le immersioni e annotare le condizioni sul sito';
 }
