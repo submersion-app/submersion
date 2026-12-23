@@ -8,6 +8,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_analysis_release.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_run.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_sweep.dart';
@@ -80,11 +81,13 @@ void main() {
   tearDown(() => tearDownTestDatabase());
 
   /// The dives analysed, in order, one entry per run. [holdAt] keeps that
-  /// dive's runs from finishing until [gate] completes.
+  /// dive's runs, from the [holdFrom]th on, from finishing until [gate]
+  /// completes.
   (ProviderContainer, List<String>) makeContainer({
     required String holdAt,
     required Completer<void> gate,
     required Completer<void> started,
+    int holdFrom = 1,
   }) {
     final runs = <String>[];
     final container = ProviderContainer(
@@ -93,7 +96,8 @@ void main() {
         safetyReviewEnabledProvider.overrideWithValue(true),
         profileAnalysisRunProvider.overrideWithValue((input) async {
           runs.add(input.diveId);
-          if (input.diveId == holdAt) {
+          if (input.diveId == holdAt &&
+              runs.where((id) => id == holdAt).length >= holdFrom) {
             if (!started.isCompleted) started.complete();
             await gate.future;
           }
@@ -296,6 +300,67 @@ void main() {
 
     expect(container.read(profileAnalysisProvider('second')).value, isNotNull);
     expect(runs, ['first', 'second']);
+  });
+
+  test('a sweep leaves a gauge dive whose page opened during it '
+      'alone', () async {
+    await (db.update(db.dives)..where((t) => t.id.equals('second'))).write(
+      const DivesCompanion(diveMode: Value('gauge')),
+    );
+    final (container, runs) = makeContainer(
+      holdAt: 'none',
+      gate: Completer<void>(),
+      started: Completer<void>(),
+    );
+
+    await container
+        .read(safetyReviewSweepProvider)
+        .run(
+          diveIds: ['first', 'second'],
+          recompute: true,
+          onProgress: (done, _) {
+            if (done != 2) return;
+            final page = container.listen(
+              profileAnalysisProvider('second'),
+              (_, _) {},
+            );
+            addTearDown(page.close);
+          },
+        );
+    await Future<void>.delayed(settle);
+
+    expect(container.read(profileAnalysisProvider('second')).value, isNotNull);
+    // A gauge dive has no gas to analyse, but it carries the CNS of the dive
+    // before it, which rebuilding it would analyse again.
+    expect(runs, ['first']);
+  });
+
+  test('a release leaves a dive alone while its page rebuilds', () async {
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    final (container, runs) = makeContainer(
+      holdAt: 'first',
+      holdFrom: 2,
+      gate: gate,
+      started: started,
+    );
+    final ref = container.read(Provider<Ref>((ref) => ref));
+
+    final page = container.listen(profileAnalysisProvider('second'), (_, _) {});
+    addTearDown(page.close);
+    await container.read(profileAnalysisProvider('second').future);
+    releaseDiveAnalysis(ref, 'first');
+
+    // The write rebuilds the page's analysis, which waits for the first
+    // dive's before it gets to its own.
+    await writeNotes('unrelated', 'note');
+    await started.future;
+    releaseDiveAnalysis(ref, 'second');
+    gate.complete();
+    await Future<void>.delayed(settle);
+
+    expect(container.read(profileAnalysisProvider('second')).value, isNotNull);
+    expect(runs, ['first', 'second', 'first']);
   });
 
   test('a change to the dive itself is analysed', () async {

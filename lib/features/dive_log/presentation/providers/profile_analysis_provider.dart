@@ -1167,6 +1167,11 @@ final profileAnalysisProvider = FutureProvider.autoDispose.family<ProfileAnalysi
   diveId,
 ) async {
   retainDiveData(ref);
+  // Before anything is awaited, so the dive counts as in use for the whole
+  // build, not only once it gets to the calculation ([isDiveAnalysisInUse]).
+  // A gauge dive never does, and a rebuild may wait minutes for the dives
+  // before it.
+  ref.watch(profileAnalysisMemoProvider(diveId));
   try {
     // Await the dive itself (not just its current AsyncValue snapshot). Reading
     // `analysisDiveProvider(id).future` suspends this provider until the dive
@@ -1698,6 +1703,8 @@ typedef DiveSourceKey = ({String diveId, String? sourceId});
 final sourceProfileAnalysisProvider = FutureProvider.autoDispose
     .family<ProfileAnalysis?, DiveSourceKey>((ref, key) async {
       retainDiveData(ref);
+      // In use from the start of the build, as in [profileAnalysisProvider].
+      ref.watch(profileAnalysisMemoProvider(key.diveId));
       try {
         final sources = await ref.watch(
           diveDataSourcesProvider(key.diveId).future,
