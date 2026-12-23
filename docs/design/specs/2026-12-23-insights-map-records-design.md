@@ -436,7 +436,9 @@ honest about what it is.
 - **Zoomed out.** Name labels merge into "N trips".
 - **Tap** a label: name, dates, type and vessel, dives in scope. Actions:
   View dives, Open trip.
-- **Legend.** The label and the dashed line.
+- **Legend.** The label and the dashed line, and "N trips aren't on the
+  map" for trips in scope with no dive site and no itinerary stop to place
+  them by.
 - **Frame points.** The label positions.
 
 This is not a second Journey lines layer. Journey lines join sites in the
