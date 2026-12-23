@@ -111,7 +111,7 @@ class FakeRunStore implements PreDiveSessionRepository {
   }
 
   @override
-  Future<void> reconfirmItem({
+  Future<void> recordReconfirmed({
     required String sessionId,
     required String itemId,
   }) async {
@@ -121,7 +121,7 @@ class FakeRunStore implements PreDiveSessionRepository {
   }
 
   @override
-  Future<void> failRecheck({
+  Future<void> recordRecheckFailed({
     required String sessionId,
     required String itemId,
   }) async {

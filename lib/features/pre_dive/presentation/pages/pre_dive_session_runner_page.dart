@@ -186,10 +186,16 @@ class _PreDiveSessionRunnerPageState
     final repository = ref.read(preDiveSessionRepositoryProvider);
     try {
       if (done) {
-        await repository.reconfirmItem(sessionId: sessionId, itemId: step.id);
+        await repository.recordReconfirmed(
+          sessionId: sessionId,
+          itemId: step.id,
+        );
       } else {
         _scrollToStep = step.id;
-        await repository.failRecheck(sessionId: sessionId, itemId: step.id);
+        await repository.recordRecheckFailed(
+          sessionId: sessionId,
+          itemId: step.id,
+        );
       }
       return done;
     } on StateError {

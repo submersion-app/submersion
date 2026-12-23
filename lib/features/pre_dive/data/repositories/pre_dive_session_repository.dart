@@ -522,7 +522,7 @@ class PreDiveSessionRepository {
   /// "Yes, it's done" at a pause re-check (issue #6075): stores now as the
   /// item's re-confirmed time and leaves its tick time alone. Does nothing to
   /// an item that is not done, which has no completion to confirm.
-  Future<void> reconfirmItem({
+  Future<void> recordReconfirmed({
     required String sessionId,
     required String itemId,
   }) => _writeRecheckAnswer(
@@ -538,7 +538,7 @@ class PreDiveSessionRepository {
   /// found-not-done time and returns it to pending, clearing what a reset
   /// clears. The found-not-done time is history and is never cleared. Does
   /// nothing to an item that is not done: it was not found undone, it said so.
-  Future<void> failRecheck({
+  Future<void> recordRecheckFailed({
     required String sessionId,
     required String itemId,
   }) => _writeRecheckAnswer(

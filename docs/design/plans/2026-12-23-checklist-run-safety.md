@@ -336,12 +336,12 @@ test('equal tick times pick the later item in the list', () {
   ```dart
   /// Stores now as the item's re-confirmed time. Writes only when the item
   /// is done; otherwise does nothing. Throws StateError on a locked session.
-  Future<void> reconfirmItem({required String sessionId, required String itemId});
+  Future<void> recordReconfirmed({required String sessionId, required String itemId});
 
   /// Stores now as the item's found-not-done time and returns it to pending
   /// (completedAt, overdueServices, sourceValueNumber and reconfirmedAt
   /// cleared, as a reset does). Throws StateError on a locked session.
-  Future<void> failRecheck({required String sessionId, required String itemId});
+  Future<void> recordRecheckFailed({required String sessionId, required String itemId});
   ```
 - Changed behaviour of `updateItemState`, signature unchanged. It reads the stored row first. A call is **note-only** when the new state is not pending, equals the stored state, and both `valueNumber` and `valueText` are null. Then:
 
@@ -372,15 +372,15 @@ test('a note-only write that passes no snapshot keeps the frozen service list', 
 test('a new reading on the same state stamps a new tick time', () async {
   expect(after.completedAt!.isAfter(t1), isTrue);
 });
-test('reconfirmItem stores a time no older than the tick', () async {
+test('recordReconfirmed stores a time no older than the tick', () async {
   expect(after.validReconfirmedAt, isNotNull);
   expect(after.completedAt, t1); // the tick time did not move
 });
-test('reconfirmItem does nothing to an item that is not done', () async {
+test('recordReconfirmed does nothing to an item that is not done', () async {
   expect(pendingAfter.reconfirmedAt, isNull);
 });
 test('reset and a fresh resolve both clear the re-confirmed time', () async { ... });
-test('failRecheck records the time and resets the item', () async {
+test('recordRecheckFailed records the time and resets the item', () async {
   expect(after.state, domain.PreDiveItemState.pending);
   expect(after.completedAt, isNull);
   expect(after.reconfirmedAt, isNull);
@@ -391,15 +391,15 @@ test('a later tick and re-confirmation keep the found-not-done time', () async {
   expect(after.recheckFailedAt, failedAt);
 });
 test('a locked session rejects both re-check writes', () async {
-  await expectLater(repository.reconfirmItem(sessionId: s, itemId: i), throwsStateError);
-  await expectLater(repository.failRecheck(sessionId: s, itemId: i), throwsStateError);
+  await expectLater(repository.recordReconfirmed(sessionId: s, itemId: i), throwsStateError);
+  await expectLater(repository.recordRecheckFailed(sessionId: s, itemId: i), throwsStateError);
 });
 test('both re-check writes mark the item pending for sync', () async { ... });
 ```
 
 - [ ] **Step 2: Run** `timeout 900 flutter test test/features/pre_dive/data/repositories/pre_dive_session_repository_test.dart`. Expected: the new group FAILS.
-- [ ] **Step 3: Implement.** Map both columns in `_mapItem` the way `completedAt` is mapped. Both new methods follow `updateItemState`'s shape: `_assertMutable`, one `update ... write`, `markRecordPending` for `_itemEntity`, `SyncEventBus.notifyLocalChange()`, the same logging and rethrow. `reconfirmItem` adds `state = 'done'` to its `where`.
-- [ ] **Step 4: Exempt the new writes from agent access.** In `agent_write_coverage_exempt.dart` add both `pre_dive_session_repository.dart:reconfirmItem` and `...:failRecheck` with the reason `'a re-check answer is the diver\'s own act at the unit; an agent never answers for them'`.
+- [ ] **Step 3: Implement.** Map both columns in `_mapItem` the way `completedAt` is mapped. Both new methods follow `updateItemState`'s shape: `_assertMutable`, one `update ... write`, `markRecordPending` for `_itemEntity`, `SyncEventBus.notifyLocalChange()`, the same logging and rethrow. `recordReconfirmed` adds `state = 'done'` to its `where`.
+- [ ] **Step 4: Exempt the new writes from agent access.** In `agent_write_coverage_exempt.dart` add both `pre_dive_session_repository.dart:recordReconfirmed` and `...:recordRecheckFailed` with the reason `'a re-check answer is the diver\'s own act at the unit; an agent never answers for them'`.
 - [ ] **Step 5: Run the repository test file.** Expected: PASS, including the existing tests "updateItemState stamps and clears completedAt" and "a note edit leaves the frozen reading alone".
 - [ ] **Step 6: Commit** `feat(pre-dive): record re-check answers and stop note edits moving the tick time`.
 
@@ -481,7 +481,7 @@ testWidgets('shows the current choice and writes a new one', (tester) async {
 - Test: `test/features/pre_dive/presentation/widgets/session_item_tile_test.dart`
 
 **Interfaces:**
-- Consumes: `ChecklistSessionEngine.isRecheckDue`, `recheckCandidate`, `recheckReference`; `reconfirmItem`, `failRecheck`; `checklistRecheckPauseProvider`; `formatElapsed` from `lib/core/utils/elapsed_duration_format.dart`; `clock.now()` from `package:clock`.
+- Consumes: `ChecklistSessionEngine.isRecheckDue`, `recheckCandidate`, `recheckReference`; `recordReconfirmed`, `recordRecheckFailed`; `checklistRecheckPauseProvider`; `formatElapsed` from `lib/core/utils/elapsed_duration_format.dart`; `clock.now()` from `package:clock`.
 - Produces:
   ```dart
   /// True for "Yes, it's done", false for "No, take me back". Never null:
@@ -500,13 +500,13 @@ testWidgets('shows the current choice and writes a new one', (tester) async {
 - It is also called once after the first frame in which session, items and sections have all loaded, and from an `AppLifecycleListener.onResume`.
 - A `_recheckOpen` flag makes a second call return false immediately while a dialog is up.
 - The dialog's `step` is `recheckCandidate(items)` and its `elapsed` is `now` minus that step's `completedAt` (the time since the tick, not since a later re-confirmation).
-- "Yes" calls `reconfirmItem`. "No" calls `failRecheck`, then scrolls the step into view (`Scrollable.ensureVisible` on a `GlobalKey` held per step id).
+- "Yes" calls `recordReconfirmed`. "No" calls `recordRecheckFailed`, then scrolls the step into view (`Scrollable.ensureVisible` on a `GlobalKey` held per step id).
 - A `StateError` from either write (the run became locked elsewhere) is caught and dropped; the screen then redraws as locked from its providers.
 - `now` always comes from `clock.now()`.
 - The dialog wraps its content in `PopScope(canPop: false)` and is shown with `barrierDismissible: false`. "Yes, it's done" is the filled button.
 - In `SessionItemTile`, after the completion-time line: when `item.validReconfirmedAt != null`, a `bodySmall` line `preDive_runner_reconfirmedLine(units.formatTime(validReconfirmedAt), formatElapsed(l10n, item.reconfirmedAfter!))`; when `item.recheckFailedAt != null`, a `bodySmall` line in `colorScheme.error` with `preDive_runner_recheckFailedLine(units.formatTime(recheckFailedAt))`. Both show on pending, resolved and locked rows alike.
 
-- [ ] **Step 1: Extend the test fake.** In `_FakeSessionRepo`, record `reconfirmItem` and `failRecheck` calls in lists `reconfirmed` and `failed`, and add a `throwOnRecheck` switch that makes both throw `StateError`. Extend the file's pump helper with an override for `checklistRecheckPauseProvider` and run the widget under `withClock(Clock.fixed(now), ...)`.
+- [ ] **Step 1: Extend the test fake.** In `_FakeSessionRepo`, record `recordReconfirmed` and `recordRecheckFailed` calls in lists `reconfirmed` and `failed`, and add a `throwOnRecheck` switch that makes both throw `StateError`. Extend the file's pump helper with an override for `checklistRecheckPauseProvider` and run the widget under `withClock(Clock.fixed(now), ...)`.
 
 - [ ] **Step 2: Write the failing run-screen tests.** `ticked(n, minutesAgo)` is a done item whose `completedAt` is that long before the fixed clock.
 

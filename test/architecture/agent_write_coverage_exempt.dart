@@ -556,8 +556,8 @@ final exempt = <String, String>{
         'not a write of its own',
   // Issue #6075.
   for (final method in const [
-    'lib/features/pre_dive/data/repositories/pre_dive_session_repository.dart:reconfirmItem',
-    'lib/features/pre_dive/data/repositories/pre_dive_session_repository.dart:failRecheck',
+    'lib/features/pre_dive/data/repositories/pre_dive_session_repository.dart:recordReconfirmed',
+    'lib/features/pre_dive/data/repositories/pre_dive_session_repository.dart:recordRecheckFailed',
   ])
     method:
         'a checklist re-check answer is the diver\'s own act at the unit; an '

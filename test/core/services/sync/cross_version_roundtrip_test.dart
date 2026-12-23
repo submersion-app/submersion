@@ -1385,9 +1385,9 @@ void main() {
           state: pre_dive_session.PreDiveItemState.done,
         );
         await tick();
-        await repository.failRecheck(sessionId: session.id, itemId: id);
+        await repository.recordRecheckFailed(sessionId: session.id, itemId: id);
         await tick();
-        await repository.reconfirmItem(sessionId: session.id, itemId: id);
+        await repository.recordReconfirmed(sessionId: session.id, itemId: id);
         final row = (await SyncDataSerializer().fetchRecord(
           'preDiveSessionItems',
           id,
