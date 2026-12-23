@@ -121,6 +121,16 @@ void main() {
       expect(blocks, ['mk25', 'dst']);
     });
 
+    testWidgets('lines up the values of every block', (tester) async {
+      await pump(tester, set(), [mk25, dst]);
+
+      // The second has longer labels than the first.
+      expect(
+        tester.getTopLeft(inBlock('mk25', 'Yoke (INT)')).dx,
+        tester.getTopLeft(inBlock('dst', 'DIN')).dx,
+      );
+    });
+
     testWidgets('says when the first stage has no values', (tester) async {
       await pump(tester, set(), [empty]);
 

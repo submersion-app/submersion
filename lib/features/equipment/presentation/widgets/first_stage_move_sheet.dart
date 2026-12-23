@@ -157,7 +157,11 @@ class _MoveSheetState extends ConsumerState<_MoveSheet> {
       l10n,
     );
     return Padding(
-      padding: const EdgeInsets.only(top: Spacing.s8),
+      // Under several ticks, set in so it reads as its own stage's.
+      padding: EdgeInsetsDirectional.only(
+        start: _several ? Spacing.s24 : 0,
+        top: Spacing.s8,
+      ),
       child: RadioGroup<bool>(
         groupValue: _fromSet[stage.id]?.contains(key) ?? false,
         onChanged: (fromSet) => _choose(stage.id, key, fromSet ?? false),

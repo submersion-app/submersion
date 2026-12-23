@@ -11,7 +11,6 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_attri
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_units.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';
-import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 
 /// The connection, ports and ratings of one first stage of a regulator set,
 /// read only, under a heading that opens the first stage's own page, where
@@ -91,11 +90,9 @@ class FirstStageSpecsBlock extends StatelessWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                   )
-                : DetailRowGroup(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: rows,
-                    ),
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: rows,
                   ),
           ),
         ],

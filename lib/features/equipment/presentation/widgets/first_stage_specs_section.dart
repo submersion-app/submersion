@@ -5,6 +5,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_block.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_notice.dart';
+import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 
 /// A regulator set's first-stage part of the Details card, the same locked
 /// and in the editor (issue #5807): the notice while [set] still stores
@@ -25,13 +26,16 @@ class FirstStageSpecsSection extends StatelessWidget {
   final VoidCallback onMove;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (stages.isNotEmpty && firstStageSpecsOf(set).isNotEmpty)
-        FirstStageSpecsNotice(set: set, units: units, onMove: onMove),
-      for (final stage in stages)
-        FirstStageSpecsBlock(stage: stage, units: units),
-    ],
+  Widget build(BuildContext context) => DetailRowGroup(
+    // One label column for every block, so a twinset's values line up.
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (stages.isNotEmpty && firstStageSpecsOf(set).isNotEmpty)
+          FirstStageSpecsNotice(set: set, units: units, onMove: onMove),
+        for (final stage in stages)
+          FirstStageSpecsBlock(stage: stage, units: units),
+      ],
+    ),
   );
 }
