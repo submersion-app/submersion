@@ -7241,6 +7241,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'ダイブセンターを検索';
 
   @override
+  String get diveCenters_search_title => '詳細を検索';
+
+  @override
+  String get diveCenters_search_field => '名称と市町村';
+
+  @override
+  String get diveCenters_search_submit => '検索';
+
+  @override
+  String get diveCenters_search_searching => 'OpenStreetMapを検索中';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'ダイビング事業者';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'その他の場所';
+
+  @override
+  String get diveCenters_search_noMatches => '一致する場所がありません';
+
+  @override
+  String get diveCenters_search_noMatchesHint => '町名を追加するか、名称を短くしてお試しください。';
+
+  @override
+  String get diveCenters_search_failed => 'OpenStreetMapに接続できませんでした';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の情報を入力しました',
+      one: '1件の情報を入力しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => '新しく入力する情報はありません';
+
+  @override
+  String get diveCenters_search_undo => '元に戻す';
+
+  @override
   String get diveCenters_label_alreadyImported => 'インポート済み';
 
   @override

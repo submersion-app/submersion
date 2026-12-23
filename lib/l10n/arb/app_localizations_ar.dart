@@ -7686,6 +7686,54 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'البحث عن مراكز الغوص';
 
   @override
+  String get diveCenters_search_title => 'البحث عن التفاصيل';
+
+  @override
+  String get diveCenters_search_field => 'الاسم والمدينة';
+
+  @override
+  String get diveCenters_search_submit => 'بحث';
+
+  @override
+  String get diveCenters_search_searching => 'جارٍ البحث في OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'مراكز ومتاجر الغوص';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'أماكن أخرى';
+
+  @override
+  String get diveCenters_search_noMatches => 'لا توجد نتائج مطابقة';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'أضف مدينة أو جرّب اسمًا أقصر.';
+
+  @override
+  String get diveCenters_search_failed => 'تعذر الوصول إلى OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم ملء $count تفصيل',
+      many: 'تم ملء $count تفصيلًا',
+      few: 'تم ملء $count تفاصيل',
+      two: 'تم ملء تفصيلين',
+      one: 'تم ملء تفصيل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'لا يوجد جديد لملئه';
+
+  @override
+  String get diveCenters_search_undo => 'تراجع';
+
+  @override
   String get diveCenters_label_alreadyImported => 'مستورد بالفعل';
 
   @override

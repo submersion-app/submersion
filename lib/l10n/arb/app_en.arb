@@ -4576,6 +4576,26 @@
   "diveCenters_import_searchError": "Search Error",
   "diveCenters_import_searchHint": "Try searching by name, country, or certification agency.",
   "diveCenters_import_searchTitle": "Search Dive Centers",
+  "diveCenters_search_title": "Search for details",
+  "diveCenters_search_field": "Name and town",
+  "diveCenters_search_submit": "Search",
+  "diveCenters_search_searching": "Searching OpenStreetMap",
+  "diveCenters_search_diveBusinesses": "Dive businesses",
+  "diveCenters_search_otherPlaces": "Other places",
+  "diveCenters_search_noMatches": "No matches",
+  "diveCenters_search_noMatchesHint": "Add a town, or try a shorter name.",
+  "diveCenters_search_failed": "Couldn't reach OpenStreetMap",
+  "diveCenters_search_filled": "{count, plural, =1{1 detail filled in} other{{count} details filled in}}",
+  "diveCenters_search_nothingToFill": "Nothing new to fill in",
+  "diveCenters_search_undo": "Undo",
+  "@diveCenters_search_filled": {
+    "description": "Message after a match from OpenStreetMap filled fields of the dive center form",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveCenters_label_alreadyImported": "Already Imported",
   "diveCenters_label_diveCount": "{count, plural, =1{1 dive} other{{count} dives}}",
   "diveCenters_label_email": "Email",

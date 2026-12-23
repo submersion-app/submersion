@@ -7375,6 +7375,50 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'חפש מרכזי צלילה';
 
   @override
+  String get diveCenters_search_title => 'חיפוש פרטים';
+
+  @override
+  String get diveCenters_search_field => 'שם ועיר';
+
+  @override
+  String get diveCenters_search_submit => 'חיפוש';
+
+  @override
+  String get diveCenters_search_searching => 'מתבצע חיפוש ב-OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'עסקי צלילה';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'מקומות אחרים';
+
+  @override
+  String get diveCenters_search_noMatches => 'לא נמצאו התאמות';
+
+  @override
+  String get diveCenters_search_noMatchesHint => 'הוסף עיר או נסה שם קצר יותר.';
+
+  @override
+  String get diveCenters_search_failed => 'לא ניתן להתחבר ל-OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פרטים מולאו',
+      one: 'פרט אחד מולא',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'אין פרטים חדשים למילוי';
+
+  @override
+  String get diveCenters_search_undo => 'בטל';
+
+  @override
   String get diveCenters_label_alreadyImported => 'כבר יובא';
 
   @override

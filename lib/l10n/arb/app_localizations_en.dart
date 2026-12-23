@@ -7428,6 +7428,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_import_searchTitle => 'Search Dive Centers';
 
   @override
+  String get diveCenters_search_title => 'Search for details';
+
+  @override
+  String get diveCenters_search_field => 'Name and town';
+
+  @override
+  String get diveCenters_search_submit => 'Search';
+
+  @override
+  String get diveCenters_search_searching => 'Searching OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'Dive businesses';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'Other places';
+
+  @override
+  String get diveCenters_search_noMatches => 'No matches';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'Add a town, or try a shorter name.';
+
+  @override
+  String get diveCenters_search_failed => 'Couldn\'t reach OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count details filled in',
+      one: '1 detail filled in',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'Nothing new to fill in';
+
+  @override
+  String get diveCenters_search_undo => 'Undo';
+
+  @override
   String get diveCenters_label_alreadyImported => 'Already Imported';
 
   @override
