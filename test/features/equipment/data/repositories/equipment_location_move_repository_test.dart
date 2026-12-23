@@ -71,6 +71,48 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
+  group('rental gear (issue #5838)', () {
+    Future<void> setStatus(String id, String status) =>
+        (db.update(db.equipment)..where((t) => t.id.equals(id))).write(
+          EquipmentCompanion(status: Value(status)),
+        );
+
+    test('reads as nowhere while it is a rental, and its history comes '
+        'back with it', () async {
+      await moves.recordMoves(
+        equipmentIds: ['reg'],
+        locationId: 'garage',
+        movedAt: DateTime(2026, 1, 1),
+      );
+      expect((await moves.getCurrentLocationIds())['reg'], 'garage');
+
+      await setStatus('reg', 'rental');
+      expect((await moves.getCurrentLocationIds()).containsKey('reg'), isFalse);
+      expect(
+        await db.select(db.equipmentLocationMoves).get(),
+        hasLength(1),
+        reason: 'nothing is deleted when an item becomes a rental',
+      );
+
+      await setStatus('reg', 'active');
+      expect((await moves.getCurrentLocationIds())['reg'], 'garage');
+    });
+
+    test('is never moved, whoever asks', () async {
+      await item('hire', status: 'rental');
+
+      final written = await moves.recordMoves(
+        equipmentIds: ['reg', 'hire'],
+        locationId: 'garage',
+        movedAt: DateTime(2026, 1, 1),
+      );
+
+      expect(written.map((m) => m.equipmentId), ['reg']);
+      final rows = await db.select(db.equipmentLocationMoves).get();
+      expect(rows.map((r) => r.equipmentId), ['reg']);
+    });
+  });
+
   test('the newest move is the current location; an older backdated move '
       'does not win', () async {
     await moves.recordMoves(

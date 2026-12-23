@@ -88,6 +88,12 @@ Future<int?> showMoveEquipmentFlow(
   WidgetRef ref, {
   required List<EquipmentItem> items,
 }) async {
+  // A rental is not tracked by place (issue #5838): a selection that holds
+  // some moves the rest, and the count says how many moved.
+  items = [
+    for (final item in items)
+      if (!item.isRental) item,
+  ];
   if (items.isEmpty) return null;
   final draft = await showMoveEquipmentSheet(
     context,
