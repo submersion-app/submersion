@@ -95,6 +95,35 @@ void main() {
       }
     });
 
+    test('a merge two lost tracks are rejected from ends both tracks', () {
+      // Two divers 0.15 wide at 0.20 and 0.40 go out of sight for longer
+      // than the live gap, come back merged at 0.30, then one shows at
+      // 0.48: either diver could have swum there, so no track runs
+      // through the merge.
+      IdentificationBox narrow(double x) =>
+          IdentificationBox(x: x, y: 0.3, width: 0.15, height: 0.4);
+      final frames = [
+        for (var k = 0; k < 3; k++)
+          _frame(k * 250, [narrow(0.20), narrow(0.40)]),
+        for (var k = 3; k < 6; k++) _frame(k * 250, []),
+        _frame(1500, [narrow(0.30)]),
+        for (var k = 7; k < 10; k++) _frame(k * 250, []),
+        for (var k = 10; k < 14; k++) _frame(k * 250, [narrow(0.48)]),
+      ];
+      final tracks = _all(
+        VideoTracker(unsureMargin: diverUnsureMargin),
+        frames,
+      );
+
+      for (final t in tracks) {
+        expect(
+          t.startMs < 1500 && t.endMs > 1500,
+          isFalse,
+          reason: 'a track from ${t.startMs} to ${t.endMs}',
+        );
+      }
+    });
+
     test('fish tracking is unchanged', () {
       List<List<int>> spans(VideoTracker tracker) => [
         for (final t in _all(tracker, _crossing())) [t.startMs, t.endMs],

@@ -198,6 +198,7 @@ extension _VideoScanning on MediaIdentificationService {
       carry: carry,
       divers: divers,
       fishWanted: fishWanted,
+      onPeopleOff: _notePeopleOff,
       playhead: () => _playheads[job.item.id],
       onFollowed: (sequence) => _followedPlayheads[job.item.id] = sequence,
       firstChunkMs: _firstVideoChunkMs,

@@ -94,6 +94,7 @@ class VideoIdentificationScan {
     void Function()? onProgress,
     VideoDiverTracking? divers,
     bool fishWanted = true,
+    void Function(String failure)? onPeopleOff,
     this.chunkMs = 10000,
     this.firstChunkMs = 2000,
     this.sampleIntervalMs = videoSampleIntervalMs,
@@ -117,6 +118,7 @@ class VideoIdentificationScan {
        _onProgress = onProgress,
        _divers = divers,
        _fishWanted = fishWanted,
+       _onPeopleOff = onPeopleOff,
        _generation = generation ?? databaseGeneration(),
        _scanned = resumeFrom?.scanned ?? const ScannedRanges(),
        _durationMs = resumeFrom?.videoDurationMs,
@@ -233,6 +235,10 @@ class VideoIdentificationScan {
   /// The people detector failed: divers are no longer looked for in this
   /// scan, which goes on for the fish.
   var _peopleOff = false;
+
+  /// Told why the people detector failed, once, so the service stops
+  /// offering and starting diver scans until the models load again.
+  final void Function(String failure)? _onPeopleOff;
 
   /// Which detectors the last chunk ran: a chunk running others starts a
   /// run of its own, so each kind's tracks are taken up where they stopped.
@@ -463,9 +469,10 @@ class VideoIdentificationScan {
     if (divers == null) return true;
     // A failure, or frames the people detector did not look at: nothing
     // is stored as checked, and divers are no longer looked for here.
-    if (detections.peopleFailure != null ||
-        detections.frames.any((f) => f.people == null)) {
+    final failure = detections.peopleFailure;
+    if (failure != null || detections.frames.any((f) => f.people == null)) {
       _peopleOff = true;
+      if (failure != null) _onPeopleOff?.call(failure);
       return true;
     }
     if (_databaseGeneration() != _generation) return false;

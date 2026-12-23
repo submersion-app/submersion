@@ -117,6 +117,7 @@ void main() {
     MediaIdentificationRun? resumeFrom,
     bool withDivers = true,
     bool fishWanted = true,
+    void Function(String failure)? onPeopleOff,
   }) async => VideoIdentificationScan(
     engine: engine,
     pack: fixturePack(),
@@ -135,6 +136,7 @@ void main() {
     playhead: () => report,
     divers: withDivers ? await tracking() : null,
     fishWanted: fishWanted,
+    onPeopleOff: onPeopleOff,
   );
 
   Future<void> runAll(VideoIdentificationScan s) async {
@@ -206,6 +208,24 @@ void main() {
     expect((await identifications.runFor('v1'))!.scanComplete, isTrue);
     expect(await divers.checkFor('v1'), isNull);
     expect(await divers.tracksFor('v1'), isEmpty);
+  });
+
+  test('a people failure is passed on once, for the service', () async {
+    engine.videoPeopleFailure = 'the people model stopped';
+    engine.videoFrames = _seen(1000, 4000);
+    final failures = <String>[];
+    await runAll(await scan(onPeopleOff: failures.add));
+
+    expect(failures, ['the people model stopped']);
+  });
+
+  test('frames the people detector skipped report no failure', () async {
+    engine.videoPeopleMissing = true;
+    engine.videoFrames = _seen(1000, 4000);
+    final failures = <String>[];
+    await runAll(await scan(onPeopleOff: failures.add));
+
+    expect(failures, isEmpty);
   });
 
   test('diver tracks continue across a chunk seam', () async {

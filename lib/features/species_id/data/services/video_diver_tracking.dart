@@ -83,6 +83,8 @@ class VideoDiverTracking {
     _deletes.clear();
     for (final track in _stored.values) {
       final end = track.endMs;
+      // Ended at a crossing: whichever diver comes next may be the other.
+      if (track.endedInDoubt) continue;
       if (track.path.isEmpty || end > startMs) continue;
       if (!_scanned.coversRange(end, startMs)) continue;
       final missed = ((startMs - end) / sampleIntervalMs).round() - 1;
@@ -128,7 +130,9 @@ class VideoDiverTracking {
   /// handed over only where neither end has another candidate. Where
   /// another track or stored track could as well (within
   /// [diverUnsureMargin]) they stay apart, so no name crosses to another
-  /// diver.
+  /// diver. A stored track is a candidate only where the video from the
+  /// seam to its start was scanned: a diver may have come into view in
+  /// video never looked at.
   List<TrackedAnimal> _joinSeam(int seamMs) {
     final open = _tracker.closeAll();
     final lostGapMs = (_tracker.maxLostSamples + 1) * sampleIntervalMs;
@@ -136,7 +140,8 @@ class VideoDiverTracking {
       for (final t in _stored.values)
         if (t.startMs >= seamMs &&
             t.path.isNotEmpty &&
-            t.startMs - seamMs <= lostGapMs)
+            t.startMs - seamMs <= lostGapMs &&
+            _scanned.coversRange(seamMs, t.startMs))
           t,
     ];
     int gap(int o, int l) => later[l].startMs - open[o].points.last.ms;
@@ -175,6 +180,7 @@ class VideoDiverTracking {
         [...earlier.points, ..._points(stored)],
         storedId: stored.id,
         pending: true,
+        endedInDoubt: stored.endedInDoubt,
       );
       final away = earlier.storedId;
       if (away != null && away != stored.id) _deletes.add(away);
@@ -216,6 +222,7 @@ class VideoDiverTracking {
           endMs: t.endMs,
           score: t.points.map((p) => p.detection.score).reduce(math.max),
           path: t.samples,
+          endedInDoubt: t.endedInDoubt,
         ),
     ];
     await _repository.storeChunk(

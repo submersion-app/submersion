@@ -13,6 +13,7 @@ class DiverTrack extends Equatable {
     required this.endMs,
     required this.score,
     required this.path,
+    this.endedInDoubt = false,
   });
 
   final String id;
@@ -26,6 +27,11 @@ class DiverTrack extends Equatable {
   /// The diver's box at each sampled frame, oldest first.
   final List<TrackSample> path;
 
+  /// The tracker ended it where it could not tell which diver went on (a
+  /// crossing or a merge): a later run never takes it up again, so no name
+  /// or dismissal is carried past that moment to another diver.
+  final bool endedInDoubt;
+
   DiverTrack copyWith({
     String? id,
     String? mediaId,
@@ -33,6 +39,7 @@ class DiverTrack extends Equatable {
     int? endMs,
     double? score,
     List<TrackSample>? path,
+    bool? endedInDoubt,
   }) => DiverTrack(
     id: id ?? this.id,
     mediaId: mediaId ?? this.mediaId,
@@ -40,8 +47,17 @@ class DiverTrack extends Equatable {
     endMs: endMs ?? this.endMs,
     score: score ?? this.score,
     path: path ?? this.path,
+    endedInDoubt: endedInDoubt ?? this.endedInDoubt,
   );
 
   @override
-  List<Object?> get props => [id, mediaId, startMs, endMs, score, path];
+  List<Object?> get props => [
+    id,
+    mediaId,
+    startMs,
+    endMs,
+    score,
+    path,
+    endedInDoubt,
+  ];
 }

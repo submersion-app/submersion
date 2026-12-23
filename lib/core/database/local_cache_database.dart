@@ -783,6 +783,7 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       await customStatement(kCreateDiverVideoChecksSql);
       await customStatement(kCreateDiverTracksSql);
       await customStatement(kCreateDiverTracksIndexSql);
+      await _addMissingColumns('diver_tracks', kDiverTracksLaterColumns);
       // v24 mirror, for a database a colliding branch stamped at v24 first.
       await addSiteCataloguePositionFrom(this);
     },

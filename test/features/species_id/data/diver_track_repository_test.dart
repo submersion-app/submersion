@@ -76,6 +76,23 @@ void main() {
       }
     });
 
+    test('a track ended in doubt reads back as ended in doubt', () async {
+      await repository.storeChunk(
+        _check('v1'),
+        upsert: [
+          _track('a'),
+          _track('b', startMs: 3000).copyWith(endedInDoubt: true),
+        ],
+        deleteIds: const [],
+      );
+
+      final tracks = await repository.tracksFor('v1');
+      expect(tracks.map((t) => (t.id, t.endedInDoubt)), [
+        ('a', false),
+        ('b', true),
+      ]);
+    });
+
     test('storeChunk replaces and deletes by id', () async {
       await repository.storeChunk(
         _check('v1', scannedTo: 5000),

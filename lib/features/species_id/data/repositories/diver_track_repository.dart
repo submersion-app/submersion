@@ -81,6 +81,7 @@ class DiverTrackRepository {
           endMs: row.endMs,
           score: row.score,
           path: decodeTrackPath(row.startMs, row.trackPath),
+          endedInDoubt: row.endedInDoubt,
         ),
     ];
   }
@@ -126,6 +127,7 @@ class DiverTrackRepository {
             endMs: track.endMs,
             score: track.score,
             trackPath: encodeTrackPath(track.startMs, track.path),
+            endedInDoubt: Value(track.endedInDoubt),
           ),
           mode: InsertMode.insertOrReplace,
         );

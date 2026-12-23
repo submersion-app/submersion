@@ -125,6 +125,11 @@ class DiverTracks extends Table {
   RealColumn get score => real()();
   BlobColumn get trackPath => blob()();
 
+  /// Ended where the tracker could not tell which diver went on: never
+  /// taken up again by a later run. Added within v31 before it shipped;
+  /// the open backstop adds it to a dev database stamped without it.
+  BoolColumn get endedInDoubt => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -152,9 +157,18 @@ const String kCreateDiverTracksSql = '''
     end_ms INTEGER NOT NULL,
     score REAL NOT NULL,
     track_path BLOB NOT NULL,
+    ended_in_doubt INTEGER NOT NULL DEFAULT 0
+      CHECK (ended_in_doubt IN (0, 1)),
     PRIMARY KEY (id)
   )
 ''';
+
+/// [DiverTracks.endedInDoubt] for a table made before it, by the open
+/// backstop's column check.
+const Map<String, String> kDiverTracksLaterColumns = {
+  'ended_in_doubt':
+      'INTEGER NOT NULL DEFAULT 0 CHECK (ended_in_doubt IN (0, 1))',
+};
 
 /// The tracks are read and removed by video; run on every open.
 const String kCreateDiverTracksIndexSql =

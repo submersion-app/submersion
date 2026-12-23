@@ -43,6 +43,7 @@ void main() {
       'end_ms',
       'score',
       'track_path',
+      'ended_in_doubt',
     ]);
   });
 
@@ -52,6 +53,38 @@ void main() {
 
     expect(await db.select(db.diverVideoChecks).get(), isEmpty);
     expect(await db.select(db.diverTracks).get(), isEmpty);
+  });
+
+  test('a version 31 database made before tracks kept their doubt gains '
+      'the column', () async {
+    // A dev build of the diver tracks stamped v31 with the table as it was
+    // first written, without ended_in_doubt.
+    final db = LocalCacheDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute('''
+            CREATE TABLE diver_tracks (
+              id TEXT NOT NULL,
+              media_id TEXT NOT NULL,
+              start_ms INTEGER NOT NULL,
+              end_ms INTEGER NOT NULL,
+              score REAL NOT NULL,
+              track_path BLOB NOT NULL,
+              PRIMARY KEY (id)
+            )
+          ''');
+          raw.execute(
+            "INSERT INTO diver_tracks VALUES ('a', 'v1', 0, 500, 0.8, x'00')",
+          );
+          raw.execute('PRAGMA user_version = 31');
+        },
+      ),
+    );
+    addTearDown(db.close);
+
+    expect(await _columns(db, 'diver_tracks'), contains('ended_in_doubt'));
+    final rows = await db.select(db.diverTracks).get();
+    expect(rows.single.endedInDoubt, isFalse);
   });
 
   test('the tracks are indexed by video, fresh or upgraded', () async {

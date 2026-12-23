@@ -160,6 +160,22 @@ void main() {
     expect(scanning, tagReads);
   });
 
+  test(
+    'a video whose diver model fails stops diver scans of the next',
+    () async {
+      engine.videoPeopleFailure = 'the people model stopped';
+      await service.request(video());
+      expect(engine.videoCalls.any((c) => c.people), isTrue);
+      engine.videoCalls.clear();
+
+      await service.request(video('v2'));
+
+      expect(engine.videoCalls, isNotEmpty);
+      expect(engine.videoCalls.every((c) => !c.people), isTrue);
+      expect(await tracks.checkFor('v2'), isNull);
+    },
+  );
+
   test('a fresh video finds its fish and divers in one pass', () async {
     engine.videoPeople = _diver(2000, 6000);
 
