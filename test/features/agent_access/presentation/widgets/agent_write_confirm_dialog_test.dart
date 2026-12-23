@@ -525,6 +525,43 @@ void main() {
     await _close(tester);
   });
 
+  // Issue #5778: a site's own dive types are a field holding ids.
+  testWidgets('a list of references shows names, not ids', (tester) async {
+    await _pump(tester);
+    unawaited(
+      _confirmer().confirm(
+        _request(
+          items: const [
+            PlanItem(
+              operation: 0,
+              kind: ChangeKind.update,
+              entity: 'sites',
+              id: 's1',
+              diverId: 'diver-a',
+              title: 'Blue Hole',
+              fields: {
+                'dive_type_ids': FieldChange(
+                  ['type-1'],
+                  ['type-1', 'type-2', 'type-gone'],
+                ),
+              },
+              names: {'type-1': 'Wreck', 'type-2': 'Night muck'},
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(AgentWriteConfirmDialog.detailsKey));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Wreck \u2192 Wreck, Night muck, type-gone'),
+      findsOneWidget,
+    );
+    await _close(tester);
+  });
+
   testWidgets('no navigator answers false', (tester) async {
     await _pump(tester);
 

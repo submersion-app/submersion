@@ -26,4 +26,33 @@ void main() {
   test('a dive number reads as the number', () {
     expect(agentValueText(l, feet, 'dive_number', 20), '20');
   });
+
+  // Issue #5778: a cleared list, and an altitude, which has a unit of its own.
+  test('an empty list reads as none', () {
+    expect(
+      agentValueText(l, feet, 'entry_methods', const <String>[]),
+      l.settings_agentAccess_confirm_none,
+    );
+  });
+
+  test('an altitude reads in the altitude unit, not the depth unit', () {
+    const depthOnly = UnitFormatter(
+      AppSettings(depthUnit: DepthUnit.feet, altitudeUnit: AltitudeUnit.meters),
+    );
+    const altitudeOnly = UnitFormatter(
+      AppSettings(depthUnit: DepthUnit.meters, altitudeUnit: AltitudeUnit.feet),
+    );
+    expect(
+      agentValueText(l, depthOnly, 'altitude_m', 1200.0),
+      depthOnly.formatAltitude(1200),
+    );
+    expect(
+      agentValueText(l, altitudeOnly, 'altitude_m', 1200.0),
+      altitudeOnly.formatAltitude(1200),
+    );
+    expect(
+      depthOnly.formatAltitude(1200),
+      isNot(altitudeOnly.formatAltitude(1200)),
+    );
+  });
 }

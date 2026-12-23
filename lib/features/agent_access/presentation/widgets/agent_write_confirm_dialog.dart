@@ -296,11 +296,14 @@ class _PlanItemRow extends StatelessWidget {
     final newPressure = pressureChange == null
         ? storedPressure
         : pressureChange.newValue as num?;
-    // A reference reads by the name of what it points at.
-    String shown(String key, Object? value, num? pressure) =>
-        value is String && item.names.containsKey(value)
-        ? named(value)
-        : agentValueText(l, units, key, value, workingPressureBar: pressure);
+    // A reference reads by the name of what it points at, and so does each
+    // one in a list of them.
+    String shown(String key, Object? value, num? pressure) => switch (value) {
+      final String id when item.names.containsKey(id) => named(id),
+      final List<Object?> ids when ids.any(item.names.containsKey) =>
+        ids.map((id) => shown(key, id, pressure)).join(', '),
+      _ => agentValueText(l, units, key, value, workingPressureBar: pressure),
+    };
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(
@@ -384,7 +387,9 @@ String agentValueText(
   Object? value, {
   num? workingPressureBar,
 }) {
-  if (value == null) return l.settings_agentAccess_confirm_none;
+  if (value == null || value is List && value.isEmpty) {
+    return l.settings_agentAccess_confirm_none;
+  }
   // A list written whole, such as a preset's entries: each item reads as it
   // would alone, and each value of an object by its own key.
   if (value is List) {
@@ -412,6 +417,8 @@ String agentValueText(
   if (key.endsWith('_s') && value is int) return formatMinutesSeconds(value);
   if (value is num) {
     final number = value.toDouble();
+    // Ahead of the other metres: an altitude has a unit of its own.
+    if (key == 'altitude_m') return units.formatAltitude(number);
     if (key.endsWith('_m')) return units.formatDepth(number);
     if (key.endsWith('_c')) return units.formatTemperature(number);
     if (key.endsWith('_bar')) return units.formatPressure(number);
