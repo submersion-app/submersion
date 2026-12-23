@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
@@ -275,6 +276,26 @@ void main() {
     expect(find.byKey(const ValueKey('catalogueSourceLink')), findsNothing);
     // The licence itself is still a link.
     expect(find.byKey(const ValueKey('catalogueLicenceLink')), findsOneWidget);
+  });
+
+  testWidgets('a diver who hid Weather on site pages does not get it here', (
+    tester,
+  ) async {
+    await pumpCataloguePage(
+      tester,
+      id: saltPier.id,
+      settings: AppSettings(
+        siteDetailSections: [
+          for (final section in SiteDetailSectionConfig.defaultSections)
+            section.id == SiteDetailSectionId.weather
+                ? section.copyWith(visible: false)
+                : section,
+        ],
+      ),
+    );
+
+    expect(find.byType(SiteWeatherSection), findsNothing);
+    expect(find.byType(ReefSection), findsOneWidget);
   });
 
   testWidgets('a record without coordinates shows its header and source '

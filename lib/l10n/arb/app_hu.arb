@@ -21233,6 +21233,8 @@
   "siteWeather_waves": "Hullámok {height}",
   "siteWeather_wavesPeriod": "Hullámok {height}, {seconds} s",
   "siteWeather_seaTemp": "Tenger {temperature}",
+  "siteWeather_high": "Legmagasabb {temperature}",
+  "siteWeather_low": "Legalacsonyabb {temperature}",
   "siteWeather_rainChance": "Eső {percent}%",
   "siteWeather_morning": "Reggel",
   "siteWeather_midday": "Délben",

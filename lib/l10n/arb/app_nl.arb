@@ -21233,6 +21233,8 @@
   "siteWeather_waves": "Golven {height}",
   "siteWeather_wavesPeriod": "Golven {height}, {seconds} s",
   "siteWeather_seaTemp": "Zee {temperature}",
+  "siteWeather_high": "Maximum {temperature}",
+  "siteWeather_low": "Minimum {temperature}",
   "siteWeather_rainChance": "Regen {percent}%",
   "siteWeather_morning": "Ochtend",
   "siteWeather_midday": "Middag",

@@ -71005,6 +71005,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String siteWeather_high(String temperature) {
+    return '最高 $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return '最低 $temperature';
+  }
+
+  @override
   String siteWeather_rainChance(String percent) {
     return '降水確率 $percent%';
   }

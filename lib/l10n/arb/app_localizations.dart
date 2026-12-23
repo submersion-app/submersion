@@ -115013,6 +115013,18 @@ abstract class AppLocalizations {
   /// **'Sea {temperature}'**
   String siteWeather_seaTemp(String temperature);
 
+  /// A day's highest air temperature with its unit, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'High {temperature}'**
+  String siteWeather_high(String temperature);
+
+  /// A day's lowest air temperature with its unit, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'Low {temperature}'**
+  String siteWeather_low(String temperature);
+
   /// Chance of rain
   ///
   /// In en, this message translates to:

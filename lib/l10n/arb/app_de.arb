@@ -21358,6 +21358,8 @@
   "siteWeather_waves": "Wellen {height}",
   "siteWeather_wavesPeriod": "Wellen {height}, {seconds} s",
   "siteWeather_seaTemp": "Meer {temperature}",
+  "siteWeather_high": "Höchstwert {temperature}",
+  "siteWeather_low": "Tiefstwert {temperature}",
   "siteWeather_rainChance": "Regen {percent} %",
   "siteWeather_morning": "Morgens",
   "siteWeather_midday": "Mittags",

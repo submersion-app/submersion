@@ -107,6 +107,21 @@ void main() {
       expect(series.hours, isEmpty);
     });
 
+    test('an answer that lacks a value asked for gives null', () {
+      const columns = ['wave_height', 'wave_period', 'sea_surface_temperature'];
+      for (final missing in columns) {
+        final body = jsonDecode(seaBody([0.7, 0.8], [27, 27])) as Map;
+        (body['hourly'] as Map).remove(missing);
+        expect(parseSeaSeries(jsonEncode(body)), isNull, reason: missing);
+      }
+      expect(
+        parseSeaSeries(
+          '{"utc_offset_seconds":0,"hourly":{"time":["2026-12-21T17:00"]}}',
+        ),
+        isNull,
+      );
+    });
+
     test('an HTML page and an error body each give null', () {
       expect(parseSeaSeries('<html></html>'), isNull);
       expect(parseSeaSeries('{"error":true}'), isNull);

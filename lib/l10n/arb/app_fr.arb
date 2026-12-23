@@ -21233,6 +21233,8 @@
   "siteWeather_waves": "Vagues {height}",
   "siteWeather_wavesPeriod": "Vagues {height}, {seconds} s",
   "siteWeather_seaTemp": "Mer {temperature}",
+  "siteWeather_high": "Maximale {temperature}",
+  "siteWeather_low": "Minimale {temperature}",
   "siteWeather_rainChance": "Pluie {percent} %",
   "siteWeather_morning": "Matin",
   "siteWeather_midday": "Midi",

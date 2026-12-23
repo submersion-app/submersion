@@ -80,7 +80,8 @@ Waves are an offshore estimate. Weather data by Open-Meteo.com
 - **Site Details:** a new `weather` section, placed just before Tide in the
   default order. It is on by default, including for divers with a saved order,
   and can be hidden, moved and folded like any other card.
-- **Built-in catalogue sites:** before Tides.
+- **Built-in catalogue sites:** before Tides, unless the diver has hidden the
+  card on their own sites.
 - A site without coordinates has no weather card.
 
 Opening a site with the card showing contacts Open-Meteo, as the Ecosystem card

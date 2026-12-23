@@ -43003,6 +43003,24 @@
       }
     }
   },
+  "siteWeather_high": "High {temperature}",
+  "@siteWeather_high": {
+    "description": "A day's highest air temperature with its unit, read by a screen reader",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_low": "Low {temperature}",
+  "@siteWeather_low": {
+    "description": "A day's lowest air temperature with its unit, read by a screen reader",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
   "siteWeather_rainChance": "Rain {percent}%",
   "@siteWeather_rainChance": {
     "description": "Chance of rain",

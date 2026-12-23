@@ -24,10 +24,13 @@ ForecastSeries<WeatherHour>? parseWeatherSeries(String body) {
   return series == null || series.hours.isEmpty ? null : series;
 }
 
-/// Reads an Open-Meteo marine response, or null when [body] is not one.
+/// Reads an Open-Meteo marine response, or null when [body] is not one that
+/// carries every value asked for.
 ///
 /// A point inland is answered with nulls throughout. That is a real answer,
-/// so it reads as a series with no hours.
+/// so it reads as a series with no hours. One that lacks a value altogether is
+/// not: taken as real, it would replace a good forecast with an empty one, and
+/// waves without a temperature mean a great lake.
 ForecastSeries<SeaHour>? parseSeaSeries(String body) => _parse(
   body,
   (time, column) => SeaHour(
@@ -37,15 +40,18 @@ ForecastSeries<SeaHour>? parseSeaSeries(String body) => _parse(
     waterTemp: column('sea_surface_temperature'),
   ),
   (hour) => hour.isEmpty,
+  required: const ['wave_height', 'wave_period', 'sea_surface_temperature'],
 );
 
 /// The response keeps one array per value, lined up with `time` by index, so
-/// a missing value has to stay in its place rather than be skipped.
+/// a missing value has to stay in its place rather than be skipped. Without an
+/// array for each of [required] it is no answer.
 ForecastSeries<T>? _parse<T>(
   String body,
   T Function(DateTime time, double? Function(String name) column) build,
-  bool Function(T hour) isEmpty,
-) {
+  bool Function(T hour) isEmpty, {
+  List<String> required = const [],
+}) {
   final Object? root;
   try {
     root = jsonDecode(body);
@@ -58,6 +64,7 @@ ForecastSeries<T>? _parse<T>(
   if (offset is! num || hourly is! Map) return null;
   final times = hourly['time'];
   if (times is! List) return null;
+  if (required.any((name) => hourly[name] is! List)) return null;
 
   final hours = <T>[];
   for (final (index, label) in times.indexed) {

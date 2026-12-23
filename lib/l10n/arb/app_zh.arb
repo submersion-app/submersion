@@ -21233,6 +21233,8 @@
   "siteWeather_waves": "浪高 {height}",
   "siteWeather_wavesPeriod": "浪高 {height}，{seconds} 秒",
   "siteWeather_seaTemp": "海温 {temperature}",
+  "siteWeather_high": "最高 {temperature}",
+  "siteWeather_low": "最低 {temperature}",
   "siteWeather_rainChance": "降雨 {percent}%",
   "siteWeather_morning": "上午",
   "siteWeather_midday": "中午",

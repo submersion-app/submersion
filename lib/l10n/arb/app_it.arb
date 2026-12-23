@@ -21233,6 +21233,8 @@
   "siteWeather_waves": "Onde {height}",
   "siteWeather_wavesPeriod": "Onde {height}, {seconds} s",
   "siteWeather_seaTemp": "Mare {temperature}",
+  "siteWeather_high": "Massima {temperature}",
+  "siteWeather_low": "Minima {temperature}",
   "siteWeather_rainChance": "Pioggia {percent}%",
   "siteWeather_morning": "Mattina",
   "siteWeather_midday": "Mezzogiorno",

@@ -30,6 +30,8 @@ String _sea(double? height) => jsonEncode({
   'hourly': {
     'time': ['2026-12-21T12:00'],
     'wave_height': [height],
+    'wave_period': [null],
+    'sea_surface_temperature': [null],
   },
 });
 
@@ -349,6 +351,19 @@ void main() {
       expect(temp(later.last), 30);
       expect(later.last.weatherFailed, isTrue);
     });
+  });
+
+  test('a sea answer without its values keeps the last good one', () async {
+    await save(ForecastSource.sea, _sea(1.1), age: const Duration(hours: 5));
+    hosts.sea = () async => http.Response(
+      '{"utc_offset_seconds":0,"hourly":{"time":["2026-12-21T12:00"]}}',
+      200,
+    );
+
+    final last = (await watch()).last;
+
+    expect(last.sea?.series.hours.single.waveHeight, 1.1);
+    expect(last.seaFailed, isTrue);
   });
 
   test('an unreadable saved row is fetched again', () async {

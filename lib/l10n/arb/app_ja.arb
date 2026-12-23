@@ -21232,6 +21232,8 @@
   "siteWeather_waves": "波 {height}",
   "siteWeather_wavesPeriod": "波 {height}、{seconds}秒",
   "siteWeather_seaTemp": "海水温 {temperature}",
+  "siteWeather_high": "最高 {temperature}",
+  "siteWeather_low": "最低 {temperature}",
   "siteWeather_rainChance": "降水確率 {percent}%",
   "siteWeather_morning": "朝",
   "siteWeather_midday": "昼",

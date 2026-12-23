@@ -73652,6 +73652,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String siteWeather_high(String temperature) {
+    return 'Legmagasabb $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Legalacsonyabb $temperature';
+  }
+
+  @override
   String siteWeather_rainChance(String percent) {
     return 'Eső $percent%';
   }

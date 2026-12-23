@@ -8,13 +8,18 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/data/repositories/site_forecast_repository.dart';
 import 'package:submersion/features/weather/domain/entities/forecast_series.dart';
+import 'package:submersion/features/weather/domain/entities/site_forecast.dart';
 import 'package:submersion/features/weather/presentation/providers/site_forecast_providers.dart';
+import 'package:submersion/features/weather/presentation/widgets/site_weather/forecast_day_strip.dart';
+import 'package:submersion/features/weather/presentation/widgets/site_weather/forecast_text.dart';
 import 'package:submersion/features/weather/presentation/widgets/site_weather/site_weather_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/recording_url_launcher.dart';
@@ -201,7 +206,8 @@ void main() {
     for (final part in [
       'Tuesday',
       'Clear sky',
-      '26°C',
+      'High 26°C',
+      'Low 26°C',
       'Wind 11 km/h',
       'Waves 0.6m',
     ]) {
@@ -209,6 +215,40 @@ void main() {
     }
     handle.dispose();
   });
+
+  for (final (high, low, spoken) in [
+    (27.0, null, 'Tuesday, High 27°C'),
+    (null, 24.0, 'Tuesday, Low 24°C'),
+  ]) {
+    testWidgets('a lone temperature is read as "$spoken"', (tester) async {
+      final handle = tester.ensureSemantics();
+      final day = ForecastDay(
+        date: DateTime.utc(2026, 12, 22),
+        parts: const [],
+        high: high,
+        low: low,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ForecastDayStrip(
+              forecast: SiteForecast(siteNow: _now, days: [day]),
+              selected: day,
+              hasWaves: false,
+              text: ForecastText(
+                AppLocalizationsEn(),
+                const UnitFormatter(AppSettings()),
+              ),
+              onSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSemantics(tile(22)).label, spoken);
+      handle.dispose();
+    });
+  }
 
   testWidgets('the credit is tall enough to hit', (tester) async {
     await pump(tester, snapshot: _full());

@@ -168,8 +168,8 @@ class _DayTile extends StatelessWidget {
     if (isToday) _l10n.tides_label_today,
     DateFormat.EEEE(_l10n.localeName).format(day.date),
     wmoCodeLabel(_l10n, day.weatherCode),
-    text.temperature(day.high),
-    text.temperature(day.low),
+    text.high(day.high),
+    text.low(day.low),
     text.wind(day.windSpeed),
     text.waves(day.waveHeight),
   ].nonNulls.join(', ');

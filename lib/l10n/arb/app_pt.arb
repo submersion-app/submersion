@@ -21233,6 +21233,8 @@
   "siteWeather_waves": "Ondas {height}",
   "siteWeather_wavesPeriod": "Ondas {height}, {seconds} s",
   "siteWeather_seaTemp": "Mar {temperature}",
+  "siteWeather_high": "Máxima {temperature}",
+  "siteWeather_low": "Mínima {temperature}",
   "siteWeather_rainChance": "Chuva {percent}%",
   "siteWeather_morning": "Manhã",
   "siteWeather_midday": "Meio-dia",

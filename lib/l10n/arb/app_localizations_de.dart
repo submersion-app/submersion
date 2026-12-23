@@ -73948,6 +73948,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String siteWeather_high(String temperature) {
+    return 'Höchstwert $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Tiefstwert $temperature';
+  }
+
+  @override
   String siteWeather_rainChance(String percent) {
     return 'Regen $percent %';
   }

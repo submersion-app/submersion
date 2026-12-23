@@ -21,6 +21,16 @@ class ForecastText {
   String? temperature(double? celsius) =>
       celsius == null ? null : '${degrees(celsius)}${units.temperatureSymbol}';
 
+  String? high(double? celsius) => switch (temperature(celsius)) {
+    final figure? => l10n.siteWeather_high(figure),
+    null => null,
+  };
+
+  String? low(double? celsius) => switch (temperature(celsius)) {
+    final figure? => l10n.siteWeather_low(figure),
+    null => null,
+  };
+
   String? wind(double? speed, [double? direction]) {
     if (speed == null) return null;
     final figure = units.formatWindSpeed(speed);

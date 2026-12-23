@@ -21233,6 +21233,8 @@
   "siteWeather_waves": "גלים {height}",
   "siteWeather_wavesPeriod": "גלים {height}, {seconds} שנ'",
   "siteWeather_seaTemp": "ים {temperature}",
+  "siteWeather_high": "מקסימום {temperature}",
+  "siteWeather_low": "מינימום {temperature}",
   "siteWeather_rainChance": "גשם {percent}%",
   "siteWeather_morning": "בוקר",
   "siteWeather_midday": "צהריים",

@@ -21233,6 +21233,8 @@
   "siteWeather_waves": "الأمواج {height}",
   "siteWeather_wavesPeriod": "الأمواج {height}، {seconds} ث",
   "siteWeather_seaTemp": "البحر {temperature}",
+  "siteWeather_high": "العظمى {temperature}",
+  "siteWeather_low": "الصغرى {temperature}",
   "siteWeather_rainChance": "المطر {percent}%",
   "siteWeather_morning": "الصباح",
   "siteWeather_midday": "الظهيرة",
