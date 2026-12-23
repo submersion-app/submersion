@@ -1,0 +1,361 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
+import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
+import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
+import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_photo.dart';
+import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../support/media_widget_harness.dart';
+
+/// Answers only when told to, so a test can stop a photo mid-load.
+class _HeldResolver implements MediaSourceResolver {
+  Completer<MediaSourceData> full = Completer();
+  Completer<MediaSourceData> thumbnail = Completer();
+  int thumbnailCalls = 0;
+
+  @override
+  MediaSourceType get sourceType => MediaSourceType.localFile;
+  @override
+  bool canResolveOnThisDevice(MediaItem item) => true;
+  @override
+  Future<MediaSourceData> resolve(MediaItem item) => full.future;
+  @override
+  Future<MediaSourceData> resolveThumbnail(
+    MediaItem item, {
+    required Size target,
+  }) {
+    thumbnailCalls++;
+    return thumbnail.future;
+  }
+
+  @override
+  Future<VerifyResult> verify(MediaItem item) async => VerifyResult.available;
+}
+
+Uint8List _png(int width, int height) =>
+    Uint8List.fromList(img.encodePng(img.Image(width: width, height: height)));
+
+BytesData _bytes(int width, int height) =>
+    BytesData(bytes: _png(width, height));
+
+/// A photo in the full-size viewer shows its thumbnail while the full image
+/// loads (issue #3338).
+void main() {
+  late Directory dir;
+  late _HeldResolver resolver;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('viewer_photo_test');
+    resolver = _HeldResolver();
+  });
+
+  tearDown(() async {
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    await dir.delete(recursive: true);
+  });
+
+  File pngFile(String name, int width, int height) =>
+      File(p.join(dir.path, name))..writeAsBytesSync(_png(width, height));
+
+  Future<void> show(WidgetTester tester, Widget child) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...await getBaseOverrides(),
+          mediaSourceResolverRegistryProvider.overrideWithValue(
+            MediaSourceResolverRegistry({MediaSourceType.localFile: resolver}),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: child),
+        ),
+      ),
+    );
+  }
+
+  /// Lets answers land and images decode, which is real I/O.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 8; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 25)),
+      );
+      await tester.pump();
+    }
+  }
+
+  final standIn = find.byKey(const ValueKey('viewer_stand_in'));
+
+  Finder within(Finder of, Type type) =>
+      find.descendant(of: of, matching: find.byType(type));
+
+  /// The images drawn under [of], decoded ones only.
+  List<RawImage> drawnIn(WidgetTester tester, Finder of) => tester
+      .widgetList<RawImage>(within(of, RawImage))
+      .where((raw) => raw.image != null)
+      .toList();
+
+  double standInOpacity(WidgetTester tester) =>
+      tester.widget<Opacity>(within(standIn, Opacity).first).opacity;
+
+  final photo = find.byType(MediaViewerPhoto);
+
+  testWidgets('a thumbnail in memory shows on the first frame', (tester) async {
+    final item = testMediaItem();
+    resolver.thumbnail.complete(FileData(file: pngFile('t.png', 40, 30)));
+    await show(
+      tester,
+      Center(
+        child: SizedBox.square(
+          dimension: 100,
+          child: MediaItemView(
+            item: item,
+            thumbnail: true,
+            targetSize: const Size(200, 200),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(resolver.thumbnailCalls, 1);
+    await show(tester, const SizedBox.shrink());
+
+    await show(tester, MediaViewerPhoto(item: item));
+
+    expect(drawnIn(tester, standIn), hasLength(1));
+    await settle(tester);
+    expect(resolver.thumbnailCalls, 1, reason: 'memory had it');
+  });
+
+  testWidgets('with none in memory it asks for one, unseen until decoded', (
+    tester,
+  ) async {
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    await settle(tester);
+
+    expect(resolver.thumbnailCalls, 1);
+    expect(standInOpacity(tester), 0);
+
+    resolver.thumbnail.complete(_bytes(40, 30));
+    await settle(tester);
+
+    expect(drawnIn(tester, standIn), hasLength(1));
+    expect(standInOpacity(tester), 1);
+  });
+
+  testWidgets('the full image replaces the stand-in', (tester) async {
+    resolver.thumbnail.complete(_bytes(40, 30));
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    await settle(tester);
+    expect(standIn, findsOneWidget);
+
+    resolver.full.complete(_bytes(120, 90));
+    await settle(tester);
+
+    expect(standIn, findsNothing);
+    expect(drawnIn(tester, photo).single.image!.width, 120);
+  });
+
+  testWidgets('a full image already in memory asks for no thumbnail', (
+    tester,
+  ) async {
+    final item = testMediaItem();
+    resolver.full.complete(FileData(file: pngFile('f.png', 120, 90)));
+    await show(tester, MediaViewerPhoto(item: item));
+    await settle(tester);
+    expect(drawnIn(tester, photo), hasLength(1));
+    final before = resolver.thumbnailCalls;
+    await show(tester, const SizedBox.shrink());
+    resolver.full = Completer();
+
+    await show(tester, MediaViewerPhoto(item: item));
+    await settle(tester);
+
+    expect(drawnIn(tester, photo), hasLength(1));
+    expect(resolver.thumbnailCalls, before);
+  });
+
+  testWidgets('a thumbnail that cannot be had leaves the page black', (
+    tester,
+  ) async {
+    resolver.thumbnail.complete(
+      const UnavailableData(kind: UnavailableKind.notFound),
+    );
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    await settle(tester);
+
+    expect(standInOpacity(tester), 0);
+  });
+
+  testWidgets('a full image that cannot be had shows its message alone', (
+    tester,
+  ) async {
+    resolver.thumbnail.complete(_bytes(40, 30));
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    await settle(tester);
+
+    resolver.full.complete(
+      const UnavailableData(kind: UnavailableKind.notFound),
+    );
+    await settle(tester);
+
+    expect(standIn, findsNothing);
+    expect(find.byType(UnavailableMediaPlaceholder), findsOneWidget);
+  });
+
+  for (final (name, item) in [
+    ('an orphaned row', testMediaItem(isOrphaned: true)),
+    ('a video', testMediaItem(mediaType: MediaType.video)),
+    ('a document', testMediaItem(mediaType: MediaType.document)),
+  ]) {
+    testWidgets('$name gets no stand-in', (tester) async {
+      resolver.thumbnail.complete(_bytes(40, 30));
+      await show(tester, MediaViewerPhoto(item: item));
+      await settle(tester);
+
+      expect(standIn, findsNothing);
+      expect(resolver.thumbnailCalls, 0);
+    });
+  }
+
+  testWidgets('only the full image reports a size', (tester) async {
+    final sizes = <Size>[];
+    resolver.thumbnail.complete(_bytes(40, 30));
+    await show(
+      tester,
+      MediaViewerPhoto(item: testMediaItem(), onImageSize: sizes.add),
+    );
+    await settle(tester);
+    expect(drawnIn(tester, standIn), hasLength(1));
+    expect(sizes, isEmpty);
+
+    resolver.full.complete(_bytes(120, 90));
+    await settle(tester);
+
+    expect(sizes, [const Size(120, 90)]);
+  });
+
+  testWidgets('the stand-in fills the rectangle the full image will', (
+    tester,
+  ) async {
+    /// Where the one decoded image under [of] lands on screen.
+    Rect drawnRect(Finder of) {
+      final image = find.descendant(
+        of: of,
+        matching: find.byWidgetPredicate(
+          (w) => w is RawImage && w.image != null,
+        ),
+      );
+      final raw = tester.widget<RawImage>(image);
+      final pixels = Size(
+        raw.image!.width.toDouble(),
+        raw.image!.height.toDouble(),
+      );
+      final box = tester.getRect(image);
+      final fitted = applyBoxFit(raw.fit!, pixels, box.size);
+      return Alignment.center.inscribe(fitted.destination, box);
+    }
+
+    resolver.thumbnail.complete(_bytes(30, 90));
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    await settle(tester);
+    final thumbnail = drawnRect(standIn);
+
+    resolver.full.complete(_bytes(300, 900));
+    await settle(tester);
+
+    expect(drawnRect(photo), thumbnail);
+    expect(thumbnail.height, 600);
+  });
+
+  testWidgets('another photo on the same page starts afresh', (tester) async {
+    resolver.thumbnail.complete(_bytes(40, 30));
+    await show(tester, MediaViewerPhoto(item: testMediaItem(id: 'a')));
+    await settle(tester);
+    expect(drawnIn(tester, photo), hasLength(1));
+
+    resolver.thumbnail = Completer();
+    await show(tester, MediaViewerPhoto(item: testMediaItem(id: 'b')));
+    await settle(tester);
+
+    expect(drawnIn(tester, photo), isEmpty);
+    expect(resolver.thumbnailCalls, 2, reason: 'b asks for its own');
+  });
+
+  testWidgets('a page gone before its thumbnail arrives does not throw', (
+    tester,
+  ) async {
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    // Gone before the first frame's end is acted on, then again mid-request.
+    await show(tester, const SizedBox.shrink());
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    await settle(tester);
+    await show(tester, const SizedBox.shrink());
+
+    resolver.thumbnail.complete(_bytes(40, 30));
+    resolver.full.complete(_bytes(120, 90));
+    await settle(tester);
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the hidden thumbnail takes no taps and is not read out', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    resolver.thumbnail.complete(
+      const UnavailableData(kind: UnavailableKind.stillFetching),
+    );
+    await show(tester, MediaViewerPhoto(item: testMediaItem()));
+    await settle(tester);
+    // The tile under there would fetch again on a tap.
+    expect(within(standIn, UnavailableMediaPlaceholder), findsOneWidget);
+
+    await tester.tapAt(tester.getCenter(photo));
+    await settle(tester);
+
+    expect(resolver.thumbnailCalls, 1);
+    expect(
+      find.descendant(
+        of: standIn,
+        matching: find.bySemanticsLabel(RegExp('.+')),
+      ),
+      findsNothing,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('the stand-in is drawn with the row\'s colour adjustment', (
+    tester,
+  ) async {
+    final item = testMediaItem();
+    resolver.thumbnail.complete(_bytes(40, 30));
+    await show(tester, MediaViewerPhoto(item: item));
+    await settle(tester);
+
+    final corrected = tester.widget<ColorCorrected>(
+      within(standIn, ColorCorrected),
+    );
+    expect(corrected.item, same(item));
+  });
+}
