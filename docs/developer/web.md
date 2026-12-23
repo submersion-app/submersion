@@ -160,6 +160,17 @@ host names only, and `test/architecture/hosted_web_site_literals_test.dart`
 keeps full `https://` addresses out of `lib/` so the staging script's
 origin check stays meaningful.
 
+## The container image
+
+Each stable release is also published as
+`ghcr.io/submersion-app/submersion-web` (issue #4164):
+`publish-web-image.yml`, called beside the deploy by `promote.yml` and
+`release.yml`, builds it from the release's `Web.zip`, never from a rebuild.
+`scripts/web/web_image_tags.py` chooses the tags and
+`scripts/web/build_web_image.sh` starts and checks the image before it
+pushes. Setup and publishing by hand:
+[Submersion's Own Web Site](web-site-setup.md#the-container-image).
+
 ## Storage
 
 The database is drift's `WasmDatabase` over `sqlite3.wasm`. Drift probes
@@ -317,9 +328,10 @@ changing how the web app uses its database.
 
 ## CI
 
-- `web-build` runs `scripts/web/build_web.sh`, builds the bundle's Dockerfile
-  once so it cannot rot (never pushed) and uploads `build/web` as the
-  `web-bundle` artifact.
+- `web-build` runs `scripts/web/build_web.sh`, builds the container image
+  from it with `scripts/web/build_web_image.sh` (both machine types, started
+  and checked, never pushed) and uploads `build/web` as the `web-bundle`
+  artifact.
 - `web-tests` starts two MinIO containers (one admitting every origin, one
   admitting only another site, which proves the CORS diagnoser's failure
   shape in a real browser), seeds the library and runs the browser suite,
