@@ -1549,6 +1549,50 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'Die erste Stufe, zu der diese Angaben verschoben werden, gibt es nicht mehr. Brich ab und versuche es erneut.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'Von der ersten Stufe: $name';
+  }
+
+  @override
+  String get equipment_firstStage_open => 'Öffnen';
+
+  @override
+  String get equipment_firstStage_empty => 'Noch keine Angaben eingetragen';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'Dieser Atemregler hat noch eigene Angaben zur ersten Stufe: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Zur ersten Stufe verschieben';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'Angaben zur ersten Stufe verschieben';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'Welche ersten Stufen erhalten diese Angaben?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'Beim Atemregler: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'Bei der ersten Stufe: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Verschieben';
+
+  @override
   String get equipment_components_totalsSection => 'Summe';
 
   @override

@@ -1547,6 +1547,50 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'La primera etapa a la que pasan estos datos ya no existe. Cancela e inténtalo de nuevo.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'De la primera etapa: $name';
+  }
+
+  @override
+  String get equipment_firstStage_open => 'Abrir';
+
+  @override
+  String get equipment_firstStage_empty => 'Aún no hay datos';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'Este regulador todavía guarda sus propios datos de primera etapa: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Mover a la primera etapa';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'Mover los datos a la primera etapa';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      '¿Qué primeras etapas reciben estos datos?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'En el regulador: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'En la primera etapa: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Mover';
+
+  @override
   String get equipment_components_totalsSection => 'Total';
 
   @override

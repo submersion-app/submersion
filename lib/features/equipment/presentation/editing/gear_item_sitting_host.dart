@@ -24,6 +24,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_che
 import 'package:submersion/features/equipment/presentation/editing/gear_item_components_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_fills_sitting.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_findings_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_header_editor.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_location_sitting.dart';
@@ -223,6 +224,7 @@ void loadGearItemSitting(
   gearItemCheckInsList.load(session);
   holdFindingDismissals(session, container.read);
   holdGearItemComponents(session, container.read);
+  holdFirstStageWriter(session, container.read);
   gearItemTripsList.load(session);
   loadGearItemFills(session);
   gearItemDivePhotosList.load(session);
