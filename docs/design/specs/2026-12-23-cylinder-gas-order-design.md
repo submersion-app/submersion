@@ -72,10 +72,15 @@ The maintainer chose automatic order only, without a manual reorder control.
 - **Dive page:** the Cylinders card, the profile legend and chart options, the
   gas switch editor's cylinder menu, and the pressure reassign sheet and picker.
 - **Photo and video overlay:** the dive computer face's cylinder slots.
-- **Planner:** the cylinder chips, the gas menus, the gas results and the
-  printed slate. Loop and bailout cylinders stay in their separate groups.
+- **Planner:** the cylinder chips and the gas menus. Loop and bailout cylinders
+  stay in their separate groups.
 - **Dive Lab:** the cylinder menus.
+- **Dive centers:** the cylinders of the last dive on the rental card.
 - **Printed logbook:** the detailed PDF's cylinder list.
+
+The planner's gas results and the printed slate are left alone. They are
+already sorted by when each cylinder is first breathed (#3133), so each line can
+be checked against the schedule above it.
 
 UDDF and other data exports keep stored order, because the file has to read
 back in as the same dive.
