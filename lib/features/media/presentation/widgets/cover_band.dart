@@ -71,7 +71,9 @@ class CoverBand extends StatelessWidget {
   final int titleMaxLines;
 
   /// Told that [item] cannot be drawn here, for a caller that would rather
-  /// show another photo than the placeholder (issue #6062).
+  /// show another photo than the placeholder (issue #6062). That caller
+  /// picked the photo itself, so finding it missing is not written down: the
+  /// write would sync.
   final VoidCallback? onImageFailed;
 
   /// The band's height at [width].
@@ -115,6 +117,7 @@ class CoverBand extends StatelessWidget {
                   fit: BoxFit.cover,
                   targetSize: Size(decodeWidth, decodeHeight),
                   onImageFailed: onImageFailed,
+                  recordsMissing: onImageFailed == null,
                 ),
                 if (title != null)
                   DecoratedBox(

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
@@ -36,12 +37,14 @@ ShownTripCover? watchShownTripCover(
   return picked == null ? null : (item: picked, isAutomatic: true);
 }
 
-/// Passes over [item], an automatic photo of [tripId], for the rest of the
-/// session, so the next one is tried. A chosen cover is never passed over: it
-/// keeps its place and its placeholder.
-void markTripCoverFailed(WidgetRef ref, String tripId, MediaItem item) => ref
-    .read(failedAutomaticCoversProvider(tripId).notifier)
-    .markFailed(item.id);
+/// Passes over [item], an automatic photo of [tripId], for the current
+/// profile and the rest of the session, so the next one is tried. A chosen
+/// cover is never passed over: it keeps its place and its placeholder.
+void markTripCoverFailed(WidgetRef ref, String tripId, MediaItem item) {
+  final viewerId = ref.read(validatedCurrentDiverIdProvider).value;
+  final key = (tripId: tripId, viewerId: viewerId);
+  ref.read(failedAutomaticCoversProvider(key).notifier).markFailed(item.id);
+}
 
 /// The photo [tripId] shows when it has no chosen cover, or null with the
 /// setting off or nothing to show.

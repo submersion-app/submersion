@@ -5,11 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -18,6 +20,7 @@ import 'package:submersion/features/trips/presentation/editing/trip_header_card_
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../media/presentation/support/capturing_media_repository.dart';
 import '../../../media/presentation/support/media_widget_harness.dart';
 import '../../../media_store/support/fake_local_file_resolver.dart';
 
@@ -56,12 +59,16 @@ void main() {
   );
   MediaItem photo(String id) => testMediaItem(id: id, diveId: 'd1');
   final three = [photo('a'), photo('b'), photo('c')];
+  final viewer = StateProvider<String>((ref) => 'ann');
+  late CapturingMediaRepository repository;
+  setUp(() => repository = CapturingMediaRepository());
 
   Future<void> pump(
     WidgetTester tester, {
     String? chosenId,
     Future<MediaItem?>? chosen,
     List<MediaItem> automatic = const [],
+    Map<String, List<MediaItem>> othersSee = const {},
     bool on = true,
     Set<String> broken = const {},
   }) async {
@@ -76,9 +83,14 @@ void main() {
           coverMediaProvider.overrideWith(
             (ref, key) => chosen ?? Future.value(),
           ),
-          automaticTripCoversProvider.overrideWith(
-            (ref, id) async => automatic,
+          validatedCurrentDiverIdProvider.overrideWith(
+            (ref) async => ref.watch(viewer),
           ),
+          automaticTripCoversProvider.overrideWith((ref, id) async {
+            final who = await ref.watch(validatedCurrentDiverIdProvider.future);
+            return othersSee[who] ?? automatic;
+          }),
+          mediaRepositoryProvider.overrideWithValue(repository),
           mediaSourceResolverRegistryProvider.overrideWithValue(
             MediaSourceResolverRegistry({MediaSourceType.localFile: resolver}),
           ),
@@ -187,6 +199,51 @@ void main() {
     await pump(tester, automatic: three, broken: {'a', 'b', 'c'});
     expect(card, findsNothing);
     expect(tester.getRect(find.byType(TripHeaderRows)), before);
+  });
+
+  // Writing down a missing original syncs, and only looking at a trip must
+  // not. A cover the diver chose still writes it, as any photo does.
+  testWidgets('a missing automatic photo writes nothing', (tester) async {
+    await pump(tester, automatic: three, broken: {'a'});
+    expect(shown(tester), 'b');
+    expect(repository.writes, isEmpty);
+  });
+
+  testWidgets('a missing chosen cover is written down', (tester) async {
+    await pump(
+      tester,
+      chosenId: 'mine',
+      chosen: Future.value(photo('mine')),
+      broken: {'mine'},
+    );
+    expect(repository.writes, [(id: 'mine', isOrphaned: true)]);
+  });
+
+  // Each profile sees its own photos of a shared trip, so one's missing
+  // files say nothing about another's.
+  testWidgets('one profile\'s failures leave another its photo', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      automatic: three,
+      othersSee: {
+        'ben': [photo('d')],
+      },
+      broken: {'a', 'b', 'c'},
+    );
+    expect(shown(tester), isNull);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TripHeaderRows)),
+    );
+    container.read(viewer.notifier).state = 'ben';
+    await tester.pumpAndSettle();
+    expect(shown(tester), 'd');
+
+    container.read(viewer.notifier).state = 'ann';
+    await tester.pumpAndSettle();
+    expect(shown(tester), isNull);
   });
 
   testWidgets('a chosen cover that cannot be drawn keeps its placeholder', (

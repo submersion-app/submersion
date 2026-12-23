@@ -109,6 +109,11 @@ class MediaItemView extends ConsumerStatefulWidget {
   /// placeholder (a dive card falls back to another photo, then the map).
   final VoidCallback? onImageFailed;
 
+  /// Whether finding the original missing, or back again, is written to the
+  /// row ([MediaItem.isOrphaned]), which syncs. False for a photo the app
+  /// picked itself: looking at one must not queue a sync (issue #6062).
+  final bool recordsMissing;
+
   /// Where the image sits in its box when [fit] crops it.
   final Alignment alignment;
 
@@ -122,6 +127,7 @@ class MediaItemView extends ConsumerStatefulWidget {
     this.onImageSize,
     this.onImageReady,
     this.onImageFailed,
+    this.recordsMissing = true,
     this.alignment = Alignment.center,
   });
 
@@ -346,7 +352,9 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     // resolution fetches nothing at all, so neither may reconcile: that would
     // clear the orphan flag of a missing photo. The resolver, the poll and the
     // network scan check the source themselves.
-    if (!(data is FileData && data.originUntouched) && data is! NetworkData) {
+    if (widget.recordsMissing &&
+        !(data is FileData && data.originUntouched) &&
+        data is! NetworkData) {
       _reconcileOrphanState(resolution.nativeFailure);
     }
     return resolution;

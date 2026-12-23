@@ -190,7 +190,7 @@ void main() {
       repository.automatic = [photo('a'), photo('b'), photo('c')];
       final sub = await pick();
       final failed = container.read(
-        failedAutomaticCoversProvider('t1').notifier,
+        failedAutomaticCoversProvider((tripId: 't1', viewerId: 'ann')).notifier,
       );
       failed.markFailed('a');
       expect(sub.read()?.id, 'b');
@@ -200,14 +200,14 @@ void main() {
       expect(sub.read(), isNull);
     });
 
-    // A photo found missing is flagged so in the database, and the list read
-    // again leaves it out and brings in the next.
+    // A photo found missing elsewhere is flagged so in the database, and the
+    // list read again leaves it out and brings in the next.
     test('gives up after three failures though the list is read again with '
         'others', () async {
       repository.automatic = [photo('a'), photo('b'), photo('c')];
       final sub = await pick();
       final failed = container.read(
-        failedAutomaticCoversProvider('t1').notifier,
+        failedAutomaticCoversProvider((tripId: 't1', viewerId: 'ann')).notifier,
       );
       for (final id in ['a', 'b', 'c']) {
         failed.markFailed(id);
@@ -226,7 +226,12 @@ void main() {
       repository.automatic = [photo('d')];
       for (final id in ['a', 'b', 'c']) {
         container
-            .read(failedAutomaticCoversProvider('t2').notifier)
+            .read(
+              failedAutomaticCoversProvider((
+                tripId: 't2',
+                viewerId: 'ann',
+              )).notifier,
+            )
             .markFailed(id);
       }
       expect((await pick()).read()?.id, 'd');
@@ -241,7 +246,12 @@ void main() {
       expect(sub.read()?.id, 'a');
 
       container
-          .read(failedAutomaticCoversProvider('t1').notifier)
+          .read(
+            failedAutomaticCoversProvider((
+              tripId: 't1',
+              viewerId: 'ann',
+            )).notifier,
+          )
           .markFailed('b');
       expect(container.read(failedCardPhotosProvider), {'a'});
     });

@@ -32,7 +32,8 @@ for the trip page. Sites and dives keep that decision.
 
 - The header must never show the "unavailable" placeholder for a photo the
   app picked itself.
-- Showing an automatic photo must never write to the trip or cause a sync.
+- Showing an automatic photo must never write to the trip or cause a sync, so
+  the header does not record that a photo's original is missing.
 
 ## Decisions
 

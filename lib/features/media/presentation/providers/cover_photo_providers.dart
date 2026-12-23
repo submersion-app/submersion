@@ -72,27 +72,37 @@ final automaticTripCoversProvider = FutureProvider.autoDispose
       }
     });
 
+/// A trip and the profile looking at it. Each profile has a shortlist of its
+/// own, so what failed in one says nothing about another's.
+typedef TripViewerRef = ({String tripId, String? viewerId});
+
 /// The automatic photos each trip's header could not draw this session, by
-/// trip. A list of its own, not the dive cards' [failedCardPhotosProvider]:
-/// the header draws the original, and a card's thumbnail may be here when the
-/// original is not.
+/// trip and profile. A list of its own, not the dive cards'
+/// [failedCardPhotosProvider]: the header draws the original, and a card's
+/// thumbnail may be here when the original is not.
 final failedAutomaticCoversProvider =
-    StateNotifierProvider.family<FailedCardPhotosNotifier, Set<String>, String>(
-      (ref, tripId) => FailedCardPhotosNotifier(),
-    );
+    StateNotifierProvider.family<
+      FailedCardPhotosNotifier,
+      Set<String>,
+      TripViewerRef
+    >((ref, key) => FailedCardPhotosNotifier());
 
 /// The first of [automaticTripCoversProvider]'s photos this device has not
 /// failed to draw this session, or null for none (also while loading).
 ///
-/// None either once [CardPhotoTuning.maxPhotoAttempts] of the trip's failed.
-/// Counted over the session, not in the list: a photo found missing is flagged
-/// so, and the list read again without it brings in another, so a trip whose
-/// files are all gone would otherwise try every one.
+/// None either once [CardPhotoTuning.maxPhotoAttempts] of the trip's failed
+/// for this profile. Counted over the session, not in the list: a photo found
+/// missing elsewhere is flagged so, and the list read again without it brings
+/// in another, so a trip whose files are all gone would otherwise try every
+/// one.
 final automaticTripCoverProvider = Provider.autoDispose
     .family<MediaItem?, String>((ref, tripId) {
       final photos = ref.watch(automaticTripCoversProvider(tripId)).value;
       if (photos == null || photos.isEmpty) return null;
-      final failed = ref.watch(failedAutomaticCoversProvider(tripId));
+      final viewerId = ref.watch(validatedCurrentDiverIdProvider).value;
+      final failed = ref.watch(
+        failedAutomaticCoversProvider((tripId: tripId, viewerId: viewerId)),
+      );
       if (failed.length >= CardPhotoTuning.maxPhotoAttempts) return null;
       return photos.where((photo) => !failed.contains(photo.id)).firstOrNull;
     });
