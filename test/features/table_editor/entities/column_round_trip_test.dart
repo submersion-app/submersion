@@ -198,6 +198,20 @@ void main() {
     );
   });
 
+  test('the bearing to shore takes 360 as north and refuses past it', () {
+    final column = SiteTableEditorEntity(
+      repo: SiteRepository(),
+      editableLibrarySites: const {},
+    ).columns.firstWhere((c) => c.field == SiteField.shoreBearing);
+
+    CellParseResult parse(String text) => column.parse(text, units, l10n);
+    expect((parse('360') as CellParsed).value, 0);
+    expect((parse('359.5') as CellParsed).value, 359.5);
+    expect((parse('0') as CellParsed).value, 0);
+    expect(parse('361'), isA<CellRejected>());
+    expect(parse('-1'), isA<CellRejected>());
+  });
+
   test('every center column round-trips', () {
     final entity = CenterTableEditorEntity(repo: DiveCenterRepository());
     final center = DiveCenter(

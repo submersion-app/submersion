@@ -86,6 +86,25 @@ public final class MarkQueue {
         return mark
     }
 
+    /// Closes the open dive on the watch alone, at [at], because the phone
+    /// reports it ended there. Nothing is sent: the phone already has that
+    /// dive's end, and a Surfaced mark with this time could close some
+    /// other dive there. Refused while the dive's entry has not reached the
+    /// phone, since what the phone reports cannot then be about this dive.
+    /// Returns whether a dive was closed.
+    @discardableResult
+    public func closeOpenWithoutMark(at: Date, zone: TimeZone = .current) -> Bool {
+        guard let open = openEntered, !stored.unsent.contains(where: { $0.id == open.id })
+        else { return false }
+        stored.history.append(
+            Mark(
+                id: UUID().uuidString, action: .surfaced, at: at, enteredId: open.id, fix: nil,
+                utcOffsetSeconds: zone.secondsFromGMT(for: at)))
+        stored.pendingSurfaceAt = nil
+        save()
+        return true
+    }
+
     /// The phone has the mark [id].
     public func confirmSent(id: String) {
         guard let index = stored.unsent.firstIndex(where: { $0.id == id }) else { return }

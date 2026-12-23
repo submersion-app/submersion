@@ -150,8 +150,14 @@ class WatchMarkApplier {
       await _ledger.record(mark.id, dive.id);
       return WatchMarkOutcome.closedDraft;
     }
-    // Closed or logged already: its times stand, an empty position fills.
-    if (position != null) {
+    // Closed or logged already: its times stand, and an empty position
+    // fills, but only from a tap made about when the dive ended. A Surfaced
+    // tapped long after is wherever the diver had got to by then.
+    final ended =
+        dive.exitTime ??
+        dive.effectiveEntryTime.add(dive.effectiveRuntime ?? Duration.zero);
+    final nearTheEnd = when.difference(ended).abs() <= tolerance;
+    if (position != null && nearTheEnd) {
       await _dives.setDiveGps(
         dive.id,
         exitLatitude: position.latitude,

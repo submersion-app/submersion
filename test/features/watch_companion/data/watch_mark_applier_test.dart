@@ -357,6 +357,53 @@ void main() {
     expect(stored.isDraft, isFalse);
   });
 
+  test('a surfacing tapped long after a logged dive ended leaves its exit '
+      'position empty', () async {
+    final logged = await dives.createDive(
+      Dive(
+        id: '',
+        diverId: 'a',
+        dateTime: wall(10),
+        entryTime: wall(10),
+        exitTime: wall(10, 50),
+      ),
+    );
+    await applier.apply(entered('e1', instant(10, 2)), diverId: 'a');
+
+    // Tapped at lunch: wherever the watch is by then is not the exit.
+    expect(
+      await applier.apply(
+        surfaced('s1', instant(12, 30), enteredId: 'e1'),
+        diverId: 'a',
+      ),
+      WatchMarkOutcome.filledLoggedExit,
+    );
+
+    final stored = (await dives.getDiveById(logged.id))!;
+    expect(stored.exitLocation, isNull);
+    expect(stored.exitTime, wall(10, 50));
+  });
+
+  test('a surfacing a few minutes after a logged dive ended still gives its '
+      'exit position', () async {
+    final logged = await dives.createDive(
+      Dive(
+        id: '',
+        diverId: 'a',
+        dateTime: wall(10),
+        entryTime: wall(10),
+        exitTime: wall(10, 50),
+      ),
+    );
+    await applier.apply(entered('e1', instant(10, 2)), diverId: 'a');
+    await applier.apply(
+      surfaced('s1', instant(10, 58), enteredId: 'e1'),
+      diverId: 'a',
+    );
+
+    expect((await dives.getDiveById(logged.id))!.exitLocation, fixOut);
+  });
+
   test('a mark just outside a logged dive still belongs to it', () async {
     // A computer's clock drifts; the fill matcher allows ten minutes.
     await dives.createDive(

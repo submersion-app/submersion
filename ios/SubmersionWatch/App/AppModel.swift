@@ -137,9 +137,11 @@ final class AppModel: ObservableObject {
         phoneState = state
         if !state.enabled {
             // The link is off: the sites were that diver's, and the next
-            // diver's list is sent when the link comes back.
+            // diver's list is sent when the link comes back. It is asked
+            // for again then, even if it is the same list as before.
             catalog = nil
             try? FileManager.default.removeItem(at: Self.sitesURL)
+            link.forgetSitesRequest()
         } else if state.sitesHash != (catalog?.hash ?? "") {
             link.requestSites(hash: state.sitesHash)
         }
@@ -246,16 +248,14 @@ final class AppModel: ObservableObject {
     /// A dive whose Surfaced was never tapped here stays open on the watch
     /// after the phone has closed it, from its own button or the computer's
     /// download. It is closed here too, at the phone's time, so the button
-    /// offers Entered water for the next dive. The mark this makes reaches
-    /// the phone as any other and changes nothing there: that dive already
-    /// has its end.
+    /// offers Entered water for the next dive. Nothing is sent for it, and
+    /// it waits until the dive's entry has reached the phone.
     private func closeDiveThePhoneClosed() {
         guard !sessionRunning, !waitingForFix, let open = marks.openEntered,
-            let closedAt = SurfaceStatus.closedOnPhoneAt(state: phoneState, open: open)
+            let closedAt = SurfaceStatus.closedOnPhoneAt(state: phoneState, open: open),
+            marks.closeOpenWithoutMark(at: closedAt)
         else { return }
-        _ = marks.surface(at: closedAt, fix: nil)
         openDive = nil
-        sendMarks()
     }
 
     /// Where the watch's open or last dive began, as a target.

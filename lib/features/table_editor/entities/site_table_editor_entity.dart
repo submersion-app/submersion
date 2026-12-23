@@ -1,5 +1,6 @@
 import 'package:submersion/features/dive_sites/domain/services/site_contact_rules.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/utils/bearing_degrees.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/constants/site_field.dart';
@@ -363,12 +364,15 @@ List<SiteEditorColumn> _columns(Map<String, bool> editableLibrarySites) {
       readOnlyReason: reason,
     ),
     text(SiteField.mooringNumber, (s) => s.mooringNumber),
-    plainNumberColumn(
+    // As the Access card takes it: 0 to 360, and 360 is north again.
+    numberColumn(
       SiteField.shoreBearing,
       (e) => e.site.shoreBearingDeg,
-      symbol: '°',
+      toDisplay: (_, v) => v,
+      toStored: (_, v) => normalizeBearingDegrees(v),
+      symbol: (_) => '°',
       min: 0,
-      max: 359,
+      max: 360,
       isEditable: mayEdit,
       readOnlyReason: reason,
     ),

@@ -47,6 +47,11 @@ final class LocationProvider: NSObject, ObservableObject, @preconcurrency CLLoca
     /// Waits for a fix taken after [after], for at most [timeout] seconds: a
     /// receiver needs time after being underwater.
     func fix(after: Date, timeout: TimeInterval) async -> Fix? {
+        // No fix can come without leave to use location: do not wait.
+        switch manager.authorizationStatus {
+        case .denied, .restricted: return nil
+        default: break
+        }
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
             if let fix, fix.at >= after { return fix }

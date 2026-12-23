@@ -160,7 +160,9 @@ The first screen.
 - **Surfaced** names the Entered water mark it belongs to, and closes or
   fills only the dive that mark made or joined: the exit time and position
   for a draft still open, the exit position alone (if empty) for a logged
-  dive. It never closes some other open dive.
+  dive. It never closes some other open dive. The position is taken only
+  from a tap within the fill matcher's tolerance of that dive's end: one
+  tapped long after is not where the diver came out.
 - A mark is accepted however late it arrives. Four marks from two dives,
   delivered together, make two drafts, even if a newer dive is open on the
   phone by then.
@@ -178,7 +180,9 @@ The first screen.
   The watch never invents an exit time. Once the phone's state shows that
   dive closed (no dive open there, and a surfacing after the watch's entry),
   the watch closes its own copy at the phone's time, so its button offers
-  Entered water again; the mark this makes changes nothing on the phone.
+  Entered water again. It does so on the watch alone, sending no mark, and
+  only once the dive's entry has reached the phone: a surfacing the phone
+  reports before then can be another dive's.
 
 #### 2c. Compass
 

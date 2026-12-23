@@ -50,6 +50,12 @@ final class PhoneLink: NSObject, WCSessionDelegate {
         session.transferUserInfo(["kind": "needSites"])
     }
 
+    /// Lets the next [requestSites] go out whatever was asked for before:
+    /// the watch dropped its list when the link was switched off.
+    func forgetSitesRequest() {
+        requestedHash = nil
+    }
+
     // MARK: WCSessionDelegate
 
     func session(

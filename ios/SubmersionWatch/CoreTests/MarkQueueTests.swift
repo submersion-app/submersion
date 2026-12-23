@@ -178,6 +178,40 @@ final class MarkQueueTests: XCTestCase {
         XCTAssertNil(MarkQueue(storage: storage).pendingSurfaceAt)
     }
 
+    func testADiveClosedElsewhereIsClosedHereWithNothingToSend() throws {
+        let queue = MarkQueue(storage: MemoryStorage())
+        let entered = queue.enter(at: t0, fix: nil)
+        queue.confirmSent(id: entered.id)
+        let closedAt = t0.addingTimeInterval(2400)
+
+        XCTAssertTrue(queue.closeOpenWithoutMark(at: closedAt))
+
+        XCTAssertNil(queue.openEntered)
+        XCTAssertTrue(queue.unsent.isEmpty)
+        let surfaced = try XCTUnwrap(queue.lastSurfaced)
+        XCTAssertEqual(surfaced.at, closedAt)
+        XCTAssertEqual(surfaced.enteredId, entered.id)
+        // A new dive can be marked after it.
+        let next = queue.enter(at: closedAt.addingTimeInterval(3600), fix: nil)
+        XCTAssertNotEqual(next.id, entered.id)
+    }
+
+    func testADiveWhoseEntryHasNotReachedThePhoneIsNotClosedFromThere() {
+        // What the phone reports cannot be about a dive it has not heard of.
+        let queue = MarkQueue(storage: MemoryStorage())
+        _ = queue.enter(at: t0, fix: nil)
+
+        XCTAssertFalse(queue.closeOpenWithoutMark(at: t0.addingTimeInterval(2400)))
+        XCTAssertNotNil(queue.openEntered)
+        XCTAssertEqual(queue.unsent.count, 1)
+    }
+
+    func testClosingWithoutAMarkWhenNoDiveIsOpenDoesNothing() {
+        let queue = MarkQueue(storage: MemoryStorage())
+        XCTAssertFalse(queue.closeOpenWithoutMark(at: t0))
+        XCTAssertNil(queue.lastSurfaced)
+    }
+
     func testBeginningASurfacingWithNoDiveOpenDoesNothing() {
         let queue = MarkQueue(storage: MemoryStorage())
         queue.beginSurface(at: t0)
