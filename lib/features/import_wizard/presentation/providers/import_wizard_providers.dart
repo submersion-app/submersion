@@ -1367,7 +1367,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
       for (final id in result.mergedOrReplacedDiveIds)
         if (!created.contains(id)) id,
     };
-    final owners = await _ownersOfMergedDives(merged);
+    final (:owners, :failure) = await _ownersOfMergedDives(merged);
     // A dive with no owner goes under the active profile; one that no longer
     // exists has no entry and is left out, as no tag can link to it.
     String? ownerOf(String diveId) => owners[diveId] ?? _diverId;
@@ -1421,15 +1421,28 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         if (mounted) state = state.copyWith(importCurrent: done);
       }
     }
+
+    // The merged dives missed their tags: fail now, once the created dives
+    // are tagged, so the summary warns that tagging did not finish.
+    if (failure case (final error, final stackTrace)) {
+      Error.throwWithStackTrace(error, stackTrace);
+    }
   }
 
-  /// The owner of each merged dive that still exists, or none when the lookup
-  /// fails: the created dives are still tagged then, as they were before
-  /// merged dives took tags (issue #5731), and only the merged ones miss out.
-  Future<Map<String, String?>> _ownersOfMergedDives(Set<String> merged) async {
-    if (merged.isEmpty) return const {};
+  /// The owner of each merged dive that still exists. When the lookup fails
+  /// the map is empty and [failure] holds the error: the created dives are
+  /// still tagged then, as they were before merged dives took tags (issue
+  /// #5731), and only the merged ones miss out.
+  Future<({Map<String, String?> owners, (Object, StackTrace)? failure})>
+  _ownersOfMergedDives(Set<String> merged) async {
+    if (merged.isEmpty) {
+      return (owners: const <String, String?>{}, failure: null);
+    }
     try {
-      return await _tagRepository!.getDiveOwners(merged);
+      return (
+        owners: await _tagRepository!.getDiveOwners(merged),
+        failure: null,
+      );
     } catch (e, stackTrace) {
       _log.warning(
         'Could not read the owners of ${merged.length} merged dives; '
@@ -1437,7 +1450,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
         error: e,
         stackTrace: stackTrace,
       );
-      return const {};
+      return (owners: const <String, String?>{}, failure: (e, stackTrace));
     }
   }
 

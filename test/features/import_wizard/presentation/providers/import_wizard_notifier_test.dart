@@ -1960,6 +1960,8 @@ void main() {
 
           verify(mockTagRepo.addTagToDive('dive-1', 'tag-new')).called(1);
           verifyNever(mockTagRepo.addTagToDive('merged-1', any));
+          // The merged dive missed its tags, so the summary says so.
+          expect(notifier.state.error, contains('tagging failed'));
         });
 
         test('tags a dive in both lists once', () async {
