@@ -144,7 +144,7 @@ LinuxSourceInfo? parseLinuxSourceInfo(String json) {
       if (s['index'] case final int index when _readable(s['codec_name']))
         LinuxAudioTrack(
           index: index,
-          copy: _mp4Audio.contains(s['codec_name']),
+          copy: _fitsMp4(s),
           channels: s['channels'] is int ? s['channels'] as int : 2,
         ),
   ];
@@ -166,7 +166,17 @@ LinuxSourceInfo? parseLinuxSourceInfo(String json) {
       hdr ? 'bt2020' : 'bt709',
     ),
     trc: _known(video['color_transfer'], _transfers, 'bt709'),
-    matrix: _known(space, _matrices, hdr ? 'bt2020nc' : 'bt709'),
+    // An untagged clip is read as players and the other platforms read it:
+    // BT.2020 for HDR, BT.601 below HD, BT.709 otherwise.
+    matrix: _known(
+      space,
+      _matrices,
+      hdr
+          ? 'bt2020nc'
+          : height < 720
+          ? 'smpte170m'
+          : 'bt709',
+    ),
     videoBitrate:
         _positive(video['bit_rate']) ?? _positive(container['bit_rate']) ?? 0,
     startMs:
@@ -246,6 +256,15 @@ List<Map<String, dynamic>> _maps(Object? list) =>
 bool _isPicture(Map<String, dynamic> stream) {
   final disposition = stream['disposition'];
   return disposition is Map && disposition['attached_pic'] == 1;
+}
+
+/// Whether ffmpeg writes the track into MP4 as it is. MP3 under 16 kHz it
+/// refuses, and the whole copy with it.
+bool _fitsMp4(Map<String, dynamic> sound) {
+  final codec = sound['codec_name'];
+  final rate = _positive(sound['sample_rate']);
+  return _mp4Audio.contains(codec) &&
+      !(codec == 'mp3' && rate != null && rate < 16000);
 }
 
 bool _readable(Object? codec) =>

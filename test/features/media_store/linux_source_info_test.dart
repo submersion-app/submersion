@@ -111,6 +111,44 @@ void main() {
     );
   });
 
+  test('below HD, one without them has the BT.601 matrix', () {
+    LinuxSourceInfo untagged(int height, [String? transfer]) => _parse([
+      _video({
+        'width': height * 16 ~/ 9,
+        'height': height,
+        'color_space': 'unknown',
+        'color_transfer': transfer,
+        'color_primaries': 'unknown',
+      }),
+    ])!;
+    expect(untagged(480).matrix, 'smpte170m');
+    expect(untagged(480).swsMatrix, 'smpte170m');
+    expect(untagged(718).matrix, 'smpte170m');
+    expect(untagged(720).matrix, 'bt709');
+    // HDR is BT.2020 at any size.
+    expect(untagged(480, 'smpte2084').matrix, 'bt2020nc');
+    // A tag is believed.
+    expect(
+      _parse([
+        _video({'height': 480}),
+      ])!.matrix,
+      'bt709',
+    );
+  });
+
+  test('MP3 too slow for MP4 is re-encoded', () {
+    bool copied(String? rate, {String codec = 'mp3'}) => _parse([
+      _video(),
+      {..._audio(1, codec), 'sample_rate': ?rate},
+    ])!.audio.single.copy;
+    expect(copied('11025'), isFalse);
+    expect(copied('16000'), isTrue);
+    expect(copied('44100'), isTrue);
+    expect(copied('8000', codec: 'aac'), isTrue);
+    // Nothing says it is slow.
+    expect(copied(null), isTrue);
+  });
+
   test('BT.601 tags, Display P3 and full range are kept', () {
     final sd = _parse([
       _video({

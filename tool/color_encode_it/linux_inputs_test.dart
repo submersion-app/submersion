@@ -112,6 +112,18 @@ void main() {
     expect(copy.last['channels'], 2);
   });
 
+  test('an old camera clip, untagged and with slow MP3 sound', () async {
+    final source = await make('old.avi', [
+      ...picture,
+      ...tone,
+      ...h264,
+      ...['-c:a', 'libmp3lame', '-ar', '11025'],
+    ]);
+    final copy = await streams(await encode(source));
+    expect(copy.map((s) => s['codec_name']), ['h264', 'aac']);
+    expect(copy.first['color_space'], 'smpte170m');
+  });
+
   test('a clip with no sound, and one in Matroska, are encoded', () async {
     final source = await make('silent.mkv', [
       ...picture,

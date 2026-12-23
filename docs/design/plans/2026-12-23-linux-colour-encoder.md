@@ -77,7 +77,7 @@ Tests go in `test/features/media_store/`, where this package's tests live.
 - [ ] Tests: H.264 SDR; HEVC PQ with mastering data; HLG; 10-bit H.264
   becomes HEVC; a cover-art stream before the video is passed over; AAC is
   copied and PCM is not; a track with no codec is unreadable; untagged clips
-  read as BT.709; junk gives null.
+  read as BT.709, or BT.601 below 720 lines; junk gives null.
 - [ ] Implement, commit.
 
 ## Task 3: The colour tables
