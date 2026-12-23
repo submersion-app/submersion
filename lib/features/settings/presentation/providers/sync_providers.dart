@@ -17,6 +17,7 @@ import 'package:submersion/core/services/accounts/connected_account.dart'
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/domain/entities/storage_config.dart';
+import 'package:submersion/core/services/cloud_storage/read_only_cloud_storage_provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_provider_instances.dart';
 export 'package:submersion/core/services/cloud_storage/cloud_provider_instances.dart'
@@ -54,6 +55,7 @@ import 'package:submersion/core/services/sync/sync_initializer.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart';
 import 'package:submersion/core/services/sync/sync_cleanup_outcome.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/core/view_only/view_only_providers.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -625,7 +627,10 @@ final cloudStorageProviderProvider = Provider<CloudStorageProvider?>((ref) {
   } else {
     raw = cloudProviderInstanceFor(providerType);
   }
-  return wrapForLibrary(raw, ref.watch(encryptionKeyNotifierProvider));
+  final store = wrapForLibrary(raw, ref.watch(encryptionKeyNotifierProvider));
+  return ref.watch(viewOnlyProvider)
+      ? ReadOnlyCloudStorageProvider(store)
+      : store;
 });
 
 /// End-to-end encryption: with an unlocked [session], every byte through
