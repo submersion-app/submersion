@@ -1,0 +1,472 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
+import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
+import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
+import 'package:submersion/features/insights/domain/map/map_life_records.dart';
+import 'package:submersion/features/insights/domain/map/map_route_records.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
+import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
+import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
+import 'package:submersion/features/insights/presentation/pages/insights_map_page.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_route_providers.dart';
+import 'package:submersion/features/media/data/services/media_serving_recorder.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/providers/media_provenance_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_serving_providers.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/fake_hosts.dart';
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_app.dart';
+import '../../../../helpers/test_database.dart';
+
+/// One place every layer has something at: the site, and marks of the
+/// layers that share a site's position.
+const _home = LatLng(12.08, -68.28);
+const _away = LatLng(12.6, -68.9);
+final _date = DateTime.utc(2025, 3, 10, 9);
+
+SiteMapAggregate _site(String id, LatLng at) => SiteMapAggregate(
+  siteId: id,
+  name: 'Site $id',
+  latitude: at.latitude,
+  longitude: at.longitude,
+  values: const SiteMapValues(diveCount: 4, runtimeSeconds: 600),
+);
+
+MapPhotoSpot _spot(LatLng at, int count) => MapPhotoSpot(
+  position: at,
+  count: count,
+  first: _date,
+  last: _date,
+  diveIds: const {'d1'},
+  sampleIds: const [],
+);
+
+void main() {
+  setUp(() async {
+    await setUpTestDatabase();
+    serveFakeHost('tile.openstreetmap.org');
+  });
+  tearDown(tearDownTestDatabase);
+
+  final l10n = lookupAppLocalizations(const Locale('en'));
+
+  /// Small fixtures for every layer. [sites] and [fixes] and [photos] can
+  /// be replaced for the tests that need a particular arrangement.
+  Future<List<Object>> overrides({
+    List<SiteMapAggregate>? sites,
+    List<MapDiveFix>? fixes,
+    List<MapPhotoSpot>? photos,
+  }) async => [
+    ...await getBaseOverrides(),
+    siteMapAggregatesProvider.overrideWith(
+      (ref) async => sites ?? [_site('a', _home)],
+    ),
+    offMapDiveIdsProvider.overrideWith((ref) async => const []),
+    siteJourneyPairsProvider.overrideWith((ref) async => const []),
+    siteMapCategoryCountsProvider.overrideWith((ref, c) async => const {}),
+    mapDiveFixesProvider.overrideWith(
+      (ref) async => MapDiveFixes(
+        fixes ??
+            [
+              MapDiveFix(
+                diveId: 'd1',
+                date: _date,
+                entry: const LatLng(12.3, -68.5),
+              ),
+            ],
+        10,
+      ),
+    ),
+    mapRecordEntriesProvider.overrideWith(
+      (ref) async => [
+        MapRecordEntry(
+          kind: MapRecordKind.deepest,
+          diveId: 'd1',
+          date: _date,
+          siteName: 'Site a',
+          position: _home,
+          value: 40,
+        ),
+      ],
+    ),
+    mapPlannedSitesProvider.overrideWith(
+      (ref) async => MapPlannedSites([
+        MapPlannedSite(
+          siteId: 'a',
+          name: 'Site a',
+          position: _home,
+          count: 2,
+          next: _date,
+        ),
+      ], 0),
+    ),
+    mapTracksProvider.overrideWith(
+      (ref) async =>
+          MapTracks([MapTrackRef(id: 'g1', start: _date, end: _date)], 1),
+    ),
+    gpsTrackGeometryProvider.overrideWith(
+      (ref, key) async => const [
+        GpsTrackPoint(timestamp: 0, latitude: 12.4, longitude: -68.6),
+        GpsTrackPoint(timestamp: 1, latitude: 12.41, longitude: -68.61),
+      ],
+    ),
+    mapRoutesProvider.overrideWith(
+      (ref) async => MapRoutes(
+        [
+          MapRouteRef(
+            id: 'n1',
+            start: _date,
+            anchor: const LatLng(12.2, -68.4),
+          ),
+        ],
+        1,
+        0,
+      ),
+    ),
+    mapRouteLinesProvider.overrideWith(
+      (ref) => const {
+        'n1': [LatLng(12.2, -68.4), LatLng(12.2005, -68.4005)],
+      },
+    ),
+    mapTripsProvider.overrideWith(
+      (ref) async => const MapTrips([
+        MapTrip(
+          id: 't1',
+          name: 'Bonaire',
+          type: TripType.resort,
+          divesInScope: 4,
+          sitePoints: [LatLng(12.5, -68.7)],
+          routeStops: [],
+        ),
+      ], 0),
+    ),
+    mapSightedSpeciesProvider.overrideWith(
+      (ref) async => const [
+        MapSpeciesCount(speciesId: 's1', name: 'Tarpon', sightings: 3),
+      ],
+    ),
+    mapSightingsProvider.overrideWith(
+      (ref) async => const MapSightings([
+        MapSightingSite(
+          siteId: 'a',
+          name: 'Site a',
+          position: _home,
+          sightings: 3,
+          dives: 2,
+          top: [MapSpeciesCount(speciesId: 's1', name: 'Tarpon', sightings: 3)],
+          speciesCount: 1,
+        ),
+      ], 0),
+    ),
+    mapPhotosProvider.overrideWith(
+      (ref) async => MapPhotos(photos ?? [_spot(_home, 7)], 0),
+    ),
+    mapPhotoSpotItemsProvider.overrideWith(
+      (ref, key) async => const <MediaItem>[],
+    ),
+    mediaStoreAttachedProvider.overrideWith((ref) async => true),
+    mediaQueueFactsProvider.overrideWith((ref, id) => Stream.value(null)),
+    mediaStoreIdentityProvider.overrideWith((ref) async => null),
+    currentDeviceIdProvider.overrideWith((ref) async => 'dev-a'),
+    mediaServingRecorderProvider.overrideWithValue(MediaServingRecorder()),
+  ];
+
+  Future<void> settle(WidgetTester tester) async {
+    // Never pumpAndSettle: the map's tile layer animates indefinitely.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
+  }
+
+  Future<ProviderContainer> pumpAt(
+    WidgetTester tester,
+    Size size, {
+    Set<String>? enabled,
+    List<SiteMapAggregate>? sites,
+    List<MapDiveFix>? fixes,
+    List<MapPhotoSpot>? photos,
+    bool embedded = true,
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(sites: sites, fixes: fixes, photos: photos),
+          if (enabled != null)
+            enabledInsightsMapLayersProvider.overrideWith((ref) => enabled),
+        ],
+        child: embedded
+            ? const Scaffold(body: InsightsMapPage(embedded: true))
+            : const InsightsMapPage(),
+      ),
+    );
+    await settle(tester);
+    return ProviderScope.containerOf(
+      tester.element(find.byType(InsightsMapPage)),
+    );
+  }
+
+  MapController controllerOf(WidgetTester tester) =>
+      tester.widget<FlutterMap>(find.byType(FlutterMap)).mapController!;
+
+  const desktop = Size(1400, 900);
+  const tall = Size(1400, 2200);
+  const phone = Size(390, 844);
+
+  testWidgets('the panel lists three sections with their layers in '
+      'order', (tester) async {
+    await pumpAt(tester, tall);
+    final panel = find.byType(InsightsMapPanel);
+    double top(Finder f) => tester.getTopLeft(f).dy;
+    Finder inPanel(String text) =>
+        find.descendant(of: panel, matching: find.text(text));
+
+    final rows = [
+      for (final layer in kInsightsMapLayers)
+        top(find.byKey(ValueKey('insights_map_layer_${layer.id}'))),
+    ];
+    expect(rows, hasLength(13));
+    expect(rows, orderedEquals([...rows]..sort()));
+
+    final yourDives = top(inPanel('Your dives'));
+    final tracks = top(inPanel('Tracks and trips'));
+    final life = top(inPanel('Life and photos'));
+    // Each heading sits above its first layer and below the section before.
+    expect(yourDives, lessThan(rows[0]));
+    expect(tracks, inExclusiveRange(rows[5], rows[6]));
+    expect(life, inExclusiveRange(rows[9], rows[10]));
+  });
+
+  testWidgets('every layer adds its map layer and legend block when '
+      'switched on and removes them when off', (tester) async {
+    final container = await pumpAt(tester, desktop, enabled: const {});
+    final layers = container.read(enabledInsightsMapLayersProvider.notifier);
+    final legend = find.byKey(const ValueKey('insights_map_legend'));
+
+    for (final layer in kInsightsMapLayers) {
+      final drawn = find.byKey(ValueKey('insights_map_draw_${layer.id}'));
+      expect(drawn, findsNothing, reason: '${layer.id} starts off');
+
+      layers.state = {layer.id};
+      await settle(tester);
+      expect(drawn, findsOneWidget, reason: '${layer.id} draws');
+      expect(
+        find.descendant(of: legend, matching: find.text(layer.title(l10n))),
+        findsWidgets,
+        reason: '${layer.id} has a legend block',
+      );
+
+      layers.state = const {};
+      await settle(tester);
+      expect(drawn, findsNothing, reason: '${layer.id} is removed');
+      expect(legend, findsNothing, reason: '${layer.id} legend is removed');
+    }
+  });
+
+  testWidgets('a tap on a second layer\'s mark replaces the first '
+      'layer\'s card', (tester) async {
+    final spot = _spot(_away, 7);
+    final container = await pumpAt(
+      tester,
+      desktop,
+      enabled: const {'sites', 'photos'},
+      sites: [_site('a', _home), _site('b', const LatLng(12.9, -69.2))],
+      photos: [spot],
+    );
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('sites', 'a');
+    await settle(tester);
+    expect(find.byType(SiteMapCard), findsOneWidget);
+
+    await tester.tap(find.byKey(ValueKey('photo_mark_${spot.key}')));
+    await settle(tester);
+    expect(
+      container.read(selectedMapItemProvider),
+      InsightsMapSelection('photos', spot.key),
+    );
+    expect(find.byType(SiteMapCard), findsNothing);
+    expect(find.byType(MapRecordCard), findsOneWidget);
+  });
+
+  testWidgets('switching a layer off closes its card and leaves another '
+      'layer\'s card alone', (tester) async {
+    final spot = _spot(_away, 7);
+    final container = await pumpAt(
+      tester,
+      desktop,
+      enabled: const {'sites', 'photos', 'sightings'},
+      photos: [spot],
+    );
+    final layers = container.read(enabledInsightsMapLayersProvider.notifier);
+    container.read(selectedMapItemProvider.notifier).state =
+        InsightsMapSelection('photos', spot.key);
+    await settle(tester);
+    expect(find.byType(MapRecordCard), findsOneWidget);
+
+    layers.state = const {'sites', 'photos'};
+    await settle(tester);
+    expect(find.byType(MapRecordCard), findsOneWidget);
+
+    layers.state = const {'sites'};
+    await settle(tester);
+    expect(container.read(selectedMapItemProvider), isNull);
+    expect(find.byType(MapRecordCard), findsNothing);
+  });
+
+  testWidgets('fit-all includes a non-site layer\'s points', (tester) async {
+    // Far from the sites, on the same side of the date line.
+    const farPhoto = LatLng(40, -20);
+    await pumpAt(
+      tester,
+      desktop,
+      enabled: const {'sites', 'photos'},
+      photos: [_spot(farPhoto, 3)],
+    );
+    final controller = controllerOf(tester);
+    // The map opened on the sites alone.
+    expect(controller.camera.visibleBounds.contains(farPhoto), isFalse);
+
+    await tester.tap(find.byTooltip('Fit All Sites'));
+    await settle(tester);
+    expect(controller.camera.visibleBounds.contains(farPhoto), isTrue);
+    expect(controller.camera.visibleBounds.contains(_home), isTrue);
+  });
+
+  testWidgets('the empty state stays hidden when a layer has points and '
+      'no site does', (tester) async {
+    final container = await pumpAt(
+      tester,
+      desktop,
+      enabled: const {'sites'},
+      sites: const [],
+    );
+    expect(find.text('No dives on the map yet'), findsOneWidget);
+
+    // A diver with a GPS dive computer and no sited dive: entry fixes are
+    // on the map, so it is not empty.
+    container.read(enabledInsightsMapLayersProvider.notifier).state = const {
+      'sites',
+      'entryExit',
+    };
+    await settle(tester);
+    expect(find.text('No dives on the map yet'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('insights_map_draw_entryExit')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('marks at one site do not cover each other\'s tap '
+      'targets', (tester) async {
+    final spot = _spot(_home, 7);
+    final container = await pumpAt(
+      tester,
+      desktop,
+      enabled: const {'sites', 'planned', 'sightings', 'records', 'photos'},
+      photos: [spot],
+    );
+    controllerOf(tester).move(_home, 12);
+    await settle(tester);
+
+    Future<void> tapAndExpect(Finder mark, String layerId) async {
+      container.read(selectedMapItemProvider.notifier).state = null;
+      await settle(tester);
+      // The first copy on screen: the layers repeat across world copies.
+      final map = tester.getRect(find.byType(FlutterMap));
+      final onScreen = mark
+          .evaluate()
+          .map((e) {
+            final box = e.renderObject! as RenderBox;
+            return box.localToGlobal(box.size.center(Offset.zero));
+          })
+          .where(map.contains);
+      expect(onScreen, isNotEmpty, reason: '$layerId mark is on screen');
+      await tester.tapAt(onScreen.first);
+      await settle(tester);
+      expect(
+        container.read(selectedMapItemProvider)?.layerId,
+        layerId,
+        reason: 'a tap on the $layerId mark opens its own card',
+      );
+    }
+
+    await tapAndExpect(find.byKey(const ValueKey('site_bubble_a')), 'sites');
+    await tapAndExpect(find.byKey(const ValueKey('planned_mark_a')), 'planned');
+    await tapAndExpect(
+      find.byKey(const ValueKey('sightings_mark_a')),
+      'sightings',
+    );
+    await tapAndExpect(
+      find.byKey(ValueKey('photo_mark_${spot.key}')),
+      'photos',
+    );
+    // A flag takes taps on its label, not on the box it is laid out in.
+    await tapAndExpect(
+      find.descendant(
+        of: find.byType(MapLabelMark),
+        matching: find.byType(Text),
+      ),
+      'records',
+    );
+  });
+
+  testWidgets('on a phone the panel scrolls to the last layer and the '
+      'legend stays collapsed', (tester) async {
+    await pumpAt(tester, phone, embedded: false);
+    // Collapsed to its button.
+    expect(find.byKey(const ValueKey('insights_map_legend')), findsNothing);
+    expect(find.byTooltip('Show legend'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Show layers'));
+    await settle(tester);
+    final last = find.byKey(const ValueKey('insights_map_layer_photoDensity'));
+    await tester.scrollUntilVisible(
+      last,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(InsightsMapPanel),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(last, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('two thousand photo spots and two thousand entry fixes '
+      'merge into far fewer marks', (tester) async {
+    // Spread over a few degrees, so most merge at the opening zoom.
+    LatLng at(int i) => LatLng(10 + (i % 50) * 0.05, -70 + (i ~/ 50) * 0.05);
+    await pumpAt(
+      tester,
+      desktop,
+      enabled: const {'sites', 'photos', 'entryExit'},
+      photos: [for (var i = 0; i < 2000; i++) _spot(at(i), 1 + i % 5)],
+      fixes: [
+        for (var i = 0; i < 2000; i++)
+          MapDiveFix(diveId: 'd$i', date: _date, entry: at(i)),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(MapMark).evaluate().length, lessThan(400));
+  });
+}

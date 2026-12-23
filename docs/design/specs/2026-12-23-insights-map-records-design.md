@@ -31,16 +31,25 @@ Ten new layers in the layer catalogue, in three panel sections.
 | Your dives | Entry and exit points | Where each dive started and ended, with its drift |
 | Your dives | Records and extremes | A flag at the site of each record dive |
 | Your dives | Planned dives | A ring at each site with a dive planned and not yet dived |
-| Routes and trips | GPS tracks | Surface tracks as lines |
-| Routes and trips | Underwater routes | Recorded underwater routes as lines |
-| Routes and trips | Underwater coverage | The ground those routes passed over |
-| Routes and trips | Trips | Each trip's name where it happened, and a liveaboard's route |
+| Tracks and trips | GPS tracks | Surface tracks as lines |
+| Tracks and trips | Underwater tracks | Recorded underwater tracks as lines |
+| Tracks and trips | Underwater coverage | The ground those tracks passed over |
+| Tracks and trips | Trips | Each trip's name where it happened, and a liveaboard's route |
 | Life and photos | Species sightings | Where life was logged, for all species or one |
 | Life and photos | Photos | Where photos were taken |
 | Life and photos | Photo density | A heat map of the same photos |
 
 Steps 1 and 2's layers (Sites, Dive density, Journey lines) stay as they
 are, in the Your dives section.
+
+A note on one word. The app calls a recording from an underwater
+navigation console a **track** everywhere a diver reads it (the Tracks
+destination, held by `underwater_track_vocabulary_test.dart`), so on screen
+this layer is "Underwater tracks" and its section "Tracks and trips". The
+rest of this document was written before that was checked and says
+"underwater route" for the same thing; read it as "underwater track". A
+trip's route (the line through its itinerary) is a different thing and
+keeps the word. In code the layer's id is still `routes`.
 
 For every layer:
 
@@ -219,10 +228,11 @@ Goals table.
 ### Draw order
 
 Bottom to top: Dive density, Photo density, Underwater coverage, Journey
-lines, Trips, GPS tracks, Underwater routes, Sites, Planned dives, Species
+lines, Trips, GPS tracks, Sites, Underwater tracks, Planned dives, Species
 sightings, Photos, Entry and exit points, Records and extremes. Areas are
 under lines, lines under points, and the fewest, most specific points on
-top.
+top. Underwater tracks sit just above Sites because their glyph has a
+place beside the site (see Marks at the same position).
 
 ### Colours and shapes
 
@@ -253,27 +263,43 @@ photos square placed by its site and a one-site trip label can all belong
 at one coordinate. Stacked centred, the top one would hide the rest and
 take every tap.
 
-So each of these layers has its own fixed place around the position, a
-constant pixel offset that does not change with zoom:
+So each of these layers has its own fixed place around the position, in
+pixels that do not change with zoom:
+
+```
+  photos   track   records flag
+          (site)
+  planned          sightings
+
+           trip name
+```
 
 | Layer | Sits |
 | --- | --- |
 | Sites | On the position (step 1) |
-| Records and extremes | Above right, the flag's foot on the position |
+| Underwater tracks | Above. A track's anchor is its site's position until the diver moves it, so this is the usual case, not a rare one |
 | Photos | Above left |
-| Species sightings | Below right |
+| Records and extremes | Above right |
 | Planned dives | Below left |
-| Trips | Below, centred |
+| Species sightings | Below right |
+| Trips | Below, under the two lower marks |
 
-Entry and exit triangles and the track and route glyphs sit on their own
-positions, which are GPS fixes and anchors and seldom a site's exact
-coordinate.
+Entry and exit triangles and a GPS track's glyph sit on their own
+positions, which are GPS fixes and seldom a site's exact coordinate.
 
-The offsets are small enough that a mark still reads as belonging to its
-site, and large enough that each has its own tap target beside the site's
-smallest bubble. A large bubble can reach under its neighbours; they are
-drawn above it and it stays tappable around them. Merged marks keep their
-layer's offset.
+Every place starts 6 px clear of the position, the radius of the smallest
+site bubble, and grows outward, so no two places overlap whatever size
+their marks are, and the site keeps its centre. A large bubble can reach
+under its neighbours; they are drawn above it and it stays tappable
+around them. The Underwater tracks layer is therefore drawn just above
+Sites, not below it with the other lines. Merged marks keep their layer's
+place.
+
+A mark takes taps on its shape and a little around it, not on a 48 px
+square. Marks crowd a site, and a full-size target each would cover the
+site's bubble and one another: the first build did exactly that. So map
+marks have tap targets smaller than the app's usual minimum, as site
+bubbles already do.
 
 ### Merging when zoomed out
 
@@ -628,3 +654,20 @@ The designer's own calls:
 - A photo on several dives is in scope when any of them is.
 - Marks that belong at one position each take a fixed place around it.
 - Photo density shares the heat map's ramp with Dive density.
+
+Settled while building:
+
+- On screen the layer is "Underwater tracks" and the section "Tracks and
+  trips", the app's own word (see the note under Goals).
+- A track with no position is described as "isn't placed on the map"; the
+  app has no word "anchor" a diver reads.
+- Map marks have tap targets smaller than the usual minimum, so a site and
+  the marks around it all stay reachable; and an underwater track's glyph
+  has a place above its site, since it is anchored there by default. Both
+  found by looking at screenshots of several layers on at once.
+- Side trips are not drawn as trips of their own; their dives and stops
+  count for the larger trip, as on the Trips list.
+- A GPS track is titled by its name, else by when it started, as the
+  Tracks list titles it (not by its device).
+- The extremes' flags show the record's name alone; a latitude on a flag
+  would read as noise.

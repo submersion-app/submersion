@@ -1,14 +1,17 @@
 import 'package:flutter/widgets.dart';
+import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
-/// The sections of the Insights map's layers panel.
-enum InsightsMapLayerGroup { yourDives }
+/// The sections of the Insights map's layers panel, in panel order.
+enum InsightsMapLayerGroup { yourDives, routesAndTrips, lifeAndPhotos }
 
 /// One layer of the Insights map (issue #5871).
 ///
 /// A layer owns everything about itself: how it draws, what its legend
-/// says and which options it offers. The page, the layers panel and the
+/// says, which options it offers, the card for a tapped mark and the
+/// positions the map should frame. The page, the layers panel and the
 /// legend read layers from the catalogue and never name one, so adding a
 /// layer means adding one of these and nothing else.
 ///
@@ -37,4 +40,13 @@ abstract class InsightsMapLayer {
 
   /// The layer's block in the legend.
   Widget? buildLegend(BuildContext context) => null;
+
+  /// The card for this layer's mark [key] (issue #6086), or null when the
+  /// layer has no cards. A card whose key has left the data returns
+  /// `ClearMapSelection`, which closes it.
+  Widget? buildSelectionCard(BuildContext context, String key) => null;
+
+  /// The positions this layer draws now, for fit-all and the empty state;
+  /// null while they load. The page calls it only for a layer that is on.
+  List<LatLng>? watchFramePoints(WidgetRef ref) => const [];
 }

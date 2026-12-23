@@ -17,6 +17,7 @@ import 'package:submersion/features/insights/presentation/map/layers/sites_layer
 import 'package:submersion/features/insights/presentation/map/layers/sites_legend.dart';
 import 'package:submersion/features/insights/presentation/map/site_map_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/site_map_measure_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
@@ -273,7 +274,8 @@ void main() {
           .markers;
       final before = markers();
 
-      container.read(selectedMapSiteIdProvider.notifier).state = 'a';
+      container.read(selectedMapItemProvider.notifier).state =
+          const InsightsMapSelection('sites', 'a');
       await tester.pump();
 
       expect(identical(markers(), before), isTrue);
@@ -305,10 +307,13 @@ void main() {
       final container = await pumpMap(tester, sites: spread);
       await tester.tap(find.byKey(const ValueKey('site_bubble_a')));
       await tester.pump();
-      expect(container.read(selectedMapSiteIdProvider), 'a');
+      expect(
+        container.read(selectedMapItemProvider),
+        const InsightsMapSelection('sites', 'a'),
+      );
       await tester.tap(find.byKey(const ValueKey('site_bubble_a')));
       await tester.pump();
-      expect(container.read(selectedMapSiteIdProvider), isNull);
+      expect(container.read(selectedMapItemProvider), isNull);
     });
   });
 
