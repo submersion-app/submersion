@@ -6,6 +6,8 @@ import 'package:submersion/features/dive_centers/domain/services/stamp_mask.dart
 import 'package:submersion/features/dive_centers/domain/services/stamp_paper.dart';
 
 part 'stamp_paper_line_corners.dart';
+part 'stamp_paper_line_follow.dart';
+part 'stamp_paper_line_votes.dart';
 
 /// The paper lines found under a stamp (issue #6013).
 class PaperLines {
@@ -69,7 +71,10 @@ PaperLines findPaperLines(
       line.differs = _isOtherInk(line.colour, ink);
       line.markBand(bands);
     }
-    final ruled = lines.where((l) => l.looksRuled && !l.differs).length;
+    final ruled = _placesRuled([
+      for (final line in lines)
+        if (line.looksRuled && !line.differs) line,
+    ], math.max(maxThick, _edge(axes[k].length) + 1));
     final ofPaper = [
       for (final line in lines)
         if (line.differs || (line.looksRuled && ruled >= _minRuled)) line,
@@ -105,10 +110,33 @@ const double _maxFromThinnedInk = 25;
 /// Lines in the ink's colour count as ruled paper from this many.
 const int _minRuled = 3;
 
+/// How many places on the page [lines], all along one axis, run through,
+/// taking those less than [apart] pixels apart as one.
+///
+/// A stamp with a double border, cropped close, has two lines off the photo's
+/// edges on each side. They are no two rules of a page. The ends of both lie
+/// within [_edge] of the photo's edges, so the borders are no further apart
+/// than that. Finely ruled paper has rules that close as well, but they go on
+/// all the way down the page.
+int _placesRuled(List<_Line> lines, int apart) {
+  final offsets = [for (final line in lines) line.offset]..sort();
+  var places = 0;
+  var last = double.negativeInfinity;
+  for (final offset in offsets) {
+    if (offset - last < apart) continue;
+    places++;
+    last = offset;
+  }
+  return places;
+}
+
 /// How near the photo's edges, as a share of its length, a ruled line must
 /// come. Real rules run off the photo; a stamp's frame, however close the
 /// crop, stops short of it.
 const double _edgeShare = 0.01;
+
+/// [_edgeShare] of an axis [length] pixels long, in pixels.
+int _edge(int length) => math.max(2, (_edgeShare * length).round());
 
 /// How much of its stretch over bare paper a ruled line must cover. The
 /// bottoms of a row of letters line up as a line does, but with the gaps
@@ -218,70 +246,32 @@ List<List<_Run>> _thinRuns(
 /// strongest straight line, then that line followed run by run so a bow in
 /// the paper is kept, until no line is supported by a fifth of the length.
 List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
-  final length = axis.length;
-  final mid = length / 2;
-  // Slopes a few pixels of drift apart at the ends: the trace that follows
-  // finds the line to within its tolerance either way.
-  final step = 3 / length;
-  final slopes = (2 * _maxSlope / step).ceil() + 1;
-  final margin = (_maxSlope * mid).ceil() + 2;
-  final bins = axis.across + 2 * margin;
-  final votes = Int32List(slopes * bins);
-
-  void vote(int u, double centre, int delta) {
-    for (var k = 0; k < slopes; k++) {
-      final s = -_maxSlope + k * step;
-      final b = (centre - s * (u - mid)).round() + margin;
-      if (b >= 0 && b < bins) votes[k * bins + b] += delta;
-    }
-  }
-
-  for (var u = 0; u < length; u++) {
-    for (final run in runs[u]) {
-      vote(u, run.centre, 1);
-    }
-  }
-
-  final minVotes = math.max(1, (0.2 * length).round());
+  final votes = _Votes(axis, runs);
+  final minVotes = _minRuns(axis.length);
   final lines = <_Line>[];
-  final used = List<Set<_Run>>.generate(length, (_) => {});
+  // The runs on no line yet, in order down each column.
+  final free = [for (final column in runs) column.toList()];
   // Each pass takes at least one run out of the vote, so the search ends on
   // its own: a page of fine squares has a hundred rules or more each way.
   while (true) {
-    var best = 0, bestK = 0, bestB = 0;
-    for (var k = 0; k < slopes; k++) {
-      final row = k * bins;
-      for (var b = 1; b < bins - 1; b++) {
-        final sum = votes[row + b - 1] + votes[row + b] + votes[row + b + 1];
-        if (sum > best) {
-          best = sum;
-          bestK = k;
-          bestB = b;
-        }
-      }
-    }
-    if (best < minVotes) break;
+    final best = votes.strongest();
+    if (best.votes < minVotes) break;
 
-    final slope = -_maxSlope + bestK * step;
-    final offset = (bestB - margin).toDouble();
-    final traced = _trace(axis, runs, used, slope, offset, mid, maxThick);
+    final traced = _trace(axis, free, best.slope, best.offset, maxThick);
     // Nothing left to take the votes from: the next pass would find the same
     // line again.
     if (traced.near.isEmpty) break;
     // Whatever was on the line votes no more, line or not, so the search
     // moves on to the next one.
     for (final (u, run) in traced.near) {
-      used[u].add(run);
-      vote(u, run.centre, -1);
+      free[u].remove(run);
     }
+    votes.take(traced.near);
     final line = traced.line;
     if (line != null) lines.add(line);
   }
   return lines;
 }
-
-/// How far, in pixels, a run's centre may lie from a line and be part of it.
-const double _onLine = 2.5;
 
 /// The middle thickness of [runs], or 0 when there are none.
 double _medianLength(Iterable<_Run> runs) {
@@ -289,60 +279,33 @@ double _medianLength(Iterable<_Run> runs) {
   return lengths.isEmpty ? 0 : lengths[lengths.length ~/ 2].toDouble();
 }
 
+/// How many runs make a line along an axis [length] pixels long: a fifth.
+int _minRuns(int length) => math.max(1, (0.2 * length).round());
+
+/// The longest stretch of bare paper within one line along an axis [length]
+/// pixels long.
+int _maxGap(int length) => math.max(6, (0.04 * length).round());
+
 /// How far from the centre of a line [thickness] pixels thick its own runs
 /// can lie: half of it, and the pixel or two the photo's blur moves them.
 double _lineReach(double thickness) => thickness / 2 + 2;
 
-/// The line near `offset + slope * (u - mid)` along [axis], or null when
-/// what is there is not one; and the runs near it, which vote no more.
+/// The line near `offset + slope * (u - middle)` along [axis], or null when
+/// what is there is not one; and those of the [free] runs near it, which vote
+/// no more.
 ({_Line? line, List<(int, _Run)> near}) _trace(
   _Axis axis,
-  List<List<_Run>> runs,
-  List<Set<_Run>> used,
+  List<List<_Run>> free,
   double slope,
   double offset,
-  double mid,
   int maxThick,
 ) {
   final length = axis.length;
-  final bow = Float64List(length);
-  final tolerance = maxThick / 2 + 2;
-  var matched = List<_Run?>.filled(length, null);
-
-  double expected(int u) => offset + slope * (u - mid) + bow[u];
-
-  for (var pass = 0; pass < 3; pass++) {
-    matched = List<_Run?>.filled(length, null);
-    for (var u = 0; u < length; u++) {
-      _Run? best;
-      var bestGap = tolerance;
-      for (final run in runs[u]) {
-        if (used[u].contains(run)) continue;
-        final gap = (run.centre - expected(u)).abs();
-        if (gap <= bestGap) {
-          bestGap = gap;
-          best = run;
-        }
-      }
-      matched[u] = best;
-    }
-    // The bow: how far the matched runs sit from the straight line, averaged
-    // over a sixteenth of the length so one stray run does not bend it.
-    final window = math.max(8, length ~/ 16);
-    final sums = Float64List(length + 1), counts = Int32List(length + 1);
-    for (var u = 0; u < length; u++) {
-      final run = matched[u];
-      sums[u + 1] = sums[u] + (run == null ? 0 : run.centre - expected(u));
-      counts[u + 1] = counts[u] + (run == null ? 0 : 1);
-    }
-    final next = Float64List(length);
-    for (var u = 0; u < length; u++) {
-      final lo = math.max(0, u - window), hi = math.min(length, u + window + 1);
-      final n = counts[hi] - counts[lo];
-      next[u] = bow[u] + (n == 0 ? 0 : (sums[hi] - sums[lo]) / n);
-    }
-    bow.setAll(0, next);
-  }
+  final (:centres, runs: matched) = _Follower(
+    axis,
+    free,
+    maxThick,
+  ).follow(slope, offset);
 
   // Only what lies on this line: the rules of fine squares can be closer
   // together than the thickest line looked for, and the next one still has to
@@ -351,23 +314,26 @@ double _lineReach(double thickness) => thickness / 2 + 2;
   final near = <(int, _Run)>[];
   final followed = <(int, _Run)>[];
   for (var u = 0; u < length; u++) {
-    for (final run in runs[u]) {
-      if (!used[u].contains(run) && (run.centre - expected(u)).abs() <= reach) {
-        near.add((u, run));
-      }
+    final column = free[u], v = centres[u];
+    var k = _placeOf(column, v);
+    while (k > 0 && v - column[k - 1].centre <= reach) {
+      k--;
+    }
+    for (; k < column.length && column[k].centre - v <= reach; k++) {
+      near.add((u, column[k]));
     }
     // The wide match only serves to follow a bow. A run beside the line is
     // not part of it: rows of dots or squares would add up to a rule.
     if (matched[u] case final run?) {
       followed.add((u, run));
-      if ((run.centre - expected(u)).abs() > _onLine) matched[u] = null;
+      if ((run.centre - v).abs() > _onLine) matched[u] = null;
     }
   }
   if (near.isEmpty) return (line: null, near: followed);
 
   // The stretch the line covers: runs found, or ink hiding it where it
-  // passes under the stamp, with no gap of bare paper longer than this.
-  final maxGap = math.max(6, (0.04 * length).round());
+  // passes under the stamp, with no longer gap of bare paper.
+  final maxGap = _maxGap(length);
   var bestFrom = -1, bestTo = -1, bestFound = 0;
   var from = -1, last = -1, foundHere = 0, gap = 0;
   void close() {
@@ -379,7 +345,7 @@ double _lineReach(double thickness) => thickness / 2 + 2;
   }
 
   for (var u = 0; u < length; u++) {
-    final v = expected(u).round();
+    final v = centres[u].round();
     if (matched[u] != null) {
       if (from < 0) from = u;
       last = u;
@@ -399,7 +365,7 @@ double _lineReach(double thickness) => thickness / 2 + 2;
   if (bestFrom < 0) return (line: null, near: near);
   // Carry the stretch on over ink hiding the line at its ends, as where a
   // rule runs along a stamp's bar to the edge of the photo.
-  bool hidden(int u) => matched[u] == null && axis.at(u, expected(u).round());
+  bool hidden(int u) => matched[u] == null && axis.at(u, centres[u].round());
   while (bestFrom > 0 && hidden(bestFrom - 1)) {
     bestFrom--;
   }
@@ -407,18 +373,18 @@ double _lineReach(double thickness) => thickness / 2 + 2;
     bestTo++;
   }
   final span = bestTo - bestFrom + 1;
-  if (bestFound < 0.2 * length || bestFound < 0.3 * span) {
+  if (bestFound < _minRuns(length) || bestFound < 0.3 * span) {
     return (line: null, near: near);
   }
   var gaps = 0;
   for (var u = bestFrom; u <= bestTo; u++) {
-    if (matched[u] == null && !axis.at(u, expected(u).round())) gaps++;
+    if (matched[u] == null && !axis.at(u, centres[u].round())) gaps++;
   }
-  final edge = math.max(2, (_edgeShare * length).round());
+  final edge = _edge(length);
   // Whether the line runs off the photo at [u], one of its ends: through the
   // side, or, in a tilted photo, through the top or the bottom.
   bool leavesAt(int u) {
-    final v = expected(u);
+    final v = centres[u];
     return u <= edge ||
         u >= length - 1 - edge ||
         v <= _borderReach ||
@@ -439,9 +405,7 @@ double _lineReach(double thickness) => thickness / 2 + 2;
       axis: axis,
       from: bestFrom,
       to: bestTo,
-      centres: Float64List.fromList([
-        for (var u = bestFrom; u <= bestTo; u++) expected(u),
-      ]),
+      centres: Float64List.sublistView(centres, bestFrom, bestTo + 1),
       thickness: _medianLength(matched.getRange(bestFrom, bestTo + 1).nonNulls),
       looksRuled:
           leavesAt(bestFrom) &&
@@ -489,6 +453,9 @@ class _Line {
   /// How far the line moves across the axis for each pixel along it.
   double get slope =>
       from == to ? 0 : (centres.last - centres.first) / (to - from);
+
+  /// Where the line, or its extension, passes the middle of the photo.
+  double get offset => centres.first + slope * (axis.length / 2 - from);
 
   /// Whether the middle of [other] lies on this line.
   bool passes(_Line other) {

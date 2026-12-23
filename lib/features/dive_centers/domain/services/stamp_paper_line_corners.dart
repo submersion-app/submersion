@@ -65,27 +65,20 @@ _Line? _cornerPiece(
 }) {
   final steep = slope.abs();
   final overTop = atEnd == (slope > 0);
-  final columns = math.min(
-    axis.length,
-    ((depth + _borderReach) / steep).ceil() + 1,
-  );
+  // Endless for a level line, which never gets to the border.
+  final along = (depth + _borderReach) / steep;
+  final columns = along < axis.length
+      ? math.min(axis.length, along.ceil() + 1)
+      : axis.length;
   final matched = <int, _Run>{};
   var reached = -1, gaps = 0, gapsHere = 0;
   for (var i = 0; i < columns; i++) {
     final u = atEnd ? axis.length - 1 - i : i;
     final inward = math.max(0.0, depth - steep * i);
     final v = overTop ? inward : axis.across - 1 - inward;
-    _Run? best;
-    var bestGap = _onLine;
-    for (final run in runs[u]) {
-      final gap = (run.centre - v).abs();
-      if (gap <= bestGap) {
-        bestGap = gap;
-        best = run;
-      }
-    }
-    if (best != null) {
-      matched[u] = best;
+    final run = _nearest(runs[u], v, _onLine);
+    if (run != null) {
+      matched[u] = run;
       reached = i;
       gaps += gapsHere;
       gapsHere = 0;

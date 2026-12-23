@@ -20,9 +20,9 @@ img.Image paper(int size) {
 /// A ring of ink 20 px wide around the centre. Drawn before any paper
 /// lines, so the lines run on through its middle as on real paper.
 void ring(img.Image image, {img.Color? ink, int r = 100}) {
-  final c = image.width ~/ 2;
-  img.fillCircle(image, x: c, y: c, radius: r, color: ink ?? _blueInk);
-  img.fillCircle(image, x: c, y: c, radius: r - 20, color: _paperColour);
+  final x = image.width ~/ 2, y = image.height ~/ 2;
+  img.fillCircle(image, x: x, y: y, radius: r, color: ink ?? _blueInk);
+  img.fillCircle(image, x: x, y: y, radius: r - 20, color: _paperColour);
 }
 
 /// Lines [spacing] apart across the whole photo, tilted by [degrees],
@@ -61,6 +61,26 @@ void ruled(
         color: colour,
         thickness: thickness,
       );
+    }
+  }
+}
+
+/// Lines [spacing] apart across a page that is not quite flat: each rises by
+/// [bow] pixels towards the middle of the photo.
+void ruledOnBowedPaper(
+  img.Image image, {
+  required img.Color colour,
+  required int spacing,
+  required double bow,
+  int thickness = 4,
+}) {
+  final size = image.width;
+  for (var at = spacing ~/ 2; at < size + bow; at += spacing) {
+    for (var x = 0; x < size; x++) {
+      final top = at - (bow * math.sin(math.pi * x / size)).round();
+      for (var y = top; y < top + thickness; y++) {
+        if (y >= 0 && y < size) image.setPixel(x, y, colour);
+      }
     }
   }
 }
@@ -336,6 +356,57 @@ void main() {
     }
   });
 
+  group('a page that is not quite flat', () {
+    // As a logbook lies open: the rules bow by a few pixels, more than a line
+    // is looked for beside a straight one.
+    for (final (colour, what) in [
+      (_blueInk, "the ink's colour"),
+      (_printGrey, 'another colour'),
+    ]) {
+      for (final bow in [10.0, 20.0]) {
+        test('loses its rules in $what up to the edges, bowed by $bow px', () {
+          final image = paper(1600);
+          ring(image, r: 450);
+          ruledOnBowedPaper(image, colour: colour, spacing: 90, bow: bow);
+
+          final ink = readInk(photographed(image))!;
+
+          expect(ink.paperLines, greaterThanOrEqualTo(18));
+          expect(inkOutside(ink.mask, 456), 0);
+          expect(ink.mask.at(800 - 440, 800), isTrue, reason: 'the ring');
+        });
+      }
+    }
+  });
+
+  test(
+    'close rules on bowed paper are each followed, not one into the next',
+    () {
+      // Beside a rule lies the next one, near enough to be taken for it
+      // where the page rises.
+      final image = paper(800);
+      ring(image, r: 250);
+      ruledOnBowedPaper(
+        image,
+        colour: _blueInk,
+        spacing: 16,
+        bow: 10,
+        thickness: 2,
+      );
+
+      final photo = photographed(image);
+      final ink = readInk(photo)!;
+      final drawn = readInk(photo, removePaperLines: false)!;
+
+      expect(ink.paperLines, greaterThanOrEqualTo(45));
+      expect(
+        inkOutside(ink.mask, 256),
+        lessThan(0.1 * inkOutside(drawn.mask, 256)),
+      );
+      expect(ink.mask.at(400 - 240, 400), isTrue, reason: 'the ring');
+    },
+  );
+
   test('grid paper loses both its across and its down lines', () {
     final image = paper(400);
     final gridBlue = img.ColorRgb8(70, 90, 170);
@@ -414,6 +485,49 @@ void main() {
       frame(image, inset: 12, colour: black, thickness: 6);
       img.fillRect(image, x1: 12, y1: 700, x2: 987, y2: 705, color: black);
       ring(image, ink: black, r: 150);
+
+      final photo = photographed(image);
+
+      expect(readInk(photo)!.paperLines, 0);
+      expect(inkLost(photo), 0);
+    });
+
+    for (final (borders, what) in [(2, 'double'), (3, 'triple')]) {
+      test('a $what border, cropped close', () {
+        // Every side of every border runs from edge to edge of the photo, as
+        // rules do, but those of one side lie no further apart than one thick
+        // line.
+        final image = paper(1600);
+        for (var k = 0; k < borders; k++) {
+          frame(image, inset: 2 + 6 * k, colour: _blueInk);
+        }
+        ring(image, r: 480);
+
+        final photo = photographed(image);
+
+        expect(readInk(photo)!.paperLines, 0);
+        expect(inkLost(photo), 0);
+      });
+    }
+
+    test('a double border on a wide stamp, cropped close', () {
+      // The photo is a quarter as high as it is wide, so a line may be far
+      // less thick than its ends may stop short of the sides.
+      final image = img.Image(width: 1600, height: 400);
+      img.fill(image, color: _paperColour);
+      for (final inset in [2, 14]) {
+        for (var k = inset; k < inset + 3; k++) {
+          img.drawRect(
+            image,
+            x1: k,
+            y1: k,
+            x2: 1599 - k,
+            y2: 399 - k,
+            color: _blueInk,
+          );
+        }
+      }
+      ring(image);
 
       final photo = photographed(image);
 

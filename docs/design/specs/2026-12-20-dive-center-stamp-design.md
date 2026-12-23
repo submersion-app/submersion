@@ -144,23 +144,33 @@ printed box. Traced as ink, they would cross the stamp.
   side, and thin streaks darker than the ink on both sides inside wider ink,
   where a dark rule shows through a lighter stamp.
 - **Detection:** a Hough vote over the candidates for slopes up to 10
-  degrees finds the strongest straight line; it is then followed column by
-  column with a smoothed offset, so a gentle bow in the paper is kept. A
-  line needs candidates on a fifth of the photo's length and on 30 % of its
-  own stretch. Bare-paper gaps longer than 4 % of the length end a stretch;
-  ink hiding the line, at the ends too, does not.
-  Only candidates on the line itself count towards it and leave the vote with
-  it, so the rules of millimetre paper are each found however close together
-  and however many there are.
+  degrees (`stamp_paper_line_votes.dart`) finds the strongest straight line.
+  Blocks of the vote remember their own best, which only falls as lines are
+  taken out, so the hundreds of lines of a busy photo do not cost a full count
+  each.
+- **Bowed paper:** the line is then followed column by column with a smoothed
+  offset (`stamp_paper_line_follow.dart`). Its longest stretch is carried on
+  at both ends the way it runs there, a sixteenth of the photo at a time and on
+  behind the stamp, for as long as that makes it longer. So a rule on a page
+  that is not quite flat is found up to the edges of the photo, and is not
+  taken for the rule beside it.
+- **What makes a line:** candidates on a fifth of the photo's length and on
+  30 % of its own stretch. Bare-paper gaps longer than 4 % of the length end a
+  stretch; ink hiding the line, at the ends too, does not. Only candidates on
+  the line itself count towards it and leave the vote with it, so the rules of
+  millimetre paper are each found however close together and however many there
+  are.
 - **Whose line:** the paper's when it is printed in another ink (a black rule
   under a blue stamp, a red margin, a grey box round a coloured stamp), or,
   in the ink's own tint, when at least three run off the photo at both ends
-  side by side, each unbroken over bare paper. In a tilted photo an end may be
-  the top or the bottom as well as a side. A lighter or darker shade of the
-  ink is the same tint, and so is the ink mixed with white: a thin stroke is
-  blurred into the paper beside it, which changes its tint. A single line, a
-  frame however close the crop, or a row of small letters in the ink's tint is
-  taken for the stamp's own.
+  side by side, each unbroken over bare paper. Lines no further apart than
+  their ends may stop short of the edges count as one of the three, since the
+  two or three borders of a stamp cropped close do too. In a tilted photo an
+  end may be the top or the bottom as well as a side. A lighter or darker shade
+  of the ink is the same tint, and so is the ink mixed with white: a thin
+  stroke is blurred into the paper beside it, which changes its tint. A single
+  line, a frame however close the crop, or a row of small letters in the ink's
+  tint is taken for the stamp's own.
 - **Corners:** the outermost rules of a tilted page only cut a corner of the
   photo and are too short for the vote. Once three rules are known
   (`stamp_paper_line_corners.dart`), a piece in a corner is one too when it
@@ -178,7 +188,8 @@ too and the switch then stays, so a diver who keeps the lines and gets too much
 detail can take them out again. Known limits: a printed box in the same tint as
 the stamp (black on black) is kept; a stamp's own frame in another ink than its
 core would be removed, and a rule running along the feet of small letters takes
-part of them with it. The switch undoes both.
+part of them with it. The switch undoes both. On a page bowed by more than
+about 1 % of the photo, parts of the rules in the stamp's own ink stay.
 
 ### Validation
 
@@ -243,12 +254,13 @@ and so prints at one size on every dive.
   pattern hitting the size cap, a faint tinted ink, glare, paper darkening
   steeply towards an edge, a solid stamp with white letters cropped close,
   photos a pixel or two wide or high).
-- Paper lines: on blank paper, photographed thin and close-cropped frames and
-  rows of small letters lose nothing. Ruled lines straight and tilted, in
-  another colour and in the ink's, down to the pieces in the corners, a grid,
-  a margin line, a printed frame, a stamp's own frame and a single line in the
-  ink's colour (both kept), thick bars (kept), the switch off, and a crop of a
-  real light blue stamp on a ruled logbook page
+- Paper lines: on blank paper, photographed thin and close-cropped frames,
+  double and triple ones too, and rows of small letters lose nothing. Ruled
+  lines straight, tilted and bowed, in another colour and in the ink's, up to
+  the edges and down to the pieces in the corners, a grid, a margin line, a
+  printed frame, a stamp's own frame and a single line in the ink's colour
+  (both kept), thick bars (kept), the switch off, and a crop of a real light
+  blue stamp on a ruled logbook page
   (`test/fixtures/stamps/ruled_paper_wing.jpg`).
 - `StampSvg.parse`: accepts vectorizer output, rejects scripts, `href`,
   foreign elements, malformed numbers, oversize documents.
