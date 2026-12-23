@@ -489,8 +489,9 @@ class MacDiveDiveMapper {
   /// libdivecomputer. Null when there is none, or when nothing could decode
   /// it: a computer libdivecomputer does not know, or damaged bytes.
   ///
-  /// Of a name libdivecomputer lists twice the first is kept: both select the
-  /// same parser (see [DiveComputerDescriptorIndex.resolve]).
+  /// Of a name libdivecomputer lists twice the first is kept. Which of them
+  /// wrote the log only shows when it is decoded, so Re-parse dives tries
+  /// each (see decodeSourceLog).
   static UndecodedDiveLog? _undecodedLog(MacDiveRawDive d) {
     if (!_hasRawProfile(d)) return null;
     final computer = DiveComputerDescriptorIndex.bundled
