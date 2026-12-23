@@ -138,13 +138,22 @@ private struct RectangularNumbers: View {
   @ViewBuilder
   private func row(_ number: SurfaceNumber) -> some View {
     if let range = number.range(payload, at: date) {
-      HStack(spacing: 4) {
+      HStack(spacing: 0) {
         ShortestLabel(number: number, payload: payload)
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(number.label(payload))
         Spacer(minLength: 4)
-        TickingTime(number: number, range: range)
-          .multilineTextAlignment(.trailing)
+        // A timer in a widget asks for all the width there is, so it is held
+        // to the width of its digits and the label keeps the rest.
+        Text(verbatim: "00:00:00")
+          .monospacedDigit()
+          .lineLimit(1)
+          .minimumScaleFactor(0.5)
+          .hidden()
+          .accessibilityHidden(true)
+          .overlay(alignment: .trailing) {
+            TickingTime(number: number, range: range).multilineTextAlignment(.trailing)
+          }
           .layoutPriority(1)
           .widgetAccentable()
       }
