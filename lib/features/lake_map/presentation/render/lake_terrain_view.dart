@@ -22,6 +22,7 @@ import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_camera_input.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_start_view.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
@@ -153,8 +154,9 @@ class LakeTerrainView extends StatefulWidget {
   /// the whole lake.
   final LakeOverlayPoint? focus;
 
-  /// In a scrolling page the mouse wheel scrolls the page, and zooms the
-  /// view only with Ctrl or Cmd held, as in the seascape.
+  /// In a scrolling page the mouse wheel and a trackpad swipe scroll the
+  /// page; the view zooms with Ctrl or Cmd held, or with a pinch, as in the
+  /// seascape.
   final bool insideScrollingPage;
 
   @override
@@ -545,10 +547,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
               onPointerUp: _releasePointer,
               onPointerCancel: _releasePointer,
               onPointerSignal: _onPointerSignal,
-              child: CameraControls(
-                controller: _camera,
-                // Not in a page's card: the keys belong to the page there.
-                autofocus: !widget.insideScrollingPage,
+              child: LakeCameraInput(
+                camera: _camera,
+                insideScrollingPage: widget.insideScrollingPage,
                 child: SceneView(scene, onTick: _onTick),
               ),
             ),

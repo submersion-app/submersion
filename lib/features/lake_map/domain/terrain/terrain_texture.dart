@@ -47,7 +47,7 @@ Uint8List bakeTerrainTexture(Float32List heights, int n, TileMeshJob job) {
           (up == y || rawU.isNaN ? 0 : 1) + (dn == y || rawD.isNaN ? 0 : 1);
 
       final depth = level - e;
-      var (r, g, bl) = _rampSrgb(depth);
+      var (r, g, bl) = lakeRampSrgb(depth);
       double k;
       if (edge) {
         (r, g, bl) = (0.15, 0.22, 0.25);
@@ -110,7 +110,7 @@ const lakeDepthRamp = <(double, double, double, double)>[
 ];
 
 /// Bathymetric colour ramp in sRGB, interpolated between stops (depth in m).
-(double, double, double) _rampSrgb(double depth) {
+(double, double, double) lakeRampSrgb(double depth) {
   if (depth < 0) return _landSrgb(-depth);
   const stops = lakeDepthRamp;
   for (var i = 1; i < stops.length; i++) {

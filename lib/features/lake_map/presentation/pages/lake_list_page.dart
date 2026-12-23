@@ -18,6 +18,9 @@ class LakeListPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.lakeMap_lakes_title)),
       body: manifest.when(
+        // Showing the list starts the check for a new release: the list stays
+        // where the diver scrolled it when that arrives.
+        skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => LakeMapMessage(
           text: l10n.lakeMap_error_load,

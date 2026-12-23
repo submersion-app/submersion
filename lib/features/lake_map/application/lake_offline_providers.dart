@@ -29,9 +29,10 @@ enum LakeOfflineState {
 /// Held only while a screen shows it, so it does not hold the manifest for
 /// the rest of the session.
 ///
-/// Copies of waters the published manifest renamed or dropped are removed:
-/// the lake map opens the published lakes only, so nothing else would ever
-/// remove them. Only against a release fetched in this run of the app
+/// Copies of waters the published manifest renamed or dropped are removed,
+/// and so are their stopped downloads: the lake map and the offline list
+/// show the published lakes only, so nothing else would ever remove them.
+/// Only against a release fetched in this run of the app
 /// ([LakeCoverageNotifier.isFetched]), never the coverage kept from an
 /// earlier one, and best effort: the list must not fail because the sweep
 /// did.
@@ -55,35 +56,55 @@ final lakeOfflineLakesProvider =
         _log.warning('Could not list the offline lakes', error: e);
         return const {};
       }
+      final copies = offline?.waters ?? const <LakeWater>[];
       final published = {for (final w in manifest.waters) w.id: w};
-      final states = <String, LakeOfflineState>{};
-      final orphans = <LakeWater>[];
-      for (final copy in offline?.waters ?? const <LakeWater>[]) {
-        final water = published[copy.id];
-        if (water == null) {
-          orphans.add(copy);
-        } else {
-          states[copy.id] = copy.asset.sha256 == water.asset.sha256
-              ? LakeOfflineState.current
-              : LakeOfflineState.outdated;
+      if (coverage.isFetched(manifest)) {
+        final orphans = {
+          for (final copy in copies) copy.id,
+          ...await _partialLakes(store),
+        }.difference(published.keys.toSet());
+        if (orphans.isNotEmpty) {
+          await _removeOrphans(await repositoryLater, orphans);
+          if (ref.mounted) ref.invalidate(offlineLakeCopyProvider);
         }
       }
-      if (orphans.isNotEmpty && coverage.isFetched(manifest)) {
-        final repository = await repositoryLater;
-        for (final orphan in orphans) {
-          try {
-            await repository?.removeOffline(orphan);
-          } on Object catch (e) {
-            _log.warning(
-              'Could not remove an offline lake no longer published',
-              error: e,
-            );
-          }
-        }
-        if (ref.mounted) ref.invalidate(offlineLakeCopyProvider);
-      }
-      return states;
+      return {
+        for (final copy in copies)
+          if (published[copy.id] case final water?)
+            copy.id: copy.asset.sha256 == water.asset.sha256
+                ? LakeOfflineState.current
+                : LakeOfflineState.outdated,
+      };
     });
+
+/// The lakes with a stopped download in [store]; none when they cannot be
+/// listed.
+Future<Set<String>> _partialLakes(LakeOfflineStore store) async {
+  try {
+    return (await store.partialBytes()).keys.toSet();
+  } on FileSystemException catch (e) {
+    _log.warning('Could not list the partial lake downloads', error: e);
+    return const {};
+  }
+}
+
+/// Removes what is kept of the lakes [ids], which are no longer published.
+/// Best effort: what is left goes with a later sweep.
+Future<void> _removeOrphans(
+  LakeTileRepository? repository,
+  Set<String> ids,
+) async {
+  for (final id in ids) {
+    try {
+      await repository?.removeOfflineLake(id);
+    } on Object catch (e) {
+      _log.warning(
+        'Could not remove an offline lake no longer published',
+        error: e,
+      );
+    }
+  }
+}
 
 /// Bytes kept of lake downloads that stopped before their end, by lake id
 /// (see [LakeOfflineStore.partialBytes]): hundreds of megabytes at worst, so
@@ -104,9 +125,17 @@ final lakePartialDownloadsProvider =
 /// whole lakes downloaded for offline use (partial downloads included).
 typedef LakeStorageUsage = ({int cacheBytes, int offlineBytes});
 
-final lakeStorageUsageProvider = FutureProvider<LakeStorageUsage>((ref) async {
-  final cache = await ref.watch(lakeTileCacheProvider.future);
-  final store = await ref.watch(lakeOfflineStoreProvider.future);
+/// Held only while a screen shows it: viewing a lake adds tiles without
+/// telling, so each opening of the page measures again.
+final lakeStorageUsageProvider = FutureProvider.autoDispose<LakeStorageUsage>((
+  ref,
+) async {
+  // Both watched before the first await: a usage read once may be disposed
+  // before it finishes, and its ref is unusable then.
+  final cacheLater = ref.watch(lakeTileCacheProvider.future);
+  final storeLater = ref.watch(lakeOfflineStoreProvider.future)..ignore();
+  final cache = await cacheLater;
+  final store = await storeLater;
   return (
     cacheBytes: await cache?.sizeBytes() ?? 0,
     offlineBytes: await store?.sizeBytes() ?? 0,

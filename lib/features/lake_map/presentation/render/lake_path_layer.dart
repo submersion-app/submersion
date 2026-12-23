@@ -5,6 +5,7 @@ import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/domain/terrain/lake_path_line.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 
 /// Dive paths in the lake scene (issue #5327): one camera-facing line per
@@ -30,6 +31,7 @@ class LakePathLayer {
 
   List<LakeOverlayPath> _paths = const [];
   final List<(Node, PolylineGeometry)> _lines = [];
+  final LakeLineView _view = LakeLineView();
   bool _visible = true;
 
   /// Replaces the drawn paths; the same list again changes nothing.
@@ -37,6 +39,7 @@ class LakePathLayer {
     if (identical(paths, _paths) || _sameAs(paths)) return;
     _paths = paths;
     _clear();
+    _view.reset();
     // Active last, so it draws over the others where they cross.
     final ordered = [
       ...paths.where((p) => !p.active),
@@ -65,27 +68,16 @@ class LakePathLayer {
   }
 
   (Node, PolylineGeometry)? _line(LakeOverlayPath path) {
-    final points = <vm.Vector3>[];
-    final depths = <double>[];
-    vm.Vector3? last;
-    for (final p in path.points) {
-      final (x, z) = frame.toLocal(p.longitude, p.latitude);
-      final v = vm.Vector3(x, -p.depthMeters * exaggeration, z);
-      // Repeated points make a degenerate strip segment.
-      if (last != null && last.distanceToSquared(v) < 1e-6) continue;
-      points.add(v);
-      depths.add(p.depthMeters);
-      last = v;
-    }
-    if (points.length < 2) return null;
-    final deepest = depths.fold<double>(0, math.max);
+    final line = lakePathLine(path, frame: frame, exaggeration: exaggeration);
+    if (line.length < 2) return null;
+    final deepest = line.fold<double>(0, (d, p) => math.max(d, p.depth));
     final geometry = PolylineGeometry(
-      points,
+      [for (final p in line) vm.Vector3(p.x, p.y, p.z)],
       width: path.active ? activeWidth : width,
       cap: PolylineCap.round,
       perVertexColor: [
-        for (final d in depths)
-          deepest <= 0 ? _shallow : _lerp(_shallow, _deep, d / deepest),
+        for (final p in line)
+          deepest <= 0 ? _shallow : _lerp(_shallow, _deep, p.depth / deepest),
       ],
     );
     final material = UnlitMaterial()..vertexColorWeight = 1;
@@ -99,8 +91,10 @@ class LakePathLayer {
       a + (b - a) * t.clamp(0.0, 1.0);
 
   /// Turns the lines towards [camera]; call every frame before drawing.
+  /// Costs nothing while the view stands still: a turn computes every line
+  /// anew on the UI thread and uploads it.
   void update(Camera camera, ui.Size viewport) {
-    if (!_visible) return;
+    if (!_visible || _lines.isEmpty || !_view.moved(camera, viewport)) return;
     for (final (_, geometry) in _lines) {
       geometry.updateForCamera(camera, viewport);
     }
@@ -114,4 +108,20 @@ class LakePathLayer {
   }
 
   void dispose() => _clear();
+}
+
+/// The view the lines were last turned towards.
+class LakeLineView {
+  (vm.Matrix4, ui.Size)? _last;
+
+  /// Whether [camera] or [viewport] changed since the last call.
+  bool moved(Camera camera, ui.Size viewport) {
+    final view = (camera.getViewTransform(viewport), viewport);
+    if (view == _last) return false;
+    _last = view;
+    return true;
+  }
+
+  /// Makes the next view count as a new one, for lines not turned yet.
+  void reset() => _last = null;
 }

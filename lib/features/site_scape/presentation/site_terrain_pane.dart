@@ -250,7 +250,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                       isolatePaths: _isolatePaths,
                     )),
                   )
-                  .valueOrNull
+                  .value
               is SiteSeascapeReady;
       if (lake != null && !_chartMode && !seascapeStandsIn) {
         final activePathRequest = _activePathRequest;
@@ -313,8 +313,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     // own actions still need a scene, so they appear only when ready.
     // In a lake the actions stay without a seascape: chart mode there may
     // have no data, and the toggle is the way back to the lake.
-    final ownActions =
-        stateAsync.valueOrNull is SiteSeascapeReady || lake != null;
+    final ownActions = stateAsync.value is SiteSeascapeReady || lake != null;
     return _docked(
       _paneBody(stateAsync, appearance, depthUnit),
       ownActions: ownActions,
@@ -346,8 +345,8 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
                 siteId: widget.siteId,
                 isolatePaths: _isolatePaths,
                 // The lake renderer draws true to scale unless the diver
-                // overrides it.
-                automaticExaggeration: lake != null && !_chartMode ? 1.0 : null,
+                // overrides it; a seascape in its place does not.
+                automaticExaggeration: body is SiteLakePaneBody ? 1.0 : null,
               ),
               onToggleChart: () => setState(() => _chartMode = !_chartMode),
               onOpenLakeMap: lake == null
@@ -367,6 +366,7 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     DepthUnit depthUnit,
   ) {
     return stateAsync.when(
+      skipLoadingOnReload: true, // the viewport holds the camera
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) {
         // The fallback text blames missing data; surface the real error

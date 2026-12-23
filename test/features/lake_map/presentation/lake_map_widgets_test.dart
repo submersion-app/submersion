@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
@@ -33,6 +37,37 @@ void main() {
     );
     expect(find.text('0ft'), findsOneWidget);
     expect(find.textContaining('820ft+'), findsOneWidget); // 250 m
+  });
+
+  testWidgets('a banded ramp shows as the flat steps the ground has', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: english,
+        overrides: [
+          unitFormatterProvider.overrideWithValue(
+            const UnitFormatter(AppSettings()),
+          ),
+        ],
+        child: const LakeMapLegend(deepestMeters: 40, bands: 10),
+      ),
+    );
+    final steps = tester
+        .widgetList<ColoredBox>(
+          find.descendant(
+            of: find.byKey(const ValueKey('lakeMapLegendBands')),
+            matching: find.byType(ColoredBox),
+          ),
+        )
+        .toList();
+    expect(steps, hasLength(10));
+    // The middle of the first tenth of the 250 m ramp: 12.5 m, half way
+    // between the stops at 5 m and 20 m.
+    expect(steps.first.color.r, closeTo((0.58 + 0.31) / 2, 1e-6));
+    expect(steps.first.color.g, closeTo((0.86 + 0.70) / 2, 1e-6));
+    expect(steps.first.color.b, closeTo((0.84 + 0.79) / 2, 1e-6));
+    expect(find.textContaining('40m+'), findsOneWidget);
   });
 
   testWidgets('the credit names each licence holder once', (tester) async {
@@ -147,6 +182,46 @@ void main() {
           .map((t) => (t.title! as Text).data)
           .toList();
       expect(names, ['Alphasee', 'Testsee']);
+    });
+
+    testWidgets('stays where it is while a new release is read', (
+      tester,
+    ) async {
+      final published = StateProvider<int>((ref) => 0);
+      await tester.pumpWidget(
+        testApp(
+          locale: english,
+          overrides: [
+            lakePackManifestProvider.overrideWith((ref) {
+              if (ref.watch(published) > 0) {
+                return Completer<LakePackManifest?>().future;
+              }
+              return Future.value(
+                lakeManifest(
+                  waters: [
+                    for (var i = 10; i < 60; i++)
+                      lakeWater(id: 'ch-$i', name: 'See $i'),
+                  ],
+                ),
+              );
+            }),
+          ],
+          child: const LakeListPage(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, -800));
+      await tester.pumpAndSettle();
+      ScrollPosition position() =>
+          tester.state<ScrollableState>(find.byType(Scrollable)).position;
+      final before = position().pixels;
+      expect(before, greaterThan(0));
+      ProviderScope.containerOf(
+        tester.element(find.byType(LakeListPage)),
+      ).read(published.notifier).state++;
+      await tester.pump();
+      await tester.pump();
+      expect(position().pixels, before);
     });
 
     testWidgets('says so when no pack is published', (tester) async {

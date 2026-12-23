@@ -324,7 +324,7 @@ class LakeOfflineStore {
   Future<void> removeStale(LakeWater water) async {
     try {
       await _removeMatching(
-        water,
+        water.id,
         keep: {
           ..._filesOf(_file(water).path),
           for (final running in _inFlight.keys) ..._filesOf(running),
@@ -364,10 +364,12 @@ class LakeOfflineStore {
   /// Throws [LakeDownloadException] (storage) when a file could not be
   /// deleted, such as an archive still open on Windows: close its readers
   /// first, as `LakeTileRepository.removeOffline` does.
-  Future<void> remove(LakeWater water) {
-    final id = water.id;
+  Future<void> remove(LakeWater water) => removeLake(water.id);
+
+  /// [remove] for a lake known by its [id] alone, as [partialBytes] lists it.
+  Future<void> removeLake(String id) {
     final run = (_removals[id] ?? Future<void>.value()).then(
-      (_) => _remove(water),
+      (_) => _remove(id),
     );
     final settled = run.then<void>((_) {}, onError: (Object _) {});
     _removals[id] = settled;
@@ -379,8 +381,8 @@ class LakeOfflineStore {
     return run;
   }
 
-  Future<void> _remove(LakeWater water) async {
-    final ours = _ownName(water.id);
+  Future<void> _remove(String id) async {
+    final ours = _ownName(id);
     final running = [
       for (final e in _inFlight.entries)
         if (ours.hasMatch(p.basename(e.key))) e.value,
@@ -389,7 +391,7 @@ class LakeOfflineStore {
       job.stop();
       await job.future.then<void>((_) {}, onError: (Object _) {});
     }
-    final left = await _removeMatching(water);
+    final left = await _removeMatching(id);
     if (left.isNotEmpty) {
       throw LakeDownloadException(
         LakeDownloadFailure.storage,
@@ -643,16 +645,16 @@ class LakeOfflineStore {
     }
   }
 
-  /// Deletes the files of [water] (archives, partial downloads and kept
+  /// Deletes the files of lake [id] (archives, partial downloads and kept
   /// entries of every revision) except [keep], and returns the names of
   /// those that could not be deleted.
   Future<List<String>> _removeMatching(
-    LakeWater water, {
+    String id, {
     Set<String> keep = const {},
   }) async {
     final left = <String>[];
     if (!await root.exists()) return left;
-    final ours = _ownName(water.id);
+    final ours = _ownName(id);
     await for (final e in root.list()) {
       if (e is! File || keep.contains(e.path)) continue;
       final name = p.basename(e.path);

@@ -6,8 +6,10 @@ import 'package:flutter_scene/scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
@@ -17,6 +19,7 @@ import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
@@ -35,6 +38,9 @@ class _Controls extends LakeMapControlsNotifier {
   @override
   LakeMapControls build() => const LakeMapControls();
 }
+
+/// Watched by the overlay in a test to make it reload, as a sync would.
+final _reloads = StateProvider<int>((ref) => 0);
 
 /// The scene of a site in a pack lake, on a device without Flutter GPU: the
 /// view draws nothing, and the test reports its status in its place.
@@ -89,6 +95,7 @@ void main() {
     ValueChanged<LakeViewStatus>? onStatus,
     Future<LakeWater?> Function()? copy,
     LakePackManifest? manifest,
+    void Function(int reload)? onOverlay,
     bool settle = true,
   }) async {
     withoutGpu();
@@ -124,15 +131,16 @@ void main() {
         router: router,
         overrides: [
           settingsProvider.overrideWith((ref) => settings),
-          lakeSiteOverlayProvider.overrideWith(
-            (ref, request) async => LakeSiteOverlay(
+          lakeSiteOverlayProvider.overrideWith((ref, request) async {
+            onOverlay?.call(ref.watch(_reloads));
+            return LakeSiteOverlay(
               water: water,
               center: const GeoPoint(47.05, 9.05),
               paths: const [],
               sites: const [here, other, unplaced],
               features: const [wreck],
-            ),
-          ),
+            );
+          }),
           lakeActivePathProvider.overrideWith(
             (ref, request) async => path == null
                 ? null
@@ -250,11 +258,20 @@ void main() {
     tester,
   ) async {
     final reports = <LakeViewStatus>[];
-    await open(tester, onStatus: reports.add);
+    final settings = await open(tester, onStatus: reports.add);
     expect(find.byType(LakeMapLegend), findsNothing);
     view(tester).onStatus!(LakeViewStatus.ready);
     await tester.pump();
-    expect(find.byType(LakeMapLegend), findsOneWidget);
+    LakeMapLegend legend() =>
+        tester.widget<LakeMapLegend>(find.byType(LakeMapLegend));
+    expect(legend().bands, 0);
+    settings.publish(
+      settings.state.copyWith(
+        seascapeAppearance: const SeascapeAppearance(rampBanded: true),
+      ),
+    );
+    await tester.pump();
+    expect(legend().bands, LakeTerrainLook.bandCount);
     expect(
       tester
           .widget<LakeMapAttribution>(find.byType(LakeMapAttribution))
@@ -334,6 +351,28 @@ void main() {
       settle: false,
     );
     expect(view(tester).water.asset.sha256, 'a' * 64);
+    // Riverpod keeps asking for a while; take the page down first.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('a reload that fails leaves the drawn lake on screen', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      onOverlay: (reload) {
+        if (reload > 0) throw StateError('query failed');
+      },
+    );
+    final terrain = tester.state(find.byType(LakeTerrainView));
+    ProviderScope.containerOf(
+      tester.element(find.byType(SiteLakeScene)),
+    ).read(_reloads.notifier).state++;
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Retry'), findsNothing);
+    expect(tester.state(find.byType(LakeTerrainView)), same(terrain));
     // Riverpod keeps asking for a while; take the page down first.
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(minutes: 1));

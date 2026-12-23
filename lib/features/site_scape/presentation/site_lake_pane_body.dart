@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
@@ -57,8 +58,8 @@ class SiteLakePaneBody extends ConsumerWidget {
   final SeascapePlaybackContext? playbackContext;
   final ScenePlayer? player;
 
-  /// Called when the played-back dive turns out to have no usable path: the
-  /// timeline then has nothing to move along.
+  /// Called when the played-back dive turns out to have no usable path, or
+  /// one that cannot be read: the timeline then has nothing to move along.
   final VoidCallback? onNoPath;
 
   /// Called when the lake's terrain cannot be read (offline, the archive
@@ -78,7 +79,7 @@ class SiteLakePaneBody extends ConsumerWidget {
         : ref.watch(lakeActivePathProvider(request));
     if (request != null) {
       ref.listen(lakeActivePathProvider(request), (_, next) {
-        if (next.hasValue && next.value == null) onNoPath?.call();
+        if (next.hasSettled && next.value == null) onNoPath?.call();
       });
     }
     final active = activeAsync?.value;
@@ -112,7 +113,7 @@ class SiteLakePaneBody extends ConsumerWidget {
               // recorded or is an estimate, or that it has none. A route IS
               // the recorded path.
               if (playbackContext is DivePlaybackContext &&
-                  (activeAsync?.hasValue ?? false))
+                  (activeAsync?.hasSettled ?? false))
                 DockAwareOverlay(
                   dock: dock,
                   child: SeascapeCaptionChip(

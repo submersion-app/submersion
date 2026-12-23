@@ -146,10 +146,13 @@ class LakeTileRepository {
   ///
   /// The removal first waits for a running download of the lake to stop;
   /// a tile read meanwhile does not open the copy again.
-  Future<void> removeOffline(LakeWater water) async {
+  Future<void> removeOffline(LakeWater water) => removeOfflineLake(water.id);
+
+  /// [removeOffline] for a lake known by its [id] alone, such as one whose
+  /// stopped download outlived its place in the pack.
+  Future<void> removeOfflineLake(String id) async {
     final store = offline;
     if (store == null) return;
-    final id = water.id;
     _removing[id] = (_removing[id] ?? 0) + 1;
     try {
       final ours = [
@@ -160,7 +163,7 @@ class LakeTileRepository {
         final open = _readers.remove(k);
         if (open != null) await _closeQuietly(open);
       }
-      await store.remove(water);
+      await store.removeLake(id);
     } finally {
       final left = _removing[id]! - 1;
       if (left == 0) {

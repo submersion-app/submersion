@@ -18,6 +18,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_retry.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
@@ -127,7 +128,11 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final repositoryAsync = ref.watch(lakeTileRepositoryProvider);
     final overlay = overlayAsync.value;
     final repository = repositoryAsync.value;
-    if (overlayAsync.hasError || repositoryAsync.hasError) {
+    // Only with nothing to draw: a reload that fails keeps the last value,
+    // and the message would tear the running view down, its camera and
+    // every loaded tile with it.
+    if ((overlay == null && overlayAsync.hasError) ||
+        (repository == null && repositoryAsync.hasError)) {
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
         onRetry: () {
@@ -137,7 +142,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
           // reloading it for an overlay error would close the readers other
           // views still use.
           if (overlayAsync.hasError) {
-            ref.invalidate(lakeSiteOverlayProvider(request));
+            retryLakeSiteOverlay(ref, request, waterId: widget.water.id);
           }
           if (repositoryAsync.hasError) {
             ref
@@ -269,7 +274,10 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
                   ),
                 ),
                 const SizedBox(width: Spacing.s8),
-                LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+                LakeMapLegend(
+                  deepestMeters: look.legendDeepestMeters,
+                  bands: look.rampBands,
+                ),
               ],
             ),
           ),

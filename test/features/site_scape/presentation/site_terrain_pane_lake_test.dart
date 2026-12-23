@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_3d/application/site_seascape_providers.
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
+import 'package:submersion/features/dive_3d/presentation/widgets/terrain_appearance_sheet.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
@@ -140,6 +141,44 @@ void main() {
     expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsOneWidget);
   });
 
+  testWidgets('the appearance sheet starts at the exaggeration of what is '
+      'drawn: true to scale for the lake, the seascape\'s own when it stands '
+      'in', (tester) async {
+    Future<double?> offered() async {
+      await tester.tap(find.byKey(const ValueKey('seascapeAppearanceButton')));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(TerrainAppearanceSheet);
+      final offered = tester
+          .widget<TerrainAppearanceSheet>(sheet)
+          .automaticExaggeration;
+      Navigator.of(tester.element(sheet)).pop();
+      await tester.pumpAndSettle();
+      return offered;
+    }
+
+    await tester.pumpWidget(
+      page(readyState(), extraOverrides: await lakeOverrides(inLake: true)),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+    // Before the view finds no Flutter GPU here and gives the lake up.
+    final scene = tester.widget<SiteLakeScene>(find.byType(SiteLakeScene));
+    tester.widget<SiteTerrainDock>(find.byType(SiteTerrainDock)).onAppearance();
+    await tester.pump();
+    expect(
+      tester
+          .widget<TerrainAppearanceSheet>(find.byType(TerrainAppearanceSheet))
+          .automaticExaggeration,
+      1.0,
+    );
+    Navigator.of(tester.element(find.byType(TerrainAppearanceSheet))).pop();
+    scene.onStatus!(LakeViewStatus.failed);
+    await tester.pumpAndSettle();
+    expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
+    expect(await offered(), isNull);
+  });
+
   testWidgets('a lake that draws again before the handover is kept, and the '
       'host hears both', (tester) async {
     final reports = <bool>[];
@@ -242,6 +281,31 @@ void main() {
       expect(text.right, lessThanOrEqualTo(360));
     });
   }
+
+  testWidgets('a dive whose path cannot be read says that it has none', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page(
+        readyState(),
+        playbackContext: const DivePlaybackContext('d1'),
+        extraOverrides: [
+          ...await lakeOverrides(inLake: true),
+          lakeActivePathProvider.overrideWith(
+            (ref, request) async => throw StateError('profile unreadable'),
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+    expect(
+      find.text('Not enough data to reconstruct the dive path'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('chart mode in a lake shows the seascape chart', (tester) async {
     await tester.pumpWidget(

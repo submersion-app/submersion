@@ -8,11 +8,13 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Depth colours of the lake map, from the same stops the terrain uses,
 /// labelled in the diver's depth unit. [deepestMeters] is the depth of the
-/// deepest colour, when the diver's appearance stretches the ramp.
+/// deepest colour, when the diver's appearance stretches the ramp; [bands]
+/// is the number of flat steps of a banded ramp, 0 for a smooth one.
 class LakeMapLegend extends ConsumerWidget {
-  const LakeMapLegend({super.key, this.deepestMeters});
+  const LakeMapLegend({super.key, this.deepestMeters, this.bands = 0});
 
   final double? deepestMeters;
+  final int bands;
 
   /// Height of the colour bar: tall enough to tell the six stops apart, short
   /// enough to leave a phone's map free.
@@ -25,14 +27,7 @@ class LakeMapLegend extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final labelStyle = theme.textTheme.labelSmall;
-    final stock = lakeDepthRamp.last.$1;
-    final deepest = deepestMeters ?? stock;
-    final colors = [
-      for (final (_, r, g, b) in lakeDepthRamp)
-        Color.from(alpha: 1, red: r, green: g, blue: b),
-    ];
-    // A stretched ramp keeps its colours at the same share of the bar.
-    final stops = [for (final (d, _, _, _) in lakeDepthRamp) d / stock];
+    final deepest = deepestMeters ?? lakeDepthRamp.last.$1;
     return Container(
       key: const ValueKey('lakeMapLegend'),
       padding: const EdgeInsets.all(Spacing.s8),
@@ -48,16 +43,7 @@ class LakeMapLegend extends ConsumerWidget {
             child: SizedBox(
               width: _barWidth,
               height: _barHeight,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: colors,
-                    stops: stops,
-                  ),
-                ),
-              ),
+              child: bands > 0 ? _steps() : _gradient(),
             ),
           ),
           const SizedBox(width: Spacing.s6),
@@ -84,5 +70,45 @@ class LakeMapLegend extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// The smooth ramp. A stretched one keeps its colours at the same share of
+  /// the bar.
+  Widget _gradient() {
+    final stock = lakeDepthRamp.last.$1;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            for (final (_, r, g, b) in lakeDepthRamp)
+              Color.from(alpha: 1, red: r, green: g, blue: b),
+          ],
+          stops: [for (final (d, _, _, _) in lakeDepthRamp) d / stock],
+        ),
+      ),
+    );
+  }
+
+  /// The banded ramp: each step in the ramp's colour at its middle, as the
+  /// terrain material draws it (`RampSrgb` in `lake_terrain.fmat`).
+  Widget _steps() {
+    final stock = lakeDepthRamp.last.$1;
+    return Column(
+      key: const ValueKey('lakeMapLegendBands'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < bands; i++)
+          Expanded(
+            child: ColoredBox(color: _rampColor((i + 0.5) / bands * stock)),
+          ),
+      ],
+    );
+  }
+
+  static Color _rampColor(double depth) {
+    final (r, g, b) = lakeRampSrgb(depth);
+    return Color.from(alpha: 1, red: r, green: g, blue: b);
   }
 }

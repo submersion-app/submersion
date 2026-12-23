@@ -174,6 +174,39 @@ void main() {
     );
   });
 
+  test('the size of the viewed tiles is measured on each opening', () async {
+    Future<int> opened() async {
+      final page = container.listen(lakeStorageUsageProvider, (_, _) {});
+      final usage = await container.read(lakeStorageUsageProvider.future);
+      page.close();
+      await container.pump();
+      return usage.cacheBytes;
+    }
+
+    expect(await opened(), 0);
+    // A lake is flown over between two visits of the page.
+    await cache.put(_water(), 10, 1, 2, Uint8List.fromList([1, 2, 3]));
+    expect(await opened(), 3);
+  });
+
+  /// A stopped download of a lake [id], as it is left on disk.
+  Future<File> partialOf(String id) async {
+    final part = File(
+      p.join(temp.path, 'offline', '$id-0123456789ab.pmtiles.part'),
+    );
+    await part.create(recursive: true);
+    return part.writeAsBytes(Uint8List(1200));
+  }
+
+  test('a stopped download of a water the manifest no longer has is '
+      'removed, one of a published water is kept', () async {
+    final dropped = await partialOf('ch-renamed');
+    final published = await partialOf(_water().id);
+    expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
+    expect(await dropped.exists(), isFalse);
+    expect(await published.exists(), isTrue);
+  });
+
   test('a copy of a water the manifest no longer has is removed', () async {
     final renamed = _water().copyWith(id: 'ch-renamed');
     await store.download(renamed, manifest: lakeManifest(waters: [renamed]));
@@ -186,6 +219,7 @@ void main() {
       'from an earlier one may be older than the copy', () async {
     final renamed = _water().copyWith(id: 'ch-renamed');
     await store.download(renamed, manifest: lakeManifest(waters: [renamed]));
+    final stopped = await partialOf('ch-dropped');
     final kept = ProviderContainer(
       overrides: [
         lakePackManifestProvider.overrideWith(
@@ -202,6 +236,7 @@ void main() {
     addTearDown(kept.dispose);
     expect(await kept.read(lakeOfflineLakesProvider.future), isEmpty);
     expect(await store.fileFor(renamed), isNotNull);
+    expect(await stopped.exists(), isTrue);
   });
 
   test('an offline folder that cannot be listed fails neither the download '

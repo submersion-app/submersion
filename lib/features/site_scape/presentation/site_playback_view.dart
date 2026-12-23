@@ -58,7 +58,9 @@ class _SitePlaybackViewState extends ConsumerState<SitePlaybackView> {
       if (!lakeAsync.hasSettled) {
         return _page(const Center(child: CircularProgressIndicator()));
       }
-      lake = lakeAsync.valueOrNull;
+      // Not valueOrNull, which drops the known lake while it is looked up
+      // again: the pane would be torn down in the middle of a playback.
+      lake = lakeAsync.value;
     }
     final lakeKey = lake == null
         ? null
@@ -95,7 +97,8 @@ class _SitePlaybackViewState extends ConsumerState<SitePlaybackView> {
           ? pane
           : _page(const Center(child: CircularProgressIndicator()));
     }
-    return sceneAsync.valueOrNull is SiteSeascapeReady
+    // The scene on screen stays while a new one is built (see above).
+    return sceneAsync.value is SiteSeascapeReady
         ? pane
         : widget.standalone(context);
   }
