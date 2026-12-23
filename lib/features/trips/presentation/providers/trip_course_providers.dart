@@ -97,21 +97,40 @@ final tripDaySpanProvider = FutureProvider.family<DaySpan?, String>((
   );
 });
 
+/// What a course's trips are worked out from: the trips the active diver can
+/// see, and the course's own links and dive days.
+typedef CourseTripInputs = ({
+  List<Trip> trips,
+  List<TripCourseLink> links,
+  List<CourseDiveDay> dives,
+});
+
+/// The stored [CourseTripInputs] of a course. Its own provider because an
+/// unlocked page puts the sitting's links in place of the stored ones.
+final courseTripInputsProvider =
+    FutureProvider.family<CourseTripInputs, String>((ref, courseId) async {
+      final repository = ref.watch(tripCourseRepositoryProvider);
+      ref
+        ..invalidateSelfWhen(repository.watchChanges())
+        ..invalidateSelfWhen(repository.watchDiveCourseChanges());
+      return (
+        trips: await ref.watch(allTripsProvider.future),
+        links: await repository.getByCourseId(courseId),
+        dives: await repository.diveDaysForCourse(courseId),
+      );
+    });
+
 /// The trips a course is on, chosen or dived, that the active diver can see:
 /// those without dates first, then by start, the newest first.
 final courseTripsProvider = FutureProvider.family<List<CourseTrip>, String>((
   ref,
   courseId,
 ) async {
-  final repository = ref.watch(tripCourseRepositoryProvider);
-  ref
-    ..invalidateSelfWhen(repository.watchChanges())
-    ..invalidateSelfWhen(repository.watchDiveCourseChanges());
-  final trips = await ref.watch(allTripsProvider.future);
+  final inputs = await ref.watch(courseTripInputsProvider(courseId).future);
   return courseTripsOf(
-    trips: trips,
-    links: await repository.getByCourseId(courseId),
-    dives: await repository.diveDaysForCourse(courseId),
+    trips: inputs.trips,
+    links: inputs.links,
+    dives: inputs.dives,
   );
 });
 

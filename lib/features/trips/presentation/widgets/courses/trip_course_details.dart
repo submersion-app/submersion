@@ -47,7 +47,7 @@ class TripCourseDetails extends ConsumerWidget {
             context.certificationCatalog
                 .agency(course.course.agency)
                 .localizedName(l10n),
-            ?tripCourseDayText(l10n, course, span, dated: dated),
+            ?tripCourseDayText(l10n, course.days, span, dated: dated),
           ].join(' · '),
         ),
         if (sideTrip != null) Text(l10n.trips_courses_sideTrip(sideTrip.name)),
