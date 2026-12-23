@@ -27,6 +27,7 @@ attachments, email, answering maintainer questions from the app.
 ## Anti-goals
 
 - Publishing anything the preview did not show.
+- Sending anything typed before the diver agrees.
 - Two issues from one report because a reply was lost.
 - A form that is offered but cannot send.
 
@@ -79,27 +80,37 @@ draft; hidden text is not sent. Fields carry hints based on the issue templates.
 ### Draft
 
 One draft per device, saved shortly after each edit and when the page closes or
-the app goes to the background. It lives in device-local preferences: not in the
-dive database, not synced, not in backups. It is removed only by a confirmed
-Discard or a successful send.
+the app goes to the background. It is removed only by a confirmed Discard or a
+successful send.
+
+The draft, the report tokens and the installation ID live in their own
+device-local store: a file on native platforms, browser storage on the web. They
+are not in the dive database, not synced and not in the app's own backups. The
+file is added to both Android backup exclusion lists, because ordinary
+preferences are copied to a new phone there.
 
 ### Preview and send
 
-Preview asks the relay to render the report and find similar issues. The app
-shows the relay's rendered title and body, so the preview is the published text.
-The page shows:
+The app builds the preview itself, so nothing leaves the device before the diver
+agrees. The page shows:
 
-1. Up to five similar open issues, each with "Open" and "This is my problem".
-   Choosing one switches the preview to a comment on that issue; it can be undone.
-   If the search fails, the page says so and sending still works.
-2. What is public: the rendered text, app version with build, platform, OS version.
-3. What stays private: a random installation ID and a scrambled IP address, with
+1. What is public: the exact title and text, app version with build, platform, OS
+   version and a short report reference. It says the text is published as a new
+   issue, or as a comment if the diver picks an existing one.
+2. What stays private: a random installation ID and a scrambled IP address, with
    a link to the privacy policy and a short note on minimum age.
-4. An unticked "I agree to publish this report" box, required to send.
+3. An unticked "I agree to publish this report" box, required to send.
 
-Any edit after the preview needs a new preview. Offline or failed: a clear
-message, the draft stays, Retry and "Open GitHub instead" are offered. A rate
-limit or a block gets its own message.
+Send passes the report to the relay, which looks for similar open issues first:
+
+- None found, or the search failed or was over its limit: published at once.
+- Up to five found: nothing is published yet. The app lists them, each with
+  "Open" and "This is my problem", plus "Send as a new report".
+
+Offline or failed: a clear message, the draft stays, Retry and "Open GitHub
+instead" are offered. A rate limit or a block gets its own message. If the result
+of a send is unknown, the app asks the relay about that report before it allows
+an edited version; if it was published, the app shows the link instead.
 
 ### After sending and My reports
 
@@ -107,13 +118,14 @@ The confirmation shows the issue link with Open and Copy. "My reports" lists
 title, date, issue number and Open/Closed, newest first, stored on the device
 with each report's token. Opening the list refreshes the status in one request;
 offline it shows the last known status. "Remove" (with confirmation) deletes the
-entry and the relay's record, and says the public issue stays, with the contact
-address for removing its text.
+entry and its token at once. It says the public issue stays, with the contact
+address for removing its text, and that the relay keeps the link between issue
+and installation for up to 30 more days to stop abuse.
 
 ### Version and OS
 
-Reuse `LogEnvironment` and `formatAppVersion`. On the web the platform line holds
-the browser and its version, not the raw user agent.
+Reuse `LogEnvironment` and `formatAppVersion`. On the web `LogEnvironment` gives
+the raw user agent, so a small parser reduces it to browser name and version.
 
 All text is localised in the app's 12 languages. Relay errors arrive as codes and
 the app supplies the wording. Issue headings are English; the user's text is
@@ -125,32 +137,40 @@ published as written.
 
 | Call | Purpose |
 |---|---|
-| `POST /v1/reports/preview` | validate, render, return similar issues |
-| `POST /v1/reports` | create an issue, or a comment on `targetIssue` |
+| `POST /v1/reports` | publish, or return similar issues and publish nothing |
 | `POST /v1/reports/status` | state for a list of tokens (up to 100) |
-| `POST /v1/reports/delete` | delete the record for one token |
+| `POST /v1/reports/delete` | remove one report by token |
 | `POST /v1/github/webhook` | signed GitHub events |
 
-- The app creates a random report ID and secret token before the first send and
-  keeps them in the draft. The relay stores the token's hash. Sending the same
-  report ID again returns the first result, so a retry never makes two issues.
-- The send request carries a hash of the previewed text. If the relay would
-  publish something different, it refuses and the app shows a new preview.
+- A send carries the fields, a text format version, a hash of the previewed text,
+  and the diver's choice once made: new report, or a comment on issue N.
+- App and relay build the text by the same rules, held together by one shared set
+  of test cases. The relay keeps older format versions so installed apps go on
+  working, and refuses to publish text that differs from the preview.
+- **No duplicates from retries.** The app creates a random report ID and secret
+  token and keeps them in the draft. The relay records the report as pending
+  before calling GitHub and stores only the token's hash. A repeated ID returns
+  the first result. If GitHub's answer was lost, the relay looks through its
+  recent issues and comments for the public report reference before posting again.
 - Any origin may call it, so self-hosted web copies work; it uses no cookies.
-- Errors: `invalid`, `rate_limited`, `blocked`, `preview_changed`,
+- Errors: `invalid`, `rate_limited`, `blocked`, `text_mismatch`,
   `target_closed`, `github_unavailable`.
 
 ### GitHub
 
 A GitHub App limited to Issues on `submersion-app/submersion`. New issues get type
-Bug or Feature and the new label `reported-in-app`. User text is escaped so it
-cannot mention people, reference issues, embed images or inject HTML. The one
-mention allowed is the optional GitHub username, if that account exists.
+Bug or Feature and the new label `reported-in-app`.
+
+User text appears literally, with its line breaks: Markdown is not formatted,
+links are readable but not clickable, and it cannot mention people, reference
+issues, embed images or inject HTML. The preview shows the same plain text. The
+one mention is the optional GitHub username; if no such account exists, the relay
+returns `invalid` for that field and publishes nothing. (Call)
 
 ### Limits and blocking
 
-- Per installation: 5 reports and 30 previews a day. Per IP address: 10 reports
-  and 60 previews a day. Configurable without an app release. (Call)
+- 5 published reports a day per installation and 10 per IP address, with a higher
+  cap on requests overall. Configurable without an app release. (Call)
 - IP addresses are stored only as a keyed hash and deleted after 24 hours.
 - Adding the label `reporter-blocked` to an issue blocks the installation that
   opened it; removing the label unblocks it. A report added as a comment has no
@@ -162,18 +182,26 @@ mention allowed is the optional GitHub username, if that account exists.
 Per report: report ID, token hash, installation ID hash, issue or comment number,
 time and state. Never the text. Records are deleted 30 days after the issue
 closes; reopening within that time cancels it. The app then keeps showing the
-last known status. Block entries hold only the installation hash and remain until
-unblocked.
+last known status. "Remove" deletes the token hash at once and the rest after 30
+days at most, so sending abuse and tapping Remove does not avoid a block. (Call)
+
+A block keeps the installation hash and the issue or comment number that caused
+it, so it can still be lifted after the report record is gone.
+
+GitHub does not resend failed webhooks by itself, so a daily job compares state
+and labels with GitHub and runs the deletions.
 
 This retention was first proposed for a later phase. It belongs here because the
 installation ID is private data under the issue's own table. (Call)
 
-## Privacy policy
+## Privacy texts
 
-`PRIVACY.md` says no Submersion server exists. The app PR replaces those claims
-with a section on problem reports: what is sent, what is public, what the relay
-keeps and for how long, Cloudflare and GitHub as providers outside the EU, and
-how to have data removed.
+`PRIVACY.md`, `TERMS.md` and `README.md` all say no Submersion server exists. The
+app PR corrects them and adds a section on problem reports: what is sent, what is
+public, what the relay keeps and for how long, Cloudflare and GitHub as providers
+outside the EU, and how to have data removed. It is worded for versions that offer
+the form, so it is true before and after the feature is switched on. The iOS and
+macOS privacy manifests declare the newly collected data.
 
 ## Testing
 
@@ -186,10 +214,14 @@ how to have data removed.
 
 ## What the maintainer sets up
 
-1. Cloudflare account and an API token stored as a secret in `report-relay`.
-2. The GitHub App, installed on the repository, with its key as a Worker secret.
-3. DNS for `report.submersion.app`.
-4. Labels `reported-in-app` and `reporter-blocked`.
+1. The public repository `submersion-app/report-relay`.
+2. An API token for the Cloudflare account that already holds the
+   `submersion.app` zone, stored as a secret there. The Worker's custom domain
+   `report.submersion.app` is created in that account.
+3. The GitHub App, installed on the app repository, with its webhook address.
+4. Worker secrets: the App's key, the webhook secret and the IP hashing key.
+5. Labels `reported-in-app` and `reporter-blocked`.
+6. The App Store and Play privacy forms, before the feature is switched on.
 
 ## Left to the builder
 
