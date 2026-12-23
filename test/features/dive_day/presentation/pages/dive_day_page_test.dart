@@ -518,6 +518,39 @@ void main() {
       });
     }
 
+    testWidgets('the big button is in the same place in every plain step, '
+        'with or without dives', (tester) async {
+      await pumpDiveDay(tester);
+      final ready = tester.getTopLeft(_button('Start dive day'));
+      // Under the app bar and the status line, not centred on the page.
+      expect(ready.dy, lessThan(200));
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpDiveDay(tester, recording: true);
+      expect(tester.getTopLeft(_button('Entered water')), ready);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpDiveDay(
+        tester,
+        recording: true,
+        dives: [dayDive('a', entry: wall(9), exit: wall(10), rating: 3)],
+      );
+      expect(tester.getTopLeft(_button('Entered water')), ready);
+
+      await tester.pumpWidget(const SizedBox());
+      await pumpDiveDay(
+        tester,
+        recording: true,
+        open: dayDive('open', entry: wall(14)),
+      );
+      expect(tester.getTopLeft(_button('Surfaced')), ready);
+      // The running time is under the button, not above it.
+      expect(
+        tester.getTopLeft(find.text('30:00')).dy,
+        greaterThan(tester.getBottomLeft(_button('Surfaced')).dy),
+      );
+    });
+
     testWidgets('on a tall phone the primary button stays put while the '
         'list scrolls', (tester) async {
       await pumpDiveDay(

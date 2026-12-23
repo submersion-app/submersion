@@ -364,6 +364,28 @@ void main() {
     expect(debrief.closed, 1);
   });
 
+  testWidgets('Back, Skip and Close stay where they are from one question '
+      'to the next, at the bottom and the top', (tester) async {
+    await _pump(tester);
+    final skip = tester.getCenter(find.text('Skip'));
+    final back = tester.getCenter(find.text('Back'));
+    final close = tester.getCenter(find.byTooltip('Close debrief'));
+    expect(skip.dy, greaterThan(844 * 0.8));
+    expect(close.dy, lessThan(844 * 0.2));
+
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('Skip')), skip, reason: '${i + 2}');
+      expect(tester.getCenter(find.text('Back')), back, reason: '${i + 2}');
+      expect(
+        tester.getCenter(find.byTooltip('Close debrief')),
+        close,
+        reason: '${i + 2}',
+      );
+    }
+  });
+
   for (final (name, size, scale) in [
     ('a small phone', const Size(320, 568), 1.0),
     ('a small phone at text scale 2', const Size(320, 568), 2.0),
@@ -383,7 +405,18 @@ void main() {
       );
       for (var i = 0; i < 4; i++) {
         expect(tester.takeException(), isNull, reason: 'question ${i + 1}');
-        await tester.ensureVisible(find.text('Skip'));
+        // On a page too short to hold the question, Back and Skip are
+        // further down the same scroll view, built once scrolled to.
+        await tester.scrollUntilVisible(
+          find.text('Skip'),
+          120,
+          scrollable: find
+              .descendant(
+                of: find.byType(CustomScrollView),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
         await tester.tap(find.text('Skip'));
         await tester.pumpAndSettle();
       }

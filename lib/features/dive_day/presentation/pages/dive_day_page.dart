@@ -276,7 +276,10 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) => _touched(),
         child: SafeArea(
-          child: Center(
+          // From the top, in every step: the big button is then in the same
+          // place whether or not the day has dives yet.
+          child: Align(
+            alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: kDiveDayMaxContentWidth,

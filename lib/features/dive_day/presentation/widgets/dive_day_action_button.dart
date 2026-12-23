@@ -98,11 +98,7 @@ class _DiveDayActionButtonState extends State<DiveDayActionButton> {
             Icon(widget.icon),
             const SizedBox(width: Spacing.s12),
             Flexible(
-              child: Text(
-                widget.label,
-                style: theme.textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
+              child: _OnButton(widget.label, theme.textTheme.titleMedium),
             ),
           ],
         ),
@@ -128,23 +124,36 @@ class _DiveDayActionButtonState extends State<DiveDayActionButton> {
         children: [
           Icon(widget.icon, size: _primaryIconSize),
           const SizedBox(height: Spacing.s8),
-          Text(
+          _OnButton(
             widget.label,
-            style: theme.textTheme.headlineSmall?.copyWith(
+            theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
             ),
-            textAlign: TextAlign.center,
           ),
           if (caption != null) ...[
             const SizedBox(height: Spacing.s4),
-            Text(
-              caption,
-              style: theme.textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
+            _OnButton(caption, theme.textTheme.titleMedium),
           ],
         ],
       ),
     );
   }
+}
+
+/// Text on a button, in a text theme role's size and weight but the
+/// button's own colour: a role carries the page's text colour, which on a
+/// filled button is dark on dark. Reading the colour here, under the
+/// button, also follows it when the button is disabled.
+class _OnButton extends StatelessWidget {
+  const _OnButton(this.text, this.role);
+
+  final String text;
+  final TextStyle? role;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: role?.copyWith(color: DefaultTextStyle.of(context).style.color),
+    textAlign: TextAlign.center,
+  );
 }

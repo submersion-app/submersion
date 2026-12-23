@@ -24,6 +24,11 @@ void showAddDiveBottomSheet({
   ).read(deviceCapabilitiesProvider);
   showModalBottomSheet(
     context: context,
+    // As tall as its rows, up to the screen: at the default cap the sheet
+    // scrolled its last row off a short phone once Dive day joined the list
+    // (issue #6052).
+    isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheetContext) {
       // Scrolls so a short viewport (or a large text scale) never clips
       // the last entries; the sheet's own height cap stays in charge.

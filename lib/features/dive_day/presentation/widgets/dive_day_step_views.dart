@@ -228,7 +228,7 @@ class _EnterWaterButton extends ConsumerWidget {
   }
 }
 
-/// In the water: the time since going in, the big Surfaced button, and
+/// In the water: the big Surfaced button, the time since going in, and
 /// when the dive started.
 class DiveDayInWaterView extends ConsumerWidget {
   const DiveDayInWaterView({
@@ -248,12 +248,14 @@ class DiveDayInWaterView extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     return DiveDayStepLayout(
       controls: [
-        Center(child: _Elapsed(since: entry)),
+        // First, where Entered water was: the next tap lands in the same
+        // place, and the running time reads under it.
         DiveDayActionButton(
           label: l10n.gpsLogger_surfaced,
           icon: Icons.arrow_upward,
           onPressed: onSurfaced,
         ),
+        Center(child: _Elapsed(since: entry)),
         Text(
           l10n.diveDay_inSince(units.formatTime(entry)),
           style: theme.textTheme.titleMedium?.copyWith(

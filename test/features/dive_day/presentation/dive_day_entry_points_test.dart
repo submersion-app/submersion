@@ -137,6 +137,30 @@ void main() {
       debugDefaultTargetPlatformOverride = null;
     });
 
+    testWidgets('with every row offered, the last one is still in view on a '
+        'short phone', (tester) async {
+      tester.view.physicalSize = const Size(375, 667);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await _pump(
+        tester,
+        const _SheetOpener(),
+        caps: _app.copyWith(diveComputerDownload: true, ocrImport: true),
+      );
+      await tester.tap(find.text('add'));
+      await tester.pumpAndSettle();
+
+      final last = find.text('Start pre-dive checklist');
+      expect(find.text('Scan Paper Log'), findsOneWidget);
+      expect(last, findsOneWidget);
+      // Wholly on screen: the sheet grows to its rows rather than stopping
+      // at the default cap and scrolling the last one off.
+      expect(tester.getBottomLeft(last).dy, lessThan(667));
+      expect(last.hitTestable(), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
     testWidgets('does not offer it on a desktop or in a browser', (
       tester,
     ) async {

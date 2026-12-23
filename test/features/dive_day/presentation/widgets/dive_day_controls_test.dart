@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_action_button.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_choice_tile.dart';
@@ -149,6 +150,57 @@ void main() {
       await tester.tap(find.text('Entered water'), warnIfMissed: false);
       await tester.pump();
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the label and caption take the colour of the button, not of '
+        'the page', (tester) async {
+      await _pump(
+        tester,
+        DiveDayActionButton(
+          label: 'Entered water',
+          caption: 'Up for 42 min',
+          icon: Icons.scuba_diving,
+          onPressed: () async {},
+        ),
+      );
+      final scheme = Theme.of(
+        tester.element(find.byType(DiveDayActionButton)),
+      ).colorScheme;
+      Color? colorOf(String text) => tester
+          .renderObject<RenderParagraph>(find.text(text))
+          .text
+          .style!
+          .color;
+
+      expect(colorOf('Entered water'), scheme.onPrimary);
+      expect(colorOf('Up for 42 min'), scheme.onPrimary);
+      expect(scheme.onPrimary, isNot(scheme.onSurface));
+    });
+
+    testWidgets('a secondary label takes the colour of its button', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        DiveDayActionButton(
+          label: 'End dive day',
+          icon: Icons.stop,
+          primary: false,
+          onPressed: () async {},
+        ),
+      );
+      final scheme = Theme.of(
+        tester.element(find.byType(DiveDayActionButton)),
+      ).colorScheme;
+
+      expect(
+        tester
+            .renderObject<RenderParagraph>(find.text('End dive day'))
+            .text
+            .style!
+            .color,
+        scheme.onSecondaryContainer,
+      );
     });
 
     testWidgets('a caption sits under the label', (tester) async {

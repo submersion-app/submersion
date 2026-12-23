@@ -270,69 +270,90 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
           ? const SizedBox.shrink()
           : dive == null
           ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: Spacing.s12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
+          // One scroll view whatever the height, so the note's field keeps
+          // its text and focus as the keyboard comes and goes. The question
+          // sits at the top; Back and Skip fill what is left and sit at its
+          // bottom, in the same place for every question, and scroll with
+          // the rest only when the page is too short to hold it all.
+          : CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: Spacing.s12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              l10n.diveDay_debrief_progress(
-                                _index + 1,
-                                DebriefQuestion.values.length,
-                              ),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.diveDay_debrief_progress(
+                                      _index + 1,
+                                      DebriefQuestion.values.length,
+                                    ),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                  const SizedBox(height: Spacing.s4),
+                                  Text(
+                                    _title(l10n),
+                                    style: theme.textTheme.headlineSmall,
+                                  ),
+                                ],
                               ),
                             ),
-                            const SizedBox(height: Spacing.s4),
-                            Text(
-                              _title(l10n),
-                              style: theme.textTheme.headlineSmall,
+                            IconButton(
+                              tooltip: l10n.diveDay_debrief_close,
+                              icon: const Icon(Icons.close),
+                              onPressed: _close,
                             ),
                           ],
                         ),
-                      ),
-                      IconButton(
-                        tooltip: l10n.diveDay_debrief_close,
-                        icon: const Icon(Icons.close),
-                        onPressed: _close,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Spacing.s16),
-                  AbsorbPointer(
-                    absorbing: _saving,
-                    child: _questionBody(dive, l10n, units),
-                  ),
-                  const SizedBox(height: Spacing.s24),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          style: navStyle,
-                          onPressed: _saving ? null : _back,
-                          child: Text(l10n.diveDay_debrief_back),
+                        const SizedBox(height: Spacing.s16),
+                        AbsorbPointer(
+                          absorbing: _saving,
+                          child: _questionBody(dive, l10n, units),
                         ),
-                      ),
-                      const SizedBox(width: Spacing.s12),
-                      Expanded(
-                        child: OutlinedButton(
-                          style: navStyle,
-                          onPressed: _saving ? null : _next,
-                          child: Text(l10n.diveDay_debrief_skip),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                ),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: Spacing.s16,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              style: navStyle,
+                              onPressed: _saving ? null : _back,
+                              child: Text(l10n.diveDay_debrief_back),
+                            ),
+                          ),
+                          const SizedBox(width: Spacing.s12),
+                          Expanded(
+                            child: OutlinedButton(
+                              style: navStyle,
+                              onPressed: _saving ? null : _next,
+                              child: Text(l10n.diveDay_debrief_skip),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
     );
   }
