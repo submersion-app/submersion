@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/providers/google_web_client_id_provider.dart';
@@ -107,7 +108,10 @@ class _GoogleWebClientIdDialogState
           const SizedBox(height: 16),
           TextField(
             controller: _controller,
-            autofocus: true,
+            // With a screen reader on, the browser's input can lose this
+            // focus as the dialog opens and then drop what is typed; it
+            // also reads the explanation first this way.
+            autofocus: !SemanticsBinding.instance.semanticsEnabled,
             autocorrect: false,
             enableSuggestions: false,
             keyboardType: TextInputType.url,

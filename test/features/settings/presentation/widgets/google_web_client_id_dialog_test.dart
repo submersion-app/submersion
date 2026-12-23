@@ -99,6 +99,30 @@ void main() {
     expect(find.text(en.web_googleClientId_title), findsNothing);
   });
 
+  // With semantics on, the browser's own input can lose the focus an
+  // autofocus gave it while the dialog opens, and then swallows what is
+  // typed. No widget test runs that engine code, so these pin the switch.
+  bool fieldFocused(WidgetTester tester) => tester
+      .state<EditableTextState>(find.byType(EditableText))
+      .widget
+      .focusNode
+      .hasFocus;
+
+  testWidgets('the field takes the focus as the dialog opens', (tester) async {
+    await pumpDialog(tester);
+    expect(fieldFocused(tester), isTrue);
+  }, semanticsEnabled: false);
+
+  testWidgets('with a screen reader the field waits to be chosen', (
+    tester,
+  ) async {
+    await pumpDialog(tester);
+    expect(fieldFocused(tester), isFalse);
+
+    await tester.enterText(find.byType(TextField), valid);
+    expect(find.text(valid), findsOneWidget);
+  });
+
   testWidgets('cancel stores nothing', (tester) async {
     final dialog = await pumpDialog(tester);
     await tester.enterText(find.byType(TextField), valid);
