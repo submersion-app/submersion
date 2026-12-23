@@ -110,5 +110,26 @@ void main() {
         expect((await repository.getSpeciesById('own'))!.isGroup, isFalse);
       },
     );
+
+    test(
+      'getOrCreateSpecies makes a species beside a group of that name',
+      () async {
+        await row('builtin-group', 'Turtle', builtIn: true, group: true);
+
+        final species = await repository.getOrCreateSpecies(
+          commonName: 'Turtle',
+          category: SpeciesCategory.other,
+        );
+
+        expect(species.id, isNot('builtin-group'));
+        expect((await repository.getSpeciesById(species.id))!.isGroup, isFalse);
+        // The next time reuses it.
+        final again = await repository.getOrCreateSpecies(
+          commonName: 'turtle',
+          category: SpeciesCategory.other,
+        );
+        expect(again.id, species.id);
+      },
+    );
   });
 }

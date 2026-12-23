@@ -128,15 +128,18 @@ class SpeciesRepository {
     return row != null ? _mapRowToSpecies(row) : null;
   }
 
-  /// Create or get species (creates if doesn't exist with that name)
+  /// The species called [commonName], ignoring case, or a new one of the
+  /// diver's own. Never a group of that name (issue #5692): a caller that
+  /// may link to one resolves the name with ImportedSpeciesResolver.
   Future<domain.Species> getOrCreateSpecies({
     required String commonName,
     String? scientificName,
     required SpeciesCategory category,
   }) async {
     // Try to find existing species with same name
-    final existing = await findSpeciesByCommonName(commonName);
-    if (existing.isNotEmpty) return existing.first;
+    for (final namesake in await findSpeciesByCommonName(commonName)) {
+      if (!namesake.isGroup) return namesake;
+    }
 
     // Create new species
     final id = _uuid.v4();
