@@ -3202,6 +3202,7 @@
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, =1{בצלילה אחת מתוך {total} הצלילות שנבחרו חסרים תנאים.} other{ב-{count} מתוך {total} הצלילות שנבחרו חסרים תנאים.}} רק שדות ריקים ימולאו, ושום דבר שכבר הזנת לא ישתנה.",
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, =1{לצלילה אחת אין קואורדינטות אתר או מיקום GPS, והיא תדולג.} other{ל-{count} צלילות אין קואורדינטות אתר או מיקום GPS, והן ידולגו.}}",
   "diveLog_fetchConditions_noneNeededSelected": "לא חסרים תנאים באף אחת מהצלילות שנבחרו.",
+  "diveLog_fetchConditions_noneLocated": "לצלילות שחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.",
   "diveLog_fetchConditions_noneLocatedSelected": "לצלילות שנבחרו וחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.",
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, =1{הופסק מוקדם; צלילה אחת עובדה.} other{הופסק מוקדם; {count} צלילות עובדו.}}",
   "diveLog_scrubber_unrated": "ללא דירוג",

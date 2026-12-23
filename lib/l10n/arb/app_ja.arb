@@ -3098,6 +3098,7 @@
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, =1{選択した{total}本のうち{count}本にコンディションがありません。} other{選択した{total}本のうち{count}本にコンディションがありません。}}空欄のみ入力されるため、入力済みの内容は変わりません。",
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, =1{{count}本のダイブはサイトの位置情報もGPS測位もないため、スキップされます。} other{{count}本のダイブはサイトの位置情報もGPS測位もないため、スキップされます。}}",
   "diveLog_fetchConditions_noneNeededSelected": "選択したダイブに、コンディションが不足しているものはありません。",
+  "diveLog_fetchConditions_noneLocated": "コンディションが不足しているダイブには、サイトの位置情報もGPS測位もありません。",
   "diveLog_fetchConditions_noneLocatedSelected": "コンディションが不足している選択したダイブには、サイトの位置情報もGPS測位もありません。",
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, =1{途中で停止しました。1本のダイブを処理しました。} other{途中で停止しました。{count}本のダイブを処理しました。}}",
   "diveLog_scrubber_unrated": "未評価",

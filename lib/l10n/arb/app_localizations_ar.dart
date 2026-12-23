@@ -10386,6 +10386,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا تنقص الظروف في أي من الغطسات المحددة.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'الغطسات التي تنقصها الظروف ليس لها إحداثيات موقع غوص ولا موضع GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'الغطسات المحددة التي تنقصها الظروف ليس لها إحداثيات موقع غوص ولا موضع GPS.';
 
