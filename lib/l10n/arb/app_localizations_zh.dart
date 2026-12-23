@@ -7211,6 +7211,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_section_contact => '联系人';
 
   @override
+  String get diveCenters_section_openingHours => '营业时间';
+
+  @override
   String get diveCenters_section_fillHours => '充气时间';
 
   @override

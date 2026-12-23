@@ -7322,6 +7322,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_section_contact => '連絡先';
 
   @override
+  String get diveCenters_section_openingHours => '営業時間';
+
+  @override
   String get diveCenters_section_fillHours => '充填受付時間';
 
   @override

@@ -7625,6 +7625,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveCenters_section_contact => 'Contacto';
 
   @override
+  String get diveCenters_section_openingHours => 'Horario';
+
+  @override
   String get diveCenters_section_fillHours => 'Horario de llenado';
 
   @override

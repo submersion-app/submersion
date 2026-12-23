@@ -76,6 +76,35 @@ void main() {
     expect(row.logo, [7, 7, 7]);
   });
 
+  test('opening hours are written, kept by another edit and cleared '
+      '(#4667)', () async {
+    const hours = {
+      'v': 1,
+      'alwaysOpen': false,
+      'schedules': [
+        {
+          'days': {
+            'sat': [
+              [600, 840],
+            ],
+          },
+        },
+      ],
+    };
+    final id = await center({'name': 'Reef Divers', 'opening_hours': hours});
+    expect((await h.one('centers', id))!['opening_hours'], hours);
+
+    await h.run([
+      updateOp('centers', id, {'city': 'Sharm'}),
+    ]);
+    expect((await h.one('centers', id))!['opening_hours'], hours);
+
+    await h.run([
+      updateOp('centers', id, {'opening_hours': null}),
+    ]);
+    expect((await h.one('centers', id))!['opening_hours'], isNull);
+  });
+
   test('a center needs both coordinates or neither, and both fill hours or '
       'neither', () async {
     final plan = await h.preview([

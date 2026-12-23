@@ -1520,6 +1520,7 @@ class UddfEntityImporter {
         affiliations: affiliations,
         rating: centerData['rating'] as double?,
         notes: centerData['notes'] as String? ?? '',
+        openingHours: decodeOpeningHours(centerData['openingHours'] as String?),
         createdAt: now,
         updatedAt: now,
       );

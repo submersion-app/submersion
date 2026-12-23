@@ -121,6 +121,7 @@ class CenterTableEditorEntity
       notes: pick<String?>(DiveCenterField.notes, c.notes) ?? '',
       fillOpensAt: c.fillOpensAt,
       fillClosesAt: c.fillClosesAt,
+      openingHours: c.openingHours,
       isPermanentlyClosed: c.isPermanentlyClosed,
       logo: c.logo,
       pricesAsOf: c.pricesAsOf,

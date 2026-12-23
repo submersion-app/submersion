@@ -2300,6 +2300,7 @@
   "diveCenters_tag_closed": "مغلق",
   "diveCenters_editCard_map": "الخريطة",
   "diveCenters_section_contact": "الاتصال",
+  "diveCenters_section_openingHours": "ساعات العمل",
   "diveCenters_section_fillHours": "ساعات التعبئة",
   "diveCenters_fillHours_caption": "متى تملأ المحطة الأسطوانات. يستخدم توقع التعبئة للرحلة وقت الإغلاق.",
   "diveCenters_fillHours_opens": "يفتح",

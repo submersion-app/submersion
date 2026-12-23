@@ -1159,6 +1159,13 @@ class UddfExportBuilders {
                         if (center.notes.isNotEmpty) {
                           builder.element('notes', nest: center.notes);
                         }
+                        // Opening hours (issue #4667), as a site's are.
+                        final openingHours = encodeOpeningHours(
+                          center.openingHours,
+                        );
+                        if (openingHours != null) {
+                          builder.element('openinghours', nest: openingHours);
+                        }
                       },
                     );
                   }

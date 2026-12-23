@@ -18,6 +18,8 @@ enum DiveCenterCardId {
   // Issue #1744: the center's own photos. Added last: names are stored in
   // History and the page body, not this order, places the card.
   photos,
+  // Issue #4667: when the center is open, day by day.
+  openingHours,
 }
 
 /// What each card of the dive centre page is called.
@@ -34,5 +36,6 @@ extension DiveCenterCardIdNames on DiveCenterCardId {
     DiveCenterCardId.prices => l.diveCenters_prices_sectionTitle,
     DiveCenterCardId.tags => l.diveLog_detail_section_tags,
     DiveCenterCardId.photos => l.diveCenters_photos_title,
+    DiveCenterCardId.openingHours => l.diveCenters_section_openingHours,
   };
 }

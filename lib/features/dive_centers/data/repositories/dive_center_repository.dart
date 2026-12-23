@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
@@ -216,6 +217,7 @@ class DiveCenterRepository {
               notes: Value(center.notes),
               fillOpensAt: Value(center.fillOpensAt),
               fillClosesAt: Value(center.fillClosesAt),
+              openingHours: Value(encodeOpeningHours(center.openingHours)),
               isPermanentlyClosed: Value(center.isPermanentlyClosed),
               logo: Value(center.logo),
               pricesAsOf: Value(center.pricesAsOf?.millisecondsSinceEpoch),
@@ -341,6 +343,7 @@ class DiveCenterRepository {
           notes: Value(center.notes),
           fillOpensAt: Value(center.fillOpensAt),
           fillClosesAt: Value(center.fillClosesAt),
+          openingHours: Value(encodeOpeningHours(center.openingHours)),
           isPermanentlyClosed: Value(center.isPermanentlyClosed),
           logo: Value(center.logo),
           pricesAsOf: Value(center.pricesAsOf?.millisecondsSinceEpoch),
@@ -609,6 +612,7 @@ class DiveCenterRepository {
       notes: row.notes,
       fillOpensAt: row.fillOpensAt,
       fillClosesAt: row.fillClosesAt,
+      openingHours: decodeOpeningHours(row.openingHours),
       isPermanentlyClosed: row.isPermanentlyClosed,
       logo: row.logo,
       pricesAsOf: _utcOrNull(row.pricesAsOf),
@@ -639,6 +643,7 @@ class DiveCenterRepository {
       notes: (row.data['notes'] as String?) ?? '',
       fillOpensAt: row.data['fill_opens_at'] as int?,
       fillClosesAt: row.data['fill_closes_at'] as int?,
+      openingHours: decodeOpeningHours(row.data['opening_hours'] as String?),
       isPermanentlyClosed:
           (row.data['is_permanently_closed'] as int? ?? 0) == 1,
       logo: row.data['logo'] as Uint8List?,

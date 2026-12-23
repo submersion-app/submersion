@@ -81,5 +81,11 @@ extension RungsFromV454 on AppDatabase {
     // #6045 and #6048 claim 463 and #6018 464.
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
+
+    // v474 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Numbered 474: open work claims 466 to 473.
+    if (from < 474) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 474) await reportProgress();
   }
 }

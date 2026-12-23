@@ -2300,6 +2300,7 @@
   "diveCenters_tag_closed": "Chiuso",
   "diveCenters_editCard_map": "Mappa",
   "diveCenters_section_contact": "Contatto",
+  "diveCenters_section_openingHours": "Orari",
   "diveCenters_section_fillHours": "Orari di ricarica",
   "diveCenters_fillHours_caption": "Quando la stazione ricarica le bombole. La previsione di ricarica del viaggio usa l'orario di chiusura.",
   "diveCenters_fillHours_opens": "Apre",

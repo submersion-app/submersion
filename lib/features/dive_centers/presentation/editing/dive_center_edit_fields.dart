@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 final String _header = DiveCenterCardId.header.name;
 final String _map = DiveCenterCardId.map.name;
 final String _contact = DiveCenterCardId.contact.name;
+final String _openingHours = DiveCenterCardId.openingHours.name;
 final String _notes = DiveCenterCardId.notes.name;
 final String _prices = DiveCenterCardId.prices.name;
 
@@ -39,6 +41,7 @@ DiveCenter _with(
   String? notes,
   Object? fillOpensAt = _keep,
   Object? fillClosesAt = _keep,
+  Object? openingHours = _keep,
   bool? isPermanentlyClosed,
   Object? logo = _keep,
   Object? pricesAsOf = _keep,
@@ -61,6 +64,7 @@ DiveCenter _with(
   notes: notes ?? c.notes,
   fillOpensAt: _or<int>(fillOpensAt, c.fillOpensAt),
   fillClosesAt: _or<int>(fillClosesAt, c.fillClosesAt),
+  openingHours: _or<OpeningHours>(openingHours, c.openingHours),
   isPermanentlyClosed: isPermanentlyClosed ?? c.isPermanentlyClosed,
   logo: _or<Uint8List>(logo, c.logo),
   pricesAsOf: _or<DateTime>(pricesAsOf, c.pricesAsOf),
@@ -209,6 +213,15 @@ final diveCenterFillHoursField = EditField<DiveCenter, DiveCenterFillHours>(
   cardId: _contact,
   read: (c) => (opensAt: c.fillOpensAt, closesAt: c.fillClosesAt),
   write: (c, v) => _with(c, fillOpensAt: v.opensAt, fillClosesAt: v.closesAt),
+);
+
+/// When the center is open (issue #4667), on its own card; hours with
+/// nothing in them are written as none.
+final diveCenterOpeningHoursField = EditField<DiveCenter, OpeningHours?>(
+  id: 'openingHours',
+  cardId: _openingHours,
+  read: (c) => c.openingHours,
+  write: (c, v) => _with(c, openingHours: v == null || v.isEmpty ? null : v),
 );
 
 final diveCenterNotesField = EditField<DiveCenter, String>(

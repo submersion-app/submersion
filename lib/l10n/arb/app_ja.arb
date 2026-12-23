@@ -2302,6 +2302,7 @@
   "diveCenters_tag_closed": "閉業",
   "diveCenters_editCard_map": "マップ",
   "diveCenters_section_contact": "連絡先",
+  "diveCenters_section_openingHours": "営業時間",
   "diveCenters_section_fillHours": "充填受付時間",
   "diveCenters_fillHours_caption": "充填所がタンクを充填する時間帯です。トリップの充填予測では終了時刻を使用します。",
   "diveCenters_fillHours_opens": "開始",

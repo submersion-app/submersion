@@ -1337,6 +1337,7 @@ class UddfImportParsers {
     }
 
     center['notes'] = getElementText(centerElement, 'notes') ?? '';
+    center['openingHours'] = getElementText(centerElement, 'openinghours');
 
     return center;
   }

@@ -2300,6 +2300,7 @@
   "diveCenters_tag_closed": "Cerrado",
   "diveCenters_editCard_map": "Mapa",
   "diveCenters_section_contact": "Contacto",
+  "diveCenters_section_openingHours": "Horario",
   "diveCenters_section_fillHours": "Horario de llenado",
   "diveCenters_fillHours_caption": "Cuándo llena botellas la estación. La previsión de llenado del viaje usa la hora de cierre.",
   "diveCenters_fillHours_opens": "Abre",

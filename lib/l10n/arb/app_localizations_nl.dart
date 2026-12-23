@@ -7580,6 +7580,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_section_contact => 'Contact';
 
   @override
+  String get diveCenters_section_openingHours => 'Openingstijden';
+
+  @override
   String get diveCenters_section_fillHours => 'Vultijden';
 
   @override
