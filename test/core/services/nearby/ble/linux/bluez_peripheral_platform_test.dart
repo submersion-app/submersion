@@ -312,6 +312,20 @@ void main() {
     },
   );
 
+  test('a device that was only sighted has not left when the daemon forgets '
+      'it: every one of those would ask for the advertisement again', () async {
+    final fake = await FakeBluez.start();
+    final platform = await hosting(fake);
+    final connections = connectionsOf(platform);
+
+    await fake.sight('11:22:33:44:55:66');
+    await fake.removeDevice('11:22:33:44:55:66');
+    // Reported after it, so nothing is on its way any more.
+    await fake.connect(phone);
+    await waitUntil(() async => connections.contains((phone, true)));
+    expect(connections, [(phone, true)]);
+  });
+
   test('a subscription, which names no device, reports every connected one '
       'as connected again and opens nothing', () async {
     final fake = await FakeBluez.start();

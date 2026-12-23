@@ -18,6 +18,9 @@ class _Central extends FakeAppleCentral {
   /// The next subscription fails, as a dial that gets halfway does.
   bool failSubscribe = false;
 
+  /// Writes fail, as they do from the moment a connection is lost.
+  bool failWrites = false;
+
   /// The device does not host the Submersion service.
   bool hostsNothing = false;
 
@@ -77,6 +80,17 @@ class _Central extends FakeAppleCentral {
     final off = bleInputProperty == BleInputProperty.disabled;
     log.add('${off ? 'unsubscribe' : 'subscribe'} $deviceId');
     if (!off && failSubscribe) throw StateError('subscription failed');
+  }
+
+  @override
+  Future<void> writeValue(
+    String deviceId,
+    String service,
+    String characteristic,
+    Uint8List value,
+    BleOutputProperty bleOutputProperty,
+  ) async {
+    if (failWrites) throw StateError('$deviceId is not connected');
   }
 }
 
@@ -277,6 +291,46 @@ void main() {
       );
       await pumpEventQueue();
       expect(of('disconnect'), isEmpty);
+    });
+  });
+
+  group('a dialled link whose connection was lost leaves the next '
+      'connection to that device alone', () {
+    setUp(() => carrier.startAdvertising());
+
+    test('when it hears of the loss first', () async {
+      final dialled = await carrier.connect(peer);
+      central.updateConnection(peer, false);
+      await expectLater(dialled.inbound, emitsDone);
+
+      // The device is back, but has not written yet: no link shows it.
+      await dialled.close();
+      expect(of('disconnect'), isEmpty);
+    });
+
+    test('when a request fails first', () async {
+      final dialled = await carrier.connect(peer);
+      central.failWrites = true;
+      await expectLater(
+        dialled.send(Uint8List(1)),
+        throwsA(isA<NearbyLinkClosed>()),
+      );
+      central.updateConnection(peer, false);
+      await pumpEventQueue();
+
+      await dialled.close();
+      expect(of('disconnect'), isEmpty);
+    });
+
+    test('and hangs up on a connection that is still there', () async {
+      final dialled = await carrier.connect(peer);
+      central.failWrites = true;
+      await expectLater(
+        dialled.send(Uint8List(1)),
+        throwsA(isA<NearbyLinkClosed>()),
+      );
+      await dialled.close();
+      expect(of('disconnect'), ['disconnect $peer']);
     });
   });
 

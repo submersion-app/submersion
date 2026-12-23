@@ -20,21 +20,27 @@ class BleAdvertisingPass {
   bool _asked = false;
   bool _again = false;
   bool _stopped = false;
-  Future<void>? _running;
+
+  /// The pass under way, and how it ended. A failure is a value here, never
+  /// an error: callers share this future, and Dart does not pass an error on
+  /// to one in another guarded zone, who would wait for ever.
+  Future<(Object, StackTrace)?>? _running;
 
   /// Advertises when it is due, also when it was already asked for: the
   /// system may have dropped it since. Withdraws it otherwise. Fails if the
   /// last start did.
-  Future<void> run() {
+  Future<void> run() async {
     _again = true;
-    return _running ??= _run();
+    if (await (_running ??= _run()) case (final e, final stack)) {
+      Error.throwWithStackTrace(e, stack);
+    }
   }
 
   /// Starts nothing from now on. What is on the air is still withdrawn when
   /// [run] finds it no longer due: a link being shut down may say so late.
   void stop() => _stopped = true;
 
-  Future<void> _run() async {
+  Future<(Object, StackTrace)?> _run() async {
     // Never done before the assignment in [run] has kept it.
     await null;
     (Object, StackTrace)? failure;
@@ -55,8 +61,6 @@ class BleAdvertisingPass {
       }
     }
     _running = null;
-    if (failure case (final e, final stack)) {
-      Error.throwWithStackTrace(e, stack);
-    }
+    return failure;
   }
 }

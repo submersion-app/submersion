@@ -278,6 +278,8 @@ class BluezPeripheralPlatform extends UniversalBlePeripheralPlatform
         );
       case BluezDeviceConnection(:final deviceId, :final connected):
         _onConnection(deviceId, connected);
+      case BluezDeviceForgotten(:final deviceId):
+        if (_connected.contains(deviceId)) _onConnection(deviceId, false);
       case BluezReturned():
         unawaited(availability().then(_reportAvailability));
       case BluezLost(:final byFailedCall):

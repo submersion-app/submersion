@@ -246,9 +246,13 @@ class BleNearbyCarrier implements NearbyCarrier {
       _linkClosed(transportId);
     }
 
+    // Also once the connection was lost: by the time this link is closed the
+    // device may be back over a new one, which is not this link's to end.
     var hungUp = false;
+    StreamSubscription<bool>? connection;
     Future<void> hangUp() async {
       gone();
+      unawaited(connection?.cancel());
       if (sharedConnection && hungUp) return;
       hungUp = true;
       await _hangUp(transportId);
@@ -260,6 +264,14 @@ class BleNearbyCarrier implements NearbyCarrier {
         transportId,
         timeout: const Duration(seconds: 15),
       );
+      // Not left to the end, which stops listening when a request fails, and
+      // that is often the first sign of a lost connection.
+      connection = UniversalBle.connectionStream(transportId).listen((up) {
+        if (up) return;
+        hungUp = true;
+        unawaited(connection?.cancel());
+        end?._drop();
+      });
       final mtu = await UniversalBle.requestMtu(transportId, 517);
       final services = await UniversalBle.discoverServices(transportId);
       if (!services.any((s) => s.uuid == nearbyServiceUuid)) {
@@ -607,9 +619,6 @@ class _CentralEnd implements NearbyEndpoint {
       transportId,
       nearbyDoorbellUuid,
     ).listen((_) => _pump());
-    _connectionSub = UniversalBle.connectionStream(transportId).listen((up) {
-      if (!up) _drop();
-    });
     _poll = Timer.periodic(const Duration(milliseconds: 250), (_) => _pump());
   }
 
@@ -625,7 +634,6 @@ class _CentralEnd implements NearbyEndpoint {
   final Future<void> Function() _hangUp;
   final _inbound = StreamController<Uint8List>();
   late final StreamSubscription<Uint8List> _doorbellSub;
-  late final StreamSubscription<bool> _connectionSub;
   late final Timer _poll;
   bool _closed = false;
   bool _pumping = false;
@@ -690,7 +698,6 @@ class _CentralEnd implements NearbyEndpoint {
     _closed = true;
     _poll.cancel();
     _doorbellSub.cancel();
-    _connectionSub.cancel();
     _inbound.close();
     _onDropped();
   }

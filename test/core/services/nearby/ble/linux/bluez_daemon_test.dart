@@ -311,7 +311,9 @@ void main() {
       await fake.connect(phone);
       await next(link(true));
       await fake.removeDevice(phone);
-      await next(link(false));
+      await next(
+        isA<BluezDeviceForgotten>().having((e) => e.deviceId, 'id', phone),
+      );
     });
 
     test('the daemon stopping', () async {

@@ -206,6 +206,11 @@ class FakeBluez {
 
   Future<void> disconnect(String id) => _devices[id]!.setConnected(false);
 
+  /// A scan came across a device that is not connected.
+  Future<void> sight(String id) => _daemon!.registerObject(
+    _devices[id] = _DeviceObject(_devicePath(id), connected: false),
+  );
+
   Future<void> removeDevice(String id) =>
       _daemon!.unregisterObject(_devices.remove(id)!);
 
@@ -422,9 +427,9 @@ class _AdapterObject extends DBusObject {
 }
 
 class _DeviceObject extends DBusObject {
-  _DeviceObject(super.path);
+  _DeviceObject(super.path, {bool connected = true}) : _connected = connected;
 
-  bool _connected = true;
+  bool _connected;
 
   @override
   Map<String, Map<String, DBusValue>> get interfacesAndProperties => {

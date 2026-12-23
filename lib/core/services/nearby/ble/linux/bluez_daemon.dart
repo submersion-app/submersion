@@ -50,6 +50,14 @@ class BluezDeviceConnection extends BluezEvent {
   final bool connected;
 }
 
+/// The daemon dropped what it knew of a device. That ends its connection, but
+/// most were only ever sighted: it forgets those half a minute later.
+class BluezDeviceForgotten extends BluezEvent {
+  const BluezDeviceForgotten(this.deviceId);
+
+  final String deviceId;
+}
+
 /// The daemon or the adapter went away, and with it everything registered
 /// and every connection.
 class BluezLost extends BluezEvent {
@@ -328,13 +336,13 @@ class BluezDaemon {
         propertiesInterface: _deviceInterface,
         changedProperties: {'Connected': final connected},
       ):
-        _onDevice(path, _isTrue(connected));
+        _onDevice(path, (id) => BluezDeviceConnection(id, _isTrue(connected)));
       case DBusObjectManagerInterfacesAddedSignal(
             :final changedPath,
             interfacesAndProperties: {_deviceInterface: final device},
           )
           when _isTrue(device['Connected']):
-        _onDevice(changedPath, true);
+        _onDevice(changedPath, (id) => BluezDeviceConnection(id, true));
       // The daemon may announce an adapter's abilities after the adapter.
       case DBusObjectManagerInterfacesAddedSignal(
             :final interfacesAndProperties,
@@ -346,18 +354,18 @@ class BluezDaemon {
         :final interfaces,
       ):
         if (interfaces.contains(_deviceInterface)) {
-          _onDevice(changedPath, false);
+          _onDevice(changedPath, BluezDeviceForgotten.new);
         } else if (changedPath == _adapterPath) {
           _onLost();
         }
     }
   }
 
-  void _onDevice(DBusObjectPath path, bool connected) {
+  void _onDevice(DBusObjectPath path, BluezEvent Function(String id) event) {
     final adapter = _adapterPath;
     final id = bluezDeviceAddress(path);
     if (id == null || adapter == null || !path.isInNamespace(adapter)) return;
-    _emit(BluezDeviceConnection(id, connected));
+    _emit(event(id));
   }
 
   void _emit(BluezEvent event) {

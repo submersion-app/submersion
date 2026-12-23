@@ -77,8 +77,19 @@ Facts the design depends on, checked against BlueZ's source and docs:
 | `StartNotify` and `StopNotify` name no device | A link opens on the first write, never on a subscription |
 | A `Value` change goes to every subscriber | The doorbell may ring for a device with nothing waiting; it reads an empty outbox and stops |
 | `Device1.Disconnect` ends the whole connection, both directions | The shared-connection rule below |
+| An advertisement lacks "BR/EDR not supported" while the computer is itself visible to classic Bluetooth, and a BlueZ that saw it so dials over classic Bluetooth | The known limit below |
+| A device that was only sighted is forgotten about 30 seconds later | Being forgotten counts as leaving only for a device that was connected |
 | The adapter plugged in last is listed first | The adapter in use is kept, not taken afresh from the list |
 | The bus starts a stopped daemon for any call not marked otherwise | Our calls are marked, or stopping Bluetooth would be undone |
+
+**Known limit: two visible Linux computers.** A computer can be made visible
+to classic Bluetooth, and some desktops do so while their Bluetooth settings
+are open. BlueZ then dials it over classic Bluetooth, where the dialling side
+does not reach the nearby service. One visible computer can still dial the
+other; with both visible, neither dial works. BlueZ offers an app the choice
+of LE only through interfaces it marks experimental, and turning the
+computer's visibility off is not this app's to do. So this stays as it is, and
+is on the manual checklist.
 
 ## Design
 
@@ -115,7 +126,7 @@ is then true on Linux.
 - **`getMaximumNotifyLength`** is the device's MTU less 3, or null when unknown.
 - **Connections.** The backend follows `Connected` on the daemon's device
   objects and reports each change. A device object that disappears counts as
-  disconnected.
+  disconnected if the device was connected.
 - **`StartNotify`** means some device began a new session without saying
   which. The carrier ignores writes from a device whose session it ended until
   that device connects or subscribes again, so the backend reports every
@@ -151,7 +162,9 @@ endpoint in either direction:
 1. Closing a dialled link, or failing to open one, disconnects only when no
    other link to that device is open. When it holds the disconnect back, it
    unsubscribes from the doorbell instead, so a later dial over the same
-   connection counts as a new session on the other device.
+   connection counts as a new session on the other device. A link whose
+   connection was lost disconnects nothing when it is closed: the device may
+   be back over a new connection by then.
 2. After holding a disconnect back, the carrier disconnects once the last link
    to that device closes. A dial to that device waits for a disconnect still
    under way, for up to five seconds: BlueZ takes about two, and reports the
@@ -237,6 +250,8 @@ The bus tests must run on Linux CI, not skip there.
 7. The app restarted on one Linux computer, then another sync: BlueZ remembers
    a device's services between connections.
 8. A Linux computer whose adapter cannot advertise: the note appears.
+9. Two Linux computers with the system's Bluetooth settings open on both, then
+   on one, then on neither: which of these pair (see the known limit).
 
 ## Left to the builder
 
