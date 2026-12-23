@@ -47,7 +47,7 @@ Future<void> insertWrongDiveDetails(AppDatabase db) async {
       'is_primary, duration, entry_time, exit_time',
       '1, 1500, 1000, 4600',
     ),
-    "INSERT INTO divers (id, name, created_at, updated_at) "
+    "INSERT OR IGNORE INTO divers (id, name, created_at, updated_at) "
         "VALUES ('me', 'Me', 1, 1)",
     'INSERT INTO equipment (id, diver_id, name, type, last_service_date, '
         "created_at, updated_at) VALUES ('reg', 'me', 'Reg', 'regulator', "
@@ -64,6 +64,8 @@ Future<void> insertWrongDiveDetails(AppDatabase db) async {
 /// older build filed the label there, or the diver chose the name.
 Future<void> insertLabelNamedTank(AppDatabase db) async {
   for (final sql in [
+    "INSERT OR IGNORE INTO divers (id, name, created_at, updated_at) "
+        "VALUES ('me', 'Me', 1, 1)",
     'INSERT INTO transmitters (id, diver_id, transmitter_serial, label, '
         "tank_role, created_at, updated_at) VALUES ('tx', 'me', 'T1', 'Left', "
         "'backGas', 1, 1)",

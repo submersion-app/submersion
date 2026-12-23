@@ -69701,6 +69701,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Foto dell\'attrezzatura rimosse';
 
   @override
+  String get changeLog_label_databaseRepair => 'Riparazione del database';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Visibilità rivalutata sulla scala del viaggio';
 

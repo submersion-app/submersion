@@ -68245,6 +68245,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'תמונות ציוד הוסרו';
 
   @override
+  String get changeLog_label_databaseRepair => 'תיקון מסד הנתונים';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'הראות דורגה מחדש לפי סולם הטיול';
 

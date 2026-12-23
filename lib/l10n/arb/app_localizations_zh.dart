@@ -65404,6 +65404,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => '已移除装备照片';
 
   @override
+  String get changeLog_label_databaseRepair => '数据库修复';
+
+  @override
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
 
   @override

@@ -69733,6 +69733,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'Fotos del equipo quitadas';
 
   @override
+  String get changeLog_label_databaseRepair => 'Reparación de la base de datos';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Visibilidad revalorada con la escala del viaje';
 

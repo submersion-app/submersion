@@ -20039,6 +20039,7 @@
   "changeLog_label_moveMedia": "نُقلت إلى غطسة أخرى",
   "changeLog_label_unlinkMedia": "أُلغي الربط من المكتبة",
   "changeLog_label_removeGearPhotos": "أُزيلت صور المعدات",
+  "changeLog_label_databaseRepair": "إصلاح قاعدة البيانات",
   "changeLog_label_visibilityReRate": "أُعيد تقييم الرؤية وفق مقياس الرحلة",
   "changeLog_label_updatePlannedDives": "تم تحديث الغطسات المخططة",
   "changeLog_undoIncomplete": "تعذّر على التراجع إعادة كل شيء. الباقي في الإعدادات > البيانات > سجل التغييرات.",

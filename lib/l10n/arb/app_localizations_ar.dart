@@ -70851,6 +70851,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'أُزيلت صور المعدات';
 
   @override
+  String get changeLog_label_databaseRepair => 'إصلاح قاعدة البيانات';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'أُعيد تقييم الرؤية وفق مقياس الرحلة';
 

@@ -69544,6 +69544,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'Ausrüstungsfotos entfernt';
 
   @override
+  String get changeLog_label_databaseRepair => 'Datenbankreparatur';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Sichtweite auf der Skala der Reise neu bewertet';
 

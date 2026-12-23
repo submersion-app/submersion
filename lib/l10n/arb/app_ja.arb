@@ -20129,6 +20129,7 @@
   "changeLog_label_moveMedia": "別のダイブに移動",
   "changeLog_label_unlinkMedia": "ライブラリからリンクを解除",
   "changeLog_label_removeGearPhotos": "器材の写真を削除",
+  "changeLog_label_databaseRepair": "データベースの修復",
   "changeLog_label_visibilityReRate": "トリップのスケールで透明度を再評価",
   "changeLog_label_updatePlannedDives": "予定ダイブを更新",
   "changeLog_label_recordEdit": "編集：{cards}",

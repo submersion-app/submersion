@@ -39,8 +39,7 @@ class RepairDebt {
     return debt;
   }
 
-  /// Runs the data repairs, and clears the mark if they all succeeded and no
-  /// other debt is open on this database. Never throws.
+  /// Runs the data repairs, then closes this debt. Never throws.
   Future<void> settle() async {
     if (_closed) return;
     var repaired = false;
@@ -53,6 +52,14 @@ class RepairDebt {
         stackTrace: stackTrace,
       );
     }
+    await close(repaired: repaired);
+  }
+
+  /// Closes this debt, whose holder ran the data repairs itself. The mark
+  /// goes if they all succeeded ([repaired]) and no other debt is open on
+  /// this database. Never throws.
+  Future<void> close({required bool repaired}) async {
+    if (_closed) return;
     abandon();
     if (!repaired || _open[database] != 0) return;
     try {

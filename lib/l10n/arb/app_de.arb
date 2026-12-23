@@ -20164,6 +20164,7 @@
   "changeLog_label_moveMedia": "Zu einem anderen Tauchgang verschoben",
   "changeLog_label_unlinkMedia": "Aus der Mediathek getrennt",
   "changeLog_label_removeGearPhotos": "Ausrüstungsfotos entfernt",
+  "changeLog_label_databaseRepair": "Datenbankreparatur",
   "changeLog_label_visibilityReRate": "Sichtweite auf der Skala der Reise neu bewertet",
   "changeLog_label_updatePlannedDives": "Geplante Tauchgänge aktualisiert",
   "changeLog_undoIncomplete": "Rückgängig konnte nicht alles wiederherstellen. Der Rest steht unter Einstellungen > Daten > Änderungsprotokoll.",

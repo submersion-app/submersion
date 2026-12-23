@@ -20039,6 +20039,7 @@
   "changeLog_label_moveMedia": "Áthelyezve másik merüléshez",
   "changeLog_label_unlinkMedia": "Leválasztva a könyvtárról",
   "changeLog_label_removeGearPhotos": "Felszerelésfotók eltávolítva",
+  "changeLog_label_databaseRepair": "Adatbázis javítása",
   "changeLog_label_visibilityReRate": "Látótávolság újraértékelve az út skáláján",
   "changeLog_label_updatePlannedDives": "Tervezett merülések frissítve",
   "changeLog_undoIncomplete": "A visszavonás nem tudott mindent visszaállítani. A többi a Beállítások > Adatok > Változásnapló alatt található.",

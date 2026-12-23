@@ -69289,6 +69289,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'Felszerelésfotók eltávolítva';
 
   @override
+  String get changeLog_label_databaseRepair => 'Adatbázis javítása';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Látótávolság újraértékelve az út skáláján';
 

@@ -108365,6 +108365,12 @@ abstract class AppLocalizations {
   /// **'Removed gear photos'**
   String get changeLog_label_removeGearPhotos;
 
+  /// Change log entry title for the corrections made by Settings > Data tools > Repair database (issue #6053).
+  ///
+  /// In en, this message translates to:
+  /// **'Database repair'**
+  String get changeLog_label_databaseRepair;
+
   /// Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543).
   ///
   /// In en, this message translates to:

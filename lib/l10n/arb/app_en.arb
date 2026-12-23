@@ -41409,6 +41409,10 @@
   "@changeLog_label_removeGearPhotos": {
     "description": "Change log entry title for the Media screen's Gear tab Remove, which takes the selected photos off their gear items."
   },
+  "changeLog_label_databaseRepair": "Database repair",
+  "@changeLog_label_databaseRepair": {
+    "description": "Change log entry title for the corrections made by Settings > Data tools > Repair database (issue #6053)."
+  },
   "changeLog_label_visibilityReRate": "Re-rated visibility on a trip's scale",
   "@changeLog_label_visibilityReRate": {
     "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
