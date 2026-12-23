@@ -182,6 +182,30 @@ Future<void> settleViewer(WidgetTester tester, {int rounds = 6}) async {
   }
 }
 
+/// [settleViewer] until [condition] holds, for a change the page hears of
+/// only once a debounce has run (the media repository's is 300 ms).
+///
+/// That timer runs on the real clock or the fake one, depending on whether
+/// the page subscribed inside `runAsync` or during a pump, so each round
+/// moves both. A fixed number of rounds guesses how long that takes: ten
+/// are 300 ms of real time, the debounce exactly, and a test waiting that
+/// long failed in CI now and then (issue #6079).
+///
+/// Fails the test if [condition] is still false after [maxRounds].
+Future<void> settleViewerUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  required String reason,
+  int maxRounds = 200,
+}) async {
+  for (var round = 0; round < maxRounds && !condition(); round++) {
+    await settleViewer(tester, rounds: 1);
+  }
+  if (!condition()) {
+    fail('settleViewerUntil: not met within $maxRounds rounds ($reason)');
+  }
+}
+
 /// Pumps [home] in an app with the test database's repositories, a
 /// resolver that finds nothing, and [harnessDive] for `d1`.
 Future<void> pumpViewerApp(
