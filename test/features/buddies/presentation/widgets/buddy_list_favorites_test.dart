@@ -230,6 +230,23 @@ void main() {
       ]);
     });
 
+    testWidgets('moves it once the diver pulls to refresh', (tester) async {
+      await pumpList(tester);
+      setFavorites(tester, {'Ann', 'Dee'});
+      await tester.pumpAndSettle();
+      await tester.fling(find.text('Bo'), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+
+      expect(layout(tester), [
+        '# Favorites',
+        'Ann',
+        'Dee',
+        '# All',
+        'Bo',
+        'Cy',
+      ]);
+    });
+
     testWidgets('moves it once the list is opened again', (tester) async {
       final notifier = FakeBuddyListNotifier();
       final shown = ValueNotifier(true);

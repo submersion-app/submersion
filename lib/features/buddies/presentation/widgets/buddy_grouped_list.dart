@@ -175,6 +175,8 @@ class _BuddyGroupedListState extends ConsumerState<BuddyGroupedList> {
         },
         child: ListView.builder(
           controller: widget.controller,
+          // A few buddies fit the screen, and could not be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: _listEndPadding),
           itemCount: rows.length + (showHint ? 1 : 0),
           itemBuilder: (context, index) {

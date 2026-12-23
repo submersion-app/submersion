@@ -47,6 +47,8 @@ class BuddyFlatList extends StatelessWidget {
         onActivate: onActivate,
         child: ListView.builder(
           controller: controller,
+          // A few buddies fit the screen, and could not be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: buddies.length,
           itemBuilder: (context, index) => KeyboardListItem(
