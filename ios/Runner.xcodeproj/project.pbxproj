@@ -7,13 +7,19 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		06779B34A815ED5066672223 /* SubmersionWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DA3DBD7747C5E1B5D0EF679 /* SubmersionWatchApp.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		1B28A8A19B47BCBA64BDBFA3 /* SubmersionWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 93AC07612B5359A4F20ECFC5 /* SubmersionWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2931E0A22F0C3456001E4F60 /* HealthExportHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2931E0A12F0C3456001E4F60 /* HealthExportHandler.swift */; };
+		2931E0A52F0C3456001E4F60 /* SMExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		41C90C8CB6BC1969ADA1381C /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D48C3D26F3310C3983763F37 /* Pods_Runner.framework */; };
+		4BC87D1A92E3151512EF1316 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 91DFD2C81E5DAC99B3775E21 /* Assets.xcassets */; };
 		5E5C0DE05E5C0DE000000002 /* SystemProxyHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5C0DE05E5C0DE000000001 /* SystemProxyHandler.swift */; };
-		D5A6E570D5A6E57000000002 /* DeviceStorageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A6E570D5A6E57000000001 /* DeviceStorageHandler.swift */; };
 		5F1AA5DC2F05BD970097882F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5F1AA5DB2F05BD970097882E /* PrivacyInfo.xcprivacy */; };
+		6092515EC55AFB6AF01F55F2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8B23E6F7D7FAD10E57A0D60E /* PrivacyInfo.xcprivacy */; };
+		6256907C45B921C177709881 /* Bearings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 672BB05C91976D68A9764914 /* Bearings.swift */; };
 		653140C52A106DC633A508CB /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E79BD8193E0558E5870B87D /* Pods_RunnerTests.framework */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -25,10 +31,9 @@
 		BB05C0DEBB05C0DE00000002 /* BackupBookmarkHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB05C0DEBB05C0DE00000001 /* BackupBookmarkHandler.swift */; };
 		C7F8A2D42F0B2345001D3E4F /* MetadataWriteHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F8A2D32F0B2345001D3E4F /* MetadataWriteHandler.swift */; };
 		C7F8A2D62F0B2345001D3E4F /* PhotoMetadataHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7F8A2D52F0B2345001D3E4F /* PhotoMetadataHandler.swift */; };
+		D5A6E570D5A6E57000000002 /* DeviceStorageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5A6E570D5A6E57000000001 /* DeviceStorageHandler.swift */; };
 		D8E9F0A22F0C3456001E4F50 /* LocalMediaHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9F0A12F0C3456001E4F50 /* LocalMediaHandler.swift */; };
 		D8E9F0B22F0C3456001E4F60 /* DeviceNameHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9F0B12F0C3456001E4F60 /* DeviceNameHandler.swift */; };
-		2931E0A22F0C3456001E4F60 /* HealthExportHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2931E0A12F0C3456001E4F60 /* HealthExportHandler.swift */; };
-		2931E0A52F0C3456001E4F60 /* SMExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,9 +44,27 @@
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
 		};
+		F652820DC73E9BBF2CAE787A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C895C9699397A7F2A513C071;
+			remoteInfo = SubmersionWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		5DD5467CD9AC4B5C52C48B42 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				1B28A8A19B47BCBA64BDBFA3 /* SubmersionWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -59,20 +82,29 @@
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		1B1873812E6571814B9FA56F /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
+		2931E0A12F0C3456001E4F60 /* HealthExportHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthExportHandler.swift; sourceTree = "<group>"; };
+		2931E0A32F0C3456001E4F60 /* SMExceptionCatcher.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SMExceptionCatcher.h; sourceTree = "<group>"; };
+		2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SMExceptionCatcher.m; sourceTree = "<group>"; };
 		29498759C78A05E8A02CC55E /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		355B365B4D39907A4756AB4B /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		3DA3DBD7747C5E1B5D0EF679 /* SubmersionWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SubmersionWatchApp.swift; sourceTree = "<group>"; };
 		4923258F3F6F94557F8E76F2 /* MultipeerHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipeerHandler.swift; sourceTree = "<group>"; };
+		4E1A97F407AEE72A66C65038 /* Flutter-Version.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = "Flutter-Version.xcconfig"; sourceTree = "<group>"; };
 		5E5C0DE05E5C0DE000000001 /* SystemProxyHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SystemProxyHandler.swift; sourceTree = "<group>"; };
-		D5A6E570D5A6E57000000001 /* DeviceStorageHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceStorageHandler.swift; sourceTree = "<group>"; };
 		5F1AA5DA2F05BD970097882D /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		5F1AA5DB2F05BD970097882E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		672BB05C91976D68A9764914 /* Bearings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Bearings.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		8A25674BCF1D4CE2A5B0D112 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		8B23E6F7D7FAD10E57A0D60E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8E79BD8193E0558E5870B87D /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		91DFD2C81E5DAC99B3775E21 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		93AC07612B5359A4F20ECFC5 /* SubmersionWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SubmersionWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -86,16 +118,22 @@
 		C7F8A2D32F0B2345001D3E4F /* MetadataWriteHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MetadataWriteHandler.swift; sourceTree = "<group>"; };
 		C7F8A2D52F0B2345001D3E4F /* PhotoMetadataHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PhotoMetadataHandler.swift; sourceTree = "<group>"; };
 		D48C3D26F3310C3983763F37 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5A6E570D5A6E57000000001 /* DeviceStorageHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceStorageHandler.swift; sourceTree = "<group>"; };
 		D8E9F0A12F0C3456001E4F50 /* LocalMediaHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LocalMediaHandler.swift; sourceTree = "<group>"; };
 		D8E9F0B12F0C3456001E4F60 /* DeviceNameHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DeviceNameHandler.swift; sourceTree = "<group>"; };
-		2931E0A12F0C3456001E4F60 /* HealthExportHandler.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HealthExportHandler.swift; sourceTree = "<group>"; };
-		2931E0A32F0C3456001E4F60 /* SMExceptionCatcher.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SMExceptionCatcher.h; sourceTree = "<group>"; };
-		2931E0A42F0C3456001E4F60 /* SMExceptionCatcher.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SMExceptionCatcher.m; sourceTree = "<group>"; };
 		DBBF9F6530874A986D338166 /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
+		EE785C6A6A2C9309D8015992 /* SubmersionWatch.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = SubmersionWatch.entitlements; sourceTree = "<group>"; };
 		F22E11F21EB668A4099D29B8 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		8BC0466DF0D97558A3202C09 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -143,6 +181,7 @@
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				E04330CD28CF39F367299832 /* Pods */,
 				99CA2D398180A7734588ED1A /* Frameworks */,
+				F91290A52F12561B46AF7912 /* SubmersionWatch */,
 			);
 			sourceTree = "<group>";
 		};
@@ -151,6 +190,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				93AC07612B5359A4F20ECFC5 /* SubmersionWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -194,6 +234,24 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		9B1351F471D97033E12CB06F /* App */ = {
+			isa = PBXGroup;
+			children = (
+				3DA3DBD7747C5E1B5D0EF679 /* SubmersionWatchApp.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		CCEE506C64B570883010521F /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				672BB05C91976D68A9764914 /* Bearings.swift */,
+			);
+			name = Core;
+			path = Core;
+			sourceTree = "<group>";
+		};
 		E04330CD28CF39F367299832 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
@@ -205,6 +263,21 @@
 				DBBF9F6530874A986D338166 /* Pods-RunnerTests.profile.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		F91290A52F12561B46AF7912 /* SubmersionWatch */ = {
+			isa = PBXGroup;
+			children = (
+				4E1A97F407AEE72A66C65038 /* Flutter-Version.xcconfig */,
+				8A25674BCF1D4CE2A5B0D112 /* Info.plist */,
+				EE785C6A6A2C9309D8015992 /* SubmersionWatch.entitlements */,
+				9B1351F471D97033E12CB06F /* App */,
+				CCEE506C64B570883010521F /* Core */,
+				91DFD2C81E5DAC99B3775E21 /* Assets.xcassets */,
+				8B23E6F7D7FAD10E57A0D60E /* PrivacyInfo.xcprivacy */,
+			);
+			name = SubmersionWatch;
+			path = SubmersionWatch;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -239,6 +312,7 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				5DD5467CD9AC4B5C52C48B42 /* Embed Watch Content */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				2BC9505A918BCC29AB4FE5E1 /* [CP] Embed Pods Frameworks */,
 				F82320218C335924A8D23C09 /* [CP] Copy Pods Resources */,
@@ -246,10 +320,28 @@
 			buildRules = (
 			);
 			dependencies = (
+				01777C32A500EE68A4B3778A /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C895C9699397A7F2A513C071 /* SubmersionWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 07F56BAED17F5CA88FC5742C /* Build configuration list for PBXNativeTarget "SubmersionWatch" */;
+			buildPhases = (
+				9BF55A9B73BFF31263D43735 /* Sources */,
+				8BC0466DF0D97558A3202C09 /* Frameworks */,
+				0A4E1B74EFA1BFBA929CB4A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SubmersionWatch;
+			productName = SubmersionWatch;
+			productReference = 93AC07612B5359A4F20ECFC5 /* SubmersionWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -287,11 +379,21 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				C895C9699397A7F2A513C071 /* SubmersionWatch */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0A4E1B74EFA1BFBA929CB4A6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4BC87D1A92E3151512EF1316 /* Assets.xcassets in Resources */,
+				6092515EC55AFB6AF01F55F2 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		331C807F294A63A400263BE5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -455,9 +557,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9BF55A9B73BFF31263D43735 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				06779B34A815ED5066672223 /* SubmersionWatchApp.swift in Sources */,
+				6256907C45B921C177709881 /* Bearings.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		01777C32A500EE68A4B3778A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = SubmersionWatch;
+			target = C895C9699397A7F2A513C071 /* SubmersionWatch */;
+			targetProxy = F652820DC73E9BBF2CAE787A /* PBXContainerItemProxy */;
+		};
 		331C8086294A63A400263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
@@ -611,6 +728,36 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner";
 			};
 			name = Profile;
+		};
+		6DAACE6D055C11CC5F736137 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4E1A97F407AEE72A66C65038 /* Flutter-Version.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SubmersionWatch/SubmersionWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 8U3RSKF42Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SubmersionWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = app.submersion.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -773,9 +920,79 @@
 			};
 			name = Release;
 		};
+		A174EC8593B819D7B7AC34CF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4E1A97F407AEE72A66C65038 /* Flutter-Version.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SubmersionWatch/SubmersionWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 8U3RSKF42Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SubmersionWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = app.submersion.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		E7BA831A3EA8DFE3CF3698E2 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4E1A97F407AEE72A66C65038 /* Flutter-Version.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = SubmersionWatch/SubmersionWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = 8U3RSKF42Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SubmersionWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = app.submersion.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		07F56BAED17F5CA88FC5742C /* Build configuration list for PBXNativeTarget "SubmersionWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6DAACE6D055C11CC5F736137 /* Release */,
+				A174EC8593B819D7B7AC34CF /* Debug */,
+				E7BA831A3EA8DFE3CF3698E2 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

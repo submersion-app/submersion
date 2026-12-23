@@ -1,0 +1,4 @@
+// The watch app takes its version and build number from the phone app, so
+// the two always match: an upload with different versions is refused.
+// Optional, because Flutter writes the file on the first build.
+#include? "../Flutter/Generated.xcconfig"
