@@ -166,8 +166,22 @@ class SpeciesRepository {
     );
   }
 
+  /// The group called [commonName], ignoring case, or a new one of the
+  /// diver's own (issue #5692). A species of that name is a different entry
+  /// and is never turned into the group.
+  Future<domain.Species> getOrCreateGroup({
+    required String commonName,
+    required SpeciesCategory category,
+  }) async {
+    final name = commonName.trim();
+    for (final namesake in await findSpeciesByCommonName(name)) {
+      if (namesake.isGroup) return namesake;
+    }
+    return createSpecies(commonName: name, category: category, isGroup: true);
+  }
+
   /// The species whose scientific name equals [scientificName], ignoring
-  /// case, or null. Lets a lookup select an existing row (built-in or
+  /// case, or null. Never a group (issue #5692), which has no scientific name. Lets a lookup select an existing row (built-in or
   /// custom) instead of creating a twin.
   Future<domain.Species?> findSpeciesByScientificName(
     String scientificName,
@@ -177,6 +191,7 @@ class SpeciesRepository {
     final row = await _db
         .customSelect(
           'SELECT id FROM species WHERE unicode_lower(scientific_name) = ? '
+          'AND is_group = 0 '
           'ORDER BY is_built_in DESC, rowid LIMIT 1',
           variables: [Variable.withString(needle)],
         )
@@ -185,8 +200,11 @@ class SpeciesRepository {
     return getSpeciesById(row.data['id'] as String);
   }
 
-  /// Every species whose common name equals [commonName], ignoring case,
-  /// built-in rows first and then in the order they were added.
+  /// Every entry whose common name equals [commonName], ignoring case:
+  /// built-in species, then the diver's own entries, then built-in groups,
+  /// each in the order they were added. A caller taking the first match so
+  /// never puts a built-in group before an entry the diver made for the name
+  /// (issue #5692).
   ///
   /// unicode_lower, not LOWER: the built-in folds ASCII only, so "Étoile"
   /// and "étoile" never compared equal in SQL and each import minted a
@@ -201,7 +219,11 @@ class SpeciesRepository {
           '''
       SELECT * FROM species
       WHERE unicode_lower(common_name) = ?
-      ORDER BY is_built_in DESC, rowid
+      ORDER BY CASE
+        WHEN is_built_in = 1 AND is_group = 0 THEN 0
+        WHEN is_built_in = 0 THEN 1
+        ELSE 2
+      END, rowid
     ''',
           variables: [Variable.withString(needle.toLowerCase())],
         )

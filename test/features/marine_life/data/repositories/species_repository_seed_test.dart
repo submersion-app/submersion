@@ -162,6 +162,41 @@ void main() {
     expect((await read('sp_group_turtle')).isGroup, isTrue);
   });
 
+  test('an upgrade adds the groups and changes no edited row '
+      '(issue #5692)', () async {
+    final store = InMemorySeedVersionStore();
+    SpeciesSeedService.overrideCatalog(
+      _catalog(1, [_row('sp_a', 'A'), _row('sp_b', 'B')]),
+    );
+    await repository.seedBuiltInSpecies(versionStore: store);
+    await repository.updateSpecies(
+      (await repository.getSpeciesById('sp_a'))!.copyWith(commonName: 'Mine'),
+    );
+    final own = await repository.createSpecies(
+      commonName: 'Turtle',
+      category: SpeciesCategory.turtle,
+    );
+
+    SpeciesSeedService.overrideCatalog(
+      _catalog(2, [
+        _row('sp_a', 'A'),
+        _row('sp_b', 'B'),
+        const domain.Species(
+          id: 'sp_group_turtle',
+          commonName: 'Turtle',
+          category: SpeciesCategory.turtle,
+          isBuiltIn: true,
+          isGroup: true,
+        ),
+      ]),
+    );
+    await repository.seedBuiltInSpecies(versionStore: store);
+
+    expect((await read('sp_group_turtle')).isGroup, isTrue);
+    expect((await read('sp_a')).commonName, 'Mine');
+    expect((await read(own.id)).isGroup, isFalse);
+  });
+
   // A reset publishes the restored catalog text of every row the diver had
   // edited, so other devices drop the edit too (issue #3669).
   test(

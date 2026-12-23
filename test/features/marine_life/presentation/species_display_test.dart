@@ -110,6 +110,32 @@ void main() {
       );
     });
 
+    test('a built-in group is translated, a species of that name is '
+        'not', () {
+      expect(
+        localizedCatalogSpeciesName(
+          de,
+          'Turtle',
+          scientificName: null,
+          isGroup: true,
+        ),
+        'Meeresschildkröte',
+      );
+      expect(
+        localizedCatalogSpeciesName(de, 'Turtle', scientificName: null),
+        'Turtle',
+      );
+      expect(
+        localizedCatalogSpeciesName(
+          de,
+          'European Perch',
+          scientificName: null,
+          isGroup: true,
+        ),
+        'European Perch',
+      );
+    });
+
     test('the scientific name matches ignoring case and spacing', () {
       expect(
         localizedCatalogSpeciesName(

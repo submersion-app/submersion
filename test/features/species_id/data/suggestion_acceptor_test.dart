@@ -5,6 +5,7 @@ import 'package:submersion/features/marine_life/data/repositories/species_reposi
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/species_id/data/services/suggestion_acceptor.dart';
 
+import '../../../helpers/test_database.dart';
 import '../presentation/species_id_fakes.dart';
 
 /// Answers from a fixed list; records what it creates.
@@ -166,5 +167,22 @@ void main() {
       expect(found, own);
       expect(repo.created, isEmpty);
     });
+  });
+
+  test('a suggestion never resolves to a group (issue #5692)', () async {
+    final db = await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    // Another build could sync a group that still has a scientific name.
+    await db.customStatement(
+      'INSERT INTO species (id, common_name, scientific_name, category, '
+      "is_group) VALUES ('g', 'Chromis', 'Chromis multilineata', 'fish', 1)",
+    );
+
+    final species = await SuggestionAcceptor(
+      species: SpeciesRepository(),
+    ).resolve(chromis);
+
+    expect(species.id, isNot('g'));
+    expect(species.isGroup, isFalse);
   });
 }

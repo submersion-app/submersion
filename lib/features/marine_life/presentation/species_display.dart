@@ -172,16 +172,20 @@ final Map<String, List<String>> _catalogIdsByEnglishName = () {
 /// name, so the entry counts as the catalog row only when its scientific name
 /// matches that row's too (compared ignoring case and surrounding space, as
 /// the document bridge matches them). Only then is it translated (issue
-/// #4339). Anything else, including an entry with no scientific name, is the
+/// #4339). A group has no scientific name, so an entry the document marks as
+/// one ([isGroup]) counts as the built-in group of its name (issue #5692).
+/// Anything else, including any other entry with no scientific name, is the
 /// author's own text and is returned as given, as is a name whose matching
 /// rows would translate differently.
 String localizedCatalogSpeciesName(
   AppLocalizations l10n,
   String storedName, {
   required String? scientificName,
+  bool isGroup = false,
 }) {
-  final wanted = scientificName?.trim().toLowerCase();
-  if (wanted == null || wanted.isEmpty) return storedName;
+  // Null for a group, as the catalog's scientific names are for its groups.
+  final wanted = isGroup ? null : scientificName?.trim().toLowerCase();
+  if (!isGroup && (wanted == null || wanted.isEmpty)) return storedName;
   final ids = [
     for (final id in _catalogIdsByEnglishName[storedName] ?? const <String>[])
       if (kBuiltInSpeciesScientificNames[id]?.toLowerCase() == wanted) id,

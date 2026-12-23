@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/enums.dart' show SpeciesCategory;
+import 'package:submersion/core/text/blank_text.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/families/built_in_rule.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
@@ -10,7 +11,8 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart'
 /// Species, through the repository the species pages use. Every species can
 /// be edited, built-in ones too; only a custom species nothing refers to can
 /// be deleted, and it leaves the sites that expected it. A species' photo is
-/// a link the app manages, so it is not written here.
+/// a link the app manages, so it is not written here. An entry can also be a
+/// group of animals (issue #5692), which has no scientific name or class.
 class SpeciesWrites extends WritableEntry {
   SpeciesWrites(this._r);
 
@@ -27,6 +29,7 @@ class SpeciesWrites extends WritableEntry {
     'common_name': const FieldCodec.text(maxLength: 200),
     'scientific_name': const FieldCodec.text(maxLength: 200, nullable: true),
     'category': FieldCodec.enumName(SpeciesCategory.values),
+    'is_group': const FieldCodec.flag(),
     'taxonomy_class': const FieldCodec.text(maxLength: 100, nullable: true),
     'description': const FieldCodec.text(allowBlank: true, nullable: true),
   };
@@ -40,7 +43,7 @@ class SpeciesWrites extends WritableEntry {
 
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
-    if (check.kind != ChangeKind.delete) return null;
+    if (check.kind != ChangeKind.delete) return _groupBlock(check);
     if (check.document?['is_built_in'] == true) {
       return const PlanBlock(
         BlockReason.notPermitted,
@@ -54,6 +57,34 @@ class SpeciesWrites extends WritableEntry {
         'A sighting or a photo names this species, and the app does not '
         'delete one in use.',
       );
+    }
+    return null;
+  }
+
+  /// A block for making a built-in entry a group or a species, which the
+  /// editor does not offer, and for naming a group's scientific name or
+  /// class, which the repository would drop and the plan would promise.
+  static PlanBlock? _groupBlock(WriteCheck check) {
+    final wanted = check.values['is_group'] as bool?;
+    final current = check.document?['is_group'] == true;
+    if (check.document?['is_built_in'] == true &&
+        wanted != null &&
+        wanted != current) {
+      return const PlanBlock(
+        BlockReason.notPermitted,
+        'Whether one of the app\'s built-in entries is a group cannot be '
+        'changed.',
+      );
+    }
+    if (!(wanted ?? current)) return null;
+    for (final field in const ['scientific_name', 'taxonomy_class']) {
+      if (trimmedOrNull(check.values[field] as String?) != null) {
+        return PlanBlock(
+          BlockReason.invalidValue,
+          '$field: a group of animals has none. Leave it out, or set '
+          'is_group to false.',
+        );
+      }
     }
     return null;
   }
@@ -92,6 +123,7 @@ class SpeciesWrites extends WritableEntry {
         category: SpeciesCategory.values.byName(values['category']! as String),
         taxonomyClass: values['taxonomy_class'] as String?,
         description: values['description'] as String?,
+        isGroup: values['is_group'] as bool? ?? false,
       )).id;
 
   @override
@@ -111,6 +143,7 @@ class SpeciesWrites extends WritableEntry {
         description: kept('description', current.description),
         photoPath: current.photoPath,
         isBuiltIn: current.isBuiltIn,
+        isGroup: v['is_group'] as bool? ?? current.isGroup,
       ),
     );
   }
