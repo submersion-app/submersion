@@ -300,6 +300,8 @@ Building, serving and testing the browser app.
   host would.
 - `scripts/web/stage_hosted_site.py`: stages a release bundle for
   web.submersion.app or beta.web.submersion.app.
+- `scripts/web/web_image_tags.py`: chooses the tags for the published web
+  app image.
 - `scripts/web/test_web.sh`: runs the browser test suite under `test/web`.
 - `scripts/web/check_junit_ran.py`: fails when a JUnit report ran no tests
   or skipped any.
