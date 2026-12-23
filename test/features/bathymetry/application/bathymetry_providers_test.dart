@@ -1,6 +1,8 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
@@ -10,6 +12,8 @@ import 'package:submersion/features/bathymetry/data/bathymetry_resolver.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 
 void main() {
   tearDown(() => LocalCacheDatabaseService.instance.resetForTesting());
@@ -20,18 +24,36 @@ void main() {
     expect(container.read(bathymetryRepositoryProvider), isNull);
   });
 
-  test('repository provider builds once the cache DB exists', () {
+  test('repository provider builds once the cache DB exists', () async {
     final db = LocalCacheDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
     addTearDown(db.close);
     LocalCacheDatabaseService.instance.setTestDatabase(db);
-    final container = ProviderContainer();
+    var requests = 0;
+    final container = ProviderContainer(
+      overrides: [
+        // Building the repository starts a due fetch of the lake pack
+        // (issue #1511); here the host has nothing published.
+        lakePackClientProvider.overrideWithValue(
+          LakePackClient(
+            client: MockClient((req) async {
+              requests++;
+              return http.Response('', 404);
+            }),
+            url: Uri.parse('https://example.org/manifest.json'),
+          ),
+        ),
+        lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+      ],
+    );
     addTearDown(container.dispose);
     expect(
       container.read(bathymetryRepositoryProvider),
       isA<BathymetryRepository>(),
     );
+    await container.read(lakeLocatorProvider.notifier).refresh();
+    expect(requests, 1);
   });
 
   test(

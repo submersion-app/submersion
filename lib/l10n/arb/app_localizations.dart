@@ -10213,6 +10213,24 @@ abstract class AppLocalizations {
   /// **'Link the certifications earned from this course'**
   String get courses_field_linkCertificationsHint;
 
+  /// No description provided for @courses_field_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get courses_field_cost;
+
+  /// No description provided for @courses_field_costCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get courses_field_costCurrency;
+
+  /// The course cost's currency field when none is chosen: the diver's default currency code, marked as the default
+  ///
+  /// In en, this message translates to:
+  /// **'{currency} (default)'**
+  String courses_field_costCurrencyDefault(String currency);
+
   /// No description provided for @courses_field_location.
   ///
   /// In en, this message translates to:
@@ -10260,6 +10278,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instructor #'**
   String get courses_label_instructorNumber;
+
+  /// No description provided for @courses_label_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get courses_label_cost;
 
   /// No description provided for @courses_label_location.
   ///
@@ -13551,6 +13575,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save Changes'**
   String get diveLog_editSighting_save;
+
+  /// No description provided for @diveLog_editSighting_changeSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species'**
+  String get diveLog_editSighting_changeSpecies;
+
+  /// No description provided for @diveLog_editSighting_changeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species?'**
+  String get diveLog_editSighting_changeTitle;
+
+  /// No description provided for @diveLog_editSighting_changeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {from} to {to}?'**
+  String diveLog_editSighting_changeBody(String from, String to);
+
+  /// No description provided for @diveLog_editSighting_changeMergeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This dive already has {to}. When you save, the two sightings are merged: counts are added, notes are joined and the earlier time is kept.'**
+  String diveLog_editSighting_changeMergeNote(String to);
+
+  /// No description provided for @diveLog_editSighting_changePhotosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} photo tag is} other{{count} photo tags are}} changed to {to} as well.'**
+  String diveLog_editSighting_changePhotosNote(int count, String to);
+
+  /// No description provided for @diveLog_editSighting_changeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get diveLog_editSighting_changeAction;
 
   /// No description provided for @diveLog_edit_add.
   ///
@@ -18559,6 +18619,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hydrotank pressure does not measure gas used'**
   String get diveLog_cylinders_hydrotankNote;
+
+  /// No description provided for @diveLog_cylinders_surfaceSupplyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fed from the surface, so it has no gas used figure.'**
+  String get diveLog_cylinders_surfaceSupplyNote;
 
   /// Cylinders card heading of the Avelo summary under the Hydrotank (issue #4664): what the dive computer recorded in Shearwater's Avelo mode. Avelo is the product name of the Avelo Dive System and stays untranslated.
   ///
@@ -25461,6 +25527,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Suit Inflation'**
   String get enum_tankRole_suitInflation;
+
+  /// No description provided for @enum_tankRole_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface Supply'**
+  String get enum_tankRole_surfaceSupply;
 
   /// No description provided for @enum_tankRole_twinSet.
   ///
@@ -39373,6 +39445,12 @@ abstract class AppLocalizations {
   /// **'Saved plans'**
   String get planning_summary_savedPlans;
 
+  /// No description provided for @planning_summary_deleteChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'These plans changed in the meantime, so nothing was deleted. Check them and try again.'**
+  String get planning_summary_deleteChanged;
+
   /// No description provided for @planning_summary_noPlans.
   ///
   /// In en, this message translates to:
@@ -39936,6 +40014,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A gas switch broke the rule of fifths'**
   String get safetyReview_isobaricCounterdiffusion_switch_title;
+
+  /// No description provided for @safetySettings_rule_gasSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas sharing'**
+  String get safetySettings_rule_gasSharing;
+
+  /// No description provided for @safetyReview_gasSharing_donor_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gave gas to a buddy for {duration}'**
+  String safetyReview_gasSharing_donor_title(String duration);
+
+  /// No description provided for @safetyReview_gasSharing_receiver_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathed a buddy\'s gas for {duration}'**
+  String safetyReview_gasSharing_receiver_title(String duration);
+
+  /// No description provided for @diveLog_tooltip_gasSharing_donor.
+  ///
+  /// In en, this message translates to:
+  /// **'{ratio}x usual gas use'**
+  String diveLog_tooltip_gasSharing_donor(String ratio);
+
+  /// No description provided for @diveLog_tooltip_gasSharing_receiver.
+  ///
+  /// In en, this message translates to:
+  /// **'cylinder not used'**
+  String get diveLog_tooltip_gasSharing_receiver;
+
+  /// No description provided for @info_term_gasSharing_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team\'s gas. The review finds it when two diver profiles logged the same dive with cylinder pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth.'**
+  String get info_term_gasSharing_body;
 
   /// No description provided for @safetySettings_rule_highSurfaceGf.
   ///
@@ -41418,6 +41532,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Features marked on the site map'**
   String get siteDetailSection_features_description;
+
+  /// No description provided for @siteDetailSection_weather_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Current weather and a five-day forecast'**
+  String get siteDetailSection_weather_description;
 
   /// No description provided for @siteDetailSection_tide_description.
   ///
@@ -51172,10 +51292,10 @@ abstract class AppLocalizations {
   /// **'Suggests the species in your photos. Runs on this device. Your photos never leave it.'**
   String get settings_speciesId_introPhotos;
 
-  /// Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg.
+  /// Under the species identification intro on Linux when ffmpeg is not installed, or lacks the H.264 or HEVC decoder most camera videos need, as Fedora's own ffmpeg-free does.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to identify species in your videos too.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.'**
   String get settings_speciesId_linuxFfmpegHint;
 
   /// No description provided for @settings_speciesId_model.
@@ -56887,6 +57007,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rebreather'**
   String get insights_gas_tankConfig_rebreather;
+
+  /// No description provided for @insights_gas_tankConfig_surfaceSupply.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface supply'**
+  String get insights_gas_tankConfig_surfaceSupply;
 
   /// No description provided for @insights_gas_tankConfig_sidemount.
   ///
@@ -78483,7 +78609,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaStorage_quality_linuxFfmpegHint.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to enable video compression. Originals are uploaded until then.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.'**
   String get settings_mediaStorage_quality_linuxFfmpegHint;
 
   /// No description provided for @settings_mediaStorage_quality_saveFailed.
@@ -81516,6 +81642,12 @@ abstract class AppLocalizations {
   /// **'Instructor Number'**
   String get enum_courseField_instructorNumber;
 
+  /// No description provided for @enum_courseField_cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get enum_courseField_cost;
+
   /// No description provided for @enum_courseField_location.
   ///
   /// In en, this message translates to:
@@ -81575,6 +81707,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instr. #'**
   String get enum_courseField_instructorNumber_short;
+
+  /// No description provided for @enum_courseField_cost_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get enum_courseField_cost_short;
 
   /// No description provided for @enum_courseField_location_short.
   ///
@@ -95516,6 +95654,18 @@ abstract class AppLocalizations {
   /// **'Other species...'**
   String get media_species_otherSpecies;
 
+  /// No description provided for @media_species_changeSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species'**
+  String get media_species_changeSpecies;
+
+  /// No description provided for @media_species_changeSpeciesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Change species of {name}'**
+  String media_species_changeSpeciesOf(String name);
+
   /// No description provided for @media_species_noDiveHint.
   ///
   /// In en, this message translates to:
@@ -95858,30 +96008,6 @@ abstract class AppLocalizations {
   /// **'Species to review'**
   String get speciesReview_title;
 
-  /// No description provided for @speciesReview_tagged.
-  ///
-  /// In en, this message translates to:
-  /// **'The app tagged these'**
-  String get speciesReview_tagged;
-
-  /// No description provided for @speciesReview_suggested.
-  ///
-  /// In en, this message translates to:
-  /// **'The app thinks these might be'**
-  String get speciesReview_suggested;
-
-  /// No description provided for @speciesReview_taggedInDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
-  String speciesReview_taggedInDives(int species, int dives);
-
-  /// No description provided for @speciesReview_suggestedInDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{species, plural, =1{1 suggested species} other{{species} suggested species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
-  String speciesReview_suggestedInDives(int species, int dives);
-
   /// No description provided for @speciesReview_onPhotos.
   ///
   /// In en, this message translates to:
@@ -96097,29 +96223,59 @@ abstract class AppLocalizations {
   /// **'Another species on {count} of {total}'**
   String speciesReview_resultAnother(int count, int total);
 
-  /// No description provided for @speciesReview_yesToAll.
+  /// The question above a species card's Yes, No and Another species on Species to review, for a species the app tagged or suggested alike.
   ///
   /// In en, this message translates to:
-  /// **'Yes to all'**
-  String get speciesReview_yesToAll;
+  /// **'Is this the right species?'**
+  String get speciesReview_rightSpecies;
 
-  /// No description provided for @speciesReview_yesToAllDives.
+  /// Under the Species to review title: how many species are answered so far, of all listed.
   ///
   /// In en, this message translates to:
-  /// **'Yes to all dives'**
-  String get speciesReview_yesToAllDives;
+  /// **'Answered {done} of {total}'**
+  String speciesReview_progress(int done, int total);
 
-  /// The Suggested section's button that dismisses every suggestion not yet answered, held until Save.
+  /// Tooltip of the menu that answers every species of a dive, or of every dive, at once.
   ///
   /// In en, this message translates to:
-  /// **'No to all'**
-  String get speciesReview_noToAll;
+  /// **'Answer all'**
+  String get speciesReview_answerAll;
 
-  /// The button on top of the whole-log review that dismisses every suggestion not yet answered, on every dive, held until Save.
+  /// Menu item: confirm every species the app tagged on this dive and not yet answered, held until Save.
   ///
   /// In en, this message translates to:
-  /// **'No to all dives'**
-  String get speciesReview_noToAllDives;
+  /// **'Yes to all the app\'s tags'**
+  String get speciesReview_yesToTags;
+
+  /// Menu item: add every species the app suggests on this dive and not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to all suggestions'**
+  String get speciesReview_yesToSuggestions;
+
+  /// Menu item: dismiss every species the app suggests on this dive and not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all suggestions'**
+  String get speciesReview_noToSuggestions;
+
+  /// Menu item on the whole-log review: confirm every species the app tagged, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to the app\'s tags on every dive'**
+  String get speciesReview_yesToTagsAllDives;
+
+  /// Menu item on the whole-log review: add every suggested species, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to suggestions on every dive'**
+  String get speciesReview_yesToSuggestionsAllDives;
+
+  /// Menu item on the whole-log review: dismiss every suggested species, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'No to suggestions on every dive'**
+  String get speciesReview_noToSuggestionsAllDives;
 
   /// The tile at the end of a crop strip; its label reads the full count.
   ///
@@ -101289,6 +101445,130 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Battery: {start} V → {end} V ({change} V)'**
   String navTrack_detail_battery(String start, String end, String change);
+
+  /// Heading of the route page's card with the Seacraft ENC console's settings and dive plan, read from the console's .T file.
+  ///
+  /// In en, this message translates to:
+  /// **'Console settings'**
+  String get navTrack_console_title;
+
+  /// Row label: when the dive plan was loaded onto the console.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan loaded'**
+  String get navTrack_console_planLoaded;
+
+  /// Row label: the console's operating mode, shown as the console wrote it.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get navTrack_console_mode;
+
+  /// Row label: the console's compass calibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Compass calibration'**
+  String get navTrack_console_calibration;
+
+  /// The compass calibration: its age as the console wrote it (e.g. 12d), its quality in percent and the magnetic field strength in microtesla.
+  ///
+  /// In en, this message translates to:
+  /// **'Age {age} · quality {quality} % · {field} µT'**
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  );
+
+  /// Row label: the magnetic declination set on the console, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Declination'**
+  String get navTrack_console_declination;
+
+  /// Row label: the compass deviation set on the console, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Deviation'**
+  String get navTrack_console_deviation;
+
+  /// Row label: how the console measures distance travelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance measurement'**
+  String get navTrack_console_distanceLog;
+
+  /// Distance measured by an external sensor wheel, with its number of pulses per 100 metres.
+  ///
+  /// In en, this message translates to:
+  /// **'External sensor, {pulses} pulses per 100 m'**
+  String navTrack_console_logExternal(String pulses);
+
+  /// Distance computed from a constant speed set on the console; the speed with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Constant speed, {speed}'**
+  String navTrack_console_logConstantSpeed(String speed);
+
+  /// Row label: the angle the console is mounted at on the scooter, in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'Mounting angle'**
+  String get navTrack_console_mountingAngle;
+
+  /// Row label: the plan waypoint selected as the console's target.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected target'**
+  String get navTrack_console_selectedTarget;
+
+  /// Sub-heading of the dive plan in the console card.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navTrack_console_plan;
+
+  /// Shown instead of the plan's name when the plan has none.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed plan'**
+  String get navTrack_console_planUnnamed;
+
+  /// A plan waypoint without a name, by its 1-based number.
+  ///
+  /// In en, this message translates to:
+  /// **'Waypoint {number}'**
+  String navTrack_console_waypoint(String number);
+
+  /// A waypoint's position from the plan's start point: the distance with its unit, and the bearing in degrees.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} at {bearing}°'**
+  String navTrack_console_waypointOffset(String distance, String bearing);
+
+  /// Note under a plan whose start point is missing or invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has no start point, so it is not drawn on the map.'**
+  String get navTrack_console_planNoOrigin;
+
+  /// Map label of the plan's start point.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get navTrack_console_planStart;
+
+  /// Tooltip of the route map's button that shows the planned course.
+  ///
+  /// In en, this message translates to:
+  /// **'Show planned course'**
+  String get navTrack_map_showPlan;
+
+  /// Tooltip of the route map's button that hides the planned course.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide planned course'**
+  String get navTrack_map_hidePlan;
 
   /// No description provided for @navTrack_detail_noDiveLinked.
   ///
@@ -114643,6 +114923,18 @@ abstract class AppLocalizations {
   /// **'Offline copies'**
   String get settings_storageUsage_category_offlineCopies;
 
+  /// Storage usage category: lake depth tiles fetched for the lake map and the lake seascapes, kept as a cache
+  ///
+  /// In en, this message translates to:
+  /// **'Lake depth tiles'**
+  String get settings_storageUsage_category_lakeTiles;
+
+  /// Storage usage category: whole lakes downloaded to use their depth data with no connection
+  ///
+  /// In en, this message translates to:
+  /// **'Offline lakes'**
+  String get settings_storageUsage_category_offlineLakes;
+
   /// Dive editor: title of the question asked on save when a dive with weather data moved to another located site
   ///
   /// In en, this message translates to:
@@ -114678,6 +114970,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dive types here'**
   String get settings_conflict_field_siteDiveTypeIds;
+
+  /// Heading of the weather card on a dive site page
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get siteWeather_title;
+
+  /// Label before the current weather conditions
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get siteWeather_now;
+
+  /// Wind speed with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {speed}'**
+  String siteWeather_wind(String speed);
+
+  /// Wind speed with its unit, then the short compass direction it blows from
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {speed} {direction}'**
+  String siteWeather_windFrom(String speed, String direction);
+
+  /// Strongest wind gust with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Gusts {speed}'**
+  String siteWeather_gusts(String speed);
+
+  /// Wave height with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Waves {height}'**
+  String siteWeather_waves(String height);
+
+  /// Wave height with its unit, then the seconds between waves
+  ///
+  /// In en, this message translates to:
+  /// **'Waves {height}, {seconds} s'**
+  String siteWeather_wavesPeriod(String height, String seconds);
+
+  /// Sea surface temperature with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Sea {temperature}'**
+  String siteWeather_seaTemp(String temperature);
+
+  /// A day's highest air temperature with its unit, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'High {temperature}'**
+  String siteWeather_high(String temperature);
+
+  /// A day's lowest air temperature with its unit, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'Low {temperature}'**
+  String siteWeather_low(String temperature);
+
+  /// Chance of rain
+  ///
+  /// In en, this message translates to:
+  /// **'Rain {percent}%'**
+  String siteWeather_rainChance(String percent);
+
+  /// 06:00 to 11:00
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get siteWeather_morning;
+
+  /// 11:00 to 15:00
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get siteWeather_midday;
+
+  /// 15:00 to 19:00
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get siteWeather_afternoon;
+
+  /// When the forecast was fetched: a time, with the weekday before it when not today
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String siteWeather_updated(String time);
+
+  /// Shown beside an older forecast when a new one could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update'**
+  String get siteWeather_couldNotUpdate;
+
+  /// Shown when there is no forecast at all
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast unavailable'**
+  String get siteWeather_unavailable;
+
+  /// Shown when the weather is known but the sea forecast could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Waves unavailable'**
+  String get siteWeather_wavesUnavailable;
+
+  /// Note that waves near shore may differ from the figures
+  ///
+  /// In en, this message translates to:
+  /// **'Waves are an offshore estimate.'**
+  String get siteWeather_offshoreEstimate;
+
+  /// Credit for the data source; opens its website
+  ///
+  /// In en, this message translates to:
+  /// **'Weather data by Open-Meteo.com'**
+  String get siteWeather_credit;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get siteWeather_dir_n;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'NE'**
+  String get siteWeather_dir_ne;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get siteWeather_dir_e;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'SE'**
+  String get siteWeather_dir_se;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get siteWeather_dir_s;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'SW'**
+  String get siteWeather_dir_sw;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get siteWeather_dir_w;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'NW'**
+  String get siteWeather_dir_nw;
 
   /// Site types page: the dive types a site type adds, as a comma-separated list
   ///
@@ -115980,6 +116440,216 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What would help next time'**
   String get diveIncidents_lessonsLearned;
+
+  /// 3D lake map page: title while the lake's name is not known yet
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_title;
+
+  /// Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_action_open;
+
+  /// Title of the list of lake pack lakes that open in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'Lakes in 3D'**
+  String get lakeMap_lakes_title;
+
+  /// 3D lake map: tooltip of the button returning the camera to its start pose
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the start view'**
+  String get lakeMap_action_home;
+
+  /// 3D lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip
+  ///
+  /// In en, this message translates to:
+  /// **'Controls'**
+  String get lakeMap_controls_title;
+
+  /// 3D lake map controls sheet: how touch, mouse and keyboard move the view
+  ///
+  /// In en, this message translates to:
+  /// **'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.'**
+  String get lakeMap_controls_help;
+
+  /// 3D lake map controls sheet: switch reversing the horizontal drag direction when looking around
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse left and right when looking'**
+  String get lakeMap_controls_invertX;
+
+  /// 3D lake map controls sheet: switch reversing the vertical drag direction when looking around
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse up and down when looking'**
+  String get lakeMap_controls_invertY;
+
+  /// 3D lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button
+  ///
+  /// In en, this message translates to:
+  /// **'Reverse dragging the map'**
+  String get lakeMap_controls_invertGrab;
+
+  /// 3D lake map legend: label of the deepest colour, the given depth and deeper
+  ///
+  /// In en, this message translates to:
+  /// **'{depth}+'**
+  String lakeMap_legend_deeper(String depth);
+
+  /// 3D lake map: credit line naming the depth data's licence holders, a comma-separated list
+  ///
+  /// In en, this message translates to:
+  /// **'Depth data: {sources}'**
+  String lakeMap_attribution(String sources);
+
+  /// 3D lake map: the lake or the lake list could not be loaded
+  ///
+  /// In en, this message translates to:
+  /// **'The lake could not be loaded. Check the connection and try again.'**
+  String get lakeMap_error_load;
+
+  /// 3D lake map: no lake data is published or the lake is not in it
+  ///
+  /// In en, this message translates to:
+  /// **'No lake data is available.'**
+  String get lakeMap_error_noPack;
+
+  /// 3D lake map: the device lacks the graphics support the 3D map needs
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot draw the 3D lake map.'**
+  String get lakeMap_error_unsupported;
+
+  /// Offline maps page: header of the 3D lake map section
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_offline_section;
+
+  /// Offline maps page, 3D lake map section: title of the row for the lake tiles cached while viewing
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed lake tiles'**
+  String get lakeMap_offline_cache_title;
+
+  /// Offline maps page, 3D lake map section: size of the cached lake tiles on this device
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on this device'**
+  String lakeMap_offline_cache_subtitle(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button deleting the cached lake tiles
+  ///
+  /// In en, this message translates to:
+  /// **'Delete viewed lake tiles'**
+  String get lakeMap_offline_cache_clear;
+
+  /// Offline maps page, 3D lake map section: confirmation after the cached lake tiles were deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed lake tiles deleted'**
+  String get lakeMap_offline_cache_cleared;
+
+  /// Offline maps page, 3D lake map section: explanation above the list of lakes to download
+  ///
+  /// In en, this message translates to:
+  /// **'Download a lake to view it in 3D without a connection.'**
+  String get lakeMap_offline_hint;
+
+  /// Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · {size}'**
+  String lakeMap_offline_saved(String size);
+
+  /// Offline maps page, 3D lake map section: progress of a running lake download
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String lakeMap_offline_progress(String received, String total);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button downloading a lake for offline use
+  ///
+  /// In en, this message translates to:
+  /// **'Download for offline use'**
+  String get lakeMap_offline_download;
+
+  /// Offline maps page, 3D lake map section: tooltip of the button stopping a running lake download
+  ///
+  /// In en, this message translates to:
+  /// **'Stop download'**
+  String get lakeMap_offline_cancel;
+
+  /// Offline maps page, 3D lake map section: tooltip and confirm button removing a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove offline copy'**
+  String get lakeMap_offline_remove;
+
+  /// Offline maps page, 3D lake map section: title of the dialog confirming the removal of a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {lake}?'**
+  String lakeMap_offline_removeTitle(String lake);
+
+  /// Offline maps page, 3D lake map section: message of the dialog confirming the removal of a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'The offline copy is deleted. The lake loads over the network again.'**
+  String get lakeMap_offline_removeMessage;
+
+  /// Offline maps page, 3D lake map section: a lake download failed
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} could not be downloaded. Check the connection and the free space and try again.'**
+  String lakeMap_offline_failed(String lake);
+
+  /// Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the 3D lake map'**
+  String get lakeMap_action_openFull;
+
+  /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
+  ///
+  /// In en, this message translates to:
+  /// **'Older offline copy · update: {size}'**
+  String lakeMap_offline_outdated(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline
+  ///
+  /// In en, this message translates to:
+  /// **'Update offline copy'**
+  String get lakeMap_offline_update;
+
+  /// Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use
+  ///
+  /// In en, this message translates to:
+  /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
+  String get lakeMap_offline_cache_clearFailed;
+
+  /// Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} is in use and could not be fully removed. Close the lake map and try again.'**
+  String lakeMap_offline_removeFailed(String lake);
+
+  /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} in 3D'**
+  String lakeMap_overlay_open(String lake);
+
+  /// 3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a dive site'**
+  String get lakeMap_action_sites;
 
   /// Buddies list grouping option: no grouping
   ///

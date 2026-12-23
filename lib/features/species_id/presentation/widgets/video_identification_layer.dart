@@ -83,7 +83,7 @@ class VideoIdentificationLayer extends ConsumerWidget {
         ref.watch(mediaTagChipsProvider(item.id)).hasValue;
     final shown = tagsKnown
         ? decisionsAsShown(
-            tracks,
+            decisionsRenamedAsHeld(ref, item.id, sitting, tracks),
             shownTaggedSpecies(ref, item.id, sitting),
             now: DateTime.now().toUtc(),
           )

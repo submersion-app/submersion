@@ -6,6 +6,7 @@ import 'package:submersion/core/database/local_cache_identification_table.dart';
 import 'package:submersion/core/database/local_cache_kept_failures_table.dart';
 import 'package:submersion/core/database/local_cache_media_aspect_table.dart';
 import 'package:submersion/core/database/local_cache_site_catalogue_tables.dart';
+import 'package:submersion/core/database/local_cache_site_forecast_table.dart';
 import 'package:submersion/core/database/local_cache_vertical_distance_table.dart';
 
 export 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart'
@@ -20,6 +21,8 @@ export 'package:submersion/core/database/local_cache_media_aspect_table.dart'
     show MediaAspectCache;
 export 'package:submersion/core/database/local_cache_site_catalogue_tables.dart'
     show SiteCatalogueEntries, SiteCatalogueMeta;
+export 'package:submersion/core/database/local_cache_site_forecast_table.dart'
+    show SiteForecastCache;
 export 'package:submersion/core/database/local_cache_vertical_distance_table.dart'
     show DiveVerticalDistanceCache;
 
@@ -370,6 +373,7 @@ class RecentQueries extends Table {
     KeptCopyFailures,
     DiverChecks,
     DiverMarks,
+    SiteForecastCache,
     DiverVideoChecks,
     DiverTracks,
   ],
@@ -378,7 +382,7 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
   LocalCacheDatabase(super.e);
 
   @override
-  int get schemaVersion => 30;
+  int get schemaVersion => 31;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -593,8 +597,10 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
         await m.createTable(diverChecks);
         await m.createTable(diverMarks);
       }
-      // v30: each video's check for divers and its diver tracks (#5887).
-      if (from < 30) {
+      // v30: the last forecast fetched for each place (#6022).
+      if (from < 30) await m.createTable(siteForecastCache);
+      // v31: each video's check for divers and its diver tracks (#5887).
+      if (from < 31) {
         await m.createTable(diverVideoChecks);
         await m.createTable(diverTracks);
       }
@@ -772,7 +778,8 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       await customStatement(kCreateDiverChecksSql);
       await customStatement(kCreateDiverMarksSql);
       await customStatement(kCreateDiverMarksIndexSql);
-      // v30 mirror, for a colliding branch that stamped it first.
+      // v30 and v31 mirrors, for a colliding branch that stamped them first.
+      await customStatement(kCreateSiteForecastCacheSql);
       await customStatement(kCreateDiverVideoChecksSql);
       await customStatement(kCreateDiverTracksSql);
       await customStatement(kCreateDiverTracksIndexSql);

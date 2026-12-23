@@ -44,6 +44,7 @@ final exempt = <String, String>{
   'lib/features/dive_import/data/repositories/health_export_record_store.dart:*':
       'which dives this device saved to Apple Health, device bookkeeping',
   'lib/features/reef/data/repositories/reef_cache_dao.dart:*': 'a cache',
+  'lib/features/weather/data/repositories/forecast_cache_dao.dart:*': 'a cache',
   'lib/features/tides/data/repositories/noaa_station_cache_repository.dart:*':
       'a cache',
   'lib/features/gps_log/data/repositories/track_geometry_cache_repository.dart:*':
@@ -267,6 +268,7 @@ final exempt = <String, String>{
     'lib/features/marine_life/data/repositories/species_repository.dart:bulkAddSightings',
     'lib/features/marine_life/data/repositories/species_repository.dart:bulkReplaceSightings',
     'lib/features/marine_life/data/repositories/species_repository.dart:removeAllExpectedSpeciesForSite',
+    'lib/features/planner/data/repositories/dive_plan_series_repository.dart:deleteConfirmedRows',
   ])
     method: 'a bulk shortcut for a write an agent makes record by record',
   // Inner steps.
@@ -451,6 +453,7 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteByIds',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForDive',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForTank',
+    'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteForTanksFromSource',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:deleteOwnedByComputer',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:insertSeries',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:reassignTank',

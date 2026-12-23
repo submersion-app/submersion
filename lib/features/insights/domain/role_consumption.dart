@@ -18,7 +18,8 @@ enum ConsumptionRoleGroup { bottomGas, stage, deco, pony, bailout }
 /// in turns on one gas, so a per-side rate would be about half the diver's.
 /// Null for the loop roles, which the Rebreather gas use card covers, and for
 /// a suit inflation bottle, which is not breathed (issue #4243), and for an
-/// Avelo Hydrotank, whose pressure does not measure the gas used (#4657).
+/// Avelo Hydrotank, whose pressure does not measure the gas used (#4657),
+/// and for a surface supply hose, whose gas use nothing records (#5753).
 ConsumptionRoleGroup? consumptionRoleGroupOf(TankRole role) => switch (role) {
   TankRole.backGas ||
   TankRole.twinSet ||
@@ -31,7 +32,8 @@ ConsumptionRoleGroup? consumptionRoleGroupOf(TankRole role) => switch (role) {
   TankRole.diluent ||
   TankRole.oxygenSupply ||
   TankRole.suitInflation ||
-  TankRole.hydrotank => null,
+  TankRole.hydrotank ||
+  TankRole.surfaceSupply => null,
 };
 
 /// One dive's consumption per role group: [rmv] in L/min and [sac] in bar/min

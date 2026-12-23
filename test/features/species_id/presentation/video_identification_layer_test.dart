@@ -19,6 +19,7 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/widgets/media_change_species_section.dart';
 import 'package:submersion/features/media/presentation/helpers/playhead_interpolator.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
@@ -82,6 +83,12 @@ const _rockBeautyTag = SpeciesTagChip(
 const _rockBeauty = Species(
   id: 'sp_rock_beauty',
   commonName: 'Rock Beauty',
+  category: SpeciesCategory.fish,
+);
+
+const _blueTang = Species(
+  id: 'sp_blue_tang',
+  commonName: 'Blue Tang',
   category: SpeciesCategory.fish,
 );
 
@@ -156,7 +163,9 @@ void main() {
             (ref) =>
                 tagsLoading ? Completer<List<SpeciesTagChip>>().future : chips,
           ),
-          allSpeciesProvider.overrideWith((ref) async => const [_rockBeauty]),
+          allSpeciesProvider.overrideWith(
+            (ref) async => const [_rockBeauty, _blueTang],
+          ),
           mediaIdentificationServiceProvider.overrideWithValue(service),
           speciesTaggingServiceProvider.overrideWithValue(tagging),
           suggestionAcceptorProvider.overrideWithValue(FakeAcceptor()),
@@ -566,6 +575,39 @@ void main() {
     expect(find.bySemanticsLabel('Unnamed fish'), findsOneWidget);
     expect(find.bySemanticsLabel('Unnamed fish, tap to name'), findsNothing);
     semantics.dispose();
+  });
+
+  testWidgets('a species change held in the sitting names the pill at once', (
+    tester,
+  ) async {
+    final session = EditSession<PhotoRecord>(
+      PhotoRecord(
+        item: testMediaItem(id: 'v1', mediaType: MediaType.video),
+        species: const [_rockBeautyTag],
+        people: const [],
+      ),
+    );
+    addTearDown(session.dispose);
+    await pump(
+      tester,
+      tracks: [
+        track(
+          'a',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_rock_beauty',
+        ),
+      ],
+      chips: const [_rockBeautyTag],
+      playing: true,
+      sitting: session,
+    );
+    expect(find.text('Rock Beauty'), findsOneWidget);
+
+    holdSpeciesChanged(session, _rockBeautyTag, _blueTang);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Blue Tang'), findsOneWidget);
+    expect(find.text('Rock Beauty'), findsNothing);
   });
 
   testWidgets('labels follow a sitting\'s held tags, and Cancel puts them '

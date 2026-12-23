@@ -88,6 +88,8 @@ import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_event_labels.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_highlight_range.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/counterdiffusion_overlay.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/gas_sharing_overlay.dart';
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/features/dive_log/domain/entities/counterdiffusion_analysis.dart';
 import 'package:submersion/core/ui/trackpad_zoom_recognizer.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/profile_event_label.dart';
@@ -2050,8 +2052,30 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   }
 
   /// Whether this dive carries the computer's own (imported) events.
+  ///
+  /// Ascent-rate warnings alone do not count: Diving Log and DiveMate keep
+  /// only the computer's ascent flags, not its event log (#5942), so they
+  /// do not replace the computed safety stop, max depth and ppO2 markers.
   bool get _diveHasImportedEvents =>
-      widget.events?.any((e) => e.source == EventSource.imported) ?? false;
+      widget.events?.any(
+        (e) =>
+            e.source == EventSource.imported &&
+            e.eventType != ProfileEventType.ascentRateWarning,
+      ) ??
+      false;
+
+  /// Whether the computer's ascent flags are this dive's only imported
+  /// events (#5942). They then stand in for the app's computed ascent-rate
+  /// warnings, which would mark the same fast ascent twice, while the other
+  /// computed markers stay.
+  bool get _importedAscentWarningsOnly =>
+      !_diveHasImportedEvents &&
+      (widget.events?.any(
+            (e) =>
+                e.source == EventSource.imported &&
+                e.eventType == ProfileEventType.ascentRateWarning,
+          ) ??
+          false);
 
   /// Seed the legend's "Computed events" toggle from this dive: hidden when the
   /// dive carries the computer's own events, shown otherwise (issue #1523). The
@@ -2996,6 +3020,21 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
           ),
       ]);
     }
+
+    // Gas sharing period under the cursor (#5709).
+    rows.addAll([
+      for (final row in gasSharingTooltip(
+        widget.safetyFindings,
+        point.timestamp,
+        l10n: l10n,
+        warn: StatusColors.of(context).warn,
+      ))
+        TooltipRow(
+          label: row.label,
+          value: row.value,
+          bulletColor: row.bulletColor,
+        ),
+    ]);
 
     // Marker info (if touching near a marker)
     if (widget.markers != null && widget.markers!.isNotEmpty) {
@@ -5071,6 +5110,13 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                   widget.speciesHighlight,
                   visibleMinX: visibleMinX,
                   visibleMaxX: visibleMaxX,
+                ),
+                ...gasSharingEdgeLines(
+                  widget.safetyFindings,
+                  warn: StatusColors.of(context).warn,
+                  visibleMinX: visibleMinX,
+                  visibleMaxX: visibleMaxX,
+                  selectedFindingId: widget.selectedSafetyFindingId,
                 ),
                 if (_showCounterdiffusion)
                   ...icdSwitchMarkerLines(
@@ -7977,6 +8023,17 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         ),
       );
     }
+    // Gas sharing periods (#5709), under a selected finding like the rest.
+    annotations.addAll(
+      gasSharingBands(
+        widget.safetyFindings,
+        warn: StatusColors.of(context).warn,
+        brightness: Theme.of(context).brightness,
+        visibleMinX: visibleMinX,
+        visibleMaxX: visibleMaxX,
+        selectedFindingId: widget.selectedSafetyFindingId,
+      ),
+    );
     if (_showO2Cells) {
       for (final range in widget.secondaryRanges) {
         final visible = visibleHighlightSpan(
@@ -8090,12 +8147,17 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     // Drop events attributed to a computer that's been toggled off (a null
     // computerId is treated as the primary computer, see _isComputerVisible),
     // and the app's own computed events when that legend toggle is off
-    // (issue #1523).
+    // (issue #1523), or, for its ascent-rate warnings, when the computer's
+    // own ascent flags are all it imported (#5942).
+    final ascentFlagsOnly = _importedAscentWarningsOnly;
     final visibleEvents = computerEvents
         .where(
           (e) =>
               _isComputerVisible(e.computerId) &&
-              (_showComputedEvents || e.source != EventSource.computed),
+              (e.source != EventSource.computed ||
+                  (_showComputedEvents &&
+                      !(ascentFlagsOnly &&
+                          e.eventType == ProfileEventType.ascentRateWarning))),
         )
         .toList();
     if (visibleEvents.isEmpty && annotations.isEmpty) return [];

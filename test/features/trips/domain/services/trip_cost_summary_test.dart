@@ -12,6 +12,7 @@ TripCost _line(
   String? currency = 'EUR',
   TripCostStatus status = TripCostStatus.paid,
   String tripId = 't1',
+  DateTime? paidOn,
 }) => TripCost(
   id: id,
   tripId: tripId,
@@ -22,6 +23,7 @@ TripCost _line(
   unitAmount: amount,
   currency: currency,
   status: status,
+  paidOn: paidOn,
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
 );
@@ -128,5 +130,53 @@ void main() {
     );
     final entry = summary.entries.whereType<TripCostLineEntry>().single;
     expect(entry.sideTripName, 'Dahab days');
+  });
+
+  test('line rows come sorted, fills and dives after them', () {
+    final summary = buildTripCostSummary(
+      lines: [
+        _line('Old', 10, paidOn: DateTime.utc(2026, 11, 1)),
+        _line('Nitrox', 8, status: TripCostStatus.planned),
+        _line('New', 20, paidOn: DateTime.utc(2026, 11, 3)),
+      ],
+      fills: [_fill('f1', 8)],
+      diveCosts: const [
+        (diveId: 'dv', diveNumber: 7, amount: 45.0, currency: 'EUR'),
+      ],
+      loggedDives: 1,
+      defaultCurrency: 'EUR',
+    );
+    expect(
+      [
+        for (final e in summary.entries)
+          switch (e) {
+            TripCostLineEntry(:final cost) => cost.description,
+            TripCostFillEntry() => 'fills',
+            TripCostDiveEntry() => 'dive',
+          },
+      ],
+      ['Nitrox', 'New', 'Old', 'fills', 'dive'],
+    );
+  });
+
+  test('titleOf sets the alphabetical order of the rows', () {
+    final summary = buildTripCostSummary(
+      lines: [
+        _line('a', 1, status: TripCostStatus.planned),
+        _line('b', 1, status: TripCostStatus.planned),
+      ],
+      fills: const [],
+      diveCosts: const [],
+      loggedDives: 0,
+      defaultCurrency: 'EUR',
+      titleOf: (c) => c.id == 'a' ? 'Zodiac' : 'Anchor',
+    );
+    expect(
+      [
+        for (final e in summary.entries.whereType<TripCostLineEntry>())
+          e.cost.id,
+      ],
+      ['b', 'a'],
+    );
   });
 }

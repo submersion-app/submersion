@@ -129,9 +129,9 @@ class DiverTracks extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// The v30 tables as [DiverVideoChecks] and [DiverTracks] declare them,
+/// The v31 tables as [DiverVideoChecks] and [DiverTracks] declare them,
 /// for the open backstop that heals a database a colliding branch stamped
-/// at v30 first. Keep the columns in step with the classes.
+/// at v31 first. Keep the columns in step with the classes.
 const String kCreateDiverVideoChecksSql = '''
   CREATE TABLE IF NOT EXISTS diver_video_checks (
     media_id TEXT NOT NULL,

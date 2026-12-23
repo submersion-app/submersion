@@ -6476,6 +6476,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Link the certifications earned from this course';
 
   @override
+  String get courses_field_cost => 'Cost';
+
+  @override
+  String get courses_field_costCurrency => 'Currency';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (default)';
+  }
+
+  @override
   String get courses_field_location => 'Location';
 
   @override
@@ -6498,6 +6509,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'Instructor #';
+
+  @override
+  String get courses_label_cost => 'Cost';
 
   @override
   String get courses_label_location => 'Location';
@@ -8612,6 +8626,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_editSighting_save => 'Save Changes';
+
+  @override
+  String get diveLog_editSighting_changeSpecies => 'Change species';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Change species?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'Change $from to $to?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'This dive already has $to. When you save, the two sightings are merged: counts are added, notes are joined and the earlier time is kept.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photo tags are',
+      one: '$count photo tag is',
+    );
+    return '$_temp0 changed to $to as well.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Change';
 
   @override
   String get diveLog_edit_add => 'Add';
@@ -11647,6 +11691,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveLog_cylinders_hydrotankNote =>
       'Hydrotank pressure does not measure gas used';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Fed from the surface, so it has no gas used figure.';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -15859,6 +15907,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Suit Inflation';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Surface Supply';
 
   @override
   String get enum_tankRole_twinSet => 'Twin Set';
@@ -24824,6 +24875,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get planning_summary_savedPlans => 'Saved plans';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'These plans changed in the meantime, so nothing was deleted. Check them and try again.';
+
+  @override
   String get planning_summary_noPlans => 'No saved plans yet';
 
   @override
@@ -25192,6 +25247,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get safetyReview_isobaricCounterdiffusion_switch_title =>
       'A gas switch broke the rule of fifths';
+
+  @override
+  String get safetySettings_rule_gasSharing => 'Gas sharing';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'Gave gas to a buddy for $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'Breathed a buddy\'s gas for $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x usual gas use';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'cylinder not used';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Two divers breathe from one cylinder, for example in an out-of-gas drill or to even out a team\'s gas. The review finds it when two diver profiles logged the same dive with cylinder pressure: one cylinder stops dropping while the other drops much faster than usual, and both divers are at the same depth.';
 
   @override
   String get safetySettings_rule_highSurfaceGf =>
@@ -26116,6 +26196,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get siteDetailSection_features_description =>
       'Features marked on the site map';
+
+  @override
+  String get siteDetailSection_weather_description =>
+      'Current weather and a five-day forecast';
 
   @override
   String get siteDetailSection_tide_description =>
@@ -31913,7 +31997,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Install ffmpeg to identify species in your videos too.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -35502,6 +35586,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Rebreather';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Surface supply';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
@@ -49801,7 +49888,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Install ffmpeg to enable video compression. Originals are uploaded until then.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -51494,6 +51581,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Instructor Number';
 
   @override
+  String get enum_courseField_cost => 'Cost';
+
+  @override
   String get enum_courseField_location => 'Location';
 
   @override
@@ -51522,6 +51612,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'Instr. #';
+
+  @override
+  String get enum_courseField_cost_short => 'Cost';
 
   @override
   String get enum_courseField_location_short => 'Location';
@@ -60348,6 +60441,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_otherSpecies => 'Other species...';
 
   @override
+  String get media_species_changeSpecies => 'Change species';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Change species of $name';
+  }
+
+  @override
   String get media_species_noDiveHint =>
       'This photo is not linked to a dive. Search for a species to tag it.';
 
@@ -60599,46 +60700,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speciesReview_title => 'Species to review';
 
   @override
-  String get speciesReview_tagged => 'The app tagged these';
-
-  @override
-  String get speciesReview_suggested => 'The app thinks these might be';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species tagged species',
-      one: '1 tagged species',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives dives',
-      one: '1 dive',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species suggested species',
-      one: '1 suggested species',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives dives',
-      one: '1 dive',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -60824,16 +60885,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Yes to all';
+  String get speciesReview_rightSpecies => 'Is this the right species?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Yes to all dives';
+  String speciesReview_progress(int done, int total) {
+    return 'Answered $done of $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'No to all';
+  String get speciesReview_answerAll => 'Answer all';
 
   @override
-  String get speciesReview_noToAllDives => 'No to all dives';
+  String get speciesReview_yesToTags => 'Yes to all the app\'s tags';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Yes to all suggestions';
+
+  @override
+  String get speciesReview_noToSuggestions => 'No to all suggestions';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Yes to the app\'s tags on every dive';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Yes to suggestions on every dive';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'No to suggestions on every dive';
 
   @override
   String speciesReview_more(int count) {
@@ -64157,6 +64238,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'Battery: $start V → $end V ($change V)';
   }
+
+  @override
+  String get navTrack_console_title => 'Console settings';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan loaded';
+
+  @override
+  String get navTrack_console_mode => 'Mode';
+
+  @override
+  String get navTrack_console_calibration => 'Compass calibration';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Age $age · quality $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Declination';
+
+  @override
+  String get navTrack_console_deviation => 'Deviation';
+
+  @override
+  String get navTrack_console_distanceLog => 'Distance measurement';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'External sensor, $pulses pulses per 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Constant speed, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Mounting angle';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Selected target';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Unnamed plan';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Waypoint $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance at $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'This plan has no start point, so it is not drawn on the map.';
+
+  @override
+  String get navTrack_console_planStart => 'Start';
+
+  @override
+  String get navTrack_map_showPlan => 'Show planned course';
+
+  @override
+  String get navTrack_map_hidePlan => 'Hide planned course';
 
   @override
   String get navTrack_detail_noDiveLinked => 'No dive linked';
@@ -72776,6 +72932,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'Offline copies';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => 'Lake depth tiles';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Offline lakes';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'Weather for the new site?';
 
@@ -72795,6 +72957,110 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'Dive types here';
+
+  @override
+  String get siteWeather_title => 'Weather';
+
+  @override
+  String get siteWeather_now => 'Now';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Wind $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Wind $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Gusts $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Waves $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Waves $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Sea $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'High $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Low $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Rain $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Morning';
+
+  @override
+  String get siteWeather_midday => 'Midday';
+
+  @override
+  String get siteWeather_afternoon => 'Afternoon';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Could not update';
+
+  @override
+  String get siteWeather_unavailable => 'Forecast unavailable';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Waves unavailable';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'Waves are an offshore estimate.';
+
+  @override
+  String get siteWeather_credit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SW';
+
+  @override
+  String get siteWeather_dir_w => 'W';
+
+  @override
+  String get siteWeather_dir_nw => 'NW';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
@@ -73644,6 +73910,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'What would help next time';
+
+  @override
+  String get lakeMap_title => '3D lake map';
+
+  @override
+  String get lakeMap_action_open => '3D lake map';
+
+  @override
+  String get lakeMap_lakes_title => 'Lakes in 3D';
+
+  @override
+  String get lakeMap_action_home => 'Back to the start view';
+
+  @override
+  String get lakeMap_controls_title => 'Controls';
+
+  @override
+  String get lakeMap_controls_help =>
+      'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.';
+
+  @override
+  String get lakeMap_controls_invertX => 'Reverse left and right when looking';
+
+  @override
+  String get lakeMap_controls_invertY => 'Reverse up and down when looking';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'Reverse dragging the map';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Depth data: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'The lake could not be loaded. Check the connection and try again.';
+
+  @override
+  String get lakeMap_error_noPack => 'No lake data is available.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'This device cannot draw the 3D lake map.';
+
+  @override
+  String get lakeMap_offline_section => '3D lake map';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Viewed lake tiles';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size on this device';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'Delete viewed lake tiles';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'Viewed lake tiles deleted';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Download a lake to view it in 3D without a connection.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received of $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Download for offline use';
+
+  @override
+  String get lakeMap_offline_cancel => 'Stop download';
+
+  @override
+  String get lakeMap_offline_remove => 'Remove offline copy';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Remove $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'The offline copy is deleted. The lake loads over the network again.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lake could not be downloaded. Check the connection and the free space and try again.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Open in the 3D lake map';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Older offline copy · update: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Update offline copy';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Some lake tiles are in use and were not deleted. Close the lake map and try again.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in use and could not be fully removed. Close the lake map and try again.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake in 3D';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'Go to a dive site';
 
   @override
   String get buddies_list_groupBy_none => 'None';

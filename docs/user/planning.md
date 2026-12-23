@@ -58,7 +58,9 @@ On a wide screen the planner shows three panes side by side: the editor on the
 left, the profile chart in the middle, and the results on the right. Either side
 pane can be collapsed. On a phone the chart sits on top, with **Cylinders**,
 **Plan**, **Setup** and **Results** below it, and a button to view the chart full
-screen.
+screen. The full-screen chart hides the app's navigation and the phone's status
+bar; turn the phone sideways and the chart takes the whole height, with the back
+button beside it.
 
 The top bar shows the plan's name (tap it to rename) and a mode chip. Tap the
 chip to switch between open circuit (OC), closed-circuit rebreather (CCR), and
@@ -334,6 +336,14 @@ menu, and on the Planning list) lets you open, rename, duplicate, share, import
 and delete plans. A deleted plan can be restored with **Undo** for a few
 seconds.
 
+To delete several plans at once, use the **Saved plans** list under
+**Planning** (its own page on a phone, the right-hand pane on a tablet or
+computer). Tap **Select items** (the checklist button), tap the plans to check
+them, then choose **Delete** from the selection bar's menu and confirm. On a
+computer, Ctrl-click (Cmd-click on a Mac) also starts a selection and
+Shift-click selects a range. Selecting a series deletes the whole series. A
+delete from this list cannot be undone.
+
 A plan of several dives saves as one series: saving keeps every dive, and
 opening any of them opens the whole series on that dive. In **Saved plans** a
 series is one row, with its number of dives (and how many you have dived,
@@ -544,7 +554,12 @@ Your entries in the deco calculator, the gas calculators and the
 surface-interval tool are kept while the app is open and reset when you restart
 it, with two exceptions: the MOD calculator remembers its inputs, and the
 Trimix blender keeps its fill gases, conditions and billing defaults (also in
-**Settings > Manage > Trimix Mixer**). The
+**Settings > Manage > Trimix Mixer**). There, the order of the **Fill gases**
+is the order the blender fills them in: drag a gas by its handle (≡) on the
+right of its name to move it, together with its price and purge volume. With the
+keyboard, Tab to the handle and press Alt+Up or Alt+Down. Tapping or clicking
+the handle, or pressing Enter on it, opens a menu with **Move up** and **Move
+down**, which also works with a screen reader. The
 weight calculator starts fresh each time.
 To keep a dive, save the plan or log it.
 

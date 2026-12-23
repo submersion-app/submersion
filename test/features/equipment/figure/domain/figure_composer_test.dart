@@ -158,6 +158,14 @@ void main() {
     expect(model.byId('d')!.zone, FigureZone.stageRight);
   });
 
+  test('a hose role names no zone: placed as an untagged tank (#5753)', () {
+    final hose = composeFigure([
+      item('h', EquipmentType.tank, tankRole: TankRole.surfaceSupply),
+    ]);
+    final untagged = composeFigure([item('h', EquipmentType.tank)]);
+    expect(hose.byId('h')!.zone, untagged.byId('h')!.zone);
+  });
+
   test('children are neither drawn nor numbered', () {
     final model = composeFigure([
       item('ccr', EquipmentType.rebreather),

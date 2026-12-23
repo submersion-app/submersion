@@ -6310,6 +6310,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courses_field_linkCertificationsHint => 'このコースで取得した認定をリンク';
 
   @override
+  String get courses_field_cost => '費用';
+
+  @override
+  String get courses_field_costCurrency => '通貨';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency（デフォルト）';
+  }
+
+  @override
   String get courses_field_location => '場所';
 
   @override
@@ -6332,6 +6343,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'インストラクター番号';
+
+  @override
+  String get courses_label_cost => '費用';
 
   @override
   String get courses_label_location => '場所';
@@ -8405,6 +8419,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_editSighting_save => '変更を保存';
+
+  @override
+  String get diveLog_editSighting_changeSpecies => '種を変更';
+
+  @override
+  String get diveLog_editSighting_changeTitle => '種を変更しますか？';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return '$fromを$toに変更しますか？';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'このダイブにはすでに$toがあります。保存すると2つの目撃記録が統合されます。数は合算され、メモは結合され、早い方の時刻が残ります。';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真タグ$count件',
+      one: '写真タグ$count件',
+    );
+    return '$_temp0も$toに変更されます。';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => '変更';
 
   @override
   String get diveLog_edit_add => '追加';
@@ -11375,6 +11419,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_cylinders_hydrotankNote => 'ハイドロタンクの圧力では使用ガス量を測定できません';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote => '水面から供給されるため、ガス使用量はありません。';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -15501,6 +15548,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'スーツ給気';
+
+  @override
+  String get enum_tankRole_surfaceSupply => '水面供給';
 
   @override
   String get enum_tankRole_twinSet => 'ツインタンク';
@@ -24213,6 +24263,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_summary_savedPlans => '保存されたプラン';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'これらのプランはその間に変更されたため、何も削除されませんでした。確認してからもう一度お試しください。';
+
+  @override
   String get planning_summary_noPlans => '保存されたプランはまだありません';
 
   @override
@@ -24572,6 +24626,31 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get safetyReview_isobaricCounterdiffusion_switch_title =>
       'ガススイッチが5分の1ルールに反しています';
+
+  @override
+  String get safetySettings_rule_gasSharing => 'ガスシェア';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'バディにガスを$duration供給';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'バディのガスを$duration呼吸';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '通常の$ratio倍';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'シリンダー未使用';
+
+  @override
+  String get info_term_gasSharing_body =>
+      '2人のダイバーが1本のシリンダーから呼吸することで、ガス切れの練習やチームのガスをそろえる場合などに行います。2つのダイバープロファイルが同じダイビングをシリンダー圧付きで記録していて、一方のシリンダーの圧力が下がらなくなり、もう一方が通常よりずっと速く下がり、2人が同じ深度にいる場合に、レビューがこれを検出します。';
 
   @override
   String get safetySettings_rule_highSurfaceGf => '浮上時の高いグラディエントファクター';
@@ -25471,6 +25550,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get siteDetailSection_features_description => 'サイトマップに記された地形や目印';
+
+  @override
+  String get siteDetailSection_weather_description => '現在の天気と5日間の予報';
 
   @override
   String get siteDetailSection_tide_description => '潮汐サイクルのグラフと時刻';
@@ -30986,7 +31068,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ffmpeg をインストールすると、動画に写っている種も識別できます。';
+      '完全版の ffmpeg（Fedora では RPM Fusion から）をインストールすると、すべての動画に写っている種を識別できます。';
 
   @override
   String get settings_speciesId_model => 'モデル';
@@ -34435,6 +34517,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'リブリーザー';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => '水面供給';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'サイドマウント';
@@ -48408,7 +48493,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      '動画を圧縮するにはffmpegをインストールしてください。それまではオリジナルがアップロードされます。';
+      '動画を圧縮するには完全版のffmpeg（FedoraではRPM Fusionから）をインストールしてください。それまではオリジナルがアップロードされます。';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -50078,6 +50163,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'インストラクター番号';
 
   @override
+  String get enum_courseField_cost => '費用';
+
+  @override
   String get enum_courseField_location => '場所';
 
   @override
@@ -50106,6 +50194,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'イントラ番号';
+
+  @override
+  String get enum_courseField_cost_short => '費用';
 
   @override
   String get enum_courseField_location_short => '場所';
@@ -58700,6 +58791,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_otherSpecies => 'その他の種…';
 
   @override
+  String get media_species_changeSpecies => '種を変更';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return '$nameの種を変更';
+  }
+
+  @override
   String get media_species_noDiveHint =>
       'この写真はダイブにリンクされていません。種を検索してタグ付けしてください。';
 
@@ -58949,42 +59048,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_title => '確認待ちの種';
 
   @override
-  String get speciesReview_tagged => 'アプリがタグ付けした種';
-
-  @override
-  String get speciesReview_suggested => 'アプリが候補と考える種';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives件のダイブ',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species種がタグ付け済み',
-    );
-    return '$_temp0で$_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives件のダイブ',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species種の候補',
-    );
-    return '$_temp0で$_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -59168,16 +59231,33 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'すべてはい';
+  String get speciesReview_rightSpecies => 'この種で合っていますか？';
 
   @override
-  String get speciesReview_yesToAllDives => 'すべてのダイブではい';
+  String speciesReview_progress(int done, int total) {
+    return '回答済み $done / $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'すべていいえ';
+  String get speciesReview_answerAll => 'まとめて回答';
 
   @override
-  String get speciesReview_noToAllDives => 'すべてのダイブでいいえ';
+  String get speciesReview_yesToTags => 'アプリのタグをすべてはい';
+
+  @override
+  String get speciesReview_yesToSuggestions => '候補をすべてはい';
+
+  @override
+  String get speciesReview_noToSuggestions => '候補をすべていいえ';
+
+  @override
+  String get speciesReview_yesToTagsAllDives => 'すべてのダイブでアプリのタグをはい';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives => 'すべてのダイブで候補をはい';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives => 'すべてのダイブで候補をいいえ';
 
   @override
   String speciesReview_more(int count) {
@@ -62391,6 +62471,80 @@ class AppLocalizationsJa extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'バッテリー：$start V → $end V（$change V）';
   }
+
+  @override
+  String get navTrack_console_title => 'コンソール設定';
+
+  @override
+  String get navTrack_console_planLoaded => '計画の読み込み';
+
+  @override
+  String get navTrack_console_mode => 'モード';
+
+  @override
+  String get navTrack_console_calibration => 'コンパス較正';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return '経過 $age・品質 $quality %・$field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => '偏角';
+
+  @override
+  String get navTrack_console_deviation => '自差';
+
+  @override
+  String get navTrack_console_distanceLog => '距離の計測';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return '外部センサー、100 mあたり$pulsesパルス';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return '一定速度、$speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => '取り付け角度';
+
+  @override
+  String get navTrack_console_selectedTarget => '選択中の目標';
+
+  @override
+  String get navTrack_console_plan => '計画';
+
+  @override
+  String get navTrack_console_planUnnamed => '名前のない計画';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'ウェイポイント $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance、方位 $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin => 'この計画には開始点がないため、地図には描画されません。';
+
+  @override
+  String get navTrack_console_planStart => '開始';
+
+  @override
+  String get navTrack_map_showPlan => '計画コースを表示';
+
+  @override
+  String get navTrack_map_hidePlan => '計画コースを非表示';
 
   @override
   String get navTrack_detail_noDiveLinked => 'リンクされたダイブなし';
@@ -70800,6 +70954,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'オフラインのコピー';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => '湖の水深タイル';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'オフラインの湖';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '新しいダイブサイトの天気にしますか？';
 
   @override
@@ -70818,6 +70978,110 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'ここでのダイビングタイプ';
+
+  @override
+  String get siteWeather_title => '天気';
+
+  @override
+  String get siteWeather_now => '現在';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return '風 $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return '風 $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return '突風 $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return '波 $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return '波 $height、$seconds秒';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return '海水温 $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return '最高 $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return '最低 $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return '降水確率 $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => '朝';
+
+  @override
+  String get siteWeather_midday => '昼';
+
+  @override
+  String get siteWeather_afternoon => '午後';
+
+  @override
+  String siteWeather_updated(String time) {
+    return '更新: $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => '更新できませんでした';
+
+  @override
+  String get siteWeather_unavailable => '予報を利用できません';
+
+  @override
+  String get siteWeather_wavesUnavailable => '波の情報を利用できません';
+
+  @override
+  String get siteWeather_offshoreEstimate => '波は沖合の推定値です。';
+
+  @override
+  String get siteWeather_credit => '気象データ: Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => '北';
+
+  @override
+  String get siteWeather_dir_ne => '北東';
+
+  @override
+  String get siteWeather_dir_e => '東';
+
+  @override
+  String get siteWeather_dir_se => '南東';
+
+  @override
+  String get siteWeather_dir_s => '南';
+
+  @override
+  String get siteWeather_dir_sw => '南西';
+
+  @override
+  String get siteWeather_dir_w => '西';
+
+  @override
+  String get siteWeather_dir_nw => '北西';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
@@ -71637,6 +71901,134 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => '次回に役立つこと';
+
+  @override
+  String get lakeMap_title => '3D湖マップ';
+
+  @override
+  String get lakeMap_action_open => '3D湖マップ';
+
+  @override
+  String get lakeMap_lakes_title => '3Dで見る湖';
+
+  @override
+  String get lakeMap_action_home => '開始ビューに戻る';
+
+  @override
+  String get lakeMap_controls_title => '操作';
+
+  @override
+  String get lakeMap_controls_help =>
+      '1本指で見回し、ピンチで指の方向へズーム、2本指でマップをドラッグ、2本指を回すとマップが回転します。マウスでは左ボタンで見回し、ホイールでズーム、中ボタンでマップをドラッグします。W、A、S、D、Q、Eで飛行します。';
+
+  @override
+  String get lakeMap_controls_invertX => '見回すときの左右を反転';
+
+  @override
+  String get lakeMap_controls_invertY => '見回すときの上下を反転';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'マップのドラッグを反転';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return '水深データ: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load => '湖を読み込めませんでした。接続を確認してもう一度お試しください。';
+
+  @override
+  String get lakeMap_error_noPack => '利用できる湖のデータがありません。';
+
+  @override
+  String get lakeMap_error_unsupported => 'このデバイスでは3D湖マップを表示できません。';
+
+  @override
+  String get lakeMap_offline_section => '3D湖沼マップ';
+
+  @override
+  String get lakeMap_offline_cache_title => '表示済みの湖タイル';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return 'この端末に$size';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => '表示済みの湖タイルを削除';
+
+  @override
+  String get lakeMap_offline_cache_cleared => '表示済みの湖タイルを削除しました';
+
+  @override
+  String get lakeMap_offline_hint => '湖をダウンロードすると、接続なしで3D表示できます。';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'オフライン · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$total中$received';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'オフライン用にダウンロード';
+
+  @override
+  String get lakeMap_offline_cancel => 'ダウンロードを停止';
+
+  @override
+  String get lakeMap_offline_remove => 'オフラインコピーを削除';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '$lakeを削除しますか？';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'オフラインコピーは削除されます。湖は再びネットワークから読み込まれます。';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lakeをダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。';
+  }
+
+  @override
+  String get lakeMap_action_openFull => '3D湖沼マップで開く';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return '古いオフラインコピー · 更新: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'オフラインコピーを更新';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      '使用中の湖タイルがあるため、一部を削除できませんでした。湖沼マップを閉じてもう一度お試しください。';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake は使用中のため、完全には削除できませんでした。湖沼マップを閉じてもう一度お試しください。';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lakeを3Dで';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'ダイビングサイトへ移動';
 
   @override
   String get buddies_list_groupBy_none => 'なし';

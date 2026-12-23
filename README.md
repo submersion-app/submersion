@@ -118,9 +118,10 @@ label tracking each creature in video.
   with its own label.
 - **Media sources:** Media can be linked from the device gallery, local
   folders, network URLs, or iCloud, Google Drive, Dropbox and S3 storage.
-- **Platforms:** Photo identification runs on iPhone, iPad, Mac, Android,
-  Windows and Linux, and video identification on all except Linux. It needs a
-  one-time model download, and 8 GB of memory on Android.
+- **Platforms:** Photo and video identification run on iPhone, iPad, Mac,
+  Android, Windows and Linux; on Linux, video identification needs `ffmpeg`
+  installed. Both need a one-time model download, and 8 GB of memory on
+  Android, Windows and Linux.
 
 ### Profile analysis
 
@@ -354,6 +355,9 @@ flutter run -d macos    # or: windows, linux, ios, android
 > team and will fail with `No profiles for 'app.submersion' were found`. See
 > [running a debug build without an Apple Developer account](#running-a-debug-build-without-an-apple-developer-account)
 > below. Linux, Windows, Android and the iOS Simulator need no signing setup.
+
+> **Release app on the same computer?** Desktop dev builds keep their own data.
+> See [isolated dev data](docs/developer/isolated-dev-data.md).
 
 ## Beta channel
 
@@ -590,8 +594,9 @@ sudo zypper install ./Submersion-*-Linux-x86_64.rpm
 
 Both packages install a desktop entry, icons, and udev rules that let dive
 computers connected by USB be reached without any group membership or
-`usermod` step. Video compression is optional and needs `ffmpeg`, which the
-packages recommend but do not require.
+`usermod` step. Video compression is optional and needs `ffmpeg`, and
+thumbnails for local videos need `ffmpegthumbnailer`. The packages recommend
+both but do not require them.
 
 **Everything else (Arch, NixOS, and anyone who prefers not to install packages)**
 

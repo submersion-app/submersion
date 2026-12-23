@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/media/presentation/providers/media_health_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_log_providers.dart';
@@ -147,16 +148,29 @@ class _DebugLogViewerPageState extends ConsumerState<DebugLogViewerPage> {
                     // Resolved before the awaits: the anchor needs a live
                     // context, and the report build can take a moment.
                     final anchor = shareAnchorFrom(buttonContext);
+                    // The folder picker does not block the app, so the page
+                    // may be closed before the save is done.
+                    final messenger = ScaffoldMessenger.of(context);
                     // Null when it cannot be built; the log still ships.
                     final mediaReport = await ref.read(
                       mediaReportBuilderProvider,
                     )();
-                    await shareLogFile(
-                      service,
-                      l10n,
-                      sharePositionOrigin: anchor,
-                      mediaReport: mediaReport,
-                    );
+                    String message;
+                    try {
+                      final saved = await shareLogFile(
+                        service,
+                        l10n,
+                        sharePositionOrigin: anchor,
+                        mediaReport: mediaReport,
+                      );
+                      if (!saved) return;
+                      message = l10n.media_overlayExport_saved;
+                    } on Object catch (e) {
+                      if (canShareFiles) rethrow;
+                      message = l10n.media_siteAttachment_saveError('$e');
+                    }
+                    if (!messenger.mounted) return;
+                    messenger.showSnackBar(SnackBar(content: Text(message)));
                   },
                   icon: const Icon(Icons.share, size: 18),
                   label: Text(context.l10n.common_action_share),

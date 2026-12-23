@@ -6696,6 +6696,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'ربط الاعتمادات المكتسبة من هذه الدورة';
 
   @override
+  String get courses_field_cost => 'التكلفة';
+
+  @override
+  String get courses_field_costCurrency => 'العملة';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (الافتراضية)';
+  }
+
+  @override
   String get courses_field_location => 'الموقع';
 
   @override
@@ -6718,6 +6729,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'رقم المدرب';
+
+  @override
+  String get courses_label_cost => 'التكلفة';
 
   @override
   String get courses_label_location => 'الموقع';
@@ -8908,6 +8922,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_editSighting_save => 'حفظ التغييرات';
+
+  @override
+  String get diveLog_editSighting_changeSpecies => 'تغيير النوع';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'تغيير النوع؟';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'تغيير $from إلى $to؟';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'هذه الغوصة تحتوي بالفعل على $to. عند الحفظ يتم دمج المشاهدتين: تُجمع الأعداد وتُضمّ الملاحظات ويُحتفظ بالوقت الأبكر.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ستتغير $count وسوم صور',
+      many: 'سيتغير $count وسم صورة',
+      few: 'ستتغير $count وسوم صور',
+      two: 'سيتغير وسما صورتين',
+      one: 'سيتغير وسم صورة واحد',
+    );
+    return '$_temp0 إلى $to أيضًا.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'تغيير';
 
   @override
   String get diveLog_edit_add => 'إضافة';
@@ -12015,6 +12062,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_cylinders_hydrotankNote =>
       'ضغط Hydrotank لا يقيس الغاز المستهلك';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'يُزوَّد من السطح، لذا لا يوجد رقم للغاز المستخدم.';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -16365,6 +16416,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'نفخ البدلة';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'إمداد سطحي';
 
   @override
   String get enum_tankRole_twinSet => 'طقم مزدوج';
@@ -25643,6 +25697,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planning_summary_savedPlans => 'الخطط المحفوظة';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'تغيّرت هذه الخطط في هذه الأثناء، لذا لم يُحذف شيء. يُرجى التحقق منها والمحاولة مرة أخرى.';
+
+  @override
   String get planning_summary_noPlans => 'لا توجد خطط محفوظة بعد';
 
   @override
@@ -26025,6 +26083,31 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get safetyReview_isobaricCounterdiffusion_switch_title =>
       'خالف تبديل غاز قاعدة الأخماس';
+
+  @override
+  String get safetySettings_rule_gasSharing => 'مشاركة الغاز';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'أعطى الغاز لرفيق لمدة $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'تنفّس من غاز رفيق لمدة $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '$ratio ضعف المعتاد';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'الأسطوانة غير مستخدمة';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'يتنفس غواصان من أسطوانة واحدة، مثلاً في تمرين نفاد الغاز أو لموازنة غاز الفريق. تكتشف المراجعة ذلك عندما يسجل ملفا غواصين الغطسة نفسها مع ضغط الأسطوانة: يتوقف ضغط إحدى الأسطوانتين عن الهبوط بينما يهبط ضغط الأخرى أسرع بكثير من المعتاد، والغواصان على العمق نفسه.';
 
   @override
   String get safetySettings_rule_highSurfaceGf => 'عامل تدرج مرتفع عند الصعود';
@@ -26969,6 +27052,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get siteDetailSection_features_description =>
       'المعالم المحددة على خريطة الموقع';
+
+  @override
+  String get siteDetailSection_weather_description =>
+      'الطقس الحالي وتوقعات خمسة أيام';
 
   @override
   String get siteDetailSection_tide_description =>
@@ -32824,7 +32911,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتحديد الأنواع في جميع مقاطع الفيديو.';
 
   @override
   String get settings_speciesId_model => 'النموذج';
@@ -36516,6 +36603,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'جهاز إعادة تنفس';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'إمداد سطحي';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'تعليق جانبي';
@@ -51422,7 +51512,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -53142,6 +53232,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'رقم المدرب';
 
   @override
+  String get enum_courseField_cost => 'التكلفة';
+
+  @override
   String get enum_courseField_location => 'الموقع';
 
   @override
@@ -53170,6 +53263,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'المدرب #';
+
+  @override
+  String get enum_courseField_cost_short => 'التكلفة';
 
   @override
   String get enum_courseField_location_short => 'الموقع';
@@ -62236,6 +62332,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_otherSpecies => 'أنواع أخرى...';
 
   @override
+  String get media_species_changeSpecies => 'تغيير النوع';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'تغيير نوع $name';
+  }
+
+  @override
   String get media_species_noDiveHint =>
       'هذه الصورة غير مرتبطة بغوصة. ابحث عن نوع لوسمها.';
 
@@ -62509,58 +62613,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesReview_title => 'الأنواع المطلوب مراجعتها';
 
   @override
-  String get speciesReview_tagged => 'وسمها التطبيق';
-
-  @override
-  String get speciesReview_suggested => 'يعتقد التطبيق أنها قد تكون هذه';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species نوع موسوم',
-      many: '$species نوعًا موسومًا',
-      few: '$species أنواع موسومة',
-      two: 'نوعان موسومان',
-      one: 'نوع موسوم واحد',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives غطسة',
-      many: '$dives غطسةً',
-      few: '$dives غطسات',
-      two: 'غطستين',
-      one: 'غطسة واحدة',
-    );
-    return '$_temp0 في $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species نوع مقترح',
-      many: '$species نوعًا مقترحًا',
-      few: '$species أنواع مقترحة',
-      two: 'نوعان مقترحان',
-      one: 'نوع مقترح واحد',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives غطسة',
-      many: '$dives غطسةً',
-      few: '$dives غطسات',
-      two: 'غطستين',
-      one: 'غطسة واحدة',
-    );
-    return '$_temp0 في $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -62770,16 +62822,36 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'نعم للكل';
+  String get speciesReview_rightSpecies => 'هل هذا هو النوع الصحيح؟';
 
   @override
-  String get speciesReview_yesToAllDives => 'نعم لكل الغطسات';
+  String speciesReview_progress(int done, int total) {
+    return 'تمت الإجابة على $done من $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'لا للكل';
+  String get speciesReview_answerAll => 'الإجابة عن الكل';
 
   @override
-  String get speciesReview_noToAllDives => 'لا لكل الغطسات';
+  String get speciesReview_yesToTags => 'نعم لكل وسوم التطبيق';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'نعم لكل الاقتراحات';
+
+  @override
+  String get speciesReview_noToSuggestions => 'لا لكل الاقتراحات';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'نعم لوسوم التطبيق في كل الغطسات';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'نعم للاقتراحات في كل الغطسات';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'لا للاقتراحات في كل الغطسات';
 
   @override
   String speciesReview_more(int count) {
@@ -66210,6 +66282,81 @@ class AppLocalizationsAr extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'البطارية: $start فولت ← $end فولت ($change فولت)';
   }
+
+  @override
+  String get navTrack_console_title => 'إعدادات وحدة التحكم';
+
+  @override
+  String get navTrack_console_planLoaded => 'تحميل الخطة';
+
+  @override
+  String get navTrack_console_mode => 'الوضع';
+
+  @override
+  String get navTrack_console_calibration => 'معايرة البوصلة';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'العمر $age · الجودة $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'الانحراف المغناطيسي';
+
+  @override
+  String get navTrack_console_deviation => 'الانحراف';
+
+  @override
+  String get navTrack_console_distanceLog => 'قياس المسافة';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'مستشعر خارجي، $pulses نبضة لكل 100 م';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'سرعة ثابتة، $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'زاوية التركيب';
+
+  @override
+  String get navTrack_console_selectedTarget => 'الهدف المحدد';
+
+  @override
+  String get navTrack_console_plan => 'الخطة';
+
+  @override
+  String get navTrack_console_planUnnamed => 'خطة بلا اسم';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'نقطة الطريق $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance باتجاه $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'لا تحتوي هذه الخطة على نقطة بداية، لذلك لا تُرسم على الخريطة.';
+
+  @override
+  String get navTrack_console_planStart => 'البداية';
+
+  @override
+  String get navTrack_map_showPlan => 'إظهار المسار المخطط';
+
+  @override
+  String get navTrack_map_hidePlan => 'إخفاء المسار المخطط';
 
   @override
   String get navTrack_detail_noDiveLinked => 'لا توجد غطسة مرتبطة';
@@ -75138,6 +75285,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => 'نسخ بلا اتصال';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'مربعات أعماق البحيرات';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'بحيرات بلا اتصال';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title =>
       'الطقس في موقع الغوص الجديد؟';
 
@@ -75157,6 +75311,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'أنواع الغوص هنا';
+
+  @override
+  String get siteWeather_title => 'الطقس';
+
+  @override
+  String get siteWeather_now => 'الآن';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'الرياح $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'الرياح $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'الهبات $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'الأمواج $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'الأمواج $height، $seconds ث';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'البحر $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'العظمى $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'الصغرى $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'المطر $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'الصباح';
+
+  @override
+  String get siteWeather_midday => 'الظهيرة';
+
+  @override
+  String get siteWeather_afternoon => 'بعد الظهر';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'تعذر التحديث';
+
+  @override
+  String get siteWeather_unavailable => 'التوقعات غير متاحة';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'بيانات الأمواج غير متاحة';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'الأمواج تقدير لعرض البحر.';
+
+  @override
+  String get siteWeather_credit => 'بيانات الطقس من Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'شمال';
+
+  @override
+  String get siteWeather_dir_ne => 'شمال شرق';
+
+  @override
+  String get siteWeather_dir_e => 'شرق';
+
+  @override
+  String get siteWeather_dir_se => 'جنوب شرق';
+
+  @override
+  String get siteWeather_dir_s => 'جنوب';
+
+  @override
+  String get siteWeather_dir_sw => 'جنوب غرب';
+
+  @override
+  String get siteWeather_dir_w => 'غرب';
+
+  @override
+  String get siteWeather_dir_nw => 'شمال غرب';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
@@ -76013,6 +76271,137 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
+
+  @override
+  String get lakeMap_title => 'خريطة البحيرة ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_action_open => 'خريطة البحيرة ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_lakes_title => 'البحيرات ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_action_home => 'العودة إلى العرض الأولي';
+
+  @override
+  String get lakeMap_controls_title => 'عناصر التحكم';
+
+  @override
+  String get lakeMap_controls_help =>
+      'إصبع واحد للنظر حولك، والقرص للتكبير نحو الأصابع، وإصبعان لسحب الخريطة، وتدوير إصبعين لتدويرها. بالفأرة: الزر الأيسر للنظر حولك، والعجلة للتكبير، والزر الأوسط لسحب الخريطة؛ والمفاتيح W وA وS وD وQ وE للطيران.';
+
+  @override
+  String get lakeMap_controls_invertX => 'عكس اليسار واليمين عند النظر';
+
+  @override
+  String get lakeMap_controls_invertY => 'عكس الأعلى والأسفل عند النظر';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'عكس سحب الخريطة';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'بيانات العمق: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'تعذّر تحميل البحيرة. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get lakeMap_error_noPack => 'لا تتوفر بيانات للبحيرة.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.';
+
+  @override
+  String get lakeMap_offline_section => 'خريطة البحيرات ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_offline_cache_title => 'مربعات البحيرات المعروضة';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size على هذا الجهاز';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'حذف مربعات البحيرات المعروضة';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'تم حذف مربعات البحيرات المعروضة';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'نزّل بحيرة لعرضها ثلاثية الأبعاد دون اتصال.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'دون اتصال · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received من $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'تنزيل للاستخدام دون اتصال';
+
+  @override
+  String get lakeMap_offline_cancel => 'إيقاف التنزيل';
+
+  @override
+  String get lakeMap_offline_remove => 'إزالة النسخة دون اتصال';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'إزالة $lake؟';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'تُحذف النسخة دون اتصال. ستُحمّل البحيرة عبر الشبكة مرة أخرى.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'تعذّر تنزيل $lake. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'نسخة دون اتصال أقدم · تحديث: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'تحديث النسخة دون اتصال';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake قيد الاستخدام ولم تتم إزالتها بالكامل. أغلق خريطة البحيرات وحاول مجددًا.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake ثلاثي الأبعاد';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
 
   @override
   String get buddies_list_groupBy_none => 'بلا';

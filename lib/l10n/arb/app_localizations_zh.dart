@@ -6207,6 +6207,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courses_field_linkCertificationsHint => '关联此课程获得的证书';
 
   @override
+  String get courses_field_cost => '费用';
+
+  @override
+  String get courses_field_costCurrency => '币种';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency（默认）';
+  }
+
+  @override
   String get courses_field_location => '位置';
 
   @override
@@ -6229,6 +6240,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => '教练 #';
+
+  @override
+  String get courses_label_cost => '费用';
 
   @override
   String get courses_label_location => '位置';
@@ -8283,6 +8297,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_editSighting_save => '保存更改';
+
+  @override
+  String get diveLog_editSighting_changeSpecies => '更改物种';
+
+  @override
+  String get diveLog_editSighting_changeTitle => '更改物种？';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return '将$from更改为$to？';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return '本次潜水已有$to。保存时将合并这两条观察记录：数量相加，备注合并，保留较早的时间。';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个照片标签',
+      one: '$count 个照片标签',
+    );
+    return '$_temp0也将更改为$to。';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => '更改';
 
   @override
   String get diveLog_edit_add => '添加';
@@ -11220,6 +11264,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_cylinders_hydrotankNote => 'Hydrotank 压力不代表已用气量';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote => '由水面供气，因此没有用气量数据。';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -15303,6 +15350,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => '干衣充气';
+
+  @override
+  String get enum_tankRole_surfaceSupply => '水面供气';
 
   @override
   String get enum_tankRole_twinSet => '双瓶';
@@ -23872,6 +23922,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planning_summary_savedPlans => '已保存的计划';
 
   @override
+  String get planning_summary_deleteChanged => '这些计划在此期间已更改，因此未删除任何内容。请检查后重试。';
+
+  @override
   String get planning_summary_noPlans => '尚无已保存的计划';
 
   @override
@@ -24222,6 +24275,31 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get safetyReview_isobaricCounterdiffusion_switch_title =>
       '一次换气违反了五分之一规则';
+
+  @override
+  String get safetySettings_rule_gasSharing => '共享气体';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return '向潜伴供气 $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return '呼吸潜伴的气体 $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '平时的 $ratio 倍';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => '气瓶未使用';
+
+  @override
+  String get info_term_gasSharing_body =>
+      '两名潜水员从同一个气瓶呼吸，例如在缺气练习中，或为了平衡队伍的气量。当两个潜水员档案都记录了同一次潜水并带有气瓶压力时，审查会发现它：一个气瓶的压力不再下降，另一个下降得比平时快得多，并且两名潜水员处于相同深度。';
 
   @override
   String get safetySettings_rule_highSurfaceGf => '出水时梯度因子过高';
@@ -25114,6 +25192,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get siteDetailSection_features_description => '在潜水点地图上标记的特征';
+
+  @override
+  String get siteDetailSection_weather_description => '当前天气和五天预报';
 
   @override
   String get siteDetailSection_tide_description => '潮汐周期图和时间';
@@ -30526,7 +30607,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_introPhotos => '为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。';
 
   @override
-  String get settings_speciesId_linuxFfmpegHint => '安装 ffmpeg 即可同时识别视频中的物种。';
+  String get settings_speciesId_linuxFfmpegHint =>
+      '安装完整版 ffmpeg（在 Fedora 上从 RPM Fusion 安装）即可识别所有视频中的物种。';
 
   @override
   String get settings_speciesId_model => '模型';
@@ -33907,6 +33989,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => '循环呼吸器';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => '水面供气';
 
   @override
   String get insights_gas_tankConfig_sidemount => '侧挂';
@@ -47590,7 +47675,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      '安装 ffmpeg 以启用视频压缩。在此之前将上传原始文件。';
+      '安装完整版 ffmpeg（在 Fedora 上从 RPM Fusion 安装）以启用视频压缩。在此之前将上传原始文件。';
 
   @override
   String get settings_mediaStorage_quality_saveFailed => '无法保存上传质量。请重试。';
@@ -49253,6 +49338,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_courseField_instructorNumber => '教练编号';
 
   @override
+  String get enum_courseField_cost => '费用';
+
+  @override
   String get enum_courseField_location => '位置';
 
   @override
@@ -49281,6 +49369,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => '教练号';
+
+  @override
+  String get enum_courseField_cost_short => '费用';
 
   @override
   String get enum_courseField_location_short => '位置';
@@ -57427,6 +57518,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_otherSpecies => '其他物种...';
 
   @override
+  String get media_species_changeSpecies => '更改物种';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return '更改$name的物种';
+  }
+
+  @override
   String get media_species_noDiveHint => '这张照片未关联到潜水记录。搜索物种以添加标签。';
 
   @override
@@ -57669,42 +57768,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesReview_title => '待审核物种';
 
   @override
-  String get speciesReview_tagged => '应用已标记这些';
-
-  @override
-  String get speciesReview_suggested => '应用认为可能是这些';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives 次潜水',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: ' $species 个已标记物种',
-    );
-    return '$_temp0中有$_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives 次潜水',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: ' $species 个建议物种',
-    );
-    return '$_temp0中有$_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -57888,16 +57951,33 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => '全部是';
+  String get speciesReview_rightSpecies => '物种正确吗？';
 
   @override
-  String get speciesReview_yesToAllDives => '所有潜水全部是';
+  String speciesReview_progress(int done, int total) {
+    return '已回答 $done / $total';
+  }
 
   @override
-  String get speciesReview_noToAll => '全部否';
+  String get speciesReview_answerAll => '全部回答';
 
   @override
-  String get speciesReview_noToAllDives => '所有潜水全部否';
+  String get speciesReview_yesToTags => '应用的标记全部是';
+
+  @override
+  String get speciesReview_yesToSuggestions => '建议全部是';
+
+  @override
+  String get speciesReview_noToSuggestions => '建议全部否';
+
+  @override
+  String get speciesReview_yesToTagsAllDives => '所有潜水中应用的标记全部是';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives => '所有潜水中的建议全部是';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives => '所有潜水中的建议全部否';
 
   @override
   String speciesReview_more(int count) {
@@ -61078,6 +61158,80 @@ class AppLocalizationsZh extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return '电池：$start V → $end V（$change V）';
   }
+
+  @override
+  String get navTrack_console_title => '控制台设置';
+
+  @override
+  String get navTrack_console_planLoaded => '计划载入时间';
+
+  @override
+  String get navTrack_console_mode => '模式';
+
+  @override
+  String get navTrack_console_calibration => '罗盘校准';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return '已过 $age · 质量 $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => '磁偏角';
+
+  @override
+  String get navTrack_console_deviation => '自差';
+
+  @override
+  String get navTrack_console_distanceLog => '距离测量';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return '外部传感器，每 100 m $pulses 个脉冲';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return '恒定速度，$speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => '安装角度';
+
+  @override
+  String get navTrack_console_selectedTarget => '已选目标';
+
+  @override
+  String get navTrack_console_plan => '计划';
+
+  @override
+  String get navTrack_console_planUnnamed => '未命名计划';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return '航点 $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance，方位 $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin => '此计划没有起点，因此不会在地图上绘制。';
+
+  @override
+  String get navTrack_console_planStart => '起点';
+
+  @override
+  String get navTrack_map_showPlan => '显示计划航线';
+
+  @override
+  String get navTrack_map_hidePlan => '隐藏计划航线';
 
   @override
   String get navTrack_detail_noDiveLinked => '未关联潜水记录';
@@ -69246,6 +69400,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storageUsage_category_offlineCopies => '离线副本';
 
   @override
+  String get settings_storageUsage_category_lakeTiles => '湖泊水深瓦片';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => '离线湖泊';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => '使用新潜点的天气？';
 
   @override
@@ -69264,6 +69424,110 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => '此处的潜水类型';
+
+  @override
+  String get siteWeather_title => '天气';
+
+  @override
+  String get siteWeather_now => '现在';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return '风速 $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return '风速 $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return '阵风 $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return '浪高 $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return '浪高 $height，$seconds 秒';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return '海温 $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return '最高 $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return '最低 $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return '降雨 $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => '上午';
+
+  @override
+  String get siteWeather_midday => '中午';
+
+  @override
+  String get siteWeather_afternoon => '下午';
+
+  @override
+  String siteWeather_updated(String time) {
+    return '更新于 $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => '无法更新';
+
+  @override
+  String get siteWeather_unavailable => '暂无预报';
+
+  @override
+  String get siteWeather_wavesUnavailable => '暂无海浪数据';
+
+  @override
+  String get siteWeather_offshoreEstimate => '海浪为外海估计值。';
+
+  @override
+  String get siteWeather_credit => '天气数据来自 Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => '北';
+
+  @override
+  String get siteWeather_dir_ne => '东北';
+
+  @override
+  String get siteWeather_dir_e => '东';
+
+  @override
+  String get siteWeather_dir_se => '东南';
+
+  @override
+  String get siteWeather_dir_s => '南';
+
+  @override
+  String get siteWeather_dir_sw => '西南';
+
+  @override
+  String get siteWeather_dir_w => '西';
+
+  @override
+  String get siteWeather_dir_nw => '西北';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
@@ -70069,6 +70333,133 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => '下次有帮助的做法';
+
+  @override
+  String get lakeMap_title => '3D湖泊地图';
+
+  @override
+  String get lakeMap_action_open => '3D湖泊地图';
+
+  @override
+  String get lakeMap_lakes_title => '3D湖泊';
+
+  @override
+  String get lakeMap_action_home => '返回初始视图';
+
+  @override
+  String get lakeMap_controls_title => '操作';
+
+  @override
+  String get lakeMap_controls_help =>
+      '单指环顾四周，双指捏合向手指方向缩放，双指拖动地图，双指旋转可旋转地图。使用鼠标时，左键环顾四周，滚轮缩放，中键拖动地图；W、A、S、D、Q 和 E 用于飞行。';
+
+  @override
+  String get lakeMap_controls_invertX => '环顾时反转左右';
+
+  @override
+  String get lakeMap_controls_invertY => '环顾时反转上下';
+
+  @override
+  String get lakeMap_controls_invertGrab => '反转地图拖动';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return '水深数据：$sources';
+  }
+
+  @override
+  String get lakeMap_error_load => '无法加载湖泊。请检查网络连接后重试。';
+
+  @override
+  String get lakeMap_error_noPack => '没有可用的湖泊数据。';
+
+  @override
+  String get lakeMap_error_unsupported => '此设备无法显示3D湖泊地图。';
+
+  @override
+  String get lakeMap_offline_section => '3D 湖泊地图';
+
+  @override
+  String get lakeMap_offline_cache_title => '已查看的湖泊瓦片';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '此设备上 $size';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => '删除已查看的湖泊瓦片';
+
+  @override
+  String get lakeMap_offline_cache_cleared => '已删除已查看的湖泊瓦片';
+
+  @override
+  String get lakeMap_offline_hint => '下载湖泊后即可离线查看其 3D 视图。';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return '离线 · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received / $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => '下载以供离线使用';
+
+  @override
+  String get lakeMap_offline_cancel => '停止下载';
+
+  @override
+  String get lakeMap_offline_remove => '移除离线副本';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '移除 $lake？';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage => '离线副本将被删除。该湖泊将重新通过网络加载。';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '无法下载 $lake。请检查网络连接和可用空间后重试。';
+  }
+
+  @override
+  String get lakeMap_action_openFull => '在 3D 湖泊地图中打开';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return '较旧的离线副本 · 更新：$size';
+  }
+
+  @override
+  String get lakeMap_offline_update => '更新离线副本';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      '部分湖泊瓦片正在使用中，未能删除。请关闭湖泊地图后重试。';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake 正在使用中，未能完全移除。请关闭湖泊地图后重试。';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake 3D 视图';
+  }
+
+  @override
+  String get lakeMap_action_sites => '前往潜水点';
 
   @override
   String get buddies_list_groupBy_none => '无';

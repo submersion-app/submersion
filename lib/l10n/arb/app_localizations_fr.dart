@@ -6588,6 +6588,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Associer les certifications obtenues lors de ce cours';
 
   @override
+  String get courses_field_cost => 'Coût';
+
+  @override
+  String get courses_field_costCurrency => 'Devise';
+
+  @override
+  String courses_field_costCurrencyDefault(String currency) {
+    return '$currency (par défaut)';
+  }
+
+  @override
   String get courses_field_location => 'Lieu';
 
   @override
@@ -6610,6 +6621,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get courses_label_instructorNumber => 'N° instructeur';
+
+  @override
+  String get courses_label_cost => 'Coût';
 
   @override
   String get courses_label_location => 'Lieu';
@@ -8758,6 +8772,36 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_editSighting_save => 'Enregistrer les modifications';
+
+  @override
+  String get diveLog_editSighting_changeSpecies => 'Changer d\'espèce';
+
+  @override
+  String get diveLog_editSighting_changeTitle => 'Changer d\'espèce ?';
+
+  @override
+  String diveLog_editSighting_changeBody(String from, String to) {
+    return 'Remplacer $from par $to ?';
+  }
+
+  @override
+  String diveLog_editSighting_changeMergeNote(String to) {
+    return 'Cette plongée a déjà $to. À l\'enregistrement, les deux observations sont fusionnées : les nombres sont additionnés, les notes réunies et l\'heure la plus tôt est conservée.';
+  }
+
+  @override
+  String diveLog_editSighting_changePhotosNote(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étiquettes de photo passent',
+      one: '$count étiquette de photo passe',
+    );
+    return '$_temp0 aussi à $to.';
+  }
+
+  @override
+  String get diveLog_editSighting_changeAction => 'Changer';
 
   @override
   String get diveLog_edit_add => 'Ajouter';
@@ -11862,6 +11906,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveLog_cylinders_hydrotankNote =>
       'La pression du Hydrotank ne mesure pas le gaz consommé';
+
+  @override
+  String get diveLog_cylinders_surfaceSupplyNote =>
+      'Alimenté depuis la surface : aucune valeur de gaz consommé.';
 
   @override
   String get diveLog_cylinders_aveloTitle => 'Avelo';
@@ -16129,6 +16177,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_tankRole_suitInflation => 'Gonflage combinaison';
+
+  @override
+  String get enum_tankRole_surfaceSupply => 'Alimentation de surface';
 
   @override
   String get enum_tankRole_twinSet => 'Bi-bouteille';
@@ -25246,6 +25297,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get planning_summary_savedPlans => 'Plans enregistrés';
 
   @override
+  String get planning_summary_deleteChanged =>
+      'Ces plans ont changé entre-temps, rien n\'a donc été supprimé. Vérifiez-les et réessayez.';
+
+  @override
   String get planning_summary_noPlans => 'Aucun plan enregistré';
 
   @override
@@ -25624,6 +25679,31 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get safetyReview_isobaricCounterdiffusion_switch_title =>
       'Un changement de gaz a enfreint la règle des cinquièmes';
+
+  @override
+  String get safetySettings_rule_gasSharing => 'Partage de gaz';
+
+  @override
+  String safetyReview_gasSharing_donor_title(String duration) {
+    return 'A donné du gaz à un binôme pendant $duration';
+  }
+
+  @override
+  String safetyReview_gasSharing_receiver_title(String duration) {
+    return 'A respiré le gaz d\'un binôme pendant $duration';
+  }
+
+  @override
+  String diveLog_tooltip_gasSharing_donor(String ratio) {
+    return '${ratio}x conso normale';
+  }
+
+  @override
+  String get diveLog_tooltip_gasSharing_receiver => 'bloc non utilisé';
+
+  @override
+  String get info_term_gasSharing_body =>
+      'Deux plongeurs respirent sur un seul bloc, par exemple lors d\'un exercice de panne de gaz ou pour équilibrer le gaz de l\'équipe. L\'analyse le détecte quand deux profils de plongeur ont enregistré la même plongée avec la pression du bloc : un bloc cesse de baisser tandis que l\'autre baisse bien plus vite que d\'habitude, et les deux plongeurs sont à la même profondeur.';
 
   @override
   String get safetySettings_rule_highSurfaceGf =>
@@ -26556,6 +26636,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get siteDetailSection_features_description =>
       'Éléments marqués sur la carte du site';
+
+  @override
+  String get siteDetailSection_weather_description =>
+      'Météo actuelle et prévisions à cinq jours';
 
   @override
   String get siteDetailSection_tide_description =>
@@ -32506,7 +32590,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Installez ffmpeg pour identifier aussi les espèces de vos vidéos.';
+      'Installez la version complète de ffmpeg (sous Fedora, depuis RPM Fusion) pour identifier les espèces de toutes vos vidéos.';
 
   @override
   String get settings_speciesId_model => 'Modèle';
@@ -36178,6 +36262,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get insights_gas_tankConfig_rebreather => 'Recycleur';
+
+  @override
+  String get insights_gas_tankConfig_surfaceSupply => 'Alimentation de surface';
 
   @override
   String get insights_gas_tankConfig_sidemount => 'Sidemount';
@@ -50731,7 +50818,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Installez ffmpeg pour activer la compression vidéo. Les originaux sont téléversés d\'ici là.';
+      'Installez la version complète de ffmpeg (sous Fedora, depuis RPM Fusion) pour activer la compression vidéo. Les originaux sont téléversés d\'ici là.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -52435,6 +52522,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_courseField_instructorNumber => 'Numéro d\'instructeur';
 
   @override
+  String get enum_courseField_cost => 'Coût';
+
+  @override
   String get enum_courseField_location => 'Lieu';
 
   @override
@@ -52463,6 +52553,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_courseField_instructorNumber_short => 'N° instr.';
+
+  @override
+  String get enum_courseField_cost_short => 'Coût';
 
   @override
   String get enum_courseField_location_short => 'Lieu';
@@ -61403,6 +61496,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_species_otherSpecies => 'Autres espèces...';
 
   @override
+  String get media_species_changeSpecies => 'Changer d\'espèce';
+
+  @override
+  String media_species_changeSpeciesOf(String name) {
+    return 'Changer l\'espèce de $name';
+  }
+
+  @override
   String get media_species_noDiveHint =>
       'Cette photo n\'est liée à aucune plongée. Recherchez une espèce pour l\'étiqueter.';
 
@@ -61660,47 +61761,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speciesReview_title => 'Espèces à vérifier';
 
   @override
-  String get speciesReview_tagged => 'L\'app a identifié ces espèces';
-
-  @override
-  String get speciesReview_suggested =>
-      'L\'app pense qu\'il pourrait s\'agir de celles-ci';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species espèces étiquetées',
-      one: '$species espèce étiquetée',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives plongées',
-      one: '$dives plongée',
-    );
-    return '$_temp0 dans $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species espèces suggérées',
-      one: '$species espèce suggérée',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives plongées',
-      one: '$dives plongée',
-    );
-    return '$_temp0 dans $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61890,16 +61950,37 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Oui à tout';
+  String get speciesReview_rightSpecies => 'Est-ce la bonne espèce ?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Oui pour toutes les plongées';
+  String speciesReview_progress(int done, int total) {
+    return 'Répondu : $done sur $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'Non à tout';
+  String get speciesReview_answerAll => 'Répondre à tout';
 
   @override
-  String get speciesReview_noToAllDives => 'Non pour toutes les plongées';
+  String get speciesReview_yesToTags =>
+      'Oui à toutes les identifications de l\'app';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Oui à toutes les suggestions';
+
+  @override
+  String get speciesReview_noToSuggestions => 'Non à toutes les suggestions';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Oui aux identifications de l\'app pour toutes les plongées';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Oui aux suggestions pour toutes les plongées';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'Non aux suggestions pour toutes les plongées';
 
   @override
   String speciesReview_more(int count) {
@@ -65284,6 +65365,81 @@ class AppLocalizationsFr extends AppLocalizations {
   String navTrack_detail_battery(String start, String end, String change) {
     return 'Batterie : $start V → $end V ($change V)';
   }
+
+  @override
+  String get navTrack_console_title => 'Réglages de la console';
+
+  @override
+  String get navTrack_console_planLoaded => 'Plan chargé';
+
+  @override
+  String get navTrack_console_mode => 'Mode';
+
+  @override
+  String get navTrack_console_calibration => 'Étalonnage du compas';
+
+  @override
+  String navTrack_console_calibrationValue(
+    String age,
+    String quality,
+    String field,
+  ) {
+    return 'Âge $age · qualité $quality % · $field µT';
+  }
+
+  @override
+  String get navTrack_console_declination => 'Déclinaison';
+
+  @override
+  String get navTrack_console_deviation => 'Déviation';
+
+  @override
+  String get navTrack_console_distanceLog => 'Mesure de distance';
+
+  @override
+  String navTrack_console_logExternal(String pulses) {
+    return 'Capteur externe, $pulses impulsions par 100 m';
+  }
+
+  @override
+  String navTrack_console_logConstantSpeed(String speed) {
+    return 'Vitesse constante, $speed';
+  }
+
+  @override
+  String get navTrack_console_mountingAngle => 'Angle de montage';
+
+  @override
+  String get navTrack_console_selectedTarget => 'Cible sélectionnée';
+
+  @override
+  String get navTrack_console_plan => 'Plan';
+
+  @override
+  String get navTrack_console_planUnnamed => 'Plan sans nom';
+
+  @override
+  String navTrack_console_waypoint(String number) {
+    return 'Point de passage $number';
+  }
+
+  @override
+  String navTrack_console_waypointOffset(String distance, String bearing) {
+    return '$distance au cap $bearing°';
+  }
+
+  @override
+  String get navTrack_console_planNoOrigin =>
+      'Ce plan n’a pas de point de départ, il n’est donc pas dessiné sur la carte.';
+
+  @override
+  String get navTrack_console_planStart => 'Départ';
+
+  @override
+  String get navTrack_map_showPlan => 'Afficher le plan de navigation';
+
+  @override
+  String get navTrack_map_hidePlan => 'Masquer le plan de navigation';
 
   @override
   String get navTrack_detail_noDiveLinked => 'Aucune plongée liée';
@@ -74039,6 +74195,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Copies hors ligne';
 
   @override
+  String get settings_storageUsage_category_lakeTiles =>
+      'Tuiles de profondeur des lacs';
+
+  @override
+  String get settings_storageUsage_category_offlineLakes => 'Lacs hors ligne';
+
+  @override
   String get diveLog_edit_siteWeatherReplace_title => 'Météo du nouveau site ?';
 
   @override
@@ -74057,6 +74220,111 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'Types de plongée ici';
+
+  @override
+  String get siteWeather_title => 'Météo';
+
+  @override
+  String get siteWeather_now => 'Maintenant';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Vent $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Vent $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Rafales $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Vagues $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Vagues $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Mer $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'Maximale $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Minimale $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Pluie $percent %';
+  }
+
+  @override
+  String get siteWeather_morning => 'Matin';
+
+  @override
+  String get siteWeather_midday => 'Midi';
+
+  @override
+  String get siteWeather_afternoon => 'Après-midi';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Mis à jour $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Mise à jour impossible';
+
+  @override
+  String get siteWeather_unavailable => 'Prévisions indisponibles';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Vagues indisponibles';
+
+  @override
+  String get siteWeather_offshoreEstimate =>
+      'Les vagues sont une estimation au large.';
+
+  @override
+  String get siteWeather_credit => 'Données météo : Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SO';
+
+  @override
+  String get siteWeather_dir_w => 'O';
+
+  @override
+  String get siteWeather_dir_nw => 'NO';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
@@ -74918,6 +75186,142 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveIncidents_lessonsLearned =>
       'Ce qui aiderait la prochaine fois';
+
+  @override
+  String get lakeMap_title => 'Carte 3D du lac';
+
+  @override
+  String get lakeMap_action_open => 'Carte 3D du lac';
+
+  @override
+  String get lakeMap_lakes_title => 'Lacs en 3D';
+
+  @override
+  String get lakeMap_action_home => 'Revenir à la vue de départ';
+
+  @override
+  String get lakeMap_controls_title => 'Commandes';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Un doigt regarde autour, un pincement zoome vers les doigts, deux doigts déplacent la carte et tourner deux doigts la fait pivoter. À la souris, le bouton gauche regarde autour, la molette zoome et le bouton du milieu déplace la carte ; W, A, S, D, Q et E font voler.';
+
+  @override
+  String get lakeMap_controls_invertX =>
+      'Inverser gauche et droite en regardant';
+
+  @override
+  String get lakeMap_controls_invertY => 'Inverser haut et bas en regardant';
+
+  @override
+  String get lakeMap_controls_invertGrab =>
+      'Inverser le déplacement de la carte';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Données de profondeur : $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'Le lac n\'a pas pu être chargé. Vérifiez la connexion et réessayez.';
+
+  @override
+  String get lakeMap_error_noPack => 'Aucune donnée de lac disponible.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Cet appareil ne peut pas afficher la carte 3D du lac.';
+
+  @override
+  String get lakeMap_offline_section => 'Carte 3D des lacs';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Tuiles de lacs consultées';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size sur cet appareil';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear =>
+      'Supprimer les tuiles de lacs consultées';
+
+  @override
+  String get lakeMap_offline_cache_cleared =>
+      'Tuiles de lacs consultées supprimées';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Téléchargez un lac pour le voir en 3D sans connexion.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Hors ligne · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received sur $total';
+  }
+
+  @override
+  String get lakeMap_offline_download =>
+      'Télécharger pour une utilisation hors ligne';
+
+  @override
+  String get lakeMap_offline_cancel => 'Arrêter le téléchargement';
+
+  @override
+  String get lakeMap_offline_remove => 'Supprimer la copie hors ligne';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Supprimer $lake ?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'La copie hors ligne est supprimée. Le lac se charge à nouveau par le réseau.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lake n\'a pas pu être téléchargé. Vérifiez la connexion et l\'espace libre, puis réessayez.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Ouvrir dans la carte 3D des lacs';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Copie hors ligne ancienne · mise à jour : $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Mettre à jour la copie hors ligne';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Certaines tuiles de lacs sont utilisées et n\'ont pas été supprimées. Fermez la carte des lacs et réessayez.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake est en cours d\'utilisation et n\'a pas pu être entièrement supprimé. Fermez la carte des lacs et réessayez.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake en 3D';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'Aller à un site de plongée';
 
   @override
   String get buddies_list_groupBy_none => 'Aucun';

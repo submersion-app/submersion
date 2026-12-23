@@ -1,6 +1,7 @@
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
+import 'package:submersion/features/trips/domain/services/trip_cost_order.dart';
 
 /// One row of a trip's Costs list (issue #5286).
 sealed class TripCostEntry {
@@ -87,6 +88,8 @@ class TripCostSummary {
 /// The Costs list of a trip from the active diver's [lines], the trip's
 /// [fills] and the [diveCosts] of its dives (side trips' included, as the
 /// caller gathers them). A blank or missing currency is [defaultCurrency].
+/// The lines come in [sortedTripCosts] order, alphabetised by [titleOf]
+/// (the title each row shows), ahead of the fills and dives rows.
 TripCostSummary buildTripCostSummary({
   required List<TripCost> lines,
   required List<TripCylinderEvent> fills,
@@ -94,6 +97,7 @@ TripCostSummary buildTripCostSummary({
   required int loggedDives,
   required String defaultCurrency,
   Map<String, String> sideTripNames = const {},
+  String Function(TripCost cost)? titleOf,
 }) {
   String code(String? c) =>
       normalizeCurrencyCode(c ?? '', fallback: defaultCurrency);
@@ -139,7 +143,7 @@ TripCostSummary buildTripCostSummary({
 
   return TripCostSummary(
     entries: [
-      for (final line in lines)
+      for (final line in sortedTripCosts(lines, titleOf: titleOf))
         TripCostLineEntry(line, sideTripName: sideTripNames[line.tripId]),
       for (final entry in fillTotals)
         TripCostFillEntry(

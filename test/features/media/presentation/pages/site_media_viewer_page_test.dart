@@ -12,6 +12,7 @@ import 'package:riverpod/src/framework.dart' as riverpod show Override;
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/pages/site_media_viewer_page.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/providers/photo_editing_providers.dart';
 
+import '../../../../helpers/system_ui_calls.dart';
 import '../support/media_widget_harness.dart';
 
 void main() {
@@ -671,6 +673,21 @@ void main() {
       expect(find.text('open viewer'), findsOneWidget);
     });
 
+    testWidgets('closing hands the system bars back, on Android 8 and 9 too', (
+      tester,
+    ) async {
+      final calls = recordSystemUiCalls(tester);
+      await pushViewer(tester);
+      expect(calls.last, contains('SystemUiMode.immersiveSticky'));
+
+      final opened = calls.length;
+      await tester.tap(find.byTooltip('Close photo viewer'));
+      await tester.pumpAndSettle();
+
+      // edgeToEdge alone is skipped below Android 10 (#5987).
+      expect(calls.skip(opened), restoreSystemUiCalls);
+    });
+
     testWidgets('a fast downward swipe pops the viewer route', (tester) async {
       await pushViewer(tester);
 
@@ -722,9 +739,7 @@ void main() {
       await pumpViewer(
         tester,
         extraOverrides: [
-          resolvedFullResolutionProvider(
-            first,
-          ).overrideWith((ref) => gate.future),
+          exportBytesProvider(first).overrideWith((ref) => gate.future),
         ],
       );
 
