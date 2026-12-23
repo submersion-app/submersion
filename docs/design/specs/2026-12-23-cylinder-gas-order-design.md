@@ -90,8 +90,14 @@ back in as the same dive.
 An unnamed cylinder can be called by its place, "Cylinder 2". The number follows
 the gas order, so the top row is Cylinder 1. `CylinderNamer` sorts the list it
 is given, so a screen cannot number cylinders differently by passing them in
-another order. Data quality messages, which count cylinders in their own SQL,
-and the printed logbook use the same numbers.
+another order.
+
+Some places number cylinders on their own, and they follow the same order: data
+quality messages (which looked the number up in SQL or stored it with the
+finding), the re-import review of values set by hand, a trip's list of unlinked
+cylinders, the 3D dive readout and the printed logbook. A finding stored before
+this change shows the cylinder's current number, so nothing has to be scanned
+again.
 
 **Bulk edit is the exception.** "Roles by position" gives the first logged
 cylinder the first role, which is how a sidemount pair logged under two gases is
@@ -102,7 +108,8 @@ were logged".
 ## The cylinder editor
 
 - Rows are in gas order when the editor opens and stay put until it closes, even
-  if a mix or role changes. A row's number is its place in the editor.
+  if a mix or role changes. A row's number is its place in the editor, and the
+  gas switches and dialogs opened from the editor use the same numbers.
 - A cylinder added while editing goes at the bottom.
 - After saving, the card shows the new gas order.
 - Only the view is sorted. Saving never renumbers `tank_order` because of it.

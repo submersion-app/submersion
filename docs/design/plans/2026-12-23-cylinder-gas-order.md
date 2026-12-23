@@ -79,11 +79,11 @@
 ### Task 3: Cylinders card and pickers
 
 **Files:**
-- Modify: `cylinders_card.dart` (the rows in `rowsAt`), `tank_series_reassign_sheet.dart`, `pickers/reassign_tank_picker.dart`, `edit_sections/gas_switches_editor.dart` (`targets`)
-- Test: `cylinders_card_test.dart`, `tank_series_reassign_sheet_test.dart`, `reassign_tank_picker_test.dart`, `gas_switches_editor_test.dart`
+- Modify: `cylinders_card.dart` (the rows in `rowsAt`), `tank_series_reassign_sheet.dart`, `pickers/reassign_tank_picker.dart`
+- Test: `cylinders_card_test.dart`, `tank_series_reassign_sheet_test.dart`, `reassign_tank_picker_test.dart`
 
-- [ ] **Step 1: Write the failing tests.** The card's rows, compared by vertical position, show the issue's CCR dive in the Task 1 order. The sheet, picker and switch menu each list EAN50 stored before 18/45 as 18/45, EAN50.
-- [ ] **Step 2: Run the four files.** Expected: the new tests FAIL.
+- [ ] **Step 1: Write the failing tests.** The card's rows, compared by vertical position, show the issue's CCR dive in the Task 1 order. The sheet and picker each list EAN50 stored before 18/45 as 18/45, EAN50.
+- [ ] **Step 2: Run the three files.** Expected: the new tests FAIL.
 - [ ] **Step 3: Implement** with `inGasOrder` at each listing loop only. The sheet's two-cylinder swap is symmetric and needs no change.
 - [ ] **Step 4: Run again, plus the other `cylinders_card_*_test.dart` files by path.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat(dive-log): list the dive page's cylinders in gas order`
@@ -91,7 +91,10 @@
 ### Task 4: The cylinder editor
 
 **Files:**
-- Modify: `lib/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_card_editor.dart`
+- Create: `lib/features/dive_log/presentation/widgets/dive_detail/editing/held_cylinder_order.dart`
+- Modify: `lib/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_card_editor.dart`, `dive_tank_gas_switches.dart` beside it
+
+**Interfaces (produces):** `class HeldCylinderOrder { HeldCylinderOrder(List<DiveTank> atOpen); List<DiveTank> arrange(List<DiveTank> tanks); }`
 - Test: `test/features/dive_log/presentation/widgets/dive_detail/editing/dive_tanks_card_test.dart`
 
 - [ ] **Step 1: Write the failing tests**
@@ -99,6 +102,7 @@
   - changing the top row's O2 to 100 leaves every row where it was
   - Add cylinder puts the new row last, even when its gas would sort first
   - a stored change that adds a cylinder while open puts it last and moves nothing else
+  - the gas switch menu, the "Starts on" line, the sidemount sheet and the configuration dialog number cylinders as the rows do
   - changing one pressure and saving leaves each cylinder's `order` as stored
 - [ ] **Step 2: Run the file.** Expected: the new tests FAIL, except the last, which pins current behaviour.
 - [ ] **Step 3: Implement.** The state keeps the row ids taken from `inGasOrder` when it is created. `_cylinderRows` shows known ids in that order, then the rest in list order. `_session` still receives lists in stored order.
@@ -108,12 +112,15 @@
 ### Task 5: Data quality numbers
 
 **Files:**
-- Modify: `quality_finding_subject_query.dart` (`tanks`), `duplicate_cylinder_service.dart` (`numberOf`), `use_as_bailout_flow.dart` (`tankNumber`)
-- Test: `quality_finding_subject_query_test.dart`, `duplicate_cylinder_service_test.dart`, `use_as_bailout_flow_test.dart`
+- Create: `lib/features/dive_log/data/repositories/cylinder_numbers_query.dart`
+- Modify: `quality_finding_subject_query.dart` (`tanks`), `quality_finding_subjects.dart`, `quality_finding_message.dart`, `duplicate_cylinder_service.dart` (`numberOf`), `use_as_bailout_flow.dart` (`tankNumber`), `resync_tank_identity.dart` (`cylinderNumbers`), `trip_cylinder_repository.dart` and `trip_cylinder_record_view.dart`, `dive_readout_rows.dart` and its scene data
+- Test: the existing test of each, beside it
 
-- [ ] **Step 1: Write the failing tests.** In each file, a dive storing EAN50 first and 18/45 second numbers 18/45 as 1 and EAN50 as 2. The existing rowid tie test stays unchanged.
-- [ ] **Step 2: Run the three files.** Expected: the new tests FAIL.
-- [ ] **Step 3: Implement.** `tanks()` reads every cylinder of the dives that hold the asked ids (id, dive, name, role, O2, helium, order; sorted by `tank_order, rowid`) in one query and numbers them with `sortedByGas`. Only the asked ids are returned.
+**Interfaces (produces):** `Future<Map<String, int>> cylinderNumbersOfDives(AppDatabase db, Iterable<String> diveIds)`, each cylinder's number from 1 in gas order, keyed by tank id.
+
+- [ ] **Step 1: Write the failing tests.** In each file, a dive storing EAN50 first and 18/45 second numbers 18/45 as 1 and EAN50 as 2. A finding whose stored `tankPosition` disagrees shows the live number, and its stored one only when the cylinder is gone. The existing rowid tie test stays unchanged.
+- [ ] **Step 2: Run the files.** Expected: the new tests FAIL.
+- [ ] **Step 3: Implement.** `cylinderNumbersOfDives` reads the dives' cylinders sorted by `tank_order, rowid` and numbers them with `sortedByGas`.
 - [ ] **Step 4: Run again.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat(data-quality): number cylinders as the dive page does`
 
