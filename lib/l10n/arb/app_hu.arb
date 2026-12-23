@@ -6383,7 +6383,7 @@
   "media_overlayExport_reasonNotAnalysed": "Fajokra nincs elemezve",
   "media_overlayExport_reasonNoNames": "Nincs megnevezett faj",
   "media_overlayExport_scanned": "Átvizsgálva: {done} / {total}",
-  "media_overlayExport_noVideoHere": "A videoexportálás Linuxon nem érhető el",
+  "media_overlayExport_noVideoHere": "A videók exportálásához x264-et tartalmazó ffmpeg szükséges. Telepítsd, majd próbáld újra.",
   "media_overlayExport_done": "Exportálva: {exported}. Kihagyva: {skipped}.",
   "media_overlayExport_saved": "Mentve",
   "media_overlayExport_saveFailed": "Az exportálást nem sikerült menteni. Próbálja újra.",

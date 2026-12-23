@@ -6383,7 +6383,7 @@
   "media_overlayExport_reasonNotAnalysed": "Espèces non analysées",
   "media_overlayExport_reasonNoNames": "Aucune espèce nommée",
   "media_overlayExport_scanned": "Analysé {done} sur {total}",
-  "media_overlayExport_noVideoHere": "L’export vidéo n’est pas disponible sous Linux",
+  "media_overlayExport_noVideoHere": "L’export de vidéos nécessite ffmpeg avec x264. Installez-le, puis réessayez.",
   "media_overlayExport_done": "Exportés : {exported}. Ignorés : {skipped}.",
   "media_overlayExport_saved": "Enregistré",
   "media_overlayExport_saveFailed": "Impossible d’enregistrer l’export. Réessayez.",

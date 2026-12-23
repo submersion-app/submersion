@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
@@ -17,14 +18,22 @@ import 'package:submersion/features/media/presentation/helpers/share_color_matri
 import 'package:submersion/features/media/presentation/helpers/video_share_timeline.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 
 final _log = LoggerService.forClass(VideoShareProgress);
 
-/// This platform's colour encoder for shared videos (issue #3521); null
-/// where there is none (Linux).
-final colorEncoderProvider = Provider<ColorEncoder?>(
-  (ref) => colorEncoderForThisPlatform(),
-);
+/// This platform's colour encoder for shared and exported videos (issue
+/// #3521); null where there is none. On Linux that is while no ffmpeg that
+/// can write them is installed (issue #3606), looked for again each time
+/// something starts watching this and when the app comes back to the front.
+final colorEncoderProvider = Provider.autoDispose<ColorEncoder?>((ref) {
+  if (ref.watch(isLinuxPlatformProvider)) {
+    ref.watch(linuxFfmpegCheckProvider);
+    if (!linuxFfmpegEncodes) return null;
+  }
+  return colorEncoderForThisPlatform();
+});
 
 /// Where a share is in re-encoding its corrected videos: the [index]th of
 /// [total] (1-based), [fraction] of the way through, or null while its
