@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion/core/database/database.dart' show NearbyPeer;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/nearby/ble/ble_nearby_carrier.dart';
+import 'package:submersion/core/services/nearby/ble/linux/bluez_peripheral_install.dart';
 import 'package:submersion/core/services/nearby/nearby_carrier.dart';
 import 'package:submersion/core/services/nearby/nearby_link_manager.dart';
 import 'package:submersion/core/services/nearby/nearby_pair_store.dart';
@@ -31,7 +32,12 @@ final nearbyPairSecretsProvider = Provider<NearbyPairSecrets>(
 );
 
 final nearbyCarrierProvider = Provider<NearbyCarrier>((ref) {
-  final carrier = BleNearbyCarrier();
+  final bluez = installBluezPeripheral();
+  final carrier = BleNearbyCarrier(
+    // The plugin's own answer elsewhere: on Linux it says no.
+    canAdvertise: bluez ? true : null,
+    sharedConnection: bluez,
+  );
   ref.onDispose(carrier.dispose);
   return carrier;
 });

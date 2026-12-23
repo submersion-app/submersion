@@ -1,0 +1,28 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/services/nearby/ble/linux/bluez_peripheral_install.dart';
+import 'package:universal_ble/universal_ble.dart';
+
+void main() {
+  test(
+    'Linux gets an advertising half; other platforms keep the plugin\'s',
+    () async {
+      addTearDown(() {
+        if (Platform.isLinux) {
+          UniversalBlePeripheral.setInstance(
+            UniversalBlePeripheralUnsupported(),
+          );
+        }
+      });
+
+      expect(installBluezPeripheral(), Platform.isLinux);
+      // A provider restart builds a second carrier.
+      expect(installBluezPeripheral(), Platform.isLinux);
+      if (Platform.isLinux) {
+        final can = await UniversalBlePeripheral.getCapabilities();
+        expect(can.supportsPeripheralMode, isTrue);
+      }
+    },
+  );
+}
