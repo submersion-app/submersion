@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_edit_cards.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
@@ -306,6 +308,29 @@ void main() {
       expect(tester.getTopRight(chip('rescue', 30)).dx, lessThan(width));
     });
   }
+
+  testWidgets('an itinerary the sitting could not read still has its days', (
+    tester,
+  ) async {
+    final harness = await pumpTripCourses(
+      tester,
+      courses: [rescue],
+      stored: FakeTripCourses(links: [fakeLink('rescue')]),
+      // After the trip's last day; a row with nothing on it would not count.
+      days: [redSeaRow(10).copyWith(notes: 'Last check dive')],
+    );
+    harness.itinerary.failRead = true;
+    await unlockTrip(tester);
+    await openCourses(tester);
+
+    expect(chip('rescue', 8), findsOneWidget);
+    expect(chip('rescue', 10), findsOneWidget);
+    expect(chip('rescue', 11), findsNothing);
+  });
+
+  test("the trip's own values never call the card empty", () {
+    expect(tripEditCards[TripCardId.courses]!.isEmpty(redSea), isFalse);
+  });
 
   testWidgets('courses that cannot be read say so, and Retry reads them', (
     tester,

@@ -5,6 +5,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_course_providers.dart';
@@ -207,6 +208,35 @@ void main() {
       final found = await trips((t) => t.isNotEmpty);
 
       expect(found.map((t) => t.trip.id), ['side']);
+    });
+
+    test('trips that start together, or have no dates, go by name', () {
+      domain.Trip named(String id, String name, [DateTime? start]) =>
+          domain.Trip(
+            id: id,
+            name: name,
+            startDate: start,
+            endDate: start,
+            createdAt: t0,
+            updatedAt: t0,
+          );
+      final shown = [
+        named('c', 'Bonaire', mar(12)),
+        named('b', 'aruba', mar(12)),
+        named('e', 'Malta'),
+        named('d', 'Malta'),
+      ];
+
+      final found = courseTripsOf(
+        trips: shown,
+        links: const [],
+        dives: [
+          for (final t in shown)
+            (courseId: 'rescue', tripId: t.id, day: mar(12)),
+        ],
+      );
+
+      expect(found.map((t) => t.trip.id), ['d', 'e', 'b', 'c']);
     });
 
     test('leaves out a trip the diver cannot see', () async {

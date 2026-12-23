@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
+import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../records/record_harness.dart';
 import 'child_write_harness.dart';
 
 /// The courses of a trip (issue #5913), as the trip and course pages keep
@@ -78,6 +80,31 @@ void main() {
 
     expect(again, link);
     expect(await daysOf(link), ['2027-03-15']);
+  });
+
+  test('a link or a trip that is gone by the write is refused', () async {
+    final entry = h.writes.named('trip_courses')!;
+    final refused = throwsA(
+      isA<AgentToolException>().having(
+        (e) => e.code,
+        'code',
+        AgentToolErrorCode.writeRefused,
+      ),
+    );
+
+    await expectLater(
+      entry.update(
+        'gone',
+        null,
+        const RecordUpdate(values: {'days': '["2027-03-15"]'}),
+      ),
+      refused,
+    );
+    await expectLater(entry.delete('gone', null), refused);
+    await expectLater(
+      entry.create(kDiverA, {'trip_id': 'gone', 'course_id': course}),
+      refused,
+    );
   });
 
   test('a day that is not a date is refused', () async {

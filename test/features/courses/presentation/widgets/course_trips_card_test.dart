@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
+import 'package:submersion/features/courses/presentation/editing/course_edit_cards.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_trips_card.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
@@ -179,6 +181,62 @@ void main() {
         'someday': <DateTime>[],
       },
     );
+  });
+
+  for (final (name, created) in [
+    ('a trip created from the picker is added', 'someday'),
+    ('a new trip given up adds none', null),
+  ]) {
+    testWidgets(name, (tester) async {
+      GoRouter? router;
+      final stored = FakeTripCourses(links: [link('sea')]);
+      await pumpCoursePage(
+        tester,
+        trips: [redSea, someday],
+        tripCourses: stored,
+        wrap: (page) {
+          router ??= GoRouter(
+            routes: [
+              GoRoute(path: '/', builder: (_, _) => page),
+              GoRoute(
+                path: '/trips/new',
+                builder: (context, _) => Scaffold(
+                  body: TextButton(
+                    onPressed: () => context.pop(created),
+                    child: const Text('leave the new trip'),
+                  ),
+                ),
+              ),
+            ],
+          );
+          return Router.withConfig(config: router!);
+        },
+      );
+      await unlock(tester);
+      await openCard(tester);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.trips_picker_newTrip));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('leave the new trip'));
+      await tester.pumpAndSettle();
+
+      expect(remove('sea'), findsOneWidget);
+      expect(
+        remove('someday'),
+        created == null ? findsNothing : findsOneWidget,
+      );
+      if (created == null) return;
+      await save(tester);
+      expect(stored.saves.single.current.map((l) => l.tripId), [
+        'sea',
+        'someday',
+      ]);
+    });
+  }
+
+  test("the course's own values never call the card empty", () {
+    expect(courseEditCards[CourseCardId.trips]!.isEmpty(rescue), isFalse);
   });
 
   testWidgets('Remove takes the trip off at Save, and a trip there only '

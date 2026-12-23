@@ -86,6 +86,15 @@ void main() {
     expect(await serializer.fetchRecord('tripCourses', 'link-1'), isNull);
   });
 
+  test('a batch read answers the links it holds, by id', () async {
+    final held = await serializer.fetchRecords('tripCourses', [
+      'link-1',
+      'link-unknown',
+    ]);
+    expect(held.keys, ['link-1']);
+    expect(held['link-1']!['courseId'], 'course-1');
+  });
+
   test('the delta export filters on the row own hlc', () async {
     await (db.update(
       db.tripCourses,

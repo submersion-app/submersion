@@ -400,6 +400,32 @@ void main() {
     expect(ticks, 1);
   });
 
+  group('a database that fails is reported, never read as no courses', () {
+    final failure = throwsA(
+      predicate((e) => '$e'.contains('no such table'), 'no such table'),
+    );
+
+    test('by the dive reads', () async {
+      await db.customStatement('ALTER TABLE dives RENAME TO dives_gone');
+
+      await expectLater(
+        repository.diveDaysForTrip('trip', diverId: 'ana'),
+        failure,
+      );
+      await expectLater(repository.diveDaysForCourse('rescue'), failure);
+      await expectLater(repository.diveSpanForTrip('trip'), failure);
+    });
+
+    test('by a save', () async {
+      await db.customStatement('DROP TABLE trip_courses');
+
+      await expectLater(
+        repository.applyChanges(const [], [link('a', 'rescue')]),
+        failure,
+      );
+    });
+  });
+
   test("deleting the trip tombstones every diver's links", () async {
     await repository.applyChanges(const [], [
       link('a', 'rescue'),
