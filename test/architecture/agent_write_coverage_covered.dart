@@ -467,6 +467,10 @@ final covered = <String, String>{
   for (final method in const ['saveAll', 'updateDay', 'setPlannedDives'])
     '$trips/itinerary_day_repository.dart:$method': 'itinerary_days',
   '$trips/trip_site_wish_repository.dart:applyChanges': 'trip_site_wishes',
+  '$trips/trip_course_repository.dart:applyChanges': 'trip_courses',
+  // A trip's or a course's delete takes its links (issue #5913).
+  '$trips/trip_course_repository.dart:deleteByTripId': 'trips',
+  '$trips/trip_course_repository.dart:deleteByCourseId': 'courses',
   '$trips/trip_cost_repository.dart:create': 'trip_costs',
   '$trips/trip_cost_repository.dart:update': 'trip_costs',
   '$trips/trip_cost_repository.dart:delete': 'trip_costs',

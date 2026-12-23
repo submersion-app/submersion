@@ -2402,6 +2402,8 @@ class SyncService {
             records: data.tripSiteWishes,
             hasUpdatedAt: true,
           ),
+          // After both its parents, the trip and the course (issue #5913).
+          (type: 'tripCourses', records: data.tripCourses, hasUpdatedAt: true),
           // After its parents: the trip, the diver and the centre (v414,
           // issue #5286).
           (type: 'tripCosts', records: data.tripCosts, hasUpdatedAt: true),
@@ -3737,6 +3739,7 @@ class SyncService {
     'itineraryDays': true,
     'tripDayWeather': true,
     'tripSiteWishes': true,
+    'tripCourses': true,
     'siteTypeDiveTypes': true,
     'tripCosts': true,
     'tripCylinders': true,
@@ -4436,6 +4439,10 @@ class SyncService {
     'tripSiteWishes': [
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'siteId', parent: 'diveSites', nullable: false),
+    ],
+    'tripCourses': [
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'courseId', parent: 'courses', nullable: false),
     ],
     'siteTypeDiveTypes': [
       (field: 'diverId', parent: 'divers', nullable: false),

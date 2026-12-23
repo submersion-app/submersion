@@ -72177,6 +72177,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_checkedOffAt => 'Checked off';
 
   @override
+  String get trips_courses_add => 'Add course';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Days $days',
+      one: 'Day $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'No days chosen';
+
+  @override
+  String get trips_courses_daysOutside =>
+      'Its days are outside the trip\'s dates';
+
+  @override
+  String get trips_courses_fromDives => 'From your dives';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'On $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'You logged a dive for this course on this day';
+
+  @override
+  String get trips_courses_errorLoading => 'Could not load the courses';
+
+  @override
+  String get courses_trips_add => 'Add trip';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Already added';
+
+  @override
+  String get courses_trips_errorLoading => 'Could not load the trips';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Days';
+
+  @override
   String get dashboard_greeting_afternoon => 'Good afternoon';
 
   @override

@@ -70234,6 +70234,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_checkedOffAt => 'チェック済み';
 
   @override
+  String get trips_courses_add => 'コースを追加';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days日目',
+      one: '$days日目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from〜$to';
+  }
+
+  @override
+  String get trips_courses_noDays => '日が選択されていません';
+
+  @override
+  String get trips_courses_daysOutside => 'コースの日が旅行の日程外です';
+
+  @override
+  String get trips_courses_fromDives => 'ダイブ記録から';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return '$tripNameで';
+  }
+
+  @override
+  String get trips_courses_loggedDay => 'この日にこのコースのダイブを記録しています';
+
+  @override
+  String get trips_courses_errorLoading => 'コースを読み込めませんでした';
+
+  @override
+  String get courses_trips_add => '旅行を追加';
+
+  @override
+  String get courses_trips_alreadyAdded => '追加済み';
+
+  @override
+  String get courses_trips_errorLoading => '旅行を読み込めませんでした';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => '日';
+
+  @override
   String get dashboard_greeting_afternoon => 'こんにちは';
 
   @override

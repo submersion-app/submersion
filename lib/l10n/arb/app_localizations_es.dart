@@ -73318,6 +73318,59 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_conflict_field_checkedOffAt => 'Marcado';
 
   @override
+  String get trips_courses_add => 'Añadir curso';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Días $days',
+      one: 'Día $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from a $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'Ningún día elegido';
+
+  @override
+  String get trips_courses_daysOutside =>
+      'Sus días están fuera de las fechas del viaje';
+
+  @override
+  String get trips_courses_fromDives => 'De tus inmersiones';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'En $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'Registraste una inmersión de este curso este día';
+
+  @override
+  String get trips_courses_errorLoading => 'No se pudieron cargar los cursos';
+
+  @override
+  String get courses_trips_add => 'Añadir viaje';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Ya añadido';
+
+  @override
+  String get courses_trips_errorLoading => 'No se pudieron cargar los viajes';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Días';
+
+  @override
   String get dashboard_greeting_afternoon => 'Buenas tardes';
 
   @override

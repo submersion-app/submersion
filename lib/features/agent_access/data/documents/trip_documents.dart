@@ -7,6 +7,7 @@ import 'package:submersion/features/checklists/domain/entities/trip_checklist_se
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/liveaboard_details.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
@@ -57,6 +58,13 @@ Map<String, Object?> tripSiteWishDocument(TripSiteWish w) => {
   'site_id': w.siteId,
   'checked_off': w.isCheckedOff,
   'checked_off_at': instant(w.checkedOffAt),
+};
+
+Map<String, Object?> tripCourseDocument(TripCourseLink l) => {
+  'id': l.id,
+  'trip_id': l.tripId,
+  'course_id': l.courseId,
+  'days': [for (final day in l.days) calendarDate(day)],
 };
 
 Map<String, Object?> tripCostDocument(TripCost c) => {

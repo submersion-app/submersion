@@ -35,8 +35,7 @@ List<DateTime> decodeCourseDays(String? text) {
   if (decoded is! List) return const [];
   return normalizedCourseDays([
     for (final entry in decoded)
-      if (entry is String)
-        if (parseCourseDay(entry) case final day?) day,
+      if (entry is String) ?parseCourseDay(entry),
   ]);
 }
 
