@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
@@ -199,6 +200,22 @@ void main() {
 
     expect(await tracks.checkFor('v1'), isNull);
     expect(await tracks.tracksFor('v1'), isEmpty);
+  });
+
+  test('a scan without divers logs why (issue #5887)', () async {
+    installed = pack(people: true, peopleModel: false);
+    final lines = <String>[];
+    final sub = LoggerService.logStream.listen((e) {
+      if (e.message.startsWith('Divers not looked for')) lines.add(e.message);
+    });
+    addTearDown(sub.cancel);
+
+    await service.request(video());
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(lines, [
+      'Divers not looked for in v1: no diver model on this device',
+    ]);
   });
 
   group('diversNeeded', () {

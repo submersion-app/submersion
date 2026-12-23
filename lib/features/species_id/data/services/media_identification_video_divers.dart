@@ -11,9 +11,23 @@ extension _VideoDivers on MediaIdentificationService {
   Future<VideoDiverTracking?> _videoDivers(_Job job, LoadedPack pack) async {
     final repository = _diverTracks;
     final id = _peopleDetectorId(pack);
-    if (repository == null || id == null || job.carryOn || _peopleIsOff) {
+    final skipped = repository == null
+        ? 'no store for diver tracks'
+        : !diverDetectionEnabled
+        ? 'diver finding is off'
+        : id == null
+        ? 'no diver model on this device'
+        : job.carryOn
+        ? 'a carried-on scan'
+        : _peopleIsOff
+        ? 'the diver model failed'
+        : null;
+    if (skipped != null) {
+      // Read in a debug log when a diver expected dots that never came.
+      _log.debug('Divers not looked for in ${job.item.id}: $skipped');
       return null;
     }
+    if (repository == null || id == null) return null;
     final mediaId = job.item.id;
     var check = await repository.checkFor(mediaId);
     if (check != null &&
