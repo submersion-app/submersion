@@ -274,6 +274,11 @@ void main() {
       );
     });
 
+    test('sharing a connector photo takes its original', () async {
+      final c = withOriginal(BytesData(bytes: full));
+      expect((await c.read(exportBytesProvider(photo).future)).bytes, full);
+    });
+
     test('a resolver without originals gives the zoom nothing', () async {
       final c = withOriginal(null);
       expect(

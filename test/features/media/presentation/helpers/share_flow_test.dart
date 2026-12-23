@@ -69,6 +69,7 @@ void main() {
     List<XFile>? originals,
     int? requested,
     ValueChanged<bool>? onResult,
+    Object? originalsError,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -87,6 +88,7 @@ void main() {
                   prepare: prepare,
                   originals: (failed) async {
                     originalsAsked?.addAll(failed);
+                    if (originalsError != null) throw originalsError;
                     return originals ?? [originalFile];
                   },
                 );
@@ -430,6 +432,55 @@ void main() {
       );
       // Nothing is left of either save.
       expect(Directory(p.join(dir.path, 'from')).listSync(), isEmpty);
+    });
+
+    testWidgets('an original that cannot be had says so and leaves no copy', (
+      tester,
+    ) async {
+      bool? result;
+      final copy = temp('v1.mp4');
+      await pumpHost(
+        tester,
+        originalsError: const FileSystemException('disk full'),
+        onResult: (r) => result = r,
+        prepare: (_, _, _) async => ShareReady(
+          files: [XFile(copy.path)],
+          failedVideos: [_video('v2')],
+          correctedCopies: [copy],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Share original'));
+      await settle(tester, () => result != null);
+      expect(result, isFalse);
+      expect(find.textContaining('disk full'), findsOneWidget);
+      expect(picker.directoryPicks, 0);
+      expect(copy.existsSync(), isFalse);
+    });
+
+    testWidgets('a page closed while the files are prepared opens no picker '
+        'and leaves no copy', (tester) async {
+      final gate = Completer<SharePreparation>();
+      bool? result;
+      final photo = temp('a.jpg');
+      await pumpHost(
+        tester,
+        showVideoProgress: false,
+        onResult: (r) => result = r,
+        prepare: (_, _, _) => gate.future,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      gate.complete(
+        ShareReady(
+          files: [XFile(photo.path)],
+          failedVideos: [],
+          correctedCopies: [],
+        ),
+      );
+      await settle(tester, () => result != null);
+      expect(result, isFalse);
+      expect(picker.directoryPicks, 0);
+      expect(photo.existsSync(), isFalse);
     });
 
     testWidgets('items that could not be had are counted in the message', (

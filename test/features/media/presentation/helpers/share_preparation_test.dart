@@ -1005,4 +1005,20 @@ void main() {
     expect(reads, ['v1']);
     expect(files.single.name, 'v1.mov');
   });
+
+  testWidgets('a linked video with no path falls back to its bytes', (
+    tester,
+  ) async {
+    final reads = <String>[];
+    final files = await withRef(
+      tester,
+      (ref) => originalShareFiles(ref, [
+        _item('v1', source: MediaSourceType.localFile),
+      ]),
+      pathFor: (_) => null,
+      bytesReads: reads,
+    );
+    expect(reads, ['v1']);
+    expect(files.single.name, 'v1.mov');
+  });
 }
