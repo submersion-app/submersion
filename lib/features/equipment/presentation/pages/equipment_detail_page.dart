@@ -93,6 +93,11 @@ import 'package:submersion/features/equipment/presentation/widgets/observations_
 import 'package:submersion/features/equipment/presentation/widgets/service_clocks_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_history_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/gear_passports/presentation/widgets/gear_passport_entry_card.dart';
 import 'package:submersion/features/media/presentation/helpers/document_open_helper.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';

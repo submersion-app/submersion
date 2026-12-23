@@ -1,4 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_component_repository.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_component.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -50,3 +52,15 @@ Map<String, Object?> curatedValues(EquipmentItem item) => {
   for (final a in item.attributes)
     if (!a.isCustom) a.key: a.valueText ?? a.valueNum,
 };
+
+/// Stores [set] and its [parts] in the test database, for a sitting that
+/// reads them there.
+Future<void> storeAssembly(EquipmentItem set, List<EquipmentItem> parts) async {
+  final items = EquipmentRepository();
+  final components = EquipmentComponentRepository();
+  await items.createEquipment(set);
+  for (final part in parts) {
+    await items.createEquipment(part);
+    await components.addComponent(parentId: set.id, componentId: part.id);
+  }
+}
