@@ -16030,7 +16030,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_tankRole_diluent => 'Diluent';
 
   @override
-  String get enum_tankRole_oxygenSupply => 'O2-toevoer';
+  String get enum_tankRole_oxygenSupply => 'O₂-toevoer';
 
   @override
   String get enum_tankRole_pony => 'Ponyfles';

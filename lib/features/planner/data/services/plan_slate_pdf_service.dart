@@ -1013,10 +1013,7 @@ class PlanSlatePdfService {
         horizontal: graphic ? 4 : 2,
         vertical: graphic ? 2 : 1,
       ),
-      child: pw.Text(
-        text,
-        style: pw.TextStyle(fontSize: graphic ? 9 : 7.5),
-      ),
+      child: pw.Text(text, style: pw.TextStyle(fontSize: graphic ? 9 : 7.5)),
     );
 
     return pw.Table(

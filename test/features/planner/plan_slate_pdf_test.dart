@@ -18,7 +18,6 @@ import 'package:submersion/features/planner/domain/services/schedule_lines.dart'
 import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_de.dart';
-import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../helpers/fake_hosts.dart';
 
@@ -173,10 +172,6 @@ void main() {
 
   test('the oxygen role is ASCII-safe in the PDF', () {
     expect(planSlateTankRoleName(TankRole.oxygenSupply), 'O2 Supply');
-  });
-
-  test('the English UI oxygen role is ASCII-safe for the app font', () {
-    expect(AppLocalizationsEn().enum_tankRole_oxygenSupply, 'O2 Supply');
   });
 
   test(

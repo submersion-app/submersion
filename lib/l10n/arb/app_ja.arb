@@ -4742,7 +4742,7 @@
   "enum_tankRole_bailout": "ベイルアウト",
   "enum_tankRole_deco": "減圧",
   "enum_tankRole_diluent": "ディリュエント",
-  "enum_tankRole_oxygenSupply": "O2供給",
+  "enum_tankRole_oxygenSupply": "O₂供給",
   "enum_tankRole_pony": "ポニーボトル",
   "enum_tankRole_sidemountLeft": "サイドマウント左",
   "enum_tankRole_sidemountRight": "サイドマウント右",

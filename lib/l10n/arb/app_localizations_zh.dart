@@ -15334,7 +15334,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_tankRole_diluent => '稀释气';
 
   @override
-  String get enum_tankRole_oxygenSupply => 'O2 供气';
+  String get enum_tankRole_oxygenSupply => 'O₂ 供气';
 
   @override
   String get enum_tankRole_pony => '备用小瓶';

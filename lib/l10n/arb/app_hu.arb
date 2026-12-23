@@ -4749,7 +4749,7 @@
   "enum_tankRole_bailout": "Bailout",
   "enum_tankRole_deco": "Dekó",
   "enum_tankRole_diluent": "Hígítógáz",
-  "enum_tankRole_oxygenSupply": "O2 ellátás",
+  "enum_tankRole_oxygenSupply": "O₂ ellátás",
   "enum_tankRole_pony": "Pony palack",
   "enum_tankRole_sidemountLeft": "Sidemount bal",
   "enum_tankRole_sidemountRight": "Sidemount jobb",

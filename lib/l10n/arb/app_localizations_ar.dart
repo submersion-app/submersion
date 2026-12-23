@@ -16400,7 +16400,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_tankRole_diluent => 'مخفف';
 
   @override
-  String get enum_tankRole_oxygenSupply => 'إمداد O2';
+  String get enum_tankRole_oxygenSupply => 'إمداد O₂';
 
   @override
   String get enum_tankRole_pony => 'أسطوانة احتياطية';

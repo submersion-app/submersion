@@ -4749,7 +4749,7 @@
   "enum_tankRole_bailout": "בלון חירום",
   "enum_tankRole_deco": "דקו",
   "enum_tankRole_diluent": "מדלל",
-  "enum_tankRole_oxygenSupply": "אספקת O2",
+  "enum_tankRole_oxygenSupply": "אספקת O₂",
   "enum_tankRole_pony": "בלון פוני",
   "enum_tankRole_sidemountLeft": "סיידמאונט שמאל",
   "enum_tankRole_sidemountRight": "סיידמאונט ימין",
