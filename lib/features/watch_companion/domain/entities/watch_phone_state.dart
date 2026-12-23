@@ -28,7 +28,7 @@ class WatchPhoneState extends Equatable {
 
   /// A state that says the link is switched off, so the watch stops
   /// showing a diver's values.
-  WatchPhoneState.disabled({required DateTime now})
+  const WatchPhoneState.disabled({required DateTime now})
     : this(
         enabled: false,
         diverName: '',
